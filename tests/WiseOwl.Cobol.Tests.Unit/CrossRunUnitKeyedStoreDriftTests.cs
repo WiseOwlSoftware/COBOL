@@ -258,7 +258,7 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
                 if (sharing is { } s) reg.Sharing.RegisterSharing(name, s, FileLockMode.Manual, multiple: false);
             }
             string W(FileRegistry reg, string name, string image) =>
-                reg.WriteShared(name, image, -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
+                reg.WriteShared(name, TransferRecord.Undivided(image), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
             var seed = new FileRegistry();
             Indexed(seed, "S", null);
             seed.OpenStatic("S", FileOpenMode.Output);
@@ -274,16 +274,16 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
             b.OpenStatic("B", FileOpenMode.IO);
             // GR32 — the first released record of the duplicate set; GR30 makes the alternate key the key of reference
             // (and GR27 sets 02 on a SEQUENTIAL read only).
-            Assert.Equal("00", a.ReadKeyedShared("A", keyIndex: 0, "0000D   ", FileRecordLock.None, false,
+            Assert.Equal("00", a.ReadKeyedShared("A", keyIndex: 0, TransferRecord.Undivided("0000D   "), FileRecordLock.None, false,
                 FileRetryKind.None, 0, out string first));
             Assert.Equal("0002Dbbb", first);
 
             Assert.Contains(change switch
             {
                 // An earlier-released record leaves the file.
-                "delete" => b.DeleteShared("B", "0001Aaaa", FileRetryKind.None, 0),
+                "delete" => b.DeleteShared("B", TransferRecord.Undivided("0001Aaaa"), FileRetryKind.None, 0),
                 // A record's alternate key changes from B to D: it joins the set last (§2023:14.9.35.4 GR24b).
-                "rewrite" => b.RewriteShared("B", "0005Deee", -1, FileRecordLock.None, FileRetryKind.None, 0),
+                "rewrite" => b.RewriteShared("B", TransferRecord.Undivided("0005Deee"), -1, FileRecordLock.None, FileRetryKind.None, 0),
                 // A new record joins the set D, last (GR26).
                 _ => W(b, "B", "0006Dfff"),
             }, new[] { "00", "02" });
@@ -328,13 +328,13 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
             Indexed(writer);
             writer.OpenStatic("F", FileOpenMode.Output);
             foreach (var image in new[] { "0001ax", "0002ax" })
-                Assert.Contains(writer.WriteShared("F", image, -1, FileRecordLock.None, FileRetryKind.None, 0, page: null),
+                Assert.Contains(writer.WriteShared("F", TransferRecord.Undivided(image), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null),
                     new[] { "00", "02" });
             writer.Close("F");
             writer.OpenStatic("F", FileOpenMode.IO);
             // The first alternate key leaves the set and comes back (GR24 b) twice), the second is never changed (a)).
             foreach (var image in new[] { "0001bx", "0001ax" })
-                Assert.Contains(writer.RewriteShared("F", image, -1, FileRecordLock.None, FileRetryKind.None, 0),
+                Assert.Contains(writer.RewriteShared("F", TransferRecord.Undivided(image), -1, FileRecordLock.None, FileRetryKind.None, 0),
                     new[] { "00", "02" });
             writer.Close("F");
 
@@ -350,7 +350,7 @@ public sealed class CrossRunUnitKeyedStoreDriftTests
         // §2023:14.9.30.4 GR32 then GR21 f) 1.: the first released duplicate, then each one after it.
         static List<string> Duplicates(FileRegistry reg, int keyIndex, string keyImage)
         {
-            Assert.Equal("00", reg.ReadKeyedShared("F", keyIndex, keyImage, FileRecordLock.None, false,
+            Assert.Equal("00", reg.ReadKeyedShared("F", keyIndex, TransferRecord.Undivided(keyImage), FileRecordLock.None, false,
                 FileRetryKind.None, 0, out string first));
             var all = new List<string> { first };
             while (reg.ReadShared("F", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false,

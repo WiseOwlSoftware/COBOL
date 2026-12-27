@@ -303,8 +303,8 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         // current-extent carrier, and two groups of one type are GR9 a)'s "groups of equal length" whose every position,
         // dynamic-length item and table corresponds, the vector moves each one (a dynamic-capacity table as its
         // occurrences, §2023:14.6.9.2), so the binder's element moves, which skip a pair of identical descriptions, add none.
-        if (ActivationCrossing.LeafCarried(target.Item)
-            && source is BoundFieldOperand { Place: var sendPlace } && ActivationCrossing.LeafCarried(sendPlace.Item))
+        // The implied MOVE of a READ or RETURN INTO sends such a variable-length record the same way: the record area holds it (GroupMove.LeafSender).
+        if (ActivationCrossing.LeafCarried(target.Item) && GroupMove.LeafSender(source, target) is { } sendPlace && ActivationCrossing.LeafCarried(sendPlace.Item))
             return new(GroupMoveArm.Leaves);
         // ISO §2023:14.9.25.4 GR9 governs first: "If both the sending operand and the receiving
         // data item are group items and one or both is a variable-length group, the following rules apply".

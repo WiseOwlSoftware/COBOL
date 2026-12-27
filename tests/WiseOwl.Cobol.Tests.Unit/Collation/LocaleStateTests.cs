@@ -255,12 +255,12 @@ public sealed class LocaleStateTests
             ru.Locale.SetFromSystemDefault(LocaleCategorySet.All);
             CobolSort.Init("SNAP-TEST", [new CobolSort.Key(0, 2, false, CobolSort.KeyClass.Alphanumeric, default)],
                 LocaleCollation.Current, national: null);
-            CobolSort.Release("SNAP-TEST", "nz", 0, 0, int.MaxValue);
+            CobolSort.Release("SNAP-TEST", TransferRecord.Undivided("nz"), 0, 0, int.MaxValue);
             ru.Locale.SetFromLocale(LocaleCategorySet.Collate, "es-ES");
-            CobolSort.Release("SNAP-TEST", "ñu", 0, 0, int.MaxValue);
+            CobolSort.Release("SNAP-TEST", TransferRecord.Undivided("ñu"), 0, 0, int.MaxValue);
             CobolSort.Sort("SNAP-TEST", false);
-            Assert.True(CobolSort.Return("SNAP-TEST", out string? first));
-            Assert.Equal("ñu", first);                                                        // root order: ñu before nz
+            Assert.True(CobolSort.Return("SNAP-TEST", out var first));
+            Assert.Equal("ñu", first.Image);                                                        // root order: ñu before nz
         });
     }
 
@@ -313,14 +313,14 @@ public sealed class LocaleStateTests
                 unit.SortFiles.Memory = new SortMemory(SortMemory.MinimumLimitBytes, dir);
                 CobolSort.Init(sd, [new CobolSort.Key(0, 4, false, CobolSort.KeyClass.Alphanumeric, default)], da);
                 CobolSort.EnterProcedure(sd, output: false);
-                foreach (var r in records) CobolSort.ReleaseStatement(sd, r, 0, r.Length);
+                foreach (var r in records) CobolSort.ReleaseStatement(sd, TransferRecord.Undivided(r), 0, r.Length);
                 CobolSort.Sort(sd, duplicatesInOrder: true);
                 Assert.True(unit.SortFiles.Get(sd).Work.RunsWritten > 2, "the sort did not merge runs");
                 CobolSort.EnterProcedure(sd, output: true);
                 var got = new List<string>();
-                while (CobolSort.Return(sd, out var image))
+                while (CobolSort.Return(sd, out var record))
                 {
-                    got.Add(image);
+                    got.Add(record.Image);
                     if (got.Count % 1000 == 1) LocaleCollationResolver.ClearLocaleCache();                        // between two RETURNs
                 }
                 Assert.Equal(expected, got);

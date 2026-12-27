@@ -166,12 +166,16 @@ internal static class GroupMove
 
     // ── the arms ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>The sending group of a move by leaves: a data item, or the record area a READ or RETURN INTO sends a variable-length record from; null for any other operand.</summary>
+    internal static Place? LeafSender(BoundOperand sender, Place target) =>
+        sender is BoundFieldOperand field ? field.Place : MoveClassifier.VariableLengthGroupSender(sender, target);
+
     /// <summary>The leaf vector of two record structs of one strong type: <c>T = T.WithLeaves(S.AsLeaves())</c> (<see cref="PlaceTree.GroupLeaves"/> and
     /// <see cref="PlaceTree.WriteGroupLeaves"/>); a group in a storage cell is composed member by member.</summary>
     private static EmitStmt Leaves(TreeEmission tree, Place target, BoundOperand sender, bool senderFirst)
     {
-        var from = sender is BoundFieldOperand field ? field.Place
-            : throw new InvalidOperationException($"the leaves arm of a group MOVE with a {sender.GetType().Name} sender: GroupRoute chooses it only for two group items");
+        var from = LeafSender(sender, target)
+            ?? throw new InvalidOperationException($"the leaves arm of a group MOVE with a {sender.GetType().Name} sender: GroupRoute chooses it only for two group items");
         return PlaceIdentification.SenderFirst(tree.Builder, senderFirst, sender, target, tree.Places.GroupLeaves(from), LeafVector, value => tree.Places.WriteGroupLeaves(target, value))!;
     }
 

@@ -2659,7 +2659,7 @@
       "name": "FillTo",
       "parameters": [
         {
-          "name": "image",
+          "name": "record",
           "optional": false
         },
         {
@@ -2669,10 +2669,40 @@
         {
           "name": "national",
           "optional": false
+        }
+      ]
+    },
+    {
+      "name": "FixedFormRecord",
+      "parameters": [
+        {
+          "name": "file",
+          "optional": false
         },
         {
-          "name": "extents",
-          "optional": true
+          "name": "layouts",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "GivingForm",
+      "parameters": [
+        {
+          "name": "record",
+          "optional": false
+        },
+        {
+          "name": "layouts",
+          "optional": false
+        },
+        {
+          "name": "width",
+          "optional": false
+        },
+        {
+          "name": "national",
+          "optional": false
         }
       ]
     },
@@ -2719,16 +2749,7 @@
       ]
     },
     {
-      "name": "LastReturnedExtents",
-      "parameters": [
-        {
-          "name": "name",
-          "optional": false
-        }
-      ]
-    },
-    {
-      "name": "LastReturnedImage",
+      "name": "LastReturned",
       "parameters": [
         {
           "name": "name",
@@ -2793,7 +2814,7 @@
           "optional": false
         },
         {
-          "name": "image",
+          "name": "record",
           "optional": false
         },
         {
@@ -2809,10 +2830,6 @@
           "optional": false
         },
         {
-          "name": "extents",
-          "optional": true
-        },
-        {
           "name": "slots",
           "optional": true
         }
@@ -2826,7 +2843,7 @@
           "optional": false
         },
         {
-          "name": "image",
+          "name": "record",
           "optional": false
         },
         {
@@ -2839,10 +2856,6 @@
         },
         {
           "name": "size",
-          "optional": true
-        },
-        {
-          "name": "extents",
           "optional": true
         },
         {
@@ -2863,7 +2876,7 @@
           "optional": false
         },
         {
-          "name": "image",
+          "name": "record",
           "optional": false
         }
       ]
@@ -2876,7 +2889,7 @@
           "optional": false
         },
         {
-          "name": "image",
+          "name": "record",
           "optional": false
         }
       ]

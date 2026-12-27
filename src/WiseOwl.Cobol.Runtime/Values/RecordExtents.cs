@@ -68,6 +68,15 @@ public sealed class RecordExtents
     /// place. Known of the table a program built over such a record, a FROM operand's (§2023:8.5.1.9.1 SR3 keeps a dynamic-capacity table out of a file's own records).</summary>
     internal Func<int, CobolVarGroup[]?>? Elements { get; init; }
 
+    /// <summary>Every component fills its largest size, and the spaces at its end are padding: the table of a record in the fixed form of a file of fixed-length records
+    /// (<see cref="CobolContiguousLayout.FixedFormExtents"/>, determination D-FRA (vi)). A record keeps the size it was read with on its way through a SORT or MERGE
+    /// (§2023:14.9.40.4 GR12 b, GR15 b), so its padding travels with it and the item that receives a component drops it.</summary>
+    public bool Padded { get; init; }
+
+    /// <summary>The table of a record in the fixed form of a file whose record descriptions divide it differently: which of them it was written by is not known, so it names no
+    /// component, and each description that receives the record finds its own at their largest sizes.</summary>
+    internal static RecordExtents InFixedForm { get; } = new([], []) { Padded = true };
+
     /// <summary>Component k's offset in the record's fixed run.</summary>
     public IReadOnlyList<int> FixedAt { get; }
 
@@ -100,7 +109,7 @@ public sealed class RecordExtents
             same &= lengths[k] == Lengths[k];
             at += lengths[k];
         }
-        return same ? this : new RecordExtents([.. FixedAt], lengths, Layout);
+        return same ? this : new RecordExtents([.. FixedAt], lengths, Layout) { Padded = Padded };
     }
 
     /// <summary>Does this table describe a record of <paramref name="recordLength"/> characters whose components sit at <paramref name="fixedAt"/> of its fixed

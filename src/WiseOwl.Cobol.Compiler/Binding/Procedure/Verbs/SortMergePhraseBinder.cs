@@ -84,12 +84,12 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
     /// record is usable when it is elementary, image-capable, variable-length with a current extent that composes, or
     /// a group with managed slots (see <see cref="SortRecordCarriesSlots"/>). What is left is an SD whose record description was refused where it is
     /// written, and the caller answers with <see cref="RefusedSdRecord"/>.
-    /// <para>A VARIABLE-LENGTH record whose current extent composes (<see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>)
+    /// <para>A VARIABLE-LENGTH record whose current extent composes (<see cref="ImageCapability.extension(DataItem).CurrentExtentRecordImageCapable"/>)
     /// is admitted: the store carries its contiguous image (ISO §2023:8.5.1.11.2, RELEASE sends
     /// <c>CurrentImage()</c>) and RETURN decomposes it back (determination D-FRA, docs/conformance/3).</para></summary>
     internal static DataItem? SortRecordOf(FileModel file) =>
         file.Records.Count > 0 && (file.Records[0].IsElementary || file.Records[0].IsImageCapable
-            || file.Records[0].CurrentExtentImageCapable || SortRecordCarriesSlots(file))
+            || file.Records[0].CurrentExtentRecordImageCapable || SortRecordCarriesSlots(file))
             ? file.Records[0] : null;
 
     /// <summary>An SD RECORD that holds managed slots: the one record description of a sort-merge file,

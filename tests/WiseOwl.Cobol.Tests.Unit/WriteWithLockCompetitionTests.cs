@@ -85,7 +85,7 @@ public sealed class WriteWithLockCompetitionTests
     private static void Seed(string host, bool lines)
     {
         var unit = Sequential(host, lines, FileOpenMode.Output);
-        Assert.Equal("00", unit.WriteShared("F", "RECORD-1", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+        Assert.Equal("00", unit.WriteShared("F", TransferRecord.Undivided("RECORD-1"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
         unit.Close("F");
     }
 
@@ -104,7 +104,7 @@ public sealed class WriteWithLockCompetitionTests
             Assert.Equal("00", Read(reader, FileRecordLock.None, out _));
             string competing = "";
             medium.BeforeNextRecordLock = () => competing = Read(reader, FileRecordLock.WithLock, out _);
-            Assert.Equal("00", writer.WriteShared("F", "RECORD-2", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
+            Assert.Equal("00", writer.WriteShared("F", TransferRecord.Undivided("RECORD-2"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
             Assert.Equal("10", competing);   // the record was not in the file when the lock was taken
 
             var third = Sequential(host, lines, FileOpenMode.Input);
@@ -134,7 +134,7 @@ public sealed class WriteWithLockCompetitionTests
             Assert.Equal("00", Read(writer, FileRecordLock.None, out _));
             string competing = "";
             medium.BeforeNextRecordLock = () => competing = Read(reader, FileRecordLock.WithLock, out _);
-            Assert.Equal("51", writer.RewriteShared("F", "REWRITE1", -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
+            Assert.Equal("51", writer.RewriteShared("F", TransferRecord.Undivided("REWRITE1"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
             Assert.Equal("51", writer.Status("F"));
             Assert.Equal("00", competing);
 
@@ -170,7 +170,7 @@ public sealed class WriteWithLockCompetitionTests
             string competing = "";
             medium.QuestionIsAboutARecord = locks == FileLockMode.Manual;   // a connector that sets no locks asks only whether any stands
             medium.AfterNextQuestion = () => competing = Read(reader, FileRecordLock.WithLock, out _);
-            Assert.Equal("51", writer.RewriteShared("F", "REWRITE1", -1, FileRecordLock.None, FileRetryKind.None, 0));
+            Assert.Equal("51", writer.RewriteShared("F", TransferRecord.Undivided("REWRITE1"), -1, FileRecordLock.None, FileRetryKind.None, 0));
             Assert.Equal("00", competing);
 
             var third = Sequential(host, lines, FileOpenMode.Input);
@@ -183,7 +183,7 @@ public sealed class WriteWithLockCompetitionTests
             writer.Close("F");
             writer.OpenStatic("F", FileOpenMode.IO);
             Assert.Equal("00", Read(writer, FileRecordLock.None, out _));
-            Assert.Equal("00", writer.RewriteShared("F", "REWRITE2", -1, FileRecordLock.None, FileRetryKind.None, 0));
+            Assert.Equal("00", writer.RewriteShared("F", TransferRecord.Undivided("REWRITE2"), -1, FileRecordLock.None, FileRetryKind.None, 0));
             var last = Sequential(host, lines, FileOpenMode.Input);
             Assert.Equal("00", Read(last, FileRecordLock.WithLock, out image));   // the statement left no lock on the record
             Assert.Equal("REWRITE2", image);
@@ -209,8 +209,8 @@ public sealed class WriteWithLockCompetitionTests
             Assert.Equal("00", Read(two, FileRecordLock.None, out _));
             Task<string>? second = null;
             medium.BeforeNextRecordLock = () =>
-                second = Task.Run(() => two.RewriteShared("F", "REWRITE2", -1, FileRecordLock.None, FileRetryKind.None, 0));
-            Assert.Equal("00", one.RewriteShared("F", "REWRITE1", -1, FileRecordLock.None, FileRetryKind.None, 0));
+                second = Task.Run(() => two.RewriteShared("F", TransferRecord.Undivided("REWRITE2"), -1, FileRecordLock.None, FileRetryKind.None, 0));
+            Assert.Equal("00", one.RewriteShared("F", TransferRecord.Undivided("REWRITE1"), -1, FileRecordLock.None, FileRetryKind.None, 0));
             Assert.NotNull(second);   // the first statement held the record for its change
             Assert.Equal("00", await second);
             one.Close("F");
@@ -242,7 +242,7 @@ public sealed class WriteWithLockCompetitionTests
             RetryDiscipline.PauseObserver.Value = _ => { waits++; reader.Close("F"); };
             try
             {
-                Assert.Equal("00", writer.RewriteShared("F", "REWRITE1", -1, FileRecordLock.WithLock, FileRetryKind.Forever, 0));
+                Assert.Equal("00", writer.RewriteShared("F", TransferRecord.Undivided("REWRITE1"), -1, FileRecordLock.WithLock, FileRetryKind.Forever, 0));
             }
             finally { RetryDiscipline.PauseObserver.Value = null; }
             Assert.Equal(1, waits);
@@ -282,14 +282,14 @@ public sealed class WriteWithLockCompetitionTests
         try
         {
             var seed = Of(organization, host, FileOpenMode.Output);
-            Assert.Equal("00", seed.WriteShared("F", "RECORD-1", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            Assert.Equal("00", seed.WriteShared("F", TransferRecord.Undivided("RECORD-1"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             seed.Close("F");
 
             var writer = Of(organization, host, FileOpenMode.Extend);
             medium.RefuseRecordLocks = true;
-            Assert.Equal("51", writer.WriteShared("F", "RECORD-2", -1, FileRecordLock.WithLock, FileRetryKind.Times, 2, page: null));
+            Assert.Equal("51", writer.WriteShared("F", TransferRecord.Undivided("RECORD-2"), -1, FileRecordLock.WithLock, FileRetryKind.Times, 2, page: null));
             medium.RefuseRecordLocks = false;
-            Assert.Equal("00", writer.WriteShared("F", "RECORD-3", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
+            Assert.Equal("00", writer.WriteShared("F", TransferRecord.Undivided("RECORD-3"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
 
             var other = Of(organization, host, FileOpenMode.IO);
             Assert.Equal("00", Read(other, FileRecordLock.None, out string first));
@@ -300,7 +300,7 @@ public sealed class WriteWithLockCompetitionTests
             Assert.Equal("RECORD-3", second);   // the refused WRITE released no record
 
             medium.RefuseRecordLocks = true;
-            Assert.Equal("51", other.RewriteShared("F", "RECORD-3", -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
+            Assert.Equal("51", other.RewriteShared("F", TransferRecord.Undivided("RECORD-3"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
             medium.RefuseRecordLocks = false;
             other.Close("F");
 

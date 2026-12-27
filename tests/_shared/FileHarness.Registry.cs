@@ -98,13 +98,13 @@ public static partial class FileHarness
     internal static string Write(FileRegistry reg, string name, FileOrg org, int n, string payload)
     {
         Position(reg, name, org, n);
-        return reg.WriteShared(name, Rec(n, payload), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
+        return reg.WriteShared(name, TransferRecord.Undivided(Rec(n, payload)), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
     }
 
     internal static string Rewrite(FileRegistry reg, string name, FileOrg org, int n, string payload)
     {
         Position(reg, name, org, n);
-        return reg.RewriteShared(name, Rec(n, payload), -1, FileRecordLock.None, FileRetryKind.None, 0);
+        return reg.RewriteShared(name, TransferRecord.Undivided(Rec(n, payload)), -1, FileRecordLock.None, FileRetryKind.None, 0);
     }
 
     /// <summary>A DELETE RECORD of record <paramref name="n"/>: not for a SEQUENTIAL file (§2023:14.9.10.3 SR1).</summary>
@@ -112,7 +112,7 @@ public static partial class FileHarness
     {
         Assert.True(org != FileOrg.Sequential, "§2023:14.9.10.3 SR1: DELETE RECORD is not for a file with sequential organization");
         Position(reg, name, org, n);
-        return reg.DeleteShared(name, Rec(n, "    "), FileRetryKind.None, 0);
+        return reg.DeleteShared(name, TransferRecord.Undivided(Rec(n, "    ")), FileRetryKind.None, 0);
     }
 
     /// <summary>A random READ of record <paramref name="n"/> by its key: a keyed organization's statement (a SEQUENTIAL
@@ -123,7 +123,7 @@ public static partial class FileHarness
     {
         Assert.True(org != FileOrg.Sequential, "a keyed READ names a key, which a sequential file has none of");
         Position(reg, name, org, n);
-        return reg.ReadKeyedShared(name, keyIndex: -1, Rec(n, "    "), phrase, ignoringLock, retry, amount, out image);
+        return reg.ReadKeyedShared(name, keyIndex: -1, TransferRecord.Undivided(Rec(n, "    ")), phrase, ignoringLock, retry, amount, out image);
     }
 
     /// <summary>READ NEXT (or READ PREVIOUS when <paramref name="previous"/>) on any organization: the record after the

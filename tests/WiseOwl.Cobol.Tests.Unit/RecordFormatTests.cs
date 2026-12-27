@@ -472,9 +472,9 @@ public sealed class RecordFormatTests
         {
             Select = Selector(image => image[0] == 'N' ? 0 : image[0] == 'P' ? 1 : -1),
         };
-        Assert.True(format.SelectedIsNational("N..."));
-        Assert.False(format.SelectedIsNational("P..."));
-        Assert.False(format.SelectedIsNational("?..."));   // none selected: the statement that writes it is refused with 45
+        Assert.True(format.SelectedIsNational(TransferRecord.Undivided("N...")));
+        Assert.False(format.SelectedIsNational(TransferRecord.Undivided("P...")));
+        Assert.False(format.SelectedIsNational(TransferRecord.Undivided("?...")));   // none selected: the statement that writes it is refused with 45
     }
 
     /// <summary>The image that holds <paramref name="bytes"/>.</summary>

@@ -30,7 +30,7 @@ public sealed class SortMergeStatementEcTests
     private static List<string> Drain(string name)
     {
         var got = new List<string>();
-        while (CobolSort.Return(name, out var image)) got.Add(image);
+        while (CobolSort.Return(name, out var record)) got.Add(record.Image);
         return got;
     }
 
@@ -72,9 +72,9 @@ public sealed class SortMergeStatementEcTests
         {
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.FlowRelease, true);
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeActive, true);
-            Assert.Equal("EC-SORT-MERGE-ACTIVE", RaisedBy(() => CobolSort.ReleaseStatement(sd, "X", 0, 1)));
+            Assert.Equal("EC-SORT-MERGE-ACTIVE", RaisedBy(() => CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("X"), 0, 1)));
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeActive, false);
-            Assert.Equal("EC-FLOW-RELEASE", RaisedBy(() => CobolSort.ReleaseStatement(sd, "X", 0, 1)));
+            Assert.Equal("EC-FLOW-RELEASE", RaisedBy(() => CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("X"), 0, 1)));
             CobolSort.Rewind(sd);
             Assert.Empty(Drain(sd));
         }
@@ -98,12 +98,12 @@ public sealed class SortMergeStatementEcTests
         try
         {
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeRelease, true);
-            Assert.Equal("EC-SORT-MERGE-RELEASE", RaisedBy(() => CobolSort.ReleaseStatement(sd, "AAAAA", 2, 5, size: 9)));
-            Assert.Equal("EC-SORT-MERGE-RELEASE", RaisedBy(() => CobolSort.ReleaseStatement(sd, "AAAAA", 2, 5, size: 1)));
-            CobolSort.ReleaseStatement(sd, "BBBBB", 2, 5, size: 3);          // in range: released at 3
+            Assert.Equal("EC-SORT-MERGE-RELEASE", RaisedBy(() => CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("AAAAA"), 2, 5, size: 9)));
+            Assert.Equal("EC-SORT-MERGE-RELEASE", RaisedBy(() => CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("AAAAA"), 2, 5, size: 1)));
+            CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("BBBBB"), 2, 5, size: 3);          // in range: released at 3
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeRelease, false);
-            CobolSort.ReleaseStatement(sd, "CCCCC", 2, 5, size: 7);          // unchecked: space-extended to 7
-            CobolSort.ReleaseStatement(sd, "DDDDD", 2, 5, size: -1);         // unchecked: a negative size is the whole area
+            CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("CCCCC"), 2, 5, size: 7);          // unchecked: space-extended to 7
+            CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("DDDDD"), 2, 5, size: -1);         // unchecked: a negative size is the whole area
             CobolSort.Sort(sd, duplicatesInOrder: false);
             Assert.Equal(["BBB", "CCCCC  ", "DDDDD"], Drain(sd));
         }
@@ -126,14 +126,14 @@ public sealed class SortMergeStatementEcTests
         CobolSort.EnterProcedure(sd, output: false);
         try
         {
-            Assert.False(CobolSort.ReleaseStatement(sd, "AAAAA", 3, 5, size: 2, rangeFailsStatement: true));
-            Assert.False(CobolSort.ReleaseStatement(sd, "BBBBB", 3, 5, size: 9, rangeFailsStatement: true));
-            Assert.False(CobolSort.ReleaseStatement(sd, "CCCCC", 3, 5, size: 0, rangeFailsStatement: true));
-            Assert.True(CobolSort.ReleaseStatement(sd, "DDDDD", 3, 5, size: 3, rangeFailsStatement: true));
-            Assert.True(CobolSort.ReleaseStatement(sd, "EEEEE", 3, 5, size: 5, rangeFailsStatement: true));
+            Assert.False(CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("AAAAA"), 3, 5, size: 2, rangeFailsStatement: true));
+            Assert.False(CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("BBBBB"), 3, 5, size: 9, rangeFailsStatement: true));
+            Assert.False(CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("CCCCC"), 3, 5, size: 0, rangeFailsStatement: true));
+            Assert.True(CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("DDDDD"), 3, 5, size: 3, rangeFailsStatement: true));
+            Assert.True(CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("EEEEE"), 3, 5, size: 5, rangeFailsStatement: true));
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeRelease, true);
             Assert.Equal("EC-SORT-MERGE-RELEASE",
-                RaisedBy(() => CobolSort.ReleaseStatement(sd, "FFFFF", 3, 5, size: 6, rangeFailsStatement: true)));
+                RaisedBy(() => CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("FFFFF"), 3, 5, size: 6, rangeFailsStatement: true)));
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeRelease, false);
             CobolSort.Sort(sd, duplicatesInOrder: false);
             Assert.Equal(["DDD", "EEEEE"], Drain(sd));
@@ -155,11 +155,11 @@ public sealed class SortMergeStatementEcTests
         try
         {
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeRelease, true);
-            Assert.Equal("EC-SORT-MERGE-RELEASE", RaisedBy(() => CobolSort.Release(sd, "ABC", readSize: 5, min: 0, max: 3)));
-            Assert.Equal("EC-SORT-MERGE-RELEASE", RaisedBy(() => CobolSort.Release(sd, "A", readSize: 1, min: 2, max: 3)));
-            CobolSort.Release(sd, "ABC", readSize: 3, min: 0, max: 3);
+            Assert.Equal("EC-SORT-MERGE-RELEASE", RaisedBy(() => CobolSort.Release(sd, TransferRecord.Undivided("ABC"), readSize: 5, min: 0, max: 3)));
+            Assert.Equal("EC-SORT-MERGE-RELEASE", RaisedBy(() => CobolSort.Release(sd, TransferRecord.Undivided("A"), readSize: 1, min: 2, max: 3)));
+            CobolSort.Release(sd, TransferRecord.Undivided("ABC"), readSize: 3, min: 0, max: 3);
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeRelease, false);
-            CobolSort.Release(sd, "XYZ", readSize: 5, min: 0, max: 3);        // unchecked: accepted as shaped
+            CobolSort.Release(sd, TransferRecord.Undivided("XYZ"), readSize: 5, min: 0, max: 3);        // unchecked: accepted as shaped
             CobolSort.Sort(sd, duplicatesInOrder: false);
             Assert.Equal(["ABC", "XYZ"], Drain(sd));
         }
@@ -178,7 +178,7 @@ public sealed class SortMergeStatementEcTests
         const string sd = "PB1036-UNIT-ACT";
         CobolSort.Init(sd, OneCharKey);
         CobolSort.EnterProcedure(sd, output: false);
-        CobolSort.ReleaseStatement(sd, "Q", 0, 1);
+        CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("Q"), 0, 1);
         try
         {
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeActive, true);
@@ -206,7 +206,7 @@ public sealed class SortMergeStatementEcTests
             foreach (var stream in streams)
             {
                 CobolSort.NextInput(name);
-                foreach (var r in stream) CobolSort.Release(name, r, r.Length, 0, 1);
+                foreach (var r in stream) CobolSort.Release(name, TransferRecord.Undivided(r), r.Length, 0, 1);
             }
         }
         try
@@ -259,7 +259,7 @@ public sealed class SortMergeStatementEcTests
         {
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeActive, true);
             Assert.True(Assert.Throws<CobolFatalException>(() => CobolSort.Init("PB1036-UNIT-MARK-2", OneCharKey)).RaisedBySortMerge);
-            Assert.False(Assert.Throws<CobolFatalException>(() => CobolSort.ReleaseStatement(sd, "X", 0, 1)).RaisedBySortMerge);
+            Assert.False(Assert.Throws<CobolFatalException>(() => CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("X"), 0, 1)).RaisedBySortMerge);
         }
         finally
         {

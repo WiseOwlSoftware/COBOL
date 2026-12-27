@@ -35,7 +35,7 @@ public sealed class SortKeyCheckTests : IDisposable
         body();
     });
 
-    private static void Release(string sd, string image) => CobolSort.Release(sd, image, image.Length, 0, image.Length);
+    private static void Release(string sd, string image) => CobolSort.Release(sd, TransferRecord.Undivided(image), image.Length, 0, image.Length);
 
     /// <summary>The condition a SORT of <paramref name="images"/> on <paramref name="key"/> sets, null for none.</summary>
     private static string? ConditionOfSorting(CobolSort.Key key, params string[] images)
@@ -106,7 +106,7 @@ public sealed class SortKeyCheckTests : IDisposable
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataIncompatible, false);   // the input procedure's statements
             string filler = new('x', 30);
             Release(sd, "00A1" + filler);
-            for (int i = 0; i < 4_000; i++) CobolSort.ReleaseStatement(sd, $"{i % 1000:D4}{filler}", 0, 34);
+            for (int i = 0; i < 4_000; i++) CobolSort.ReleaseStatement(sd, TransferRecord.Undivided($"{i % 1000:D4}{filler}"), 0, 34);
             Assert.True(RunUnit.Current.SortFiles.Get(sd).Work.RunsWritten > 1);
             RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataIncompatible, true);    // the SORT again
             var e = Assert.Throws<CobolFatalException>(() => CobolSort.Sort(sd, duplicatesInOrder: false));
@@ -165,7 +165,7 @@ public sealed class SortKeyCheckTests : IDisposable
             {
                 CobolSort.Merge(sd);
                 var got = new List<string>();
-                while (CobolSort.Return(sd, out string image)) got.Add(image[..4] + image[^1]);
+                while (CobolSort.Return(sd, out var record)) got.Add(record.Image[..4] + record.Image[^1]);
                 Assert.Equal(Enumerable.Range(0, recordsPerFile).SelectMany(i => Enumerable.Range(0, 3).Select(f => $"{i:D4}{f}")).ToList(), got);
             }
             CobolSort.Close(sd);
