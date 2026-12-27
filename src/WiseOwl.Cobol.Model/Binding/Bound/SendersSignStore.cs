@@ -117,16 +117,18 @@ internal static class SendersSignStore
             || call.Sig.Name is "MEDIAN" && (call.Args.Count % 2 != 0 || call.Args.Any(a => a is BoundFieldOperand { Place: TableAllPlace })))
         && call.Args.Any(CanSendNegativeZero);
 
-    /// <summary>Is the store a copy between two PACKED-DECIMAL items of one description, each held as its bytes? "When the receiving data item is
+    /// <summary>Is the store a copy between two sign holders of one description, each held as its characters (USAGE DISPLAY or NATIONAL) or its bytes
+    /// (PACKED-DECIMAL)? "When the receiving data item is
     /// described with the same usage specification as the sending operand, the data in the sending operand is transferred to the
     /// receiving data item without change" (§2014:14.9.24.3 GR6c, §2023:14.9.25.4 GR6c), and 1985 and 2002 convert only what is "necessary"
-    /// (§1985:VI.6.19.4 GR4, §2002:14.8.24.3 GR4), so the bytes are copied, the sign nibble with them. A receiver held natively has a
-    /// sender held natively (<see cref="MayHandNegativeZero"/> promotes it otherwise), whose value is its whole content.</summary>
-    public static bool IsPackedCopy(BoundOperand sender, DataItem receiver) =>
+    /// (§1985:VI.6.19.4 GR4, §2002:14.8.24.3 GR4), so the content is copied: a positive sign written with no over-punch stays as it is, and so does
+    /// the sign nibble. A receiver held natively has a
+    /// sender held natively (<see cref="MayHandNegativeZero"/> promotes it otherwise), whose value is its whole content. An unsigned item needs no
+    /// copy: valid content is the one representation of its value.</summary>
+    public static bool IsContentCopy(BoundOperand sender, DataItem receiver) =>
         sender is BoundFieldOperand { Place: not TableAllPlace and { DenotedItem: not null, Item: var from } }
         && HoldsNegativeZero(from) && HoldsNegativeZero(receiver)
-        && from.Pic is { ByteForm: NumericByteForm.Packed } s && receiver.Pic is { ByteForm: NumericByteForm.Packed } r
-        && s.Digits == r.Digits && s.Scale == r.Scale;
+        && from.Pic is { } s && receiver.Pic is { } r && PicInfo.SameStoredForm(s, r) && s.Scale == r.Scale;
 
     /// <summary>Can the store lose every non-zero digit of the sender? The receiver keeps the digit positions of decimal
     /// exponent <c>-Scale</c> through <c>Digits - Scale - 1</c> (alignment by decimal point, §1985:VI.6.19.4 GR4b, with

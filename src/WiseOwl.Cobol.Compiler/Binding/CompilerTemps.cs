@@ -127,15 +127,23 @@ internal sealed class CompilerTemps(DataBinder data)
     /// (§2023:9.3.8.2.3), and an alphanumeric group of n positions for an elementary item.</summary>
     internal DataItem ForArgumentOfOtherKind(DataItem formal)
     {
-        DataItem Elementary(int level, int length) => new()
-        {
-            Level = level, CobolName = "FILLER", ClrName = "__content",
-            Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display, length, Digits: 0, Scale: 0, Signed: false),
-        };
-        var model = formal.IsGroup ? Elementary(1, formal.ImageWidth) : new DataItem { Level = 1, CobolName = "FILLER", ClrName = "__content" };
-        if (!formal.IsGroup) model.AddMember(Elementary(2, formal.Pic!.Length));
+        var model = formal.IsGroup ? AlphanumericItem(1, formal.ImageWidth) : AlphanumericGroup(formal.Pic!.Length);
         return Create(model, "__ARG-TEMP-", "__arg", "OTHER-KIND");
     }
+
+    /// <summary>The description of an alphanumeric group item of <paramref name="positions"/> character positions, its content one elementary item.</summary>
+    internal static DataItem AlphanumericGroup(int positions)
+    {
+        var group = new DataItem { Level = 1, CobolName = "FILLER", ClrName = "__content" };
+        group.AddMember(AlphanumericItem(2, positions));
+        return group;
+    }
+
+    private static DataItem AlphanumericItem(int level, int length) => new()
+    {
+        Level = level, CobolName = "FILLER", ClrName = "__content",
+        Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display, length, Digits: 0, Scale: 0, Signed: false),
+    };
 
     /// <summary>The one description of a run-time-length character carrier (§2023:8.5.1.10.4, a dynamic-length elementary item "used as a sending operand … is treated as a fixed-length
     /// data item whose length is the dynamic-length elementary item's current length"): a PICTURE of the category and usage with no static length. The temporary created from it is
