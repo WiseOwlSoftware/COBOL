@@ -1,6 +1,6 @@
 ---
 title: "COBOL7344"
-description: "A FORMAT clause (or the SELECT WHEN clauses of a CODE-SET file) is written over a record this implementation does not translate: a record description entry…"
+description: "The USING or GIVING phrase of a SORT or MERGE names a file with a FORMAT clause and no record description entry."
 sidebar:
   order: 784
 ---
@@ -11,106 +11,108 @@ sidebar:
 ## What it reports
 
 <!-- generated:summary -->
-### `record-format-layout-unsupported`
+### `record-format-transfer-without-entry`
 
 - **Severity:** error
-- **Reported by:** the descriptor `record-format-layout-unsupported`
-- **Rule:** ISO [§2023:14.9.24.4 GR7b](../../../standard/2023/clause-14-9-24/#14-9-24-4-gr7), GR12b / [§2023:14.9.40.4 GR12b](../../../standard/2023/clause-14-9-40/#14-9-40-4-gr12), GR15b / [§2023:13.18.24.4 GR3](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr3), GR2 c; ISO/IEC 1989:2002 §13.16.22.3
+- **Reported by:** the descriptor `record-format-transfer-without-entry`
+- **Rule:** ISO [§2023:14.9.24.4 GR7b](../../../standard/2023/clause-14-9-24/#14-9-24-4-gr7), GR12b / [§2023:14.9.40.4 GR12b](../../../standard/2023/clause-14-9-40/#14-9-40-4-gr12), GR15b / [§2023:13.18.24.4 GR2](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr2) c; ISO/IEC 1989:2002 §13.16.22.3 GR2 c
 - **At `--std 85`:** The FORMAT and SELECT WHEN clauses of a record description are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-A FORMAT clause (or the SELECT WHEN clauses of a CODE-SET file) is written over a record this implementation does not translate: a record description entry holding a dynamic-length item or a dynamic-capacity table, whose items have no fixed place in the record, or a table whose size depends on a data item (OCCURS DEPENDING ON) that the translation cannot read, or a file description entry with no record description entry, whose items would be those of the READ INTO or WRITE FROM operand ([§2023:13.18.24.4 GR2c](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr2)). A file with a CODE-SET clause and no record description entry converts the record of a WRITE or REWRITE by the FROM operand ([§2023:13.18.13.4 GR4](../../../standard/2023/clause-13-18-13/#13-18-13-4-gr4)), so an operand with an item of a usage other than display that holds a dynamic-length item or a dynamic-capacity table is refused too. The message names which part of the record has no layout.
+The USING or GIVING phrase of a SORT or MERGE names a file with a FORMAT clause and no record description entry. The items to format would be those of the operand of a READ INTO or WRITE FROM statement ([§2023:13.18.24.4 GR2c](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr2)), and the transfer reads and writes the file as if by a READ statement with no INTO phrase and a WRITE statement with no FROM phrase, so no record description entry says which items to format.
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-A FORMAT clause, or the SELECT WHEN clauses of a file with a CODE-SET clause, covers a record that WiseOwl COBOL does not
-translate. The FORMAT clause converts a record item by item:
-[§2023:13.18.24.4 GR3](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr3): "Elementary data description entries of
-the selected record description entry are used to determine the data items to be formatted." WiseOwl COBOL translates
-each item at a fixed place in the record, so it refuses a record where an item has no fixed place:
+A SORT or MERGE statement names, in its USING or GIVING phrase, a file whose file description entry has a FORMAT clause
+and no record description entry. The items that a FORMAT clause converts come from a record description entry, and a file
+without one takes them from the statement:
+[§2023:13.18.24.4 GR2c](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr2) selects the data description entry of
+the INTO operand of a READ or of the FROM operand of a WRITE. The transfer of a SORT or MERGE reads each record as if by
+a READ statement with no INTO phrase and writes each as if by a WRITE statement without any optional phrases
+([§2023:14.9.40.4 GR12b](../../../standard/2023/clause-14-9-40/#14-9-40-4-gr12), GR15b), so nothing says which items to
+convert.
 
-- a group that holds a dynamic-length item or a dynamic-capacity table, so the items after it move as its length
-  changes;
-- a table whose number of occurrences depends on a data item (OCCURS DEPENDING ON) that the translation cannot read;
-- a file description entry with no record description entry, where the record is the item of a READ INTO or WRITE FROM
-  phrase ([§2023:13.18.24.4 GR2c](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr2)) and that item is one of the
-  above.
-
-A file with a CODE-SET clause and no record description entry has the same limit on WRITE FILE and REWRITE FILE:
-[§2023:13.18.13.4 GR4](../../../standard/2023/clause-13-18-13/#13-18-13-4-gr4) converts only the usage display items of
-the FROM operand, so WiseOwl COBOL refuses an operand that holds an item of another usage and a dynamic-length item or a
-dynamic-capacity table.
-
-The message names the part of the record that has no layout. The standard allows these records; the refusal is this
-implementation's.
-
-To fix it, give the item a fixed size, as `PIC X(30)` in place of `PIC X DYNAMIC LENGTH LIMIT 30`. A record description
-entry that is itself one elementary dynamic-length item is the whole record, and WiseOwl COBOL formats it.
+To fix it, describe the records of the file: a record description entry after the file description entry gives the
+transfer the items to convert.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-This program describes a record whose second item has a dynamic length:
+This program sorts a file that has a FORMAT clause and no record description entry:
 
 ```cobol edition=2023 format=fixed expect=COBOL7344
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. FMTDYN.
+       PROGRAM-ID. FMTSORT.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT NOTE-FILE ASSIGN TO "FMTDYN.DAT".
+           SELECT NOTE-FILE ASSIGN TO "FMTSORT.DAT".
+           SELECT SORT-FILE ASSIGN TO "FMTSORT.SRT".
        DATA DIVISION.
        FILE SECTION.
        FD  NOTE-FILE
-           RECORD IS VARYING IN SIZE FROM 1 TO 40 CHARACTERS
+           RECORD IS VARYING IN SIZE FROM 1 TO 3 CHARACTERS
            FORMAT CHARACTER DATA.
-       01  NOTE-RECORD.
-           05  NOTE-COUNT      PIC 9.
-           05  NOTE-TEXT       PIC X DYNAMIC LENGTH LIMIT 30.
+       SD  SORT-FILE.
+       01  SORT-RECORD.
+           05  SORT-CODE       PIC X.
+           05  SORT-AMOUNT     PIC 99.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
-           OPEN OUTPUT NOTE-FILE
-           CLOSE NOTE-FILE
+           SORT SORT-FILE ON ASCENDING KEY SORT-CODE
+               USING NOTE-FILE GIVING NOTE-FILE
            STOP RUN.
 ```
 
-The corrected program gives the text a fixed size. The record is written and read back whole:
+The corrected program describes the records of the file:
 
 ```cobol edition=2023 format=fixed
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. FMTDYN.
+       PROGRAM-ID. FMTSORT.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT NOTE-FILE ASSIGN TO "FMTDYN.DAT".
+           SELECT NOTE-FILE ASSIGN TO "FMTSORT.DAT".
+           SELECT SORT-FILE ASSIGN TO "FMTSORT.SRT".
        DATA DIVISION.
        FILE SECTION.
        FD  NOTE-FILE
-           RECORD IS VARYING IN SIZE FROM 1 TO 40 CHARACTERS
+           RECORD IS VARYING IN SIZE FROM 1 TO 3 CHARACTERS
            FORMAT CHARACTER DATA.
        01  NOTE-RECORD.
-           05  NOTE-COUNT      PIC 9.
-           05  NOTE-TEXT       PIC X(30).
+           05  NOTE-CODE       PIC X.
+           05  NOTE-AMOUNT     PIC 99.
+       SD  SORT-FILE.
+       01  SORT-RECORD.
+           05  SORT-CODE       PIC X.
+           05  SORT-AMOUNT     PIC 99.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
            OPEN OUTPUT NOTE-FILE
-           MOVE 1 TO NOTE-COUNT
-           MOVE "CALL THE SUPPLIER" TO NOTE-TEXT
+           MOVE "B" TO NOTE-CODE
+           MOVE 5 TO NOTE-AMOUNT
+           WRITE NOTE-RECORD
+           MOVE "A" TO NOTE-CODE
+           MOVE 7 TO NOTE-AMOUNT
            WRITE NOTE-RECORD
            CLOSE NOTE-FILE
-           INITIALIZE NOTE-RECORD
+           SORT SORT-FILE ON ASCENDING KEY SORT-CODE
+               USING NOTE-FILE GIVING NOTE-FILE
            OPEN INPUT NOTE-FILE
-           READ NOTE-FILE
-               AT END DISPLAY "NO RECORD"
-           END-READ
-           DISPLAY NOTE-COUNT " " NOTE-TEXT
+           PERFORM 2 TIMES
+               READ NOTE-FILE
+                   AT END DISPLAY "NO RECORD"
+               END-READ
+               DISPLAY NOTE-CODE " " NOTE-AMOUNT
+           END-PERFORM
            CLOSE NOTE-FILE
            STOP RUN.
 ```
 
 ```text title="Output"
-1 CALL THE SUPPLIER
+A 07
+B 05
 ```
 <!-- /hand:example -->

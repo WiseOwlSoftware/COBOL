@@ -95,7 +95,6 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         var edition = binder.Edition;
         int level = edition.DialectLevel;
         var records = file.WrittenRecords.ToList();
-        bool translates = file.Format is not null || file.CodeSetRecordClass is not null;
 
         // ── SELECT WHEN: SR2 (all or none), then the name of each clause ──────────────────────────────────────────────
         bool anySelectWhen = records.Any(r => r.SelectWhen is not null);
@@ -156,10 +155,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
                     RecordFormatCitations.SelectWhen(level, "SR4"));
         }
 
-        if (file.Format is null)
-        {
-            return;
-        }
+        if (file.Format is null) return;
 
         // ── FORMAT ───────────────────────────────────────────────────────────────────────────────────────────────────
         using var at = edition.At(file.FormatAt);
