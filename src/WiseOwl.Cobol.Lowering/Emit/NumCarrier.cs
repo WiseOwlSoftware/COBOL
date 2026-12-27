@@ -60,6 +60,14 @@ internal closed record NumCarrier
     public static NumCarrier OfScaled(int scale, bool unsignedWide, int digits) =>
         unsignedWide ? new UnsignedWideCarrier(scale, digits) : new ScaledCarrier(scale, digits);
 
+    /// <summary>What the value is as an operand of a binary64 operation (<see cref="FloatKinds.OfOperation"/>).</summary>
+    public FloatKind FloatKind => this switch
+    {
+        Binary64Carrier real => real.Kind,
+        ExactCarrier exact => exact.Kind,
+        _ => FloatKind.Approximation,
+    };
+
     /// <summary>The defect of an exact intermediate (<see cref="WideCarrier"/>, <see cref="ExactCarrier"/>) that reaches a consumer: the renderer settles it.</summary>
     public InvalidOperationException Unsettled() =>
         new($"an exact intermediate ({GetType().Name}) is settled inside NumericRenderer and is not a carrier a consumer dispatches on");
@@ -97,7 +105,9 @@ internal sealed record WideCarrier(int Scale, int Digits = 0, int? Precision = n
 /// consumer settles it itself.</summary>
 /// <param name="Precision">The precision when every operand's is known at compile time, and <c>null</c>
 /// when only the run time knows it (the value carries it: <c>CobolExact.ImageWithPrecision</c>).</param>
-internal sealed record ExactCarrier(int? Precision = null) : NumCarrier(0, 0, Precision);
+/// <param name="Kind"><see cref="Runtime.FloatKind.Standard"/> when the value may be the content of a standard floating-point item or was formed from one
+/// (<see cref="FloatKinds.OfExact"/>), so a binary64 operation over it has such an operand.</param>
+internal sealed record ExactCarrier(int? Precision = null, FloatKind Kind = FloatKind.Approximation) : NumCarrier(0, 0, Precision);
 
 /// <summary>A <c>CobolDec</c>, the standard decimal intermediate data item (SDIDI), whose value carries its own exponent.</summary>
 /// <param name="Precision">The fraction digits the value's operands carry, or <c>null</c> when only the run time knows them (<see cref="NumX.RuntimePrecision"/>).</param>
@@ -121,7 +131,4 @@ internal sealed record Binary64Carrier(FloatKind Kind = FloatKind.Long) : NumCar
 {
     /// <summary>Is the value an engine's approximation?</summary>
     public bool Approximate => Kind == FloatKind.Approximation;
-
-    /// <summary>The kind of <paramref name="operand"/> in a binary64 operation (<see cref="FloatKinds.OfOperation"/>).</summary>
-    public static FloatKind KindOf(NumCarrier operand) => operand is Binary64Carrier real ? real.Kind : FloatKind.Approximation;
 }

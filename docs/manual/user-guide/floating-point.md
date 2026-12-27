@@ -22,21 +22,24 @@ Native arithmetic, the default, is "an implementor-defined method of evaluating 
 
 ## Storing a floating-point value in a fixed-point item
 
-When the receiver has room for every digit of the value, the exact value is stored. A whole number always is: 2 to the
-power 60 in a `FLOAT-LONG` item moves to `PIC 9(19)` as 1152921504606846976. Otherwise a `FLOAT-SHORT`, `FLOAT-LONG` or
-`FLOAT-EXTENDED` value is converted to the shortest decimal that reads back to the same floating-point value, the decimal
-that `DISPLAY` shows. That decimal is then stored by the rules of the receiver: extra digits are truncated, or rounded
-when `ROUNDED` is specified. A `MOVE` and a `COMPUTE` of the same item store the same digits.
+A whole number is stored exactly: 2 to the power 60 in a `FLOAT-LONG` item moves to `PIC 9(19)` as 1152921504606846976.
+Any other `FLOAT-SHORT`, `FLOAT-LONG` or `FLOAT-EXTENDED` value is converted to the shortest decimal that reads back to the
+same floating-point value, the decimal that `DISPLAY` shows. That decimal is then stored by the rules of the receiver:
+extra digits are truncated, or rounded when `ROUNDED` is specified, and extra places are zero. A `MOVE` and a `COMPUTE` of
+the same item store the same digits.
 
 So an amount you move to a floating-point item comes back whole: 0.29 in a `FLOAT-LONG` or a `FLOAT-SHORT` item moves to
-`PIC 9V99` as 0.29.
+`PIC 9V99` as 0.29. It stays whole through more than one item: 1234567890123.45 in a `FLOAT-LONG` item moves to
+`PIC 9(13)V9(12)` as 1234567890123.450000000000, and from there to `PIC 9(13)V99` as 1234567890123.45.
 
 These values do not all come back whole:
 
 - The result of a calculation, as the next section shows.
-- An amount a `COMPUTE` without `ROUNDED` stored in the floating-point item. ISO COBOL truncates that result to the
-  format, so `COMPUTE L = 0.1` stores the value just below 0.1, 0.09999999999999999, and `MOVE L TO R` with `R PIC 9V9`
-  stores 0.0. Use `MOVE 0.1 TO L`, or `COMPUTE L ROUNDED = 0.1`, which store the nearest value.
+- An amount that `COMPUTE L = 0.1` stored in the floating-point item `L`. When the expression is a single fixed-point
+  literal or item, ISO COBOL truncates its value to the format without `ROUNDED`, so `L` holds the value just below 0.1,
+  0.09999999999999999, and `MOVE L TO R` with `R PIC 9V9` stores 0.0. Use `MOVE 0.1 TO L`, or `COMPUTE L ROUNDED = 0.1`,
+  which store the nearest value. An expression with an operation, such as `COMPUTE L = 0.1 + 0` or `COMPUTE L = 1 / 10`,
+  and `ADD 0.1 0 GIVING L` are evaluated in binary64 and store the nearest value in a `FLOAT-LONG` item too.
 - A `FLOAT-SHORT` item inside a larger expression, described below.
 - A `FLOAT-BINARY-32` or `FLOAT-BINARY-64` item. The standard gives it its exact value: with 0.29 in a `FLOAT-BINARY-64`
   item, which is 0.28999999999999998…, a `MOVE` to `PIC 9V99` stores 0.28.
@@ -79,7 +82,7 @@ gives 0.79. The same can happen in `FUNCTION SUM`, `RANGE`, `MEAN` and `MIDRANGE
 A `FLOAT-SHORT` item holds about seven digits. In an expression with an operator it is converted to binary64 first, and
 binary64 shows the digits past those seven: with 0.29 in the `FLOAT-SHORT` item `S`, `COMPUTE R2 = S` stores 0.29, and
 `COMPUTE R2 = S + 0` stores 0.28, because the binary64 value is 0.28999999165534973. `ADD S TO R2` is such an
-expression too.
+expression too, and so is the `SUM` clause of a report that adds up a `FLOAT-SHORT` item.
 
 ## Getting exact results
 

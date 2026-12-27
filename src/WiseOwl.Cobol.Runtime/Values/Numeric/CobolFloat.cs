@@ -272,18 +272,17 @@ public static class CobolFloat
 
     // docs/conformance/3/D-FLOAT-TO-FIXED.md. The value a binary floating-point sender has in a fixed-point receiver depends on what the sender
     // is (FloatKind) and never on the statement: a standard floating-point item, or an expression over one, is its exact value
-    // (§2023:14.6.8.2 GR1); the content of a FLOAT-SHORT or FLOAT-LONG item, or an expression evaluated in binary64, is its exact value where the
-    // receiver has a position for every fraction digit of it and else its shortest decimal (GR2 leaves the manner to the implementor); an engine's
-    // approximation is its shortest decimal. That one value is then aligned by decimal point and truncated or rounded at the receiver's scale.
+    // (§2023:14.6.8.2 GR1); the content of a FLOAT-SHORT or FLOAT-LONG item, or an expression evaluated in binary64, is its exact value when it is a
+    // whole number and else its shortest decimal (GR2 leaves the manner to the implementor); an engine's approximation is its shortest decimal.
+    // That one value, which no receiver changes, is then aligned by decimal point and truncated or rounded at the receiver's scale.
     // 0.29 in a FLOAT-LONG item stores 0.29, and 2**60 its nineteen digits.
 
-    /// <summary>Does a finite value of this kind land at <paramref name="scale"/> fraction digits by its exact value? A binary value <c>m × 2^-k</c> with m odd
-    /// has k fraction digits exactly, so the receiver has a position for each when k is at most the scale.</summary>
-    internal static bool IsExactAt(double v, FloatKind kind, int scale) => kind switch
+    /// <summary>Is the decimal value of a finite binary64 of this kind its exact value, and not its shortest decimal?</summary>
+    internal static bool ConvertsExactly(double v, FloatKind kind) => kind switch
     {
         FloatKind.Standard => true,
         FloatKind.Approximation => false,
-        _ => v == 0 || CobolBig.SplitBinary64(v).Exponent >= -Math.Max(scale, 0),
+        _ => double.IsInteger(v),
     };
 
     /// <summary>The binary64 whose shortest decimal is the shortest decimal of <paramref name="v"/> in the format that holds it. A FLOAT-SHORT item's value
@@ -419,7 +418,7 @@ public static class CobolFloat
     public static Int128 ToScaled(double v, FloatKind kind, int scale, CobolRounding mode)
     {
         if (double.IsNaN(v)) return Int128.Zero;
-        if (double.IsFinite(v) && !IsExactAt(v, kind, scale))
+        if (double.IsFinite(v) && !ConvertsExactly(v, kind))
             return TryLandShortest(ShortestSource(v, kind), scale, mode, out Int128 shortest) ? shortest : ShortestDecimal(v, kind).ToUnscaledChecked(scale, mode);
         if (TryExactScaled(v, scale, mode, out Int128 landed)) return landed;
         // §2023:14.7.5 case 3 for a float→fixed final transfer no fixed-point receiver can hold because the carrier
@@ -446,7 +445,7 @@ public static class CobolFloat
     public static Int128 ToScaledIntermediate(double v, FloatKind kind, int scale, CobolRounding mode)
     {
         if (double.IsNaN(v)) return Int128.Zero;
-        if (double.IsFinite(v) && !IsExactAt(v, kind, scale))
+        if (double.IsFinite(v) && !ConvertsExactly(v, kind))
             return TryLandShortest(ShortestSource(v, kind), scale, mode, out Int128 shortest) ? shortest : ShortestDecimal(v, kind).ToUnscaledIntermediate(scale, mode);
         if (TryExactScaled(v, scale, mode, out Int128 landed)) return landed;
         throw CobolSizeError.IntermediateOverflow("a float intermediate is further from zero than the native Int128 carrier holds at this scale");
@@ -466,7 +465,7 @@ public static class CobolFloat
     {
         if (mode == CobolRounding.Prohibited) return ToScaled(v, kind, scale, mode);
         if (!double.IsFinite(v)) return Int128.Zero;
-        if (!IsExactAt(v, kind, scale))
+        if (!ConvertsExactly(v, kind))
             return TryLandShortest(ShortestSource(v, kind), scale, mode, out Int128 shortest) ? shortest : ShortestDecimal(v, kind).ToUnscaled(scale, mode);
         return TryExactScaled(v, scale, mode, out Int128 landed) ? landed : CobolBig.LowOrderDigitsOfBinary64(v, scale, mode);
     }
@@ -477,7 +476,7 @@ public static class CobolFloat
     public static Int128 ToScaledBits(double v, FloatKind kind, int scale, CobolRounding mode, int bits)
     {
         if (!double.IsFinite(v)) return Int128.Zero;
-        if (!IsExactAt(v, kind, scale))
+        if (!ConvertsExactly(v, kind))
             return TryLandShortest(ShortestSource(v, kind), scale, mode, out Int128 shortest) ? shortest : ShortestDecimal(v, kind).ToUnscaledBits(scale, mode, bits);
         return TryExactScaled(v, scale, mode, out Int128 landed) ? landed : CobolBig.LowOrderBitsOfBinary64(v, scale, mode, bits);
     }

@@ -1125,6 +1125,9 @@ public sealed record PicInfo(
         or Usage.FloatBinary32 or Usage.FloatBinary64 or Usage.FloatBinary128
         or Usage.FloatDecimal16 or Usage.FloatDecimal34;
 
+    /// <summary>What the content of a floating-point item of this usage is where it converts to decimal (<see cref="FloatKind"/>).</summary>
+    public FloatKind FloatContentKind => UsageFamilies.IsStandardFloat(Usage) ? FloatKind.Standard : IsSingle ? FloatKind.Short : FloatKind.Long;
+
     /// <summary>A receiver of this description is floating-point: a floating-point usage (<see cref="IsFloat"/>) or a floating-point numeric-edited item
     /// (<see cref="IsFloatEdited"/>). It has no fraction scale to give the value it takes.</summary>
     public bool IsFloatingPointReceiver => IsFloat || IsFloatEdited;

@@ -1170,7 +1170,7 @@ WiseOwl.Cobol.Runtime.CobolDynTable<T>.CurrentOccurrencesAs<TState, TOut>(TState
 WiseOwl.Cobol.Runtime.CobolDynTable<T>.Recreated<TPart>(System.Collections.Generic.IReadOnlyList<TPart>! parts, TPart blank, System.Func<T, TPart, T>! store) -> WiseOwl.Cobol.Runtime.CobolDynTable<T>!
 WiseOwl.Cobol.Runtime.CobolDynTable<T>.WithoutOccurrences() -> WiseOwl.Cobol.Runtime.CobolDynTable<T>!
 WiseOwl.Cobol.Runtime.CobolExact
-WiseOwl.Cobol.Runtime.CobolExact.AsSumOperand(bool binaryResultants, int scale) -> WiseOwl.Cobol.Runtime.CobolExact
+WiseOwl.Cobol.Runtime.CobolExact.AsSumOperand(WiseOwl.Cobol.Runtime.SumResultants resultants) -> WiseOwl.Cobol.Runtime.CobolExact
 WiseOwl.Cobol.Runtime.CobolExact.CobolExact() -> void
 WiseOwl.Cobol.Runtime.CobolExact.Image.get -> WiseOwl.Cobol.Runtime.CobolDec
 WiseOwl.Cobol.Runtime.CobolExact.ImageWithPrecision.get -> WiseOwl.Cobol.Runtime.CobolDecWithPrecision
@@ -2867,6 +2867,10 @@ WiseOwl.Cobol.Runtime.StorageCell.StringTransfer(int leftmost, int size, string?
 WiseOwl.Cobol.Runtime.StorageCell.UnstringFrom(int view, int length) -> WiseOwl.Cobol.Runtime.UnstringSender
 WiseOwl.Cobol.Runtime.StorageCell.VarGroupAt(int fixedAt, int width, int dynBase, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable, WiseOwl.Cobol.Runtime.OdoTail tail, int count, WiseOwl.Cobol.Runtime.CellGroupShape?[]? elems = null, bool byReference = false) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 WiseOwl.Cobol.Runtime.StorageCell.Window(int leftmost, int length) -> string!
+WiseOwl.Cobol.Runtime.SumResultants
+WiseOwl.Cobol.Runtime.SumResultants.BinaryFloat = 2 -> WiseOwl.Cobol.Runtime.SumResultants
+WiseOwl.Cobol.Runtime.SumResultants.FixedPoint = 0 -> WiseOwl.Cobol.Runtime.SumResultants
+WiseOwl.Cobol.Runtime.SumResultants.FloatEdited = 1 -> WiseOwl.Cobol.Runtime.SumResultants
 WiseOwl.Cobol.Runtime.TextFunctions
 WiseOwl.Cobol.Runtime.TextViews
 WiseOwl.Cobol.Runtime.TrigonometricFunctions
@@ -3351,6 +3355,7 @@ static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloat(WiseOwl.Cobol.Runtime.Cobo
 static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloat(double value, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError) -> bool
 static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloatExact(WiseOwl.Cobol.Runtime.CobolExact value, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError) -> bool
 static WiseOwl.Cobol.Runtime.FloatEdit.TryFormatFloatU(System.UInt128 value, int valueScale, WiseOwl.Cobol.Runtime.FloatEdit.FloatMask! mask, out string! image, WiseOwl.Cobol.Runtime.CobolRounding mode, bool underflowIsSizeError) -> bool
+static WiseOwl.Cobol.Runtime.FloatKinds.OfExact(WiseOwl.Cobol.Runtime.FloatKind kind) -> WiseOwl.Cobol.Runtime.FloatKind
 static WiseOwl.Cobol.Runtime.FloatKinds.OfOperation(WiseOwl.Cobol.Runtime.FloatKind a, WiseOwl.Cobol.Runtime.FloatKind b) -> WiseOwl.Cobol.Runtime.FloatKind
 static WiseOwl.Cobol.Runtime.FloatResultant.FromDecOrRaise(WiseOwl.Cobol.Runtime.CobolDec v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, bool underflowIsSizeError) -> double
 static WiseOwl.Cobol.Runtime.FloatResultant.FromExact(WiseOwl.Cobol.Runtime.CobolExact v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single) -> double

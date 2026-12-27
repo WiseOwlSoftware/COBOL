@@ -99,7 +99,7 @@ internal sealed class IntrinsicRenderer
             // scope over an arithmetic operand.
             return new NumX(K.FromAlphanumeric(RenderStringNode(ic), sending: false), 0);
 
-        return CarrierOf(ic) switch
+        var value = CarrierOf(ic) switch
         {
             OnScaled => Scaled.RenderScaled(ic),
             OnWide { WorkDigits: var work } => Decimals.RenderWide(ic, work),
@@ -108,8 +108,10 @@ internal sealed class IntrinsicRenderer
             OnExactUnary => Decimals.RenderExactUnary(ic, _numbers.RawWideArg(ic, 0)),
             OnSdidi { Standard: var standard } => Decimals.RenderDec(ic, standard),
             OnStandardExpression => Decimals.RenderStandardExpression(ic),
-            OnBinary64 { Approximation: var approximation } => _binary64.RenderFloat(ic, FunctionRecipes.Numeric(ic).Binary64 ?? throw FunctionRecipes.NoBody(ic, "binary64"), approximation),
+            OnBinary64 { Kind: var kind } => _binary64.RenderFloat(ic, FunctionRecipes.Numeric(ic).Binary64 ?? throw FunctionRecipes.NoBody(ic, "binary64"), kind),
         };
+        return value.Carrier is ExactCarrier exact
+            ? value with { Carrier = exact with { Kind = FunctionCarrierLaw.ExactKindOf(FunctionValueLane.Arguments(ic, _num.CurrentLaneContext)) } } : value;
     }
 
     /// <summary>The carrier the call's value is formed on: <see cref="FunctionCarrierLaw.Decide"/> of the operands as they render. The bound

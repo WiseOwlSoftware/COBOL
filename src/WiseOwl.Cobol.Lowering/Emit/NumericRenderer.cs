@@ -237,7 +237,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
 
     /// <summary>An exact intermediate (<see cref="WideCarrier"/> or <see cref="ExactCarrier"/>) on the run-time-scaled exact carrier with every digit, for a
     /// floating-point resultant's own transfer; every other value passes through.</summary>
-    internal static NumX ExactWhole(NumX x) => x.Carrier is WideCarrier or ExactCarrier ? new NumX(ExactOperandNode(x), new ExactCarrier()) : x;
+    internal static NumX ExactWhole(NumX x) => x.Carrier is WideCarrier or ExactCarrier ? new NumX(ExactOperandNode(x), new ExactCarrier(Kind: x.Carrier.FloatKind)) : x;
 
     /// <summary>The transfer of an ARITHMETIC expression of a STANDARD mode. An expression of one operand is an operand of an arithmetic
     /// expression too (§2002:8.8.1.3.1, item 1's NOTE: "an arithmetic expression that contains only one operand and no operator. For example, IF (A = 1) and
@@ -847,8 +847,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     internal EmitExpr PlaceValue(Place p) => OnPlaces(CurrentTree(), places => places.Read(p));
 
     /// <summary>A floating-point item's value: binary64, of the kind its usage gives it.</summary>
-    internal static Binary64Carrier FloatItemCarrier(PicInfo pic) =>
-        new(UsageFamilies.IsStandardFloat(pic.Usage) ? FloatKind.Standard : pic.IsSingle ? FloatKind.Short : FloatKind.Long);
+    internal static Binary64Carrier FloatItemCarrier(PicInfo pic) => new(pic.FloatContentKind);
 
     /// <summary>A windowed READ states the item's digit bound, as a field READ does: the value decoded from the image is the item's value, so its bound is the
     /// description's (PicInfo.UnscaledDigitBound), whether storage holds it as a field or as an image. The bound is kept here, since dropping it would make a product's lane
@@ -1112,13 +1111,16 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// precision rule (the larger for a sum or difference, the sum for a product) at compile time when both operands' are known,
     /// and in the value itself otherwise, so a nested quotient above it takes the same working scale as on every other lane.</summary>
     private NumX ExactBinary(string op, NumX a, NumX b) =>
-        new(K.ExactOperation(op[0], ExactOperandNode(a), ExactOperandNode(b)), new ExactCarrier(OperationPrecision(op, a, b)));
+        new(K.ExactOperation(op[0], ExactOperandNode(a), ExactOperandNode(b)), new ExactCarrier(OperationPrecision(op, a, b), FloatKinds.OfExact(OperationKind(a, b))));
 
     /// <summary>A NESTED native quotient on the run-time-scaled exact carrier: truncated at the working
     /// scale <c>CobolNum.NestedQuotientScale</c> derives at run time from the receiver's scale and the precision the values carry
     /// (<c>CobolExact.DivTruncated</c>), exactly the value <see cref="Divide"/> forms on the other lanes; the larger precision.</summary>
     private NumX ExactQuotient(NumX a, NumX b) =>
-        new(K.ExactDivTruncated(ExactOperandNode(a), ExactOperandNode(b), _rcv.Scale), new ExactCarrier(OperationPrecision("/", a, b)));
+        new(K.ExactDivTruncated(ExactOperandNode(a), ExactOperandNode(b), _rcv.Scale), new ExactCarrier(OperationPrecision("/", a, b), FloatKinds.OfExact(OperationKind(a, b))));
+
+    /// <summary>The kind of the operands of an operation together (<see cref="FloatKinds.OfOperation"/>).</summary>
+    private static FloatKind OperationKind(NumX a, NumX b) => FloatKinds.OfOperation(a.Carrier.FloatKind, b.Carrier.FloatKind);
 
     /// <summary>The precision rule of an operation whose carrier has no compile-time scale (the SDIDI and the run-time-scaled exact form): the sum of the
     /// operands' for a product, the larger for a sum, difference or quotient; <c>null</c> when only the run time knows an operand's.</summary>
@@ -1160,7 +1162,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // A product and a quotient ask the operands' own values, a sum and a difference their nearest binary64 (CobolFloat.Multiply, OperandChecked).
         // An operand of a standard usage makes the result one an exact conversion takes (§2023:14.6.8.2 GR1); approximations alone, brought here by
         // a floating-point receiver, form a binary64 value of the implementor's formats.
-        var carrier = new Binary64Carrier(FloatKinds.OfOperation(FloatKind.Long, FloatKinds.OfOperation(Binary64Carrier.KindOf(a.Carrier), Binary64Carrier.KindOf(b.Carrier))));
+        var carrier = new Binary64Carrier(FloatKinds.OfOperation(FloatKind.Long, OperationKind(a, b)));
         if (op[0] is '*' or '/' && (MayLeaveBinary64(a) || MayLeaveBinary64(b)))
             return new NumX(K.FloatOfExact(op[0], FactorOf(a), FactorOf(b), RangeChecks ?? K.Checks(SizeChecks.None)), carrier);
         var x = RealOperand(a); var y = RealOperand(b);
@@ -1862,7 +1864,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
                 return n == 1 ? b
                     : literal.Lane == NumericLane.Scaled ? new NumX(K.Pow(b.Node, (int)n), new ScaledCarrier(literal.Scale, Digits: literal.Digits, Precision: literal.Precision))
                     : new NumX(K.WidePow(WideOperand(b), (int)n), new WideCarrier(literal.Scale, Digits: literal.Digits, Precision: literal.Precision));
-            return new NumX(K.ExactPow(ExactOperandNode(b), e.Node), new ExactCarrier());
+            return new NumX(K.ExactPow(ExactOperandNode(b), e.Node), new ExactCarrier(Kind: FloatKinds.OfExact(b.Carrier.FloatKind)));
         }
         // A non-integer power over an exact operand is the BINARY64 of its operands' kind, decided at RUN time (docs/conformance DOC-A.1-92b). An exact operand is a nested selection's value (`M ** FUNCTION MAX (F M2)`), which
         // MAX may have returned as F's content: a float item owns the operation it takes part in (CombineCore's lane note), as `M ** F`
@@ -1870,7 +1872,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // enter as they were and CobolExact.PowReal forms the result in its kind.
         if (exactBase.Carrier is ExactCarrier || exactExponent.Carrier is ExactCarrier)
             return new NumX(K.ExactPowReal(ExactOperandNode(DeU(exactBase)), ExactOperandNode(DeU(exactExponent)), RangeChecks ?? K.Checks(SizeChecks.None),
-                negativeBaseRealRoots), new ExactCarrier());
+                negativeBaseRealRoots), new ExactCarrier(Kind: FloatKinds.OfExact(OperationKind(b, e))));
         // A float base or exponent, or a float receiver, keeps the result floating (native double), skipping
         // the FromDouble quantize-back that a pure fixed-point power needs, so a float ** stays in the float pipeline.
         // A receiver-less exponentiation keeps the binary64 result for the same reason the float-intrinsic family
@@ -1907,7 +1909,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // The binary64 power is an approximation the engine produced (§2023:8.8.1.3) unless an operand is itself a float
         // item's content, which then owns the result (see CombineCore's lane note).
         if (b.Carrier is Binary64Carrier || e.Carrier is Binary64Carrier || !landing.Quantize)
-            return new NumX(pow, new Binary64Carrier(FloatKinds.OfOperation(Binary64Carrier.KindOf(b.Carrier), Binary64Carrier.KindOf(e.Carrier))));
+            return new NumX(pow, new Binary64Carrier(OperationKind(b, e)));
         return new NumX(K.FromDouble(pow, landing.Scale, landing.Mode, CheckedFlagNode), landing.Scale);
     }
 

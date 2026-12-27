@@ -1157,13 +1157,17 @@ default; `NumericRenderer.StoreNode(…, checkedLanding)` takes it from `ecState
 spec-derived rows.
 
 **A BINARY64 HAS ONE VALUE AT A LANDING, WHICH ITS KIND DECIDES** (`FloatKind`, D-FLOAT-TO-FIXED). A native expression, and a FLOAT-LONG, FLOAT-EXTENDED or
-COMP-2 item (`Long`), and a FLOAT-SHORT or COMP-1 item (`Short`) give the exact value where the scale has a place for every digit of its fraction (a whole
-number always), and otherwise the shortest decimal that reads back in the format that holds the value. A FLOAT-BINARY item, and an operation with one as an
+COMP-2 item (`Long`), and a FLOAT-SHORT or COMP-1 item (`Short`) give the exact value of a whole number, and otherwise the shortest decimal that reads back
+in the format that holds the value. The receiver has no part in the choice. A FLOAT-BINARY item, and an operation with one as an
 operand (`Standard`), give the exact value always (§2023:14.6.8.2 GR1). A function's approximation (`Approximation`) gives its shortest decimal always.
-`Binary64Carrier.Kind`, `CobolExact.Kind`, `NumProfile.StandardFloat`, `CobolArg.ExpressionKind` and `MoveSending.Kind` carry the kind to the landing, and
+`Binary64Carrier.Kind`, `ExactCarrier.Kind`, `CobolExact.Kind`, `NumProfile.StandardFloat`, `CobolArg.ExpressionKind` and `MoveSending.Kind` carry the kind to the landing, and
 `FloatKinds.OfOperation` gives an operation's. A selection (MAX, MIN, an odd MEDIAN), ABS and a negation keep the kind of the content
-(`Binary64FunctionRenderer.KindOf`): FLOAT-SHORT arguments alone give `Short`, any FLOAT-BINARY argument `Standard`, and a mixed list `Long` in binary64; on the exact lane
-the selected argument keeps its own kind. The value is chosen once, by the kind and the scale, and then every rounding mode, PROHIBITED included, asks about that value.
+(`IntakeCarrier.Kind` at bind time, `FunctionCarrierLaw`'s `OnBinary64.Kind`): arguments of one kind are selected in binary64, and a selection among several kinds is
+held on the exact lane, where the value selected states its own. An exact value that may have come from a FLOAT-BINARY item is marked `Standard` (`ExactCarrier.Kind`), so a sum
+or an operation of it with a FLOAT-LONG operand is of that kind. The value is chosen once, by the kind alone, and then every rounding mode, PROHIBITED included, asks about that value.
+**A SUM IS FORMED FOR EACH FAMILY OF RESULTANTS** (`SumResultants`, `ArithmeticEmitter.InitialSum`): a function's binary64 enters an ADD or SUBTRACT as its decimal value for the
+fixed-point resultants, exactly for the floating-point edited ones and as itself for the binary floating-point ones. The operands are evaluated once and every sum is held before the
+first store, so what a resultant takes does not depend on the others.
 
 **THE CARRIER DECIDES ONLY THE FORM.** `CobolFloat.TryExactScaled(v, scale, mode, out landed)` is
 the ONE definition of the exact value at a scale: a finite double is ±man·2^exp exactly, so v·10^scale = ±man·5^scale·2^(exp+scale) — one

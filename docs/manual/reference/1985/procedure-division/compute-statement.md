@@ -60,6 +60,7 @@ results and the scope of END-COMPUTE are described once for all statements ([§1
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-FLOAT-TO-FIXED** (determination): Floating-point value → fixed-point receiver: the conversion manner ([§2023:14.6.8.2 GR1](../../../../standard/2023/clause-14-6/#14-6-8-2-gr1)/GR2/GR4)
 - **D-OPERAND-ORDER** (determination): the operands of an evaluation are evaluated from left to right, each completely, before an operator of it is performed (COBOL-2002, 2014 and 2023)
 - **D-OVL1** (Annex A.2, undefined): operands that overlap: a MOVE (and an arithmetic statement) reads its sender in full, then writes its receiver
 - **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)

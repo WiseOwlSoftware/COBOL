@@ -13,7 +13,7 @@
   expression** (`COMPUTE R = F`, `ADD F GIVING R`: `COMPUTE D = F` and `COMPUTE D = F + 0` both store
   `.1000000000000000055` into PIC V9(19)), a relation operand (§2023:8.8.4.2.4)
   and an intrinsic function's argument. `IF S = L` is true after `MOVE S TO L`. A MOVE is no arithmetic: a FLOAT-SHORT or FLOAT-LONG item moves by D-FLOAT-TO-FIXED,
-  the shortest decimal where the receiver cannot hold the exact value, so `MOVE F TO D` stores `.1000000000000000000`; a FLOAT-BINARY item moves by its exact value, as it enters here. The choice follows the precedence of CLAUDE.md rule 1:
+  the shortest decimal unless the value is a whole number, so `MOVE F TO D` stores `.1000000000000000000`; a FLOAT-BINARY item moves by its exact value, as it enters here. The choice follows the precedence of CLAUDE.md rule 1:
   the standard leaves the mechanism open, GnuCOBOL 3.2.0 has no standard-decimal mode and no precedent to follow
   (measured: it stores a COMP-2 0.1 as 0.099999999999999991673327315311 by `COMPUTE D = F`, `COMPUTE D = F + 0`
   and `MOVE F TO D` alike, and says `F = 0.1` is true), so the choice is the implementor's, made for

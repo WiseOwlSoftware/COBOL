@@ -622,10 +622,10 @@ modular store), `MAX(D9 F1)` corrupted the last digit of a 9(9)V9(9), `MEDIAN(F1
 now:** a mixed selection list evaluates on the SDIDI carrier under NATIVE arithmetic too (`RenderNum` routes it to
 the `RenderDec` bodies `MaxDec` / `MinDec` / `OrdMaxDec` / `OrdMinDec` / `MedianDec`) — a 38-digit fixed argument
 is carried exactly, a float through the §2023:8.8.1.5.1 conversion, the compare is exact, and the result lands ONCE at
-the receiver. An ALL-float list of ONE kind of binary64 keeps the float lane (each argument's content IS its double); a list holding a
-float ITEM beside an engine APPROXIMATION (`MAX (ZF FUNCTION EXP10 (-6))`) rides the exact lane too
-(`IntrinsicCarrierRules.SelectionNeedsExactLane`): which argument is selected is a run-time fact, and the item lands by its
-`FloatKind` (`CobolExact.FromBinary64`: a whole number and every value the receiver has room for exactly) where the approximation lands by its shortest decimal (`CobolExact.FromApproximation`, which
+the receiver. An ALL-float list of ONE kind of binary64 keeps the float lane (each argument's content IS its double); a list holding
+items of several `FloatKind`s (`MAX (L B)` of a FLOAT-LONG and a FLOAT-BINARY-64 item), or a float ITEM beside an engine APPROXIMATION
+(`MAX (ZF FUNCTION EXP10 (-6))`), rides the exact lane too (`IntrinsicCarrierRules.SelectionNeedsExactLane`): which argument is selected is a run-time fact, and the item lands by its
+`FloatKind` (`CobolExact.FromBinary64`: a whole number exactly, any other value of a FLOAT-LONG or FLOAT-SHORT item by its shortest decimal, a FLOAT-BINARY item exactly) where the approximation lands by its shortest decimal (`CobolExact.FromApproximation`, which
 remembers its binary64 so a float receiver lands that double); an all-fixed list
 keeps the exact Int128 selection (`MaxAt` / `MinAt`, D1). The arithmetic statistical family (SUM / MEAN /
 RANGE / MIDRANGE — genuine equivalent arithmetic expressions) keeps the D16 native float lane a float operand

@@ -282,8 +282,8 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr ExactFromBinary64(EmitExpr real, FloatKind kind) => b.Call(RuntimeRefs.CobolExact.FromBinary64, null, real, Kind(kind));
     /// <summary><c>CobolExact.FromStandardFloat</c>.</summary>
     public EmitExpr ExactFromStandardFloat(EmitExpr real) => b.Call(RuntimeRefs.CobolExact.FromStandardFloat, null, real);
-    /// <summary><c>(exact).AsSumOperand(binaryResultants, scale)</c>.</summary>
-    public EmitExpr ExactAsSumOperand(EmitExpr exact, bool binaryResultants, int scale) => b.Call(RuntimeRefs.CobolExact.AsSumOperand, exact, Flag(binaryResultants), I(scale));
+    /// <summary><c>(exact).AsSumOperand(resultants)</c>.</summary>
+    public EmitExpr ExactAsSumOperand(EmitExpr exact, SumResultants resultants) => b.Call(RuntimeRefs.CobolExact.AsSumOperand, exact, b.Constant(RuntimeRefs.Types.SumResultants, (int)resultants));
     /// <summary><c>CobolExact.FromApproximation</c>.</summary>
     public EmitExpr ExactFromApproximation(EmitExpr real) => b.Call(RuntimeRefs.CobolExact.FromApproximation, null, real);
     /// <summary><c>FloatResultant.FromExact</c> / <c>FromExactOrRaise</c>: the final transfer of an exact value into a float receiver.</summary>

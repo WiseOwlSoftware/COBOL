@@ -185,13 +185,16 @@ public readonly struct CobolExact
     public static CobolExact FromStandardFloat(double value) => double.IsFinite(value) ? Expansion(value) : NonFinite(value);
 
     /// <summary>A function's value as an operand of an exact sum. A function has no usage, so §2023:14.9.2.4 GR4 applies to it whatever its
-    /// arguments are: a float item's content (ABS, MAX, MIN, an odd MEDIAN) is the value a resultant of <paramref name="scale"/> fraction digits
-    /// takes from it (<see cref="StoredAt"/>). An engine's approximation is the shortest decimal it already is. Either is the expansion of its binary64
-    /// when the sum goes into binary floating-point resultants alone (<paramref name="binaryResultants"/>): there the binary64 is the value
-    /// the receiver can hold, and its decimal, truncated, sits one binary64 below it.</summary>
+    /// arguments are. A float item's content (ABS, MAX, MIN, an odd MEDIAN) is the value its kind converts to for a fixed-point resultant
+    /// (<see cref="DecimalValue"/>), and the expansion of its binary64 for a floating-point one. An engine's approximation is the shortest decimal it
+    /// already is, and the expansion of its binary64 for a binary floating-point resultant: there the binary64 is the value the receiver can hold,
+    /// and its decimal, truncated, sits one binary64 below it.</summary>
+    /// <param name="resultants">The resultants the sum is formed for.</param>
     [GeneratedCodeCallable]
-    public CobolExact AsSumOperand(bool binaryResultants, int scale) =>
-        binaryResultants && (_isFloatContent || _isApproximation) ? FromStandardFloat(_binary64) : StoredAt(scale);
+    public CobolExact AsSumOperand(SumResultants resultants) =>
+        _isApproximation ? resultants == SumResultants.BinaryFloat ? FromStandardFloat(_binary64) : this
+        : !_isFloatContent ? this
+        : resultants == SumResultants.FixedPoint ? DecimalValue : FromStandardFloat(_binary64);
 
     /// <summary>Is this the NaN or the infinity a floating-point item holds? It has no exact form, and a sum, a transfer or a conversion of it
     /// is the binary64's own.</summary>
@@ -456,13 +459,13 @@ public readonly struct CobolExact
     public static CobolExact SubsidiaryQuotient(CobolExact a, CobolExact b, int scale) =>
         !IsBinary64Operation(a, b) ? TruncatedQuotient(a, b, scale, scale)
             : FromBinary64(CobolFloat.Divide(a, b, SizeChecks.None), FloatKinds.OfOperation(a.Kind, b.Kind)) is var quotient && quotient.IsNonFinite(out _) ? quotient   // no digits to truncate
-            : TruncatedQuotient(quotient.StoredAt(scale), From(1, 0), scale, scale);
+            : TruncatedQuotient(quotient.DecimalValue, From(1, 0), scale, scale);
 
-    /// <summary>A float item's content as the plain exact value a fixed-point receiver of <paramref name="scale"/> fraction digits takes from it
-    /// (<see cref="CobolFloat.IsExactAt"/>); any other value is itself.</summary>
-    private CobolExact StoredAt(int scale) =>
+    /// <summary>A float item's content as the plain exact value a fixed-point receiver takes from it
+    /// (<see cref="CobolFloat.ConvertsExactly"/>); any other value is itself.</summary>
+    private CobolExact DecimalValue =>
         !_isFloatContent || IsNonFinite(out _) ? this
-        : CobolFloat.IsExactAt(_binary64, _kind, scale) ? Expansion(_binary64) : FromDec(CobolFloat.ShortestDecimal(_binary64, _kind));
+        : CobolFloat.ConvertsExactly(_binary64, _kind) ? Expansion(_binary64) : FromDec(CobolFloat.ShortestDecimal(_binary64, _kind));
 
     /// <summary>The quotient truncated toward zero at <paramref name="w"/> fraction digits, carrying <paramref name="precision"/>: exact
     /// on the wide form while the dividend's alignment fits it (<see cref="CobolWide.DivTruncated"/>), else exact on the
@@ -714,7 +717,7 @@ public readonly struct CobolExact
     /// more has the disposition of <see cref="ToUnscaled"/>.</summary>
     [GeneratedCodeCallable]
     public UInt128 ToUnscaledMagnitude(int toScale, CobolRounding mode, bool checkedTransfer) =>
-        IsNonFinite(out _) ? (UInt128)Int128.Abs(ToUnscaled(toScale, mode, checkedTransfer)) : StoredAt(toScale).AsBig().ToUnscaledMagnitude(toScale, mode, checkedTransfer);
+        IsNonFinite(out _) ? (UInt128)Int128.Abs(ToUnscaled(toScale, mode, checkedTransfer)) : DecimalValue.AsBig().ToUnscaledMagnitude(toScale, mode, checkedTransfer);
 
     /// <summary>The unchecked transfer into a native binary container of <paramref name="bits"/> bits (COMP-5, BINARY-CHAR and its family), which keeps the
     /// low-order bits of a value past it (DOC-A.1-70): the value rounded once in the receiver's <paramref name="mode"/>, its magnitude reduced modulo

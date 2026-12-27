@@ -4,7 +4,6 @@ using System.Diagnostics;
 
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
-using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -22,14 +21,14 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     /// conversion), the result landed by <see cref="RenderFloatNative"/> through the one FromDouble at the landing
     /// <see cref="ReceiverContext.FloatLanding"/> chooses (a final transfer into a fixed-point resultant: its scale and
     /// mode; any other shape: the binary64 stays), or converted into an SDIDI under a standard mode.</summary>
-    internal NumX RenderFloat(BoundIntrinsicCall ic, Binary64Body body, bool approximation)
+    internal NumX RenderFloat(BoundIntrinsicCall ic, Binary64Body body, FloatKind kind)
     {
         EmitExpr call = FloatBody(ic, body);
         // SIGN's binary64 twin returns the integer -1, 0 or +1 (§2023:15.81.4); it joins the binary64 lane by C#'s implicit long-to-double widening.
         if (call.Type is PrimitiveType { Kind: Primitive.Int64 }) call = B.Convert(call, NumNodes.Dbl, ConversionKind.NumericWiden);
         // Whether the binary64 is an engine approximation (the floating-math family, or a function of approximations only) is asked once, by the
         // rule the bind-time prediction asks too. A value derived from a float item's content (ABS, MAX, FRACTION-PART, SUM ... of it) is of the
-        // kind its arguments give it (KindOf), and lands as an expression over them does (§2023:15.59.4 RV1 "the content of the argument", §2023:15.4.1).
+        // kind its arguments give it (FunctionCarrierLaw), and lands as an expression over them does (§2023:15.59.4 RV1 "the content of the argument", §2023:15.4.1).
         // The arithmetic mode is tested before the receiver shape. §2023:15.4.1: "When standard-decimal arithmetic or standard-binary
         // arithmetic is in effect, the returned value for numeric and integer functions is contained in a temporary standard data
         // item in the intermediate form defined for the arithmetic mode in effect", unconditional on whether the
@@ -68,21 +67,8 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         // round-trip decimal, a value derived from a float item by §2023:8.8.1.5.1's conversion of the item (CobolDec.FromBinary64).
         EmitExpr result = DomainScreenedResult(ic, call);
         return num.StandardDecimal
-            ? new NumX(num.DecOperandNode(new NumX(result, new Binary64Carrier(approximation ? FloatKind.Approximation : FloatKind.Long))), new SdidiCarrier())
-            : RenderFloatNative(result, new Binary64Carrier(approximation ? FloatKind.Approximation : KindOf(ic)));
-    }
-
-    /// <summary>The kind of a value derived from the content of float items (<see cref="FloatKind"/>): standard when an argument is, as any operation over a standard
-    /// floating-point operand; a FLOAT-SHORT item's content, or that content with another sign, for ABS, MAX, MIN or a MEDIAN that returns one
-    /// argument, of FLOAT-SHORT arguments only; otherwise a value formed in binary64.</summary>
-    private FloatKind KindOf(BoundIntrinsicCall ic)
-    {
-        var function = CarrierProfile.Of(ic);
-        var kinds = Enumerable.Range(0, ic.Args.Count).Select(i => numbers.ArgCarrier(ic, i, lowered: true) is Binary64Carrier real ? real.Kind : FloatKind.Approximation).ToList();
-        if (kinds.Contains(FloatKind.Standard)) return FloatKind.Standard;
-        bool returnsAnArgument = function.Shape is ValueShape.Magnitude or ValueShape.Selection
-            || (function.Selects && !function.MeanOfMiddlePair && !ic.Args.Any(a => a is BoundFieldOperand { Place: TableAllPlace }));
-        return returnsAnArgument && kinds.All(k => k == FloatKind.Short) ? FloatKind.Short : FloatKind.Long;
+            ? new NumX(num.DecOperandNode(new NumX(result, new Binary64Carrier(kind))), new SdidiCarrier())
+            : RenderFloatNative(result, new Binary64Carrier(kind));
     }
 
     /// <summary>The binary64 call this family computes in: the argument run only, with no container or receiver

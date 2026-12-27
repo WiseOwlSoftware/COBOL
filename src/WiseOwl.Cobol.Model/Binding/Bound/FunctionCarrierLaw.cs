@@ -37,10 +37,11 @@ internal enum CarrierColumns
 /// <param name="Facts">The catalog facts of the call.</param>
 /// <param name="ComparesStrings">A selection whose arguments are compared as strings, which has no SDIDI, wide or whole-value body.</param>
 /// <param name="MeanOfMiddlePair">A MEDIAN of an even count (<see cref="IntrinsicCarrierRules.ReturnsMeanOfMiddlePair"/>).</param>
-internal readonly record struct CarrierProfile(IntrinsicCarrierFacts Facts, bool ComparesStrings, bool MeanOfMiddlePair)
+/// <param name="CountIsRunTime">The count of the arguments is a run-time fact (<see cref="IntrinsicCarrierRules.CountIsRunTime"/>).</param>
+internal readonly record struct CarrierProfile(IntrinsicCarrierFacts Facts, bool ComparesStrings, bool MeanOfMiddlePair, bool CountIsRunTime = false)
 {
     public static CarrierProfile Of(BoundIntrinsicCall call) =>
-        new(call.CarrierFacts, call.ComparesStrings, IntrinsicCarrierRules.ReturnsMeanOfMiddlePair(call.CarrierFacts.Id, call.Args));
+        new(call.CarrierFacts, call.ComparesStrings, IntrinsicCarrierRules.ReturnsMeanOfMiddlePair(call.CarrierFacts.Id, call.Args), IntrinsicCarrierRules.CountIsRunTime(call.Args));
 
     public IntrinsicFunction Id => Facts.Id;
 
@@ -77,12 +78,13 @@ internal readonly record struct CarrierProfile(IntrinsicCarrierFacts Facts, bool
 /// value; everywhere, an SDIDI or binary64 one).</param>
 /// <param name="LiftRounds">Converting the argument into the SDIDI under a standard mode rounds it (§2023:8.8.1.5.2 GR1).</param>
 /// <param name="Unsigned">The renderer holds the value on the unsigned 16-byte carrier, for which the Int128 bodies have forms of their own.</param>
+/// <param name="Kind">What a binary64 value is (<see cref="IntakeCarrier.Kind"/>), proved by the bound tree as <paramref name="Lane"/> is.</param>
 internal readonly record struct ArgumentCarrier(NumericLane Lane, NumericLane Held, IntrinsicCarrierRules.AlignedOperand? Stated = null,
-    bool LiftRounds = false, bool Unsigned = false)
+    bool LiftRounds = false, bool Unsigned = false, FloatKind Kind = FloatKind.Approximation)
 {
     /// <summary>The argument as the bound tree describes it.</summary>
     public static ArgumentCarrier Of(IntakeCarrier intake) =>
-        new(intake.Significance ? NumericLane.Scaled : intake.Lane, intake.Lane, intake.Aligned);
+        new(intake.Significance ? NumericLane.Scaled : intake.Lane, intake.Lane, intake.Aligned, Kind: intake.Kind);
 
     /// <summary>What an alignment to the list's common scale on the Int128 carrier reads: nothing of a wide value, which is past it.</summary>
     public IntrinsicCarrierRules.AlignedOperand? Aligned => Held == NumericLane.Wide ? null : Stated;
@@ -123,9 +125,9 @@ internal sealed record OnSdidi(bool Standard) : CarrierChoice;
 /// <summary>The equivalent expression of E, PI, EXP or EXP10 evaluated on the SDIDI under a standard mode.</summary>
 internal sealed record OnStandardExpression : CarrierChoice;
 
-/// <summary>The binary64 body; <paramref name="Approximation"/> tells an engine's approximation from a value derived from a float item's
-/// content (<see cref="IntrinsicCarrierRules.Binary64ResultIsApproximation"/>).</summary>
-internal sealed record OnBinary64(bool Approximation) : CarrierChoice;
+/// <summary>The binary64 body, whose value is of <paramref name="Kind"/>: an engine's approximation, or what a value derived from the float items
+/// among the arguments is (<see cref="IntrinsicCarrierRules.Binary64ResultIsApproximation"/>).</summary>
+internal sealed record OnBinary64(FloatKind Kind) : CarrierChoice;
 
 /// <summary>
 /// <b>Which carrier an intrinsic function's value arrives on, written once</b>, as a pure function of the function, its arguments'
@@ -137,7 +139,7 @@ internal sealed record OnBinary64(bool Approximation) : CarrierChoice;
 /// Two callers ask it. The lane walk (<see cref="NumericLanes.LaneOf(BoundExpr, LaneContext)"/>, through <see cref="FunctionValueLane"/>)
 /// asks with the arguments the bound tree describes and takes the lanes the answer may turn out on (<see cref="Widen"/>);
 /// <c>IntrinsicRenderer.RenderNum</c> asks with the operands it rendered and switches on the answer. Whether a call is a binary64 is decided
-/// from <see cref="ArgumentCarrier.Lane"/>, which both hold, so they agree on it; inside the exact family the renderer knows digit bounds
+/// from <see cref="ArgumentCarrier.Lane"/> and <see cref="ArgumentCarrier.Kind"/>, which both hold, so they agree on it; inside the exact family the renderer knows digit bounds
 /// the bound tree does not, and its answer lies in the widened one. <c>FunctionCarrierLawTests</c> proves both over every function and every
 /// combination of argument carriers.
 /// </remarks>
@@ -164,7 +166,7 @@ internal static class FunctionCarrierLaw
         // expression written out is.
         if (function.Has(CarrierColumns.StandardExpression)) return new OnStandardExpression();
         // A function with no SDIDI body: its binary64 approximation converted into the intermediate, or an exact value that needs none.
-        if (!function.Has(CarrierColumns.StandardSdidi)) return function.IsOfTheBinary64Family ? new OnBinary64(Approximation: true) : new OnScaled();
+        if (!function.Has(CarrierColumns.StandardSdidi)) return function.IsOfTheBinary64Family ? new OnBinary64(FloatKind.Approximation) : new OnScaled();
         // Under ARITHMETIC IS STANDARD every SDIDI body is the value: the standard intermediate data item cuts each operation to 32 digits
         // (§2002:8.8.1.3.2), which the exact family does not. Under STANDARD-DECIMAL these are the functions that align their arguments,
         // those whose value a rule fixes, and MEAN's quotient.
@@ -184,7 +186,7 @@ internal static class FunctionCarrierLaw
         bool checksIntermediateRange)
     {
         if (IsBinary64(function, arguments))
-            return new OnBinary64(IntrinsicCarrierRules.Binary64ResultIsApproximation(function.IsOfTheBinary64Family, arguments.Any(a => a.Lane == NumericLane.Binary64)));
+            return new OnBinary64(KindOf(function, arguments));
         bool sdidiBody = function.Has(CarrierColumns.NativeSdidi);
 
         // An exact argument past the Int128 carrier stays exact, on the wide form or the run-time-scaled one: its SDIDI image has 34 digits.
@@ -229,7 +231,7 @@ internal static class FunctionCarrierLaw
     /// <summary>Is the call a BINARY64 under native arithmetic? The §2023:15.4.1 floating-math family is, and so is a function with
     /// a binary64 body when an argument is a binary64 (its equivalent expression is then a binary64 evaluation), unless an argument proven
     /// to be on the SDIDI takes the function's SDIDI body, the value outgrows its argument, or a selection must deliver arguments of several
-    /// kinds. Read from <see cref="ArgumentCarrier.Lane"/> alone.</summary>
+    /// kinds. Read from <see cref="ArgumentCarrier.Lane"/> and <see cref="ArgumentCarrier.Kind"/> alone.</summary>
     private static bool IsBinary64(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments)
     {
         bool sdidiBody = function.Has(CarrierColumns.NativeSdidi);
@@ -239,9 +241,33 @@ internal static class FunctionCarrierLaw
         return function.IsOfTheBinary64Family || (function.Has(CarrierColumns.Binary64) && arguments.Any(a => NumericLanes.IsBinary64(a.Lane)));
     }
 
-    private static bool SelectionNeedsExactLane(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments) =>
-        IntrinsicCarrierRules.SelectionNeedsExactLane(arguments.Any(a => NumericLanes.IsBinary64(a.Lane)), arguments.All(a => NumericLanes.IsBinary64(a.Lane)),
-            arguments.Any(a => a.Lane == NumericLane.Binary64), arguments.Any(a => a.Lane == NumericLane.Approximation), function.MeanOfMiddlePair);
+    /// <summary>The kind of a value the binary64 body forms from <paramref name="arguments"/>: an approximation of the floating-math family or of
+    /// approximations alone; standard when an argument is, as any operation over a standard floating-point operand; a FLOAT-SHORT item's content, or that
+    /// content with another sign, for ABS or a selection of FLOAT-SHORT arguments only; otherwise a value formed in binary64.</summary>
+    private static FloatKind KindOf(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments)
+    {
+        if (IntrinsicCarrierRules.Binary64ResultIsApproximation(function.IsOfTheBinary64Family, arguments.Any(a => a.Lane == NumericLane.Binary64))) return FloatKind.Approximation;
+        if (arguments.Any(a => a.Kind == FloatKind.Standard)) return FloatKind.Standard;
+        bool returnsAnArgument = function.Shape is ValueShape.Magnitude || (function.Selects && !function.MeanOfMiddlePair);
+        return returnsAnArgument && arguments.All(a => a.Kind == FloatKind.Short) ? FloatKind.Short : FloatKind.Long;
+    }
+
+    /// <summary>The kind an exact value formed from <paramref name="arguments"/>, or selected among them, has in an operation
+    /// (<see cref="FloatKinds.OfExact"/>).</summary>
+    internal static FloatKind ExactKindOf(IReadOnlyList<ArgumentCarrier> arguments) =>
+        arguments.Any(a => a.Kind == FloatKind.Standard) ? FloatKind.Standard : FloatKind.Approximation;
+
+    private static bool SelectionNeedsExactLane(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments)
+    {
+        bool allBinary64 = arguments.All(a => NumericLanes.IsBinary64(a.Lane));
+        // An ordinal is no argument's content, and a mean of the middle pair is a new value of one kind. Whether a MEDIAN of a run-time count is a
+        // selection or that mean is itself a run-time fact, and a FLOAT-SHORT item's content is of another kind than the mean.
+        bool severalKinds = allBinary64 && function.Shape is not ValueShape.Ordinal && !function.MeanOfMiddlePair
+            && (arguments.Select(a => a.Kind).Distinct().Skip(1).Any()
+                || (function.CountIsRunTime && function.Shape is ValueShape.Middle && arguments.Any(a => a.Kind == FloatKind.Short)));
+        return IntrinsicCarrierRules.SelectionNeedsExactLane(arguments.Any(a => NumericLanes.IsBinary64(a.Lane)), allBinary64,
+            arguments.Any(a => a.Lane == NumericLane.Binary64), arguments.Any(a => a.Lane == NumericLane.Approximation), severalKinds, function.MeanOfMiddlePair);
+    }
 
     private static bool AlignmentMayLeaveCarrier(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments) =>
         IntrinsicCarrierRules.AlignmentMayLeaveCarrier(function.Shape, [.. arguments.Select(a => a.Aligned)]);
@@ -267,7 +293,7 @@ internal static class FunctionCarrierLaw
 #pragma warning disable CS8524 // every member of SdidiResult is named
         return choice switch
         {
-            OnBinary64 { Approximation: true } => NumericLane.Approximation,
+            OnBinary64 { Kind: FloatKind.Approximation } => NumericLane.Approximation,
             OnBinary64 => NumericLane.Binary64,
             OnScaled => NumericLane.Scaled,
             // MEAN divides the exact wide sum once, on the SDIDI.

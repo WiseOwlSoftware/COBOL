@@ -46,37 +46,79 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     /// <summary>The in-place sum (ADD TO, SUBTRACT FROM): each receiver ← receiver <paramref name="op"/> Σoperands, with every digit of both
     /// (<see cref="NumericRenderer.Sum"/>, <see cref="NumericRenderer.SumInto(Place, string, NumX, in ReceiverContext)"/>).</summary>
     public ImmutableArray<EmitStmt> EmitSumInPlace(IReadOnlyList<Receiver> targets, string op, IReadOnlyList<BoundExpr> operands, SizeErrorPhrase? sizeErr) =>
-        EmitInPlace(targets, op, rcv => num.Sum(operands, rcv, BinaryResultants(targets)), sizeErr);
+        EmitInPlace(targets, op, (ise, run) => InitialSum(targets, operands, NumericRenderer.Total, _ => ReceiverContext.None with { Checks = scope.TakenBy(ise) }, run), sizeErr);
 
     /// <summary>MULTIPLY BY without GIVING: each receiver ← receiver × <paramref name="operand"/>.
     /// Kept exact: a FUNCTION operand of an exact wide value (`MULTIPLY FUNCTION ABS (A * A * A) BY R`) reaches the
     /// receiver's Combine as itself, which settles it once at the final transfer, as MULTIPLY ... GIVING and COMPUTE do.</summary>
     public ImmutableArray<EmitStmt> EmitMultiplyInPlace(IReadOnlyList<Receiver> targets, BoundExpr operand, SizeErrorPhrase? sizeErr) =>
-        EmitInPlace(targets, "*", rcv => num.Render(operand, rcv, keepWide: true), sizeErr);
-
-    /// <summary>Whether every resultant is a binary floating-point item (<c>NumericRenderer.SumOperand</c>).</summary>
-    private static bool BinaryResultants(IReadOnlyList<Receiver> targets) => targets.All(t => t.Place.Item.Pic is { IsFloat: true });
-
-    /// <summary>In-place arithmetic: each receiver ← receiver op <paramref name="initial"/>, rounded by the receiver's ROUNDED mode
-    /// (ISO §2023:14.7.4), under the statement's ON SIZE ERROR phrase if any.</summary>
-    private ImmutableArray<EmitStmt> EmitInPlace(IReadOnlyList<Receiver> targets, string op, Func<ReceiverContext, NumX> initial, SizeErrorPhrase? sizeErr)
-        => scope.EmitArith(sizeErr, ise =>
+        EmitInPlace(targets, "*", (ise, run) =>
         {
-            var run = ImmutableArray.CreateBuilder<EmitStmt>();
+            NumX value = num.Render(operand, ReceiverContext.None with { Checks = scope.TakenBy(ise) }, keepWide: true);
+            if (MaterializesInitialEvaluation(targets)) run.Add(Snapshot(value, out value));
+            return _ => value;
+        }, sizeErr);
+
+    /// <summary>The initial evaluation of an ADD or SUBTRACT statement: <paramref name="form"/> of <paramref name="operands"/>, formed for the family of the resultants
+    /// (<see cref="SumResultants"/>) and, for a floating-point one, by whether its usage is a standard one (<see cref="NumericLanes.Sum"/>). The answer
+    /// gives each resultant its value. The operands are evaluated once. Where the resultants are of several families the sum is formed for each of them, before the first resultant is
+    /// stored (§2023:14.7.7 GR4), so what one resultant takes does not depend on the others.</summary>
+    /// <param name="contextOf">The context the sum is formed in for a set of resultants.</param>
+    /// <param name="run">Takes the steps that evaluate the operands and hold the values.</param>
+    private Func<Receiver, NumX> InitialSum(IReadOnlyList<Receiver> targets, IReadOnlyList<BoundExpr> operands, NumericRenderer.SumForm form,
+        Func<IReadOnlyList<Receiver>, ReceiverContext> contextOf, ImmutableArray<EmitStmt>.Builder run)
+    {
+        var families = targets.GroupBy(FamilyOf).Select(g => (Family: g.Key, Targets: g.ToList())).ToList();
+        if (families.Count == 1)
+        {
+            NumX value = num.Sum(operands, form, contextOf(targets), families[0].Family.Resultants);
             // The operand sum is the one initial evaluation (ISO §2023:14.7.7 GR4 + NOTE 3): with several receivers it
             // must be materialized, or a receiver that aliases an operand (ADD A TO B A C) would poison the
             // receivers stored after it when the inlined expression re-reads the field, and with one receiver that
             // identifies at run time it is materialized too, so the operands are evaluated before the receiver is
-            // read or identified (MaterializesInitialEvaluation). The evaluation itself is
-            // independent of the receivers (GR4: the initial evaluation precedes any receiver's involvement): None.
-            NumX value = initial(ReceiverContext.None with { Checks = scope.TakenBy(ise) });
+            // read or identified (MaterializesInitialEvaluation).
             if (MaterializesInitialEvaluation(targets)) run.Add(Snapshot(value, out value));
+            return _ => value;
+        }
+        var reads = num.SumOperands(operands, contextOf(targets), out var steps);
+        run.AddRange(steps);
+        for (int i = 0; i < reads.Length; i++)
+        {
+            run.Add(Snapshot(reads[i].Value, out var held));
+            reads[i] = reads[i] with { Value = held };
+        }
+        var sums = new Dictionary<(SumResultants, bool), NumX>();
+        foreach (var (family, members) in families)
+        {
+            run.Add(Snapshot(form(num, reads, contextOf(members), family.Resultants), out var sum));
+            sums.Add(family, sum);
+        }
+        return r => sums[FamilyOf(r)];
+    }
+
+    /// <summary>The family of a resultant of a sum, and whether its usage is a standard floating-point one.</summary>
+    private static (SumResultants Resultants, bool StandardFloat) FamilyOf(Receiver r) => r.Place.Item.Pic switch
+    {
+        { IsFloat: true } pic => (SumResultants.BinaryFloat, pic.FloatContentKind == FloatKind.Standard),
+        { IsFloatEdited: true } => (SumResultants.FloatEdited, false),
+        _ => (SumResultants.FixedPoint, false),
+    };
+
+    /// <summary>In-place arithmetic: each receiver ← receiver op the value <paramref name="initial"/> gives it, rounded by the receiver's ROUNDED mode
+    /// (ISO §2023:14.7.4), under the statement's ON SIZE ERROR phrase if any. The initial evaluation itself is
+    /// independent of the receivers (§2023:14.7.7 GR4: it precedes any receiver's involvement): <see cref="ReceiverContext.None"/>.</summary>
+    private ImmutableArray<EmitStmt> EmitInPlace(IReadOnlyList<Receiver> targets, string op,
+        Func<bool, ImmutableArray<EmitStmt>.Builder, Func<Receiver, NumX>> initial, SizeErrorPhrase? sizeErr)
+        => scope.EmitArith(sizeErr, ise =>
+        {
+            var run = ImmutableArray.CreateBuilder<EmitStmt>();
+            var valueFor = initial(ise, run);
             // Each receiver's FieldNum read is also a sending reference (A = A + value; §2023:14.6.13.2 NOTE 2), so a
             // non-finite float receiver is caught by its CobolFloat.Sending wrap. With several float receivers under
             // EC-DATA-NOT-FINITE checking a later receiver's non-finite read raises after earlier receivers already stored,
             // which is observable only under USE-F3 + RESUME NEXT STATEMENT, where a fatal-EC-interrupted statement leaves
             // undefined results anyway (§2023:14.6.13.1.3).
-            foreach (var r in targets) run.AddRange(StoreInPlaceCore(r, op, value, ise));
+            foreach (var r in targets) run.AddRange(StoreInPlaceCore(r, op, valueFor(r), ise));
             return run.ToImmutable();
         });
 
@@ -99,26 +141,21 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
                 ? num.Combine(num.FieldNum(at), op, value, RcvFor(r, inSizeError), outermost: true)
                 : num.SumInto(at, op, value, RcvFor(r, inSizeError)), r.Rounding));
 
-    /// <summary>ADD and SUBTRACT GIVING: the sum <paramref name="value"/> gives for the receiver set (and whether that set is binary
-    /// floating-point alone, <see cref="BinaryResultants"/>) is computed once and stored into each receiver, rounded by that
-    /// receiver's own ROUNDED mode (ISO §2023:14.7.5 rule 4, one value, stored left-to-right into each resultant).</summary>
-    public ImmutableArray<EmitStmt> EmitGiving(IReadOnlyList<Receiver> targets, Func<ReceiverContext, bool, NumX> value, SizeErrorPhrase? sizeErr)
+    /// <summary>ADD and SUBTRACT GIVING: <paramref name="form"/> of <paramref name="operands"/> is computed once for the receiver set (<see cref="InitialSum"/>) and stored
+    /// into each receiver, rounded by that receiver's own ROUNDED mode (ISO §2023:14.7.5 rule 4, one value, stored left-to-right into each resultant).</summary>
+    public ImmutableArray<EmitStmt> EmitSumGiving(IReadOnlyList<Receiver> targets, IReadOnlyList<BoundExpr> operands, NumericRenderer.SumForm form, SizeErrorPhrase? sizeErr)
         => scope.EmitArith(sizeErr, ise =>
         {
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
             // The RHS is computed for the whole receiver set (the widest receiver scale, Real only when every
             // receiver is float), the §2023:14.7.7 GR4 one-initial-evaluation shape. The float-quantization headroom is the
             // most CONSTRAINING receiver's (the widest integer part) since one rendered value has to land in all of them.
-            var rcv = SetRcv(targets, ise);
-            NumX v = value(rcv, BinaryResultants(targets));
-            // One initial evaluation (§2023:14.7.7 GR4 + NOTE 3): materialized with several receivers so a receiver
-            // aliasing a sender cannot change the value the remaining receivers store.
-            if (MaterializesInitialEvaluation(targets)) run.Add(Snapshot(v, out v));
+            var valueFor = InitialSum(targets, operands, form, set => SetRcv(set, ise), run);
             // Each store is that receiver's final transfer, settled for it as COMPUTE's several-receiver form settles: under
             // standard arithmetic a standard intermediate data item "being moved to a resultant-identifier for which the ROUNDED
             // phrase has not been specified" is rounded to 31 digits first (§2002:8.8.1.3.1.3 situation 3).
             foreach (var r in targets)
-                run.AddRange(scope.GuardedStore(ise, r.Place, r.Rounding, at => store.StoreNodes(at, num.Settle(v, RcvFor(r, ise), outermost: true), r.Rounding)));
+                run.AddRange(scope.GuardedStore(ise, r.Place, r.Rounding, at => store.StoreNodes(at, num.Settle(valueFor(r), RcvFor(r, ise), outermost: true), r.Rounding)));
             return run.ToImmutable();
         });
 

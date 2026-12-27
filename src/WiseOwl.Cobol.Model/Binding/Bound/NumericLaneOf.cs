@@ -3,6 +3,7 @@
 using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
@@ -51,9 +52,12 @@ internal readonly record struct LaneContext(ArithmeticMode Arithmetic, bool Floa
 /// (<see cref="NumericLanes.QuotientIsFinal"/>): an approximation, never the exact value a floating-point literal or NUMVAL's parse is.</para>
 /// <para><c>Approximation</c>: an SDIDI value that is an approximation of an exact value, the one fact the delivery to a floating-point
 /// receiver asks: one with <c>Significance</c>, an SDIDI quotient whose divisor may not terminate (<c>NUMVAL (X) / 3</c>), and every
-/// operation and function value into which one went.</para></summary>
+/// operation and function value into which one went.</para>
+/// <para><c>Kind</c>: what a value on <see cref="NumericLane.Binary64"/> is (<see cref="FloatKind"/>), as its rendered carrier states it. An
+/// exact value that may be the content of a standard floating-point item, or was formed from one, is <see cref="FloatKind.Standard"/>; every other
+/// value is <see cref="FloatKind.Approximation"/>, the neutral kind of an operation.</para></summary>
 internal readonly record struct IntakeCarrier(NumericLane Lane, bool Integral = false, IntrinsicCarrierRules.AlignedOperand? Aligned = null,
-    bool Significance = false, bool Approximation = false)
+    bool Significance = false, bool Approximation = false, FloatKind Kind = FloatKind.Approximation)
 {
     /// <summary>A value on the Int128 lane, an integer by value or not, with the digit bound the renderer states for it, if any.</summary>
     public static IntakeCarrier Exact(bool integral, IntrinsicCarrierRules.AlignedOperand? aligned = null) =>
@@ -111,7 +115,7 @@ internal static partial class NumericLanes
     private sealed class LaneWalk(LaneContext ctx) : IBoundExprVisitor<NodeLane>, IBoundOperandVisitor<NodeLane>
     {
         // ── Expressions ─────────────────────────────────────────────────────────────────────────────────────
-        public NodeLane Visit(BoundNumLiteral n) => LiteralLane(n.Text, n.Carrier is not null, n.FunctionValue, ctx);
+        public NodeLane Visit(BoundNumLiteral n) => LiteralLane(n.Text, n.Carrier, n.FunctionValue, ctx);
         public NodeLane Visit(BoundNumRef n) => PlaceLane(n.Place, tableAllOperand: false, ctx);
         public NodeLane Visit(BoundIndexRef n) => Counter;
         public NodeLane Visit(BoundLinageCounterRef n) => Counter;
@@ -128,7 +132,7 @@ internal static partial class NumericLanes
         public NodeLane Visit(BoundHeldValue n) => HeldLane(n, ctx);
 
         // ── Operands (an intrinsic function's arguments) ────────────────────────────────────────────────────
-        public NodeLane Visit(BoundNumericLiteral n) => LiteralLane(n.Text, n.Carrier is not null, n.FunctionValue, ctx);
+        public NodeLane Visit(BoundNumericLiteral n) => LiteralLane(n.Text, n.Carrier, n.FunctionValue, ctx);
         public NodeLane Visit(BoundFieldOperand n) => PlaceLane(n.Place, tableAllOperand: n.Place is TableAllPlace, ctx);
         public NodeLane Visit(BoundComputedOperand n) => LaneOf(n.Expr, ctx);
         public NodeLane Visit(BoundFigurative n) => Whole;
@@ -168,12 +172,12 @@ internal static partial class NumericLanes
     /// exponent places it past the Int128 lane (<see cref="LiteralLeavesScaledLane"/>) is the run-time-scaled exact value, or the SDIDI its
     /// operation converts it into under a decimal engine; the intake lowers it to the SDIDI. The intake reads the literal as written, whatever
     /// the receiver, and never as an approximation.</summary>
-    private static NodeLane LiteralLane(string text, bool floatCarrier, bool functionValue, LaneContext ctx)
+    private static NodeLane LiteralLane(string text, BinaryFloatCarrier? floatCarrier, bool functionValue, LaneContext ctx)
     {
-        if (floatCarrier)
+        if (floatCarrier is { } format)
         {
             var held = functionValue && ctx.DecimalEngine && ctx.Arithmetic is not ArithmeticMode.Standard ? NumericLane.Sdidi : NumericLane.Binary64;
-            return NodeLane.Of(held) with { Intake = new IntakeCarrier(held) };
+            return NodeLane.Of(held) with { Intake = new IntakeCarrier(held, Kind: format == BinaryFloatCarrier.Binary32 ? FloatKind.Short : FloatKind.Long) };
         }
         bool integral = NumericLiteral.TryGetIntegerValue(text, out _);
         if (!NumericLiteral.TryUnscaledParts(text, out string digits, out int scale))
@@ -217,7 +221,7 @@ internal static partial class NumericLanes
     private static IntakeCarrier ItemIntake(DataItem item, bool tableAllOperand)
     {
         if (item.Pic is not { } pic) return IntakeCarrier.Exact(true);
-        if (pic.IsFloat) return new IntakeCarrier(NumericLane.Binary64);
+        if (pic.IsFloat) return new IntakeCarrier(NumericLane.Binary64, Kind: pic.FloatContentKind);
         if (!item.StoreAsImage && pic is { Category: PicCategory.NumericEdited, IsFloatEdited: true }) return new IntakeCarrier(NumericLane.Sdidi);
         IntrinsicCarrierRules.AlignedOperand? bound = !item.StoreAsImage && pic.Category is PicCategory.Numeric
             ? new IntrinsicCarrierRules.AlignedOperand(pic.UnscaledDigitBound, pic.Scale, tableAllOperand)
@@ -251,10 +255,11 @@ internal static partial class NumericLanes
     /// result carries the marks of its operands (<see cref="Marked"/>).</summary>
     private static IntakeCarrier BinaryIntake(IntakeCarrier left, char op, IntakeCarrier right, BoundExpr divisor, bool finalQuotient)
     {
+        var kind = FloatKinds.OfOperation(left.Kind, right.Kind);
         var combined = Combine(left.Lane, right.Lane, floatReceiver: false, decimalEngine: false) switch
         {
-            NumericLane.Sdidi => new IntakeCarrier(NumericLane.Sdidi, Integral: left.Integral && right.Integral && op != '/'),
-            NumericLane.Binary64 or NumericLane.Approximation => new IntakeCarrier(NumericLane.Binary64),
+            NumericLane.Sdidi => new IntakeCarrier(NumericLane.Sdidi, Integral: left.Integral && right.Integral && op != '/', Kind: FloatKinds.OfExact(kind)),
+            NumericLane.Binary64 or NumericLane.Approximation => new IntakeCarrier(NumericLane.Binary64, Kind: FloatKinds.OfOperation(FloatKind.Long, kind)),
             _ => IntakeCarrier.Exact(left.Integral && right.Integral && op != '/'),
         };
         if (op == '/' && combined.Lane == NumericLane.Scaled && finalQuotient)
@@ -335,8 +340,8 @@ internal static partial class NumericLanes
         // An exact exponent known to be an integer (FUNCTION FACTORIAL (N)) is the exact power whatever carries it (CobolExact.PowReal).
         var power = Power(b.Lane, e is { Lane: NumericLane.Sdidi, Integral: true } ? NumericLane.Scaled : e.Lane, e.Integral, decimalEngine: false) switch
         {
-            NumericLane.Exact => new IntakeCarrier(NumericLane.Sdidi),
-            var lane => new IntakeCarrier(lane),
+            NumericLane.Exact => new IntakeCarrier(NumericLane.Sdidi, Kind: FloatKinds.OfExact(b.Kind)),
+            var lane => new IntakeCarrier(lane, Kind: FloatKinds.OfOperation(b.Kind, e.Kind)),
         };
         return PowerLanes(pw, ctx) with { Intake = Marked(power, b, e) };
     }

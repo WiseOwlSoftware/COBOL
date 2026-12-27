@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Runtime;
 public enum FloatKind
 {
     /// <summary>The content of a FLOAT-LONG or FLOAT-EXTENDED item (COMP-2), or the value of a native expression evaluated in binary64. The
-    /// implementor defines its conversion (§2023:14.6.8.2 GR2): the exact value where the receiver has a position for every fraction digit of it, which a
-    /// whole number always finds, and else its shortest decimal, the decimal of fewest digits that reads back as the value.</summary>
+    /// implementor defines its conversion (§2023:14.6.8.2 GR2): a whole number is its exact value, and any other value is its shortest decimal, the decimal
+    /// of fewest digits that reads back as the value.</summary>
     Long = 0,
     /// <summary>The content of a FLOAT-SHORT item (COMP-1), held widened, whose sign alone an operation has changed: the rule of <see cref="Long"/> with
     /// the shortest decimal of the binary32 value.</summary>
@@ -32,4 +32,21 @@ public static class FloatKinds
         a == FloatKind.Standard || b == FloatKind.Standard ? FloatKind.Standard
         : a == FloatKind.Approximation && b == FloatKind.Approximation ? FloatKind.Approximation
         : FloatKind.Long;
+
+    /// <summary>The kind an exact value has in a binary64 operation when an operation over operands of <paramref name="kind"/> formed it, or a selection
+    /// among them returned it: standard when a standard floating-point item was among them, else none of its own.</summary>
+    public static FloatKind OfExact(FloatKind kind) => kind == FloatKind.Standard ? kind : FloatKind.Approximation;
+}
+
+/// <summary>The receiver family an ADD or SUBTRACT forms its sum for. An operand of the sum that is a function of floating-point values enters it as the
+/// value that family takes from it (<see cref="CobolExact.AsSumOperand"/>).</summary>
+[GeneratedCodeCallable]
+public enum SumResultants
+{
+    /// <summary>Fixed-point and fixed-point numeric-edited items.</summary>
+    FixedPoint = 0,
+    /// <summary>Floating-point numeric-edited items, which take the algebraic value (§2023:14.6.8.4 GR1).</summary>
+    FloatEdited = 1,
+    /// <summary>Binary floating-point items.</summary>
+    BinaryFloat = 2,
 }

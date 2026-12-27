@@ -482,11 +482,11 @@ public sealed class CarrierLandingFormTests
         return bits < 0 ? -q : q;                                   // magnitude-then-sign: truncation is toward zero
     }
 
-    /// <summary>The rule of a FLOAT-LONG or FLOAT-SHORT value (docs/conformance D-FLOAT-TO-FIXED) against an independent statement of it: the exact value where
-    /// it has no more fraction digits than the scale, and otherwise the shortest decimal of the format, each cut by the mode. A FLOAT-BINARY value is the exact one
+    /// <summary>The rule of a FLOAT-LONG or FLOAT-SHORT value (docs/conformance D-FLOAT-TO-FIXED) against an independent statement of it: the exact value of
+    /// a whole number, and the shortest decimal of the format for any other value, each cut by the mode, whatever the scale. A FLOAT-BINARY value is the exact one
     /// at every scale. The values are random significands at random exponents (a fixed seed), every power of two from 2^-70 to 2^90 and its neighbors.</summary>
     [Fact]
-    public void AFloatItemLands_ExactlyWhereTheScaleHoldsIt_ElseByItsShortestDecimal()
+    public void AFloatItemLands_ExactlyWhenItIsWhole_ElseByItsShortestDecimal()
     {
         var random = new Random(20261226);
         var values = new List<double>();
@@ -502,7 +502,7 @@ public sealed class CarrierLandingFormTests
                 int scale = random.Next(-3, 19);
                 CobolRounding mode = modes[random.Next(modes.Length)];
                 var (sig, places) = ExactDecimal(v);
-                if (kind != FloatKind.Standard && places > Math.Max(scale, 0)) { (sig, places) = ShortestDecimalOf(v, kind == FloatKind.Short); shortest++; }
+                if (kind != FloatKind.Standard && places > 0) { (sig, places) = ShortestDecimalOf(v, kind == FloatKind.Short); shortest++; }
                 else exact++;
                 BigInteger want = places <= scale ? sig * BigInteger.Pow(10, scale - places) : RoundOracle(sig, BigInteger.Pow(10, places - scale), mode);
                 string why = $"{v:R} {kind} at scale {scale}, {mode}";
