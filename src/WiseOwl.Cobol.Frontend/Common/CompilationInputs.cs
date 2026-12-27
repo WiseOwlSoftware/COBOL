@@ -63,6 +63,25 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// <summary>Record that the compilation consulted the external repository (<see cref="ReadsRepository"/>).</summary>
     public void RecordRepositoryRead() => ReadsRepository = true;
 
+    private readonly Dictionary<string, IReadOnlyList<string>> _repositoryDirectories = new(StringComparer.Ordinal);
+    private readonly List<string> _repositoryAssemblies = [];
+
+    /// <summary>Every directory of the external repository the compilation looked in, with the assemblies in it then, all by full path. Any of them, and one
+    /// that comes to be there, can change what the compilation finds.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> RepositoryDirectories => _repositoryDirectories;
+
+    /// <summary>Every assembly of the external repository the compilation named by its file, by full path.</summary>
+    public IReadOnlyList<string> RepositoryAssemblies => _repositoryAssemblies;
+
+    /// <inheritdoc/>
+    public void RecordRepositoryPlace(string path, bool isDirectory)
+    {
+        path = Path.GetFullPath(path);
+        if (!isDirectory) _repositoryAssemblies.Add(path);
+        else if (!_repositoryDirectories.ContainsKey(path))
+            _repositoryDirectories.Add(path, Directory.Exists(path) ? [.. Directory.GetFiles(path, "*.dll").Order(StringComparer.Ordinal)] : []);
+    }
+
     /// <summary>Whether <see cref="ReadSourceText"/> records the SHA-256 digest of every file it reads
     /// (<see cref="FileDigests"/>): set by a compilation that writes a listing, which names each file it lists by its digest;
     /// no other compilation pays for the hash.</summary>

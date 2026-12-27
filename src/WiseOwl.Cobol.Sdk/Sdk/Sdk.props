@@ -2,12 +2,11 @@
 
   <!--
     The first import of a .cobproj. A COBOL project is a .NET project whose language is COBOL: everything but the compilation is
-    Microsoft.NET.Sdk's, which this file and Sdk.targets import. LanguageTargets is that SDK's own way in for a language it does not know.
+    Microsoft.NET.Sdk's, which this file and Sdk.targets import.
   -->
   <Import Project="$(MSBuildThisFileDirectory)../targets/WiseOwl.COBOL.Version.props" />
   <PropertyGroup>
     <UsingWiseOwlCobolSdk>true</UsingWiseOwlCobolSdk>
-    <LanguageTargets>$(MSBuildThisFileDirectory)../targets/WiseOwl.COBOL.targets</LanguageTargets>
     <Language>COBOL</Language>
     <DefaultLanguageSourceExtension>.cob</DefaultLanguageSourceExtension>
     <!-- The kind of project `dotnet sln add` writes into a solution: one of Visual Studio's common project system, of no language it knows. -->

@@ -15,10 +15,10 @@ public sealed class MsBuildSdkTests
 {
     /// <summary>What a change of the compiler, the targets or the tasks can break in a build. The proofs left to the release (packing, templates,
     /// published folders of referencing projects) are of what the .NET SDK does with the files this one makes.</summary>
-    private static readonly string[] Proofs = ["one-program", "several-sources", "options", "statement", "references", "errors-and-warnings", "up-to-date", "design-time"];
+    private static readonly string[] Proofs = ["one-program", "several-sources", "options", "statement", "references", "errors-and-warnings", "up-to-date", "repository", "listing", "single-file", "design-time"];
 
     /// <summary>The dotnet commands the proofs start, at most, and how many run side by side.</summary>
-    private const int Commands = 80, Parallel = 4;
+    private const int Commands = 110, Parallel = 4;
 
     [Fact]
     public void CobolProjects_BuildAsTheManualSays()
@@ -50,7 +50,7 @@ public sealed class MsBuildSdkTests
     [Fact]
     public void EveryOption_HasItsProperty()
     {
-        string[] ownBusiness = ["--output", "--main", "--library", "--run", "--nist", "--reference", "--build-report", "--assembly-attribute", "--resource", "--warning-as-error", "--warning-not-as-error", "--help", "--version"];
+        string[] ownBusiness = ["--output", "--main", "--library", "--run", "--nist", "--reference", "--build-report", "--assembly-attribute", "--resource", "--key-file", "--public-sign", "--delay-sign", "--warning-as-error", "--warning-not-as-error", "--help", "--version"];
         var targets = XDocument.Load(TestRepo.Src("WiseOwl.Cobol.Sdk", "targets", "WiseOwl.COBOL.targets"));
         var given = targets.Descendants("_CobolOption").Select(o => (Option: o.Attribute("Include")!.Value, Property: o.Attribute("Value")!.Value))
             .Where(o => o.Property.StartsWith("$(Cobol", StringComparison.Ordinal)).ToList();

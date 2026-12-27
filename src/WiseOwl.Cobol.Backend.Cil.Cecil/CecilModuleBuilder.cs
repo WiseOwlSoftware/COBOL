@@ -49,6 +49,7 @@ internal sealed class CecilModuleBuilder
             Attributes = 0,
             Culture = "",
         };
+        if (source.StrongName is { } strong) name.PublicKey = [.. strong.PublicKey];   // for which the writer leaves the signature its room
         AssemblyDefinition assembly = AssemblyDefinition.CreateAssembly(name, source.ModuleName, new ModuleParameters
         {
             Kind = source.Kind == IlModuleKind.ConsoleApplication ? ModuleKind.Console : ModuleKind.Dll,

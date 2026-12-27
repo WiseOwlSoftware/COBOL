@@ -99,6 +99,8 @@ public static class CompilerDriver
     /// <see cref="AssemblyAttributeOption"/> spells it; null for nothing. The assembly of an expansion states nothing, since it is the same
     /// whichever compilation writes it.</param>
     /// <param name="Resources">The files the assembly carries (<c>--resource [NAME=]FILE</c>), as <see cref="ResourceOption"/> spells them; null for none.</param>
+    /// <param name="KeyFile">The file of the key the assembly's strong name has (<c>--key-file</c>); null for no strong name.</param>
+    /// <param name="Signing">How the assembly is signed with it.</param>
     public sealed record Options(
         string SourcePath,
         Editions.EditionInfo Edition,
@@ -124,7 +126,9 @@ public static class CompilerDriver
         IReadOnlyList<string>? WarningsAsErrors = null,
         IReadOnlyList<string>? WarningsNotAsErrors = null,
         IReadOnlyList<string>? AssemblyAttributes = null,
-        IReadOnlyList<string>? Resources = null)
+        IReadOnlyList<string>? Resources = null,
+        string? KeyFile = null,
+        StrongNameSigning Signing = StrongNameSigning.Full)
     {
         /// <summary>The edition, refused at the composition root when it names none: a
         /// <c>default(EditionInfo)</c> handed to the constructor or to a <c>with</c> expression throws here, before any
@@ -239,6 +243,10 @@ public static class CompilerDriver
         /// warning here on every outcome, success included, and the CLI prints it always. Required: every return of the driver states it.</summary>
         public required IReadOnlyList<Diagnostic> Diagnostics { get; init; }
 
+        /// <summary>This result with each warning the options treat as an error as the error it is, so that every reader of it, the listing too, says the same.</summary>
+        internal Result Promoted(Options options) =>
+            this with { Diagnostics = WarningPromotion.Of(options.WarningsAsErrors, options.WarningsNotAsErrors).Applied(Diagnostics) };
+
         /// <summary>The source listing, when <see cref="Options.Listing"/> asked for one and the
         /// source text was read; null otherwise. Present on every outcome that read the source, failures included.</summary>
         public WiseOwl.Cobol.Listing.ListingDocument? Listing { get; init; }
@@ -255,7 +263,9 @@ public static class CompilerDriver
     {
         ArgumentNullException.ThrowIfNull(backend);
         var result = DeepStack.Run(() => CompileHere(options, backend));
-        return result with { Diagnostics = WarningPromotion.Of(options.WarningsAsErrors, options.WarningsNotAsErrors).Applied(result.Diagnostics) };
+        var unknown = WarningSuppression.Unknown([.. options.Suppress ?? [], .. options.WarningsAsErrors ?? [], .. options.WarningsNotAsErrors ?? []])
+            .Distinct(StringComparer.OrdinalIgnoreCase).Select(name => Diagnostic.OfTheCommandLine($"no warning of this compiler is named {name}"));   // not a COBOL word: a diagnostic's name
+        return result with { Diagnostics = [.. result.Diagnostics, .. unknown] };
     }
 
     /// <summary><see cref="Compile"/>, on the stack it runs on.</summary>
@@ -265,11 +275,11 @@ public static class CompilerDriver
         // options themselves (the source-existence probe, the default-library probe, the front end's source and
         // copybook reads, a directive's environment read, the emitter's WHEN-COMPILED clock) goes through it. A listing names
         // each file it lists by its digest, so only a compilation that writes one hashes what it reads.
-        if (options.Listing is not { } request) return CompileCore(options, backend, new Frontend.Common.CompilationInputs(), listing: null);
+        if (options.Listing is not { } request) return CompileCore(options, backend, new Frontend.Common.CompilationInputs(), listing: null).Promoted(options);
         var inputs = new Frontend.Common.CompilationInputs { DigestsFiles = true };
         var facts = new WiseOwl.Cobol.Compiler.Listing.ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
             options.Edition, Frontend.Common.CompilationInputs.CompileClock);
-        var result = CompileCore(options, backend, inputs, facts);
+        var result = CompileCore(options, backend, inputs, facts).Promoted(options);
         if (facts.Frontend is null) return result;   // no source text was read: nothing to list
         facts.DepositDiagnostics([.. result.Diagnostics.Where(d => !d.IsOfTheHost)]);   // every return carries them
         if (request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options))
@@ -339,6 +349,14 @@ public static class CompilerDriver
         if (resources.Where(r => !inputs.FileExists(r.File)).ToList() is { Count: > 0 } absent)
             return new Result(Outcome.SourceNotFound, "", null)
                 { Inputs = inputs, Diagnostics = [.. absent.Select(r => Diagnostic.OfTheHost($"resource file not found: {r.File}"))] };
+        StrongName? strongName = null;
+        if (options.KeyFile is { } keyFile)
+        {
+            string? why = "there is no such file";
+            if (inputs.FileExists(keyFile)) strongName = StrongName.Read(inputs.ReadFile(keyFile), options.Signing, out why);
+            if (strongName is null)
+                return new Result(Outcome.SourceNotFound, "", null) { Inputs = inputs, Diagnostics = [Diagnostic.OfTheHost($"the key file '{keyFile}' cannot sign the assembly: {why}")] };
+        }
         // The output must be a file in a directory, since the runtime is deployed beside it and the default
         // external repository is that directory. A device (`-o NUL`, or `/dev/null` from a POSIX shell on Windows), a
         // volume root or a directory names none, and is refused here as a fault of the command line rather than failing deep
@@ -504,7 +522,8 @@ public static class CompilerDriver
                     RepositoryReferences: [.. bound.Imported.Assemblies, .. bound.Expansions.ReferencedAssemblies],
                     DocumentRoot: SourceDocuments.RootOf(options.SourcePaths()),
                     Attributes: AssemblyAttributeOption.Read(options.AssemblyAttributes ?? []),
-                    Resources: [.. resources.Select(r => new AssemblyResource(r.Name, [.. inputs.ReadFile(r.File)]))]));
+                    Resources: [.. resources.Select(r => new AssemblyResource(r.Name, [.. inputs.ReadFile(r.File)]))],
+                    StrongName: strongName));
             if (!artifact.Success)
                 return new Result(artifact.BeyondLimit ? Outcome.BindError : artifact.Refused ? Outcome.BackendRefused : Outcome.BackendError, outputDll, artifact.GeneratedSourcePath)
                     {

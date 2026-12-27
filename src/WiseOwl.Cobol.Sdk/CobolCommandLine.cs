@@ -59,8 +59,26 @@ public sealed class CobolCommandLine : Task
     /// <summary>What the .NET SDK would write into a C# project's AssemblyInfo file: the attribute's type as the item, its arguments as <c>_Parameter1</c> and so on.</summary>
     public ITaskItem[] AssemblyAttributes { get; set; } = [];
 
-    /// <summary>The files the assembly carries, with their names as the metadata <c>LogicalName</c> or <c>ManifestResourceName</c>.</summary>
+    /// <summary>The files the assembly carries, each with its name as the metadata <c>LogicalName</c>; one made from a <c>.resx</c> file has its name as its file's.</summary>
     public ITaskItem[] Resources { get; set; } = [];
+
+    /// <summary>The project's properties that say something a COBOL assembly has no place for, each with its value as the metadata <c>Value</c>.</summary>
+    public ITaskItem[] WithoutPlace { get; set; } = [];
+
+    /// <summary>Whether the assembly has a strong name.</summary>
+    public string? SignAssembly { get; set; }
+
+    /// <summary>The file of its key.</summary>
+    public string? KeyFile { get; set; }
+
+    /// <summary>The key container the project names, which only Windows has and the compiler does not read.</summary>
+    public string? KeyContainer { get; set; }
+
+    /// <summary>Whether the assembly states its public key without a signature.</summary>
+    public string? PublicSign { get; set; }
+
+    /// <summary>Whether another tool signs the assembly later.</summary>
+    public string? DelaySign { get; set; }
 
     /// <summary>Further arguments, as they are written on a command line.</summary>
     public string? AdditionalOptions { get; set; }
@@ -96,6 +114,9 @@ public sealed class CobolCommandLine : Task
         CompilerPath = compiler;
         if (Sources.Length == 0) return Refuse("COBOLSDK01", "the project has no COBOL source: add a .cob or .cbl file to its folder, or a Compile item");
 
+        if (Sources.Where(s => !System.IO.File.Exists(s.GetMetadata("FullPath"))).ToList() is { Count: > 0 } missing)
+            return Refuse("COBOLSDK01", $"a source of the project is not there: {string.Join(", ", missing.Select(s => s.GetMetadata("FullPath")))}");
+
         var arguments = new List<string>();
         // The files in one order on every file system.
         var sources = Sources.Select(s => s.GetMetadata("FullPath")).Distinct(PathComparer.Instance).OrderBy(s => s, StringComparer.Ordinal).ToList();
@@ -106,11 +127,14 @@ public sealed class CobolCommandLine : Task
 
         arguments.AddRange(["--output", Output, "--build-report", Report]);
         foreach (var option in Options)
-            if (!Add(arguments, option.ItemSpec, option.GetMetadata("Kind"), option.GetMetadata("Value"))) return false;
+            if (!Add(arguments, option.ItemSpec, option.GetMetadata("Kind"), ((ITaskItem2)option).GetMetadataValueEscaped("Value"))) return false;
+        if (!Sign(arguments)) return false;
+        foreach (var property in WithoutPlace.Where(p => p.GetMetadata("Value").Trim().Length > 0))
+            Log.LogWarning(null, "COBOLSDK04", null, ProjectPath, 0, 0, 0, 0, $"a COBOL assembly has no place for what the property {property.ItemSpec} names, so it is left out");
         foreach (var attribute in AssemblyAttributes) AddAttribute(arguments, attribute);
         foreach (var resource in Resources)
         {
-            string name = resource.GetMetadata("LogicalName") is { Length: > 0 } logical ? logical : resource.GetMetadata("ManifestResourceName");
+            string name = resource.GetMetadata("LogicalName") is { Length: > 0 } logical ? logical : Path.GetFileName(resource.ItemSpec);
             arguments.AddRange(["--resource", name + "=" + resource.GetMetadata("FullPath")]);
         }
         foreach (string reference in References) arguments.AddRange(["--reference", reference]);
@@ -143,6 +167,18 @@ public sealed class CobolCommandLine : Task
         else Log.LogWarning(null, "COBOLSDK04", null, ProjectPath, 0, 0, 0, 0, $"a COBOL assembly cannot carry the attribute {attribute.ItemSpec}, so it is left out");
     }
 
+    /// <summary>Give the assembly the strong name the project states. A name that cannot be given is an error, since a program that asks for the assembly by it would not find it.</summary>
+    private bool Sign(List<string> arguments)
+    {
+        if (!Is(SignAssembly ?? "", "true")) return true;
+        if (string.IsNullOrWhiteSpace(KeyFile) || Is(Path.GetExtension(KeyFile), ".pfx"))
+            return Refuse("COBOLSDK03", $"SignAssembly needs a key file of the kind sn -k writes: set AssemblyOriginatorKeyFile to one{(string.IsNullOrWhiteSpace(KeyContainer) ? "" : $" (a key container, {KeyContainer}, is not read)")}, or SignAssembly to false");
+        arguments.AddRange(["--key-file", Path.GetFullPath(KeyFile)]);
+        if (Is(PublicSign ?? "", "true")) arguments.Add("--public-sign");
+        else if (Is(DelaySign ?? "", "true")) arguments.Add("--delay-sign");
+        return true;
+    }
+
     private string? FindCompiler()
     {
         if (!string.IsNullOrWhiteSpace(Compiler))
@@ -172,9 +208,10 @@ public sealed class CobolCommandLine : Task
         return null;
     }
 
-    private bool Add(List<string> arguments, string option, string kind, string value)
+    /// <summary>Add an option, whose value is still written MSBuild's way: a semicolon that belongs to a part of a list is written %3B.</summary>
+    private bool Add(List<string> arguments, string option, string kind, string escaped)
     {
-        value = value.Trim();
+        string value = MSBuildText.Unescape(escaped).Trim();
         if (value.Length == 0) return true;
         switch (kind)
         {
@@ -182,10 +219,14 @@ public sealed class CobolCommandLine : Task
                 arguments.AddRange([option, value]);
                 return true;
             case "List":
-                foreach (string part in value.Split(';').Select(p => p.Trim()).Where(p => p.Length > 0)) arguments.AddRange([option, part]);
+                foreach (string part in escaped.Split(';').Select(p => MSBuildText.Unescape(p).Trim()).Where(p => p.Length > 0)) arguments.AddRange([option, part]);
                 return true;
+            case "Joined":
+                arguments.AddRange([option, value.Replace(';', ',')]);
+                return true;
+            // The question mark: the settings of a build can name a warning that another version of the compiler has.
             case "Codes":
-                foreach (string code in value.Split(Separators).Where(c => CobolCode.IsMatch(c)).Distinct(StringComparer.OrdinalIgnoreCase)) arguments.AddRange([option, code]);
+                foreach (string code in value.Split(Separators).Where(c => CobolCode.IsMatch(c)).Distinct(StringComparer.OrdinalIgnoreCase)) arguments.AddRange([option, "?" + code]);
                 return true;
             case "Switch":
                 arguments.AddRange([option, Is(value, "true") ? "on" : Is(value, "false") ? "off" : value]);

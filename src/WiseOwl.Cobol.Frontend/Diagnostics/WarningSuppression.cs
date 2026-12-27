@@ -35,7 +35,7 @@ public sealed class WarningSuppression
         if (list.Count == 0) return None;
         foreach (string name in list)
             if (Problem(name) is { } problem) throw new ArgumentException(problem, nameof(names));
-        return new WarningSuppression(list);
+        return new WarningSuppression(list.Select(Bare));
     }
 
     /// <summary>Is <paramref name="diagnostic"/> a warning (or information) this suppression names?</summary>
@@ -48,8 +48,19 @@ public sealed class WarningSuppression
     /// <summary>Why <paramref name="name"/> names no diagnostic of this compiler, or null when it names one. An unknown name is refused
     /// rather than ignored: a misspelled name that muted nothing would look like a warning the compiler failed to mute.</summary>
     public static string? Problem(string name) =>
-        KnownNames.Set.Contains(name) ? null
+        name.StartsWith(Perhaps) || KnownNames.Set.Contains(name) ? null
             : $"'{name}' is not a diagnostic code, id or suppress key of this compiler (the diagnostics reference lists them)";
+
+    /// <summary>What stands before a name that need not be one of this compiler's: a build's settings can serve several versions of the
+    /// compiler, or C# projects too. Such a name that is none is a warning (<see cref="Unknown"/>).</summary>
+    private const char Perhaps = '?';
+
+    /// <summary><paramref name="name"/> without the mark.</summary>
+    private static string Bare(string name) => name.TrimStart(Perhaps);
+
+    /// <summary>The names among <paramref name="names"/> that need not be this compiler's and are not.</summary>
+    public static IEnumerable<string> Unknown(IEnumerable<string> names) =>
+        names.Where(n => n.StartsWith(Perhaps)).Select(Bare).Where(n => !KnownNames.Set.Contains(n));
 
     /// <summary>Every name a diagnostic of this compiler answers to: the catalog's codes, ids and family keys, the construct
     /// register's codes (the edition flags), and the front end's own descriptors' codes. Held in its own class so it is built on

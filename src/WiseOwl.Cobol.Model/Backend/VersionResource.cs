@@ -15,8 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Backend;
 internal static class VersionResource
 {
     private const int VersionResourceType = 16;   // RT_VERSION
-    private const int SectionHeaderSize = 40;
-    private const int ResourceDirectory = 2 * 8;   // the third of the optional header's data directories (ECMA-335 II.25.2.3.3)
+    private const int ResourceDirectory = 2;   // of the optional header's data directories (ECMA-335 II.25.2.3.3)
 
     /// <summary>Add the resource to a PE image, in a section of its own after the others. Nothing is added for an assembly that states nothing.</summary>
     /// <param name="image">The image, read and written in place.</param>
@@ -30,29 +29,26 @@ internal static class VersionResource
         var bytes = new byte[image.Length];
         image.ReadExactly(bytes);
 
-        // ECMA-335 II.25.2: the PE file header after the signature, the optional header, then the section headers.
-        int coff = checked(Int(bytes, 0x3C) + 4), sections = Short(bytes, coff + 2), optional = coff + 20;
-        int directories = optional + (Short(bytes, optional) == 0x20B ? 112 : 96);   // PE32+ or PE32
-        int sectionAlignment = Int(bytes, optional + 32), fileAlignment = Int(bytes, optional + 36);
-        int header = optional + Short(bytes, coff + 16) + SectionHeaderSize * sections;
-        if (header + SectionHeaderSize > Int(bytes, optional + 60) || Int(bytes, directories + ResourceDirectory) != 0)
+        var pe = new PortableImage(bytes);
+        int header = pe.SectionHeadersEnd, directory = pe.DataDirectory(ResourceDirectory);
+        if (header + PortableImage.SectionHeaderSize > pe.HeadersSize || pe.Int(directory) != 0)
             throw new InvalidOperationException($"the image of {fileName} has no room for a version resource, or has one");
 
-        int address = Aligned(Int(bytes, optional + 56), sectionAlignment), offset = Aligned(bytes.Length, fileAlignment);
+        int address = Aligned(pe.ImageSize, pe.SectionAlignment), offset = Aligned(bytes.Length, pe.FileAlignment);
         byte[] section = Section(Content(fileName, library, attributes), address);
-        int rawSize = Aligned(section.Length, fileAlignment);
+        int rawSize = Aligned(section.Length, pe.FileAlignment);
 
         Encoding.ASCII.GetBytes(".rsrc", bytes.AsSpan(header));
-        Put(bytes, header + 8, section.Length);
-        Put(bytes, header + 12, address);
-        Put(bytes, header + 16, rawSize);
-        Put(bytes, header + 20, offset);
-        Put(bytes, header + 36, 0x40000040);   // initialized data, readable
-        BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(coff + 2), checked((ushort)(sections + 1)));
-        Put(bytes, optional + 8, Int(bytes, optional + 8) + rawSize);   // SizeOfInitializedData
-        Put(bytes, optional + 56, Aligned(address + section.Length, sectionAlignment));   // SizeOfImage
-        Put(bytes, directories + ResourceDirectory, address);
-        Put(bytes, directories + ResourceDirectory + 4, section.Length);
+        pe.Put(header + 8, section.Length);
+        pe.Put(header + 12, address);
+        pe.Put(header + 16, rawSize);
+        pe.Put(header + 20, offset);
+        pe.Put(header + 36, 0x40000040);   // initialized data, readable
+        pe.SectionCount++;
+        pe.InitializedDataSize += rawSize;
+        pe.ImageSize = Aligned(address + section.Length, pe.SectionAlignment);
+        pe.Put(directory, address);
+        pe.Put(directory + 4, section.Length);
 
         image.Position = 0;
         image.Write(bytes);
@@ -127,8 +123,6 @@ internal static class VersionResource
     }
 
     private static int Aligned(int value, int alignment) => checked(value + alignment - 1) / alignment * alignment;
-    private static int Int(byte[] bytes, int at) => BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(at));
-    private static int Short(byte[] bytes, int at) => BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(at));
     private static void Put(byte[] bytes, int at, int value) => BinaryPrimitives.WriteInt32LittleEndian(bytes.AsSpan(at), value);
 
     /// <summary>Writes the nested blocks of a version resource: a length, the length of the value, whether the value is text, a name, the value and the

@@ -18,6 +18,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <CobolPackageCarriesConformanceStatement>false</CobolPackageCarriesConformanceStatement>
     <!-- NU5128: the package has no lib folder, because no project references it as a library, and NU5100: its assembly
          is the build's, not a project's. -->
     <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>

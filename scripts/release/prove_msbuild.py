@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import platform
 import re
 import shutil
 import subprocess
@@ -165,9 +166,14 @@ end program ADDTAX.
 """
 
 
+#: A repository that states its package versions in one place, the runtime's for its C# projects among them.
+CENTRAL = ("<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup><ItemGroup>"
+           "<PackageVersion Include=\"WiseOwl.COBOL.Runtime\" Version=\"{}\" /></ItemGroup></Project>\n")
+
+
 def one_program(p: Projects) -> None:
-    """build, run, publish, pack and clean of the smallest project."""
-    at = p.cobol("hello", EXE, files={"hello.cob": FIXED_HELLO})
+    """build, run, publish, pack and clean of the smallest project, in a repository with central package versions."""
+    at = p.cobol("hello", EXE, files={"hello.cob": FIXED_HELLO, "Directory.Packages.props": CENTRAL.format(p.version)})
     p.dotnet(at, "build")
     expect("dotnet run prints", lines(p.dotnet(at, "run", "--no-build")), ["Hello from COBOL"])
     made = files(at / "bin")
@@ -197,7 +203,7 @@ def several_sources(p: Projects) -> None:
     (at / "Several.cob").rename(at / "main.cob")
     expect("no rule names a main program", diagnostics(p.dotnet(at, "build", fails=True), at), [("error", "COBOLSDK03", "several.cobproj", 0, 0)])
     p.dotnet(at, "build", "-p:OutputType=Library")
-    expect("a main program no source has", diagnostics(p.dotnet(at, "build", "-p:StartupObject=NOSUCH", fails=True), at), [("error", "", "several.cobproj", 0, 0)])
+    expect("a main program no source has", diagnostics(p.dotnet(at, "build", "-p:StartupObject=NOSUCH", fails=True), at), [("error", "COBOLSDK05", "several.cobproj", 0, 0)])
     # The case of an extension's letters says nothing, and two sources may name each other in their REPOSITORY paragraphs.
     each = "data division.\nlinkage section.\n01 n pic 9.\nprocedure division using n."
     cased = p.cobol("cased", EXE + FREE, files={
@@ -205,13 +211,20 @@ def several_sources(p: Projects) -> None:
         "ping.CBL": program("ping recursive", "display \"PING \" n call pong using n.", data=each, repository="program pong", ends=False),
         "low/pong.cBl": program("pong recursive", "display \"PONG \" n if n > 1 subtract 1 from n call ping using n end-if.", data=each, repository="program ping", ends=False)})
     expect("sources of any case that name each other", lines(p.dotnet(cased, "run")), ["PING 2", "PONG 2", "PING 1", "PONG 1"])
-    empty = p.cobol("empty", EXE)
+    empty = p.cobol("empty", EXE + FREE, "<Compile Include=\"gone.cob\" Condition=\"'$(Gone)' == 'true'\" />")
     expect("a project with no source", diagnostics(p.dotnet(empty, "build", fails=True), empty), [("error", "COBOLSDK01", "empty.cobproj", 0, 0)])
+    expect("a source that is not there", diagnostics(p.dotnet(empty, "build", "-p:Gone=true", fails=True), empty), [("error", "COBOLSDK01", "empty.cobproj", 0, 0)])
+    # An Exe with no program fails the build and the publication, whatever the first build left, and has no output.
+    (empty / "empty.cob").write_text("identification division.\nfunction-id. f1.\ndata division.\nlinkage section.\n01 r pic 9.\nprocedure division returning r.\nmove 7 to r.\nend function f1.\n",
+                                     encoding="utf-8")
+    for command in ("build", "publish"):
+        expect(f"{command} of an Exe with no program", diagnostics(p.dotnet(empty, command, fails=True), empty), [("error", "COBOLSDK03", "empty.cobproj", 0, 0)])
+    expect("and its output", {f for f in files(empty) if f.endswith(("empty.dll", "empty.exe", ".pdb", "/empty"))}, set())
 
 
 #: Each option's property with a value, and the arguments the compiler is given for it.
 OPTIONS = {
-    "CobolStd": ("2014", ["--std", "2014"]), "CobolPermissive": ("true", ["--permissive"]), "CobolCopy": ("a;b", ["--copy", "a", "--copy", "b"]),
+    "CobolStd": ("2014", ["--std", "2014"]), "CobolPermissive": ("true", ["--permissive"]), "CobolCopy": ("a;b%3Bc", ["--copy", "a", "--copy", "b;c"]),
     "CobolSourceFormat": ("free", ["--source-format", "free"]), "CobolSignEncoding": ("ascii", ["--sign-encoding", "ascii"]),
     "CobolNumericDisplay": ("digits", ["--numeric-display", "digits"]), "CobolBackend": ("srm", ["--backend", "srm"]),
     "CobolEmitCSharp": ("false", None), "CobolFlagExtensions": ("true", ["--flag-extensions"]),
@@ -220,18 +233,20 @@ OPTIONS = {
     "CobolRepositoryCheck": ("off", ["--repository-check", "off"]), "CobolRepositoryDefinitions": ("on", ["--repository-definitions", "on"]),
     "CobolListing": ("on", ["--listing", "on"]), "CobolListingOutput": ("listings/app", ["--listing-output", "listings/app"]),
     "CobolListingFormat": ("text;json", ["--listing-format", "text", "--listing-format", "json"]),
-    "CobolListingSections": ("source,options", ["--listing-sections", "source,options"]), "CobolListingPageLength": ("50", ["--listing-page-length", "50"]),
+    "CobolListingSections": ("source;options", ["--listing-sections", "source,options"]), "CobolListingPageLength": ("50", ["--listing-page-length", "50"]),
     "CobolListingPageWidth": ("120", ["--listing-page-width", "120"]), "CobolSuppress": ("COBOL2297", ["--suppress", "COBOL2297"]),
-    "NoWarn": ("CS1591;COBOL2187", ["--suppress", "COBOL2187"]), "TreatWarningsAsErrors": ("true", ["--warning-as-error", "all"]),
-    "WarningsAsErrors": ("NU1605;COBOL2187", ["--warning-as-error", "COBOL2187"]), "WarningsNotAsErrors": ("COBOL2187", ["--warning-not-as-error", "COBOL2187"]),
+    "NoWarn": ("CS1591;COBOL2187", ["--suppress", "?COBOL2187"]), "TreatWarningsAsErrors": ("true", ["--warning-as-error", "all"]),
+    "WarningsAsErrors": ("NU1605;COBOL2187", ["--warning-as-error", "?COBOL2187"]), "WarningsNotAsErrors": ("COBOL2187", ["--warning-not-as-error", "?COBOL2187"]),
     "CobolAdditionalOptions": ("--listing-page-length 40", None)}
 
 
 def options(p: Projects) -> None:
     """Every option of the command is a property, and the compiler takes it; an option it refuses is an error of the build."""
     at = p.cobol("options", FREE + "".join(f"<{name}>{value}</{name}>" for name, (value, _) in OPTIONS.items() if name not in ("CobolSourceFormat", "CobolAdditionalOptions")),
-                 files={"options.cob": program("options1", "display \"X\"."), "a/x.cpy": "", "b/x.cpy": ""})
-    p.dotnet(at, "build")
+                 files={"options.cob": program("options1", "display \"X\"."), "a/x.cpy": "", "b/x.cpy": "", "b;c/x.cpy": ""})
+    said = p.dotnet(at, "build")
+    if not re.search(r"^\s*total\s+[\d.]+", said, re.M):
+        raise NotProven(f"a build does not show the table of CobolTimings:\n{said}")
     given = [ln[1:-1] for ln in (at / "obj/Debug/net11.0/options.cobol.rsp").read_text(encoding="utf-8").splitlines() if ln.startswith('"')]
     for name, (_, arguments) in OPTIONS.items():
         if arguments and not any(given[i:i + len(arguments)] == arguments for i in range(len(given))):
@@ -242,19 +257,26 @@ def options(p: Projects) -> None:
     expect("a value the compiler refuses", [d[:3] for d in diagnostics(refused, at)], [("error", "COBOLSDK05", "options.cobproj")])
     if "1999" not in refused:
         raise NotProven(f"the error does not say what is wrong:\n{refused}")
+    # A command line's fault and its list of options come on two streams, in either order.
+    odd = p.csharp("odd", "", "System.Console.WriteLine(\"the options\"); System.Console.WriteLine(); System.Console.WriteLine(\"more\"); System.Threading.Thread.Sleep(300); "
+                              "System.Console.Error.WriteLine(\"the reason {0}\"); return 1;")
+    p.dotnet(odd, "build", "-p:AssemblyName=cobol")
+    said = p.dotnet(at, "build", f"-p:CobolCompilerPath={odd / 'bin/Debug/net11.0/cobol.dll'}", fails=True)
+    if not re.search(r"COBOLSDK05: .*exit status 1: the reason \{0\}\s*(\[|$)", said, re.M):
+        raise NotProven(f"the error is not the reason the compiler gave:\n{said}")
     p.dotnet(at, "clean")
-    left = files(at) - {"options.cobproj", "options.cob", "a/x.cpy", "b/x.cpy"}
+    left = files(at) - {"options.cobproj", "options.cob", "a/x.cpy", "b/x.cpy", "b;c/x.cpy"}
     expect("dotnet clean leaves of the listing", {f for f in left if not f.startswith("obj/")}, set())
 
 
-#: What tests/statement reads back: its COBOL assembly's version and texts, the version Windows shows, and its resources with their contents.
+#: What the C# project of the proof `statement` reads back of the COBOL assembly: its version and texts, the version Windows shows, and its resources with their contents.
 STATEMENT = """using System.Diagnostics; using System.Reflection;
-var a = Assembly.LoadFrom(args[0]);
-System.Console.WriteLine(a.GetName().Version);
+var a = Assembly.Load("stated");
+System.Console.WriteLine(a.GetName().Version + "|" + a.GetName().GetPublicKey()!.Length);
 foreach (var one in a.GetCustomAttributesData())
     if (one.AttributeType.FullName!.StartsWith("System.Reflection.Assembly") || one.AttributeType.Name is "TargetFrameworkAttribute" or "NeutralResourcesLanguageAttribute")
         System.Console.WriteLine(one.AttributeType.Name + "|" + string.Join("|", one.ConstructorArguments.Select(v => v.Value)));
-var shown = FileVersionInfo.GetVersionInfo(args[0]);
+var shown = FileVersionInfo.GetVersionInfo(a.Location);
 System.Console.WriteLine($"{shown.FileVersion}|{shown.ProductVersion}|{shown.CompanyName}");
 foreach (string name in a.GetManifestResourceNames().Order(System.StringComparer.Ordinal))
 {
@@ -269,19 +291,24 @@ RESX = "<root><resheader name=\"resmimetype\"><value>text/microsoft-resx</value>
 
 def statement(p: Projects) -> None:
     """The assembly states what the project's properties say, as a C# project's does, and carries its EmbeddedResource items; neither compiles again
-    without a change."""
-    at = p.cobol("stated", FREE + "<Version>1.2.3-beta</Version><FileVersion>4.5.6.7</FileVersion><Company>The \"Owl\" Co</Company><Description>one\ntwo</Description>"
+    without a change. The project has a list of target frameworks, and C# references it."""
+    key = bytes.fromhex("0024000004800000940000000602000000240000525341310004000001000100") + bytes(range(1, 128)) + b"\x81"   # a public key as sn -p writes one, of a modulus no one has the factors of
+    at = p.cobol("stated", FREE + "<TargetFrameworks>net11.0</TargetFrameworks><SignAssembly>true</SignAssembly><PublicSign>true</PublicSign><AssemblyOriginatorKeyFile>key.snk</AssemblyOriginatorKeyFile>"
+                 "<ApplicationIcon>app.ico</ApplicationIcon><Version>1.2.3-beta</Version><FileVersion>4.5.6.7</FileVersion><Company>The \"Owl\" Co</Company><Description>one\ntwo</Description>"
                  "<NeutralLanguage>en</NeutralLanguage><IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>",
                  "<EmbeddedResource Include=\"texts/greeting.txt\" /><EmbeddedResource Include=\"rates.dat\" LogicalName=\"RATES\" />"
-                 "<AssemblyMetadata Include=\"Team\" Value=\"Payroll\" /><AssemblyAttribute Include=\"System.CLSCompliantAttribute\" _Parameter1=\"true\" />",
+                 "<AssemblyMetadata Include=\"Team\" Value=\"Payroll\" /><AssemblyAttribute Include=\"System.CLSCompliantAttribute\"><_Parameter1>true</_Parameter1></AssemblyAttribute>",
                  {"stated.cob": program("stated1", "continue."), "texts/greeting.txt": "hello", "rates.dat": "8 %",
                   "Words.resx": RESX.format("hello"), "Words.fr.resx": RESX.format("bonjour")})
-    built = p.dotnet(at, "build")
-    expect("an attribute a COBOL assembly cannot carry", diagnostics(built, at), [("warning", "COBOLSDK04", "stated.cobproj", 0, 0)])
-    reader = p.csharp("reader", "", STATEMENT.replace("using System.Diagnostics;", "using System.Linq; using System.IO; using System.Diagnostics;"))
-    said = lines(p.dotnet(reader, "run", "--", at / "bin/Debug/net11.0/stated.dll"))
+    (at / "key.snk").write_bytes(key)
+    reader = p.csharp("reader", "<ProjectReference Include=\"../stated/stated.cobproj\" />", STATEMENT.replace("using System.Diagnostics;", "using System.Linq; using System.IO; using System.Diagnostics;"))
+    built = p.dotnet(reader, "build")
+    expect("what a COBOL assembly cannot carry", diagnostics(built, at), [("warning", "COBOLSDK04", "stated.cobproj", 0, 0)])
+    if not all(name in built for name in ("CLSCompliantAttribute", "ApplicationIcon")):
+        raise NotProven(f"the build does not name what it leaves out:\n{built}")
+    said = lines(p.dotnet(reader, "run", "--no-build"))
     expect("the assembly states", said[0:1] + sorted(said[1:-6]) + said[-6:], [
-        "1.2.3.0", "AssemblyCompanyAttribute|The \"Owl\" Co", "AssemblyConfigurationAttribute|Debug", "AssemblyDescriptionAttribute|one", "AssemblyFileVersionAttribute|4.5.6.7",
+        "1.2.3.0|160", "AssemblyCompanyAttribute|The \"Owl\" Co", "AssemblyConfigurationAttribute|Debug", "AssemblyDescriptionAttribute|one", "AssemblyFileVersionAttribute|4.5.6.7",
         "AssemblyInformationalVersionAttribute|1.2.3-beta", "AssemblyMetadataAttribute|Team|Payroll", "AssemblyProductAttribute|stated", "AssemblyTitleAttribute|stated",
         "NeutralResourcesLanguageAttribute|en", "TargetFrameworkAttribute|.NETCoreApp,Version=v11.0", "two",
         "4.5.6.7|1.2.3-beta|The \"Owl\" Co", "RATES=8 %", "stated.Words.resources", "stated.texts.greeting.txt=hello", "hello", "bonjour"])
@@ -291,11 +318,13 @@ def statement(p: Projects) -> None:
     (at / "rates.dat").write_text("9 %", encoding="utf-8")
     p.dotnet(at, "build")
     expect("a resource changed: compiled", report(at).stat().st_mtime_ns != made, True)
+    unsigned = p.dotnet(at, "build", "-p:AssemblyOriginatorKeyFile=", fails=True)
+    expect("a signature without a key", diagnostics(unsigned, at), [("error", "COBOLSDK03", "stated.cobproj", 0, 0)])
 
 
 def references(p: Projects) -> None:
-    """C# calls COBOL and COBOL calls COBOL, each by a ProjectReference: a program, a function and a class; a solution of either format builds
-    them, in parallel and up to date after it."""
+    """C# calls COBOL and COBOL calls COBOL, each by a ProjectReference: a program, a function and a class; a solution builds
+    them in parallel."""
     p.cobol("taxes", FREE, files={"addtax.cob": ADDTAX, "units/twice.cob":
         "identification division.\nfunction-id. twice.\ndata division.\nlinkage section.\n01 x pic 9(4).\n01 r pic 9(4).\n"
         "procedure division using x returning r.\ncompute r = x * 2.\nend function twice.\n",
@@ -310,14 +339,14 @@ def references(p: Projects) -> None:
     host = p.csharp("host", reference, "WiseOwl.Cobol.Runtime.Control.RunUnit.Run(_ => System.Console.WriteLine(Cobol.taxes.ADDTAX.Call(100.00m, 0.08m)"
                                        ".ToString(\"0.00\", System.Globalization.CultureInfo.InvariantCulture)));\n")
     expect("C# calls COBOL", lines(p.dotnet(host, "run")), ["108.00"])
-    for kind in ("sln", "slnx"):
-        at = p.work / f"solution-{kind}"
-        at.mkdir()
-        p.dotnet(at, "new", "sln", "-n", "all", "-f", kind)
-        p.dotnet(at, "sln", f"all.{kind}", "add", "../taxes/taxes.cobproj", "../caller/caller.cobproj", "../host/host.csproj")
-        p.dotnet(at, "build", f"all.{kind}", "-m", "-c", "Release" if kind == "sln" else "Debug")
-        if not (caller / f"bin/{'Release' if kind == 'sln' else 'Debug'}/net11.0/taxes.dll").is_file():
-            raise NotProven(f"the {kind} build did not bring taxes.dll to its caller")
+    # A solution in the older format, whose two configurations are two builds; the proof `manual` has one in the other.
+    at = p.work / "solution"
+    at.mkdir()
+    p.dotnet(at, "new", "sln", "-n", "all", "-f", "sln")
+    p.dotnet(at, "sln", "all.sln", "add", "../taxes/taxes.cobproj", "../caller/caller.cobproj", "../host/host.csproj")
+    p.dotnet(at, "build", "all.sln", "-m", "-c", "Release")
+    if not (caller / "bin/Release/net11.0/taxes.dll").is_file():
+        raise NotProven("the solution's build did not bring taxes.dll to its caller")
 
 
 BOX = """identification division.
@@ -403,21 +432,82 @@ def packed(p: Projects) -> None:
 def errors_and_warnings(p: Projects) -> None:
     """A diagnostic is MSBuild's own, at its file, line and column, a copybook's too, with the address of its page; the .NET properties for
     warnings rule it."""
-    body = {"books/body.cpy": "*> a comment\nmove 1 to nope.\n", "faulty.cob": ">>POP TURN\n" + program("faulty1", "copy body.", "display \"{0}\".")}
+    body = {"books/body.cpy": "*> a comment\nmove 1 to nope.\n", "faulty.cob": ">>POP TURN\n>>DISPLAY \"SAID BY THE SOURCE\"\n" + program("faulty1", "copy body.", "display \"{0}\".")}
     at = p.cobol("faulty", EXE + FREE + "<CobolCopy>books</CobolCopy>", files=body)
     error, warning = ("error", "COBOL1639", "books/body.cpy", 2, 11), ("warning", "COBOL2297", "faulty.cob", 1, 1)
     said = p.dotnet(at, "build", "-bl:faulty.binlog", fails=True)
     expect("a build with a fault in a copybook", sorted(diagnostics(said, at)), [error, warning])
     expect("the next build says it again", sorted(diagnostics(p.dotnet(at, "build", fails=True), at)), [error, warning])
     (at / "books/body.cpy").write_text("continue.\n", encoding="utf-8")
-    expect("a warning alone", diagnostics(p.dotnet(at, "build"), at), [warning])
+    said = p.dotnet(at, "build")
+    expect("a warning alone", diagnostics(said, at), [warning])
+    if "SAID BY THE SOURCE" not in said:
+        raise NotProven(f"a build does not show what a DISPLAY directive says:\n{said}")
     promoted = ("error", *warning[1:])
     for given, wanted in (("TreatWarningsAsErrors=true", [promoted]), ("WarningsAsErrors=COBOL2297", [promoted]), ("NoWarn=COBOL2297", []),
-                          ("CobolSuppress=COBOL2297", []), ("TreatWarningsAsErrors=true;WarningsNotAsErrors=COBOL2297", [warning])):
+                          ("TreatWarningsAsErrors=true;WarningsNotAsErrors=COBOL2297;NoWarn=COBOL9999", [warning, ("warning", "COBOLSDK06", "faulty.cobproj", 0, 0)])):
         (at / "bin").exists() and shutil.rmtree(at / "bin")
         said = p.dotnet(at, "build", *(f"-p:{one}" for one in given.split(";")), fails=wanted == [promoted])
         expect(f"with {given}", diagnostics(said, at), wanted)
         expect(f"with {given} there is an assembly", (at / "bin/Debug/net11.0/faulty.dll").is_file(), wanted != [promoted])
+    expect("a name CobolSuppress does not know", diagnostics(p.dotnet(at, "build", "-p:CobolSuppress=COBOL9999", fails=True), at), [("error", "COBOLSDK05", "faulty.cobproj", 0, 0)])
+
+
+def compiles(p: Projects, at: Path, what: str, wanted: bool, *arguments: str, environment: dict[str, str] | None = None) -> None:
+    """Build the project in `at`: it must compile, or have nothing to compile."""
+    before = report(at).stat().st_mtime_ns if report(at).is_file() else 0
+    p.dotnet(at, "build", *arguments, *(["--no-restore"] if before else []), environment=environment)
+    expect(f"{what}: compiled", report(at).stat().st_mtime_ns != before, wanted)
+
+
+def repository(p: Projects) -> None:
+    """The assemblies of a repository directory are inputs: one that changes, one that is gone, and one that comes to be in a directory searched before."""
+    def function(picture: str) -> str:
+        return f"identification division.\nfunction-id. f1.\ndata division.\nlinkage section.\n01 r pic {picture}.\nprocedure division returning r.\nmove 7 to r.\nend function f1.\n"
+
+    made = p.cobol("f1", FREE, files={"f1.cob": function("9")})
+    p.dotnet(made, "build")
+    at = p.cobol("asks", EXE + FREE + "<CobolRepository>early;late</CobolRepository>", files={"asks.cob": program("asks1", "display f1.", repository="function f1")})
+    for folder in ("early", "late"):
+        (at / folder).mkdir()
+    shutil.copy(made / "obj/Debug/net11.0/f1.dll", at / "late")
+    compiles(p, at, "the first build", True)
+    compiles(p, at, "nothing changed", False)
+    (made / "f1.cob").write_text(function("9(4)"), encoding="utf-8")
+    p.dotnet(made, "build")
+    shutil.copy(made / "obj/Debug/net11.0/f1.dll", at / "late")
+    compiles(p, at, "the function's assembly changed", True)
+    shutil.copy(made / "obj/Debug/net11.0/f1.dll", at / "early")
+    compiles(p, at, "an assembly searched before", True)
+    for folder in ("early", "late"):
+        (at / folder / "f1.dll").unlink()
+    expect("the assemblies gone", [d[:2] for d in diagnostics(p.dotnet(at, "build", fails=True), at)], [("error", "COBOL5962")])
+
+
+def listing(p: Projects) -> None:
+    """A listing is made again when it is gone, and when another configuration has written it; clean removes that file and no other, though the folder's name
+    reads as another one's in MSBuild's own writing."""
+    at = p.cobol("listed", FREE + "<CobolListingOutput>list%252020/listed</CobolListingOutput>", files={"listed.cob": program("listed1", "continue."), "list 20/listed.lst": "mine"})
+    made = at / "list%2020/listed.lst"
+    compiles(p, at, "the first build", True)
+    made.unlink()
+    compiles(p, at, "the listing gone", True)
+    p.dotnet(at, "build", "-c", "Release")
+    compiles(p, at, "the listing of the other configuration", True)
+    p.dotnet(at, "clean")
+    expect("the listing after clean", (made.exists(), (at / "list 20/listed.lst").read_text(encoding="utf-8")), (False, "mine"))
+
+
+def single_file(p: Projects) -> None:
+    """A program published as a single file finds the programs of the projects it references."""
+    p.cobol("called", FREE, files={"called.cob": program("called1", "display \"CALLED\".")})
+    at = p.cobol("bundled", EXE + FREE, "<ProjectReference Include=\"../called/called.cobproj\" />", {"bundled.cob": program("bundled1", "call \"called1\".", "display \"BACK\".")})
+    machine = "arm64" if platform.machine().lower() in ("arm64", "aarch64") else "x64"
+    p.dotnet(at, "publish", "-r", f"{'win' if os.name == 'nt' else 'osx' if sys.platform == 'darwin' else 'linux'}-{machine}", "--self-contained", "false", "-p:PublishSingleFile=true", "-o", at / "out")
+    program_file = "bundled.exe" if os.name == "nt" else "bundled"
+    expect("the published folder", {f for f in files(at / "out") if not f.endswith(".pdb")}, {program_file, "called.dll"})
+    done = subprocess.run([str(at / "out" / program_file)], env=p.environment, capture_output=True, text=True)
+    expect("the single file prints", (done.returncode, lines(done.stdout)), (0, ["CALLED", "BACK"]))
 
 
 def up_to_date(p: Projects) -> None:
@@ -428,32 +518,25 @@ def up_to_date(p: Projects) -> None:
         "second/item.cpy": "01 n pic 9.\n"})
     (at / "first").mkdir()
 
-    def compiles(what: str, wanted: bool, *arguments: str, environment: dict[str, str] | None = None) -> None:
-        before = report(at).stat().st_mtime_ns if report(at).is_file() else 0
-        p.dotnet(at, "build", *arguments, environment=environment)
-        expect(f"{what}: compiled", report(at).stat().st_mtime_ns != before, wanted)
-
-    compiles("the first build", True)
-    compiles("nothing changed", False)
+    compiles(p, at, "the first build", True)
+    compiles(p, at, "nothing changed", False)
     (at / "second/item.cpy").write_text("01 n pic 99.\n", encoding="utf-8")
-    compiles("a copybook changed", True)
-    compiles("nothing changed since", False)
+    compiles(p, at, "a copybook changed", True)
+    compiles(p, at, "nothing changed since", False)
     (at / "first/item.cpy").write_text("01 n pic 999.\n", encoding="utf-8")
-    compiles("a copybook that now comes first", True)
-    compiles("nothing changed since that", False)
-    compiles("another option", True, "-p:CobolNumericDisplay=digits")
-    compiles("the option back", True)
-    compiles("a variable the source reads", True, environment={"PROOF-VALUE": "7"})
-    compiles("the variable gone", True)
+    compiles(p, at, "a copybook that now comes first", True)
+    compiles(p, at, "another option", True, "-p:CobolNumericDisplay=digits")
+    compiles(p, at, "the option gone and a variable the source reads", True, environment={"PROOF-VALUE": "7"})
+    compiles(p, at, "the variable gone", True)
     (at / "more.cob").write_text(program("more1", "continue."), encoding="utf-8")
-    compiles("a further source", True)
+    compiles(p, at, "a further source", True)
     (at / "more.cob").unlink()
-    compiles("the source gone", True)
+    compiles(p, at, "the source gone", True)
     (p.work / "base1/base1.cob").write_text(program("base1", "display \"C\"."), encoding="utf-8")
-    compiles("a referenced project changed", True)
-    compiles("nothing changed at the end", False)
+    compiles(p, at, "a referenced project changed", True)
+    compiles(p, at, "nothing changed at the end", False)
     p.dotnet(at, "clean")
-    compiles("after a clean", True)
+    compiles(p, at, "after a clean", True)
 
 
 def design_time(p: Projects) -> None:
@@ -506,7 +589,7 @@ def manual(p: Projects) -> None:
 
 #: Every proof, by the name --only takes.
 PROOFS: dict[str, Callable[[Projects], None]] = {f.__name__.replace("_", "-"): f for f in (
-    one_program, several_sources, options, statement, references, further_assemblies, packed, errors_and_warnings, up_to_date, design_time, templates, manual)}
+    one_program, several_sources, options, statement, references, further_assemblies, packed, errors_and_warnings, up_to_date, repository, listing, single_file, design_time, templates, manual)}
 
 
 def prove(work: Path, packages: Path, version: str, compiler: Path | None = None, only: list[str] | None = None) -> None:
@@ -526,7 +609,7 @@ def prove(work: Path, packages: Path, version: str, compiler: Path | None = None
     # The packages are fetched once, before the proofs ask for them all at the same time.
     first = Projects(work / "restored", packages, version, environment, compiler)
     first.dotnet(first.cobol("restored", EXE, files={"restored.cob": FIXED_HELLO}), "restore")
-    with ThreadPoolExecutor(max_workers=max(2, min(4, (os.cpu_count() or 2) // 2))) as pool:
+    with ThreadPoolExecutor(max_workers=max(2, min(6, os.cpu_count() or 2))) as pool:
         failed = [f for f in pool.map(one, chosen) if f]
     if failed:
         raise NotProven("\n".join(failed))

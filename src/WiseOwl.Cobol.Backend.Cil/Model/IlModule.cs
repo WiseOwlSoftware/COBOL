@@ -229,6 +229,19 @@ public sealed class IlModule
         _assemblyAttributes.Add(attribute);
     }
 
+    /// <summary>The assembly's strong name: a writer gives the assembly its public key and leaves room for its signature. Null for none.</summary>
+    public StrongName? StrongName
+    {
+        get => _strongName;
+        set
+        {
+            ThrowIfFinished();
+            _strongName = value;
+        }
+    }
+
+    private StrongName? _strongName;
+
     /// <summary>The files the assembly carries, in order.</summary>
     public IReadOnlyList<AssemblyResource> Resources => _resources;
 
@@ -505,6 +518,9 @@ public sealed class IlFinishedModule
 
     /// <summary>The assembly's custom attributes, in order.</summary>
     public IReadOnlyList<IlAttribute> AssemblyAttributes => _module.AssemblyAttributes;
+
+    /// <summary>The assembly's strong name, or null.</summary>
+    public StrongName? StrongName => _module.StrongName;
 
     /// <summary>The files the assembly carries, in order.</summary>
     public IReadOnlyList<AssemblyResource> Resources => _module.Resources;

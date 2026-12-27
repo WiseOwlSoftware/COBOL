@@ -50,7 +50,10 @@ public sealed record Diagnostic(
     /// the host refused to write): it has no code and names no source, and its line is <paramref name="message"/> alone.</summary>
     public static Diagnostic OfTheHost(string message) => new("", DiagnosticSeverity.Error, message, null, default);
 
-    /// <summary>Is this a fault of the command line or of the host (<see cref="OfTheHost"/>), and so nothing a source listing reports?</summary>
+    /// <summary>A warning about the command line, which names no source.</summary>
+    public static Diagnostic OfTheCommandLine(string message) => new("", DiagnosticSeverity.Warning, message, null, default);
+
+    /// <summary>Is this a fault of the command line or of the host (<see cref="OfTheHost"/>, <see cref="OfTheCommandLine"/>), and so nothing a source listing reports?</summary>
     public bool IsOfTheHost => Code.Length == 0;
 
     public override string ToString() => Render(Location, Severity, Code, Message);
@@ -59,7 +62,7 @@ public sealed record Diagnostic(
     /// for a diagnostic that names no source position, or the message alone for one with no code (<see cref="OfTheHost"/>).</summary>
     public static string Render(SourceLocation? location, DiagnosticSeverity severity, string code, string message)
     {
-        if (code.Length == 0) return message;
+        if (code.Length == 0) return severity is DiagnosticSeverity.Error ? message : $"{SeverityWord(severity)}: {message}";
         string sev = SeverityWord(severity);
         return location is { } at ? $"{at}: {sev} {code}: {message}" : $"{sev} {code}: {message}";
     }

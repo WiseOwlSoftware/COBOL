@@ -17,19 +17,24 @@ namespace WiseOwl.Cobol.Cli;
 /// <param name="Compiler">The compiler's version.</param>
 /// <param name="ExitCode">The exit status the command ends with.</param>
 /// <param name="Library">Whether the assembly has no main program.</param>
-/// <param name="FilesRead">Every source and copybook read, by full path.</param>
+/// <param name="FilesRead">Every file read, by full path: the sources, the copybooks, the resources, the key and the assemblies of the external repository.</param>
+/// <param name="DirectoriesRead">Every directory of the external repository, with the assemblies in it: the compilation may change when they do.</param>
 /// <param name="NotFound">Every file and directory looked for in vain, by full path: the compilation may change when one of them comes to be.</param>
 /// <param name="Environment">Every environment variable a directive read, with its value.</param>
 /// <param name="Outputs">Every file written, by full path.</param>
+/// <param name="Messages">What the compilation says besides its diagnostics: the text of each DISPLAY directive and, with <c>--timings</c>, the table.</param>
 /// <param name="Diagnostics">Every diagnostic, in the order of the source.</param>
-internal sealed record BuildReport(int Version, string Compiler, int ExitCode, bool Library, IReadOnlyList<string> FilesRead, IReadOnlyList<string> NotFound,
-    IReadOnlyList<BuildReport.EnvironmentValue> Environment, IReadOnlyList<string> Outputs, IReadOnlyList<BuildReport.Entry> Diagnostics)
+internal sealed record BuildReport(int Version, string Compiler, int ExitCode, bool Library, IReadOnlyList<string> FilesRead, IReadOnlyList<BuildReport.DirectoryListing> DirectoriesRead, IReadOnlyList<string> NotFound,
+    IReadOnlyList<BuildReport.EnvironmentValue> Environment, IReadOnlyList<string> Outputs, IReadOnlyList<string> Messages, IReadOnlyList<BuildReport.Entry> Diagnostics)
 {
     /// <summary>The version of the shape this compiler writes.</summary>
     internal const int CurrentVersion = 1;
 
     /// <summary>An environment variable a directive read; no value when it was not set.</summary>
     internal sealed record EnvironmentValue(string Name, string? Value);
+
+    /// <summary>A directory and the assemblies in it, by full path.</summary>
+    internal sealed record DirectoryListing(string Path, IReadOnlyList<string> Files);
 
     /// <summary>One diagnostic.</summary>
     /// <param name="Severity"><c>error</c>, <c>warning</c> or <c>info</c>.</param>
@@ -48,16 +53,19 @@ internal sealed record BuildReport(int Version, string Compiler, int ExitCode, b
         WriteIndented = true,
     };
 
-    /// <summary>The report of <paramref name="result"/>, which ends the command with <paramref name="exitCode"/>.</summary>
-    internal static BuildReport Of(CompilerDriver.Result result, int exitCode) => new(
+    /// <summary>The report of <paramref name="result"/>, which ends the command with <paramref name="exitCode"/> and printed <paramref name="timings"/>.</summary>
+    internal static BuildReport Of(CompilerDriver.Result result, int exitCode, string timings) => new(
         CurrentVersion,
         typeof(BuildReport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion,
         exitCode,
         result.Library,
-        [.. result.Inputs.FilesRead.Select(Path.GetFullPath).Distinct()],
+        [.. result.Inputs.FilesRead.Concat(result.Inputs.RepositoryAssemblies).Concat(result.Inputs.RepositoryDirectories.Values.SelectMany(f => f))
+            .Select(Path.GetFullPath).Distinct().Except(result.OutputFiles.Select(Path.GetFullPath))],
+        [.. result.Inputs.RepositoryDirectories.Select(d => new DirectoryListing(d.Key, d.Value))],
         [.. result.Inputs.Probes.Where(p => !p.Exists).Select(p => Path.GetFullPath(p.Path)).Distinct()],
         [.. result.Inputs.EnvironmentReads.Select(e => new EnvironmentValue(e.Name, e.Value)).Distinct()],
         [.. result.OutputFiles.Select(Path.GetFullPath).Distinct()],
+        [.. result.CompileOutput.Select(o => o.Text), .. timings.Split(System.Environment.NewLine).SkipLast(1)],
         [.. result.Diagnostics.Select(EntryOf)]);
 
     /// <summary>Write the report to <paramref name="path"/>, whose directory is made when it is not there, as the assembly's is.</summary>

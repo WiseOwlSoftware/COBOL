@@ -43,7 +43,8 @@ public sealed class SrmWriter : IIlWriter
 
         ReservedBlob<GuidHandle> mvid = md.ReserveGuid();
         md.AddModule(0, md.GetOrAddString(module.ModuleName), mvid.Handle, default, default);
-        md.AddAssembly(md.GetOrAddString(module.AssemblyName), module.AssemblyVersion, default, default, default, AssemblyHashAlgorithm.Sha1);
+        md.AddAssembly(md.GetOrAddString(module.AssemblyName), module.AssemblyVersion, default, module.StrongName is { } named ? md.GetOrAddBlob(named.PublicKey) : default,
+            module.StrongName is null ? default : AssemblyFlags.PublicKey, AssemblyHashAlgorithm.Sha1);
         var references = new SrmReferences(md, module, plan);
         SrmPdbEncoder? debug = pdb is null ? null : new SrmPdbEncoder(module, references);
 
@@ -158,12 +159,16 @@ public sealed class SrmWriter : IIlWriter
             ? Characteristics.ExecutableImage | Characteristics.Dll
             : Characteristics.ExecutableImage);
         var peBuilder = new ManagedPEBuilder(header, new MetadataRootBuilder(md), il, managedResources: resources, entryPoint: entryPoint, flags: CorFlags.ILOnly,
+            strongNameSignatureSize: module.StrongName?.SignatureSize ?? DefaultSignatureSize,
             debugDirectoryBuilder: debugDirectory, deterministicIdProvider: static content => BlobContentId.FromHash(Hash(content)));
         var peBlob = new BlobBuilder();
         BlobContentId peId = peBuilder.Serialize(peBlob);
         new BlobWriter(mvid.Content).WriteGuid(peId.Guid);
         peBlob.WriteContentTo(pe);
     }
+
+    /// <summary>The room <see cref="ManagedPEBuilder"/> leaves for a signature when it is told of none.</summary>
+    private const int DefaultSignatureSize = 128;
 
     private static void AddAttribute(MetadataBuilder md, SrmReferences references, EntityHandle parent, IlAttribute attribute) =>
         md.AddCustomAttribute(parent, references.Method(attribute.Constructor), md.GetOrAddBlob(IlAttributeBlob.Encode(attribute)));

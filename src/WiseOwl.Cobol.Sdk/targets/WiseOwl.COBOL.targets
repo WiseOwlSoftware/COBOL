@@ -12,8 +12,8 @@
 
   <!--
     THE OPTIONS. A property named Cobol and the option's own name gives an option of the cobol command, with the values the command takes.
-    Kind says how the value is written: Value once, List once for each of its parts (separated by semicolons), Switch as on or off (true
-    and false are taken too), Flag as the option alone when the property is true. What .NET has a property for is read from that one:
+    Kind says how the value is written: Value once, List once for each of its parts (separated by semicolons), Joined once with its parts
+    separated by commas, Switch as on or off (true and false are taken too), Flag as the option alone when the property is true. What .NET has a property for is read from that one:
     the main program (StartupObject), a library (OutputType) and which warnings count (NoWarn, TreatWarningsAsErrors, WarningsAsErrors
     and WarningsNotAsErrors, of whose codes the COBOL ones are the compiler's).
   -->
@@ -36,7 +36,7 @@
     <_CobolOption Include="--listing" Kind="Switch" Value="$(CobolListing)" />
     <_CobolOption Include="--listing-output" Kind="Value" Value="$(CobolListingOutput)" />
     <_CobolOption Include="--listing-format" Kind="List" Value="$(CobolListingFormat)" />
-    <_CobolOption Include="--listing-sections" Kind="Value" Value="$(CobolListingSections)" />
+    <_CobolOption Include="--listing-sections" Kind="Joined" Value="$(CobolListingSections)" />
     <_CobolOption Include="--listing-page-length" Kind="Value" Value="$(CobolListingPageLength)" />
     <_CobolOption Include="--listing-page-width" Kind="Value" Value="$(CobolListingPageWidth)" />
     <_CobolOption Include="--suppress" Kind="List" Value="$(CobolSuppress)" />
@@ -44,6 +44,10 @@
     <_CobolOption Include="--warning-as-error" Kind="Value" Value="all" Condition="'$(TreatWarningsAsErrors)' == 'true'" />
     <_CobolOption Include="--warning-as-error" Kind="Codes" Value="$(WarningsAsErrors)" />
     <_CobolOption Include="--warning-not-as-error" Kind="Codes" Value="$(WarningsNotAsErrors)" />
+    <!-- What a C# assembly takes from the project and a COBOL assembly has no place for: it is left out with a warning. -->
+    <_CobolWithoutPlace Include="ApplicationIcon" Value="$(ApplicationIcon)" />
+    <_CobolWithoutPlace Include="ApplicationManifest" Value="$(ApplicationManifest)" />
+    <_CobolWithoutPlace Include="Win32Resource" Value="$(Win32Resource)" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -63,12 +67,12 @@
 
   <!--
     WHAT THE COMPILATION DEPENDS ON. The command line is a file, rewritten only when it differs, so a changed option, source list, compiler
-    or main program makes it newer than the assembly. The report of the last compilation names the copybooks it read, which are inputs, and
+    or main program makes it newer than the assembly. The report of the last compilation names the copybooks and the assemblies it read, which are inputs, and
     says whether anything it depended on in another way has changed (CobolReport); then an output that never exists makes the target run.
   -->
   <PropertyGroup>
     <_CobolPrepareDependsOn>_GenerateCompileInputs</_CobolPrepareDependsOn>
-    <_CobolPrepareDependsOn Condition="'$(GenerateAssemblyInfo)' == 'true'">$(_CobolPrepareDependsOn);GetAssemblyAttributes</_CobolPrepareDependsOn>
+    <_CobolPrepareDependsOn Condition="'$(GenerateAssemblyInfo)' != 'false'">$(_CobolPrepareDependsOn);GetAssemblyAttributes</_CobolPrepareDependsOn>
   </PropertyGroup>
   <Target Name="_CobolPrepareCompile" Condition="'$(_CobolCompiles)' == 'true'" DependsOnTargets="$(_CobolPrepareDependsOn)">
     <!-- A reference of the framework itself holds no COBOL unit, and neither does the runtime library. -->
@@ -81,7 +85,9 @@
       <!-- The attribute the .NET SDK has the C# compiler write whatever GenerateAssemblyInfo says. -->
       <_CobolAssemblyAttribute Remove="@(_CobolAssemblyAttribute)" />
       <_CobolAssemblyAttribute Include="@(AssemblyAttribute)" />
-      <_CobolAssemblyAttribute Include="System.Runtime.Versioning.TargetFrameworkAttribute" _Parameter1="$(TargetFrameworkMoniker)" />
+      <_CobolAssemblyAttribute Include="System.Runtime.Versioning.TargetFrameworkAttribute">
+        <_Parameter1>$(TargetFrameworkMoniker)</_Parameter1>
+      </_CobolAssemblyAttribute>
     </ItemGroup>
     <CobolCommandLine Compiler="$(CobolCompilerPath)"
                       CompilerPackage="$(_CobolCompilerPackage)"
@@ -92,6 +98,12 @@
                       Options="@(_CobolOption)"
                       AssemblyAttributes="@(_CobolAssemblyAttribute)"
                       Resources="@(_CoreCompileResourceInputs)"
+                      WithoutPlace="@(_CobolWithoutPlace)"
+                      SignAssembly="$(SignAssembly)"
+                      KeyFile="$(KeyOriginatorFile)"
+                      KeyContainer="$(KeyContainerName)"
+                      PublicSign="$(PublicSign)"
+                      DelaySign="$(DelaySign)"
                       AdditionalOptions="$(CobolAdditionalOptions)"
                       OutputType="$(OutputType)"
                       StartupObject="$(StartupObject)"
@@ -104,6 +116,7 @@
     </CobolCommandLine>
     <CobolReport File="$(_CobolReportFile)" Sources="@(_CobolSource)">
       <Output TaskParameter="Copybooks" ItemName="_CobolCopybook" />
+      <Output TaskParameter="Assemblies" ItemName="_CobolRepositoryAssembly" />
       <Output TaskParameter="Stale" PropertyName="_CobolStale" />
     </CobolReport>
     <PropertyGroup>
@@ -118,7 +131,7 @@
   <Target Name="CoreCompile"
           Condition="'$(_CobolCompiles)' == 'true'"
           DependsOnTargets="$(CoreCompileDependsOn)"
-          Inputs="$(_CobolCommandLineFile);@(_CobolSource);@(_CobolReference);@(_CobolCopybook);@(_CoreCompileResourceInputs);@(CustomAdditionalCompileInputs)"
+          Inputs="$(_CobolCommandLineFile);@(_CobolSource);@(_CobolReference);@(_CobolCopybook);@(_CobolRepositoryAssembly);@(_CoreCompileResourceInputs);$(KeyOriginatorFile);@(CustomAdditionalCompileInputs)"
           Outputs="@(IntermediateAssembly);$(_CobolReportFile);$(_CobolNeverWritten);@(CustomAdditionalCompileOutputs)">
     <!-- The compiler takes a listing's directory as it finds it, and a build makes the directories it writes to. -->
     <PropertyGroup>

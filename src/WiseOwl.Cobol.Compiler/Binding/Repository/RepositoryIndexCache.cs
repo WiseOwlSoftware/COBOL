@@ -227,6 +227,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         if (_consulted) return;
         _consulted = true;
         _space.Inputs.RecordRepositoryRead();
+        foreach (var location in _locations) _space.Inputs.RecordRepositoryPlace(location.Path, location.IsDirectory);
     }
 
     /// <summary>ISO §2023:12.3.8.4 GR10 c) / GR11 c): the first entry of the search space publishing the name, decoded; REPO-2 for a later
@@ -295,7 +296,13 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     /// <summary>Every unit <paramref name="location"/> publishes, the build this compilation replaces excluded: one listing for the word
     /// searches and the comparison of the group (<see cref="Publishing"/>) together.</summary>
     private IReadOnlyList<RepositoryEntry> Listed(Location location) =>
-        _listed.TryGetValue(location, out var entries) ? entries : _listed[location] = location.Entries(_output);
+        _listed.TryGetValue(location, out var entries) ? entries : _listed[location] = List(location);
+
+    private IReadOnlyList<RepositoryEntry> List(Location location)
+    {
+        _space.Inputs.RecordRepositoryPlace(location.Path, location.IsDirectory);
+        return location.Entries(_output);
+    }
 
     /// <summary>D-R3's repository arm: every unit of <paramref name="family"/> whose recorded
     /// word, the one its identification division declares, is <paramref name="word"/>, in search order: place by place, a

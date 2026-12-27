@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Backend;
+
 namespace WiseOwl.Cobol.Cli;
 
 /// <summary>The resolved <c>cobol</c> options a parse produces (the DTO handed to <see cref="WiseOwl.Cobol.Compiler.CompilerDriver"/>).
@@ -56,6 +58,8 @@ namespace WiseOwl.Cobol.Cli;
 /// <param name="BuildReportPath">Where the compilation's <see cref="BuildReport"/> is written (<c>--build-report</c>); null for nowhere.</param>
 /// <param name="AssemblyAttributes">What the assembly states of itself (<c>--assembly-attribute</c>, repeatable); null for nothing.</param>
 /// <param name="Resources">The files the assembly carries (<c>--resource</c>, repeatable); null for none.</param>
+/// <param name="KeyFile">The key of the assembly's strong name (<c>--key-file</c>); null for none.</param>
+/// <param name="Signing">How it is signed (<c>--public-sign</c>, <c>--delay-sign</c>).</param>
 internal sealed record CliOptions(
     string SourcePath,
     string? OutputPath,
@@ -86,4 +90,6 @@ internal sealed record CliOptions(
     IReadOnlyList<string>? WarningsNotAsErrors = null,
     string? BuildReportPath = null,
     IReadOnlyList<string>? AssemblyAttributes = null,
-    IReadOnlyList<string>? Resources = null);
+    IReadOnlyList<string>? Resources = null,
+    string? KeyFile = null,
+    StrongNameSigning Signing = StrongNameSigning.Full);

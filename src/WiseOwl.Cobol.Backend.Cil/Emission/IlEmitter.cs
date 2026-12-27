@@ -75,6 +75,7 @@ internal static class IlEmitter
         module.AssemblyVersion = AssemblyAttributeOption.VersionIn(options.Attributes ?? []);
         foreach (AttributeUse attribute in tree.Declaration.AssemblyAttributes)
             if (attribute.Ctor != RuntimeRefs.AssemblyVersionAttribute.New) module.AddAssemblyAttribute(printer.Attribute(attribute));
+        module.StrongName = options.StrongName;
         foreach (AssemblyResource resource in options.Resources ?? []) module.AddResource(resource);
 
         var types = new List<(TypeDecl Decl, IlTypeDef Def)>();

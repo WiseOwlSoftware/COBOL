@@ -36,7 +36,7 @@ public sealed class WarningPromotion
 
     /// <summary>Whether <paramref name="diagnostic"/> is a warning this compilation refuses.</summary>
     public bool Promotes(Diagnostic diagnostic) =>
-        diagnostic.Severity == DiagnosticSeverity.Warning && !_kept.Mutes(diagnostic) && (_all || _named.Mutes(diagnostic));
+        diagnostic.Severity == DiagnosticSeverity.Warning && !diagnostic.IsOfTheHost && !_kept.Mutes(diagnostic) && (_all || _named.Mutes(diagnostic));
 
     /// <summary><paramref name="diagnostics"/> with each promoted warning as the error it is to this compilation.</summary>
     public IReadOnlyList<Diagnostic> Applied(IReadOnlyList<Diagnostic> diagnostics) =>

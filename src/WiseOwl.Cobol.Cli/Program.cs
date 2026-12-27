@@ -308,6 +308,20 @@ internal static class Program
         var resourceOption = Listed("--resource", "[NAME=]FILE",
             "Put a file into the assembly as a managed resource (repeatable), under its own name unless NAME gives one.", ResourceOption.Problem);
 
+        var keyFileOption = new Option<string?>("--key-file")
+        {
+            Description = "Give the assembly the strong name of the key pair in FILE and sign it.",
+            HelpName = "FILE",
+        };
+        var publicSignOption = new Option<bool>("--public-sign")
+        {
+            Description = "With --key-file, state the public key and write no signature.",
+        };
+        var delaySignOption = new Option<bool>("--delay-sign")
+        {
+            Description = "With --key-file, state the public key and leave room for the signature, which another tool writes.",
+        };
+
         // ISO §2023:4.2.2: the warning mechanism "shall provide a suboption for selection or suppression of
         // checking for violations of the set of conformance rules specified in 14.8.2, Parameters and 14.8.3, Returning items, and in
         // 9.3.8.2.3, Conformance between interfaces". This is that suboption:
@@ -459,7 +473,7 @@ internal static class Program
         {
             sourceArgument, outputOption, mainOption, libraryOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
             signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, warningAsErrorOption, warningNotAsErrorOption,
-            assemblyAttributeOption, resourceOption,
+            assemblyAttributeOption, resourceOption, keyFileOption, publicSignOption, delaySignOption,
             conformanceCheckingOption, timingsOption, buildReportOption, repositoryUpdateOption,
             repositoryOption, referenceOption, repositoryCheckOption, repositoryDefinitionsOption,
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
@@ -469,6 +483,37 @@ internal static class Program
         {
             if (result.GetValue(libraryOption) && result.GetValue(mainOption) is not null)
                 result.AddError("--library makes an assembly that starts no program, and --main names one to start: give one of them.");
+        });
+        root.Validators.Add(result =>
+        {
+            bool @public = result.GetValue(publicSignOption), delayed = result.GetValue(delaySignOption);
+            if (@public && delayed) result.AddError("--public-sign and --delay-sign are two ways to sign: give one of them.");
+            else if ((@public || delayed) && result.GetValue(keyFileOption) is null)
+                result.AddError($"{(@public ? "--public-sign" : "--delay-sign")} needs --key-file, which names the key.");
+        });
+        // No file the command writes is one it reads, or one it writes too.
+        root.Validators.Add(result =>
+        {
+            if (result.GetValue(sourceArgument) is not [var first, ..] sources) return;
+            var written = new OutputFiles();
+            foreach (string read in (string[])[.. sources, .. result.GetValue(referenceOption) ?? [], .. (result.GetValue(resourceOption) ?? []).Select(r => ResourceOption.Read(r).File)])
+                written.Reads(read);
+            if (result.GetValue(keyFileOption) is { } key) written.Reads(key);
+            string assembly = result.GetValue(outputOption) ?? Path.ChangeExtension(first, ".dll");
+            written.Writes("--output", assembly);
+            if (result.GetValue(listingOutputOption) is { } listed && listed != WiseOwl.Cobol.Listing.ListingRequest.StandardOutput)
+            {
+                if (Path.GetFileName(listed).Length == 0) result.AddError($"--listing-output: '{listed}' names no file. BASE is a path and the listing's file name without its extension.");
+                else
+                    foreach (var format in WiseOwl.Cobol.Listing.ListingOutput.Each(ListingFormatsOf(result.GetValue(listingFormatOption) is { Length: > 0 } names ? names : ["text"])))
+                        written.Writes("--listing-output", listed + WiseOwl.Cobol.Listing.ListingOutput.Extension(format));
+            }
+            if (result.GetValue(buildReportOption) is { } report)
+            {
+                if (Path.GetFileName(report).Length == 0 || Directory.Exists(report)) result.AddError($"--build-report: '{report}' names no file.");
+                else written.Writes("--build-report", report);
+            }
+            foreach (string conflict in written.Conflicts) result.AddError(conflict);
         });
         // Two options together: a listing written to standard output is written in one format.
         root.Validators.Add(result =>
@@ -566,7 +611,8 @@ internal static class Program
                 parse.GetValue(warningAsErrorOption) is { Length: > 0 } asErrors ? asErrors : null,
                 parse.GetValue(warningNotAsErrorOption) is { Length: > 0 } notAsErrors ? notAsErrors : null, parse.GetValue(buildReportOption),
                 parse.GetValue(assemblyAttributeOption) is { Length: > 0 } attributes ? attributes : null,
-                parse.GetValue(resourceOption) is { Length: > 0 } resources ? resources : null);
+                parse.GetValue(resourceOption) is { Length: > 0 } resources ? resources : null, parse.GetValue(keyFileOption),
+                parse.GetValue(publicSignOption) ? StrongNameSigning.Public : parse.GetValue(delaySignOption) ? StrongNameSigning.Delayed : StrongNameSigning.Full);
         }
 
         // The root's own action: a bare `cobol <source>` compiles.
@@ -826,7 +872,8 @@ internal static class Program
         RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
         ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
         Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking, RepositoryDefinitions: options.RepositoryDefinitions,
-        AdditionalSourcePaths: options.AdditionalSourcePaths, MainProgram: options.MainProgram, Library: options.Library, AssemblyAttributes: options.AssemblyAttributes, Resources: options.Resources,
+        AdditionalSourcePaths: options.AdditionalSourcePaths, MainProgram: options.MainProgram, Library: options.Library,
+        AssemblyAttributes: options.AssemblyAttributes, Resources: options.Resources, KeyFile: options.KeyFile, Signing: options.Signing,
         WarningsAsErrors: options.WarningsAsErrors, WarningsNotAsErrors: options.WarningsNotAsErrors);
 
     /// <summary>What a compile prints, and the exit code it ends with: the one rendering of a <see cref="CompilerDriver.Result"/> as the
@@ -862,11 +909,12 @@ internal static class Program
     {
         var timings = options.Timings ? WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Start() : null;
         var result = CompilerDriver.Compile(ToDriverOptions(options), Backends.Create(options.Backend, options.EmitTree));
+        string table = "";
         if (timings is not null)
         {
             timings.Stop();
-            Console.Error.Write(timings.Render());
-            if (BackendLine(result) is { } line) Console.Error.WriteLine(line);
+            table = timings.Render() + (BackendLine(result) is { } line ? line + Environment.NewLine : "");
+            Console.Error.Write(table);
         }
 
         // `--listing-output -`: the one format requested goes to standard output, before the
@@ -880,7 +928,7 @@ internal static class Program
         if (options.BuildReportPath is { } reportPath)
             try
             {
-                BuildReport.Of(result, exit).Write(reportPath);
+                BuildReport.Of(result, exit, table).Write(reportPath);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {

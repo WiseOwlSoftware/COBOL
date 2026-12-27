@@ -26,6 +26,9 @@ public sealed class CobolReport : Task
     /// <summary>The files read that are no source and no assembly.</summary>
     [Output] public ITaskItem[] Copybooks { get; set; } = [];
 
+    /// <summary>The assemblies of the external repository that were candidates.</summary>
+    [Output] public ITaskItem[] Assemblies { get; set; } = [];
+
     /// <summary>Every file written.</summary>
     [Output] public ITaskItem[] Outputs { get; set; } = [];
 
@@ -41,6 +44,7 @@ public sealed class CobolReport : Task
         if (LastCompilation.Read(File) is not { } last) return true;
         var sources = Sources.Select(s => s.GetMetadata("FullPath")).ToList();
         Copybooks = Items(last.FilesRead.Where(f => !IsAssembly(f) && !sources.Contains(f, PathComparer.Instance)));
+        Assemblies = Items(last.FilesRead.Where(IsAssembly));
         Outputs = Items(last.Outputs);
         FurtherAssemblies = Items(last.Outputs.Where(f => IsAssembly(f) && Path.GetFileName(f) is var name && name != Runtime && name != Assembly));
         Stale = last.IsStale();
@@ -49,5 +53,5 @@ public sealed class CobolReport : Task
 
     private static bool IsAssembly(string path) => path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
 
-    private static ITaskItem[] Items(System.Collections.Generic.IEnumerable<string> paths) => [.. paths.Select(p => new TaskItem(p))];
+    private static ITaskItem[] Items(System.Collections.Generic.IEnumerable<string> paths) => [.. paths.Select(p => new TaskItem(MSBuildText.Escape(p)))];
 }

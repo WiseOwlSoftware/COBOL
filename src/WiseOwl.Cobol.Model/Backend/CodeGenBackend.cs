@@ -80,10 +80,11 @@ public static class BackendNames
 /// <param name="Attributes">What the assembly states of itself, its version among it. The lowering gives the module the attributes, and
 /// <see cref="VersionResource"/> repeats them in the image. Null: nothing, and the version is 0.0.0.0.</param>
 /// <param name="Resources">The files the assembly carries. Null: none.</param>
+/// <param name="StrongName">The assembly's strong name. Null: it has none.</param>
 public sealed record BackendOptions(string OutputPath, string AssemblyName, EditionInfo Edition,
     bool EmitPdb = true, WiseOwl.Cobol.Frontend.Common.CompilationInputs? Inputs = null,
     IReadOnlyList<string>? RepositoryReferences = null, string? DocumentRoot = null,
-    IReadOnlyList<AssemblyAttributeValue>? Attributes = null, IReadOnlyList<AssemblyResource>? Resources = null);
+    IReadOnlyList<AssemblyAttributeValue>? Attributes = null, IReadOnlyList<AssemblyResource>? Resources = null, StrongName? StrongName = null);
 
 /// <summary>The outcome of one backend emission.</summary>
 /// <param name="Success">True iff the assembly was produced.</param>

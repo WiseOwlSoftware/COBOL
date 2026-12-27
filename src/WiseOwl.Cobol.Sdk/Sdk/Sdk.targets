@@ -14,10 +14,20 @@
   </PropertyGroup>
 
   <!--
+    LanguageTargets is the .NET SDK's own way in for a language it does not know. A project with several target frameworks is built once for each; the
+    build around those compiles nothing, and its targets are the common ones.
+  -->
+  <PropertyGroup>
+    <LanguageTargets Condition="'$(TargetFramework)' != ''">$(MSBuildThisFileDirectory)../targets/WiseOwl.COBOL.targets</LanguageTargets>
+    <LanguageTargets Condition="'$(TargetFramework)' == ''">$(MSBuildToolsPath)/Microsoft.Common.CrossTargeting.targets</LanguageTargets>
+  </PropertyGroup>
+
+  <!--
     The compiler and the runtime library, both at this package's version. The runtime is an ordinary reference: it is deployed with the
     program, and a package or project that uses this one gets it too. The compiler is a tool of the build alone, so it is downloaded and
     referenced by nothing: the package of the platform the build runs on, or the portable one where there is none precompiled.
-    CobolCompilerPath names another compiler, its cobol.dll.
+    CobolCompilerPath names another compiler, its cobol.dll. A repository that states its package versions in one file can state the runtime's
+    there for its C# projects; here the version is always the compiler's, so that entry is dropped (NuGet refuses a second one, NU1009).
   -->
   <PropertyGroup>
     <_CobolCompilerPlatform>any</_CobolCompilerPlatform>
@@ -25,6 +35,7 @@
     <_CobolCompilerPackage>WiseOwl.COBOL.$(_CobolCompilerPlatform)</_CobolCompilerPackage>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Remove="WiseOwl.COBOL.Runtime" />
     <PackageReference Include="WiseOwl.COBOL.Runtime" Version="$(WiseOwlCobolVersion)" IsImplicitlyDefined="true" />
     <PackageDownload Include="$(_CobolCompilerPackage)" Version="[$(WiseOwlCobolVersion)]" Condition="'$(CobolCompilerPath)' == ''" />
   </ItemGroup>

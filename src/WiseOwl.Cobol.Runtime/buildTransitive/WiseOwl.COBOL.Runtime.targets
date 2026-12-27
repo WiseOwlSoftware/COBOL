@@ -1,0 +1,18 @@
+<Project>
+
+  <!--
+    An application published as a single file. A CALL finds a program in an assembly by looking in the application's folder, and no program can list what is
+    inside the file. So the COBOL assemblies stay beside it: every one that uses the runtime library, whose name is in its metadata as plain text. An assembly
+    of the .NET runtime is none, and is not read. The application's own assembly stays inside.
+  -->
+  <Target Name="_CobolKeepModulesBesideSingleFile" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <_CobolModuleCandidate Include="@(ResolvedFileToPublish)"
+                             Condition="'%(Extension)' == '.dll' and '%(Filename)' != 'WiseOwl.Cobol.Runtime' and '%(Filename)%(Extension)' != '$(TargetFileName)' and !$([System.String]::Copy('%(ResolvedFileToPublish.NuGetPackageId)').StartsWith('Microsoft.NETCore.App.Runtime'))" />
+      <_CobolModule Include="@(_CobolModuleCandidate)" Condition="$([System.IO.File]::ReadAllText('%(FullPath)').Contains('WiseOwl.Cobol.Runtime'))" />
+      <ResolvedFileToPublish Remove="@(_CobolModule)" />
+      <ResolvedFileToPublish Include="@(_CobolModule)" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
+
+</Project>

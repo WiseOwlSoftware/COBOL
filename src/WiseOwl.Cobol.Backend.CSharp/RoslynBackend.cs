@@ -82,7 +82,7 @@ public sealed class RoslynBackend : TreePrinterBackend
         string? pdbPath = options.EmitPdb ? Path.ChangeExtension(options.OutputPath, ".pdb") : null;
         var result = Compile(csharp, options.OutputPath, pdbPath, options.AssemblyName,
             library ? OutputKind.DynamicallyLinkedLibrary : OutputKind.ConsoleApplication, options.RepositoryReferences ?? [],
-            new Statement(library, options.Attributes ?? [], options.Resources ?? []), MemberLimits, out var excess);
+            new Statement(library, options), MemberLimits, out var excess);
         if (excess is not null)
             return MembersBeyondLimit(options, program, excess) with { GeneratedSourcePath = csPath, OutputFiles = written };
         // Roslyn writes strings of its own (a record struct's ToString names its members), which the lowered module's measure does not count.
@@ -173,13 +173,17 @@ public sealed class RoslynBackend : TreePrinterBackend
     public static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
         IReadOnlyList<string> repositoryReferences) =>
         Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences,
-            new Statement(outputKind == OutputKind.DynamicallyLinkedLibrary, [], []), ClassMemberLimits.Runtime, out _);
+            new Statement(outputKind == OutputKind.DynamicallyLinkedLibrary, new BackendOptions(outputDllPath, assemblyName, Editions.EditionInfo.Latest)), ClassMemberLimits.Runtime, out _);
 
-    /// <summary>What the assembly holds besides the program: the attributes its version resource repeats, and the files it carries.</summary>
-    private sealed record Statement(bool Library, IReadOnlyList<AssemblyAttributeValue> Attributes, IReadOnlyList<AssemblyResource> Resources)
+    /// <summary>What the assembly holds besides the program: what the options have it state and carry.</summary>
+    private sealed record Statement(bool Library, BackendOptions Options)
     {
         internal IEnumerable<ResourceDescription> Descriptions =>
-            Resources.Select(r => new ResourceDescription(r.Name, () => new MemoryStream([.. r.Content]), isPublic: true));
+            (Options.Resources ?? []).Select(r => new ResourceDescription(r.Name, () => new MemoryStream([.. r.Content]), isPublic: true));
+
+        /// <summary>The public key and the room for a signature, which <see cref="AssemblyImage"/> writes when the image is whole.</summary>
+        internal CSharpCompilationOptions Named(CSharpCompilationOptions options) =>
+            Options.StrongName is { } name ? options.WithCryptoPublicKey(name.PublicKey).WithDelaySign(true) : options;
     }
 
     /// <summary>The same, naming in <paramref name="excess"/> the class that has more members than <paramref name="limits"/> allow: the assembly is then not written, and the result is
@@ -210,7 +214,7 @@ public sealed class RoslynBackend : TreePrinterBackend
             assemblyName,
             [syntaxTree],
             [.. ReferenceAssemblies(), .. repositoryReferences.Select(static p => (MetadataReference)MetadataReference.CreateFromFile(p))],
-            new CSharpCompilationOptions(
+            statement.Named(new CSharpCompilationOptions(
                 outputKind,
                 optimizationLevel: OptimizationLevel.Release,
                 // The generated source is machine-emitted and self-consistent; nullable warnings on it are noise.
@@ -229,7 +233,7 @@ public sealed class RoslynBackend : TreePrinterBackend
                 // repository defect that must stop it. The driver surfaces only errors from
                 // the backend, because generated C# for legal COBOL draws warnings no emitter change can remove (CS1718), so these
                 // three are escalated, not surfaced with the rest.
-                .WithSpecificDiagnosticOptions(ImportedTypeCollisions));
+                .WithSpecificDiagnosticOptions(ImportedTypeCollisions)));
 
         // The output file protocol (OutputFileProtocol): the assembly is emitted to a temporary beside the output and renamed over it, so a
         // compilation or a running program reading the output directory (a repository directory) never sees a
@@ -245,7 +249,7 @@ public sealed class RoslynBackend : TreePrinterBackend
             {
                 using var pe = File.Create(temporary);
                 emit = compilation.Emit(pe, manifestResources: statement.Descriptions);
-                if (emit.Success) VersionResource.AddTo(pe, Path.GetFileName(outputDllPath), statement.Library, statement.Attributes);
+                if (emit.Success) AssemblyImage.Finish(pe, Path.GetFileName(outputDllPath), statement.Library, statement.Options);
                 return emit.Success && (found = limits.FirstExcess(pe, repositoryReferences)) is null;
             });
         else
@@ -255,7 +259,7 @@ public sealed class RoslynBackend : TreePrinterBackend
                 using var pdb = File.Create(pdbTemporary);
                 emit = compilation.Emit(pe, pdb, manifestResources: statement.Descriptions, options: new EmitOptions(
                     debugInformationFormat: DebugInformationFormat.PortablePdb, pdbFilePath: Path.GetFileName(pdbPath)));
-                if (emit.Success) VersionResource.AddTo(pe, Path.GetFileName(outputDllPath), statement.Library, statement.Attributes);
+                if (emit.Success) AssemblyImage.Finish(pe, Path.GetFileName(outputDllPath), statement.Library, statement.Options);
                 return emit.Success && (found = limits.FirstExcess(pe, repositoryReferences)) is null;
             }));
         excess = found;

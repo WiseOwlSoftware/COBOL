@@ -20,7 +20,11 @@ public sealed class CobolCompile : ToolTask
     /// <summary>The exit status of a command line the compiler does not take.</summary>
     private const int UsageError = 1;
 
-    private readonly List<string> _said = [];
+    /// <summary>Its exit status for a source it refuses.</summary>
+    private const int SourceError = 65;
+
+    /// <summary>What the compiler printed on each of its streams. They are read side by side, so their lines have no order between them.</summary>
+    private readonly List<string> _output = [], _errors = [];
     private LastCompilation? _result;
 
     /// <summary>The <c>dotnet</c> host the build runs on.</summary>
@@ -72,11 +76,16 @@ public sealed class CobolCompile : ToolTask
     /// <inheritdoc/>
     protected override void LogToolCommand(string message) => Log.LogMessage(MessageImportance.Low, message);
 
-    /// <summary>What the compiler prints. Its diagnostics are in the report too, so the text is shown only when there is none; the rest is
-    /// what a source's DISPLAY directive wrote.</summary>
+    /// <summary>The importance tells the two streams apart in <see cref="LogEventsFromTextOutput"/>.</summary>
+    protected override MessageImportance StandardErrorLoggingImportance => MessageImportance.Normal;
+
+    /// <inheritdoc/>
+    protected override MessageImportance StandardOutputLoggingImportance => MessageImportance.Low;
+
+    /// <summary>What the compiler prints is in its report too, so the text is shown only when there is none.</summary>
     protected override void LogEventsFromTextOutput(string singleLine, MessageImportance messageImportance)
     {
-        _said.Add(singleLine);
+        (messageImportance == StandardErrorLoggingImportance ? _errors : _output).Add(singleLine);
         Log.LogMessage(MessageImportance.Low, singleLine);
     }
 
@@ -90,41 +99,47 @@ public sealed class CobolCompile : ToolTask
         Log.LogMessage(MessageImportance.Low, File.ReadAllText(Path.Combine(WorkingDirectory, CommandLineFile)));
         int status = base.ExecuteTool(pathToTool, responseFileCommands, commandLineCommands);
         _result = LastCompilation.Read(report);
+        foreach (string message in _result?.Messages ?? []) Log.LogMessage(MessageImportance.High, "{0}", message);
         foreach (var diagnostic in _result?.Diagnostics ?? []) Show(diagnostic);
         if (status == 0 && MainProgramRequired && _result is { Library: true })
         {
             Log.LogError(null, "COBOLSDK03", null, ProjectPath, 0, 0, 0, 0, "the project's sources define no program to start: set OutputType to Library, or add the main program");
-            // The next build compiles again, and says it again.
+            // The build has no output, and the next one compiles again and says it again.
+            foreach (string made in _result.Outputs) File.Delete(made);
             File.Delete(report);
+            status = SourceError;
         }
         return status;
     }
 
-    /// <summary>A compiler that ended with an error it reported has said all there is to say; what it printed is the error otherwise. After a
-    /// command line it does not take it prints its options too, below an empty line.</summary>
+    /// <summary>A compiler that ended with an error it reported has said all there is to say; what it printed as an error is the error otherwise. What it
+    /// prints on its other stream after a command line it does not take is the list of its options.</summary>
     protected override bool HandleTaskExecutionErrors()
     {
         if (!Log.HasLoggedErrors)
             Log.LogError(null, "COBOLSDK05", null, ProjectPath, 0, 0, 0, 0,
-                "{0}", $"the COBOL compiler ended with exit status {ExitCode}: {string.Join(Environment.NewLine, ExitCode == UsageError ? _said.TakeWhile(l => l.Length > 0) : _said)}");
+                "{0}", $"the COBOL compiler ended with exit status {ExitCode}: {string.Join(Environment.NewLine, (ExitCode == UsageError ? _errors : _errors.Concat(_output)).Where(l => l.Length > 0))}");
         return false;
     }
 
-    /// <summary>One diagnostic as MSBuild's. The message is an argument and not the format, whose braces would be read.</summary>
+    /// <summary>One diagnostic as MSBuild's. The message is an argument and not the format, whose braces would be read. What the compiler says of its
+    /// command line or of the host has no code of its own, and gets one here.</summary>
     private void Show(LastCompilation.Entry found)
     {
         string file = found.File ?? ProjectPath;
         switch (found.Severity)
         {
             case "error":
-                Log.LogError(null, found.Code, null, found.Help, file, found.Line, found.Column, 0, 0, "{0}", found.Message);
+                Log.LogError(null, CodeOf(found, "COBOLSDK05"), null, found.Help, file, found.Line, found.Column, 0, 0, "{0}", found.Message);
                 break;
             case "warning":
-                Log.LogWarning(null, found.Code, null, found.Help, file, found.Line, found.Column, 0, 0, "{0}", found.Message);
+                Log.LogWarning(null, CodeOf(found, "COBOLSDK06"), null, found.Help, file, found.Line, found.Column, 0, 0, "{0}", found.Message);
                 break;
             default:
                 Log.LogMessage(null, found.Code, null, file, found.Line, found.Column, 0, 0, MessageImportance.Normal, "{0}", found.Message);
                 break;
         }
     }
+
+    private static string CodeOf(LastCompilation.Entry found, string otherwise) => found.Code.Length > 0 ? found.Code : otherwise;
 }
