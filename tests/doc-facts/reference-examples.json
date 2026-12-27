@@ -10817,8 +10817,8 @@
       "page": "docs/manual/reference/language/intrinsic-functions/exp10.md",
       "edition": 2023,
       "format": "free",
-      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. EXP10DEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R      PIC 9(4).9(6).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION EXP10(3)\n    DISPLAY R\n    COMPUTE R = FUNCTION EXP10(-2)\n    DISPLAY R\n    COMPUTE R = FUNCTION EXP10(0.5)\n    DISPLAY R\n    STOP RUN.\n",
-      "expected": "1000.000000\n0000.010000\n0003.162277\n"
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. EXP10DEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R      PIC 9(4).9(6).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R ROUNDED = FUNCTION EXP10(3)\n    DISPLAY R\n    COMPUTE R ROUNDED = FUNCTION EXP10(-2)\n    DISPLAY R\n    COMPUTE R ROUNDED = FUNCTION EXP10(0.5)\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": "1000.000000\n0000.010000\n0003.162278\n"
     },
     {
       "name": "reference_language_intrinsic-functions_factorial_0",
