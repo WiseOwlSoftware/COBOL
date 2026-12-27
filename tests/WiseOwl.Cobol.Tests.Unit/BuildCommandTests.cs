@@ -73,6 +73,35 @@ public sealed class BuildCommandTests : IDisposable
         Assert.DoesNotContain("internal compiler error", twice.Stderr, StringComparison.Ordinal);
     }
 
+    /// <summary>A text that is no number, or one too large, is an error of the command line.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("abc")]
+    [InlineData("1.5")]
+    [InlineData("99999999999")]
+    [InlineData("-1")]
+    public void AListingPageThatIsNoNumber_IsAnErrorOfTheCommandLine(string text)
+    {
+        foreach (string option in new[] { "--listing-page-length", "--listing-page-width" })
+            Assert.Contains(option, Assert.Single(Program.Parse(["a.cob", option, text]).Errors).Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>Compilations that write one listing at the same time write it one after the other.</summary>
+    [Fact]
+    public async Task AListingThatAnotherCompilationWrites_IsWaitedFor()
+    {
+        string listing = Path.Combine(_work, "one.lst");
+        await using (var held = new FileStream(listing, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            var compiling = Task.Run(() => Cobol("a.cob", "-o", "app.dll", "--listing-output", "one"));
+            // The assembly is written before the listing.
+            Assert.True(SpinWait.SpinUntil(() => compiling.IsCompleted || File.Exists(Path.Combine(_work, "app.dll")), TimeSpan.FromMinutes(1)));
+            await held.DisposeAsync();
+            Assert.Equal(0, (await compiling).ExitCode);
+        }
+        Assert.Contains("a1", File.ReadAllText(listing), StringComparison.Ordinal);
+    }
+
     /// <summary>An empty path, which a build tool's empty variable gives, names no file and no directory: the command says so.</summary>
     [Theory]
     [InlineData(66, "source file not found", "")]
@@ -127,9 +156,10 @@ public sealed class BuildCommandTests : IDisposable
         Assert.Equal(["SAID"], Texts(report.RootElement.GetProperty("messages")));
         Assert.Contains(Path.Combine(_work, "repo", "f1.dll"), Texts(report.RootElement.GetProperty("filesRead")));
         Assert.DoesNotContain(Path.Combine(_work, "repo", "b.dll"), Texts(report.RootElement.GetProperty("filesRead")));
-        var assembly = Assert.Single(report.RootElement.GetProperty("assemblies").EnumerateArray());
-        Assert.Equal((Path.Combine(_work, "repo", "f1.dll"), Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(_work, "repo", "f1.dll"))))),
-            (assembly.GetProperty("path").GetString(), assembly.GetProperty("sha256").GetString()));
+        // The assembly of the repository first, then the files written.
+        var digests = report.RootElement.GetProperty("digests").EnumerateArray().Select(d => (Path: d.GetProperty("path").GetString()!, Digest: d.GetProperty("sha256").GetString())).ToList();
+        Assert.Equal([Path.Combine(_work, "repo", "f1.dll"), .. Texts(report.RootElement.GetProperty("outputs"))], digests.Select(d => d.Path));
+        Assert.All(digests, d => Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(d.Path))), d.Digest));
         var directory = Assert.Single(report.RootElement.GetProperty("directoriesRead").EnumerateArray());
         Assert.Equal(Path.Combine(_work, "repo"), directory.GetProperty("path").GetString());
         Assert.Contains(Path.Combine(_work, "repo", "f1.dll"), Texts(directory.GetProperty("files")));

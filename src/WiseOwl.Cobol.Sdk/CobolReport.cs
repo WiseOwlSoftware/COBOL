@@ -23,17 +23,23 @@ public sealed class CobolReport : Task
     /// <summary>The file name of the project's assembly.</summary>
     public string Assembly { get; set; } = "";
 
+    /// <summary>The folder the build copies the assembly to, by full path; <see cref="Stale"/> needs it.</summary>
+    public string OutputFolder { get; set; } = "";
+
     /// <summary>The files read that are no source and no assembly.</summary>
     [Output] public ITaskItem[] Copybooks { get; set; } = [];
 
     /// <summary>Every file written.</summary>
     [Output] public ITaskItem[] Outputs { get; set; } = [];
 
+    /// <summary>The files written that still hold what the compilation wrote (<see cref="LastCompilation.OutputsLeft"/>).</summary>
+    [Output] public ITaskItem[] OutputsLeft => Items(_last?.OutputsLeft() ?? []);
+
     /// <summary>The assemblies written besides the project's own.</summary>
     [Output] public ITaskItem[] FurtherAssemblies { get; set; } = [];
 
     /// <summary>Whether a compilation now could differ though no file it read is newer (<see cref="LastCompilation.IsStale"/>).</summary>
-    [Output] public bool Stale => _last?.IsStale() ?? false;
+    [Output] public bool Stale => _last?.IsStale(OutputFolder) ?? false;
 
     private LastCompilation? _last;
 
@@ -49,7 +55,7 @@ public sealed class CobolReport : Task
         return true;
     }
 
-    private static bool IsAssembly(string path) => path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
+    internal static bool IsAssembly(string path) => path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
 
     private static ITaskItem[] Items(System.Collections.Generic.IEnumerable<string> paths) => [.. paths.Select(p => new TaskItem(MSBuildText.Escape(p)))];
 }

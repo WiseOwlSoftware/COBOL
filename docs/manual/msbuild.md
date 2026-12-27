@@ -245,7 +245,7 @@ and a semicolon that belongs to a name is written `%3B`.
 
 The parameters of a program or function that differ from those of the project's last build are the warning
 [COBOL5969](../reference/diagnostics/cobol5969/), because what was compiled against the old ones has to be compiled again. Where warnings are errors, the build
-fails until you run `dotnet clean`, or name the code in `WarningsNotAsErrors`; `CobolRepositoryCheck` set to `false` stops the comparison.
+fails until you run `dotnet clean` (`dotnet clean -c Release` for a release build), or name the code in `WarningsNotAsErrors`; `CobolRepositoryCheck` set to `false` stops the comparison.
 
 Relative paths start from the project's folder. An option that is on or off takes `true` and `false` too, and one that takes no value
 is given by `true`:
@@ -305,13 +305,13 @@ The SDK has errors of its own:
 
 ## When a build compiles again
 
-A build compiles when a source, a copybook, a referenced assembly, an option or the compiler has changed, and when a copybook appears
+A build compiles when a source, a copybook, a response file named in `CobolAdditionalOptions`, a referenced assembly, an option or the compiler has changed, and when a copybook appears
 in a folder that is searched before the one it was found in. The assemblies in the folders of the external repository count as well, by their content, and so does a listing that
-was deleted. Configurations or target frameworks that write to one listing file leave the listing of the last one that compiled. Otherwise it is up to date and compiles nothing. An environment variable
+was deleted. Configurations or target frameworks that write to one listing file leave the listing of the last one that compiled. When they compile at the same time, each waits up to two seconds for the other. Otherwise it is up to date and compiles nothing. An environment variable
 that a `>>DEFINE ... AS PARAMETER` directive reads counts too. The clock does not: a program that uses `WHEN-COMPILED` keeps the time it
 was last compiled.
 
-`dotnet clean` removes everything the compiler wrote. `dotnet watch` watches the sources and the copybooks they use.
+`dotnet clean` removes everything the last compilation wrote, of the configuration that `-c` names (`Debug` without it); a file that has other content by now, such as a listing that another configuration wrote after it, stays. `dotnet watch` watches the sources and the copybooks they use.
 
 ## What is not tested
 

@@ -136,7 +136,7 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | Status | Meaning |
 |---|---|
 | 0 | the compile succeeded (with `--run`: the program ended normally) |
-| 1 | a usage error: the command does not have the option, the option does not take the value, two options do not go together, a file to write is one the command reads or writes already, or the command names no source, or names one twice. The command prints what is wrong and the options, and compiles nothing |
+| 1 | a usage error: the command does not have the option, the option does not take the value, two options do not go together, a file named with `@` cannot be read, or the command names no source, or names one twice. The command prints what is wrong and the options, and compiles nothing |
 | 64 | `--run` was given for a library, which has no main program to run; or `--explain` was given a code that has no page; or a `serve` worker refused the request |
 | 65 | the source is wrong: a parse error or a conformance or binding diagnostic, or a warning that `--warning-as-error` names; or `--main` names a program the sources do not define |
 | 66 | a source file, a resource or the key file was not found, or the key file holds no key that can sign; or `cobol mcs` was given a directory that does not exist |

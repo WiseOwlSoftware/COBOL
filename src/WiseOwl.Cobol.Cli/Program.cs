@@ -132,23 +132,27 @@ internal static class Program
     /// check-batch's help would list <c>&lt;source&gt;</c> and print <c>cobol &lt;source&gt; check-batch
     /// &lt;manifest&gt;</c>, and <c>cobol x.cob check-batch m.tsv</c> would run the batch and ignore <c>x.cob</c>. Each verb
     /// is therefore its own command tree, and the first word chooses the tree.</summary>
-    internal static ParseResult Parse(IReadOnlyList<string> args) => args switch
+    internal static ParseResult Parse(IReadOnlyList<string> args)
     {
-        [CheckBatchName, ..] => BuildCheckBatchParser().Parse(args),
-        [PointsBatchName, ..] => BuildPointsBatchParser().Parse(args),
-        [CompileWorker.Name, ..] => CompileWorker.BuildParser().Parse(args),
-        [McsCommand.Name, ..] => McsCommand.BuildParser().Parse(args),
-        [VsCodeCommand.Name, ..] => VsCodeCommand.BuildParser().Parse(args),
-        [DiagnosticHelp.ExplainName, ..] => DiagnosticHelp.BuildParser().Parse(args),
-        _ => ResponseFile.Parse(BuildParser().Command, args),
-    };
+        List<string> responseFiles = [];   // those read, for the compilation's report
+        return args switch
+        {
+            [CheckBatchName, ..] => BuildCheckBatchParser().Parse(args),
+            [PointsBatchName, ..] => BuildPointsBatchParser().Parse(args),
+            [CompileWorker.Name, ..] => CompileWorker.BuildParser().Parse(args),
+            [McsCommand.Name, ..] => McsCommand.BuildParser().Parse(args),
+            [VsCodeCommand.Name, ..] => VsCodeCommand.BuildParser().Parse(args),
+            [DiagnosticHelp.ExplainName, ..] => DiagnosticHelp.BuildParser().Parse(args),
+            _ => ResponseFile.Parse(BuildParser(responseFiles: responseFiles).Command, args, responseFiles),
+        };
+    }
 
     /// <summary>Build the argument parser (exposed for unit testing the grammar without spawning a process):
     /// the configured <see cref="RootCommand"/> plus a pure resolver that maps a <see cref="ParseResult"/> to the
     /// <see cref="CliOptions"/> DTO (the <c>--nist</c>/<c>--std</c> defaulting is here, testable in isolation).
     /// <paramref name="environment"/> reads an environment variable (the process's when null): the one the parser reads is
     /// <see cref="BackendSelection.EnvironmentVariable"/>, so a test states it instead of setting the process's.</summary>
-    internal static (RootCommand Command, Func<ParseResult, CliOptions> Resolve) BuildParser(Func<string, string?>? environment = null)
+    internal static (RootCommand Command, Func<ParseResult, CliOptions> Resolve) BuildParser(Func<string, string?>? environment = null, IReadOnlyList<string>? responseFiles = null)
     {
         environment ??= Environment.GetEnvironmentVariable;
         string? backendVariable = environment(BackendSelection.EnvironmentVariable);
@@ -451,6 +455,9 @@ internal static class Program
             if (result.GetValueOrDefault<string?>() is { } list && !WiseOwl.Cobol.Listing.ListingSections.TryParse(list, out _, out string? problem))
                 result.AddError($"--listing-sections: {problem}.");
         });
+        // The number an option is given, or null for a text that is none, which is an error the parser reports itself.
+        static int? NumberOf(System.CommandLine.Parsing.OptionResult result) =>
+            result.Tokens is [{ Value: var text }] && int.TryParse(text, out int n) ? n : null;
         var listingPageLengthOption = new Option<int?>("--listing-page-length")
         {
             Description = $"Listing lines per page, the heading included; 0 starts a page only where a section, a page-eject line or a program does (default {WiseOwl.Cobol.Listing.ListingRequest.DefaultPageLength}). Implies --listing on.",
@@ -458,7 +465,7 @@ internal static class Program
         };
         listingPageLengthOption.Validators.Add(result =>
         {
-            if (result.GetValueOrDefault<int?>() is { } n && WiseOwl.Cobol.Listing.ListingRequest.PageLengthProblem(n) is { } problem)
+            if (NumberOf(result) is { } n && WiseOwl.Cobol.Listing.ListingRequest.PageLengthProblem(n) is { } problem)
                 result.AddError($"--listing-page-length: {problem}.");
         });
         var listingPageWidthOption = new Option<int?>("--listing-page-width")
@@ -468,7 +475,7 @@ internal static class Program
         };
         listingPageWidthOption.Validators.Add(result =>
         {
-            if (result.GetValueOrDefault<int?>() is { } n && WiseOwl.Cobol.Listing.ListingRequest.PageWidthProblem(n) is { } problem)
+            if (NumberOf(result) is { } n && WiseOwl.Cobol.Listing.ListingRequest.PageWidthProblem(n) is { } problem)
                 result.AddError($"--listing-page-width: {problem}.");
         });
 
@@ -604,7 +611,7 @@ internal static class Program
         }
 
         // The root's own action: a bare `cobol <source>` compiles.
-        root.SetAction(parse => RunCompile(Resolve(parse)));
+        root.SetAction(parse => RunCompile(Resolve(parse), responseFiles ?? []));
 
         return (root, Resolve);
     }
@@ -893,7 +900,7 @@ internal static class Program
         result.Backend is { } used ? $"back end: {BackendNames.Of(used)}" : null;
 
     /// <summary>Compile per the resolved options, print diagnostics, and map the outcome to a POSIX exit code.</summary>
-    private static int RunCompile(CliOptions options)
+    private static int RunCompile(CliOptions options, IReadOnlyList<string> responseFiles)
     {
         var timings = options.Timings ? WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Start() : null;
         var result = CompilerDriver.Compile(ToDriverOptions(options), Backends.Create(options.Backend, options.EmitTree));
@@ -916,7 +923,7 @@ internal static class Program
         if (options.BuildReportPath is { } reportPath && !result.OutputsRefused)
             try
             {
-                BuildReport.Of(result, exit, table).Write(reportPath);
+                BuildReport.Of(result, exit, table, responseFiles).Write(reportPath);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
