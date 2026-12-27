@@ -16,9 +16,6 @@ namespace WiseOwl.Cobol.Runtime.Communication;
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class McsOperator
 {
-    /// <summary>The bells' directory in the socket directory: a bell is <c>bell/&lt;run id&gt;</c>.</summary>
-    private const string BellFolder = "bell";
-
     /// <summary>What the MCS of <paramref name="directory"/> holds (null: the directory <c>WISEOWL_COBOL_MCS</c> names, else the current one). It reads the store in one hold of its
     /// mutex, waiting for a run unit's statement, changes nothing and rings no bell.</summary>
     public static McsStatus Status(string? directory)
@@ -68,7 +65,9 @@ public static class McsOperator
             var bells = LeftoverBells(stream, mcs);   // read before the store that names them goes
             if (PagedFile.Create(Medium(stream), StoreKind.Message, coherent: true, KeyOrders.Ordinal, out var store, out _) != StoreStatus.Ok || store!.Close() != StoreStatus.Ok)
                 return Answer(McsResetOutcome.Refused, problem: $"the host refused to write '{stream.Name}'");
-            return Answer(McsResetOutcome.Reset, bells.Count(Unlink));
+            int deleted = bells.Count(DeleteBell);
+            Sockets(mcs)?.RetireEmptyFolders();
+            return Answer(McsResetOutcome.Reset, deleted);
         }
         catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return Answer(McsResetOutcome.NoStore); }
         catch (Exception e) when (MessageStore.IsUnusable(e)) { return Answer(McsResetOutcome.Refused, problem: e.Message); }
@@ -143,29 +142,31 @@ public static class McsOperator
         try
         {
             foreach (var wait in OpenTables(stream)?.Waits() ?? [])
-                if (Path.GetFileName(wait.BellPath) == wait.RunId && Path.GetFileName(Path.GetDirectoryName(wait.BellPath)) == BellFolder)
+                if (Path.GetFileName(wait.BellPath) == wait.RunId && Path.GetFileName(Path.GetDirectoryName(wait.BellPath)) == MessageBell.Folder)
                     bells.Add(Path.GetFullPath(wait.BellPath));
         }
         catch (Exception e) when (MessageStore.IsUnusable(e)) { }
         try
         {
-            if (McsSocketDirectory.Find(mcs.Identity) is { } sockets && Path.Combine(sockets.Path, BellFolder) is var folder && Directory.Exists(folder))
+            if (Sockets(mcs) is { } sockets && Path.Combine(sockets.Path, MessageBell.Folder) is var folder && Directory.Exists(folder))
                 bells.UnionWith(Directory.EnumerateFiles(folder).Select(Path.GetFullPath));
         }
         catch (Exception e) when (MessageStore.IsUnusable(e)) { }
         return bells;
     }
 
-    /// <summary>Delete a bell's file; false when there is none or the host refuses, which leaves a file nobody listens on.</summary>
-    private static bool Unlink(string bell)
+    /// <summary>This user's socket directory for <paramref name="mcs"/>, or null when there is none or it may not be used.</summary>
+    private static McsSocketDirectory? Sockets(McsDirectory mcs)
     {
-        try
-        {
-            if (!File.Exists(bell)) return false;
-            File.Delete(bell);
-            return true;
-        }
-        catch (IOException) { return false; }
-        catch (UnauthorizedAccessException) { return false; }
+        try { return McsSocketDirectory.Find(mcs.Identity); }
+        catch (McsSocketDirectoryRefusedException) { return null; }
+    }
+
+    /// <summary>Delete a bell's file; false when there is none or the host refuses, which leaves a file nobody listens on.</summary>
+    private static bool DeleteBell(string bell)
+    {
+        if (!File.Exists(bell)) return false;
+        McsSocketDirectory.DeleteQuietly(bell);
+        return !File.Exists(bell);
     }
 }

@@ -238,7 +238,7 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
         DebugCause.SortOutput => "SORT OUTPUT",
         DebugCause.MergeOutput => "MERGE OUTPUT",
         DebugCause.UseProcedure => "USE PROCEDURE",
-        _ => "",   // Transfer: SPACES (a plain PERFORM / GO TO transfer)
+        _ => "",   // Transfer: SPACES (a GO TO transfer)
     };
 
     /// <summary>Fit a string to an exact width: pad with spaces (left- or right-justified) or truncate.</summary>

@@ -131,22 +131,17 @@ internal static class HostRegionLocks
     /// 2^62 + 2^61, past the record region's end.</summary>
     private const long LivenessRegionBase = RegionBase + (1L << 61);
 
-    /// <summary>The byte that says a transaction's owner is alive: one byte per
-    /// transaction id, <c>2^62 + 2^61 + (id mod 2^60)</c>, held exclusively through the owner's writable handle for the
-    /// life of the transaction. The owner's endpoint unlocks it explicitly when it gives the handle back
+    /// <summary>The byte that says the owner of a <paramref name="unit"/> is alive: a keyed store's transaction or, on
+    /// <c>mcs.store</c>, a message control run unit (<c>PartialReceives</c>); the two kinds of file never share a physical file. One byte per
+    /// id, <c>2^62 + 2^61 + (id mod 2^60)</c>, held exclusively through the owner's writable handle for the
+    /// life of the transaction or of the session. The owner's endpoint unlocks it explicitly when it gives the handle back
     /// (<see cref="RegionLocks.Dispose"/>, never left to the handle's close), and the operating environment
     /// releases it with the handle when the owner dies (the lock-file host deletes a dead holder's file), so "is this
     /// transaction's owner alive" is one test of one byte, by the same
     /// primitive the record locks use. A transaction's own locks are not here: they are its HOLDINGS, pages of the file,
     /// which must outlive the handle.</summary>
-    internal static long TransactionLivenessByte(ulong transaction) =>
-        LivenessRegionBase + (long)(transaction & (ulong)RecordRegionMask);
-
-    /// <summary>The byte that says a message-control run unit is alive (<c>PartialReceives</c>): one byte
-    /// per run unit's id on <c>mcs.store</c>, <c>2^62 + 2^61 + (id mod 2^60)</c>, held exclusively through the session's writable handle from its open until it is given back, so another
-    /// run unit reads "the owner of this partly received message is dead" as one free byte, exactly as it reads a keyed store's dead transaction (<see cref="TransactionLivenessByte"/>:
-    /// the same region, because the two kinds of file never share a physical file).</summary>
-    internal static long McsRunUnitLivenessByte(ulong runUnit) => TransactionLivenessByte(runUnit);
+    internal static long OwnerLivenessByte(ulong unit) =>
+        LivenessRegionBase + (long)(unit & (ulong)RecordRegionMask);
 
     /// <summary>The first byte of the Windows Table 19 column region (<see cref="HandleColumnLockHost"/>):
     /// 2^62 + 2^61 + 2^60, past the transaction-liveness region's end. Linux publishes a column as the one byte at

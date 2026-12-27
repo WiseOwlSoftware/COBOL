@@ -1159,7 +1159,7 @@ internal abstract class FileConnector
     internal bool CommitControlled { get; set; }
 
     /// <summary>The run unit's transaction journals and host medium (<see cref="FileRegistry"/>'s, given at registration).</summary>
-    internal SequentialTransactions Transactions { get; init; } = SequentialTransactions.Standalone();
+    internal FileJournals Transactions { get; init; } = FileJournals.Standalone();
 
     /// <summary>The run unit's host medium (<see cref="IHostMedium"/>): every handle the journal opens is the medium's.</summary>
     private protected IHostMedium Medium => Transactions.Medium;
@@ -1246,7 +1246,7 @@ internal abstract class FileConnector
     private bool _outsideTheProgram;
 
     /// <summary>The run unit's open transaction journal on this connector's physical file, while it is under commit control.</summary>
-    private protected SequentialJournal? Journal => CommitControlled ? Transactions.Of(HostPath) : null;
+    private protected FileJournal? Journal => CommitControlled ? Transactions.Of(HostPath) : null;
 
     /// <summary>The entry mutex a covered OPEN holds from its entry step to its end (<see cref="EnterPhysicalFile"/>).</summary>
     private protected RegionLocks? EntryMutex { get; private set; }
@@ -1254,7 +1254,7 @@ internal abstract class FileConnector
     /// <summary>The run unit's transaction journal on the file, when this OPEN began it (a creation's START <c>A</c>, an OPEN OUTPUT's
     /// capture), until the OPEN ends: an unsuccessful OPEN that did not affect the file withdraws it
     /// (<see cref="WithdrawWhatTheOpenBegan"/>, §2023:14.9.27.4 GR25).</summary>
-    private protected SequentialJournal? _begunByOpen;
+    private protected FileJournal? _begunByOpen;
 
     /// <summary>Whether this OPEN changed the physical file: its handle created it, or its creation or truncation replaced what it
     /// held. An unsuccessful OPEN that did is not withdrawn: its journal stands, and item 8's ROLLBACK (§2023:14.6.13.1.3 GR8), the
@@ -1282,7 +1282,7 @@ internal abstract class FileConnector
     /// made since the previous commit or, if none, the beginning of the run unit are rolled back"</i>, and only then <i>"all file and
     /// record locks are then released"</i>): once the dead run unit's locks are gone its change is not in the file, so a reader
     /// that opens after the death never meets it. The settle writes through its own short-lived writable handle
-    /// (<see cref="SequentialJournal.AuxiliaryData"/>), never the reader's, so an INPUT connector can run it; a live transaction's
+    /// (<see cref="FileJournal.AuxiliaryData"/>), never the reader's, so an INPUT connector can run it; a live transaction's
     /// holdings are not the reader's OPEN to refuse (the Table 19 arbiter answers for the file lock, the READ's lock test for the
     /// record). The keyed engine's own dead owners are <c>KeyedConnector.SettleDeadOwnersBeside</c>'s. A lock directory this process
     /// may not list is the authority the OPEN lacks: '37' (§2023:9.1.13.6 GR6b): <i>"insufficient authority exists to access the
@@ -1295,7 +1295,7 @@ internal abstract class FileConnector
         // A file whose directory is not there has no lock directory beside it: nothing to settle and no one to exclude, and the
         // OPEN's own creation answers for the directory (§2023:9.1.13.6 GR1), after what the CLOSE kept of another file has retired.
         if (!reading && CommitControlled && HostFile.ContainingDirectoryExists(HostPath)) EntryMutex = Transactions.HoldEntryMutex(HostPath);
-        var holdings = SequentialJournal.Enter(Medium, HostPath, Journal?.Id, EntryMutex);
+        var holdings = FileJournal.Enter(Medium, HostPath, Journal?.Id, EntryMutex);
         if (holdings.Unlistable) return FileStatusCode.PermissionDenied;
         return reading ? null : holdings.RefusesOpen(exclusive: mode is FileOpenMode.Output);
     }

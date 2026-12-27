@@ -930,7 +930,7 @@ the repository's drive and the temp drive; the numbers decide the fsync policy a
 
 An fsync is three hundred times a page write. A design that makes every statement durable against POWER LOSS costs 3 ms per
 WRITE (a million-record load: 50 minutes); one that makes every statement durable against PROCESS DEATH costs one page write
-per page the statement changed (the same load: well under a minute). The standard asks for the first only at a COMMIT —
+per page the statement changed (the same load: 5.1 million page writes, about 20 s of a load of two to three minutes). The standard asks for the first only at a COMMIT —
 §2023:9.1.18.3: *"The COMMIT statement is used to permanently commit any changes made to the files subject to APPLY COMMIT clauses
 at that point, so that they will remain in that state even in the event of subsequent abnormal termination."* — and the engine's
 bar asks for the second of every statement ("a process that dies leaves the file in the state after its last completed
@@ -939,6 +939,23 @@ statement completes, and SYNCS at the points the standard and the file's integri
 and a bounded checkpoint (2.2.1.6). Power loss between two sync points loses at most the statements since the last one and
 never tears the file, which is Berkeley DB's `DB_TXN_WRITE_NOSYNC` contract ("transactions exhibit the ACI ... properties, but
 not D") made explicit in the format rather than in a flag.
+
+**The pages of a WRITE are written by that WRITE, and no log takes their place.** A WRITE writes a new copy of the path of every tree it
+changes, the ledger's path and page 2. Measured in a Release build over 20,000 records of 200 bytes under SHARING WITH NO OTHER:
+
+| Load | pages per WRITE | of them the ledger's | time per WRITE | of it page writes |
+|---|---|---|---|---|
+| ascending, no alternate key | 5.1 | 1.2 | 163 µs | 18 µs |
+| random, no alternate key | 6.9 | 2.7 | 121 µs | 19 µs |
+| ascending, three alternate keys | 15.5 | 4.4 | 287 µs | 56 µs |
+
+A page write costs 3.5 µs, so a design that wrote no page at all in a statement would save 11 to 20 percent of a WRITE. Three designs write fewer
+pages. Holding the pages of several statements in memory loses completed statements when the program is killed, which this engine never does.
+Rewriting a page of the work tree in place breaks the last completed state when the program dies between that page and page 2. A redo log (one
+appended record per statement, the pages written once per group, the log replayed by the next OPEN) keeps the guarantee, but it adds a replay
+that must repeat every statement exactly, a new format, and a second protocol beside the one that a coherent connector needs, for at most those 11 to 20
+percent. So the engine keeps one protocol. Its price is the volume written: 21 KB for a WRITE without alternate keys and 63 KB with three, whatever
+the size of the file.
 
 **2.2.1.3 The decisions, in one place.** (2.2.1.6, 2.2.1.7 and 2.2.1.10 carry each rule's evidence,
 2.2.1.15 is the table every writer and reader of the format is checked against, and 2.2.1.16 and 2.2.1.17 are the crash
@@ -1237,11 +1254,12 @@ FREE (F)       body: unused (a free page keeps its header so a stale read is rec
 - **A cached tree page keeps its decoded node.** A walk asks the store for a NODE (`PagedFile.ReadNode`), not for
   bytes: the first read of a page through its stamp decodes it once (`BTreeNodeCodec.Decode`) into the page cache's entry beside
   the verified bytes (`CachedPage.Node`), and every later read through the same stamp is served that node, so a warm TryGet or
-  cursor step allocates no page buffer and no key array (`BTreeShapeTests`' warm-read witness). This is sound because a node
+  cursor step allocates no page buffer and decodes no entry (`BTreeShapeTests`' warm-read witness). This is sound because a node
   that carries a page is never changed: an edit copies the nodes on its path (`BTreeNode.Clone`), and the resident load sets its
   in-memory children on a copy. The node is the page's at its generation and leaves with its bytes — replaced when the store
   writes the page again, evicted with it, dropped with the cache at an adoption (2.2.1.7) — and the key and value arrays a read
-  returns are the node's, which no caller changes (each frame is decoded into a new record).
+  returns are copies of the node's (`BTree.TryGet`, `BTreeCursor.Key`, `BTreeCursor.ReadValue`), so nothing a caller does to one
+  reaches the cached node.
 - **Free space.** A page leaves a tree in one of two ways and the LEDGER (2.2.1.6 R2) records which: a page the COMMITTED tree
   references is `freed` and quarantined until the promotion that makes its freeing durable (R4); a page allocated since the
   committed generation is `released` and reusable by any LATER statement (R1 keeps the work meta's own tree intact). At a
@@ -1616,14 +1634,14 @@ of `SidecarRegionLocks` on every other host, and the reason the Windows locks ar
 changes freed are its HOLDINGS, pages of the file (the HOLDINGS tree, 2.2.1.10), not bytes of the region: a region lock dies
 with its holder's handle, and a holding must outlive it. The region keeps exactly today's kinds — the record
 identity a READ locks (under commit control too, §2023:12.4.5.9.4 GR4) and the explicit postures' locks — and `PhysicalFileTable`
-tables only those. **Added: the TRANSACTION-LIVENESS region at 2^62 + 2^61, one byte per transaction id (`TransactionLivenessByte`
+tables only those. **Added: the TRANSACTION-LIVENESS region at 2^62 + 2^61, one byte per transaction id (`OwnerLivenessByte`
 = base + (id mod 2^60)), held EXCLUSIVELY through the owner's writable handle for the life of the transaction** (2.2.1.10): the
 operating environment releases it with the handle when the owner dies, and the lock-file host already deletes a dead holder's
 file (`SidecarLockFiles`: *"delete it when its holder is dead"*), so "is this transaction's owner alive" is one test of one
 byte on every host, by the same primitive and with the same liveness the record locks have. **Added for Windows: the Table 19 COLUMN region at `ColumnRegionBase` = 2^62 + 2^61 + 2^60, one 2^32-byte range per column (`ColumnRangeStart`: base + wire
 number × 2^32), and the OWED-WRITES range at base + 5 × 2^32 (`OwedWritesRangeStart`),** each published as one random exclusive byte of
 its range through the holder's own read handle (`HandleColumnLockHost`; the owed-writes byte only by an INPUT opener that holds a handle open
-for writing, 2.2.1.10 As built (3)). **Added for the sequential organization (2.2.2.4): the ENTRY MUTEX byte, `EntryMutexByte` at 2^62 + 0x102, expressed by `SidecarRegionLocks` on EVERY host** — its holder is a file in the lock directory, so it exists whether or not the physical file does, which a byte of the file's region cannot (a DELETE FILE removes the file; a creation precedes it); for the same reason a sequential transaction's liveness is its holder file `txn-<id>.live`, not a byte of the file's region, and `TransactionLivenessByte` stays the keyed engine's. `PhysicalFileTable` (the run
+for writing, 2.2.1.10 As built (3)). **Added for the sequential organization (2.2.2.4): the ENTRY MUTEX byte, `EntryMutexByte` at 2^62 + 0x102, expressed by `SidecarRegionLocks` on EVERY host** — its holder is a file in the lock directory, so it exists whether or not the physical file does, which a byte of the file's region cannot (a DELETE FILE removes the file; a creation precedes it); for the same reason a sequential transaction's liveness is its holder file `txn-<id>.live`, not a byte of the file's region, and `OwnerLivenessByte` stays the keyed engine's. `PhysicalFileTable` (the run
 unit's lock table, `LockRecord`/`HolderOf`/`Unlock`, the ceilings 54 and 53), the presence-byte shortcut, the publish-then-test
 discipline for a reader on Linux, `RetryAttempt.HolderOutsideRunUnit` and the wait outside the mutex (`WaitOutsideStatement`)
 keep their code and their witnesses (`StoreCoherenceTests` holds the adoption cases of 2.2.1.7 and 2.2.1.12, and `ReadOnlyKeyedWriterStoreMutexTests` the rule that a
@@ -2293,7 +2311,7 @@ formulas), s = the pages a statement's splits add (one per level that splits, a 
 statements together add exactly the pages its trees gain), ℓ = the ledger's path copy — its root and every ledger leaf
 the statement's entries land on, at most the ledger tree's pages: 1 for a load whose pages are adjacent (an ascending
 load), but the ledger is keyed by page number and a statement of scattered keys releases pages anywhere in the file, so
-there ℓ grows with the ledger's fill up to the whole tree, which held at most 9 pages at R2's checkpoint in the measured workload (the ledger lists 1 024 entries plus the pages of the one statement that begins at it, and a leaf holds 213 of them when full, but the ledger is keyed by page number, so a scattered load leaves its leaves anywhere from half full to full and the page count follows that fill, not the entry count; measured,
+there ℓ grows with the ledger's fill up to the whole tree, which held at most 9 pages at R2's checkpoint in the measured workload (the ledger lists 1 024 entries plus the pages of the one statement that begins at it, and a leaf holds 213 of them when full, but the ledger is keyed by page number, so a scattered load splits its leaves at the middle, and the page count follows their fill, not the entry count: the tree keeps no least fill, because an append split leaves the appended entry alone in its leaf and a leaf that a deletion shrank is merged only below a quarter of a body; measured,
 a random relative load writes ℓ ≈ 5 at 20 000 records, the ascending one 1, and the largest ledger of the twelve load
 cells, 1 028 entries under two alternate keys, fills 9 pages; the load witness asserts that measured 9 for every statement of every cell
 (`KeyedStorePerformanceWitnessTests.LedgerPagesAtCheckpoint`), and the OPEN-after-a-death witness asserts it for the
@@ -2761,8 +2779,8 @@ the keyed stores' tests.
 
 #### 2.2.2 The sequential organization under APPLY COMMIT — the transaction journal
 
-⛔ **STATUS.** IMPLEMENTED: the journal is `IO/Sharing/SequentialJournal.cs`, the
-run unit's transactions `IO/Sharing/SequentialTransactions.cs` (owned by `FileRegistry`), the covered connector
+⛔ **STATUS.** IMPLEMENTED: the journal is `IO/Sharing/FileJournal.cs`, the
+run unit's transactions `IO/Sharing/FileJournals.cs` (owned by `FileRegistry`), the covered connector
 `IO/SequentialConnector.CommitControl.cs`, the entry step `FileConnector.EnterPhysicalFile`, the seam `IO/Host/IHostMedium.cs`, and
 its rows run over real bytes in `SequentialJournalTests` and `SequentialCommitControlTests` through the fault-injecting medium
 (`FaultHostMedium`, 2.2.2.12). The protocol below is
@@ -2905,7 +2923,8 @@ uncovered one's release, through the fault-injecting medium's `BeforeOperation` 
 STATEMENTS, NEVER PUBLISHED AND RETIRED AROUND EACH ONE.** The uncovered connector owns ONE entry-mutex endpoint for
 its life (`HostRegionLocks.KeptEntryMutex`, `IHostMedium.KeptEntryMutex`, created at its first guarded change and disposed with
 its regions at the CLOSE or the abandonment of its OPEN: `SequentialConnector.TryHoldKeptEntryMutex`, `GiveUpEntryMutex`).
-The endpoint is a `SidecarRegionLocks` that PARKS what it releases (`SidecarRegionLocks.ParkingForPath`): the holder's lock file is
+The endpoint is a `SidecarRegionLocks` that PARKS that byte when it releases it (`SidecarRegionLocks.ParkingForPath`; the lock-file host's
+endpoints park the store mutex the same way, and retire every other byte, because a parked file for each record would grow with the file): the holder's lock file is
 RENAMED, its lock still held, from the held name `r<byte>-X-<id>` to the idle name `i<byte>-<id>` (`SidecarLockFiles.LockFileHolder.Rename`; ⛔
 WIRE VALUES), which no `Look` reads, so a parked file holds against no one; the next statement's hold renames it back and looks for
 other holders exactly as the publish-then-test protocol does for a fresh file. **⛔ WHERE SHARE MODES ARE MANDATORY (Windows) THE
@@ -2925,7 +2944,9 @@ Delete only) is refused at the open and reads `Live` as before, so toggling and 
 renaming arm a statement costs one rename, one listing and
 one rename (and the journal listing every entry step makes), where publishing and retiring the file and the lock directory
 was about ten metadata operations a record (SQ214A: 3 s alone, 19 to 30 s in 24 copies on a loaded ReFS volume; measured on
-this host over 20,000 WRITEs under `SHARING WITH ALL OTHER`, the mutex's share fell from about 32 s to about 6 s). The parked
+this host over 20,000 WRITEs under `SHARING WITH ALL OTHER`, the mutex's share fell from about 32 s to about 6 s; on the lock-file host the store mutex of a keyed statement costs 0.03 ms parked and 1.6 ms published and retired).
+An uncovered shared WRITE costs about 0.11 ms, of which the parked mutex is 0.03 ms and the journal listing 0.02 ms. A byte-range mutex on a
+file of its own would save at most those two and leave a file beside every shared file for good, so the protocol stays as it is. The parked
 file keeps the lock directory standing for the connector's life, which the CLOSE ends (`SidecarLockFiles.RetireDirectory`'s
 rule, unchanged). A parking endpoint's first publication sweeps the dead idle files of its byte (`SweepIdle`: a run unit killed
 while it kept one leaves its file with the lock gone), so a killed writer's litter never grows past the next writer's start; a
@@ -2975,7 +2996,7 @@ program reading F without this runtime would need: a copy of F taken without its
 transience, and that F stays byte-identical to what a program with no transactions would write, is what distinguishes it from
 the catalog kb/Work PB802 refused ("no sidecar of any type": a `.cbattr` file describing every data file for ever,
 consulted at every OPEN); the owner decided that those words do not cover it ("option a approved"; kb/Work PB802
-carries the clarification), and 2.2.2.11 keeps the rejected shapes. *Why the liveness is a holder file and not a byte of F's region* (2.2.1.10's `TransactionLivenessByte`,
+carries the clarification), and 2.2.2.11 keeps the rejected shapes. *Why the liveness is a holder file and not a byte of F's region* (2.2.1.10's `OwnerLivenessByte`,
 which stays the keyed engine's): a byte of F's region is held through a handle on F, and this transaction's F may be DELETED
 (a DELETE FILE under commit control removes the physical file, and its kept handle with it) or not yet EXIST (a creation's
 first change precedes the file); a holder in the lock directory is independent of F's existence, and the one primitive gives
@@ -3192,7 +3213,7 @@ reads, IGNORING LOCK and ADVANCING ON LOCK included (`SequentialConnector.ReadHo
 a rollback that is owed. A settle the host refuses is an I-O status, never an escaping exception: '37' at the OPEN when the
 refusal is the authority the process lacks (§2023:14.9.27.4 GR3; the keyed reader's answer too), '30' otherwise and at a READ's entry
 (§2023:9.1.13.6 GR1; a permanent error, as `KeyedConnector.Enter` gives); a file-system root named by a dynamic target (a directory
-with no lock directory beside it) lists no transactions, so its OPEN is answered by the probe (`SequentialJournal.Enter`).
+with no lock directory beside it) lists no transactions, so its OPEN is answered by the probe (`FileJournal.Enter`).
 
 **2.2.2.9 CLOSE, re-OPEN, DELETE FILE and termination under commit control.** A covered connector's CLOSE releases its records
 (the writer's buffer flushed, an open print line ended, `CloseCore` as today), disposes its reader or writer, and KEEPS the host
@@ -3270,9 +3291,9 @@ finding), so a change that weakens the oracle, the fault injector or a row shows
 watchdog that does not bite (`--mutations` runs that arm alone, `--mutation <name>` applies one to a hand sweep). It models the PROTOCOL, not the bytes (a record is a token,
 L a count, a checksum "the record is whole or it is not"); the bytes are the runtime's, whose **`IHostMedium` seam** (`IO/Host/IHostMedium.cs`) — `HostFile`'s
 roles that change a file or a name (`OpenConnectorStream`, `OpenConnectorWriteStream`, `OpenAuxiliary`, `OpenTransient` for the
-journal's files, `OpenRerunDevice` for a RERUN clause's device (§2.2.4), the removal of a file, `SyncDirectory`, the lock-directory listing, the holder's publication and probe, the
+journal's files, `OpenRerunDevice` for a RERUN clause's device (§2.2.4), `OpenMessageDevice` for a message device (DESIGN-communication-facility §6 "Devices"), the removal of a file, `SyncDirectory`, the lock-directory listing, the holder's publication and probe, the
 retirement of a name and of the directory, the entry mutex) made instance-scoped on the run unit (`FileRegistry.Medium`, handed
-to every sequential connector and journal through `SequentialTransactions`; the production implementation is
+to every sequential connector and journal through `FileJournals`; the production implementation is
 `HostMedium.Production`, which is `HostFile` and nothing else, as `RunUnitPageMedium` is the production `IPageMedium`), with a
 test medium (`FaultHostMedium`, the unit tests') that logs every operation, REFUSES the n-th, DIES at it (the run unit's handles
 and holders closed as a killed process's, its unsynced writes kept), or LOSES POWER at it (every file keeps its last synced
@@ -3309,7 +3330,7 @@ with the second run unit at every boundary; the expected state in every row is I
 Kept, unchanged in contract: every verb arm of `SequentialConnector`, `OverwriteInPlace` as the one in-place overwrite,
 `ReleaseRecord` as the one release, `SharedAppendStream`, the region map (one new byte kind, `EntryMutexByte`, in 2.2.1.8's
 map, expressed by `SidecarRegionLocks` on every host), `SidecarLockFiles`' holder, probe and retirement rules (the holder file
-is one of its holders). Added: the journal (`IO/Sharing/SequentialJournal.cs`: the three files, the drawing of the id, the
+is one of its holders). Added: the journal (`IO/Sharing/FileJournal.cs`: the three files, the drawing of the id, the
 five rules, the settle), the kept handle under commit control, the entry step, the lock test's journal arm, the `IHostMedium`
 seam and its simulator, and the model `scripts/models/sequential_journal_model.py`, which holds a row for every case the
 implementation adds. Measured without a clock, through the medium's
@@ -3333,7 +3354,7 @@ own conflict is a file *"locked by another file connector"*, which the connector
 the question put to the owner** (refuse, roll back and delete, or delete and keep the transaction): the delete
 proceeds and the transaction stands, so a ROLLBACK restores the file and a COMMIT keeps it deleted. No owner decision is
 needed. **The shape:** both verbs CAPTURE exactly as R4 orders it for a sequential file: under the entry mutex the journal is
-begun (START `P`, `SequentialJournal.OfKeyedFile` set in the owner's memory), the physical file's bytes are copied — through
+begun (START `P`, `FileJournal.OfKeyedFile` set in the owner's memory), the physical file's bytes are copied — through
 the OPEN OUTPUT's own read-write handle (`KeyedConnector.JournalCapture`), or, for a DELETE FILE, through a short-lived read
 handle once the kept one is given back (`DeleteFileStatement.DeleteCovered`, the sequential file's code) — into `txn-<id>.before`
 and synced, the lock directory synced, the `K` record (`O` or `D`, the length) appended and synced, and only then the keyed
@@ -3369,7 +3390,7 @@ suspended) and stays open on no file, holding the absent OPTIONAL file's placeho
 absent OPTIONAL file ('10', '23'), a REWRITE or DELETE finds no record, and a WRITE is '30'.
 **An unsuccessful OPEN** that began the journal and did not affect the file — refused before its handle
 created the file, a capture refused before its `K`, a creation refused and undone (`KeyedStore.FileReplaced` false) —
-WITHDRAWS it (`SequentialJournal.Withdraw`: `D R` and the retirement; §2023:14.9.27.4 GR25, *"the file is not affected"*), so the
+WITHDRAWS it (`FileJournal.Withdraw`: `D R` and the retirement; §2023:14.9.27.4 GR25, *"the file is not affected"*), so the
 kept transaction stands as the CLOSE left it; one that did affect it leaves the journal for item 8's ROLLBACK (both organizations,
 one rule: `FileConnector.WithdrawWhatTheOpenBegan`, over `_begunByOpen` and `_openChangedFile`; the sequential connector sets
 the first in `BeginCoveredOpen` and the second where its handle creates the file or truncates it). **An OPEN that creates the
@@ -3415,7 +3436,7 @@ them: the COMMIT promotes it and no dead-owner step reads it as a dead one's (wi
 operation of the journal's medium refused), `A_delete_file_after_a_close_is_not_refused_by_the_kept_handle_and_holds_the_file_until_the_rollback`,
 `A_dead_run_units_keyed_capture_is_settled_by_the_next_entry` and `A_keyed_file_created_since_the_last_commit_is_removed_by_the_rollback`;
 a death and a power loss at every journal operation are `unit:SequentialJournalTests`' sweep of the same `Capture`, `Rollback`
-and `Settle`. The journal's types keep their first client's names (`SequentialJournal`, `SequentialTransactions`). **One primitive the design assumes and the runtime lacks:** a
+and `Settle`. The journal's types keep their first client's names (`FileJournal`, `FileJournals`). **One primitive the design assumes and the runtime lacks:** a
 DIRECTORY SYNC (2.2.2.5 R1 and R4, 2.2.2.6 (1) and (3), 2.2.2.7 (2)). .NET has no API for it: on Linux it is `open(dir,
 O_RDONLY)` and `fsync` (the two-argument `open` is safe to declare, since the mode argument is read only with `O_CREAT`), on
 macOS `fsync` does not reach the medium and `F_FULLFSYNC` goes through the variadic `fcntl` that `SidecarLockFiles` avoids for
@@ -3564,8 +3585,8 @@ runs the registration and then the main program under the §2023:14.6.12 abnorma
 epilogue, so a registration the run unit refuses (another runtime major or call ABI, or an already-registered
 outermost name) ends the run unit through that surface and never escapes as an unhandled .NET exception. A .NET host
 enters through a program's generated host entry (`Cobol.<assembly>.<NAME>.Call`, DESIGN-external-repository §4.3, the
-one host surface of §2023:4.4), which registers the program's module and activates it at the outermost boundary;
-`ProgramTable.RunMain(path)`, the same boundary as `RunModule` without the registration, is shipped surface no route calls.
+one host surface of §2023:4.4), which registers the program's module and activates it at the outermost boundary.
+`ProgramTable.RunMain`, the boundary itself, is internal: `RunModule` runs it with the module's registration inside, and adds what belongs to the process.
 **The process's own state belongs to the entry that IS the process.** `RunModule` and the
 `cobol` CLI's `Main` are the only writers of the process exit code and the only callers of
 `IO.StandardStreams.EnsureUtf8` (the UTF-16 repertoire on every standard stream, decided per handle: UTF-8 over a

@@ -34,13 +34,13 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
     /// as <see cref="HostFile.LockFileState.Idle"/> (<see cref="ToggleLockFile"/>); elsewhere it is parked under its idle name.</summary>
     private static bool IsGivenBack(string f, string name) =>
         HostFile.ShareModesAreMandatory
-            ? Held.IsMatch(name) && HostFile.ProbeLockFile(Path.Combine(SequentialJournal.DirectoryOf(f), name)) == HostFile.LockFileState.Idle
+            ? Held.IsMatch(name) && HostFile.ProbeLockFile(Path.Combine(FileJournal.DirectoryOf(f), name)) == HostFile.LockFileState.Idle
             : Parked.IsMatch(name);
 
     /// <summary>The entry mutex's files in the lock directory of <paramref name="f"/>.</summary>
     private static string[] MutexFiles(string f)
     {
-        string lockDirectory = SequentialJournal.DirectoryOf(f);
+        string lockDirectory = FileJournal.DirectoryOf(f);
         return Directory.Exists(lockDirectory)
             ? [.. Directory.GetFileSystemEntries(lockDirectory).Select(p => Path.GetFileName(p)!).Where(n => Parked.IsMatch(n) || Held.IsMatch(n))]
             : [];
@@ -74,7 +74,7 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
             Assert.Equal(1, publications);   // 25 WRITEs, one publication (before: 25)
             Ok(u.Close());
             Assert.Empty(MutexFiles(f));
-            Assert.False(Directory.Exists(SequentialJournal.DirectoryOf(f)), "the CLOSE retires the parked file and the lock directory");
+            Assert.False(Directory.Exists(FileJournal.DirectoryOf(f)), "the CLOSE retires the parked file and the lock directory");
             Assert.Equal("C1" + string.Concat(Enumerable.Repeat("X1", 25)), File.ReadAllText(f, Encoding.Latin1));
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -104,7 +104,7 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
             finally { SidecarLockFiles.RaceInjector.Value = null; }
             Assert.Equal(1, publications);
             Ok(u.Close());
-            Assert.False(Directory.Exists(SequentialJournal.DirectoryOf(f)));
+            Assert.False(Directory.Exists(FileJournal.DirectoryOf(f)));
             Assert.Equal("D1D2D3", File.ReadAllText(f, Encoding.Latin1));
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -149,9 +149,9 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
             var keeper = HostRegionLocks.KeptEntryMutex(f);
             Assert.Equal(RegionLockResult.Ok, keeper.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true));
             keeper.Release(HostRegionLocks.EntryMutexByte);
-            Assert.True(Directory.Exists(SequentialJournal.DirectoryOf(f)));
+            Assert.True(Directory.Exists(FileJournal.DirectoryOf(f)));
             keeper.Dispose();
-            Assert.False(Directory.Exists(SequentialJournal.DirectoryOf(f)));
+            Assert.False(Directory.Exists(FileJournal.DirectoryOf(f)));
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -190,7 +190,7 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
             using var keeper = HostRegionLocks.KeptEntryMutex(f);
             Assert.Equal(RegionLockResult.Ok, keeper.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true));
             keeper.Release(HostRegionLocks.EntryMutexByte);
-            string lockDirectory = SequentialJournal.DirectoryOf(f);
+            string lockDirectory = FileJournal.DirectoryOf(f);
             string parked = Path.Combine(lockDirectory, Assert.Single(MutexFiles(f)));
             File.Move(parked, Path.Combine(lockDirectory, "gone-" + Guid.NewGuid().ToString("N")));   // taken away under it
             Assert.Equal(RegionLockResult.Ok, keeper.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true));
@@ -226,7 +226,7 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
             using (var other = HostRegionLocks.EntryMutex(f))
                 Assert.Equal(RegionLockResult.Ok, other.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: false));
             u.Reg.CloseAll();   // the permanent error (9.1.13.1) ends the connector's statements; the run unit's end closes it
-            Assert.False(Directory.Exists(SequentialJournal.DirectoryOf(f)));
+            Assert.False(Directory.Exists(FileJournal.DirectoryOf(f)));
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -249,7 +249,7 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
             Ok(u.Open(FileOpenMode.Extend));
             Ok(u.Write("X1"));
             string name = Assert.Single(MutexFiles(f));
-            using var scanner = new FileStream(Path.Combine(SequentialJournal.DirectoryOf(f), name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var scanner = new FileStream(Path.Combine(FileJournal.DirectoryOf(f), name), FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             for (int i = 0; i < 10; i++)
             {
                 Ok(u.Write("X2"));
@@ -258,7 +258,7 @@ public sealed class SequentialEntryMutexParkingTests : SequentialCommitControlHa
             }
             scanner.Dispose();
             Ok(u.Close());
-            Assert.False(Directory.Exists(SequentialJournal.DirectoryOf(f)));
+            Assert.False(Directory.Exists(FileJournal.DirectoryOf(f)));
             Assert.Equal("C1X1" + string.Concat(Enumerable.Repeat("X2", 10)), File.ReadAllText(f, Encoding.Latin1));
         }
         finally { ScratchDirectory.Remove(dir); }

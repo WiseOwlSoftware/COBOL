@@ -97,13 +97,13 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
     /// transaction, which no RETRY wait releases when it is this run unit's own; null when none lives.</summary>
     private RetryAttempt? JournalHoldsAgainstDelete(FileConnector c)
     {
-        SequentialJournal.Holdings holdings;
+        FileJournal.Holdings holdings;
         // A settle the medium refuses leaves the dead transaction for the next entry: the statement's permanent error ('30').
-        try { holdings = SequentialJournal.Enter(registry.Medium, c.HostPath, null, null); }
+        try { holdings = FileJournal.Enter(registry.Medium, c.HostPath, null, null); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return RetryAttempt.InRunUnit(FileStatusCode.PermanentError); }
         if (holdings.Unlistable) return RetryAttempt.InRunUnit(FileStatusCode.PermissionDenied);
         if (!holdings.Any) return null;
-        int? own = registry.Transactions.Sequential.Of(c.HostPath)?.Id;
+        int? own = registry.Transactions.Journals.Of(c.HostPath)?.Id;
         return holdings.Live.All(h => h.Id == own)
             ? RetryAttempt.InRunUnit(FileStatusCode.DeleteFileSharing)
             : RetryAttempt.OutsideRunUnit(FileStatusCode.DeleteFileSharing);
@@ -135,8 +135,8 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
         {
             string sharing = RetryDiscipline.RetryLoop(() =>
             {
-                mutex = registry.Transactions.Sequential.HoldEntryMutex(path);
-                var holdings = SequentialJournal.Enter(registry.Medium, path, registry.Transactions.Sequential.Of(path)?.Id, mutex);
+                mutex = registry.Transactions.Journals.HoldEntryMutex(path);
+                var holdings = FileJournal.Enter(registry.Medium, path, registry.Transactions.Journals.Of(path)?.Id, mutex);
                 RetryAttempt attempt;
                 if (holdings.Unlistable) attempt = RetryAttempt.InRunUnit(FileStatusCode.PermissionDenied);   // '37' GR16: no authority to read the lock directory
                 else if (holdings.RefusesOpen(exclusive: true) is not null) attempt = RetryAttempt.OutsideRunUnit(FileStatusCode.DeleteFileSharing);
@@ -166,12 +166,12 @@ internal sealed class DeleteFileStatement(FileRegistry registry, string name, Fi
                 case FilePresence.Absent: return FileStatusCode.OptionalFileNotFound;   // '05' GR14: nothing to capture
                 case FilePresence.Unauthorized: return FileStatusCode.PermissionDenied;   // '37' GR16
             }
-            var journal = registry.Transactions.Sequential.Of(path)
-                ?? registry.Transactions.Sequential.Begin(path, SequentialJournal.StartState.Present, ofKeyedFile: covered is KeyedConnector);
+            var journal = registry.Transactions.Journals.Of(path)
+                ?? registry.Transactions.Journals.Begin(path, FileJournal.StartState.Present, ofKeyedFile: covered is KeyedConnector);
             givenBack?.SuspendFileLock();   // a column published through a handle on the file blocks the removal; the journal's holding is the lock now
             if (!journal.Replaced)
                 using (var copy = registry.Medium.OpenAuxiliary(path, FileMode.Open, FileAccess.Read))
-                    journal.Capture(SequentialJournal.CaptureVerb.DeleteFile, copy);
+                    journal.Capture(FileJournal.CaptureVerb.DeleteFile, copy);
             registry.Medium.DeleteFile(path);
             givenBack?.Removed();
             registry.Medium.SyncDirectory(Path.GetDirectoryName(path)!);

@@ -161,6 +161,73 @@ internal sealed class McsSocketDirectory
         return new UnixDomainSocketEndPoint(path);
     }
 
+    /// <summary>How often <see cref="PublishIn"/> makes its folders and tries again.</summary>
+    private const int PublishAttempts = 8;
+
+    /// <summary>What <paramref name="publish"/> puts into <paramref name="folders"/> (paths below <see cref="Path"/>), which exist when it is called. A run unit of the same MCS that ends at
+    /// that moment may take away a folder that is still empty (<see cref="RetireEmptyFolders"/>), and the publication then finds no directory: the folders are made again and it is tried again.
+    /// A refusal that does not pass is thrown after the last try.</summary>
+    internal T PublishIn<T>(Func<T> publish, params string[] folders)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                if (!Directory.Exists(Path))
+                {
+                    if (Directory.Exists(System.IO.Path.GetDirectoryName(System.IO.Path.TrimEndingDirectorySeparator(Path)))) CreatePrivate(Path);
+                    else Create(Path);
+                }
+                foreach (string folder in folders)
+                {
+                    string at = Path;
+                    foreach (string level in folder.Split('/')) CreatePrivate(at = System.IO.Path.Combine(at, level));
+                }
+                return publish();
+            }
+            catch (Exception e) when (attempt < PublishAttempts && (e is IOException or SocketException or UnauthorizedAccessException))
+            {
+                Thread.Sleep(attempt);
+            }
+        }
+    }
+
+    /// <summary>Takes away the folders in which nothing is left, and the socket directory with them, so an MCS nobody uses leaves nothing behind. A folder that holds another run unit's
+    /// entry is not empty and stays; an empty one that a run unit is about to use comes back (<see cref="PublishIn"/>). What the host refuses to delete stays.</summary>
+    internal void RetireEmptyFolders()
+    {
+        try
+        {
+            foreach (string folder in Directory.GetDirectories(Path))
+            {
+                foreach (string below in Directory.GetDirectories(folder)) DeleteIfEmpty(below);
+                DeleteIfEmpty(folder);
+            }
+            DeleteIfEmpty(Path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* another run unit's end took a folder away while this one listed it */ }
+    }
+
+    private static void DeleteIfEmpty(string directory)
+    {
+        try { Directory.Delete(directory); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* not empty, or gone already */ }
+    }
+
+    /// <summary>One level of the socket directory, for this user alone.</summary>
+    private static void CreatePrivate(string directory)
+    {
+        if (OperatingSystem.IsWindows()) Directory.CreateDirectory(directory);
+        else Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+    }
+
+    /// <summary>Deletes a socket's file. One already gone is skipped, and one that cannot be deleted stays.</summary>
+    internal static void DeleteQuietly(string path)
+    {
+        try { File.Delete(path); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* stays */ }
+    }
+
     private static bool FitsUnder(string directory, int tailBytes) => Encoding.UTF8.GetByteCount(directory) + tailBytes <= MaxPathBytes;
 
     /// <summary>Creates the two levels below the base (each 0700 on Unix) and checks the mode of each, whether this call or another made it.</summary>
@@ -178,7 +245,7 @@ internal sealed class McsSocketDirectory
             string userLevel = trimmed[..trimmed.LastIndexOf('/')];
             foreach (string level in new[] { userLevel, identityLevel })
             {
-                Directory.CreateDirectory(level, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                CreatePrivate(level);
                 UnixFileMode mode = File.GetUnixFileMode(level);
                 if ((mode & (UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute
                              | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute)) != 0)

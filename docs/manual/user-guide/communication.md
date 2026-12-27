@@ -50,6 +50,10 @@ destination writes to its `.out` file.
 A process that starts a program on the MCS's behalf sets `WISEOWL_COBOL_MCS_SCHEDULED` to the queue's levels, separated by `/`, or the
 terminal's name; a CD with the `INITIAL` clause then holds those names when the program starts.
 
+A `RECEIVE` without `NO DATA` that finds no message waits, and the run unit that sends one wakes it. The wake-up travels over a socket in a
+directory of the user's own (`$XDG_RUNTIME_DIR` or `/tmp` on Linux and macOS, the temporary directory on Windows). A receiver that gets no wake-up looks for a message again
+after 30 seconds, so a run unit that has no socket still receives, only later; `WISEOWL_COBOL_MCS_BACKSTOP` sets that interval.
+
 ## Status keys
 
 Table A.1 of the COBOL 2002 standard gives the status key values. WiseOwl COBOL adds two of the `9x` values it leaves to the implementor: `91`, the

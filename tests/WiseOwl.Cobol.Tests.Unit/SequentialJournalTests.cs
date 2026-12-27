@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE SEQUENTIAL TRANSACTION JOURNAL OVER REAL BYTES (docs/rearchitecture/DESIGN-runtime-library.md 2.2.2.4 to 2.2.2.8 and
-/// 2.2.2.12): <see cref="SequentialJournal"/> driven as its owner drives it, through the fault-injecting
+/// 2.2.2.12): <see cref="FileJournal"/> driven as its owner drives it, through the fault-injecting
 /// <see cref="FaultHostMedium"/>, with every operation of each named row REFUSED, made the point of a DEATH and the point of a
 /// POWER LOSS in turn, and the invariants of 2.2.2.12 asserted after "the next entry" (a fresh run unit's entry step):
 /// <b>I1</b> F holds exactly the state at the last COMMIT or exactly the state the COMMIT made durable, never a third, and the
@@ -30,7 +30,7 @@ public sealed class SequentialJournalTests
     /// <summary>One run unit's covered connector on F: its kept handle and its transaction.</summary>
     private sealed class Owner(IHostMedium medium, string hostPath) : IJournalData
     {
-        internal SequentialJournal? Journal;
+        internal FileJournal? Journal;
         internal FileStream? Handle;
 
         public FileStream Writable(bool create) =>
@@ -49,14 +49,14 @@ public sealed class SequentialJournalTests
             try
             {
                 Assert.Equal(RegionLockResult.Ok, mutex.Hold(HostRegionLocks.EntryMutexByte, exclusive: true, wait: true));
-                _ = SequentialJournal.Enter(medium, hostPath, Journal?.Id, mutex);
+                _ = FileJournal.Enter(medium, hostPath, Journal?.Id, mutex);
                 body();
             }
             finally { mutex.Dispose(); }
         }
 
-        internal void Begin(SequentialJournal.StartState start) =>
-            InMutex(() => Journal ??= SequentialJournal.Begin(medium, hostPath, start));
+        internal void Begin(FileJournal.StartState start) =>
+            InMutex(() => Journal ??= FileJournal.Begin(medium, hostPath, start));
 
         internal void Append(string record)
         {
@@ -81,7 +81,7 @@ public sealed class SequentialJournalTests
             h.Write(Encoding.Latin1.GetBytes(record));
         }
 
-        internal void Capture(SequentialJournal.CaptureVerb verb) => InMutex(() => Journal!.Capture(verb, Writable(create: false)));
+        internal void Capture(FileJournal.CaptureVerb verb) => InMutex(() => Journal!.Capture(verb, Writable(create: false)));
 
         /// <summary>COMMIT; true when it answered success. A reversed decision is rolled back at once (2.2.2.6 region 3).</summary>
         internal bool Commit()
@@ -129,7 +129,7 @@ public sealed class SequentialJournalTests
 
     private static void AssertNoLitter(string f)
     {
-        string lockDirectory = SequentialJournal.DirectoryOf(f);
+        string lockDirectory = FileJournal.DirectoryOf(f);
         string[] left = Directory.Exists(lockDirectory) ? Directory.GetFileSystemEntries(lockDirectory) : [];
         Assert.True(left.Length == 0, $"I3: left behind in the lock directory: {string.Join(", ", left.Select(Path.GetFileName))}");
     }
@@ -176,7 +176,7 @@ public sealed class SequentialJournalTests
                     catch (FaultHostMedium.Death) { }
                     catch (IOException) { try { owner.Item8(); } catch (IOException) { } }
                     medium.Kill();   // the run unit ends: its handles and its holder go with it
-                    _ = SequentialJournal.Enter(HostMedium.Production, f, null, null);   // the next entry
+                    _ = FileJournal.Enter(HostMedium.Production, f, null, null);   // the next entry
                     var state = State(f);
                     string where = $"{fault} at operation {n} of {total} ({medium.Log.ElementAtOrDefault(n - 1)}): F = {Show(state)}";
                     if (told) Assert.True(Same(state, committedAfter), "I1, told success: " + where);
@@ -199,7 +199,7 @@ public sealed class SequentialJournalTests
         // rollback / committed only after the decision.
         Sweep(C1C2, C1C2, "C1C2X1"u8.ToArray(), (o, _, _) =>
         {
-            o.Begin(SequentialJournal.StartState.Present);
+            o.Begin(FileJournal.StartState.Present);
             o.Append("X1");
             return o.Commit();
         });
@@ -211,7 +211,7 @@ public sealed class SequentialJournalTests
         // "REWRITE twice, ROLLBACK": one image (C1); F's record as before.
         Sweep(C1C2, C1C2, C1C2, (o, _, _) =>
         {
-            o.Begin(SequentialJournal.StartState.Present);
+            o.Begin(FileJournal.StartState.Present);
             o.Rewrite(0, 2, "Y1");
             o.Rewrite(0, 2, "Y2");
             return o.Rollback();
@@ -224,9 +224,9 @@ public sealed class SequentialJournalTests
         // "append then capture": the before file holds C1 C2 X1; truncated to L after the restore: C1 C2.
         Sweep(C1C2, C1C2, C1C2, (o, _, _) =>
         {
-            o.Begin(SequentialJournal.StartState.Present);
+            o.Begin(FileJournal.StartState.Present);
             o.Append("X1");
-            o.Capture(SequentialJournal.CaptureVerb.OpenOutput);
+            o.Capture(FileJournal.CaptureVerb.OpenOutput);
             o.Handle!.SetLength(0);
             o.Append("X2");
             return o.Rollback();
@@ -239,8 +239,8 @@ public sealed class SequentialJournalTests
         // "capture then REWRITE": F = C1 C2; OPEN OUTPUT, WRITE X1 X2, ..., REWRITE Y1, ROLLBACK: F = C1 C2.
         Sweep(C1C2, C1C2, C1C2, (o, _, _) =>
         {
-            o.Begin(SequentialJournal.StartState.Present);
-            o.Capture(SequentialJournal.CaptureVerb.OpenOutput);
+            o.Begin(FileJournal.StartState.Present);
+            o.Capture(FileJournal.CaptureVerb.OpenOutput);
             o.Handle!.SetLength(0);
             o.Append("X1");
             o.Append("X2");
@@ -255,9 +255,9 @@ public sealed class SequentialJournalTests
         // "REWRITE then capture": the base phase's image applies to the restored file: C1 C2.
         Sweep(C1C2, C1C2, C1C2, (o, _, _) =>
         {
-            o.Begin(SequentialJournal.StartState.Present);
+            o.Begin(FileJournal.StartState.Present);
             o.Rewrite(0, 2, "Y1");
-            o.Capture(SequentialJournal.CaptureVerb.OpenOutput);
+            o.Capture(FileJournal.CaptureVerb.OpenOutput);
             o.Handle!.SetLength(0);
             o.Append("X1");
             return o.Rollback();
@@ -270,10 +270,10 @@ public sealed class SequentialJournalTests
         // "DELETE FILE then COMMIT": absent, durably (the directory synced before the decision).
         Sweep(C1C2, C1C2, null, (o, m, f) =>
         {
-            o.Begin(SequentialJournal.StartState.Present);
+            o.Begin(FileJournal.StartState.Present);
             o.InMutex(() =>
             {
-                o.Journal!.Capture(SequentialJournal.CaptureVerb.DeleteFile, o.Writable(create: false));
+                o.Journal!.Capture(FileJournal.CaptureVerb.DeleteFile, o.Writable(create: false));
                 o.Release();
                 m.DeleteFile(f);
                 m.SyncDirectory(Path.GetDirectoryName(f)!);
@@ -288,10 +288,10 @@ public sealed class SequentialJournalTests
         // "DELETE FILE then re-create then ROLLBACK": the re-creation is replaced-phase and unjournaled; C1 C2.
         Sweep(C1C2, C1C2, C1C2, (o, m, f) =>
         {
-            o.Begin(SequentialJournal.StartState.Present);
+            o.Begin(FileJournal.StartState.Present);
             o.InMutex(() =>
             {
-                o.Journal!.Capture(SequentialJournal.CaptureVerb.DeleteFile, o.Writable(create: false));
+                o.Journal!.Capture(FileJournal.CaptureVerb.DeleteFile, o.Writable(create: false));
                 o.Release();
                 m.DeleteFile(f);
                 m.SyncDirectory(Path.GetDirectoryName(f)!);
@@ -308,7 +308,7 @@ public sealed class SequentialJournalTests
         // "created by OPEN OUTPUT": removed; a later OPEN INPUT answers '35'.
         Sweep(null, null, null, (o, _, _) =>
         {
-            o.Begin(SequentialJournal.StartState.Absent);
+            o.Begin(FileJournal.StartState.Absent);
             _ = o.Writable(create: true);
             o.Append("X1");
             return o.Rollback();
@@ -321,7 +321,7 @@ public sealed class SequentialJournalTests
         // "create, ..., COMMIT": X1; a refusal or death anywhere before the decision: absent.
         Sweep(null, null, "X1"u8.ToArray(), (o, _, _) =>
         {
-            o.Begin(SequentialJournal.StartState.Absent);
+            o.Begin(FileJournal.StartState.Absent);
             _ = o.Writable(create: true);
             o.Append("X1");
             return o.Commit();
@@ -337,10 +337,10 @@ public sealed class SequentialJournalTests
         try
         {
             var o = new Owner(HostMedium.Production, f);
-            o.Begin(SequentialJournal.StartState.Present);
+            o.Begin(FileJournal.StartState.Present);
             o.Append("X1");
             Assert.True(o.Commit());
-            o.Begin(SequentialJournal.StartState.Present);
+            o.Begin(FileJournal.StartState.Present);
             o.Append("X2");
             Assert.Equal(4, o.Journal!.CommittedLength);
             Assert.True(o.Rollback());
@@ -361,10 +361,10 @@ public sealed class SequentialJournalTests
         try
         {
             var o = new Owner(HostMedium.Production, f);
-            o.Begin(SequentialJournal.StartState.Present);
+            o.Begin(FileJournal.StartState.Present);
             o.Append("X1");
             o.Rewrite(1, 2, "Y2");
-            string record = Path.Combine(SequentialJournal.DirectoryOf(f), $"txn-{o.Journal!.Id}.journal");
+            string record = Path.Combine(FileJournal.DirectoryOf(f), $"txn-{o.Journal!.Id}.journal");
             byte[] bytes;
             using (var read = new FileStream(record, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             {
@@ -374,18 +374,18 @@ public sealed class SequentialJournalTests
             Assert.Equal("WOLJ", Encoding.ASCII.GetString(bytes, 0, 4));
             Assert.Equal(1u, BitConverter.ToUInt32(bytes, 4));
             Assert.Equal((byte)'P', bytes[16]);
-            Assert.Equal(SequentialJournal.JournalHeaderBytes + 13 + 1 + 20 + 2 + 4, bytes.Length);   // header, L, R(2 bytes)
-            var whole = SequentialJournal.ReadRecord(new MemoryStream(bytes))!;
+            Assert.Equal(FileJournal.JournalHeaderBytes + 13 + 1 + 20 + 2 + 4, bytes.Length);   // header, L, R(2 bytes)
+            var whole = FileJournal.ReadRecord(new MemoryStream(bytes))!;
             Assert.Equal(4, whole.CommittedLength);
             Assert.Equal([(1L, 2L, "C2")], whole.Images.Select(i => (i.Ordinal, i.Offset, Encoding.Latin1.GetString(i.Bytes))));
             // One byte short of the R record: it is torn, and the records end at the L.
-            var torn = SequentialJournal.ReadRecord(new MemoryStream(bytes[..^1]))!;
+            var torn = FileJournal.ReadRecord(new MemoryStream(bytes[..^1]))!;
             Assert.Equal(4, torn.CommittedLength);
             Assert.Empty(torn.Images);
             // A header whose checksum fails is litter: nothing to undo.
             byte[] bad = (byte[])bytes.Clone();
             bad[9] ^= 1;
-            Assert.Null(SequentialJournal.ReadRecord(new MemoryStream(bad)));
+            Assert.Null(FileJournal.ReadRecord(new MemoryStream(bad)));
             Assert.True(o.Rollback());
             o.Release();
             Assert.Equal(C1C2, State(f));
@@ -402,13 +402,13 @@ public sealed class SequentialJournalTests
         try
         {
             var o = new Owner(HostMedium.Production, f);
-            o.Begin(SequentialJournal.StartState.Present);
+            o.Begin(FileJournal.StartState.Present);
             o.Append("X1");
-            string record = Path.Combine(SequentialJournal.DirectoryOf(f), $"txn-{o.Journal!.Id}.journal");
+            string record = Path.Combine(FileJournal.DirectoryOf(f), $"txn-{o.Journal!.Id}.journal");
             byte[] prefix;
             using (var read = new FileStream(record, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             {
-                prefix = new byte[SequentialJournal.JournalHeaderBytes + 13];   // the header and the L record
+                prefix = new byte[FileJournal.JournalHeaderBytes + 13];   // the header and the L record
                 read.ReadExactly(prefix);
             }
             Assert.True(o.Rollback());
@@ -457,7 +457,7 @@ public sealed class SequentialJournalTests
     {
         // 2.2.2.4: "a torn tail ends them". The R record carries 2 payload bytes of the length it claims and no checksum.
         byte[] bytes = JournalWithTornImage(lengthWord, payload: 2);
-        var contents = SequentialJournal.ReadRecord(new MemoryStream(bytes))!;
+        var contents = FileJournal.ReadRecord(new MemoryStream(bytes))!;
         Assert.Equal(4, contents.CommittedLength);
         Assert.Empty(contents.Images);
     }
@@ -469,12 +469,12 @@ public sealed class SequentialJournalTests
         // tail (here the first byte of the zeros that follow the records, an unknown kind).
         byte[] prefix = JournalWithTornImage(2, payload: 2 + 4);   // a WHOLE-LENGTH image claim; its checksum is zeros: torn
         using var sparse = new SparseStream(prefix, 3L * 1024 * 1024 * 1024);
-        var contents = SequentialJournal.ReadRecord(sparse)!;
+        var contents = FileJournal.ReadRecord(sparse)!;
         Assert.Equal(4, contents.CommittedLength);
         Assert.Empty(contents.Images);
         // The same journal with a length word claiming more than the record still holds: torn at the head, whatever the file size.
         using var claims = new SparseStream(JournalWithTornImage(int.MaxValue - 60, payload: 0), 3L * 1024 * 1024 * 1024);
-        Assert.Empty(SequentialJournal.ReadRecord(claims)!.Images);
+        Assert.Empty(FileJournal.ReadRecord(claims)!.Images);
     }
 
     [Fact]
@@ -487,16 +487,16 @@ public sealed class SequentialJournalTests
         {
             var medium = new FaultHostMedium();
             var a = new Owner(medium, f);
-            a.Begin(SequentialJournal.StartState.Present);
+            a.Begin(FileJournal.StartState.Present);
             a.Append("X1");
-            string record = Path.Combine(SequentialJournal.DirectoryOf(f), $"txn-{a.Journal!.Id}.journal");
+            string record = Path.Combine(FileJournal.DirectoryOf(f), $"txn-{a.Journal!.Id}.journal");
             a.Release();
             byte[] tail = new byte[1 + 20];
             tail[0] = (byte)'R';
             BitConverter.TryWriteBytes(tail.AsSpan(1 + 16), int.MaxValue - 10);
             using (var raw = new FileStream(record, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete)) raw.Write(tail);
             medium.Kill();
-            var after = SequentialJournal.Enter(HostMedium.Production, f, null, null);
+            var after = FileJournal.Enter(HostMedium.Production, f, null, null);
             Assert.False(after.Any);
             Assert.Equal("C1C2", Show(State(f)));
             AssertNoLitter(f);
@@ -514,11 +514,11 @@ public sealed class SequentialJournalTests
         {
             var medium = new FaultHostMedium();
             var a = new Owner(medium, f);
-            a.Begin(SequentialJournal.StartState.Present);
+            a.Begin(FileJournal.StartState.Present);
             a.Rewrite(1, 2, "Y2");
             a.Append("X4");
             a.Release();   // the handle goes; the transaction and its holder stand
-            var seen = SequentialJournal.Enter(HostMedium.Production, f, null, null);
+            var seen = FileJournal.Enter(HostMedium.Production, f, null, null);
             Assert.True(seen.Any);                                   // the end: a WRITE answers '51'
             Assert.Null(seen.RefusesOpen(exclusive: false));         // a base transaction admits another writable OPEN
             Assert.Equal("61", seen.RefusesOpen(exclusive: true));   // an OPEN OUTPUT or a DELETE FILE needs no transaction at all
@@ -526,7 +526,7 @@ public sealed class SequentialJournalTests
             Assert.True(seen.HoldsRecordAt(2));                      // its rewritten record
             Assert.True(seen.HoldsRecordAt(6));                      // its own append, at L
             medium.Kill();                                           // the owner dies
-            var after = SequentialJournal.Enter(HostMedium.Production, f, null, null);
+            var after = FileJournal.Enter(HostMedium.Production, f, null, null);
             Assert.False(after.Any);
             Assert.Equal("C1C2C3", Show(State(f)));
             AssertNoLitter(f);
@@ -541,14 +541,14 @@ public sealed class SequentialJournalTests
         try
         {
             var a = new Owner(HostMedium.Production, f);
-            a.Begin(SequentialJournal.StartState.Present);
+            a.Begin(FileJournal.StartState.Present);
             Assert.Equal(0, a.Journal!.Id);
-            a.Capture(SequentialJournal.CaptureVerb.OpenOutput);
-            var seen = SequentialJournal.Enter(HostMedium.Production, f, null, null);
+            a.Capture(FileJournal.CaptureVerb.OpenOutput);
+            var seen = FileJournal.Enter(HostMedium.Production, f, null, null);
             Assert.Equal("61", seen.RefusesOpen(exclusive: false));
             Assert.True(seen.HoldsRecordAt(0));
             // The owner's own entry step sees nothing of its own transaction.
-            Assert.False(SequentialJournal.Enter(HostMedium.Production, f, a.Journal.Id, null).Any);
+            Assert.False(FileJournal.Enter(HostMedium.Production, f, a.Journal.Id, null).Any);
             Assert.True(a.Rollback());
             a.Release();
             Assert.Equal(C1C2, State(f));
@@ -567,7 +567,7 @@ public sealed class SequentialJournalTests
         {
             var medium = new FaultHostMedium();
             var o = new Owner(medium, f);
-            o.Begin(SequentialJournal.StartState.Present);
+            o.Begin(FileJournal.StartState.Present);
             _ = o.Writable(create: false);
             int before = medium.Log.Count;
             o.Append("X1");

@@ -294,7 +294,7 @@ public sealed class SocketTransportTests : IDisposable
     {
         // The pump reads at most what the socket holds, so a frame whose header and payload arrive in pieces is assembled across reads and posted whole.
         string path = FileOf("s", "RAW", "0123456789abcdef");
-        SocketTransport.CreateDirectory(Path.GetDirectoryName(path)!);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
         listener.Bind(new UnixDomainSocketEndPoint(path));
         listener.Listen(1);

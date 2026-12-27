@@ -520,7 +520,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
 
     /// <summary>⛔ A dynamic target that names a file system ROOT (<c>C:/</c>, <c>/</c>) is a
     /// directory, not a file: the OPEN's entry step looks for a lock directory beside the file, and a root has no directory to
-    /// hold one, so it names no transaction (<c>SequentialJournal.Enter</c>) and the OPEN's own probe answers, an I-O status like
+    /// hold one, so it names no transaction (<c>FileJournal.Enter</c>) and the OPEN's own probe answers, an I-O status like
     /// every other open failure (§2023:12.4.5.3 GR3b: data-name-1 holds an arbitrary string; §2023:9.1.13.6 GR1). The OPEN INPUT of the
     /// file, which no entry step touched before the reader's OPEN settled dead transactions, must answer what it answered then:
     /// '35' for a file not found, '05' for an OPTIONAL one.</summary>
@@ -534,7 +534,7 @@ public sealed class FileAuthorityPresenceTests : IDisposable
         Assert.Equal(expected, reg.Status("F"));
     }
 
-    /// <summary>The writable arms of the same entry step (<c>SequentialJournal.Enter</c>) meet the same refusal as the reader:
+    /// <summary>The writable arms of the same entry step (<c>FileJournal.Enter</c>) meet the same refusal as the reader:
     /// a root is a directory in the way of the file an OUTPUT would create (§2023:14.9.27.4 GR3's '37') and no file for an
     /// EXTEND or I-O OPEN to find ('35').</summary>
     [Theory]

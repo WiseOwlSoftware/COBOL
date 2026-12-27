@@ -54,8 +54,9 @@ internal sealed record EndpointRow(bool Enabled, string? Key, int? Capacity, str
     private static string? ReadOptional(BinaryReader r) => r.ReadBoolean() ? r.ReadString() : null;
 }
 
-/// <summary>The <c>Meta</c> row: the store's identity, the next message serial, the SHA-256 of the <c>mcs.json</c> the store was seeded from, and three counters
-/// (<c>BackstopFires</c>, <c>BackstopFinds</c>, <c>BellUnavailable</c>) that are carried in the row; nothing in this code increments them.</summary>
+/// <summary>The <c>Meta</c> row: the store's identity, the next message serial, the SHA-256 of the <c>mcs.json</c> the store was seeded from, and three counters of the
+/// waits: the asks a backstop made (<c>BackstopFires</c>), those of them that found data, each a ring lost or not delivered (<c>BackstopFinds</c>), and the run units that had no bell
+/// (<c>BellUnavailable</c>).</summary>
 internal sealed record McsMeta(byte[] Identity, ulong NextSerial, byte[] DefinitionsHash, ulong BackstopFires, ulong BackstopFinds, ulong BellUnavailable)
 {
     private const int IdentityBytes = 16, HashBytes = 32, Size = IdentityBytes + sizeof(ulong) + HashBytes + 3 * sizeof(ulong);
@@ -102,6 +103,11 @@ internal sealed class McsTables(BTree tree)
 
     /// <summary>The tree this statement edits.</summary>
     internal BTree Tree => tree;
+
+    /// <summary>The run units whose bells this statement owes a ring: those that wait on a queue or terminal it gave a message, or deleted.</summary>
+    internal IReadOnlyList<McsWait> Rung => _rung;
+
+    private readonly List<McsWait> _rung = [];
 
     /// <summary>The <c>Meta</c> row, or null in a store no statement has seeded.</summary>
     internal McsMeta? Meta
@@ -229,7 +235,8 @@ internal sealed class McsTables(BTree tree)
     internal static byte[] KeyOfEndpoint(EndpointKind kind, string[] path) => EndpointKey(kind, EndpointBody(kind, path));
 
     /// <summary>Delete the endpoint whose row is <paramref name="endpointKey"/> with everything the store holds for it: a queue's messages, logical paths and partial-receive
-    /// rows (its descendants' too), a source's logical paths, a destination's outbound messages and count, a terminal's messages. The queue counts are recounted by the seeding, which is the only caller.</summary>
+    /// rows (its descendants' too), a source's logical paths, a destination's outbound messages and count, a terminal's messages, and the rows of the run units that wait on
+    /// a queue, one below it or a terminal, which are owed a ring. The queue counts are recounted by the seeding, which is the only caller.</summary>
     internal void DeleteEndpoint(byte[] endpointKey)
     {
         var kind = (EndpointKind)endpointKey[1];
@@ -241,6 +248,7 @@ internal sealed class McsTables(BTree tree)
                 foreach (var (key, _) in Scan(Join([PathsTag], body, [OwnerEnd]))) Delete(key);
                 foreach (var (key, value) in Scan([PartialReceivesTag]))
                     if (value.AsSpan().StartsWith(body)) Delete(key);
+                DeleteWaitsUnder([McsWait.Tag, (byte)kind, .. body]);
                 break;
             case EndpointKind.Source:
                 byte[] source = Join([OwnerEnd], body);
@@ -253,6 +261,7 @@ internal sealed class McsTables(BTree tree)
                 break;
             case EndpointKind.Terminal:
                 foreach (var (key, _) in Scan(OwnerPrefix(TerminalMessagesTag, body))) Delete(key);
+                DeleteWaitsUnder([McsWait.Tag, (byte)kind, .. body, OwnerEnd]);
                 break;
         }
         Delete(endpointKey);
@@ -260,18 +269,20 @@ internal sealed class McsTables(BTree tree)
 
     // ── Serials and queue messages ─────────────────────────────────────────────────────────────────────────────
 
-    private ulong DrawSerial()
+    /// <summary>The next serial of the store: a message's place in its queue, or the stamp of a <c>Waits</c> row.</summary>
+    internal ulong DrawSerial()
     {
-        var meta = Meta ?? throw new McsRefusalException("a message is added to a store no statement has seeded");
+        var meta = Meta ?? throw new McsRefusalException("a serial is drawn from a store no statement has seeded");
         Meta = meta with { NextSerial = meta.NextSerial + 1 };
         return meta.NextSerial;
     }
 
-    /// <summary>Add a complete message to the queue at <paramref name="path"/>: its row, and one count for every prefix of the path.</summary>
+    /// <summary>Add a complete message to the queue at <paramref name="path"/>: its row, and one count for every prefix of the path. A run unit waiting on any of those prefixes is owed a ring.</summary>
     internal void AddQueueMessage(string[] path, StoredMessage message)
     {
         Put(Join([QueueMessagesTag], PathBytes(path), [OwnerEnd], Serial(DrawSerial())), message.Encode());
         AdjustCounts(path, +1);
+        for (int levels = 1; levels <= path.Length; levels++) _rung.AddRange(WaitsOn(EndpointKind.Queue, path[..levels]));
     }
 
     /// <summary>The next message under <paramref name="path"/> in E.5.5.4's order, removed, with the level it was found at; null when the structure holds none.</summary>
@@ -321,8 +332,11 @@ internal sealed class McsTables(BTree tree)
 
     // ── Terminals' messages ────────────────────────────────────────────────────────────────────────────────────
 
-    internal void AddTerminalMessage(string terminal, StoredMessage message) =>
+    internal void AddTerminalMessage(string terminal, StoredMessage message)
+    {
         Put(Join(OwnerPrefix(TerminalMessagesTag, Utf8(terminal)), Serial(DrawSerial())), message.Encode());
+        _rung.AddRange(WaitsOn(EndpointKind.Terminal, [terminal]));
+    }
 
     /// <summary>The oldest message <paramref name="terminal"/> has sent, removed; null when it holds none.</summary>
     internal StoredMessage? TakeTerminalMessage(string terminal)
@@ -397,6 +411,15 @@ internal sealed class McsTables(BTree tree)
 
     /// <summary>The rows on exactly the queue or terminal at <paramref name="path"/>.</summary>
     internal List<McsWait> WaitsOn(EndpointKind kind, string[] path) => WaitsUnder(McsWait.KeyPrefix(kind, path));
+
+    private void DeleteWaitsUnder(byte[] prefix)
+    {
+        foreach (var wait in WaitsUnder(prefix))
+        {
+            _rung.Add(wait);
+            DeleteWait(wait.Kind, wait.Path, wait.RunId);
+        }
+    }
 
     private List<McsWait> WaitsUnder(byte[] prefix) => [.. Scan(prefix).Select(row => McsWait.Decode(row.Key, row.Value))];
 }

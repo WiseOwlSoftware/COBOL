@@ -20,10 +20,10 @@ internal sealed class ValueStore(PagedFile file)
         return new BTreeSlot(null, PagePointer.None, (uint)value.Length, value.ToArray());
     }
 
-    /// <summary>The value of <paramref name="slot"/>, its overflow chain read and verified when it has one.</summary>
+    /// <summary>The value of <paramref name="slot"/> in an array of the caller's own, its overflow chain read and verified when it has one.</summary>
     public byte[] Read(BTreeSlot slot)
     {
-        if ((slot.Inline ?? slot.Pending) is { } ready) return ready;
+        if ((slot.Inline ?? slot.Pending) is { } held) return [.. held];
         var check = OverflowChain.Read(slot.Head, slot.Total, _read, out var value);
         return check == PageCheck.Whole ? value : throw new TornPage(check);
     }

@@ -46,10 +46,10 @@ public sealed class MessageControlTests : IDisposable
 
     /// <summary>A session over the MCS directory <paramref name="root"/> (the case's own by default), closed when the case ends. The first one also installs the case's
     /// <see cref="MediumFault"/> on the engine's one medium seam, so every store the case opens runs through it.</summary>
-    private MessageControlSession Open(string? root = null, string[]? scheduled = null, Action? awaitData = null)
+    private MessageControlSession Open(string? root = null, string[]? scheduled = null)
     {
         _fault ??= new MediumFault();
-        var session = new MessageControlSession(MessageStore.OpenAt(root ?? _root, scheduled ?? []), awaitData);
+        var session = new MessageControlSession(MessageStore.OpenAt(root ?? _root, scheduled ?? []));
         _sessions.Add(session);
         return session;
     }
@@ -626,7 +626,7 @@ public sealed class MessageControlTests : IDisposable
                 return;
             }
             using var endpoint = SidecarRegionLocks.ForPath(store);
-            Assert.Equal(RegionLockResult.Held, endpoint.Hold(HostRegionLocks.McsRunUnitLivenessByte(1), exclusive: true, wait: false));
+            Assert.Equal(RegionLockResult.Held, endpoint.Hold(HostRegionLocks.OwnerLivenessByte(1), exclusive: true, wait: false));
             Assert.Equal(RegionLockResult.Unavailable, HostRegionLocks.HoldStoreMutex(endpoint));
         }
         finally
@@ -653,7 +653,7 @@ public sealed class MessageControlTests : IDisposable
             internal override RegionLockResult Hold(long offset, bool exclusive, bool wait)
             {
                 if (wait) return RegionLockResult.Unavailable;
-                if (offset >= HostRegionLocks.TransactionLivenessByte(0) && ++host.LivenessHolds >= HangBound)
+                if (offset >= HostRegionLocks.OwnerLivenessByte(0) && ++host.LivenessHolds >= HangBound)
                     throw new InvalidOperationException($"the run unit draw asked {HangBound} liveness bytes of a host that cannot tell held from free: it does not end");
                 return RegionLockResult.Held;
             }
@@ -838,24 +838,6 @@ public sealed class MessageControlTests : IDisposable
     {
         Assert.Equal("SE", Session().Receive(Cd("C"), CommunicationFormat.Input, InputArea("Q1"), false, "..", noDataPhrase: true).Into);
         Assert.False(Session().Receive(Cd("C"), CommunicationFormat.Input, InputArea("Q1"), false, "..", noDataPhrase: true).DataAvailable);
-    }
-
-    /// <summary>A.2.5.3 GR5 b): "If the NO DATA phrase is not specified ... execution of the run unit is suspended until data is made available". Another run unit makes it available while this
-    /// one waits: the send happens at the wait, so the RECEIVE has found the queue empty first.</summary>
-    [Fact]
-    public void ReceiveWithoutNoData_WaitsForAnotherRunUnit()
-    {
-        var sender = Session();
-        int waits = 0;
-        var waiter = Open(awaitData: () =>
-        {
-            waits++;
-            Assert.Equal("00", OutputStatus(sender.Send(Cd("C"), CommunicationFormat.Output, OutputArea(4, "D2"), "ABCD", SendIndicator.EndOfMessage)));
-        });
-        var receipt = waiter.Receive(Cd("C"), CommunicationFormat.Input, InputArea("Q2"), false, "....", noDataPhrase: false);
-        Assert.Equal(1, waits);
-        Assert.Equal("ABCD", receipt.Into);
-        Assert.True(receipt.DataAvailable);
     }
 
     [Fact]

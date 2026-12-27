@@ -1075,6 +1075,80 @@ public sealed class MessagingProtocolTests
         Assert.True(server.Last.Tag.IsNull);
     }
 
+    /// <summary>The ACK of a RECEIVE that asks one requestor cannot be written: the link to that requestor is over, so the tag "specifies a requestor that does not
+    /// exist" (§2023:14.9.31.4 GR1 b), and the RECEIVE is unsuccessful with EC-MCS-REQUESTOR-FAILED. The message was not received, so a later RECEIVE takes it.</summary>
+    [Fact]
+    public void AnAckThatCannotBeWrittenFailsAReceiveFromItsRequestor()
+    {
+        var (_, server, requestor) = Pair();
+        requestor.Send("SRV", "FIRST");
+        Pump(requestor, server);
+        server.Receive(default);
+        Pump(requestor, server);
+        var asked = server.Last.Tag;
+        requestor.Send("SRV", "SECOND");
+        Pump(requestor, server);
+        server.Receive(asked);
+        while (requestor.Log.OfType<Write>().Count(w => w.Frame is GrantFrame) < 2) Assert.True(requestor.Step());
+        server.FailNext = action => action is Deliver;
+        Assert.True(server.StepTransport());                             // the GRANT arrives, and the ACK cannot be written
+        Assert.True(server.Step());                                      // the failure is answered
+        Assert.Equal(2, server.Results.Count);
+        Assert.Equal(ExceptionCatalog.McsRequestorFailed, server.Last.ExceptionName);
+        Assert.False(server.Last.Successful);
+        Pump(requestor, server);
+        server.Receive(default);
+        Pump(requestor, server);
+        Assert.Equal("SECOND", server.Last.Image);
+        Assert.True(requestor.Last.Successful);
+    }
+
+    /// <summary>The ACK of a RECEIVE with a CONTINUE phrase cannot be written after its time has passed: "the CONTINUE parameters are completed", so the RECEIVE is successful
+    /// with spaces and no message (§2023:14.9.31.4 GR2). A RECEIVE that asks once is one whose time has passed when it begins.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AnAckThatCannotBeWrittenAfterTheTimeHasPassedCompletesTheReceiveEmpty(bool asksOnce)
+    {
+        var (_, server, requestor) = Pair();
+        requestor.Send("SRV", "ONCE");
+        Pump(requestor, server);
+        server.Receive(default, wait: asksOnce ? MessageWait.Poll : new MessageWait(MessageWaitKind.Seconds, 2_000));
+        if (!asksOnce) server.Post(new DeadlinePassed(server.Deadlines[0].Token));
+        Assert.Empty(server.Results);                                    // its claim is in flight: the requestor decides
+        while (!requestor.Log.OfType<Write>().Any(w => w.Frame is GrantFrame)) Assert.True(requestor.Step());
+        server.FailNext = action => action is Deliver;
+        Assert.True(server.StepTransport());                             // the GRANT arrives, and the ACK cannot be written
+        Assert.True(server.Step());                                      // the failure is answered
+        Assert.True(Assert.Single(server.Results).Successful);
+        Assert.Equal("", server.Last.Image);
+        Assert.Equal(0L, server.Last.Length);
+        Assert.True(server.Last.Tag.IsNull);
+        Pump(requestor, server);
+        server.Receive(default);                                         // the message is still the requestor's: the next RECEIVE takes it
+        Pump(requestor, server);
+        Assert.Equal("ONCE", server.Last.Image);
+        Assert.True(requestor.Last.Successful);
+    }
+
+    /// <summary>The same refused ACK before the time has passed: the RECEIVE goes on waiting, and takes the message in the requestor's new round.</summary>
+    [Fact]
+    public void AnAckThatCannotBeWrittenBeforeTheTimeHasPassedLeavesTheReceiveWaiting()
+    {
+        var (_, server, requestor) = Pair();
+        requestor.Send("SRV", "ONCE");
+        Pump(requestor, server);
+        server.Receive(default, wait: new MessageWait(MessageWaitKind.Seconds, 2_000));
+        while (!requestor.Log.OfType<Write>().Any(w => w.Frame is GrantFrame)) Assert.True(requestor.Step());
+        server.FailNext = action => action is Deliver;
+        Assert.True(server.StepTransport());                             // the GRANT arrives, and the ACK cannot be written
+        Assert.True(server.Step());                                      // the failure is answered
+        Assert.Empty(server.Results);
+        Pump(requestor, server);
+        Assert.Equal("ONCE", Assert.Single(server.Results).Image);
+        Assert.True(requestor.Last.Successful);
+    }
+
     [Fact]
     public void AReplyThatAnswersTheLastOwedMessageEndsTheLinkOfAnOfferKeptInFlightForIt()
     {

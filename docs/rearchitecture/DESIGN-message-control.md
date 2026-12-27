@@ -516,6 +516,12 @@ The facility's entries under `<S>` are:
 | `n/<r>` | the notify socket of a requestor that activates a server (§5.4.5) |
 | `start/<N>.lock` | the activation lock (§5.4.5), a regular file; where the region-lock host is `SidecarRegionLocks` (macOS, any other Unix, and Linux when `OfdRegionLocks.Available` is false) it adds its lock directory `start/.wolk-<16 hex digits>/` beside it (`SidecarLockFiles.LockDirectoryOf`) |
 
+A folder exists while something is in it. `McsSocketDirectory.PublishIn` makes the folders an entry needs and creates the entry; a run unit
+that ends deletes its own entries and then every folder that is empty, `<S>` included (`McsSocketDirectory.RetireEmptyFolders`), so an MCS nobody uses
+leaves nothing behind. The two can meet: a folder that goes between its creation and the entry's makes the publication fail, and
+`PublishIn` makes the folders again and repeats it, at most 8 times. A listing of a folder that goes meanwhile finds nobody. What a killed run unit
+leaves stays: its entry is deleted by whoever is refused at it (§5.4.1), and its folders by the next run unit that ends.
+
 `<N>` spells a server name (Q3: trailing spaces removed, upper-cased). A name that matches `[A-Z0-9-]{1,14}` is spelled
 as itself; any other is `_` followed by 13 characters, the RFC 4648 base32 of the first 8 bytes of the SHA-256 of the
 name's UTF-8 bytes, no padding. `_` lies outside the kept alphabet, so a hashed spelling never equals a kept one. Two
@@ -665,6 +671,8 @@ A requestor that activates a name opens `start/<N>.lock` and holds `HostRegionLo
 region map) exclusively, waiting, through `HostRegionLocks.Open(handle, path, writable: true)`. On Linux and Windows the
 byte is an open-file-description or `LockFileEx` lock on the file; elsewhere (macOS, any other Unix, and Linux when
 `OfdRegionLocks.Available` is false) `HostRegionLocks` hands out `SidecarRegionLocks`, whose lock files live in the `.wolk-` directory beside `start/<N>.lock` (§5.1).
+The holder deletes the file before it releases the byte, so the name can reach another file than the one a waiter then holds; the waiter
+compares the two (`HostFileIdentity`) and takes the lock again when they differ, so two requestors never hold the one lock at once.
 It never relies on a `FileShare.None` open: on Unix that is a `flock` that `SafeFileHandle.Unix.cs` calls "only advisory
 locking" and drops when the file system answers ENOTSUP or EACCES. An `Unavailable` answer is EC-MCS-IMP. Holding the
 lock, the requestor enumerates again, binds and listens at `n/<r>`, and launches `start` in the MCS directory with
@@ -781,7 +789,10 @@ to the enumeration. `MaxPathBytes` came with S0.
   canonical form, from which the identity is computed, resolves every symbolic link on the path, walking from the root
   and resolving each existing component with `FileSystemInfo.ResolveLinkTarget(returnFinalTarget: true)`, and on
   Windows is then upper-cased with `ToUpperInvariant`, because Windows file systems compare names without regard to case
-  by default. So two spellings of one directory name one MCS. That this walk matches the OS's own resolution is not
+  by default. So two spellings of one directory name one MCS, a Windows 8.3 short name included (`Path.GetFullPath` expands
+  it). The canonical form keeps the case of every other host: on macOS, whose volumes also compare names without regard to case by default,
+  two spellings that differ by case are two MCSs to the 2023 facility. Only a listing of every directory on the path could tell them
+  alike, and WiseOwl COBOL claims no support for macOS, so the path is hashed as it is written. That this walk matches the OS's own resolution is not
   verified from documentation here; `McsResolutionTests` witnesses a link in a middle and in the final component, and a
   case variant on Windows. The identity `<h>` is the first 16 lower-case hex digits of the SHA-256 of the canonical
   form's UTF-8 bytes. `Resolve` returns a `McsDirectory` carrying `Path`, `Canonical` and `Identity`; the last two are
