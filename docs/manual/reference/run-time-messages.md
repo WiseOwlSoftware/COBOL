@@ -102,10 +102,10 @@ A condition that is not fatal writes no message.
   - floating-point intrinsic argument out of domain (NaN result)
   - *function* *argument* is not in standard numeric time form: the value shall be &gt;= 0 and &lt; *bound*
   - *function*: argument-1 has more than *number* digits (*digits* so far), the most it may have (*clause*)
-  - NUMVAL argument-1 "*text*" does not conform to the §2023:15.67.3 formats (first character in error at position *err pos*; §2023:15.93 TEST-NUMVAL reports the same position)
-  - NUMVAL-F argument-1 "*text*" does not conform to the §2023:15.69.3 format (first character in error at position *err pos*; §2023:15.95 TEST-NUMVAL-F reports the same position)
+  - NUMVAL argument-1 "*text*" does not conform to the §2023:15.67.3 formats (first character in error at position *position*; §2023:15.93 TEST-NUMVAL reports the same position)
+  - NUMVAL-F argument-1 "*text*" does not conform to the §2023:15.69.3 format (first character in error at position *position*; §2023:15.95 TEST-NUMVAL-F reports the same position)
   - NUMVAL-C argument-2 "*currency*" shall contain at least one non-space character and none of the digits 0-9, the characters '*' '+' '-' ',' '.', or the letter pair CR/DB in any case
-  - NUMVAL-C argument-1 "*text*" does not conform to either §2023:15.68.3 AR4a format (first character in error at position *err pos*; §2023:15.94 TEST-NUMVAL-C reports the same position)
+  - NUMVAL-C argument-1 "*text*" does not conform to either §2023:15.68.3 AR4a format (first character in error at position *position*; §2023:15.94 TEST-NUMVAL-C reports the same position)
   - TEST-NUMVAL-C argument-2 "*currency*" shall contain at least one non-space character and none of the digits 0-9, the characters '*' '+' '-' ',' '.', or the letter pair CR/DB in any case
   - NUMVAL-C argument-1 "*text*" is not in a format consistent with locale category LC_MONETARY in the locale in use
   - FUNCTION *function*'s returned value reaches *length* character positions, past the documented maximum of *returned value maximum*
@@ -136,8 +136,8 @@ A condition that is not fatal writes no message.
   - SET pointer UP/DOWN BY over a pointer that does not address data storage
 - `EC-BOUND-REF-MOD`
   - reference-modification position *value* is not an integer
-  - reference modification (*leftmost*:) out of range for a *size*-position *statement*
-  - reference modification (*leftmost*:*length*) out of range for a *size*-position *statement*
+  - reference modification (*leftmost*:) out of range for a *size*-position *item*
+  - reference modification (*leftmost*:*length*) out of range for a *size*-position *item*
 - `EC-BOUND-SUBSCRIPT`
   - subscript value *value* is not an integer
   - *statement* — a non-integer value
@@ -182,7 +182,7 @@ A condition that is not fatal writes no message.
   - a MOVE algebraic value overflows the single-precision float receiver
   - a MOVE algebraic value is farther from zero than the single-precision float receiver's usage permits
   - a MOVE algebraic value is farther from zero than the double-precision float receiver's usage permits
-  - the value *sig*E*exp10* is farther from zero than the picture *picture* permits
+  - the value *digits*E*exponent* is farther from zero than the picture *picture* permits
 - `EC-DATA-PTR-NULL`
   - reference to a based item whose data-address pointer is NULL
   - SET pointer UP/DOWN BY with a NULL pointer operand
@@ -194,7 +194,7 @@ A condition that is not fatal writes no message.
 - `EC-EXTERNAL-DATA-MISMATCH`
   - external file '*name*': the FILE STATUS / LINAGE / RELATIVE KEY data items of '*program*' and '*program*' are not external data items and/or do not refer to the same corresponding storage in each runtime element
 - `EC-EXTERNAL-FILE-MISMATCH`
-  - external file '*name*': the file control entries of '*program*' and '*program*' are not consistent ('*clauses* or DELIM=*record delimiter* or RELKEY=*relative key ref* or STATUS=*file status ref*' vs '*clauses* or DELIM=*record delimiter* or RELKEY=*relative key ref* or STATUS=*file status ref*')
+  - external file '*name*': the file control entries of '*program*' and '*program*' are not consistent ('*clauses*&#124;DELIM=*record delimiter*&#124;RELKEY=*relative key ref*&#124;STATUS=*file status ref*' vs '*clauses*&#124;DELIM=*record delimiter*&#124;RELKEY=*relative key ref*&#124;STATUS=*file status ref*')
 - `EC-EXTERNAL-FORMAT-CONFLICT`
   - external record '*name*': the descriptions in '*program*' and '*program*' do not conform — byte count *byte count* vs *byte count*, VALUE/strong-type/CONSTANT-RECORD identity
   - external record '*name*': the descriptions in '*program*' and '*program*' do not conform — byte count *byte count* vs variable, VALUE/strong-type/CONSTANT-RECORD identity
@@ -244,8 +244,6 @@ A condition that is not fatal writes no message.
 - `EC-FUNCTION-NOT-FOUND`
   - ADDRESS OF FUNCTION '*name*': the function could not be located; the sibling module was not usable: *reason*
   - ADDRESS OF FUNCTION '*name*': the function could not be located
-  - ADDRESS OF PROGRAM '*name*': the program could not be located; the sibling module was not usable: *reason*
-  - ADDRESS OF PROGRAM '*name*': the program could not be located
 - `EC-FUNCTION-PTR-INVALID`
   - the address a SET sends is neither NULL nor the address of a function with the signature of its prototype
 - `EC-FUNCTION-PTR-NULL`
@@ -323,8 +321,8 @@ A condition that is not fatal writes no message.
 - `EC-PROGRAM-ARG-MISMATCH`
   - FUNCTION '*name*': *number* argument(s) against *number* formal parameter(s) (*number* required)
   - CALL '*name*': *number* argument(s) against *number* formal parameter(s) (*number* required)
-  - FUNCTION '*name*': argument *number* (*description*, *mode*) and the corresponding formal parameter (*description*) do not conform: *reason*
-  - CALL '*name*': argument *number* (*description*, *mode*) and the corresponding formal parameter (*description*) do not conform: *reason*
+  - FUNCTION '*name*': argument *number* (*description*, *mode*) and the corresponding formal parameter (*description*) do not conform: *reason below*
+  - CALL '*name*': argument *number* (*description*, *mode*) and the corresponding formal parameter (*description*) do not conform: *reason below*
   - FUNCTION '*name*': the activated function's procedure division header specifies a RETURNING item and the activating statement specifies none
   - FUNCTION '*name*': the activated program's procedure division header specifies a RETURNING item and the activating statement specifies none
   - FUNCTION '*name*': the activating statement specifies a RETURNING item and the activated function's procedure division header specifies none
@@ -346,11 +344,9 @@ A condition that is not fatal writes no message.
   - CANCEL '*name*': program is active
   - CANCEL '*name*': program has been called and has not executed an EXIT PROGRAM statement
 - `EC-PROGRAM-NOT-FOUND`
-  - ADDRESS OF FUNCTION '*name*': the function could not be located; the sibling module was not usable: *reason*
-  - ADDRESS OF FUNCTION '*name*': the function could not be located
   - ADDRESS OF PROGRAM '*name*': the program could not be located; the sibling module was not usable: *reason*
   - ADDRESS OF PROGRAM '*name*': the program could not be located
-  - module *registrar* cannot run in this run unit: *supply*
+  - module *registrar* cannot run in this run unit: *reason*
   - module *registrar* cannot run in this run unit: its registrar failed with *fault text*, so none of its programs is registered
   - module *registrar* cannot run in this run unit: it records the runtime version '*runtime version*', which is not a version
   - module *registrar* cannot run in this run unit: it was compiled against interface *compiled* of the WiseOwl COBOL runtime, and this run unit's runtime has interface *version* (a different major version): compile it again with this runtime's compiler
@@ -417,7 +413,7 @@ A condition that is not fatal writes no message.
   - exponentiation: no real number is the result of the negative base (*value*) raised to *exponent*
 - `EC-SIZE-OVERFLOW`
   - FUNCTION *function*: an arithmetic operation took the intermediate outside the Int128 carrier's range
-  - a native intermediate exceeds the exact range ( or value or &gt;= 10^6145; ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, WiseOwl COBOL's conformance statement, DOC-A.1-179: EC-SIZE-OVERFLOW)
+  - a native intermediate exceeds the exact range (&#124;value&#124; &gt;= 10^6145; ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, WiseOwl COBOL's conformance statement, DOC-A.1-179: EC-SIZE-OVERFLOW)
   - standard intermediate data item exceeds its magnitude range
   - standard intermediate data item exceeds its magnitude range after rounding
   - an intermediate value exceeds the native Int128 carrier at this scale
@@ -476,33 +472,65 @@ A condition that is not fatal writes no message.
 <!-- generated:reasons -->
 The *reason below* in a message of `EC-PROGRAM-ARG-MISMATCH`, `EC-OO-METHOD` and `EC-OO-UNIVERSAL` is one of these:
 
-- the receiving item (*receiving*) is described with the ANY LENGTH clause and the returning item (*sending*) is not
-- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses*difference*
-- the returning item (*sending*) and the receiving item (*receiving*) are not both object references
-- the returning item (*sending*) is not a valid sending operand of a SET into the receiving item (*receiving*): *reason*
-- the returning items (*sending* / *receiving*) are not of the same type
-- the *a role* (*a*) and the *b role* (*value*) are not compatible: *reason*
-- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length*length difference*
-- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length
-- the returning item (*sending*) and the receiving item (*receiving*) do not match: the length of the reference-modified *item role* is known only when the program runs, and the *other role* has *other positions* positions
-- the returning item (*sending*) and the receiving item (*receiving*) do not match: the *item role* has *item positions* positions and the *other role* has *other positions*
-- the returning item (*sending*) and the receiving item (*receiving*) do not match
-- they are not described with the same PICTURE, SIGN and USAGE clauses
-- the returning item is described with the ANY LENGTH clause, which a method invoked through a universal object reference shall not have
-- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length: the length of the reference-modified *item role* is known only when the program runs, and the *other role* has *other positions* positions
-- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length: the *item role* has *item positions* positions and the *other role* has *other positions*
-- the invocation's number of arguments differs from the method's number of formal parameters (*formals*)
-- the invocation's number of arguments differs from the method's number of formal parameters (*formals*, *required* without the trailing OPTIONAL ones)
-- a returning item is specified for the invocation if and only if the method has one
-- the formal parameter (*formal*) and the argument (*argument*) are not of the same type — two type declarations of one type-name are the same type only when equivalent
-- the formal parameter (*formal*) and the argument (*argument*) are not of the same type — a strongly-typed group item conforms only to a group item of its type
-- the formal parameter (*second* character positions, as *variable length matching* measures the pair) is larger than the argument (*first*)
-- the formal parameter (*formal*) and the argument (*argument*): opposite an alphanumeric group the other item shall be an alphanumeric group item or an elementary item of category alphanumeric
-- the formal parameter (*formal positions* character positions) is larger than the argument (*argument positions*)
+- the formal parameter (*formal*) and the argument (*argument*) are not object references of the same description
+- the formal parameter (*formal*) and the argument (*argument*) are not pointers of the same category
 - the formal parameter (*formal*) is a restricted pointer and the argument (*argument*) is not
 - the argument (*argument*) is a restricted pointer and the formal parameter (*formal*) is not
 - the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions*difference*
 - the formal parameter (*formal*) and the argument (*argument*) are restricted alike but are not of the same type: they are not described with TYPE clauses that reference equivalent type declarations
+- the formal parameter (*formal*) and the argument (*argument*) are not of the same type — two type declarations of one type-name are the same type only when equivalent
+- the formal parameter (*formal*) and the argument (*argument*) are not of the same type — a strongly-typed group item conforms only to a group item of its type
+- the *item* (*a*) and the *item* (*value*) are not compatible: *reason*
+- the formal parameter (*second* character positions, as *variable length matching* measures the pair) is larger than the argument (*first*)
+- the formal parameter (*formal*) and the argument (*argument*): opposite an alphanumeric group the other item shall be an alphanumeric group item or an elementary item of category alphanumeric
+- the formal parameter (*formal positions* character positions) is larger than the argument (*argument positions*)
+- the argument (*argument*) is described with the ANY LENGTH clause and the formal parameter is not
+- the formal parameter (*formal*) and the argument (*argument*) do not match
+- the formal parameter (*formal*) and the argument (*argument*) do not match: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
+- the formal parameter (*formal*) and the argument (*argument*) do not match: the *item* has *item positions* positions and the *item* has *other positions*
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the *item* has *item positions* positions and the *item* has *other positions*
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the *item* is described with *clauses* where the *item* is described with *clauses*
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the *item* is described with *clauses* and the *item* is not
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the two are restricted to type declarations that are not equivalent
+- the argument (*argument*) is not a valid sending operand of a SET into the formal parameter (*formal*)
+- NULL is a sending operand only of a SET into a data item of class pointer or object reference, and the formal parameter (*formal*) is neither
+- an arithmetic expression has no character image for the group move into the formal parameter (*formal*) to copy
+- the argument (*argument*) is not a valid sending operand of a MOVE to the formal parameter (*formal*): *first*
+- the argument (*argument*) is not a valid sending operand of a MOVE to the formal parameter (*formal*): *reason*
+- the argument (*argument*) is not a data item of class index, which a SET into an index data item formal parameter requires
+- the argument (*argument*) is not a numeric sending operand of the COMPUTE into the numeric formal parameter (*formal*)
+- the formal parameter is not of the same length as the argument
+- the receiving item (*receiving*) is described with the ANY LENGTH clause and the returning item (*sending*) is not
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the *item* has *item positions* positions and the *item* has *other positions*
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the *item* is described with *clauses* where the *item* is described with *clauses*
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the *item* is described with *clauses* and the *item* is not
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the two are restricted to type declarations that are not equivalent
+- the returning item (*sending*) and the receiving item (*receiving*) are not both object references
+- the returning item (*sending*) is not a valid sending operand of a SET into the receiving item (*receiving*): *reason*
+- the returning items (*sending* / *receiving*) are not of the same type
+- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
+- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length: the *item* has *item positions* positions and the *item* has *other positions*
+- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length
+- the returning item (*sending*) and the receiving item (*receiving*) do not match: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
+- the returning item (*sending*) and the receiving item (*receiving*) do not match: the *item* has *item positions* positions and the *item* has *other positions*
+- the returning item (*sending*) and the receiving item (*receiving*) do not match
+- they are not described with the same PICTURE, SIGN and USAGE clauses
+- the returning item is described with the ANY LENGTH clause, which a method invoked through a universal object reference shall not have
+- the invocation's number of arguments differs from the method's number of formal parameters (*formals*)
+- the invocation's number of arguments differs from the method's number of formal parameters (*formals*, *required* without the trailing OPTIONAL ones)
+- a returning item is specified for the invocation if and only if the method has one
+- the formal parameter (*formal*) is specified BY VALUE and the argument is passed by reference
+- the argument is OMITTED and the formal parameter (*formal*) is not described with the OPTIONAL phrase
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the *item* has *item positions* positions and the *item* has *other positions*
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the *item* is described with *clauses* where the *item* is described with *clauses*
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the *item* is described with *clauses* and the *item* is not
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the two are restricted to type declarations that are not equivalent
 - the formal parameter (*formal*) and the argument (*argument*) have different numbers of positions
 <!-- /generated:reasons -->
 
@@ -527,6 +555,7 @@ These messages follow the name of the condition too. The compiled program writes
 | VALIDATE: VARYING *name* FROM evaluated to a noninteger value | `EC-VALIDATE-VARYING` | The FROM phrase of a VARYING clause that VALIDATE applies is no integer. |
 | VALIDATE: VARYING *name* BY evaluated to a noninteger value | `EC-VALIDATE-VARYING` | The BY phrase of a VARYING clause that VALIDATE applies is no integer. |
 | the value cannot be stored in the numeric-edited item *name*: it is further from zero than its picture permits, or ROUNDED MODE IS PROHIBITED and it is inexact | `EC-SIZE-TRUNCATION` | An arithmetic statement could not store its result in a numeric-edited item. |
+
 These conditions have one of the messages of the table and none of their own: `EC-I-O-IMP`, `EC-I-O-LINAGE`, `EC-I-O-LOGIC-ERROR`, `EC-I-O-PERMANENT-ERROR`, `EC-I-O-RECORD-CONTENT`, `EC-MCS-IMP`, `EC-OO-EXCEPTION`, `EC-PROGRAM-IMP`, `EC-RAISING-NOT-SPECIFIED`, `EC-RANGE-PERFORM-VARYING`, `EC-REPORT-VARYING`, `EC-VALIDATE-VARYING`.
 <!-- /generated:program -->
 
@@ -564,8 +593,8 @@ A size error is reported with the name of its condition and `(fatal)`, with chec
 - the class '*copied*' in '*name*' no longer carries the definition a subclass's copy of it was made from: recompile the subclass's module against the module now deployed
 - reference-modification position *value* is not an integer
 - a NaN floating-point operand where an exact numeric value is needed
-- reference modification (*leftmost*:) out of range for a *size*-position *statement*
-- reference modification (*leftmost*:*length*) out of range for a *size*-position *statement*
+- reference modification (*leftmost*:) out of range for a *size*-position *item*
+- reference modification (*leftmost*:*length*) out of range for a *size*-position *item*
 <!-- /generated:stops -->
 
 ## Settings that cannot be read
@@ -600,7 +629,7 @@ These reports say that records may be missing, where no I-O status can say it. T
 | Report | What follows |
 |---|---|
 | abnormal run-unit termination: *ending text* | Exit status 1. The program itself had ended. |
-| abnormal run-unit termination: the end of the run unit failed: *f* | Exit status 1. The program itself had ended. |
+| abnormal run-unit termination: the end of the run unit failed: *fault* | Exit status 1. The program itself had ended. |
 | WiseOwl COBOL: the run unit's implicit CLOSE at process exit failed: *reason* | The process is already ending, and its exit status is unchanged. |
 | WiseOwl COBOL: the SORT or MERGE of *sort file* did not write *records* of its records to the GIVING file *file name*: an implicit WRITE had I-O status *status*, and no USE procedure applies | The program goes on and its exit status is unchanged. |
 | WiseOwl COBOL: the SORT or MERGE of *sort file* did not take the last records of the USING file *file name*: an implicit READ had I-O status *status*, a relative record number with more digits than the RELATIVE KEY item holds | The program goes on and its exit status is unchanged. |

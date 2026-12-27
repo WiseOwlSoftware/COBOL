@@ -50,7 +50,7 @@ _RULE = re.compile(r"\s*(?:\((?:ISO |by )?(?:§|WiseOwl COBOL's conformance stat
 
 
 #: A rule the message takes from a table of the editions' rules: `(ISO <by reference>; <type equivalence>)`.
-_RULE_NAMED = re.compile(r' \(ISO <[^>]*>(?:; <[^>]*>| rule \d+|,? "Additionally" \w\)(?: / \w\))?)*\)')
+_RULE_NAMED = re.compile(r' \(ISO <[^>]*>(?:; <[^>]*>| rule \d+|,? "Additionally" \w\)(?: / \w\))?)*\)| \(ISO <[^:]*\)$')
 
 #: A rule with words after it.
 _RULE_INSIDE = re.compile(r" \(ISO §[^()]*(?<! [a-z])\)")

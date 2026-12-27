@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ref_compiler  # noqa: E402
 import ref_pages  # noqa: E402
 import runtime_texts  # noqa: E402
+from csharp_strings import Source  # noqa: E402
 from ref_pages import Generated, Hand  # noqa: E402
 from runtime_texts import Reading, Text  # noqa: E402
 
@@ -136,7 +137,7 @@ def conditions_parts(conditions: list[dict], described: dict[str, str]) -> list:
 
 def words(text: str) -> str:
     """One message as the page prints it: the runtime's words, and each value it puts in as an italic name."""
-    text = runtime_texts.without_rule(text).replace("|", " or ")
+    text = runtime_texts.without_rule(text)
     pieces = re.split(r"(<[a-z][a-z0-9 ]*>)", text)
     return "".join(f"*{p[1:-1]}*" if i % 2 else _escaped(p) for i, p in enumerate(pieces))
 
@@ -144,7 +145,7 @@ def words(text: str) -> str:
 def _escaped(text: str) -> str:
     """`text` for Markdown with the spaces at its ends, which `md_escape` takes away."""
     lead, trail = len(text) - len(text.lstrip()), len(text.rstrip())
-    return text[:lead] + ref_pages.md_escape(text) + (text[trail:] if text.strip() else "")
+    return text[:lead] + ref_pages.md_escape(text).replace("\\|", "|").replace("|", "&#124;") + (text[trail:] if text.strip() else "")
 
 
 def _said(texts: list[Text]) -> list[str]:
@@ -189,7 +190,7 @@ def messages_parts(conditions: list[dict], described: dict[str, str], reading: R
         Generated("", "\n### Conditions a statement raises itself\n\n"),
         Generated("program", "These messages follow the name of the condition too. The compiled program writes them for more than one condition.\n\n"
                   + ref_compiler.table(["Text", "Conditions", "What happened"], [[text, *said] for text, said in PROGRAM_SAYS.items()])
-                  + f"\nThese conditions have one of the messages of the table and none of their own: {', '.join(f'`{n}`' for n in silent)}."),
+                  + f"\n\nThese conditions have one of the messages of the table and none of their own: {', '.join(f'`{n}`' for n in silent)}."),
         Generated("", "\n## Endings that name no exception condition\n\n"),
         Hand("stops", ""),
         Generated("", "\n"),
@@ -250,20 +251,37 @@ def self_test() -> list[str]:
     void M(int low) {
         string what = $"RANGE {low}";
         X.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"SORT on {F.SelectNameOf(name)}: {(a ? "one" : "two")} "
-            + $"ran ({Rule})");
+            + $"ran {(a ? "once" : "twice")} ({Rule})");
         X.RaiseIfEnabled(CheckedCondition.BoundPtr, what + " is out");   // RaiseIfEnabled(CheckedCondition.BoundOdo, "not code")
         throw new CobolFatalException("EC-SIZE-OVERFLOW", b ? "first case" : "second case");
         throw EnvironmentSetting.Unreadable("V", v, "a size", $"keep {Most / 1024}K");
     }
+    void HandOn(int n, string detail) { X.RaiseIfEnabled(CheckedCondition.BoundRefMod, detail); }
+    void Caller() { HandOn(1, Wording(low)); X.RaiseIfEnabled(CheckedCondition.BoundOdo, Unknown(low)); }
+    static string Wording(int k) => k switch { 0 => "the first wording", _ => $"the other wording of {k}" };
     static void ReportIt() => RunUnitReport.Write("lost {it}");
+    static void SayIt() { Console.Error.WriteLine($"cannot open: {e.Message}"); }
 }'''
-    got = list(runtime_texts.file_texts("K", source))
+    reading = runtime_texts.runtime_texts([Source("K", source)])
+    got = reading.texts
     arm("the messages of a file, by condition", [(t.condition, runtime_texts.without_rule(t.text)) for t in got],
-        [("EC-SORT-MERGE-ACTIVE", "SORT on <select name>: one|two ran"), ("EC-BOUND-PTR", "RANGE <low> is out"),
-         ("EC-SIZE-OVERFLOW", "first case"), ("EC-SIZE-OVERFLOW", "second case"),
-         (None, "V='<value>' is not a size; unset it to keep 4096K"), (None, "lost {it}")])
-    arm("a report names the member that writes it", got[-1].method, "ReportIt")
-    arm("a value is printed in italics", words("line <lowest line> of a|b (ISO §2023:1.1)"), "line *lowest line* of a or b")
+        [(None, "V='<value>' is not a size; unset it to keep 4096K"),
+         ("EC-SORT-MERGE-ACTIVE", "SORT on <select name>: one ran once"), ("EC-SORT-MERGE-ACTIVE", "SORT on <select name>: two ran twice"),
+         ("EC-BOUND-PTR", "RANGE <low> is out"), ("EC-SIZE-OVERFLOW", "first case"), ("EC-SIZE-OVERFLOW", "second case"),
+         ("EC-BOUND-REF-MOD", "the first wording"), ("EC-BOUND-REF-MOD", "the other wording of <number>"),
+         (None, "lost {it}"), (None, "cannot open: <reason>")])
+    arm("a report names the member that writes it", [t.member for t in got[-2:]], ["ReportIt", "SayIt"])
+    arm("a report whose message cannot be read is named", reading.unread, ["K.Caller: Unknown(low)"])
+    emitted = '''class E {
+    void M() {
+        x = b.Concat(b.Constant(Str, "size error and lost"), b.Conditional(t, b.Concat(b.Constant(Str, " in "), Load()), b.Constant(Str, "")));
+        y = CheckingScopeEmitter.RaiseIfEnabled(b, CheckedCondition.FlowUse, b.Constant(Str, "it is already active"));
+        z = b.Constant(Str, "NAME-1");
+    }
+}'''
+    arm("the texts the compiler writes into a program", [(t.condition, t.text) for t in runtime_texts.program_texts([Source("E", emitted)])],
+        [(None, "size error and lost in <load>"), (None, "size error and lost"), ("EC-FLOW-USE", "it is already active")])
+    arm("a value is printed in italics", words("line <lowest line> of a|b (ISO §2023:1.1)"), "line *lowest line* of a&#124;b")
     spec = ("**Table 13 — Exception-names and exception conditions**\n| EC-ALL | | Any |\n| EC-SORT-MERGE | | Sorting |\n"
             "| EC-SORT-MERGE-ACTIVE | Fatal | One is active |\n| EC-SORT-MERGE-IMP | Imp | Own |\n<a id=\"section-14-6-13-2\">")
     said = descriptions(spec)
@@ -272,11 +290,14 @@ def self_test() -> list[str]:
     page = ref_pages.render(conditions_parts(rows, said))
     arm("a condition's row", "| `EC-SORT-MERGE-ACTIVE` | One is active | yes | COBOL 2002 |" in page, True)
     arm("a condition nothing raises says so", "| `EC-SORT-MERGE-IMP` | WiseOwl COBOL never raises it." in page, True)
-    try:
-        messages_parts(rows, said, [Text(None, "RunUnitReport.Write", "K", "a new report", "ReportNew")])
-        failures.append("a report without its effect on the exit status is not refused")
-    except ref_pages.PageError:
-        pass
+    for what, bad in (("a report without its effect on the exit status", Reading([Text(None, "RunUnitReport.Write", "K", "a new report", "ReportNew")])),
+                      ("a text of the program without what it says", Reading([Text(None, runtime_texts.PROGRAM, "E", "a new text of the program")])),
+                      ("a report that cannot be read", Reading(unread=["K.M: detail"]))):
+        try:
+            messages_parts(rows, said, bad)
+            failures.append(f"{what} is not refused")
+        except ref_pages.PageError:
+            pass
     return failures
 
 

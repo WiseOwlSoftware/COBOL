@@ -44,7 +44,7 @@ READS_AS = {"what": "statement", "detail": "statement", "st": "status", "file": 
             "repl": "number", "pat": "number", "fromset": "number", "toset": "number", "collate": "locale", "external": "locale", "localetag": "locale",
             "other": "program", "describer": "program", "declaredname": "class", "written": "method", "asbinary64": "exponent", "cobolname": "name",
             "openmodeifopen": "open mode", "canonical": "picture", "image": "content", "args": "number", "formalcount": "number", "requiredcount": "number",
-            "clausedifference": "difference", "selectfingerprint": "clauses", "notavailable": "module", "nameof": "class"}
+            "clausedifference": "difference", "selectfingerprint": "clauses", "notavailable": "module", "nameof": "class", "false": "item", "join": "clauses", "byreferenceclauses": "required", "arole": "item", "brole": "item", "itemrole": "item", "otherrole": "item", "CobolString.what": "item", "supply": "reason", "f": "fault", "errpos": "position", "sig": "digits", "exp10": "exponent"}
 
 
 def words_of(identifier: str) -> list[str]:
@@ -172,8 +172,8 @@ class Source:
         text = self.text[start:end]
         if text == "null":
             return []
-        if depth > 10 or not text:
-            return [(_named(text), NO_CHOICE)]
+        if depth > 16 or not text:
+            return [(self._named(text), NO_CHOICE)]
         if text[0] == "(" and self.close(start + 1) == end - 1:
             return self._says(Span(self, start + 1, end - 1), depth)
         if (chosen := self._chosen(start, end)) is not None:
@@ -239,7 +239,7 @@ class Source:
         call = re.fullmatch(r"(?:(?P<owner>.+)\.)?(?P<name>\w+)(?P<arguments>\(.*\))?", text, re.DOTALL) if opened == end else \
             re.fullmatch(rf"(?:(?P<owner>.+)\.)?(?P<name>\w+)(?P<arguments>\(.{{{end - opened - 1}}})", text, re.DOTALL)
         if call is None:
-            return [(_named(text), NO_CHOICE)]
+            return [(self._named(text), NO_CHOICE)]
         name = call["name"]
         if name in _NODES and call["arguments"] is not None and len(operands := self.split(start + text.index("(") + 1, end - 1, ",")) > 1:
             return self._node(name, operands, depth)
@@ -250,10 +250,11 @@ class Source:
                 return [s for v in values for s in v.source._says(v, depth + 1)]
         said = [s for v in self._declared(call["owner"], name, call["arguments"] is not None) for s in v.source._says(v, depth + 1)]
         if not said or any(t and not re.search("[A-Za-z]{2}", re.sub("<[^>]*>", "", t)) for t, _ in said):
-            return [(_named(text), NO_CHOICE)]
+            return [(self._named(text), NO_CHOICE)]
         # what the member chooses stays in it, and an argument `test: true` has made the choice
         given = {(p, 1 if v == "true" else 0) for p, v in re.findall(r"\b(\w+): (true|false)\b", call["arguments"] or "")}
-        return [(t, NO_CHOICE) for t, choices in said if not given & choices]
+        handed_on = {p.strip() for p in (call["arguments"] or "()")[1:-1].split(",")}
+        return [(t, frozenset(c for c in choices if c[0] in handed_on)) for t, choices in said if not given & choices]
 
     def _declared(self, owner: str | None, name: str, called: bool) -> list[Span]:
         """The values of the member `name` of the type `owner` (of this one, for None), or of the object `owner` is."""
@@ -328,6 +329,9 @@ class Source:
                 i += 1
         return _products(parts)
 
+    def _named(self, expression: str) -> str:
+        return _named(expression, self.stem)
+
     def _hole(self, start: int, stop: int) -> int:
         """The `}` of the interpolation that begins at `start`."""
         depth, quoted, i = 0, False, start
@@ -357,7 +361,7 @@ class Source:
         if len(texts) <= MOST_IN_A_HOLE:
             return said
         if sum(len(re.sub("<[^>]*>", "", t).split()) > 5 for t in texts) * 2 <= len(texts):   # not sentences
-            return [(_named(written), NO_CHOICE)]
+            return [(self._named(written), NO_CHOICE)]
         self.shared.reasons.update(dict.fromkeys(texts))
         return [(LISTED, NO_CHOICE)]
 
@@ -394,7 +398,7 @@ def _worked_out(expression: str, numbers: dict[str, str]) -> str:
     return str(eval(written.replace("/", "//"), {"__builtins__": {}})) if re.fullmatch(r"[0-9 ()*/+-]*[0-9)]", written) else expression  # noqa: S307
 
 
-def _named(expression: str) -> str:
+def _named(expression: str, file: str) -> str:
     """What a reader calls the value of `expression`: `<lowest line>` for `LowestLine(group)`."""
     expression = expression.strip()
     if expression.endswith(".Name"):
@@ -414,7 +418,7 @@ def _named(expression: str) -> str:
     if len(names) > 1 and names[-1] in ("Count", "Positions", "Digits", "Scale"):
         return f"<{' '.join([*words_of(names[-2]), *words_of(names[-1])])}>"
     last = names[-1].strip("_")
-    words = words_of(READS_AS.get(last.lower(), last)) or ["value"]
+    words = words_of(READS_AS.get(f"{file}.{last}", READS_AS.get(last.lower(), last))) or ["value"]
     if words[-1] == "violation":
         words = ["reason"]
     if words[0] == "get" and len(words) > 1:
