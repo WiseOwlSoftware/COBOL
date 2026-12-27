@@ -8,17 +8,49 @@ sidebar:
 
 The Data Division: its sections, entries and clauses, the screen and report clauses included.
 
-- [ALIGNED clause](aligned-clause/): The ALIGNED clause specifies that a bit group item or an elementary bit data item is to be aligned at the first bit of the first available byte.
-- [ANY LENGTH clause](any-length-clause/): The ANY LENGTH clause specifies that the length of a linkage section item may vary at runtime and is determined by the length of the argument in the calling program, method, or function.
-- [AUTO clause](auto-clause/): The AUTO clause causes the cursor to be automatically moved to the next field declared for the screen item during execution of an ACCEPT screen statement.
-- [BACKGROUND-COLOR clause](background-color-clause/): The BACKGROUND-COLOR clause specifies the background color for the screen item.
-- [BASED clause](based-clause/): The BASED clause defines a based entry.
-- [BELL clause](bell-clause/): The BELL clause causes the terminal audio tone to sound.
-- [BLANK clause](blank-clause/): The BLANK clause clears a screen line or clears the whole screen during the execution of a DISPLAY screen statement before data is transferred to the screen item.
-- [BLANK WHEN ZERO clause](blank-when-zero-clause/): The BLANK WHEN ZERO clause causes the blanking of an item when a value of zero is being stored in it.
-- [BLINK clause](blink-clause/): The BLINK clause specifies that each character of the field blinks when it is displayed on the screen.
-- [BLOCK CONTAINS clause](block-contains-clause/): The BLOCK CONTAINS clause specifies the size of a physical record.
-- [CLASS clause](class-clause/): The CLASS clause specifies a range of values for each character of a data item, to be checked during the content validation stage of the execution of a VALIDATE statement.
-- [CODE clause](code-clause/): The CODE clause specifies one or more characters used to separate multiple reports written to the same file or for specifying correct functioning of the printer device.
-- [CODE-SET clause](code-set-clause/): The CODE-SET clause specifies the character code convention used to represent data on the external media.
+- [ALIGNED clause](aligned-clause/): The ALIGNED clause starts a bit data item or a bit group on a byte boundary.
+- [ANY LENGTH clause](any-length-clause/): The ANY LENGTH clause describes a parameter or returning item whose length is that of the argument or item the activating program supplies.
+- [AUTO clause](auto-clause/): The AUTO clause moves the cursor to the next input field when the operator fills the current one.
+- [BACKGROUND-COLOR clause](background-color-clause/): The BACKGROUND-COLOR clause sets the color behind the characters of a screen item.
+- [BASED clause](based-clause/): The BASED clause describes a layout that has no storage of its own.
+- [BELL clause](bell-clause/): The BELL clause sounds the terminal's audio tone when a screen is displayed.
+- [BLANK clause](blank-clause/): The BLANK clause clears one line or the whole screen before a DISPLAY writes a screen item.
+- [BLANK WHEN ZERO clause](blank-when-zero-clause/): The BLANK WHEN ZERO clause makes a numeric or numeric-edited item show spaces when its value is zero.
+- [BLINK clause](blink-clause/): The BLINK clause makes the characters of a screen item blink.
+- [BLOCK CONTAINS clause](block-contains-clause/): The BLOCK CONTAINS clause states the size of a physical record, the unit a device reads or writes at one time.
+- [CLASS clause](class-clause/): The CLASS clause states which characters a data item may hold, so that the VALIDATE statement can check them.
+- [CODE clause](code-clause/): The CODE clause puts one or more characters at the start of every record of a report.
+- [CODE-SET clause](code-set-clause/): The CODE-SET clause names the character code a file uses on its external medium.
+- [COLUMN clause](column-clause/): The COLUMN clause says where an item goes horizontally.
+- [Constant entry](constant-entry/): A constant entry gives a name to a value that is fixed at compile time.
+- [CONSTANT RECORD clause](constant-record-clause/): The CONSTANT RECORD clause makes a whole record a constant (since COBOL 2014).
+- [CONTROL clause](control-clause/): The CONTROL clause, in a report description entry, names the control data items of a report and so sets up its control hierarchy.
+- [Data description entry](data-description-entry/): A data description entry specifies the characteristics of one item of data: its level in a record, its name, and the clauses that give its size, form, position and initial value.
+- [Data Division structure](data-division-structure/): Data Division structure: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [DEFAULT clause](default-clause/): The DEFAULT clause gives a data item an alternative value for the VALIDATE statement to use when the item holds only spaces or fails its format check (since COBOL 2002).
+- [DESTINATION clause](destination-clause/): The DESTINATION clause names the items that receive an input field when a VALIDATE statement distributes it (since COBOL 2002).
+- [DYNAMIC LENGTH clause](dynamic-length-clause/): The DYNAMIC LENGTH clause declares an elementary item whose length can change while the program runs (since COBOL 2014).
+- [Entry-name clause](entry-name-clause/): The entry-name clause is the name you write after the level-number of a data, report group or screen description entry.
+- [ERASE clause](erase-clause/): The ERASE clause clears part of a line, or part of the screen, before a screen item is shown.
+- [EXTERNAL clause](external-clause/): The EXTERNAL clause makes a record, a type declaration or a file connector belong to the run unit instead of to one runtime element.
+- [File description entry](file-description-entry/): The file description entry (FD entry) describes one file of the program.
+- [FILE SECTION](file-section/): The File Section is the part of the Data Division that describes the files a program uses.
+- [FOREGROUND-COLOR clause](foreground-color-clause/): The FOREGROUND-COLOR clause sets the color of the characters of a screen item.
+- [FORMAT clause](format-clause/): The FORMAT clause writes the records of a file in an external form that is suitable for presentation or printing, and converts them back to the internal form when the program reads them.
+- [FROM clause](from-clause/): The FROM clause specifies the source of data for an ACCEPT screen statement and a DISPLAY screen statement.
+- [FULL clause](full-clause/): The FULL clause specifies that the operator shall either leave the screen item completely empty or fill it entirely with data.
+- [GLOBAL clause](global-clause/): The GLOBAL clause specifies that a constant-name, a data-name, a file-name, a report-name, or a screen-name is a global name.
+- [GROUP INDICATE clause](group-indicate-clause/): The GROUP INDICATE clause specifies that the associated printable item is printed only on the first occurrence of its report group after execution of an INITIATE statement, or after a control break or page advance.
+- [GROUP-USAGE clause](group-usage-clause/): A GROUP-USAGE clause with a BIT phrase specifies that the group item defined by the subject of the entry is to be treated as an elementary item of usage bit and category boolean, unless specified otherwise.
+- [HIGHLIGHT clause](highlight-clause/): The HIGHLIGHT clause specifies that the field is to appear on the screen with the highest level of intensity.
+- [INVALID clause](invalid-clause/): The INVALID clause specifies the circumstances under which a data item fails the relation validation stage of the execution of a VALIDATE statement.
+- [JUSTIFIED clause](justified-clause/): The JUSTIFIED clause makes an alphabetic, alphanumeric, boolean or national item take a received value at its right end instead of its left.
+- [Level-number](level-number/): The level-number is the first element of every data description, report group description and screen description entry.
+- [LINAGE clause](linage-clause/): The LINAGE clause describes a logical page for a print file: how many lines its page body holds, where its footing area begins, and how many lines its top and bottom margins take.
+- [LINE clause](line-clause/): The LINE clause places things vertically.
+- [LINKAGE SECTION](linkage-section/): LINKAGE SECTION: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [LOCAL-STORAGE SECTION](local-storage-section/): LOCAL-STORAGE SECTION: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [LOWLIGHT clause](lowlight-clause/): The LOWLIGHT clause specifies that the field is to appear on the screen with the lowest level of intensity.
+- [NEXT GROUP clause](next-group-clause/): The NEXT GROUP clause specifies additional blank lines following the printing of the last line of a report group.
 - [OCCURS clause](occurs-clause/): The OCCURS clause defines repeated items: one entry in the Data Division stands for a number of occurrences, each referenced by a subscript or an index.
+- [PAGE clause](page-clause/): The PAGE clause defines the maximum length and width of a page of a report and the vertical subdivisions within which its report groups shall be printed.
