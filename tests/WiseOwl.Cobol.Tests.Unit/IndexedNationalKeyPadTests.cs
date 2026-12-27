@@ -33,7 +33,7 @@ public sealed class IndexedNationalKeyPadTests
         reg.Registration.RegisterIndexed("X", host, 10, false, Dynamic, [new(0, 6)], 2, 10);
         if (national) reg.Registration.RegisterNationalArea("X");
         reg.OpenStatic("X", FileOpenMode.Output);
-        Assert.Equal("00", reg.WriteShared("X", ShortNationalRecord, ShortNationalRecord.Length, FileRecordLock.None, FileRetryKind.None, 0, null));
+        Assert.Equal("00", reg.WriteShared("X", TransferRecord.Undivided(ShortNationalRecord), ShortNationalRecord.Length, FileRecordLock.None, FileRetryKind.None, 0, null));
         reg.Close("X");
         reg.OpenStatic("X", FileOpenMode.IO);
         return (reg, host);
@@ -48,8 +48,8 @@ public sealed class IndexedNationalKeyPadTests
         var (reg, host) = OpenIo(national: true);
         try
         {
-            Assert.Equal("00", reg.ReadKeyedShared("X", PrimeKey, ShortNationalRecord, FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string image));
-            Assert.Equal(ShortNationalRecord, reg.CurrentRecord("X"));
+            Assert.Equal("00", reg.ReadKeyedShared("X", PrimeKey, TransferRecord.Undivided(ShortNationalRecord), FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string image));
+            Assert.Equal(ShortNationalRecord, reg.CurrentRecord("X").Image);
             Assert.Equal(10, image.Length);
             // The area image a READ hands back is padded with the SAME space: pairs of 00 20 after the record.
             Assert.Equal("\0A\0 \0 \0 \0 ", image);
@@ -66,7 +66,7 @@ public sealed class IndexedNationalKeyPadTests
         var (reg, host) = OpenIo(national: false);
         try
         {
-            Assert.Equal("00", reg.ReadKeyedShared("X", PrimeKey, ShortNationalRecord, FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string image));
+            Assert.Equal("00", reg.ReadKeyedShared("X", PrimeKey, TransferRecord.Undivided(ShortNationalRecord), FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string image));
             Assert.Equal("\0A        ", image);
         }
         finally { FileHarness.TryDelete(host); }
@@ -80,7 +80,7 @@ public sealed class IndexedNationalKeyPadTests
         var (reg, host) = OpenIo(national: true);
         try
         {
-            Assert.Equal("23", reg.ReadKeyedShared("X", PrimeKey, "\0B", FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string image));   // no such key
+            Assert.Equal("23", reg.ReadKeyedShared("X", PrimeKey, TransferRecord.Undivided("\0B"), FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string image));   // no such key
             Assert.Equal("\0 \0 \0 \0 \0 ", image);
         }
         finally { FileHarness.TryDelete(host); }

@@ -32,7 +32,7 @@ public sealed class RerunRecordsTests
 
     private static string Write(FileRegistry reg, string record)
     {
-        reg.WriteShared(File, record, -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
+        reg.WriteShared(File, TransferRecord.Undivided(record), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
         return reg.Status(File);
     }
 
@@ -92,10 +92,10 @@ public sealed class RerunRecordsTests
             reg.Close("R");
             reg.OpenStatic("R", FileOpenMode.IO);
             reg.SetRelativeKey("R", 1);
-            Assert.Equal("00", reg.WriteShared("R", "ABCD", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
-            Assert.Equal("00", reg.RewriteShared("R", "WXYZ", -1, FileRecordLock.None, FileRetryKind.None, 0));
-            Assert.Equal("00", reg.DeleteShared("R", "WXYZ", FileRetryKind.None, 0));
-            Assert.Equal("23", reg.DeleteShared("R", "WXYZ", FileRetryKind.None, 0));   // not there: no record processed
+            Assert.Equal("00", reg.WriteShared("R", TransferRecord.Undivided("ABCD"), -1, FileRecordLock.None, FileRetryKind.None, 0, null));
+            Assert.Equal("00", reg.RewriteShared("R", TransferRecord.Undivided("WXYZ"), -1, FileRecordLock.None, FileRetryKind.None, 0));
+            Assert.Equal("00", reg.DeleteShared("R", TransferRecord.Undivided("WXYZ"), FileRetryKind.None, 0));
+            Assert.Equal("23", reg.DeleteShared("R", TransferRecord.Undivided("WXYZ"), FileRetryKind.None, 0));   // not there: no record processed
             reg.Close("R");
             Assert.Equal("RERUN R 1\nRERUN R 2\nRERUN R 3\n", System.IO.File.ReadAllText(device));
         }
@@ -115,10 +115,10 @@ public sealed class RerunRecordsTests
             reg.OpenStatic("I", FileOpenMode.Output);
             reg.Close("I");
             reg.OpenStatic("I", FileOpenMode.IO);
-            Assert.Equal("00", reg.WriteShared("I", "KEY1ABCD", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
-            Assert.Equal("22", reg.WriteShared("I", "KEY1ABCD", -1, FileRecordLock.None, FileRetryKind.None, 0, null));   // duplicate key: no record processed
-            Assert.Equal("00", reg.RewriteShared("I", "KEY1WXYZ", -1, FileRecordLock.None, FileRetryKind.None, 0));
-            Assert.Equal("00", reg.DeleteShared("I", "KEY1WXYZ", FileRetryKind.None, 0));
+            Assert.Equal("00", reg.WriteShared("I", TransferRecord.Undivided("KEY1ABCD"), -1, FileRecordLock.None, FileRetryKind.None, 0, null));
+            Assert.Equal("22", reg.WriteShared("I", TransferRecord.Undivided("KEY1ABCD"), -1, FileRecordLock.None, FileRetryKind.None, 0, null));   // duplicate key: no record processed
+            Assert.Equal("00", reg.RewriteShared("I", TransferRecord.Undivided("KEY1WXYZ"), -1, FileRecordLock.None, FileRetryKind.None, 0));
+            Assert.Equal("00", reg.DeleteShared("I", TransferRecord.Undivided("KEY1WXYZ"), FileRetryKind.None, 0));
             reg.Close("I");
             Assert.Equal("RERUN I 1\nRERUN I 2\nRERUN I 3\n", System.IO.File.ReadAllText(device));
         }
@@ -162,7 +162,7 @@ public sealed class RerunRecordsTests
             System.IO.File.WriteAllText(data, "ABCD");
             reg.OpenStatic(File, FileOpenMode.IO);
             Assert.Equal("00", Read(reg));                    // record 1
-            Assert.Equal("00", reg.RewriteShared(File, "WXYZ", -1, FileRecordLock.None, FileRetryKind.None, 0));   // record 2
+            Assert.Equal("00", reg.RewriteShared(File, TransferRecord.Undivided("WXYZ"), -1, FileRecordLock.None, FileRetryKind.None, 0));   // record 2
             reg.Close(File);
             Assert.Equal("RERUN F 1\nRERUN F 1\nRERUN F 2\n", System.IO.File.ReadAllText(device));
         }

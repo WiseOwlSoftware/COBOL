@@ -49,6 +49,13 @@ public sealed class LocaleTagTests
         Assert.False(LocaleTag.Parse("es-ES.UTF-8").IsWellFormed);
         Assert.False(LocaleTag.Parse("NO SUCH TABLE").IsWellFormed);
         Assert.False(LocaleTag.Parse("en-verylongsubtag").IsWellFormed);
+        foreach (string noLanguage in new[] { "_", "-", "--", "_US", "-u-co-phonebk", "en--US", "en_" })
+        {
+            var tag = LocaleTag.Parse(noLanguage);
+            Assert.False(tag.IsRoot);
+            Assert.False(tag.IsWellFormed);
+            Assert.Equal(tag.Canonical, LocaleTag.Parse(tag.Canonical).Canonical);
+        }
         Assert.False(LocaleIdentification.IsAvailable("es_ES@foo"));
         Assert.False(LocaleIdentification.IsAvailable("de_DE@foo"));
         Assert.True(LocaleIdentification.IsAvailable("es_ES@traditional"));      // a collation type: es-ES-u-co-traditional

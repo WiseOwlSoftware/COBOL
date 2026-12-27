@@ -600,7 +600,8 @@ internal sealed class LinkageBinder(DataBinder data)
     /// is an AREA formal and its address is the argument's (§2023:14.2.3 GR8).</para>
     /// <para>Nor is a formal the element passes on BY REFERENCE, whole or in part. What it is passed to may lay any description over it, and only a cell can hold them all: an
     /// argument that came BY CONTENT or BY VALUE has none, so the formal takes a cell of its own (§2023:14.2.3 GR9, GR10: the allocated record), and the formals of the next
-    /// activation are laid over that. A formal of varying length has no positions a cell can be made for and stays with its carrier.</para></summary>
+    /// activation are laid over that. A formal of varying length has no positions a cell can be made for when it is
+    /// declared: it stays with its carrier, and the area of its record is taken at run time (<c>TextViews.RecordArea</c>).</para></summary>
     internal static bool FormalIsCarrierResident(DataItem item, IEnumerable<DataItem> linkageRoots, SharedNames shared) =>
         item.Children.Count == 0 && item.IsElementary && item.Pic is { IsFloat: false }
         && !shared.Addresses(item)

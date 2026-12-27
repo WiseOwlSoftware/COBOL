@@ -45,8 +45,8 @@ public static partial class NistPreprocessor
     [GeneratedRegex(@"(?<![A-Za-z0-9])XXXXX064(?![A-Za-z0-9])")]
     private static partial Regex Xxxxx064();
 
-    [GeneratedRegex(@"(?m)^ *SELECT\b(?:\*>[^\n]*\n|[^.])*\.")]
-    private static partial Regex SelectEntry();
+    [GeneratedRegex(@"(?m)^ *SELECT\b(?>(?:\*>[^\n]*\n|[^.])*)\.")]
+    private static partial Regex SelectEntry();   // atomic: a comment line is read in one way, so an entry without its period costs no more than its length
 
     [GeneratedRegex(@"(?<![A-Za-z0-9])XXXXX07[5-9](?![A-Za-z0-9])")]
     private static partial Regex Xxxxx075To079();

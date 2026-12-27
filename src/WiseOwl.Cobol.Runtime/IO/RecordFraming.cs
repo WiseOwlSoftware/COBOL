@@ -109,13 +109,13 @@ internal sealed class TornRecordException()
 /// follows it (a payload of 2^31 characters is not representable), and the table precedes the payload:</para>
 /// <code>
 ///   word    4  payload length | 0x80000000
-///   count   4  component count n
+///   count   4  component count n | 0x80000000 when the spaces at the end of each component are padding
 ///   n × 8      per component: fixed-run offset(4) length in characters(4)
 ///   ordinals   an indexed store value's release ordinals, 8 each (none on a stream)
 ///   payload    the record, exactly as before
 /// </code>
 /// <para>Like the prefix, the table is stripped before the record area is filled and never counts in a record size
-/// (§2023:12.4.5.11.4 GR1): it reaches the program only as <c>RecordArea.CurrentRecordExtents</c>, which the
+/// (§2023:12.4.5.11.4 GR1): it reaches the program only in <c>RecordArea.Current</c>, which the
 /// generated decomposition of a CORRESPONDING variable-length group reads (<c>CobolContiguousLayout.Decompose</c>).
 /// A line sequential line and a fixed-length block have no frame and therefore carry no table.</para>
 /// <para>An INDEXED value carries its RECORD's RELEASE ordinals: key count × 8 bytes, the prime
@@ -128,6 +128,10 @@ internal static class RecordFraming
 {
     /// <summary>Bit 31 of a frame's length word: an extent table follows the word (see the class summary).</summary>
     private const uint ExtentFlag = 0x80000000;
+
+    /// <summary>Bit 31 of an extent table's count word: the record is in the fixed form of a file of fixed-length records, from which a SORT or MERGE moved it
+    /// (<see cref="RecordExtents.Padded"/>).</summary>
+    private const uint PaddedFlag = 0x80000000;
 
     /// <summary>The bytes one release ordinal occupies in an indexed frame.</summary>
     private const int OrdinalBytes = 8;
@@ -444,7 +448,8 @@ internal static class RecordFraming
     {
         Span<byte> component = stackalloc byte[8];
         if (!medium.Fill(component[..4])) return null;
-        uint count = BinaryPrimitives.ReadUInt32LittleEndian(component);
+        uint word = BinaryPrimitives.ReadUInt32LittleEndian(component);
+        uint count = word & ~PaddedFlag;
         if (!medium.Holds(8L * count)) return null;
         var fixedAt = new int[count];
         var lengths = new int[count];
@@ -455,7 +460,7 @@ internal static class RecordFraming
             lengths[k] = BinaryPrimitives.ReadInt32LittleEndian(component[4..]);
             if (lengths[k] < 0) return null;
         }
-        return new RecordExtents(fixedAt, lengths);
+        return new RecordExtents(fixedAt, lengths) { Padded = (word & PaddedFlag) != 0 };
     }
 
     /// <summary>The one frame-head encoder, for both media: into the first <see cref="FrameHeadBytes"/> bytes of
@@ -494,7 +499,7 @@ internal static class RecordFraming
     /// sequential connector's in-place REWRITE replaces a frame's table with these bytes.</summary>
     public static int EncodeExtentTable(Span<byte> into, RecordExtents extents)
     {
-        BinaryPrimitives.WriteUInt32LittleEndian(into, (uint)extents.Count);
+        BinaryPrimitives.WriteUInt32LittleEndian(into, (uint)extents.Count | (extents.Padded ? PaddedFlag : 0u));
         for (int k = 0; k < extents.Count; k++)
         {
             BinaryPrimitives.WriteInt32LittleEndian(into[(4 + (8 * k))..], extents.FixedAt[k]);

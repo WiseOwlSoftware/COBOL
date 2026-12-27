@@ -209,11 +209,12 @@ public sealed class SourceLineMap
 
     /// <summary>The diagnostic location of resultant line <paramref name="line"/> (1-based) at 0-based resultant
     /// <paramref name="column"/>: the physical file, line and column it came from, or
-    /// <paramref name="fallbackFile"/> at that same line and column when the line is outside the map.</summary>
+    /// <paramref name="fallbackFile"/> at that same line and column when the line is outside the map or is the one line of a text that holds nothing, which no
+    /// physical line gave.</summary>
     /// <remarks>A location inside the map keeps the resultant line it was located from and this map's <see cref="Frame"/>
     /// (<see cref="SourceLocation.ResultantLine"/>), so every diagnostic located here carries them with no reporter asking.</remarks>
     public SourceLocation Locate(int line, int column, string fallbackFile) =>
-        line >= 1 && line <= _origins.Length
+        line >= 1 && line <= _origins.Length && _origins[line - 1].Origin.File.Length > 0
             ? _origins[line - 1].Locate(column).LocatedFrom(line, Frame)
             : new SourceOrigin(fallbackFile, line).ToLocation(column);
 

@@ -32,6 +32,11 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
     /// holds no such position (<see cref="RewriteSlice"/>).</summary>
     public IReadOnlySet<int> KeptKeywords { get; init; } = new HashSet<int>();
 
+    /// <summary>What the passes that found the freed words read before the retype: the offsets of the words' tokens in a keyword position,
+    /// the only ones the gate may put back, and of the faults those passes had. An attempt that lexes the text again with the words
+    /// declared never sees that reading, so it is handed on (<see cref="ReservationGateRewriter.ParseToFixpoint"/>).</summary>
+    internal (IReadOnlySet<int> Keywords, IReadOnlySet<int> Faults) ReadBeforeTheRetype { get; init; } = (new HashSet<int>(), new HashSet<int>());
+
     /// <summary>Prime <paramref name="lexer"/> before any tokenization with this compile's decisions about words, which
     /// the lexer must take before any parser predicate runs:
     /// <list type="bullet">
@@ -39,11 +44,11 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
     /// each de-reserved keyword to <c>IDENTIFIER</c> as it emits the token, so every decision it takes from a keyword
     /// (PIC's mode switch, the FUNCTION argument region, the subscript trigger) reads the word the directive made of
     /// it, a de-reserved keyword is a data-name, so its '(' opens a subscript;</item>
-    /// <item>a word <paramref name="edition"/> reserves is a data name only where the program declares it as one (ISO
+    /// <item>a word some edition reserves is a data name only where the program declares it as one (ISO
     /// §2023:8.3.2.1 SR1: reserved words shall not be user-defined words, and <c>--permissive</c> admits the word an
-    /// edition added as the user-defined word an older program declared). Until a program declares it, a reserved
-    /// word's '(' is no subscript: the '(' after a boolean operator at 2002+ groups a boolean sub-expression (§2023:8.8.2
-    /// Table 4). The declaration is the parser's own finding
+    /// edition added as the user-defined word an older program declared). Until a program declares it, such a
+    /// word's '(' is no subscript: the '(' after a boolean operator groups a boolean sub-expression (§2023:8.8.2
+    /// Table 4), at COBOL-85 too, where the word is free and the edition pass names the operator's introduction. The declaration is the parser's own finding
     /// (<see cref="FreedReservedWords"/>, the §2023:8.9 gate), so the same decision serves the lexer, the parser's
     /// <c>userWordHere</c> gate and the funnel; <see cref="LexesDifferentlyFrom"/> tells the frontend when a parse
     /// found a declaration that changes which '(' open a subscript, and the text is lexed again.</item>
@@ -65,8 +70,8 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
         !ReservedNonDataNames(edition, FreedReservedWords).SetEquals(ReservedNonDataNames(edition, other.FreedReservedWords));
 
     /// <summary>The subscript-trigger tokens whose word <paramref name="edition"/> reserves (§2023:8.9 at the edition's year,
-    /// <b>both axes off</b>: <c>--permissive</c> does not make an undeclared reserved word a name) and the program has
-    /// not declared (<paramref name="declared"/>, upper-case). An intrinsic-function-name token is never in it: its '('
+    /// <b>both axes off</b>: <c>--permissive</c> does not make an undeclared reserved word a name) or another edition does (the
+    /// reservation-gated words, <see cref="CobolLexerWordSet.IsReservationGated"/>), and that the program has not declared (<paramref name="declared"/>, upper-case). An intrinsic-function-name token is never in it: its '('
     /// opens a keyword-omitted function call's argument capture (§2023:8.4.3.2.3 SR2) whatever the word's reservation, and
     /// the set of such tokens is read off the generated parser's <c>intrinsicKeywordName</c> rule, the keyword-token arm
     /// of <c>functionName</c>, whose other arm (<c>cobolWord</c>, a function-prototype-name) names no intrinsic function,
@@ -81,7 +86,7 @@ public sealed record TokenRetypes(CobolWordsMap CobolWords, IReadOnlySet<string>
             foreach (int t in CobolLexer.SubscriptTriggerTokens)
             {
                 if (t == CobolLexer.IDENTIFIER || functionNames.Contains(t)) continue;
-                if (WordOf(t) is { } word && !ReservedWordSet.Default.AdmitsAsUserWord(word, strict)) set.Add(t);
+                if (CobolLexerWordSet.IsReservationGated(t) || WordOf(t) is { } word && !ReservedWordSet.Default.AdmitsAsUserWord(word, strict)) set.Add(t);
             }
             return set;
         });

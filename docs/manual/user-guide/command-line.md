@@ -139,11 +139,11 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | 1 | a usage error: the command does not have the option, the option does not take the value, two options do not go together, a file named with `@` cannot be read, or the command names no source, or names one twice. The command prints what is wrong and the options, and compiles nothing |
 | 64 | `--run` was given for a library, which has no main program to run; or `--explain` was given a code that has no page; or a `serve` worker refused the request |
 | 65 | the source is wrong: a parse error or a conformance or binding diagnostic, or a warning that `--warning-as-error` names; or `--main` names a program the sources do not define |
-| 66 | a source file, a resource or the key file was not found, or the key file holds no key that can sign; or `cobol mcs` was given a directory that does not exist |
+| 66 | a source file, a resource or the key file was not found or cannot be read (another program has it open, or you have no permission), or the key file holds no key that can sign; or `cobol mcs` was given a directory that does not exist |
 | 69 | the selected back end does not compile a construct the program uses (`--backend srm` or `--backend cecil`; diagnostic `CIL0001`, which names the construct): the source is correct, and `--backend csharp` compiles it; or `cobol vscode` found no editor, or did not change one it found |
 | 70 | an internal error, a fault of the compiler and not of the source: the C# the compiler generated was refused by Roslyn, or a compiler pass threw an exception (the output begins `internal compiler error:`, names the pass and prints the exception with its stack) |
 | 72 | the compiler's own files are not whole: its runtime library or a reference assembly is missing or damaged. The message names the file; install the compiler again |
-| 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or no assembly (its file name does not end in `.dll` or `.exe`, or the name before that is empty, begins with a space or has a colon, a semicolon or a backslash); a file the compile would write is one it reads (the source, a copybook, a referenced assembly, a response file) or another of its outputs, and then nothing is written; or the file system refuses a file the compile writes |
+| 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or no assembly (its file name does not end in `.dll` or `.exe`, or the name before that is empty, begins with a space or has a colon, a semicolon or a backslash); the output has the name of an assembly of .NET (such as `System.Data` or `netstandard`) or of the COBOL runtime, which .NET would load in its place; a file the compile would write is one it reads (the source, a copybook, a referenced assembly, a response file) or another of its outputs, and then nothing is written; or the file system refuses a file the compile writes |
 | 74 | `cobol mcs`: the store `mcs.store` cannot be read or written, or its file system cannot lock it |
 | 75 | `cobol mcs reset`: a program has the message control system open, so nothing was changed; try again when it has ended |
 
@@ -181,7 +181,9 @@ the communication facility of COBOL 1985 and 2002; the servers of COBOL 2023's `
 `cobol check-batch <manifest>` parses, edition-checks and binds many sources in one process without emitting
 code, which is how the compiler's own test suites sweep thousands of programs. The manifest is a tab-separated file;
 each line is `source<TAB>std<TAB>nist-name<TAB>permissive`, with `permissive` 0 or 1 and the last three fields
-optional. The command prints `source<TAB>std<TAB>PASS` or `FAIL` for each line and exits 0.
+optional. The command prints `source<TAB>std<TAB>PASS` or `FAIL` for each line, in the manifest's order, and exits 0. The line ends with
+the entry's `nist-name` and `permissive` fields where the manifest has them, so two entries for one source and edition can be told apart.
+A source that is missing or cannot be read is a `FAIL` and ends no other entry. The command exits 66 when the manifest itself cannot be read.
 
 ## points-batch
 
@@ -193,7 +195,7 @@ tests write. Each manifest line is `source<TAB>std<TAB>source-format`. For each 
 token when it holds more than one, and a node of a rule `--flat` names keeps every token. A statement nested in a node is one
 token, except NEXT SENTENCE, which keeps its two words because the format of IF prints them. Rule names are the grammar's,
 comma-separated. A line whose edition, reference format or source cannot be read prints `"parsed": false` and no nodes.
-The command exits 0, or 66 when the manifest does not exist.
+The command exits 0, or 66 when the manifest cannot be read.
 
 ## serve
 

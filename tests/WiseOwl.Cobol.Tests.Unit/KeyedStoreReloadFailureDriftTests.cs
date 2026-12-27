@@ -45,24 +45,24 @@ public sealed class KeyedStoreReloadFailureDriftTests
                 return reg.ReadShared("A", previous: false, FileRecordLock.None, advancingOnLock: false,
                     ignoringLock: false, FileRetryKind.None, 0, out image);
             case Verb.ReadRandom:
-                return reg.ReadKeyedShared("A", keyIndex: -1, Rec(2, "    "), FileRecordLock.None,
+                return reg.ReadKeyedShared("A", keyIndex: -1, TransferRecord.Undivided(Rec(2, "    ")), FileRecordLock.None,
                     ignoringLock: false, FileRetryKind.None, 0, out image);
             case Verb.Write:
-                return reg.WriteShared("A", Rec(9, "ZZZZ"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
+                return reg.WriteShared("A", TransferRecord.Undivided(Rec(9, "ZZZZ")), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
             case Verb.Rewrite:
-                return reg.RewriteShared("A", Rec(2, "ZZZZ"), -1, FileRecordLock.None, FileRetryKind.None, 0);
+                return reg.RewriteShared("A", TransferRecord.Undivided(Rec(2, "ZZZZ")), -1, FileRecordLock.None, FileRetryKind.None, 0);
             case Verb.Delete:
-                return reg.DeleteShared("A", Rec(2, "    "), FileRetryKind.None, 0);
+                return reg.DeleteShared("A", TransferRecord.Undivided(Rec(2, "    ")), FileRetryKind.None, 0);
             case Verb.StartFirstLast:
                 return reg.StartFirstLast("A", last: false);
             case Verb.StartKey:
                 return org == FileOrg.Relative
                     ? reg.StartRelative("A", ">=", 2)
-                    : reg.StartIndexed("A", keyIndex: -1, ">=", Rec(2, "    "), StartKeyLength.OfWidth(4));
+                    : reg.StartIndexed("A", keyIndex: -1, ">=", TransferRecord.Undivided(Rec(2, "    ")), StartKeyLength.OfWidth(4));
             case Verb.PlainReadNext:
                 return reg.ReadShared("A", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out image);
             case Verb.PlainWrite:
-                return reg.WriteShared("A", Rec(9, "ZZZZ"), -1, FileRecordLock.None, FileRetryKind.None, 0, null);
+                return reg.WriteShared("A", TransferRecord.Undivided(Rec(9, "ZZZZ")), -1, FileRecordLock.None, FileRetryKind.None, 0, null);
             default:
                 throw new ArgumentOutOfRangeException(nameof(verb));
         }
@@ -142,7 +142,7 @@ public sealed class KeyedStoreReloadFailureDriftTests
             a.OpenStatic("A", FileOpenMode.IO);
             b.OpenStatic("B", FileOpenMode.IO);
             if (org == FileOrg.Relative) a.SetRelativeKey("A", 1);
-            Assert.Equal("00", a.ReadKeyedShared("A", -1, Rec(1, "    "), FileRecordLock.WithLock,
+            Assert.Equal("00", a.ReadKeyedShared("A", -1, TransferRecord.Undivided(Rec(1, "    ")), FileRecordLock.WithLock,
                 ignoringLock: false, FileRetryKind.None, 0, out _));
 
             RetryDiscipline.PauseObserver.Value = _ =>
@@ -154,7 +154,7 @@ public sealed class KeyedStoreReloadFailureDriftTests
             try
             {
                 if (org == FileOrg.Relative) b.SetRelativeKey("B", 1);
-                Assert.Equal("30", b.ReadKeyedShared("B", -1, Rec(1, "    "), FileRecordLock.WithLock,
+                Assert.Equal("30", b.ReadKeyedShared("B", -1, TransferRecord.Undivided(Rec(1, "    ")), FileRecordLock.WithLock,
                     ignoringLock: false, FileRetryKind.Times, 3, out string image));
                 Assert.Equal("", image.Trim());   // no record was delivered (the content is undefined, §2023:14.9.30.4 GR18)
                 Assert.Equal("30", b.Status("B"));
@@ -177,7 +177,7 @@ public sealed class KeyedStoreReloadFailureDriftTests
         for (int n = 1; n <= count; n++)
         {
             if (org == FileOrg.Relative) check.SetRelativeKey("C", n);
-            Assert.Equal("00", check.ReadKeyedShared("C", -1, Rec(n, "    "), FileRecordLock.None, ignoringLock: false,
+            Assert.Equal("00", check.ReadKeyedShared("C", -1, TransferRecord.Undivided(Rec(n, "    ")), FileRecordLock.None, ignoringLock: false,
                 FileRetryKind.None, 0, out string image));
             Assert.StartsWith(Rec(n, ""), image);
         }

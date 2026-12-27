@@ -233,10 +233,7 @@ public sealed class CopyProcessor(
             // provide access to the library text": text that cannot be located is an error at every edition and on
             // every path, never a silently omitted COPY.
             string named = qualifier is { } lib ? $"{libraryName} OF {lib}" : libraryName;
-            Report(DiagnosticDescriptors.COBOL3620, atTextName, named, string.Join("; ", _locator.LibraryPlaces()),
-                qualifier is null
-                    ? Edition.CiteRule("§1985:XII.2.4 GR2", "§2023:7.2.3.4 GR1", y2002: "§2002:7.1.2.3 GR1", y2014: "§2014:7.2.2.3 GR1")
-                    : Edition.CiteRule("§1985:XII.2.4 GR2", "§2023:7.2.3.4 GR2", y2002: "§2002:7.1.2.3 GR2", y2014: "§2014:7.2.2.3 GR2"));
+            Report(DiagnosticDescriptors.COBOL3620, atTextName, named, string.Join("; ", _locator.LibraryPlaces()), NotAvailableRule(qualifier));
             return new OneCopyResult(CopyOutcome.NotFound, $"{TextCarrier.CopyNote.Text}{named} — library text not found", null, TextName: libraryName, LibraryName: qualifier, Suppress: statement.Suppress);
         }
         if (!alreadyIncluded.Add(Path.GetFullPath(copybookPath)))
@@ -255,11 +252,21 @@ public sealed class CopyProcessor(
         bool? copyFixed = _referenceFormats.TryGetValue(copyLine.File, out var copyFormats) ? copyFormats.LibraryTextDefaultAt(copyLine.Line) : null;
         // The library text's bytes become characters in SourceTextDecoder (A.1 items 25 and 26): a marked
         // file not well-formed in its encoding is COBOL5434 (reported there), and the COPY draws no second diagnostic.
-        if (_locator.ReadLibraryText(copybookPath, _diagnostics, Edition) is not { } libraryText)
+        OneCopyResult NothingIncluded(string why)
         {
             alreadyIncluded.Remove(Path.GetFullPath(copybookPath));   // nothing was included, so a later COPY of it is no circular include
-            return new OneCopyResult(CopyOutcome.NotFound, $"{TextCarrier.CopyNote.Text}{libraryName} — library text malformed for its byte-order mark", null, TextName: libraryName, LibraryName: qualifier, Suppress: statement.Suppress);
+            return new OneCopyResult(CopyOutcome.NotFound, $"{TextCarrier.CopyNote.Text}{libraryName} — {why}", null, TextName: libraryName, LibraryName: qualifier, Suppress: statement.Suppress);
         }
+        string? libraryText;
+        try { libraryText = _locator.ReadLibraryText(copybookPath, _diagnostics, Edition); }
+        catch (UnreadableInputException unreadable)
+        {
+            // Library text the compiler has no access to is, to the COPY statement, text that is not there.
+            _diagnostics.Report(DiagnosticDescriptors.COBOL3620.Code, DiagnosticSeverity.Error,
+                $"COPY copybook '{libraryName}' is found but cannot be read ({NotAvailableRule(qualifier)}). {copybookPath}: {unreadable.Reason}", atTextName, default);
+            return NothingIncluded("library text not readable");
+        }
+        if (libraryText is null) return NothingIncluded("library text malformed for its byte-order mark");
 
         var edition = Edition;
         var normalizedMapped = NormalizeCopybookMapped(libraryText, copybookPath, copyFixed, standsInIdentificationDivision,
@@ -369,6 +376,11 @@ public sealed class CopyProcessor(
             _unqualifiedCopies.Clear();
         }
     }
+
+    /// <summary>The rule a COPY statement breaks whose library text the compiler has not: the library's when the statement names one.</summary>
+    private string NotAvailableRule(string? libraryName) => libraryName is null
+        ? Edition.CiteRule("§1985:XII.2.4 GR2", "§2023:7.2.3.4 GR1", y2002: "§2002:7.1.2.3 GR1", y2014: "§2014:7.2.2.3 GR1")
+        : Edition.CiteRule("§1985:XII.2.4 GR2", "§2023:7.2.3.4 GR2", y2002: "§2002:7.1.2.3 GR2", y2014: "§2014:7.2.2.3 GR2");
 
     /// <summary>A name a COPY statement writes: the word, or the value of its literal (null when what is written there names nothing, whose
     /// diagnostic is already reported), whether it is written as a COBOL word, the form that is a user-defined word below COBOL-2002

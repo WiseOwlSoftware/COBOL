@@ -348,13 +348,13 @@ public sealed class RecordFormat
         PartOfItem,
     }
 
-    /// <summary>Whether the record description entry selected for <paramref name="internalImage"/> is described as national, the fill a short
+    /// <summary>Whether the record description entry selected for <paramref name="record"/> is described as national, the fill a short
     /// record of a SORT or MERGE transfer takes (ISO §2023:14.9.40.4 GR7 b, GR16 b; §2023:14.9.24.4 GR2 b, GR13 b: "the rules of the SELECT WHEN
     /// clause are applied to the record to select its description"). False when none is selected: the rule's
     /// last arm, "Otherwise", fills with alphanumeric spaces.</summary>
-    internal bool SelectedIsNational(string internalImage)
+    internal bool SelectedIsNational(TransferRecord record)
     {
-        int index = ByStatement ? throw StatementEntryRequired() : Selects ? SelectedEntry(internalImage, null, fixedForm: false) : 0;
+        int index = ByStatement ? throw StatementEntryRequired() : Selects ? SelectedEntry(record.Image, record.Extents, fixedForm: false) : 0;
         return index is not NoSelection && _plans[index].National;
     }
 

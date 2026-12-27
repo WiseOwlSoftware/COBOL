@@ -42,9 +42,14 @@ public sealed class CompilationInputs : IRepositoryInputs
     public IReadOnlyList<InputFile> Reads => _reads;
 
     /// <summary>Read a file of words of the command line (<c>@FILE</c>), before there is a compilation.</summary>
-    public string ReadCommandWords(string path)
+    public string ReadCommandWords(string path) => ReadCommandText("the response file", path);
+
+    /// <summary>Read a text file the command works from, such as the manifest of a batch.</summary>
+    /// <param name="what">What the file is, as a message names it.</param>
+    /// <param name="path">The file.</param>
+    public string ReadCommandText(string what, string path)
     {
-        using var text = new StreamReader(new MemoryStream(ReadFile("the response file", path)));
+        using var text = new StreamReader(new MemoryStream(ReadFile(what, path)));
         return text.ReadToEnd();
     }
 
@@ -89,7 +94,14 @@ public sealed class CompilationInputs : IRepositoryInputs
         path = Path.GetFullPath(path);
         if (!isDirectory) _repositoryAssemblies.Add(path);
         else if (!_repositoryDirectories.ContainsKey(path))
-            _repositoryDirectories.Add(path, Directory.Exists(path) ? [.. Directory.GetFiles(path, "*.dll").Order(StringComparer.Ordinal)] : []);
+            _repositoryDirectories.Add(path, AssembliesIn(path));
+
+        // A directory the user may not list holds nothing for this compilation, as one that is not there.
+        static IReadOnlyList<string> AssembliesIn(string directory)
+        {
+            try { return Directory.Exists(directory) ? [.. Directory.GetFiles(directory, "*.dll").Order(StringComparer.Ordinal)] : []; }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
+        }
     }
 
     /// <summary>Whether <see cref="ReadSourceText"/> records the SHA-256 digest of every file it reads
@@ -111,10 +123,13 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// library text brings in the same characters whatever happens to the file meanwhile. What the reading found is
     /// reported by <see cref="Diagnostics.SourceTextFindings.Read"/>, the one funnel every reader of a source or library
     /// text goes through: this record holds no diagnostics (it is a common type, below the diagnostics layer).</summary>
-    public DecodedSourceText ReadSourceText(string path)
+    /// <param name="what">What the file is, as a message names it (<c>the source file</c>).</param>
+    /// <param name="path">The file.</param>
+    /// <exception cref="UnreadableInputException">The host does not give the file's content.</exception>
+    public DecodedSourceText ReadSourceText(string what, string path)
     {
         if (_texts.TryGetValue(path, out var known)) return known;
-        byte[] bytes = ReadFile("the library text", path);   // the driver has named each source already
+        byte[] bytes = ReadFile(what, path);
         var decoded = SourceTextDecoder.Decode(bytes);
         if (DigestsFiles) _digests[Path.GetFullPath(path)] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
         return _texts[path] = decoded;
@@ -123,9 +138,16 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// <summary>Read the bytes of a file, such as a resource the assembly carries, recording its full path.</summary>
     /// <param name="what">What the file is, as a message names it (<c>the resource file</c>).</param>
     /// <param name="path">The file.</param>
+    /// <exception cref="UnreadableInputException">The host does not give the file's content: another program holds it, the user may not read it, it
+    /// is gone, or the path names no file.</exception>
     public byte[] ReadFile(string what, string path)
     {
-        byte[] bytes = ReadShared(path);
+        byte[] bytes;
+        try { bytes = ReadShared(path); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            throw new UnreadableInputException(what, path, e);
+        }
         _reads.Add(new InputFile(what, Path.GetFullPath(path)));
         return bytes;
     }
@@ -147,12 +169,22 @@ public sealed class CompilationInputs : IRepositoryInputs
         return bytes.ToArray();
     }
 
-    /// <summary>Probe whether a file exists, recording the answer. An empty path names none, now or later, so there is nothing to record.</summary>
+    /// <summary>The full path <paramref name="path"/> means, or null when it names no place of any host: it is empty, holds a NUL character or is
+    /// longer than the host's longest. The one question before a path a user wrote is used.</summary>
+    public static string? FullPathOf(string path)
+    {
+        if (path.Length == 0 || path.Contains('\0')) return null;
+        try { return Path.GetFullPath(path); }
+        catch (PathTooLongException) { return null; }
+    }
+
+    /// <summary>Probe whether a file exists, recording the answer. A path that names no place (<see cref="FullPathOf"/>) names no file, now or
+    /// later, so there is nothing to record.</summary>
     public bool FileExists(string path)
     {
-        if (path.Length == 0) return false;
+        if (FullPathOf(path) is not { } full) return false;
         bool exists = File.Exists(path);
-        _probes.Add(new InputProbe(Path.GetFullPath(path), IsDirectory: false, exists));
+        _probes.Add(new InputProbe(full, IsDirectory: false, exists));
         return exists;
     }
 
@@ -167,9 +199,10 @@ public sealed class CompilationInputs : IRepositoryInputs
     public string? LocateFile(string path)
     {
         if (_located.TryGetValue(path, out var known)) return known;
+        if (FullPathOf(path) is not { } full) return null;
         bool exists = File.Exists(path);
         string? entry = exists ? EntryName(path) : null;
-        _probes.Add(new InputProbe(Path.GetFullPath(path), IsDirectory: false, exists, entry));
+        _probes.Add(new InputProbe(full, IsDirectory: false, exists, entry));
         return _located[path] = !exists ? null
             : entry is null ? path
             : string.Concat(path.AsSpan(0, path.Length - Path.GetFileName(path.AsSpan()).Length), entry);
@@ -205,9 +238,9 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// <summary>Probe whether a directory exists, recording the answer, as <see cref="FileExists"/> does.</summary>
     public bool DirectoryExists(string path)
     {
-        if (path.Length == 0) return false;
+        if (FullPathOf(path) is not { } full) return false;
         bool exists = Directory.Exists(path);
-        _probes.Add(new InputProbe(Path.GetFullPath(path), IsDirectory: true, exists));
+        _probes.Add(new InputProbe(full, IsDirectory: true, exists));
         return exists;
     }
 
@@ -248,6 +281,25 @@ public sealed class CompilationInputs : IRepositoryInputs
     {
         ReadsCompilationTime = true;
         return CompilationTime ??= clock();
+    }
+}
+
+/// <summary>An input whose content the host does not give (<see cref="CompilationInputs.ReadFile"/>). It is no fault of the compiler and none of the
+/// source: the command says it in one line, and a COPY statement as its own diagnostic.</summary>
+/// <param name="what">What the file is, as a message names it.</param>
+/// <param name="path">The file, as the user wrote it.</param>
+/// <param name="cause">What the host answered.</param>
+public sealed class UnreadableInputException(string what, string path, Exception cause)
+    : Exception($"cannot read {what} '{Shown(path)}': {cause.Message}", cause)
+{
+    /// <summary>The host's words.</summary>
+    public string Reason { get; } = cause.Message;
+
+    /// <summary>The path as a message can hold it: a NUL character is written out, and the middle of one longer than any file's is left out.</summary>
+    public static string Shown(string path)
+    {
+        string visible = path.Replace("\0", "\\0", StringComparison.Ordinal);
+        return visible.Length <= 1000 ? visible : $"{visible.AsSpan(0, 80)}...{visible.AsSpan(visible.Length - 40)}";
     }
 }
 

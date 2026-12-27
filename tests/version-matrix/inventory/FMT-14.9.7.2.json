@@ -9,5 +9,5 @@
  "restricts": "yes",
  "restricts-by": "general format",
  "identified-as": "general-format",
- "facility": "construct:apply-commit-clause-2023"
+ "facility": "construct:commit-rollback-statements-2023"
 }

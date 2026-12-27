@@ -61,8 +61,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
     private ImmutableArray<EmitStmt> StoreLandedRecord(FileModel file, EmitExpr areaImage)
     {
         var b = ctx.RequiredTree("an input-output statement").Builder;
-        return io.EmitRecordAreaStore(file, places.RecordArea(file), areaImage, b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, FileOperands.Key(ctx, b, file)),
-            b.Call(RuntimeRefs.CobolFile.CurrentRecordExtents, null, FileOperands.Key(ctx, b, file)));
+        return io.EmitRecordAreaStore(file, places.RecordArea(file), areaImage, b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, FileOperands.Key(ctx, b, file)));
     }
 
     /// <summary>The landing's verdict (§2023:9.1.13.6 GR4b) over the condition <see cref="OdoRecordExceedsMaximum"/> states, recorded the way <paramref name="verdict"/> says.</summary>
@@ -240,14 +239,16 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
     /// <c>FromContiguousImage</c>; a dynamic-length record takes the record as its new content (§2023:8.5.1.10.4,
     /// "the new value becomes the content of the item", truncated on the right at its maximum; a NATIONAL one
     /// decodes the record's byte pairs first, the inverse of its NatBytes image); a pointer or message-tag record decodes the 8-position token the file carried;
-    /// an object-reference record has no character image, so the record does not reach it and its value is unchanged (no statement).</summary>
-    internal ImmutableArray<EmitStmt> OutOfLineInto(Place record, EmitExpr currentRecord, EmitExpr? currentExtents, bool fixedForm = false)
+    /// an object-reference record has no character image, so the record does not reach it and its value is unchanged (no statement). <paramref name="current"/> is the
+    /// record, a <c>TransferRecord</c>.</summary>
+    internal ImmutableArray<EmitStmt> OutOfLineInto(Place record, EmitExpr current, bool fixedForm = false)
     {
         var tree = ctx.Tree!;
         var b = tree.Builder;
         var item = record.Item;
+        EmitExpr currentRecord = RecordAreaImage.ImageOf(b, current);
         if (item.IsGroup)
-            return [tree.Places.WriteVarGroupContiguous(record, currentRecord, currentExtents ?? b.Constant(RuntimeRefs.Types.RecordExtents, null),
+            return [tree.Places.WriteVarGroupContiguous(record, currentRecord, RecordAreaImage.ExtentsOf(b, current),
                 $"record area '{item.CobolName}' read", fixedForm)];
         if (item.IsDynamicLength)
         {

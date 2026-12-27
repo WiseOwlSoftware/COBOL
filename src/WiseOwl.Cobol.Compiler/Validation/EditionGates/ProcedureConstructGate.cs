@@ -41,6 +41,8 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
         map.On<CobolParserCore.RoundedPhraseContext>(CheckRoundedPhrase);
         map.On<CobolParserCore.MessagingReceiveStatementContext>(CheckMessagingReceiveStatement);
         map.On<CobolParserCore.MessagingSendStatementContext>(CheckMessagingSendStatement);
+        map.On<CobolParserCore.CommitFacilityStatementContext>(_ => CheckCommitStatement("COMMIT"));
+        map.On<CobolParserCore.RollbackFacilityStatementContext>(_ => CheckCommitStatement("ROLLBACK"));
         map.On<CobolParserCore.ValidateFacilityStatementContext>(CheckValidateFacilityStatement);
         map.On<CobolParserCore.UsingParameterContext>(CheckUsingParameter);
         map.On<CobolParserCore.UsingByReferenceContext>(CheckUsingByReference);
@@ -379,6 +381,10 @@ internal sealed class ProcedureConstructGate(ConformanceWalk walk, CobolWordGate
     /// <summary>SEND: the RECEIVE arm's twin; see <see cref="CheckMessagingReceiveStatement"/>.</summary>
     private void CheckMessagingSendStatement(CobolParserCore.MessagingSendStatementContext ctx) =>
         Check(Constructs.AsyncMessaging2023, "the SEND statement (asynchronous messaging)");
+
+    /// <summary>The COMMIT statement (ISO §2023:14.9.7) and the ROLLBACK statement (§2023:14.9.36): a COBOL-2023 introduction
+    /// (§2023:E.3.2 item 2), gated on recognition like the APPLY COMMIT clause that gives them their effect.</summary>
+    private void CheckCommitStatement(string verb) => Check(Constructs.CommitRollbackStatements2023, $"the {verb} statement");
 
     /// <summary>The VALIDATE statement (ISO §2023:14.9.50): a COBOL-2002 introduction, gated on recognition.
     /// The arm is the union grammar like RECEIVE and SEND, so <c>VALIDATE WS-A.</c> at --std 85 reaches here

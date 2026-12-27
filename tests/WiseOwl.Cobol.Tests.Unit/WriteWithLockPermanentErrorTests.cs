@@ -51,16 +51,16 @@ public sealed class WriteWithLockPermanentErrorTests
         HoldTheMaximumNumberOfLocks(name);
         beforeWrite();
         Assert.Equal(FileStatusCode.ConnectorLockLimit,
-            CobolFile.WriteShared(name, image, -1, FileRecordLock.WithLock, kind, amount, page: null));   // the control
+            CobolFile.WriteShared(name, TransferRecord.Undivided(image), -1, FileRecordLock.WithLock, kind, amount, page: null));   // the control
 
         Assert.Equal(Stuck, CobolFile.ReadExceedsRecordMaximum(name));   // the producer: §2023:9.1.13.6 item 4 b)
         beforeWrite();
-        Assert.Equal(Stuck, CobolFile.WriteShared(name, image, -1, FileRecordLock.WithLock, kind, amount, page: null));
+        Assert.Equal(Stuck, CobolFile.WriteShared(name, TransferRecord.Undivided(image), -1, FileRecordLock.WithLock, kind, amount, page: null));
         Assert.Equal(Stuck, CobolFile.Status(name));
         beforeWrite();
-        Assert.Equal(Stuck, CobolFile.WriteShared(name, image, -1, FileRecordLock.None, kind, amount, page: null));
+        Assert.Equal(Stuck, CobolFile.WriteShared(name, TransferRecord.Undivided(image), -1, FileRecordLock.None, kind, amount, page: null));
         beforeWrite();
-        Assert.Equal(Stuck, CobolFile.WriteShared(name, image, -1, FileRecordLock.WithNoLock, kind, amount, page: null));
+        Assert.Equal(Stuck, CobolFile.WriteShared(name, TransferRecord.Undivided(image), -1, FileRecordLock.WithNoLock, kind, amount, page: null));
 
         CobolFile.Close(name);   // the technique; it also gives back the fifteen locks (§2023:9.1.16)
         Assert.Equal(FileStatusCode.Success, CobolFile.Status(name));
@@ -100,7 +100,7 @@ public sealed class WriteWithLockPermanentErrorTests
                 {
                     CobolFile.OpenIO("PR", host, assignDynamic: false, page: null);
                     CobolFile.SetRelativeKey("PR", 16);
-                    string status = CobolFile.ReadKeyedShared("PR", -1, "", FileRecordLock.None, false, FileRetryKind.None, 0, out _);
+                    string status = CobolFile.ReadKeyedShared("PR", -1, TransferRecord.Undivided(""), FileRecordLock.None, false, FileRetryKind.None, 0, out _);
                     CobolFile.Close("PR");
                     return status;
                 });
@@ -121,7 +121,7 @@ public sealed class WriteWithLockPermanentErrorTests
                 readBackStatus: () =>
                 {
                     CobolFile.OpenIO("PX", host, assignDynamic: false, page: null);
-                    string status = CobolFile.ReadKeyedShared("PX", -1, "AAAA0016", FileRecordLock.None, false, FileRetryKind.None, 0, out _);
+                    string status = CobolFile.ReadKeyedShared("PX", -1, TransferRecord.Undivided("AAAA0016"), FileRecordLock.None, false, FileRetryKind.None, 0, out _);
                     CobolFile.Close("PX");
                     return status;
                 });
@@ -147,9 +147,9 @@ public sealed class WriteWithLockPermanentErrorTests
             }
             CobolFile.OpenOutput("RA", host, assignDynamic: false, page: null);
             CobolFile.SetRelativeKey("RA", 0);
-            Assert.Equal(Stuck, CobolFile.WriteShared("RA", "AAAAA", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));   // §2023:14.9.51.4 GR29b
+            Assert.Equal(Stuck, CobolFile.WriteShared("RA", TransferRecord.Undivided("AAAAA"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));   // §2023:14.9.51.4 GR29b
             CobolFile.SetRelativeKey("RA", 2);
-            Assert.Equal(Stuck, CobolFile.WriteShared("RA", "BBBBB", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));   // would be '00' and lock record 2
+            Assert.Equal(Stuck, CobolFile.WriteShared("RA", TransferRecord.Undivided("BBBBB"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));   // would be '00' and lock record 2
             Assert.False(CobolFile.IsLockedByOther("RB", "2"));
             Assert.Equal(FileStatusCode.Success, CobolFile.LockRecord("RB", "2"));      // RB may lock it: RA holds nothing
             CobolFile.ReleaseAllForConnector("RB");
@@ -157,7 +157,7 @@ public sealed class WriteWithLockPermanentErrorTests
             CobolFile.Close("RA");
             CobolFile.OpenIO("RA", host, assignDynamic: false, page: null);
             CobolFile.SetRelativeKey("RA", 2);
-            Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("RA", "BBBBB", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
+            Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("RA", TransferRecord.Undivided("BBBBB"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
             Assert.True(CobolFile.IsLockedByOther("RB", "2"));                                // the control: this WRITE does lock record 2
             Assert.Equal(FileStatusCode.RecordLocked, CobolFile.LockRecord("RB", "2"));
             CobolFile.Close("RA");

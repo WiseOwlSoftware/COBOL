@@ -67,7 +67,7 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
         var reg = new FileRegistry();
         RegisterIndexed(reg, host);
         OpenSharedOutput(reg, "IX");
-        Assert.Equal("00", reg.WriteShared("IX", IndexedRecord, -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+        Assert.Equal("00", reg.WriteShared("IX", TransferRecord.Undivided(IndexedRecord), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
         byte[] unclosed = CompilationInputs.ReadShared(host);
         reg.Close("IX");
         File.WriteAllBytes(host, Recorded(unclosed, headroom));
@@ -80,7 +80,7 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
         RegisterRelative(reg, host);
         OpenSharedOutput(reg, "RV");
         reg.SetRelativeKey("RV", 4);
-        Assert.Equal("00", reg.WriteShared("RV", "0004DDDD", 8, FileRecordLock.None, FileRetryKind.None, 0, null));
+        Assert.Equal("00", reg.WriteShared("RV", TransferRecord.Undivided("0004DDDD"), 8, FileRecordLock.None, FileRetryKind.None, 0, null));
         byte[] unclosed = CompilationInputs.ReadShared(host);
         reg.Close("RV");
         File.WriteAllBytes(host, Recorded(unclosed, headroom));
@@ -102,7 +102,7 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
         RegisterIndexed(reader, host);
         reader.OpenStatic("IX", FileOpenMode.Input);
         Assert.Equal("00", reader.Status("IX"));
-        Assert.Equal("00", reader.ReadKeyedShared("IX", -1, "0001    ", FileRecordLock.None, ignoringLock: false,
+        Assert.Equal("00", reader.ReadKeyedShared("IX", -1, TransferRecord.Undivided("0001    "), FileRecordLock.None, ignoringLock: false,
             FileRetryKind.None, 0, out string record));
         Assert.Equal(IndexedRecord, record);
         reader.Close("IX");
@@ -123,7 +123,7 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
         reader.OpenStatic("RV", FileOpenMode.Input);
         Assert.Equal("00", reader.Status("RV"));
         reader.SetRelativeKey("RV", 4);
-        Assert.Equal("00", reader.ReadKeyedShared("RV", -1, "", FileRecordLock.None, ignoringLock: false,
+        Assert.Equal("00", reader.ReadKeyedShared("RV", -1, TransferRecord.Undivided(""), FileRecordLock.None, ignoringLock: false,
             FileRetryKind.None, 0, out string record));
         Assert.Equal("0004DDDD", record);
         reader.Close("RV");

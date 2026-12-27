@@ -293,11 +293,12 @@ specialNameEntry
     | symbolicCharactersClause
     | alphabetClause
     // CRT STATUS / CURSOR (§2023:12.3.7; Annex A.4.2 item 25; bound by ScreenSpecialNameClauses).
-    // Reservation-gated. §2023:8.9 reserves CRT and CURSOR from 2002 ONLY, so at COBOL-85 they
-    // are ordinary user words and `SPECIAL-NAMES. CURSOR IS FOO.` is a legal '85 implementor-switch entry that
-    // must keep parsing as one: the localeClause precedent exactly.
-    | {EditionWords.reservedHere("CRT")}?    crtStatusClause
-    | {EditionWords.reservedHere("CURSOR")}? cursorClause
+    // The union grammar: COBOL-85 has neither clause, and the edition pass names their introduction
+    // (EnvironmentConstructGate.CheckScreenSpecialNameClause → screen-special-names-2002 → COBOL0900). The word that begins an
+    // entry of the 1985 paragraph is a system-name, and CRT and CURSOR are none of ours, so no program loses a reading. A program that
+    // declares the word has every occurrence retyped to IDENTIFIER by the reservation gate.
+    | {Words.wordAhead("CRT")}?    crtStatusClause
+    | {Words.wordAhead("CURSOR")}? cursorClause
     // Must precede implementorSwitchEntry: `LOCALE FR IS "fr_FR"` otherwise matches `cobolWord (IS cobolWord)?`
     // as far as the bare word LOCALE, then re-enters as `FR IS "fr_FR"` and dies on the literal with
     // COBOL0308 "a data-name is expected here, not a literal", a parse error pointing at the wrong token, for a

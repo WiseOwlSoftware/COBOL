@@ -9,5 +9,5 @@
  "restricts": "yes",
  "restricts-by": "shall not",
  "identified-as": "syntax-rule",
- "facility": "construct:apply-commit-clause-2023"
+ "facility": "construct:commit-rollback-statements-2023"
 }

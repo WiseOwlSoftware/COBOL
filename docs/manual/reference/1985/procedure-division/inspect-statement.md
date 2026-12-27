@@ -218,6 +218,7 @@ examples 1, 4 and 5.
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-INS5** (determination): a character that is not a digit, put by INSPECT REPLACING or CONVERTING into the position of a signed item that carries its over-punched sign ([§2023:14.9.22.4 GR4](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr4) d) and GR17, [§2014:14.9.21.3 GR4](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr4) d)…
+- **D-INS6** (determination): the size of a signed item with SIGN SEPARATE in the size rules of INSPECT ([§1985:VI.6.18.3 SR7](../../../../standard/1985/section-vi-6/#vi-6-18-3-sr7), SR8 and SR9, [§1985:VI.6.18.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-18-4-gr3) c))
 - **DRV-1985-GR-VI.6.18.5-p1** (signed derivation): informative
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -370,5 +371,5 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-150 tests of the compiler's conformance suite name a rule of this entry.
+152 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

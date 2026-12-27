@@ -363,10 +363,10 @@ public sealed class CobolFileLockTests : IDisposable
         TwoOpenSharers("RGA", "RGB", Host($"lk-r2retry-{tag}.dat"));
         CobolFile.SetRelativeKey("RGA", 1);
         Assert.Equal(FileStatusCode.Success,
-            CobolFile.ReadKeyedShared("RGA", -1, "", FileRecordLock.WithLock, false, FileRetryKind.None, 0, out _));
+            CobolFile.ReadKeyedShared("RGA", -1, TransferRecord.Undivided(""), FileRecordLock.WithLock, false, FileRetryKind.None, 0, out _));
         CobolFile.SetRelativeKey("RGB", 1);
         Assert.Equal(expected,
-            CobolFile.ReadKeyedShared("RGB", -1, "", FileRecordLock.None, false, kind, amount, out _));
+            CobolFile.ReadKeyedShared("RGB", -1, TransferRecord.Undivided(""), FileRecordLock.None, false, kind, amount, out _));
         Assert.Equal(expected, CobolFile.Status("RGB"));   // §2023:14.9.30.4 GR1 — the connector's I-O status is updated
 
         // ── FORMAT 1 (sequential access): the pre-read conflict leg, SEQUENTIAL organization. ───────────────
@@ -412,7 +412,7 @@ public sealed class CobolFileLockTests : IDisposable
         TwoConnectorsOneFile(a, b, host);
         CobolFile.OpenOutput(a, host, assignDynamic: false, page: null);
         CobolFile.SetRelativeKey(a, 1);
-        Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared(a, "AAAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
+        Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared(a, TransferRecord.Undivided("AAAAA"), -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         CobolFile.Close(a);
         CobolFile.OpenIO(a, host, assignDynamic: false, page: null);
         CobolFile.OpenIO(b, host, assignDynamic: false, page: null);
@@ -426,18 +426,18 @@ public sealed class CobolFileLockTests : IDisposable
         TwoOpenSharers("MA", "MB", Host("lk-mut.dat"));
         CobolFile.SetRelativeKey("MA", 1);
         Assert.Equal(FileStatusCode.Success,
-            CobolFile.ReadKeyedShared("MA", -1, "", FileRecordLock.WithLock, false, FileRetryKind.None, 0, out _));   // MA locks record 1
+            CobolFile.ReadKeyedShared("MA", -1, TransferRecord.Undivided(""), FileRecordLock.WithLock, false, FileRetryKind.None, 0, out _));   // MA locks record 1
         CobolFile.SetRelativeKey("MB", 1);
         // §2023:14.9.35.4 GR11 — the record identified for rewriting is locked by another connector → 51 (not rewritten).
         Assert.Equal(FileStatusCode.RecordLocked,
-            CobolFile.RewriteShared("MB", "BBBBB", -1, FileRecordLock.None, FileRetryKind.None, 0));
+            CobolFile.RewriteShared("MB", TransferRecord.Undivided("BBBBB"), -1, FileRecordLock.None, FileRetryKind.None, 0));
         // §2023:14.9.10.4 GR6 — same for deletion; a bounded RETRY exhausts to 51, FOREVER deadlock-bails to 52 (§2023:14.7.9).
-        Assert.Equal(FileStatusCode.RecordLocked, CobolFile.DeleteShared("MB", "", FileRetryKind.Times, 2));
+        Assert.Equal(FileStatusCode.RecordLocked, CobolFile.DeleteShared("MB", TransferRecord.Undivided(""), FileRetryKind.Times, 2));
         Assert.Equal(FileStatusCode.Deadlock,
-            CobolFile.RewriteShared("MB", "BBBBB", -1, FileRecordLock.None, FileRetryKind.Forever, 0));
+            CobolFile.RewriteShared("MB", TransferRecord.Undivided("BBBBB"), -1, FileRecordLock.None, FileRetryKind.Forever, 0));
         CobolFile.Unlock("MA", records: false);   // §2023:14.9.47.4 GR1
         Assert.Equal(FileStatusCode.Success,
-            CobolFile.RewriteShared("MB", "BBBBB", -1, FileRecordLock.None, FileRetryKind.None, 0));
+            CobolFile.RewriteShared("MB", TransferRecord.Undivided("BBBBB"), -1, FileRecordLock.None, FileRetryKind.None, 0));
     }
 
     [Fact]
@@ -447,12 +447,12 @@ public sealed class CobolFileLockTests : IDisposable
         CobolFile.SetRelativeKey("WA", 2);
         // §2023:14.9.51.4 GR11 — WITH LOCK locks the record written.
         Assert.Equal(FileStatusCode.Success,
-            CobolFile.WriteShared("WA", "BBBBB", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
+            CobolFile.WriteShared("WA", TransferRecord.Undivided("BBBBB"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
         Assert.True(CobolFile.IsLockedByOther("WB", "2"));
         // §2023:14.9.51.4 GR10 / §2023:12.4.5.9.4 GR6 — single locking: the next WRITE releases the prior lock.
         CobolFile.SetRelativeKey("WA", 3);
         Assert.Equal(FileStatusCode.Success,
-            CobolFile.WriteShared("WA", "CCCCC", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            CobolFile.WriteShared("WA", TransferRecord.Undivided("CCCCC"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
         Assert.False(CobolFile.IsLockedByOther("WB", "2"));
     }
 
@@ -483,10 +483,10 @@ public sealed class CobolFileLockTests : IDisposable
         CobolFile.SetRelativeKey("CA", 16);
         // WRITE ... WITH LOCK RETRY: the sixteenth lock is refused and the record is not stored.
         Assert.Equal(FileStatusCode.ConnectorLockLimit,
-            CobolFile.WriteShared("CA", "AAAAA", -1, FileRecordLock.WithLock, kind, amount, page: null));
+            CobolFile.WriteShared("CA", TransferRecord.Undivided("AAAAA"), -1, FileRecordLock.WithLock, kind, amount, page: null));
         Assert.Equal(FileStatusCode.ConnectorLockLimit, CobolFile.Status("CA"));
         Assert.Equal(FileStatusCode.Success,
-            CobolFile.WriteShared("CA", "AAAAA", -1, FileRecordLock.None, kind, amount, page: null));   // no new lock: stored
+            CobolFile.WriteShared("CA", TransferRecord.Undivided("AAAAA"), -1, FileRecordLock.None, kind, amount, page: null));   // no new lock: stored
         CobolFile.Close("CA");
         CobolFile.OpenIO("CA", host, assignDynamic: false, page: null);
         for (int i = 1; i <= 15; i++)   // the CLOSE above released every lock (§2023:9.1.16): take the connector maximum again
@@ -494,17 +494,17 @@ public sealed class CobolFileLockTests : IDisposable
         CobolFile.SetRelativeKey("CA", 16);
         // READ ... WITH LOCK RETRY: the lock is refused and no record is made available.
         Assert.Equal(FileStatusCode.ConnectorLockLimit,
-            CobolFile.ReadKeyedShared("CA", -1, "", FileRecordLock.WithLock, false, kind, amount, out string denied));
+            CobolFile.ReadKeyedShared("CA", -1, TransferRecord.Undivided(""), FileRecordLock.WithLock, false, kind, amount, out string denied));
         Assert.Equal("", denied);
         Assert.Equal(FileStatusCode.Success,
-            CobolFile.ReadKeyedShared("CA", -1, "", FileRecordLock.None, false, kind, amount, out string read));   // a READ that locks nothing
+            CobolFile.ReadKeyedShared("CA", -1, TransferRecord.Undivided(""), FileRecordLock.None, false, kind, amount, out string read));   // a READ that locks nothing
         Assert.Equal("AAAAA", read.TrimEnd());
         // REWRITE ... WITH LOCK RETRY: refused, and the stored record is unchanged.
         Assert.Equal(FileStatusCode.ConnectorLockLimit,
-            CobolFile.RewriteShared("CA", "BBBBB", -1, FileRecordLock.WithLock, kind, amount));
+            CobolFile.RewriteShared("CA", TransferRecord.Undivided("BBBBB"), -1, FileRecordLock.WithLock, kind, amount));
         CobolFile.SetRelativeKey("CA", 16);
         Assert.Equal(FileStatusCode.Success,
-            CobolFile.ReadKeyedShared("CA", -1, "", FileRecordLock.None, false, kind, amount, out string kept));
+            CobolFile.ReadKeyedShared("CA", -1, TransferRecord.Undivided(""), FileRecordLock.None, false, kind, amount, out string kept));
         Assert.Equal("AAAAA", kept.TrimEnd());
         CobolFile.Close("CA");
     }
@@ -570,7 +570,7 @@ public sealed class CobolFileLockTests : IDisposable
         for (int i = 0; i < recs.Length; i++)
         {
             if (!indexed) CobolFile.SetRelativeKey("SEED", i + 1);
-            Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("SEED", recs[i], -1, FileRecordLock.None, FileRetryKind.None, 0, null));
+            Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("SEED", TransferRecord.Undivided(recs[i]), -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         }
         CobolFile.Close("SEED");
         foreach (string n in new[] { "KA", "KB", "KC" })
@@ -626,7 +626,7 @@ public sealed class CobolFileLockTests : IDisposable
         CobolFile.RegisterSharing("IB", FileSharing.AllOther, FileLockMode.Manual, true);
         CobolFile.OpenOutput("IA", host, assignDynamic: false, page: null);
         CobolFile.SetRelativeKey("IA", 1);
-        Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("IA", "ALPHA", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
+        Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("IA", TransferRecord.Undivided("ALPHA"), -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         CobolFile.Close("IA");
         CobolFile.OpenIO("IA", host, assignDynamic: false, page: null);
         CobolFile.OpenIO("IB", host, assignDynamic: false, page: null);
@@ -634,7 +634,7 @@ public sealed class CobolFileLockTests : IDisposable
         string Read(string who, FileRecordLock retention, bool ignoring)
         {
             CobolFile.SetRelativeKey(who, 1);
-            return CobolFile.ReadKeyedShared(who, -1, "", retention, ignoring, FileRetryKind.None, 0, out _);
+            return CobolFile.ReadKeyedShared(who, -1, TransferRecord.Undivided(""), retention, ignoring, FileRetryKind.None, 0, out _);
         }
 
         // ── GR11 b): IA locks record 1, then re-reads it IGNORING LOCK WITH NO LOCK ──
@@ -800,9 +800,9 @@ public sealed class CobolFileLockTests : IDisposable
         CobolFile.RegisterSharing("VA", FileSharing.AllOther, FileLockMode.Manual, false);
         CobolFile.OpenOutput("VB", host, assignDynamic: false, page: null);
         CobolFile.SetRelativeKey("VB", 1);
-        Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("VB", "ALPHA", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
+        Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("VB", TransferRecord.Undivided("ALPHA"), -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         CobolFile.SetRelativeKey("VB", 2);
-        Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("VB", "BRAVO", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
+        Assert.Equal(FileStatusCode.Success, CobolFile.WriteShared("VB", TransferRecord.Undivided("BRAVO"), -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         CobolFile.Close("VB");
         CobolFile.OpenIO("VA", host, assignDynamic: false, page: null);
         // VB has no SELECT clause, but its OPEN carries SHARING WITH ALL OTHER: with neither, a clause-less OPEN I-O
@@ -815,42 +815,42 @@ public sealed class CobolFileLockTests : IDisposable
         // VA locks record 1 (§2023:14.9.30.4 GR11d — manual locking, the LOCK phrase written).
         CobolFile.SetRelativeKey("VA", 1);
         Assert.Equal(FileStatusCode.Success,
-            CobolFile.ReadKeyedShared("VA", -1, "", FileRecordLock.WithLock, false, FileRetryKind.None, 0, out _));
+            CobolFile.ReadKeyedShared("VA", -1, TransferRecord.Undivided(""), FileRecordLock.WithLock, false, FileRetryKind.None, 0, out _));
 
         // SUBJECT — the three conflict rules, through the clause-less connector.
         CobolFile.SetRelativeKey("VB", 1);
         Assert.Equal(FileStatusCode.RecordLocked,              // §2023:14.9.30.4 GR9
-            CobolFile.ReadKeyedShared("VB", -1, "", FileRecordLock.None, false, FileRetryKind.None, 0, out _));
+            CobolFile.ReadKeyedShared("VB", -1, TransferRecord.Undivided(""), FileRecordLock.None, false, FileRetryKind.None, 0, out _));
         CobolFile.SetRelativeKey("VB", 1);
         Assert.Equal(FileStatusCode.RecordLocked,              // §2023:14.9.35.4 GR11
-            CobolFile.RewriteShared("VB", "ZULU ", -1, FileRecordLock.None, FileRetryKind.None, 0));
+            CobolFile.RewriteShared("VB", TransferRecord.Undivided("ZULU "), -1, FileRecordLock.None, FileRetryKind.None, 0));
         CobolFile.SetRelativeKey("VB", 1);
         Assert.Equal(FileStatusCode.RecordLocked,              // §2023:14.9.10.4 GR6
-            CobolFile.DeleteShared("VB", "", FileRetryKind.None, 0));
+            CobolFile.DeleteShared("VB", TransferRecord.Undivided(""), FileRetryKind.None, 0));
 
         // CONTROL 1 — §2023:14.9.30.4 GR12: IGNORING LOCK still makes the record available.
         CobolFile.SetRelativeKey("VB", 1);
         Assert.Equal(FileStatusCode.Success,
-            CobolFile.ReadKeyedShared("VB", -1, "", FileRecordLock.None, true, FileRetryKind.None, 0, out string ign));
+            CobolFile.ReadKeyedShared("VB", -1, TransferRecord.Undivided(""), FileRecordLock.None, true, FileRetryKind.None, 0, out string ign));
         Assert.Equal("ALPHA", ign);
 
         // CONTROL 2 — an UNLOCKED record of the same physical file is unaffected.
         CobolFile.SetRelativeKey("VB", 2);
         Assert.Equal(FileStatusCode.Success,
-            CobolFile.ReadKeyedShared("VB", -1, "", FileRecordLock.None, false, FileRetryKind.None, 0, out string two));
+            CobolFile.ReadKeyedShared("VB", -1, TransferRecord.Undivided(""), FileRecordLock.None, false, FileRetryKind.None, 0, out string two));
         Assert.Equal("BRAVO", two);
 
         // CONTROL 3 — the REVERSE direction: §2023:12.4.5.9.4 GR1b 2.'s implementor default is NO record locking,
         // so VB's read of record 2 left no lock and VA reads it freely.
         CobolFile.SetRelativeKey("VA", 2);
         Assert.Equal(FileStatusCode.Success,
-            CobolFile.ReadKeyedShared("VA", -1, "", FileRecordLock.None, false, FileRetryKind.None, 0, out _));
+            CobolFile.ReadKeyedShared("VA", -1, TransferRecord.Undivided(""), FileRecordLock.None, false, FileRetryKind.None, 0, out _));
 
         // And the record VA holds is released by UNLOCK (§2023:14.9.47.4 GR1), after which VB reads it.
         CobolFile.Unlock("VA", false);
         CobolFile.SetRelativeKey("VB", 1);
         Assert.Equal(FileStatusCode.Success,
-            CobolFile.ReadKeyedShared("VB", -1, "", FileRecordLock.None, false, FileRetryKind.None, 0, out string after));
+            CobolFile.ReadKeyedShared("VB", -1, TransferRecord.Undivided(""), FileRecordLock.None, false, FileRetryKind.None, 0, out string after));
         Assert.Equal("ALPHA", after);
         CobolFile.Close("VA");
         CobolFile.Close("VB");

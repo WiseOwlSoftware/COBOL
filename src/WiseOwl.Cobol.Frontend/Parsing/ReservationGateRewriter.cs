@@ -119,9 +119,9 @@ public static class ReservationGateRewriter
         var inlinePerforms = new InlinePerformReading(tokens);
         // The source offsets of the tokens of a freed word that a pass read in a keyword position before the word's retype:
         // the occurrences whose keyword reading the gate has seen parse, the only ones it may put back.
-        var keywordReadings = new HashSet<int>();
+        var keywordReadings = new HashSet<int>(retypes.ReadBeforeTheRetype.Keywords);
         // The source offsets of the syntax errors of the passes that read those keywords: faults the retype did not make.
-        var faultsOfTheKeywordReading = new HashSet<int>();
+        var faultsOfTheKeywordReading = new HashSet<int>(retypes.ReadBeforeTheRetype.Faults);
         while (true)
         {
             var passDiagnostics = new DiagnosticBag();
@@ -146,7 +146,19 @@ public static class ReservationGateRewriter
             {
                 keywordReadings.UnionWith(KeywordsReadIn(tree, newlyFreed, witness.Offenders));
                 faultsOfTheKeywordReading.UnionWith(witness.Offenders.Select(t => t.StartIndex));
-                retypes = retypes with { FreedReservedWords = new HashSet<string>(freed, StringComparer.Ordinal) };
+                var lexedWith = retypes;
+                retypes = retypes with
+                {
+                    FreedReservedWords = new HashSet<string>(freed, StringComparer.Ordinal),
+                    ReadBeforeTheRetype = (new HashSet<int>(keywordReadings), new HashSet<int>(faultsOfTheKeywordReading)),
+                };
+                // The '(' after such a word was lexed as no subscript's: every further pass over these tokens would refuse the name
+                // there, so the caller lexes the text again (CobolTokenStream.UntilLexStable).
+                if (retypes.LexesDifferentlyFrom(lexedWith, parser.Edition))
+                {
+                    tree.TokenRetypes = retypes;
+                    return new GatedParse(tree, witness.Offenders);
+                }
                 Retype(tokens, retypes.FreedReservedWords, retypes.KeptKeywords);
                 continue;
             }
@@ -237,7 +249,7 @@ public static class ReservationGateRewriter
     /// <summary>The tokens whose user-word reading this pass refused, and whose keyword reading an earlier pass read:
     /// each offset of <paramref name="keywordReadings"/> not yet in <paramref name="kept"/> whose token is now a
     /// user-defined word and is a syntax error's offending token (<paramref name="offenders"/>), or the last such token
-    /// of the sentence before one (<see cref="LastWaitingBefore"/>), or held by a closed format's error production (<see cref="ClosedFormats.IsErrorProduction"/>, the run <c>ClosedFormatPass</c> refuses as no
+    /// of the sentence before one (<see cref="LastWaitingBefore"/>), or the token right after one, or held by a closed format's error production (<see cref="ClosedFormats.IsErrorProduction"/>, the run <c>ClosedFormatPass</c> refuses as no
     /// clause or paragraph of the format). §2023:8.3.2.1 leaves a word §2023:8.9 frees two readings, the user-defined word and
     /// its keyword; the first failed there, so the token is the keyword the earlier pass read it as, and its construct
     /// draws its own diagnosis (<c>01 T PIC X TYPEDEF.</c> at COBOL-85 is the TYPEDEF clause's COBOL0900, not the unknown
@@ -250,8 +262,12 @@ public static class ReservationGateRewriter
         var refused = new HashSet<int>();
         foreach (var offender in offenders)
             if (waiting.Contains(offender.StartIndex)) refused.Add(offender.StartIndex);
-            else if (!faultsOfTheKeywordReading.Contains(offender.StartIndex) && LastWaitingBefore(tokens, offender, waiting) is { } word)
-                refused.Add(word);
+            else if (!faultsOfTheKeywordReading.Contains(offender.StartIndex))
+            {
+                if (LastWaitingBefore(tokens, offender, waiting) is { } word) refused.Add(word);
+                // The construct dies at its first word where the next one is what tells it: APPLY COMMIT where the program declares COMMIT.
+                else if (TokenSpan.NextDefault(tokens, offender.TokenIndex) is { } next && waiting.Contains(next.StartIndex)) refused.Add(next.StartIndex);
+            }
         var work = new Stack<IParseTree>();
         work.Push(tree);
         while (work.TryPop(out var node))

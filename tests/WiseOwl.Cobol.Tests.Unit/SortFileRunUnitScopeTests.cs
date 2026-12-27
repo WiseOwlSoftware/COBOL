@@ -22,7 +22,7 @@ public sealed class SortFileRunUnitScopeTests
     private static List<string> Drain(string name)
     {
         var got = new List<string>();
-        while (CobolSort.Return(name, out var image)) got.Add(image);
+        while (CobolSort.Return(name, out var record)) got.Add(record.Image);
         return got;
     }
 
@@ -42,10 +42,10 @@ public sealed class SortFileRunUnitScopeTests
         {
             CobolSort.Init(sd, OneCharKey);
             CobolSort.EnterProcedure(sd, output: false);         // run unit A is inside an input procedure
-            CobolSort.ReleaseStatement(sd, "A2", 0, 2);
+            CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("A2"), 0, 2);
             aInInput.Set();
             bDone.Wait();
-            CobolSort.ReleaseStatement(sd, "A1", 0, 2);
+            CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("A1"), 0, 2);
             CobolSort.Sort(sd, duplicatesInOrder: true);
             Assert.Equal(["A1", "A2"], Drain(sd));                // never B's "B1"/"B2"
             CobolSort.Close(sd);
@@ -58,8 +58,8 @@ public sealed class SortFileRunUnitScopeTests
             {
                 CobolSort.Init(sd, OneCharKey);                               // would be -ACTIVE if A's phase were visible
                 CobolSort.EnterProcedure(sd, output: false);
-                CobolSort.ReleaseStatement(sd, "B2", 0, 2);
-                CobolSort.ReleaseStatement(sd, "B1", 0, 2);
+                CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("B2"), 0, 2);
+                CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("B1"), 0, 2);
                 CobolSort.Sort(sd, duplicatesInOrder: true);
                 bSorted = Drain(sd);
                 CobolSort.Close(sd);
@@ -84,7 +84,7 @@ public sealed class SortFileRunUnitScopeTests
         {
             CobolSort.Init(sd, OneCharKey);
             CobolSort.EnterProcedure(sd, output: false);
-            CobolSort.ReleaseStatement(sd, "X", 0, 1);
+            CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("X"), 0, 1);
             // run unit ends with the statement still executing
         });
         RunUnit.Run(unit =>
@@ -94,7 +94,7 @@ public sealed class SortFileRunUnitScopeTests
             CobolSort.Init("PB1570-OTHER", OneCharKey);                       // no -ACTIVE: the first run unit's phase is gone
             CobolSort.Close("PB1570-OTHER");
             Assert.Equal("EC-FLOW-RELEASE",
-                Assert.Throws<CobolFatalException>(() => CobolSort.ReleaseStatement(sd, "Y", 0, 1)).EcName);
+                Assert.Throws<CobolFatalException>(() => CobolSort.ReleaseStatement(sd, TransferRecord.Undivided("Y"), 0, 1)).EcName);
             Assert.False(CobolSort.Return(sd, out _));           // an empty store: the first run unit's "X" is gone
         });
     }

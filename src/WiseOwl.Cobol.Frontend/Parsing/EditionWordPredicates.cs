@@ -27,13 +27,18 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
         _reservedProcedures = null;
     }
 
-    /// <summary>Whether the targeted edition has the RETRY phrase, so an ambiguous <c>RETRY name</c> of an OPEN statement is the phrase
-    /// and not two file names (<see cref="LookaheadPredicates.retryPhraseAhead"/>).</summary>
-    internal bool editionHasRetryPhrase() => ConstructRegistry.IsAvailable(parser.Edition, Constructs.RetryPhrase2002);
+    /// <summary>Whether the RETRY ahead in an OPEN statement is the word of its RETRY phrase (§2023:14.7.9), which stands before the
+    /// file-names of the list, and not one of them. It is where the targeted edition has the phrase. Below 2002 RETRY is a user-defined
+    /// word: a file-name where the program declares it, and where none does the phrase is read and the edition pass names its introduction,
+    /// the rule <see cref="IsKeywordReadingHere"/> states. The other RETRY phrases follow their file and have one reading.</summary>
+    internal bool retryPhraseHere()
+        => ConstructRegistry.IsAvailable(parser.Edition, Constructs.RetryPhrase2002) || !parser.Declared.Contains("RETRY");
 
-    /// <summary>Whether the targeted edition has the exception-checking PERFORM, so a bare <c>PERFORM LOCATION</c> is its LOCATION phrase
-    /// and not a PERFORM of a procedure of that name.</summary>
-    internal bool editionHasExceptionCheckingPerform() => ConstructRegistry.IsAvailable(parser.Edition, Constructs.PerformExceptionChecking2023);
+    /// <summary>Whether a bare <c>PERFORM LOCATION</c> is the LOCATION phrase of the exception-checking PERFORM (§2023:14.9.28.2 format 3) and not
+    /// a PERFORM of a procedure of that name. It is where the targeted edition has the format. Below 2023 it is unless the program names a
+    /// procedure LOCATION, and the edition pass names the format's introduction: the rule of <see cref="retryPhraseHere"/>.</summary>
+    internal bool performLocationPhraseHere()
+        => ConstructRegistry.IsAvailable(parser.Edition, Constructs.PerformExceptionChecking2023) || !parser.Declared.NamesAProcedure("LOCATION");
 
     /// <summary>True when the next token opens the ACCEPT-format-3 / DISPLAY-format-2 positioning phrase (ISO
     /// §2023:14.9.1.2 / §2023:14.9.11.2: <c>[AT {|[LINE NUMBER …] [{COLUMN|COL} NUMBER …]|}]</c>), the guard that stops
@@ -123,8 +128,8 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     /// 20 as VALUE operands, drop the §2023:13.18.14 COLUMN clause, and print the field in the wrong place with
     /// no diagnostic at all.</para>
     /// <para>A separate predicate from <see cref="reservedHere"/> rather than a permissive clause inside it:
-    /// <see cref="facilityWord"/> and the SPECIAL-NAMES CRT/CURSOR clause guards ask the OTHER question ("is this
-    /// token the reserved keyword here") and must keep recognizing their clauses under <c>--permissive</c>.</para></summary>
+    /// <see cref="bareVerbStatementHere"/> asks the OTHER question ("is this
+    /// token the reserved keyword here") and must keep recognizing its statements under <c>--permissive</c>.</para></summary>
     private bool userWordHere(string keyword)
         // ReservedWordSet.Default, not a composed overlay, and the word is not resolved through the map: it is the word of a
         // keyword TOKEN, which the lexer's retype has already resolved against this compilation group's >>COBOL-WORDS
@@ -369,28 +374,28 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
             : null;
     }
 
-    /// <summary>True when the current token spells <paramref name="keyword"/> and §2023:8.9 reserves it at the targeted
-    /// edition: the predicate on the recognize-and-name statement arms of COMMIT / ROLLBACK (§2023:14.9.7 / §2023:14.9.36,
-    /// Annex A.3 items 6-7). For these verbs the reservation begins at the statement's introduction (2023) and never
-    /// lapses, so "reserved here" is exactly "the statement exists here", and where the word is a user word the arm
-    /// stays out of the way: <c>COMMIT.</c> at --std 2014 is a paragraph. That is the reason these two need it: the
-    /// statement is the bare verb, so below 2023 no parse can tell it from a paragraph header.
+    /// <summary>True when the current token spells <paramref name="keyword"/>, a verb that is its whole statement, and stands where it
+    /// can be that statement: the predicate on the arms of COMMIT / ROLLBACK (§2023:14.9.7 / §2023:14.9.36,
+    /// Annex A.3 items 6-7). Where §2023:8.9 reserves the word (from 2023, the statements' introduction) it is that everywhere. Below, one
+    /// spelling is not the statement: the word alone between two separator periods is the header of a paragraph (<c>COMMIT.</c>
+    /// at --std 2014, <c>COMMIT SECTION.</c> too), which no parse can tell from the statement. A word inside a sentence heads nothing, so
+    /// there the statement is read and the edition pass names its introduction (COBOL0900); a program that declares the word has every
+    /// occurrence retyped to a user-defined word (<see cref="ReservationGateRewriter"/>) and reaches no arm.
     /// <para>Not for a verb that takes operands. RECEIVE and SEND are reserved at COBOL-85
     /// and 2002 for the communication facility, user words at 2014 and reserved again at 2023 for asynchronous
-    /// messaging, so this predicate would recognize the 2023 formats at --std 85; and VALIDATE, whose reservation is
-    /// monotonic, would turn <c>VALIDATE WS-A.</c> at --std 85 into a bare parse error where the edition gate should
-    /// name its 2002 introduction. Their arms are the union grammar (<see cref="WordPredicates.wordAhead(string)"/>) and the edition pass
+    /// messaging, and no operand-taking verb can be read as a header. Their arms are the union grammar (<see cref="WordPredicates.wordAhead(string)"/>) and the edition pass
     /// gates their introduction (COBOL0900).</para>
     /// <para>The arms this gates are keyword-token-led, never IDENTIFIER-led: an IDENTIFIER-led <c>statement</c>
     /// alternative poisons ANTLR's ALL(*) boolean-factor prediction DFA and regresses <c>COMPUTE R = B-NOT A.</c> at
     /// every edition. Reads the SAME <see cref="ReservedWords"/> table the §2023:8.9 funnel uses, so
     /// recognition and reservation cannot diverge; read-only, so safe for repeated speculative prediction.</para></summary>
-    internal bool facilityWord(string keyword)
+    internal bool bareVerbStatementHere(string keyword)
     {
         var t = parser.CurrentToken;
-        if (t is null) return false;
-        if (!parser.Words.Word(t, keyword)) return false;
-        return reservedHere(keyword);
+        if (t is null || !parser.Words.Word(t, keyword)) return false;
+        return reservedHere(keyword)
+               || TokenSpan.PreviousDefault(TokenStream, t.TokenIndex) is { Type: not CobolLexer.DOT }
+               || TokenSpan.NextDefault(TokenStream, t.TokenIndex) is { Type: not (CobolLexer.DOT or CobolLexer.SECTION) };
     }
 
     /// <summary>Predicate for the TO-less operand of the three §2023:13.18.60.2 pointer usages: TO

@@ -50,6 +50,14 @@ internal sealed class ValueInitializer(EmitContext ctx)
         return b.Call(RuntimeRefs.FunctionResult.Carrier, null, ctx.RequiredTree("a function result's profile").Places.Profile(item, b.Current));
     }
 
+    /// <summary>The storage of an ANY LENGTH RETURNING item, a detached record that holds <paramref name="content"/> (<see cref="FormalCarrier.Own"/>).</summary>
+    public static EmitExpr OwnRecord(EmitExpr content)
+    {
+        var b = new EmitBuilder();
+        using var family = b.Family(EmitFamily.ParametersAndLinkage);
+        return b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(content.Type), null, content);
+    }
+
     /// <summary>The §2023:14.6.2.3.2 action-1 background: shared with <see cref="ImageInitializer"/>
     /// so the native-field arm and the Tier-B image arm cannot answer "what fills a VALUE-less item" differently.
     /// One instance per emitter so its section-root sets are built once.</summary>

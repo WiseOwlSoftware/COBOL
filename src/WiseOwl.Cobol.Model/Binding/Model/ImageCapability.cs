@@ -158,7 +158,7 @@ public static class ImageCapability
         /// (§2023:14.8.2.2's compatibility sentence admits the crossing, so the binder must know whether this compiler can
         /// carry it). A bind phase consulting a code-generation class would invert the layering, and copying the predicate
         /// would make two copies of one rule. It is a pure declared-shape fact, so the data model is where it belongs.</para></summary>
-        public bool CurrentExtentImageCapable => item.ComposesCurrentExtent(transfer: false);
+        public bool CurrentExtentImageCapable => item.ComposesCurrentExtent(LeafImage.TwoWay);
 
         /// <summary>The one-way current-extent image capability: <see cref="extension(DataItem).CurrentExtentImageCapable"/> widened
         /// by exactly the leaf kind <see cref="extension(DataItem).TransferImageCapable"/> widens <see cref="extension(DataItem).IsImageCapable"/> by - a class
@@ -176,25 +176,20 @@ public static class ImageCapability
         /// (<c>PublishedRecordEmitter</c>, <c>HostEntryEmitter</c>) carries a group exactly when its members compose with the
         /// references set aside - the same member law, so there is one
         /// and never a second. For a group holding no reference this and <see cref="extension(DataItem).CurrentExtentImageCapable"/> are one.</para></summary>
-        public bool CurrentExtentTransferImageCapable => item.ComposesCurrentExtent(transfer: true);
+        public bool CurrentExtentTransferImageCapable => item.ComposesCurrentExtent(LeafImage.OneWay);
 
-        /// <summary>The one question "is this group a message area that holds message tags?": the group holds at least one managed slot and every
-        /// slot it holds is a message tag. A pointer or object-reference slot is no case - SEND SR3 and RECEIVE SR2 refuse them in a message area, and their groups keep the
-        /// one-way image alone. Asked by <see cref="extension(DataItem).CurrentExtentMessageImageCapable"/>, the gate of a variable-length group's carrier methods (<c>RecordStructEmitter</c>:
-        /// a variable-length message area decomposes through <c>FromContiguousImage</c>, whose tags decode their token positions).</summary>
-        public bool HoldsOnlyMessageTagSlots =>
-            SlotWindow.MembersOf(item) is var slots && slots.Any() && slots.All(ItemCategory.IsMessageTag);
+        /// <summary>The record capability of a variable-length group: <see cref="extension(DataItem).CurrentExtentImageCapable"/> widened by exactly the leaf kinds
+        /// <see cref="extension(DataItem).RecordImageCapable"/> widens <see cref="extension(DataItem).IsImageCapable"/> by, a pointer and a message tag, whose positions hold a token
+        /// that decodes back. A file, the sort store and a message hold such a record as its contiguous image with the tokens in it: a WRITE, RELEASE or SEND sends the
+        /// <c>CurrentImage()</c>, and a READ, RETURN or RECEIVE stores it by <c>FromContiguousImage</c> (a RECEIVE then resolves a tag's token of the sending run unit against the slots
+        /// that travel beside the message). It is the gate of the carrier methods <c>RecordStructEmitter</c> emits and of <c>PlaceTree.WriteVarGroupContiguous</c>; a MOVE, a comparison
+        /// or a CALL asks the narrower <see cref="extension(DataItem).CurrentExtentImageCapable"/>, for the reasons <see cref="extension(DataItem).RecordImageCapable"/> states.</summary>
+        public bool CurrentExtentRecordImageCapable => item.ComposesCurrentExtent(LeafImage.Record);
 
-        /// <summary>A variable-length group whose current extent composes with its message tags set aside: the message area a SEND sends as its one-way
-        /// <c>CurrentImage()</c> and a RECEIVE stores by <c>FromContiguousImage</c>, whose <c>FromVarImage</c> decodes a tag's token positions; the tags travel as slots beside
-        /// the image, and the RECEIVE resolves each token of the sending run unit against them. It stands beside <see cref="extension(DataItem).CurrentExtentImageCapable"/> (a tag has no inverse in the image, so that capability stays false) - the gate of the
-        /// carrier methods <c>RecordStructEmitter</c> emits and of <c>PlaceTree.WriteVarGroupContiguous</c>.</summary>
-        public bool CurrentExtentMessageImageCapable => item.HoldsOnlyMessageTagSlots && item.CurrentExtentTransferImageCapable;
-
-        private bool ComposesCurrentExtent(bool transfer) =>
+        private bool ComposesCurrentExtent(LeafImage leaf) =>
             VariableLengthCompatibility.IsVariableLength(item)
             && item.StorageChildren.Where(c => c.IsGroup || c.IsElementary)
-                .All(c => CurrentExtentComposes(c, transfer));
+                .All(c => CurrentExtentComposes(c, leaf));
 
         /// <summary>The one "can this item cross an activation boundary as an image?" predicate:
         /// a fixed-length group through its <c>AsImage</c>/<c>FromImage</c> record codec, a variable-length group
@@ -206,8 +201,8 @@ public static class ImageCapability
         public bool BoundaryImageCapable => item.OccurrenceImageCapable || item.CurrentExtentImageCapable;
     }
 
-    /// <summary>The one member law of <see cref="extension(DataItem).CurrentExtentImageCapable"/> and, with <paramref name="transfer"/>, of
-    /// <see cref="extension(DataItem).CurrentExtentTransferImageCapable"/>: can the
+    /// <summary>The one member law of <see cref="extension(DataItem).CurrentExtentImageCapable"/> and, with a wider <paramref name="leaf"/>, of
+    /// <see cref="extension(DataItem).CurrentExtentRecordImageCapable"/> and <see cref="extension(DataItem).CurrentExtentTransferImageCapable"/>: can the
     /// group's own struct compose <paramref name="c"/>'s CURRENT extent, as an image and as the components of its
     /// carrier? The arms are the member kinds <c>GroupImageCodec.VarParts</c> classifies, so the gate and the composer
     /// cannot disagree about a member.
@@ -242,14 +237,32 @@ public static class ImageCapability
     /// OCCURS DEPENDING bit table directly after a bit item) composes there too: its characters are the run's, so the
     /// composer classifies it at the run's leading field and measures the table from the run's first bit
     /// (<c>OdoModel.FixedImageTail</c>).</summary>
-    private static bool CurrentExtentComposes(DataItem c, bool transfer) =>
-        (transfer ? c.TransferImageCapable : c.IsImageCapable)
+    private static bool CurrentExtentComposes(DataItem c, LeafImage leaf) =>
+        HasImage(c, leaf)
         || (c.IsDynamicLength && c.IsElementary)
           || (c.IsDynamicTable && !RecordTree.HasOdoOnOrBeneath(c)
-              && ((transfer ? c.ElementTransferImageCapable : c.ElementImageCapable) || c.ComposesCurrentExtent(transfer)))
-          || (c.IsGroup && !c.IsDynamicTable && c.Occurs is null && c.ComposesCurrentExtent(transfer))
+              && (ElementHasImage(c, leaf) || c.ComposesCurrentExtent(leaf)))
+          || (c.IsGroup && !c.IsDynamicTable && c.Occurs is null && c.ComposesCurrentExtent(leaf))
           || (c.IsGroup && !c.IsDynamicTable && c.Occurs is not null && c.OccursSpec?.DependingOperand is null
-              && !RecordTree.HasOdoOnOrBeneath(c) && c.ComposesCurrentExtent(transfer))
+              && !RecordTree.HasOdoOnOrBeneath(c) && c.ComposesCurrentExtent(leaf))
           || (c.IsGroup && !c.IsDynamicTable && c.OccursSpec?.DependingOperand is not null
-              && !RecordTree.HasOdoBeneath(c) && c.ComposesCurrentExtent(transfer));
+              && !RecordTree.HasOdoBeneath(c) && c.ComposesCurrentExtent(leaf));
+
+    /// <summary>Which leaves a group's image may hold: those whose characters are their content (<see cref="TwoWay"/>), also those a record holds as a token that decodes back
+    /// (<see cref="Record"/>), or also the object reference, whose positions are a placeholder (<see cref="OneWay"/>).</summary>
+    private enum LeafImage { TwoWay, Record, OneWay }
+
+    private static bool HasImage(DataItem c, LeafImage leaf) => leaf switch
+    {
+        LeafImage.OneWay => c.TransferImageCapable,
+        LeafImage.Record => c.RecordImageCapable,
+        _ => c.IsImageCapable,
+    };
+
+    private static bool ElementHasImage(DataItem c, LeafImage leaf) => leaf switch
+    {
+        LeafImage.OneWay => c.ElementTransferImageCapable,
+        LeafImage.Record => c.ElementRecordImageCapable,
+        _ => c.ElementImageCapable,
+    };
 }

@@ -122,7 +122,7 @@ public sealed class SharedReadCoherenceDriftTests
         reg.ReadShared(name, false, FileRecordLock.None, false, false, FileRetryKind.None, 0, out image);
 
     private static string Rewrite(FileRegistry reg, string name, string image) =>
-        reg.RewriteShared(name, image, -1, FileRecordLock.None, FileRetryKind.None, 0);
+        reg.RewriteShared(name, TransferRecord.Undivided(image), -1, FileRecordLock.None, FileRetryKind.None, 0);
 
     /// <summary>Four printable characters per record, so LINE SEQUENTIAL's trailing-space trim cannot make the
     /// physical span depend on the value (§2023:14.9.35.4 GR17c rewrites within the replaced record's span).</summary>
@@ -134,7 +134,7 @@ public sealed class SharedReadCoherenceDriftTests
         reg.OpenStatic("SEED", FileOpenMode.Output);
         for (int i = 1; i <= count; i++)
             Assert.Equal(FileStatusCode.Success,
-                reg.WriteShared("SEED", Rec(i), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                reg.WriteShared("SEED", TransferRecord.Undivided(Rec(i)), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
         reg.Close("SEED");
     }
 
@@ -308,7 +308,7 @@ public sealed class SharedReadCoherenceDriftTests
 
             reg.OpenStatic("B", FileOpenMode.Extend);
             Assert.Equal(FileStatusCode.Success,
-                reg.WriteShared("B", "APPD", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                reg.WriteShared("B", TransferRecord.Undivided("APPD"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("B");
 
             Assert.Equal(FileStatusCode.Success, Read(reg, "A", out string appended));
@@ -386,7 +386,7 @@ public sealed class SharedReadCoherenceDriftTests
             reg.OpenStatic("SEED", FileOpenMode.Output);
             for (int i = 1; i <= 4; i++)
                 Assert.Equal(FileStatusCode.Success,
-                    reg.WriteShared("SEED", Image(i, Rec(i)), -1, FileRecordLock.None, FileRetryKind.None, 0,
+                    reg.WriteShared("SEED", TransferRecord.Undivided(Image(i, Rec(i))), -1, FileRecordLock.None, FileRetryKind.None, 0,
                         page: null));
             reg.Close("SEED");
 

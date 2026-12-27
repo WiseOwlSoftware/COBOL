@@ -303,53 +303,6 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
             or CobolLexer.QUOTE_ or CobolLexer.QUOTES;
 
     /// <summary>
-    /// COBOL-2002 RETRY-phrase forward detector (ISO §2023:14.7.9) for the OPEN clause, where the phrase sits inside the
-    /// <c>openFileSpec+</c> file-name list and <c>RETRY</c> is a legal §2023:8.9 user-defined word below 2002. Returns
-    /// true only when the tail after RETRY is unambiguously a retry phrase, it contains a numeric count
-    /// (<c>n TIMES</c> | <c>FOR? n SECONDS</c>): an integer can never be a file name, so RETRY must be the phrase
-    /// keyword, AND at least one further file-name token remains before the sentence terminator (<c>openFileSpec+</c>
-    /// stays satisfiable). <c>RETRY FOREVER</c> (FOREVER is a §2023:8.10 user-legal word) and a bare <c>RETRY name</c> are
-    /// genuinely ambiguous below 2002, so they return false and defer to <see cref="EditionWordPredicates.editionHasRetryPhrase"/>: below 2002 they parse as
-    /// file names, as an earlier-edition program means them, never a wrong edition claim (fail-safe: a missed gate degrades to a neutral
-    /// parse error). The other five RETRY sites name their file BEFORE the phrase, so they carry no ambiguity and
-    /// are bind-gated directly (no forward detect needed). Read-only over the token stream: safe for ANTLR's
-    /// repeated prediction calls.
-    /// </summary>
-    internal bool retryPhraseAhead()
-    {
-        if (TokenStream.LA(1) != CobolLexer.RETRY) return false;
-        bool sawNumber = false;
-        for (int i = 2; i <= 24; i++)
-        {
-            switch (TokenStream.LA(i))
-            {
-                // A numeric literal in the count position (n TIMES | FOR? n SECONDS): the ambiguity-free signal.
-                case CobolLexer.INTEGERLIT:
-                case CobolLexer.DECIMALLIT:
-                case CobolLexer.FLOATLIT:
-                case CobolLexer.COMMA_FLOATLIT:
-                case CobolLexer.SIGNED_INTEGERLIT:
-                case CobolLexer.SIGNED_DECIMALLIT:
-                    sawNumber = true;
-                    break;
-                // The numeric retry tail closes here: it is the phrase ONLY if a count was seen and a further
-                // candidate file-name token still remains for openFileSpec+.
-                case CobolLexer.TIMES:
-                case CobolLexer.SECONDS:
-                    if (!sawNumber) return false;
-                    int next = TokenStream.LA(i + 1);
-                    return next != CobolLexer.DOT && next != TokenConstants.EOF;
-                // FOREVER is user-legal (ambiguous); a boundary means no numeric tail was found. Defer to editionHasRetryPhrase().
-                case CobolLexer.FOREVER:
-                case CobolLexer.DOT:
-                case TokenConstants.EOF:
-                    return false;
-            }
-        }
-        return false;
-    }
-
-    /// <summary>
     /// The Format-3 PERFORM WHEN operand-list continuation stop-set: the context-sensitive
     /// verbs that are <c>cobolWord</c>s (so they would otherwise be annexed as a spurious exception-name /
     /// file-name) yet also lead a dispatcher statement (imperative-statement-2). The set holds only PARSE, carried

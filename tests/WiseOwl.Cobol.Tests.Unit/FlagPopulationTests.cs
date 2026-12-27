@@ -423,7 +423,8 @@ public sealed class FlagPopulationTests
     // An EVALUATE pair is one relation whichever side the item is (§2023:14.9.13.4 GR4), and a condition-name may be its subject.
     [InlineData("    EVALUATE \"04\"|        WHEN FS CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 1)]
     [InlineData("    EVALUATE FS-DUP|        WHEN TRUE CONTINUE|    END-EVALUATE.", "I-O-STATUS-07", 1)]
-    [InlineData("    EVALUATE FS|        WHEN \"00\" THRU \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 0)]   // a range is no test for one status
+    [InlineData("    EVALUATE FS|        WHEN \"00\" THRU \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 1)]   // a range tests for each of its bounds
+    [InlineData("    EVALUATE FS|        WHEN \"00\" THRU \"09\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 0)]   // and not for a status between them
     public void IoStatus_FlagsEveryConditionThatTestsTheFileStatusItem(string statements, string option, int expected)
     {
         var warnings = Warnings(StatusProgram(statements.Split('|')), "COBOL1621")

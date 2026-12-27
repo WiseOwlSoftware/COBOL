@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Runtime.IO.Store;
-using WiseOwl.Cobol.Runtime.Values;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -469,14 +468,9 @@ internal sealed class FileRegistry
     /// (<see cref="RecordArea.RecordReadLength"/>); 0 for an unknown name.</summary>
     internal int RecordReadLength(string name) => _files.TryGetValue(name, out var c) ? c.Area.RecordReadLength : 0;
 
-    /// <summary>The record the most recent successful READ made available, at its own length
-    /// (<see cref="RecordArea.CurrentRecord"/>); "" for an unknown name.</summary>
-    public string CurrentRecord(string name) => _files.TryGetValue(name, out var c) ? c.Area.CurrentRecord : "";
-
-    /// <summary>The extent table the current record was sent with (<see cref="RecordArea.CurrentRecordExtents"/>;
-    /// determination D-FRA (v)); null for an unknown name or a record that carries none.</summary>
-    public RecordExtents? CurrentRecordExtents(string name) =>
-        _files.TryGetValue(name, out var c) ? c.Area.CurrentRecordExtents : null;
+    /// <summary>The record the most recent successful READ made available, at its own length and with its division
+    /// (<see cref="RecordArea.Current"/>); an empty one for an unknown name.</summary>
+    public TransferRecord CurrentRecord(string name) => _files.TryGetValue(name, out var c) ? c.Area.Current : TransferRecord.Undivided("");
 
     /// <summary>The open-mode view for USE-declarative mode scoping (ISO §2023:14.9.49.4 GR6b-e); −1 unknown/closed.</summary>
     public int OpenModeOf(string name) => _files.TryGetValue(name, out var c) ? c.Modes.OpenModeView : -1;
@@ -531,14 +525,13 @@ internal sealed class FileRegistry
     }
 
     /// <summary>START on an indexed file (§2023:14.9.41.4 GR13-GR17): a leftmost-length partial-key comparison whose
-    /// search key is sliced out of <paramref name="keyedRecordImage"/>, the RECORD AREA (GR17 a),
+    /// search key is sliced out of <paramref name="keyedRecord"/>, the RECORD AREA (GR17 a),
     /// exactly as the random READ's and DELETE's key values are.</summary>
-    public string StartIndexed(string name, int keyIndex, string op, string keyedRecordImage, StartKeyLength length,
-        RecordExtents? areaExtents = null)
+    public string StartIndexed(string name, int keyIndex, string op, TransferRecord keyedRecord, StartKeyLength length)
     {
         var c = ConnectorOf<IndexedConnector>(name, "START (indexed)");
         using var statement = c.BeginStatement();   // START selects from the file as it is now
-        return c.Start(keyIndex, op, keyedRecordImage, length, areaExtents);
+        return c.Start(keyIndex, op, keyedRecord.Image, length, keyedRecord.Extents);
     }
 
     /// <summary>START FIRST/LAST (COBOL-2002+), on every organization, the standard writes the rule three
@@ -613,10 +606,10 @@ internal sealed class FileRegistry
         if (_files.TryGetValue(name, out var c)) c.NamedOperandEntry = entry;
     }
 
-    /// <summary>Whether the record description entry the file's SELECT WHEN clauses select for <paramref name="internalImage"/> is described as national
+    /// <summary>Whether the record description entry the file's SELECT WHEN clauses select for <paramref name="record"/> is described as national
     /// (<see cref="RecordFormat.SelectedIsNational"/>): the space a short record of a SORT or MERGE transfer is filled with.</summary>
-    public bool SelectedRecordIsNational(string name, string internalImage) =>
-        _files.TryGetValue(name, out var c) && c is SequentialConnector sequential && sequential.SelectedRecordIsNational(internalImage);
+    public bool SelectedRecordIsNational(string name, TransferRecord record) =>
+        _files.TryGetValue(name, out var c) && c is SequentialConnector sequential && sequential.SelectedRecordIsNational(record);
 
     /// <summary>Told when this registry starts (<c>true</c>, before an OPEN is dispatched) or stops (<c>false</c>) owing its run
     /// unit an ending: the owning run unit uses it to answer for what it owes at process exit and to be collectable when it
@@ -692,11 +685,11 @@ internal sealed class FileRegistry
     /// would leave the key of reference assigned, against GR10 d).</para>
     /// <para>ADVANCING ON LOCK is not in the Format-2 general format at all (§2023:14.9.30.2) and §2023:14.9.30.3 SR6 bars
     /// it under ACCESS MODE RANDOM, so this entry carries no advancing-on-lock argument.</para></summary>
-    public string ReadKeyedShared(string name, int keyIndex, string keyedRecordImage, FileRecordLock phrase,
-        bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image, RecordExtents? areaExtents = null)
+    public string ReadKeyedShared(string name, int keyIndex, TransferRecord keyedRecord, FileRecordLock phrase,
+        bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image)
     {
         using var statement = GovernedStatement.Begin(this, name, retryKind, retryAmount);
-        return statement.Read(ReadRetrieval.ByKey(keyIndex, keyedRecordImage, areaExtents), phrase, advancingOnLock: false,
+        return statement.Read(ReadRetrieval.ByKey(keyIndex, keyedRecord.Image, keyedRecord.Extents), phrase, advancingOnLock: false,
             ignoringLock, out image);
     }
 
@@ -709,24 +702,23 @@ internal sealed class FileRegistry
     /// §2023:14.7.9.3 GR4 engages on, so the statement's RETRY phrase rides to <c>GovernedStatement.LockCeilingRefusal</c> and the
     /// ceiling is judged by <see cref="RetryDiscipline.RetryLoop"/> like every other conflict. Returns the I-O
     /// status.</summary>
-    public string WriteShared(string name, string image, int length, FileRecordLock phrase,
-        FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance = default,
-        RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen, bool implicitRecord = false)
+    public string WriteShared(string name, TransferRecord record, int length, FileRecordLock phrase,
+        FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance = default, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen, bool implicitRecord = false)
     {
         using var statement = GovernedStatement.Begin(this, name, retryKind, retryAmount);
-        return statement.Write(image, length, phrase, page, advance, extents, nationalRecord, namedEntry, implicitRecord);
+        return statement.Write(record.Image, length, phrase, page, advance, record.Extents, nationalRecord, namedEntry, implicitRecord);
     }
 
     /// <summary>Governed REWRITE for a sharing-active connector, any organization (§2023:14.9.35.4 GR11/GR12 + §2023:14.7.9):
     /// the pre-operation conflict check against the record identified for rewriting (locked by another connector
     /// → RETRY re-checks, else 51 with the record NOT rewritten, the record area unaffected and the FPI unchanged,
     /// GR11a-c/GR14), then the GR12 lock actions. Returns the I-O status.</summary>
-    public string RewriteShared(string name, string image, int length, FileRecordLock phrase,
-        FileRetryKind retryKind, long retryAmount, RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen,
+    public string RewriteShared(string name, TransferRecord record, int length, FileRecordLock phrase,
+        FileRetryKind retryKind, long retryAmount, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen,
         bool implicitRecord = false)
     {
         using var statement = GovernedStatement.Begin(this, name, retryKind, retryAmount);
-        return statement.Rewrite(image, length, phrase, extents, nationalRecord, namedEntry, implicitRecord);
+        return statement.Rewrite(record.Image, length, phrase, record.Extents, nationalRecord, namedEntry, implicitRecord);
     }
 
     /// <summary>Governed DELETE RECORD for a sharing-active connector (§2023:14.9.10.4 GR6/GR7 + §2023:14.7.9): the
@@ -739,11 +731,10 @@ internal sealed class FileRegistry
     /// on "record locks are in effect", but a connector for which locks are not effective holds none, so the
     /// unconditional releases are correct by vacuity. The conflict check is never disabled (§2023:9.1.16, a locked
     /// record is inaccessible to another connector regardless of that connector's own lock mode).</summary>
-    public string DeleteShared(string name, string keyedRecordImage, FileRetryKind retryKind, long retryAmount,
-        RecordExtents? areaExtents = null)
+    public string DeleteShared(string name, TransferRecord keyedRecord, FileRetryKind retryKind, long retryAmount)
     {
         using var statement = GovernedStatement.Begin(this, name, retryKind, retryAmount);
-        return statement.Delete(keyedRecordImage, areaExtents);
+        return statement.Delete(keyedRecord.Image, keyedRecord.Extents);
     }
 
     /// <summary>UNLOCK file [RECORD[S]] (<see cref="GovernedStatement.Unlock"/>); the RECORD phrase changes nothing (§2023:14.9.47.4 GR1).</summary>

@@ -199,12 +199,12 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
                 activation.Add(RootLocal(b, LocalRootSegment.ForArea(backing.Local, null), SeedNodes.Area(b, backing.Init), $"LINKAGE Tier-B REDEFINES backing for {root.CobolName}"));
             else if (root.Class is not { Tier: RedefinesTier.StringCanonical })
             {
-                var ownStorage = LocalRootSegment.ForField(ActivationLocalOf(root), root);
+                var ownStorage = root.ResidentCarrier?.Root(null, root) as LocalRootSegment ?? LocalRootSegment.ForField(ActivationLocalOf(root), root);
                 if (formal is null && root is { IsAnyLength: true, Pic: { } anyPic })
                     // An ANY LENGTH RETURNING item starts as n repetitions of its picture symbol, n being the activator's
                     // receiver length (§2023:13.18.2.4 GR1b): OoSignatureNodes's trailing parameter.
-                    activation.Add(RootLocal(b, ownStorage, b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(new PrimitiveType(Primitive.Char), ActivatedFormalEmitter.AnyLengthFillChar(anyPic)),
-                            Trailing(OoSignatureNodes.RetLenParam)),
+                    activation.Add(RootLocal(b, ownStorage, ValueInitializer.OwnRecord(b.New(RuntimeRefs.String.New_Char_Int32,
+                            b.Constant(new PrimitiveType(Primitive.Char), ActivatedFormalEmitter.AnyLengthFillChar(anyPic)), Trailing(OoSignatureNodes.RetLenParam))),
                         $"LINKAGE {root.CobolName} (ANY LENGTH RETURNING — n is the activator's, §2023:13.18.2.4 GR1 b))"));
                 else
                     activation.Add(RootLocal(b, ownStorage, fields.RootDeclNode(root).Init, $"LINKAGE {root.CobolName} (§2023:14.2.3 GR6)"));
@@ -439,7 +439,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
     /// <c>OdoGroupPlace</c>: a method boundary carries the full allocation (§2023:14.2.3 GR8), as <c>BoundaryImages.BoundaryImage</c>
     /// derives for CALL.</para></summary>
     private Place MethodRootPlace(DataItem root) =>
-        root.Class is { Tier: RedefinesTier.StringCanonical }
+        root.Class is { Tier: RedefinesTier.StringCanonical } || root.ResidentCarrier is not null
             ? places.Of(root) ?? throw new InvalidOperationException($"OO method: the LINKAGE root '{root.CobolName}' resolved to no place")
             : new MemberPlace(new AccessPath([LocalRootSegment.ForField(ActivationLocalOf(root), root)]), root);
 

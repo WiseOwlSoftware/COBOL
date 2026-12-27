@@ -165,16 +165,22 @@ public sealed class CompileWorkerTests
                 "this is not a request",
                 Request([.. Compile, "--run=true"], dir, Env(("CN-WORKER-PROBE", "42"))),
                 Request(Compile, Path.Combine(dir, "no-such-directory"), null),
-                Request(Compile, dir, Env(("CN-WORKER-PROBE", "42"))));
-            Assert.All(answers.Take(5), x => { Assert.Equal(64, x.Exit); Assert.False(string.IsNullOrEmpty(x.Refused), "a refusal says it is one, so no harness reads it as a compile's status"); });
+                "{\"args\":[null]}",
+                Request(Compile, dir, Env(("CN-WORKER-PROBE", "42"))),
+                Request(["p.cob", "--listing-format", "nope", "--version"], dir, null),
+                Request(["p.cob", "--listing-format", "nope", "--help"], dir, null),
+                Request(["--version"], dir, null));
+            Assert.All(answers.Take(6), x => { Assert.Equal(64, x.Exit); Assert.False(string.IsNullOrEmpty(x.Refused), "a refusal says it is one, so no harness reads it as a compile's status"); });
             Assert.Contains("--run is not served", answers[0].Stderr, StringComparison.Ordinal);
             Assert.Equal("", answers[0].Stdout);   // nothing compiled, so no compile-time output (the last request makes p.dll, so its file is no witness)
             Assert.Contains("nested serve", answers[1].Stderr, StringComparison.Ordinal);
             Assert.Contains("not a JSON object", answers[2].Stderr, StringComparison.Ordinal);
             Assert.Contains("--run is not served", answers[3].Stderr, StringComparison.Ordinal);   // every spelling of the option
             Assert.Contains("cannot enter", answers[4].Stderr, StringComparison.Ordinal);
-            Assert.Equal(0, answers[5].Exit);
-            Assert.Null(answers[5].Refused);
+            Assert.Contains("an argument of the request is null", answers[5].Stderr, StringComparison.Ordinal);
+            // Beside --help and --version the other words are not judged, and the request after such a one is served.
+            Assert.All(answers.Skip(6), x => { Assert.Equal(0, x.Exit); Assert.Null(x.Refused); });
+            Assert.Equal(answers[9].Stdout, answers[7].Stdout);
         }
         finally { ScratchDirectory.Remove(dir); }
     }

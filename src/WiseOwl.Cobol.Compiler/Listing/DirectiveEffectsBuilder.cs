@@ -99,10 +99,8 @@ internal static class DirectiveEffectsBuilder
         var marked = new HashSet<int>();
         foreach (var replaced in trace.ReplacedLines)
         {
-            int line = replaced.ResultantLine > 0
-                ? index.Of(replaced.ResultantLine, replaced.Origin)
-                    ?? throw Unplaced($"REPLACE match on {replaced.Origin.File}:{replaced.Origin.Line} (resultant line {replaced.ResultantLine})")
-                : At(index, replaced.Inclusion, replaced.Origin.Line, "COPY REPLACING match");
+            int line = index.Within(replaced.Inclusion, replaced.Origin)
+                ?? throw Unplaced($"match of a replacing action on {replaced.Origin.File}:{replaced.Origin.Line}");
             if (drafts[line - 1].Replacement == ListingReplacement.None) marked.Add(line);
         }
         var compiled = marked.ToDictionary(line => line, _ => new List<string>());

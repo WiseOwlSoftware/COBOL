@@ -69,20 +69,20 @@ public sealed class HoldingsKeyOrderTests
     }
 
     private static string Write(FileRegistry reg, string image, string name = "F") =>
-        reg.WriteShared(name, image, -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
+        reg.WriteShared(name, TransferRecord.Undivided(image), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
 
     private static string Rewrite(FileRegistry reg, string image, string name = "F") =>
-        reg.RewriteShared(name, image, -1, FileRecordLock.None, FileRetryKind.None, 0);
+        reg.RewriteShared(name, TransferRecord.Undivided(image), -1, FileRecordLock.None, FileRetryKind.None, 0);
 
     private static string Delete(FileRegistry reg, string key, string name = "F") =>
-        reg.DeleteShared(name, key + "    ", FileRetryKind.None, 0);
+        reg.DeleteShared(name, TransferRecord.Undivided(key + "    "), FileRetryKind.None, 0);
 
     private static string Read(FileRegistry reg, string key, out string image, bool ignoringLock = false,
         FileRecordLock phrase = FileRecordLock.None, string name = "F") =>
-        reg.ReadKeyedShared(name, keyIndex: -1, key + "    ", phrase, ignoringLock, FileRetryKind.None, 0, out image);
+        reg.ReadKeyedShared(name, keyIndex: -1, TransferRecord.Undivided(key + "    "), phrase, ignoringLock, FileRetryKind.None, 0, out image);
 
     private static string ReadByAlternate(FileRegistry reg, string value, out string image) =>
-        reg.ReadKeyedShared("F", keyIndex: 0, "    " + value, FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0,
+        reg.ReadKeyedShared("F", keyIndex: 0, TransferRecord.Undivided("    " + value), FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0,
             out image);
 
     /// <summary>Two records, committed: "abcd" (lower case) with the unique alternate value "wxyz", "EFGH" with "ijkl".</summary>

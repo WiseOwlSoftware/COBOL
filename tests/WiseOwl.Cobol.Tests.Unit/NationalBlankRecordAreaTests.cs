@@ -33,7 +33,7 @@ public sealed class NationalBlankRecordAreaTests
         if (national) reg.Registration.RegisterNationalArea("X");
         reg.OpenStatic("X", FileOpenMode.Output);
         reg.SetRelativeKey("X", 1);
-        Assert.Equal("00", reg.WriteShared("X", "ABCDEFGH", -1, FileRecordLock.None, FileRetryKind.None, 0, null));
+        Assert.Equal("00", reg.WriteShared("X", TransferRecord.Undivided("ABCDEFGH"), -1, FileRecordLock.None, FileRetryKind.None, 0, null));
         reg.Close("X");
         reg.OpenStatic("X", FileOpenMode.IO);
         return (reg, host);
@@ -62,7 +62,7 @@ public sealed class NationalBlankRecordAreaTests
         try
         {
             reg.SetRelativeKey("X", 2);
-            Assert.Equal("23", reg.ReadKeyedShared("X", -1, "", FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string image));
+            Assert.Equal("23", reg.ReadKeyedShared("X", -1, TransferRecord.Undivided(""), FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out string image));
             Assert.Equal(expected, image);
         }
         finally { reg.Close("X"); FileHarness.TryDelete(host); }

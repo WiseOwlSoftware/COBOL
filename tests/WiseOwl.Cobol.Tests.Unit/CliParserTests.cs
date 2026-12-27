@@ -164,7 +164,7 @@ public sealed class CliParserTests
             string src = Path.Combine(dir, "OK.cob");
             File.WriteAllText(src, "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PB4126OK.\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
             Assert.Equal($"{src}\t2023\tPASS", Program.CheckBatchVerdict($"{src}\t2023"));
-            Assert.Equal($"{src}\t{std}\tFAIL", Program.CheckBatchVerdict($"{src}\t{std}\t\t0"));
+            Assert.Equal($"{src}\t{std}\tFAIL\t\t0", Program.CheckBatchVerdict($"{src}\t{std}\t\t0"));
         }
         finally { ScratchDirectory.Remove(dir); }
     }

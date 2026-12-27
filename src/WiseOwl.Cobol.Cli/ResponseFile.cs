@@ -22,13 +22,14 @@ internal static class ResponseFile
     }
 
     /// <summary>Parse <paramref name="args"/>, with the words of each response file in the file's place, read through <paramref name="inputs"/>. A file that cannot be read is
-    /// the one error.</summary>
+    /// the one error, and so is a word with a NUL character, which no command line of an operating system can hold and no name, path or value has.</summary>
     internal static ParseResult Parse(Command command, IReadOnlyList<string> args, CompilationInputs inputs)
     {
         var words = new List<string>();
         // The parser would read a file for a word that is meant as it is written, so it reads none; it reports the one that failed, beside a source, whose absence
         // would be an error too.
-        return Expand([.. args.Select(a => new Word(a, Quoted: false))], [], words, inputs) is not { } problem
+        return (Expand([.. args.Select(a => new Word(a, Quoted: false))], [], words, inputs)
+                ?? (words.Find(w => w.Contains('\0')) is { } broken ? $"The word '{UnreadableInputException.Shown(broken)}' holds a NUL character." : null)) is not { } problem
             ? command.Parse(words, new ParserConfiguration { ResponseFileTokenReplacer = null })
             : command.Parse(["@problem", "source"], new ParserConfiguration
             {
@@ -50,15 +51,15 @@ internal static class ResponseFile
                 words.Add(word.Text);
                 continue;
             }
-            string path = Path.GetFullPath(file);
+            string path = CompilationInputs.FullPathOf(file) ?? file;
             if (within.Contains(path)) return $"The response file '{file}' names itself.";
             try
             {
                 if (Expand(Words(inputs.ReadCommandWords(path)), [.. within, path], words, inputs) is { } problem) return problem;
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            catch (UnreadableInputException e)
             {
-                return $"The response file '{file}' cannot be read: {e.Message}";
+                return $"The response file '{UnreadableInputException.Shown(file)}' cannot be read: {e.Reason}";
             }
         }
         return null;

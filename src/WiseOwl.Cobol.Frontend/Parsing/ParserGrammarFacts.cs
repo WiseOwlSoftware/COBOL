@@ -121,6 +121,9 @@ internal static class ParserGrammarFacts
     /// question <c>keywordContinuesHere</c> asks is about them alone.</summary>
     internal static bool IsKeywordNameToken(int tokenType) => KeywordNameTokens.Value.Contains(tokenType);
 
+    /// <summary>The tokens <c>cobolWord</c> offers as names: IDENTIFIER and the keywords of <see cref="IsKeywordNameToken"/>.</summary>
+    internal static bool IsNameToken(int tokenType) => tokenType == CobolLexer.IDENTIFIER || IsKeywordNameToken(tokenType);
+
     /// <summary>The tokens that can begin a procedure-name: FIRST(<c>procedureName</c>), an integer, a user-defined word
     /// or a reservation-gated one, the tokens a paragraph or section header opens with and an operand position takes.
     /// <c>MissingPeriodStream</c> asks it of a token that begins its line in area A.</summary>
@@ -668,6 +671,18 @@ internal static class ParserGrammarFacts
         foreach (var t in Closure(Atn.ruleToStartState[rule], ClosureEdges.Calls,
                      called => called is not (CobolParserCore.RULE_cobolWord or CobolParserCore.RULE_reservedGatedWord)).SelectMany(TokenEdges))
             set.AddAll(t.Label);
+        set.SetReadonly(true);
+        return set;
+    }
+
+    /// <summary>FIRST(<paramref name="rule"/>) as a general format prints it: the words and symbols it may begin with, whatever predicate guards
+    /// them, without what an error production begins with (<see cref="Cst.ClosedFormats.IsErrorProduction"/>) and without the places of a name.</summary>
+    internal static IntervalSet PrintedFirst(int rule)
+    {
+        var set = new IntervalSet();
+        foreach (var t in Closure(Atn.ruleToStartState[rule], ClosureEdges.Calls | ClosureEdges.Predicates,
+                     static called => !Cst.ClosedFormats.IsErrorProduction(called)).SelectMany(TokenEdges))
+            if (!t.Label.Contains(CobolLexer.IDENTIFIER)) set.AddAll(t.Label);
         set.SetReadonly(true);
         return set;
     }

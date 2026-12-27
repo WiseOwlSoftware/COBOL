@@ -35,7 +35,7 @@ public sealed class CrossRunUnitSequentialLockDriftTests
         reg.ReadShared(name, previous: false, phrase, advancingOnLock: false, ignoringLock, FileRetryKind.None, 0, out image);
 
     private static string Write(FileRegistry reg, string name, string image, FileRecordLock phrase = FileRecordLock.None) =>
-        reg.WriteShared(name, image, -1, phrase, FileRetryKind.None, 0, page: null);
+        reg.WriteShared(name, TransferRecord.Undivided(image), -1, phrase, FileRetryKind.None, 0, page: null);
 
     private static void Seed(string host, Framing framing, params string[] records)
     {
@@ -98,14 +98,14 @@ public sealed class CrossRunUnitSequentialLockDriftTests
             // §2023:9.1.16 / §2023:9.1.13.8 GR1 — record 1 is not accessible to B, in another run unit.
             Assert.Equal("51", Read(b, "B", FileRecordLock.WithLock, out _));
             // §2014:9.1.15 p4 — the connector that holds the lock re-accesses the record; WITH LOCK, it holds it afterwards too.
-            Assert.Equal("00", a.RewriteShared("A", "AAAA", -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
+            Assert.Equal("00", a.RewriteShared("A", TransferRecord.Undivided("AAAA"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
             Assert.Equal("51", Read(b, "B", FileRecordLock.WithLock, out _));
             // §2023:14.9.30.4 GR12 — IGNORING LOCK makes it available "even if it is locked".
             Assert.Equal("00", Read(b, "B", FileRecordLock.None, out string ignored, ignoringLock: true));
             Assert.Equal("AAAA", ignored);
             // Record 2 nobody holds: B rewrites it, and A's next READ delivers the record the file holds now.
             Assert.Equal("00", Read(b, "B", FileRecordLock.WithLock, out _));
-            Assert.Equal("00", b.RewriteShared("B", "YYYY", -1, FileRecordLock.None, FileRetryKind.None, 0));
+            Assert.Equal("00", b.RewriteShared("B", TransferRecord.Undivided("YYYY"), -1, FileRecordLock.None, FileRetryKind.None, 0));
             Assert.Equal("00", Read(a, "A", FileRecordLock.None, out string second));
             Assert.Equal("YYYY", second);
 
