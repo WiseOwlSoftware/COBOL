@@ -146,6 +146,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-BINARY-MOVE-TRUNCATION** (determination): a value that a BINARY-CHAR, BINARY-SHORT, BINARY-LONG, BINARY-DOUBLE or COMP-5 item cannot hold, moved to it
 - **DOC-A.1-82** (Annex A.1, implementor-defined): Floating-point numeric literals — the maximum and minimum permitted value of the exponent
 
 These rules of the entry are documented as not supported (the traceability inventory records why):

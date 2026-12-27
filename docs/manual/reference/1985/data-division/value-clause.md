@@ -126,10 +126,12 @@ printed. With GROUP INDICATE it prints the value only under the conditions that 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
+- **D-CONDITION-NAME-VALUE-SIZE** (determination): a condition-name whose VALUE literal is longer than its conditional variable (01 A PIC X. 88 C VALUE "ab".)
 - **DRV-1985-GR-XIII.3.14.4-2** (signed derivation): unpopulatable-antecedent
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-BINARY-MOVE-TRUNCATION** (determination): a value that a BINARY-CHAR, BINARY-SHORT, BINARY-LONG, BINARY-DOUBLE or COMP-5 item cannot hold, moved to it
 - **D-IMPLIED-PICTURE** (determination): the PICTURE implied when a report group entry's VALUE clause has several literals ([§2023:13.15.3 SR14](../../../../standard/2023/clause-13-15/#13-15-3-sr14); [§2002:13.13.2 SR14](../../../../standard/2002/clause-13-13/#13-13-2-sr14); [§2014:13.15.2 SR14](../../../../standard/2014/clause-13-15/#13-15-2-sr14))
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
 - **D-RANGE-KNOWN** (determination): when "the runtime collating sequence is known" for a level-88 THROUGH range
