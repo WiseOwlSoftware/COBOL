@@ -1,5 +1,5 @@
 - **D-DL1 — §2023:14.9.20.4 GR7's length-zeroing is the GR6c arm's rule, not a post-pass over all three
-  sending-operand arms** (rows `GR-14.9.20.4-7` and `SR-14.9.20.3-8`).
+  sending-operand arms**.
   GR7 is printed without a condition — *"When a dynamic-length elementary item is initialized, its length is
   set to zero"* — and read that way it erases the sending operand GR6a and GR6b have just designated, so
   `INITIALIZE D ALL TO VALUE` would not restore D's VALUE and `INITIALIZE D REPLACING ALPHANUMERIC DATA BY
@@ -17,8 +17,8 @@
   **(iv)** GR7 is NECESSARY only on the GR6c arm — §2023:8.3.3.6.4 GR3b gives a bare figurative constant a length of
   one character, so GR6c's *"Figurative constant alphanumeric SPACES"* would otherwise leave the item at
   length 1 instead of §2023:13.18.19.4 GR1's minimum of zero. **Rejected reading:** §2023:14.9.20.4 GR7 as an unconditional
-  post-pass, which is what WiseOwl COBOL did before this determination. Written once, in
+  post-pass. <!-- maintainers: Written once, in
   `InitializeBinder.ElementaryAction`; witnessed at both poles by
   `conformance:cases/14.9.20-INITIALIZE/initialize_dynamic_length` (the GR6c arm → `LEN=00`) and
   `conformance:cases/14.9.20-INITIALIZE/pb418_initialize_dynamic_length_senders` (the GR6a/GR6b arms, the figurative-VALUE
-  one-character case, and the GR5c ordering against `THEN TO DEFAULT`).
+  one-character case, and the GR5c ordering against `THEN TO DEFAULT`). -->

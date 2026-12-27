@@ -1,6 +1,5 @@
 - **D-FIXED-REWRITE-SIZE — a sequential REWRITE through a record description shorter than the file's fixed record size is
-  unsuccessful, status '44', at every edition** (rows `1985-GR-VII.4.5.4-10`, `1985-GR-VII.3.8.4-3`, `GR-14.9.35.4-16`; VCR row
-  7.143). The record is unchanged. A description that is itself as long as the file's record, or a variable-length description in a
+  unsuccessful, status '44', at every edition**. The record is unchanged. A description that is itself as long as the file's record, or a variable-length description in a
   fixed file (its size in the fixed form, §2023:13.18.43.4 GR8b), is rewritten.
   **2002, 2014 and 2023 are explicit.** §2002:14.8.33.3 GR16 (§2014:14.9.33.3 GR16, §2023:14.9.35.4 GR16 the same) makes the REWRITE
   unsuccessful when *"the record referenced by record-name-1 is not equal to the number of bytes in the record being replaced"*, and
@@ -24,6 +23,6 @@
   succeeds: every one is '44'. (2) A file with no RECORD clause and descriptions of 4 and 10 positions is a fixed file of 10 (D-FRA): a record
   written through the shorter description occupies 10, so rewriting it through that same description is '44', and through the longer one '00'.
   **Mechanism:** `WriteEmitter.RewriteLengthArg` sends the description's size, which `SequentialConnector` compares with the record read.
-  Witnesses, from 85: `conformance:cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description` (RECORD CONTAINS) and
+  <!-- maintainers: Witnesses, from 85: `conformance:cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description` (RECORD CONTAINS) and
   `conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1168_rs_rewrite_size_gr16` (also a file with no RECORD
-  clause, D-FRA).
+  clause, D-FRA). -->

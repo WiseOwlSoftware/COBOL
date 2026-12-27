@@ -1,5 +1,5 @@
 - **D-SR8 — what "with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER
-  phrase" reaches (row `SR-14.9.28.3-8`).** §2023:14.9.28.3 SR8: "The UNTIL EXIT phrase shall not be specified
+  phrase" reaches.** §2023:14.9.28.3 SR8: "The UNTIL EXIT phrase shall not be specified
   in a PERFORM statement with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST
   AFTER phrase". (1) **A TEST phrase counts only when WRITTEN.** SR1's assumed TEST BEFORE ("If neither the TEST BEFORE
   nor the TEST AFTER phrase is specified, the TEST BEFORE phrase is assumed") governs the until-phrase UNTIL EXIT itself
@@ -13,10 +13,10 @@
   RETURNS — an out-of-line PERFORM, a SORT/MERGE INPUT or OUTPUT PROCEDURE, an exception-checking PERFORM's handler
   (`ProcedureReach`). A GO TO's destination and a declarative are NOT followed: where control goes after a GO TO leaves a
   range, and whether an I/O failure runs a USE procedure, are run-time facts, and following them statically would refuse
-  statements no execution reaches under the PERFORM. GnuCOBOL 3.2.0 enforces neither half (measured, wave 1021 C), so no
-  vendor behavior informs the reading. Witnesses: `conformance:cases/14.9.28-PERFORM/pb434-until-exit-under-varying`,
+  statements no execution reaches under the PERFORM. GnuCOBOL 3.2.0 enforces neither half (measured), so no
+  vendor behavior informs the reading. <!-- maintainers: Witnesses: `conformance:cases/14.9.28-PERFORM/pb434-until-exit-under-varying`,
   `conformance:cases/14.9.28-PERFORM/pb434-varying-until-exit`, `conformance:cases/14.9.28-PERFORM/pb434_until_exit_unbarred`,
   `conformance-test:PerformUntilExitPlacementTests.UntilExit_WithOrUnderAVaryingOrTestPerform_IsRefusedOnce`,
   `conformance-test:PerformUntilExitPlacementTests.UntilExit_InASortInputProcedureUnderAVaryingPerform_IsRefusedOnce`,
   `conformance-test:PerformUntilExitPlacementTests.UntilExit_NotUnderAVaryingOrTestPerform_IsAccepted` (thirteen refused
-  shapes, each refused exactly once; four admitted).
+  shapes, each refused exactly once; four admitted). -->

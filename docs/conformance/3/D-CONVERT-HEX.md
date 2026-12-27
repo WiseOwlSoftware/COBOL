@@ -6,4 +6,4 @@
   destination-format is NAT", beside RV2 and RV4 for ANUM HEX and NAT HEX; and example b of NOTE 3 writes `CONVERT (X"41" HEX ANUM)`.
   A required `HEX` would leave those rules without a program.
   **Determination:** the diagram lacks the brackets. `ANUM` and `NAT` are destination-formats with and without `HEX`; `BYTE` never has it.
-  Witness: `conformance:cases/15.19.1-CONVERT-function/convert_formats_types_and_digits`.
+  <!-- maintainers: Witness: `conformance:cases/15.19.1-CONVERT-function/convert_formats_types_and_digits`. -->

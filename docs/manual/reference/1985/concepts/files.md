@@ -168,7 +168,7 @@ the general format the [USE](../../compiler-directing/use-statement/) page shows
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **D-85-OPEN-OF-AN-OPEN-FILE** (determination): a second file connector's OPEN of a physical file another connector of the run unit holds open, each edition by its own text (the owner's decision at COBOL-85)
+- **D-85-OPEN-OF-AN-OPEN-FILE** (determination): a second file connector's OPEN of a physical file another connector of the run unit holds open, each edition by its own text
 - **D-FIXED-REWRITE-SIZE** (determination): a sequential REWRITE through a record description shorter than the file's fixed record size is unsuccessful, status '44', at every edition
 - **D-IO-STATUS-04** (determination): I-O status '04' (record-length mismatch, [§2023:14.9.30.4 GR14](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr14) / [§2023:9.1.13.2 GR3](../../../../standard/2023/clause-9/#9-1-13-2-gr3), [§2014:14.9.29.3 GR14](../../../../standard/2014/clause-14-9-29/#14-9-29-3-gr14) / [§2014:9.1.12.1 GR3](../../../../standard/2014/clause-9/#9-1-12-1-gr3))
 - **D-IO-STATUS-07-OPEN-CLOSE** (determination): I-O status '07' restricted to OPEN/CLOSE ([§2023:9.1.13.2 GR6](../../../../standard/2023/clause-9/#9-1-13-2-gr6); E.2 item 16)
@@ -277,7 +277,7 @@ organization's READ rules; it places no rule of its own.
 
 <!-- generated:editions -->
 Of this entry's 78 rule(s), ISO/IEC 1989:2023 keeps 28 as they are, changes 13 and removes 0; 37 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -383,165 +383,5 @@ WRITE, OPEN INPUT     48
 ## Proven by
 
 <!-- generated:proven-by -->
-159 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
-- `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
-- `conformance-suite/cases/14.9.30-READ/pb5117_random_read_dup_status_1985`
-- `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
-- `conformance-suite/cases/14.9.51-WRITE/l1_write_indexed_every_key`
-- `conformance-suite/cases/14.9.51-WRITE/l1c38_write_alt_key_dup_order`
-- `conformance-suite/cases/9.1.13.4-At-end-condition-with-unsuccessful-completion/pb336_optional_absent_read_46_85`
-- `conformance-suite/cases/A.1-Implementor-defined-language-element-list/pb690_file_character_set_85`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_4-4`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_4-5`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_4-L2_1`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_4-L2_2`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_4-L2_4`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_4-L2_5`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_4-L2_6`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_5-1`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_5-3`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/e85-idx-rewrite-creates-duplicate`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/e85-invalid-key-phrase-branches-away`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_bf18_06`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_bf26_06`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_bf29_03`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_f15_03`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_f16_03`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_f16_03-use-85`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_f16_04`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb5210_close_lock_locks_physical_file_85`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb5924-idx-prime-key-unique-unchanged-85`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb5924-io-critical-file-status-continues-85`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb5924-io-critical-use-continues-85`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb5924-io-critical-use-continues-85-use-85`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
-- `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_03-use-85`
-- `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/g85_bf18_07-use-85`
-- `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/pb140_close_status-indexed-use-85`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf30_04-use-85`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_f25_01-use-85`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-statement-not-permitted-in-mode`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/suite85_length_conflict_indexed`
-- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-11-use-85`
-- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-12-use-85`
-- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/e85-not-phrase-branches-away`
-- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb810_read_46_takes_no_at_end-indexed-use-85`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-position-kept-by-update`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-size-not-allowed`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf26_07-use-85`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_f16_07`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_f25_04-use-85`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_f20_08-use-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-GR-IX_4_9_4-1-use-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-SR-IX_4_9_3-3`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-SR-IX_4_9_3-3-control`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-size-not-allowed`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-indexed-use-85`
-- `conformance-suite/cases/IX.4@1985-PROCEDURE-DIVISION-IN-THE-INDEXED-I/1985-SR-IX_4_1-p1`
-- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect_linage_counter_85`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_1-p1`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_4-p1`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_5-3`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_5-4`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_5-5`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_5-L2_1`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_5-L2_2`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_5-L2_3`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_5-L2_4`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_5-p1`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_5-p1-use-85`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_5-p3-use-85`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_7-p1`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_7-p1-control`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/e85-status-46-after-status-46`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/e85-status-46-io-mode-47-48-not-open`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/e85-status-before-the-not-at-end-statement`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/g85_bf18_01`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/g85_f15_01`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/g85_f16_01`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/linage-counter-receives-add-85`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/open-input-does-not-create-an-optional-file-85`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5197_record_contains_range_documents_1985`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5882_io_status_1985_values`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5924-seq-critical-after-use-85`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5924-seq-critical-status-continues-85`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5924-seq-update-in-place-85`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5924-seq-update-in-place-use-85`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb7031_linage_counter_size_85`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/suite85_length_conflict_sequential`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-counter-as-report-source`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-counter-as-report-source-control`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7007_linage_violation_then_advancing_page_85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_03-use-85`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb5210_close_lock_exception_paths_85`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/suite85_optional_phrases_on_mass_storage`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-GR-VII_4_3_4-26-use-85`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-GR-VII_4_3_4-4-use-47-85`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-GR-VII_4_3_4-4-use-48-85`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-GR-VII_4_3_4-4-use-49-85`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/e85-open-absent-file-i-o-extend`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/e85-seq-open-of-open-file`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_f19_01`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5845_linage_open_refused_85`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/w85_l1_open_optional_input_absent`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/w85_pb7024_close_any_category`
-- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/1985-GR-VII_4_4_4-12-use-85`
-- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb336_optional_absent_read_46-use-85`
-- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb810_read_46_takes_no_at_end-use-85`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-after-at-end`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-size-not-allowed`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_bf26_01-use-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03-io-use-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-use-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-min-use-85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1-use-85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p3`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_4-4`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_4-5`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_4-6`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_4-L2_3`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_4-L2_4`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_4-L2_5`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_4-L2_6`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_5-3`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/e85-critical-status-runs-use`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/e85-rel-read-next-after-invalid-key`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_bf18_04`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_bf26_02`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_bf29_01`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_f15_02`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_f16_02`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb5924-rel-critical-after-use-85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb5924-rel-critical-status-continues-85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb6888-rel-critical-use-85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb6888-rel-exception-not-invalid-key-85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/suite85_length_conflict_relative`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_02-use-85`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_05`
-- `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_05-use-85`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-after-a-read-at-end-85`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-after-a-rewrite-or-a-start-85`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf30_03-use-85`
-- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/e85-rel-statement-not-permitted-in-mode`
-- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-after-rewrite`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-size-not-allowed`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03-use-85`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_bf26_04-use-85`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_f20_06`
-- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-7`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-9`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-SR-VIII_4_9_3-3`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/pb6888-rel-write-size-large-85`
-- `conformance-suite/cases/XI.1.2@1985-LANGUAGE-CONCEPTS/1985-GR-XI_1_2_1-p1`
-- `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort_using_ends_at_a_too_large_record_number_85`
-- `conformance-suite/wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file_85`
+159 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

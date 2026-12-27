@@ -52,7 +52,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- generated:editions -->
 Of this entry's 4 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 0 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -91,11 +91,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.11-ATAN-function/atan-alphanumeric-argument`
-- `conformance-suite/cases/A.2.8@1985-ATAN-FUNCTION/1989-GR-A_2_8_1-p1`
-- `conformance-suite/cases/A.2.8@1985-ATAN-FUNCTION/fn85-atan-of-a-fraction`
-- `conformance-suite/cases/A.2.8@1985-ATAN-FUNCTION/g85_bf38_02`
-- `conformance-suite/cases/A.2.8@1985-ATAN-FUNCTION/g85_f32_05`
+5 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

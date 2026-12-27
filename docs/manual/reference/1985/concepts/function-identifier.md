@@ -72,8 +72,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-FUNCTION-ADDRESS-POSITION** (determination): ADDRESS OF FUNCTION is an identifier, written wherever an operand of class pointer is
 - **D-FUNCTION-NOT-ACTIVATED** (determination): a function or a method in line that a condition in one of its arguments keeps from being activated ends the statement it is written in (COBOL-2002 and later)
 - **D-OPERAND-ORDER** (determination): the operands of an evaluation are evaluated from left to right, each completely, before an operator of it is performed (COBOL-2002, 2014 and 2023)
-- **D-INS1** (Annex A.2, undefined): an INSPECT TALLYING counter in the storage of identifier-1, a pattern or a delimiter ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13), [§2014:14.9.21.3 GR13](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr13), Annex A.2 item 21 d) in both editions)
-- **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
+- **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified
 - **VALIDATE** (documented non-support): facility
 - **DOC-A.1-123** (Annex A.1, implementor-defined): Native arithmetic — techniques used, intermediate data item
 - **DOC-A.1-174** (Annex A.1, implementor-defined): SET statement — the effect of SET on the FUNCTION whose address is being stored in a function-pointer
@@ -90,7 +89,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 4 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -157,113 +156,5 @@ OBO
 ## Proven by
 
 <!-- generated:proven-by -->
-107 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.10-ASIN-function/asin-alphanumeric-argument`
-- `conformance-suite/cases/15.11-ATAN-function/atan-alphanumeric-argument`
-- `conformance-suite/cases/15.20-COS-function/cos-alphanumeric-argument`
-- `conformance-suite/cases/15.44-INTEGER/integer-alphanumeric-argument`
-- `conformance-suite/cases/15.49-INTEGER-PART/integer-part-alphanumeric-argument`
-- `conformance-suite/cases/15.55-LOG-function/log-alphanumeric-argument`
-- `conformance-suite/cases/15.56-LOG10/log10-alphanumeric-argument`
-- `conformance-suite/cases/15.57-LOWER-CASE-function/character_arguments_of_the_character_functions`
-- `conformance-suite/cases/15.57-LOWER-CASE-function/lower-case-numeric-argument`
-- `conformance-suite/cases/15.60-MEAN-function/mean-alphanumeric-argument`
-- `conformance-suite/cases/15.60-MEAN-function/mean-alphanumeric-later-argument`
-- `conformance-suite/cases/15.61-MEDIAN-function/median-alphanumeric-argument`
-- `conformance-suite/cases/15.61-MEDIAN-function/median-alphanumeric-later-argument`
-- `conformance-suite/cases/15.62-MIDRANGE-function/midrange-alphanumeric-argument`
-- `conformance-suite/cases/15.62-MIDRANGE-function/midrange-alphanumeric-later-argument`
-- `conformance-suite/cases/15.70-ORD-function/ord-numeric-argument`
-- `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-argument-1`
-- `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-argument-2`
-- `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-later-argument`
-- `conformance-suite/cases/15.75-RANDOM-function/random-alphanumeric-argument`
-- `conformance-suite/cases/15.76-RANGE-function/range-alphanumeric-argument`
-- `conformance-suite/cases/15.76-RANGE-function/range-alphanumeric-later-argument`
-- `conformance-suite/cases/15.77-REM-function/rem-alphanumeric-argument-1`
-- `conformance-suite/cases/15.77-REM-function/rem-alphanumeric-argument-2`
-- `conformance-suite/cases/15.78-REVERSE-function/reverse-numeric-argument`
-- `conformance-suite/cases/15.78-REVERSE-function/reverse-numeric-literal-argument`
-- `conformance-suite/cases/15.8-ACOS/acos-alphanumeric-argument`
-- `conformance-suite/cases/15.8-ACOS/numeric_arguments_of_the_numeric_functions`
-- `conformance-suite/cases/15.82-SIN/sin-alphanumeric-argument`
-- `conformance-suite/cases/15.84-SQRT-function/sqrt-alphanumeric-argument`
-- `conformance-suite/cases/15.86-STANDARD-DEVIATION-function/standard-deviation-alphanumeric-argument`
-- `conformance-suite/cases/15.86-STANDARD-DEVIATION-function/standard-deviation-alphanumeric-later-argument`
-- `conformance-suite/cases/15.89-TAN/tan-alphanumeric-argument`
-- `conformance-suite/cases/15.9-ANNUITY-function/annuity-alphanumeric-argument`
-- `conformance-suite/cases/15.97-UPPER-CASE-function/upper-case-numeric-argument`
-- `conformance-suite/cases/15.98-VARIANCE-function/variance-alphanumeric-argument`
-- `conformance-suite/cases/15.98-VARIANCE-function/variance-alphanumeric-later-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/pb7805-function-receiving`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-annuity-argument-2-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-always-an-integer-ok`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-classes-ok`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-char-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-date-of-integer-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-day-of-integer-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-of-a-quotient`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-of-an-item-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-function-as-a-receiving-item`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-function-as-a-string-receiver`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-function-as-a-sending-item`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-function-displayed`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-date-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-day-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-max-arguments-of-two-classes`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-max-numeric-argument-first`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-min-arguments-of-two-classes`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-min-numeric-argument-first`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-1-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-2-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-a-sending-item`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-displayed`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-c-numeric-argument-2`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-c-of-a-numeric-item`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-of-a-numeric-item`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-max-arguments-of-two-classes`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-max-numeric-argument-first`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-min-arguments-of-two-classes`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-min-numeric-argument-first`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-random-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-sum-of-an-alphanumeric-item`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-FMT-IV_4_3_8_3_2`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-SR-IV_4_3_8_3_3-1`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-SR-IV_4_3_8_3_3-2`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-SR-IV_4_3_8_3_3-3`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/alphanumeric-function-as-an-arithmetic-operand`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/alphanumeric-function-as-an-arithmetic-operand-control`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/fn85-mod-with-one-argument`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/fn85-upper-case-with-two-arguments`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-argument-that-is-a-condition-85`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-argument-that-is-a-condition-85-control`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-as-a-receiving-operand`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-as-a-receiving-operand-control`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/g85_bf04_03`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/g85_f04_08`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/g85_x02`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/numeric-function-outside-arithmetic-expression`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/numeric-function-outside-arithmetic-expression-control`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/pb5163-empty-argument-list-85`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/pb7028_function_identifier_85`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/pb7999_parenthesized_factor_after_scalar_85`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/reference-modifier-on-a-numeric-function`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/reference-modifier-on-a-numeric-function-control`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/w85_pb7024_function_reference`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb7028_reference_modifier_forms_85`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-a-numeric-function-that-is-moved`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-a-numeric-function-that-is-moved-control`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-max-of-numeric-arguments`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-max-of-numeric-arguments-control`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_8-p3`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-function-operand-d3`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-function-operand-d4`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/1985-FMT-VI_6_20_2-function-operand-m3`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-FMT-VI_6_26_2-function-operand-s3`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-FMT-VII_4_7_2-function-advancing-operand`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-sequential-from-numeric-function-85`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/pb5240_key_function_identifier`
+107 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

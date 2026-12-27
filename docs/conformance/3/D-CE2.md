@@ -5,8 +5,7 @@
   (`DivisionCursor`), and at that point it has not seen the text conditional compilation will omit, what a REPLACE or a
   `COPY … REPLACING` will write, or the synonyms a `>>COBOL-WORDS` directive will give `DIVISION`. No edition of the
   standard has both a comment-entry (removed by COBOL-2002) and a `>>IF` (introduced by COBOL-2002 together with the
-  comment-entry's removal), so the standard is silent on the mixed text. **Determination (CLAUDE.md rule 1: the standard
-  is silent, so GnuCOBOL decides):** the paragraph is decided on the COMPILED text. GnuCOBOL 3.2 preprocesses (COPY,
+  comment-entry's removal), so the standard is silent on the mixed text. **Determination (so GnuCOBOL decides):** the paragraph is decided on the COMPILED text. GnuCOBOL 3.2 preprocesses (COPY,
   REPLACE, `>>IF`) and only then scans the identification division's paragraphs; measured, it accepts the
   `AUTHOR. Pat O'Brien.` that follows a `>>IF` group whose compiled branch is the PROGRAM-ID paragraph, and the `REMARKS.` paragraph that follows `PD.` after `REPLACE ==PD== BY ==PROCEDURE DIVISION==.`. §2023:7.2.4.4 GR1 agrees
   about where replacing looks: the REPLACE statement's "source text" is "the conditionally-processed compilation group"
@@ -32,8 +31,7 @@
   group's word map (§2023:7.3.10.4 GR2: a synonym "may be used in any syntax requiring the use of" the word it stands for;
   GR4: a substituted word is a user word): in an IDENTIFICATION DIVISION the header is written `AUTHOR. .` and the entry
   discarded (D-CE1), elsewhere the lines are converted as the ordinary lines they are, through the same walker and the
-  same reference-format diagnostics. Both directions are pinned:
-  a division word in a branch no condition selects moves nothing (`>>IF NEVER IS DEFINED / IDENTIFICATION DIVISION. /
+  same reference-format diagnostics. A division word in a branch no condition selects moves nothing (`>>IF NEVER IS DEFINED / IDENTIFICATION DIVISION. /
   >>END-IF` in a PROCEDURE DIVISION), a division word in the SELECTED branch is not undone, and `AUTHOR. Pat O'Brien.`
   after a group whose compiled branch is the PROGRAM-ID paragraph is a comment-entry (refused with COBOL0902 from 2002
   as the removed paragraph it is, not with COBOL5563 and COBOL2633 on the apostrophe), while `REMARKS. DISPLAY "HI".`
@@ -65,7 +63,7 @@
   converts the candidate as the ordinary lines they are, so every stage sees them; the free-form 255-position gate (§2023:6.1 SR3a) is asked of EVERY physical line once, by
   the converter, a carried candidate's and an omitted branch's included; the resolver never asks it again. The merged driver's COPY cursor reads the text the
   conditional-compilation stage has already cut, so a COPY's library text starts in the division the cut text says, or
-  NOT KNOWN. Pinned by
+  NOT KNOWN. <!-- maintainers: Pinned by
   `conformance:cases/6.5-Logical-conversion/pb4241_omitted_branch_division_header`,
   `conformance:cases/6.5-Logical-conversion/pb4241_selected_branch_division_header`,
   `conformance:cases/6.5-Logical-conversion/pb4241_when_other_word_is_not_the_default`,
@@ -83,13 +81,13 @@
   **The header word itself, in library text a REPLACING phrase changes:** §1985:XII.2.3 SR10 ("If the word
   COPY appears in a comment-entry … it is considered part of the comment-entry") and §1985:XII.2.4 GR12 judge the text a
   COPY statement PRODUCES, so a library-text line `PLACEHOLDER. COPY ZZZ.` under `COPY … REPLACING ==PLACEHOLDER== BY
-  ==AUTHOR==` is the AUTHOR paragraph with the word COPY in its entry, not a nested COPY statement. The converter of the
+  ==AUTHOR==` is the AUTHOR paragraph with the word COPY in its entry, not a nested COPY statement. --> The converter of the
   library text is therefore handed the spelling the phrase gives a word (`CopyProcessor.ParagraphWordAsReplaced`, the one
   replacing action run on the word alone) and asks `IsCommentEntryParagraph` of THAT spelling, in the certain and the
   not-known division alike; the header is written as the library text spells it (`PLACEHOLDER. .`) and the replacing
   action then writes `AUTHOR. .`. A `REPLACE` statement of the SOURCE text that writes the header word makes no
   comment-entry of a COPY the header precedes, and must not: REPLACE is processed after every COPY (§1985:XII.3.4 GR4), so
   when that COPY is processed its header is not yet a comment-entry paragraph.
-  Pinned by `conformance:cases/XII.2@1985-COPY-STATEMENT/pb5732-copy-replacing-produces-comment-entry` and its twin
+  <!-- maintainers: Pinned by `conformance:cases/XII.2@1985-COPY-STATEMENT/pb5732-copy-replacing-produces-comment-entry` and its twin
   `pb5732-copy-replacing-leaves-nested-copy-refused`.
-  `unit:DivisionCursorTests` and `unit:CommentEntryResolverTests`.
+  `unit:DivisionCursorTests` and `unit:CommentEntryResolverTests`. -->

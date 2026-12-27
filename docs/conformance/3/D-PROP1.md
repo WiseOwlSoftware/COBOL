@@ -10,11 +10,11 @@
   a position is a SENDING use of the property, which would make §2023:8.4.3.9.3 SR3 demand a get method ("If the object
   property is used as a sending item, a get property method shall exist"); §2023:14.9.43.3 SR10 calls STRING's identifier-3 "the
   receiving operand", and a STRING into a property WITH NO GET was already accepted. This compiler keeps
-  that: the position is a RECEIVING use (SR4 asks for a set method, `conformance:cases/_unassigned/pb2618-string-into-property-no-set`),
-  and when the class has no get method the receiving temporary starts as spaces (an alphanumeric property; zeros for a numeric one) at EVERY execution of the statement, reset before it (measured: STRING "Q" gives "Q     ", the second time too; `conformance:cases/_unassigned/pb2618_no_get_part_store_every_execution`), so
+  that: the position is a RECEIVING use (SR4 asks for a set method) <!-- maintainers: `conformance:cases/_unassigned/pb2618-string-into-property-no-set` -->,
+  and when the class has no get method the receiving temporary starts as spaces (an alphanumeric property; zeros for a numeric one) at EVERY execution of the statement, reset before it (measured: STRING "Q" gives "Q     ", the second time too) <!-- maintainers: `conformance:cases/_unassigned/pb2618_no_get_part_store_every_execution` -->, so
   the positions a partial store does not reach are those, not an error and not a stale value. GnuCOBOL has no object
-  properties, so no vendor behavior informs the reading. Witnesses:
+  properties, so no vendor behavior informs the reading. <!-- maintainers: Witnesses:
   `conformance:cases/_unassigned/pb2618_string_into_property_keeps_unreferenced`,
   `conformance:cases/_unassigned/pb2618-string-into-property-no-set`,
   `conformance:wiseowl/cases/8.4.3.9-Object-property/pb1275_string_into_a_property_with_no_get` (the
-  WITH NO GET case, filled whole).
+  WITH NO GET case, filled whole). -->

@@ -1,5 +1,5 @@
 - **D-ODO1 — how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the
-  VALUE phrase is what qualifies them** (row `GR-13.18.63.4-6`). Two rules answer and
+  VALUE phrase is what qualifies them**. Two rules answer and
   they do not agree. §2023:13.18.63.4 GR6 says *"the initialization of the associated data item behaves as if the
   value of the data item referenced by the DEPENDING phrase … is set to the maximum number of occurrences"*, and
   §2023:13.18.63.4 GR4c makes the execution of an INITIALIZE statement one of the two occasions a VALUE clause takes
@@ -18,8 +18,8 @@
   §2002:14.8.19.3 GR7, §2002:13.16.36.3 GR8, §2002:14.8.3.3 GR7; §2014:14.9.19.3 GR7, §2014:13.18.38.3 GR8, §2014:14.9.3.3 GR7. **Rejected reading:** GR6's maximum-pretence
   overriding GR8 at the INITIALIZE occasion, which would make §2023:14.9.20.4 GR8's second sentence inert for every
   `TO VALUE` statement. The difference is observable only by raising the DEPENDING item afterwards and reading an
-  occurrence the statement was told was outside the table. Witnesses:
+  occurrence the statement was told was outside the table. <!-- maintainers: Witnesses:
   `conformance:cases/13.18.63-VALUE/pb577_odo_value_initial_state` (the initial-state occasion — the maximum, GR6 as written),
   `conformance:cases/13.18.63-VALUE/pb577_odo_value_initialize` lines L1/L2 (the INITIALIZE occasion with the DEPENDING item
   outside — the current value) and L3 (inside — the maximum, plus GR6's last-sentence ordering),
-  and `conformance:cases/14.9.3-ALLOCATE/pb7894_allocate_initialized_occurs_depending` (the ALLOCATE statement — the current value).
+  and `conformance:cases/14.9.3-ALLOCATE/pb7894_allocate_initialized_occurs_depending` (the ALLOCATE statement — the current value). -->

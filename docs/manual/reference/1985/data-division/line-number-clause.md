@@ -86,7 +86,7 @@ characters are written over it on a device that honors the carriage return (**AD
 
 <!-- generated:editions -->
 Of this entry's 15 rule(s), ISO/IEC 1989:2023 keeps 9 as they are, changes 5 and removes 1.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -221,67 +221,5 @@ new page for it and prints it on line 4, below the new page heading ([§1985:XII
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-paged-legal`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-unpaged-legal`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-absolute-after-relative-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-control-footing-region-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-integer-1-beyond-limit-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-integer-1-signed-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-integer-2-beyond-limit-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-integer-2-signed-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-above-upper-limit-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-below-lower-limit-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-under-line-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-lines-not-increasing-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-next-page-in-page-footing-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-next-page-in-page-heading-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-next-page-in-report-heading-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-next-page-not-first-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-page-footing-region-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-page-heading-region-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-relative-line-past-lower-limit-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-report-footing-region-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-report-heading-region-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-unpaged-absolute-flagged`
-- `conformance-suite/cases/13.18.35-LINE/line-unpaged-second-group-absolute`
-- `conformance-suite/cases/13.18.35-LINE/line-unpaged-second-group-absolute-control`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_01`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_02`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_04`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb7034_page_advance_and_fit_test_85`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/1985-FMT-XIII_3_15_2`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/1985-GR-XIII_3_15_4-1`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/1985-SR-XIII_3_15_3-1`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/1985-SR-XIII_3_15_3-3`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/1985-SR-XIII_3_15_3-4`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/1985-SR-XIII_3_15_3-9`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/1985-SR-XIII_3_15_3-9-control`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/absolute-lines-ascending-then-relative-85`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/absolute-lines-with-the-same-integer-85`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/c13r-line-unpaged-integer-1-beyond-999-flagged`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/c13r-line-unpaged-integer-2-beyond-999-flagged`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_bf36_07`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f29_02`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f30_03`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f30_04`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f30_05`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/line-clause-two-levels-below-a-line-clause-85`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/line-clause-two-levels-below-a-line-clause-85-control`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/line_plus_zero_same_line_85`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/pb5252_line_and_next_group_three_digits`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/pb5252_line_plus_1000_refused_at_85`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/pb7034_line_and_next_group_forms_85`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/r85-next-page-twice-in-a-report-group`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/r85-printable-item-without-line`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/r85-printable-item-without-line-control`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/r85-second-printable-item-without-line`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/r85-second-printable-item-without-line-control`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/w85_pb1247_line_placement_unpaged_85`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-SR-XIII_3_8_3-9-control`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-heading-above-the-first-detail`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-in-group-with-no-printable-item-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-over-no-printable-item-control`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/w85_l1c12_generate_detail_and_summary`
+61 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -62,7 +62,7 @@ records this in its section on the MULTIPLE FILE TAPE clause at COBOL-85.
 
 <!-- generated:editions -->
 Of this entry's 3 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 2; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -125,12 +125,5 @@ SECOND FILE
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-VII_2_10_2`
-- `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/1985-FMT-VII_2_11_2`
-- `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/1985-GR-VII_2_11_3-1`
-- `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/obsolete-85-multiple-file-tape`
-- `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/obsolete-85-multiple-file-tape-control`
-- `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/suite02-multiple-file-tape-flagged`
+6 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

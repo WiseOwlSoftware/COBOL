@@ -1,14 +1,44 @@
-# docs/conformance/ — the sources of WiseOwl COBOL's conformance statement
+# WiseOwl COBOL's conformance statement
 
-This directory holds the conformance statement that ISO/IEC 1989:2023 §2023:4.2.16 requires of an implementation, one
-file per entry. The whole statement, `docs/CONFORMANCE.md`, is rendered from these files and is not tracked: run
+The COBOL standards let an implementation choose in many places, and ask it to tell its users what it chose. This is that
+statement for WiseOwl COBOL. It says, for COBOL-85, COBOL-2002, COBOL-2014 and COBOL-2023:
+
+* which optional and processor-dependent parts of the language the compiler supports, and which it does not;
+* what the compiler and the runtime do where the standard leaves the choice to the implementor: how an item is stored, how
+  an intermediate result is rounded, what a file status means, and several hundred others;
+* which extensions to the standard the compiler accepts, and how to have it name each use.
+
+Every WiseOwl COBOL package carries the whole statement as one file, `docs/CONFORMANCE.md`. The compiler's messages and the
+user manual name its sections and its entries, such as "§7, DOC-A.1-56" or "D-SWK".
+
+| You want to know | Read |
+|---|---|
+| Is a part of the language supported? | [Section 1](1/index.md), then sections [2](2/index.md) (processor-dependent elements), [4](4/index.md) and [5](5/index.md) (optional modules) |
+| What does the compiler do where COBOL-2023 leaves the choice? | [Section 7](7/index.md), one row for each item of the standard's own list |
+| The same for COBOL-2002 and COBOL-2014 | Sections [10](10/index.md) and [11](11/index.md), and [12](12/index.md) to [14](14/index.md) |
+| How is a rule read that can be read in two ways? | [Section 3](3/), one entry for each decision |
+| Which extensions are there? | [Section 3.2](3.2/index.md) |
+| What does the compiler claim for COBOL-85? | [Section 9](9/index.md), and sections 3.3 to 3.13 |
+
+A reference such as §2023:14.9.25.4 GR6 names an edition of the standard, a clause of it and a rule of the clause: here
+general rule 6 of the MOVE statement in ISO/IEC 1989:2023.
+
+## For maintainers
+
+One file holds one entry of the statement. The whole statement, `docs/CONFORMANCE.md`, is rendered from these files and is not tracked: run
 
     python scripts/rendered_views.py conformance
 
 to write it (stamped on its first line; a hand edit of the rendered file is refused by `rendered_views.py --check`), or
 `python scripts/spec/conformance_doc.py --check` to render it in memory and name any source out of shape. Edit the files
-here, never the rendered whole. Every NuGet package carries the rendered statement at `docs/CONFORMANCE.md`, rendered
-at pack time by the `CobolPackConformanceStatement` target in `Directory.Build.props`.
+here, never the rendered whole. Every NuGet package carries the customer's reading of the statement at `docs/CONFORMANCE.md`,
+rendered at pack time by the `CobolPackConformanceStatement` target in `Directory.Build.props`.
+
+**Write for the customer.** An entry states what the compiler does and why, in the present tense. What only a maintainer
+needs (the tests that hold the entry, a code site, a note's number) goes in a comment, `<!-- maintainers: ... -->`, or in
+the `Pinned by` cell; the customer's reading (`conformance_source.customer_text`, `conformance_doc.py --customer --out
+<path>`) leaves both out, with the argument and signature cells of section 8. The documentation audits refuse a work note,
+a repository path, a test's name or an account of earlier work in what is left (`scripts/docchecks/customer.py`).
 
 `head.md` is the title and status before section 1. Each section is a directory named by its number, holding `index.md`
 (frontmatter `heading:`, and `columns:` for a table section; its body is the section's opening prose), an optional

@@ -71,7 +71,7 @@ RWCS presents the lines (**DOC-A.1-159**).
 
 <!-- generated:editions -->
 Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 5 as they are, changes 2 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -167,36 +167,5 @@ ORDER RULER
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.14-Report-description/pb1285-report-in-two-clauses`
-- `conformance-suite/cases/13.14-Report-description/pb1285-report-in-two-clauses-ok`
-- `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`
-- `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read-control`
-- `conformance-suite/cases/13.18.46-REPORT/c13d-report-name-in-two-files`
-- `conformance-suite/cases/13.18.46-REPORT/c13d-report-name-in-two-files-control`
-- `conformance-suite/cases/13.18.46-REPORT/c13d-report-name-without-rd`
-- `conformance-suite/cases/13.18.46-REPORT/c13d-report-name-without-rd-control`
-- `conformance-suite/cases/13.18.46-REPORT/pb7867_report_named_twice_in_one_clause`
-- `conformance-suite/cases/13.18.46-REPORT/report-file-without-a-report-description`
-- `conformance-suite/cases/13.18.46-REPORT/report-name-again-in-a-later-place`
-- `conformance-suite/cases/13.18.46-REPORT/report_names_each_in_one_clause`
-- `conformance-suite/cases/13.4.5-File-description/pb1171-sort-merge-report-file`
-- `conformance-suite/cases/13.4.5-File-description/pb1171-sort-merge-report-file-control`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7199_report_fd_varying_85`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-XIII_3_2_4-4`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_report_files_open_close_use_85`
-- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/1985-GR-XIII_3_3_4-2`
-- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/1985-SR-XIII_3_3_3-3`
-- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/g85_bf22_06`
-- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb5638-external-report-file-both`
-- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb5638-external-report-file-one-describer`
-- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb7034_report_clause_and_rd_forms_85`
-- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/report-of-the-preceding-program-85`
-- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/report-of-the-preceding-program-85-control`
-- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-i-o`
-- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input`
-- `conformance-suite/wiseowl/cases/XIII.3.3@1985-REPORT-CLAUSE/pb9879_overwritten_line_of_one_of_two_reports_85`
-- `conformance-suite/wiseowl/cases/XIII.3.3@1985-REPORT-CLAUSE/pb9879_pages_of_two_reports_by_code_85`
-- `conformance-suite/wiseowl/cases/XIII.3.3@1985-REPORT-CLAUSE/pb9879_two_reports_without_code_85`
+30 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

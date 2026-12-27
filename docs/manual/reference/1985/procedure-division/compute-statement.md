@@ -63,8 +63,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-FLOAT-TO-FIXED** (determination): Floating-point value → fixed-point receiver: the conversion manner ([§2023:14.6.8.2 GR1](../../../../standard/2023/clause-14-6/#14-6-8-2-gr1)/GR2/GR4)
 - **D-OPERAND-ORDER** (determination): the operands of an evaluation are evaluated from left to right, each completely, before an operator of it is performed (COBOL-2002, 2014 and 2023)
 - **D-OVL1** (Annex A.2, undefined): operands that overlap: a MOVE (and an arithmetic statement) reads its sender in full, then writes its receiver
-- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
-- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live (row GR-14.9.48.4-18)
+- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins
+- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live
 - **DOC-A.1-123** (Annex A.1, implementor-defined): Native arithmetic — techniques used, intermediate data item
 <!-- /generated:specifics -->
 
@@ -78,7 +78,7 @@ and SIZE ERROR phrases on the [common phrases](../common-phrases/) page.
 
 <!-- generated:editions -->
 Of this entry's 7 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 2 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -124,26 +124,5 @@ EXACT= 6.67 WHOLE= 6
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.6.10-Overlapping-operands/l1c09_overlap_same_entry`
-- `conformance-suite/cases/14.6.10-Overlapping-operands/pb1907_overlap_move`
-- `conformance-suite/cases/14.6.10-Overlapping-operands/pb1910_overlap_in_place_move`
-- `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions`
-- `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
-- `conformance-suite/cases/14.9.8-COMPUTE/compute-later-receiver-alphanumeric`
-- `conformance-suite/cases/14.9.8-COMPUTE/compute-later-receiver-alphanumeric-ok`
-- `conformance-suite/cases/14.9.8-COMPUTE/pb6119-compute-no-expression`
-- `conformance-suite/cases/14.9.8-COMPUTE/s14-compute-receiver-alphanumeric`
-- `conformance-suite/cases/14.9.8-COMPUTE/s14-compute-receiver-alphanumeric-ok`
-- `conformance-suite/cases/14.9.8-COMPUTE/s14-compute-receiver-group`
-- `conformance-suite/cases/14.9.8-COMPUTE/s14-compute-receiver-group-ok`
-- `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x40`
-- `conformance-suite/cases/VI.6.8@1985-COMPUTE-STATEMENT/1985-FMT-VI_6_8_2`
-- `conformance-suite/cases/VI.6.8@1985-COMPUTE-STATEMENT/1985-GR-VI_6_8_4-1`
-- `conformance-suite/cases/VI.6.8@1985-COMPUTE-STATEMENT/1985-GR-VI_6_8_4-3`
-- `conformance-suite/cases/VI.6.8@1985-COMPUTE-STATEMENT/g85_bf02_02`
-- `conformance-suite/cases/VI.6.8@1985-COMPUTE-STATEMENT/pb5158-compute-not-before-on-85`
-- `conformance-suite/cases/VI.6.8@1985-COMPUTE-STATEMENT/pb6868-compute-boolean-operator-size-error-85`
-- `conformance-suite/cases/VI.6.8@1985-COMPUTE-STATEMENT/pb7030_compute_receivers_85`
+20 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

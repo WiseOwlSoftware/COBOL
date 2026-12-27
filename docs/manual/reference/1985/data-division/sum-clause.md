@@ -120,7 +120,7 @@ there, and no condition is raised: the 1985 text has no size error indicator for
 
 <!-- generated:editions -->
 Of this entry's 18 rule(s), ISO/IEC 1989:2023 keeps 8 as they are, changes 10 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -360,71 +360,5 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
 ## Proven by
 
 <!-- generated:proven-by -->
-65 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control`
-- `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control-ok`
-- `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-not-a-control`
-- `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-not-a-control-ok`
-- `conformance-suite/cases/13.18.54-SUM/pb1295-sum-entry-alphabetic`
-- `conformance-suite/cases/13.18.54-SUM/pb1295-sum-entry-alphabetic-ok`
-- `conformance-suite/cases/13.18.54-SUM/pb482-sum-addend-not-numeric`
-- `conformance-suite/cases/13.18.54-SUM/pb482-sum-addend-not-numeric-ok`
-- `conformance-suite/cases/13.18.54-SUM/pb482-sum-upon-not-detail`
-- `conformance-suite/cases/13.18.54-SUM/pb482-sum-upon-not-detail-ok`
-- `conformance-suite/cases/13.18.54-SUM/pb5022_report_sum_crossfoot_same_group`
-- `conformance-suite/cases/13.18.54-SUM/pb5079-reset-higher-control`
-- `conformance-suite/cases/13.18.54-SUM/pb5079-reset-lower-control`
-- `conformance-suite/cases/13.18.54-SUM/sum-reset-control-of-another-report`
-- `conformance-suite/cases/13.18.54-SUM/sum-reset-control-of-another-report-control`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-FMT-XIII_3_19_2`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-GR-XIII_3_19_4-1`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-GR-XIII_3_19_4-2`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-GR-XIII_3_19_4-4`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-GR-XIII_3_19_4-7`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-GR-XIII_3_19_4-9`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-1`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-2`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-3`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-3-control`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-4`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-5`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-5-control`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-addend-report-item-85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-addend-report-item-85-ok`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-counter-of-higher-footing-85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-counter-of-higher-footing-85-ok`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-counter-upon-85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-counter-upon-85-ok`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-upon-detail-of-another-report`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/c13n2-sum-upon-detail-of-another-report-ok`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/g85_bf09_09`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5247_alphanumeric_sum_counter_18_digits`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5253_sum_counter_of_another_report_refused_at_85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5474_upon_detail_of_another_report`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5474_upon_own_report_detail`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5474_upon_shared_detail_name_ambiguous`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5524_upon_ambiguous_detail_other_report_first`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5789_generate_report_name_no_detail_85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5789_generate_report_name_one_detail_85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5894_crossfoot_in_definition_order_85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5895_sum_counter_its_own_addend_85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5910-sum-reset-qualified-85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5910_reset_plain_qualified_control_85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb7034_sum_counters_roll_forward_85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/rw85-subtotal-before-the-detail`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/rw85-sum-counter-sign-and-edited-size`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-clause-in-a-report-footing-85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-clause-in-a-report-footing-85-control`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-counter-addend-named-twice-85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-counter-second-addend-with-upon-85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-counter-second-addend-with-upon-85-control`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-in-a-second-report-of-its-own-addend-85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-upon-second-name-of-another-report-85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-upon-second-name-of-another-report-85-control`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/r85-nonprintable-footing-rolls-forward-and-resets`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/rw85-reset-at-a-control-with-no-footing`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/rw85-suppressed-footing-is-reset`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_clause_forms_85`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_line_sum_forms_85`
+65 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

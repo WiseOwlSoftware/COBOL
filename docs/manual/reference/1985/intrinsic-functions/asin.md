@@ -51,7 +51,7 @@ At `--std 85` an argument value that breaks an argument rule ends the run unit w
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 0 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -90,12 +90,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.10-ASIN-function/asin-alphanumeric-argument`
-- `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/w85_pb1041_trig_log_arc_exact_argument`
-- `conformance-suite/cases/A.2.5@1985-ACOS-FUNCTION/trig_log_arc_and_annuity_to_five_decimals`
-- `conformance-suite/cases/A.2.7@1985-ASIN-FUNCTION/1989-GR-A_2_7_1-p1`
-- `conformance-suite/cases/A.2.7@1985-ASIN-FUNCTION/g85_bf38_01`
-- `conformance-suite/cases/A.2.7@1985-ASIN-FUNCTION/g85_f32_04`
+6 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

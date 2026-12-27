@@ -19,6 +19,7 @@ answered.
 |---|---|
 | install the compiler | [Install](install/) |
 | compile and run a first program, and one that reads a file | [Getting started](getting-started/) |
+| build a small application step by step: a data file, a report and a C# caller | [Tutorial](tutorial/data-file/) |
 | choose the edition of COBOL for a program | [Editions](user-guide/editions/#which-edition-to-choose) |
 | use the `cobol` command, its options and its editions | [User guide](user-guide/command-line/) |
 | look up a command-line option | [Command-line reference](reference/command-line/) |
@@ -26,6 +27,8 @@ answered.
 | change how the compiler or a compiled program runs, without compiling again | [Environment variables](user-guide/environment-variables/) |
 | look up a language element, its rules and what WiseOwl COBOL does with them | [COBOL-85 language reference](reference/1985/) |
 | understand a diagnostic and fix its cause | [Diagnostics reference](reference/diagnostics/) |
+| understand the message of a program that ended abnormally | [Run-time messages](reference/run-time-messages/) |
+| look up an exception condition | [Exception conditions](reference/exception-conditions/) |
 | choose a file organization, or look up an I-O status | [File types](user-guide/file-types/) |
 | understand floating-point items in arithmetic, and get exact results | [Floating-point items](user-guide/floating-point/) |
 | find the statement that went wrong | [Find an error in a program](user-guide/debugging/) |
@@ -33,6 +36,7 @@ answered.
 | know how long an expression may be and how deep statements may nest | [Limits of the compiler](user-guide/limits/) |
 | call a COBOL program from C#, F# or Visual Basic | [.NET interoperability](dotnet-interop/) |
 | call a program or function compiled in another compilation | [Separately compiled units](separately-compiled-units/) |
+| run a program on another machine, under a scheduler or in a container, or upgrade the runtime library | [Deployment](deployment/) |
 | move a program from IBM Enterprise COBOL, Micro Focus or GnuCOBOL | [Migrating](migrating/) |
 | see what changed in a release | [Release notes](release-notes/) |
 

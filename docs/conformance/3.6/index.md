@@ -3,8 +3,7 @@ heading: "### 3.6 The run unit's external file connector rules, and the PADDING 
 ---
 Every edition states that the file control entries of the run unit that describe one external file connector agree, and that some
 of the data items their clauses name are external data items (§1985:VII.2.3.4 GR1, §1985:VII.2.4.3 GR3, §1985:VII.2.7.4 GR6,
-§1985:VIII.2.3.4 GR1, §1985:VIII.2.4.4 GR8, §1985:IX.2.3.4 GR1, §1985:IX.2.5.4 GR5; §2002:12.3.4.3 GR1; §2023:12.4.5.3 GR1). The design
-is D32 of `docs/FILES_DESIGN.md`.
+§1985:VIII.2.3.4 GR1, §1985:VIII.2.4.4 GR8, §1985:IX.2.3.4 GR1, §1985:IX.2.5.4 GR5; §2002:12.3.4.3 GR1; §2023:12.4.5.3 GR1).
 
 | Item | Determination |
 |---|---|

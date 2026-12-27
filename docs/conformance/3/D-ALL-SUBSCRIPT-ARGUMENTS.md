@@ -29,7 +29,7 @@
   list written out (COBOL1504, COBOL1627). Only when the count is a run-time value, that of an OCCURS DEPENDING ON or a dynamic-capacity
   table, is the program accepted: a list of the wrong shape then raises EC-ARGUMENT-FUNCTION, with the result of A.1 item 90, a
   zero-length value, when checking is not enabled.
-  Code: `ArgSchema.WrittenOut`; `IntrinsicArgumentBinder.TryBindAllArgument`, `BindSubstitute` and `BindTrim`; `IntrinsicArguments.RequireArguments`;
+  <!-- maintainers: Code: `ArgSchema.WrittenOut`; `IntrinsicArgumentBinder.TryBindAllArgument`, `BindSubstitute` and `BindTrim`; `IntrinsicArguments.RequireArguments`;
   `TextFunctions.SubstituteFlat` and `TrimEnumerated`. Witnesses: `conformance:cases/15.3-Arguments/pb7935_all_subscript_argument_1`,
   `conformance:cases/15.3-Arguments/pb7934_all_subscript_run_time_count`,
   `conformance:cases/15.3-Arguments/pb7934_present_value_run_time_count`,
@@ -40,4 +40,4 @@
   `conformance:wiseowl/cases/15.3-Arguments/pb9201-substitute-table-of-an-odd-list`,
   `conformance:wiseowl/cases/15.3-Arguments/pb9201-substitute-keyword-after-an-odd-table`,
   `conformance:wiseowl/cases/15.3-Arguments/pb9201-substitute-national-table-of-an-odd-list` and
-  `conformance:wiseowl/cases/15.3-Arguments/pb9201-trim-table-argument-2-of-two-characters`.
+  `conformance:wiseowl/cases/15.3-Arguments/pb9201-trim-table-argument-2-of-two-characters`. -->

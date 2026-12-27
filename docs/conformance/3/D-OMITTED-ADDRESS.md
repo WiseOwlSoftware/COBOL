@@ -10,7 +10,7 @@
   §2002:8.4.2.2.3 GR7, §2002:14.8.22.3 GR10, all three with EC-PROGRAM-ARG-OMITTED; §2002:8.4.2.11.3 GR1) and COBOL-2014
   (§2014:14.9.4.3 GR12, §2014:8.4.2.2.3 GR8, §2014:14.9.22.3 GR10; §2014:8.4.2.11.3 GR1) have the same words, and the determination is
   the same. Rejected: to pass NULL without a raise, which hides in the activated element that no address was available.
-  Code site: `PtrEmitter.AddressOf` through `PlaceTree.OmittedChecked`; pinned by
+  <!-- maintainers: Code site: `PtrEmitter.AddressOf` through `PlaceTree.OmittedChecked`; pinned by
   `conformance:wiseowl/cases/14.9.4-CALL/pb8182_address_of_omitted_as_argument`, beside
-  `conformance:cases/14.9.4-CALL/pb8182_address_of_omitted_parameter` for the statements the text decides. D-OMITTED-INTRINSIC decides the
+  `conformance:cases/14.9.4-CALL/pb8182_address_of_omitted_parameter` for the statements the text decides. --> D-OMITTED-INTRINSIC decides the
   neighboring case, an omitted parameter given to an intrinsic function.

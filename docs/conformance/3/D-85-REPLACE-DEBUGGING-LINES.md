@@ -10,12 +10,11 @@
   (`§1985:XII.2.4 GR11`) beside "only those text words that are specified on debugging lines where the debugging line is
   within pseudo-text-2 appear on debugging lines in the resultant program" (`§1985:XII.2.4 GR9`), which reading P would
   contradict. REPLACE has no sentence of its own on a debugging line of pseudo-text-2: "Debugging lines are permitted in
-  pseudo-text" (`§1985:XII.3.4 GR8`) only permits one. No 1985 sentence chooses between P and Q for REPLACE. Decided by the
-  precedence of CLAUDE.md rule 1 (the text leaves the choice, GnuCOBOL decides): GnuCOBOL 3.2.0, measured
+  pseudo-text" (`§1985:XII.3.4 GR8`) only permits one. No 1985 sentence chooses between P and Q for REPLACE. Decided by the order of precedence (the text leaves the choice, GnuCOBOL decides): GnuCOBOL 3.2.0, measured
   (`-std=cobol85 -fixed`), prints `END` alone for `rep_dbg_ctl.cob` and `DIRECT-DLINE`, `VIA-REPLACE`,
   `END` with `-fdebugging-line`, so it keeps the line a debugging line: reading Q, the reading COPY's GR9 states for COPY.
   What GR11 still decides is unchanged: a replacement whose replaced text begins on a debugging line puts every line it
-  introduces on a debugging line, and a literal that would continue onto a debugging line is an error (COBOL7039). Code:
+  introduces on a debugging line, and a literal that would continue onto a debugging line is an error (COBOL7039). <!-- maintainers: Code:
   `ReplacingMatcher.IntroducedText` applies one rule to COPY and REPLACE. Witnesses:
   `conformance:cases/XII.3@1985-REPLACE-STATEMENT/pb5887-replace-pseudo-text-debugging-line` and
-  `conformance:cases/XII.3@1985-REPLACE-STATEMENT/pb5382-replace-debugging-introduced-lines`.
+  `conformance:cases/XII.3@1985-REPLACE-STATEMENT/pb5382-replace-debugging-introduced-lines`. -->

@@ -86,7 +86,7 @@ CHARACTERS unit (the conformance statement, section 3.6).
 
 <!-- generated:editions -->
 Of this entry's 6 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 3 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -146,14 +146,5 @@ SECOND NOTE
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
-- `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/1985-FMT-VII_3_3_2`
-- `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/1985-GR-VII_3_3_3-1`
-- `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/1985-GR-VII_3_3_3-5`
-- `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/g85_f17_03`
-- `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/g85_f18_01`
-- `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/pb5300-external-block-contains-differ`
-- `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/pb7375-block-contains-inverted-85`
+8 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -1722,6 +1722,806 @@
     "WISEOWL_COBOL_USER_LOCALE",
     "XDG_RUNTIME_DIR"
   ],
+  "exceptionConditions": [
+    {
+      "name": "EC-ARGUMENT-FUNCTION",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-ARGUMENT-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-BOUND-FUNC-RET-VALUE",
+      "fatal": false,
+      "introducedIn": 2023,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-BOUND-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-BOUND-ODO",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-BOUND-OVERFLOW",
+      "fatal": false,
+      "introducedIn": 2014,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-BOUND-PTR",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-BOUND-REF-MOD",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-BOUND-SET",
+      "fatal": false,
+      "introducedIn": 2014,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-BOUND-SUBSCRIPT",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-BOUND-TABLE-LIMIT",
+      "fatal": true,
+      "introducedIn": 2014,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-CONTINUE-IMP",
+      "fatal": true,
+      "introducedIn": 2023,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-CONTINUE-LESS-THAN-ZERO",
+      "fatal": false,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-DATA-CONVERSION",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-DATA-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-DATA-INCOMPATIBLE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-DATA-NOT-FINITE",
+      "fatal": true,
+      "introducedIn": 2014,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-DATA-OVERFLOW",
+      "fatal": true,
+      "introducedIn": 2014,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-DATA-PTR-NULL",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-EXTERNAL-DATA-MISMATCH",
+      "fatal": true,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-EXTERNAL-FILE-MISMATCH",
+      "fatal": true,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-EXTERNAL-FORMAT-CONFLICT",
+      "fatal": true,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-EXTERNAL-IMP",
+      "fatal": true,
+      "introducedIn": 2023,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-FLOW-APPLY-COMMIT",
+      "fatal": true,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-FLOW-COMMIT",
+      "fatal": true,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-FLOW-GLOBAL-EXIT",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-FLOW-GLOBAL-GOBACK",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-FLOW-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-FLOW-RELEASE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-FLOW-REPORT",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-FLOW-RETURN",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-FLOW-ROLLBACK",
+      "fatal": true,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-FLOW-SEARCH",
+      "fatal": true,
+      "introducedIn": 2014,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-FLOW-USE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-FUNCTION-ARG-OMITTED",
+      "fatal": true,
+      "introducedIn": 2014,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-FUNCTION-IMP",
+      "fatal": true,
+      "introducedIn": 2023,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-FUNCTION-NOT-FOUND",
+      "fatal": true,
+      "introducedIn": 2014,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-FUNCTION-PTR-INVALID",
+      "fatal": true,
+      "introducedIn": 2014,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-FUNCTION-PTR-NULL",
+      "fatal": true,
+      "introducedIn": 2014,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-I-O-AT-END",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-I-O-EOP",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-I-O-EOP-OVERFLOW",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-I-O-FILE-SHARING",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-I-O-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-I-O-INVALID-KEY",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-I-O-LINAGE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-I-O-LOGIC-ERROR",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-I-O-PERMANENT-ERROR",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-I-O-RECORD-CONTENT",
+      "fatal": true,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-I-O-RECORD-OPERATION",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-I-O-WARNING",
+      "fatal": false,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-LOCALE-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-LOCALE-INCOMPATIBLE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-LOCALE-INVALID",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-LOCALE-INVALID-PTR",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-LOCALE-MISSING",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-LOCALE-SIZE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-MCS-ABNORMAL-TERMINATION",
+      "fatal": false,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-MCS-IMP",
+      "fatal": true,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-MCS-INVALID-TAG",
+      "fatal": false,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-MCS-MESSAGE-LENGTH",
+      "fatal": false,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-MCS-NO-REQUESTER",
+      "fatal": false,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-MCS-NO-SERVER",
+      "fatal": false,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-MCS-NORMAL-TERMINATION",
+      "fatal": false,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-MCS-REQUESTOR-FAILED",
+      "fatal": false,
+      "introducedIn": 2023,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-OO-ARG-OMITTED",
+      "fatal": true,
+      "introducedIn": 2014,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-OO-CONFORMANCE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-OO-EXCEPTION",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "activation"
+    },
+    {
+      "name": "EC-OO-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-OO-METHOD",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-OO-NULL",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-OO-RESOURCE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-OO-UNIVERSAL",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-ORDER-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-ORDER-NOT-SUPPORTED",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-OVERFLOW-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-OVERFLOW-STRING",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-OVERFLOW-UNSTRING",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-PROGRAM-ARG-MISMATCH",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-PROGRAM-ARG-OMITTED",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-PROGRAM-CANCEL-ACTIVE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-PROGRAM-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-PROGRAM-NOT-FOUND",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-PROGRAM-PTR-NULL",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-PROGRAM-RECURSIVE-CALL",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-PROGRAM-RESOURCES",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-RAISING-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-RAISING-NOT-SPECIFIED",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "activation"
+    },
+    {
+      "name": "EC-RANGE-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-RANGE-INDEX",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-RANGE-INSPECT-SIZE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-RANGE-INVALID",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-RANGE-PERFORM-VARYING",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-RANGE-PTR",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-RANGE-SEARCH-INDEX",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-RANGE-SEARCH-NO-MATCH",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-REPORT-ACTIVE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-REPORT-COLUMN-OVERLAP",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-REPORT-FILE-MODE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-REPORT-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-REPORT-INACTIVE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-REPORT-LINE-OVERLAP",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-REPORT-NOT-TERMINATED",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-REPORT-PAGE-LIMIT",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-REPORT-PAGE-WIDTH",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-REPORT-SUM-SIZE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-REPORT-VARYING",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SCREEN-FIELD-OVERLAP",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SCREEN-IMP",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SCREEN-ITEM-TRUNCATED",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SCREEN-LINE-NUMBER",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SCREEN-STARTING-COLUMN",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SIZE-ADDRESS",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SIZE-EXPONENTIATION",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SIZE-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-SIZE-OVERFLOW",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SIZE-TRUNCATION",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SIZE-UNDERFLOW",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SIZE-ZERO-DIVIDE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SORT-MERGE-ACTIVE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SORT-MERGE-FILE-OPEN",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SORT-MERGE-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-SORT-MERGE-RELEASE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SORT-MERGE-RETURN",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-SORT-MERGE-SEQUENCE",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-STORAGE-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-STORAGE-NOT-ALLOC",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-STORAGE-NOT-AVAIL",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-VALIDATE-CONTENT",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-VALIDATE-FORMAT",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-VALIDATE-IMP",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "none"
+    },
+    {
+      "name": "EC-VALIDATE-RELATION",
+      "fatal": false,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    },
+    {
+      "name": "EC-VALIDATE-VARYING",
+      "fatal": true,
+      "introducedIn": 2002,
+      "raisedBy": "statement"
+    }
+  ],
   "cobolSortMembers": [
     {
       "name": "AfterActivationReturn",

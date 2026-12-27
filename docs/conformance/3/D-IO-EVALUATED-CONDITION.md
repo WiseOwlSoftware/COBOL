@@ -27,9 +27,9 @@
   processed where it occurs, and the evaluation then goes on ("upon completion of any exception processing, execution proceeds as if
   the range of values were empty", §2023:14.7.8 GR2): the statement has no outcome while the procedure runs, so its FILE STATUS item still
   holds the earlier value there, and the statement's own status is stored when the procedure completes, or as above when it executes a
-  RESUME. Witnesses: `conformance:cases/9.1.13-I-O-status/pb7912_operand_condition_status`, `pb7912_function_operand_condition_status`, `pb7912_outside_count_condition_status`,
+  RESUME. <!-- maintainers: Witnesses: `conformance:cases/9.1.13-I-O-status/pb7912_operand_condition_status`, `pb7912_function_operand_condition_status`, `pb7912_outside_count_condition_status`,
   `conformance:cases/13.18.34-LINAGE/pb7912_linage_operand_condition`, `pb7912_linage_condition_sort_and_open_series`,
   `conformance:cases/13.18.51-SELECT-WHEN-clause/pb7912_select_when_condition`,
   `conformance:wiseowl/cases/9.1.13.11-Implementor-defined-condition/pb7912_condition_status_values`, `pb7912_outside_count_status_value`,
   `conformance:wiseowl/cases/13.16.22@2002-FORMAT-CLAUSE/format_depending_element_subscript_status_value`,
-  `conformance:cases/14.9.51-WRITE/file_phrase_operand_condition_leaves_status`, `unit:EvaluatedConditionIoStatusTests`.
+  `conformance:cases/14.9.51-WRITE/file_phrase_operand_condition_leaves_status`, `unit:EvaluatedConditionIoStatusTests`. -->

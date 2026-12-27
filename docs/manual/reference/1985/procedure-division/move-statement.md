@@ -126,7 +126,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-SPACE-CLASS** (determination): the class of the figurative constant SPACE outside MOVE at COBOL-85
 - **D-CORR85** (determination): when a CORRESPONDING statement's group-operand subscripts are evaluated
-- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5); owner decision)
+- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5))
 - **D-INIT85** (determination): when INITIALIZE identifies identifier-1's subscripts and reference modifier
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -185,14 +185,14 @@ Where the 1985 rules leave a point open, or where a reader could take them two w
 
 <!-- generated:editions -->
 Of this entry's 11 rule(s), ISO/IEC 1989:2023 keeps 7 as they are, changes 4 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
 - [§1985:VI.6.19.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-19-3-sr3): 1985: "When the CORRESPONDING phrase is used, all identifiers must be group items."; 2023: "Identifier-3 and identifier-4 shall specify group data items and shall not be reference-modified.". Both require group items for MOVE CORRESPONDING. 2023 also forbids reference-modifying the operands, a refusal the 1985 rule text does not state. Now [§2023:14.9.25.3 SR12](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr12).
 - [§1985:VI.6.19.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr1): 1985 GR1: the results are 'the same as if the user had referred to each pair of corresponding identifiers in separate MOVE statements', so each implied MOVE evaluates its own subscripts. [§2023:14.9.25.4 GR11](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr11) keeps that equivalence 'except that if subscripting is specified for identifier-3 or identifier-4, the subscript value used is that resulting from the evaluation of the subscript at the start of the execution of the statement'. A conforming 1985 program can observe it: MOVE CORR A (I OF B) TO B, where B and the table element A each contain an item I, alters the subscript mid-statement; 1985 re-evaluates it for later pairs, 2023 does not. 1985 GR2's once-only rule is format 1's only. [§2023:14.9.25.3 SR13](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr13) states the sending/receiving roles of the corresponding items. Now [§2023:14.9.25.4 GR11](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr11), [§2023:14.9.25.3 SR13](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr13).
 - [§1985:VI.6.19.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr3): Amendment 1 (X3.23a-1989) corrected the category list, 'categories: numeric, alphabetic, numeric edited, alphanumeric edited' gaining 'alphanumeric' (a typographical error); the requirement is as it was. [§1985:VI.6.19.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr3): 'All other figurative constants belong to the category alphanumeric' and 'e. All other elementary moves are legal', so MOVE QUOTE, HIGH-VALUE, LOW-VALUE or ALL literal to a numeric or numeric edited item is legal 1985 ([§1985:VI.6.19.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr4): 'as if the sending operand were described as an unsigned numeric integer'). [§2023:14.9.25.3 SR5](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr5) refuses it: 'the move of an alphanumeric figurative constant (SPACE, QUOTE, HIGH-VALUE, LOW-VALUE, ALL "literal", or ALL symbolic-character) to either a numeric item or a numeric-edited item is prohibited', save ALL digits to an integer item; [§2023:E.2](../../../../standard/2023/annex-e/#e-2) lists the removal. The rest is kept: the elementary move ([§2023:14.9.25.4 GR4](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr4)), literal and figurative-constant categories ([§2023:14.9.25.4 GR7](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr7) with Table 17; ZERO as 'the numeric value', [§2023:8.3.3.6.4 GR4](../../../../standard/2023/clause-8-3/#8-3-3-6-4-gr4)), item categories ([§2023:13.18.40.4 GR3](../../../../standard/2023/clause-13-18-40/#13-18-40-4-gr3)), ZERO not to alphabetic ([§2023:14.9.25.3 SR6](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr6)) and prohibitions a) to c) in Table 16 ([§2023:14.9.25.3 SR10](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr10)). d) is the level 1 limit, and SPACE as 'alphabetic' (Table 17: alphanumeric) allows the same moves. Now [§2023:14.9.25.4 GR4](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr4), [§2023:14.9.25.4 GR7](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr7), [§2023:13.18.40.4 GR3](../../../../standard/2023/clause-13-18-40/#13-18-40-4-gr3), [§2023:8.3.3.6.4 GR4](../../../../standard/2023/clause-8-3/#8-3-3-6-4-gr4), [§2023:14.9.25.3 SR5](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr5), [§2023:14.9.25.3 SR6](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr6), [§2023:14.9.25.3 SR10](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr10).
-- [§1985:VI.6.19.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr4): 1985 GR4: conversion 'takes place during legal elementary moves, along with any editing specified for' the receiver, with no exception for a sender and receiver that are the same item, and [§1985:VI.6.4.5](../../../../standard/1985/section-vi-6/#vi-6-4-5) makes overlap undefined only when the items 'are not defined by the same data description entry'. [§2023:14.9.25.4 GR6b](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6) 1: when the sending and receiving operands reference the same data item, 'If the category of the operand is alphanumeric-edited or national-edited, the result of execution of the statement is undefined'. MOVE X TO X of an alphanumeric-edited X was defined (editing) in 1985 and is undefined in 2023: a result made undefined. The rest (separate sign, 'P', usage conversion, signed/unsigned receivers, alphanumeric sender as an unsigned integer) recurs in GR6 a) and d), the sign of a signed receiver included: 1985 GR4b1's 'the sign of the sending operand' is [§2023:14.9.25.4 GR6d.2.a](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6)'s 'the sign of the numeric value', the sender's (VCR row 7.85); the de-editing provisions in [§2023:14.9.25.4 GR5](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr5) ('De-editing takes place only when the sending operand is a numeric-edited data item'). The 31-position cap cannot alter an 18-digit 1985 receiver. Now [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.9.25.4 GR5](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr5).
+- [§1985:VI.6.19.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr4): 1985 GR4: conversion 'takes place during legal elementary moves, along with any editing specified for' the receiver, with no exception for a sender and receiver that are the same item, and [§1985:VI.6.4.5](../../../../standard/1985/section-vi-6/#vi-6-4-5) makes overlap undefined only when the items 'are not defined by the same data description entry'. [§2023:14.9.25.4 GR6b](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6) 1: when the sending and receiving operands reference the same data item, 'If the category of the operand is alphanumeric-edited or national-edited, the result of execution of the statement is undefined'. MOVE X TO X of an alphanumeric-edited X was defined (editing) in 1985 and is undefined in 2023: a result made undefined. The rest (separate sign, 'P', usage conversion, signed/unsigned receivers, alphanumeric sender as an unsigned integer) recurs in GR6 a) and d), the sign of a signed receiver included: 1985 GR4b1's 'the sign of the sending operand' is [§2023:14.9.25.4 GR6d.2.a](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6)'s 'the sign of the numeric value', the sender's; the de-editing provisions in [§2023:14.9.25.4 GR5](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr5) ('De-editing takes place only when the sending operand is a numeric-edited data item'). The 31-position cap cannot alter an 18-digit 1985 receiver. Now [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.9.25.4 GR5](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr5).
 <!-- /generated:editions -->
 
 ## Examples
@@ -287,65 +287,5 @@ leaves CODE-X and the FILLER alone
 ## Proven by
 
 <!-- generated:proven-by -->
-59 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.32-JUSTIFIED/l1c16_justified_spellings`
-- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/pb510_figurative_keyword_spellings`
-- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-operand`
-- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-operand-control`
-- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-sender`
-- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-index-item-sender`
-- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-index-item-sender-control`
-- `conformance-suite/cases/14.9.25-MOVE/pb421_move_general_formats`
-- `conformance-suite/cases/14.9.25-MOVE/pb6096-move-corr-two-receivers`
-- `conformance-suite/cases/14.9.25-MOVE/pb6113-move-size-error-no-receiver`
-- `conformance-suite/cases/14.9.25-MOVE/pb6113-search-at-end-move-no-receiver`
-- `conformance-suite/cases/14.9.25-MOVE/pb6114-move-corr-then-section-header`
-- `conformance-suite/cases/14.9.25-MOVE/pb8560_literal_negative_zero`
-- `conformance-suite/cases/8.4.3.1-Identifier/pb429_page_counter_receiving`
-- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p74`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/g85_f08_06`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf12_03`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-1`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-3`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-3-control`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-4`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-4-all-literal`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-5`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-SR-VI_6_19_3-3`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/g85_bf05_02`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/g85_f13_04`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/move-space-to-a-later-receiver-85`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/move-space-to-a-later-receiver-85-control`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/move_scaled_edited_and_alphabetic_85`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb5185_move_corresponding_subscript_per_pair`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb5677_figurative_digit_to_noninteger_85`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb5767_move_corresponding_redefined_subscript_per_pair_85`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb5852_move_sign_of_sending_operand`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb6711-move-of-a-switch-mnemonic-name-85`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb7030_move_corresponding_85`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb9161_numeric_edited_content_copied_85`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-alphabetic-to-numeric`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-alphabetic-to-numeric-control`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-alphanumeric-edited-to-numeric-edited`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-alphanumeric-edited-to-numeric-edited-control`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-function-to-several-receivers`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-noninteger-literal-to-alphanumeric`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-noninteger-literal-to-alphanumeric-control`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-noninteger-to-alphanumeric-edited`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-noninteger-to-alphanumeric-edited-control`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-edited-to-alphabetic`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-edited-to-alphabetic-control`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-literal-to-alphabetic`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-literal-to-alphabetic-control`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-to-alphabetic`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-to-alphabetic-control`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-odo-lengths`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-of-an-index-data-item`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-figurative-literal`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-nonnumeric-literal`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-numeric-literal`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-zero-to-alphabetic`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-zero-to-alphabetic-control`
-- `conformance-suite/wiseowl/cases/VI.6.19@1985-MOVE-STATEMENT/float_amounts_come_back_whole_85`
+59 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

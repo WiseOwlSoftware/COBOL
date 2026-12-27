@@ -20,7 +20,7 @@ public sealed class UndetectedExceptionConditionTests
     /// <summary>The conditions raised in the ACTIVATING element, for a name chosen at run time (§2023:14.9.18.4 GR1b, §2023:14.6.13.1.5): the
     /// activating statement carries its own <see cref="EcCheckingProfile"/>, which answers for any catalogued name, so no statement
     /// declares them. The suite sets each to exist (<c>GOBACK … RAISING LAST</c> with no exception, an exception object that crosses an activation).</summary>
-    private static readonly string[] RaisedAtTheActivationBoundary = ["EC-OO-EXCEPTION", "EC-RAISING-NOT-SPECIFIED"];
+    internal static readonly string[] RaisedAtTheActivationBoundary = ["EC-OO-EXCEPTION", "EC-RAISING-NOT-SPECIFIED"];
 
     private static List<string> Listed() =>
         [.. DocFacts.Load("declined-raise-sites.json").GetProperty("sites").EnumerateArray()

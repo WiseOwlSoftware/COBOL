@@ -4,5 +4,5 @@
   **COBOL0314**, at the place of the next one, which says that it and every later syntax error are not shown; a list cut
   short never reads as the whole. The limit counts the parse's syntax errors alone: the violations a token screen finds (a
   separator, a PICTURE character-string, a word) are each reported. GnuCOBOL reports up to 128 errors and announces the cut
-  too (`-fmax-errors`); 20 is enough to work from, because the recovery keeps one fault to one report. Witness:
-  `conformance:SyntaxErrorReportTests`, `unit:ScreenReportingDriftTests`.
+  too (`-fmax-errors`); 20 is enough to work from, because the recovery keeps one fault to one report. <!-- maintainers: Witness:
+  `conformance:SyntaxErrorReportTests`, `unit:ScreenReportingDriftTests`. -->

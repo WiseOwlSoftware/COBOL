@@ -1,6 +1,5 @@
 - **D-DEBUG-USE — how USE FOR DEBUGGING spells its data-item operand**. ISO/IEC 1989:2023 prints no
-  debug format (the facility left in 2002, VCR Table 7 row 7.17), and the 1985 text is not in the repository, so the
-  spelling follows rule 1's precedence to GnuCOBOL. **Determination:** in `[ALL REFERENCES OF] identifier-1` only ALL is
+  debug format (the facility left in 2002), so the spelling follows rule 1's precedence to GnuCOBOL. **Determination:** in `[ALL REFERENCES OF] identifier-1` only ALL is
   a keyword; REFERENCES and OF are optional words, so `ALL W-A`, `ALL OF W-A`, `ALL REFERENCES W-A` and `ALL REFERENCES
   OF W-A` are one operand (GnuCOBOL 3.2 `cobc -std=cobol85 -fsyntax-only` accepts all four; CCVS DB201A writes `ALL
   ID-2` and `ALL AB2 OF A2`). The grammar is `useDebugTarget`'s `ALL REFERENCES? OF? dataReference` arm, and the binder
@@ -16,7 +15,7 @@
   (D-DEBUG-FILE); after ALL it is no identifier-1, and the resolver says it is
   "declared as a cd-name, not as a data item" (COBOL1639), as it does for `MOVE CM-IN TO T`. The
   bare operand reads `word` and `word OF section` as a procedure-name first (8.4.2.2.2), so `ON PARA-W OF SEC-A`
-  debugs the qualified paragraph. Witnesses: `conformance:cases/_unassigned/pb4237_debug_all_identifier` (85),
+  debugs the qualified paragraph. <!-- maintainers: Witnesses: `conformance:cases/_unassigned/pb4237_debug_all_identifier` (85),
   `conformance:cases/_unassigned/pb4237-debug-all-identifier-removed-2002` (COBOL0902 from 2002),
   `conformance:cases/_unassigned/pb4363_debug_qualified_procedure` (85),
   `conformance:cases/_unassigned/pb4363-debug-all-procedure-name` (COBOL5848 at 85),
@@ -27,4 +26,4 @@
   `conformance-test:DebugFacilityTests.AllOperandNamingACdName_At85_IsDeclaredAsACdName`,
   `conformance-test:DebugFacilityTests.AllIdentifier_EverySpelling_At85_IsTheDataItemOperand`,
   `conformance-test:DebugFacilityTests.OperandNamingAnUnsubscriptedTableElement_At85_IsTheElementSubject`,
-  `conformance-test:DebugFacilityTests.ProcedureNameUnderTheWrongQualifier_At85_NamesNoProcedure`.
+  `conformance-test:DebugFacilityTests.ProcedureNameUnderTheWrongQualifier_At85_NamesNoProcedure`. -->

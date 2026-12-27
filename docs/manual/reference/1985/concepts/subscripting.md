@@ -92,7 +92,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-ALL-SUBSCRIPT-ARGUMENTS** (determination): where a table (ALL) may stand in a function's argument list, and a range that gives too few arguments
-- **D-ARGEXPR** (determination): a keyword-less N + 1 in a CALL, INVOKE or inline-invocation argument list is ONE argument (decision R59)
+- **D-ARGEXPR** (determination): a keyword-less N + 1 in a CALL, INVOKE or inline-invocation argument list is ONE argument
 - **D-CLAUSE-SUBSCRIPT** (determination): a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at COBOL-2002, COBOL-2014 and COBOL-2023; a subscript on an operand a statement references is…
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
 - **MCS** (documented non-support): Message Control System (MCS) asynchronous messaging
@@ -113,7 +113,7 @@ it selects that occurrence number of that dimension (D-85-INDEX-IN-ANOTHER-DIMEN
 
 <!-- generated:editions -->
 Of this entry's 12 rule(s), ISO/IEC 1989:2023 keeps 6 as they are, changes 6 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -205,54 +205,5 @@ FLAG 2 OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-48 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs`
-- `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2`
-- `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2-control`
-- `conformance-suite/cases/8.4.2.3-Subscripts/fewer-subscripts-than-occurs-clauses`
-- `conformance-suite/cases/8.4.2.3-Subscripts/fewer-subscripts-than-occurs-clauses-control`
-- `conformance-suite/cases/8.4.2.3-Subscripts/index-name-of-another-table-of-the-record`
-- `conformance-suite/cases/8.4.2.3-Subscripts/index-name-of-another-table-of-the-record-control`
-- `conformance-suite/cases/8.4.2.3-Subscripts/index_name_r7_windows`
-- `conformance-suite/cases/8.4.2.3-Subscripts/pb877-subscript-count-mismatch`
-- `conformance-suite/cases/8.4.2.3-Subscripts/pb877-subscript-count-mismatch-control`
-- `conformance-suite/cases/8.4.2.3-Subscripts/subscript-on-condition-name-of-no-table`
-- `conformance-suite/cases/8.4.2.3-Subscripts/subscript-on-condition-name-of-no-table-control`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-FMT-IV_4_3_8_2_2`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-GR-IV_4_3_8_2_4-1`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-SR-IV_4_3_8_2_3-4`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-SR-IV_4_3_8_2_3-5`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-SR-IV_4_3_8_2_3-5-renames-alias`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-SR-IV_4_3_8_2_3-6`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-SR-IV_4_3_8_2_3-7`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/g85_f04_07`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/index-name-of-another-table-85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/index-name-of-another-table-85-control`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/move-to-an-index-name-85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/move-to-an-index-name-85-control`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564-subscripted-subscript-85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564-subscripted-subscript-plus-integer-85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564_qualified_subscript_data_name_85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5627-linage-occurs-85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb7028_subscript_forms_85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/second-subscript-that-is-alphanumeric-85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/second-subscript-that-is-alphanumeric-85-control`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-all-of-a-condition-name-85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-all-of-a-condition-name-85-control`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-all-outside-a-function-argument`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-all-outside-a-function-argument-control`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-numeric-elementary-85-control`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-that-is-a-group-85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-that-is-alphanumeric-85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-with-a-decimal-place`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-with-a-decimal-place-control`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-a-signed-zero`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-negative`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-negative-control`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/table-element-named-without-a-subscript`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/table-element-named-without-a-subscript-control`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/w85_1985-SR-IV_4_3_8_2_3`
-- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7028_uniqueness_of_reference_85`
-- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7024_debugging_forms_switch_free`
+48 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -75,11 +75,11 @@ document it means (the conformance statement) and, once the manual carries it, l
 
 | Part | Where | State |
 |---|---|---|
-| 1. Getting started and a tutorial | `install.md`, `getting-started.md` | hand-written; the tutorial is to come |
-| 2. Programming guide | `user-guide/`, `dotnet-interop.md`, `separately-compiled-units.md` | hand-written (§4.6) |
+| 1. Getting started and a tutorial | `install.md`, `getting-started.md`, `tutorial/` | hand-written |
+| 2. Programming guide | `user-guide/`, `dotnet-interop.md`, `separately-compiled-units.md`, `deployment.md` | hand-written (§4.6) |
 | 3. Language reference | `reference/1985/` | generated frame, hand-written entries (§4.2) |
 | 4. Diagnostics reference | `reference/diagnostics/` | generated frame, hand-written cause and example (§4.5) |
-| 5. Runtime reference | file status, exception conditions, run-time errors, the `WISEOWL_COBOL_*` variables | to come (§4.4) |
+| 5. Runtime reference | `reference/exception-conditions.md`, `reference/run-time-messages.md`; the I-O status values in `user-guide/file-types.md`; `user-guide/environment-variables.md` | §4.4 |
 | 6. Conformance and editions | the conformance statement, `reference/editions.md`, `reference/command-line.md`, `user-guide/editions.md` | §4.4 |
 | 7. Migrating | `migrating.md` | hand-written (§4.6) |
 
@@ -108,7 +108,7 @@ A page has eight sections:
 | Editions | generated | what ISO/IEC 1989:2023 keeps, changes and removes of the page's rules, from the 1985 traceability inventory's change records |
 | Examples | writer | programs in a `cobol edition=85 format=fixed` fenced block, each followed by the `text title="Output"` block of what it displays |
 | Diagnostics | generated | the codes whose descriptors cite a rule of the page |
-| Proven by | generated | the conformance-suite tests whose header names a rule of the page |
+| Proven by | generated | how many conformance-suite tests name a rule of the page in their header |
 
 The 2002, 2014 and 2023 editions are added as annotations of the same entries (decision 5), each from its own rule
 catalog and transcription. `docs/manual/reference/CONTRIBUTING.md` is the writers' brief.
@@ -152,7 +152,9 @@ it.
 ### §4.4 Conformance, editions and the runtime reference
 
 - *Conformance statement* (§2023:4.2.5, §2023:4.2.6, §2023:4.2.10) is one document, `docs/CONFORMANCE.md`, rendered
-  from `docs/conformance/` and carried by every package. The manual points to it and holds no second copy.
+  from `docs/conformance/` and carried by every package in the customer's reading, which leaves out what the sources say to
+  the maintainers (`docs/rearchitecture/DESIGN-orchestrator-loop.md` §16.8). The manual points to it and holds no second copy.
+  Neither names a work note, a repository path or a test (`scripts/docchecks/customer.py`).
 - *Edition matrix* (§2023:4.2.12, §2023:4.2.13), `reference/editions.md`: per construct, the introducing edition, the
   removing edition, archaic or obsolete status and the diagnostic, written by `scripts/docs/ref_compiler.py` from
   `tests/version-matrix/constructs/`. The elements the catalogue lists and the compiler does not provide are named in the
@@ -160,8 +162,13 @@ it.
 - *Command-line reference*, `reference/command-line.md`: written by the same generator from the `cliOptionReference` fact,
   which `DocumentedFactsDriftTests` holds equal to the options and help texts of `cobol --help`; a hand region per option
   adds what the help text leaves to the manual.
-- *Runtime reference* (to come): the file status values, the exception conditions, the run-time errors and the
-  `WISEOWL_COBOL_*` variables, from the runtime's own tables; and the runtime API from its XML documentation comments.
+- *Runtime reference*, `reference/exception-conditions.md` and `reference/run-time-messages.md`, written by
+  `scripts/docs/ref_runtime.py`. The conditions are the `exceptionConditions` fact, which `DocumentedFactsDriftTests`
+  holds equal to the runtime's `ExceptionCatalog` and to the names the compiler's `StatementRaiseDeclarations` declares;
+  what raises each is Table 13 of §2023:14.6.13.1.6, read from the transcription; a hand region per family says what a
+  program can do. The messages stand at the statements that raise them, so `scripts/docs/runtime_texts.py` reads them from
+  the runtime's source, with the tooling's one C# lexer: a message that changes makes the page stale, and a new report
+  that ends no run unit is refused until the generator's table states what it does to the exit status.
 
 ### §4.5 The diagnostics reference and `cobol --explain`
 
@@ -230,13 +237,15 @@ Each generator writes its chapter from the source it names, so a generated regio
   contents and the transcription's own cross-references), each appendix page as `ref_standard.rendered` writes it;
 - every §-citation anywhere in `docs/manual/` resolves (`cite.resolve`, the citation checker's own judgment);
 - no published page opens a general format with a styled `<pre>`, prints a bare box bar `║` outside code (a level 2
-  box is the `l2` mark), and no published page names a path of the source repository outside an HTML comment (§3; the
-  "Proven by" lists of conformance-suite tests aside) (`reference.published_findings`). Derived prose that names a path
+  box is the `l2` mark), and no published page names a path of the source repository outside an HTML comment (§3)
+  (`reference.published_findings`). Derived prose that names a path
   (a descriptor's title, a change record's reason) is corrected at its source: the descriptor, or the inventory record
   through a `record_verdicts.py` batch;
 - every example a hand-written page prints is in `tests/doc-facts/manual-examples.json` (`doc_audits.py --write-manual`), and the
   Conformance test `ManualExamplesTests` puts the files and programs of a section (`##`) in one directory, compiles each program at its
-  edition, runs it and compares its output, its messages and its exit status with the page. An example that is no whole program is a
+  edition, runs it and compares its output, its messages, its exit status and the files the page shows (`title="Contents of FILE"`) with the
+  page. A section with the comment `<!-- example: after PAGE.md#section -->` continues that section, as each step of the tutorial
+  continues the step before it: the test runs both in one directory. An example that is no whole program is a
   fragment: `ManualFragmentTests` completes each, or names it with the reason it does not run, and fails for one it does not name. It also
   gives every `cobol` command line of the pages to the command's parser;
 - every example a reference page prints is in `tests/doc-facts/reference-examples.json`

@@ -21,5 +21,5 @@
   the nonzero one.
   (2) **A subnormal is a value the binary formats hold**, so only a value the mode rounds to zero is nearer to zero than permitted. A MOVE is
   not an arithmetic statement: its value "is treated as zero" at every edition (§2023:14.9.25.4 GR6d 4 b).
-  Pinned by `pb7711_float_underflow_by_edition`, `pb7711_float_underflow_2002`, `pb7711_standard_float_underflow`,
-  `pb7711_standard_decimal_underflow` and `pb7711_float_formal_underflow`.
+  <!-- maintainers: Pinned by `pb7711_float_underflow_by_edition`, `pb7711_float_underflow_2002`, `pb7711_standard_float_underflow`,
+  `pb7711_standard_decimal_underflow` and `pb7711_float_formal_underflow`. -->

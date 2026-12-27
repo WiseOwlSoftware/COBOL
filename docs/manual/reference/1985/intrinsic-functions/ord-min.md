@@ -57,7 +57,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- generated:editions -->
 Of this entry's 6 rule(s), ISO/IEC 1989:2023 keeps 5 as they are, changes 0 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -98,17 +98,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/A.2.32@1985-ORD-MAX-FUNCTION/w85_pb7024_ord_max_min`
-- `conformance-suite/cases/A.2.33@1985-ORD-MIN-FUNCTION/1989-AR-A_2_33_3-1`
-- `conformance-suite/cases/A.2.33@1985-ORD-MIN-FUNCTION/1989-GR-A_2_33_1-p1`
-- `conformance-suite/cases/A.2.33@1985-ORD-MIN-FUNCTION/g85_bf40_06`
-- `conformance-suite/cases/A.2.33@1985-ORD-MIN-FUNCTION/g85_bf42_02`
-- `conformance-suite/cases/A.2.33@1985-ORD-MIN-FUNCTION/g85_f33_05`
-- `conformance-suite/cases/A.2.33@1985-ORD-MIN-FUNCTION/g85_f37_06`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-classes-ok`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-min-arguments-of-two-classes`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-min-numeric-argument-first`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-types-of-the-functions`
+11 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -61,7 +61,7 @@ ordinal numbering of the alphabets a code-name names.
 
 <!-- generated:editions -->
 Of this entry's 4 rule(s), ISO/IEC 1989:2023 keeps 2 as they are, changes 1 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -120,16 +120,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-10 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.70-ORD-function/ord-numeric-argument`
-- `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/1989-AR-A_2_31_3-1`
-- `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/1989-GR-A_2_31_1-p1`
-- `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/g85_bf03_08`
-- `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/pb5162_ord_numeric_edited_85`
-- `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/pb8170_ord_argument_length_85`
-- `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/pb8172-ord-numeric-item-85`
-- `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/1989-RV-A_2_9_4-1`
-- `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/w85_pb7024_char_native`
-- `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/w85_pb7024_char_ord`
+10 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

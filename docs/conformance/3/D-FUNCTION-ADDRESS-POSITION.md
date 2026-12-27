@@ -6,4 +6,4 @@
   Format 8 of SET writes `TO identifier-13` (§2023:14.9.39.2), so read as no identifier it could be written nowhere, SET included. §2023:D.9.3.1 says that
   function-addresses "can be passed to other source elements". It is therefore a sending operand of SET, a relation condition, EVALUATE, INITIALIZE REPLACING, and
   an argument, also BY REFERENCE (§2023:14.9.4.3 SR4: an address-identifier "is a sending operand"); as a receiving operand it is refused. COBOL 2002 has no such format, and it is
-  refused there as an element of COBOL 2014. Decided with kb/Work PB9452. Code site: the grammar's `addressIdentifier`, `AddressIdentifierBinder.BindFunctionAddress`.
+  refused there as an element of COBOL 2014. <!-- maintainers: Decided with kb/Work PB9452. --> <!-- maintainers: Code site: the grammar's `addressIdentifier`, `AddressIdentifierBinder.BindFunctionAddress`. -->

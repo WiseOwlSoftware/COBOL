@@ -151,18 +151,17 @@ def render(root: pathlib.Path = REPO) -> tuple[str, tuple[str, ...]]:
     table.append("| " + " | ".join(["**All**", "", ""] + [f"**{c}**" for c in tally(rows)]) + " |")
 
     gaps = [r for r in rows if r["state"] == "GAP"]
-    parts = [f"**The claim, computed from the {_n(len(rows))} rules of the 1985 inventory** (`python "
-             f"scripts/spec/inventory_view.py --summary`; a rule's state is its own verdict's, or, for a rule KEPT into ISO/IEC "
-             f"1989:2023, its chain's with a witness of its own at `--std 85`: DESIGN-spec-conformance-review.md section 10.2). "
-             f"Level 2 is the level the standard boxes (§1985:I.1.3); a module with one level is claimed at level 1. OK counts "
-             f"every rule its verdict closes, DOCUMENTED-NON-SUPPORT included, and the last column counts those the claim "
-             f"does not support.",
+    parts = [f"**The claim, rule by rule.** The 1985 standard has {_n(len(rows))} rules. Level 2 is the level the standard "
+             f"boxes (§1985:I.1.3); a module with one level is claimed at level 1. OK counts the rules that are decided: "
+             f"those the compiler follows and those it documents as not supported, which the last column counts. GAP counts "
+             f"the rules still to be decided. A rule is decided by its own verdict, or because ISO/IEC 1989:2023 keeps it as "
+             f"it is and the verdict on that rule holds at `--std 85` too.",
              "\n".join(table)]
     if gaps:
         lines = ["| Rule | Citation | Subject | Module |", "|---|---|---|---|"]
         lines += [f"| `{r['rule-id']}` | {r['citation']} | {r['subject']} | {r['module'] or '—'} |" for r in gaps]
         parts.append(f"**The claim does not hold yet: {_n(len(gaps))} rule(s) are a GAP**, each open until its row is "
-                     f"decided (`python scripts/spec/work.py next` names the work):\n\n" + "\n".join(lines))
+                     f"decided:\n\n" + "\n".join(lines))
     else:
         parts.append(f"**Every rule of every claimed module level is OK: no rule is a GAP.** The {_n(len(out_of_claim))} rules "
                      f"of {EXCEPTIONS_REF} are the claim's stated exceptions, each with its ground.")

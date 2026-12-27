@@ -30,7 +30,7 @@
   for a function would have next to nothing to govern; it would match an alphanumeric group formal parameter of a method, which has no PICTURE clause either. That a slice is both, without a PICTURE clause opposite a group and with one
   opposite an elementary item: one item would have two descriptions, and a slice `X(1:4)` would match a method that a whole item `PIC X(4)` does not.
   GnuCOBOL 3.2 gives no answer: its prototype conformance check reads identifier-1's description and ignores the modifier (measured).
-  Pinned by, for (a), `conformance:cases/8.4.3.3-Reference-modification/pb9146_slice_into_any_length_function`,
+  <!-- maintainers: Pinned by, for (a), `conformance:cases/8.4.3.3-Reference-modification/pb9146_slice_into_any_length_function`,
   `conformance:cases/14.9.4-CALL/pb9146_slice_into_any_length_nested`, `conformance:wiseowl/cases/14.9.4-CALL/pb9213_slice_of_any_length_item` (the slice of an ANY LENGTH item in each format of CALL),
   `conformance:cases/14.9.23-INVOKE/pb9146_slice_into_any_length_method`; for (b)
   `conformance:wiseowl/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb9146_slice_into_fixed_length_formal`,
@@ -49,4 +49,4 @@
   `conformance:cases/_unassigned/pb3128_refmod_any_length_argument`, `conformance:cases/_unassigned/pb3128_refmod_dynamic_length_argument`,
   `conformance:cases/_unassigned/pb480_universal_any_length_omitted`; for (e) `conformance:wiseowl/cases/14.8.3.3-Elementary-items/pb9146_returning_into_slice`,
   `conformance:cases/14.8.3-Returning-items/pb8110_returning_into_slice`, `conformance:cases/14.9.23-INVOKE/pb8110_returning_slice_run_time_check` and the refusals
-  `pb8110-invoke-returning-shorter-slice`, `pb8110-call-nested-returning-shorter-slice`, `pb9146-invoke-returning-into-longer-slice`, `pb9146-nested-returning-slice-of-run-time-length`.
+  `pb8110-invoke-returning-shorter-slice`, `pb8110-call-nested-returning-shorter-slice`, `pb9146-invoke-returning-into-longer-slice`, `pb9146-nested-returning-slice-of-run-time-length`. -->

@@ -3,8 +3,8 @@
   completion of the execution of imperative-statement-3, control is passed to the end of the PERFORM statement or, if WHEN COMMON
   is specified, to imperative-statement-4" and "At the completion of the execution of imperative-statement-3, control is passed
   as indicated in General rule 14.9.29 or, if WHEN COMMON is specified, to imperative-statement-4". Both are on the printed page
-  (PDF page 719), so the duplication is the standard's, not the transcription's; the second sentence's "General rule 14.9.29"
-  names a CLAUSE number (14.9.29 is the RAISE statement) where a general-rule number belongs. **Pinned reading: the second
+  (PDF page 719), so the duplication is the standard's; the second sentence's "General rule 14.9.29"
+  names a CLAUSE number (14.9.29 is the RAISE statement) where a general-rule number belongs. **Reading: the second
   sentence, with its broken cross-reference read as General rule 20, exactly as GR17 and GR19 word the same hand-off.** After
   imperative-statement-3 (and imperative-statement-4 when WHEN COMMON is specified) GR20 decides: a NONFATAL condition resumes
   with the implicit CONTINUE immediately after the statement of imperative-statement-1 that raised it, so the rest of
@@ -19,10 +19,10 @@
   GR17 and GR18 select the same handler machinery. §2023:14.9.28.4's own cross-clause statement, §2023:14.6.13.1.4 GR2, describes only a
   PERFORM "that contains a WHEN phrase that specifies the exception-name" and says the WHEN phrase's statement "completes as
   specified in the rules for the PERFORM statement" - GR20; it is silent on WHEN OTHER, which GR18 supplies, and that silence is
-  the one consideration the other way. This is not implementor latitude (CLAUDE.md rule 1's precedence never starts: the ISO
+  the one consideration the other way. This is not implementor latitude (the order of precedence never starts: the ISO
   text controls, through GR20). Realized in one place: `ControlFlowEmitter.EmitMatcherArms`
   sends the WHEN OTHER arm through the same `__RunF3` return path (`DeclarativeDispatchEmitter.EmitRunF3`) as a named WHEN, so GR17, GR18 and GR19
-  cannot drift. Witnesses: `PerformFormat3BehaviorTests.WhenOther_NonfatalWithoutResume_ContinuesInPlace`,
+  cannot drift. <!-- maintainers: Witnesses: `PerformFormat3BehaviorTests.WhenOther_NonfatalWithoutResume_ContinuesInPlace`,
   `WhenOther_NonfatalWithCommon_RunsCommonThenContinues`, `WhenOther_Fatal_ThenTerminates` and
   `conformance:cases/14.9.28-PERFORM/pb438_f3_when_other_nonfatal_resumes_in_place`; the test that stood for GR18 before wrote
-  RESUME NEXT STATEMENT inside the WHEN OTHER, which prints the same output under either reading.
+  RESUME NEXT STATEMENT inside the WHEN OTHER, which prints the same output under either reading. -->

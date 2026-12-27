@@ -4,6 +4,6 @@
   `§2023:14.6.13.1.1` defines one last exception status for the whole run unit and none for a file, and the returned value rule says "The first two
   characters are the I-O status value in alphanumeric characters", with spaces only for a file connector that was never used.
   **Determination:** the function returns the current I-O status value and the file-name, so 00 after a later successful statement. Without an argument it
-  still describes the last exception status. Code: `CobolFile.ExceptionFile`. Witnesses:
+  still describes the last exception status. <!-- maintainers: Code: `CobolFile.ExceptionFile`. Witnesses:
   `conformance:cases/15.28.4-Returned-value-rules/exception_file_arg` and
-  `conformance:wiseowl/cases/15.28.4-Returned-value-rules/pb9204_exception_file_after_a_successful_statement`.
+  `conformance:wiseowl/cases/15.28.4-Returned-value-rules/pb9204_exception_file_after_a_successful_statement`. -->

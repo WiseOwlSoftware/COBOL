@@ -63,7 +63,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 - **DRV-1989-RV-A.2.11.3-3** (signed derivation): unpopulatable-antecedent
 - **1989-RV-A.2.11.3-1** (a COBOL-85 rule not supported): [§1989:A.2.11.3 RV1](../../../../standard/1985/amendment-1/#a-2-11-3-rv1)
 
-These rules of the entry are documented as not supported (the traceability inventory records why):
+WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§1989:A.2.11.3 RV1](../../../../standard/1985/amendment-1/#a-2-11-3-rv1)
 <!-- /generated:specifics -->
@@ -87,7 +87,7 @@ applies. A value the runtime cannot read stops the run.
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 1 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -153,10 +153,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-4 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/A.2.11@1985-CURRENT-DATE-FUNCTION/1989-GR-A_2_11_1-p1`
-- `conformance-suite/cases/A.2.11@1985-CURRENT-DATE-FUNCTION/1989-RV-A_2_11_3-1`
-- `conformance-suite/cases/A.2.11@1985-CURRENT-DATE-FUNCTION/fn85-current-date-between-two-accepts`
-- `conformance-suite/cases/A.2.11@1985-CURRENT-DATE-FUNCTION/g85_bf05_03`
+4 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

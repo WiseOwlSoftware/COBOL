@@ -83,7 +83,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 10 rule(s), ISO/IEC 1989:2023 keeps 5 as they are, changes 5 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -155,30 +155,5 @@ STARTS 1
 ## Proven by
 
 <!-- generated:proven-by -->
-24 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/11.10-PROGRAM-ID/l1c21-common-outermost-program`
-- `conformance-suite/cases/11.10-PROGRAM-ID/l1c21-common-outermost-program-control`
-- `conformance-suite/cases/11.10-PROGRAM-ID/l1c21_common_program_visibility`
-- `conformance-suite/cases/11.10-PROGRAM-ID/l1c21_initial_program_state`
-- `conformance-suite/cases/11.10-PROGRAM-ID/pb660-duplicate-contained-program-name`
-- `conformance-suite/cases/11.10-PROGRAM-ID/pb660-duplicate-contained-program-name-control`
-- `conformance-suite/cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested`
-- `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/1985-FMT-VI_3_3_2`
-- `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/1985-GR-VI_3_3_4-1`
-- `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/1985-SR-VI_3_3_3-1`
-- `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/1985-SR-VI_3_3_3-1-control`
-- `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/pb7029-program-name-user-defined-word-85`
-- `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/program-id-without-a-program-name-85`
-- `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/program-id-without-a-program-name-85-control`
-- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-same-name-nested-programs-85`
-- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/same-name-twice-in-one-program-85`
-- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-X_1_3_4-p8`
-- `conformance-suite/cases/X.3.1@1985-PROGRAM-ID-PARAGRAPH-AND-NESTED-SOURCE/1985-FMT-X_3_1_2`
-- `conformance-suite/cases/X.3.1@1985-PROGRAM-ID-PARAGRAPH-AND-NESTED-SOURCE/1985-GR-X_3_1_4-1`
-- `conformance-suite/cases/X.3.1@1985-PROGRAM-ID-PARAGRAPH-AND-NESTED-SOURCE/1985-SR-X_3_1_3-1`
-- `conformance-suite/cases/X.3.1@1985-PROGRAM-ID-PARAGRAPH-AND-NESTED-SOURCE/1985-SR-X_3_1_3-1-control`
-- `conformance-suite/cases/X.3.1@1985-PROGRAM-ID-PARAGRAPH-AND-NESTED-SOURCE/g85_f26_01`
-- `conformance-suite/cases/X.3.1@1985-PROGRAM-ID-PARAGRAPH-AND-NESTED-SOURCE/pb7033_program_id_forms_85`
-- `conformance-suite/cases/X.3.1@1985-PROGRAM-ID-PARAGRAPH-AND-NESTED-SOURCE/program-id-common-and-initial-alone-85`
+24 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

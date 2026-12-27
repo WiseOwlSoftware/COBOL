@@ -1,5 +1,4 @@
-- **D-CALLV — the USING phrase of a CALL that names no program prototype takes no vendor spelling, under `--permissive` either** (owner decision,
-  kb/Work PB8227). The general format prints `[ BY REFERENCE ] { identifier-2 } …` and `BY CONTENT { identifier-2 } …` and nothing else
+- **D-CALLV — the USING phrase of a CALL that names no program prototype takes no vendor spelling, under `--permissive` either**. The general format prints `[ BY REFERENCE ] { identifier-2 } …` and `BY CONTENT { identifier-2 } …` and nothing else
   (§2023:14.9.4.2 Format 1; Formats 1 and 2 of §2014:14.9.4.1 and §2002:14.8.4.1; both formats of §1985:X.5.2.2). BY VALUE, OMITTED, and a literal or
   expression argument, written after BY CONTENT or bare, belong to the program-prototype CALL (§2023:14.9.4.2 Format 2; Format 3 of §2014:14.9.4.1 and
   §2002:14.8.4.1). A CALL that names no prototype and writes one is refused, with the same error with and without `--permissive`: **COBOL9500** from 2002 on, and at
@@ -11,6 +10,6 @@
   invocation, SELF, EXCEPTION-OBJECT and a report or LINAGE counter break the same rule. **Porting.** GnuCOBOL accepts these spellings
   but an OMITTED that a BY CONTENT phrase carries over, and IBM Enterprise COBOL and Micro Focus accept BY VALUE, a BY CONTENT literal and OMITTED. From
   2002 on, the standard form names the prototype: `CALL "S" AS NESTED USING …` for a contained program, or `PROGRAM S` in the REPOSITORY paragraph and
-  `CALL S USING …`. At 85, move the value to a data item and pass that. Implemented once, in `CallArgumentSpellings.Format2OnlySpellingOf` (which spellings),
+  `CALL S USING …`. At 85, move the value to a data item and pass that. <!-- maintainers: Implemented once, in `CallArgumentSpellings.Format2OnlySpellingOf` (which spellings),
   `CallArgumentSpellings.Format1Narrowing` (the report) and `CallOperandScreens.ScreenNoSection` (SR3); pinned by `conformance-test:FormatOneVendorCallPermissiveTests`,
-  `conformance:cases/14.9.4-CALL/pb3996-call-format1-omitted-*` and `conformance:cases/14.9.4-CALL/pb8227-*`.
+  `conformance:cases/14.9.4-CALL/pb3996-call-format1-omitted-*` and `conformance:cases/14.9.4-CALL/pb8227-*`. -->

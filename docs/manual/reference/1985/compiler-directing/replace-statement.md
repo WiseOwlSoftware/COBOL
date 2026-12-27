@@ -123,7 +123,7 @@ introduces on a debugging line.
 
 <!-- generated:editions -->
 Of this entry's 20 rule(s), ISO/IEC 1989:2023 keeps 8 as they are, changes 10 and removes 2.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -191,74 +191,5 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 ## Proven by
 
 <!-- generated:proven-by -->
-68 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
-- `conformance-suite/cases/7.2.3-COPY/pb1353_replacing_operands_legal`
-- `conformance-suite/cases/8.3.5-Separators/w73a_separator_context_conforming`
-- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p229`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/g85_bf34_01`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-and-replace-inside-comment-entries`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-FMT-XII_3_2`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-10`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-11`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-2`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-3`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-5`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-5-control`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-6`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-7`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-GR-XII_3_4-8`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-SR-XII_3_3-1`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-SR-XII_3_3-3`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-SR-XII_3_3-3-control`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-SR-XII_3_3-6`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-SR-XII_3_3-7`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/1985-SR-XII_3_3-8`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/g85_f28_02`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/g85_f28_03`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5085-replace-not-after-period`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5085-replace-not-after-period-control`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5277-replace-scope-ended`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5277-replace-scope-separately-compiled`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5313-replace-introduced-line-in-area-a`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5382-replace-debugging-introduced-lines`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5382-replace-literal-on-debugging-line`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5382-replace-literal-on-debugging-line-control`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5382-replace-match-crossing-debugging-lines`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5422-replace-library-text-after-period`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5422-replace-library-text-not-after-period`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5503-replace-literal-tab-area-a`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5503-replace-literal-tab-area-b`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5608-replace-text-word-non-cobol-character-refused-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5803-replace-pseudo-text-1-line-initial-gt-at-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5803-replace-pseudo-text-1-line-initial-gt-source-at-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5803-replace-pseudo-text-2-line-initial-gt-at-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5887-replace-pseudo-text-debugging-line`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5993-replace-literal-operand-cites-1985-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb7033_replace_result_85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-off-not-after-period`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-off-not-after-period-control`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-off-without-period`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-off-without-period-control`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-comma`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-comma-control`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-semicolon`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-semicolon-control`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-second-pseudo-text-1-comma`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-second-pseudo-text-1-comma-control`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-without-period`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-without-period-control`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-comment-and-blank-line-in-pseudo-text-2-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-comment-lines-in-pseudo-text-1-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-comparison-restarts-after-a-partial-match-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-debugging-line-in-pseudo-text-2-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-match-at-the-last-word-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-on-a-continuation-line-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-order-and-case-of-the-comparison-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-places-no-space-of-its-own-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-second-pseudo-text-1-without-a-text-word`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-second-pseudo-text-1-without-a-text-word-control`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-that-joins-a-copy-statement-85`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-that-joins-a-copy-statement-85-control`
+68 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

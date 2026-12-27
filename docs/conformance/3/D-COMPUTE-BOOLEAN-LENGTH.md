@@ -14,8 +14,8 @@
   rule says which positions of a longer value would be lost; `COMPUTE R = B"111"` is legal and would have no length; and the same term in
   "shall reference only boolean items of length 1" (§2014:8.8.4.1.2.2 SR1) has to include literals, because a boolean condition has a truth
   value only for a result of one position.
-  The one place is `BooleanRenderer.Node`; witnessed at the three editions by
+  <!-- maintainers: The one place is `BooleanRenderer.Node`; witnessed at the three editions by
   `conformance:cases/14.9.8-COMPUTE/pb8441_compute_boolean_literal_length`, at 2023 for the shifts by
   `conformance:cases/14.9.8-COMPUTE/pb9157_compute_boolean_shift_length`, and for the other uses by
   `conformance:cases/8.8.2-Boolean-expressions/pb8441_boolean_argument_length` and
-  `conformance:cases/14.9.13-EVALUATE/pb8444_boolean_subject_length`.
+  `conformance:cases/14.9.13-EVALUATE/pb8444_boolean_subject_length`. -->

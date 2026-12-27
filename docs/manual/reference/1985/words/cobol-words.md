@@ -135,7 +135,7 @@ WiseOwl COBOL defines no language-name, because it does not provide the ENTER st
 
 <!-- generated:editions -->
 Of this entry's 54 rule(s), ISO/IEC 1989:2023 keeps 1 as they are, changes 1 and removes 0; 52 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -194,129 +194,5 @@ PARAGRAPH 100
 ## Proven by
 
 <!-- generated:proven-by -->
-123 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.16-Data-description/pb501_condition_name_entry_format`
-- `conformance-suite/cases/8.1.3-COBOL-character-repertoire/pb4278-leading-hyphen-in-a-word`
-- `conformance-suite/cases/8.1.3-COBOL-character-repertoire/pb4278-trailing-hyphen-in-a-word`
-- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p331`
-- `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/1985-GR-IV_4_2_2_1_1_1-p3`
-- `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/1985-GR-IV_4_2_2_1_1_2-p1`
-- `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/1985-SR-IV_4_2_2_1_1_3-p1`
-- `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/pb5924-cond-name-not-a-switch-85`
-- `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/pb5924-cond-name-not-a-switch-85-control`
-- `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/pb5924-cond-name-switch-status-85`
-- `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/pb7028_user_defined_words_data_85`
-- `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/pb7028_user_defined_words_names_85`
-- `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/pb7028_user_defined_words_text_85`
-- `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/switch_condition_name_of_the_off_status_alone_85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-GR-IV_4_2_2_1_1-1`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-GR-IV_4_2_2_1_1-14`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-GR-IV_4_2_2_1_1-2`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-GR-IV_4_2_2_1_2-1`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_1`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_1-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_10`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_10-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_11`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_11-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_13`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_13-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_14`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_14-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_15`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_15-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_2`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_2-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_3`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_3-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_4`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_4-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_5`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_5-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_6`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_6-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_8`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_8-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_9`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_9-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-p1`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-p1-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-p3`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-p4`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_2-p3`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_3-p1`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_3-p1-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_4-p1`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/condition-name-that-is-a-paragraph-name-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/condition-name-that-is-a-paragraph-name-85-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/length-as-a-data-name-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/one-alphabet-name-defined-twice-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/one-alphabet-name-defined-twice-85-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb382-class-as-data-name-at-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb382-class-as-data-name-at-85-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5848-copy-text-name-add`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5848-copy-text-name-length`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5848-copy-text-name-ordinary`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-sysname-legal-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-sysname-trailing-hyphen-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-sysname-trailing-hyphen-85-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-sysname-underscore-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-sysname-underscore-85-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-chars-legal-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-digit-procedure-names-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-duplicate-file-name-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-duplicate-section-name-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-duplicate-section-name-85-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-no-letter-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-no-letter-85-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-trailing-hyphen-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-trailing-hyphen-85-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-underscore-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-underscore-85-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-unique-qualified-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb7028_system_names_85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb7949_paragraph_name_of_31_digits`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb7949_procedure_name_of_30_digits`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb7949_section_name_of_31_digits`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/program-name-of-digits-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/program-name-of-digits-85-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/random-as-a-data-name-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/random-as-computer-name-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/sum-as-a-data-name-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/sum-as-a-data-name-85-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/sum-as-computer-name-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/system-name-that-begins-with-a-hyphen-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/system_name_as_a_data_name_85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/w85_pb7151_ddiv_cond_name`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/word-with-a-number-sign`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/word_with_an_inner_hyphen`
-- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_1-1`
-- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_1-p1`
-- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_1-p1-control`
-- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_1-p2`
-- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/computer-name-of-31-characters-85`
-- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/computer-name-of-31-characters-85-control`
-- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/g85_f03_02`
-- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/pb5924-word-hyphen-legal-85`
-- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/pb5924-word-trailing-hyphen-refused-85`
-- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/pb5924-word-underscore-refused-85`
-- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5972-condition-data-name-one-set-85`
-- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5972-data-name-unqualified-85`
-- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5972-data-name-unqualified-85-control`
-- `conformance-suite/cases/IV.4@1985-LANGUAGE-CONCEPTS/pb7028_external_switch_85`
-- `conformance-suite/cases/IV.6.4.2.1.1@1985-Definition-of-Conditional-Statement/pb7028_receive_conditional_phrases_85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb6714-length-as-computer-name-85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb6714-length-as-computer-name-85-control`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb6714-hyphen-ended-computer-name-85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7151_computer_name_placeholder`
-- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb7029-external-switches-85`
-- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_3-p1`
-- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-switch-status-is-a-simple-condition`
-- `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/1985-SR-VI_6_5_3-1-control`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-GR-XIII_3_19_4-1`
-- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-2`
-- `conformance-suite/wiseowl/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_7`
-- `conformance-suite/wiseowl/cases/X.1.3@1985-LANGUAGE-CONCEPTS/w85_pb7024_pin_library_name`
-- `conformance-suite/wiseowl/cases/XII.2@1985-COPY-STATEMENT/pb5473-copy-every-text-qualified`
+123 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

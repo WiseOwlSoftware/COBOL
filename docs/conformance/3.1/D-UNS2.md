@@ -1,5 +1,4 @@
-- **D-UNS2 — UNSTRING: an identifier DELIMITER is read live and DELIMITER IN receives its live content (kb/Work PB1907,
-  row `GR-14.9.48.4-18`).** The same rule (§2023:14.9.48.4 GR18, Annex A.2 item 61, §2023:4.4 GR2) covers identifier-2 and identifier-3
+- **D-UNS2 — UNSTRING: an identifier DELIMITER is read live and DELIMITER IN receives its live content.** The same rule (§2023:14.9.48.4 GR18, Annex A.2 item 61, §2023:4.4 GR2) covers identifier-2 and identifier-3
   overlapping identifier-4 and identifier-5. **WiseOwl COBOL reads an identifier delimiter from storage before each
   receiving area**, so an earlier area's store into it changes the delimiter for the later areas, and **DELIMITER IN
   receives the matched delimiter item's content as it stands after that area's INTO store** (libcob
@@ -17,5 +16,5 @@
   not skipped (consuming the run before the store would give `Y2=[b;;;;c;  ]`); and `"a;aab"` with `D4` overwritten the same
   way skips the `aa` after the first `;` (`Z2=[b  ]`, POINTER 6). The two-character delimiter, the INTO store that reaches the
   sender and the matched-position choice among several `ALL` delimiters were run through cobc 3.2.0 as well; every line
-  agrees. Pinned by `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_delimiter` (legs B1 to B5)
-  and `unit:UnstringKernelTests`, held by `unit:UnstringLiveReadDriftTests`.
+  agrees. <!-- maintainers: Pinned by `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_delimiter` (legs B1 to B5)
+  and `unit:UnstringKernelTests`, held by `unit:UnstringLiveReadDriftTests`. -->

@@ -1,5 +1,5 @@
 - **D-85-USE-FILE-NAME-SCOPE — at COBOL-85 a USE statement that names a file excludes that file from the open-mode USE
-  statements of its own program only (kb/Work PB6753).**
+  statements of its own program only.**
   This entry speaks for COBOL-85, row `1985-GR-VIII.4.8.4-4` and its sequential and indexed siblings. Two rules say that a
   USE statement naming a file shuts the open-mode USE statements out of that file:
   - `§1985:VIII.4.8.4 GR4`: "When file-name-1 is specified explicitly, no other USE statement applies to file-name-1.";
@@ -14,8 +14,7 @@
   Read the other way, the exclusion works within one program's declaratives, the contained program's INPUT procedure
   qualifies, and GR1a selects it first. The 1985 text excludes neither reading.
 
-  This compiler takes the second reading: the exclusion is scoped to one program. The ISO text decides it (CLAUDE.md
-  rule 1: the precedence for implementor latitude starts with the ISO spec). ISO 2023 writes the scope out. A declarative
+  This compiler takes the second reading: the exclusion is scoped to one program. The ISO text decides it (the order of precedence: the precedence for implementor latitude starts with the ISO spec). ISO 2023 writes the scope out. A declarative
   "is selected for execution by analyzing the USE statements in the source element", file-name USE statements before
   open-mode ones, and only when none qualifies does the search move to the containing element
   (`§2023:14.9.49.4 GR3a`, `GR4`). "Within a given procedure division, a USE statement specifying file-name-1 takes

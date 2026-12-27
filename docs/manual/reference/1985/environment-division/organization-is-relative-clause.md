@@ -59,7 +59,7 @@ that holds a keyed store of its records; an empty position takes no space in it.
 
 <!-- generated:editions -->
 Of this entry's 3 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 0 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -125,9 +125,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-3 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.30-READ/pb370_read_relative_invalid_key`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
-- `conformance-suite/cases/VIII.2.5@1985-ORGANIZATION-IS-RELATIVE-CLAUSE/1985-FMT-VIII_2_5_2`
+3 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

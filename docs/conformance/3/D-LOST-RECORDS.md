@@ -24,7 +24,7 @@
     reason in a run unit. From COBOL-2002 a record outside the range is released (D-SMA (c)), so nothing is lost or reported.
 
   A message keeps the standard's outcome and still tells the person who runs the program. Runtime: `LostRecords`, with the
-  same report for the implicit CLOSE and COMMIT at the end of the run unit. Witnesses: `conformance-test:LostRecordsReportTests` (each report, with a control that has none),
+  same report for the implicit CLOSE and COMMIT at the end of the run unit. <!-- maintainers: Witnesses: `conformance-test:LostRecordsReportTests` (each report, with a control that has none),
   `conformance:cases/14.9.40-SORT/sort_giving_indexed_in_signed_key_order`, `conformance:cases/14.9.40-SORT/sort_using_ends_at_a_too_large_record_number`, their
   COBOL-85 twins in `XI.4.4@1985-SORT-STATEMENT`, and
-  `conformance:wiseowl/cases/14.6.13.1.3-Fatal-exception-conditions/item8_restores_the_file_status_without_a_use`.
+  `conformance:wiseowl/cases/14.6.13.1.3-Fatal-exception-conditions/item8_restores_the_file_status_without_a_use`. -->

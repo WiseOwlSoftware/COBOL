@@ -10,6 +10,6 @@
   rules for determining a match are specified in General rules 3a to 3g of the USE statement"): where a phrase names each
   of the two modes, the phrase of the mode the file is open in runs, whatever order they are written in.
   Implemented by `OpenModeMachine.UseModeView`, which both selectors call through `ExceptionSelectionEmitter.OpenModeSelected`.
-  Witnesses: `conformance:cases/14.9.49-USE/pb5878_use_both_modes_open_mode_runs` (85, 2014, 2023) and
+  <!-- maintainers: Witnesses: `conformance:cases/14.9.49-USE/pb5878_use_both_modes_open_mode_runs` (85, 2014, 2023) and
   `conformance:cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/pb5878-report-file-both-modes-85`
-  and, for the WHEN phrases, `conformance:cases/14.9.28-PERFORM/pb2723_when_exception_both_modes_open_mode_runs` (2023).
+  and, for the WHEN phrases, `conformance:cases/14.9.28-PERFORM/pb2723_when_exception_both_modes_open_mode_runs` (2023). -->

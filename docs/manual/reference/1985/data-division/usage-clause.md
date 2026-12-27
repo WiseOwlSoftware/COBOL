@@ -160,7 +160,7 @@ WiseOwl COBOL fixes each representation the rules leave to the implementor. None
 
 <!-- generated:editions -->
 Of this entry's 25 rule(s), ISO/IEC 1989:2023 keeps 19 as they are, changes 6 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -253,87 +253,5 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 ## Proven by
 
 <!-- generated:proven-by -->
-81 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.16-Data-description/condition-name-on-an-item-of-an-index-group`
-- `conformance-suite/cases/13.16-Data-description/dde-picture-on-index`
-- `conformance-suite/cases/13.16-Data-description/dde-picture-on-index-ok`
-- `conformance-suite/cases/13.16-Data-description/item-of-an-index-group-control`
-- `conformance-suite/cases/13.16-Data-description/pb515-value-on-index-item`
-- `conformance-suite/cases/13.16-Data-description/pb515-value-on-index-item-ok`
-- `conformance-suite/cases/13.16-Data-description/picture-on-an-item-of-an-index-group`
-- `conformance-suite/cases/13.16.58@2002-USAGE-CLAUSE/2002-SR-13_16_58_2-3`
-- `conformance-suite/cases/13.18.60-USAGE/pb488-usage-clause-on-level-66`
-- `conformance-suite/cases/13.18.60-USAGE/pb488-usage-clause-on-level-88`
-- `conformance-suite/cases/13.18.60-USAGE/usage-agrees-with-a-group-two-levels-above`
-- `conformance-suite/cases/13.18.60-USAGE/usage-binary-numeric-edited-picture`
-- `conformance-suite/cases/13.18.60-USAGE/usage-computational-alphanumeric-picture`
-- `conformance-suite/cases/13.18.60-USAGE/usage-condition-name-on-index-item`
-- `conformance-suite/cases/13.18.60-USAGE/usage-contradicts-a-group-two-levels-above`
-- `conformance-suite/cases/13.18.60-USAGE/usage-index-record-written`
-- `conformance-suite/cases/13.18.60-USAGE/usage-packed-decimal-alphanumeric-picture`
-- `conformance-suite/cases/13.18.60-USAGE/usage-report-item-binary`
-- `conformance-suite/cases/13.18.60-USAGE/usage-subordinate-contradicts-group`
-- `conformance-suite/cases/13.18.60-USAGE/usage-subordinate-group-contradicts-group`
-- `conformance-suite/cases/13.18.60-USAGE/usage_computational_numeric_picture`
-- `conformance-suite/cases/13.18.60-USAGE/usage_group_and_subordinate_group_agree`
-- `conformance-suite/cases/13.18.60-USAGE/usage_packed_decimal_numeric_picture`
-- `conformance-suite/cases/13.18.60-USAGE/usage_record_beside_index_written`
-- `conformance-suite/cases/13.18.60-USAGE/usage_report_item_display`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-FMT-VI_5_14_2`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-GR-VI_5_14_4-6`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-GR-VI_5_14_4-8`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-GR-VI_5_14_4-9`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-SR-VI_5_14_3-5`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/1985-SR-VI_5_14_3-6`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/blank-when-zero-on-an-index-item-85`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/blank-when-zero-on-an-index-item-85-ok`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf12_03`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf12_05`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf12_06`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf13_01`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf13_02`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_f10_01`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/justified-on-an-index-item-85`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/justified-on-an-index-item-85-ok`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/packed-digits-fewer-characters-than-digits-85`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5188_index_data_item_function_argument_refused_at_85`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5189-sync-index-item-1985`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5189-sync-inherited-index-item-1985`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5849_comp_under_binary_group_85`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb5849_packed_under_binary_group_refused_85`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/pb7029-usage-numeric-pictures-index-items-85`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-index-data-item-through-a-file`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-computational-group-of-alphanumeric`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-computational-group-of-alphanumeric-control`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-66-entry`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry-control`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/synchronized-on-an-index-item-85`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/synchronized-on-an-index-item-85-ok`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage-index-all-subscript-argument`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage-index-received-from-a-queue`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage-index-sent-to-a-queue`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage_alphanumeric_item_received_from_a_queue`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage_alphanumeric_item_sent_to_a_queue`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage_integer_all_subscript_argument`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/w85_pb7024_binary_capacity`
-- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/w85_pb7024_computational_values`
-- `conformance-suite/cases/VI.5.6@1985-JUSTIFIED-CLAUSE/justified-on-an-item-of-an-index-group-85`
-- `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/g85_bf15_07`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-p2-control-85`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-p3`
-- `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-FMT-XIII_3_21_2`
-- `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-GR-XIII_3_21_4-4`
-- `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-SR-XIII_3_21_3-2`
-- `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-SR-XIII_3_21_3-3`
-- `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-SR-XIII_3_21_3-3-control`
-- `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/g85_bf12_04`
-- `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/g85_bf13_06`
-- `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/g85_f10_02`
-- `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/pb5993-report-usage-comp-cites-1985-85`
-- `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/usage-comp-on-a-report-group-85`
-- `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/usage-comp-on-a-report-group-85-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
-- `conformance-suite/wiseowl/cases/VI.5.14@1985-USAGE-CLAUSE/w85_pb7024_pin_computational`
+81 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

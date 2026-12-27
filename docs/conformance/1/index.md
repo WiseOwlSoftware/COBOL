@@ -12,7 +12,7 @@ optional element is implemented only when support is claimed. The **documented n
 The VALIDATE facility (A.4.14) is built and claimed; §4 item 3 documents it. **Screen handling (A.4.2) is claimed whole** at 2002, 2014 and 2023 (§5). The A.4.13 module (WRITE / REWRITE FILE, **Claimed**) is provided. The A.4.8 module (FORMAT / SELECT WHEN) is **Partial**: provided except for the three record shapes §5 names. Commit and rollback (A.4.3, **Claimed**) is
 **provided for every organization §2023:9.1.18.2 admits** — RELATIVE and INDEXED files in the keyed store engine, SEQUENTIAL
 and LINE SEQUENTIAL files (the print stream included) in a transaction journal — complete for the sequential
-and keyed organizations alike: an OPEN OUTPUT that replaces a RELATIVE or INDEXED file, a DELETE FILE that removes one and an OPEN that creates one are journaled in the same transaction journal (the keyed CAPTURE of DESIGN-runtime-library.md 2.2.2.14), so a ROLLBACK restores such a file as at the last COMMIT (§2023:14.9.36.4 GR3; the NOTE under §2023:14.9.10.4 GR15) and a DELETE FILE after a CLOSE under commit control proceeds (§5, A.4.3; §4 item 2).
+and keyed organizations alike: an OPEN OUTPUT that replaces a RELATIVE or INDEXED file, a DELETE FILE that removes one and an OPEN that creates one are journaled in the same transaction journal, so a ROLLBACK restores such a file as at the last COMMIT (§2023:14.9.36.4 GR3; the NOTE under §2023:14.9.10.4 GR15) and a DELETE FILE after a CLOSE under commit control proceeds (§5, A.4.3; §4 item 2).
 
 > ⚖ **An unsupported element is named by a warning or by an error, and the axis is whether a program can still mean what it
 > says.** For an Annex A.3 element §2023:4.2.6 ¶3 requires a warning mechanism and adds that "The implementor is not required
@@ -38,3 +38,8 @@ and keyed organizations alike: an OPEN OUTPUT that replaces a RELATIVE or INDEXE
 > list absorbs them. Below 2023 both are ordinary user-defined words. §2023:14.9.7.3 and §2023:14.9.36.3 SR1 (recursive source
 > elements, functions and methods included) and SR2 (SORT and MERGE input and output procedures) are checked at compile time
 > (COBOL1690).
+
+> ℹ **The order of precedence.** Where the standard leaves a choice to the implementor, an entry of this statement names the
+> ground of the choice. "The order of precedence" in an entry is this: the text of the standard where it decides, then the
+> behavior of GnuCOBOL 3.2, then that of IBM Enterprise COBOL and Micro Focus. WiseOwl COBOL departs from it where a
+> different choice serves the programs better, and the entry says so.

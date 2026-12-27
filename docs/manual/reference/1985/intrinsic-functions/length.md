@@ -65,7 +65,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 7 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 2 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -128,17 +128,5 @@ count at each reference ([§1989:A.2.19.3 AR2](../../../../standard/1985/amendme
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.39@2002-LENGTH-FUNCTION/2002-FMT-15_39_1`
-- `conformance-suite/cases/15.39@2002-LENGTH-FUNCTION/2002-FMT-15_39_1-legal`
-- `conformance-suite/cases/15.39@2002-LENGTH-FUNCTION/length-without-an-argument`
-- `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/1989-AR-A_2_19_3-1`
-- `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/1989-FMT-A_2_19_2`
-- `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/1989-GR-A_2_19_1-p1`
-- `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/g85_bf05_04`
-- `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/g85_f36_03`
-- `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/length-of-a-numeric-literal-85`
-- `conformance-suite/cases/A.2.19@1985-LENGTH-FUNCTION/length-of-a-numeric-literal-85-control`
-- `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/w85_pb7024_fn_table`
+11 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

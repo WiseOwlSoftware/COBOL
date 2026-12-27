@@ -110,7 +110,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 14 rule(s), ISO/IEC 1989:2023 keeps 11 as they are, changes 3 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -239,74 +239,5 @@ TOTAL  400  AVG 133
 ## Proven by
 
 <!-- generated:proven-by -->
-68 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-group-twice`
-- `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-not-a-group`
-- `conformance-suite/cases/14.9.45-SUPPRESS/pb1186_suppress_named_group_85`
-- `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-10`
-- `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-10-2`
-- `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-11`
-- `conformance-suite/cases/14.9.49-USE/before-reporting-adds-to-control`
-- `conformance-suite/cases/14.9.49-USE/pb363-control-item-altered`
-- `conformance-suite/cases/14.9.49-USE/pb363-generate-in-before-reporting`
-- `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
-- `conformance-suite/cases/14.9.49-USE/pb5808-control-item-redefines-altered`
-- `conformance-suite/cases/14.9.49-USE/use-before-reporting-one-name-in-two-reports`
-- `conformance-suite/cases/14.9.49-USE/use-before-reporting-refusal-control`
-- `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/global-declarative-of-the-containing-program-85`
-- `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/1985-SR-X_5_6_3-1`
-- `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/pb7033_global_use_declaratives_85`
-- `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/r85-no-qualifying-declarative-none-executed`
-- `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-first-qualifying-declarative-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-FMT-XIII_4_9_2`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-GR-XIII_4_9_4-2`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-GR-XIII_4_9_4-5`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-SR-XIII_4_9_3-3`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-SR-XIII_4_9_3-3-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/before-reporting-alters-other-control-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/before-reporting-alters-other-control-85-control`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/e85-use-reporting-goes-to-nondeclarative`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/e85-use-reporting-nondeclarative-reference`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/e85-use-reporting-nondeclarative-reference-control`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/e85-use-within-before-reporting`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/g85_f06_08`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5254-perform-range-generate-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5254-perform-range-generate-85-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5254-perform-range-transitive-terminate-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5254-perform-range-transitive-terminate-85-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5775-use-before-reporting-homonym-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5885-random-read-relative-key-control-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5885-read-control-record-area-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5890_corresponding_initialize_keep_control_85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb7034_use_before_reporting_and_suppress_85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb9230_performed_other_item_altered_85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/r85-go-to-another-reporting-declarative`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/r85-go-to-another-reporting-declarative-control`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/rw85-go-to-a-reporting-procedure`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/rw85-reporting-procedure-performed-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-after-a-paragraph-name`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-after-a-paragraph-name-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-alters-control-item`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-alters-control-item-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-alters-minor-control`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-data-item`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-data-item-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-group-twice`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-group-twice-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-item-in-a-group`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-not-a-sentence-by-itself`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-not-a-sentence-by-itself-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-outside-declaratives`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-outside-declaratives-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-rest-not-paragraphs`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-rest-not-paragraphs-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-initiate-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-initiate-85-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-perform-initiate-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-perform-initiate-85-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-terminate-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-terminate-85-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-reporting-placement-refusal-control-85`
-- `conformance-suite/wiseowl/cases/XIII.4.9@1985-USE-BEFORE-REPORTING/pb6746-use-before-reporting-not-a-report-group`
+68 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

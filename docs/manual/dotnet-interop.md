@@ -173,7 +173,8 @@ A COBOL program that the host does not reference, but that another COBOL program
 `Reference` item for its assembly, or copy the assembly beside the executable.
 
 A compiled program with no host needs no publish step: copy the files that
-[the compiler wrote](../getting-started/#what-the-compiler-produced).
+[the compiler wrote](../getting-started/#what-the-compiler-produced). [Deployment](../deployment/) has the rest: the project of a host, schedulers,
+containers and upgrades.
 
 ## Building a host project
 

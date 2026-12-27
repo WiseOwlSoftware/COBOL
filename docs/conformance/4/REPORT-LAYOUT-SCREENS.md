@@ -11,27 +11,25 @@ order: 23
 > not — the entry's own or an enclosing entry's, or a GROUP INDICATE clause, which has "the same effect as a PRESENT
 > WHEN clause" (§2023:13.18.28.4 GR1). The standard does not require the clauses to exclude each other, and the
 > conditions of two different clauses may both hold: that is how a conforming program reaches the run-time
-> conditions above (`conformance:cases/13.18.14-COLUMN/pb1059_page_columns_width`, `conformance:cases/13.18.14-COLUMN/pb1188_report_nonfatal_raise`).
+> conditions above <!-- maintainers: `conformance:cases/13.18.14-COLUMN/pb1059_page_columns_width`, `conformance:cases/13.18.14-COLUMN/pb1188_report_nonfatal_raise` -->.
 > Two lines **overlap** (SR6 b), §2023:13.18.35.4 GR3) when they have one line number, and two groups of lines when
 > a line of one has the number of a line of the other. A group is the lines it prints, not the span from its first to its last: GR7 leaves
 > the lines between "unoccupied", so the groups 3, 7 and 5, 6 do not overlap. (§2023:13.18.35.1 calls the lines of a LINE clause "a set of adjacent report lines", which
 > favours the span; but GR7 and GR9 let them stand apart, and an "adjacent set of printable items", §2023:13.8.6.2.3, overlaps by column
 > position, §2023:13.18.14.4 GR4.) No rule limits GR3 to the lines of one presentation. "When it is printed" can be read as one, but then no
 > rule says what a line printed on an occupied line does, and the program would lose a line with no condition to tell it. So a
-> group printed twice on a page overlaps itself when a line of the second falls on a line of the first, as LINE 10 followed by LINE 9 does
-> (`conformance:cases/13.18.35-LINE/pb9610_overlap_is_of_lines_not_of_the_space_between`). Absolute lines out of increasing order are the
+> group printed twice on a page overlaps itself when a line of the second falls on a line of the first, as LINE 10 followed by LINE 9 does<!-- maintainers: `conformance:cases/13.18.35-LINE/pb9610_overlap_is_of_lines_not_of_the_space_between` -->. Absolute lines out of increasing order are the
 > subject of another rule, SR6 a), so with both present a LINE 3 described after a LINE 5 is no overlap: it is printed "on the page at
-> that vertical location" (GR7), above the other (`conformance:cases/13.18.35-LINE/pb9610_line_above_the_line_before_it`). The lines and items compared
+> that vertical location" (GR7), above the other <!-- maintainers: `conformance:cases/13.18.35-LINE/pb9610_line_above_the_line_before_it` -->. The lines and items compared
 > are the ones the description **defines**, in the order it defines them: every repetition of an OCCURS clause (§2023:13.18.38.4
 > GR10, "integer-2 distinct report items"), every operand of a multiple LINE clause (§2023:13.18.35.4 GR9) or COLUMN clause. So
 > after `LINE 3 OCCURS 3 TIMES STEP 2` (lines 3, 5 and 7) a `LINE 6` is out of order by SR6 a), though it falls between two
 > repetitions; the line below the last repetition is legal. Two consecutive repetitions of an entry with a STEP phrase
 > are §2023:13.18.38.3 SR26's when they overlap, that is, when they share a line, or on one line a column. They may interleave: a
-> STEP 1 over two relative lines three lines apart gives the lines 4 and 7, then 5 and 8, printed in the order of the page
-> (`pb9611_interleaved_repetitions_of_relative_lines`). Absolute lines and columns that interleave are out of order (SR6 a), §2023:13.18.14.3 SR7),
+> STEP 1 over two relative lines three lines apart gives the lines 4 and 7, then 5 and 8, printed in the order of the page<!-- maintainers: `pb9611_interleaved_repetitions_of_relative_lines` -->. Absolute lines and columns that interleave are out of order (SR6 a), §2023:13.18.14.3 SR7),
 > and two repetitions further apart that share a line break SR6 b). Different PRESENT WHEN clauses
 > excuse that pair too: §2023:13.18.41.4 GR3 takes the clauses "into account when assessing the validity of the arrangement of
-> LINE and COLUMN clauses" (`pb7850_line_groups_in_order`, `pb7850_step_keeps_repetitions_apart`). (2) **The limits of a
+> LINE and COLUMN clauses" <!-- maintainers: `pb7850_line_groups_in_order`, `pb7850_step_keeps_repetitions_apart` -->. (2) **The limits of a
 > report group (GR7, GR8) that depend on the run** — whether a report heading shares its page with a page heading, whether
 > a report heading or footing stands on a page by itself, how far the OR PAGE control headings reach — are taken at the
 > WIDEST region they allow: a report heading, page heading and report footing at the HEADING integer and a body group at
@@ -44,8 +42,7 @@ order: 23
 > 6 and 7: LAST DETAIL is "the last line position on which any line of a detail may be printed" (§2023:13.18.39.4 GR2 f), and each group is
 > "confined within" its regions (GR1). COBOL-85 makes the same rule a syntax rule (§1985:XIII.3.8.3 SR9), and the group is refused there. With checking off the results
 > are undefined, and the lines are printed where they fall. A report heading or page heading that runs into the lines of the body groups has no
-> page-fit test; its lines and theirs overlap, which is EC-REPORT-LINE-OVERLAP (§2023:13.18.35.4 GR3)
-> (`conformance:wiseowl/cases/13.18.35-LINE/pb9866_body_groups_past_their_lower_limits`).
+> page-fit test; its lines and theirs overlap, which is EC-REPORT-LINE-OVERLAP (§2023:13.18.35.4 GR3)<!-- maintainers: `conformance:wiseowl/cases/13.18.35-LINE/pb9866_body_groups_past_their_lower_limits` -->.
 > (3) **SR8 c) and SR6 d)** ("shall not cause the page width / the lower limit to be exceeded unless each of them is
 > subject to a different PRESENT WHEN clause, in which case this rule applies only to the largest of them") are read
 > literally over the tail of the line or group — the relative items after the last absolute one. The tail is judged as
@@ -63,7 +60,7 @@ order: 23
 > or not after the FOOTING integer — in practice a `LINE PLUS 0` — and a relative page or report footing whose last line
 > is past the page limit are refused: they leave the region on every page. A report footing whose first LINE clause is
 > the bare `ON NEXT PAGE` is on a page by itself and starts at the HEADING integer (GR7 f), as the run-time engine
-> places it. Pinned by `conformance:cases/*/pb1270-*-relative-*`, `conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries`,
+> places it. <!-- maintainers: Pinned by `conformance:cases/*/pb1270-*-relative-*`, `conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries`,
 > `conformance:cases/*/pb1222-*`, `conformance:cases/*/pb1270-*`, `conformance:cases/13.18.35-LINE/pb1270_report_page_region_boundaries`
 > and `conformance:cases/13.15-Report-group-description/pb1222_report_arrangement_present_when`. The mechanism is in `docs/REPORT_WRITER_DESIGN.md` (the
-> ARRANGEMENT rules bullet).
+> ARRANGEMENT rules bullet). -->

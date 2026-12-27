@@ -5,5 +5,5 @@
   a store into it changes the characters at those positions. A pair of other lengths does not conform: EC-PROGRAM-ARG-MISMATCH where it is checked, and unchecked the parameter shares the
   positions both have. Where either item is a group, §2023:14.8.2.2 SR1 counts bytes, a national character is two of them (UTF-16, high byte first), and the parameter lies over the bytes. **A program that passes a national
   item as a byte buffer describes the parameter, or the argument, as a group.** GnuCOBOL and IBM lay every parameter over the bytes, so a program from there with a `PIC X(8)` parameter for a
-  `PIC N(4)` argument needs that change. With a program-specifier or NESTED the pair is refused at compile time, because the USAGE clauses differ (§2023:14.8.2.3.2 GR2). Witness:
-  `conformance:wiseowl/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb9854_national_argument_positions`.
+  `PIC N(4)` argument needs that change. With a program-specifier or NESTED the pair is refused at compile time, because the USAGE clauses differ (§2023:14.8.2.3.2 GR2). <!-- maintainers: Witness:
+  `conformance:wiseowl/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb9854_national_argument_positions`. -->

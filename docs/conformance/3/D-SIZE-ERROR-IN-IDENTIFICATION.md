@@ -19,10 +19,10 @@
   and any size error of a subscript, a reference modifier or a receiving item's identification, is not, and neither phrase runs. GnuCOBOL then gives the function the argument 0 or ends the
   run unit at the subscript; WiseOwl COBOL ends the run unit in both, as it does for the same operation without the phrase (A.1 item 70).
   **COBOL-85** has no item identification and no such paragraph (§1985:VI.6.4.2): the phrase takes every size error of the statement.
-  Witnesses: `conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb8201_size_error_in_item_identification`, `pb8201_nonfatal_condition_in_item_identification`,
+  <!-- maintainers: Witnesses: `conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb8201_size_error_in_item_identification`, `pb8201_nonfatal_condition_in_item_identification`,
   `pb8201_item_identification_when_phrase`, `pb8201_object_operands_in_item_identification`, `pb8201_exception_object_in_item_identification`,
   `pb8201_corresponding_in_item_identification`, `pb8201_one_size_name_checked`, `pb8201_table_overflow_at_2023`, `pb4623_function_overflow_alone_and_beside_operator` and `pb1581_binary64_intermediate_range`
   (same directory), `conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb8201_function_argument_at_1985`,
   `conformance:wiseowl/cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb8201_phrase_without_checking`, `pb8201_conversion_of_operand_content_at_2023` (same directory),
   and for COBOL-2014 `conformance:cases/14.7.4@2014-SIZE-ERROR-phrase-and-size-error-condition/pb8201_table_overflow_continues` and, with COBOL-2002,
-  `conformance:wiseowl/cases/14.7.4@2014-SIZE-ERROR-phrase-and-size-error-condition/pb8201_conversion_of_operand_content`.
+  `conformance:wiseowl/cases/14.7.4@2014-SIZE-ERROR-phrase-and-size-error-condition/pb8201_conversion_of_operand_content`. -->

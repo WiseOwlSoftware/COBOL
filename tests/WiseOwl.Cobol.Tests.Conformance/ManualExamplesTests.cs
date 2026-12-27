@@ -13,7 +13,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// (<see cref="ManualExamples"/>). No compiler test opens the Markdown.
 /// <para>One row is one section of a page. Its files and programs share a directory, as they do for the reader who saves them: a program finds
 /// its data file, its copybook, its <c>mcs.json</c> and the program it calls there, and a C# host references the section's COBOL programs. A
-/// program with no output on its page is compiled only.</para>
+/// program with no output on its page is compiled only. A section that continues an earlier one, as the steps of the tutorial do, runs in
+/// the directory that section left.</para>
 /// </summary>
 /// <typeparam name="TSlot">This partition's slot.</typeparam>
 public abstract class ManualExamplesTestsBase<TSlot>

@@ -142,8 +142,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-CALLV** (determination): the USING phrase of a CALL that names no program prototype takes no vendor spelling, under --permissive either
-- **D-INS1** (Annex A.2, undefined): an INSPECT TALLYING counter in the storage of identifier-1, a pattern or a delimiter ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13), [§2014:14.9.21.3 GR13](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr13), Annex A.2 item 21 d) in both editions)
-- **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
+- **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified
 - **VALIDATE** (documented non-support): facility
 - **DOC-A.1-214** (Annex A.1, implementor-defined): USAGE OBJECT REFERENCE clause — amount of storage allocated
 - **DOC-A.1-56** (Annex A.1, implementor-defined): DISPLAY statement — conversion of data
@@ -165,7 +164,7 @@ time an expression it can do neither for (determination D-INTEGER-ARGUMENT-SCREE
 
 <!-- generated:editions -->
 Of this entry's 20 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 2 and removes 0; 14 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -220,71 +219,5 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 ## Proven by
 
 <!-- generated:proven-by -->
-65 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.3-Arguments/pb62-all-subscript-mod`
-- `conformance-suite/cases/15.3-Arguments/pb62-subscript-mod-control`
-- `conformance-suite/cases/15.3-Arguments/pb7934_present_value_run_time_count`
-- `conformance-suite/cases/15.3-Arguments/table-all-as-the-repeated-argument`
-- `conformance-suite/cases/15.57-LOWER-CASE-function/lower-case-numeric-argument`
-- `conformance-suite/cases/15.70-ORD-function/ord-numeric-argument`
-- `conformance-suite/cases/15.78-REVERSE-function/reverse-numeric-argument`
-- `conformance-suite/cases/15.78-REVERSE-function/reverse-numeric-literal-argument`
-- `conformance-suite/cases/15.84-SQRT-function/sqrt-alphanumeric-argument`
-- `conformance-suite/cases/15.97-UPPER-CASE-function/upper-case-numeric-argument`
-- `conformance-suite/cases/A.2.23@1985-MAX-FUNCTION/1989-GR-A_2_23_1-T1_1`
-- `conformance-suite/cases/A.2.23@1985-MAX-FUNCTION/w85_pb7024_max_min_alpha`
-- `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/1989-AR-A_2_2-p1`
-- `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/1989-AR-A_2_2-p3`
-- `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/1989-AR-A_2_2-p4`
-- `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/1989-GR-A_2_4-p1`
-- `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/1989-GR-A_2_4-p5`
-- `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/pb5924-fn-arg-class-85`
-- `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/pb5924-fn-arg-class-ok-85`
-- `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/pb5924-fn-arg-class-subset-85`
-- `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/pb5924-fn-not-receiving-85`
-- `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/pb5924-fn-sending-elementary-85`
-- `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/w85_pb7024_fn_table`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/1989-AR-A_2_2-4`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-annuity-argument-2-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-always-an-integer-ok`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-char-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-date-of-integer-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-day-of-integer-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-of-a-quotient`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-of-an-item-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-function-as-a-receiving-item`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-function-as-a-string-receiver`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-function-as-a-sending-item`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-function-displayed`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-date-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-day-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-log-as-an-integer`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-log10-as-an-integer`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-max-with-a-fraction-as-an-integer`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mean-of-integers-as-an-integer`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-median-of-integers-as-an-integer`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-midrange-of-integers-as-an-integer`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-min-with-a-fraction-as-an-integer`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-1-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-2-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-a-sending-item`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-an-integer`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-displayed`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-as-an-integer`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-random-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-rem-of-integers-as-an-integer`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-string-into-a-data-item`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-types-of-the-functions`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_bf04_07`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_f13_05`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_f32_01`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_f33_01`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_x03`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_x42`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_x43`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/fn85-mod-with-one-argument`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/fn85-upper-case-with-two-arguments`
+65 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

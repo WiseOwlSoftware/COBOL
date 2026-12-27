@@ -59,7 +59,7 @@
   | EC-OO-NULL | all | **ends** | There is no object. |
   | EC-OO-RESOURCE | all | goes on | The object reference holds NULL. |
   | EC-OO-UNIVERSAL | all | **ends** | The method is not executed: an argument or a receiver that does not conform has no form in which it can cross. |
-  | EC-ORDER-NOT-SUPPORTED | all | goes on | `FUNCTION STANDARD-COMPARE` compares at the table and level of A.1 item 42 (§7). |
+  | EC-ORDER-NOT-SUPPORTED | all | goes on | `FUNCTION STANDARD-COMPARE` returns `=`, whatever its operands are (section 4, LOCALE). The tables and levels it has are at A.1 item 42 (§7). |
   | EC-PROGRAM-ARG-MISMATCH | all | goes on | The call proceeds (section 4, the determination on a RETURNING result that does not conform). |
   | EC-PROGRAM-ARG-OMITTED | all | goes on | The parameter reads as spaces, zero or NULL by its class. A store into it reaches no argument, and `IS OMITTED` stays true. `ADDRESS OF` it and its use in an intrinsic function: D-OMITTED-ADDRESS and D-OMITTED-INTRINSIC. |
   | EC-PROGRAM-CANCEL-ACTIVE | all | **ends** | The program is not canceled (A.1 item 18, §7). |
@@ -85,9 +85,9 @@
   The names EC-*-IMP are fatal (A.1 item 100, §7). A RAISE statement that names a fatal exception-name whose checking is not
   enabled ends the run unit: the statement has no other effect to go on with. A GOBACK or EXIT with a RAISING phrase returns,
   and the condition is raised in the activating element only if checking is enabled there.
-  Pinned by `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-other-fatal` and the cases `2014-DOC-A_1-63-unchecked-*`
+  <!-- maintainers: Pinned by `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-other-fatal` and the cases `2014-DOC-A_1-63-unchecked-*`
   and `2014-DOC-A_1-63-end-*` beside it, for an intermediate value by
   `conformance:wiseowl/cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/pb9105_prohibited_standard_ends` and
   `conformance:wiseowl/cases/11.9.11-INTERMEDIATE-ROUNDING/pb9105_prohibited_standard_decimal_ends`, for the names new at 2023 by
   `conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/doc_a1_70_unchecked_2023_names`, by
-  `conformance:cases/8.4.3.5-Object-view/pb1425_object_view_unchecked`, and by the tests of the entries the table names.
+  `conformance:cases/8.4.3.5-Object-view/pb1425_object_view_unchecked`, and by the tests of the entries the table names. -->

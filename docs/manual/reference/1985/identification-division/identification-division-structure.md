@@ -97,7 +97,7 @@ that a program that is to move to a later edition can find them.
 
 <!-- generated:editions -->
 Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 2 and removes 1; 5 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -147,49 +147,5 @@ PAYROLL RUNS
 ## Proven by
 
 <!-- generated:proven-by -->
-43 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p212`
-- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_4-p1`
-- `conformance-suite/cases/IV.5.3@1985-STRUCTURE/1985-FMT-IV_5_3_1`
-- `conformance-suite/cases/IV.6.1.3@1985-Structure/1985-FMT-IV_6_1_3_1`
-- `conformance-suite/cases/IV.6.1.3@1985-Structure/pb7198_comment_entry_repeated_85`
-- `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/1985-GR-IV_6_1_1-p1`
-- `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/1985-SR-IV_6_1_2-p1`
-- `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/1985-SR-IV_6_1_2-p1-control`
-- `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/identification-division-without-program-id-85`
-- `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/identification-division-without-program-id-85-control`
-- `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/pb5924-program-id-first-85`
-- `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/pb5924-program-id-first-85-control`
-- `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/pb7028_identification_paragraphs_85`
-- `conformance-suite/cases/VI.3.2.1@1985-Structure/1985-FMT-VI_3_2_1_1`
-- `conformance-suite/cases/VI.3.2.1@1985-Structure/1985-SR-VI_3_2_1_2-1`
-- `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5168-comment-entry-header-without-period`
-- `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5168-comment-entry-header-without-period-control`
-- `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5169-comment-entry-hyphen-continuation`
-- `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5169-comment-entry-hyphen-continuation-control`
-- `conformance-suite/cases/VI.3.2.1@1985-Structure/pb7197-comment-entries-on-two-lines-85`
-- `conformance-suite/cases/VI.3.2.1@1985-Structure/suite02-id-comment-removed-flagged`
-- `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/program-id-without-a-program-name-85`
-- `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/program-id-without-a-program-name-85-control`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1-control-85`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1-division-85`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1-header-85`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_2-p1`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_2-p1-control-85`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_2-p1-first-85`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_2-p1-order-85`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_2-p2`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-author`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-author-control`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-date-compiled`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-date-compiled-control`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-date-written`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-date-written-control`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-installation`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-installation-control`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-security`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-security-control`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/pb7029-identification-paragraphs-85`
+43 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

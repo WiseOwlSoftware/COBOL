@@ -11,7 +11,7 @@
   preceded by a left parenthesis if that arithmetic expression immediately follows an identifier or another arithmetic
   expression"), and a parenthesis is itself a separator (`§1985:IV.4.2.1 SR4`). So for that one
   position, a left parenthesis directly before a unary operator or NOT, the text admits two readings. GnuCOBOL 3.2.0 at
-  `-std=cobol85` accepts `(- M)` and `(NOT (M = 1))`, and by the precedence of CLAUDE.md rule 1 the position is
+  `-std=cobol85` accepts `(- M)` and `(NOT (M = 1))`, and by the order of precedence the position is
   accepted. The exception reaches only the left side: the operator is still followed by a space, as in the standard's
   `(- argument-2)`, so `(-M)` is refused (COBOL2993). Every other position keeps the sentence's plain reading, because no 1985 text writes an operator touching a
   parenthesis there and its examples put a space there (`NOT (`, `) AND (`, `(1 - (1 + argument-1)`). So `(-M)`, `-(M)`,
@@ -23,10 +23,10 @@
   says "precedes", where the standard writes "immediately preceded" for adjacency (`§1985:VI.6.2.3 SR4`,
   `§1985:IV.4.2.1 SR5`), and `- (M)` satisfies it. GnuCOBOL also accepts `-(M)`, but its acceptance does not decide
   here: the precedence applies only where the text admits two readings, and GnuCOBOL makes no operator-spacing check at
-  `-std=cobol85` at all (it accepts `IF N=M`, which no reading admits). Witnesses:
+  `-std=cobol85` at all (it accepts `IF N=M`, which no reading admits). <!-- maintainers: Witnesses:
   `conformance:cases/_unassigned/pb5989-unary-spaced-runs-85`,
   `conformance:cases/_unassigned/pb5989-logop-spaced-runs-85`,
   `conformance:cases/_unassigned/pb5989-unary-paren-refused-85`,
   `conformance:cases/_unassigned/pb5989-logop-not-before-paren-refused-85`,
   `conformance:cases/_unassigned/pb5989-relop-word-paren-refused-85` and
-  `conformance:cases/8.7-Operators/pb2017_arithmetic_operator_spacing`.
+  `conformance:cases/8.7-Operators/pb2017_arithmetic_operator_spacing`. -->

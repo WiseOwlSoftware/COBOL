@@ -58,7 +58,7 @@ standard leaves the result undefined ([§1989:A.2.2 p3](../../../../standard/198
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 0 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -101,15 +101,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/A.2.14@1985-FACTORIAL-FUNCTION/1989-GR-A_2_14_1-p1`
-- `conformance-suite/cases/A.2.14@1985-FACTORIAL-FUNCTION/g85_f35_04`
-- `conformance-suite/cases/A.2.14@1985-FACTORIAL-FUNCTION/g85_f36_01`
-- `conformance-suite/cases/A.2.14@1985-FACTORIAL-FUNCTION/pb6019_argument_breach_85`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-always-an-integer-ok`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-of-a-quotient`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-of-an-item-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
+9 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -55,7 +55,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 0 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -105,14 +105,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.77-REM-function/rem-alphanumeric-argument-1`
-- `conformance-suite/cases/15.77-REM-function/rem-alphanumeric-argument-2`
-- `conformance-suite/cases/A.2.37@1985-REM-FUNCTION/1989-RV-A_2_37_1-p1`
-- `conformance-suite/cases/A.2.37@1985-REM-FUNCTION/g85_bf41_02`
-- `conformance-suite/cases/A.2.37@1985-REM-FUNCTION/g85_f37_07`
-- `conformance-suite/cases/A.2.37@1985-REM-FUNCTION/g85_f39_02`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-rem-of-integers-as-an-integer`
-- `conformance-suite/wiseowl/cases/A.2.28@1985-MOD-FUNCTION/integer_argument_of_scaled_items_past_the_carriers_85`
+8 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

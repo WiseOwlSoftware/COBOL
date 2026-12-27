@@ -9,4 +9,4 @@
   the declarative handles an exception object of class CX. A name that is neither is refused.
   The rule for interface-name-1 (`§2023:14.9.49.3 SR17`) has the same wording, but no USE statement stands in an interface
   definition, whose method prototypes have no procedures, so there an interface is always one the REPOSITORY paragraph names.
-  Witnessed by `conformance:cases/14.9.49-USE/use_exception_object_own_class`.
+  <!-- maintainers: Witnessed by `conformance:cases/14.9.49-USE/use_exception_object_own_class`. -->

@@ -1,6 +1,5 @@
 - **D-85-OPEN-OF-AN-OPEN-FILE — a second file connector's OPEN of a physical file another connector of the run unit holds
-  open, each edition by its own text (the owner's decision at
-  COBOL-85).** The case: two or more SELECTs whose ASSIGN values reach one host path, which WiseOwl COBOL maps to one physical file
+  open, each edition by its own text.** The case: two or more SELECTs whose ASSIGN values reach one host path, which WiseOwl COBOL maps to one physical file
   (the content of the ASSIGN literal is the implementor's, `§1985:VII.2.3.3 SR3`). **COBOL-85: '41'.** 1985 has no file sharing
   facility, and it keys its status 41 to the physical file: "The terms 'file referenced by file-name' and 'file' mean the physical
   file regardless of the file-name used in the COBOL program" (`§1985:II.2`); "each subsequent OPEN statement execution for that
@@ -21,6 +20,6 @@
   `§2023:9.1.13.9 GR1`). Two clause-less readers therefore share the file (00), and every other pair answers 61. Toward another run
   unit COBOL-85 promises nothing: no file lock is taken, and a host refusal by a process outside the run unit answers 30. One
   read of the edition decides it, `DialectBehavior.FileSharingFacility` through `FileConnector.SharingFacilityInEffect`, in
-  `OpenStatement.Attempt`. Witnesses: `conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file_85`
+  `OpenStatement.Attempt`. <!-- maintainers: Witnesses: `conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file_85`
   (85), `conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file` (2002, 2014, 2023), and
-  `unit:SharingFacilityEditionTests` (every organization and every pair of modes at each edition, a third connector).
+  `unit:SharingFacilityEditionTests` (every organization and every pair of modes at each edition, a third connector). -->

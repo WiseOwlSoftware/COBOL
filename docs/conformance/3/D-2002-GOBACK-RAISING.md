@@ -5,4 +5,4 @@
   procedure division header's RAISING phrase holds), SR5 (an object reference of a class or interface the header names, never a universal one) or SR6 (LAST only in a declarative procedure)
   cannot be written, so a GOBACK with that phrase has no defined execution. WiseOwl COBOL refuses it at compile time, at `--std 2002` as the later editions do by rules of GOBACK's own
   (§2014:14.9.17.2 SR2 to SR5, §2023:14.9.18.3 SR2 to SR5), and the message cites the EXIT rule and the general rule that brings it in. In a main program GR2 ignores the phrase at run time; the
-  phrase is checked all the same, because the same program may be called. Witness: `conformance:cases/14.8.17@2002-GOBACK-STATEMENT/goback-in-function-raising-universal-reference`.
+  phrase is checked all the same, because the same program may be called. <!-- maintainers: Witness: `conformance:cases/14.8.17@2002-GOBACK-STATEMENT/goback-in-function-raising-universal-reference`. -->

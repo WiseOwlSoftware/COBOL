@@ -1,12 +1,10 @@
 ---
 order: 17
 ---
-> ⚖ **DETERMINATION — ADVANCING 0 is an overprint, represented by a bare carriage return** (owner
-> decision kb/Work R54). §2023:14.9.51.4 GR25c: "If integer-1 or the value of the data item referenced
+> ⚖ **DETERMINATION — ADVANCING 0 is an overprint, represented by a bare carriage return**. §2023:14.9.51.4 GR25c: "If integer-1 or the value of the data item referenced
 > by identifier-2 is zero, no repositioning of the representation of the printed page is performed." The NEXT line is
 > therefore presented at the SAME vertical position as the line the device stands on — an overprint, never a
-> continuation of that line's text. The standard leaves the device REPRESENTATION to the implementor, so CLAUDE.md
-> rule 1's precedence decides (ISO -> GnuCOBOL -> IBM/MF), and GnuCOBOL 3.2 (`libcob/fileio.c`,
+> continuation of that line's text. The standard leaves the device REPRESENTATION to the implementor, so the order of precedence decides (ISO -> GnuCOBOL -> IBM/MF), and GnuCOBOL 3.2 (`libcob/fileio.c`,
 > `cob_seq_write_opt` / `cob_file_write_opt`) writes a **bare carriage return (CR, no line feed)** for AFTER/BEFORE
 > ADVANCING 0. WiseOwl COBOL does the same, at the advance's own placement: AFTER writes the return and then the
 > record; BEFORE writes the record and then the return (`SequentialConnector.WriteTravel`, reached by the one
@@ -25,8 +23,8 @@ order: 17
 > the only overlap a report may print is a relative line of integer-2 zero inside a report group (§2023:13.18.35.4 GR3),
 > and a zero advance is an overprint. `SequentialConnector.WriteReportLine` therefore writes each line of a report on a line of
 > its own: its advance ends the open line, whichever run or report printed it, and with no line open there is nothing
-> to end. Pinned by `conformance:cases/_unassigned/pb1667_advancing_zero_overprint` and
-> `conformance:cases/_unassigned/pb1667_reinitiate_open_report_file`.
+> to end. <!-- maintainers: Pinned by `conformance:cases/_unassigned/pb1667_advancing_zero_overprint` and
+> `conformance:cases/_unassigned/pb1667_reinitiate_open_report_file`. -->
 >
 > **A line presented onto an open line is the same overprint.** §2023:14.9.51.4 GR25e: a BEFORE
 > write's "line is presented before the representation of the printed page is advanced", and GR25 f): an AFTER write's
@@ -49,7 +47,7 @@ order: 17
 > become data of the next record on a line sequential file). (3) A WRITE that is
 > refused - '44' outside the RECORD IS VARYING bounds, '71' for a character outside the line sequential character
 > set, '91', a lock refusal - presents nothing, so it neither writes the return nor closes the open line; a BEFORE
-> write whose page transition then fails (§2023:13.18.34.4 GR6b.2 HAS presented, so its overprint stands. Pinned by
+> write whose page transition then fails (§2023:13.18.34.4 GR6b.2 HAS presented, so its overprint stands. <!-- maintainers: Pinned by
 > `14.9.51-WRITE/pb1840_before_after_open_line` (all four editions) and `OpenLineOverprintTests`, which covers the
 > refusals (with a declarative, with a FILE STATUS item, with both, with neither: the run ends at the refused
-> write), the blank lines and the end-of-page conditions of a write that overprints.
+> write), the blank lines and the end-of-page conditions of a write that overprints. -->

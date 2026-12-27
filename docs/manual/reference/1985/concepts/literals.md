@@ -53,7 +53,7 @@ literal is of category numeric. Its size, in standard data format characters, is
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **D-ARGEXPR** (determination): a keyword-less N + 1 in a CALL, INVOKE or inline-invocation argument list is ONE argument (decision R59)
+- **D-ARGEXPR** (determination): a keyword-less N + 1 in a CALL, INVOKE or inline-invocation argument list is ONE argument
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
 - **DOC-A.1-49** (Annex A.1, implementor-defined): DEFINE directive — mechanism for providing the value of a compilation-variable-name from the operating environment
 <!-- /generated:specifics -->
@@ -66,7 +66,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 6 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 0 and removes 0; 2 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -122,30 +122,5 @@ so it moves to the alphanumeric item as characters, aligned at the left and padd
 ## Proven by
 
 <!-- generated:proven-by -->
-24 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.2-ADD/pb8105-add-operand-literal`
-- `conformance-suite/cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_1-3`
-- `conformance-suite/cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_1-3-control`
-- `conformance-suite/cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_1-2`
-- `conformance-suite/cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_1-2-control`
-- `conformance-suite/cases/8.3.3.3.2-Fixed-point-numeric-literals/l1c19-numeric-literal-without-digit`
-- `conformance-suite/cases/8.3.3.3.2-Fixed-point-numeric-literals/l1c19-numeric-literal-without-digit-control`
-- `conformance-suite/cases/8.3.3.3.2-Fixed-point-numeric-literals/literal-that-ends-with-its-decimal-point`
-- `conformance-suite/cases/8.3.3.3.2-Fixed-point-numeric-literals/literal-that-ends-with-its-decimal-point-control`
-- `conformance-suite/cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1445_signed_literal_forms`
-- `conformance-suite/cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1445_signed_literal_leftmost_sign`
-- `conformance-suite/cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1446_comma_point_literal_value_and_size`
-- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p141`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/g85_bf01_02`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/literal-of-two-sign-characters`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/literal-of-two-sign-characters-control`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/numeric-literal-size-is-its-digits-85`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/numeric-literal-with-an-exponent-85`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/numeric-literal-with-an-exponent-85-control`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb5924-numeric-literal-18-digits-85`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb7028_literal_types_85`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb9458-value-sign-at-each-end-85`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb9458-value-sign-at-each-end-85-control`
-- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-GR-IV_4_2_2_2-p1`
+24 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -62,7 +62,7 @@ refused when the program is compiled. A program cannot observe the number of are
 
 <!-- generated:editions -->
 Of this entry's 2 rule(s), ISO/IEC 1989:2023 keeps 2 as they are, changes 0 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -119,10 +119,5 @@ TWO
 ## Proven by
 
 <!-- generated:proven-by -->
-4 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/12.4.5.14-RESERVE/l1c24_reserve_clause_forms`
-- `conformance-suite/cases/12.4.5.14-RESERVE/pb643_reserve_areas_all_organizations`
-- `conformance-suite/cases/12.4.5.14-RESERVE/suite14_reserve_areas`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb7031_select_optional_words_omitted_85`
+4 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

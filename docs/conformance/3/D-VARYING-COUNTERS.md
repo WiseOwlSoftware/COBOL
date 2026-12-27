@@ -4,5 +4,5 @@
   first the counters of the entry are advanced IN CLAUSE ORDER, each adding its BY evaluated against the counters as
   the previous addition left them (so a BY naming an earlier counter of the clause sees that counter's new value, and
   one naming a later counter or itself sees the old one). Only a BY that names a counter of its own entry needs
-  this; every other counter is FROM + n × BY. The choice is the implementor's (CLAUDE.md rule 1); no GnuCOBOL behavior
+  this; every other counter is FROM + n × BY. The choice is the implementor's; no GnuCOBOL behavior
   was measured for it.

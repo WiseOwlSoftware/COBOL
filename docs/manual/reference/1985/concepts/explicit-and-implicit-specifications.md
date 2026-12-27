@@ -132,7 +132,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 <!-- generated:editions -->
 Of this entry's 25 rule(s), ISO/IEC 1989:2023 keeps 6 as they are, changes 2 and removes 0; 17 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -201,36 +201,5 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-at-end-after-period`
-- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-else-after-period`
-- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-end-after-period`
-- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-end-of-page-after-period`
-- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-exception-after-period`
-- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-not-size-error-after-period`
-- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-size-error-after-period`
-- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-when-after-period`
-- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-when-other-after-period`
-- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193_sentences_and_phrases`
-- `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
-- `conformance-suite/cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1c09_sort_merge_procedure_transfer`
-- `conformance-suite/cases/14.9.49-USE/pb367_use_procedure_is_the_section_85`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/1985-GR-IV_4_4_1-p1`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/1985-GR-IV_4_4_2-3`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/1985-GR-IV_4_4_2-L2_2`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/1985-GR-IV_4_4_2-L2_5`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/1985-GR-IV_4_4_2-p1`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/1985-GR-IV_4_4_3-p1`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/1985-GR-IV_4_4_4-T1_1`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/one-phrase-ends-two-statements-85`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/pb7028_next_executable_statement_85`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/w85_pb7024_scope_terminators`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-14`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-after-with-index-names`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-excluded-or-overlapping`
-- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb7033_scope_of_names_85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb7034_use_before_reporting_and_suppress_85`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/w85_pb7024_receive_forms_accepted`
+30 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

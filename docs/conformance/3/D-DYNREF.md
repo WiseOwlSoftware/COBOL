@@ -15,9 +15,9 @@
   `MOVE E (3) TO E (3)` past the capacity creates nothing. **A resultant that takes no value** because of the size error
   condition keeps "the content that existed at the start of the execution of the arithmetic statement" (§2023:14.7.5); there
   was no element then, and none is created. Reference modification does not change the role: a receiving `E (3) (2:1)` creates the element, whose other
-  positions hold what a new occurrence starts with. Code: `PlaceTree.ReferenceElements` (activations and STRING INTO) and
+  positions hold what a new occurrence starts with. <!-- maintainers: Code: `PlaceTree.ReferenceElements` (activations and STRING INTO) and
   `PlaceTree.AfterValue` (every store). Witnesses: `conformance:cases/8.5.1.9.3-Dynamic-capacity-tables/pb8040_call_creates_element`,
   `conformance:cases/8.5.1.9.3-Dynamic-capacity-tables/pb8041_receiving_slice_and_group`,
   `conformance:wiseowl/cases/8.5.1.9-Dynamic-capacity-tables/pb8041_function_argument_is_sending`,
   `conformance:wiseowl/cases/8.5.1.9-Dynamic-capacity-tables/pb8041_sending_and_receiving_operand`,
-  `conformance:wiseowl/cases/8.5.1.9-Dynamic-capacity-tables/pb8041_size_error_creates_nothing`.
+  `conformance:wiseowl/cases/8.5.1.9-Dynamic-capacity-tables/pb8041_size_error_creates_nothing`. -->

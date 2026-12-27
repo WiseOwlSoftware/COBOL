@@ -78,7 +78,7 @@ receives a made-up value.
 
 <!-- generated:editions -->
 Of this entry's 7 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 3 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -131,16 +131,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-10 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/1989-AR-A_2_29_3-1`
-- `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/1989-AR-A_2_29_3-2`
-- `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/1989-GR-A_2_29_1-p1`
-- `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/1989-RV-A_2_29_4-2`
-- `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/g85_bf41_03`
-- `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/g85_f38_04`
-- `conformance-suite/cases/A.2.29@1985-NUMVAL-FUNCTION/w85_pb7035_numval_decimal_point_comma`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-as-an-integer`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-of-a-numeric-item`
-- `conformance-suite/wiseowl/cases/15.67.3-Argument-rules/pb9203_numval_of_19_digits_at_85`
+10 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

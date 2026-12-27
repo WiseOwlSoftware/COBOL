@@ -7,8 +7,7 @@
   PREFIXED, 32767 for SIGNED SHORT PREFIXED; 4294967295 and 2147483647 exceed the implementor maximum (item 62)
   and bound nothing. "The maximum length associated with dynamic-length-structure-name-1" (§2023:13.18.19.3 SR4) is
   that capacity bounded by the implementor maximum (a DELIMITED-only structure: the implementor maximum); a larger
-  LIMIT is COBOL2258. **The LAYOUT is realized in the record image** (which refuted this
-  determination's earlier premise that "no operation gives the item an addressable byte image": a WRITE does).
+  LIMIT is COBOL2258. **The LAYOUT is realized in the record image**: a WRITE gives the item an addressable byte image.
   §2023:8.5.1.10.3 lets a dynamic-length item sit "within the record they are subordinate to", which is what a record on
   a medium is, and §2023:12.3.7.4 GR18 / GR19 then say what the item looks like there: *"data described with
   dynamic-length-structure-name-1 is prefixed by a length field"* and *"a delimiter shall directly follow the data"*.
@@ -57,18 +56,18 @@
   bound and the WRITE failed '44'). §2023:12.3.7.3 SR32 ("The implementor shall
   specify the names supported for physical-structure-name-1") is answered with the EMPTY set: every layout the
   carrier could honour is already expressible with PREFIXED / DELIMITED, so a physical-structure-name is refused by
-  name (COBOL2257) rather than silently mapped to one of them. Witnessed by `conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure`
+  name (COBOL2257) rather than silently mapped to one of them. <!-- maintainers: Witnessed by `conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure`
   (a 70000-character sender stores 65535 / 32767 / 70000 / 70000 / LIMIT 10), `conformance:cases/13.18.19-DYNAMIC-LENGTH/pb829-dynamic-length-structure-limit`
   and, for the layout in the record, `conformance:cases/12.3.7-SPECIAL-NAMES/pb1094_dynamic_length_structure_record_image` (every
   PREFIXED / SIGNED / SHORT / DELIMITED form and a plain member, read back as the characters the file holds),
   `…_elementary_record` (a record that is the item: alphanumeric and national), `…_organizations` (indexed
   variable and Format 1, relative, SORT USING / GIVING and procedures) and `…_record_size` (the Format 1 fixed form
-  and RECORD VARYING … DEPENDING ON). **Two DYNAMIC LENGTH clauses name the same structure when the structures have
+  and RECORD VARYING … DEPENDING ON). --> **Two DYNAMIC LENGTH clauses name the same structure when the structures have
   the same DEFINITION** — the PREFIXED phrase, DELIMITED and the physical structure, never the
-  dynamic-length-structure-name (DESIGN-external-repository §6.4). The rules that ask for "the same …
+  dynamic-length-structure-name. The rules that ask for "the same …
   DYNAMIC LENGTH … clauses" (§2023:8.5.3.1, §2023:9.3.6 3) e), §2023:14.8.2.3.2 rule 2, §2023:14.8.3.3) compare two descriptions that may
   have been compiled in two source elements, and a structure-name is a word of its own element's SPECIAL-NAMES
   paragraph: two separately compiled programs name one layout two ways, and the layout is what the clause makes the
-  item. `DynamicLengthStructure.DefinitionKey` is the one key every such relation compares. Witnessed by
+  item. `DynamicLengthStructure.DefinitionKey` is the one key every such relation compares. <!-- maintainers: Witnessed by
   `conformance:wiseowl/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb2103_structure_compared_by_definition`
-  (one layout under two names conforms; one name over two layouts does not).
+  (one layout under two names conforms; one name over two layouts does not). -->

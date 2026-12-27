@@ -1,4 +1,4 @@
-- **D-RP1 — restricted pointers passed BY REFERENCE, matched, and returned: identity, not signature** (the ISO text's reading, no latitude and no owner decision). A
+- **D-RP1 — restricted pointers passed BY REFERENCE, matched, and returned: identity, not signature** (the ISO text's reading). A
   restricted data- or program-pointer is a typed item (§2023:13.18.60.3 SR18 / SR19 require the TYPEDEF clause on the entry
   that restricts it). §2023:14.8.2.3.2's "If either is a restricted pointer, both shall be restricted and of the same type"
   is §2023:8.5.3.1's relation: the two items are described with TYPE clauses that reference equivalent type declarations —
@@ -18,8 +18,8 @@
   always typed — an entry `USAGE FUNCTION-POINTER TO` needs no TYPEDEF, and the unique item an address-identifier creates
   (§2023:8.4.3.11.4 GR2, "restricted to the type of identifier-1"), which INVOKE passes BY REFERENCE (§2023:14.9.23.3 SR9), has no
   TYPE clause. Such an item is of the type its USAGE clause states, so opposite it only the USAGE clauses are compared
-  (`ADDRESS OF S`, S of strong type T-REC, conforms to a formal `TYPE PT` with `PT TYPEDEF USAGE POINTER TO T-REC`, as
-  `conformance:cases/_unassigned/pb1408_universal_address_of_subordinate_group` pins); two TYPED items are compared by
+  (`ADDRESS OF S`, S of strong type T-REC, conforms to a formal `TYPE PT` with `PT TYPEDEF USAGE POINTER TO T-REC`) <!-- maintainers: as
+  `conformance:cases/_unassigned/pb1408_universal_address_of_subordinate_group` pins -->; two TYPED items are compared by
   their type declarations as well. §2023:8.5.3.1's equivalence of two type declarations compares a member pointer's USAGE
   clause the same way, by the prototype it names (`StrongTypeModel.SameAnalyzedProfile` and its key,
   `EssentialCharacteristicsKey`): one declaration `TB TYPEDEF USAGE PROGRAM-POINTER TO P` is one type in a compilation
@@ -53,7 +53,7 @@
   CALL and the INVOKE lanes), `ActivationMatch.MatchViolation` / `ReturningConformance.PairViolation` over
   `ActivationDescription.Clauses` (`PointerRestrictions.NamedRestriction`), `ActivationSignature.SignatureDifference` (pair mode and the signature graph, over `Clauses`), `PrototypeSignatures.Identity` / `StampContentRestrictions`, `ActivationClauses.MaySet` over
   `ActivationDescription.ContentRestriction` (`PointerRestrictions.SignatureRestriction`), `StrongTypeModel.SameAnalyzedProfile`
-  / `EssentialCharacteristicsKey` (`PointerRestrictions.NamedRestriction`). Witnesses:
+  / `EssentialCharacteristicsKey` (`PointerRestrictions.NamedRestriction`). <!-- maintainers: Witnesses:
   `conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb4107_restricted_pointer_identity_and_signature`,
   `conformance:cases/_unassigned/pb2464_prototype_pointer_signature_type`,
   `conformance:cases/_unassigned/pb2464_function_pointer_signature_type`,
@@ -71,4 +71,4 @@
   `pb4442-override-returning-pointer-two-prototypes`, `pb4442-implements-pointer-two-prototypes`,
   `pb4491-prototype-pointer-formal-two-names`, `pb4491-function-prototype-pointer-formal-two-names`,
   `pb4491-prototype-pointer-formal-two-type-names`, `pb4491-function-prototype-pointer-formal-typed-untyped`,
-  `pb2495-recursive-prototype-signature-mismatch`.
+  `pb2495-recursive-prototype-signature-mismatch`. -->

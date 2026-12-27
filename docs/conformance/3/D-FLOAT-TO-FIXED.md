@@ -36,7 +36,7 @@
   selected and the exact value when the FLOAT-BINARY one is. **Under native arithmetic the other resultants of a statement do not change what one resultant takes**: ADD, SUBTRACT and COMPUTE form the value for the
   fixed-point, the floating-point edited and the binary floating-point resultants they have, each from operands evaluated once (§2023:14.7.7 GR4; A.1 item 123).
   Under the 2002 and 2014 ARITHMETIC IS STANDARD they can: a resultant of a floating-point usage or of BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE is an operand (§2002:14.5.7 p1) that puts the
-  whole statement under native arithmetic (§2002:8.8.1.3 p1; §2014:8.8.1.3 p1), so a fixed-point resultant beside it takes the native value (`2002|2014|conformance:wiseowl/cases/8.8.1.3@2002-Standard-arithmetic/native_resultant_puts_statement_under_native_arithmetic`).
+  whole statement under native arithmetic (§2002:8.8.1.3 p1; §2014:8.8.1.3 p1), so a fixed-point resultant beside it takes the native value <!-- maintainers: `2002|2014|conformance:wiseowl/cases/8.8.1.3@2002-Standard-arithmetic/native_resultant_puts_statement_under_native_arithmetic` -->.
   An approximation (the value of SIN, SQRT, EXP10 and the other functions that have no exact value) is converted by its shortest decimal in every receiver (D-FLOAT-TO-SDIDI).
   **ROUNDED MODE IS PROHIBITED** (§2023:14.7.4.3 GR7) asks whether the receiver holds the chosen value exactly: a COMP-2 0.1 is stored into PIC 9V9, a FLOAT-BINARY-64 0.1 and 0.1 + 0.2 =
   0.30000000000000004 are EC-SIZE-TRUNCATION with the receiver unchanged.
@@ -44,8 +44,8 @@
   (`CobolBig.LowOrderDigitsOfBinary64`). A value that is not finite and reaches a fixed-point receiver with checking off (NaN, an infinity; EC-DATA-NOT-FINITE at
   the sending read under checking, §2023:14.6.13.2 GR3) stores zero. The checked store (ON SIZE ERROR or EC-SIZE checking) raises EC-SIZE-TRUNCATION past the carrier (A.1 item 179), so
   a 16-byte COMP-5 receiver, whose capacity is the whole carrier, takes the size error too.
-  Pinned by `conformance:wiseowl/cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/float_amounts_come_back_whole`, `conformance:wiseowl/cases/14.7.4-ROUNDED/rounded_modes_round_the_decimal_of_a_float`,
+  <!-- maintainers: Pinned by `conformance:wiseowl/cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/float_amounts_come_back_whole`, `conformance:wiseowl/cases/14.7.4-ROUNDED/rounded_modes_round_the_decimal_of_a_float`,
   `conformance:wiseowl/cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/float_through_a_wide_item_keeps_the_amount`, `conformance:wiseowl/cases/14.9.2-ADD/add_float_binary_to_float_long_exact`,
   `conformance:wiseowl/cases/14.9.2-ADD/sum_result_does_not_depend_on_other_resultants`,
   `conformance:wiseowl/cases/14.7.7-Arithmetic-statements/compute_result_does_not_depend_on_other_resultants`, `conformance:wiseowl/cases/15.59.4-Returned-value-rules/selection_lands_by_the_kind_of_the_selected_item`,
-  `2002|2014|conformance:cases/_unassigned/pb623_float_landing_exact_2023`, `conformance:cases/12.3.6-OBJECT-COMPUTER/pb77_move_past_the_carrier` and `CarrierLandingFormTests`.
+  `2002|2014|conformance:cases/_unassigned/pb623_float_landing_exact_2023`, `conformance:cases/12.3.6-OBJECT-COMPUTER/pb77_move_past_the_carrier` and `CarrierLandingFormTests`. -->

@@ -80,7 +80,7 @@ items share a word (entry **D-85-RENAMES-SAME-NAME**).
 
 <!-- generated:editions -->
 Of this entry's 12 rule(s), ISO/IEC 1989:2023 keeps 10 as they are, changes 1 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -136,72 +136,5 @@ characters. POSTAL-CODE renames the one item ZIP-CODE and takes its attributes, 
 ## Proven by
 
 <!-- generated:proven-by -->
-66 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/2002-SR-13_16_43_2-2`
-- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/2002-SR-13_16_43_2-2-ok`
-- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-same-name`
-- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-same-name-ok`
-- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-two-records`
-- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-two-records-ok`
-- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/renames-second-entry-after-another-record`
-- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/renames-second-entry-after-another-record-control`
-- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/renames-thru-an-item-of-another-record`
-- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/renames-thru-an-item-of-another-record-ok`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1054_renames_thru_binary_packed_span`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-entry-mid-record`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-entry-mid-record-ok`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-level-01-record`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-level-01-record-ok`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-level-77-item`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-level-77-item-ok`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-occurs-ancestor`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-occurs-ancestor-ok`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-occurs-operand`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-occurs-operand-ok`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-thru-occurs-operand`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-thru-precedes`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-thru-precedes-ok`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-thru-subordinate`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-thru-subordinate-ok`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1283_renames_legal`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1284-renames-odo-in-range`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1284-renames-odo-in-range-ok`
-- `conformance-suite/cases/13.18.45-RENAMES/pb1284_renames_range_fixed`
-- `conformance-suite/cases/13.18.45-RENAMES/pb3563_renames_thru_numeric_leaf_characters`
-- `conformance-suite/cases/13.18.45-RENAMES/pb7868-renames-level-66-entry`
-- `conformance-suite/cases/13.18.45-RENAMES/pb7868-renames-level-66-entry-ok`
-- `conformance-suite/cases/13.18.45-RENAMES/pb7868-renames-thru-condition-name`
-- `conformance-suite/cases/13.18.45-RENAMES/pb7868-renames-thru-condition-name-ok`
-- `conformance-suite/cases/13.18.45-RENAMES/renames-name-as-qualifier`
-- `conformance-suite/cases/13.18.45-RENAMES/renames-name-as-qualifier-ok`
-- `conformance-suite/cases/13.18.45-RENAMES/renames-qualified-by-level-05-group`
-- `conformance-suite/cases/13.18.45-RENAMES/renames-qualified-by-level-05-group-ok`
-- `conformance-suite/cases/13.18.45-RENAMES/renames-thru-item-below-an-occurs-group-flagged`
-- `conformance-suite/cases/13.18.45-RENAMES/renames-thru-item-ending-with-the-first`
-- `conformance-suite/cases/13.18.45-RENAMES/renames-thru-item-ending-with-the-first-control`
-- `conformance-suite/cases/13.18.45-RENAMES/renames-thru-item-of-the-same-end-flagged`
-- `conformance-suite/cases/13.18.45-RENAMES/renames_thru_item_of_the_same_beginning`
-- `conformance-suite/cases/14.9.25-MOVE/pb430_gr4_no_conversion`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/1985-SR-VI_5_11_3-3`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/1985-SR-VI_5_11_3-4`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/1985-SR-VI_5_11_3-5`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/g85_bf10_05`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/g85_bf11_05`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/pb5870_renames_same_word_two_items_85`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/pb7029-renames-multiple-qualified-85`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/pb7029-renames-ranges-and-attributes-85`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-before-the-last-entry`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-of-a-group-with-a-variable-item`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-of-a-level-01-entry`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-of-a-level-77-entry`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-qualified-by-fd-sd-and-cd`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-range-with-variable-occurrence-item`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-range-with-variable-occurrence-item-control`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-through-a-subordinate-item`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-through-begins-before`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-through-ends-before`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/renames-later-entry-names-an-earlier-record-85`
-- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/renames-later-entry-names-an-earlier-record-85-control`
-- `conformance-suite/cases/VI.5@1985-DATA-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_5_2-p1`
+66 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

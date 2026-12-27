@@ -72,7 +72,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 0; 5 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -133,13 +133,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/IV.4.2.2.1.3.3@1985-Special-Purpose-Words/1985-GR-IV_4_2_2_1_3_3_1-1`
-- `conformance-suite/cases/IV.4.2.2.1.3.3@1985-Special-Purpose-Words/1985-GR-IV_4_2_2_1_3_3_1-2`
-- `conformance-suite/cases/IV.4.2.2.1.3.3@1985-Special-Purpose-Words/1985-GR-IV_4_2_2_1_3_3_1-3`
-- `conformance-suite/cases/IV.4.2.2.1.3.3@1985-Special-Purpose-Words/special-register-of-another-category-85`
-- `conformance-suite/cases/IV.4.2.2.1.3.3@1985-Special-Purpose-Words/special-register-of-another-category-85-control`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_7-p1`
-- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7024_debugging_forms_switch_free`
+7 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

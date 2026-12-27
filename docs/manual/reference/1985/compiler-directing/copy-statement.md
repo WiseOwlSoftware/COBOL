@@ -152,7 +152,7 @@ statement of the same compilation names a library.
 
 <!-- generated:editions -->
 Of this entry's 23 rule(s), ISO/IEC 1989:2023 keeps 7 as they are, changes 11 and removes 5.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -239,96 +239,5 @@ receiving item is aligned by its decimal point and truncated on the left
 ## Proven by
 
 <!-- generated:proven-by -->
-90 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/7.1.2.3@2002-COPY-STATEMENT-GENERAL-RULES/g2-copy-debugging-pseudo-text-no-mode`
-- `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
-- `conformance-suite/cases/7.2.2@2014-COPY-statement/suite14-copy-replacing-copy-by-word`
-- `conformance-suite/cases/7.2.2@2014-COPY-statement/suite14_copy_replacing_words`
-- `conformance-suite/cases/7.2.3-COPY/copy-without-its-period`
-- `conformance-suite/cases/7.2.3-COPY/copy-without-its-period-control`
-- `conformance-suite/cases/7.2.3-COPY/pb1353_replacing_operands_legal`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-mode`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-no-mode`
-- `conformance-suite/cases/XII.1@1985-INTRODUCTION-TO-THE-SOURCE-TEXT-MANIPULATION/1985-GR-XII_1_1-p1`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-FMT-XII_2_2`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-FMT-XII_2_2-named-libraries`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-10`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-11`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-12`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-12-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-3`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-4`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-5`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-6`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-7`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-9`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-1`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-10`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-2`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-2-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-3`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-3-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-6`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-6-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-7`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-7-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-8`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-9`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-comment-lines-of-pseudo-text-2-and-library-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-library-name-with-replacing-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-area-of-the-leftmost-matched-word-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-areas-of-the-words-placed-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-ignores-the-case-of-words-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-joins-a-copy-statement-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-joins-a-copy-statement-85-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-on-a-continuation-line-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-order-of-the-comparison-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-partial-match-at-the-end-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-second-pseudo-text-1-without-a-text-word`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-second-pseudo-text-1-without-a-text-word-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-unqualified-text-in-one-library-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-unqualified-text-in-one-library-85-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/e85-copy-debugging-line-before-the-delimiter`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/e85-copy-replacing-comparison-starts-again`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/g85_bf34_01`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/g85_f28_01`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5313-copy-pseudo-text-area-a`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5313-copy-pseudo-text-area-b`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5313-copy-pseudo-text-area-b-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5382-copy-debugging-introduced-lines`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5382-copy-literal-on-debugging-line`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5382-copy-literal-on-debugging-line-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5418-replacing-reserved-words`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5469-replacing-identifier-operands`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5470-copy-star-greater-is-a-text-word`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5471-identifier-2-over-debugging-line`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5472-copy-debugging-line-replacement-needed`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5472-copy-debugging-line-replaces-mid-line`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5608-copy-replacing-identifier-non-cobol-character-refused-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5608-copy-replacing-word-non-cobol-character-refused-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5732-copy-replacing-leaves-nested-copy-refused`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5732-copy-replacing-produces-comment-entry`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5803-copy-pseudo-text-1-line-initial-gt-at-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb6963-pseudo-text-2-separator-space`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb7033_copy_position_85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-and-replace-inside-comment-entries`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-for-closing-quotation-mark`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-for-closing-quotation-mark-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-gives-separators`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-long-literals-continued`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-comma`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-comma-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-semicolon`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-semicolon-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-second-pseudo-text-1-comma`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-second-pseudo-text-1-comma-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-text-words-of-322-characters`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-without-space-before`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-without-space-before-control`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-library-text-not-in-reference-format`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-library-text-not-in-reference-format-control`
-- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/g85_f28_02`
-- `conformance-suite/wiseowl/cases/XII.2@1985-COPY-STATEMENT/pb5473-copy-every-text-qualified`
-- `conformance-suite/wiseowl/cases/XII.2@1985-COPY-STATEMENT/pb5473-copy-unqualified-text-name`
+90 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -161,7 +161,7 @@ the record area as they were, and control goes on to the next statement.
 
 <!-- generated:editions -->
 Of this entry's 20 rule(s), ISO/IEC 1989:2023 keeps 14 as they are, changes 6 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -245,73 +245,5 @@ AFTER END: 13
 ## Proven by
 
 <!-- generated:proven-by -->
-67 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.32-JUSTIFIED/pb339_into_current_record_85`
-- `conformance-suite/cases/13.18.43-RECORD/c13r-record-above-maximum-flagged`
-- `conformance-suite/cases/13.18.43-RECORD/c13r-record-below-minimum-flagged`
-- `conformance-suite/cases/13.18.43-RECORD/c13r-record-clause-legal`
-- `conformance-suite/cases/13.18.43-RECORD/c13r-record-contains-negative-minimum-flagged`
-- `conformance-suite/cases/13.18.43-RECORD/c13r-record-depending-alphanumeric-flagged`
-- `conformance-suite/cases/13.18.43-RECORD/c13r-record-depending-file-section-flagged`
-- `conformance-suite/cases/13.18.43-RECORD/c13r-record-depending-group-flagged`
-- `conformance-suite/cases/13.18.43-RECORD/c13r-record-depending-noninteger-flagged`
-- `conformance-suite/cases/13.18.43-RECORD/c13r-record-depending-signed-flagged`
-- `conformance-suite/cases/13.18.43-RECORD/c13r-record-varying-equal-bounds-flagged`
-- `conformance-suite/cases/13.18.43-RECORD/c13r-record-varying-negative-minimum-flagged`
-- `conformance-suite/cases/13.18.43-RECORD/pb1276_record_contains_sizes_file`
-- `conformance-suite/cases/13.18.43-RECORD/pb5785_read_into_record_clause_larger`
-- `conformance-suite/cases/13.18.43-RECORD/record_length_item_unaltered_85`
-- `conformance-suite/cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5197_record_contains_range_documents_1985`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-FMT-VII_3_8_2`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-1`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-10`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-12`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-14`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-15`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-15-control`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-2`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-SR-VII_3_8_3-4`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-record-contains-too-few`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-record-contains-too-few-control`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-record-varying-depending-on-linkage-item`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-varying-size-from-table`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_bf22_07`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_bf23_01`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_bf23_01-use-85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_02`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_02-fa05-use-85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_02-fa13-use-85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_02-fb-use-85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_03`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_03-use-85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5124_release_outside_record_range_85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5196-record-contains-zero-minimum-1985`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5196-record-varying-zero-minimum-1985`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5196_record_contains_equal_bounds`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5309-read-into-odo-first-record`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5361-record-depending-sum-counter-85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5387-external-record-contains-differ`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5387-external-record-lengths-differ`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5387-external-record-own-lengths-differ`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5387-external-record-varying-agree`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5801_record_depending_level66_85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb7031_record_varying_sizes_85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb7375-record-contains-inverted-85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/r85-second-record-larger-than-record-contains`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/record-size-counts-the-synchronized-filler-85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/record_maximum_beyond_the_descriptions_85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/record_size_moved_by_read_into_85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/record_size_read_through_shorter_records_85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/suite85_length_item_after_no_record`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/w85_l1c23_record_format3_variable`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_bf24_01`
-- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb3256_fd_record_size_redefiners_add_nothing_85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-use-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-min-use-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6854-seq-varying-depending-on-85`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-size-not-allowed`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-smallest-and-largest-record`
+67 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->
