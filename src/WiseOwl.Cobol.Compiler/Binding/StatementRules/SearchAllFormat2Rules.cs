@@ -229,7 +229,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         op is not null && RelationalOperators.Of(op) == RelationalOperator.Equal;
 
     /// <summary>SR8 (with SR12's data-name arm), data-name-1 / data-name-2: referenced in the KEY phrase, and
-    /// subscripted by the first index-name of identifier-1 with no '+' or '–' after it.</summary>
+    /// subscripted by the first index-name of identifier-1 with no '+' or '–' after it. False when the operand is refused with its report made.</summary>
     private bool CheckKeySide(Core.ComparisonOperandContext operand, DataItem table,
                               IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
                               string firstIndex, Core.ComparisonOperandContext?[] referenced)
@@ -263,7 +263,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             return phrases.RejectStatementOperand(DiagnosticArms.StatementOperandRule.SearchAllWhenConditionNameFormat.With(table.DisplayName,
                 WrittenSource.Of(dref), written.Name, Format2, WrittenSource.Of(dref)));
         if (pos < 0 && (NamesUnidentifiedKey(dref, keys, keyItems) || MayBeRefusedKey(item, table, keyItems)))
-            return false;   // the OCCURS clause's own error, reported there
+            return true;   // the OCCURS clause's own error, reported there: no rule here refuses the operand, and it binds
         if (item is null && conditions.ReportedAsNamingNothing(dref)) return false;
         if (pos < 0)
             return Key(table, $"'{WrittenSource.Of(dref)}' is not referenced in the KEY phrase of the OCCURS clause "
@@ -291,7 +291,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     }
 
     /// <summary>SR9: the bare condition-name arm: single-valued, its associated data-name in the KEY phrase, and
-    /// the same subscript requirement SR8 states for a data-name.</summary>
+    /// the same subscript requirement SR8 states for a data-name. False when the operand is refused with its report made.</summary>
     private bool CheckConditionNameSide(Core.ComparisonOperandContext operand, DataItem table,
                                         IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems,
                                         string firstIndex, Core.ComparisonOperandContext?[] referenced)
@@ -356,7 +356,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
         int pos = KeyPositionOf(cond.Parent, keyItems);
         if (pos < 0)
         {
-            if (MayBeRefusedKey(cond.Parent, table, keyItems)) return false;
+            if (MayBeRefusedKey(cond.Parent, table, keyItems)) return ok;   // the OCCURS clause's own error, as in CheckKeySide
             Key(table, $"the condition-name '{name}' is defined on '{cond.Parent.DisplayName}', which is not "
                 + $"specified in the KEY phrase of the OCCURS clause associated with '{table.DisplayName}' — "
                 + data.Edition.Edition.Cite("\"The data-name associated with a condition-name must appear in the KEY IS phrase in the OCCURS "
@@ -555,6 +555,9 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
     {
         int pos = OdoModel.SubscriptPositionOf(item, table);
         var segs = refs.Subscripts.SubscriptSegments(dref);
+        // Which subscript stands at identifier-1's level is known only when there are as many as the item has OCCURS clauses. A wrong number is
+        // the reference's own fault (§2023:8.4.2.3.3 SR3), which the bind of the operand reports.
+        if (segs is { Count: > 0 } && segs.Count != item.SubscriptArity) return true;
         List<IToken> toks = pos >= 0 && segs is not null && pos < segs.Count ? segs[pos].Tokens : [];
         if (toks.Count == 0)
             return Key(table, $"'{WrittenSource.Of(dref)}' is not subscripted by '{firstIndex}': it \"shall be "
