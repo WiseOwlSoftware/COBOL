@@ -200,12 +200,14 @@ The conformance statement records these entries for this entry's rules:
 With `--std 2014`:
 
 - There are no rules for external items. Checking them is new in COBOL 2023, with the EC-EXTERNAL conditions.
+- The clauses that two elementary items must share do not include ALIGN
+  ([§2014:14.8.1.2.1](../../../../standard/2014/clause-14-8/#14-8-1-2-1)).
 
 With `--std 2002`, also:
 
 - There are no variable-length groups and no dynamic-length items, so no compatibility rule for them
   ([§2002:14.7.1.1](../../../../standard/2002/clause-14-7/#14-7-1-1)).
-- The clauses that two elementary items must share do not include ALIGN or DYNAMIC LENGTH
+- The clauses that two elementary items must share do not include DYNAMIC LENGTH either
   ([§2002:14.7.1.2.1](../../../../standard/2002/clause-14-7/#14-7-1-2-1)).
 <!-- /hand:editions -->
 

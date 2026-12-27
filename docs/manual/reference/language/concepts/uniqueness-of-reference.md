@@ -175,7 +175,7 @@ For COBOL-85, see [Uniqueness of reference and qualification](../../../../refere
 <!-- hand:editions -->
 With `--std 2002`:
 
-- A qualified data-name or condition-name may also end with a cd-name of the
+- A qualified data-name, condition-name or index-name may also end with a cd-name of the
   [communication section](../../../../user-guide/communication/) ([§2002:8.4.1.1.1](../../../../standard/2002/clause-8/#8-4-1-1-1)).
 - LINAGE-COUNTER needs qualification only when more than one file description entry with a LINAGE clause is specified in
   the source element itself ([§2002:8.4.1.1.2 SR6](../../../../standard/2002/clause-8/#8-4-1-1-2-sr6)). A contained

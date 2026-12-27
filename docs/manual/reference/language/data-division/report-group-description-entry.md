@@ -149,7 +149,8 @@ The 2014 and 2002 editions state the same rules for the elements they have.
 The detail group is one level-1 entry with a LINE clause and two elementary entries. The control footing is a level-1
 entry with two subordinate entries, one for each of its lines, and each line has its own elementary entries ([§2023:13.15.3 SR8](../../../../standard/2023/clause-13-15/#13-15-3-sr8),
 [§2023:13.15.3 SR9](../../../../standard/2023/clause-13-15/#13-15-3-sr9)). The last literal omits PICTURE ([§2023:13.15.3 SR14](../../../../standard/2023/clause-13-15/#13-15-3-sr14)). The region item has GROUP INDICATE, so it is printed only on the first
-detail of the report and on the first detail after each control break.
+detail of the report and on the first detail after each control break. In a report with pages it would also be printed
+on the first detail after a page advance.
 
 ```cobol edition=2023 format=free
 IDENTIFICATION DIVISION.

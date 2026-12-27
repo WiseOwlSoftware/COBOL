@@ -252,8 +252,9 @@ Literal-1 to literal-6 and literal-9 are never a symbolic-character figurative c
 Each symbolic-character-1 becomes a figurative constant
 ([§2023:12.3.7.4 GR11](../../../../standard/2023/clause-12/#12-3-7-4-gr11)). Its value is the character at ordinal
 position integer-1 of the native set of its class (alphanumeric unless FOR NATIONAL says otherwise), or, with the IN
-phrase, of the set of alphabet-name-3. The names and the integers pair by position, one to one, and a name appears once
-in the paragraph ([§2023:12.3.7.3 SR16](../../../../standard/2023/clause-12/#12-3-7-3-sr16)).
+phrase, of the set of alphabet-name-3. That alphabet has the class of the symbolic characters and is not a LOCALE
+alphabet, and the set must have a character at the position. The names and the integers pair by position, one to one, and
+a name appears once in the paragraph ([§2023:12.3.7.3 SR16](../../../../standard/2023/clause-12/#12-3-7-3-sr16)).
 
 ### The CLASS clause
 

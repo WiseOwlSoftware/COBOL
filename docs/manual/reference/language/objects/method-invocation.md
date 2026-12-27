@@ -90,8 +90,8 @@ same class and category ([§2023:9.3.6 GRL4.1](../../../../standard/2023/clause-
 - for any other item, the same ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE
   clauses, with matching currency, decimal point and locale settings ([§2023:9.3.6 GRL4.3](../../../../standard/2023/clause-9/#9-3-6-grl4-3)).
 
-A literal argument counts as a data item with that value: a numeric literal has usage DISPLAY and as many 9s as it has
-digits ([§2023:9.3.6 p8](../../../../standard/2023/clause-9/#9-3-6-p8)). Every parameter passed by reference is an exact match, and an invocation matches exactly when
+A literal argument counts as a data item with that value. An alphanumeric, boolean or national literal has no PICTURE
+clause. A numeric literal has usage DISPLAY, as many 9s as it has digits, and its own sign and decimal separator ([§2023:9.3.6 p8](../../../../standard/2023/clause-9/#9-3-6-p8)). Every parameter passed by reference is an exact match, and an invocation matches exactly when
 every parameter does ([§2023:9.3.6 p9](../../../../standard/2023/clause-9/#9-3-6-p9)).
 
 **Several matches in one class.** The method with the most exact parameters wins. Then the fewest exact matches that
@@ -140,7 +140,8 @@ This entry's rules began with COBOL 2002.
 <!-- hand:editions -->
 - With `--std 2002` the method name alone decides which inherited method is bound ([§2002:9.3.5 GRL2.1](../../../../standard/2002/clause-9/#9-3-5-grl2-1),
   [§2002:9.3.5 GRL2.2](../../../../standard/2002/clause-9/#9-3-5-grl2-2)).
-- COBOL 2014 does not list ALIGNED in the method resolution signature ([§2014:9.3.5.2 GR6](../../../../standard/2014/clause-9/#9-3-5-2-gr6)).
+- COBOL 2014 lists ALIGNED neither among the clauses that a parameter passed by reference must share
+  ([§2014:9.3.6 GRL3.3](../../../../standard/2014/clause-9/#9-3-6-grl3-3)) nor in the method resolution signature ([§2014:9.3.5.2 GR6](../../../../standard/2014/clause-9/#9-3-5-2-gr6)).
 <!-- /hand:editions -->
 
 ## Examples

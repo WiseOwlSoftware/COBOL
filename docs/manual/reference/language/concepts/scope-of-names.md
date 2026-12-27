@@ -134,8 +134,8 @@ The conformance statement records these entries for this entry's rules:
   (**D-USE-OWN-CLASS**).
 - When units with different externalized names carry the word of a REPOSITORY specifier, **D-R3** says which one it
   names.
-- WiseOwl COBOL does not support method overloading, an optional element. A method-name is defined once in a class or
-  interface definition ([COBOL0822](../../../../reference/diagnostics/cobol0822/)).
+- WiseOwl COBOL does not support method overloading, an optional element. A method-name is defined once in a
+  factory, instance or interface definition ([COBOL0822](../../../../reference/diagnostics/cobol0822/)).
 <!-- /hand:specifics -->
 
 ## Editions

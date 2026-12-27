@@ -64,11 +64,11 @@ The OPEN statement initiates the processing of files ([§2023:14.9.27.1 p1](../.
 - NO REWIND may be written only for a sequential file ([§2023:14.9.27.3 SR5](../../../../standard/2023/clause-14-9-27/#14-9-27-3-sr5)), and only with INPUT or OUTPUT
   ([§2023:14.9.27.3 SR6](../../../../standard/2023/clause-14-9-27/#14-9-27-3-sr6)).
 - I-O may not be written for a file whose file description has a FORMAT clause ([§2023:14.9.27.3 SR9](../../../../standard/2023/clause-14-9-27/#14-9-27-3-sr9)).
-- A file that is subject to an APPLY COMMIT clause takes no SHARING phrase ([§2023:14.9.27.3 SR7](../../../../standard/2023/clause-14-9-27/#14-9-27-3-sr7)).
+- A file that is subject to an APPLY COMMIT clause (since COBOL 2023) takes no SHARING phrase ([§2023:14.9.27.3 SR7](../../../../standard/2023/clause-14-9-27/#14-9-27-3-sr7)).
 - For any other file, if the OPEN specifies ALL OTHER, or has no SHARING phrase while the file control entry specifies
   SHARING WITH ALL, the file control entry needs a LOCK MODE clause ([§2023:14.9.27.3 SR8](../../../../standard/2023/clause-14-9-27/#14-9-27-3-sr8)).
 - An OPEN that names more than one file may not be written in imperative-statement-1 of an exception-checking PERFORM
-  ([§2023:14.9.27.3 SR3](../../../../standard/2023/clause-14-9-27/#14-9-27-3-sr3)).
+  (since COBOL 2023) ([§2023:14.9.27.3 SR3](../../../../standard/2023/clause-14-9-27/#14-9-27-3-sr3)).
 
 ### A successful OPEN
 
@@ -225,7 +225,9 @@ whether that connector is in the same run unit or another. **DOC-A.1-76**: every
 records. It still respects the locks of other connectors.
 
 **DOC-A.1-129**: the OPEN validates only the attributes the file's own bytes record; WiseOwl COBOL writes nothing beside
-a data file. A record sequential file of fixed-length records and a line-delimited file record none. A variable-length
+a data file. A record sequential file of fixed-length records and a line-delimited file record none, but an OPEN EXTEND of a
+fixed-length file, other than a print or report file, whose size is not a whole number of records gives status 39. A
+variable-length
 record sequential file must start with a record-length header that parses. A relative or indexed file records its
 organization, record type, record sizes and key table, and a description that disagrees gives status 39.
 

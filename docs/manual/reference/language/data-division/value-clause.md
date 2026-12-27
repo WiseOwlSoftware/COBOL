@@ -118,7 +118,8 @@ have JUSTIFIED or SYNCHRONIZED, and in an alphanumeric group all of them have us
 the group area without regard to the items inside it ([§2023:13.18.63.4 GR5](../../../../standard/2023/clause-13-18-63/#13-18-63-4-gr5)).
 
 **Screen items.** In the screen section the literal is alphanumeric for usage DISPLAY and national for usage NATIONAL,
-and it may not be a figurative constant ([§2023:13.18.63.3 SR15](../../../../standard/2023/clause-13-18-63/#13-18-63-3-sr15)). It is the text that ACCEPT and DISPLAY show on the screen ([§2023:13.18.63.4 GR10](../../../../standard/2023/clause-13-18-63/#13-18-63-4-gr10)).
+and it may not be a figurative constant. A numeric literal for a numeric-edited item is edited first and then counts as
+one of these ([§2023:13.18.63.3 SR15](../../../../standard/2023/clause-13-18-63/#13-18-63-3-sr15)). It is the text that ACCEPT and DISPLAY show on the screen ([§2023:13.18.63.4 GR10](../../../../standard/2023/clause-13-18-63/#13-18-63-4-gr10)).
 
 **When the value takes effect.**
 
@@ -133,7 +134,7 @@ and it may not be a figurative constant ([§2023:13.18.63.3 SR15](../../../../st
 - In the linkage section, only when an explicit or implicit INITIALIZE runs ([§2023:13.18.63.4 GR3](../../../../standard/2023/clause-13-18-63/#13-18-63-4-gr3)).
 
 **How the value is stored.** A literal is aligned by the usual rules for moving data, except that JUSTIFIED has no
-effect and nothing is edited ([§2023:13.18.63.4 GR7](../../../../standard/2023/clause-13-18-63/#13-18-63-4-gr7)). BLANK WHEN ZERO has no effect on an alphanumeric or national literal ([§2023:13.18.63.4 GR8](../../../../standard/2023/clause-13-18-63/#13-18-63-4-gr8)). The
+effect and nothing is edited; a numeric literal for a numeric-edited item already has its edited form ([§2023:13.18.63.4 GR7](../../../../standard/2023/clause-13-18-63/#13-18-63-4-gr7)). BLANK WHEN ZERO has no effect on an alphanumeric or national literal ([§2023:13.18.63.4 GR8](../../../../standard/2023/clause-13-18-63/#13-18-63-4-gr8)). The
 value of a float-short, float-long or float-extended item is an approximation of the literal ([§2023:13.18.63.4 GR1](../../../../standard/2023/clause-13-18-63/#13-18-63-4-gr1)).
 
 **Tables.** A clause on an entry with OCCURS, or subordinate to one, gives every occurrence the value ([§2023:13.18.63.4 GR9](../../../../standard/2023/clause-13-18-63/#13-18-63-4-gr9)). For a
@@ -179,7 +180,8 @@ its conditional variable ([§2023:13.18.63.4 GR19](../../../../standard/2023/cla
   the collating sequence is known at compile time; a locale sequence is not known ([§2023:13.18.63.3 SR26](../../../../standard/2023/clause-13-18-63/#13-18-63-3-sr26)).
 - IN alphabet-name-1 is written only for alphanumeric or national ranges, and names an alphabet of the matching class
   ([§2023:13.18.63.3 SR31](../../../../standard/2023/clause-13-18-63/#13-18-63-3-sr31)).
-- literal-4, the FALSE value, may not equal literal-2 or fall within a range ([§2023:13.18.63.3 SR27](../../../../standard/2023/clause-13-18-63/#13-18-63-3-sr27)).
+- literal-4, the FALSE value, may not equal literal-2 or fall within a range. For alphanumeric and national ranges the second
+  part applies only when the collating sequence is known at compile time ([§2023:13.18.63.3 SR27](../../../../standard/2023/clause-13-18-63/#13-18-63-3-sr27)).
 - Formats 3 and 5 are not permitted in the report section ([§2023:13.18.63.3 SR30](../../../../standard/2023/clause-13-18-63/#13-18-63-3-sr30)).
 - [§2023:14.7.8](../../../../standard/2023/clause-14-7/#14-7-8) defines the values a range contains ([§2023:13.18.63.3 SR32](../../../../standard/2023/clause-13-18-63/#13-18-63-3-sr32), [§2023:13.18.63.4 GR18](../../../../standard/2023/clause-13-18-63/#13-18-63-4-gr18)).
 - SET condition-name TO FALSE stores literal-4 in the conditional variable. When the condition is tested, every value
@@ -236,8 +238,8 @@ The conformance statement records these entries for this entry's rules:
 <!-- hand:specifics -->
 - A range over a collating sequence is checked at compile time for every sequence except a locale's, which is checked
   when the program runs (**D-RANGE-KNOWN**).
-- From `--std 2002` on, a condition-name may have a literal longer than its conditional variable. The condition is then
-  false, and SET TO TRUE stores the first positions of the literal (**D-CONDITION-NAME-VALUE-SIZE**).
+- From `--std 2002` on, a condition-name may have a literal longer than its conditional variable. A single value of that
+  kind makes the condition false, and SET TO TRUE stores the first positions of the literal (**D-CONDITION-NAME-VALUE-SIZE**).
 - When INITIALIZE or ALLOCATE with INITIALIZED fills a table whose DEPENDING ON item lies outside the group being
   initialized, it uses the item's current value, not the maximum (**D-ODO1**).
 - A VALUE clause rejects a literal that a BINARY-CHAR, BINARY-SHORT, BINARY-LONG, BINARY-DOUBLE or COMP-5 item cannot

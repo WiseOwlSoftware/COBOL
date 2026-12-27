@@ -125,9 +125,9 @@ to the end of the statement ([§2023:14.9.48.4 GR17](../../../../standard/2023/c
 
 ### Overlapping operands
 
-The result is undefined if a sending or delimiter item shares storage with a receiving item, the pointer or the tally;
-if a receiving item, delimiter receiver or count shares storage with the pointer or the tally; or if the pointer and the
-tally share storage. This holds even when the items are defined by the same data description entry ([§2023:14.9.48.4 GR18](../../../../standard/2023/clause-14-9-48/#14-9-48-4-gr18)).
+The result is undefined if a sending or delimiter item shares storage with a receiving item, a delimiter
+receiver, a count, the pointer or the tally; if a receiving item, delimiter receiver or count shares storage with the
+pointer or the tally; or if the pointer and the tally share storage. This holds even when the items are defined by the same data description entry ([§2023:14.9.48.4 GR18](../../../../standard/2023/clause-14-9-48/#14-9-48-4-gr18)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics

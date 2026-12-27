@@ -135,8 +135,8 @@ item of usage national, is inspected as if it were redefined as national. A sign
 were moved to an unsigned item of the same length, without any separate sign position; a signed identifier-1 keeps its
 sign.
 
-A zero-length identifier-1 ends the statement successfully: identifier-1 and identifier-2 do not change (since COBOL
-2014) ([§2023:14.9.22.4 GR2](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr2)).
+A zero-length identifier-1 ends the statement successfully: identifier-1 and identifier-2 do not change
+([§2023:14.9.22.4 GR2](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr2)).
 
 ### The comparison cycle
 

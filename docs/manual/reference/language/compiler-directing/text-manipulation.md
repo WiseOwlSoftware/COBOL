@@ -162,11 +162,14 @@ With `--std 2014`:
 
 - There is no step 4: the COBOL-WORDS directive is new in COBOL 2023.
 - The COBOL-WORDS, DISPLAY, FLAG-14, POP, PUSH and REF-MOD-ZERO-LENGTH directives are not in the edition's list of
-  directives ([§2014:7.1](../../../../standard/2014/clause-7/#7-1)).
+  directives. FLAG-85 and FLAG-NATIVE-ARITHMETIC are, and both act in the compilation stage
+  ([§2014:7.1](../../../../standard/2014/clause-7/#7-1)).
 
 With `--std 2002`, in addition:
 
-- The list of directives has FLAG-85 and no FLAG-02 ([§2002:7](../../../../standard/2002/clause-7/#7)).
+- There is no FLAG-02 directive ([§2002:7](../../../../standard/2002/clause-7/#7)).
+- Debugging lines are included or left out in the compilation stage, after COPY and REPLACE
+  ([§2002:7 p7](../../../../standard/2002/clause-7/#7-p7)).
 - A text-word other than a separator or a literal consists of COBOL characters only
   ([§2002:7.1.1.4](../../../../standard/2002/clause-7/#7-1-1-4)). WiseOwl COBOL reports an operand that holds another
   character ([COBOL2572](../../../../reference/diagnostics/cobol2572/)).

@@ -56,7 +56,7 @@ its value. A receiver of zero length is left unchanged. A DEPENDING ON phrase of
 length. So `MOVE A (B) TO B, C (B)` behaves as if the element of A were first copied to a temporary item: B receives that
 value, and then the element of C selected by the new value of B receives it too ([§2023:14.9.25.4 GR1](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr1)).
 
-**Zero-length literals.** A zero-length alphanumeric or national literal acts as SPACE ([§2023:14.9.25.4 GR2](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr2)), and a zero-length
+**Zero-length senders.** An identifier-1 of zero length acts as a zero-length literal ([§2023:14.9.25.4 GR1](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr1)). A zero-length alphanumeric or national literal acts as SPACE ([§2023:14.9.25.4 GR2](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr2)), and a zero-length
 boolean literal acts as ZERO ([§2023:14.9.25.4 GR3](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr3)). A receiver that is a dynamic-length elementary item is the exception.
 
 **Elementary moves.** A move is elementary when the receiver is an elementary item and the sender is a literal or an
@@ -110,9 +110,9 @@ receiver is numeric or numeric edited ([§2023:14.9.25.4 GR5](../../../../standa
   moved; a separate sign character is not moved either, and the sender counts as one character shorter. Positions of a
   numeric sender described with `P` count as zeros and belong to its size. A boolean sender moves its boolean value.
   Alphanumeric characters that go to a national receiver are converted first.
-- *Same usage.* A receiver with the same usage as the sender gets the data without change. If only the endianness
+- *Same usage.* A receiver with the same usage as the sender gets the data without change, which keeps a NaN or an infinity. If only the endianness
   differs, only the byte order changes.
-- *Numeric or numeric edited.* A numeric edited sender is de-edited to its numeric value, which may be signed. A sender
+- *Numeric or numeric edited.* A numeric edited sender is de-edited to its numeric value, which may be signed. Any other sender
   with content that fails a numeric class test sets EC-DATA-INCOMPATIBLE, and the result is undefined. A signed receiver
   gets the sign of the value, or a positive sign when the sender is unsigned. An unsigned receiver gets the absolute
   value. The value is aligned by its decimal point, with zero fill or truncation.
@@ -207,8 +207,8 @@ For COBOL-85, see [MOVE statement](../../../../reference/1985/procedure-division
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-- With `--std 2014` and `--std 2002`, QUOTE, HIGH-VALUE, LOW-VALUE and a non-digit ALL literal can be moved to a numeric
-  item; the compiler warns that the move is archaic or obsolete. Only SPACE is refused
+- With `--std 2014` and `--std 2002`, QUOTE, HIGH-VALUE, LOW-VALUE and any ALL literal can be moved to a numeric or
+  numeric edited item, integer or not; the compiler warns that the move is archaic or obsolete. Only SPACE is refused
   ([§2014:14.9.24.2 SR5](../../../../standard/2014/clause-14-9-24/#14-9-24-2-sr5),
   [§2002:14.8.24.2 SR5](../../../../standard/2002/clause-14-8-24/#14-8-24-2-sr5)).
 - With `--std 2002`, the result of moving an item to itself is undefined for every category, because MOVE has no rule for

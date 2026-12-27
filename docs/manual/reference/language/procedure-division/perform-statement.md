@@ -158,7 +158,7 @@ ended, the results are undefined and no exception condition is set
   the condition are identified each time it is tested ([§2023:14.9.28.4 GR10](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr10)). With neither phrase, TEST BEFORE
   applies ([§2023:14.9.28.3 SR1](../../../../standard/2023/clause-14-9-28/#14-9-28-3-sr1)).
 - **UNTIL EXIT** (since COBOL 2023): like UNTIL with a condition that is never true, so the program must leave the loop,
-  for example with EXIT PERFORM, GOBACK or STOP. EXIT PARAGRAPH and EXIT SECTION do not leave it
+  for example with EXIT PERFORM (inline, and not CYCLE), GOBACK or STOP. EXIT PARAGRAPH and EXIT SECTION do not leave it
   ([§2023:14.9.28.4 GR11](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr11)). UNTIL EXIT is not allowed with a VARYING or TEST phrase, or under a PERFORM that has
   one ([§2023:14.9.28.3 SR8](../../../../standard/2023/clause-14-9-28/#14-9-28-3-sr8)).
 - **VARYING**: while counters step through values, as below.
@@ -174,8 +174,8 @@ The induction variables are first set to their starting values, from left to rig
 ([§2023:14.9.28.4 GR13](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr13)):
 
 - **TEST BEFORE, no AFTER.** Test condition-1. If it is false, run the set, augment the variable and test again.
-- **TEST BEFORE, with AFTER.** Test the conditions from left to right. When all are false, run the set and augment the
-  rightmost variable. When a condition other than condition-1 is true, set its variable back to its starting value,
+- **TEST BEFORE, with AFTER.** Test the conditions from left to right. When all are false, run the set, augment the
+  rightmost variable and test its condition again. When a condition other than condition-1 is true, set its variable back to its starting value,
   then augment the variable to its left, and test again from that one. The PERFORM ends when condition-1 is true.
 - **TEST AFTER, no AFTER.** Run the set, then test condition-1. While it is false, augment the variable and run the set
   again.
@@ -183,15 +183,15 @@ The induction variables are first set to their starting values, from left to rig
   variable, set the variables to its right back to their starting values and run the set again. The PERFORM ends when
   none is false.
 
-With TEST AFTER, each variable ends with the value it had at the last run of the set. With TEST BEFORE and no AFTER, the
-variable ends with the value it had when condition-1 was last tested. Changes that the set makes to an induction, FROM or
+With TEST AFTER, each variable ends with the value it had at the last run of the set. With TEST BEFORE, each
+ends with the value it had when condition-1 was last tested. Changes that the set makes to an induction, FROM or
 BY item take effect at once.
 
 At least six AFTER phrases are permitted ([§2023:14.9.28.3 SR9](../../../../standard/2023/clause-14-9-28/#14-9-28-3-sr9)).
 
 ### Operands of the loop phrases
 
-Each identifier is a numeric elementary item, and identifier-1 is an integer ([§2023:14.9.28.3 SR2](../../../../standard/2023/clause-14-9-28/#14-9-28-3-sr2)). Each
+Each identifier is a numeric elementary item described in the data division, and identifier-1 is an integer ([§2023:14.9.28.3 SR2](../../../../standard/2023/clause-14-9-28/#14-9-28-3-sr2)). Each
 literal is numeric ([§2023:14.9.28.3 SR3](../../../../standard/2023/clause-14-9-28/#14-9-28-3-sr3)), and a literal in a BY phrase is not zero
 ([§2023:14.9.28.3 SR6](../../../../standard/2023/clause-14-9-28/#14-9-28-3-sr6)). Each condition is any conditional expression
 ([§2023:14.9.28.3 SR7](../../../../standard/2023/clause-14-9-28/#14-9-28-3-sr7); see [conditional expressions](../conditional-expressions/)).
@@ -274,7 +274,8 @@ can match, and no others.
 **D-PERFORM-RESUME-NEXT-WHEN**: a WHEN phrase that ends with RESUME NEXT STATEMENT does not run WHEN COMMON.
 **D-PERFORM-FINALLY-FATAL**: FINALLY does not run when a fatal condition ends the run unit.
 
-**DOC-A.1-139**: without the LOCATION phrase, no location information is saved for a condition raised in the statement.
+**DOC-A.1-139**: without the LOCATION phrase, no location information is saved for a condition that a WHEN phrase turned on. For a
+condition that a TURN directive already turned on, that directive decides.
 
 **D-PTHRU** and **D-PERFORM-ACTIVE-LIMIT**: an out-of-line PERFORM stays active when control leaves its range with GO TO.
 Each active PERFORM uses stack space, so a program that never returns from them can run out of it.
