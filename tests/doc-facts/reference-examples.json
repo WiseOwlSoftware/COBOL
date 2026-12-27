@@ -2431,7 +2431,7 @@
       "clean": true
     },
     {
-      "name": "reference_diagnostics_cobol0843_2",
+      "name": "reference_diagnostics_cobol0843_1",
       "page": "docs/manual/reference/diagnostics/cobol0843.md",
       "edition": 2023,
       "format": "fixed",
@@ -5248,15 +5248,6 @@
       "clean": true
     },
     {
-      "name": "reference_diagnostics_cobol1985_1",
-      "page": "docs/manual/reference/diagnostics/cobol1985.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SIGNORD.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BALANCE-OUT     PIC L999.99F\n                           EDITING L FOR NEGATIVE IS \"(\"\n                           EDITING F FOR NEGATIVE IS \")\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE -1.5 TO BALANCE-OUT\n           DISPLAY BALANCE-OUT\n           MOVE 1.5 TO BALANCE-OUT\n           DISPLAY BALANCE-OUT\n           STOP RUN.\n",
-      "expected": "(001.50)\n 001.50\n",
-      "clean": true
-    },
-    {
       "name": "reference_diagnostics_cobol1994_1",
       "page": "docs/manual/reference/diagnostics/cobol1994.md",
       "edition": 85,
@@ -7552,12 +7543,48 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol2910_1",
+      "page": "docs/manual/reference/diagnostics/cobol2910.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BANK.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS ACCOUNT\n           PROPERTY BALANCE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INVOKE ACCOUNT \"NEW\" RETURNING CHECKING\n           MOVE 250 TO BALANCE OF CHECKING\n           DISPLAY BALANCE OF CHECKING\n           STOP RUN.\n       END PROGRAM BANK.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. ACCOUNT INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY.\n       END OBJECT.\n       END CLASS ACCOUNT.\n",
+      "expected": "00250\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol2911_1",
+      "page": "docs/manual/reference/diagnostics/cobol2911.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BANK.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS ACCOUNT\n           PROPERTY BALANCE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INVOKE ACCOUNT \"NEW\" RETURNING CHECKING\n           MOVE 250 TO BALANCE OF CHECKING\n           DISPLAY BALANCE OF CHECKING\n           STOP RUN.\n       END PROGRAM BANK.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. ACCOUNT INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY.\n       END OBJECT.\n       END CLASS ACCOUNT.\n",
+      "expected": "00250\n",
+      "clean": true
+    },
+    {
       "name": "reference_diagnostics_cobol2912_1",
       "page": "docs/manual/reference/diagnostics/cobol2912.md",
       "edition": 85,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. RECDELIM.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT PART-FILE ASSIGN TO \"PARTS.DAT\"\n               ORGANIZATION IS RELATIVE.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  PART-FILE.\n       01  PART-RECORD     PIC X(6).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT PART-FILE\n           MOVE \"WIDGET\" TO PART-RECORD\n           WRITE PART-RECORD\n               INVALID KEY DISPLAY \"WRITE FAILED\"\n           END-WRITE\n           CLOSE PART-FILE\n           OPEN INPUT PART-FILE\n           READ PART-FILE\n               AT END DISPLAY \"NO RECORD\"\n           END-READ\n           DISPLAY PART-RECORD\n           CLOSE PART-FILE\n           STOP RUN.\n",
       "expected": "WIDGET\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol2913_1",
+      "page": "docs/manual/reference/diagnostics/cobol2913.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BANK.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS ACCOUNT\n           PROPERTY BALANCE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INVOKE ACCOUNT \"NEW\" RETURNING CHECKING\n           MOVE 250 TO BALANCE OF CHECKING\n           DISPLAY BALANCE OF CHECKING\n           STOP RUN.\n       END PROGRAM BANK.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. ACCOUNT INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY.\n       END OBJECT.\n       END CLASS ACCOUNT.\n",
+      "expected": "00250\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol2914_1",
+      "page": "docs/manual/reference/diagnostics/cobol2914.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SIGNORD.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BALANCE-OUT     PIC L999.99F\n                           EDITING L FOR NEGATIVE IS \"(\"\n                           EDITING F FOR NEGATIVE IS \")\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           MOVE -1.5 TO BALANCE-OUT\n           DISPLAY BALANCE-OUT\n           MOVE 1.5 TO BALANCE-OUT\n           DISPLAY BALANCE-OUT\n           STOP RUN.\n",
+      "expected": "(001.50)\n 001.50\n",
       "clean": true
     },
     {
@@ -10560,19 +10587,6 @@
       "edition": 2023,
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BANK.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS ACCOUNT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INVOKE ACCOUNT \"NEW\" RETURNING CHECKING\n           MOVE 250 TO BALANCE OF CHECKING\n           DISPLAY BALANCE OF CHECKING\n           STOP RUN.\n       END PROGRAM BANK.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. ACCOUNT INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY.\n       END OBJECT.\n       END CLASS ACCOUNT.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL0843",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol0843_1",
-      "page": "docs/manual/reference/diagnostics/cobol0843.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BANK.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS ACCOUNT\n           PROPERTY BALANCE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INVOKE ACCOUNT \"NEW\" RETURNING CHECKING\n           MOVE 250 TO BALANCE OF CHECKING\n           DISPLAY BALANCE OF CHECKING\n           STOP RUN.\n       END PROGRAM BANK.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. ACCOUNT INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY WITH NO SET.\n       END OBJECT.\n       END CLASS ACCOUNT.\n",
       "diagnostics": [
         {
           "code": "COBOL0843",
@@ -14843,19 +14857,6 @@
       ]
     },
     {
-      "name": "reference_diagnostics_cobol1985_0",
-      "page": "docs/manual/reference/diagnostics/cobol1985.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SIGNCNT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BALANCE-OUT     PIC L999M99F\n                           EDITING L FOR NEGATIVE IS \"(\"\n                           EDITING M FOR NEGATIVE IS \".\"\n                           EDITING F FOR NEGATIVE IS \")\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"STARTED\"\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL1985",
-          "severity": "error"
-        }
-      ]
-    },
-    {
       "name": "reference_diagnostics_cobol1994_0",
       "page": "docs/manual/reference/diagnostics/cobol1994.md",
       "edition": 85,
@@ -18291,6 +18292,32 @@
       ]
     },
     {
+      "name": "reference_diagnostics_cobol2910_0",
+      "page": "docs/manual/reference/diagnostics/cobol2910.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BANK.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS ACCOUNT\n           PROPERTY BALANCE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INVOKE ACCOUNT \"NEW\" RETURNING CHECKING\n           MOVE 250 TO BALANCE OF CHECKING\n           DISPLAY BALANCE OF CHECKING\n           STOP RUN.\n       END PROGRAM BANK.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. ACCOUNT INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY WITH NO GET.\n       END OBJECT.\n       END CLASS ACCOUNT.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL2910",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol2911_0",
+      "page": "docs/manual/reference/diagnostics/cobol2911.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BANK.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS ACCOUNT\n           PROPERTY BALANCE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INVOKE ACCOUNT \"NEW\" RETURNING CHECKING\n           MOVE 250 TO BALANCE OF CHECKING\n           DISPLAY BALANCE OF CHECKING\n           STOP RUN.\n       END PROGRAM BANK.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. ACCOUNT INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY WITH NO SET.\n       END OBJECT.\n       END CLASS ACCOUNT.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL2911",
+          "severity": "error"
+        }
+      ]
+    },
+    {
       "name": "reference_diagnostics_cobol2912_0",
       "page": "docs/manual/reference/diagnostics/cobol2912.md",
       "edition": 85,
@@ -18299,6 +18326,32 @@
       "diagnostics": [
         {
           "code": "COBOL2912",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol2913_0",
+      "page": "docs/manual/reference/diagnostics/cobol2913.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BANK.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS ACCOUNT\n           PROPERTY BALANCE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INVOKE ACCOUNT \"NEW\" RETURNING CHECKING\n           MOVE 250 TO BALANCE OF CHECKING\n           DISPLAY BALANCE IN CHECKING\n           STOP RUN.\n       END PROGRAM BANK.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. ACCOUNT INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY.\n       END OBJECT.\n       END CLASS ACCOUNT.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL2913",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol2914_0",
+      "page": "docs/manual/reference/diagnostics/cobol2914.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SIGNCNT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BALANCE-OUT     PIC L999M99F\n                           EDITING L FOR NEGATIVE IS \"(\"\n                           EDITING M FOR NEGATIVE IS \".\"\n                           EDITING F FOR NEGATIVE IS \")\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"STARTED\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL2914",
           "severity": "error"
         }
       ]
