@@ -1216,7 +1216,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <summary>Translate the record a WRITE is about to put on the medium (ISO §2023:13.18.24.4 GR8; §2023:13.18.51.4 GR3).
     /// The record is the image at <paramref name="length"/>, or at its own length, and becomes the external record; the RECORD clause bounds the length after the FORMAT clause's
     /// changes (§2023:14.9.51.4 GR14). The extent table of a variable-length group goes to the medium beside the external record and still describes the record area: a READ
-    /// places the items by it (<see cref="InternalRecord"/>). A record the RECORD clause gives another size than the group's is not the one it describes, and has none.
+    /// places the items by it (<see cref="InternalRecord"/>). A record the RECORD clause cuts has the table of the characters it holds, and the characters that fill a longer one are past its last item (<see cref="RecordExtents.Of"/>).
     /// <para>A file with no FORMAT clause, translated by record plan because its CODE-SET clause has SELECT WHEN clauses, changes no
     /// length: its record has the size any other file's has, <paramref name="length"/> or the image's own (§2023:13.18.43.4 GR13), and
     /// the size rules of WRITE and REWRITE measure that size. A size outside the RECORD clause's range is left to them.</para>
@@ -1244,7 +1244,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         image = Area.IsVarying ? external : format.PadToWidth(external, Area.Width, national);
         if (!format.KeepsSizes) length = -1;   // §2023:14.9.51.4 GR14: the size "after any changes made to the record length by the FORMAT clause"
         national = false;   // the external image is characters: a national item crosses the medium as its byte pairs
-        if (size != sent) extents = null;
+        extents = extents?.Of(size);
         return null;
 
         static string Sized(string record, int size, bool national) =>
@@ -1374,8 +1374,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
                 : RecordArea.FitRecord(image, len, national), national);
         else if (Area.IsVarying)
         {
-            // The table describes the image the group composed; a record sent at another length (GR13 a) is
-            // not that image, so it goes without one rather than with a table that would misdescribe it.
+            // The table describes the image the group composed; a record sent at another length (GR13 a) goes with the table of the characters it holds.
             string record = RecordArea.FitRecord(image, len, national);
             EmitFrameHead(MediumLength(record, national), RecordArea.Framed(record, image, extents).Extents);
             EmitRecord(record, national);

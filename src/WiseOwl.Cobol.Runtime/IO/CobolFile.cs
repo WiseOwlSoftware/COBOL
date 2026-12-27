@@ -606,10 +606,9 @@ public static class CobolFile
 
     /// <summary>Declare a file's SELECT WHEN selector (<see cref="FileRegistration.RegisterRecordSelector"/>).</summary>
     /// <param name="name">The key of the file connector in the run unit's registry.</param>
-    /// <param name="selector">Answers the 0-based index of the entry the conditions choose for an image, or
-    /// <see cref="RecordFormat.NoSelection"/>.</param>
+    /// <param name="selector">Answers whether the condition of the entry of a 0-based index is true of an image, the last one it was given when the image is null.</param>
     [GeneratedCodeCallable]
-    public static void RegisterRecordSelector(string name, Func<string, int> selector) => _reg.Registration.RegisterRecordSelector(name, selector);
+    public static void RegisterRecordSelector(string name, Func<string?, int, bool> selector) => _reg.Registration.RegisterRecordSelector(name, selector);
 
     /// <summary>Register a SELECTed file's declared SHARING / LOCK MODE (§2023:12.4.5.15/§2023:12.4.5.9). A null
     /// <paramref name="sharing"/> means the file control entry writes no SHARING clause, a LOCK MODE clause is not

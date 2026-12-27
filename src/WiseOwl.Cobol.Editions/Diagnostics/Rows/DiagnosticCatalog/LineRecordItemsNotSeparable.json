@@ -1,0 +1,26 @@
+{
+  "name": "LineRecordItemsNotSeparable",
+  "code": "COBOL7345",
+  "id": "line-record-items-not-separable",
+  "severity": "warning",
+  "title": [
+    "A record of a line sequential file has two or more items whose size varies: dynamic-length items, or one and an OCCURS ",
+    "DEPENDING ON table. A line is the characters of its record and nothing else (ISO §2023:9.1.7.2), so it does not say where one ",
+    "such item ends and the next begins. The program is legal. A READ gives the earliest of these items the characters the line holds ",
+    "beyond the largest size of the rest, up to its own largest size, which can be another division than the record was written with ",
+    "(DOC-A.1-85). A record sequential, relative or indexed file keeps the size of each item."
+  ],
+  "citation": "ISO §2023:9.1.7.2",
+  "no1985Reason": "No1985Dynamic",
+  "doc": "COBOL7345 (warning): a record of a line sequential file has several items whose size varies, and a line does not say where each ends.",
+  "arms": [
+    {
+      "name": "LineDoesNotSayWhereItemsEnd",
+      "template": [
+        "record '{0}' of the line sequential file '{1}' has {2} items whose size varies, and a line does not say where one ends and the ",
+        "next begins: a READ can give them other characters than were written"
+      ],
+      "citations": []
+    }
+  ]
+}

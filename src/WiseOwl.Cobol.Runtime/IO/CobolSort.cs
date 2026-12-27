@@ -331,8 +331,7 @@ public static class CobolSort
             ReleasedToNothing(name);
             return false;
         }
-        var frame = new StoredFrame(size is { } s ? Released(image, s) : image, extents,
-            Carried: slots is null ? StoredFrame.NotCarried : f.Work.Carry(slots));
+        var frame = RecordArea.Framed(size is { } s ? Released(image, s) : image, image, extents) with { Carried = slots is null ? StoredFrame.NotCarried : f.Work.Carry(slots) };
         bool released = false;
         try { released = f.Work.Add(frame); }   // a full chunk is sorted into a run here: the SORT's sequencing, marked as its own
         catch (CobolFatalException e) when (RaisedByTheStatement(e)) { }

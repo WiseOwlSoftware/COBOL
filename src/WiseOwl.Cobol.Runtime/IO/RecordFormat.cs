@@ -177,8 +177,8 @@ public sealed class RecordFormat
     private readonly RecordPlan[] _plans;
     private readonly int _selectorOffset;
 
-    /// <summary>What a selector returns when no record description entry is selected (SELECT WHEN GR4: I-O status 45).</summary>
-    public const int NoSelection = -1;
+    /// <summary>The index of the entry when no record description entry is selected (SELECT WHEN GR4: I-O status 45).</summary>
+    private const int NoSelection = -1;
 
     /// <summary>The entry argument of <see cref="EntryToWrite"/> that asks for the SELECT WHEN selection (the statement names no record description entry).</summary>
     public const int BySelectWhen = -1;
@@ -191,10 +191,10 @@ public sealed class RecordFormat
     /// <summary>The CODE-SET conversion of alphanumeric characters this file applies item by item, or null.</summary>
     private readonly CodeSetConversion? _codeSet;
 
-    /// <summary>The SELECT WHEN selector: the index of the record description entry whose condition is true of an internal image
-    /// whose bytes up to the end of the conditional variable are valid, or −1 when none is (compiled from the SELECT WHEN clauses
+    /// <summary>The SELECT WHEN selector: whether the condition of the record description entry of an index is true of an internal image
+    /// whose bytes up to the end of the conditional variable are valid; a null image is the one it was last asked of (compiled from the SELECT WHEN clauses
     /// and registered by the program that declares the file; null for a file without them).</summary>
-    public Func<string, int>? Select { get; set; }
+    public Func<string?, int, bool>? Select { get; set; }
 
     /// <summary>Whether the SELECT WHEN conditions select the record description entry of a record (§2023:13.18.51.4 GR3). They do so for a file with
     /// one entry too: a record its condition is not true of has no description, a record identification failure (GR4).</summary>
@@ -355,7 +355,7 @@ public sealed class RecordFormat
     internal bool SelectedIsNational(string internalImage)
     {
         int index = ByStatement ? throw StatementEntryRequired() : Selects ? SelectedEntry(internalImage, null, fixedForm: false) : 0;
-        return index >= 0 && index < _plans.Length && _plans[index].National;
+        return index is not NoSelection && _plans[index].National;
     }
 
     /// <summary>The record on the medium, padded on the right to <paramref name="width"/> as a FIXED-length file's record is
@@ -402,17 +402,45 @@ public sealed class RecordFormat
             if (ByStatement) return OperandPlan(operandEntry);
             if (namedEntry >= 0) return _plans[namedEntry];
             if (!Selects) return _plans[0];
-            int index = SelectedEntry(internalImage, extents, fixedForm);
-            if (index >= 0 && index < _plans.Length) return _plans[index];
+            if (SelectedEntry(internalImage, extents, fixedForm) is var index and not NoSelection) return _plans[index];
             return namedEntry == SelectedElseFirst ? _plans[0] : null;
         }
     }
 
-    /// <summary>The entry the SELECT WHEN conditions select for a record about to be written.</summary>
-    private int SelectedEntry(string internalImage, RecordExtents? extents, bool fixedForm)
+    /// <summary>The entry the SELECT WHEN conditions select for a record about to be written, or <see cref="NoSelection"/>.</summary>
+    private int SelectedEntry(string internalImage, RecordExtents? extents, bool fixedForm) =>
+        FirstTrue(plan => PartsBeforeSelector(plan) == 0 ? internalImage
+            : WithoutParts(plan, internalImage, LengthsBeforeSelector(plan, internalImage, extents, fixedForm, external: false)));
+
+    /// <summary>The first entry whose condition is true, "in the order the record description entries are written" (§2023:13.18.51.4 GR3), or <see cref="NoSelection"/>. The condition
+    /// "is evaluated for each record description entry", so each is asked of the record as its own entry divides it: the entries can hold different items of varying size, and a record
+    /// with no extent table (a line, the fixed form of a file of fixed-length records) is then divided differently by each.</summary>
+    /// <param name="imageBy">The record up to the conditional variable, by the plan of an entry.</param>
+    private int FirstTrue(Func<RecordPlan, string> imageBy)
     {
-        var plan = _plans[0];
-        return Select!(PartsBeforeSelector(plan) == 0 ? internalImage : WithoutParts(plan, internalImage, Lengths(plan, internalImage, extents, fixedForm, external: false)));
+        string? held = null;   // the image the record area holds
+        bool moves = false;    // whether the entry that image was made by has items of varying size before the variable
+        for (int i = 0; i < _plans.Length; i++)
+        {
+            bool shared = !moves;
+            moves = PartsBeforeSelector(_plans[i]) > 0;
+            string? image = held is not null && shared && !moves ? null : imageBy(_plans[i]);
+            if (image == held) image = null;
+            held = image ?? held;
+            if (Select!(image, i)) return i;
+        }
+        return NoSelection;
+    }
+
+    /// <summary>The characters of the parts before the conditional variable, the others left at zero. An extent table whose first components stand where these parts do says them,
+    /// whichever entry the record was written by and whatever follows the variable, which every entry has at the same position of the record (§2023:13.18.51.3 SR4).</summary>
+    private int[] LengthsBeforeSelector(RecordPlan plan, string text, RecordExtents? extents, bool fixedForm, bool external)
+    {
+        int before = PartsBeforeSelector(plan);
+        bool stated = !fixedForm && extents is not null && extents.Count >= before && !Enumerable.Range(0, before).Any(k => extents.FixedAt[k] != plan.Parts[k].FixedAt);
+        int[] lengths = stated ? new int[plan.Parts.Length] : Lengths(plan, text, extents, fixedForm, external);
+        for (int k = 0; k < lengths.Length; k++) lengths[k] = k >= before ? 0 : stated ? extents!.SizeOf(k) : lengths[k];
+        return lengths;
     }
 
     /// <summary>How many items of varying size stand before the conditional variable of the SELECT WHEN conditions.</summary>
@@ -425,8 +453,8 @@ public sealed class RecordFormat
         var kept = new StringBuilder(image);
         for (int k = 0; k < lengths.Length; k++)
             if (plan.Parts[k].FixedAt is var at && at < kept.Length) kept.Remove(at, Math.Min(lengths[k], kept.Length - at));
-        int variable = SelectorLength(plan), end = _selectorOffset + variable;
-        return variable > 0 && kept.Length > end ? kept.ToString(0, end) : kept.ToString();
+        int end = plan.Steps.Where(s => s.Offset <= _selectorOffset && _selectorOffset < s.Offset + s.Length).Select(s => s.Offset + s.Length).FirstOrDefault(_selectorOffset);
+        return kept.ToString(0, Math.Min(end, kept.Length));
     }
 
     /// <summary>The bytes of the conditional variable, the item at the selector offset; zero when a byte before it holds the start of it (a run of bits).</summary>
@@ -456,7 +484,7 @@ public sealed class RecordFormat
         [.. plan.Parts.Select(p => p.Element is { } element ? p.MaxSize * element.Width : p.MaxSize + (CobolDynStructure.FromCode(p.LayoutCode)?.Overhead ?? 0))];
 
     /// <summary>The length of each part by the record's extent table, or null when the table is no description of this record by this entry (§2023:8.5.1.12.2, the correspondence
-    /// <see cref="RecordExtents.Describes"/> asks). When the occurrences of an OCCURS DEPENDING ON table hold parts, the extent table lists those of the occurrences the record has:
+    /// <see cref="RecordExtents.Describes"/> asks): a part of another place or one the record does not hold. The record itself can end before the entry does, or after it. When the occurrences of an OCCURS DEPENDING ON table hold parts, the extent table lists those of the occurrences the record has:
     /// the parts of the others are empty, and the size of the record leaves their occurrences out.</summary>
     private int[]? Stated(RecordPlan plan, string text, RecordExtents? extents, bool external)
     {
@@ -465,19 +493,17 @@ public sealed class RecordFormat
         bool table = plan.TableAt >= 0;
         if (plan.TableParts > 0 ? beyond < 0 || beyond % plan.TableParts != 0 : beyond != (table ? -1 : 0)) return null;
         var lengths = new int[parts];
-        long total = plan.TableParts > 0 ? 0 : FixedWidth(plan, external);
+        int at = 0, next = 0;
         for (int k = 0; k < Math.Min(parts, extents.Count); k++)
         {
             if (extents.FixedAt[k] != plan.Parts[k].FixedAt) return null;
-            total += lengths[k] = LengthOf(extents.Lengths[k], extents.Elements?.Invoke(k));
+            for (; next < plan.Steps.Length && plan.Steps[next].Offset < plan.Parts[k].FixedAt; next++) at += external ? ExternalWidth(plan.Steps[next]) : plan.Steps[next].Length;
+            lengths[k] = extents.SizeOf(k);
+            at += lengths[k];
+            if (lengths[k] > 0 && at > text.Length) return null;
         }
-        // With a table the size of the record depends on the number of its occurrences too.
-        return table ? total <= text.Length ? lengths : null : total == text.Length ? lengths : null;
+        return lengths;
     }
-
-    /// <summary>The characters of a component: its own, or, for a table whose occurrences hold components, which has none (<see cref="VarComponent.Elements"/>), those of its occurrences.</summary>
-    private static int LengthOf(int content, CobolVarGroup[]? occurrences) =>
-        occurrences is null ? content : occurrences.Sum(o => o.Fixed.Length + o.Components.Sum(c => LengthOf(c.Content.Length, c.Elements)));
 
     /// <summary>The length of each part in a record with no extent table (determination D-FRA's take step, <see cref="CobolContiguousLayout.Decompose"/>): what the record has beyond
     /// the entry's fixed items goes to the first part up to its largest size, then to the next, and an item with a DYNAMIC LENGTH STRUCTURE says its own length.</summary>
@@ -545,7 +571,7 @@ public sealed class RecordFormat
                 int at = start;
                 foreach (var occurrence in elements?.Invoke(k) ?? throw new InvalidOperationException("a table whose occurrences vary in size has no content to place them by"))
                 {
-                    var one = Expanded(element, [.. occurrence.Components.Select(c => LengthOf(c.Content.Length, c.Elements))], occurrence.ElementsAt);
+                    var one = Expanded(element, [.. occurrence.Components.Select(c => RecordExtents.SizeOf(c.Content.Length, c.Elements))], occurrence.ElementsAt);
                     steps.AddRange(one.Steps.Select(s => Moved(s, at)));
                     at += one.Width;
                 }
@@ -676,11 +702,10 @@ public sealed class RecordFormat
         if (ByStatement) plan = OperandPlan(operandEntry);
         else if (Selects)
         {
-            string selector;
-            try { selector = SelectorImage(external, extents, fixedForm); }
+            int index;
+            try { index = FirstTrue(entry => SelectorImage(entry, external, extents, fixedForm)); }
             catch (FormatException) { return Failure.NotRepresentable; }
-            int index = Select!(selector);
-            if (index < 0 || index >= _plans.Length) return Failure.NoRecordSelected;
+            if (index is NoSelection) return Failure.NoRecordSelected;
             plan = _plans[index];
         }
         plan = Placed(plan, external, extents, fixedForm, external: true);
@@ -713,18 +738,17 @@ public sealed class RecordFormat
         }
     }
 
-    /// <summary>The internal image up to the end of the conditional variable of the SELECT WHEN conditions: the bytes before it
+    /// <summary>The internal image up to the end of the conditional variable of the SELECT WHEN conditions as the entry <paramref name="plan"/> divides the record: the bytes before it
     /// are unspecified (zero), the variable's own bytes are restored. Its external position is the sum of the external widths of
-    /// the steps before it in the first entry: SELECT WHEN SR4 gives every entry the same position, and SR5 makes it the first
+    /// the steps before it: SELECT WHEN SR4 gives every entry the same position, and SR5 makes it the first
     /// item when the FORMAT clause is written. A record that ends in the variable, or before it, has spaces there.</summary>
-    private string SelectorImage(string external, RecordExtents? extents, bool fixedForm)
+    private string SelectorImage(RecordPlan plan, string external, RecordExtents? extents, bool fixedForm)
     {
-        var plan = _plans[0];
-        int before = PartsBeforeSelector(plan);
-        int[] lengths = before == 0 ? [] : Lengths(plan, external, extents, fixedForm, external: true);
-        int at = _selectorOffset + lengths.Take(before).Sum();
-        string prefix = Decode(before == 0 ? plan : Expanded(plan, lengths, null), external, int.MaxValue, stopAfterOffset: at, spacesLost: true).PadRight(at + SelectorLength(plan));
-        return before == 0 ? prefix : WithoutParts(plan, prefix, [.. lengths.Take(before)]);
+        bool moves = PartsBeforeSelector(plan) > 0;
+        int[] lengths = moves ? LengthsBeforeSelector(plan, external, extents, fixedForm, external: true) : [];
+        int at = _selectorOffset + lengths.Sum();
+        string prefix = Decode(moves ? Expanded(plan, lengths, null) : plan, external, int.MaxValue, stopAfterOffset: at, spacesLost: true).PadRight(at + SelectorLength(plan));
+        return moves ? WithoutParts(plan, prefix, lengths) : prefix;
     }
 
     private static InvalidOperationException StatementEntryRequired() =>

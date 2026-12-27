@@ -1466,6 +1466,17 @@ public static partial class DiagnosticCatalog
         + "CALL statement.",
         "§1985:I.1.5.2.5.5 / §1985:VI.6.12.3 SR1");
 
+    /// <summary>COBOL7345 (warning): a record of a line sequential file has several items whose size varies, and a line does not say where each ends.</summary>
+    public static readonly DiagnosticDescriptor LineRecordItemsNotSeparable = new(
+        "COBOL7345", "line-record-items-not-separable", DiagnosticSeverity.Warning,
+        "A record of a line sequential file has two or more items whose size varies: dynamic-length items, or one and an OCCURS "
+        + "DEPENDING ON table. A line is the characters of its record and nothing else (ISO §2023:9.1.7.2), so it does not say where one "
+        + "such item ends and the next begins. The program is legal. A READ gives the earliest of these items the characters the line holds "
+        + "beyond the largest size of the rest, up to its own largest size, which can be another division than the record was written with "
+        + "(DOC-A.1-85). A record sequential, relative or indexed file keeps the size of each item.",
+        "ISO §2023:9.1.7.2",
+        No1985Rule: No1985Dynamic);
+
     /// <summary>COBOL7354: a subscript written on a data-name-n clause operand is not one integer literal, where the clause needs one.
     /// COBOL-2002 reads a clause's data-name-n as "a user-defined word, including qualification and subscription if needed"
     /// (§2002:5.1.3), so <c>RECORD KEY IS K(2)</c> and <c>CONTROL IS T-C(1)</c> are legal there. Where the clause's item is identified

@@ -3,6 +3,7 @@
 using System.Text;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.Values;
+using WiseOwl.Cobol.Runtime.Values.Text;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -14,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>"AAKEY" "CCC" "C"</c> are the same characters. The table travels beside the record, and these pin the four
 /// things it owes: the decomposition is the exact inverse of the composer for every layout; a key the members
 /// precede is found where the decomposition puts it; a table that does not describe the record received (another
-/// layout under §2023:8.5.1.12.2, or characters truncated on the way) is ignored in favour of the take step; and both
+/// layout under §2023:8.5.1.12.2, or a member the record does not hold) is ignored in favour of the take step; and both
 /// physical shapes of the framing carry it without it entering the record.
 /// </summary>
 public sealed class RecordExtentsTests
@@ -70,24 +71,70 @@ public sealed class RecordExtentsTests
     {
         // §2023:8.5.1.12.2: components correspond only at the same fixed-run positions.
         var other = new RecordExtents([0, 2], [2, 4]);
-        Assert.False(other.Describes(Written.Length, 5, [0, 3], [1, 1]));
+        Assert.False(other.Describes(Written.Length, [0, 3], [1, 1]));
         Assert.Equal("AAKEY", BothSides.Decompose(Written, other).Dyn(0));   // the take step
     }
 
     [Fact]
     public void ATableForOtherCharacters_DoesNotDescribeTheRecord()
     {
-        // A record truncated on its way is not the image the table describes.
+        // The second member ends at the ninth character: a record of eight does not hold it.
         var extents = new RecordExtents([0, 3], [2, 4]);
-        Assert.False(extents.Describes(Written.Length - 1, 5, [0, 3], [1, 1]));
-        Assert.True(extents.Describes(Written.Length, 5, [0, 3], [1, 1]));
+        Assert.False(extents.Describes(8, [0, 3], [1, 1]));
+        Assert.True(extents.Describes(9, [0, 3], [1, 1]));
+        Assert.Equal("AAK", BothSides.Decompose("AAKEYCCC", extents).Dyn(0));   // the take step
+    }
+
+    /// <summary>§2023:13.18.43.4 GR13a: the number of bytes of the record is the DEPENDING ON item's, so a record can end before the last item of its description or after it. The table
+    /// is that of the characters the record holds, and every member they reach is read back as it was written.</summary>
+    [Theory]
+    [InlineData(13, 2, 4, "KEY  ")]    // two characters of fill, which belong to no member
+    [InlineData(11, 2, 4, "KEY  ")]
+    [InlineData(9, 2, 4, "KEY")]       // ends with the second member
+    [InlineData(7, 2, 2, "KEY")]       // ends inside it
+    [InlineData(5, 2, 0, "KEY")]
+    [InlineData(4, 2, 0, "KE")]
+    [InlineData(1, 1, 0, "")]          // ends inside the first member
+    [InlineData(0, 0, 0, "")]
+    public void ARecordOfAnotherSize_HasTheTableOfTheCharactersItHolds(int size, int first, int second, string kept)
+    {
+        string record = Written.PadRight(13)[..size];
+        var framed = RecordArea.Framed(record, Written, BothSides.ExtentsOf(new CobolVarGroup("KEY  ", ["AA", "CCCC"])));
+        Assert.Equal([first, second], framed.Extents!.Lengths);
+        var read = BothSides.Decompose(record, framed.Extents);
+        Assert.Equal("AA"[..first], read.Dyn(0));
+        Assert.Equal("CCCC"[..second], read.Dyn(1));
+        Assert.Equal(kept, read.Fixed);
+    }
+
+    [Theory]
+    [InlineData("1abcyz", "abcy", "1z")]    // four characters for the item, and the one that is left begins an occurrence
+    [InlineData("1abcyzw", "abcy", "1zw")]
+    [InlineData("1ab", "ab", "1")]
+    public void ALine_IsDividedToItsLastCharacter(string line, string item, string rest)
+    {
+        // Determination D-FRA (x): the record a READ delivers is the line, divided. 05 N PIC 9. 05 D PIC X DYNAMIC LENGTH LIMIT 4. 05 T PIC X(2) OCCURS 1 TO 3 DEPENDING ON N.
+        var layout = new CobolContiguousLayout(1, [1, 1], [1, 2], [4L, 3L], Odo: new OdoTail(2, 3));
+        var read = layout.Decompose(line);
+        Assert.Equal(item, read.Dyn(0));
+        Assert.Equal(rest, read.Fixed);
+    }
+
+    [Fact]
+    public void ARecordThatEndsInsideANationalPosition_HasNoneOfIt()
+    {
+        var layout = new CobolContiguousLayout(1, [1], [2], [5L], [CobolDynStructure.PlainCode(2)]);
+        string image = "K" + NationalImage.Bytes("AB");
+        var extents = new RecordExtents([1], [4]).Of(4);
+        Assert.Equal([3], extents.Lengths);
+        Assert.Equal(NationalImage.Bytes("A"), layout.Decompose(image[..4], extents).Dyn(0));
     }
 
     [Fact]
     public void AVoidTable_CorrespondsToNoLayout()
     {
         var voided = RecordFraming.VoidExtents(2);
-        Assert.False(voided.Describes(Written.Length, 5, [0, 3], [1, 1]));
+        Assert.False(voided.Describes(Written.Length, [0, 3], [1, 1]));
     }
 
     /// <summary>A keyed store engine's leaf value carries the record's table outside the record: the value round-trips

@@ -986,6 +986,7 @@ public static partial class DiagnosticCatalog
         FormatClauseViolation,
         SelectWhenClauseViolation,
         RecordFormatTransferWithoutEntry,
+        LineRecordItemsNotSeparable,
         FilePhraseRequiresFrom,
         FilePhraseOperand,
         FilePhraseBitAlignment,

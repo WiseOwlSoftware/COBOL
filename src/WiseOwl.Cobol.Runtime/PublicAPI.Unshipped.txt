@@ -540,6 +540,7 @@
 *REMOVED*WiseOwl.Cobol.Runtime.Values.GroupMismatch.Deconstruct(out WiseOwl.Cobol.Runtime.Values.GroupMismatchKind Kind, out bool OnFirst, out int Atom, out int OtherAtom, out long Position, out WiseOwl.Cobol.Runtime.Values.GroupMismatch? Inner, out long FirstLength, out long SecondLength) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Values.GroupMismatch.GroupMismatch(WiseOwl.Cobol.Runtime.Values.GroupMismatchKind Kind, bool OnFirst, int Atom, int OtherAtom, long Position, WiseOwl.Cobol.Runtime.Values.GroupMismatch? Inner = null, long FirstLength = 0, long SecondLength = 0) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Values.GroupMismatch.OtherAtom.get -> int
+*REMOVED*WiseOwl.Cobol.Runtime.Values.RecordExtents.Describes(int recordLength, int fixedTotal, System.Collections.Generic.IReadOnlyList<int>! fixedAt, System.Collections.Generic.IReadOnlyList<int>! unit) -> bool
 *REMOVED*WiseOwl.Cobol.Runtime.Values.Tables.CobolDynTable<T>.CobolDynTable(System.Func<T>! seed, int min, int? expected, System.Func<T>? initializedSeed) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Values.Tables.CobolDynTable<T>.CobolDynTable(System.Func<int, T>! seedAt, int min, int? expected, System.Func<int, T>? initializedSeedAt, int initialCapacity) -> void
 *REMOVED*abstract WiseOwl.Cobol.Runtime.IO.FileConnector.Category.get -> WiseOwl.Cobol.Runtime.IO.PhysicalFileCategory
@@ -1916,7 +1917,7 @@ WiseOwl.Cobol.Runtime.IO.NationalMediumCode.Ucs4 = 0 -> WiseOwl.Cobol.Runtime.IO
 WiseOwl.Cobol.Runtime.IO.NationalMediumCode.Utf8 = 1 -> WiseOwl.Cobol.Runtime.IO.NationalMediumCode
 WiseOwl.Cobol.Runtime.IO.RecordFormat
 WiseOwl.Cobol.Runtime.IO.RecordFormat.RecordFormat(WiseOwl.Cobol.Runtime.IO.RecordFormatKinds kinds, WiseOwl.Cobol.Runtime.IO.RecordPlan![]! plans, int selectorOffset, char[]? codeSetToNative = null) -> void
-WiseOwl.Cobol.Runtime.IO.RecordFormat.Select.get -> System.Func<string!, int>?
+WiseOwl.Cobol.Runtime.IO.RecordFormat.Select.get -> System.Func<string?, int, bool>?
 WiseOwl.Cobol.Runtime.IO.RecordFormat.Select.set -> void
 WiseOwl.Cobol.Runtime.IO.RecordFormatKinds
 WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Bit = 1 -> WiseOwl.Cobol.Runtime.IO.RecordFormatKinds
@@ -2921,6 +2922,7 @@ WiseOwl.Cobol.Runtime.Values.PositionUse.RefMod
 WiseOwl.Cobol.Runtime.Values.PositionUse.RefMod.RefMod() -> void
 WiseOwl.Cobol.Runtime.Values.PositionUse.Subscript
 WiseOwl.Cobol.Runtime.Values.PositionUse.Subscript.Subscript() -> void
+WiseOwl.Cobol.Runtime.Values.RecordExtents.Describes(int recordLength, System.Collections.Generic.IReadOnlyList<int>! fixedAt, System.Collections.Generic.IReadOnlyList<int>! unit) -> bool
 WiseOwl.Cobol.Runtime.Values.StandardDataPart
 WiseOwl.Cobol.Runtime.Values.StandardDataPart.StandardDataPart(int offset, int width, WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile? profile = null, int count = 1, WiseOwl.Cobol.Runtime.Values.StandardDataPart![]? members = null) -> void
 WiseOwl.Cobol.Runtime.Values.Tables.CobolDynTable<T>.CobolDynTable(System.Func<T>! seed, int min, int? expected, bool initialized) -> void
@@ -2995,7 +2997,6 @@ const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.InstanceFileBand = "::INST::" -> 
 const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.Separator = "::" -> string!
 const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.SortFileBand = "::SORT::" -> string!
 const WiseOwl.Cobol.Runtime.IO.RecordFormat.BySelectWhen = -1 -> int
-const WiseOwl.Cobol.Runtime.IO.RecordFormat.NoSelection = -1 -> int
 const WiseOwl.Cobol.Runtime.IO.RecordFormat.SelectedElseFirst = -2 -> int
 const WiseOwl.Cobol.Runtime.Intrinsics.ConversionFunctions.ScaledBooleanPositions = 127 -> int
 const WiseOwl.Cobol.Runtime.Intrinsics.NumericFunctions.ScaledFactorialArgument = 33 -> int
@@ -3277,7 +3278,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.Register(string! cobolName, string! as
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterIndexed(string! cobolName, string! assignTarget, int recordWidth, bool optional, WiseOwl.Cobol.Runtime.IO.FileAccessMode accessMode, WiseOwl.Cobol.Runtime.IO.Store.KeySegment[]! primeKey, int varyMin = -1, int varyMax = -1, WiseOwl.Cobol.Runtime.Values.Text.CobolCollation? primeCollation = null, bool primeNational = false, string? selectName = null, int edition = 2023) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterNationalCodeSet(string! name, WiseOwl.Cobol.Runtime.IO.NationalMediumCode code) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRecordFormat(string! name, WiseOwl.Cobol.Runtime.IO.RecordFormat! format) -> void
-static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRecordSelector(string! name, System.Func<string!, int>! selector) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRecordSelector(string! name, System.Func<string?, int, bool>! selector) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRelative(string! cobolName, string! assignTarget, int recordWidth, bool optional, WiseOwl.Cobol.Runtime.IO.FileAccessMode accessMode, int relativeKeyDigits, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRerunRecords(string! name, long every, string! device, string! file) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RetireApplyCommit(object! owner) -> void

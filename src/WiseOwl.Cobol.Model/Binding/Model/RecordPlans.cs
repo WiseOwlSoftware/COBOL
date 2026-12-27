@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.Values;
 using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
@@ -35,6 +36,14 @@ internal sealed record RecordPlanModel(int Width, IReadOnlyList<PlanStep> Steps,
 
     /// <summary>The parts each occurrence of that table holds.</summary>
     public int TableParts { get; init; }
+
+    /// <summary>How many items of the entry vary in size: its <see cref="Parts"/>, and an OCCURS DEPENDING ON table whose occurrences hold none, for the entry has a part.</summary>
+    public int VaryingItems => Parts.Count + (TableAt >= 0 && TableParts == 0 ? 1 : 0);
+
+    /// <summary>Whether the characters of a record do not say where each of those items ends: one that is not laid out by a DYNAMIC LENGTH STRUCTURE, which says its own length
+    /// (§2023:12.3.7.4 GR18, GR19), has another after it.</summary>
+    public bool PartsNeedStatedSizes =>
+        Parts.Take(VaryingItems - 1).Any(p => CobolDynStructure.FromCode(p.LayoutCode) is null);
 }
 
 /// <summary>
