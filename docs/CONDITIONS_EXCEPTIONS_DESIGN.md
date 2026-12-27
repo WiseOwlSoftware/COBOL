@@ -32,12 +32,14 @@ OO mechanism (feedback_one_mechanism_per_job):
   is the program that separates them). **Each pass renders its alternative's OWN CENSUS of emitted C# types as
   one `is` or-pattern — one COBOL name is not one C# type.** GR14 a) names BOTH object kinds in one clause ("a
   factory object or instance object of object-class-name-1 or of a subclass") and a COBOL class is emitted as
-  TWO DISJOINT C# hierarchies, so a class entry tests `OoClassSymbol.FactoryOrInstanceClrNames`
-  (`__obj is FOO or __FACTORY_FOO`); testing only the instance half selected NO declarative for any factory
-  exception object, silently. GR14 b)'s "described with an IMPLEMENTS clause that references
+  TWO DISJOINT C# hierarchies, so a class entry tests `OoClassSymbol.ReferenceClrNames`, the types a reference to the class
+  may be described with: its two halves and its two class interfaces (`__obj is FOO or __FACTORY_FOO or __CLASSIF_FOO or __FACTORYIF_FOO`),
+  which every copy of the class carries, so that an object of a class that has it among several superclasses is one of it; for a class
+  nothing can carry (a FINAL one), the two halves alone. GR14 b)'s "described with an IMPLEMENTS clause that references
   interface-name-1" is §2023:11.8.4 GR2 / §2023:11.4.4 GR2's IMPLEMENTS closure, which rides C#'s `is` over the single
   emitted interface (`OoInterfaceSymbol.ImplementedClrNames`) that both halves carry. "Or of a subclass" rides
-  `is` in EACH hierarchy, since both mirror INHERITS. Both operands resolve through `ObjectClassNames` —
+  `is` in EACH hierarchy, since both mirror INHERITS. A RAISING phrase's object-class-name (§2023:14.2.3 GR12) asks the same question
+  of one of the two halves (`OoClassSymbol.ObjectClrNames`). Both operands resolve through `ObjectClassNames` —
   §2023:14.9.49.3 SR16/SR17 scope them to the source element's REPOSITORY (§2023:8.4.6.4), not to the compilation group.
   GR3: for an OBJECT raise F4 REPLACES the F1/F3 tiers. GR15 holds
   structurally (the raise site sets the register before dispatching).
@@ -714,7 +716,8 @@ the numeric-edited image has exactly two readers, and the recipe reads `OperandP
 **Rationale.** ISO §2023:7.3.25.1: TURN turns checking on or off and "is processed during the compilation stage of processing", for the source text that follows it in the compilation group. EC-ALL expands to all level-3 names (§2023:7.3.25.4 GR2); a level-2 name expands to its children (§2023:7.3.25.4 GR3); EC-I-O-WARNING only toggles explicitly (§2023:7.3.25.4 GR4). Compile-time resolution means OFF compiles to nothing — the key C#-native win.
 
 **The two questions.** Whether checking is enabled at ONE statement is `TurnState`'s: the directives, and inside an exception-checking PERFORM the implicit TURN of its WHEN phrases
-(§2023:14.9.28.4 GR14). A phrase that names an open mode enables EC-I-O for the files in that mode, which the run time knows: `TurnState.EnabledInModes` answers the modes, the
+(§2023:14.9.28.4 GR14). That directive is one event with the name as the phrase writes it, and the fold asks what governed the condition before it: an enabling directive stands, anything
+else gives way. So it holds for a condition no list has (EC-USER-suffix) as for a catalogued one, and for each file. A phrase that names an open mode enables EC-I-O for the files in that mode, which the run time knows: `TurnState.EnabledInModes` answers the modes, the
 statement carries them (`EcStatementInfo.EnabledInModes`), and its I-O hook adds the names of the file's mode to its mask when the condition is detected
 (`EcState.IoChecksFor`, `CobolFile.CheckedInModes`; docs/conformance/3/D-PERFORM-WHEN-FILE-ENABLES.md). Whether something in the compilation GROUP can enable an exception is `Binding/GroupChecking.cs`'s alone, which counts both ways; `TurnState` has no such member. A
 statement's own state is asked where there is a statement, and the group for a clause, whose evaluating statement is not known where it is bound (`CheckingReach`).

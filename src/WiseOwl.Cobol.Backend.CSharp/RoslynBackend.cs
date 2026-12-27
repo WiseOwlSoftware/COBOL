@@ -3,6 +3,7 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using CompilePhase = WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase;
+using DeepStack = WiseOwl.Cobol.Frontend.Diagnostics.DeepStack;
 using PhaseTimings = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -204,24 +205,18 @@ public sealed class RoslynBackend : TreePrinterBackend
     }
 
     /// <summary>The same, naming in <paramref name="excess"/> the class that has more members than <paramref name="limits"/> allow: the assembly is then not written, and the result is
-    /// a failure with no diagnostic of Roslyn's, for which the limit is none of the language's.</summary>
+    /// a failure with no diagnostic of Roslyn's, for which the limit is none of the language's. It runs on the compilation's stack (<see cref="DeepStack"/>), whoever calls it: Roslyn
+    /// parses, binds and emits by recursion, a level for each level of the text.</summary>
     private static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
         IReadOnlyList<string> repositoryReferences, Statement statement, ClassMemberLimits limits, out ClassMemberExcess? excess)
     {
-        try
-        {
-            return Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, statement, limits, csharpSource.Length > ConcurrentBuildSourceLength, out excess);
-        }
-        catch (InsufficientExecutionStackException) when (csharpSource.Length > ConcurrentBuildSourceLength)
-        {
-            // Roslyn's threads have the host's stack, on which an expression of some thousands of operators does not fit; this thread has the compilation's own (DeepStack)
-            return Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, statement, limits, concurrent: false, out excess);
-        }
+        (Result result, excess) = DeepStack.Run(() => CompileHere(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, statement, limits));
+        return result;
     }
 
-    /// <summary>The same, compiling the methods on several threads when <paramref name="concurrent"/>.</summary>
-    private static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
-        IReadOnlyList<string> repositoryReferences, Statement statement, ClassMemberLimits limits, bool concurrent, out ClassMemberExcess? excess)
+    /// <summary>The body of <see cref="Compile(string, string, string?, string, OutputKind, IReadOnlyList{string}, Statement, ClassMemberLimits, out ClassMemberExcess?)"/>, on the stack of the calling thread.</summary>
+    private static (Result Result, ClassMemberExcess? Excess) CompileHere(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
+        IReadOnlyList<string> repositoryReferences, Statement statement, ClassMemberLimits limits)
     {
         var compileSpan = PhaseTimings.Begin(CompilePhase.RoslynCompile);
         var syntaxTree = CSharpSyntaxTree.ParseText(
@@ -244,7 +239,7 @@ public sealed class RoslynBackend : TreePrinterBackend
                 // assembly (reproducible builds, the modern toolchain norm, csc has defaulted to
                 // /deterministic since VS2017; only the Roslyn API's back-compat default is false).
                 deterministic: true,
-                concurrentBuild: concurrent)
+                concurrentBuild: CompilesOnSeveralThreads(syntaxTree))
                 // A source namespace or type meeting an imported one of the same full name is a warning in C# (CS0435,
                 // CS0436, CS0437) and means the compile silently chose one of two declarations, which in this design is a
                 // repository defect that must stop it. The driver surfaces only errors from
@@ -279,8 +274,34 @@ public sealed class RoslynBackend : TreePrinterBackend
                 if (emit.Success) AssemblyImage.Finish(pe, Path.GetFileName(outputDllPath), statement.Library, statement.Options);
                 return emit.Success && (found = limits.FirstExcess(pe, repositoryReferences)) is null;
             }));
-        excess = found;
-        return new Result(emit!.Success && found is null, emit.Diagnostics);
+        return (new Result(emit!.Success && found is null, emit.Diagnostics), found);
+    }
+
+    /// <summary>Whether Roslyn compiles the methods of <paramref name="tree"/> on several threads: when the text is long (<see cref="ConcurrentBuildSourceLength"/>) and nothing in it nests
+    /// deeper than <see cref="PoolThreadDepth"/>. Those threads are the host's pool threads, with the host's stack, and a stack that overflows ends the process: Roslyn asks for stack before
+    /// some of its recursions only, so no exception says it in time. A deeper text is compiled on this thread alone, which has the compilation's own stack.</summary>
+    internal static bool CompilesOnSeveralThreads(SyntaxTree tree) =>
+        tree.Length > ConcurrentBuildSourceLength && !NestsDeeperThan(tree.GetRoot(), PoolThreadDepth);
+
+    /// <summary>The nesting of a C# text up to which its methods compile on the threads of the pool, which have 1.5 MiB of stack. Measured there: sums, products, powers, conditions and
+    /// calls 1,800 levels deep compile, and at 3,600 the process ends. The C# of a program without such an expression is some 70 levels deep.</summary>
+    internal const int PoolThreadDepth = 250;
+
+    /// <summary>Whether some node of <paramref name="root"/> stands more than <paramref name="depth"/> nodes below it: the levels Roslyn's recursions follow, whatever the construct is.</summary>
+    internal static bool NestsDeeperThan(SyntaxNode root, int depth)
+    {
+        // each entry is the rest of the children of one node of the path from the root to the current one
+        var path = new Stack<ChildSyntaxList.Enumerator>();
+        path.Push(root.ChildNodesAndTokens().GetEnumerator());
+        while (path.TryPop(out var children))
+            while (children.MoveNext())
+                if (children.Current.AsNode() is { } node)
+                {
+                    path.Push(children);
+                    if (path.Count > depth) return true;
+                    children = node.ChildNodesAndTokens().GetEnumerator();
+                }
+        return false;
     }
 
     /// <summary>The generated source length above which Roslyn compiles the program's methods on several threads.
@@ -291,7 +312,7 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// with 2.6 s wall rising to 3.2 s; a 904 kb one (547 methods) 7.5 s against 6.4 s with 3.0 s wall rising to 6.3 s. So threads
     /// buy wall time at a CPU cost that grows with size, and are kept only where the wall time they save is seconds, for a person
     /// waiting on one large compile; a batch of compiles (a test run) is bound by CPU and has no use for them.</summary>
-    private const int ConcurrentBuildSourceLength = 512 * 1024;
+    internal const int ConcurrentBuildSourceLength = 512 * 1024;
 
     private static readonly IReadOnlyDictionary<string, ReportDiagnostic> ImportedTypeCollisions =
         new Dictionary<string, ReportDiagnostic>

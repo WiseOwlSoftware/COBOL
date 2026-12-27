@@ -130,6 +130,22 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         return held;
     }
 
+    /// <summary>Hold the sending operand of a MOVE to several receivers (ISO §2023:14.9.25.4 GR1's "temp"): <see cref="Hold"/>, but an item whose content its description may
+    /// not admit, or may hold in more than one representation, is held as its CONTENT (<see cref="BoundHoldContent"/>), in an item of its own description. GR1 makes
+    /// <c>MOVE a (b) TO b, c (b)</c> equivalent to <c>MOVE a (b) TO temp</c>, <c>MOVE temp TO b</c> and <c>MOVE temp to c (b)</c>, so each receiver is handed what a MOVE of the
+    /// sending item to it alone would hand it: a group receiver the item's own characters, with "no conversion of data from one form of internal representation to another" (GR4),
+    /// a receiver of the sender's own description its data "without change" (GR6c), and every other receiver the value, whose reference is then that receiver's own
+    /// (§2023:14.6.13.2 GR2).</summary>
+    /// <param name="op">The sending operand.</param>
+    /// <param name="at">As <see cref="Hold"/>'s.</param>
+    /// <param name="forFloatReceiver">As <see cref="Hold"/>'s.</param>
+    internal BoundOperand? HoldSender(BoundOperand op, int? at, bool forFloatReceiver) =>
+        op is BoundFieldOperand { Place: var item } && ContentMayBeInvalid(item)
+            ? HoldContent(item, SenderTag, item.NamedItem.DisplayName, at) is { } held ? new BoundFieldOperand(held) : null
+            : Hold(op, SenderTag, at, forFloatReceiver);
+
+    private const string SenderTag = "move";
+
     /// <summary>Hold an EVALUATE statement's selection subject (ISO §2023:14.9.13.4 GR3): <see cref="Hold"/>, but for an item whose content its description may not
     /// admit, a numeric, boolean or numeric-edited one, which is held as its CONTENT (<see cref="BoundHoldContent"/>). Each WHEN phrase then refers to that content under
     /// the rule of the condition it forms: a class condition tests it and is excepted from EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR1, GR2), a relation or sign condition
@@ -146,9 +162,9 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     internal BoundOperand? HoldSubject(BoundOperand op, string written, bool assigned, bool checksContent)
     {
         if (op is BoundComputedOperand { EnclosedOperand: BoundFieldOperand enclosed } parenthesized && ContentMayBeInvalid(enclosed.Place))
-            return HoldContent(enclosed.Place, written, assigned, checksContent) is { } inside ? parenthesized with { Expr = new BoundNumRef(inside) } : null;
+            return HoldSubjectContent(enclosed.Place, written, assigned, checksContent) is { } inside ? parenthesized with { Expr = new BoundNumRef(inside) } : null;
         if (op is not BoundFieldOperand { Place: var item } || !ContentMayBeInvalid(item)) return Hold(op, SubjectTag);
-        return HoldContent(item, written, assigned, checksContent) is { } held ? new BoundFieldOperand(held) : null;
+        return HoldSubjectContent(item, written, assigned, checksContent) is { } held ? new BoundFieldOperand(held) : null;
     }
 
     private const string SubjectTag = "evaluate";
@@ -163,9 +179,14 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         _ => place.Item is { IsGroup: false, Pic: { Category: PicCategory.Numeric or PicCategory.Boolean or PicCategory.NumericEdited, Usage: not Usage.Index } },
     };
 
-    private Place? HoldContent(Place item, string written, bool assigned, bool checksContent)
+    /// <summary>The item of <paramref name="item"/>'s own description that takes its content at the place <paramref name="at"/> among the statement's pre-operations; null when
+    /// it has no description to hold it by.</summary>
+    private Place? HoldContent(Place item, string tag, string written, int? at) =>
+        window.RegisterAt(at, () => OfPlace(item) is { } model ? FreezeAs(new BoundFieldOperand(item), model, tag, written, content: true) : null);
+
+    private Place? HoldSubjectContent(Place item, string written, bool assigned, bool checksContent)
     {
-        if (OfPlace(item) is not { } model || FreezeAs(new BoundFieldOperand(item), model, SubjectTag, written, content: true) is not { } held) return null;
+        if (HoldContent(item, SubjectTag, written, at: null) is not { } held) return null;
         if (!assigned || !checksContent) return held;
         // The reference GR3a makes, under the check of the item's class. A numeric-edited item's value is referred to by a de-editing MOVE alone (§2023:14.6.13.2 GR4).
         if (held.Item.Pic!.Category == PicCategory.Numeric) _ = HoldValue(new BoundNumRef(held));
@@ -509,6 +530,10 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
                 // description fixes no bound at all (§2023:13.18.2.4 GR1b): its slice's capacity is the carrier's
                 // ceiling, never the one position its PICTURE spells.
                 limit: Math.Max(1, rm.MaximumInnerPositions));
+        // A level-66 THROUGH item "defines an alphanumeric group item" (§2023:13.18.45.4 GR2), whose entry has no subordinates to clone: its intermediate is an
+        // alphanumeric group of the storage bytes it spans, so a receiver of the held value is moved a group as it is from the item itself.
+        if (place.Undecorated is RenamesPlace alias)
+            return new TempModel(CompilerTemps.AlphanumericGroup(alias.Widths.Sum()), DynLimit: 0);
         var item = place.Item;
         // An ANY LENGTH item's PICTURE states one position and not its length: its description is "n repetitions of the picture symbol … where n is
         // the length of the corresponding argument" (§2023:13.18.2.4 GR1b), a run-time value, so its intermediate is the run-time-length carrier. A

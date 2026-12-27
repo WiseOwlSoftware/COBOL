@@ -8,9 +8,9 @@
 # Each raises the counters in WiseOwl.Cobol.Runtime.csproj <AssemblyVersion> and RuntimeAbi.cs and has the test write the hashes.
 # Two branches that both changed this file conflict in plain git (kb/Work PB5110): take main's file, re-apply this
 # branch's own bump (the commands above) and let the test measure the merged tree; never merge the hashes by hand.
-runtime-major 73
+runtime-major 74
 runtime-hash B31AB2ADF97AA6DE
 runtime-minor 0
-added-hash 3E069E19663CBCFF
+added-hash 6A10AEBE6A05AB79
 call-abi 10
 boundary-hash A767AEB8EBC1F0FB

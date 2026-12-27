@@ -60,18 +60,18 @@ internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, Data
 internal static class ProcedureHeaderBinder
 {
     /// <summary>Bind the USING and RETURNING phrases of <paramref name="pd"/> against the element's
-    /// <paramref name="linkageRoots"/>. <paramref name="addressedNames"/> is asked only when the header has formals (
-    /// the scan of every ADDRESS OF is wasted on a header with none). <paramref name="header"/> is the one screen of the
+    /// <paramref name="linkageRoots"/>. <paramref name="sharedNames"/> is asked only when the header has formals (
+    /// the scan of the element's operands is wasted on a header with none). <paramref name="header"/> is the one screen of the
     /// header (§2023:14.2.2 SR1/SR2/SR5/SR6), which names the element; <paramref name="method"/> selects the
     /// method arm's spelling of the SR1 messages.</summary>
     internal static ProcedureHeader Bind(DataBinder data, Core.ProcedureDivisionContext pd, IReadOnlyList<DataItem> linkageRoots,
-        Func<AddressedNames> addressedNames, ProcedureHeaderScreen header, bool method)
+        Func<SharedNames> sharedNames, ProcedureHeaderScreen header, bool method)
     {
         var edition = data.Edition;
         string prefix = method ? header.Where + ": " : "";
         string owner = method ? " of the method" : "";
         var parameters = pd.usingClause()?.usingParameter() ?? [];
-        var addressed = parameters.Length == 0 ? AddressedNames.None : addressedNames();
+        var shared = parameters.Length == 0 ? SharedNames.None : sharedNames();
         var formals = new List<HeaderFormal>(parameters.Length);
         int pos = 0;
         bool byValue = false, operandRefused = false;   // an operand that names no linkage item: what the header admits is not known
@@ -108,7 +108,7 @@ internal static class ProcedureHeaderBinder
                 if (byValue || item.TypeRefName is not null || item.SameAs is not null) data.Demand.CompleteDescriptionAhead(item);
                 if (byValue) header.ByValueClass(pname, item);
                 formals.Add(new HeaderFormal(item, pos, byValue, optional,
-                    LinkageBinder.FormalIsCarrierResident(item, linkageRoots, addressed)));
+                    LinkageBinder.FormalIsCarrierResident(item, linkageRoots, shared)));
             }
             pos++;
         }

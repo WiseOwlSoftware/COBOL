@@ -61,7 +61,7 @@ public enum InvokeForm
 public sealed record BoundInvoke(
     InvokeForm Form, ClrTypeName? ClassClrName, Place? Receiver, string? MethodClrName, Place? Returning,
     IReadOnlyList<BoundInvokeArg>? Args = null, DataItem? ReturningSource = null,
-    ClrTypeName? OwnerClrName = null, OoMethodSymbol? Method = null)
+    OoMethodSymbol? Method = null)
     : BoundStatement, IProfiledStatement
 {
     /// <inheritdoc/>

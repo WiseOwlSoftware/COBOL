@@ -42,7 +42,7 @@ internal static class OverrideResolver
             // When the superclass is written as a parameter-name, the real superclass is known only in each
             // expansion (§2023:9.3.8.2.4). The expansions are checked, and the parameterized definition itself
             // is skipped.
-            if (sym.FormalBaseName is not null) continue;
+            if (sym.InheritsFormal) continue;
             MarkRoster(sym, factory: false, sources, edition);
             MarkRoster(sym, factory: true, sources, edition);
             ScreenInheritedPropertyNames(sym, factory: false, edition);
@@ -91,7 +91,7 @@ internal static class OverrideResolver
             {
                 if (m.HasOverride && !sym.LineageUndecided)   // with a refused superclass, the method may be defined there
                     edition.Error(DiagnosticArms.OverrideWithoutInheritedMethod.MethodSpecifiesOverrideNoSuperclassDefines,
-                        sym.DisplayName, kind, m.SourceName, sym.Base is null ? " (the class has no INHERITS clause)" : "");
+                        sym.DisplayName, kind, m.SourceName, sym.Bases.Count == 0 ? " (the class has no INHERITS clause)" : "");
                 continue;
             }
             // From COBOL 2014 on the signature decides whether this redefines an inherited method or overrides
@@ -103,6 +103,17 @@ internal static class OverrideResolver
             }
             m.OverrideOf = baseM;
         }
+    }
+
+    /// <summary>Links each OVERRIDE method of the imported class <paramref name="imported"/> to the method it overrides: the nearest one of
+    /// its superclasses that has its C# member name, because an override and what it overrides are one member (<see
+    /// cref="NameMethodSlots"/>). A superclass that this group defines (an expansion can be one) names its methods only in
+    /// <see cref="NameMethodSlots"/>, so the class is asked when it is imported and again after that; a link found stands.</summary>
+    internal static void LinkImportedOverrides(OoClassSymbol imported)
+    {
+        foreach (var m in MethodsOf(imported))
+            if (m is { HasOverride: true, OverrideOf: null })
+                m.OverrideOf = imported.Lineage().Skip(1).Select(c => c.OwnMethod(m.RosterKey, m.IsFactory)).FirstOrDefault(b => b?.ClrName == m.ClrName);
     }
 
     /// <summary>Reports COBOL0839: <paramref name="m"/> of <paramref name="sym"/> overrides <paramref
@@ -169,7 +180,7 @@ internal static class OverrideResolver
         if (!ResolvesBySignature(edition)) return;
         foreach (var sym in table.ClassDefinitions.Concat(table.CopySources))
         {
-            if (sym.FormalBaseName is not null) continue;   // checked in each expansion, as in ResolveOverrides
+            if (sym.InheritsFormal) continue;   // checked in each expansion, as in ResolveOverrides
             foreach (var m in sym.Methods.Concat(sym.FactoryMethods))
             {
                 if (m.OverrideOf is not { } inherited) continue;

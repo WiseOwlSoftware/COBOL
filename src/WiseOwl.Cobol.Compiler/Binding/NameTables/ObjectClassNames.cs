@@ -502,32 +502,42 @@ internal sealed class ObjectClassNames
                 || want is OoNameWant.Interface or OoNameWant.Either && scope.DeclaresInterface(name)))
             return new OoNameResult(null, null, IsFormal: true);
         if (want is OoNameWant.Class or OoNameWant.Either && scope.ClassTarget(name, out _)
-            && ClassSpecified(key, scope.SpecifierEntry(name, interfaceSpecifier: false)) is { } cls)
+            && ClassSpecified(scope, name) is { } cls)
             return new OoNameResult(cls, null);
         if (want is OoNameWant.Interface or OoNameWant.Either && scope.InterfaceTarget(name, out _)
-            && InterfaceSpecified(key, scope.SpecifierEntry(name, interfaceSpecifier: true)) is { } ifc)
+            && InterfaceSpecified(scope, name) is { } ifc)
             return new OoNameResult(null, ifc);
         return default;
     }
 
-    /// <summary>The one word-to-symbol rule of a REPOSITORY specifier: the class a class-specifier declaring
-    /// <paramref name="word"/> names (<see cref="InterfaceSpecified"/> is its interface twin, the same rule over the interfaces): the class
+    /// <summary>The one word-to-symbol rule of a REPOSITORY specifier: the class that the class-specifier in force in
+    /// <paramref name="scope"/> for <paramref name="word"/> names (<see cref="InterfaceSpecified"/> is its interface twin, the same rule over the interfaces): the class
     /// externalized as determination D-R3 selects (<see cref="Specified"/>), of the group, the external repository, or the standard class
-    /// BASE (<see cref="ImportClass"/>; the group's definition wins a tie with the repository). A
-    /// <paramref name="specifier"/> of null is the containing definition's own name, whose own specifier "is ignored" (§2023:12.3.8.3 SR5,
-    /// SR8): it is that definition's, whatever else is externalized so. Null when nothing answers, or a parameterized definition does,
+    /// BASE (<see cref="ImportClass"/>; the group's definition wins a tie with the repository). A word with no
+    /// specifier is the containing definition's own name, whose own specifier "is ignored" (§2023:12.3.8.3 SR5,
+    /// SR8): it is that definition's (<see cref="ClassDefinedAs"/>), whatever else has the word or is externalized so. Null when nothing answers, or a parameterized definition does,
     /// which is no class (§2023:12.3.8.4 GR1; <see cref="ParameterizedGround"/>). Every asker asks this, and keeps only its own
     /// question: <see cref="Find"/> (a reference) and <see cref="ResolveSpecifier"/> (the specifier itself), which the §2023:12.3.8.3 SR6
     /// and SR9 screens, the SR16 property check and the expansion placement ask.</summary>
-    private OoClassSymbol? ClassSpecified(CobolName word, Core.RepositoryEntryContext? specifier) =>
-        specifier is null ? ClassKeyed(word.Word)
+    private OoClassSymbol? ClassSpecified(RepositoryScope scope, string word) =>
+        scope.SpecifierEntry(word, interfaceSpecifier: false) is not { } specifier ? ClassDefinedAs(scope.Definition, word)
         : Specified(specifier) is { IsParameterized: false, Unit.ExternalizedName: { } identity } ? ImportClass(identity, specifier) : null;
 
     /// <summary>The interface twin of <see cref="ClassSpecified"/>, over the group's interfaces, the external repository's and the
     /// standard class BASE's (§2023:16.2).</summary>
-    private OoInterfaceSymbol? InterfaceSpecified(CobolName word, Core.RepositoryEntryContext? specifier) =>
-        specifier is null ? InterfaceKeyed(word.Word)
+    private OoInterfaceSymbol? InterfaceSpecified(RepositoryScope scope, string word) =>
+        scope.SpecifierEntry(word, interfaceSpecifier: true) is not { } specifier ? InterfaceKeyed(_table.InterfaceOf(scope.Definition)?.Name ?? word)
         : Specified(specifier) is { IsParameterized: false, Unit.ExternalizedName: { } identity } ? ImportInterface(identity, specifier) : null;
+
+    /// <summary>The class that the class definition <paramref name="definition"/> declares, which its own name <paramref name="word"/> means
+    /// inside it (§2023:8.4.6.4), under the key the table holds it by, which an expansion's word need not be. The definition an imported class
+    /// carries, bound here as the source of a copy (<see cref="OoClassSymbol.CopyOf"/>), is in no name table, and its name is that imported
+    /// class.</summary>
+    private OoClassSymbol? ClassDefinedAs(ParserRuleContext? definition, string word)
+    {
+        var defined = _table.ClassOf(definition);
+        return defined?.CopyOf ?? ClassKeyed(defined?.Name ?? word);
+    }
 
     /// <summary>What the class-specifier or interface-specifier <paramref name="specifier"/> names (<see cref="ExpansionNames.Specified"/>).</summary>
     internal ExpansionNames.SpecifiedClass Specified(Core.RepositoryEntryContext specifier)
@@ -561,13 +571,13 @@ internal sealed class ObjectClassNames
         {
             string word = cn.GetText();
             if (scope.IsFormal(word) || !scope.ClassTarget(word, out _)) return default;
-            return (ClassSpecified(NameKeys.Key(word), scope.SpecifierEntry(word, interfaceSpecifier: false)), null);
+            return (ClassSpecified(scope, word), null);
         }
         if (entry.interfaceName() is { } inm)
         {
             string word = inm.GetText();
             if (scope.IsFormal(word) || !scope.InterfaceTarget(word, out _)) return default;
-            return (null, InterfaceSpecified(NameKeys.Key(word), scope.SpecifierEntry(word, interfaceSpecifier: true)));
+            return (null, InterfaceSpecified(scope, word));
         }
         return default;
     }
@@ -706,8 +716,11 @@ internal sealed class ObjectClassNames
         return declared.Any(d => NameKeys.Key(d.GetText()) == key);
     }
 
-    /// <summary>Is <paramref name="written"/> the parameter-name a parameterized class definition bound as itself names in its
-    /// INHERITS clause (<see cref="OoClassSymbol.FormalBaseName"/>; §2023:8.4.3.8.3 SR4 over a formal superclass)?</summary>
-    internal static bool NamesFormalBase(ParserRuleContext written, OoClassSymbol cls) =>
-        cls.FormalBaseName is { } formal && NameKeys.Key(written.GetText()) == NameKeys.Key(formal);
+    /// <summary>Is <paramref name="written"/> a parameter-name a parameterized class definition bound as itself names in its
+    /// INHERITS clause (<see cref="OoClassSymbol.FormalBases"/>; §2023:8.4.3.8.3 SR4 over a formal superclass)?</summary>
+    internal static bool NamesFormalBase(ParserRuleContext written, OoClassSymbol cls)
+    {
+        var key = NameKeys.Key(written.GetText());
+        return cls.FormalBases.Any(formal => NameKeys.Key(formal) == key);
+    }
 }

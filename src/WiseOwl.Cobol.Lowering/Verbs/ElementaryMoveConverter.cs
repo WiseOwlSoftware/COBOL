@@ -414,7 +414,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     private EmitExpr FixedPointConverted(BoundOperand source, DataItem target, CobolRounding rounding, bool raiseOnSizeError, bool unroundedCompute, EmitExpr? receiverProfile)
     {
         var b = B;
-        if (SendersSignStore.IsPackedCopy(source, target)) return NumericMove.PackedCopy(b, Tree.Places, ((BoundFieldOperand)source).Place);
+        if (SendersSignStore.IsContentCopy(source, target)) return NumericMove.ContentCopy(b, Tree.Places, ((BoundFieldOperand)source).Place);
         NumX n = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(target.Pic), SendingRef.MoveToNumeric, keepWide: true);
         if (unroundedCompute) n = num.SidiMovedUnrounded(n);
         SendersSignCapture? signed = SendersSignStore.KeepsSendersSign(source, target) ? SendersSign(source, ref n) : null;
