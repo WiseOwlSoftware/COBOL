@@ -270,9 +270,3 @@ WRITE STATUS 48
 - [COBOL5997](../../../../reference/diagnostics/cobol5997/) (error): LINAGE-COUNTER is referenced although no file description entry that the program can reference contains a LINAGE clause…
 - [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-59 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -158,8 +158,11 @@ The conformance statement records these entries for this entry's rules:
 <!-- hand:specifics -->
 - **Floating-point quotient with REMAINDER** (D-DIVIDE-FLOAT-REMAINDER). A floating-point identifier-3 has no fixed
   number of digits and decimal places, so WiseOwl COBOL truncates the subsidiary quotient into identifier-3's own shape.
-- **A result that does not fit, with no SIZE ERROR phrase** (DOC-A.1-70). When checking for the size error condition is
-  not enabled, execution continues and the receiving item gets the low-order digits of the result.
+- **A result that does not fit, with no ON SIZE ERROR phrase** (DOC-A.1-70). When checking for the size error condition is
+  not enabled, execution continues. The receiving item gets the low-order digits of the result, but it keeps its value
+  when the statement has a NOT ON SIZE ERROR phrase.
+- **A zero divisor, with neither phrase** (D-FATAL-UNCHECKED). The run unit ends, even when checking for the condition is
+  not enabled.
 - **Intermediate results** (DOC-A.1-123, DOC-A.1-179). Those entries describe native arithmetic and where the range of an
   intermediate value is checked.
 <!-- /hand:specifics -->
@@ -178,6 +181,11 @@ For COBOL-85, see [DIVIDE statement](../../../../reference/1985/procedure-divisi
   the quotient and the remainder apply to it
   ([§2002:14.8.11.3 GR1](../../../../standard/2002/clause-14-8-11/#14-8-11-3-gr1),
   [§2014:14.9.11.3 GR1](../../../../standard/2014/clause-14-9-11/#14-9-11-3-gr1)).
+- With `--std 2002`, when a sending and a receiving item share storage and have the same data description entry, as in
+  `DIVIDE A INTO A`, the result is undefined unless the rules of the statement define it
+  ([§2002:14.5.9](../../../../standard/2002/clause-14-5/#14-5-9)). Later editions
+  define it: the result is as if the items shared no storage ([§2023:14.6.10](../../../../standard/2023/clause-14-6/#14-6-10)).
+  When the entries differ, the result is undefined in every edition.
 <!-- /hand:editions -->
 
 ## Examples
@@ -185,8 +193,8 @@ For COBOL-85, see [DIVIDE statement](../../../../reference/1985/procedure-divisi
 <!-- hand:examples -->
 The first statement divides 4 into AMOUNT, which holds 10 and becomes 2.5 ([§2023:14.9.12.4 GR4](../../../../standard/2023/clause-14-9-12/#14-9-12-4-gr4)). The second divides 19 by 5.
 The quotient 3.8 is rounded to 4 in Q, but the remainder uses the truncated quotient: 19 − 3 × 5 = 4 ([§2023:14.9.12.4 GR6](../../../../standard/2023/clause-14-9-12/#14-9-12-4-gr6),
-[§2023:14.9.12.4 GR7](../../../../standard/2023/clause-14-9-12/#14-9-12-4-gr7)). In the third, Q would lose the sign of the quotient, but the subsidiary quotient is signed: it is -3, so the
-remainder is -7 − (-3 × 2) = -1, while the unsigned SQ holds 3 ([§2023:14.9.12.4 GR6](../../../../standard/2023/clause-14-9-12/#14-9-12-4-gr6)). The last statement divides by zero. The size
+[§2023:14.9.12.4 GR7](../../../../standard/2023/clause-14-9-12/#14-9-12-4-gr7)). In the third, the unsigned SQ loses the sign of the quotient and holds 3, but the subsidiary quotient is signed: it is
+-3, so the remainder is -7 − (-3 × 2) = -1 ([§2023:14.9.12.4 GR6](../../../../standard/2023/clause-14-9-12/#14-9-12-4-gr6)). The last statement divides by zero. The size
 error leaves Q and R unchanged ([§2023:14.7.5](../../../../standard/2023/clause-14-7/#14-7-5)).
 
 ```cobol edition=2023 format=free
@@ -229,9 +237,3 @@ SIZE ERROR, Q 04 R 04
 - [COBOL1689](../../../../reference/diagnostics/cobol1689/) (error): An arithmetic statement's operand does not fit the format its phrases select.
 - [COBOL2269](../../../../reference/diagnostics/cobol2269/) (error): A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-99 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

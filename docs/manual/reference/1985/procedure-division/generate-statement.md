@@ -204,9 +204,3 @@ GRAND  750
 - [COBOL9506](../../../../reference/diagnostics/cobol9506/) (error): GENERATE report-name requires a CONTROL clause in the report description.
 - [COBOL9507](../../../../reference/diagnostics/cobol9507/) (error): GENERATE names a report group that is not a DETAIL group.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-24 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

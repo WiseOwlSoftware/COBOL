@@ -131,9 +131,3 @@ lines 002
 - [COBOL2404](../../../../reference/diagnostics/cobol2404/) (error): An EXTERNAL or GLOBAL clause was specified where its syntax rules do not admit it: below level 1, outside the sections…
 - [COBOL2738](../../../../reference/diagnostics/cobol2738/) (error): A SAME clause of the I-O-CONTROL paragraph violates one of its syntax rules.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-93 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -201,9 +201,3 @@ FLAG 2 OFF
 - [COBOL2972](../../../../reference/diagnostics/cobol2972/) (error): A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special register.
 - [COBOL7355](../../../../reference/diagnostics/cobol7355/) (error): An integer-literal subscript on a clause's data-name-n operand selects no occurrence of the table.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-48 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

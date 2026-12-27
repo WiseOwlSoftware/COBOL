@@ -292,9 +292,3 @@ SCREEN SECTION.
 - [COBOL9778](../../../../reference/diagnostics/cobol9778/) (error): A screen description entry writes a clause more than once, or writes both the HIGHLIGHT and the LOWLIGHT clause.
 - [COBOL9820](../../../../reference/diagnostics/cobol9820/) (error): An elementary screen description entry has a FROM, TO or USING clause, or a VALUE clause with a numeric or a…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-62 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

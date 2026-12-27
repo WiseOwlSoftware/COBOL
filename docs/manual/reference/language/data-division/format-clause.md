@@ -45,6 +45,9 @@ names the file:
 - no data item of class index, message-tag, object or pointer may appear
   ([§2023:13.18.24.3 SR3](../../../../standard/2023/clause-13-18-24/#13-18-24-3-sr3)).
 
+The file must have variable-length records, for example with RECORD IS VARYING in the file description entry of a record
+sequential file ([§2023:13.4.5.3 SR6](../../../../standard/2023/clause-13-4/#13-4-5-3-sr6)).
+
 A file with more than one record description entry has a SELECT WHEN clause on each of them
 ([§2023:13.18.24.3 SR1](../../../../standard/2023/clause-13-18-24/#13-18-24-3-sr1)).
 
@@ -55,7 +58,9 @@ presentation or printing. The record area holds the data in its internal form
 **Which entry describes a record** ([§2023:13.18.24.4 GR2](../../../../standard/2023/clause-13-18-24/#13-18-24-4-gr2)):
 
 - with one record description entry, that entry;
-- with several, the entry that the SELECT WHEN clauses select;
+- with several, the entry that the SELECT WHEN clauses select. They are evaluated for a READ, and for a WRITE or REWRITE
+  with the FILE phrase; a WRITE or REWRITE that names a record uses that record's entry
+  ([§2023:13.18.51.4 GR2](../../../../standard/2023/clause-13-18-51/#13-18-51-4-gr2));
 - with none, for a READ, the identifier in the INTO phrase;
 - with none, for a WRITE or REWRITE, the identifier in the FROM phrase, or, for an alphanumeric, boolean or national
   literal, an item of the literal's class and length.
@@ -104,8 +109,9 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- A numeric item is text of a fixed width: a sign for a signed item, then its digits without a decimal point. A packed
-  decimal or binary item becomes readable digits. A floating-point item is written in exponent form
+- A numeric item is text of a fixed width: a sign for a signed item, then its digits without a decimal point. The width
+  of a packed decimal or binary item comes from its storage and can exceed its PICTURE: `PIC S9(4)` has a sign and five
+  digits in both usages. An unsigned packed decimal item has a space in the sign position. A floating-point item is written in exponent form
   (**DOC-A.1-84**).
 - The record on the medium holds the items in the order of the record description entry, with no control information
   besides the sign positions. Its length depends on the data, and a RECORD clause bounds it (**DOC-A.1-84**).
@@ -123,7 +129,11 @@ This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-The 2014 and 2002 editions state the same rules for the elements they have.
+The 2014 edition states the same rules for the elements it has. With `--std 2002` a program sees one difference:
+
+- The SELECT WHEN clauses are evaluated for every WRITE and REWRITE of the file, with or without the FILE phrase
+  ([§2002:13.16.49.3 GR1](../../../../standard/2002/clause-13-16-49/#13-16-49-3-gr1)). The entry they select can then differ from
+  the record that the statement names.
 <!-- /hand:editions -->
 
 ## Examples
@@ -191,9 +201,3 @@ PROCEDURE DIVISION.
 - [COBOL7342](../../../../reference/diagnostics/cobol7342/) (error): A FORMAT clause breaks one of its syntax rules: more than one record description entry, not all of which carry a SELECT…
 - [COBOL7344](../../../../reference/diagnostics/cobol7344/) (error): The USING or GIVING phrase of a SORT or MERGE names a file with a FORMAT clause and no record description entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-98 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

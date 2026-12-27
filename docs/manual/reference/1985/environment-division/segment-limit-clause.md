@@ -111,9 +111,3 @@ SEGMENT 20 IS FIXED OVERLAYABLE
 <!-- generated:diagnostics -->
 - [COBOL6819](../../../../reference/diagnostics/cobol6819/) (error): An X3.23-1985 segment-number is outside the range its syntax rule allows.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-16 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

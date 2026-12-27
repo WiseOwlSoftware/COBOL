@@ -232,7 +232,7 @@ The conformance statement records these entries for this entry's rules:
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [Tables](../../../../reference/1985/concepts/tables/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
@@ -335,9 +335,3 @@ SHOW-NAME.
 - [COBOL2113](../../../../reference/diagnostics/cobol2113/) (error): A SET amount written as a literal is outside the range its general format's syntax rule allows.
 - [COBOL2492](../../../../reference/diagnostics/cobol2492/) (error): A relation compares a variable-length group (a group with a dynamic-length elementary item or a dynamic-capacity table…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-226 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

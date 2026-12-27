@@ -343,9 +343,3 @@ BODIES 6 A 4 B 4
 - [COBOL2996](../../../../reference/diagnostics/cobol2996/) (error): An inline PERFORM statement is written without END-PERFORM.
 - [COBOL5998](../../../../reference/diagnostics/cobol5998/) (error): A WHEN phrase of an exception-checking PERFORM names a file the program does not define.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-122 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

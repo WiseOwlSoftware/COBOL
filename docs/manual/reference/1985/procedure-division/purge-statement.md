@@ -152,9 +152,3 @@ PURGE 70 4
 <!-- generated:diagnostics -->
 - [COBOL6170](../../../../reference/diagnostics/cobol6170/) (error): A statement of the communication facility names something other than a cd-name, or a cd-name of a format its syntax…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-12 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

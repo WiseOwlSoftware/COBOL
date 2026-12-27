@@ -228,9 +228,3 @@ WHEN phrase and takes WHEN OTHER.
 - [COBOL2107](../../../../reference/diagnostics/cobol2107/) (error): An EVALUATE range-expression (`WHEN a THROUGH b`) has an inadmissible operand.
 - [COBOL3710](../../../../reference/diagnostics/cobol3710/) (error): NOT is written before ANY, TRUE or FALSE in an EVALUATE selection object.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-53 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

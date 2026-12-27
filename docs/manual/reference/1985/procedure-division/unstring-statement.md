@@ -270,9 +270,3 @@ NO OVERFLOW
 - [COBOL2107](../../../../reference/diagnostics/cobol2107/) (error): An EVALUATE range-expression (`WHEN a THROUGH b`) has an inadmissible operand.
 - [COBOL2306](../../../../reference/diagnostics/cobol2306/) (error): A STRING, UNSTRING or INSPECT statement mixes operands of class national (or, for INSPECT, class boolean) with operands…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-64 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

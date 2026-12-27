@@ -118,9 +118,3 @@ LINES 002
 - [COBOL2738](../../../../reference/diagnostics/cobol2738/) (error): A SAME clause of the I-O-CONTROL paragraph violates one of its syntax rules.
 - [COBOL6862](../../../../reference/diagnostics/cobol6862/) (error): A data-name that an entry's GLOBAL clause makes a global name is also the name of another data item described in the…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-29 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

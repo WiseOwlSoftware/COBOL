@@ -256,9 +256,3 @@ SCREEN SECTION.
 - [COBOL9781](../../../../reference/diagnostics/cobol9781/) (error): The identifier of the LINE or COLUMN clause of a screen description entry is no elementary unsigned integer data item…
 - [COBOL9782](../../../../reference/diagnostics/cobol9782/) (error): The LINE or COLUMN clause of the first elementary item of a screen record writes PLUS or MINUS.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-174 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

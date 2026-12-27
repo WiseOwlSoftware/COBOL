@@ -324,9 +324,3 @@ WEST100D1
 - [COBOL2700](../../../../reference/diagnostics/cobol2700/) (error): A SORT or MERGE statement appears where its syntax rules do not allow it.
 - [COBOL7344](../../../../reference/diagnostics/cobol7344/) (error): The USING or GIVING phrase of a SORT or MERGE names a file with a FORMAT clause and no record description entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-119 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

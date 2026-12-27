@@ -152,9 +152,3 @@ AT END
 - [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 - [COBOL6848](../../../../reference/diagnostics/cobol6848/) (error): The operand of the PADDING CHARACTER clause is not one character.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-33 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -222,9 +222,3 @@ AT END: 10
 - [COBOL2912](../../../../reference/diagnostics/cobol2912/) (error): A file control entry writes a clause that only ISO §2023:12.4.5.1's Format 3 (sequential) carries — the RECORD…
 - [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-75 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

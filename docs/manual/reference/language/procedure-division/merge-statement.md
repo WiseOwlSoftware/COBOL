@@ -163,7 +163,8 @@ With the GIVING phrase, MERGE writes every merged record to each GIVING file
 EC-SORT-MERGE-FILE-OPEN is set to exist and the statement ends. MERGE treats each GIVING file as follows:
 
 - It opens the file as if by OPEN OUTPUT with SHARING WITH NO OTHER. After a fatal exception on this OPEN, if a USE
-  procedure completes normally, MERGE skips that file.
+  procedure completes normally, MERGE skips that file. After a nonfatal one, if a USE procedure completes normally,
+  MERGE processes the file as if the exception did not exist.
 - It writes each record as if by a WRITE without optional phrases. A variable-length record keeps the size it has in the
   merge file. For a relative file, the relative key holds 1 for the first record, 2 for the second, and so on, and after
   the statement it identifies the last record written. If a WRITE raises an exception condition, the MERGE continues
@@ -203,10 +204,12 @@ The conformance statement records these entries for this entry's rules:
 **D-SORT-IMPLICIT-TRANSFERS**: when an implicit OPEN, READ, WRITE or CLOSE of a USING or GIVING file is unsuccessful,
 the file's USE procedure runs first. A critical status (a 3x or 4x value, such as '35' for a USING file that does not
 exist) then ends the MERGE statement and control passes to the next statement, when the file has a FILE STATUS clause or
-a USE procedure. With neither, the run unit ends as it would for the explicit statement. An invalid key condition on a
-GIVING file leaves that one write unsuccessful. The merge writes the remaining records and then closes the file.
+a USE procedure. With neither, the run unit ends as it would for the explicit statement. An invalid key condition
+on a write to a GIVING file, such as status 22, also ends the MERGE unless a USE procedure completes normally. The GIVING
+file then stays open, with the records written so far, and the program can close it.
 
-**D-SMA**: with checking for a condition off, nothing is raised and the statement proceeds. With checking on, an
+**D-SMA**: with checking for a condition off, nothing is raised and the statement proceeds, but the implicit OPEN of a
+file that is already open gets status 41. With checking on, an
 exception condition that the MERGE itself raises ends the statement.
 
 **D-LOST-RECORDS**: when a GIVING file does not receive every record and no I-O status, exception condition or USE
@@ -226,11 +229,16 @@ For COBOL-85, see [MERGE statement](../../../../reference/1985/procedure-divisio
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-The 2014 and 2002 editions differ in one rule for the elements they have. With `--std 2014` or `--std 2002`, the syntax
-rules exclude MERGE only from the declaratives
-([§2014:14.9.23.2 SR1](../../../../standard/2014/clause-14-9-23/#14-9-23-2-sr1), [§2002:14.8.23.2 SR1](../../../../standard/2002/clause-14-8-23/#14-8-23-2-sr1)). So a MERGE in an output procedure of another MERGE, or in an input or
-output procedure of a SORT, compiles. Executing it there still breaks the rule for those procedures, and with checking
-on it raises EC-SORT-MERGE-ACTIVE.
+The 2014 and 2002 editions have these differences for the elements they have:
+
+- With `--std 2014` or `--std 2002`, the syntax rules exclude MERGE only from the declaratives
+  ([§2014:14.9.23.2 SR1](../../../../standard/2014/clause-14-9-23/#14-9-23-2-sr1), [§2002:14.8.23.2 SR1](../../../../standard/2002/clause-14-8-23/#14-8-23-2-sr1)). So a MERGE in an output procedure of another MERGE, or in an input or
+  output procedure of a SORT, compiles. Executing it there still breaks the rule for those procedures, and with checking
+  on it raises EC-SORT-MERGE-ACTIVE.
+- A fatal exception condition that the MERGE raises with checking on, such as EC-SORT-MERGE-SEQUENCE, ends the run unit
+  with `--std 2014` or `--std 2002`, even after a declarative completes normally
+  ([§2014:14.6.12.1.2](../../../../standard/2014/clause-14-6/#14-6-12-1-2), [§2002:14.5.12.1.2](../../../../standard/2002/clause-14-5/#14-5-12-1-2)).
+  With `--std 2023` it ends only the MERGE statement ([§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2)).
 <!-- /hand:editions -->
 
 ## Examples
@@ -361,9 +369,3 @@ TOTAL 0900
 - [COBOL5989](../../../../reference/diagnostics/cobol5989/) (error): The alphabet-name of a PROGRAM COLLATING SEQUENCE clause, or of the COLLATING SEQUENCE phrase of a SORT or MERGE…
 - [COBOL7344](../../../../reference/diagnostics/cobol7344/) (error): The USING or GIVING phrase of a SORT or MERGE names a file with a FORMAT clause and no record description entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-242 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

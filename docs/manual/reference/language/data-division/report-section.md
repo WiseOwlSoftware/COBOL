@@ -144,9 +144,3 @@ NAME BETA
 - [COBOL1519](../../../../reference/diagnostics/cobol1519/) (error): The data division of a method, factory or instance definition carries a section that kind of definition may not: within…
 - [COBOL5092](../../../../reference/diagnostics/cobol5092/) (error): A reference names a report group description entry where the standard admits none.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-74 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

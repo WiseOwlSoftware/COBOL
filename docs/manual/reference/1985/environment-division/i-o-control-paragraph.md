@@ -223,9 +223,3 @@ SECOND FILE
 - [COBOL3407](../../../../reference/diagnostics/cobol3407/) (error): A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or an…
 - [COBOL3408](../../../../reference/diagnostics/cobol3408/) (error): An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph that holds entries ends without…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-50 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -150,9 +150,3 @@ DONE
 - [COBOL7060](../../../../reference/diagnostics/cobol7060/) (error): A debugging line (indicator D) stands before the end of the OBJECT-COMPUTER paragraph, or in a program that has none…
 - [COBOL7061](../../../../reference/diagnostics/cobol7061/) (error): The program is syntactically correct with its debugging lines taken one way but not the other, as source lines or as…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-40 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

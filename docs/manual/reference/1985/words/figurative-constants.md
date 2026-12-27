@@ -175,9 +175,3 @@ ABABA
 - [COBOL2491](../../../../reference/diagnostics/cobol2491/) (error): The literal-1 of the figurative constant ALL literal-1 is a numeric literal, a constant-name that stands for one, or…
 - [COBOL7558](../../../../reference/diagnostics/cobol7558/) (error): STOP is followed by a word that is not RUN and names no symbolic-character.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-47 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

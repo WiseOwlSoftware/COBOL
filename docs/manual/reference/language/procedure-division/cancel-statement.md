@@ -178,9 +178,3 @@ CHILD 1
 - [COBOL1760](../../../../reference/diagnostics/cobol1760/) (error): A program-prototype-name shall be declared by a program-specifier in the REPOSITORY paragraph (ISO §2023:12.3.8.2…
 - [COBOL7736](../../../../reference/diagnostics/cobol7736/) (error): The literal that names the program of a CALL or CANCEL statement is not a literal that can name one.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-66 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

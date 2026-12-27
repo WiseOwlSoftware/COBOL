@@ -98,9 +98,3 @@ PROCEDURE DIVISION.
 - [COBOL1548](../../../../reference/diagnostics/cobol1548/) (error): A constant-name, a symbolic-character or a data item of a CONSTANT RECORD shall not be specified as a receiving operand…
 - [COBOL1549](../../../../reference/diagnostics/cobol1549/) (error): A CONSTANT RECORD clause violates a structural rule: WS/LS sections only (SR1); level-01 only, no REDEFINES, and no ANY…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-35 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

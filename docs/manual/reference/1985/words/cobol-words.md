@@ -190,9 +190,3 @@ PARAGRAPH 100
 - [COBOL2773](../../../../reference/diagnostics/cobol2773/) (error): A COBOL word holds a character where ISO 8.3.2.1 does not permit it: a hyphen or underscore as its first or last…
 - [COBOL7624](../../../../reference/diagnostics/cobol7624/) (error): A computer-name is spelled as one of this implementation's implementor-names.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-123 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

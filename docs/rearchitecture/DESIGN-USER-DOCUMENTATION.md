@@ -97,7 +97,7 @@ several modules (OPEN in the Sequential, Relative, Indexed and Report Writer mod
 no general format of their own (conditional expressions, the glossary, the reference format) are topics the generator's
 `TOPICS` table names. Every catalog rule is on exactly one page, and a rule that falls on none fails the generator.
 
-A page has eight sections:
+A page has seven sections:
 
 | Section | Owner | Content |
 |---|---|---|
@@ -108,11 +108,10 @@ A page has eight sections:
 | Editions | generated | what ISO/IEC 1989:2023 keeps, changes and removes of the page's rules, from the 1985 traceability inventory's change records |
 | Examples | writer | programs in a `cobol edition=85 format=fixed` fenced block, each followed by the `text title="Output"` block of what it displays |
 | Diagnostics | generated | the codes whose descriptors cite a rule of the page |
-| Proven by | generated | how many conformance-suite tests name a rule of the page in their header |
 
 **Current COBOL.** `scripts/docs/ref_language.py` writes the entries of ISO/IEC 1989:2023 under
 `reference/language/<group>/<element>/`, on the 1985 generator's own model and seeds. The layout is the 1985 reference's:
-its groups, its page names and its eight sections in their order; a group is added only for what COBOL-85 has none of
+its groups, its page names and its seven sections in their order; a group is added only for what COBOL-85 has none of
 (objects, execution). Every rule of clauses 4 to 16 of the 2023 catalog is on exactly one page. The 2014 and 2002 editions
 are annotations of these entries (decision 5), never pages of their own: the Editions section has a hand region that says
 what the two older texts say otherwise, which the writer reads from `--dossier` (each rule beside the 2014 and 2002 rule

@@ -256,9 +256,3 @@ SIZE ERROR
 - [COBOL2148](../../../../reference/diagnostics/cobol2148/) (error): IMPLEMENTOR-DEFINED LIMIT.
 - [COBOL2882](../../../../reference/diagnostics/cobol2882/) (error): A numeric or fixed-point numeric-edited PICTURE describes no digit position (SR14's range starts at 1).
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-53 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

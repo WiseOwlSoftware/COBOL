@@ -37,8 +37,10 @@ SOURCES are synonyms ([§2023:13.18.53.3 SR1](../../../../standard/2023/clause-1
 
 ### The operands
 
-**Identifier-1.** It can be defined in any section of the Data Division. An item of the Report Section must be a report
-counter or a sum counter of the same report. The same applies to every identifier in an arithmetic expression
+**Identifier-1.** It can be defined in any section of the Data Division. An item of the Report Section must be a sum
+counter of the same report or a report counter. Qualify the LINE-COUNTER or PAGE-COUNTER of another report with its
+report-name ([§2023:8.4.2.2.3 SR9](../../../../standard/2023/clause-8-4/#8-4-2-2-3-sr9),
+[§2023:8.4.2.2.3 SR10](../../../../standard/2023/clause-8-4/#8-4-2-2-3-sr10)). The same applies to every identifier in an arithmetic expression
 ([§2023:13.18.53.3 SR4](../../../../standard/2023/clause-13-18-53/#13-18-53-3-sr4)). Identifier-1 is not a
 variable-length group (since COBOL 2014) ([§2023:13.18.53.3 SR8](../../../../standard/2023/clause-13-18-53/#13-18-53-3-sr8)).
 
@@ -173,9 +175,3 @@ NNN SSS EEE
 - [COBOL2144](../../../../reference/diagnostics/cobol2144/) (error): An identifier inside a report value clause's arithmetic-expression operand references a data item its clause does not…
 - [COBOL2770](../../../../reference/diagnostics/cobol2770/) (error): A SOURCE clause identifier-1 violates one of its operand syntax rules.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-95 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

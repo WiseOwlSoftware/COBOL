@@ -121,9 +121,3 @@ SECOND FILE
 - [COBOL5944](../../../../reference/diagnostics/cobol5944/) (error): The X3.23-1985 MULTIPLE FILE clause of the I-O-CONTROL paragraph names no file.
 - [COBOL6814](../../../../reference/diagnostics/cobol6814/) (error): An OPEN statement's EXTEND phrase names a file that a MULTIPLE FILE TAPE clause places on a multiple file reel.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-6 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

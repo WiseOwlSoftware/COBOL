@@ -150,9 +150,3 @@ CHOICE 3: NO TRANSFER
 - [COBOL2967](../../../../reference/diagnostics/cobol2967/) (error): A Format 1 GO TO statement is followed by an imperative statement in the same consecutive sequence of imperative…
 - [COBOL6818](../../../../reference/diagnostics/cobol6818/) (error): An X3.23-1985 GO TO statement without a procedure-name is written beside another statement or sentence of its paragraph.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-35 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

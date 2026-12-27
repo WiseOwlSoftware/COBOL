@@ -187,9 +187,3 @@ SEND    00 0
 - [COBOL6170](../../../../reference/diagnostics/cobol6170/) (error): A statement of the communication facility names something other than a cd-name, or a cd-name of a format its syntax…
 - [COBOL6171](../../../../reference/diagnostics/cobol6171/) (error): An operand of a statement of the communication facility is not of the class or category its syntax rule requires…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-38 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

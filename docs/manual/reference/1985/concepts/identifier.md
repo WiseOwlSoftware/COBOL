@@ -134,9 +134,3 @@ DONE
 - [COBOL2576](../../../../reference/diagnostics/cobol2576/) (error): NULL is written where ISO §2023:8.4.3.10.3 syntax rule 1 does not admit it.
 - [COBOL2913](../../../../reference/diagnostics/cobol2913/) (error): An object property is written with IN between the property-name and the object.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-12 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

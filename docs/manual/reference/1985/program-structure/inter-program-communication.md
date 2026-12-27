@@ -249,9 +249,3 @@ SCOPEDEMO SEES HELPER OUTER
 - [COBOL2214](../../../../reference/diagnostics/cobol2214/) (error): Two programs contained within one outermost program share a program-name.
 - [COBOL5969](../../../../reference/diagnostics/cobol5969/) (warning): A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-135 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -66,8 +66,6 @@ where category-name is:
 ╰ │ <u>PROGRAM-POINTER</u>     │ ╯
 </pre>
 
-> **Figure notes (5.2.6.4 choice indicators).** The bars just inside the BRACE are choice indicators: **one or more** of the thirteen category names shall be specified, each **at most once**, **in any order**. Every one of the thirteen words is underlined (required word) in the printed figure.
-
 The bars inside the braces of category-name are choice indicators: name one or more of the categories, each at most
 once, in any order.
 <!-- /hand:syntax -->
@@ -167,8 +165,7 @@ The conformance statement records these entries for this entry's rules:
   it has (D-INITIALIZE-VALUE-OCCURRENCE).
 - **Dynamic-length items.** The length becomes zero only where the default applies. TO VALUE restores the VALUE clause
   and REPLACING stores its value (D-DL1).
-- **Message tags.** WiseOwl COBOL does not support the message control system, so the MESSAGE-TAG category has no
-  use (MCS).
+- **Message tags.** WiseOwl COBOL provides the message control system (MCS), so message-tag items can be initialized.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -178,8 +175,12 @@ For COBOL-85, see [INITIALIZE statement](../../../../reference/1985/procedure-di
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-The 2014 and 2002 editions state the same rules for the elements they have. COBOL-2002 does not say what TO VALUE does with
-an occurrence that a table-format VALUE clause gives no value; WiseOwl COBOL treats it as the later editions do.
+- With `--std 2002`, the rule for TO VALUE counts every occurrence of an item with a table-format VALUE clause as a
+  receiver, even one that the clause gives no value
+  ([§2002:14.8.19.3 GR5](../../../../standard/2002/clause-14-8-19/#14-8-19-3-gr5)). From COBOL 2014, only the occurrences
+  that the clause gives a value are receivers
+  ([§2014:14.9.19.3 GR5](../../../../standard/2014/clause-14-9-19/#14-9-19-3-gr5)). WiseOwl COBOL leaves the other
+  occurrences to the REPLACING and DEFAULT phrases in every edition (D-INITIALIZE-VALUE-OCCURRENCE).
 <!-- /hand:editions -->
 
 ## Examples
@@ -266,9 +267,3 @@ PROCEDURE DIVISION.
 - [COBOL2030](../../../../reference/diagnostics/cobol2030/) (error): §2023:14.9.20.3 SR1: "Identifier-1 shall be strongly typed or of class alphabetic, alphanumeric, boolean, message-tag…
 - [COBOL2031](../../../../reference/diagnostics/cobol2031/) (error): §2023:14.9.20.3 SR4, second paragraph: "For each of the other categories specified in the REPLACING phrase, a MOVE…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-148 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

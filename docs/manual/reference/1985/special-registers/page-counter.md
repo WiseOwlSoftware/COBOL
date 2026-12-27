@@ -152,9 +152,3 @@ AFTER 9 DETAIL 11
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-No test of the compiler's conformance suite names a rule of this entry yet.
-<!-- /generated:proven-by -->

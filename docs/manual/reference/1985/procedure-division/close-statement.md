@@ -250,9 +250,3 @@ OPEN AGAIN:  38
 <!-- generated:diagnostics -->
 - [COBOL1693](../../../../reference/diagnostics/cobol1693/) (error): A CLOSE statement's NO REWIND, REEL, or UNIT phrase on a file whose organization is not sequential: "The NO REWIND…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-62 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -146,9 +146,3 @@ SOLD RULER
 - [COBOL2708](../../../../reference/diagnostics/cobol2708/) (error): A report description (RD) entry is followed by no report group description entry.
 - [COBOL2714](../../../../reference/diagnostics/cobol2714/) (error): A REPORT clause and the report description entries disagree: each report-name-1 of a REPORT clause shall be the subject…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-27 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -330,9 +330,3 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - [COBOL6826](../../../../reference/diagnostics/cobol6826/) (error): §1985:IX.4.5.3 SR7: "The INVALID KEY phrase or the AT END phrase must be specified if no applicable USE AFTER STANDARD…
 - [COBOL6827](../../../../reference/diagnostics/cobol6827/) (error): §1985:IX.4.5.3 SR1: "The storage area associated with identifier-1 and the record area associated with file-name-1 must…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-140 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

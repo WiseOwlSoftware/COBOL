@@ -136,9 +136,3 @@ CLOSED: 42
 - [COBOL1692](../../../../reference/diagnostics/cobol1692/) (error): An input-output statement names a sort-merge (SD) file.
 - [COBOL2974](../../../../reference/diagnostics/cobol2974/) (error): A clause or statement that a syntax rule forbids for a file subject to an I-O-CONTROL APPLY COMMIT clause is written…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-21 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

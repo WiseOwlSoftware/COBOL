@@ -118,9 +118,3 @@ so it moves to the alphanumeric item as characters, aligned at the left and padd
 - [COBOL1719](../../../../reference/diagnostics/cobol1719/) (error): Two adjacent symbols of an expression are a pair its combination table does not permit.
 - [COBOL2155](../../../../reference/diagnostics/cobol2155/) (error): A numeric literal is written with its sign separated from its digits (by a space or a line break), or with more than…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-24 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

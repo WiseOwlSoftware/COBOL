@@ -53,7 +53,7 @@ alphanumeric data on the medium is in the code of alphabet-name-1 and national d
 **Records without SELECT WHEN.** The alphabet you name converts all the data items of each record ([§2023:13.18.13.4 GR3](../../../../standard/2023/clause-13-18-13/#13-18-13-4-gr3)).
 
 **Records with SELECT WHEN** (since COBOL 2002). The SELECT WHEN clauses choose a record description entry. When the file
-has no record description entry, the description of the FROM item of a WRITE or REWRITE with the FILE phrase is used.
+has no record description entry, the description of the FROM operand of a WRITE or REWRITE with the FILE phrase is used.
 Alphabet-name-1 converts the usage display items of the chosen description and alphabet-name-2 its usage national items.
 Items of other usages are not converted unless a FORMAT clause applies ([§2023:13.18.13.4 GR4](../../../../standard/2023/clause-13-18-13/#13-18-13-4-gr4)).
 
@@ -157,9 +157,3 @@ HELLO
 <!-- generated:diagnostics -->
 - [COBOL1672](../../../../reference/diagnostics/cobol1672/) (error): An FD CODE-SET clause violates one of ISO §2023:13.18.13.3's syntax rules (the message names which): SR1/SR2…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-72 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

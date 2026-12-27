@@ -312,9 +312,3 @@ SIX DIGITS, THEN SPACES
 - [COBOL9812](../../../../reference/diagnostics/cobol9812/) (error): The LINE or COLUMN phrase of an ACCEPT screen statement names an identifier that is not an unsigned integer data item.
 - [COBOL9815](../../../../reference/diagnostics/cobol9815/) (error): The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET ATTRIBUTE statement is not the name of…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-143 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

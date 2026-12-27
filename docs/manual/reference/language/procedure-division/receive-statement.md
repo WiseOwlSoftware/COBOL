@@ -82,7 +82,8 @@ wrote one, and then to the end of the statement ([§2023:14.9.31.4 GR4](../../..
 **Unsuccessful** ([§2023:14.9.31.4 GR5](../../../../standard/2023/clause-14-9-31/#14-9-31-4-gr5)):
 
 1. With ON EXCEPTION, imperative-statement-1 executes.
-2. Otherwise, inside an exception-checking PERFORM, a WHEN phrase that names the condition gets control.
+2. Otherwise, inside imperative-statement-1 of an exception-checking PERFORM, a WHEN phrase that names the condition gets
+   control.
 3. Otherwise, an applicable USE declarative executes.
 4. Control then goes to the end of the statement.
 <!-- /hand:rules -->
@@ -169,9 +170,3 @@ no requestor can send to this run unit
 - [COBOL6265](../../../../reference/diagnostics/cobol6265/) (error): An operand of SEND or RECEIVE is not of the class its syntax rule requires: SEND's literal-1 an alphanumeric or…
 - [COBOL6266](../../../../reference/diagnostics/cobol6266/) (error): The data description entries of identifier-1 of SEND or RECEIVE, or of any data item subordinate to it, contain a…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-50 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

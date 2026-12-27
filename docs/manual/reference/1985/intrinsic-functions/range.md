@@ -103,9 +103,3 @@ is 33. The third has noninteger arguments, so the function is numeric ([§1989:A
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-9 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -163,9 +163,3 @@ SHORT FORM
 - [COBOL5506](../../../../reference/diagnostics/cobol5506/) (error): The element written is not of a kind expected at its position.
 - [COBOL7166](../../../../reference/diagnostics/cobol7166/) (error): §1985:III defines a paragraph header as "A reserved word, followed by the separator period", and §1985:IV.2.1.6 says…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-52 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

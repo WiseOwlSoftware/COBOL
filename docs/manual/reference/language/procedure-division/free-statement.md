@@ -115,9 +115,3 @@ DONE
 <!-- generated:diagnostics -->
 - [COBOL0869](../../../../reference/diagnostics/cobol0869/) (error): A pointer, address, object-reference or message-tag OPERAND is not of a shape its statement admits — the SET…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-11 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

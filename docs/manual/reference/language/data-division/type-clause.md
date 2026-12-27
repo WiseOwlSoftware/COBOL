@@ -329,9 +329,3 @@ show-line.
 - [COBOL9501](../../../../reference/diagnostics/cobol9501/) (error): A PAGE HEADING/FOOTING group, or a control heading with the OR PAGE phrase, requires a PAGE clause defining the page…
 - [COBOL9503](../../../../reference/diagnostics/cobol9503/) (error): A TYPE CH/CF operand is not the same as one of the operands of the CONTROL clause, or its reference modification is not…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-231 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

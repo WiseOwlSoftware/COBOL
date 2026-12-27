@@ -156,9 +156,3 @@ end of sorted records
 - [COBOL1994](../../../../reference/diagnostics/cobol1994/) (error): ISO §2023:14.9.30.3 syntax rule 1 (READ) and §2023:14.9.34.3 syntax rule 2 (RETURN) each admit the INTO phrase on…
 - [COBOL1995](../../../../reference/diagnostics/cobol1995/) (error): ISO §2023:14.9.30.3 syntax rule 2: "If identifier-1 is a strongly-typed group item, there shall be at most one record…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-59 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

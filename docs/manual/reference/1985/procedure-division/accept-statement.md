@@ -183,9 +183,3 @@ TIME OK
 - [COBOL0818](../../../../reference/diagnostics/cobol0818/) (error): The receiver of an ACCEPT statement is a data item the format excludes.
 - [COBOL2269](../../../../reference/diagnostics/cobol2269/) (error): A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-21 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

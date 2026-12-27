@@ -127,9 +127,3 @@ ITEM BOLT   QTY 025
 - [COBOL0873](../../../../reference/diagnostics/cobol0873/) (error): the DATA RECORDS clause (FD/SD)
 - [COBOL6849](../../../../reference/diagnostics/cobol6849/) (error): An operand of the DATA RECORDS or VALUE OF clause breaks the clause's syntax rules.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-16 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

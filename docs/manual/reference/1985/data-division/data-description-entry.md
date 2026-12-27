@@ -308,9 +308,3 @@ SAME 012 012
 - [COBOL2739](../../../../reference/diagnostics/cobol2739/) (error): A REDEFINES clause violates one of its entry-level syntax rules.
 - [COBOL9700](../../../../reference/diagnostics/cobol9700/) (error): The VALUE clause of a report group description entry is written in a format of another entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-123 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

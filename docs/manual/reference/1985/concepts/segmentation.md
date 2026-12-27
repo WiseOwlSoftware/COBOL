@@ -218,9 +218,3 @@ INDEPENDENT: ALTERED PATH
 - [COBOL6819](../../../../reference/diagnostics/cobol6819/) (error): An X3.23-1985 segment-number is outside the range its syntax rule allows.
 - [COBOL6877](../../../../reference/diagnostics/cobol6877/) (error): A statement breaks a restriction on program flow in a segmented program.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-93 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

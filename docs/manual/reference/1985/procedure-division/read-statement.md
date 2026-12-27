@@ -448,9 +448,3 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - [COBOL6827](../../../../reference/diagnostics/cobol6827/) (error): §1985:IX.4.5.3 SR1: "The storage area associated with identifier-1 and the record area associated with file-name-1 must…
 - [COBOL7144](../../../../reference/diagnostics/cobol7144/) (error): §1985:IX.4.5.3 SR5: "The NEXT phrase must be specified for files in dynamic access mode, when records are to be…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-197 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

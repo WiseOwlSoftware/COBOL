@@ -106,10 +106,14 @@ For COBOL-85, see [MULTIPLY statement](../../../../reference/1985/procedure-divi
 
 <!-- hand:editions -->
 - With `--std 2002`, ROUNDED takes no MODE IS phrase ([§2002:14.8.25.1](../../../../standard/2002/clause-14-8-25/#14-8-25-1)). The phrase is new in COBOL 2014.
-- With `--std 2014` and `--std 2002`, you can also write ARITHMETIC IS STANDARD, and the product then equals the same
-  arithmetic expression ([§2014:14.9.25.3 GR3](../../../../standard/2014/clause-14-9-25/#14-9-25-3-gr3), [§2002:14.8.25.3 GR3](../../../../standard/2002/clause-14-8-25/#14-8-25-3-gr3)). COBOL 2023 removed it.
-- With `--std 2002`, when a sending and a receiving item share storage but are not described by the same data
-  description entry, the result of MULTIPLY is undefined ([§2002:14.5.9](../../../../standard/2002/clause-14-5/#14-5-9)).
+- With `--std 2014` and `--std 2002`, you can write ARITHMETIC IS STANDARD, and the product then equals the same
+  arithmetic expression ([§2014:14.9.25.3 GR3](../../../../standard/2014/clause-14-9-25/#14-9-25-3-gr3), [§2002:14.8.25.3 GR3](../../../../standard/2002/clause-14-8-25/#14-8-25-3-gr3)). COBOL 2023 removed it. COBOL 2002 has no
+  standard-decimal or standard-binary arithmetic.
+- With `--std 2002`, when a sending and a receiving item share storage and have the same data description entry, as in
+  `MULTIPLY A BY A`, the result is undefined unless the rules of the statement define it
+  ([§2002:14.5.9](../../../../standard/2002/clause-14-5/#14-5-9)). Later editions
+  define it: the result is as if the items shared no storage ([§2023:14.6.10](../../../../standard/2023/clause-14-6/#14-6-10)).
+  When the entries differ, the result is undefined in every edition.
 <!-- /hand:editions -->
 
 ## Examples
@@ -175,9 +179,3 @@ SIZE ERROR
 - [COBOL1689](../../../../reference/diagnostics/cobol1689/) (error): An arithmetic statement's operand does not fit the format its phrases select.
 - [COBOL2269](../../../../reference/diagnostics/cobol2269/) (error): A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-58 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

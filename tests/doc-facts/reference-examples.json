@@ -9766,6 +9766,478 @@
       "clean": true
     },
     {
+      "name": "reference_language_compiler-directing_call-convention-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/call-convention-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>CALL-CONVENTION COBOL\nIDENTIFICATION DIVISION.\nPROGRAM-ID. CALLDEMO.\nPROCEDURE DIVISION.\n    CALL \"GREET\"\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. GREET.\nPROCEDURE DIVISION.\n    DISPLAY \"HELLO FROM GREET\"\n    GOBACK.\nEND PROGRAM GREET.\nEND PROGRAM CALLDEMO.\n",
+      "expected": "HELLO FROM GREET\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_cobol-words-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/cobol-words-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>COBOL-WORDS EQUATE \"DISPLAY\" WITH \"SHOW\"\n>>COBOL-WORDS UNDEFINE \"SCREEN\"\nIDENTIFICATION DIVISION.\nPROGRAM-ID. WORDDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SCREEN PIC X(4) VALUE \"MAIN\".\nPROCEDURE DIVISION.\n    SHOW \"SCREEN: \" SCREEN\n    DISPLAY \"DISPLAY still works\"\n    STOP RUN.\n",
+      "expected": "SCREEN: MAIN\nDISPLAY still works\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_cobol-words-directive_1",
+      "page": "docs/manual/reference/language/compiler-directing/cobol-words-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>COBOL-WORDS SUBSTITUTE \"MOVE\" BY \"PUT\"\nIDENTIFICATION DIVISION.\nPROGRAM-ID. SUBDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 MOVE PIC 9(3).\nPROCEDURE DIVISION.\n    PUT 42 TO MOVE\n    DISPLAY MOVE\n    STOP RUN.\n",
+      "expected": "042\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_compiler-directives_0",
+      "page": "docs/manual/reference/language/compiler-directing/compiler-directives.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>DEFINE HALF AS 7 / 2\n>>DEFINE TARGET AS \"test\"\nIDENTIFICATION DIVISION.\nPROGRAM-ID. CONDDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 HALF-SIZE CONSTANT FROM HALF.\nPROCEDURE DIVISION.\n    DISPLAY HALF-SIZE\n>>IF TARGET = \"TEST\"\n    DISPLAY \"upper case\"\n>>ELSE\n    DISPLAY \"not upper case\"\n>>END-IF\n>>IF DEBUG-LEVEL IS NOT DEFINED\n    DISPLAY \"DEBUG-LEVEL is not defined\"\n>>END-IF\n    STOP RUN.\n",
+      "expected": "3\nnot upper case\nDEBUG-LEVEL is not defined\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_compiler-directives_1",
+      "page": "docs/manual/reference/language/compiler-directing/compiler-directives.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>DEFINE THIRDS AS 2 / 3 * 3\nIDENTIFICATION DIVISION.\nPROGRAM-ID. ARITHDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT-VALUE CONSTANT FROM THIRDS.\nPROCEDURE DIVISION.\n    DISPLAY RESULT-VALUE\n    STOP RUN.\n",
+      "expected": "2\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_compiler-directives_2",
+      "page": "docs/manual/reference/language/compiler-directing/compiler-directives.md",
+      "edition": 2002,
+      "format": "free",
+      "source": ">>DEFINE THIRDS AS 2 / 3 * 3\nIDENTIFICATION DIVISION.\nPROGRAM-ID. ARITHDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT-VALUE CONSTANT FROM THIRDS.\nPROCEDURE DIVISION.\n    DISPLAY RESULT-VALUE\n    STOP RUN.\n",
+      "expected": "1\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_define-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/define-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>DEFINE ROW-LIMIT AS 10\n>>DEFINE ROW-LIMIT AS 10\n>>DEFINE ROW-LIMIT AS 25 OVERRIDE\nIDENTIFICATION DIVISION.\nPROGRAM-ID. DEFDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 MAX-ROWS CONSTANT FROM ROW-LIMIT.\nPROCEDURE DIVISION.\n    DISPLAY MAX-ROWS\n>>DEFINE ROW-LIMIT AS OFF\n>>IF ROW-LIMIT IS DEFINED\n    DISPLAY \"still defined\"\n>>ELSE\n    DISPLAY \"no longer defined\"\n>>END-IF\n    STOP RUN.\n",
+      "expected": "25\nno longer defined\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_evaluate-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/evaluate-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>DEFINE REGION AS 3\nIDENTIFICATION DIVISION.\nPROGRAM-ID. EVALDEMO.\nPROCEDURE DIVISION.\n>>EVALUATE REGION\n>>WHEN 1\n    DISPLAY \"home\"\n>>WHEN 2 THRU 5\n    DISPLAY \"region 2 to 5\"\n>>WHEN OTHER\n    DISPLAY \"elsewhere\"\n>>END-EVALUATE\n    STOP RUN.\n",
+      "expected": "region 2 to 5\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_evaluate-directive_1",
+      "page": "docs/manual/reference/language/compiler-directing/evaluate-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>DEFINE LEVEL-NUMBER AS 2\n>>DEFINE BUILD AS \"TEST\"\nIDENTIFICATION DIVISION.\nPROGRAM-ID. TRUTHDEMO.\nPROCEDURE DIVISION.\n>>EVALUATE TRUE\n>>WHEN LEVEL-NUMBER > 5\n    DISPLAY \"high\"\n>>WHEN LEVEL-NUMBER > 1 AND BUILD = \"TEST\"\n    DISPLAY \"test build above level 1\"\n>>WHEN LEVEL-NUMBER > 1\n    DISPLAY \"above level 1\"\n>>END-EVALUATE\n>>EVALUATE BUILD\n>>WHEN \"test\"\n    DISPLAY \"lower case test\"\n>>END-EVALUATE\n    DISPLAY \"done\"\n    STOP RUN.\n",
+      "expected": "test build above level 1\ndone\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_flag-02-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/flag-02-directive.md",
+      "edition": 2014,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FLAGDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT F ASSIGN TO \"flagdemo.dat\" ORGANIZATION SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD F.\n01 R PIC X(10).\nPROCEDURE DIVISION.\n    OPEN OUTPUT F\n>>FLAG-02 I-O-STATUS-07 ON\n    CLOSE F WITH NO REWIND\n>>FLAG-02 OFF\n    DISPLAY \"closed\"\n    STOP RUN.\n",
+      "expected": "closed\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_flag-14-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/flag-14-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FLAG14DEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n>>FLAG-14 VALUE-ZERO ON\n01 AMOUNT PIC ZZ9 VALUE ZERO.\n>>FLAG-14 OFF\n01 OTHER-AMOUNT PIC ZZ9 VALUE ZERO.\nPROCEDURE DIVISION.\n    DISPLAY \"[\" AMOUNT \"]\"\n    STOP RUN.\n",
+      "expected": "[  0]\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_if-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/if-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>DEFINE DEBUG-LEVEL AS 2\nIDENTIFICATION DIVISION.\nPROGRAM-ID. IFDEMO.\nPROCEDURE DIVISION.\n>>IF DEBUG-LEVEL IS DEFINED\n    DISPLAY \"debugging is on\"\n>>IF DEBUG-LEVEL > 1\n    DISPLAY \"detailed output\"\n>>ELSE\n    DISPLAY \"brief output\"\n>>END-IF\n>>ELSE\n    DISPLAY \"debugging is off\"\n>>END-IF\n    STOP RUN.\n",
+      "expected": "debugging is on\ndetailed output\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_leap-second-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/leap-second-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>LEAP-SECOND ON\nIDENTIFICATION DIVISION.\nPROGRAM-ID. LEAPDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SECONDS-VALUE PIC 9(5).\nPROCEDURE DIVISION.\n    MOVE FUNCTION SECONDS-FROM-FORMATTED-TIME(\"hh:mm:ss\" \"23:59:60\")\n        TO SECONDS-VALUE\n    DISPLAY SECONDS-VALUE\n    STOP RUN.\n",
+      "expected": "86400\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_pop-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/pop-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>DEFINE ROWS-PER-PAGE AS 60\n>>PUSH DEFINE\n>>DEFINE ROWS-PER-PAGE AS 20 OVERRIDE\nIDENTIFICATION DIVISION.\nPROGRAM-ID. POPDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SHORT-PAGE CONSTANT FROM ROWS-PER-PAGE.\n>>POP DEFINE\n01 FULL-PAGE CONSTANT FROM ROWS-PER-PAGE.\nPROCEDURE DIVISION.\n    DISPLAY SHORT-PAGE \" \" FULL-PAGE\n    STOP RUN.\n",
+      "expected": "20 60\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_propagate-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/propagate-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>TURN EC-BOUND-SUBSCRIPT CHECKING ON\nIDENTIFICATION DIVISION.\nPROGRAM-ID. PROPMAIN.\nPROCEDURE DIVISION.\nDECLARATIVES.\nH SECTION.\n    USE AFTER EXCEPTION CONDITION EC-BOUND-SUBSCRIPT.\nH-P.\n    DISPLAY \"caller: \" FUNCTION TRIM (FUNCTION EXCEPTION-STATUS)\n    RESUME NEXT STATEMENT.\nEND DECLARATIVES.\nMAIN-SECT SECTION.\nMAIN-P.\n    CALL \"PROPSUB\"\n    DISPLAY \"after CALL\"\n    STOP RUN.\nEND PROGRAM PROPMAIN.\n>>PROPAGATE ON\nIDENTIFICATION DIVISION.\nPROGRAM-ID. PROPSUB.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TAB.\n   05 ENTRY-N PIC 9 OCCURS 3 TIMES.\n01 I PIC 9 VALUE 4.\nPROCEDURE DIVISION.\n    DISPLAY \"in PROPSUB\"\n    MOVE 1 TO ENTRY-N (I)\n    DISPLAY \"not reached\"\n    GOBACK.\nEND PROGRAM PROPSUB.\n",
+      "expected": "in PROPSUB\ncaller: EC-BOUND-SUBSCRIPT\nafter CALL\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_push-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/push-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. PUSHDEMO.\nPROCEDURE DIVISION.\n>>DEFINE LEVEL AS 1\n>>PUSH DEFINE\n>>IF LEVEL = 1\n    DISPLAY \"after PUSH: 1\"\n>>END-IF\n>>DEFINE LEVEL AS 2 OVERRIDE\n>>IF LEVEL = 2\n    DISPLAY \"redefined: 2\"\n>>END-IF\n>>POP DEFINE\n>>IF LEVEL = 1\n    DISPLAY \"after POP: 1\"\n>>END-IF\n    STOP RUN.\n",
+      "expected": "after PUSH: 1\nredefined: 2\nafter POP: 1\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_ref-mod-zero-length-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/ref-mod-zero-length-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>TURN EC-BOUND-REF-MOD CHECKING ON\nIDENTIFICATION DIVISION.\nPROGRAM-ID. ZEROLEN.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TXT PIC X(5) VALUE \"ABCDE\".\n01 N   PIC 9 VALUE 0.\nPROCEDURE DIVISION.\nDECLARATIVES.\nH SECTION.\n    USE AFTER EXCEPTION CONDITION EC-BOUND-REF-MOD.\nH-P.\n    DISPLAY FUNCTION TRIM (FUNCTION EXCEPTION-STATUS)\n    RESUME NEXT STATEMENT.\nEND DECLARATIVES.\nMAIN-SECT SECTION.\nMAIN-P.\n>>REF-MOD-ZERO-LENGTH ON\n    DISPLAY \"[\" TXT (2:N) \"]\"\n>>REF-MOD-ZERO-LENGTH OFF\n    DISPLAY \"[\" TXT (2:N) \"]\"\n    DISPLAY \"end\"\n    STOP RUN.\n",
+      "expected": "[]\nEC-BOUND-REF-MOD\nend\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_replace-statement_0",
+      "page": "docs/manual/reference/language/compiler-directing/replace-statement.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. REPLPART.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\nREPLACE LEADING ==WS-== BY ==IN-==.\n01 WS-NAME PIC X(5) VALUE \"Ada\".\n01 WS-CITY PIC X(5) VALUE \"Paris\".\nREPLACE OFF.\nPROCEDURE DIVISION.\n    DISPLAY \"[\" IN-NAME \"]\"\n    DISPLAY \"[\" IN-CITY \"]\"\n    STOP RUN.\n",
+      "expected": "[Ada  ]\n[Paris]\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_replace-statement_1",
+      "page": "docs/manual/reference/language/compiler-directing/replace-statement.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. REPLALSO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 FAREWELL PIC X(7) VALUE \"see you\".\nPROCEDURE DIVISION.\n    REPLACE ==GREETING== BY ==\"hello\"==.\n    REPLACE ALSO ==FAREWELL== BY ==\"bye\"==.\n    DISPLAY GREETING\n    DISPLAY FAREWELL\n    REPLACE LAST OFF.\n    DISPLAY GREETING\n    DISPLAY FAREWELL\n    STOP RUN.\n",
+      "expected": "hello\nbye\nhello\nsee you\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_source-format-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/source-format-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FORMDEMO.\nPROCEDURE DIVISION.\n    DISPLAY \"free form\"\n>>SOURCE FORMAT IS FIXED\n000100     DISPLAY \"fixed form\"\n000200* a comment line: the asterisk is in column 7\n000300     DISPLAY \"columns 1-6 are not program text\"\n           >>SOURCE FORMAT IS FREE\n  DISPLAY \"free again\"\n    STOP RUN.\n",
+      "expected": "free form\nfixed form\ncolumns 1-6 are not program text\nfree again\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_text-manipulation_0",
+      "page": "docs/manual/reference/language/compiler-directing/text-manipulation.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. TEXTSTEPS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n>>DEFINE TABLE-SIZE AS 3\n01 MAX-ITEMS CONSTANT FROM TABLE-SIZE.\n>>IF TABLE-SIZE > 5\nREPLACE ==SIZE-WORD== BY ==\"large\"==.\n>>ELSE\nREPLACE ==SIZE-WORD== BY ==\"small\"==.\n>>END-IF\nPROCEDURE DIVISION.\n    DISPLAY SIZE-WORD \" table of \" MAX-ITEMS\n    STOP RUN.\n",
+      "expected": "small table of 3\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_turn-directive_0",
+      "page": "docs/manual/reference/language/compiler-directing/turn-directive.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. TURNDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TAB.\n   05 ENTRY-N PIC 9 OCCURS 3 TIMES.\n01 I PIC 9 VALUE 4.\nPROCEDURE DIVISION.\nDECLARATIVES.\nH SECTION.\n    USE AFTER EXCEPTION CONDITION EC-BOUND-SUBSCRIPT.\nH-P.\n    DISPLAY FUNCTION TRIM (FUNCTION EXCEPTION-STATUS) \" in [\"\n        FUNCTION TRIM (FUNCTION EXCEPTION-STATEMENT) \"]\"\n    RESUME NEXT STATEMENT.\nEND DECLARATIVES.\nMAIN-SECT SECTION.\nMAIN-P.\n>>TURN EC-BOUND CHECKING ON\n    MOVE 1 TO ENTRY-N (I)\n>>TURN EC-BOUND CHECKING ON WITH LOCATION\n    MOVE 2 TO ENTRY-N (I)\n    DISPLAY \"end\"\n    STOP RUN.\n",
+      "expected": "EC-BOUND-SUBSCRIPT in []\nEC-BOUND-SUBSCRIPT in [MOVE]\nend\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_use-statement_0",
+      "page": "docs/manual/reference/language/compiler-directing/use-statement.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. USEFILE.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT DATA-FILE ASSIGN TO \"usedata.dat\"\n        FILE STATUS IS DATA-STATUS.\n    SELECT MISSING-FILE ASSIGN TO \"nothere.dat\"\n        FILE STATUS IS MISSING-STATUS.\nDATA DIVISION.\nFILE SECTION.\nFD DATA-FILE.\n01 DATA-REC PIC X(5).\nFD MISSING-FILE.\n01 MISSING-REC PIC X(5).\nWORKING-STORAGE SECTION.\n01 DATA-STATUS PIC XX.\n01 MISSING-STATUS PIC XX.\nPROCEDURE DIVISION.\nDECLARATIVES.\nDATA-ERROR SECTION.\n    USE AFTER STANDARD ERROR PROCEDURE ON DATA-FILE.\nDATA-ERROR-REPORT.\n    DISPLAY \"DATA-FILE procedure: \" DATA-STATUS.\nINPUT-ERROR SECTION.\n    USE AFTER STANDARD EXCEPTION PROCEDURE ON INPUT.\nINPUT-ERROR-REPORT.\n    DISPLAY \"INPUT procedure: \" MISSING-STATUS.\nEND DECLARATIVES.\nMAIN-LINE SECTION.\nMAIN-LOGIC.\n    OPEN INPUT MISSING-FILE\n    DISPLAY \"after OPEN\"\n    OPEN OUTPUT DATA-FILE\n    WRITE DATA-REC FROM \"ALPHA\"\n    CLOSE DATA-FILE\n    OPEN INPUT DATA-FILE\n    READ DATA-FILE\n        AT END DISPLAY \"unexpected end\"\n        NOT AT END DISPLAY \"record: \" DATA-REC\n    END-READ\n    READ DATA-FILE\n        AT END DISPLAY \"at end: \" DATA-STATUS\n    END-READ\n    READ DATA-FILE\n    CLOSE DATA-FILE\n    DISPLAY \"done\"\n    STOP RUN.\n",
+      "expected": "INPUT procedure: 35\nafter OPEN\nrecord: ALPHA\nat end: 10\nDATA-FILE procedure: 46\ndone\n"
+    },
+    {
+      "name": "reference_language_compiler-directing_use-statement_1",
+      "page": "docs/manual/reference/language/compiler-directing/use-statement.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>TURN EC-BOUND-OVERFLOW CHECKING ON\nIDENTIFICATION DIVISION.\nPROGRAM-ID. USEOVER.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TAB.\n   05 ENTRY-N PIC 9 OCCURS DYNAMIC CAPACITY IN CAP TO 2.\n01 SHOWN PIC 9.\nPROCEDURE DIVISION.\nDECLARATIVES.\nH SECTION.\n    USE AFTER EXCEPTION CONDITION EC-BOUND-OVERFLOW.\nH-P.\n    DISPLAY \"past the expected capacity\".\nEND DECLARATIVES.\nMAIN-SECT SECTION.\nMAIN-P.\n    MOVE 1 TO ENTRY-N (3)\n    MOVE CAP TO SHOWN\n    DISPLAY \"capacity \" SHOWN\n    STOP RUN.\n",
+      "expected": "past the expected capacity\ncapacity 0\n"
+    },
+    {
+      "name": "reference_language_concepts_address-identifiers_0",
+      "page": "docs/manual/reference/language/concepts/address-identifiers.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. datapointer.\ndata division.\nworking-storage section.\n01 ws-item pic x(5) value \"HELLO\".\n01 ws-view pic x(5) based.\n01 p usage pointer.\nprocedure division.\n    set p to address of ws-item\n    set address of ws-view to p\n    move \"WORLD\" to ws-view\n    display ws-item\n    set p to null\n    if p = null\n        display \"p holds NULL\"\n    end-if\n    stop run.\n",
+      "expected": "WORLD\np holds NULL\n"
+    },
+    {
+      "name": "reference_language_concepts_address-identifiers_1",
+      "page": "docs/manual/reference/language/concepts/address-identifiers.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. progaddr.\ndata division.\nworking-storage section.\n01 pp usage program-pointer.\n01 pname pic x(5) value \"GREET\".\nprocedure division.\n    set pp to address of program pname\n    call pp\n    set pp to address of program \"NOSUCH\"\n    if pp = null\n        display \"NOSUCH: not found\"\n    end-if\n    stop run.\nend program progaddr.\nidentification division.\nprogram-id. greet.\nprocedure division.\n    display \"hello from GREET\"\n    goback.\nend program greet.\n",
+      "expected": "hello from GREET\nNOSUCH: not found\n"
+    },
+    {
+      "name": "reference_language_concepts_character-set_0",
+      "page": "docs/manual/reference/language/concepts/character-set.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. repertoire.\ndata division.\nworking-storage section.\n01 Café    pic x(3) value \"Abc\".\nprocedure division.\n    DISPLAY CAFÉ\n    if café = \"ABC\"\n        display \"literal case ignored\"\n    else\n        display \"literal case matters\"\n    end-if\n    stop run.\n",
+      "expected": "Abc\nliteral case matters\n"
+    },
+    {
+      "name": "reference_language_concepts_class-and-category_0",
+      "page": "docs/manual/reference/language/concepts/class-and-category.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. classdemo.\ndata division.\nworking-storage section.\n01 counters.\n   05 total-count pic 9(4).\nprocedure division.\n    move 7 to total-count\n    display \"[\" total-count \"]\"\n    move 7 to counters\n    display \"[\" counters \"]\"\n    stop run.\n",
+      "expected": "[0007]\n[7   ]\n"
+    },
+    {
+      "name": "reference_language_concepts_condition-name_0",
+      "page": "docs/manual/reference/language/concepts/condition-name.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. condtable.\ndata division.\nworking-storage section.\n01 order-list.\n   05 order-line occurs 3 times.\n      10 line-status pic x.\n         88 shipped value \"S\".\n         88 pending value \"O\" \"P\".\nprocedure division.\n    move \"SPO\" to order-list\n    if shipped (1)\n        display \"line 1 shipped\"\n    end-if\n    if pending in order-line (2)\n        display \"line 2 pending\"\n    end-if\n    set shipped (3) to true\n    display \"line 3 holds \" line-status (3)\n    stop run.\n",
+      "expected": "line 1 shipped\nline 2 pending\nline 3 holds S\n"
+    },
+    {
+      "name": "reference_language_concepts_condition-name_1",
+      "page": "docs/manual/reference/language/concepts/condition-name.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. condswitch.\nenvironment division.\nconfiguration section.\nspecial-names.\n    switch-1 is debug-switch\n        on status is debug-on\n        off status is debug-off.\nprocedure division.\n    set debug-switch to on\n    if debug-on\n        display \"debugging is on\"\n    end-if\n    set debug-switch to off\n    if debug-off\n        display \"debugging is off\"\n    end-if\n    stop run.\n",
+      "expected": "debugging is on\ndebugging is off\n"
+    },
+    {
+      "name": "reference_language_concepts_conformance_0",
+      "page": "docs/manual/reference/language/concepts/conformance.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>COBOL-WORDS UNDEFINE \"JSON\"\nidentification division.\nprogram-id. freeword.\ndata division.\nworking-storage section.\n01 json pic x(7) value \"my data\".\nprocedure division.\n    display json\n    stop run.\n",
+      "expected": "my data\n"
+    },
+    {
+      "name": "reference_language_concepts_data-description-concepts_0",
+      "page": "docs/manual/reference/language/concepts/data-description-concepts.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. levels.\ndata division.\nworking-storage section.\n01 person.\n   05 full-name.\n      10 first-name pic x(3) value \"Ann\".\n      10 last-name  pic x(3) value \"Lee\".\n   05 age           pic 99   value 30.\nprocedure division.\n    display full-name\n    display person\n    stop run.\n",
+      "expected": "AnnLee\nAnnLee30\n"
+    },
+    {
+      "name": "reference_language_concepts_data-description-concepts_1",
+      "page": "docs/manual/reference/language/concepts/data-description-concepts.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. bitalign.\ndata division.\nworking-storage section.\n01 flags.\n   05 f1 pic 1(3) usage bit.\n   05 f2 pic 1(2) usage bit.\n   05 c  pic x.\n01 n     pic 9.\nprocedure division.\n    move function byte-length(flags) to n\n    display n\n    stop run.\n",
+      "expected": "2\n"
+    },
+    {
+      "name": "reference_language_concepts_explicit-and-implicit-specifications_0",
+      "page": "docs/manual/reference/language/concepts/explicit-and-implicit-specifications.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "identification division.\nprogram-id. implicitref.\ndata division.\nworking-storage section.\n01 n pic 9 value 5.\n01 letters.\n   05 letter pic x occurs 1 to 5 times depending on n.\nprocedure division.\n    move \"ABCDE\" to letters\n    move 2 to n\n    display letters\n    move 4 to n\n    display letters\n    stop run.\n",
+      "expected": "AB\nABCD\n"
+    },
+    {
+      "name": "reference_language_concepts_files_0",
+      "page": "docs/manual/reference/language/concepts/files.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SLOTS.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT PARTS ASSIGN TO \"parts.dat\"\n        ORGANIZATION IS RELATIVE ACCESS MODE IS DYNAMIC\n        RELATIVE KEY IS PART-NO\n        FILE STATUS IS PART-STATUS.\nDATA DIVISION.\nFILE SECTION.\nFD PARTS.\n01 PART-REC      PIC X(5).\nWORKING-STORAGE SECTION.\n01 PART-NO       PIC 99.\n01 PART-STATUS   PIC XX.\n01 DONE-FLAG     PIC X VALUE \"N\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT PARTS\n    MOVE 10 TO PART-NO\n    MOVE \"screw\" TO PART-REC\n    WRITE PART-REC\n    MOVE 3 TO PART-NO\n    MOVE \"bolts\" TO PART-REC\n    WRITE PART-REC\n    CLOSE PARTS\n    OPEN INPUT PARTS\n    PERFORM UNTIL DONE-FLAG = \"Y\"\n        READ PARTS NEXT\n            AT END MOVE \"Y\" TO DONE-FLAG\n            NOT AT END DISPLAY PART-NO \" \" PART-REC\n        END-READ\n    END-PERFORM\n    MOVE 5 TO PART-NO\n    READ PARTS\n        INVALID KEY DISPLAY \"slot 05: \" PART-STATUS\n    END-READ\n    CLOSE PARTS\n    STOP RUN.\n",
+      "expected": "03 bolts\n10 screw\nslot 05: 23\n"
+    },
+    {
+      "name": "reference_language_concepts_files_1",
+      "page": "docs/manual/reference/language/concepts/files.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. TWOOPEN.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT FIRST-VIEW ASSIGN TO \"log.dat\"\n        FILE STATUS IS FIRST-STATUS.\n    SELECT SECOND-VIEW ASSIGN TO \"log.dat\"\n        FILE STATUS IS SECOND-STATUS.\nDATA DIVISION.\nFILE SECTION.\nFD FIRST-VIEW.\n01 FIRST-REC     PIC X(10).\nFD SECOND-VIEW.\n01 SECOND-REC    PIC X(10).\nWORKING-STORAGE SECTION.\n01 FIRST-STATUS  PIC XX.\n01 SECOND-STATUS PIC XX.\nPROCEDURE DIVISION.\n    OPEN OUTPUT FIRST-VIEW\n    CLOSE FIRST-VIEW\n    OPEN INPUT FIRST-VIEW\n    OPEN INPUT SECOND-VIEW\n    DISPLAY \"second reader: \" SECOND-STATUS\n    CLOSE SECOND-VIEW\n    OPEN EXTEND SECOND-VIEW\n    DISPLAY \"writer beside a reader: \" SECOND-STATUS\n    CLOSE FIRST-VIEW\n    OPEN EXTEND SECOND-VIEW\n    DISPLAY \"writer alone: \" SECOND-STATUS\n    CLOSE SECOND-VIEW\n    STOP RUN.\n",
+      "expected": "second reader: 00\nwriter beside a reader: 61\nwriter alone: 00\n"
+    },
+    {
+      "name": "reference_language_concepts_function-identifier_0",
+      "page": "docs/manual/reference/language/concepts/function-identifier.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. INTRIN.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    FUNCTION ALL INTRINSIC.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 WORD        PIC X(5) VALUE \"cobol\".\n01 SHOWN       PIC 99.\nPROCEDURE DIVISION.\n    DISPLAY UPPER-CASE (REVERSE (WORD))\n    DISPLAY UPPER-CASE (WORD) (2:3)\n    MOVE MAX (LENGTH (WORD) 3) TO SHOWN\n    DISPLAY SHOWN\n    STOP RUN.\n",
+      "expected": "LOBOC\nOBO\n05\n"
+    },
+    {
+      "name": "reference_language_concepts_function-identifier_1",
+      "page": "docs/manual/reference/language/concepts/function-identifier.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nFUNCTION-ID. GREETED.\nDATA DIVISION.\nLINKAGE SECTION.\n01 WHO         PIC X(6).\n01 R           PIC X(6).\nPROCEDURE DIVISION USING OPTIONAL WHO RETURNING R.\n    IF WHO IS OMITTED\n        MOVE \"nobody\" TO R\n    ELSE\n        MOVE WHO TO R\n    END-IF.\nEND FUNCTION GREETED.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. OMITDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    FUNCTION GREETED.\nPROCEDURE DIVISION.\n    DISPLAY \"[\" GREETED (OMITTED) \"]\"\n    DISPLAY \"[\" GREETED () \"]\"\n    DISPLAY \"[\" GREETED (\"Ada\") \"]\"\n    STOP RUN.\nEND PROGRAM OMITDEMO.\n",
+      "expected": "[nobody]\n[nobody]\n[Ada   ]\n"
+    },
+    {
+      "name": "reference_language_concepts_identifier_0",
+      "page": "docs/manual/reference/language/concepts/identifier.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. NAMES.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 STAFF.\n   05 MEMBER OCCURS 2 TIMES.\n      10 NAME    PIC X(6).\n01 OWNER.\n   05 NAME       PIC X(6) VALUE \"root\".\nPROCEDURE DIVISION.\n    MOVE \"ada\"   TO NAME OF MEMBER (1)\n    MOVE \"grace\" TO NAME OF MEMBER (2)\n    DISPLAY \"[\" NAME OF MEMBER (2) (2:3) \"]\"\n    DISPLAY \"[\" FUNCTION UPPER-CASE (NAME OF OWNER) (1:3) \"]\"\n    STOP RUN.\n",
+      "expected": "[rac]\n[ROO]\n"
+    },
+    {
+      "name": "reference_language_concepts_io-status_0",
+      "page": "docs/manual/reference/language/concepts/io-status.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. BADKEY.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT ITEMS ASSIGN TO \"items.dat\"\n        ORGANIZATION IS RELATIVE ACCESS MODE IS RANDOM\n        RELATIVE KEY IS ITEM-NO\n        FILE STATUS IS ITEM-STATUS.\nDATA DIVISION.\nFILE SECTION.\nFD ITEMS.\n01 ITEM-REC     PIC X(4).\nWORKING-STORAGE SECTION.\n01 ITEM-NO      PIC 99.\n01 ITEM-STATUS  PIC XX.\nPROCEDURE DIVISION.\nDECLARATIVES.\nITEM-ERRORS SECTION.\n    USE AFTER STANDARD ERROR PROCEDURE ON ITEMS.\nITEM-ERROR.\n    DISPLAY \"declarative \" ITEM-STATUS.\nEND DECLARATIVES.\nMAIN-SECTION SECTION.\nMAIN-PARAGRAPH.\n    OPEN OUTPUT ITEMS\n    CLOSE ITEMS\n    OPEN INPUT ITEMS\n    MOVE 7 TO ITEM-NO\n    READ ITEMS\n        INVALID KEY DISPLAY \"invalid key \" ITEM-STATUS\n    END-READ\n    READ ITEMS\n    DISPLAY \"after the second READ\"\n    CLOSE ITEMS\n    STOP RUN.\n",
+      "expected": "invalid key 23\ndeclarative 23\nafter the second READ\n"
+    },
+    {
+      "name": "reference_language_concepts_io-status_1",
+      "page": "docs/manual/reference/language/concepts/io-status.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>TURN EC-I-O-WARNING CHECKING ON\nIDENTIFICATION DIVISION.\nPROGRAM-ID. WARNED.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT OPTIONAL MEMO ASSIGN TO \"no-such-memo.dat\"\n        FILE STATUS IS MEMO-STATUS.\nDATA DIVISION.\nFILE SECTION.\nFD MEMO.\n01 MEMO-REC     PIC X(4).\nWORKING-STORAGE SECTION.\n01 MEMO-STATUS  PIC XX.\nPROCEDURE DIVISION.\nDECLARATIVES.\nWARNINGS SECTION.\n    USE AFTER EXCEPTION CONDITION EC-I-O-WARNING.\nWARNING-PARAGRAPH.\n    DISPLAY \"handler: \" FUNCTION EXCEPTION-STATUS.\nEND DECLARATIVES.\nMAIN-SECTION SECTION.\nMAIN-PARAGRAPH.\n    OPEN INPUT MEMO\n    DISPLAY \"status \" MEMO-STATUS\n    CLOSE MEMO\n    STOP RUN.\n",
+      "expected": "handler: EC-I-O-WARNING\nstatus 05\n"
+    },
+    {
+      "name": "reference_language_concepts_language-structure_0",
+      "page": "docs/manual/reference/language/concepts/language-structure.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SEPS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 CODE-WORD   PIC X(5) VALUE 'COBOL'.\n01 DIGIT       PIC 9 VALUE 4.\nPROCEDURE DIVISION.\n    DISPLAY \"It's ready\"; DISPLAY CODE-WORD (1:2), DIGIT\n    IF DIGIT>3\n        DISPLAY \"more than three\"\n    END-IF.\n    STOP RUN.\n",
+      "expected": "It's ready\nCO4\nmore than three\n"
+    },
+    {
+      "name": "reference_language_concepts_literals_0",
+      "page": "docs/manual/reference/language/concepts/literals.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LITS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 FLAGS      PIC 1(8).\n01 SHOWN      PIC ZZ9.99.\nPROCEDURE DIVISION.\n    DISPLAY \"say \"\"hi\"\"\"\n    DISPLAY 'it''s'\n    DISPLAY X\"414243\"\n    MOVE BX\"A5\" TO FLAGS\n    DISPLAY FLAGS\n    MOVE 1.25E+1 TO SHOWN\n    DISPLAY SHOWN\n    STOP RUN.\n",
+      "expected": "say \"hi\"\nit's\nABC\n10100101\n 12.50\n"
+    },
+    {
+      "name": "reference_language_concepts_locales_0",
+      "page": "docs/manual/reference/language/concepts/locales.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ORDERS.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    LOCALE SPANISH IS \"es_ES\"\n    LOCALE GERMAN IS \"de_DE\".\nPROCEDURE DIVISION.\n    DISPLAY FUNCTION LOCALE-COMPARE (\"ñu\" \"nz\" SPANISH)\n    DISPLAY FUNCTION LOCALE-COMPARE (\"ñu\" \"nz\" GERMAN)\n    STOP RUN.\n",
+      "expected": ">\n<\n"
+    },
+    {
+      "name": "reference_language_concepts_locales_1",
+      "page": "docs/manual/reference/language/concepts/locales.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SWITCH.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    LOCALE SPANISH IS \"es_ES\"\n    LOCALE GERMAN IS \"de_DE\".\nPROCEDURE DIVISION.\n    SET LOCALE LC_COLLATE TO SPANISH\n    DISPLAY FUNCTION LOCALE-COMPARE (\"ñu\" \"nz\")\n    SET LOCALE LC_COLLATE TO GERMAN\n    DISPLAY FUNCTION LOCALE-COMPARE (\"ñu\" \"nz\")\n    STOP RUN.\n",
+      "expected": ">\n<\n"
+    },
+    {
+      "name": "reference_language_concepts_notation_0",
+      "page": "docs/manual/reference/language/concepts/notation.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. NOTATE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 A PIC 9 VALUE 5.\n01 B PIC 9 VALUE 3.\nPROCEDURE DIVISION.\n    IF A IS GREATER THAN B\n        DISPLAY \"long form\"\n    END-IF\n    IF A GREATER B\n        DISPLAY \"short form\"\n    END-IF\n    MOVE 1 TO A, B; DISPLAY A B\n    STOP RUN.\n",
+      "expected": "long form\nshort form\n11\n"
+    },
+    {
+      "name": "reference_language_concepts_reference-modification_0",
+      "page": "docs/manual/reference/language/concepts/reference-modification.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. REFPARTS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TEXT-ITEM       PIC X(10) VALUE \"ABCDEFGHIJ\".\n01 POS             PIC 9 VALUE 2.\n01 CODE-TABLE.\n   05 CODE-ENTRY   PIC X(4) OCCURS 2 TIMES VALUE \"WXYZ\".\nPROCEDURE DIVISION.\n    DISPLAY TEXT-ITEM (3:4)\n    DISPLAY TEXT-ITEM (8:)\n    DISPLAY TEXT-ITEM (POS + 1:POS)\n    DISPLAY CODE-ENTRY (2) (2:2)\n    DISPLAY FUNCTION REVERSE (TEXT-ITEM) (1:3)\n    MOVE \"xy\" TO TEXT-ITEM (2:2)\n    DISPLAY TEXT-ITEM\n    STOP RUN.\n",
+      "expected": "CDEF\nHIJ\nCD\nXY\nJIH\nAxyDEFGHIJ\n"
+    },
+    {
+      "name": "reference_language_concepts_reference-modification_1",
+      "page": "docs/manual/reference/language/concepts/reference-modification.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. REFNUM.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 AMOUNT          PIC 9(4)V99 VALUE 123.45.\n01 SIGNED-NUM      PIC S999 SIGN LEADING SEPARATE VALUE -42.\n01 RIGHT-ITEM      PIC X(5) JUSTIFIED RIGHT.\nPROCEDURE DIVISION.\n    DISPLAY AMOUNT (1:4) \" and \" AMOUNT (5:2)\n    DISPLAY SIGNED-NUM (1:1) \" and \" SIGNED-NUM (2:3)\n    MOVE SPACES TO RIGHT-ITEM\n    MOVE \"A\" TO RIGHT-ITEM (1:3)\n    DISPLAY \"[\" RIGHT-ITEM \"]\"\n    MOVE \"A\" TO RIGHT-ITEM\n    DISPLAY \"[\" RIGHT-ITEM \"]\"\n    STOP RUN.\n",
+      "expected": "0123 and 45\n- and 042\n[A    ]\n[    A]\n"
+    },
+    {
+      "name": "reference_language_concepts_reference-modification_2",
+      "page": "docs/manual/reference/language/concepts/reference-modification.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>REF-MOD-ZERO-LENGTH ON\nIDENTIFICATION DIVISION.\nPROGRAM-ID. REFZERO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 NAME-TEXT       PIC X(5) VALUE \"ABCDE\".\n01 TAKE            PIC 9 VALUE 0.\nPROCEDURE DIVISION.\n    DISPLAY \"[\" NAME-TEXT (2:TAKE) \"]\"\n    MOVE 3 TO TAKE\n    DISPLAY \"[\" NAME-TEXT (2:TAKE) \"]\"\n    STOP RUN.\n",
+      "expected": "[]\n[BCD]\n"
+    },
+    {
+      "name": "reference_language_concepts_scope-and-life-cycle-of-data_0",
+      "page": "docs/manual/reference/language/concepts/scope-and-life-cycle-of-data.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LIFEDEMO.\nPROCEDURE DIVISION.\n    CALL \"TALLY-ONE\"\n    CALL \"TALLY-ONE\"\n    CANCEL \"TALLY-ONE\"\n    CALL \"TALLY-ONE\"\n    STOP RUN.\n\nIDENTIFICATION DIVISION.\nPROGRAM-ID. TALLY-ONE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 KEPT-COUNT      PIC 9 VALUE 0.\nLOCAL-STORAGE SECTION.\n01 FRESH-COUNT     PIC 9 VALUE 0.\nPROCEDURE DIVISION.\n    ADD 1 TO KEPT-COUNT FRESH-COUNT\n    DISPLAY \"kept \" KEPT-COUNT \" fresh \" FRESH-COUNT\n    GOBACK.\nEND PROGRAM TALLY-ONE.\nEND PROGRAM LIFEDEMO.\n",
+      "expected": "kept 1 fresh 1\nkept 2 fresh 1\nkept 1 fresh 1\n"
+    },
+    {
+      "name": "reference_language_concepts_scope-and-life-cycle-of-data_1",
+      "page": "docs/manual/reference/language/concepts/scope-and-life-cycle-of-data.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. EXTDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SHARED-TOTAL    PIC 9(3) EXTERNAL.\nPROCEDURE DIVISION.\n    MOVE 5 TO SHARED-TOTAL\n    CALL \"ADD-ONE\"\n    DISPLAY \"total \" SHARED-TOTAL\n    STOP RUN.\nEND PROGRAM EXTDEMO.\n\nIDENTIFICATION DIVISION.\nPROGRAM-ID. ADD-ONE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SHARED-TOTAL    PIC 9(3) EXTERNAL.\nPROCEDURE DIVISION.\n    ADD 1 TO SHARED-TOTAL\n    GOBACK.\nEND PROGRAM ADD-ONE.\n",
+      "expected": "total 006\n"
+    },
+    {
+      "name": "reference_language_concepts_scope-of-names_0",
+      "page": "docs/manual/reference/language/concepts/scope-of-names.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. OUTER.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TITLE-TEXT      PIC X(6) GLOBAL VALUE \"outer\".\nPROCEDURE DIVISION.\n    CALL \"MIDDLE\"\n    CALL \"OWN-COPY\"\n    STOP RUN.\n\nIDENTIFICATION DIVISION.\nPROGRAM-ID. MIDDLE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TITLE-TEXT      PIC X(6) GLOBAL VALUE \"middle\".\nPROCEDURE DIVISION.\n    CALL \"LEAF\"\n    GOBACK.\n\nIDENTIFICATION DIVISION.\nPROGRAM-ID. LEAF.\nPROCEDURE DIVISION.\n    DISPLAY \"LEAF sees \" TITLE-TEXT\n    GOBACK.\nEND PROGRAM LEAF.\nEND PROGRAM MIDDLE.\n\nIDENTIFICATION DIVISION.\nPROGRAM-ID. OWN-COPY.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TITLE-TEXT      PIC X(6) VALUE \"inside\".\nPROCEDURE DIVISION.\n    DISPLAY \"OWN-COPY sees \" TITLE-TEXT\n    GOBACK.\nEND PROGRAM OWN-COPY.\nEND PROGRAM OUTER.\n",
+      "expected": "LEAF sees middle\nOWN-COPY sees inside\n"
+    },
+    {
+      "name": "reference_language_concepts_scope-of-names_1",
+      "page": "docs/manual/reference/language/concepts/scope-of-names.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SHOP.\nPROCEDURE DIVISION.\n    CALL \"ORDERS\"\n    STOP RUN.\n\nIDENTIFICATION DIVISION.\nPROGRAM-ID. ORDERS.\nPROCEDURE DIVISION.\n    DISPLAY \"ORDERS running\"\n    CALL \"PRINT-LINE\"\n    GOBACK.\nEND PROGRAM ORDERS.\n\nIDENTIFICATION DIVISION.\nPROGRAM-ID. PRINT-LINE IS COMMON.\nPROCEDURE DIVISION.\n    DISPLAY \"PRINT-LINE running\"\n    GOBACK.\nEND PROGRAM PRINT-LINE.\nEND PROGRAM SHOP.\n",
+      "expected": "ORDERS running\nPRINT-LINE running\n"
+    },
+    {
+      "name": "reference_language_concepts_subscripting_0",
+      "page": "docs/manual/reference/language/concepts/subscripting.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SUBSCRIPTS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 LETTERS         VALUE \"ABCDE\".\n   05 LETTER       PIC X OCCURS 5 TIMES INDEXED BY LX.\n01 N               PIC 9 VALUE 2.\n01 GRID            VALUE \"123456\".\n   05 GRID-ROW     OCCURS 2 TIMES.\n      10 CELL-X    PIC X OCCURS 3 TIMES.\n01 FLAGS           VALUE \"YNY\".\n   05 FLAG         PIC X OCCURS 3 TIMES.\n      88 FLAG-ON   VALUE \"Y\".\n01 NUMBERS         VALUE \"3917\".\n   05 NUM          PIC 9 OCCURS 4 TIMES.\n01 BIGGEST         PIC 9.\nPROCEDURE DIVISION.\n    DISPLAY LETTER (1) LETTER (N) LETTER (N * 2 + 1)\n    SET LX TO 5\n    DISPLAY LETTER (LX) LETTER (LX - 3)\n    DISPLAY CELL-X (2, 3) CELL-X (1, 2)\n    IF FLAG-ON (3) AND NOT FLAG-ON (2)\n        DISPLAY \"flag 3 on, flag 2 off\"\n    END-IF\n    COMPUTE BIGGEST = FUNCTION MAX (NUM (ALL))\n    DISPLAY BIGGEST\n    STOP RUN.\n",
+      "expected": "ABE\nEB\n62\nflag 3 on, flag 2 off\n9\n"
+    },
+    {
+      "name": "reference_language_concepts_tables_0",
+      "page": "docs/manual/reference/language/concepts/tables.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. TABLEKINDS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 MONTH-TABLE.\n   05 MONTH-NAME   PIC X(3) OCCURS 3 TIMES\n                   VALUES ARE \"JAN\" \"FEB\" \"MAR\" FROM (1).\n01 USED            PIC 9 VALUE 3.\n01 LINE-ITEMS.\n   05 ITEM-CODE    PIC X OCCURS 1 TO 5 TIMES DEPENDING ON USED.\nPROCEDURE DIVISION.\n    DISPLAY MONTH-NAME (2)\n    MOVE \"ABC\" TO LINE-ITEMS\n    DISPLAY \"[\" LINE-ITEMS \"]\"\n    MOVE 5 TO USED\n    MOVE \"D\" TO ITEM-CODE (4)\n    MOVE \"E\" TO ITEM-CODE (5)\n    DISPLAY \"[\" LINE-ITEMS \"]\"\n    STOP RUN.\n",
+      "expected": "FEB\n[ABC]\n[ABCDE]\n"
+    },
+    {
+      "name": "reference_language_concepts_types_0",
+      "page": "docs/manual/reference/language/concepts/types.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. TYPEDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 POINT-TYPE TYPEDEF STRONG.\n   05 X-POS        PIC 99.\n   05 Y-POS        PIC 99.\n01 START-POINT     TYPE POINT-TYPE.\n01 END-POINT       TYPE POINT-TYPE.\nPROCEDURE DIVISION.\n    MOVE 3 TO X-POS OF START-POINT\n    MOVE 4 TO Y-POS OF START-POINT\n    MOVE START-POINT TO END-POINT\n    DISPLAY \"x=\" X-POS OF END-POINT \" y=\" Y-POS OF END-POINT\n    STOP RUN.\n",
+      "expected": "x=03 y=04\n"
+    },
+    {
+      "name": "reference_language_concepts_uniqueness-of-reference_0",
+      "page": "docs/manual/reference/language/concepts/uniqueness-of-reference.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. QUALDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 CUSTOMER.\n   05 CITY         PIC X(6) VALUE \"PARIS\".\n   05 AREA-CODE    PIC 9 VALUE 1.\n      88 IS-LOCAL  VALUE 1.\n01 SUPPLIER.\n   05 CITY         PIC X(6) VALUE \"OSLO\".\n   05 AREA-CODE    PIC 9 VALUE 2.\n      88 IS-LOCAL  VALUE 1.\nPROCEDURE DIVISION.\nMAIN-LINE SECTION.\nSTART-UP.\n    DISPLAY CITY OF CUSTOMER\n    DISPLAY CITY IN SUPPLIER\n    IF IS-LOCAL OF AREA-CODE OF CUSTOMER\n        DISPLAY \"customer is local\"\n    END-IF\n    IF NOT IS-LOCAL IN SUPPLIER\n        DISPLAY \"supplier is not local\"\n    END-IF\n    PERFORM SHOW-IT IN FIRST-PART\n    PERFORM SHOW-IT OF SECOND-PART\n    STOP RUN.\nFIRST-PART SECTION.\nSHOW-IT.\n    DISPLAY \"first\".\nSECOND-PART SECTION.\nSHOW-IT.\n    DISPLAY \"second\".\n",
+      "expected": "PARIS\nOSLO\ncustomer is local\nsupplier is not local\nfirst\nsecond\n"
+    },
+    {
+      "name": "reference_language_concepts_uniqueness-of-reference_1",
+      "page": "docs/manual/reference/language/concepts/uniqueness-of-reference.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. IMPLICITQUAL.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 ORDER-LINES.\n   05 USED         PIC 9 VALUE 2.\n   05 ENTRY-X      PIC X OCCURS 1 TO 4 TIMES DEPENDING ON USED.\n01 RETURN-LINES.\n   05 USED         PIC 9 VALUE 4.\n   05 ENTRY-X      PIC X OCCURS 1 TO 4 TIMES DEPENDING ON USED.\n01 SHOWN           PIC 9.\nPROCEDURE DIVISION.\n    MOVE FUNCTION LENGTH (ORDER-LINES) TO SHOWN\n    DISPLAY \"order \" SHOWN\n    MOVE FUNCTION LENGTH (RETURN-LINES) TO SHOWN\n    DISPLAY \"return \" SHOWN\n    STOP RUN.\n",
+      "expected": "order 3\nreturn 5\n"
+    },
+    {
+      "name": "reference_language_concepts_user-defined-functions_0",
+      "page": "docs/manual/reference/language/concepts/user-defined-functions.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nFUNCTION-ID. FACTORIAL.\nDATA DIVISION.\nLINKAGE SECTION.\n01 N               PIC 9(2).\n01 RESULT          PIC 9(8).\nPROCEDURE DIVISION USING N RETURNING RESULT.\n    IF N < 2\n        MOVE 1 TO RESULT\n    ELSE\n        COMPUTE RESULT = N * FACTORIAL (N - 1)\n    END-IF\n    GOBACK.\nEND FUNCTION FACTORIAL.\n\nIDENTIFICATION DIVISION.\nPROGRAM-ID. FACTDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    FUNCTION FACTORIAL.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 NUM             PIC 9(2) VALUE 5.\n01 SHOWN           PIC Z(7)9.\nPROCEDURE DIVISION.\n    MOVE FUNCTION FACTORIAL (NUM) TO SHOWN\n    DISPLAY \"5! =\" SHOWN\n    COMPUTE SHOWN = FACTORIAL (6)\n    DISPLAY \"6! =\" SHOWN\n    STOP RUN.\nEND PROGRAM FACTDEMO.\n",
+      "expected": "5! =     120\n6! =     720\n"
+    },
+    {
       "name": "reference_language_concepts_variable-length-data_0",
       "page": "docs/manual/reference/language/concepts/variable-length-data.md",
       "edition": 2023,
@@ -10398,12 +10870,1228 @@
       "expected": "KEEPER 1\nKEEPER 2\nKEEPER 1\nFRESH 1\nFRESH 1\n"
     },
     {
+      "name": "reference_language_environment-division_access-mode-clause_0",
+      "page": "docs/manual/reference/language/environment-division/access-mode-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ACCDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT PART-FILE ASSIGN TO \"ACCDEMO.DAT\"\n        ORGANIZATION IS INDEXED\n        ACCESS MODE IS DYNAMIC\n        RECORD KEY IS PART-NO.\nDATA DIVISION.\nFILE SECTION.\nFD  PART-FILE.\n01  PART-REC.\n    05 PART-NO    PIC X(3).\n    05 PART-NAME  PIC X(6).\nPROCEDURE DIVISION.\n    OPEN OUTPUT PART-FILE\n    MOVE \"300NUT\"  TO PART-REC\n    WRITE PART-REC\n    MOVE \"100BOLT\" TO PART-REC\n    WRITE PART-REC\n    MOVE \"200GEAR\" TO PART-REC\n    WRITE PART-REC\n    CLOSE PART-FILE\n    OPEN INPUT PART-FILE\n    MOVE \"200\" TO PART-NO\n    READ PART-FILE\n    DISPLAY \"random: \" PART-NO \" \" PART-NAME\n    READ PART-FILE NEXT RECORD\n    DISPLAY \"next:   \" PART-NO \" \" PART-NAME\n    CLOSE PART-FILE\n    STOP RUN.\n",
+      "expected": "random: 200 GEAR\nnext:   300 NUT\n"
+    },
+    {
+      "name": "reference_language_environment-division_alternate-record-key-clause_0",
+      "page": "docs/manual/reference/language/environment-division/alternate-record-key-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ALTDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT EMP-FILE ASSIGN TO \"ALTDEMO.DAT\"\n        ORGANIZATION IS INDEXED\n        ACCESS MODE IS DYNAMIC\n        RECORD KEY IS EMP-ID\n        ALTERNATE RECORD KEY IS DEPT-NAME\n            SOURCE IS EMP-DEPT EMP-NAME\n        ALTERNATE RECORD KEY IS EMP-BADGE\n            WITH DUPLICATES SUPPRESS WHEN SPACES\n        FILE STATUS IS EMP-STATUS.\nDATA DIVISION.\nFILE SECTION.\nFD  EMP-FILE.\n01  EMP-REC.\n    05 EMP-ID     PIC X(3).\n    05 EMP-NAME   PIC X(5).\n    05 EMP-DEPT   PIC X(3).\n    05 EMP-BADGE  PIC X(2).\nWORKING-STORAGE SECTION.\n01  EMP-STATUS    PIC XX.\n01  AT-EOF        PIC X VALUE \"N\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT EMP-FILE\n    MOVE \"001JONESOPSB7\" TO EMP-REC\n    WRITE EMP-REC\n    MOVE \"002ADAMSHR \" TO EMP-REC\n    WRITE EMP-REC\n    MOVE \"003BAKEROPSA1\" TO EMP-REC\n    WRITE EMP-REC\n    CLOSE EMP-FILE\n    OPEN INPUT EMP-FILE\n    DISPLAY \"By department and name:\"\n    MOVE LOW-VALUES TO EMP-DEPT EMP-NAME\n    START EMP-FILE KEY IS NOT LESS THAN DEPT-NAME\n    PERFORM UNTIL AT-EOF = \"Y\"\n        READ EMP-FILE NEXT RECORD\n            AT END MOVE \"Y\" TO AT-EOF\n            NOT AT END DISPLAY \"  \" EMP-DEPT \" \" EMP-NAME\n        END-READ\n    END-PERFORM\n    DISPLAY \"By badge:\"\n    MOVE \"N\" TO AT-EOF\n    MOVE LOW-VALUES TO EMP-BADGE\n    START EMP-FILE KEY IS NOT LESS THAN EMP-BADGE\n    PERFORM UNTIL AT-EOF = \"Y\"\n        READ EMP-FILE NEXT RECORD\n            AT END MOVE \"Y\" TO AT-EOF\n            NOT AT END DISPLAY \"  \" EMP-BADGE \" \" EMP-NAME\n        END-READ\n    END-PERFORM\n    CLOSE EMP-FILE\n    STOP RUN.\n",
+      "expected": "By department and name:\n  HR  ADAMS\n  OPS BAKER\n  OPS JONES\nBy badge:\n  A1 BAKER\n  B7 JONES\n"
+    },
+    {
+      "name": "reference_language_environment-division_apply-commit-clause_0",
+      "page": "docs/manual/reference/language/environment-division/apply-commit-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. COMDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT LOG-FILE ASSIGN TO \"COMDEMO.DAT\"\n        ORGANIZATION IS SEQUENTIAL.\nI-O-CONTROL.\n    APPLY COMMIT ON LOG-FILE ORDER-COUNT.\nDATA DIVISION.\nFILE SECTION.\nFD  LOG-FILE.\n01  LOG-REC       PIC X(10).\nWORKING-STORAGE SECTION.\n01  ORDER-COUNT   PIC 9 VALUE 0.\n01  AT-EOF        PIC X VALUE \"N\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT LOG-FILE\n    ADD 1 TO ORDER-COUNT\n    MOVE \"ORDER A\" TO LOG-REC\n    WRITE LOG-REC\n    COMMIT\n    ADD 1 TO ORDER-COUNT\n    MOVE \"ORDER B\" TO LOG-REC\n    WRITE LOG-REC\n    ROLLBACK\n    DISPLAY \"count \" ORDER-COUNT\n    CLOSE LOG-FILE\n    OPEN INPUT LOG-FILE\n    PERFORM UNTIL AT-EOF = \"Y\"\n        READ LOG-FILE\n            AT END MOVE \"Y\" TO AT-EOF\n            NOT AT END DISPLAY LOG-REC\n        END-READ\n    END-PERFORM\n    CLOSE LOG-FILE\n    STOP RUN.\n",
+      "expected": "count 1\nORDER A\n"
+    },
+    {
+      "name": "reference_language_environment-division_collating-sequence-clause_0",
+      "page": "docs/manual/reference/language/environment-division/collating-sequence-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. COLDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    ALPHABET ANY-CASE IS\n        \"A\" ALSO \"a\", \"B\" ALSO \"b\", \"C\" ALSO \"c\".\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT TAG-FILE ASSIGN TO \"COLDEMO.DAT\"\n        ORGANIZATION IS INDEXED\n        ACCESS MODE IS DYNAMIC\n        COLLATING SEQUENCE IS ANY-CASE\n        RECORD KEY IS TAG\n        FILE STATUS IS TAG-STATUS.\nDATA DIVISION.\nFILE SECTION.\nFD  TAG-FILE.\n01  TAG-REC.\n    05 TAG        PIC X(2).\nWORKING-STORAGE SECTION.\n01  TAG-STATUS    PIC XX.\n01  AT-EOF        PIC X VALUE \"N\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT TAG-FILE\n    MOVE \"cb\" TO TAG PERFORM ADD-TAG\n    MOVE \"Ab\" TO TAG PERFORM ADD-TAG\n    MOVE \"BA\" TO TAG PERFORM ADD-TAG\n    MOVE \"aB\" TO TAG PERFORM ADD-TAG\n    CLOSE TAG-FILE\n    OPEN INPUT TAG-FILE\n    PERFORM UNTIL AT-EOF = \"Y\"\n        READ TAG-FILE NEXT RECORD\n            AT END MOVE \"Y\" TO AT-EOF\n            NOT AT END DISPLAY TAG\n        END-READ\n    END-PERFORM\n    CLOSE TAG-FILE\n    STOP RUN.\nADD-TAG.\n    WRITE TAG-REC\n        INVALID KEY DISPLAY TAG \" duplicate, status \" TAG-STATUS\n    END-WRITE.\n",
+      "expected": "aB duplicate, status 22\nAb\nBA\ncb\n"
+    },
+    {
+      "name": "reference_language_environment-division_environment-division-structure_0",
+      "page": "docs/manual/reference/language/environment-division/environment-division-structure.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ENVDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    DECIMAL-POINT IS COMMA.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT NOTE-FILE ASSIGN TO \"ENVDEMO.DAT\".\nDATA DIVISION.\nFILE SECTION.\nFD  NOTE-FILE.\n01  NOTE-REC      PIC X(16).\nWORKING-STORAGE SECTION.\n01  PRICE         PIC 9(3)V99 VALUE 12,5.\n01  SHOWN         PIC ZZ9,99.\nPROCEDURE DIVISION.\n    OPEN OUTPUT NOTE-FILE\n    MOVE \"WRITTEN AND READ\" TO NOTE-REC\n    WRITE NOTE-REC\n    CLOSE NOTE-FILE\n    OPEN INPUT NOTE-FILE\n    READ NOTE-FILE\n        AT END DISPLAY \"NO RECORD\"\n    END-READ\n    DISPLAY NOTE-REC\n    CLOSE NOTE-FILE\n    MOVE PRICE TO SHOWN\n    DISPLAY SHOWN\n    CALL \"INNER-PART\"\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. INNER-PART.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  TOTAL         PIC 9(3),99.\nPROCEDURE DIVISION.\n    MOVE 7,25 TO TOTAL\n    DISPLAY TOTAL\n    GOBACK.\nEND PROGRAM INNER-PART.\nEND PROGRAM ENVDEMO.\n",
+      "expected": "WRITTEN AND READ\n 12,50\n007,25\n"
+    },
+    {
+      "name": "reference_language_environment-division_file-control-entry_0",
+      "page": "docs/manual/reference/language/environment-division/file-control-entry.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SELDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT OPTIONAL DAY-FILE\n        ASSIGN USING DAY-NAME\n        ORGANIZATION IS LINE SEQUENTIAL\n        FILE STATUS IS DAY-STATUS.\nDATA DIVISION.\nFILE SECTION.\nFD  DAY-FILE.\n01  DAY-REC       PIC X(12).\nWORKING-STORAGE SECTION.\n01  DAY-NAME      PIC X(16).\n01  DAY-STATUS    PIC XX.\nPROCEDURE DIVISION.\n    MOVE \"SELMON.DAT\" TO DAY-NAME\n    OPEN OUTPUT DAY-FILE\n    MOVE \"monday\" TO DAY-REC\n    WRITE DAY-REC\n    CLOSE DAY-FILE\n    MOVE \"SELTUE.DAT\" TO DAY-NAME\n    OPEN OUTPUT DAY-FILE\n    MOVE \"tuesday\" TO DAY-REC\n    WRITE DAY-REC\n    CLOSE DAY-FILE\n    MOVE \"SELMON.DAT\" TO DAY-NAME\n    OPEN INPUT DAY-FILE\n    READ DAY-FILE\n    DISPLAY DAY-REC\n    CLOSE DAY-FILE\n    MOVE \"SELNONE.DAT\" TO DAY-NAME\n    OPEN INPUT DAY-FILE\n    DISPLAY \"open status \" DAY-STATUS\n    READ DAY-FILE\n        AT END DISPLAY \"at end, status \" DAY-STATUS\n    END-READ\n    CLOSE DAY-FILE\n    STOP RUN.\n",
+      "expected": "monday\nopen status 05\nat end, status 10\n"
+    },
+    {
+      "name": "reference_language_environment-division_file-control-paragraph_0",
+      "page": "docs/manual/reference/language/environment-division/file-control-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FCDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT NAME-FILE ASSIGN TO \"FCNAMES.DAT\"\n        ORGANIZATION IS LINE SEQUENTIAL.\n    SELECT SEAT-FILE ASSIGN TO \"FCSEATS.DAT\"\n        ORGANIZATION IS RELATIVE\n        ACCESS MODE IS RANDOM\n        RELATIVE KEY IS SEAT-NO.\nDATA DIVISION.\nFILE SECTION.\nFD  NAME-FILE.\n01  NAME-REC      PIC X(8).\nFD  SEAT-FILE.\n01  SEAT-REC      PIC X(8).\nWORKING-STORAGE SECTION.\n01  SEAT-NO       PIC 9(3).\nPROCEDURE DIVISION.\n    OPEN OUTPUT NAME-FILE\n    MOVE \"Adams\" TO NAME-REC\n    WRITE NAME-REC\n    CLOSE NAME-FILE\n    OPEN INPUT NAME-FILE\n    OPEN OUTPUT SEAT-FILE\n    READ NAME-FILE\n    MOVE 12 TO SEAT-NO\n    WRITE SEAT-REC FROM NAME-REC\n    CLOSE NAME-FILE SEAT-FILE\n    OPEN INPUT SEAT-FILE\n    READ SEAT-FILE\n    DISPLAY SEAT-NO \" \" SEAT-REC\n    CLOSE SEAT-FILE\n    STOP RUN.\n",
+      "expected": "012 Adams\n"
+    },
+    {
+      "name": "reference_language_environment-division_file-status-clause_0",
+      "page": "docs/manual/reference/language/environment-division/file-status-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. STADEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT SEAT-FILE ASSIGN TO \"STADEMO.DAT\"\n        ORGANIZATION IS RELATIVE\n        ACCESS MODE IS RANDOM\n        RELATIVE KEY IS SEAT-NO\n        FILE STATUS IS SEAT-STATUS.\nDATA DIVISION.\nFILE SECTION.\nFD  SEAT-FILE.\n01  SEAT-REC      PIC X(5).\nWORKING-STORAGE SECTION.\n01  SEAT-NO       PIC 9(3).\n01  SEAT-STATUS   PIC XX.\nPROCEDURE DIVISION.\n    OPEN OUTPUT SEAT-FILE\n    DISPLAY \"open  \" SEAT-STATUS\n    MOVE 7 TO SEAT-NO\n    MOVE \"Adams\" TO SEAT-REC\n    WRITE SEAT-REC\n    DISPLAY \"write \" SEAT-STATUS\n    WRITE SEAT-REC\n    DISPLAY \"again \" SEAT-STATUS\n    CLOSE SEAT-FILE\n    OPEN INPUT SEAT-FILE\n    MOVE 8 TO SEAT-NO\n    READ SEAT-FILE\n    DISPLAY \"read  \" SEAT-STATUS\n    CLOSE SEAT-FILE\n    STOP RUN.\n",
+      "expected": "open  00\nwrite 00\nagain 22\nread  23\n"
+    },
+    {
+      "name": "reference_language_environment-division_i-o-control-paragraph_0",
+      "page": "docs/manual/reference/language/environment-division/i-o-control-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. IOCDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT IN-FILE ASSIGN TO \"IOCIN.DAT\".\n    SELECT OUT-FILE ASSIGN TO \"IOCOUT.DAT\".\nI-O-CONTROL.\n    SAME RECORD AREA FOR IN-FILE OUT-FILE.\nDATA DIVISION.\nFILE SECTION.\nFD  IN-FILE.\n01  IN-REC        PIC X(8).\nFD  OUT-FILE.\n01  OUT-REC       PIC X(8).\nPROCEDURE DIVISION.\n    OPEN OUTPUT IN-FILE\n    MOVE \"payload\" TO IN-REC\n    WRITE IN-REC\n    CLOSE IN-FILE\n    OPEN INPUT IN-FILE\n    OPEN OUTPUT OUT-FILE\n    READ IN-FILE\n    DISPLAY \"in the output record: \" OUT-REC\n    WRITE OUT-REC\n    CLOSE IN-FILE OUT-FILE\n    STOP RUN.\n",
+      "expected": "in the output record: payload\n"
+    },
+    {
+      "name": "reference_language_environment-division_lock-mode-clause_0",
+      "page": "docs/manual/reference/language/environment-division/lock-mode-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LOCKDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT CLERK-A ASSIGN TO \"LOCKDEMO.DAT\"\n        ORGANIZATION IS RELATIVE\n        ACCESS MODE IS RANDOM\n        RELATIVE KEY IS KEY-A\n        LOCK MODE IS AUTOMATIC\n        SHARING WITH ALL OTHER\n        FILE STATUS IS ST-A.\n    SELECT CLERK-B ASSIGN TO \"LOCKDEMO.DAT\"\n        ORGANIZATION IS RELATIVE\n        ACCESS MODE IS RANDOM\n        RELATIVE KEY IS KEY-B\n        LOCK MODE IS AUTOMATIC\n        SHARING WITH ALL OTHER\n        FILE STATUS IS ST-B.\nDATA DIVISION.\nFILE SECTION.\nFD  CLERK-A.\n01  REC-A         PIC X(4).\nFD  CLERK-B.\n01  REC-B         PIC X(4).\nWORKING-STORAGE SECTION.\n01  KEY-A         PIC 9.\n01  KEY-B         PIC 9.\n01  ST-A          PIC XX.\n01  ST-B          PIC XX.\nPROCEDURE DIVISION.\n    OPEN OUTPUT CLERK-A\n    MOVE \"one\" TO REC-A\n    MOVE 1 TO KEY-A\n    WRITE REC-A\n    MOVE \"two\" TO REC-A\n    MOVE 2 TO KEY-A\n    WRITE REC-A\n    CLOSE CLERK-A\n    OPEN I-O CLERK-A\n    OPEN I-O CLERK-B\n    MOVE 1 TO KEY-A\n    READ CLERK-A\n    DISPLAY \"A reads 1: \" ST-A\n    MOVE 1 TO KEY-B\n    READ CLERK-B\n    DISPLAY \"B reads 1: \" ST-B\n    MOVE 2 TO KEY-A\n    READ CLERK-A\n    DISPLAY \"A reads 2: \" ST-A\n    READ CLERK-B\n    DISPLAY \"B reads 1: \" ST-B\n    CLOSE CLERK-A CLERK-B\n    STOP RUN.\n",
+      "expected": "A reads 1: 00\nB reads 1: 51\nA reads 2: 00\nB reads 1: 00\n"
+    },
+    {
+      "name": "reference_language_environment-division_object-computer-paragraph_0",
+      "page": "docs/manual/reference/language/environment-division/object-computer-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. OBJDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nOBJECT-COMPUTER.\n    PROGRAM COLLATING SEQUENCE IS LETTERS-FIRST.\nSPECIAL-NAMES.\n    ALPHABET LETTERS-FIRST IS \"a\" THRU \"z\", \"0\" THRU \"9\".\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  WORD-1        PIC X(3) VALUE \"zed\".\n01  CODE-1        PIC X(3) VALUE \"007\".\nPROCEDURE DIVISION.\n    IF WORD-1 < CODE-1\n        DISPLAY \"letters sort before digits\"\n    ELSE\n        DISPLAY \"digits sort before letters\"\n    END-IF\n    CALL \"PART\"\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. PART.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  DIGIT-1       PIC X VALUE \"9\".\n01  LETTER-1      PIC X VALUE \"z\".\nPROCEDURE DIVISION.\n    IF DIGIT-1 > LETTER-1\n        DISPLAY \"the contained program compares the same way\"\n    END-IF\n    GOBACK.\nEND PROGRAM PART.\nEND PROGRAM OBJDEMO.\n",
+      "expected": "letters sort before digits\nthe contained program compares the same way\n"
+    },
+    {
+      "name": "reference_language_environment-division_organization-clause_0",
+      "page": "docs/manual/reference/language/environment-division/organization-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ORGDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REL-FILE ASSIGN TO \"ORGREL.DAT\"\n        ORGANIZATION IS RELATIVE.\n    SELECT IDX-FILE ASSIGN TO \"ORGIDX.DAT\"\n        ORGANIZATION IS INDEXED\n        ACCESS MODE IS DYNAMIC\n        RECORD KEY IS IDX-NAME.\nDATA DIVISION.\nFILE SECTION.\nFD  REL-FILE.\n01  REL-REC       PIC X(5).\nFD  IDX-FILE.\n01  IDX-REC.\n    05 IDX-NAME   PIC X(5).\nWORKING-STORAGE SECTION.\n01  NAMES         VALUE \"carolalicebruce\".\n    05 ONE-NAME   PIC X(5) OCCURS 3.\n01  N             PIC 9.\nPROCEDURE DIVISION.\n    OPEN OUTPUT REL-FILE IDX-FILE\n    PERFORM VARYING N FROM 1 BY 1 UNTIL N > 3\n        WRITE REL-REC FROM ONE-NAME (N)\n        WRITE IDX-REC FROM ONE-NAME (N)\n    END-PERFORM\n    CLOSE REL-FILE IDX-FILE\n    OPEN INPUT REL-FILE IDX-FILE\n    PERFORM 3 TIMES\n        READ REL-FILE\n        READ IDX-FILE NEXT RECORD\n        DISPLAY \"relative \" REL-REC \"  indexed \" IDX-REC\n    END-PERFORM\n    CLOSE REL-FILE IDX-FILE\n    STOP RUN.\n",
+      "expected": "relative carol  indexed alice\nrelative alice  indexed bruce\nrelative bruce  indexed carol\n"
+    },
+    {
+      "name": "reference_language_environment-division_record-delimiter-clause_0",
+      "page": "docs/manual/reference/language/environment-division/record-delimiter-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DELDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT BIN-FILE ASSIGN TO \"DELBIN.DAT\"\n        RECORD DELIMITER IS BINARY-SEQUENTIAL.\n    SELECT TXT-FILE ASSIGN TO \"DELTXT.DAT\"\n        RECORD DELIMITER IS LINE-SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD  BIN-FILE RECORD IS VARYING FROM 1 TO 8 DEPENDING ON BIN-LEN.\n01  BIN-REC       PIC X(8).\nFD  TXT-FILE RECORD IS VARYING FROM 1 TO 8 DEPENDING ON TXT-LEN.\n01  TXT-REC       PIC X(8).\nWORKING-STORAGE SECTION.\n01  BIN-LEN       PIC 9.\n01  TXT-LEN       PIC 9.\nPROCEDURE DIVISION.\n    OPEN OUTPUT BIN-FILE TXT-FILE\n    MOVE 4 TO BIN-LEN TXT-LEN\n    MOVE \"AB\" TO BIN-REC TXT-REC\n    WRITE BIN-REC\n    WRITE TXT-REC\n    CLOSE BIN-FILE TXT-FILE\n    OPEN INPUT BIN-FILE TXT-FILE\n    READ BIN-FILE\n    READ TXT-FILE\n    DISPLAY \"binary length \" BIN-LEN\n    DISPLAY \"line length   \" TXT-LEN\n    CLOSE BIN-FILE TXT-FILE\n    STOP RUN.\n",
+      "expected": "binary length 4\nline length   4\n"
+    },
+    {
+      "name": "reference_language_environment-division_record-key-clause_0",
+      "page": "docs/manual/reference/language/environment-division/record-key-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. KEYDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT ORDER-FILE ASSIGN TO \"KEYDEMO.DAT\"\n        ORGANIZATION IS INDEXED\n        ACCESS MODE IS DYNAMIC\n        RECORD KEY IS ORDER-KEY SOURCE IS REGION ORDER-NO\n        FILE STATUS IS ORDER-STATUS.\nDATA DIVISION.\nFILE SECTION.\nFD  ORDER-FILE.\n01  ORDER-REC.\n    05 ORDER-NO   PIC X(3).\n    05 REGION     PIC X(2).\n    05 CUSTOMER   PIC X(6).\nWORKING-STORAGE SECTION.\n01  ORDER-STATUS  PIC XX.\nPROCEDURE DIVISION.\n    OPEN OUTPUT ORDER-FILE\n    MOVE \"001WEAdams\" TO ORDER-REC PERFORM ADD-ORDER\n    MOVE \"002EABaker\" TO ORDER-REC PERFORM ADD-ORDER\n    MOVE \"001EAClark\" TO ORDER-REC PERFORM ADD-ORDER\n    MOVE \"001WEDavis\" TO ORDER-REC PERFORM ADD-ORDER\n    CLOSE ORDER-FILE\n    OPEN INPUT ORDER-FILE\n    PERFORM 3 TIMES\n        READ ORDER-FILE NEXT RECORD\n        DISPLAY REGION \"-\" ORDER-NO \" \" CUSTOMER\n    END-PERFORM\n    CLOSE ORDER-FILE\n    STOP RUN.\nADD-ORDER.\n    WRITE ORDER-REC\n        INVALID KEY DISPLAY CUSTOMER \"rejected, status \" ORDER-STATUS\n    END-WRITE.\n",
+      "expected": "Davis rejected, status 22\nEA-001 Clark\nEA-002 Baker\nWE-001 Adams\n"
+    },
+    {
+      "name": "reference_language_environment-division_relative-key-clause_0",
+      "page": "docs/manual/reference/language/environment-division/relative-key-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RELKEY.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT SEAT-FILE ASSIGN TO \"RELKEY.DAT\"\n        ORGANIZATION IS RELATIVE\n        ACCESS MODE IS DYNAMIC\n        RELATIVE KEY IS SEAT-NO.\nDATA DIVISION.\nFILE SECTION.\nFD  SEAT-FILE.\n01  SEAT-REC      PIC X(5).\nWORKING-STORAGE SECTION.\n01  SEAT-NO       PIC 9(3).\nPROCEDURE DIVISION.\n    OPEN OUTPUT SEAT-FILE\n    MOVE 5 TO SEAT-NO\n    MOVE \"Adams\" TO SEAT-REC\n    WRITE SEAT-REC\n    MOVE 2 TO SEAT-NO\n    MOVE \"Baker\" TO SEAT-REC\n    WRITE SEAT-REC\n    CLOSE SEAT-FILE\n    OPEN INPUT SEAT-FILE\n    PERFORM 2 TIMES\n        READ SEAT-FILE NEXT RECORD\n        DISPLAY SEAT-NO \" \" SEAT-REC\n    END-PERFORM\n    CLOSE SEAT-FILE\n    STOP RUN.\n",
+      "expected": "002 Baker\n005 Adams\n"
+    },
+    {
+      "name": "reference_language_environment-division_repository-paragraph_0",
+      "page": "docs/manual/reference/language/environment-division/repository-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. INTRDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    FUNCTION ALL INTRINSIC.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  NAME-TEXT   PIC X(9) VALUE \"  cobol  \".\n01  LARGEST     PIC 9.\nPROCEDURE DIVISION.\n    DISPLAY UPPER-CASE(TRIM(NAME-TEXT))\n    MOVE MAX(3, 9, 4) TO LARGEST\n    DISPLAY LARGEST\n    STOP RUN.\n",
+      "expected": "COBOL\n9\n"
+    },
+    {
+      "name": "reference_language_environment-division_repository-paragraph_1",
+      "page": "docs/manual/reference/language/environment-division/repository-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ADD-ONE IS PROTOTYPE.\nDATA DIVISION.\nLINKAGE SECTION.\n01  COUNTER-VALUE   PIC 9(3).\nPROCEDURE DIVISION USING COUNTER-VALUE.\nEND PROGRAM ADD-ONE.\n\nIDENTIFICATION DIVISION.\nFUNCTION-ID. TWICE.\nDATA DIVISION.\nLINKAGE SECTION.\n01  IN-VALUE    PIC 9(3).\n01  OUT-VALUE   PIC 9(3).\nPROCEDURE DIVISION USING IN-VALUE RETURNING OUT-VALUE.\n    COMPUTE OUT-VALUE = IN-VALUE * 2\n    GOBACK.\nEND FUNCTION TWICE.\n\nIDENTIFICATION DIVISION.\nPROGRAM-ID. PROTODEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    FUNCTION TWICE\n    PROGRAM ADD-ONE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  N   PIC 9(3) VALUE 21.\n01  M   PIC 9(3).\nPROCEDURE DIVISION.\n    MOVE FUNCTION TWICE(N) TO M\n    DISPLAY M\n    CALL ADD-ONE USING M\n    DISPLAY M\n    STOP RUN.\nEND PROGRAM PROTODEMO.\n\nIDENTIFICATION DIVISION.\nPROGRAM-ID. ADD-ONE.\nDATA DIVISION.\nLINKAGE SECTION.\n01  COUNTER-VALUE   PIC 9(3).\nPROCEDURE DIVISION USING COUNTER-VALUE.\n    ADD 1 TO COUNTER-VALUE\n    GOBACK.\nEND PROGRAM ADD-ONE.\n",
+      "expected": "042\n043\n"
+    },
+    {
+      "name": "reference_language_environment-division_reserve-clause_0",
+      "page": "docs/manual/reference/language/environment-division/reserve-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RSVDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT LOG-FILE ASSIGN TO \"RSVDEMO.DAT\"\n        RESERVE 2 AREAS.\nDATA DIVISION.\nFILE SECTION.\nFD  LOG-FILE.\n01  LOG-REC         PIC X(5).\nWORKING-STORAGE SECTION.\n01  END-FLAG        PIC X VALUE \"N\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT LOG-FILE\n    MOVE \"ONE\" TO LOG-REC\n    WRITE LOG-REC\n    MOVE \"TWO\" TO LOG-REC\n    WRITE LOG-REC\n    CLOSE LOG-FILE\n    OPEN INPUT LOG-FILE\n    PERFORM UNTIL END-FLAG = \"Y\"\n        READ LOG-FILE\n            AT END MOVE \"Y\" TO END-FLAG\n            NOT AT END DISPLAY LOG-REC\n        END-READ\n    END-PERFORM\n    CLOSE LOG-FILE\n    STOP RUN.\n",
+      "expected": "ONE\nTWO\n"
+    },
+    {
+      "name": "reference_language_environment-division_same-clause_0",
+      "page": "docs/manual/reference/language/environment-division/same-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SAMEDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT IN-FILE ASSIGN TO \"SAMEIN.DAT\".\n    SELECT OUT-FILE ASSIGN TO \"SAMEOUT.DAT\".\nI-O-CONTROL.\n    SAME RECORD AREA FOR IN-FILE OUT-FILE.\nDATA DIVISION.\nFILE SECTION.\nFD  IN-FILE.\n01  IN-REC          PIC X(11).\nFD  OUT-FILE.\n01  OUT-REC         PIC X(11).\nPROCEDURE DIVISION.\n    OPEN OUTPUT IN-FILE\n    MOVE \"SHARED AREA\" TO IN-REC\n    WRITE IN-REC\n    CLOSE IN-FILE\n    OPEN INPUT IN-FILE OUTPUT OUT-FILE\n    READ IN-FILE AT END DISPLAY \"NO RECORD\" END-READ\n    DISPLAY OUT-REC\n    WRITE OUT-REC\n    CLOSE IN-FILE OUT-FILE\n    OPEN INPUT OUT-FILE\n    READ OUT-FILE AT END DISPLAY \"NO RECORD\" END-READ\n    DISPLAY \"COPIED: \" OUT-REC\n    CLOSE OUT-FILE\n    STOP RUN.\n",
+      "expected": "SHARED AREA\nCOPIED: SHARED AREA\n"
+    },
+    {
+      "name": "reference_language_environment-division_sharing-clause_0",
+      "page": "docs/manual/reference/language/environment-division/sharing-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SHRDEMO.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT FIRST-FILE ASSIGN TO \"SHRDEMO.DAT\"\n        SHARING WITH NO OTHER\n        LOCK MODE IS MANUAL\n        FILE STATUS IS FIRST-STATUS.\n    SELECT SECOND-FILE ASSIGN TO \"SHRDEMO.DAT\"\n        SHARING WITH ALL OTHER\n        LOCK MODE IS MANUAL\n        FILE STATUS IS SECOND-STATUS.\nDATA DIVISION.\nFILE SECTION.\nFD  FIRST-FILE.\n01  FIRST-REC       PIC X(5).\nFD  SECOND-FILE.\n01  SECOND-REC      PIC X(5).\nWORKING-STORAGE SECTION.\n01  FIRST-STATUS    PIC XX.\n01  SECOND-STATUS   PIC XX.\nPROCEDURE DIVISION.\n    OPEN OUTPUT FIRST-FILE\n    CLOSE FIRST-FILE\n    OPEN INPUT FIRST-FILE\n    OPEN INPUT SECOND-FILE\n    DISPLAY \"NO OTHER: \" FIRST-STATUS \" then \" SECOND-STATUS\n    CLOSE FIRST-FILE\n    OPEN INPUT SHARING WITH ALL OTHER FIRST-FILE\n    OPEN INPUT SECOND-FILE\n    DISPLAY \"ALL OTHER: \" FIRST-STATUS \" then \" SECOND-STATUS\n    CLOSE FIRST-FILE SECOND-FILE\n    STOP RUN.\n",
+      "expected": "NO OTHER: 00 then 61\nALL OTHER: 00 then 00\n"
+    },
+    {
+      "name": "reference_language_environment-division_source-computer-paragraph_0",
+      "page": "docs/manual/reference/language/environment-division/source-computer-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SRCDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSOURCE-COMPUTER. WORKSTATION.\nPROCEDURE DIVISION.\n    DISPLAY \"COMPILED\"\n    STOP RUN.\n",
+      "expected": "COMPILED\n"
+    },
+    {
+      "name": "reference_language_environment-division_source-computer-paragraph_1",
+      "page": "docs/manual/reference/language/environment-division/source-computer-paragraph.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DBGDEMO.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SOURCE-COMPUTER. WORKSTATION WITH DEBUGGING MODE.\n       PROCEDURE DIVISION.\n           DISPLAY \"ALWAYS SHOWN\".\n      D    DISPLAY \"DEBUGGING LINE\".\n           STOP RUN.\n",
+      "expected": "ALWAYS SHOWN\nDEBUGGING LINE\n"
+    },
+    {
+      "name": "reference_language_environment-division_special-names-paragraph_0",
+      "page": "docs/manual/reference/language/environment-division/special-names-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SPNDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    CLASS HEX-DIGIT IS \"0\" THRU \"9\" \"A\" THRU \"F\"\n    CURRENCY SIGN IS \"EUR \" WITH PICTURE SYMBOL \"U\"\n    DECIMAL-POINT IS COMMA\n    SYMBOLIC CHARACTERS STAR IS 43.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  SHOWN       PIC U9(3),99.\n01  CODE-1      PIC X(4) VALUE \"1F0A\".\n01  CODE-2      PIC X(4) VALUE \"1G0A\".\nPROCEDURE DIVISION.\n    MOVE 12,5 TO SHOWN\n    DISPLAY STAR SHOWN STAR\n    IF CODE-1 IS HEX-DIGIT\n        DISPLAY CODE-1 \" IS HEX\"\n    END-IF\n    IF CODE-2 IS NOT HEX-DIGIT\n        DISPLAY CODE-2 \" IS NOT HEX\"\n    END-IF\n    STOP RUN.\n",
+      "expected": "*EUR 012,50*\n1F0A IS HEX\n1G0A IS NOT HEX\n"
+    },
+    {
+      "name": "reference_language_environment-division_special-names-paragraph_1",
+      "page": "docs/manual/reference/language/environment-division/special-names-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SWDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    SWITCH-1 IS RUN-SWITCH\n        ON STATUS IS SWITCH-IS-ON\n        OFF STATUS IS SWITCH-IS-OFF\n    CONSOLE IS OPERATOR-CONSOLE.\nPROCEDURE DIVISION.\n    SET RUN-SWITCH TO ON\n    IF SWITCH-IS-ON\n        DISPLAY \"SWITCH IS ON\" UPON OPERATOR-CONSOLE\n    END-IF\n    SET RUN-SWITCH TO OFF\n    IF SWITCH-IS-OFF\n        DISPLAY \"SWITCH IS OFF\" UPON OPERATOR-CONSOLE\n    END-IF\n    STOP RUN.\n",
+      "expected": "SWITCH IS ON\nSWITCH IS OFF\n"
+    },
+    {
+      "name": "reference_language_environment-division_special-names-paragraph_2",
+      "page": "docs/manual/reference/language/environment-division/special-names-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ALPHDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nOBJECT-COMPUTER. WORKSTATION\n    PROGRAM COLLATING SEQUENCE IS ANY-CASE.\nSPECIAL-NAMES.\n    ALPHABET ANY-CASE IS\n        \"A\" ALSO \"a\", \"B\" ALSO \"b\", \"C\" ALSO \"c\".\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01  ANSWER      PIC X(3) VALUE \"abc\".\nPROCEDURE DIVISION.\n    IF ANSWER = \"ABC\"\n        DISPLAY ANSWER \" EQUALS ABC\"\n    END-IF\n    STOP RUN.\n",
+      "expected": "abc EQUALS ABC\n"
+    },
+    {
+      "name": "reference_language_execution_exception-conditions_0",
+      "page": "docs/manual/reference/language/execution/exception-conditions.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>TURN EC-OVERFLOW-STRING CHECKING ON\nIDENTIFICATION DIVISION.\nPROGRAM-ID. NONFATAL.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SHORT-TEXT       PIC X(3).\nPROCEDURE DIVISION.\nDECLARATIVES.\nOVERFLOW-HANDLING SECTION.\n    USE AFTER EXCEPTION CONDITION EC-OVERFLOW-STRING.\nOVERFLOW-PARA.\n    DISPLAY \"declarative ran\".\nEND DECLARATIVES.\nMAIN-PART SECTION.\nMAIN-PARA.\n    STRING \"ABCDE\" DELIMITED BY SIZE INTO SHORT-TEXT\n    DISPLAY \"[\" SHORT-TEXT \"]\"\n    STRING \"VWXYZ\" DELIMITED BY SIZE INTO SHORT-TEXT\n        ON OVERFLOW DISPLAY \"phrase ran\"\n    END-STRING\n    STOP RUN.\n",
+      "expected": "declarative ran\n[ABC]\nphrase ran\n"
+    },
+    {
+      "name": "reference_language_execution_exception-conditions_1",
+      "page": "docs/manual/reference/language/execution/exception-conditions.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. USERCOND.\nPROCEDURE DIVISION.\n    PERFORM\n        DISPLAY \"before\"\n        RAISE EXCEPTION EC-USER-LOW-STOCK\n        DISPLAY \"after\"\n    WHEN EC-USER-LOW-STOCK\n        DISPLAY FUNCTION TRIM(FUNCTION EXCEPTION-STATUS)\n    END-PERFORM\n    STOP RUN.\n",
+      "expected": "before\nEC-USER-LOW-STOCK\nafter\n"
+    },
+    {
+      "name": "reference_language_execution_item-identification-and-transfer_0",
+      "page": "docs/manual/reference/language/execution/item-identification-and-transfer.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ALIGNMOVE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 AMOUNT           PIC 99V9.\n01 AMOUNT-SHOWN     PIC 99.9.\n01 LONG-TEXT        PIC X(7).\n01 SHORT-TEXT       PIC X(3).\n01 RIGHT-TEXT       PIC X(3) JUSTIFIED RIGHT.\nPROCEDURE DIVISION.\n    MOVE 1234.567 TO AMOUNT\n    MOVE AMOUNT TO AMOUNT-SHOWN\n    DISPLAY \"[\" AMOUNT-SHOWN \"]\"\n    MOVE \"HELLO\" TO LONG-TEXT SHORT-TEXT RIGHT-TEXT\n    DISPLAY \"[\" LONG-TEXT \"]\"\n    DISPLAY \"[\" SHORT-TEXT \"]\"\n    DISPLAY \"[\" RIGHT-TEXT \"]\"\n    STOP RUN.\n",
+      "expected": "[34.5]\n[HELLO  ]\n[HEL]\n[LLO]\n"
+    },
+    {
+      "name": "reference_language_execution_item-identification-and-transfer_1",
+      "page": "docs/manual/reference/language/execution/item-identification-and-transfer.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. OVERLAP.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 LETTERS          PIC X(6) VALUE \"ABCDEF\".\nPROCEDURE DIVISION.\n    MOVE LETTERS (1:5) TO LETTERS (2:5)\n    DISPLAY LETTERS\n    STOP RUN.\n",
+      "expected": "AABCDE\n"
+    },
+    {
+      "name": "reference_language_execution_parameters-and-returning-items_0",
+      "page": "docs/manual/reference/language/execution/parameters-and-returning-items.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CONFORM.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 ANSWER           PIC 9(5).\nPROCEDURE DIVISION.\n    CALL \"DOUBLE-IT\" AS NESTED\n        USING BY CONTENT 125 RETURNING ANSWER\n    DISPLAY ANSWER\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. DOUBLE-IT.\nDATA DIVISION.\nLINKAGE SECTION.\n01 GIVEN            PIC 9(7).\n01 DOUBLED          PIC 9(5).\nPROCEDURE DIVISION USING GIVEN RETURNING DOUBLED.\n    COMPUTE DOUBLED = GIVEN * 2\n    GOBACK.\nEND PROGRAM DOUBLE-IT.\nEND PROGRAM CONFORM.\n",
+      "expected": "00250\n"
+    },
+    {
+      "name": "reference_language_execution_parameters-and-returning-items_1",
+      "page": "docs/manual/reference/language/execution/parameters-and-returning-items.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. GROUPARG.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 CUSTOMER-REC.\n   05 CUSTOMER-CODE PIC X(4) VALUE \"AB12\".\n   05 CUSTOMER-NAME PIC X(6) VALUE \"SMITHS\".\nPROCEDURE DIVISION.\n    CALL \"RECODE\" AS NESTED USING CUSTOMER-REC\n    DISPLAY CUSTOMER-REC\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. RECODE.\nDATA DIVISION.\nLINKAGE SECTION.\n01 CODE-ONLY.\n   05 CODE-TEXT     PIC X(4).\nPROCEDURE DIVISION USING CODE-ONLY.\n    MOVE \"ZZ99\" TO CODE-TEXT\n    GOBACK.\nEND PROGRAM RECODE.\nEND PROGRAM GROUPARG.\n",
+      "expected": "ZZ99SMITHS\n"
+    },
+    {
+      "name": "reference_language_execution_run-units_0",
+      "page": "docs/manual/reference/language/execution/run-units.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. STATES.\nPROCEDURE DIVISION.\n    CALL \"COUNTER\"\n    CALL \"COUNTER\"\n    CANCEL \"COUNTER\"\n    CALL \"COUNTER\"\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. COUNTER.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 KEPT             PIC 9 VALUE 0.\nLOCAL-STORAGE SECTION.\n01 FRESH            PIC 9 VALUE 0.\nPROCEDURE DIVISION.\n    ADD 1 TO KEPT FRESH\n    DISPLAY KEPT \" \" FRESH\n    GOBACK.\nEND PROGRAM COUNTER.\nEND PROGRAM STATES.\n",
+      "expected": "1 1\n2 1\n1 1\n"
+    },
+    {
+      "name": "reference_language_execution_run-units_1",
+      "page": "docs/manual/reference/language/execution/run-units.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FLOW.\nPROCEDURE DIVISION.\nFIRST-PARA.\n    PERFORM LAST-PARA\n    DISPLAY \"back in first\".\nLAST-PARA.\n    DISPLAY \"in last\".\n",
+      "expected": "in last\nback in first\nin last\n"
+    },
+    {
+      "name": "reference_language_identification-division_arithmetic-clause_0",
+      "page": "docs/manual/reference/language/identification-division/arithmetic-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ARITHDEMO.\nOPTIONS.\n    ARITHMETIC IS STANDARD-DECIMAL.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT PIC 9.9(6).\nPROCEDURE DIVISION.\n    COMPUTE RESULT = 1 / 3 * 3\n    DISPLAY RESULT\n    COMPUTE RESULT ROUNDED = 1 / 3 * 3\n    DISPLAY RESULT\n    STOP RUN.\n",
+      "expected": "0.999999\n1.000000\n"
+    },
+    {
+      "name": "reference_language_identification-division_default-rounded-clause_0",
+      "page": "docs/manual/reference/language/identification-division/default-rounded-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ROUNDDEMO.\nOPTIONS.\n    DEFAULT ROUNDED MODE IS NEAREST-EVEN.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 AMOUNT PIC 9V9 VALUE 2.5.\n01 R      PIC 9.\nPROCEDURE DIVISION.\n    COMPUTE R ROUNDED = AMOUNT\n    DISPLAY R\n    COMPUTE R ROUNDED = AMOUNT + 1\n    DISPLAY R\n    COMPUTE R ROUNDED MODE IS NEAREST-AWAY-FROM-ZERO = AMOUNT\n    DISPLAY R\n    COMPUTE R = AMOUNT + 0.4\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": "2\n4\n3\n2\n"
+    },
+    {
+      "name": "reference_language_identification-division_entry-convention-clause_0",
+      "page": "docs/manual/reference/language/identification-division/entry-convention-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ENTRYDEMO.\nOPTIONS.\n    ENTRY-CONVENTION IS COBOL.\nPROCEDURE DIVISION.\n    CALL \"print-line\"\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. PRINT-LINE.\nPROCEDURE DIVISION.\n    DISPLAY \"CALLED\"\n    GOBACK.\nEND PROGRAM PRINT-LINE.\nEND PROGRAM ENTRYDEMO.\n",
+      "expected": "CALLED\n"
+    },
+    {
+      "name": "reference_language_identification-division_float-binary-clause_0",
+      "page": "docs/manual/reference/language/identification-division/float-binary-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FBDEMO.\nOPTIONS.\n    FLOAT-BINARY DEFAULT IS HIGH-ORDER-RIGHT.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 IMPLIED-ITEM  USAGE FLOAT-BINARY-32 VALUE 1.\n01 EXPLICIT-ITEM USAGE FLOAT-BINARY-32 HIGH-ORDER-LEFT VALUE 1.\nPROCEDURE DIVISION.\n    DISPLAY FUNCTION CONVERT(IMPLIED-ITEM ANY ANUM HEX)\n    DISPLAY FUNCTION CONVERT(EXPLICIT-ITEM ANY ANUM HEX)\n    STOP RUN.\n",
+      "expected": "0000803F\n3F800000\n"
+    },
+    {
+      "name": "reference_language_identification-division_function-id-paragraph_0",
+      "page": "docs/manual/reference/language/identification-division/function-id-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nFUNCTION-ID. TWICE AS \"DoubleIt\".\nDATA DIVISION.\nLINKAGE SECTION.\n01 N PIC 9(3).\n01 R PIC 9(4).\nPROCEDURE DIVISION USING N RETURNING R.\n    COMPUTE R = N * 2\n    GOBACK.\nEND FUNCTION TWICE.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. FUNDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    FUNCTION TWICE AS \"DoubleIt\".\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 X PIC 9(3) VALUE 21.\nPROCEDURE DIVISION.\n    DISPLAY FUNCTION TWICE(X)\n    STOP RUN.\nEND PROGRAM FUNDEMO.\n",
+      "expected": "0042\n"
+    },
+    {
+      "name": "reference_language_identification-division_identification-division-structure_0",
+      "page": "docs/manual/reference/language/identification-division/identification-division-structure.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "PROGRAM-ID. NOHEADER.\nPROCEDURE DIVISION.\n    DISPLAY \"NO HEADER\"\n    STOP RUN.\n",
+      "expected": "NO HEADER\n"
+    },
+    {
+      "name": "reference_language_identification-division_initialize-clause_0",
+      "page": "docs/manual/reference/language/identification-division/initialize-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. INITDEMO.\nOPTIONS.\n    INITIALIZE WORKING-STORAGE SECTION TO X\"2A\".\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 NO-VALUE  PIC X(5).\n01 HAS-VALUE PIC X(5) VALUE \"AB\".\nPROCEDURE DIVISION.\n    DISPLAY \"[\" NO-VALUE \"]\"\n    DISPLAY \"[\" HAS-VALUE \"]\"\n    STOP RUN.\n",
+      "expected": "[*****]\n[AB   ]\n"
+    },
+    {
+      "name": "reference_language_identification-division_intermediate-rounding-clause_0",
+      "page": "docs/manual/reference/language/identification-division/intermediate-rounding-clause.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ROUNDINT.\nOPTIONS.\n    ARITHMETIC IS STANDARD-DECIMAL\n    INTERMEDIATE ROUNDING IS TRUNCATION.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT PIC 9.9(6).\nPROCEDURE DIVISION.\n    COMPUTE RESULT = 2 / 3 * 3\n    DISPLAY RESULT\n    CALL \"NEAREST\"\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. NEAREST.\nOPTIONS.\n    INTERMEDIATE ROUNDING IS NEAREST-AWAY-FROM-ZERO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT PIC 9.9(6).\nPROCEDURE DIVISION.\n    COMPUTE RESULT = 2 / 3 * 3\n    DISPLAY RESULT\n    GOBACK.\nEND PROGRAM NEAREST.\nEND PROGRAM ROUNDINT.\n",
+      "expected": "1.999999\n2.000000\n"
+    },
+    {
+      "name": "reference_language_identification-division_options-paragraph_0",
+      "page": "docs/manual/reference/language/identification-division/options-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. OPTDEMO.\nOPTIONS.\n    DEFAULT ROUNDED MODE IS TRUNCATION.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R PIC 9.\nPROCEDURE DIVISION.\n    COMPUTE R ROUNDED = 2.5\n    DISPLAY \"MAIN \" R\n    CALL \"SHARED\"\n    CALL \"OWN\"\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. SHARED.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R PIC 9.\nPROCEDURE DIVISION.\n    COMPUTE R ROUNDED = 2.5\n    DISPLAY \"SHARED \" R\n    GOBACK.\nEND PROGRAM SHARED.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. OWN.\nOPTIONS.\n    DEFAULT ROUNDED MODE IS NEAREST-AWAY-FROM-ZERO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R PIC 9.\nPROCEDURE DIVISION.\n    COMPUTE R ROUNDED = 2.5\n    DISPLAY \"OWN \" R\n    GOBACK.\nEND PROGRAM OWN.\nEND PROGRAM OPTDEMO.\n",
+      "expected": "MAIN 2\nSHARED 2\nOWN 3\n"
+    },
+    {
+      "name": "reference_language_identification-division_program-id-paragraph_0",
+      "page": "docs/manual/reference/language/identification-division/program-id-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RECDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 DEPTH PIC 9 VALUE 3.\nPROCEDURE DIVISION.\n    CALL \"STEPS\" USING BY CONTENT DEPTH\n    STOP RUN.\nEND PROGRAM RECDEMO.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. STEPS IS RECURSIVE PROGRAM.\nDATA DIVISION.\nLOCAL-STORAGE SECTION.\n01 NEXT-LEVEL PIC 9.\nLINKAGE SECTION.\n01 LEVEL-NO PIC 9.\nPROCEDURE DIVISION USING LEVEL-NO.\n    DISPLAY \"IN  \" LEVEL-NO\n    IF LEVEL-NO > 1\n        SUBTRACT 1 FROM LEVEL-NO GIVING NEXT-LEVEL\n        CALL \"STEPS\" USING BY CONTENT NEXT-LEVEL\n    END-IF\n    DISPLAY \"OUT \" LEVEL-NO\n    GOBACK.\nEND PROGRAM STEPS.\n",
+      "expected": "IN  3\nIN  2\nIN  1\nOUT 1\nOUT 2\nOUT 3\n"
+    },
+    {
+      "name": "reference_language_identification-division_program-id-paragraph_1",
+      "page": "docs/manual/reference/language/identification-division/program-id-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. COMDEMO.\nPROCEDURE DIVISION.\n    CALL \"WORKER\"\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. WORKER.\nPROCEDURE DIVISION.\n    CALL \"WRITE-LOG\"\n    GOBACK.\nEND PROGRAM WORKER.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. WRITE-LOG IS COMMON PROGRAM.\nPROCEDURE DIVISION.\n    DISPLAY \"LOGGED\"\n    GOBACK.\nEND PROGRAM WRITE-LOG.\nEND PROGRAM COMDEMO.\n",
+      "expected": "LOGGED\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_abs_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/abs.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ABSDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 EXPECTED PIC 9(3)V99 VALUE 100.00.\n01 ACTUAL   PIC 9(3)V99 VALUE 99.75.\n01 GAP      PIC -9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE GAP = ACTUAL - EXPECTED\n    DISPLAY \"difference: \" GAP\n    COMPUTE GAP = FUNCTION ABS(ACTUAL - EXPECTED)\n    DISPLAY \"distance:   \" GAP\n    IF FUNCTION ABS(ACTUAL - EXPECTED) < 0.5\n        DISPLAY \"within tolerance\"\n    END-IF\n    STOP RUN.\n",
+      "expected": "difference: -0.25\ndistance:    0.25\nwithin tolerance\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_acos_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/acos.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ACOSDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 ANGLE PIC -9.9999.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE ANGLE ROUNDED = FUNCTION ACOS(-1)\n    DISPLAY ANGLE\n    COMPUTE ANGLE ROUNDED = FUNCTION ACOS(0.5)\n    DISPLAY ANGLE\n    STOP RUN.\n",
+      "expected": " 3.1416\n 1.0472\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_annuity_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/annuity.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ANNUDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 LOAN    PIC 9(4)V99 VALUE 1000.00.\n01 PAYMENT PIC ZZZ9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE PAYMENT ROUNDED = LOAN * FUNCTION ANNUITY(0.01 12)\n    DISPLAY PAYMENT\n    COMPUTE PAYMENT ROUNDED = LOAN * FUNCTION ANNUITY(0 4)\n    DISPLAY PAYMENT\n    STOP RUN.\n",
+      "expected": "  88.85\n 250.00\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_asin_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/asin.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ASINDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 ANGLE PIC -9.9999.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE ANGLE ROUNDED = FUNCTION ASIN(1)\n    DISPLAY ANGLE\n    COMPUTE ANGLE ROUNDED = FUNCTION ASIN(-0.5)\n    DISPLAY ANGLE\n    STOP RUN.\n",
+      "expected": " 1.5708\n-0.5236\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_atan_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/atan.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ATANDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 ANGLE PIC -9.9999.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE ANGLE ROUNDED = FUNCTION ATAN(1)\n    DISPLAY ANGLE\n    COMPUTE ANGLE ROUNDED = FUNCTION ATAN(-1)\n    DISPLAY ANGLE\n    STOP RUN.\n",
+      "expected": " 0.7854\n-0.7854\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_baseconvert_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/baseconvert.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. BASEDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 HEX-TEXT PIC X(2) VALUE \"FF\".\n01 COUNT-N  PIC 9(3) VALUE 255.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY FUNCTION BASECONVERT(COUNT-N 10 16)\n    DISPLAY FUNCTION BASECONVERT(HEX-TEXT 16 2)\n    DISPLAY FUNCTION BASECONVERT(1010 2 10)\n    STOP RUN.\n",
+      "expected": "FF\n11111111\n10\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_boolean-of-integer_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/boolean-of-integer.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. BOOLDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 FLAGS PIC 1(8) USAGE BIT.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    MOVE FUNCTION BOOLEAN-OF-INTEGER(5 8) TO FLAGS\n    DISPLAY FLAGS\n    DISPLAY FUNCTION BOOLEAN-OF-INTEGER(5 2)\n    STOP RUN.\n",
+      "expected": "00000101\n01\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_byte-length_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/byte-length.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. BYTEDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 NAME-X    PIC X(10).\n01 NAME-N    PIC N(10).\n01 FLAGS     PIC 1(12) USAGE BIT.\n01 ROW-COUNT PIC 9 VALUE 3.\n01 TBL.\n   05 ROW-X  PIC X(4) OCCURS 1 TO 5 DEPENDING ON ROW-COUNT.\n01 SIZE-ED   PIC Z9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE SIZE-ED = FUNCTION BYTE-LENGTH(NAME-X)\n    DISPLAY \"X(10):    \" SIZE-ED\n    COMPUTE SIZE-ED = FUNCTION BYTE-LENGTH(NAME-N)\n    DISPLAY \"N(10):    \" SIZE-ED\n    COMPUTE SIZE-ED = FUNCTION BYTE-LENGTH(FLAGS)\n    DISPLAY \"12 bits:  \" SIZE-ED\n    COMPUTE SIZE-ED = FUNCTION BYTE-LENGTH(TBL)\n    DISPLAY \"3 rows:   \" SIZE-ED\n    STOP RUN.\n",
+      "expected": "X(10):    10\nN(10):    20\n12 bits:   2\n3 rows:   12\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_char-national_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/char-national.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CHARNDEMO.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY FUNCTION CHAR-NATIONAL(66)\n    IF FUNCTION CHAR-NATIONAL(946) = NX\"03B1\"\n        DISPLAY \"position 946 is Greek alpha\"\n    END-IF\n    STOP RUN.\n",
+      "expected": "A\nposition 946 is Greek alpha\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_char_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/char.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CHARDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nOBJECT-COMPUTER. WISEOWL\n    PROGRAM COLLATING SEQUENCE IS BACKWARD.\nSPECIAL-NAMES.\n    ALPHABET BACKWARD IS \"Z\" ALSO \"z\" \"Y\" \"X\".\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY FUNCTION CHAR(1) FUNCTION CHAR(2) FUNCTION CHAR(3)\n    DISPLAY FUNCTION CHAR(FUNCTION ORD(\"z\"))\n    STOP RUN.\n",
+      "expected": "ZYX\nZ\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_combined-datetime_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/combined-datetime.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. COMBDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 DAY-NO PIC 9(7).\n01 STAMP  PIC 9(7).9(5).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE DAY-NO = FUNCTION INTEGER-OF-DATE(20260101)\n    COMPUTE STAMP = FUNCTION COMBINED-DATETIME(DAY-NO 45000)\n    DISPLAY DAY-NO\n    DISPLAY STAMP\n    STOP RUN.\n",
+      "expected": "0155229\n0155229.45000\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_concat_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/concat.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CONCDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 FIRST-N PIC X(5) VALUE \"Ada\".\n01 LAST-N  PIC X(6) VALUE \"Byron\".\n01 ID-NO   PIC 9(4) VALUE 42.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY \"[\" FUNCTION CONCAT(FIRST-N LAST-N) \"]\"\n    DISPLAY FUNCTION CONCAT(FUNCTION TRIM(FIRST-N) \"-\" ID-NO)\n    STOP RUN.\n",
+      "expected": "[Ada  Byron ]\nAda-0042\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_convert_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/convert.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CONVDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 LETTER PIC X VALUE \"A\".\n01 NUM    PIC 9(3) VALUE 123.\n01 WIDE   PIC N VALUE N\"A\".\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY FUNCTION CONVERT(LETTER ANUM ANUM HEX)\n    DISPLAY FUNCTION CONVERT(\"4142\" HEX ANUM)\n    DISPLAY FUNCTION CONVERT(NUM ANY ANUM HEX)\n    DISPLAY FUNCTION CONVERT(WIDE ANY ANUM HEX)\n    STOP RUN.\n",
+      "expected": "41\nAB\n313233\n0041\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_cos_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/cos.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. COSDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT-ED PIC -9.9999.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT-ED ROUNDED = FUNCTION COS(0)\n    DISPLAY RESULT-ED\n    COMPUTE RESULT-ED ROUNDED = FUNCTION COS(1)\n    DISPLAY RESULT-ED\n    STOP RUN.\n",
+      "expected": " 1.0000\n 0.5403\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_current-date_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/current-date.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CDATDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 NOW-TEXT.\n   05 NOW-DATE   PIC 9(8).\n   05 NOW-TIME   PIC 9(8).\n   05 NOW-SIGN   PIC X.\n      88 VALID-SIGN VALUE \"+\" \"-\" \"0\".\n   05 NOW-OFFSET PIC 9(4).\n01 LEN PIC 99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE LEN = FUNCTION LENGTH(FUNCTION CURRENT-DATE)\n    DISPLAY LEN\n    MOVE FUNCTION CURRENT-DATE TO NOW-TEXT\n    IF NOW-DATE IS NUMERIC AND NOW-TIME IS NUMERIC\n        AND NOW-OFFSET IS NUMERIC AND VALID-SIGN\n        DISPLAY \"layout as described\"\n    END-IF\n    STOP RUN.\n",
+      "expected": "21\nlayout as described\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_date-of-integer_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/date-of-integer.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DOIDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 DAY-NO  PIC 9(7).\n01 DUE     PIC 9(8).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE DAY-NO = FUNCTION INTEGER-OF-DATE(20260228)\n    COMPUTE DUE = FUNCTION DATE-OF-INTEGER(DAY-NO + 1)\n    DISPLAY DUE\n    COMPUTE DUE = FUNCTION DATE-OF-INTEGER(1)\n    DISPLAY DUE\n    STOP RUN.\n",
+      "expected": "20260301\n16010101\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_date-to-yyyymmdd_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/date-to-yyyymmdd.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. D2YDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 FULL-DATE PIC 9(8).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE FULL-DATE =\n        FUNCTION DATE-TO-YYYYMMDD(851003 10 2002)\n    DISPLAY FULL-DATE\n    COMPUTE FULL-DATE =\n        FUNCTION DATE-TO-YYYYMMDD(981002 -10 1994)\n    DISPLAY FULL-DATE\n    COMPUTE FULL-DATE =\n        FUNCTION DATE-TO-YYYYMMDD(250101 50 2026)\n    DISPLAY FULL-DATE\n    STOP RUN.\n",
+      "expected": "19851003\n18981002\n20250101\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_day-of-integer_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/day-of-integer.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DYOIDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 DAY-NO PIC 9(7).\n01 JULIAN PIC 9(7).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE JULIAN = FUNCTION DAY-OF-INTEGER(1)\n    DISPLAY JULIAN\n    COMPUTE DAY-NO = FUNCTION INTEGER-OF-DATE(20241231)\n    COMPUTE JULIAN = FUNCTION DAY-OF-INTEGER(DAY-NO)\n    DISPLAY JULIAN\n    STOP RUN.\n",
+      "expected": "1601001\n2024366\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_day-to-yyyyddd_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/day-to-yyyyddd.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DAYDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 FULL-DAY   PIC 9(7).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE FULL-DAY = FUNCTION DAY-TO-YYYYDDD(10004, 20, 2002)\n    DISPLAY FULL-DAY\n    COMPUTE FULL-DAY = FUNCTION DAY-TO-YYYYDDD(95005, -10, 2013)\n    DISPLAY FULL-DAY\n    COMPUTE FULL-DAY = FUNCTION DAY-TO-YYYYDDD(52001, 50, 2002)\n    DISPLAY FULL-DAY\n    COMPUTE FULL-DAY = FUNCTION DAY-TO-YYYYDDD(53001, 50, 2002)\n    DISPLAY FULL-DAY\n    STOP RUN.\n",
+      "expected": "2010004\n1995005\n2052001\n1953001\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_display-of_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/display-of.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DISPOF.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 CITY-N    PIC N(6) VALUE N\"Oslo\".\n01 CITY      PIC X(10).\n01 LEN       PIC 99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    MOVE FUNCTION DISPLAY-OF(CITY-N) TO CITY\n    DISPLAY \"[\" CITY \"]\"\n    COMPUTE LEN = FUNCTION LENGTH(FUNCTION DISPLAY-OF(CITY-N))\n    DISPLAY LEN\n    STOP RUN.\n",
+      "expected": "[Oslo      ]\n06\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_e_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/e.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. EDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT    PIC 9.9(9).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT = FUNCTION E\n    DISPLAY RESULT\n    COMPUTE RESULT ROUNDED = FUNCTION E\n    DISPLAY RESULT\n    STOP RUN.\n",
+      "expected": "2.718281828\n2.718281828\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_exception-file-n_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/exception-file-n.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>TURN EC-I-O CHECKING ON\nIDENTIFICATION DIVISION.\nPROGRAM-ID. EXFILE.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT Orders-File ASSIGN TO \"orders.dat\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD Orders-File.\n01 ORDER-REC   PIC X(20).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY \"[\" FUNCTION EXCEPTION-FILE-N \"]\"\n    OPEN OUTPUT Orders-File\n    CLOSE Orders-File\n    OPEN INPUT Orders-File\n    READ Orders-File\n        AT END DISPLAY \"[\" FUNCTION EXCEPTION-FILE-N \"]\"\n    END-READ\n    CLOSE Orders-File\n    DISPLAY \"[\" FUNCTION EXCEPTION-FILE-N \"]\"\n    DISPLAY \"[\" FUNCTION EXCEPTION-FILE-N(Orders-File) \"]\"\n    STOP RUN.\n",
+      "expected": "[00]\n[10Orders-File]\n[10Orders-File]\n[00Orders-File]\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_exception-file_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/exception-file.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>TURN EC-I-O CHECKING ON\nIDENTIFICATION DIVISION.\nPROGRAM-ID. EXFILE.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT Orders-File ASSIGN TO \"orders.dat\"\n        ORGANIZATION IS LINE SEQUENTIAL.\nDATA DIVISION.\nFILE SECTION.\nFD Orders-File.\n01 ORDER-REC   PIC X(20).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY \"[\" FUNCTION EXCEPTION-FILE \"]\"\n    OPEN OUTPUT Orders-File\n    CLOSE Orders-File\n    OPEN INPUT Orders-File\n    READ Orders-File\n        AT END DISPLAY \"[\" FUNCTION EXCEPTION-FILE \"]\"\n    END-READ\n    CLOSE Orders-File\n    DISPLAY \"[\" FUNCTION EXCEPTION-FILE \"]\"\n    DISPLAY \"[\" FUNCTION EXCEPTION-FILE(Orders-File) \"]\"\n    STOP RUN.\n",
+      "expected": "[00]\n[10Orders-File]\n[10Orders-File]\n[00Orders-File]\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_exception-location-n_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/exception-location-n.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>TURN EC-USER-LOW-STOCK CHECKING ON WITH LOCATION\nIDENTIFICATION DIVISION.\nPROGRAM-ID. LOCDEMO.\nPROCEDURE DIVISION.\nSTOCK-CHECK SECTION.\nCHECK-PARA.\n    DISPLAY \"[\" FUNCTION EXCEPTION-LOCATION-N \"]\"\n    RAISE EXCEPTION EC-USER-LOW-STOCK\n    DISPLAY \"[\" FUNCTION EXCEPTION-LOCATION-N \"]\"\n    STOP RUN.\n",
+      "expected": "[ ]\n[LOCDEMO; CHECK-PARA OF STOCK-CHECK; 8]\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_exception-location_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/exception-location.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>TURN EC-USER-LOW-STOCK CHECKING ON WITH LOCATION\nIDENTIFICATION DIVISION.\nPROGRAM-ID. LOCDEMO.\nPROCEDURE DIVISION.\nSTOCK-CHECK SECTION.\nCHECK-PARA.\n    DISPLAY \"[\" FUNCTION EXCEPTION-LOCATION \"]\"\n    RAISE EXCEPTION EC-USER-LOW-STOCK\n    DISPLAY \"[\" FUNCTION EXCEPTION-LOCATION \"]\"\n    STOP RUN.\n",
+      "expected": "[ ]\n[LOCDEMO; CHECK-PARA OF STOCK-CHECK; 8]\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_exception-statement_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/exception-statement.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>TURN EC-USER-LOW-STOCK CHECKING ON WITH LOCATION\nIDENTIFICATION DIVISION.\nPROGRAM-ID. STMTDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 STMT   PIC X(8).\n01 LEN    PIC 99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    RAISE EXCEPTION EC-USER-LOW-STOCK\n    MOVE FUNCTION EXCEPTION-STATEMENT TO STMT\n    DISPLAY \"[\" STMT \"]\"\n    COMPUTE LEN = FUNCTION LENGTH(FUNCTION EXCEPTION-STATEMENT)\n    DISPLAY LEN\n    STOP RUN.\n",
+      "expected": "[RAISE   ]\n63\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_exception-status_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/exception-status.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>TURN EC-USER-LOW-STOCK CHECKING ON\nIDENTIFICATION DIVISION.\nPROGRAM-ID. STATDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY \"[\" FUNCTION EXCEPTION-STATUS \"]\"\n    RAISE EXCEPTION EC-USER-LOW-STOCK\n    DISPLAY \"[\" FUNCTION EXCEPTION-STATUS \"]\"\n    SET LAST EXCEPTION TO OFF\n    DISPLAY \"[\" FUNCTION EXCEPTION-STATUS \"]\"\n    STOP RUN.\n",
+      "expected": "[                               ]\n[EC-USER-LOW-STOCK              ]\n[                               ]\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_exp_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/exp.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. EXPDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R      PIC 99.9(6).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION EXP(0)\n    DISPLAY R\n    COMPUTE R = FUNCTION EXP(2)\n    DISPLAY R\n    COMPUTE R = FUNCTION EXP(-1)\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": "01.000000\n07.389056\n00.367879\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_exp10_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/exp10.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. EXP10DEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R      PIC 9(4).9(6).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R ROUNDED = FUNCTION EXP10(3)\n    DISPLAY R\n    COMPUTE R ROUNDED = FUNCTION EXP10(-2)\n    DISPLAY R\n    COMPUTE R ROUNDED = FUNCTION EXP10(0.5)\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": "1000.000000\n0000.010000\n0003.162278\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_factorial_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/factorial.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FACTDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R      PIC Z(6)9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION FACTORIAL(0)\n    DISPLAY R\n    COMPUTE R = FUNCTION FACTORIAL(5)\n    DISPLAY R\n    COMPUTE R = FUNCTION FACTORIAL(10)\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": "      1\n    120\n3628800\n"
+    },
+    {
       "name": "reference_language_intrinsic-functions_find-string_0",
       "page": "docs/manual/reference/language/intrinsic-functions/find-string.md",
       "edition": 2023,
       "format": "free",
       "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FINDDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 FRUIT    PIC X(6) VALUE \"banana\".\n01 POS      PIC 9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE POS = FUNCTION FIND-STRING(FRUIT \"na\")\n    DISPLAY \"first na:  \" POS\n    COMPUTE POS = FUNCTION FIND-STRING(FRUIT \"na\" LAST)\n    DISPLAY \"last na:   \" POS\n    COMPUTE POS = FUNCTION FIND-STRING(FRUIT \"a\" START AFTER 2)\n    DISPLAY \"third a:   \" POS\n    COMPUTE POS = FUNCTION FIND-STRING(FRUIT \"a\" LAST 1)\n    DISPLAY \"next to last a: \" POS\n    COMPUTE POS = FUNCTION FIND-STRING(FRUIT \"NA\")\n    DISPLAY \"NA:        \" POS\n    COMPUTE POS = FUNCTION FIND-STRING(FRUIT \"NA\" ANYCASE)\n    DISPLAY \"NA anycase:\" POS\n    STOP RUN.\n",
       "expected": "first na:  3\nlast na:   5\nthird a:   6\nnext to last a: 4\nNA:        0\nNA anycase:3\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_formatted-current-date_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/formatted-current-date.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. NOWDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 STAMP  PIC X(19).\n01 LEN    PIC 99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    MOVE FUNCTION FORMATTED-CURRENT-DATE(\"YYYY-MM-DDThh:mm:ss\") TO STAMP\n    COMPUTE LEN = FUNCTION LENGTH(\n        FUNCTION FORMATTED-CURRENT-DATE(\"YYYY-MM-DDThh:mm:ss\"))\n    DISPLAY LEN\n    DISPLAY STAMP(5:1) STAMP(8:1) STAMP(11:1) STAMP(14:1) STAMP(17:1)\n    STOP RUN.\n",
+      "expected": "19\n--T::\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_formatted-date_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/formatted-date.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DATEDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 D      PIC 9(7).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE D = FUNCTION INTEGER-OF-DATE(20240301)\n    DISPLAY FUNCTION FORMATTED-DATE(\"YYYY-MM-DD\" D)\n    DISPLAY FUNCTION FORMATTED-DATE(\"YYYYDDD\" D)\n    DISPLAY FUNCTION FORMATTED-DATE(\"YYYY-Www-D\" D)\n    DISPLAY FUNCTION FORMATTED-DATE(\"YYYYMMDD\" 1)\n    STOP RUN.\n",
+      "expected": "2024-03-01\n2024061\n2024-W09-5\n16010101\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_formatted-datetime_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/formatted-datetime.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DTDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 D      PIC 9(7).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE D = FUNCTION INTEGER-OF-DATE(20240301)\n    DISPLAY FUNCTION FORMATTED-DATETIME(\"YYYY-MM-DDThh:mm:ss\" D 45296)\n    DISPLAY FUNCTION FORMATTED-DATETIME(\"YYYYMMDDThhmmssZ\" D 45296 60)\n    DISPLAY FUNCTION FORMATTED-DATETIME(\n        \"YYYY-MM-DDThh:mm:ss+hh:mm\" D 45296 -300)\n    STOP RUN.\n",
+      "expected": "2024-03-01T12:34:56\n20240301T113456Z\n2024-03-01T12:34:56-05:00\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_formatted-time_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/formatted-time.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. TIMEDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY FUNCTION FORMATTED-TIME(\"hh:mm:ss.ss\" 45296.5)\n    DISPLAY FUNCTION FORMATTED-TIME(\"hh:mm:ssZ\" 45296 60)\n    DISPLAY FUNCTION FORMATTED-TIME(\"hhmmss+hhmm\" 45296 -300)\n    STOP RUN.\n",
+      "expected": "12:34:56.50\n11:34:56Z\n123456-0500\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_fraction-part_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/fraction-part.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FRACDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R      PIC -9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION FRACTION-PART(1.5)\n    DISPLAY R\n    COMPUTE R = FUNCTION FRACTION-PART(-1.5)\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": " 0.50\n-0.50\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_highest-algebraic_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/highest-algebraic.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. HIGHDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 A      PIC S999.\n01 B      PIC 99V9(3).\n01 C      USAGE BINARY-CHAR SIGNED.\n01 E      PIC $**,**9.99BCR.\n01 R      PIC Z(4)9.999.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION HIGHEST-ALGEBRAIC(A)\n    DISPLAY R\n    COMPUTE R = FUNCTION HIGHEST-ALGEBRAIC(B)\n    DISPLAY R\n    COMPUTE R = FUNCTION HIGHEST-ALGEBRAIC(C)\n    DISPLAY R\n    COMPUTE R = FUNCTION HIGHEST-ALGEBRAIC(E)\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": "  999.000\n   99.999\n  127.000\n99999.990\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_integer-of-boolean_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/integer-of-boolean.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. BOOLDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 FLAGS  PIC 1(8) USAGE BIT VALUE B\"00001010\".\n01 R      PIC ZZ9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(FLAGS)\n    DISPLAY R\n    COMPUTE R = FUNCTION INTEGER-OF-BOOLEAN(B\"11111111\")\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": " 10\n255\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_integer-of-date_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/integer-of-date.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. IODDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R      PIC ZZZZZ9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION INTEGER-OF-DATE(16010101)\n    DISPLAY R\n    COMPUTE R = FUNCTION INTEGER-OF-DATE(20001231)\n    DISPLAY R\n    COMPUTE R = FUNCTION INTEGER-OF-DATE(20001231)\n              - FUNCTION INTEGER-OF-DATE(20000101)\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": "     1\n146097\n   365\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_integer-of-day_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/integer-of-day.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. IODYDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 DAY-NUMBER  PIC 9(7).\n01 YMD         PIC 9(8).\n01 DAYS        PIC 9(3).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE DAY-NUMBER = FUNCTION INTEGER-OF-DAY(2024060)\n    DISPLAY DAY-NUMBER\n    COMPUTE YMD = FUNCTION DATE-OF-INTEGER(DAY-NUMBER)\n    DISPLAY YMD\n    COMPUTE DAYS = FUNCTION INTEGER-OF-DAY(2025001)\n                 - FUNCTION INTEGER-OF-DAY(2024001)\n    DISPLAY DAYS\n    STOP RUN.\n",
+      "expected": "0154557\n20240229\n366\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_integer-of-formatted-date_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/integer-of-formatted-date.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. IOFDDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 CALENDAR-DATE PIC X(10) VALUE \"2024-02-29\".\n01 ORDINAL-DATE  PIC X(8)  VALUE \"2024-060\".\n01 STAMP         PIC X(19) VALUE \"2024-02-29T23:59:59\".\n01 DAY-NUMBER    PIC 9(7).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE DAY-NUMBER =\n        FUNCTION INTEGER-OF-FORMATTED-DATE(\"YYYY-MM-DD\" CALENDAR-DATE)\n    DISPLAY DAY-NUMBER\n    COMPUTE DAY-NUMBER =\n        FUNCTION INTEGER-OF-FORMATTED-DATE(\"YYYY-DDD\" ORDINAL-DATE)\n    DISPLAY DAY-NUMBER\n    COMPUTE DAY-NUMBER = FUNCTION INTEGER-OF-FORMATTED-DATE\n        (\"YYYY-MM-DDThh:mm:ss\" STAMP)\n    DISPLAY DAY-NUMBER\n    STOP RUN.\n",
+      "expected": "0154557\n0154557\n0154557\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_integer-part_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/integer-part.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. INTPDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 AMOUNT  PIC S9V99 VALUE -1.50.\n01 RESULT  PIC -9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT = FUNCTION INTEGER-PART(AMOUNT)\n    DISPLAY \"INTEGER-PART: \" RESULT\n    COMPUTE RESULT = FUNCTION INTEGER(AMOUNT)\n    DISPLAY \"INTEGER:      \" RESULT\n    COMPUTE RESULT = FUNCTION INTEGER-PART(1.5)\n    DISPLAY \"INTEGER-PART: \" RESULT\n    STOP RUN.\n",
+      "expected": "INTEGER-PART: -1\nINTEGER:      -2\nINTEGER-PART:  1\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_integer_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/integer.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. INTDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R      PIC -9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION INTEGER(-1.5)\n    DISPLAY R\n    COMPUTE R = FUNCTION INTEGER(1.5)\n    DISPLAY R\n    COMPUTE R = FUNCTION INTEGER(-2)\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": "-2\n 1\n-2\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_intrinsic-function-concepts_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/intrinsic-function-concepts.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ALLDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 GRID.\n   05 GRID-ROW OCCURS 2 TIMES.\n      10 CELL  PIC 9 OCCURS 3 TIMES.\n01 RESULT      PIC 99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    MOVE \"123945\" TO GRID\n    COMPUTE RESULT = FUNCTION ORD-MAX(CELL(ALL ALL))\n    DISPLAY \"position of the greatest: \" RESULT\n    COMPUTE RESULT = FUNCTION MAX(CELL(ALL 3))\n    DISPLAY \"greatest of column 3:     \" RESULT\n    COMPUTE RESULT = FUNCTION SUM(CELL(2 ALL))\n    DISPLAY \"sum of row 2:             \" RESULT\n    STOP RUN.\n",
+      "expected": "position of the greatest: 04\ngreatest of column 3:     05\nsum of row 2:             18\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_intrinsic-function-concepts_1",
+      "page": "docs/manual/reference/language/intrinsic-functions/intrinsic-function-concepts.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SENDDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 CITY     PIC X(6) VALUE \"lisbon\".\n01 SHOUT    PIC X(6).\n01 COUNTER  PIC 9(2).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    MOVE FUNCTION UPPER-CASE(CITY) TO SHOUT\n    DISPLAY SHOUT\n    DISPLAY FUNCTION REVERSE(CITY)\n    DISPLAY FUNCTION UPPER-CASE(CITY)(1:3)\n    COMPUTE COUNTER = FUNCTION LENGTH(CITY) * 2\n    DISPLAY COUNTER\n    STOP RUN.\n",
+      "expected": "LISBON\nnobsil\nLIS\n12\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_intrinsic-function-concepts_2",
+      "page": "docs/manual/reference/language/intrinsic-functions/intrinsic-function-concepts.md",
+      "edition": 2023,
+      "format": "free",
+      "source": ">>TURN EC-ARGUMENT-FUNCTION CHECKING ON\nIDENTIFICATION DIVISION.\nPROGRAM-ID. ARGDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 DIVISOR  PIC 9 VALUE 0.\n01 RESULT   PIC 9 VALUE 7.\nPROCEDURE DIVISION.\nDECLARATIVES.\nBAD-ARGUMENT SECTION.\n    USE AFTER EXCEPTION CONDITION EC-ARGUMENT-FUNCTION.\nCAUGHT.\n    DISPLAY \"caught \" FUNCTION TRIM(FUNCTION EXCEPTION-STATUS)\n    RESUME AT NEXT STATEMENT.\nEND DECLARATIVES.\nMAIN SECTION.\nMAIN-PARA.\n    COMPUTE RESULT = FUNCTION MOD(10 DIVISOR)\n    DISPLAY \"result is still \" RESULT\n    STOP RUN.\n",
+      "expected": "caught EC-ARGUMENT-FUNCTION\nresult is still 7\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_length_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/length.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LENDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 CITY       PIC X(10) VALUE \"Rome\".\n01 GREETING   PIC N(4).\n01 FLAGS      PIC 1(8) USAGE BIT.\n01 AMOUNT     PIC S9(3) SIGN LEADING SEPARATE.\n01 ORDER-REC.\n   05 ITEM-COUNT PIC 9.\n   05 ITEM-CODE  PIC X(3) OCCURS 1 TO 5 TIMES\n                 DEPENDING ON ITEM-COUNT.\n01 NOTE-TEXT  PIC X DYNAMIC LENGTH.\n01 N          PIC 99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE N = FUNCTION LENGTH(CITY)         DISPLAY \"CITY      \" N\n    COMPUTE N = FUNCTION LENGTH(FUNCTION TRIM(CITY))\n    DISPLAY \"trimmed   \" N\n    COMPUTE N = FUNCTION LENGTH(GREETING)     DISPLAY \"GREETING  \" N\n    COMPUTE N = FUNCTION LENGTH(FLAGS)        DISPLAY \"FLAGS     \" N\n    COMPUTE N = FUNCTION LENGTH(AMOUNT)       DISPLAY \"AMOUNT    \" N\n    MOVE 2 TO ITEM-COUNT\n    COMPUTE N = FUNCTION LENGTH(ORDER-REC)    DISPLAY \"ORDER-REC \" N\n    MOVE 4 TO ITEM-COUNT\n    COMPUTE N = FUNCTION LENGTH(ORDER-REC)    DISPLAY \"ORDER-REC \" N\n    MOVE \"hello\" TO NOTE-TEXT\n    COMPUTE N = FUNCTION LENGTH(NOTE-TEXT)    DISPLAY \"NOTE-TEXT \" N\n    STOP RUN.\n",
+      "expected": "CITY      10\ntrimmed   04\nGREETING  04\nFLAGS     08\nAMOUNT    04\nORDER-REC 07\nORDER-REC 13\nNOTE-TEXT 05\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_locale-compare_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/locale-compare.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CMPDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    LOCALE US IS \"en_US\".\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 FIRST-NAME  PIC X(8) VALUE \"apple\".\n01 SECOND-NAME PIC X(8) VALUE \"Banana\".\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY FUNCTION LOCALE-COMPARE(FIRST-NAME SECOND-NAME US)\n    DISPLAY FUNCTION LOCALE-COMPARE(SECOND-NAME FIRST-NAME US)\n    DISPLAY FUNCTION LOCALE-COMPARE(\"apple\" FIRST-NAME US)\n    STOP RUN.\n",
+      "expected": "<\n>\n=\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_locale-date_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/locale-date.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DATEDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    LOCALE US IS \"en_US\"\n    LOCALE GERMAN IS \"de_DE\".\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TODAY  PIC X(8) VALUE \"20261227\".\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY FUNCTION LOCALE-DATE(TODAY US)\n    DISPLAY FUNCTION LOCALE-DATE(TODAY GERMAN)\n    STOP RUN.\n",
+      "expected": "12/27/2026\n27.12.2026\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_locale-time-from-seconds_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/locale-time-from-seconds.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SECDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    LOCALE GERMAN IS \"de_DE\"\n    LOCALE FINNISH IS \"fi_FI\".\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SECONDS-OF-DAY  PIC 9(5) VALUE 52205.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY FUNCTION LOCALE-TIME-FROM-SECONDS(SECONDS-OF-DAY GERMAN)\n    DISPLAY FUNCTION LOCALE-TIME-FROM-SECONDS(SECONDS-OF-DAY FINNISH)\n    STOP RUN.\n",
+      "expected": "14:30:05\n14.30.05\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_locale-time_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/locale-time.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. TIMEDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    LOCALE GERMAN IS \"de_DE\"\n    LOCALE FINNISH IS \"fi_FI\".\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 CLOCK  PIC X(6) VALUE \"143005\".\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY FUNCTION LOCALE-TIME(CLOCK GERMAN)\n    DISPLAY FUNCTION LOCALE-TIME(CLOCK FINNISH)\n    STOP RUN.\n",
+      "expected": "14:30:05\n14.30.05\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_log_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/log.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LOGDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT  PIC -9.9999.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT ROUNDED = FUNCTION LOG(10)\n    DISPLAY RESULT\n    COMPUTE RESULT ROUNDED = FUNCTION LOG(1)\n    DISPLAY RESULT\n    COMPUTE RESULT ROUNDED =\n        FUNCTION LOG(100) / FUNCTION LOG(10)\n    DISPLAY RESULT\n    STOP RUN.\n",
+      "expected": " 2.3026\n 0.0000\n 2.0000\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_log10_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/log10.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LOG10DEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT PIC -9.9999.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT ROUNDED = FUNCTION LOG10(1000)\n    DISPLAY RESULT\n    COMPUTE RESULT ROUNDED = FUNCTION LOG10(0.01)\n    DISPLAY RESULT\n    COMPUTE RESULT ROUNDED = FUNCTION LOG10(2)\n    DISPLAY RESULT\n    STOP RUN.\n",
+      "expected": " 3.0000\n-2.0000\n 0.3010\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_lower-case_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/lower-case.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LOWERDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 GREETING PIC X(15) VALUE \"Hello, WORLD 23\".\n01 ANSWER   PIC X(3)  VALUE \"Yes\".\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY \"[\" FUNCTION LOWER-CASE(GREETING) \"]\"\n    IF FUNCTION LOWER-CASE(ANSWER) = \"yes\"\n        DISPLAY \"accepted\"\n    END-IF\n    STOP RUN.\n",
+      "expected": "[hello, world 23]\naccepted\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_lowest-algebraic_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/lowest-algebraic.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LOWESTDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 AMOUNT   PIC S999.\n01 RATE     PIC 99V9(3).\n01 COUNTER  PIC S9(4) BINARY.\n01 SMALL    BINARY-CHAR SIGNED.\n01 SHOWN    PIC -(5)9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE SHOWN = FUNCTION LOWEST-ALGEBRAIC(AMOUNT)\n    DISPLAY \"S999:        \" SHOWN\n    COMPUTE SHOWN = FUNCTION LOWEST-ALGEBRAIC(RATE)\n    DISPLAY \"99V9(3):     \" SHOWN\n    COMPUTE SHOWN = FUNCTION LOWEST-ALGEBRAIC(COUNTER)\n    DISPLAY \"S9(4) BINARY:\" SHOWN\n    COMPUTE SHOWN = FUNCTION LOWEST-ALGEBRAIC(SMALL)\n    DISPLAY \"BINARY-CHAR: \" SHOWN\n    STOP RUN.\n",
+      "expected": "S999:          -999\n99V9(3):          0\nS9(4) BINARY: -9999\nBINARY-CHAR:   -128\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_max_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/max.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. MAXDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SALES.\n   05 AMOUNT PIC 9(3) OCCURS 3 TIMES.\n01 RESULT PIC ZZ9.9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT = FUNCTION MAX(3 -7 12.5 4)\n    DISPLAY RESULT\n    MOVE \"120450087\" TO SALES\n    COMPUTE RESULT = FUNCTION MAX(AMOUNT(ALL))\n    DISPLAY RESULT\n    DISPLAY \"[\" FUNCTION MAX(\"PEAR\" \"APPLE\" \"PLUM\") \"]\"\n    STOP RUN.\n",
+      "expected": " 12.5\n450.0\n[PLUM]\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_mean_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/mean.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. MEANDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SCORES.\n   05 SCORE PIC 9 OCCURS 2 TIMES.\n01 RESULT PIC -9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT = FUNCTION MEAN(2 4 9)\n    DISPLAY RESULT\n    MOVE \"12\" TO SCORES\n    COMPUTE RESULT = FUNCTION MEAN(SCORE(ALL))\n    DISPLAY RESULT\n    STOP RUN.\n",
+      "expected": " 5.00\n 1.50\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_median_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/median.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. MEDIANDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT PIC -9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT = FUNCTION MEDIAN(7 1 4)\n    DISPLAY RESULT\n    COMPUTE RESULT = FUNCTION MEDIAN(7 1 4 10)\n    DISPLAY RESULT\n    STOP RUN.\n",
+      "expected": " 4.00\n 5.50\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_midrange_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/midrange.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. MIDRDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT PIC -9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT = FUNCTION MIDRANGE(7 1 4 10)\n    DISPLAY RESULT\n    COMPUTE RESULT = FUNCTION MIDRANGE(-3 5)\n    DISPLAY RESULT\n    STOP RUN.\n",
+      "expected": " 5.50\n 1.00\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_min_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/min.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. MINDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT PIC --9.9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT = FUNCTION MIN(3 -7 12.5 4)\n    DISPLAY RESULT\n    DISPLAY \"[\" FUNCTION MIN(\"PEAR\" \"APPLE\" \"PLUM\") \"]\"\n    STOP RUN.\n",
+      "expected": " -7.0\n[APPLE]\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_mod_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/mod.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. MODDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT PIC -9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT = FUNCTION MOD(11 5)\n    DISPLAY RESULT\n    COMPUTE RESULT = FUNCTION MOD(-11 5)\n    DISPLAY RESULT\n    COMPUTE RESULT = FUNCTION MOD(11 -5)\n    DISPLAY RESULT\n    COMPUTE RESULT = FUNCTION MOD(-11 -5)\n    DISPLAY RESULT\n    STOP RUN.\n",
+      "expected": " 1\n 4\n-4\n-1\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_module-name_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/module-name.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. MNDEMO.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY \"activating: [\" FUNCTION MODULE-NAME(ACTIVATING) \"]\"\n    DISPLAY \"current:    [\" FUNCTION MODULE-NAME(CURRENT) \"]\"\n    CALL \"INNER\"\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. INNER.\nPROCEDURE DIVISION.\nINNER-PARA.\n    DISPLAY \"activating: [\" FUNCTION MODULE-NAME(ACTIVATING) \"]\"\n    DISPLAY \"current:    [\" FUNCTION MODULE-NAME(CURRENT) \"]\"\n    DISPLAY \"nested:     [\" FUNCTION MODULE-NAME(NESTED) \"]\"\n    DISPLAY \"top-level:  [\" FUNCTION MODULE-NAME(TOP-LEVEL) \"]\"\n    DISPLAY \"stack:      [\" FUNCTION MODULE-NAME(STACK) \"]\".\nEND PROGRAM INNER.\nEND PROGRAM MNDEMO.\n",
+      "expected": "activating: [ ]\ncurrent:    [MNDEMO]\nactivating: [MNDEMO]\ncurrent:    [MNDEMO]\nnested:     [INNER]\ntop-level:  [MNDEMO]\nstack:      [MNDEMO;MNDEMO; ]\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_national-of_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/national-of.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. NATDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 NAME-A PIC X(8) VALUE \"Zoë\".\n01 NAME-N PIC N(8).\n01 LEN    PIC 9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    MOVE FUNCTION NATIONAL-OF(NAME-A) TO NAME-N\n    DISPLAY \"[\" NAME-N \"]\"\n    COMPUTE LEN = FUNCTION LENGTH(FUNCTION NATIONAL-OF(NAME-A))\n    DISPLAY LEN\n    STOP RUN.\n",
+      "expected": "[Zoë     ]\n8\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_numval-c_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/numval-c.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. NUMVALCDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT PIC ----9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT = FUNCTION NUMVAL-C(\"$1,234.56\")\n    DISPLAY RESULT\n    COMPUTE RESULT = FUNCTION NUMVAL-C(\" $ 12.00 CR\")\n    DISPLAY RESULT\n    COMPUTE RESULT = FUNCTION NUMVAL-C(\"EUR 99.95\" \"EUR\")\n    DISPLAY RESULT\n    COMPUTE RESULT = FUNCTION NUMVAL-C(\"usd 5\" \"USD\" ANYCASE)\n    DISPLAY RESULT\n    STOP RUN.\n",
+      "expected": " 1234.56\n  -12.00\n   99.95\n    5.00\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_numval-f_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/numval-f.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. NUMVALFDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT PIC ----9.999.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT = FUNCTION NUMVAL-F(\"1.5E+3\")\n    DISPLAY RESULT\n    COMPUTE RESULT = FUNCTION NUMVAL-F(\" - 2.5 e - 2 \")\n    DISPLAY RESULT\n    COMPUTE RESULT = FUNCTION NUMVAL-F(\"+12.75\")\n    DISPLAY RESULT\n    STOP RUN.\n",
+      "expected": " 1500.000\n   -0.025\n   12.750\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_numval_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/numval.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. NUMVALDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 RESULT PIC ---9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE RESULT = FUNCTION NUMVAL(\"  42  \")\n    DISPLAY RESULT\n    COMPUTE RESULT = FUNCTION NUMVAL(\"-  12.5\")\n    DISPLAY RESULT\n    COMPUTE RESULT = FUNCTION NUMVAL(\"7.25 cr\")\n    DISPLAY RESULT\n    COMPUTE RESULT = FUNCTION NUMVAL(\"+.5\")\n    DISPLAY RESULT\n    STOP RUN.\n",
+      "expected": "  42.00\n -12.50\n  -7.25\n   0.50\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_ord-max_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/ord-max.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ORDMAXDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SALES.\n   05 ENTRY-T OCCURS 3 TIMES.\n      10 REGION PIC X(5).\n      10 AMOUNT PIC 9(3).\n01 IX PIC 9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    MOVE \"North120South450Coast087\" TO SALES\n    COMPUTE IX = FUNCTION ORD-MAX(AMOUNT(ALL))\n    DISPLAY IX \" \" REGION(IX)\n    COMPUTE IX = FUNCTION ORD-MAX(3 9 2 9 2)\n    DISPLAY IX\n    COMPUTE IX = FUNCTION ORD-MAX(\"PEAR\" \"APPLE\" \"PLUM\")\n    DISPLAY IX\n    STOP RUN.\n",
+      "expected": "2 South\n2\n3\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_ord-min_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/ord-min.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ORDMINDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SALES.\n   05 ENTRY-T OCCURS 3 TIMES.\n      10 REGION PIC X(5).\n      10 AMOUNT PIC 9(3).\n01 IX PIC 9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    MOVE \"North120South450Coast087\" TO SALES\n    COMPUTE IX = FUNCTION ORD-MIN(AMOUNT(ALL))\n    DISPLAY IX \" \" REGION(IX)\n    COMPUTE IX = FUNCTION ORD-MIN(3 9 2 9 2)\n    DISPLAY IX\n    COMPUTE IX = FUNCTION ORD-MIN(\"PEAR\" \"APPLE\" \"PLUM\")\n    DISPLAY IX\n    STOP RUN.\n",
+      "expected": "3 Coast\n3\n2\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_ord_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/ord.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ORDDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 N PIC ZZ9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE N = FUNCTION ORD(\"A\")\n    DISPLAY N\n    COMPUTE N = FUNCTION ORD(\" \")\n    DISPLAY N\n    STOP RUN.\n",
+      "expected": " 66\n 33\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_ord_1",
+      "page": "docs/manual/reference/language/intrinsic-functions/ord.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. ORDSEQ.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nOBJECT-COMPUTER. PC\n    PROGRAM COLLATING SEQUENCE IS ZYX.\nSPECIAL-NAMES.\n    ALPHABET ZYX IS \"Z\" \"Y\" \"X\".\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 N PIC 9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE N = FUNCTION ORD(\"Z\")\n    DISPLAY \"Z \" N\n    COMPUTE N = FUNCTION ORD(\"X\")\n    DISPLAY \"X \" N\n    STOP RUN.\n",
+      "expected": "Z 1\nX 3\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_pi_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/pi.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. PIDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SHOWN  PIC 9.9(8).\n01 RADIUS PIC 99 VALUE 10.\n01 AREA-C PIC ZZ9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE SHOWN = FUNCTION PI\n    DISPLAY SHOWN\n    COMPUTE AREA-C ROUNDED = FUNCTION PI * RADIUS ** 2\n    DISPLAY AREA-C\n    STOP RUN.\n",
+      "expected": "3.14159265\n314.16\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_present-value_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/present-value.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. PVDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 VALUE-NOW PIC ZZ9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE VALUE-NOW ROUNDED = FUNCTION PRESENT-VALUE(0.10 110 121)\n    DISPLAY VALUE-NOW\n    COMPUTE VALUE-NOW ROUNDED = FUNCTION PRESENT-VALUE(0 50 50 50)\n    DISPLAY VALUE-NOW\n    STOP RUN.\n",
+      "expected": "200.00\n150.00\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_random_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/random.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RANDDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 FIRST-DRAW  PIC 9V9(9).\n01 SECOND-DRAW PIC 9V9(9).\n01 THIRD-DRAW  PIC 9V9(9).\n01 FOURTH-DRAW PIC 9V9(9).\n01 DIE         PIC 9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE FIRST-DRAW = FUNCTION RANDOM(7)\n    COMPUTE SECOND-DRAW = FUNCTION RANDOM\n    COMPUTE THIRD-DRAW = FUNCTION RANDOM(7)\n    COMPUTE FOURTH-DRAW = FUNCTION RANDOM\n    IF FIRST-DRAW = THIRD-DRAW AND SECOND-DRAW = FOURTH-DRAW\n        DISPLAY \"same seed, same sequence\"\n    END-IF\n    COMPUTE DIE = FUNCTION INTEGER(FUNCTION RANDOM * 6) + 1\n    IF DIE >= 1 AND DIE <= 6\n        DISPLAY \"die is from 1 to 6\"\n    END-IF\n    STOP RUN.\n",
+      "expected": "same seed, same sequence\ndie is from 1 to 6\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_range_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/range.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RANGEDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TABLE-VALUES  PIC X(8) VALUE \"12400731\".\n01 SCORE-TABLE REDEFINES TABLE-VALUES.\n   05 SCORE      PIC 99 OCCURS 4 TIMES.\n01 WHOLE-RANGE   PIC 99.\n01 PART-RANGE    PIC 9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE WHOLE-RANGE = FUNCTION RANGE(3 -2 7 5)\n    DISPLAY WHOLE-RANGE\n    COMPUTE WHOLE-RANGE = FUNCTION RANGE(SCORE(ALL))\n    DISPLAY WHOLE-RANGE\n    COMPUTE PART-RANGE = FUNCTION RANGE(1.5 4.25 2)\n    DISPLAY PART-RANGE\n    STOP RUN.\n",
+      "expected": "09\n33\n2.75\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_rem_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/rem.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. REMDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R PIC -9.9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION REM(11 5)\n    DISPLAY R\n    COMPUTE R = FUNCTION REM(-11 5)\n    DISPLAY R\n    COMPUTE R = FUNCTION REM(11 -5)\n    DISPLAY R\n    COMPUTE R = FUNCTION REM(7.5 2)\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": " 1.0\n-1.0\n 1.0\n 1.5\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_reverse_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/reverse.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. REVDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SHORT-NAME  PIC X(6) VALUE \"AB\".\n01 NAT-TEXT    PIC N(3) VALUE N\"abc\".\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY FUNCTION REVERSE(\"ABCDE\")\n    DISPLAY \"[\" FUNCTION REVERSE(SHORT-NAME) \"]\"\n    DISPLAY FUNCTION REVERSE(NAT-TEXT)\n    STOP RUN.\n",
+      "expected": "EDCBA\n[    BA]\ncba\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_seconds-from-formatted-time_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/seconds-from-formatted-time.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SFFTDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SECS PIC ZZZZ9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE SECS = FUNCTION SECONDS-FROM-FORMATTED-TIME(\n        \"hh:mm:ss\" \"13:45:30\")\n    DISPLAY SECS\n    COMPUTE SECS = FUNCTION SECONDS-FROM-FORMATTED-TIME(\n        \"hhmmss.ss\" \"13453025\")\n    DISPLAY SECS\n    COMPUTE SECS = FUNCTION SECONDS-FROM-FORMATTED-TIME(\n        \"hh:mm:ss+hh:mm\" \"13:45:30+05:00\")\n    DISPLAY SECS\n    COMPUTE SECS = FUNCTION SECONDS-FROM-FORMATTED-TIME(\n        \"YYYY-MM-DDThh:mm:ssZ\" \"2026-12-27T01:00:00Z\")\n    DISPLAY SECS\n    STOP RUN.\n",
+      "expected": "49530.00\n49530.25\n49530.00\n 3600.00\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_seconds-past-midnight_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/seconds-past-midnight.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SPMDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 NOW-SECS PIC 9(5)V9(7).\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE NOW-SECS = FUNCTION SECONDS-PAST-MIDNIGHT\n    IF NOW-SECS < 86400\n        DISPLAY \"within one day\"\n    END-IF\n    STOP RUN.\n",
+      "expected": "within one day\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_sign_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/sign.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SIGNDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 BALANCE  PIC S9(3)V99 VALUE -12.50.\n01 S        PIC -9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE S = FUNCTION SIGN(BALANCE)\n    DISPLAY S\n    COMPUTE S = FUNCTION SIGN(BALANCE - BALANCE)\n    DISPLAY S\n    COMPUTE S = FUNCTION SIGN(0.01)\n    DISPLAY S\n    STOP RUN.\n",
+      "expected": "-1\n 0\n 1\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_sin_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/sin.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SINDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 SINE-VALUE PIC -9.9999.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE SINE-VALUE ROUNDED = FUNCTION SIN(0.5)\n    DISPLAY SINE-VALUE\n    COMPUTE SINE-VALUE ROUNDED = FUNCTION SIN(-0.5)\n    DISPLAY SINE-VALUE\n    COMPUTE SINE-VALUE ROUNDED =\n        FUNCTION SIN(30 * FUNCTION PI / 180)\n    DISPLAY SINE-VALUE\n    STOP RUN.\n",
+      "expected": " 0.4794\n-0.4794\n 0.5000\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_smallest-algebraic_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/smallest-algebraic.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SMALLDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 A      PIC S999.\n01 B      PIC S9PP.\n01 C      PIC 99V9(3).\n01 D      USAGE BINARY-CHAR SIGNED.\n01 R      PIC ZZ9.999.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION SMALLEST-ALGEBRAIC(A)\n    DISPLAY R\n    COMPUTE R = FUNCTION SMALLEST-ALGEBRAIC(B)\n    DISPLAY R\n    COMPUTE R = FUNCTION SMALLEST-ALGEBRAIC(C)\n    DISPLAY R\n    COMPUTE R = FUNCTION SMALLEST-ALGEBRAIC(D)\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": "  1.000\n100.000\n  0.001\n  1.000\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_sqrt_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/sqrt.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SQRTDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 ROOT-VALUE PIC Z9.9999.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE ROOT-VALUE ROUNDED = FUNCTION SQRT(16)\n    DISPLAY ROOT-VALUE\n    COMPUTE ROOT-VALUE ROUNDED = FUNCTION SQRT(0.25)\n    DISPLAY ROOT-VALUE\n    COMPUTE ROOT-VALUE ROUNDED = FUNCTION SQRT(2)\n    DISPLAY ROOT-VALUE\n    STOP RUN.\n",
+      "expected": " 4.0000\n 0.5000\n 1.4142\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_standard-compare_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/standard-compare.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CMPDEMO.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY FUNCTION STANDARD-COMPARE(\"apple\" \"Banana\")\n    DISPLAY FUNCTION STANDARD-COMPARE(\"ABC\" \"abc\")\n    DISPLAY FUNCTION STANDARD-COMPARE(\"ABC\" \"abc\" 1)\n    DISPLAY FUNCTION STANDARD-COMPARE(\"abc   \" \"abc\")\n    STOP RUN.\n",
+      "expected": "<\n>\n=\n=\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_standard-deviation_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/standard-deviation.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. STDDEVDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 DEVIATION PIC 9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE DEVIATION ROUNDED =\n        FUNCTION STANDARD-DEVIATION(2 4 4 4 5 5 7 9)\n    DISPLAY DEVIATION\n    COMPUTE DEVIATION ROUNDED = FUNCTION STANDARD-DEVIATION(1 2)\n    DISPLAY DEVIATION\n    COMPUTE DEVIATION ROUNDED = FUNCTION STANDARD-DEVIATION(42)\n    DISPLAY DEVIATION\n    STOP RUN.\n",
+      "expected": "2.00\n0.50\n0.00\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_substitute_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/substitute.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SUBDEMO.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY FUNCTION SUBSTITUTE(\"one two one\" \"one\" \"1\")\n    DISPLAY FUNCTION SUBSTITUTE(\"one two one\" FIRST \"one\" \"1\")\n    DISPLAY FUNCTION SUBSTITUTE(\"one two one\" LAST \"one\" \"1\")\n    DISPLAY FUNCTION SUBSTITUTE(\"One two\" ANYCASE \"one\" \"three\")\n    DISPLAY FUNCTION SUBSTITUTE(\"xy\" \"x\" \"y\" \"y\" \"x\")\n    STOP RUN.\n",
+      "expected": "1 two 1\n1 two one\none two 1\nthree two\nyx\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_sum_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/sum.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SUMDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TABLE-VALUES  PIC X(8) VALUE \"12400731\".\n01 SCORE-TABLE REDEFINES TABLE-VALUES.\n   05 SCORE      PIC 99 OCCURS 4 TIMES.\n01 WHOLE-TOTAL   PIC 999.\n01 PART-TOTAL    PIC -9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE WHOLE-TOTAL = FUNCTION SUM(1 2 3 4)\n    DISPLAY WHOLE-TOTAL\n    COMPUTE WHOLE-TOTAL = FUNCTION SUM(SCORE(ALL))\n    DISPLAY WHOLE-TOTAL\n    COMPUTE PART-TOTAL = FUNCTION SUM(1.5 2.25 -0.75)\n    DISPLAY PART-TOTAL\n    STOP RUN.\n",
+      "expected": "010\n090\n 3.00\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_tan_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/tan.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. TANDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TAN-VALUE PIC -9.9999.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE TAN-VALUE ROUNDED = FUNCTION TAN(0.5)\n    DISPLAY TAN-VALUE\n    COMPUTE TAN-VALUE ROUNDED = FUNCTION TAN(-0.5)\n    DISPLAY TAN-VALUE\n    COMPUTE TAN-VALUE ROUNDED = FUNCTION TAN(FUNCTION PI / 4)\n    DISPLAY TAN-VALUE\n    STOP RUN.\n",
+      "expected": " 0.5463\n-0.5463\n 1.0000\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_test-date-yyyymmdd_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/test-date-yyyymmdd.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DATETEST.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R PIC 9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION TEST-DATE-YYYYMMDD(20240229)\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-DATE-YYYYMMDD(20230229)\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-DATE-YYYYMMDD(20241301)\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-DATE-YYYYMMDD(16001231)\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": "0\n3\n2\n1\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_test-day-yyyyddd_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/test-day-yyyyddd.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DAYTEST.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R PIC 9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION TEST-DAY-YYYYDDD(2024366)\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-DAY-YYYYDDD(2023366)\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-DAY-YYYYDDD(1600001)\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": "0\n2\n1\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_test-formatted-datetime_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/test-formatted-datetime.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FMTTEST.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R PIC Z9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME(\n        \"YYYYMMDD\" \"20051314\")\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME(\n        \"YYYYMMDD\" \"15990316\")\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME(\n        \"YYYY-MM-DD\" \"2023-02-29\")\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME(\n        \"hh:mm:ss\" \"24:00:00\")\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME(\n        \"hh:mm:ss\" \"23:59:59\")\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": " 6\n 2\n10\n 2\n 0\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_test-numval-c_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/test-numval-c.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. NUMCTEST.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R PIC Z9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION TEST-NUMVAL-C(\"$1,234.50\" \"$\")\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-NUMVAL-C(\"12.3.4\")\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-NUMVAL-C(\"usd 5.00\" \"USD\")\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-NUMVAL-C(\"usd 5.00\" \"USD\" ANYCASE)\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": " 0\n 5\n 1\n 0\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_test-numval-f_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/test-numval-f.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. NUMFTEST.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R PIC Z9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION TEST-NUMVAL-F(\"-1.5E+3\")\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-NUMVAL-F(\"0 1E+2\")\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-NUMVAL-F(\"1.5E2\")\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-NUMVAL-F(\"1.5E+\")\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": " 0\n 3\n 5\n 6\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_test-numval_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/test-numval.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. NUMTEST.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 R PIC Z9.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE R = FUNCTION TEST-NUMVAL(\" -123.45 \")\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-NUMVAL(\"12A4\")\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-NUMVAL(\"0 1\")\n    DISPLAY R\n    COMPUTE R = FUNCTION TEST-NUMVAL(\" +.\")\n    DISPLAY R\n    STOP RUN.\n",
+      "expected": " 0\n 3\n 3\n 4\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_trim_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/trim.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. TRIMDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 NAME-TEXT   PIC X(9) VALUE \"  Ada    \".\n01 AMOUNT-TEXT PIC X(9) VALUE \"000120500\".\n01 PAIRS       PIC X(6) VALUE \"aabbcc\".\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY \"[\" FUNCTION TRIM(NAME-TEXT) \"]\"\n    DISPLAY \"[\" FUNCTION TRIM(NAME-TEXT LEADING) \"]\"\n    DISPLAY \"[\" FUNCTION TRIM(NAME-TEXT TRAILING) \"]\"\n    DISPLAY \"[\" FUNCTION TRIM(AMOUNT-TEXT LEADING \"0\") \"]\"\n    DISPLAY \"[\" FUNCTION TRIM(PAIRS \"c\" \"b\") \"]\"\n    DISPLAY \"[\" FUNCTION TRIM(PAIRS \"a\" \"b\" \"c\") \"]\"\n    STOP RUN.\n",
+      "expected": "[Ada]\n[Ada    ]\n[  Ada]\n[120500]\n[aa]\n[]\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_upper-case_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/upper-case.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. UPPERDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 GREETING PIC X(15) VALUE \"Hello, World 23\".\n01 ANSWER   PIC X(3)  VALUE \"yes\".\nPROCEDURE DIVISION.\nMAIN-PARA.\n    DISPLAY \"[\" FUNCTION UPPER-CASE(GREETING) \"]\"\n    IF FUNCTION UPPER-CASE(ANSWER) = \"YES\"\n        DISPLAY \"accepted\"\n    END-IF\n    STOP RUN.\n",
+      "expected": "[HELLO, WORLD 23]\naccepted\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_variance_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/variance.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VARDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 VAR-VALUE PIC 9.99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE VAR-VALUE = FUNCTION VARIANCE(2 4 4 4 5 5 7 9)\n    DISPLAY VAR-VALUE\n    COMPUTE VAR-VALUE = FUNCTION VARIANCE(1 2)\n    DISPLAY VAR-VALUE\n    COMPUTE VAR-VALUE = FUNCTION VARIANCE(42)\n    DISPLAY VAR-VALUE\n    STOP RUN.\n",
+      "expected": "4.00\n0.25\n0.00\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_when-compiled_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/when-compiled.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. WHENDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 STAMP    PIC X(21).\n01 STAMP-LENGTH PIC 99.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    MOVE FUNCTION WHEN-COMPILED TO STAMP\n    COMPUTE STAMP-LENGTH =\n        FUNCTION LENGTH(FUNCTION WHEN-COMPILED)\n    DISPLAY STAMP-LENGTH\n    IF STAMP(1:16) IS NUMERIC AND (STAMP(17:1) = \"+\" OR \"-\")\n        DISPLAY \"stamp as expected\"\n    END-IF\n    STOP RUN.\n",
+      "expected": "21\nstamp as expected\n"
+    },
+    {
+      "name": "reference_language_intrinsic-functions_year-to-yyyy_0",
+      "page": "docs/manual/reference/language/intrinsic-functions/year-to-yyyy.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. YEARDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 FULL-YEAR PIC 9999.\nPROCEDURE DIVISION.\nMAIN-PARA.\n    COMPUTE FULL-YEAR = FUNCTION YEAR-TO-YYYY(4 23 1995)\n    DISPLAY FULL-YEAR\n    COMPUTE FULL-YEAR = FUNCTION YEAR-TO-YYYY(98 -15 2008)\n    DISPLAY FULL-YEAR\n    COMPUTE FULL-YEAR = FUNCTION YEAR-TO-YYYY(98 50 2026)\n    DISPLAY FULL-YEAR\n    COMPUTE FULL-YEAR = FUNCTION YEAR-TO-YYYY(26 50 2026)\n    DISPLAY FULL-YEAR\n    STOP RUN.\n",
+      "expected": "2004\n1898\n1998\n2026\n"
+    },
+    {
+      "name": "reference_language_objects_base-class_0",
+      "page": "docs/manual/reference/language/objects/base-class.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. BASEDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS DOG.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 PET         USAGE OBJECT REFERENCE DOG.\n01 ITS-FACTORY USAGE OBJECT REFERENCE.\nPROCEDURE DIVISION.\n    INVOKE DOG \"NEW\" RETURNING PET\n    INVOKE PET \"FACTORYOBJECT\" RETURNING ITS-FACTORY\n    INVOKE ITS-FACTORY \"SPECIES\"\n    STOP RUN.\nEND PROGRAM BASEDEMO.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. DOG INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE.\nFACTORY.\nPROCEDURE DIVISION.\nMETHOD-ID. SPECIES.\nPROCEDURE DIVISION.\n    DISPLAY \"CANIS\".\nEND METHOD SPECIES.\nEND FACTORY.\nEND CLASS DOG.\n",
+      "expected": "CANIS\n"
+    },
+    {
+      "name": "reference_language_objects_class-id-paragraph_0",
+      "page": "docs/manual/reference/language/objects/class-id-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CLASSDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS DOG.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 PET USAGE OBJECT REFERENCE DOG.\nPROCEDURE DIVISION.\n    INVOKE DOG \"NEW\" RETURNING PET\n    INVOKE PET \"KIND\"\n    INVOKE PET \"SPEAK\"\n    STOP RUN.\nEND PROGRAM CLASSDEMO.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. ANIMAL INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE.\nOBJECT.\nPROCEDURE DIVISION.\nMETHOD-ID. KIND.\nPROCEDURE DIVISION.\n    DISPLAY \"ANIMAL\".\nEND METHOD KIND.\nMETHOD-ID. SPEAK.\nPROCEDURE DIVISION.\n    DISPLAY \"...\".\nEND METHOD SPEAK.\nEND OBJECT.\nEND CLASS ANIMAL.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. DOG IS FINAL INHERITS FROM ANIMAL.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS ANIMAL.\nOBJECT.\nPROCEDURE DIVISION.\nMETHOD-ID. SPEAK OVERRIDE.\nPROCEDURE DIVISION.\n    DISPLAY \"WOOF\".\nEND METHOD SPEAK.\nEND OBJECT.\nEND CLASS DOG.\n",
+      "expected": "ANIMAL\nWOOF\n"
+    },
+    {
+      "name": "reference_language_objects_conformance-and-interfaces_0",
+      "page": "docs/manual/reference/language/objects/conformance-and-interfaces.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nINTERFACE-ID. SHOWABLE.\nPROCEDURE DIVISION.\nMETHOD-ID. SHOW.\nPROCEDURE DIVISION.\nEND METHOD SHOW.\nEND INTERFACE SHOWABLE.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. CIRCLE INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE\n    INTERFACE SHOWABLE.\nOBJECT. IMPLEMENTS SHOWABLE.\nPROCEDURE DIVISION.\nMETHOD-ID. SHOW.\nPROCEDURE DIVISION.\n    DISPLAY \"CIRCLE\".\nEND METHOD SHOW.\nEND OBJECT.\nEND CLASS CIRCLE.\n\nIDENTIFICATION DIVISION.\nPROGRAM-ID. SHOWDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS CIRCLE\n    INTERFACE SHOWABLE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 A-CIRCLE USAGE OBJECT REFERENCE CIRCLE.\n01 A-SHAPE  USAGE OBJECT REFERENCE SHOWABLE.\nPROCEDURE DIVISION.\n    INVOKE CIRCLE \"NEW\" RETURNING A-CIRCLE\n    SET A-SHAPE TO A-CIRCLE\n    INVOKE A-SHAPE \"SHOW\"\n    STOP RUN.\nEND PROGRAM SHOWDEMO.\n",
+      "expected": "CIRCLE\n"
+    },
+    {
+      "name": "reference_language_objects_factory-paragraph_0",
+      "page": "docs/manual/reference/language/objects/factory-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FACTDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS TICKET.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 NUMBER-GOT PIC 9(3).\nPROCEDURE DIVISION.\n    INVOKE TICKET \"NEXT-NUMBER\" RETURNING NUMBER-GOT\n    DISPLAY NUMBER-GOT\n    INVOKE TICKET \"NEXT-NUMBER\" RETURNING NUMBER-GOT\n    DISPLAY NUMBER-GOT\n    STOP RUN.\nEND PROGRAM FACTDEMO.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. TICKET INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE.\nFACTORY.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 LAST-NUMBER PIC 9(3) VALUE 0.\nPROCEDURE DIVISION.\nMETHOD-ID. NEXT-NUMBER.\nDATA DIVISION.\nLINKAGE SECTION.\n01 RESULT PIC 9(3).\nPROCEDURE DIVISION RETURNING RESULT.\n    ADD 1 TO LAST-NUMBER\n    MOVE LAST-NUMBER TO RESULT.\nEND METHOD NEXT-NUMBER.\nEND FACTORY.\nEND CLASS TICKET.\n",
+      "expected": "001\n002\n"
+    },
+    {
+      "name": "reference_language_objects_inline-method-invocation_0",
+      "page": "docs/manual/reference/language/objects/inline-method-invocation.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. INLINEDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS CALCULATOR.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 CALC  USAGE OBJECT REFERENCE CALCULATOR.\n01 TOTAL PIC 9(3).\nPROCEDURE DIVISION.\n    INVOKE CALCULATOR \"NEW\" RETURNING CALC\n    DISPLAY CALC :: \"DOUBLE\" (21)\n    COMPUTE TOTAL = CALC :: \"DOUBLE\" (5) + 1\n    DISPLAY TOTAL\n    STOP RUN.\nEND PROGRAM INLINEDEMO.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. CALCULATOR INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE.\nOBJECT.\nPROCEDURE DIVISION.\nMETHOD-ID. DOUBLE.\nDATA DIVISION.\nLINKAGE SECTION.\n01 N PIC 9(3).\n01 R PIC 9(3).\nPROCEDURE DIVISION USING N RETURNING R.\n    COMPUTE R = N * 2.\nEND METHOD DOUBLE.\nEND OBJECT.\nEND CLASS CALCULATOR.\n",
+      "expected": "042\n011\n"
+    },
+    {
+      "name": "reference_language_objects_interface-id-paragraph_0",
+      "page": "docs/manual/reference/language/objects/interface-id-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nINTERFACE-ID. SHOWABLE.\nPROCEDURE DIVISION.\nMETHOD-ID. SHOW.\nPROCEDURE DIVISION.\nEND METHOD SHOW.\nEND INTERFACE SHOWABLE.\n\nIDENTIFICATION DIVISION.\nINTERFACE-ID. NAMED INHERITS SHOWABLE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    INTERFACE SHOWABLE.\nPROCEDURE DIVISION.\nMETHOD-ID. RENAME.\nPROCEDURE DIVISION.\nEND METHOD RENAME.\nEND INTERFACE NAMED.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. BADGE INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE\n    INTERFACE NAMED.\nOBJECT. IMPLEMENTS NAMED.\nPROCEDURE DIVISION.\nMETHOD-ID. SHOW.\nPROCEDURE DIVISION.\n    DISPLAY \"BADGE\".\nEND METHOD SHOW.\nMETHOD-ID. RENAME.\nPROCEDURE DIVISION.\n    DISPLAY \"RENAMED\".\nEND METHOD RENAME.\nEND OBJECT.\nEND CLASS BADGE.\n\nIDENTIFICATION DIVISION.\nPROGRAM-ID. IFDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BADGE\n    INTERFACE SHOWABLE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 ONE-BADGE USAGE OBJECT REFERENCE BADGE.\n01 A-VIEW    USAGE OBJECT REFERENCE SHOWABLE.\nPROCEDURE DIVISION.\n    INVOKE BADGE \"NEW\" RETURNING ONE-BADGE\n    SET A-VIEW TO ONE-BADGE\n    INVOKE A-VIEW \"SHOW\"\n    INVOKE ONE-BADGE \"RENAME\"\n    STOP RUN.\nEND PROGRAM IFDEMO.\n",
+      "expected": "BADGE\nRENAMED\n"
+    },
+    {
+      "name": "reference_language_objects_method-id-paragraph_0",
+      "page": "docs/manual/reference/language/objects/method-id-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. PROPDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS DOG\n    PROPERTY NAME.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 PET USAGE OBJECT REFERENCE DOG.\nPROCEDURE DIVISION.\n    INVOKE DOG \"NEW\" RETURNING PET\n    MOVE \"REX\" TO NAME OF PET\n    DISPLAY NAME OF PET\n    STOP RUN.\nEND PROGRAM PROPDEMO.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. DOG INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE.\nOBJECT.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 STORED-NAME PIC X(3).\nPROCEDURE DIVISION.\nMETHOD-ID. GET PROPERTY NAME.\nDATA DIVISION.\nLINKAGE SECTION.\n01 RESULT PIC X(3).\nPROCEDURE DIVISION RETURNING RESULT.\n    MOVE STORED-NAME TO RESULT.\nEND METHOD.\nMETHOD-ID. SET PROPERTY NAME.\nDATA DIVISION.\nLINKAGE SECTION.\n01 NEW-NAME PIC X(3).\nPROCEDURE DIVISION USING NEW-NAME.\n    MOVE NEW-NAME TO STORED-NAME.\nEND METHOD.\nEND OBJECT.\nEND CLASS DOG.\n",
+      "expected": "REX\n"
+    },
+    {
+      "name": "reference_language_objects_method-invocation_0",
+      "page": "docs/manual/reference/language/objects/method-invocation.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. POLYDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS SHAPE\n    CLASS CIRCLE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 A-SHAPE USAGE OBJECT REFERENCE SHAPE.\nPROCEDURE DIVISION.\n    INVOKE SHAPE \"NEW\" RETURNING A-SHAPE\n    INVOKE A-SHAPE \"DRAW\"\n    INVOKE CIRCLE \"NEW\" RETURNING A-SHAPE\n    INVOKE A-SHAPE \"DRAW\"\n    STOP RUN.\nEND PROGRAM POLYDEMO.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. SHAPE INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE.\nOBJECT.\nPROCEDURE DIVISION.\nMETHOD-ID. DRAW.\nPROCEDURE DIVISION.\n    DISPLAY \"SHAPE\".\nEND METHOD DRAW.\nEND OBJECT.\nEND CLASS SHAPE.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. CIRCLE INHERITS SHAPE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS SHAPE.\nOBJECT.\nPROCEDURE DIVISION.\nMETHOD-ID. DRAW OVERRIDE.\nPROCEDURE DIVISION.\n    DISPLAY \"CIRCLE\".\nEND METHOD DRAW.\nEND OBJECT.\nEND CLASS CIRCLE.\n",
+      "expected": "SHAPE\nCIRCLE\n"
+    },
+    {
+      "name": "reference_language_objects_object-concepts_0",
+      "page": "docs/manual/reference/language/objects/object-concepts.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CONDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS SAVINGS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 MINE  USAGE OBJECT REFERENCE SAVINGS.\n01 YOURS USAGE OBJECT REFERENCE SAVINGS.\nPROCEDURE DIVISION.\n    INVOKE SAVINGS \"NEW\" RETURNING MINE\n    INVOKE SAVINGS \"NEW\" RETURNING YOURS\n    INVOKE MINE \"DEPOSIT\"\n    INVOKE MINE \"SHOW\"\n    INVOKE YOURS \"SHOW\"\n    STOP RUN.\nEND PROGRAM CONDEMO.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. ACCOUNT INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE.\nOBJECT.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 BALANCE-AMT PIC 9(3) VALUE 100.\nPROCEDURE DIVISION.\nMETHOD-ID. DEPOSIT.\nPROCEDURE DIVISION.\n    ADD 50 TO BALANCE-AMT.\nEND METHOD DEPOSIT.\nMETHOD-ID. SHOW.\nPROCEDURE DIVISION.\n    DISPLAY BALANCE-AMT.\nEND METHOD SHOW.\nEND OBJECT.\nEND CLASS ACCOUNT.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. SAVINGS INHERITS ACCOUNT.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS ACCOUNT.\nEND CLASS SAVINGS.\n",
+      "expected": "150\n100\n"
+    },
+    {
+      "name": "reference_language_objects_object-paragraph_0",
+      "page": "docs/manual/reference/language/objects/object-paragraph.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. OBJDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS COUNTER.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 FIRST-ONE  USAGE OBJECT REFERENCE COUNTER.\n01 SECOND-ONE USAGE OBJECT REFERENCE COUNTER.\nPROCEDURE DIVISION.\n    INVOKE COUNTER \"NEW\" RETURNING FIRST-ONE\n    INVOKE COUNTER \"NEW\" RETURNING SECOND-ONE\n    INVOKE FIRST-ONE \"BUMP\"\n    INVOKE FIRST-ONE \"BUMP\"\n    INVOKE SECOND-ONE \"BUMP\"\n    STOP RUN.\nEND PROGRAM OBJDEMO.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. COUNTER INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE.\nOBJECT.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TALLY-COUNT PIC 9 VALUE 0.\nPROCEDURE DIVISION.\nMETHOD-ID. BUMP.\nPROCEDURE DIVISION.\n    ADD 1 TO TALLY-COUNT\n    DISPLAY TALLY-COUNT.\nEND METHOD BUMP.\nEND OBJECT.\nEND CLASS COUNTER.\n",
+      "expected": "1\n2\n1\n"
+    },
+    {
+      "name": "reference_language_objects_object-references_0",
+      "page": "docs/manual/reference/language/objects/object-references.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. REFDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS DOG.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 ANY-OBJECT USAGE OBJECT REFERENCE.\n01 A-DOG      USAGE OBJECT REFERENCE DOG.\nPROCEDURE DIVISION.\n    INVOKE DOG \"NEW\" RETURNING ANY-OBJECT\n    SET A-DOG TO ANY-OBJECT AS DOG\n    INVOKE A-DOG \"SPEAK\"\n    SET A-DOG TO NULL\n    IF A-DOG = NULL DISPLAY \"NO OBJECT\" END-IF\n    STOP RUN.\nEND PROGRAM REFDEMO.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. ANIMAL INHERITS BASE.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS BASE.\nOBJECT.\nPROCEDURE DIVISION.\nMETHOD-ID. SPEAK.\nPROCEDURE DIVISION.\n    DISPLAY \"SOUND\".\nEND METHOD SPEAK.\nEND OBJECT.\nEND CLASS ANIMAL.\n\nIDENTIFICATION DIVISION.\nCLASS-ID. DOG INHERITS ANIMAL.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    CLASS ANIMAL.\nOBJECT.\nPROCEDURE DIVISION.\nMETHOD-ID. SPEAK OVERRIDE.\nPROCEDURE DIVISION.\n    INVOKE SUPER \"SPEAK\"\n    DISPLAY \"WOOF\".\nEND METHOD SPEAK.\nEND OBJECT.\nEND CLASS DOG.\n",
+      "expected": "SOUND\nWOOF\nNO OBJECT\n"
     },
     {
       "name": "reference_language_procedure-division_accept-statement_0",
@@ -11284,6 +12972,110 @@
       "format": "free",
       "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. WRITEKEY.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT ITEM-FILE ASSIGN TO \"WRITEKEY\"\n        ORGANIZATION IS INDEXED\n        ACCESS MODE IS SEQUENTIAL\n        RECORD KEY IS ITEM-KEY\n        ALTERNATE RECORD KEY IS ITEM-NAME\n        FILE STATUS IS FS.\nDATA DIVISION.\nFILE SECTION.\nFD  ITEM-FILE.\n01  ITEM-REC.\n    05  ITEM-KEY     PIC X(3).\n    05  ITEM-NAME    PIC X(5).\nWORKING-STORAGE SECTION.\n01  FS               PIC XX.\nPROCEDURE DIVISION.\n    OPEN OUTPUT ITEM-FILE\n    MOVE \"200ALPHA\" TO ITEM-REC\n    PERFORM WRITE-ITEM\n    MOVE \"100BRAVO\" TO ITEM-REC\n    PERFORM WRITE-ITEM\n    MOVE \"300ALPHA\" TO ITEM-REC\n    PERFORM WRITE-ITEM\n    MOVE \"300GAMMA\" TO ITEM-REC\n    PERFORM WRITE-ITEM\n    CLOSE ITEM-FILE\n    STOP RUN.\nWRITE-ITEM.\n    WRITE ITEM-REC\n        INVALID KEY\n            DISPLAY FS \" REFUSED \" ITEM-KEY \" \" ITEM-NAME\n        NOT INVALID KEY\n            DISPLAY FS \" WRITTEN\"\n    END-WRITE.\n",
       "expected": "00 WRITTEN\n21 REFUSED 100 BRAVO\n22 REFUSED 300 ALPHA\n00 WRITTEN\n"
+    },
+    {
+      "name": "reference_language_program-structure_end-program-header_0",
+      "page": "docs/manual/reference/language/program-structure/end-program-header.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nFUNCTION-ID. DOUBLED.\nDATA DIVISION.\nLINKAGE SECTION.\n01 N      PIC 9(3).\n01 RESULT PIC 9(3).\nPROCEDURE DIVISION USING N RETURNING RESULT.\nMAIN-PARAGRAPH.\n    COMPUTE RESULT = N * 2.\nEND FUNCTION DOUBLED.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. OUTERPGM.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nREPOSITORY.\n    FUNCTION DOUBLED.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TOTAL PIC 9(3) VALUE 21.\nPROCEDURE DIVISION.\nMAIN-PARAGRAPH.\n    CALL \"INNERPGM\"\n    DISPLAY \"TWICE \" DOUBLED(TOTAL)\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. INNERPGM.\nPROCEDURE DIVISION.\nMAIN-PARAGRAPH.\n    DISPLAY \"IN INNERPGM\".\nEND PROGRAM INNERPGM.\nEND PROGRAM OUTERPGM.\n",
+      "expected": "IN INNERPGM\nTWICE 042\n"
+    },
+    {
+      "name": "reference_language_program-structure_reference-format_0",
+      "page": "docs/manual/reference/language/program-structure/reference-format.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "000100 IDENTIFICATION DIVISION.\n000200 PROGRAM-ID. FIXDEMO.\n      * A comment line: the asterisk is in position 7.\n000300 DATA DIVISION.\n000400 WORKING-STORAGE SECTION.\n000500 01  LONG-TEXT PIC X(20) VALUE \"ONE TWO \"-\n                  \"THREE\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"[\" LONG-TEXT \"]\"   *> an inline comment\n      / A comment line that starts a new page in a listing.\n           STOP RUN.\n",
+      "expected": "[ONE TWO THREE       ]\n"
+    },
+    {
+      "name": "reference_language_program-structure_reference-format_1",
+      "page": "docs/manual/reference/language/program-structure/reference-format.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "*> Free form: the text may start in any position.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. FREEDEMO.\nPROCEDURE DIVISION.\nMAIN-PARAGRAPH.\n    DISPLAY \"A literal that is \"-\n      \"continued.\"                  *> inline comment\n    >>SOURCE FORMAT FIXED\n           DISPLAY \"FIXED SEGMENT\".\n      * a comment line in fixed form\n           STOP RUN.\n",
+      "expected": "A literal that is continued.\nFIXED SEGMENT\n"
+    },
+    {
+      "name": "reference_language_program-structure_reference-format_2",
+      "page": "docs/manual/reference/language/program-structure/reference-format.md",
+      "edition": 2014,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. WORDCONT.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 LONG-NAME PIC X VALUE \"A\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY LONG-\n      -        NAME\n           STOP RUN.\n",
+      "expected": "A\n"
+    },
+    {
+      "name": "reference_language_program-structure_source-program_0",
+      "page": "docs/manual/reference/language/program-structure/source-program.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. GROUPDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 TOTAL PIC 9(3) GLOBAL VALUE 5.\nPROCEDURE DIVISION.\nMAIN-PARAGRAPH.\n    CALL \"BUMP\"\n    CALL \"ADDTEN\" USING TOTAL\n    DISPLAY \"MAIN \" TOTAL\n    STOP RUN.\nIDENTIFICATION DIVISION.\nPROGRAM-ID. BUMP.\nPROCEDURE DIVISION.\nMAIN-PARAGRAPH.\n    ADD 1 TO TOTAL\n    DISPLAY \"BUMP \" TOTAL.\nEND PROGRAM BUMP.\nEND PROGRAM GROUPDEMO.\nPROGRAM-ID. ADDTEN.\nDATA DIVISION.\nLINKAGE SECTION.\n01 N PIC 9(3).\nPROCEDURE DIVISION USING N.\nMAIN-PARAGRAPH.\n    ADD 10 TO N\n    DISPLAY \"ADDTEN \" N.\nEND PROGRAM ADDTEN.\n",
+      "expected": "BUMP 006\nADDTEN 016\nMAIN 016\n"
+    },
+    {
+      "name": "reference_language_special-registers_linage-counter_0",
+      "page": "docs/manual/reference/language/special-registers/linage-counter.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. LINCOUNT.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT PRINT-FILE ASSIGN TO \"lincount.prn\".\nDATA DIVISION.\nFILE SECTION.\nFD PRINT-FILE\n    LINAGE IS 5 LINES.\n01 PRINT-LINE PIC X(20).\nWORKING-STORAGE SECTION.\n01 SHOW-LINE PIC 9.\nPROCEDURE DIVISION.\n    OPEN OUTPUT PRINT-FILE\n    PERFORM SHOW-IT\n    WRITE PRINT-LINE FROM \"ONE\"\n    PERFORM SHOW-IT\n    WRITE PRINT-LINE FROM \"TWO\" AFTER ADVANCING 2 LINES\n    PERFORM SHOW-IT\n    WRITE PRINT-LINE FROM \"THREE\" AFTER ADVANCING PAGE\n    PERFORM SHOW-IT\n    CLOSE PRINT-FILE\n    STOP RUN.\nSHOW-IT.\n    MOVE LINAGE-COUNTER TO SHOW-LINE\n    DISPLAY \"line \" SHOW-LINE.\n",
+      "expected": "line 1\nline 2\nline 4\nline 1\n"
+    },
+    {
+      "name": "reference_language_special-registers_report-counters_0",
+      "page": "docs/manual/reference/language/special-registers/report-counters.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. COUNTERS.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT REPORT-FILE ASSIGN TO \"counters.prn\".\nDATA DIVISION.\nFILE SECTION.\nFD REPORT-FILE\n    REPORT IS LISTING.\nWORKING-STORAGE SECTION.\n01 SHOW-PAGE PIC Z9.\n01 SHOW-LINE PIC Z9.\nREPORT SECTION.\nRD LISTING\n    PAGE LIMIT IS 4 LINES\n    HEADING 1\n    FIRST DETAIL 1\n    LAST DETAIL 4.\n01 LIST-LINE TYPE IS DETAIL LINE NUMBER IS PLUS 1.\n   05 COLUMN NUMBER IS 1 PIC X(4) VALUE \"ITEM\".\nPROCEDURE DIVISION.\n    OPEN OUTPUT REPORT-FILE\n    INITIATE LISTING\n    PERFORM SHOW-IT\n    PERFORM 4 TIMES\n        GENERATE LIST-LINE\n    END-PERFORM\n    PERFORM SHOW-IT\n    GENERATE LIST-LINE\n    PERFORM SHOW-IT\n    MOVE 10 TO PAGE-COUNTER\n    PERFORM 4 TIMES\n        GENERATE LIST-LINE\n    END-PERFORM\n    PERFORM SHOW-IT\n    TERMINATE LISTING\n    CLOSE REPORT-FILE\n    STOP RUN.\nSHOW-IT.\n    MOVE PAGE-COUNTER TO SHOW-PAGE\n    MOVE LINE-COUNTER TO SHOW-LINE\n    DISPLAY \"page \" SHOW-PAGE \" line \" SHOW-LINE.\n",
+      "expected": "page  1 line  0\npage  1 line  4\npage  2 line  1\npage 11 line  1\n"
+    },
+    {
+      "name": "reference_language_words_cobol-words_0",
+      "page": "docs/manual/reference/language/words/cobol-words.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. WORDDEMO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 upper-case  PIC X(5) VALUE \"cobol\".\n01 Net_Pay     PIC 9(3) VALUE 42.\n01 YYYYMMDD    PIC X(8) VALUE \"20261227\".\n01 amount-due-after-all-discounts-and-taxes PIC 9(3) VALUE 7.\nPROCEDURE DIVISION.\n0100.\n    DISPLAY FUNCTION UPPER-CASE (UPPER-CASE)\n    DISPLAY NET_PAY\n    DISPLAY yyyymmdd\n    DISPLAY AMOUNT-DUE-AFTER-ALL-DISCOUNTS-AND-TAXES\n    PERFORM 100\n    STOP RUN.\n100.\n    DISPLAY \"PARAGRAPH 100\".\n",
+      "expected": "COBOL\n042\n20261227\n007\nPARAGRAPH 100\n"
+    },
+    {
+      "name": "reference_language_words_figurative-constants_0",
+      "page": "docs/manual/reference/language/words/figurative-constants.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FIGDEMO.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    SYMBOLIC CHARACTERS STAR IS 43.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 PATTERN-1     PIC X(5) VALUE ALL \"AB\".\n01 RIGHT-PATTERN PIC X(5) JUSTIFIED RIGHT.\n01 DIGITS-1      PIC X(4).\n01 AMOUNT        PIC 9(3) VALUE 123.\n01 QUOTE-MARKS   PIC X(3).\n01 RULE-LINE     PIC X(6).\nPROCEDURE DIVISION.\nMAIN-PARAGRAPH.\n    DISPLAY PATTERN-1\n    MOVE ALL \"AB\" TO RIGHT-PATTERN\n    DISPLAY RIGHT-PATTERN\n    MOVE ZEROS TO DIGITS-1\n    DISPLAY DIGITS-1\n    MOVE ZERO TO AMOUNT\n    DISPLAY AMOUNT\n    MOVE QUOTES TO QUOTE-MARKS\n    DISPLAY QUOTE-MARKS\n    MOVE STAR TO RULE-LINE\n    DISPLAY RULE-LINE\n    DISPLAY \"[\" SPACES \"]\" QUOTE \"[\" ALL \"XY\" \"]\"\n    STOP RUN.\n",
+      "expected": "ABABA\nABABA\n0000\n000\n\"\"\"\n******\n[ ]\"[XY]\n"
+    },
+    {
+      "name": "reference_language_words_figurative-constants_1",
+      "page": "docs/manual/reference/language/words/figurative-constants.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. DYNFIG.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 NOTE-TEXT PIC X DYNAMIC LENGTH LIMIT 20.\n01 N         PIC Z9.\nPROCEDURE DIVISION.\nMAIN-PARAGRAPH.\n    MOVE SPACES TO NOTE-TEXT\n    MOVE FUNCTION LENGTH (NOTE-TEXT) TO N\n    DISPLAY N\n    MOVE ALL \"-=\" TO NOTE-TEXT\n    MOVE FUNCTION LENGTH (NOTE-TEXT) TO N\n    DISPLAY N \" [\" NOTE-TEXT \"]\"\n    STOP RUN.\n",
+      "expected": " 1\n 2 [-=]\n"
+    },
+    {
+      "name": "reference_language_words_reserved-words_0",
+      "page": "docs/manual/reference/language/words/reserved-words.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. OPTWORDS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 BALANCE      PIC 9(3) VALUE 250.\n01 LIMIT-AMOUNT PIC 9(3) VALUE 200.\nPROCEDURE DIVISION.\nMAIN-PARAGRAPH.\n    IF BALANCE IS GREATER THAN LIMIT-AMOUNT\n        DISPLAY \"OVER (OPTIONAL WORDS)\"\n    END-IF\n    IF BALANCE GREATER LIMIT-AMOUNT\n        DISPLAY \"OVER (KEYWORD ONLY)\"\n    END-IF\n    IF BALANCE > LIMIT-AMOUNT\n        DISPLAY \"OVER (SPECIAL CHARACTER WORD)\"\n    END-IF\n    STOP RUN.\n",
+      "expected": "OVER (OPTIONAL WORDS)\nOVER (KEYWORD ONLY)\nOVER (SPECIAL CHARACTER WORD)\n"
+    },
+    {
+      "name": "reference_language_words_reserved-words_1",
+      "page": "docs/manual/reference/language/words/reserved-words.md",
+      "edition": 2023,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CTXWORDS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 CYCLE     PIC 9 VALUE 1.\n01 BYTE      PIC 9 VALUE 2.\n01 TOP-LEVEL PIC 9 VALUE 3.\n01 I         PIC 9.\nPROCEDURE DIVISION.\nMAIN-PARAGRAPH.\n    PERFORM VARYING I FROM 1 BY 1 UNTIL I > 2\n        IF I = CYCLE\n            EXIT PERFORM CYCLE\n        END-IF\n        DISPLAY \"PASS \" I\n    END-PERFORM\n    DISPLAY CYCLE BYTE TOP-LEVEL\n    STOP RUN.\n",
+      "expected": "PASS 2\n123\n"
+    },
+    {
+      "name": "reference_language_words_reserved-words_2",
+      "page": "docs/manual/reference/language/words/reserved-words.md",
+      "edition": 2014,
+      "format": "free",
+      "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. EDWORDS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 COMMIT  PIC 9 VALUE 1.\n01 XOR     PIC 9 VALUE 2.\n01 RECEIVE PIC 9 VALUE 3.\nPROCEDURE DIVISION.\nMAIN-PARAGRAPH.\n    DISPLAY COMMIT XOR RECEIVE\n    STOP RUN.\n",
+      "expected": "123\n"
     }
   ],
   "diagnostic_examples": [

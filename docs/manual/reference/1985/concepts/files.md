@@ -379,9 +379,3 @@ WRITE, OPEN INPUT     48
 - [COBOL2026](../../../../reference/diagnostics/cobol2026/) (error): LINAGE-COUNTER is referenced as a receiving operand.
 - [COBOL2904](../../../../reference/diagnostics/cobol2904/) (error): LINAGE-COUNTER is referenced in a data division entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-159 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

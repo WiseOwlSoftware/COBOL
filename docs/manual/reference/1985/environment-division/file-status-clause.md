@@ -152,9 +152,3 @@ CLOSE A CLOSED FILE: 42
 - [COBOL2145](../../../../reference/diagnostics/cobol2145/) (error): A reference to a sum counter does not identify exactly one counter.
 - [COBOL2455](../../../../reference/diagnostics/cobol2455/) (error): The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules (ISO §2023:12.4.5.8.3): SR1 — it shall not…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-25 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

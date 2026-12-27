@@ -130,9 +130,3 @@ FOUR DIVISIONS
 <!-- generated:diagnostics -->
 - [COBOL2793](../../../../reference/diagnostics/cobol2793/) (error): An end marker breaks a syntax rule: SR1 — an end marker shall be present in every source unit that contains, is…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-20 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

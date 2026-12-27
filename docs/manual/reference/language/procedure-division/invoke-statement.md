@@ -116,13 +116,13 @@ The statement works in this order ([§2023:14.9.23.4 GR7](../../../../standard/2
 2. It looks for the method. If it does not find it, or lacks the resources to execute it, EC-OO-METHOD exists.
 3. For a universal object reference, the arguments and returning item must meet the conformance rules and the method
    must not use ANY LENGTH for them. A violation is EC-OO-UNIVERSAL, when both elements check for it.
-4. External items are checked. A mismatch (EC-EXTERNAL-DATA-MISMATCH, EC-EXTERNAL-FORMAT-CONFLICT or
+4. External items are checked (since COBOL 2023). A mismatch (EC-EXTERNAL-DATA-MISMATCH, EC-EXTERNAL-FORMAT-CONFLICT or
    EC-EXTERNAL-FILE-MISMATCH) stops the invocation when both elements check for it.
 5. Control passes to the method. When it returns, execution continues after the INVOKE, unless the method propagates an
    exception condition.
 
 When an exception condition is raised, its exception processing runs, and execution then continues as the condition
-requires. If identifier-1 is null, the EC-OO-NULL [exception condition](../../../../standard/2023/clause-14-6/#14-6-13-1-1) exists
+requires. If identifier-1 is null, the EC-OO-NULL [exception condition](../../execution/exception-conditions/) exists
 and the statement ends ([§2023:14.9.23.4 GR5](../../../../standard/2023/clause-14-9-23/#14-9-23-4-gr5)).
 <!-- /hand:rules -->
 
@@ -166,6 +166,12 @@ This entry's rules began with COBOL 2002.
   received by RETURNING must be constant too, not only its leftmost position
   ([§2014:14.9.22.2 SR12](../../../../standard/2014/clause-14-9-22/#14-9-22-2-sr12),
   [§2002:14.8.22.2 SR12](../../../../standard/2002/clause-14-8-22/#14-8-22-2-sr12)).
+- The check on external items, and the EC-EXTERNAL conditions, are new in COBOL 2023. The 2014 and 2002 execution steps
+  have none ([§2014:14.9.22.3 GR7](../../../../standard/2014/clause-14-9-22/#14-9-22-3-gr7),
+  [§2002:14.8.22.3 GR7](../../../../standard/2002/clause-14-8-22/#14-8-22-3-gr7)).
+- With `--std 2002`, identifier-3 and identifier-4 can also be items of the communication section
+  ([§2002:14.8.22.2 SR9](../../../../standard/2002/clause-14-8-22/#14-8-22-2-sr9),
+  [§2002:14.8.22.2 SR11](../../../../standard/2002/clause-14-8-22/#14-8-22-2-sr11)).
 <!-- /hand:editions -->
 
 ## Examples
@@ -307,9 +313,3 @@ DONE
 - [COBOL9508](../../../../reference/diagnostics/cobol9508/) (warning): An argument of an INVOKE statement conforms to the formal parameter of the invoked method (§2023:14.8.2), so the…
 - [COBOL9771](../../../../reference/diagnostics/cobol9771/) (warning): A method, or an object property, is named through object-class-name-1 OF SUPER, and only another superclass has it.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-271 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

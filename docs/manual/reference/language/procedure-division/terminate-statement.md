@@ -74,7 +74,7 @@ The conformance statement records these entries for this entry's rules:
 - **Report file** (DOC-A.1-159): each printed line is one record of plain text, one byte per column, followed by the
   host's newline, or by a form feed when the next line begins a new page.
 - **RESUME in a USE BEFORE REPORTING declarative** (**D-RESUME-BEFORE-REPORTING**): it ends the implicit TERMINATE that
-  performed the declarative.
+  performed the declarative, and the report stays active.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -209,9 +209,3 @@ CONTINUED
 - [COBOL1606](../../../../reference/diagnostics/cobol1606/) (error): A TERMINATE statement that names more than one report-name is specified within an exception-checking PERFORM.
 - [COBOL2392](../../../../reference/diagnostics/cobol2392/) (error): A GENERATE, INITIATE, or TERMINATE statement in a contained program names a report defined in a containing program, and…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-41 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

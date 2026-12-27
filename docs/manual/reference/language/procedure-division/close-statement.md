@@ -197,9 +197,3 @@ B-FILE 00
 - [COBOL1612](../../../../reference/diagnostics/cobol1612/) (error): A CLOSE statement that names more than one file-name is specified in imperative-statement-1 of an exception-checking…
 - [COBOL1693](../../../../reference/diagnostics/cobol1693/) (error): A CLOSE statement's NO REWIND, REEL, or UNIT phrase on a file whose organization is not sequential: "The NO REWIND…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-51 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

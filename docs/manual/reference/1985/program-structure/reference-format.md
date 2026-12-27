@@ -178,9 +178,3 @@ FIRSTSECOND
 - [COBOL5788](../../../../reference/diagnostics/cobol5788/) (warning): The program-text area of a fixed-form line ends at margin R, and a syntax error stands where the text of this line was…
 - [COBOL6688](../../../../reference/diagnostics/cobol6688/) (warning): A token on a fixed-form line ends at position 72, margin R, and text follows it at position 73 with no space between…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-126 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

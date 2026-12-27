@@ -110,9 +110,3 @@ DONE
 - [COBOL0879](../../../../reference/diagnostics/cobol0879/) (error): SET LAST EXCEPTION TO OFF
 - [COBOL2966](../../../../reference/diagnostics/cobol2966/) (error): A bare EXIT statement shares its sentence with another statement, is written inside another statement, or is in a…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-10 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

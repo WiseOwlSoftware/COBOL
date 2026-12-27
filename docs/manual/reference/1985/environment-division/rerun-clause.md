@@ -173,9 +173,3 @@ RECORDS WRITTEN: 004
 - [COBOL6530](../../../../reference/diagnostics/cobol6530/) (error): An X3.23-1985 RERUN clause omits the ON operand its EVERY phrase requires.
 - [COBOL6531](../../../../reference/diagnostics/cobol6531/) (error): Two X3.23-1985 RERUN clauses of one I-O-CONTROL paragraph repeat a phrase the syntax rules allow once.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-37 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

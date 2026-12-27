@@ -304,7 +304,8 @@ public static class WordCharacterScreen
     }
 
     /// <summary>One walk of <paramref name="tree"/>, which does not descend into a comment-entry: the stream indexes of every
-    /// token a comment-entry holds, and of every MINUS the tree made an arithmetic operator.</summary>
+    /// token a comment-entry holds, and of every MINUS the tree made an arithmetic operator with the operand it stands before: the tree may be
+    /// partial (<see cref="SeparatorRule.HasRightOperand"/>).</summary>
     private static (HashSet<int> CommentEntries, HashSet<int> Operators) TreeFacts(IParseTree tree)
     {
         var commentEntries = new HashSet<int>();
@@ -319,12 +320,15 @@ public static class WordCharacterScreen
                 CommentEntryTokens.AddTo(entry, commentEntries);
                 continue;
             }
-            if (node is ITerminalNode t)
+            for (int i = node.ChildCount - 1; i >= 0; i--)
             {
-                if (IsArithmeticOperator(t)) operators.Add(t.Symbol.TokenIndex);
-                continue;
+                var child = node.GetChild(i);
+                if (child is CobolParserCore.AddOpContext { Start: { Type: CobolLexer.MINUS } minus })
+                {
+                    if (SeparatorRule.HasRightOperand(node, i)) operators.Add(minus.TokenIndex);
+                }
+                else if (child is not ITerminalNode) pending.Push(child);
             }
-            for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(node.GetChild(i));
         }
         return (commentEntries, operators);
     }

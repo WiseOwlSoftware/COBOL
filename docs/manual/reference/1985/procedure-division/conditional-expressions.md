@@ -469,9 +469,3 @@ NOT BINDS FIRST: FALSE
 - [COBOL7610](../../../../reference/diagnostics/cobol7610/) (warning): The arithmetic expression of a sign condition references no variable.
 - [COBOL7672](../../../../reference/diagnostics/cobol7672/) (error): A relational operator (each of its words and relation characters) or a logical operator (AND, OR, NOT) of a condition…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-172 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

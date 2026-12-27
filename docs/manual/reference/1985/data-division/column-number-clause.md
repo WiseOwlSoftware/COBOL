@@ -184,9 +184,3 @@ the first detail prints on line 1 and each later one on the next line.
 - [COBOL2712](../../../../reference/diagnostics/cobol2712/) (error): A RIGHT or CENTER aligned COLUMN operand places the printable item's leftmost column before column 1.
 - [COBOL2745](../../../../reference/diagnostics/cobol2745/) (error): A report line's COLUMN clauses violate an arrangement rule.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-26 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->
