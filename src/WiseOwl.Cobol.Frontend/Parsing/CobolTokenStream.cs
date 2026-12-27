@@ -179,7 +179,11 @@ public static class CobolTokenStream
     internal static CobolParserCore.CompilationGroupContext ParseWithinLimits(CobolParserCore parser, ITokenStream tokens,
         IAntlrErrorListener<IToken>? listener, IAntlrErrorListener<IToken> witness)
     {
-        try { return ParsePass(parser, tokens, listener, witness); }
+        try
+        {
+            SourceLimits.RefuseUnclosed(tokens);
+            return ParsePass(parser, tokens, listener, witness);
+        }
         catch (SourceLimitException limit)
         {
             parser.Reset();

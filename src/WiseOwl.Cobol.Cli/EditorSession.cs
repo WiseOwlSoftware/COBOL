@@ -28,12 +28,9 @@ internal sealed class EditorSession(TextWriter output, TextWriter error, TimeSpa
         {
             StringBuilder printed = new(), complaint = new();
             using var process = new Process { StartInfo = Call(command, arguments) };
-            process.OutputDataReceived += (_, line) => Add(printed, line.Data);
-            process.ErrorDataReceived += (_, line) => Add(complaint, line.Data);
             process.Start();
             process.StandardInput.Close();
-            process.BeginOutputReadLine();
-            process.BeginErrorReadLine();
+            Thread[] readers = [Reader(process.StandardOutput, printed), Reader(process.StandardError, complaint)];
             if (!process.WaitForExit(limit))
             {
                 process.Kill(entireProcessTree: true);
@@ -41,7 +38,7 @@ internal sealed class EditorSession(TextWriter output, TextWriter error, TimeSpa
                 error.WriteLine($"cobol: {command} {arguments[0]} did not end within {limit.TotalMinutes:0.##} minutes and was stopped.");
                 return null;
             }
-            process.WaitForExitAsync().Wait(Rest);   // the command has ended: this waits for the end of its output
+            foreach (Thread reader in readers) reader.Join(Rest);
             if (process.ExitCode == 0) return Text(printed);
             error.WriteLine($"cobol: {command} {arguments[0]} ended with status {process.ExitCode}: {(Text(complaint) + Text(printed)).Trim()}");
         }
@@ -51,9 +48,19 @@ internal sealed class EditorSession(TextWriter output, TextWriter error, TimeSpa
         }
         return null;
 
-        static void Add(StringBuilder text, string? line)
+        // A thread of its own for each stream: what the command printed is there when it has ended, however busy the thread pool is.
+        // An answer that came late would read as an editor without extensions.
+        static Thread Reader(StreamReader stream, StringBuilder text)
         {
-            if (line is not null) lock (text) text.AppendLine(line);
+            var reader = new Thread(() =>
+            {
+                char[] part = new char[1024];
+                for (int read; (read = stream.Read(part)) > 0;)
+                    lock (text) text.Append(part, 0, read);
+            })
+            { IsBackground = true };
+            reader.Start();
+            return reader;
         }
 
         static string Text(StringBuilder text)

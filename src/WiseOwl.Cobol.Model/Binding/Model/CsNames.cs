@@ -241,9 +241,11 @@ public static class CsNames
     /// <c>baseName_n</c>, n ≥ 2. The result is claimed, so a later allocation in the scope never returns it.</summary>
     public static string Allocate(string baseName, CsNameScope scope)
     {
-        string name = baseName;
-        for (int n = 2; !scope.TryClaim(name); n++) name = $"{baseName}_{n}";
-        return name;
+        if (scope.TryClaim(baseName)) return baseName;
+        int n = scope.LeastSuffix(baseName);
+        while (!scope.TryClaim($"{baseName}_{n}")) n++;
+        scope.NoteSuffix(baseName, n);
+        return $"{baseName}_{n}";
     }
 }
 
@@ -351,6 +353,19 @@ public sealed class CsNameScope
     /// <summary>Claim names this scope already holds from elsewhere: a container's GLOBAL roots, bridged into this
     /// unit's class under their own member names.</summary>
     public void Reserve(IEnumerable<string> names) => _claimed.UnionWith(names);
+
+    /// <summary>A scope that reserves no name: of the methods paragraphs become, and of the classes programs become. Their stems (<c>P_</c>, <c>_PRG_</c>) keep them from every reserved name.</summary>
+    public static CsNameScope Unreserved() => new(FrozenSet<string>.Empty, []);
+
+    /// <summary>The suffix <see cref="CsNames.Allocate"/> gave each base name last. A name once claimed stays claimed, so the smallest free suffix is past it, and a program of many sections that
+    /// each hold a paragraph of one name asks each suffix once.</summary>
+    private readonly Dictionary<string, int> _suffixes = new(StringComparer.Ordinal);
+
+    /// <summary>The least suffix of <paramref name="baseName"/> that may be free.</summary>
+    internal int LeastSuffix(string baseName) => _suffixes.GetValueOrDefault(baseName, 1) + 1;
+
+    /// <summary><see cref="CsNames.Allocate"/> gave <paramref name="baseName"/> the suffix <paramref name="n"/>.</summary>
+    internal void NoteSuffix(string baseName, int n) => _suffixes[baseName] = n;
 
     /// <summary>Claim <paramref name="name"/> when it is free; false when the scope already holds it.</summary>
     internal bool TryClaim(string name) => !_reserved.Contains(name) && _claimed.Add(name);

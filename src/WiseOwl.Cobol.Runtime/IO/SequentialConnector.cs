@@ -1227,13 +1227,13 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         try { entry = format.EntryToWrite(image, NamedRecordEntry, NamedOperandEntry); }
         catch { Status = FileStatusCode.RecordIdentificationFailure; throw; }   // a condition of the program's text: see SelectedRecordIsNational
         if (entry is null) return RefusalStatus(RecordFormat.Failure.NoRecordSelected);
-        // The DEPENDING ON data item outside the entry is program text too, and so are the subscripts of one in a table of the entry. An entry is selected, so the status is not '45' (§2023:9.1.13.7 GR5: "because no
-        // record description entry was selected"): it is that of any other operand. It is set here and not left to the statement's guard, because the as-if
-        // WRITE of a SORT or MERGE follows the as-if OPEN, which has set a status.
-        int fromProgram;
-        try { fromProgram = entry.FromProgram(NamedOperandFromProgram); }
+        // The entry's DEPENDING ON data item, evaluated for a record that is not the entry's own, is program text too. An entry is selected, so the status is not '45'
+        // (§2023:9.1.13.7 GR5: "because no record description entry was selected"): it is that of any other operand. It is set here and not left to the statement's
+        // guard, because the as-if WRITE of a SORT or MERGE follows the as-if OPEN, which has set a status.
+        int occurrences;
+        try { occurrences = format.OccurrencesToWrite(entry, image, OwnRecordEntry); }
         catch { Status = FileStatusCode.OperandCondition; throw; }
-        var failure = format.ToExternal(entry, image, fromProgram, out string external);
+        var failure = format.ToExternal(entry, image, occurrences, out string external);
         if (failure is not RecordFormat.Failure.None) return RefusalStatus(failure);
         if (format.KeepsSizes)
         {
@@ -1288,13 +1288,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         try { failure = format.EntryRead(external, NamedOperandEntry, out plan); }
         catch { ReadUnsuccessful(FileStatusCode.RecordIdentificationFailure); throw; }   // a condition of the program's SELECT WHEN text: see SelectedRecordIsNational
         if (failure is not RecordFormat.Failure.None) throw new RecordFormatRefusal(RefusalStatus(failure));
-        int fromProgram = NamedOperandFromProgram;
-        if (plan.CountDisplacement is not null)
-        {
-            try { fromProgram = plan.FromProgram(fromProgram); }
-            catch { ReadUnsuccessful(FileStatusCode.OperandCondition); throw; }   // the subscripts of the DEPENDING ON data item: an operand, as in ExternalRecord
-        }
-        failure = format.ToInternal(plan, external, fromProgram, out string image);
+        failure = format.ToInternal(plan, external, out string image);
         return failure is RecordFormat.Failure.None ? image : throw new RecordFormatRefusal(RefusalStatus(failure));
     }
 

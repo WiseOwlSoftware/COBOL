@@ -316,18 +316,17 @@ public sealed class RecordFormatTests
     }
 
     [Fact]
-    public void ByStatementOperand_OutsideCountNamedByTheStatement_IsTheCountOfOccurrencesAWriteSends()
+    public void ByStatementOperand_ATableWhoseCountIsOutsideTheEntry_HasTheOccurrencesOfTheOperandsLength()
     {
-        // §2002:13.16.36.3 GR7, GR9: an OCCURS DEPENDING ON table whose data item is outside the entry has as many occurrences as that item's value. The plan of an operand
-        // entry holds no reader of it (the program that registered the plan may not own the item): the statement that names the entry gives the value.
+        // §2002:13.16.36.3 GR7, GR8 a: the operand is sent at the size its data item gives it at the start of the statement, so the plan asks for no count.
         RecordGuard Guard(int occurrence) => new(-1, 0, default, 1, 3, occurrence);
         var table = new RecordPlan(6, new RecordStep(RecordStepKind.Display, 0, 2) { Guard = Guard(1) },
             new RecordStep(RecordStepKind.Display, 2, 2) { Guard = Guard(2) }, new RecordStep(RecordStepKind.Display, 4, 2) { Guard = Guard(3) });
         var format = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["table"], [table]);
 
-        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AABBCC", out string two, operandEntry: "table", fromProgram: 2));
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AABB", out string two, operandEntry: "table"));
         Assert.Equal("AABB", two);
-        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AABBCC", out string three, operandEntry: "table", fromProgram: 3));
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AABBCC", out string three, operandEntry: "table"));
         Assert.Equal("AABBCC", three);
         Assert.Equal(RecordFormat.Failure.None, format.ToInternal("AABB", out string read, "table"));
         Assert.Equal("AABB", read);
@@ -595,47 +594,50 @@ public sealed class RecordFormatTests
         Assert.Equal(1 + 2 + 2 + 2, above.Length);   // 9 occurrences is above the maximum of 3
     }
 
-    [Fact]
-    public void OccursDependingOn_ACountOutsideTheRecord_IsReadByTheWriteAndDerivedFromTheLengthOnARead()
+    /// <summary>A plan of one DISPLAY digit and a table of 0 to 3 occurrences of two digits, whose number of occurrences the length of a record says.</summary>
+    private static RecordPlan CountedByLength(Func<string, int>? occurrences)
     {
-        // No count in the record: the plan has the table's occurrences only, guarded by a count the WRITE reads from OutsideCount.
-        var item = Zoned(2);
-        RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 2 * (k - 1), 2, item) { Guard = new RecordGuard(-1, 0, default, 0, 3, k) };
-        int count = 2;
-        var plan = new RecordPlan(6, Occurrence(1), Occurrence(2), Occurrence(3)) { OutsideCount = () => count };
-        var format = new RecordFormat(RecordFormatKinds.Character, [plan], -1);
-        string image = Image(11, item) + Image(22, item) + Image(33, item);
-        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
-        Assert.Equal(4, external.Length);
-
-        count = 0;   // a READ does not consult the item
-        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
-        Assert.Equal(image[..4], restored);
-        Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToInternal("1122334455", out _));   // more occurrences than the table's maximum
+        RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 1 + 2 * (k - 1), 2, Zoned(2)) { Guard = new RecordGuard(-1, 0, default, 0, 3, k) };
+        return new RecordPlan(7, new RecordStep(RecordStepKind.Zoned, 0, 1, Zoned(1)), Occurrence(1), Occurrence(2), Occurrence(3)) { Occurrences = occurrences };
     }
 
     [Fact]
-    public void OccursDependingOn_AnOccurrenceNamedAtRunTime_IsReadAtTheDisplacementTheProgramGives()
+    public void OccursDependingOn_ACountWithNoFixedPlace_IsTheLengthOfTheEntrysOwnRecord_AndNothingIsEvaluated()
     {
-        // §2002:13.16.36.2 SR2: data-name-1 may be written with subscripts. Two counts before the table, the program naming the second, then the first.
-        var count = Zoned(1);
-        var item = Zoned(2);
-        RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 2 + 2 * (k - 1), 2, item) { Guard = new RecordGuard(0, 1, count, 1, 3, k) };
-        int displacement = 1;
-        var plan = new RecordPlan(8, new RecordStep(RecordStepKind.Zoned, 0, 1, count), new RecordStep(RecordStepKind.Zoned, 1, 1, count),
-            Occurrence(1), Occurrence(2), Occurrence(3)) { CountDisplacement = () => displacement };
-        var format = new RecordFormat(RecordFormatKinds.Character, [plan], -1);
-        string image = Image(3, count) + Image(1, count) + Image(11, item) + Image(22, item) + Image(33, item);
-        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string one));
-        Assert.Equal(2 + 2, one.Length);
-        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(one, out string restored));
-        Assert.Equal(image[..4], restored);
+        // §2002:13.16.36.3 GR8: the part of the table used is the one "at the start of the operation", which gave the record its length.
+        var format = new RecordFormat(RecordFormatKinds.Character, [CountedByLength(_ => throw new InvalidOperationException("evaluated a second time"))], -1);
+        string image = Image(7, Zoned(1)) + Image(11, Zoned(2)) + Image(22, Zoned(2));
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external, ownEntry: 0));
+        Assert.Equal(1 + 2 * 2, external.Length);
 
-        displacement = 0;
-        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string three));
-        Assert.Equal(2 + 6, three.Length);
-        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(three, out restored));
+        // A READ restores what the record holds, whatever the program's items say.
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
         Assert.Equal(image, restored);
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image[..1], out external, ownEntry: 0));
+        Assert.Equal(1, external.Length);
+    }
+
+    [Fact]
+    public void OccursDependingOn_ACountWithNoFixedPlace_IsEvaluatedOnceOverTheImage_ForARecordThatIsNotTheEntrysOwn()
+    {
+        var asked = new List<string>();
+        var format = new RecordFormat(RecordFormatKinds.Character, [CountedByLength(image => { asked.Add(image); return 1; })], -1);
+        string image = Image(7, Zoned(1)) + Image(11, Zoned(2)) + Image(22, Zoned(2));
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
+        Assert.Equal(1 + 2, external.Length);
+        Assert.Equal([image], asked);
+    }
+
+    [Fact]
+    public void OccursDependingOn_ARecordLongerThanTheTablesMaximum_IsNoRecordOfTheEntry_UnlessTheTranslationKeepsSizes()
+    {
+        var formatted = new RecordFormat(RecordFormatKinds.Character, [CountedByLength(null)], -1);
+        Assert.Equal(RecordFormat.Failure.NotRepresentable, formatted.ToInternal("711223344", out _));
+
+        // §2023:13.18.13.4 GR4: with no FORMAT clause the bytes past the entry are the record's own, and stay.
+        var converted = new RecordFormat(RecordFormatKinds.None, [CountedByLength(null)], -1);
+        Assert.Equal(RecordFormat.Failure.None, converted.ToInternal("7112233XY", out string restored));
+        Assert.Equal("7112233XY", restored);
     }
 }
 
@@ -643,17 +645,17 @@ public sealed class RecordFormatTests
 file static class TranslatedRecord
 {
     public static RecordFormat.Failure ToExternal(this RecordFormat format, string image, out string external, int namedEntry = RecordFormat.BySelectWhen,
-        string? operandEntry = null, int fromProgram = 0)
+        string? operandEntry = null, int ownEntry = RecordFormat.NoSelection)
     {
         external = "";
         return format.EntryToWrite(image, namedEntry, operandEntry) is not { } entry ? RecordFormat.Failure.NoRecordSelected
-            : format.ToExternal(entry, image, entry.FromProgram(fromProgram), out external);
+            : format.ToExternal(entry, image, format.OccurrencesToWrite(entry, image, ownEntry), out external);
     }
 
     public static RecordFormat.Failure ToInternal(this RecordFormat format, string external, out string image, string? operandEntry = null)
     {
         image = "";
         return format.EntryRead(external, operandEntry, out var entry) is not RecordFormat.Failure.None and var refused ? refused
-            : format.ToInternal(entry, external, entry.CountDisplacement?.Invoke() ?? 0, out image);
+            : format.ToInternal(entry, external, out image);
     }
 }

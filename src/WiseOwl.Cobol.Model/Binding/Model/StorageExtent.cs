@@ -117,6 +117,30 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
     public bool Overlaps(StorageExtent other) =>
         ReferenceEquals(Area, other.Area) && Start < other.Start + other.Length && other.Start < Start + Length;
 
+    /// <summary>Whether two references certainly share no byte, by the data description alone. An item stands in its own storage, or in the area of its REDEFINES class, whose place the class's
+    /// canonical item has (<see cref="RecordLayout.ExactPhysicalAdvance"/>). Where neither of the two entries so found is the other or a group above it, they follow one another in their record or are of
+    /// two records. False says nothing: a RENAMES, or a redefinition of another tier or above the area, is left to the extents. An extent (<see cref="Of(Place)"/>) is found by a walk of the whole record, so a rule asked once for each statement asks this first.</summary>
+    public static bool AreApart(Place a, Place b)
+    {
+        return OwnerOf(a.Item) is { } x && OwnerOf(b.Item) is { } y && !LiesIn(x, y) && !LiesIn(y, x);
+
+        static bool LiesIn(DataItem item, DataItem group)
+        {
+            for (DataItem? x = item; x is not null; x = x.Parent) if (ReferenceEquals(x, group)) return true;
+            return false;
+        }
+
+        static bool IsOverlaid(DataItem item) => item.Class is not null || item.RedefinesTargetName is not null;
+
+        static DataItem? OwnerOf(DataItem item)
+        {
+            var area = item.Class is { Tier: RedefinesTier.StringCanonical } cls ? cls.Canonical : null;
+            if (area is null && (IsOverlaid(item) || item.Renames is not null)) return null;
+            for (DataItem? x = (area ?? item).Parent; x is not null; x = x.Parent) if (IsOverlaid(x)) return null;
+            return area ?? item;
+        }
+    }
+
     /// <summary>The static extent of <paramref name="place"/>, or null when it is not provable (see the type's
     /// summary). A reference modification narrows its inner extent by its literal bounds (§2023:8.4.3.3.4 GR5);
     /// the image decorators keep their inner item's extent.</summary>

@@ -62,22 +62,37 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
     /// <paramref name="fatal"/> builds the test that the condition is fatal, for a site whose name, and so its fatality, is chosen at run time (the GOBACK … RAISING pickup's propagated flag);
     /// <paramref name="terminatesWhen"/> builds the test of a rule that keeps a fatal condition from the default (<see cref="EcCheckingEmitter.VerbDisposes"/>);
     /// <paramref name="file"/> builds the key of the file connector the condition is associated with, for a site whose condition may be an EC-I-O one (the same pickup's), so a format 3
-    /// USE statement or a WHEN phrase that names the file qualifies (§2023:14.9.49.4 GR3c and d); no other site's condition has a file.</para></summary>
+    /// USE statement or a WHEN phrase that names the file qualifies (§2023:14.9.49.4 GR3c and d); no other site's condition has a file.</para>
+    /// <para>A unit with no selector has no procedure to run, so the answer is known here (<c>DispatchResult.NoHandler</c>): the site is the fatal default alone, with no selection and no
+    /// landing.</para></summary>
     /// <returns>The selection's statements; <paramref name="result"/> is the local holding its <c>DispatchResult</c>, for a site whose NOT phrase must ask whether a handler ran
-    /// (<c>DispatchResult.RanAHandler</c>; §2023:14.6.13.1.4 GR3).</returns>
-    public ImmutableArray<EmitStmt> Select(Func<EmitExpr> ecName, Func<EmitStmt>? terminate, out Local result, Func<EmitExpr>? fatal = null,
+    /// (<c>DispatchResult.RanAHandler</c>; §2023:14.6.13.1.4 GR3), or null where no handler can run.</returns>
+    public ImmutableArray<EmitStmt> Select(Func<EmitExpr> ecName, Func<EmitStmt>? terminate, out Local? result, Func<EmitExpr>? fatal = null,
         Func<EmitExpr>? file = null, Func<EmitExpr>? terminatesWhen = null)
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        body.AddRange(PendingStatusStores(b));
+        bool endsNonfatal = (UnitHasDispatchFunnel || EndsIdentification) && (terminate is null || fatal is not null);
+        if (Selector is null && !endsNonfatal)
+        {
+            result = null;
+            if (terminate is null) return body.ToImmutable();
+            var when = (fatal ?? terminatesWhen)?.Invoke();
+            EmitStmt[] unhandled = PropagationReturn(ecName) is { } leaves
+                ? [b.Commented(leaves, "no handler: automatic propagation (§2023:14.6.13.1.3 GR6; §2023:7.3.21.4 GR2)"), terminate()]
+                : [terminate()];
+            if (when is null) body.AddRange(unhandled);
+            else body.Add(b.If(when, b.Block([.. unhandled])));
+            return body.ToImmutable();
+        }
         var r = b.NewLocal(ctx.Names.Next(NameStems.RaiseResult), Int);
         result = r;
-        body.AddRange(PendingStatusStores(b));
         var selected = DispatchCall(ecName(), file?.Invoke() ?? b.Constant(Str, ""));
         // A nonfatal condition that was processed: the one rule of where control goes on, and the count the NOT phrase reads (§2023:14.9.49.4 GR13 a); §2023:14.6.13.1.4 3)). With no
         // procedure in the unit it still ends a statement with a rule of its own for a condition of an operand (EcStatementInfo.Identification).
-        if ((UnitHasDispatchFunnel || EndsIdentification) && (terminate is null || fatal is not null))
+        if (endsNonfatal)
             selected = dispatch.InArgumentEvaluation
                 ? b.Call(RuntimeRefs.ExceptionEngine.ArgumentOutcomeOf, RunUnitNodes.Exceptions(b), selected, fatal?.Invoke() ?? b.Constant(Bool, false))
                 : b.Call(RuntimeRefs.ExceptionEngine.NonfatalOutcomeOf, RunUnitNodes.Exceptions(b), selected, fatal?.Invoke() ?? b.Constant(Bool, false));
@@ -188,8 +203,8 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
 
     /// <summary>The selection half of <see cref="RaiseCondition"/>: <see cref="Select"/> for the compile-time-named level-3 condition <paramref name="ecName"/> the site has set to exist, the fatal
     /// default applied exactly when Table 13 says the condition is fatal. Alone for a site that sets several conditions in one execution and selects only the first (§2023:14.9.49.4 GR11, VALIDATE's stage five).</summary>
-    /// <returns>The selection's statements; <paramref name="result"/> is the local holding its <c>DispatchResult</c>.</returns>
-    public ImmutableArray<EmitStmt> SelectCondition(string ecName, out Local result, Func<EmitExpr>? detail = null)
+    /// <returns>The selection's statements; <paramref name="result"/> is the local holding its <c>DispatchResult</c>, or null where no handler can run.</returns>
+    public ImmutableArray<EmitStmt> SelectCondition(string ecName, out Local? result, Func<EmitExpr>? detail = null)
     {
         var info = CataloguedLevel3(ecName);
         var b = B;
@@ -248,20 +263,13 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
-        var test = b.Logical(LogicalOp.AndAlso, flag(), b.Chain(LogicalOp.OrElse, [.. enabled.Select(n => UseTierEmitter.Equal(b, ecn(), b.Constant(Str, n)))]));
+        var test = b.Logical(LogicalOp.AndAlso, flag(), b.Call(RuntimeRefs.ExceptionNameList.Contains, null, b.Constant(Str, ExceptionNameList.Of(enabled)), ecn()));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         // The §2023:15.32.3 RV2 pair rides the ambient statement context (EmitChecked entered it).
         body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionEngine.Set, RunUnitNodes.Exceptions(b), ecn(), b.Constant(Bool, true), b.Constant(Str, null), b.Constant(Str, null))), "§2023:14.6.13.1.1 — the last exception status"));
         // With an ON SIZE ERROR phrase the phrase handles it (§2023:14.6.13.1.3 #1): the state is set, the phrase runs below.
         if (!hasPhrase)
-            body.AddRange(Select(ecn, () => FatalTermination(ecn, () =>
-                {
-                    // The message decoration reads the statement name back from the status Set just recorded: the one channel, rather than a second baked literal.
-                    var statement = b.NewLocal("__szs", Str);
-                    return b.Concat(b.Constant(Str, "size error and not resumed (ISO §2023:14.7.5; §2023:14.6.13.1.3 GR5/GR7)"),
-                        b.Conditional(b.IsPattern(b.Call(RuntimeRefs.LastExceptionStatus.get_Statement, RunUnitNodes.LastException(b)), b.PropertyPattern(), statement),
-                            b.Concat(b.Constant(Str, " in "), b.Call(RuntimeRefs.String.TrimEnd_None, b.Load(b.LocalAt(statement)))), b.Constant(Str, "")));
-                }), out _));
+            body.AddRange(Select(ecn, () => b.Throw(b.Call(RuntimeRefs.ExceptionEngine.SizeErrorNotResumed, RunUnitNodes.Exceptions(b), ecn())), out _));
         return [b.If(test, b.Block(body.ToImmutable()))];
     }
 

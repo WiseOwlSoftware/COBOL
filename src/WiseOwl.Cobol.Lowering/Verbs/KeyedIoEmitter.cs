@@ -422,7 +422,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         body.Add(b.LocalDecl(st, b.Call(write, null, key, wimg, lenArg,
             FileOperands.EnumArg(b, write, 3, wr.Lock), FileOperands.EnumArg(b, write, 4, retryKind), retryAmount,
             seqIo.Registration.LinageArg(b, file), b.Omitted(write, 7), extents ?? b.Omitted(write, 8),
-            b.Omitted(write, 9), b.Omitted(write, 10), ReleasedRecordEmitter.ImplicitRecordArg(b, write, 11, file, wr.Record))));
+            b.Omitted(write, 9), b.Omitted(write, 10), ReleasedRecordEmitter.ImplicitRecordArg(b, write, 11, file, wr.Record), b.Omitted(write, 12))));
         body.AddRange(seqIo.Released.EndReleasedRecord(file, wr.Record, released, lenArg));
         // §2023:14.9.51.4 GR29a/GR30: sequential access (incl. EXTEND): the released RRN is MOVEd into the RELATIVE KEY
         // item during execution of the WRITE.

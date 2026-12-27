@@ -125,12 +125,14 @@ internal sealed class DividedBody
     {
         while (_division.Weight(selection) is var weight && weight > target)
         {
+            // what a switch of a run weighs beside its sections: a section weighs one node and its body
+            int around = PartWeight + weight - selection.Sections.Sum(Section);
             var sections = ImmutableArray.CreateBuilder<SwitchSection>();
             for (int first = 0; first < selection.Sections.Length;)
             {
                 int end = first + 1;
-                for (int run = PartWeight + _division.Weight(selection) - selection.Sections.Sum(s => _division.Weight(s.Body)) + _division.Weight(selection.Sections[first].Body); end < selection.Sections.Length; end++)
-                    if ((run += _division.Weight(selection.Sections[end].Body)) > _bound) break;
+                for (int run = around + Section(selection.Sections[first]); end < selection.Sections.Length; end++)
+                    if ((run += Section(selection.Sections[end])) > _bound) break;
                 ImmutableArray<SwitchSection> taken = selection.Sections[first..end];
                 ImmutableArray<EmitStmt> one = [new Switch(selection.Value, taken, null) { Origin = selection.Origin }];
                 if (MoveRuns(one) is var moved && Weight(moved) < Weight(one))
@@ -144,6 +146,8 @@ internal sealed class DividedBody
             selection = next;
         }
         return selection;
+
+        int Section(SwitchSection section) => 1 + _division.Weight(section.Body);
     }
 
     // ── moving ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

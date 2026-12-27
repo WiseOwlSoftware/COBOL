@@ -21,6 +21,20 @@ public struct CheckingFlags
     /// <summary>Is checking for <paramref name="condition"/> enabled?</summary>
     internal readonly bool this[CheckedCondition condition] => (_conditions >> (int)condition & UInt128.One) != UInt128.Zero;
 
+    /// <summary><paramref name="conditions"/> as the two operands of <see cref="ExceptionEngine.BeginChecking"/>. A compiled program holds them, which the append-only order of
+    /// <see cref="CheckedCondition"/> permits.</summary>
+    /// <param name="conditions">The conditions a statement's line enables.</param>
+    public static (ulong Low, ulong High) Encode(IEnumerable<CheckedCondition> conditions)
+    {
+        ArgumentNullException.ThrowIfNull(conditions);
+        var bits = UInt128.Zero;
+        foreach (var condition in conditions) bits |= UInt128.One << (int)condition;
+        return ((ulong)bits, (ulong)(bits >> 64));
+    }
+
+    /// <summary>Enable checking for the conditions of <paramref name="bits"/>.</summary>
+    internal void Enable(UInt128 bits) => _conditions |= bits;
+
     /// <summary>Enable or disable checking for <paramref name="condition"/>.</summary>
     internal void Set(CheckedCondition condition, bool enabled)
     {
