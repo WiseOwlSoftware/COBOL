@@ -38,9 +38,10 @@ Otherwise, when a character is in error, the value is the position of the first 
 - Spaces that follow digits are valid, so in `0 1E+2` the error is the `1`, at position 3.
 - A significand that is too long is in error at its 32nd digit with native arithmetic, at its 36th with
   standard-binary arithmetic, and at its 35th with standard-decimal arithmetic.
-- With standard-decimal or standard-binary arithmetic, an exponent with more than four significant digits is in error
-  at the fifth.
-- With those two modes, a number too large for the intermediate data item is in error at the first digit of the
+- An exponent with more than four digits is in error at the fifth. The rule states this for standard-decimal and
+  standard-binary arithmetic; with native arithmetic it follows from the format of NUMVAL-F
+  ([§2023:15.69.3 AR1](../../../../standard/2023/clause-15/#15-69-3-ar1)).
+- With standard-decimal or standard-binary arithmetic, a number too large for the intermediate data item is in error at the first digit of the
   exponent.
 
 Otherwise the value is the length of argument-1 plus 1, for example when the text is empty, all spaces or incomplete.
@@ -79,6 +80,9 @@ TEST-NUMVAL-F is new in COBOL 2002. With `--std 85` a reference to it is an erro
 - COBOL 2014 and 2002 also apply the rules for long significands to standard arithmetic, with a limit of 31 digits
   ([§2014:15.88.3 RV1](../../../../standard/2014/clause-15/#15-88-3-rv1),
   [§2002:15.77.3 RV1](../../../../standard/2002/clause-15/#15-77-3-rv1)).
+- With `--std 2014`, the rules for a long exponent and for a number too large also apply under ARITHMETIC IS STANDARD
+  ([§2014:15.88.3 RV1](../../../../standard/2014/clause-15/#15-88-3-rv1)). COBOL 2002 has no rule for a number too
+  large.
 <!-- /hand:editions -->
 
 ## Examples

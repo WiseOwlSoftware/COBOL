@@ -48,7 +48,7 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 In the native collating sequence the position of a character is its character code plus one (entry
-**DOC-A.1-126**). `A` is at position 66 and the space at position 33. The PROGRAM COLLATING SEQUENCE clause can change
+**DOC-A.1-34**). `A` is at position 66 and the space at position 33. The PROGRAM COLLATING SEQUENCE clause can change
 the sequence, so a character can have a different position in two programs.
 <!-- /hand:specifics -->
 
