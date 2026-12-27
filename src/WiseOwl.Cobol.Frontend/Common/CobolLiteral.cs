@@ -224,6 +224,7 @@ public static class CobolLiteral
     /// decoders return "" for a malformed shape and every caller takes that as the value, so this rule screens it first.
     /// </para>
     /// </remarks>
+    /// <param name="raw">The literal as the source writes it, with its prefix and quotation symbols.</param>
     /// <param name="dialectLevel">The compile edition, whose own rule the message cites.</param>
     public static string? HexGroupViolation(string raw, int dialectLevel)
     {
@@ -284,6 +285,7 @@ public static class CobolLiteral
     /// grouping rule: a non-hexadecimal sequence has no digit count to group, so <see cref="HexGroupViolation"/>
     /// declines such a literal, and every decoder answers "" for it (<see cref="IsInRepertoire"/>).</para>
     /// </remarks>
+    /// <param name="raw">The literal as the source writes it, with its prefix and quotation symbols.</param>
     /// <param name="dialectLevel">The compile edition, whose own rule the message cites. The four formats
     /// begin in COBOL-2002, so a COBOL-85 compilation meets them only beside their introduction gate, and the 2023 rule is cited.</param>
     public static string? RepertoireViolation(string raw, int dialectLevel)

@@ -226,6 +226,7 @@ internal sealed class LineSelection(EditionInfo edition, FlagState.Scan flagScan
     /// is category-aware and length-sensitive (GR7).</summary>
     /// <param name="subject">The selection subject. One a compilation-variable-name in left-out text decides takes the category of
     /// the first object that has one, since every object is of the subject's category (§2023:7.3.13.3 SR11).</param>
+    /// <param name="whenText">The operand text of the WHEN directive: one object, or two joined by THROUGH or THRU.</param>
     /// <param name="compiled">The directive is in a compiled branch; the operand of one that is not is asked the rules of its written
     /// form alone.</param>
     private bool MatchWhen(ref CtValue? subject, string whenText, bool compiled)
