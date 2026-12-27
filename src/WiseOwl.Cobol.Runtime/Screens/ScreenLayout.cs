@@ -94,6 +94,9 @@ public enum ScreenPositionKind
 public readonly record struct ScreenOperand
 {
     /// <summary>A written clause; <paramref name="operand"/> is the operand index, or -1 for the constant.</summary>
+    /// <param name="kind">How the value gives a position: as an absolute one, or relative to the one before.</param>
+    /// <param name="constant">The value when the clause has a literal, else 0.</param>
+    /// <param name="operand">The index of the identifier operand, or -1 for a literal.</param>
     [GeneratedCodeCallable]
     public ScreenOperand(ScreenPositionKind kind, long constant, int operand)
     {
@@ -128,6 +131,19 @@ public sealed class ScreenFieldSpec
     /// through the hierarchy by the compiler; <paramref name="occurs"/> is the integer of the OCCURS clause this entry itself writes,
     /// or 0 when it writes none. An entry that writes the clause is one dimension of a table, <c>OCCURS 1 TIMES</c> too, and each
     /// of its occurrences has a number from 1.</summary>
+    /// <param name="parent">The index of the group the entry belongs to, or -1 for the record itself.</param>
+    /// <param name="isGroup">Whether the entry is a group.</param>
+    /// <param name="size">The number of character positions of the field; 0 for a group and for an entry without
+    /// data.</param>
+    /// <param name="category">The category of the entry's data.</param>
+    /// <param name="attributes">The attributes this entry itself specifies.</param>
+    /// <param name="behavior">What the entry does in DISPLAY and in ACCEPT, clauses of its groups included.</param>
+    /// <param name="line">The LINE clause of the entry.</param>
+    /// <param name="column">The COLUMN clause of the entry.</param>
+    /// <param name="foreground">The FOREGROUND-COLOR clause of the entry.</param>
+    /// <param name="background">The BACKGROUND-COLOR clause of the entry.</param>
+    /// <param name="occurs">The number of occurrences the entry's own OCCURS clause gives, or 0 without the clause.</param>
+    /// <param name="fullDigits">The value of <see cref="FullDigits"/>.</param>
     [GeneratedCodeCallable]
     public ScreenFieldSpec(int parent, bool isGroup, int size, ScreenFieldCategory category, ScreenAttributes attributes,
         ScreenBehavior behavior, ScreenOperand line, ScreenOperand column, ScreenOperand foreground, ScreenOperand background,
@@ -222,6 +238,13 @@ public enum ScreenConditions
 public sealed class ScreenOutcome
 {
     /// <summary>The outcome. <paramref name="first"/> is the condition detected first.</summary>
+    /// <param name="crtStatus">The four characters of the CRT status.</param>
+    /// <param name="conditions">All conditions that arose.</param>
+    /// <param name="first">The condition that arose first.</param>
+    /// <param name="cursorLine">The line of the cursor at the end of an ACCEPT, from 1; 0 when no cursor position is
+    /// stored.</param>
+    /// <param name="cursorColumn">The column of the cursor at the end of an ACCEPT, from 1; 0 when no cursor position is
+    /// stored.</param>
     public ScreenOutcome(string crtStatus, ScreenConditions conditions, ScreenConditions first, int cursorLine, int cursorColumn)
     {
         CrtStatus = crtStatus;

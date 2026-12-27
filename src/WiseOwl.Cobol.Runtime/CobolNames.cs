@@ -65,6 +65,7 @@ public static partial class CobolNames
     }
 
     /// <summary>The fold of one character: its Annex C.2 lowercase, or itself when C.2 lists no mapping for it.</summary>
+    /// <param name="codePoint">The character as its Unicode code point.</param>
     public static int Fold(int codePoint) =>
         codePoint < 0x80 ? (codePoint is >= 'A' and <= 'Z' ? codePoint | 0x20 : codePoint)
         : Tables.Fold2023.TryGetValue(codePoint, out int lower) ? lower : codePoint;
@@ -73,6 +74,8 @@ public static partial class CobolNames
     /// edition's own list where it has one (<see cref="Tables.Own"/>: COBOL 2002's Annex D, §2002:8.1.2.1 GR4c), else the
     /// 2023 table with Annex E's changes reversed below 2023 (a mapping E.3.3 item 6 added is absent, one E.2 item 14 deleted
     /// is present).</summary>
+    /// <param name="codePoint">The character as its Unicode code point.</param>
+    /// <param name="dialectLevel">The edition of the standard, as its year.</param>
     public static int Fold(int codePoint, int dialectLevel)
     {
         if (!HasEditionSpelling(dialectLevel) || codePoint < 0x80) return Fold(codePoint);
@@ -83,6 +86,7 @@ public static partial class CobolNames
 
     /// <summary>The folded form of a whole word: the key two equal words share. All-basic-letter words take the
     /// ASCII path and allocate only when a letter is uppercase.</summary>
+    /// <param name="word">The word, as written or already folded.</param>
     public static string Fold(string word)
     {
         int i = 0;
@@ -104,6 +108,7 @@ public static partial class CobolNames
     /// (§2023:8.1.3.1 Table 1: the basic letters A to Z are the "Latin capital letters (uppercase letters)"); an extended
     /// letter stays in its fold, as Annex C maps only from upper case to lower.
     /// All-basic words that are already upper case are returned as they are.</summary>
+    /// <param name="word">The word, as written or already folded.</param>
     public static string UpperFold(string word)
     {
         int i = 0;
@@ -146,10 +151,14 @@ public static partial class CobolNames
 
     /// <summary>Two COBOL words are the same word when their folds are equal. Two nulls are the same; a null and a
     /// word are not.</summary>
+    /// <param name="a">One word, or null.</param>
+    /// <param name="b">The other word, or null.</param>
     public static bool Same(string? a, string? b) =>
         ReferenceEquals(a, b) || (a is not null && b is not null && Same(a.AsSpan(), b.AsSpan()));
 
     /// <summary><see cref="Same(string?, string?)"/> over spans of source text, allocation-free.</summary>
+    /// <param name="a">One word.</param>
+    /// <param name="b">The other word.</param>
     public static bool Same(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
     {
         if (a.Length != b.Length) return false;
@@ -163,14 +172,20 @@ public static partial class CobolNames
     public static StringComparer Comparer { get; } = new FoldComparer();
 
     /// <summary>True when the fold of <paramref name="word"/> begins with the fold of <paramref name="prefix"/>.</summary>
+    /// <param name="word">The word, as written or already folded.</param>
+    /// <param name="prefix">The beginning to look for.</param>
     public static bool StartsWith(ReadOnlySpan<char> word, ReadOnlySpan<char> prefix) =>
         word.Length >= prefix.Length && Same(word[..prefix.Length], prefix);
 
     /// <summary>True when the fold of <paramref name="word"/> ends with the fold of <paramref name="suffix"/>.</summary>
+    /// <param name="word">The word, as written or already folded.</param>
+    /// <param name="suffix">The end to look for.</param>
     public static bool EndsWith(ReadOnlySpan<char> word, ReadOnlySpan<char> suffix) =>
         word.Length >= suffix.Length && Same(word[^suffix.Length..], suffix);
 
     /// <summary>True when the fold of <paramref name="text"/> contains the fold of <paramref name="part"/>.</summary>
+    /// <param name="text">The characters to search.</param>
+    /// <param name="part">The characters to look for.</param>
     public static bool Contains(ReadOnlySpan<char> text, ReadOnlySpan<char> part)
     {
         for (int start = 0; start + part.Length <= text.Length; start++)
@@ -182,6 +197,7 @@ public static partial class CobolNames
     /// implements, so a name must be written in <see cref="EditionSpelling"/> to be compared as that edition would: every
     /// edition below 2023 (Annex E.2 item 14 deleted the final-sigma mapping at 2023, and the dotless-i one the fold never applies). The single question
     /// the lexer's spelling, the bind-time literal formation and the emitted run-time name formation all ask.</summary>
+    /// <param name="dialectLevel">The edition of the standard, as its year.</param>
     [EditionDerived]
     public static bool HasEditionSpelling(int dialectLevel) => !DialectBehaviors.IsActive(DialectBehavior.CaseMappingOf2023, dialectLevel);
 
@@ -193,6 +209,8 @@ public static partial class CobolNames
     /// no word may be written with, so the two spellings stay two names. The lexer applies it to every word it emits, so the
     /// word is that edition's word from then on (the character screen reads the written text, not this spelling,
     /// <c>WordCharacterScreen</c>). At 2023 and for a word of basic characters it returns <paramref name="word"/> itself.</summary>
+    /// <param name="word">The word, as written or already folded.</param>
+    /// <param name="dialectLevel">The edition of the standard, as its year.</param>
     public static string EditionSpelling(string word, int dialectLevel)
     {
         if (!HasEditionSpelling(dialectLevel)) return word;
@@ -228,6 +246,7 @@ public static partial class CobolNames
     /// surrogate of plane 15), so it is an <see cref="EditionSpelling"/> of a source word and not the text the user wrote:
     /// the character screen must read the written text of such a word (<c>CobolWordRule.WrittenText</c>). The same test
     /// finds a word a user wrote with a private-use character, which the screen refuses either way.</summary>
+    /// <param name="word">The word, as written or already folded.</param>
     public static bool HasReservedSpelling(string word)
     {
         foreach (char c in word)

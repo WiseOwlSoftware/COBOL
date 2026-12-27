@@ -16,7 +16,7 @@ internal static class ArgumentSending
     /// its <see cref="CobolArg.Sending"/> read back from that cell, so the expression is never evaluated a second time. A
     /// fixed-point value sends the characters a MOVE of an intrinsic function's value sends (<see cref="NumericText.FormatFunctionText"/>
     /// without its sign, §2023:14.9.25.4 GR6a) and its algebraic value; a binary64 one its display form
-    /// (<see cref="CobolFloat.Display"/>) and its value; a character value its characters, and - when the value is of usage
+    /// (<see cref="CobolFloat.Display(double)"/>) and its value; a character value its characters, and - when the value is of usage
     /// national or bit - its representation too, by <paramref name="storageImage"/> (<see cref="MoveSending.StorageImage"/>).</summary>
     internal static CobolArg WithValueSending(CobolArg arg, Func<string, string>? storageImage = null) => arg with
     {

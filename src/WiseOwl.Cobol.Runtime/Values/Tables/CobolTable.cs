@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.Values.Tables;
 
 /// <summary>
 /// Table-element access (ISO §2023:8.4.2.3 subscripting). Every emitted subscripted reference routes through
-/// <see cref="At{T}"/>: the one occurrence-number→element mapping.
+/// <see cref="At{T}(T[], Occurrence)"/>: the one occurrence-number→element mapping.
 /// </summary>
 [GeneratedCodeCallable]
 public static class CobolTable
@@ -18,6 +18,9 @@ public static class CobolTable
     /// (<paramref name="image"/> = its <c>CurrentImage()</c>), in occurrence order, and the count is the table's
     /// current one (§2023:13.18.38.4 GR8, only the part the DEPENDING item names is used). A count outside the table is
     /// clamped; the caller has already applied the EC-BOUND-ODO clamp (<see cref="OdoExtent"/>).</summary>
+    /// <param name="table">The occurrences, the first one first.</param>
+    /// <param name="count">The number of occurrences in use.</param>
+    /// <param name="image">Gives the characters of an occurrence.</param>
     [GeneratedCodeCallable]
     public static string ConcatImages<T>(T[] table, int count, Func<T, string> image)
     {
@@ -40,6 +43,8 @@ public static class CobolTable
     /// group element is read and stored whole like any other. An occurrence that saturated sits at <c>long</c>'s
     /// extreme, which no table contains, so it falls into the out-of-range outcome with no test of its own.</para>
     /// </summary>
+    /// <param name="table">The occurrences, the first one first.</param>
+    /// <param name="occurrence">The occurrence number, from 1.</param>
     [GeneratedCodeCallable]
     public static ref T At<T>(T[] table, Occurrence occurrence)
     {
@@ -93,6 +98,7 @@ public static class CobolTable
     }
 
     /// <summary>A fixed table of <paramref name="count"/> empty occurrences (<see cref="Empty{T}()"/>).</summary>
+    /// <param name="count">The number of occurrences.</param>
     [GeneratedCodeCallable]
     public static T[] EmptyOccurrences<T>(int count)
     {
@@ -133,6 +139,11 @@ public static class CobolTable
     /// With checking off the condition is not raised and the element reference proceeds exactly as
     /// <see cref="At{T}(T[], Occurrence)"/>; the subscript's own range is still 1..integer-2 (§2023:8.4.2.3.4 GR2): "the highest
     /// permissible occurrence number … of an occurs-depending table is the maximum number of occurrences").</summary>
+    /// <param name="table">The occurrences, the first one first.</param>
+    /// <param name="occurrence">The occurrence number, from 1.</param>
+    /// <param name="depending">The value of the DEPENDING ON item.</param>
+    /// <param name="min">Integer-1 of the OCCURS DEPENDING clause.</param>
+    /// <param name="max">Integer-2 of the OCCURS DEPENDING clause, the maximum number of occurrences.</param>
     [GeneratedCodeCallable]
     public static ref T At<T>(T[] table, Occurrence occurrence, Occurrence depending, int min, int max)
     {
@@ -146,6 +157,9 @@ public static class CobolTable
     /// <paramref name="highest"/>, the table's highest permissible occurrence number. Returns the displacement of the
     /// occurrence from the first, in the units of <paramref name="stride"/>, the size of one; with checking off an occurrence out of
     /// range is no storage (<see cref="NoStorage"/>), as it is for <see cref="At{T}(T[], Occurrence)"/>.</summary>
+    /// <param name="occurrence">The occurrence number, from 1.</param>
+    /// <param name="highest">The highest permissible occurrence number.</param>
+    /// <param name="stride">The size of one occurrence, in the units the result is wanted in.</param>
     [GeneratedCodeCallable]
     public static long Displacement(Occurrence occurrence, long highest, long stride)
     {
@@ -156,11 +170,14 @@ public static class CobolTable
 
     /// <summary><paramref name="value"/>, once <paramref name="test"/>, the test of an operand's bounds, has been made: the length of an item whose description fixes it, which reads
     /// no content of the item but identifies it (§2023:14.6.4).</summary>
+    /// <param name="value">The length of the item.</param>
+    /// <param name="test">The result of the bound test, not used.</param>
     [GeneratedCodeCallable]
     public static long AfterTest(long value, long test) => value;
 
     /// <summary>The range test of a subscript of a table with no upper bound: a dynamic-capacity table, whose receiving reference grows it to
     /// any positive occurrence (§2023:8.5.1.9.3) and whose sending reference is compared with the current capacity where the element is read.</summary>
+    /// <param name="occurrence">The occurrence number, from 1.</param>
     [GeneratedCodeCallable]
     public static void RequirePositiveSubscript(Occurrence occurrence)
     {
@@ -177,28 +194,41 @@ public static class CobolTable
     /// of range (<see cref="NoStorage"/>), the one mark by which every window helper knows that there is nothing to read or store. The
     /// complement of the marked value is the remainder <see cref="NoStorage"/> describes, which finds the description of a
     /// dynamic-capacity table inside the occurrence (<see cref="StorageCell.DynTableAt"/>).</summary>
+    /// <param name="position">The 0-based position, or a negative number for no storage.</param>
     [GeneratedCodeCallable]
     public static int WindowPosition(long position) =>
         (int)position == position ? (int)position : ~(int)(position & (-NoStorage - 1));
 
     /// <summary>The image of a group occurrence whose items are not all held as characters: <paramref name="image"/>, or no character when
     /// the reference selects no occurrence. The image is composed first, so the subscripts' own tests have run.</summary>
+    /// <param name="image">The characters of the occurrence.</param>
+    /// <param name="selected">Whether the reference selects an occurrence.</param>
     [GeneratedCodeCallable]
     public static string ImageOf(string image, bool selected) => selected ? image : "";
 
     /// <summary><see cref="ImageOf(string, bool)"/> of a variable-length group's carrier: with no occurrence selected its fixed run has no
     /// character, and its components are the empty record's, empty already.</summary>
+    /// <param name="carrier">The content of the occurrence.</param>
+    /// <param name="selected">Whether the reference selects an occurrence.</param>
     [GeneratedCodeCallable]
     public static CobolVarGroup ImageOf(CobolVarGroup carrier, bool selected) => selected ? carrier : carrier with { Fixed = "" };
 
     /// <summary>Whether <paramref name="occurrence"/> selects an occurrence of a table of <paramref name="highest"/>, with no condition set: the
     /// question <see cref="ImageOf(string, bool)"/> is asked with, after the reference made the test that sets one.</summary>
+    /// <param name="occurrence">The occurrence number, from 1.</param>
+    /// <param name="highest">The highest permissible occurrence number.</param>
     [GeneratedCodeCallable]
     public static bool Selects(Occurrence occurrence, long highest) => Permissible(occurrence.Value, highest);
 
     /// <summary>The <see cref="Displacement(Occurrence, long, long)"/> of an element of an occurs-depending table: the same bound test of
     /// data-name-1 (§2023:13.18.38.4 GR7) the <see cref="At{T}(T[], Occurrence, Occurrence, int, int)"/> of an
     /// element path makes, before the subscript's own range (§2023:8.4.2.3.4 GR2 against integer-2).</summary>
+    /// <param name="occurrence">The occurrence number, from 1.</param>
+    /// <param name="highest">The highest permissible occurrence number.</param>
+    /// <param name="stride">The size of one occurrence, in the units the result is wanted in.</param>
+    /// <param name="depending">The value of the DEPENDING ON item.</param>
+    /// <param name="min">Integer-1 of the OCCURS DEPENDING clause.</param>
+    /// <param name="max">Integer-2 of the OCCURS DEPENDING clause, the maximum number of occurrences.</param>
     [GeneratedCodeCallable]
     public static long Displacement(Occurrence occurrence, long highest, long stride, Occurrence depending, int min, int max)
     {
@@ -225,8 +255,12 @@ public static class CobolTable
     /// GR8): the fixed prefix plus data-name-1's value clamped to [0, max] occurrences, times the per-occurrence
     /// width. A count outside integer-1..integer-2 makes the excess content undefined (GR7) and sets EC-BOUND-ODO
     /// where checking is enabled; with checking off the benign clamp stands.</summary>
+    /// <param name="count">The value of the DEPENDING ON item.</param>
     /// <param name="min">integer-1 of the OCCURS DEPENDING clause: the lower bound §2023:13.18.38.4 GR7 requires the
     /// control value to fall within.</param>
+    /// <param name="max">Integer-2 of the OCCURS DEPENDING clause, the maximum number of occurrences.</param>
+    /// <param name="fixedUnits">The size of the group's part before the table, in positions.</param>
+    /// <param name="elemUnits">The size of one occurrence, in positions.</param>
     [GeneratedCodeCallable]
     public static int OdoExtent(Occurrence count, int min, int max, int fixedUnits, int elemUnits) =>
         fixedUnits + (int)CurrentCount(count, min, max) * elemUnits;
@@ -241,6 +275,12 @@ public static class CobolTable
     /// <c>fixed</c> for none, which is the extent the same table fixed at <c>c</c> occurrences has
     /// (<c>BitLayout.TableBits</c>), and what FUNCTION LENGTH of a bit group counts in boolean positions (§2023:15.50.4
     /// rule 1). With no trailing filler it is <see cref="OdoExtent"/>.</summary>
+    /// <param name="count">The value of the DEPENDING ON item.</param>
+    /// <param name="min">Integer-1 of the OCCURS DEPENDING clause.</param>
+    /// <param name="max">Integer-2 of the OCCURS DEPENDING clause, the maximum number of occurrences.</param>
+    /// <param name="fixedUnits">The size of the group's part before the table, in positions.</param>
+    /// <param name="strideUnits">The number of positions from the start of one occurrence to the start of the next.</param>
+    /// <param name="trailingUnits">The number of filler positions after the content of an occurrence.</param>
     [GeneratedCodeCallable]
     public static int OdoExtentTrimmed(Occurrence count, int min, int max, int fixedUnits, int strideUnits, int trailingUnits) =>
         TrimmedExtent(CurrentCount(count, min, max), fixedUnits, strideUnits, trailingUnits);
@@ -275,6 +315,14 @@ public static class CobolTable
     /// the middle of a byte, and then its stride-counted end lies in a later byte than its real end does,
     /// <c>05 BA PIC 1(2). 05 SUB GROUP-USAGE BIT OCCURS 1 TO 3 DEPENDING ON N. 10 SA PIC 1. 10 TA PIC 1(5) ALIGNED.</c>
     /// at N = 2 ends at bit 29 (4 characters), its stride count at bit 34 (5).</para></summary>
+    /// <param name="count">The value of the DEPENDING ON item.</param>
+    /// <param name="min">Integer-1 of the OCCURS DEPENDING clause.</param>
+    /// <param name="max">Integer-2 of the OCCURS DEPENDING clause, the maximum number of occurrences.</param>
+    /// <param name="fixedUnits">The size of the group's part before the table, in positions.</param>
+    /// <param name="strideUnits">The number of positions from the start of one occurrence to the start of the next.</param>
+    /// <param name="trailingUnits">The number of filler positions after the content of an occurrence.</param>
+    /// <param name="positionsPerChar">The number of positions in one character: 1, or 8 when the group is counted in
+    /// bits.</param>
     [GeneratedCodeCallable]
     public static int OdoExtentChars(Occurrence count, int min, int max, int fixedUnits, int strideUnits, int trailingUnits,
                                      int positionsPerChar)
@@ -292,6 +340,9 @@ public static class CobolTable
     /// integer-1 = 0, a dynamic-capacity table at capacity zero) has the empty image; it is not an error, because this is the
     /// content of a data item and not an argument list.
     /// </summary>
+    /// <param name="counts">One function for each level of the table, the outermost first. It gets the occurrence numbers
+    /// chosen so far and gives the number of occurrences of its level.</param>
+    /// <param name="element">Gives the characters of the element with the given occurrence numbers, from 1.</param>
     [GeneratedCodeCallable]
     public static string AllImage(Func<long[], long>[] counts, Func<long[], string> element)
     {
@@ -319,6 +370,8 @@ public static class CobolTable
     /// its own array and no two occurrences share storage. It is what lets the compiler emit a table's initial
     /// state in text proportional to its description rather than to its element count (an array
     /// literal of one hundred million element initializers would be the text of a `10000 x 10000` table).</summary>
+    /// <param name="count">The number of occurrences.</param>
+    /// <param name="element">Gives the initial content of the occurrence with the given number, from 1.</param>
     [GeneratedCodeCallable]
     public static T[] Fill<T>(int count, Func<int, T> element)
     {
@@ -331,6 +384,11 @@ public static class CobolTable
     /// Format-2 (table) VALUE phrase AND is the run position that takes literal number <paramref name="residue"/>
     /// of <paramref name="modulus"/> (ISO §2023:13.18.63.4 GR13: the literals "are reused, in the order specified"), the
     /// run-time occurrence test of INITIALIZE … TO VALUE (§2023:14.9.20.4 GR6a.3).</summary>
+    /// <param name="rank">The number of the occurrence among all occurrences of the table, from 1.</param>
+    /// <param name="lo">The first occurrence the VALUE phrase covers.</param>
+    /// <param name="hi">The last occurrence the VALUE phrase covers.</param>
+    /// <param name="modulus">The number of literals in the phrase.</param>
+    /// <param name="residue">The 0-based number of the literal.</param>
     [GeneratedCodeCallable]
     public static bool InSpan(long rank, long lo, long hi, int modulus, int residue) =>
         rank >= lo && rank <= hi && (modulus == 1 || (rank - lo) % modulus == residue);
@@ -349,7 +407,7 @@ public static class CobolTable
     /// match the emitted statement guard's <c>catch (CobolFatalException)</c>, so a program with a USE
     /// declarative for the condition would die with an unhandled .NET exception instead of running its declarative.</para>
     /// <para>So the wrapper is undone here, at the one place a COBOL comparer is handed to the framework, and the
-    /// original is re-thrown with its stack intact (<see cref="ExceptionDispatchInfo"/>, never a bare
+    /// original is re-thrown with its stack intact (<see cref="System.Runtime.ExceptionServices.ExceptionDispatchInfo"/>, never a bare
     /// <c>throw f</c>, which would reset it). Any future comparer raise, a float key's EC-DATA-NOT-FINITE, a
     /// locale collation condition, is covered by construction rather than by remembering to add an arm.</para>
     /// </remarks>

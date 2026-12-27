@@ -103,7 +103,7 @@ internal static class NumericArgumentAdapter
     /// data item of the formal's own description that does not alias the argument, filled as if by "a COMPUTE
     /// statement without the ROUNDED phrase" with the argument as the sending operand. Realized as a detached
     /// cell: the argument's value is rescaled to the formal's scale (truncation, the un-ROUNDED COMPUTE) and
-    /// conformed to the formal's digit capacity via <see cref="FixedPointStore.Store"/>; the callee's stores reach only
+    /// conformed to the formal's digit capacity via <see cref="FixedPointStore.Store(Int128, int, in NumProfile, CobolRounding)"/>; the callee's stores reach only
     /// the cell, never the caller's storage (contrast <see cref="Num"/>, the §2023:14.2.3 GR8 aliasing view).</summary>
     /// <remarks>The residual landing, not the only one. When the activating element could
     /// know the formal's description it has already performed this COMPUTE, <see cref="NumericLanding.LandForFormal"/>, which

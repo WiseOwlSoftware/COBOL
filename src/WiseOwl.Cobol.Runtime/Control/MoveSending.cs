@@ -54,6 +54,7 @@ public readonly record struct MoveSending([property: GeneratedCodeCallable] stri
 {
     /// <summary>The value aligned at <paramref name="scale"/>: §2023:14.6.8.2's alignment, which truncates (a MOVE has no
     /// ROUNDED phrase).</summary>
+    /// <param name="scale">The number of fraction digits wanted; the digits after them are cut.</param>
     [GeneratedCodeCallable]
     public Int128 AtScale(int scale) => DeEdit is { } deEdit ? deEdit(Characters).ToUnscaled(scale, CobolRounding.Truncation)
         : Real is { } r ? CobolFloat.ToScaledUnchecked(r, Kind, scale, CobolRounding.Truncation)

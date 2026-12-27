@@ -6,6 +6,10 @@ using System.Text;
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>One character position of the screen. A color of -1 is the terminal's own default.</summary>
+/// <param name="Character">The character shown.</param>
+/// <param name="Attributes">The attributes it is shown with.</param>
+/// <param name="Foreground">The number of the foreground color, 0 to 7, or -1 for the terminal's own.</param>
+/// <param name="Background">The number of the background color, 0 to 7, or -1 for the terminal's own.</param>
 public readonly record struct ScreenCell(char Character, ScreenAttributes Attributes, int Foreground, int Background);
 
 /// <summary>
@@ -38,6 +42,7 @@ public sealed class VirtualScreen
     private int[] _changedTo;
 
     /// <summary>A cleared screen with every cell changed. A size below one line or one column is taken as one.</summary>
+    /// <param name="size">The number of lines and columns.</param>
     public VirtualScreen(TerminalSize size)
     {
         Size = AtLeastOne(size);
@@ -92,6 +97,8 @@ public sealed class VirtualScreen
     private ScreenCell Blank => new(' ', ScreenAttributes.None, DefaultForeground, DefaultBackground);
 
     /// <summary>The cell at a line and column of the screen.</summary>
+    /// <param name="line">The line, from 1.</param>
+    /// <param name="column">The column, from 1.</param>
     public ScreenCell this[int line, int column]
     {
         get
@@ -106,6 +113,8 @@ public sealed class VirtualScreen
 
     /// <summary>Whether a run begins at a position: column 1 of a line, the first position of what one <see cref="Put"/> or one
     /// clearing wrote, and the position after the last one a <see cref="Put"/> wrote.</summary>
+    /// <param name="line">The line, from 1.</param>
+    /// <param name="column">The column, from 1.</param>
     public bool BeginsRun(int line, int column)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(line, 1);
@@ -118,6 +127,12 @@ public sealed class VirtualScreen
     /// <summary>Put characters from a position to the right, one character for each column, cut at the end of the line. A color of
     /// -1, the color of an item that specifies none or one out of range, is the screen's default color. The characters
     /// are one run (<see cref="BeginsRun"/>).</summary>
+    /// <param name="line">The line, from 1.</param>
+    /// <param name="column">The column, from 1.</param>
+    /// <param name="text">The characters to write.</param>
+    /// <param name="attributes">The attributes to show them with.</param>
+    /// <param name="foreground">The number of the foreground color, 0 to 7, or -1 for the default.</param>
+    /// <param name="background">The number of the background color, 0 to 7, or -1 for the default.</param>
     public void Put(int line, int column, ReadOnlySpan<char> text, ScreenAttributes attributes, int foreground, int background)
     {
         if (line < 1 || line > Size.Lines) return;
@@ -138,6 +153,8 @@ public sealed class VirtualScreen
 
     /// <summary>Clear from a position to the end of its line (ERASE EOL, §2023:13.18.21.4 GR1; from column 1 it is BLANK LINE,
     /// §2023:13.18.7.3 GR1). A cleared cell is a space in the screen's default colors.</summary>
+    /// <param name="line">The line, from 1.</param>
+    /// <param name="column">The column, from 1.</param>
     public void ClearToEndOfLine(int line, int column)
     {
         if (line < 1 || line > Size.Lines) return;
@@ -148,6 +165,8 @@ public sealed class VirtualScreen
     }
 
     /// <summary>Clear from a position to the end of the screen (ERASE EOS, §2023:13.18.21.4 GR1).</summary>
+    /// <param name="line">The line, from 1.</param>
+    /// <param name="column">The column, from 1.</param>
     public void ClearToEndOfScreen(int line, int column)
     {
         if (line > Size.Lines) return;
@@ -171,6 +190,8 @@ public sealed class VirtualScreen
     /// default as it is. Then the screen is cleared in the default colors, "the background color for the entire screen is set to the
     /// value applicable at the time", and the cursor is placed at line 1, column 1 (GR2).
     /// </summary>
+    /// <param name="foreground">The number of the foreground color, 0 to 7, or -1 for the default.</param>
+    /// <param name="background">The number of the background color, 0 to 7, or -1 for the default.</param>
     public void BlankScreen(int foreground, int background)
     {
         if (foreground is >= 0 and <= 7) DefaultForeground = foreground;
@@ -196,6 +217,7 @@ public sealed class VirtualScreen
 
     /// <summary>Take another size: what fits stays, a new cell is a space in the default colors, the cursor moves into the screen,
     /// and every cell is changed, because the device shows a resized window as it pleases.</summary>
+    /// <param name="size">The number of lines and columns.</param>
     public void Resize(TerminalSize size)
     {
         size = AtLeastOne(size);
@@ -222,6 +244,9 @@ public sealed class VirtualScreen
 
     /// <summary>The columns of a line that changed since the screen was presented: false when none did. After a scroll the
     /// line is compared with the line that moved up into its place, not with the one it replaced.</summary>
+    /// <param name="line">The line, from 1.</param>
+    /// <param name="firstColumn">The first column that changed, or 0 when none did.</param>
+    /// <param name="lastColumn">The last column that changed, or 0 when none did.</param>
     public bool TryGetChanged(int line, out int firstColumn, out int lastColumn)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(line, 1);

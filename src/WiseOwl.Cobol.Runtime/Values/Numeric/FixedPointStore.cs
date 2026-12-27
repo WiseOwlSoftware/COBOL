@@ -34,6 +34,11 @@ public static class FixedPointStore
     /// carrier wrap is modulo 2^128 and therefore already exact modulo the container's 2^bits.
     /// <see cref="StoreU"/> makes the same split through the capacity argument it passes.</para>
     /// </summary>
+    /// <param name="value">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="valueScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="receiver">The numeric description of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits the item has no position for.</param>
     [GeneratedCodeCallable]
     public static Int128 Store(Int128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation)
@@ -50,6 +55,9 @@ public static class FixedPointStore
     /// <summary>Store a STANDARD-DECIMAL intermediate (§2023:8.8.1.5) into the receiver: the §2023:14.7 final transfer,
     /// the SDIDI rescales to the receiver's scale with the statement's ROUNDED <paramref name="mode"/>, then the
     /// normal capacity rules apply.</summary>
+    /// <param name="value">The value to store.</param>
+    /// <param name="receiver">The numeric description of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits the item has no position for.</param>
     [GeneratedCodeCallable]
     public static Int128 Store(CobolDec value, in NumProfile receiver, CobolRounding mode = CobolRounding.Truncation)
     {
@@ -74,13 +82,20 @@ public static class FixedPointStore
     /// caller) when (a) the rescaled value's magnitude exceeds the receiver's digit capacity (high-order overflow,
     /// §2023:14.7.5 case 3), or (b) <paramref name="mode"/> is <see cref="CobolRounding.Prohibited"/> and the rescale is
     /// inexact (a nonzero fraction would be dropped, §2023:14.7.4.3 GR7). Otherwise stores the value (unsigned-magnitude
-    /// rule applied, §2023:14.9.25.4 GR6d.2.b) and returns <c>true</c>. This is the checked sibling of <see cref="Store"/>, used
+    /// rule applied, §2023:14.9.25.4 GR6d.2.b) and returns <c>true</c>. This is the checked sibling of <see cref="Store(Int128, int, in NumProfile, CobolRounding)"/>, used
     /// only when an ON SIZE ERROR phrase is present.
     /// <para>The capacity check must never look at a wrapped alignment. The widening multiply
     /// in <see cref="CobolNum.Rescale"/> wraps in the carrier, and a wrap can land back inside the receiver's capacity, so
     /// the check would pass exactly the magnitudes it exists to catch. <see cref="CobolNum.WideningFits"/>
     /// is therefore consulted first.</para>
     /// </summary>
+    /// <param name="value">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="valueScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="receiver">The numeric description of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits the item has no position for.</param>
+    /// <param name="stored">The new content of the item, unscaled: the digits without the decimal point. Not to be used when
+    /// the answer is false.</param>
     [GeneratedCodeCallable]
     public static bool TryStore(Int128 value, int valueScale, in NumProfile receiver, CobolRounding mode, out Int128 stored)
     {
@@ -98,6 +113,11 @@ public static class FixedPointStore
 
     /// <summary>The SIZE-ERROR-checked sibling of the SDIDI store: false on capacity overflow or a
     /// PROHIBITED-inexact transfer (receiver to be left unchanged by the caller).</summary>
+    /// <param name="value">The value to store.</param>
+    /// <param name="receiver">The numeric description of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits the item has no position for.</param>
+    /// <param name="stored">The new content of the item, unscaled: the digits without the decimal point. Not to be used when
+    /// the answer is false.</param>
     [GeneratedCodeCallable]
     public static bool TryStore(CobolDec value, in NumProfile receiver, CobolRounding mode, out Int128 stored)
     {
@@ -144,6 +164,11 @@ public static class FixedPointStore
     /// a SIZE ERROR phrase. A crossing is compiled as this store when EC-SIZE-TRUNCATION checking is enabled
     /// at the activating statement and as the plain <see cref="Store(Int128, int, in NumProfile, CobolRounding)"/>
     /// when it is not: the same compile-time kernel selection the arithmetic store makes.</para></summary>
+    /// <param name="value">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="valueScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="receiver">The numeric description of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits the item has no position for.</param>
     [GeneratedCodeCallable]
     public static Int128 StoreOrRaise(Int128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation) =>
@@ -151,6 +176,9 @@ public static class FixedPointStore
 
     /// <summary>The STANDARD-DECIMAL lane of <see cref="StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/>:
     /// the §2023:14.7 final transfer of an SDIDI intermediate (§2023:8.8.1.5).</summary>
+    /// <param name="value">The value to store.</param>
+    /// <param name="receiver">The numeric description of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits the item has no position for.</param>
     [GeneratedCodeCallable]
     public static Int128 StoreOrRaise(CobolDec value, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation) =>
@@ -159,6 +187,11 @@ public static class FixedPointStore
     /// <summary>The unsigned-wide lane of <see cref="StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/>
     /// (the value is a <see cref="UInt128"/>; the method is named apart, never an overload, because an int constant
     /// converts implicitly to both wide types).</summary>
+    /// <param name="value">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="valueScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="receiver">The numeric description of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits the item has no position for.</param>
     [GeneratedCodeCallable]
     public static Int128 StoreUOrRaise(UInt128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation) =>
@@ -176,6 +209,11 @@ public static class FixedPointStore
     /// value is non-negative. Returns the stored unscaled integer; for a 16-byte BinaryCapacity receiver the
     /// return is the container's two's-complement bits (see <see cref="WrapBinary"/>): the emitted
     /// <c>unchecked((UInt128))</c> store cast reinterprets exactly.</summary>
+    /// <param name="value">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="valueScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="receiver">The numeric description of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits the item has no position for.</param>
     [GeneratedCodeCallable]
     public static Int128 StoreU(UInt128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation)
@@ -188,6 +226,13 @@ public static class FixedPointStore
 
     /// <summary>The SIZE-ERROR-checked sibling of <see cref="StoreU"/>: false on capacity overflow or a
     /// PROHIBITED-inexact transfer (receiver left unchanged by the caller).</summary>
+    /// <param name="value">The value to store, unscaled: the digits without the decimal point.</param>
+    /// <param name="valueScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="receiver">The numeric description of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits the item has no position for.</param>
+    /// <param name="stored">The new content of the item, unscaled: the digits without the decimal point. Not to be used when
+    /// the answer is false.</param>
     [GeneratedCodeCallable]
     public static bool TryStoreU(UInt128 value, int valueScale, in NumProfile receiver, CobolRounding mode, out Int128 stored)
     {

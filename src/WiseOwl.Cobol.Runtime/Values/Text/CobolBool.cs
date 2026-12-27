@@ -30,8 +30,10 @@ public static class CobolBool
     private static char Bit(string s, int i) => i < s.Length && s[i] == '1' ? '1' : '0';
 
     /// <summary>The positions a subscripted reference to a boolean item of <paramref name="count"/> reads: <paramref name="bits"/>, or zeros
-    /// when the reference selected no occurrence, whose read has no position (<see cref="CobolString.Window"/>). It is
+    /// when the reference selected no occurrence, whose read has no position (<see cref="CobolString.Window(string?, int, int)"/>). It is
     /// <see cref="NumericImage.SelectedImage"/> for a boolean item (docs/conformance D-FATAL-UNCHECKED).</summary>
+    /// <param name="bits">The positions read; empty when the reference selected no occurrence.</param>
+    /// <param name="count">The number of positions the item has.</param>
     [GeneratedCodeCallable]
     public static string Selected(string bits, int count) => bits.Length != 0 ? bits : new string('0', count);
 
@@ -48,6 +50,7 @@ public static class CobolBool
     /// content is not detected. Zero-length boolean operands are ordinary here (§2023:8.8.2 NOTE 2 combines two of
     /// them into a zero-length result) so raising on one would reject working programs.
     /// See <see cref="CobolClass.IsBoolean"/> for the other half of that split.</para></summary>
+    /// <param name="v">The value, one character for each boolean position; null counts as empty.</param>
     [GeneratedCodeCallable]
     public static string Sending(string? v)
     {
@@ -60,19 +63,26 @@ public static class CobolBool
 
     /// <summary>Conjunction (ISO §2023:8.7.2 B-AND): positionwise AND, shorter operand right-zero-extended, result
     /// length = max (rules 9/10). Example (Annex A Table A.2): <c>1100 B-AND 0101 = 0100</c>.</summary>
+    /// <param name="a">The first operand, one '0' or '1' for each position; null counts as empty.</param>
+    /// <param name="b">The second operand, one '0' or '1' for each position; null counts as empty.</param>
     [GeneratedCodeCallable]
     public static string And(string? a, string? b) => Combine(a, b, static (x, y) => x == '1' && y == '1');
 
     /// <summary>Inclusive disjunction (ISO §2023:8.7.2 B-OR): positionwise OR. Example: <c>1100 B-OR 0101 = 1101</c>.</summary>
+    /// <param name="a">The first operand, one '0' or '1' for each position; null counts as empty.</param>
+    /// <param name="b">The second operand, one '0' or '1' for each position; null counts as empty.</param>
     [GeneratedCodeCallable]
     public static string Or(string? a, string? b) => Combine(a, b, static (x, y) => x == '1' || y == '1');
 
     /// <summary>Exclusive disjunction (ISO §2023:8.7.2 B-XOR): positionwise XOR. Example: <c>1100 B-XOR 0101 = 1001</c>.</summary>
+    /// <param name="a">The first operand, one '0' or '1' for each position; null counts as empty.</param>
+    /// <param name="b">The second operand, one '0' or '1' for each position; null counts as empty.</param>
     [GeneratedCodeCallable]
     public static string Xor(string? a, string? b) => Combine(a, b, static (x, y) => x != y);
 
     /// <summary>Negation (ISO §2023:8.7.2 B-NOT): flip every position, length preserved (rule 10, the operand's
     /// length). Example: <c>B-NOT 1100 = 0011</c>.</summary>
+    /// <param name="a">The operand, one '0' or '1' for each position; null counts as empty.</param>
     [GeneratedCodeCallable]
     public static string Not(string? a)
     {
@@ -85,24 +95,33 @@ public static class CobolBool
     /// <summary>The truth value of a boolean value used as a condition (ISO §2023:8.8.4.3.4 GR1, a simple boolean
     /// condition is true iff the value is boolean 1). The bind guarantees a length-1 operand (SR1); a longer
     /// value defensively tests position 1.</summary>
+    /// <param name="a">The operand, one '0' or '1' for each position; null counts as empty.</param>
     [GeneratedCodeCallable]
     public static bool IsTrue(string? a) => a is { Length: > 0 } && a[0] == '1';
 
     /// <summary>Boolean shift left (ISO §2023:8.8.2 GR8, B-SHIFT-L): each position takes its immediate successor to
     /// the right; the rightmost becomes boolean 0 and the original leftmost is discarded, repeated <paramref name="k"/>
     /// times. Result length = the operand's length (rule 9). Example (Annex A Table A.2): <c>1100 B-SHIFT-L 3 = 0000</c>.</summary>
+    /// <param name="v">The value, one character for each boolean position; null counts as empty.</param>
+    /// <param name="k">The number of positions to shift by.</param>
     [GeneratedCodeCallable]
     public static string ShiftLeft(string? v, long k) => Shift(v, k, circular: false, left: true);
     /// <summary>Boolean shift right (ISO §2023:8.8.2 GR8, B-SHIFT-R): each position takes its immediate successor to
     /// the left; the leftmost becomes boolean 0 and the original rightmost is discarded. <c>1100 B-SHIFT-R 3 = 0001</c>.</summary>
+    /// <param name="v">The value, one character for each boolean position; null counts as empty.</param>
+    /// <param name="k">The number of positions to shift by.</param>
     [GeneratedCodeCallable]
     public static string ShiftRight(string? v, long k) => Shift(v, k, circular: false, left: false);
     /// <summary>Boolean circular shift left (ISO §2023:8.8.2 GR8, B-SHIFT-LC): a left rotation, the leftmost digit
     /// wraps into the rightmost position. <c>1100 B-SHIFT-LC 3 = 0110</c>.</summary>
+    /// <param name="v">The value, one character for each boolean position; null counts as empty.</param>
+    /// <param name="k">The number of positions to shift by.</param>
     [GeneratedCodeCallable]
     public static string ShiftLeftCircular(string? v, long k) => Shift(v, k, circular: true, left: true);
     /// <summary>Boolean circular shift right (ISO §2023:8.8.2 GR8, B-SHIFT-RC): a right rotation, the rightmost digit
     /// wraps into the leftmost position. <c>1100 B-SHIFT-RC 3 = 1001</c>.</summary>
+    /// <param name="v">The value, one character for each boolean position; null counts as empty.</param>
+    /// <param name="k">The number of positions to shift by.</param>
     [GeneratedCodeCallable]
     public static string ShiftRightCircular(string? v, long k) => Shift(v, k, circular: true, left: false);
 
@@ -132,6 +151,7 @@ public static class CobolBool
     /// the rule the boolean operators already apply to a position outside <c>{'0','1'}</c> (<see cref="Bit"/>) and
     /// the rule an ACCEPT into a boolean item applies (<c>AcceptSource.DeviceBoolean</c>), so DISPLAY of the item
     /// and the operators over it can never disagree. Content already boolean is returned as the same instance.</summary>
+    /// <param name="v">The characters of the sending operand; null counts as empty.</param>
     [GeneratedCodeCallable]
     public static string FromCharacters(string? v)
     {
@@ -147,6 +167,7 @@ public static class CobolBool
     /// in a false value in a boolean class condition, the EC-DATA-INCOMPATIBLE exception condition is set to exist"
     /// (§2002:14.8.24.3 GR4d; <c>DialectBehavior.MoveToBooleanContentUnchecked</c>). The boolean twin of
     /// <see cref="NumericText.FromAlphanumericSending"/>. A zero-length sender has no content to call invalid, as in <see cref="Sending"/>.</summary>
+    /// <param name="v">The characters of the sending operand; null counts as empty.</param>
     [GeneratedCodeCallable]
     public static string MoveSending(string? v)
     {
@@ -162,6 +183,9 @@ public static class CobolBool
     /// with zero fill on the left and left truncation under JUSTIFIED (§2023:13.18.32.4 GR1/GR2). Every store into a boolean
     /// item (a MOVE, a COMPUTE result, a VALUE, a group-image bit extent) ends here, so none can deposit a
     /// character that is not a boolean value.</summary>
+    /// <param name="value">The characters to store; null counts as empty.</param>
+    /// <param name="width">The number of boolean positions of the receiving item.</param>
+    /// <param name="justifiedRight">Whether the receiving item has the JUSTIFIED clause.</param>
     [GeneratedCodeCallable]
     public static string Store(string? value, int width, bool justifiedRight) =>
         FromCharacters(CobolString.Store(value, width, justifiedRight, pad: '0'));
@@ -171,10 +195,18 @@ public static class CobolBool
     /// (<see cref="CobolString.FigToWidth"/>, which a relation's figurative constant takes too), then combined,
     /// so the concrete side is evaluated once (never double-rendered). The result has the concrete operand's length,
     /// or the one position GR2 leaves the constant beside a zero-length operand (§2023:8.8.2 GR10, "the larger item").</summary>
+    /// <param name="concrete">The operand that is not the figurative constant; null counts as empty.</param>
+    /// <param name="bits">The literal of the figurative constant ALL, one '0' or '1' for each position.</param>
     [GeneratedCodeCallable]
     public static string AndAll(string? concrete, string bits) => CombineAll(concrete, bits, And);
+    /// <summary><see cref="AndAll"/> for the operator B-OR.</summary>
+    /// <param name="concrete">The operand that is not the figurative constant; null counts as empty.</param>
+    /// <param name="bits">The literal of the figurative constant ALL, one '0' or '1' for each position.</param>
     [GeneratedCodeCallable]
     public static string OrAll(string? concrete, string bits) => CombineAll(concrete, bits, Or);
+    /// <summary><see cref="AndAll"/> for the operator B-XOR.</summary>
+    /// <param name="concrete">The operand that is not the figurative constant; null counts as empty.</param>
+    /// <param name="bits">The literal of the figurative constant ALL, one '0' or '1' for each position.</param>
     [GeneratedCodeCallable]
     public static string XorAll(string? concrete, string bits) => CombineAll(concrete, bits, Xor);
 

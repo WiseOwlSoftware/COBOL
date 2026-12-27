@@ -226,6 +226,7 @@ public readonly record struct NumProfile
     /// fraction (the PICTURE), the operational sign and where it sits (the SIGN, consulted only when signed) and the
     /// capacity discipline, the byte form and a FLOAT-BINARY item's endianness (the USAGE). The over-punch convention is a property of the compiled
     /// PROGRAM, not of the item (<see cref="SignEncoding"/>), so it is not a clause and is not compared.</summary>
+    /// <param name="other">The description of the other item.</param>
     public bool ConformsTo(in NumProfile other) =>
         Digits == other.Digits && FractionDigits == other.FractionDigits
         && Signed == other.Signed && (!Signed || SignKind == other.SignKind)

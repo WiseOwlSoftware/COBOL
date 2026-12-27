@@ -19,7 +19,7 @@ public static class VarGroupComparison
     /// compatible groups."
     /// <para>Each operand is its carrier in its own shape (<paramref name="aShape"/>, <paramref name="bShape"/>; a
     /// fixed-length group is its record image with no components), and the pair's correspondence
-    /// (<see cref="GroupCompatibility.Walk"/>, the same walk that decided the pair compatible) gives the corresponding
+    /// (<see cref="GroupCompatibility.Walk(GroupAtom[], GroupAtom[], GroupCharTally)"/>, the same walk that decided the pair compatible) gives the corresponding
     /// items. The material between two of them lies at the same relative positions in both groups, so it is compared
     /// stretch by stretch; each corresponding pair is then compared as one §2023:8.8.4.2.7 comparison, the shorter side
     /// extended with the spaces a MOVE would fill the longer one with: exactly both "except" clauses for a dynamic-length item (§2023:8.5.1.10.4, "treated as a
@@ -33,6 +33,11 @@ public static class VarGroupComparison
     /// "space-filled fixed-length table" §2023:8.5.1.12.2 makes correspond to it.</para>
     /// <para><paramref name="collation"/> is the alphanumeric program collating sequence when it is not native
     /// (§2023:8.8.4.2.7), null otherwise.</para></summary>
+    /// <param name="a">The content of the first group.</param>
+    /// <param name="aShape">The description of the first group's elements.</param>
+    /// <param name="b">The content of the second group.</param>
+    /// <param name="bShape">The description of the second group's elements.</param>
+    /// <param name="collation">The alphanumeric program collating sequence, or null for the native one.</param>
     /// <returns>&lt;0, 0 or &gt;0 as <paramref name="a"/> is less than, equal to or greater than <paramref name="b"/>.</returns>
     [GeneratedCodeCallable]
     public static int Compare(CobolVarGroup a, GroupAtom[] aShape, CobolVarGroup b, GroupAtom[] bShape,

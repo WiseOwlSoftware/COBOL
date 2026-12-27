@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// <summary>One runtime element's compile-time description of an external data record or an external file connector:
 /// the facts §2023:14.8.4 compares across the run unit's describers. Every field is a compile-time constant emitted at the
 /// describing element's activation entry. The family is closed: the kind
-/// of external object a description is of is its type, never a string, so <see cref="ExternalTable.Describe(string, string, ExternalDescriptor, ExternalChecks)"/> switches over
+/// of external object a description is of is its type, never a string, so <see cref="ExternalTable.Describe(string, string, ExternalDescriptor, Exceptions.ExternalChecks)"/> switches over
 /// the two leaves exhaustively and a description that names no kind cannot be written.</summary>
 [GeneratedCodeCallable]
 public closed record ExternalDescriptor;
@@ -23,7 +23,7 @@ public closed record ExternalDescriptor;
 /// strong type declaration (§2023:8.5.3.1's equivalence as one key; null when not strongly typed) and <see cref="ConstantRecord"/> the CONSTANT RECORD presence
 /// (§2023:14.8.4.3).
 /// <para>The one agreement rule of two descriptions of one external record is <see cref="Disagreement"/>, which the run
-/// time's EC-EXTERNAL-FORMAT-CONFLICT check (<see cref="ExternalTable.Describe(string, string, ExternalDescriptor, ExternalChecks)"/>) and the compile-time agreement of one
+/// time's EC-EXTERNAL-FORMAT-CONFLICT check (<see cref="ExternalTable.Describe(string, string, ExternalDescriptor, Exceptions.ExternalChecks)"/>) and the compile-time agreement of one
 /// compilation group's describers (<c>ExternalRecordDescriptionRules</c>, COBOL7735) both ask; each names the facts its
 /// edition's rule compares.</para></summary>
 /// <param name="ByteCount">The record's size in bytes, or null for a variable-length record.</param>

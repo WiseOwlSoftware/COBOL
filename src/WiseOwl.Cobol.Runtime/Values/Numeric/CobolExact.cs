@@ -94,6 +94,10 @@ public readonly struct CobolExact
 
     /// <summary>A scaled <see cref="Int128"/> value (the native lane's exact carrier) at its scale; <paramref name="precision"/> the
     /// fraction digits its operands carry when they are not the scale (a nested quotient's guard digits are not among them).</summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
+    /// <param name="precision">The number of fraction digits the value counts with in a nested division, or null for
+    /// <paramref name="scale"/>.</param>
     [GeneratedCodeCallable]
     public static CobolExact From(Int128 unscaled, int scale, int? precision = null) =>
         new(CobolWide.From(unscaled), scale, precision ?? scale);
@@ -103,6 +107,9 @@ public readonly struct CobolExact
     /// "the content of the argument-1" (§2023:15.59.4 RV1, §2023:15.63.4 RV1), so the value it returns whole carries that sign to a MOVE's
     /// receiver. Every operation forms a new value without it, and a comparison never reads it: "Zero is considered a unique value
     /// regardless of the sign" (§2023:8.8.4.2.4).</summary>
+    /// <param name="image">The characters of the item's storage.</param>
+    /// <param name="scale">The number of fraction digits of the item.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static CobolExact FromContent(string image, int scale, in NumProfile item)
     {
@@ -111,6 +118,7 @@ public readonly struct CobolExact
     }
 
     /// <summary>A zero whose sign is negative: the content of a literal written <c>-0</c>, or of an item that holds one.</summary>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
     [GeneratedCodeCallable]
     public static CobolExact NegativeZero(int scale) => new(From(0, scale));
 
@@ -126,16 +134,25 @@ public readonly struct CobolExact
 
     /// <summary>An unsigned 16-byte container's value at its scale. A distinct name, not an overload of <see cref="From"/>: a
     /// <c>ulong</c> converts implicitly to both <see cref="Int128"/> and <see cref="UInt128"/> (CS0121).</summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
     [GeneratedCodeCallable]
     public static CobolExact FromUnsigned(UInt128 unscaled, int scale) => new(CobolWide.FromUnsigned(unscaled), scale, scale);
 
     /// <summary>An exact wide intermediate (an expression of 39 to 77 digits) at its compile-time scale, with its precision as
     /// <see cref="From"/>.</summary>
+    /// <param name="value">The value without its decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
+    /// <param name="precision">The number of fraction digits the value counts with in a nested division, or null for
+    /// <paramref name="scale"/>.</param>
     [GeneratedCodeCallable]
     public static CobolExact FromWide(CobolWide value, int scale, int? precision = null) => new(value, scale, precision ?? scale);
 
     /// <summary>An SDIDI value exactly: its significand at its own exponent, nothing rounded; its precision the compiler's when it
     /// knows one, else the fraction digits the value is held at (<see cref="CobolDecWithPrecision.Own"/>).</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="precision">The number of fraction digits the value counts with in a nested division, or null for those
+    /// it is held at.</param>
     [GeneratedCodeCallable]
     public static CobolExact FromDec(CobolDec value, int? precision = null)
     {
@@ -143,6 +160,7 @@ public readonly struct CobolExact
     }
 
     /// <summary>An SDIDI value whose precision only the run time knows, in the spelling that carries it.</summary>
+    /// <param name="value">The value.</param>
     [GeneratedCodeCallable]
     public static CobolExact FromDec(CobolDecWithPrecision value) => FromDec(value.Value, value.Precision);
 
@@ -157,6 +175,8 @@ public readonly struct CobolExact
     /// own infinity (<see cref="CobolDec.FromBinary64"/>).
     /// <para><paramref name="kind"/> is the item's: the selected content is stored in a fixed-point receiver as the item's own MOVE stores it
     /// (<see cref="ToUnscaled"/>).</para></summary>
+    /// <param name="value">The content of the floating-point item.</param>
+    /// <param name="kind">The floating-point format the value comes from.</param>
     [GeneratedCodeCallable]
     public static CobolExact FromBinary64(double value, FloatKind kind = FloatKind.Long) => double.IsFinite(value) ? new(Expansion(value), value, kind) : NonFinite(value);
 
@@ -183,6 +203,7 @@ public readonly struct CobolExact
     /// but a plain exact value: it does not own the operation, so the sum is formed from every digit and never in binary64. A NaN or an
     /// infinity has no digits to keep; it stays the binary64 it is and the sum over it is the binary64 one
     /// (<see cref="IsNonFinite"/>).</summary>
+    /// <param name="value">The content of the floating-point item.</param>
     [GeneratedCodeCallable]
     public static CobolExact FromStandardFloat(double value) => double.IsFinite(value) ? Expansion(value) : NonFinite(value);
 
@@ -267,6 +288,7 @@ public readonly struct CobolExact
     /// fixed-point receiver lands), and the exact value remembers the binary64 it came from, so a binary64 receiver lands that double
     /// and not the truncation of its decimal (0.1 truncated sits one binary64 below the double that spelled it). Only a selection returns it
     /// whole; every operation forms a new value without the memory.</summary>
+    /// <param name="value">The value a function returned.</param>
     [GeneratedCodeCallable]
     public static CobolExact FromApproximation(double value)
     {
@@ -396,10 +418,14 @@ public readonly struct CobolExact
     /// each is exact at, <see cref="TryAt"/>), else exact on the arbitrary-precision form (<see cref="CobolBig.Add"/>), never the
     /// 34-digit images, whose cancellation would leave their rounding residue (<c>(P + 1.0E-50) - P</c> of a 39-digit P would store
     /// -999.0000 for 0.0000); the larger precision.</summary>
+    /// <param name="a">The first operand.</param>
+    /// <param name="b">The second operand.</param>
     [GeneratedCodeCallable]
     public static CobolExact Add(CobolExact a, CobolExact b) => Additive(a, b, subtract: false);
 
     /// <summary>The native difference, as <see cref="Add"/>.</summary>
+    /// <param name="a">The first operand.</param>
+    /// <param name="b">The second operand.</param>
     [GeneratedCodeCallable]
     public static CobolExact Sub(CobolExact a, CobolExact b) => Additive(a, b, subtract: true);
 
@@ -418,6 +444,8 @@ public readonly struct CobolExact
     /// SDIDI value with a positive exponent at its negative one, so <c>P * 1.0E40</c> is the 40-digit <c>P × 10</c> at scale −39), else
     /// the exact product on the arbitrary-precision form, so <c>(A * B) ** 2</c> and <c>(A * B) * (A * B)</c> are one value; the sum of
     /// the precisions.</summary>
+    /// <param name="a">The first operand.</param>
+    /// <param name="b">The second operand.</param>
     [GeneratedCodeCallable]
     public static CobolExact Mul(CobolExact a, CobolExact b)
     {
@@ -435,6 +463,9 @@ public readonly struct CobolExact
     /// (<see cref="CobolWide.DivTruncated"/>), else exact on the arbitrary-precision form (<see cref="CobolBig.DivTruncated"/>), never
     /// the quotient of the operands' 34-digit images. It carries that precision, not the working scale. A zero divisor raises
     /// <see cref="CobolSizeError.ZeroDivide"/> (ISO §2023:14.7.5 case 2).</summary>
+    /// <param name="a">The dividend.</param>
+    /// <param name="b">The divisor.</param>
+    /// <param name="receiverScale">The number of fraction digits of the item the whole expression goes to.</param>
     [GeneratedCodeCallable]
     public static CobolExact DivTruncated(CobolExact a, CobolExact b, int receiverScale)
     {
@@ -457,6 +488,9 @@ public readonly struct CobolExact
     /// as <c>DIVIDE M BY F</c> is, the quotient <see cref="QuotientAtScale"/> stores being the binary64 one; the subsidiary quotient is
     /// that binary64 quotient, as the quotient is stored, truncated at <paramref name="scale"/>, not the exact operands' quotient, whose
     /// truncation can lie one unit below it (4.99999 for the binary64 quotient 5) and leave the remainder the difference.</para></summary>
+    /// <param name="a">The dividend.</param>
+    /// <param name="b">The divisor.</param>
+    /// <param name="scale">The number of fraction digits of identifier-3.</param>
     [GeneratedCodeCallable]
     public static CobolExact SubsidiaryQuotient(CobolExact a, CobolExact b, int scale) =>
         !IsBinary64Operation(a, b) ? TruncatedQuotient(a, b, scale, scale)
@@ -499,6 +533,11 @@ public readonly struct CobolExact
     /// <para><paramref name="floatSignificandDigits"/> is a floating-point edited receiver's significand (§2023:13.18.40.3 SR15; 0 for any
     /// other): a significand of 33 to 36 digits is not at least two digits coarser than the 34, so the reduction keeps that many digits
     /// plus two (<see cref="CobolBig.QuotientToOdd"/>), as <see cref="CobolDec.DivFinal"/> does for SDIDI operands.</para></summary>
+    /// <param name="a">The dividend.</param>
+    /// <param name="b">The divisor.</param>
+    /// <param name="intermediate">The INTERMEDIATE ROUNDING in effect.</param>
+    /// <param name="floatSignificandDigits">The number of significant digits of a floating-point receiver, or 0 for any
+    /// other receiver.</param>
     [GeneratedCodeCallable]
     public static CobolDec DivToOdd(CobolExact a, CobolExact b, CobolRounding intermediate, int floatSignificandDigits = 0)
     {
@@ -526,6 +565,12 @@ public readonly struct CobolExact
     /// receiver cannot hold keeps the exact quotient's own low-order digits (GnuCOBOL's <c>cob_decimal_div</c> then
     /// <c>cob_decimal_get_field</c>) and not the low-order digits of the 34-digit round-to-odd image (which can differ,
     /// 000003000100000000 for 000003000000000000). A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/> (ISO §2023:14.7.5 case 2).</summary>
+    /// <param name="a">The dividend.</param>
+    /// <param name="b">The divisor.</param>
+    /// <param name="toScale">The number of fraction digits of the resultant item.</param>
+    /// <param name="mode">The rounding of the digits after them.</param>
+    /// <param name="checkedTransfer">Whether a quotient too large for the result is a size error; otherwise its low-order
+    /// digits are kept.</param>
     [GeneratedCodeCallable]
     public static Int128 QuotientAtScale(CobolExact a, CobolExact b, int toScale, CobolRounding mode, bool checkedTransfer)
     {
@@ -542,6 +587,11 @@ public readonly struct CobolExact
     }
 
     /// <summary><see cref="QuotientAtScale"/> into the unsigned 16-byte binary container (<see cref="ToUnscaledMagnitude"/>).</summary>
+    /// <param name="a">The dividend.</param>
+    /// <param name="b">The divisor.</param>
+    /// <param name="toScale">The number of fraction digits of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits after them.</param>
+    /// <param name="checkedTransfer">Whether a quotient too large for the result is a size error; otherwise its low-order digits are kept.</param>
     [GeneratedCodeCallable]
     public static UInt128 QuotientMagnitudeAtScale(CobolExact a, CobolExact b, int toScale, CobolRounding mode, bool checkedTransfer) =>
         TryBinary64Operands(a, b, out _, out _)
@@ -549,6 +599,11 @@ public readonly struct CobolExact
             : CobolBig.QuotientMagnitudeAtScale(a.AsBig(), b.AsBig(), toScale, mode, checkedTransfer);
 
     /// <summary><see cref="QuotientAtScale"/> into a native binary container (<see cref="ToUnscaledBits"/>).</summary>
+    /// <param name="a">The dividend.</param>
+    /// <param name="b">The divisor.</param>
+    /// <param name="toScale">The number of fraction digits of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits after them.</param>
+    /// <param name="bits">The number of bits of the receiving item.</param>
     [GeneratedCodeCallable]
     public static Int128 QuotientBitsAtScale(CobolExact a, CobolExact b, int toScale, CobolRounding mode, int bits)
     {
@@ -589,6 +644,7 @@ public readonly struct CobolExact
     /// the sign flip of a binary64 is exact, so <c>- FUNCTION MAX (F FUNCTION EXP10 (-3))</c> lands the negated double,
     /// not the truncation of the negated decimal one binary64 below it; a float item's content stays the content of the negated binary64
     /// (<see cref="TryBinary64"/>). Every other operation forms a new value and drops the memory.</summary>
+    /// <param name="a">The value.</param>
     [GeneratedCodeCallable]
     public static CobolExact Negate(CobolExact a)
     {
@@ -609,6 +665,8 @@ public readonly struct CobolExact
     /// quotient, whose range is the reciprocal's own: <c>2 ** -999999999</c> is a value near zero. The §2023:8.8.1.2 rule-6 screen is
     /// <see cref="CobolPower.ScreenRule6(double, double)"/>, written once. The precision is the base's
     /// times a non-negative exponent (the multiple), and the reciprocal's own fraction digits.</summary>
+    /// <param name="b">The base.</param>
+    /// <param name="e">The exponent, an integer of either sign.</param>
     [GeneratedCodeCallable]
     public static CobolExact Pow(CobolExact b, Int128 e) => PowInteger(b, CobolBig.From(CobolWide.From(e), 0));
 
@@ -660,6 +718,10 @@ public readonly struct CobolExact
     /// <paramref name="negativeBaseRealRoots"/> is the COBOL-85 form of the negative-base rule (
     /// <c>DialectBehavior.NegativeBaseRequiresIntegerExponent</c>): the exponent's exact value decides whether a real result exists
     /// (<see cref="CobolPower.Binary64(CobolExact, CobolExact, SizeChecks, bool)"/>).</summary>
+    /// <param name="b">The base.</param>
+    /// <param name="e">The exponent.</param>
+    /// <param name="taken">The size error conditions the statement checks for.</param>
+    /// <param name="negativeBaseRealRoots">Whether a negative base is admitted wherever the power is a real number, the COBOL-85 rule.</param>
     [GeneratedCodeCallable]
     public static CobolExact PowReal(CobolExact b, CobolExact e, SizeChecks taken = SizeChecks.None, bool negativeBaseRealRoots = false)
     {
@@ -705,6 +767,9 @@ public readonly struct CobolExact
     /// checked transfer past the carrier is EC-SIZE-TRUNCATION and PROHIBITED raises on an inexact one, and an unchecked one keeps the
     /// value's own low-order digits a store can use, exactly as the wide value's: <c>COMPUTE R = P*P / 7</c> stores 571571143 as
     /// GnuCOBOL does. A float item's content is landed as the item is (<see cref="CobolFloat.ToScaled"/>).</summary>
+    /// <param name="toScale">The number of fraction digits of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits after them.</param>
+    /// <param name="checkedTransfer">Whether a value too large for the result is a size error; otherwise its low-order digits are kept.</param>
     [GeneratedCodeCallable]
     public Int128 ToUnscaled(int toScale, CobolRounding mode, bool checkedTransfer) =>
         _isFloatContent ? (checkedTransfer
@@ -717,6 +782,9 @@ public readonly struct CobolExact
     /// <see cref="Int128.MaxValue"/>, the ceiling of <see cref="ToUnscaled"/>: the value's magnitude in <c>[0, 2^128)</c>, rounded once in
     /// the receiver's <paramref name="mode"/>. It is the exact lane's twin of <c>CobolDec.ToUnscaledMagnitude</c>; a magnitude of 2^128 or
     /// more has the disposition of <see cref="ToUnscaled"/>.</summary>
+    /// <param name="toScale">The number of fraction digits of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits after them.</param>
+    /// <param name="checkedTransfer">Whether a value too large for the result is a size error; otherwise its low-order digits are kept.</param>
     [GeneratedCodeCallable]
     public UInt128 ToUnscaledMagnitude(int toScale, CobolRounding mode, bool checkedTransfer) =>
         IsNonFinite(out _) ? (UInt128)Int128.Abs(ToUnscaled(toScale, mode, checkedTransfer)) : DecimalValue.AsBig().ToUnscaledMagnitude(toScale, mode, checkedTransfer);
@@ -725,6 +793,9 @@ public readonly struct CobolExact
     /// low-order bits of a value past it (DOC-A.1-70): the value rounded once in the receiver's <paramref name="mode"/>, its magnitude reduced modulo
     /// 2^<paramref name="bits"/> with the sign kept, which the store's own wrap turns into the container's content. The low-order 38 digits that
     /// <see cref="ToUnscaled"/> keeps past the carrier do not determine them: 10^38 is a multiple of 2^38 and of no higher power of 2.</summary>
+    /// <param name="toScale">The number of fraction digits of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits after them.</param>
+    /// <param name="bits">The number of bits of the receiving item.</param>
     [GeneratedCodeCallable]
     public Int128 ToUnscaledBits(int toScale, CobolRounding mode, int bits) =>
         _isFloatContent ? CobolFloat.ToScaledBits(_binary64, _kind, toScale, mode, bits)
@@ -777,6 +848,8 @@ public readonly struct CobolExact
     /// compares with zero, or a NaN for a NaN, of which every relation but NOT = is false. The exact value takes part as its nearest binary64, as
     /// it does in a binary64 operation, except beside an infinity: that is farther from zero than every finite value, and a finite value past the
     /// range of binary64, 10 ** 400, has the infinity for its nearest binary64.</summary>
+    /// <param name="a">The first operand.</param>
+    /// <param name="b">The second operand.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double OrderBinary64(double a, CobolExact b)
     {
@@ -786,6 +859,8 @@ public readonly struct CobolExact
     }
 
     /// <summary><see cref="OrderBinary64"/> of a relation whose left operand is the exact value.</summary>
+    /// <param name="a">The first operand.</param>
+    /// <param name="b">The second operand.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double OrderWithBinary64(CobolExact a, double b) => -OrderBinary64(b, a);
 
@@ -796,6 +871,8 @@ public readonly struct CobolExact
     /// arbitrary-precision form (a wide value at a negative scale can be larger still), and any pair with an arbitrary-precision value on that
     /// form (<see cref="CobolBig.Compare"/>). The ordering every selection over mixed carriers
     /// takes (<c>SelectionFunctions.OrdMaxExact</c> and its siblings, and <see cref="FunctionValueField"/>'s temporaries).</summary>
+    /// <param name="a">The first operand.</param>
+    /// <param name="b">The second operand.</param>
     [GeneratedCodeCallable]
     public static int Compare(CobolExact a, CobolExact b)
     {

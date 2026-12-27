@@ -28,6 +28,8 @@ public static class FloatKinds
     /// <summary>The kind of the binary64 value an operation over operands of these kinds forms. A standard floating-point operand makes it
     /// <see cref="FloatKind.Standard"/>, and approximations alone make it one. An operand that is no binary floating-point value is stated as
     /// <see cref="FloatKind.Approximation"/> beside one that is.</summary>
+    /// <param name="a">The kind of the first operand.</param>
+    /// <param name="b">The kind of the second operand.</param>
     public static FloatKind OfOperation(FloatKind a, FloatKind b) =>
         a == FloatKind.Standard || b == FloatKind.Standard ? FloatKind.Standard
         : a == FloatKind.Approximation && b == FloatKind.Approximation ? FloatKind.Approximation
@@ -35,6 +37,7 @@ public static class FloatKinds
 
     /// <summary>The kind an exact value has in a binary64 operation when an operation over operands of <paramref name="kind"/> formed it, or a selection
     /// among them returned it: standard when a standard floating-point item was among them, else none of its own.</summary>
+    /// <param name="kind">The kind the operation or the selection gave.</param>
     public static FloatKind OfExact(FloatKind kind) => kind == FloatKind.Standard ? kind : FloatKind.Approximation;
 }
 

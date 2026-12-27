@@ -33,6 +33,8 @@ public static class NumericText
     /// fold cannot be detected.
     /// </para>
     /// </summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
     /// <param name="deSign">§2023:14.9.25.4 GR6a: "If the sending operand is described as being signed numeric, the
     /// operational sign is not moved." True for every context that moves this value to an alphanumeric/national/
     /// edited receiver, compares it as text (§2023:8.8.4.2.5 routes that through the MOVE rules), or INSPECTs it: the
@@ -55,6 +57,10 @@ public static class NumericText
     /// <summary>The same text for a returned value carried on the exact wide intermediate (<paramref name="value"/> at
     /// <paramref name="scale"/> fraction digits): every digit of an exact function's value over an argument expression
     /// past the <see cref="Int128"/> carrier, as a MOVE to an alphanumeric item or a STRING sends it.</summary>
+    /// <param name="value">The returned value, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
+    /// <param name="deSign">Whether the sign is left out.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
     [GeneratedCodeCallable]
     public static string FormatWideFunctionText(CobolWide value, int scale, bool deSign = false, bool commaMode = false) =>
         FunctionText(value.Sign < 0, value.MagnitudeDigits(), scale, deSign, commaMode);
@@ -62,6 +68,9 @@ public static class NumericText
     /// <summary>The same text for a returned value carried as a run-time-scaled exact value (<see cref="CobolExact"/>,
     /// e.g. <c>ABS (P + NUMVAL ("2"))</c>): its wide form's every digit, or its SDIDI value's past the form (DOC-A.1-123). A float item's content
     /// that a selection returned (<c>MAX (F W)</c>) shows as the item does (<see cref="CobolExact.TryContentText"/>).</summary>
+    /// <param name="value">The returned value.</param>
+    /// <param name="deSign">Whether the sign is left out.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
     [GeneratedCodeCallable]
     public static string FormatExactFunctionText(CobolExact value, bool deSign = false, bool commaMode = false) =>
         value.TryContentText(out string content) ? content
@@ -93,6 +102,8 @@ public static class NumericText
     /// position conditions, so the message names the value the program computed (2.5) and never its storage (25).
     /// A negative scale is a trailing-P value, its storage times 10^|scale| (§2023:13.18.40.4 GR14):
     /// 1 at scale −2 is 100, never 1.</summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
     public static string PlainValue(Int128 unscaled, int scale)
     {
         if (scale < 0 && unscaled != 0) return unscaled.ToString() + new string('0', -scale);
@@ -194,6 +205,7 @@ public static class NumericText
     /// all-non-digit or empty image is 0). The unsigned magnitude only: no operational sign is decoded.
     /// <para>An ALPHANUMERIC or NATIONAL sending operand takes <see cref="FromAlphanumeric"/> instead, which
     /// applies §2023:14.9.25.4 GR6d 3's 31-character size rule before this scan.</para></summary>
+    /// <param name="image">The characters to read the digits from.</param>
     [GeneratedCodeCallable]
     public static Int128 DigitMagnitude(string image) => DigitMagnitude(image.AsSpan());
 
@@ -224,13 +236,14 @@ public static class NumericText
     /// (the rightmost 31 character positions) so one window serves both.
     /// <para>The cap is on character positions, not on digit characters: §2023:14.6.13.2 lets a non-digit position
     /// contribute no digit, so the window is taken over the image and only then scanned
-    /// (<see cref="DigitMagnitude"/>). <c>"12X4567890123456789012345678901234"</c> and
+    /// (<see cref="DigitMagnitude(ReadOnlySpan{char})"/>). <c>"12X4567890123456789012345678901234"</c> and
     /// <c>"1234567890123456789012345678901234"</c> therefore give different answers, as they must.</para>
     /// <para>Without the cap the accumulator would consume every position of the operand, and a digit run of 39
     /// or more characters would wrap the signed Int128, so that <c>MOVE A40 TO PIC 9(9)</c> would store wrong
     /// digits instead of those §2023:14.6.8.2 GR4's decimal-point alignment of the capped operand gives.
     /// 31 digits are below 10^31, which is below Int128.MaxValue, so with the cap no alphanumeric
     /// operand can overflow the carrier.</para></summary>
+    /// <param name="image">The characters of the sending operand.</param>
     [GeneratedCodeCallable]
     public static Int128 FromAlphanumeric(string image)
     {
@@ -257,6 +270,7 @@ public static class NumericText
     /// <para>The raise is the whole content's, not the capped window's: d) 1 speaks of "the content of the
     /// sending operand" and is evaluated before d) 3 narrows it, so <c>PIC X(40) VALUE "Q0000…"</c> raises even
     /// though its rightmost 31 positions are all digits.</para></summary>
+    /// <param name="image">The characters of the sending operand.</param>
     [GeneratedCodeCallable]
     public static Int128 FromAlphanumericSending(string image)
     {

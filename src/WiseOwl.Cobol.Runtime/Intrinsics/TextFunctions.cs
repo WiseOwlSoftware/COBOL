@@ -54,6 +54,7 @@ public static class TextFunctions
     /// <summary>CHAR (§2023:15.15.4): the character in ordinal position <paramref name="n"/> (1-based) of the
     /// alphanumeric program collating sequence, native sequence: position n is char code n−1 (IF105A asserts
     /// CHAR(37) = '$', ASCII 36). Out-of-range ordinal → EC-ARGUMENT default one-space result (§2023:15.3).</summary>
+    /// <param name="n">Argument-1: the ordinal position of the character, from 1.</param>
     [GeneratedCodeCallable]
     public static string Char(long n) => Char(n, NativeCollatingSequence.Positions);
 
@@ -83,13 +84,15 @@ public static class TextFunctions
     /// of the sequence, a shared (ALSO) position returns "the first character DEFINED for that character
     /// position" (rule 2 / §2023:12.3.7.4 GR7 1.6: literal-1, in SOURCE order), an above-block position returns its
     /// native code unit (GR7 1.3), and the §2023:15.15.3 AR2 domain is the sequence's own
-    /// <see cref="AlphanumericCollation.PositionCount"/> ("greater than zero and less than or equal to the
+    /// <see cref="CobolCollation.PositionCount"/> ("greater than zero and less than or equal to the
     /// number of positions").</summary>
+    /// <param name="n">Argument-1: the ordinal position of the character, from 1.</param>
+    /// <param name="collation">The alphanumeric program collating sequence.</param>
     /// <remarks>One collation reader serves CHAR and ORD. A body that dropped the native-ordinal fallback ORD keeps
     /// (CHAR(255) under an ALSO collapse would return the EC default, CHAR(257) two positions low, and CHAR and ORD
     /// would not be inverses), scanned <c>weights[]</c> for the lowest-coded member of a shared position (CHAR(1) =
     /// 'A' where literal-1 'C' is owed), or bounded the domain by the 256-entry block (255 refused, 65,536 admitted,
-    /// inverted on both ends) would be wrong. <see cref="AlphanumericCollation.CharAt"/> and <see cref="AlphanumericCollation.Weight"/> are exact
+    /// inverted on both ends) would be wrong. <see cref="CobolCollation.CharAt"/> and <see cref="CobolCollation.Weight"/> are exact
     /// inverses by construction, which is what makes ORD∘CHAR the identity the golden asserts.</remarks>
     [GeneratedCodeCallable]
     public static string Char(long n, CobolCollation collation)
@@ -112,6 +115,7 @@ public static class TextFunctions
     /// An out-of-range ordinal violates §2023:15.16.3 AR2: EC-ARGUMENT-FUNCTION, with the §2023:15.3 default
     /// one-space result when checking is off. The result is of class national (§2023:15.16.1): the catalog row's
     /// National category carries that.</summary>
+    /// <param name="n">Argument-1: the ordinal position of the character, from 1.</param>
     [GeneratedCodeCallable]
     public static string CharNational(long n)
     {
@@ -127,6 +131,8 @@ public static class TextFunctions
     /// <summary>CHAR-NATIONAL under a non-native national program collating sequence (§2023:15.16.4; the emitted
     /// <c>__COLLATE_NAT</c> table): the character at position n−1, a shared (ALSO) position returns the first
     /// character defined for it (rule 2, deterministic per implementor item 22).</summary>
+    /// <param name="n">Argument-1: the ordinal position of the character, from 1.</param>
+    /// <param name="national">The national program collating sequence.</param>
     [GeneratedCodeCallable]
     public static string CharNational(long n, CobolCollation national)
     {
@@ -146,6 +152,7 @@ public static class TextFunctions
     /// NATIVE, UCS-4, code-unit order); a non-native <c>ALPHABET … FOR NATIONAL</c> sequence routes to
     /// the <see cref="NationalCollation"/> overload below, and the binder never routes a national argument to
     /// the alphanumeric-weights overload (its 256-entry domain would alias national characters).</summary>
+    /// <param name="s">Argument-1, one character.</param>
     [GeneratedCodeCallable]
     public static long Ord(string s) => OrdArgumentViolation(s) is { } bad
         ? RunUnit.Current.Exceptions.Arguments.ArgumentError(bad)
@@ -155,8 +162,10 @@ public static class TextFunctions
     /// (§2023:15.70.4 RV1 for the alphanumeric program collating sequence, r2 for the national one; a LOCALE sequence
     /// answers through its materialized positions): the character's collating position
     /// + 1. ALSO members share one position; a character past a table's positioned block continues the sequence per
-    /// §2023:12.3.7.4 GR7 1.3 (that arithmetic lives in the one <see cref="AlphanumericCollation.Weight"/> reader
-    /// beside its exact inverse <see cref="AlphanumericCollation.CharAt"/>).</summary>
+    /// §2023:12.3.7.4 GR7 1.3 (that arithmetic lives in the one <see cref="CobolCollation.Weight"/> reader
+    /// beside its exact inverse <see cref="CobolCollation.CharAt"/>).</summary>
+    /// <param name="s">Argument-1, one character.</param>
+    /// <param name="collation">The program collating sequence of the argument's class.</param>
     [GeneratedCodeCallable]
     public static long Ord(string s, CobolCollation collation) => OrdArgumentViolation(s) is { } bad
         ? RunUnit.Current.Exceptions.Arguments.ArgumentError(bad)
@@ -172,16 +181,19 @@ public static class TextFunctions
     /// length = argument length (the fixed-width field image in carries the width out). A zero-length argument
     /// (an OCCURS DEPENDING ON group at zero occurrences, a zero-length reference modification) violates
     /// §2023:15.97.3 AR1 and sets EC-ARGUMENT-FUNCTION (§2023:15.3 AR14 / §2002:15.2 AR13).</summary>
+    /// <param name="s">Argument-1.</param>
     [GeneratedCodeCallable]
     public static string UpperCase(string s) => s.Length == 0 ? CaseArgumentZeroLength("UPPER-CASE", "§1989:A.2.44.3 AR1", "§2023:15.97.3 AR1") : s.ToUpperInvariant();
 
     /// <summary>LOWER-CASE (§2023:15.57.4): every uppercase letter replaced by its lowercase correspondent. A zero-length
     /// argument violates §2023:15.57.3 AR1 (<see cref="UpperCase(string)"/>).</summary>
+    /// <param name="s">Argument-1.</param>
     [GeneratedCodeCallable]
     public static string LowerCase(string s) => s.Length == 0 ? CaseArgumentZeroLength("LOWER-CASE", "§1989:A.2.22.3 AR1", "§2023:15.57.3 AR1") : s.ToLowerInvariant();
 
     /// <summary>REVERSE (§2023:15.78.4): the argument's characters in reverse order; same length. A zero-length
     /// argument violates §2023:15.78.3 AR1 (<see cref="UpperCase(string)"/>).</summary>
+    /// <param name="s">Argument-1.</param>
     [GeneratedCodeCallable]
     public static string Reverse(string s)
     {
@@ -208,6 +220,7 @@ public static class TextFunctions
     /// character positions of a value only the backend rendered (a nested string-function result, whose padded
     /// fixed-width image length is its character-position count). Fixed items and literals fold at bind time and
     /// never reach here.</summary>
+    /// <param name="s">The characters of argument-1.</param>
     [GeneratedCodeCallable]
     public static long Length(string s) => s.Length;
 
@@ -216,17 +229,20 @@ public static class TextFunctions
     /// char==byte; a national view is its UTF-16BE bytes) for the shapes the compile-time fold cannot size: a
     /// reference-modified view, an ANY LENGTH or DYNAMIC LENGTH item, an OCCURS DEPENDING group's current extent.
     /// FUNCTION LENGTH's §2023:15.50.4 RV6 (a dynamic-length item's current length in BYTES) rides the same body.</summary>
+    /// <param name="storage">The storage of argument-1, one character for each byte.</param>
     [GeneratedCodeCallable]
     public static long ByteLength(string storage) => storage.Length;
 
     /// <summary>BYTE-LENGTH (§2023:15.14.4 RV1) of a NATIONAL function result: the result's string image holds one UTF-16
     /// code unit per national position, and a national position is 2 bytes (D-N1).</summary>
+    /// <param name="image">The characters of the function's result.</param>
     [GeneratedCodeCallable]
     public static long ByteLengthNational(string image) => 2L * image.Length;
 
     /// <summary>BYTE-LENGTH (§2023:15.14.4 RV1, r4) of a BOOLEAN function result: the result's string image holds one
     /// '0'/'1' character per boolean position, and a boolean function's implicit usage is BIT (§2023:15.2 GR2), 8
     /// positions to the byte, "rounded to the next larger integer value" when they do not fill one.</summary>
+    /// <param name="image">The characters of the function's result.</param>
     [GeneratedCodeCallable]
     public static long ByteLengthBoolean(string image) => (image.Length + 7L) / 8;
 
@@ -236,6 +252,7 @@ public static class TextFunctions
     /// widths. That sum is the one CONCAT length that can pass the §2023:15.4 maximum (<see cref="ReturnedValueMaximum"/>),
     /// so it is measured before the value is built. The format's argument-2 is required (§2023:15.18.2), so a table(ALL) that
     /// is the whole list and has one element in its range gives a list with no argument-2.</summary>
+    /// <param name="parts">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static string Concat(params ReadOnlySpan<string> parts)
     {
@@ -255,6 +272,11 @@ public static class TextFunctions
     /// a zero-length value (rule 1). FIRST and LAST target the leftmost and the rightmost substring of the source that matches, one
     /// that overlaps another included (<see cref="Occurrences"/>): LAST "aa" of "aaa" is at character 2
     /// (docs/conformance/3/D-SUBSTITUTE-LAST.md).</summary>
+    /// <param name="source">Argument-1.</param>
+    /// <param name="froms">The argument-2 of each pair: the characters to replace.</param>
+    /// <param name="tos">The argument-3 of each pair: the characters that replace them.</param>
+    /// <param name="modes">The keywords of each pair as a sum: 1 for FIRST, 2 for LAST, 4 for ANYCASE.</param>
+    /// <param name="classification">The locale in effect for character classification, or null when there is none.</param>
     [GeneratedCodeCallable]
     public static string Substitute(string source, string[] froms, string[] tos, int[] modes, LocaleFacts? classification = null)
     {
@@ -314,6 +336,11 @@ public static class TextFunctions
     /// its argument-3), a keyword flag on an argument-3 element, or FIRST together with LAST. A list of argument-1 alone
     /// is the empty argument list of <see cref="IntrinsicArguments.RequireArguments"/>. The substitution itself is
     /// the one <see cref="Substitute"/> kernel.</summary>
+    /// <param name="parts">The arguments in the order written, each a written operand or the elements of a
+    /// table(ALL).</param>
+    /// <param name="partFlags">The keywords written before each part, as a sum: 1 for FIRST, 2 for LAST, 4 for
+    /// ANYCASE.</param>
+    /// <param name="classification">The locale in effect for character classification, or null when there is none.</param>
     [GeneratedCodeCallable]
     public static string SubstituteFlat(string[][] parts, int[] partFlags, LocaleFacts? classification = null)
     {
@@ -368,6 +395,12 @@ public static class TextFunctions
     /// argument-2 (rule 5), or no remaining match (rule 3), returns 0. An occurrence is any character position at
     /// which argument-2 matches a substring of argument-1 (§2023:15.37.4 RV1, a plain substring match, overlapping
     /// occurrences included; §2023:15.37 defines no consumption/advance and never references INSPECT's scanning).</summary>
+    /// <param name="hay">Argument-1, the characters to search.</param>
+    /// <param name="needle">Argument-2, the characters to find.</param>
+    /// <param name="last">Whether the LAST phrase is written.</param>
+    /// <param name="skip">Argument-3: the number of matches to pass over; 0 when it is not written.</param>
+    /// <param name="anycase">Whether the ANYCASE phrase is written.</param>
+    /// <param name="classification">The locale in effect for character classification, or null when there is none.</param>
     /// <remarks><paramref name="skip"/> is <c>Int128</c> because argument-3 is total.
     /// §2023:15.37.3 AR3 is the whole argument rule, "argument-3 shall be an integer data item or integer literal",
     /// and places no constraint on the value, while §2023:15.37.4 RV2/r3 answer for every integer: ignore that many
@@ -413,6 +446,9 @@ public static class TextFunctions
     /// keyword stands where the format prints it. A second element is an argument-2 before the keyword, a list the format
     /// does not have: EC-ARGUMENT-FUNCTION, and unchecked the zero-length value (row DOC-A.1-90: the returned length comes
     /// from the rejected list), as <see cref="SubstituteFlat"/> answers a keyword at the wrong element.</summary>
+    /// <param name="lead">The elements that stand before the keyword.</param>
+    /// <param name="mode">Which end is trimmed: 1 for LEADING, 2 for TRAILING, 0 for both.</param>
+    /// <param name="chars">The characters to remove, each argument-2 a string of one character; empty for the space.</param>
     [GeneratedCodeCallable]
     public static string TrimEnumerated(string[] lead, long mode, params ReadOnlySpan<string> chars) =>
         lead.Length == 1 ? Trim(lead[0], mode, chars)
@@ -424,6 +460,9 @@ public static class TextFunctions
     /// (0) characters that match the delete set removed. The delete set is each argument-2's single character
     /// (§2023:15.96.3 AR2); with no argument-2 it is a space (rule 3.a). An argument consisting only of delete-set
     /// characters (or of zero length) returns a zero-length string (rule 4).</summary>
+    /// <param name="s">Argument-1.</param>
+    /// <param name="mode">Which end is trimmed: 1 for LEADING, 2 for TRAILING, 0 for both.</param>
+    /// <param name="chars">The characters to remove, each argument-2 a string of one character; empty for the space.</param>
     [GeneratedCodeCallable]
     public static string Trim(string s, long mode, params ReadOnlySpan<string> chars)
     {
@@ -477,6 +516,8 @@ public static class TextFunctions
     /// the ordering table and ordering level being used" (r5) and return <c>"&lt;"</c>, <c>"="</c> or <c>"&gt;"</c>
     /// (r6), one character long (r7).
     /// </summary>
+    /// <param name="a">Argument-1; null counts as an empty value.</param>
+    /// <param name="b">Argument-2; null counts as an empty value.</param>
     /// <param name="orderingTable">The ordering table's name: the decoded literal-9 of the ORDER TABLE clause the call's
     /// ordering-name-1 resolves to, or, where the call names none, the default table of the edition the program is compiled at
     /// (§2023:15.85.3 AR5; <see cref="DefaultOrderingTable"/>).</param>

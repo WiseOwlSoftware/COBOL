@@ -57,7 +57,6 @@ public static class NumericResults
     /// The EC-ARGUMENT-FUNCTION screen for a float-family result that is not quantized: the receiver-less and
     /// float-receiver arms of <c>IntrinsicRenderer.RenderFloat</c>, which keep the value in binary64.
     /// <para>
-    /// <para>
     /// This is the raise site for those arms and for the quantized ones: the renderer applies it to a domain row's result
     /// before any landing (<c>IntrinsicRenderer.DomainScreenedResult</c>), and <see cref="FromDouble"/> screens nothing.
     /// Without it <c>COMPUTE R = FUNCTION ACOS(2)</c> would land the NaN as 0 while the receiver-less
@@ -82,6 +81,7 @@ public static class NumericResults
     /// a value whose reference is §2023:14.6.13.2 GR3's EC-DATA-NOT-FINITE and which transfers unchanged with that checking
     /// off (DOC-A.1-70). Screening it here would name the wrong condition and replace the value by 0.</para>
     /// </summary>
+    /// <param name="d">The value the function returned.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double RealResult(double d) => double.IsNaN(d)
         ? RunUnit.Current.Exceptions.Arguments.ArgumentError("floating-point intrinsic argument out of domain (NaN result)")
@@ -150,6 +150,9 @@ public static class NumericResults
     /// low-order digits of the result, the documented disposition), where a saturated sentinel would have no check to expose it and
     /// its low digits would be stored as the answer. An unchecked ±∞ lands as zero (no digits), exactly as the MOVE
     /// landing does. The §2023:14.7.4.3 GR7 PROHIBITED raise does not depend on it.</param>
+    /// <param name="d">The value the function returned.</param>
+    /// <param name="scale">The number of fraction digits of the resultant item; below zero for the positions of a trailing
+    /// P.</param>
     /// <param name="mode">The statement's rounding decision, and it has no default on purpose.
     /// This quantizer is the arithmetic channel's float to fixed landing; <c>CobolFloat.ToScaledUnchecked</c> is the
     /// MOVE channel's, and it takes the receiver's mode too. A mode fixed here would land one returned value two ways in

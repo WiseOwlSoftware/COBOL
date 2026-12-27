@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The window geometry of a variable-length group that lives in a <see cref="StorageCell"/>: the same
-/// facts a cell-backed group's helpers (<see cref="StorageCell.ContiguousAt(int, int, int, ReadOnlySpan{int}, ReadOnlySpan{int}, OdoTail, int, CellGroupShape[])"/> and its siblings) take as loose
+/// facts a cell-backed group's helpers (<see cref="StorageCell.ContiguousAt(int, int, int, ReadOnlySpan{int}, ReadOnlySpan{int}, Values.OdoTail, int, CellGroupShape[])"/> and its siblings) take as loose
 /// arguments, bundled so that an element of a dynamic-capacity table can be described one level down. A table's
 /// elements are element cells that are a scope of their own (ISO §2023:8.5.1.9.1; <c>CellComponents</c>), numbered from
 /// zero, so an element that is itself a variable-length group (a runtime-length item or a nested table inside it)

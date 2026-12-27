@@ -44,6 +44,9 @@ public static class CobolTiming
     /// for the maximum. A non-finite interval takes the rule of its kind: -Infinity is a value
     /// below zero, +Infinity a value above the maximum, and a NaN, which is no number, a zero interval.
     /// </summary>
+    /// <param name="seconds">The number of seconds; a negative one counts as zero.</param>
+    /// <param name="kind">The floating-point format the value comes from, which decides the decimal it stands for.</param>
+    /// <param name="checkLessThanZero">Whether checking for EC-CONTINUE-LESS-THAN-ZERO is on at the statement.</param>
     [GeneratedCodeCallable]
     public static bool ContinueAfter(double seconds, FloatKind kind, bool checkLessThanZero)
     {
@@ -67,11 +70,19 @@ public static class CobolTiming
     /// × 10^-<paramref name="scale"/>). The sign is the unscaled value's, exactly, so a value in (-0.001, 0) still
     /// raises GR1b while truncating to 0, and a binary64 image that would round across a millisecond boundary
     /// is never consulted.</summary>
+    /// <param name="unscaled">The number of seconds, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of <paramref name="unscaled"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="checkLessThanZero">Whether checking for EC-CONTINUE-LESS-THAN-ZERO is on at the statement.</param>
     [GeneratedCodeCallable]
     public static bool ContinueAfter(Int128 unscaled, int scale, bool checkLessThanZero) => Continue(IntervalMilliseconds(unscaled, scale), checkLessThanZero);
 
     /// <summary>The unsigned-wide interval (a 16-byte unsigned COMP-5 item's full [0, 2^128) range):
     /// never negative, and every value past the <see cref="long"/> range is above the maximum.</summary>
+    /// <param name="unscaled">The number of seconds, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of <paramref name="unscaled"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="checkLessThanZero">Whether checking for EC-CONTINUE-LESS-THAN-ZERO is on at the statement.</param>
     [GeneratedCodeCallable]
     public static bool ContinueAfter(UInt128 unscaled, int scale, bool checkLessThanZero) => Continue(IntervalMilliseconds(unscaled, scale), checkLessThanZero);
 
@@ -79,6 +90,8 @@ public static class CobolTiming
     /// <see cref="CobolDec"/>). The sign is the significand's and the milliseconds are the saturating truncation
     /// <see cref="CobolNum.PositionOf(CobolDec)"/> reads, so 10^40 suspends for the maximum and not for the zero its
     /// 38 low-order digits make.</summary>
+    /// <param name="seconds">The number of seconds; a negative one counts as zero.</param>
+    /// <param name="checkLessThanZero">Whether checking for EC-CONTINUE-LESS-THAN-ZERO is on at the statement.</param>
     [GeneratedCodeCallable]
     public static bool ContinueAfter(CobolDec seconds, bool checkLessThanZero) => Continue(IntervalMilliseconds(seconds), checkLessThanZero);
 
@@ -89,6 +102,8 @@ public static class CobolTiming
 
     /// <summary>The interval of a BINARY64 value, in milliseconds: the value cut after three fraction digits, as a COMPUTE stores it in an item of
     /// three (<see cref="CobolFloat.ToScaledIntermediate"/>), so a FLOAT-LONG item given 2.9 is 2900. The value is compared with the maximum before it is landed, so no magnitude leaves the carrier.</summary>
+    /// <param name="seconds">The number of seconds.</param>
+    /// <param name="kind">The floating-point format the value comes from, which decides the decimal it stands for.</param>
     [GeneratedCodeCallable]
     public static long IntervalMilliseconds(double seconds, FloatKind kind)
     {
@@ -102,14 +117,21 @@ public static class CobolTiming
     // that reading, so no product is formed and none can leave the carrier.
 
     /// <summary>The interval of a scaled <see cref="Int128"/> value, in milliseconds.</summary>
+    /// <param name="unscaled">The number of seconds, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of <paramref name="unscaled"/>; below zero for the positions of a
+    /// trailing P.</param>
     [GeneratedCodeCallable]
     public static long IntervalMilliseconds(Int128 unscaled, int scale) => IntervalOf(unscaled < 0, CobolNum.PositionOf(unscaled, scale - FractionDigits));
 
     /// <summary>The interval of an unsigned-wide value, in milliseconds, never below zero.</summary>
+    /// <param name="unscaled">The number of seconds, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of <paramref name="unscaled"/>; below zero for the positions of a
+    /// trailing P.</param>
     [GeneratedCodeCallable]
     public static long IntervalMilliseconds(UInt128 unscaled, int scale) => IntervalOf(false, CobolNum.PositionOf(unscaled, scale - FractionDigits));
 
     /// <summary>The interval of a standard-decimal value, in milliseconds.</summary>
+    /// <param name="seconds">The number of seconds.</param>
     [GeneratedCodeCallable]
     public static long IntervalMilliseconds(CobolDec seconds) =>
         IntervalOf(seconds.Sig < 0, CobolNum.PositionOf(new CobolDec(seconds.Sig, seconds.Exp + FractionDigits)));

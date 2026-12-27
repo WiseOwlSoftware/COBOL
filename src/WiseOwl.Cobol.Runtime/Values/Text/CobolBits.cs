@@ -36,6 +36,7 @@ public static class CobolBits
     /// The shape a reference-modified usage-bit operand needs: ISO/IEC 1989:2023 §2023:8.4.3.3.4 GR5c gives the slice
     /// its own position count, which may be a runtime expression, so the caller never has to re-derive it (and
     /// a second evaluation of the slice expression is exactly what this overload avoids).</summary>
+    /// <param name="bits">The boolean positions, one '0' or '1' for each.</param>
     [GeneratedCodeCallable]
     public static string Pack(string bits) => Pack(bits, bits.Length);
 
@@ -43,7 +44,9 @@ public static class CobolBits
     /// characters, high-order bit first, trailing filler bits zero. Any character other than <c>'1'</c> reads as
     /// zero, which makes a space-padded or uninitialized carrier decode as the all-zero boolean value §2023:13.18.63
     /// gives it rather than throwing. A carrier with no position is a bit item of an occurrence out of range, which has no
-    /// character (<see cref="ReadWindow"/>).</summary>
+    /// character (<see cref="ReadWindow(string?, int, int)"/>).</summary>
+    /// <param name="bits">The boolean positions, one '0' or '1' for each.</param>
+    /// <param name="count">The number of boolean positions.</param>
     [GeneratedCodeCallable]
     public static string Pack(string bits, int count)
     {
@@ -59,8 +62,10 @@ public static class CobolBits
     }
 
     /// <summary>Unpack <paramref name="count"/> boolean positions from a record image back into the
-    /// <c>'0'</c>/<c>'1'</c> carrier: the exact inverse of <see cref="Pack"/>. A short image (the pad a short
+    /// <c>'0'</c>/<c>'1'</c> carrier: the exact inverse of <see cref="Pack(string, int)"/>. A short image (the pad a short
     /// record legitimately deposits) yields <c>'0'</c> for the missing positions.</summary>
+    /// <param name="image">The storage, one character for each byte.</param>
+    /// <param name="count">The number of boolean positions.</param>
     [GeneratedCodeCallable]
     public static string Unpack(string image, int count) => ReadWindow(image, 0, count);
 
@@ -73,8 +78,11 @@ public static class CobolBits
     /// <paramref name="startBit"/> = 0 case.
     /// <para>A position past the end of the image yields <c>'0'</c>, the same benign decode a short record's
     /// pad gets: §2023:13.18.63's all-zero boolean initial state rather than a throw. No storage
-    /// (<see cref="CobolString.Window"/>: a position below zero, a null image) is the empty value.</para>
+    /// (<see cref="CobolString.Window(string?, int, int)"/>: a position below zero, a null image) is the empty value.</para>
     /// </summary>
+    /// <param name="image">The storage, one character for each byte, or null for none.</param>
+    /// <param name="startBit">The 0-based bit where the positions start; below zero is no storage.</param>
+    /// <param name="count">The number of boolean positions.</param>
     [GeneratedCodeCallable]
     public static string ReadWindow(string? image, int startBit, int count) => image is null ? "" : ReadWindow(image.AsSpan(), startBit, count);
 
@@ -118,12 +126,15 @@ public static class CobolBits
     /// <summary>
     /// Splice <paramref name="bits"/> into <paramref name="image"/> starting at absolute bit position
     /// <paramref name="startBit"/>, returning the new image and leaving every other bit of it untouched, the
-    /// receiving twin of <see cref="ReadWindow"/>, and the reason a sub-byte bit item can share a byte with its
+    /// receiving twin of <see cref="ReadWindow(string?, int, int)"/>, and the reason a sub-byte bit item can share a byte with its
     /// siblings (§2023:8.5.1.6.3: "an elementary bit data item immediately following an elementary bit data item or
     /// bit group item of the same level" is placed "at the next bit position in storage"). A write that would
     /// run past the image stops at its end (the same truncation a short window gets everywhere else) and one into no
-    /// storage (<see cref="ReadWindow"/>) is lost.
+    /// storage (<see cref="ReadWindow(string?, int, int)"/>) is lost.
     /// </summary>
+    /// <param name="image">The storage, one character for each byte, or null for none.</param>
+    /// <param name="startBit">The 0-based bit where the positions start; below zero is no storage.</param>
+    /// <param name="bits">The boolean positions, one '0' or '1' for each.</param>
     [GeneratedCodeCallable]
     public static string WriteWindow(string? image, int startBit, string bits)
     {
@@ -146,12 +157,16 @@ public static class CobolBits
     /// buffer, so a bit member is written in place rather than through a new string
     /// per member; the bit-order law is the same <see cref="Blit"/>.
     /// </summary>
+    /// <param name="buffer">The storage, one character for each byte, changed in place.</param>
+    /// <param name="startBit">The 0-based bit where the positions start; bit 0 is the high-order bit of the first
+    /// byte.</param>
+    /// <param name="bits">The boolean positions, one '0' or '1' for each.</param>
     [GeneratedCodeCallable]
     public static void WriteWindowInto(char[] buffer, int startBit, string bits) => Blit(buffer, startBit, bits, bits.Length);
 
     /// <summary>The one write-side bit-order law: set/clear <paramref name="count"/> boolean positions of
     /// <paramref name="buf"/> starting at bit <paramref name="startBit"/>, high-order bit of each byte first.
-    /// Shared by <see cref="Pack"/> (into a fresh all-zero image) and <see cref="WriteWindow"/> (into a copy of
+    /// Shared by <see cref="Pack(string, int)"/> (into a fresh all-zero image) and <see cref="WriteWindow"/> (into a copy of
     /// an existing one) so the two cannot disagree about which bit is position 1. A position past the end of the
     /// buffer is dropped: the same truncation a short window gets everywhere else.</summary>
     private static void Blit(Span<char> buf, int startBit, ReadOnlySpan<char> bits, int count)
@@ -168,6 +183,9 @@ public static class CobolBits
 
     /// <summary>The slice of a run's unpacked carrier belonging to one item: the emitter distributes a shared
     /// byte back to the several fields that occupy it.</summary>
+    /// <param name="carrier">The boolean positions of the whole run, one '0' or '1' for each.</param>
+    /// <param name="offset">The 0-based position in the run where the item starts.</param>
+    /// <param name="count">The number of boolean positions.</param>
     [GeneratedCodeCallable]
     public static string Slice(string carrier, int offset, int count) =>
         offset >= carrier.Length ? new string('0', count)
@@ -185,6 +203,9 @@ public static class CobolBits
     /// data item"): <paramref name="pads"/> holds the <c>stride − width</c> positions that follow each
     /// occurrence but the last, one gap after another, as <see cref="StridePads"/> reads them back, so what a group move
     /// wrote there is what the next read of the group gives. A pad string shorter than a gap reads zero beyond its end.</para></summary>
+    /// <param name="occurrences">The boolean positions of each occurrence.</param>
+    /// <param name="stride">The number of bits from the start of one occurrence to the start of the next.</param>
+    /// <param name="pads">The filler positions between the occurrences, one gap after another.</param>
     [GeneratedCodeCallable]
     public static string Strided(string[] occurrences, int stride, string pads)
     {
@@ -202,6 +223,11 @@ public static class CobolBits
     /// occurrences of a <paramref name="width"/>-bit table laid <paramref name="stride"/> bits apart, read from the table's
     /// unpacked <paramref name="carrier"/> starting at <paramref name="at"/>, one gap after another, the occurrences'
     /// own positions are <see cref="Slice"/>d out by the caller; this is what lies between them.</summary>
+    /// <param name="carrier">The boolean positions of the whole run, one '0' or '1' for each.</param>
+    /// <param name="at">The 0-based position in the run where the table starts.</param>
+    /// <param name="width">The size of one occurrence in bits.</param>
+    /// <param name="stride">The number of bits from the start of one occurrence to the start of the next.</param>
+    /// <param name="count">The number of occurrences.</param>
     [GeneratedCodeCallable]
     public static string StridePads(string carrier, int at, int width, int stride, int count)
     {

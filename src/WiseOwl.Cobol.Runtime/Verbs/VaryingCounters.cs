@@ -17,18 +17,25 @@ namespace WiseOwl.Cobol.Runtime.Verbs;
 public static class VaryingCounters
 {
     /// <summary>A fixed-point value, unscaled at <paramref name="scale"/>.</summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
+    /// <param name="integral">Whether the value is an integer.</param>
     [GeneratedCodeCallable]
     public static Int128 Integer(Int128 unscaled, int scale, out bool integral) =>
         Landed(SetAmount.Land(unscaled, scale, out Int128 whole), out integral) ? whole : unscaled / Pow10.AsWide(scale);
 
     /// <summary>A floating-point value (an expression over a float operand, or a transcendental function): a non-finite value is not an
     /// integer either, and its integer part is zero.</summary>
+    /// <param name="value">The value of the expression.</param>
+    /// <param name="integral">Whether the value is an integer.</param>
     [GeneratedCodeCallable]
     public static Int128 Integer(double value, out bool integral) =>
         Landed(SetAmount.Land(value, out Int128 whole), out integral) ? whole
         : double.IsFinite(value) ? (Int128)value : 0;   // a value with a fraction is below 2^53
 
     /// <summary>A standard-decimal intermediate (ARITHMETIC IS STANDARD-DECIMAL, §2023:11.9.5.2 GR3).</summary>
+    /// <param name="value">The value of the expression.</param>
+    /// <param name="integral">Whether the value is an integer.</param>
     [GeneratedCodeCallable]
     public static Int128 Integer(CobolDec value, out bool integral) =>
         Landed(SetAmount.Land(value, out Int128 whole), out integral) ? whole : value.TruncatedInteger();

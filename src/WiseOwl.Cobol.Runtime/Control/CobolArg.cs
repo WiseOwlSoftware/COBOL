@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// <param name="Num">The numeric description of the carried storage; null for character, group, pointer,
 /// object-reference and index storage, whose carrier needs no numeric reinterpretation.</param>
 /// <param name="Atoms">The GROUP description of the carried storage: its §2023:8.5.1.12 atoms
-/// (<see cref="GroupAtom"/>, the model the one compatibility walk <see cref="GroupCompatibility.Walk"/> reads), stated
+/// (<see cref="GroupAtom"/>, the model the one compatibility walk <see cref="GroupCompatibility.Walk(GroupAtom[], GroupAtom[], GroupCharTally?)"/> reads), stated
 /// for a group that has a table or a variable-length member, the one fact a boundary needs to put a FIXED-length group
 /// opposite a VARIABLE-length one, or two VARIABLE-length groups of different shapes opposite each other
 /// (<see cref="VarGroupConversion.Reshape"/> / <see cref="VarGroupConversion.Overlay"/>). §2023:8.5.1.12.2's correspondence is a
@@ -66,7 +66,7 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// §2023:14.2.3 GR8: "If the argument is passed by reference, the activated runtime element operates as if the formal
 /// parameter occupies the same storage area as the argument." An elementary formal already aliases through
 /// <see cref="Carrier"/>'s per-access accessors; a formal whose storage is an area (a group, a redefined or an
-/// addressed formal, <see cref="CobolArgAdapt.Area"/>) is laid over this cell at this offset, so every store either
+/// addressed formal, <see cref="CobolArgAdapt.Area(CobolArg[], int, int, bool, GroupAtom[], Func{StorageCell})"/>) is laid over this cell at this offset, so every store either
 /// side makes, through the formal, through a second formal passed the same argument, or through the activating
 /// element's own description while the activated one is active, is the same store. Null for an argument whose
 /// storage is not a cell (it then crosses through <see cref="Carrier"/> alone and an area formal holds a copy).</param>

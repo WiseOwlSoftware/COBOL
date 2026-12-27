@@ -30,12 +30,19 @@ internal static class DateTimeParser
     /// normative about case ("four uppercase 'Y' characters") and a NOTE is not. D-TFD2 records that the NOTE's
     /// own program does not compile here and that every fixture spells the format in uppercase.</item>
     /// </list></remarks>
+    /// <param name="format">The date or time format.</param>
+    /// <param name="data">The characters to read.</param>
+    /// <param name="integerDate">The date in integer date form, or 0 when the format has no date or the data is not
+    /// valid.</param>
+    /// <param name="secondsScaled">The seconds past midnight, unscaled at <paramref name="fracDigits"/>.</param>
+    /// <param name="fracDigits">The number of fraction digits the format has for the seconds.</param>
     /// <param name="dateRepresentable">False when the data is valid per the format but the date it denotes has no
     /// integer date form (§2023:15.5.2's 3,067,671 ceiling, see <see cref="IntegerDateForm.Max"/>). Distinct from the return
     /// value on purpose: only the caller that must produce an integer date form cares, so TEST-FORMATTED-DATETIME
     /// still answers 0 (§2023:15.92.4, it reports "the ordinal character position at which the first error … was
     /// detected", and no character of "9999W526" is in error; the identical '6' in "2009W526" is valid) and
     /// SECONDS-FROM-FORMATTED-TIME still returns its seconds.</param>
+    /// <param name="leapSecond">Whether the LEAP-SECOND directive is on, which admits a time in second 86,400.</param>
     internal static int Analyze(string format, string data, out long integerDate, out Int128 secondsScaled,
                                out int fracDigits, out bool dateRepresentable, bool leapSecond = false)
     {

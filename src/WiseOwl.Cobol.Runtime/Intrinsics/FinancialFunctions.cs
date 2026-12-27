@@ -36,6 +36,8 @@ public static class FinancialFunctions
     /// (periods a positive integer, integrality is the §2023:15.3 type-6 position intake's, <c>IntrinsicRenderer.RawArg</c>;
     /// positivity is checked here; the magnitude is unconstrained, so a count past <c>long</c> reaches this body as a
     /// binary64 and the SDIDI twin <see cref="AnnuityDec"/> takes it as the SDIDI integer itself).</summary>
+    /// <param name="rate">Argument-1: the interest rate for one period, 0.05 for 5 percent.</param>
+    /// <param name="periods">Argument-2: the number of periods.</param>
     /// <remarks>the denominator is −expm1(−periods · ln(1 + rate)), never 1 − Math.Pow(1 + rate, −periods).
     /// The two are the same number, but the second forms 1 + rate in binary64 first, which is
     /// exactly 1.0 for every rate below 2^−53: ANNUITY(1E−17, 12) would divide by 0 and store 0 where the value is
@@ -52,6 +54,9 @@ public static class FinancialFunctions
     /// <summary>§2023:15.9 ANNUITY of exact arguments: the value of the expression, formed in the decimal intermediate
     /// (<see cref="AnnuityExact"/>, which screens the domain), rounded once to the family's binary64. <c>ANNUITY (0.1 1)</c> is
     /// 0.1 / (1 − 1 / 1.1) = 1.1 and a truncating store of it into <c>9.9</c> shows 1.1, where the binary64 of each step gives a value just below 1.1.</summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="rate">Argument-1: the interest rate for one period, 0.05 for 5 percent.</param>
+    /// <param name="periods">Argument-2: the number of periods.</param>
     [GeneratedCodeCallable]
     public static double Annuity(CobolRounding mode, CobolExact rate, CobolDec periods) =>
         NumericResults.NarrowResult(AnnuityExact(mode, rate, periods), "ANNUITY");
@@ -81,6 +86,9 @@ public static class FinancialFunctions
     /// n·ln(1 + rate) passes about 14 000 (at n = 10^6 for a 5 % rate, and equally at n = 10^20) and that is the
     /// expression's size condition (EC-SIZE-OVERFLOW, §2023:8.8.1.5.2 GR2, raised inside <see cref="CobolDec.Pow"/>), the
     /// same for every n past the edge. A small rate keeps a finite value for an enormous n (rate 1E-30, n 10^20).</para></summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="rate">Argument-1: the interest rate for one period, 0.05 for 5 percent.</param>
+    /// <param name="periods">Argument-2: the number of periods.</param>
     [GeneratedCodeCallable]
     public static CobolDec AnnuityDec(DecArithmetic ar, CobolDec rate, CobolDec periods)
     {
@@ -105,6 +113,9 @@ public static class FinancialFunctions
     /// intermediates evaluate it, which is <see cref="AnnuityDec"/>. The two part where an intermediate loses the value: 1 + 1.0E-38 is 1 in 34 digits,
     /// a zero divisor there, and 1.05 ** 1000000 is past decimal128, a size error there. The native divisor forms neither
     /// (<see cref="DecPower.AnnuityDivisor"/>).</para></summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="rate">Argument-1: the interest rate for one period, 0.05 for 5 percent.</param>
+    /// <param name="periods">Argument-2: the number of periods.</param>
     [GeneratedCodeCallable]
     public static CobolExact AnnuityExact(CobolRounding mode, CobolExact rate, CobolDec periods)
     {
@@ -128,6 +139,8 @@ public static class FinancialFunctions
     /// <c>1 + rate</c>, which the caller forms on the rate's exact carrier (<see cref="PresentValueBase(CobolDec?)"/>)
     /// or its binary64 (<see cref="PresentValueBase(double)"/>). Domain: §2023:15.74.3 AR2 (rate &gt; −1), a rate at or
     /// below −1 zeroes or inverts the base and the sum is undefined.</summary>
+    /// <param name="discountBase">One plus the interest rate of one period.</param>
+    /// <param name="amounts">The amounts at the end of each period, the first period first.</param>
     /// <remarks>the body takes the base, not the rate. <c>1 + rate</c> cancels exactly where a
     /// rate is legal and close to its bound: the binary64 of −0.99999999999999999999 is −1.0, so a body forming the
     /// base from a narrowed rate would divide by 0 and answer ±∞ (then EC-ARGUMENT-FUNCTION) for a rate §2023:15.74.3 AR2
@@ -149,6 +162,9 @@ public static class FinancialFunctions
     /// (<see cref="PresentValueExact"/>), then narrowed. §2023:15.74.3 AR2 is decided where every native evaluation of this function
     /// on exact arguments decides it (<see cref="PresentValueExact"/>, through <see cref="PresentValueDomain"/>, whose §2023:15.3 default 0 comes back unchanged) so a leading
     /// table(ALL) rate needs no nullable element inside the enumerated <c>CobolExact[]</c>.</summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="rate">Argument-1: the interest rate for one period, 0.05 for 5 percent.</param>
+    /// <param name="amounts">The amounts at the end of each period, the first period first.</param>
     [GeneratedCodeCallable]
     public static double PresentValue(CobolRounding mode, CobolExact rate, params ReadOnlySpan<CobolExact> amounts)
     {
@@ -159,18 +175,23 @@ public static class FinancialFunctions
     /// <summary>PRESENT-VALUE's discount base <c>1 + argument-1</c> formed on the rate's exact carrier (an SDIDI, or
     /// a scaled operand lifted exactly by <c>CobolDec.From</c>) and only then narrowed.
     /// <c>null</c> = rejected by the one screen (<see cref="NumericArguments.DomainDecAdmitted"/>): the carrier's NaN.</summary>
+    /// <param name="rate">Argument-1: the interest rate for one period, or null when its value was refused.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double PresentValueBase(CobolDec? rate) =>
         rate is not { } r ? double.NaN : CobolDec.Add(NumericArguments.OneDec, r, CobolRounding.NearestEven).ToDouble();
 
     /// <summary>The discount base of a floating rate: the operand is its binary64, so <c>1 + rate</c> is its own
     /// value (exact by Sterbenz's lemma for every rate in [−1, −½], where the cancellation lives).</summary>
+    /// <param name="rate">Argument-1: the interest rate for one period, 0.05 for 5 percent.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double PresentValueBase(double rate) => 1 + rate;
 
     /// <summary>§2023:15.74 PRESENT-VALUE under STANDARD-DECIMAL: Σ argument-2ₖ / (1 + argument-1)^k, k = 1…n (§2023:15.74.4 RV1), each term
     /// on the SDIDI; the native value is <see cref="PresentValueExact"/>'s.
     /// Domain: §2023:15.74.3 AR2 (<see cref="PresentValueDomain"/>).</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="rate">Argument-1: the interest rate for one period, 0.05 for 5 percent.</param>
+    /// <param name="amounts">The amounts at the end of each period, the first period first.</param>
     [GeneratedCodeCallable]
     public static CobolDec PresentValueDec(DecArithmetic ar, CobolDec rate, params ReadOnlySpan<CobolDec> amounts)
     {
@@ -193,6 +214,9 @@ public static class FinancialFunctions
     /// <para>A binary64 rate or amount (<see cref="StatisticalFunctions.TryBinary64Args"/>; docs/conformance DOC-A.1-92b) takes the binary64 body
     /// <c>PRESENT-VALUE (F M)</c> takes, over the discount base <c>1 + rate</c> formed on the rate's own carrier and then narrowed:
     /// the base is this exact <c>1 + rate</c> or, for a binary64 rate, the binary64 sum.</para></summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="rate">Argument-1: the interest rate for one period, 0.05 for 5 percent.</param>
+    /// <param name="amounts">The amounts at the end of each period, the first period first.</param>
     [GeneratedCodeCallable]
     public static CobolExact PresentValueExact(CobolRounding mode, CobolExact rate, params ReadOnlySpan<CobolExact> amounts)
     {

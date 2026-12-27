@@ -34,6 +34,8 @@ public static class NumericImage
     /// <see cref="NumProfile.ByteForm"/>. The result is exactly the item's image width: its
     /// <see cref="NumProfile.StorageLength"/> for a binary/packed form, its digit run (plus a separate sign
     /// position) for the zoned form.</summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string FormatImage(Int128 unscaled, in NumProfile item) => item.ByteForm switch
     {
@@ -44,8 +46,10 @@ public static class NumericImage
     };
 
     /// <summary>The image a subscripted reference to a number held as its image reads: <paramref name="image"/>, or zero's when the reference
-    /// selected no occurrence, whose image has no character (<see cref="CobolString.Window"/>). A number out of range counts as zero
+    /// selected no occurrence, whose image has no character (<see cref="Text.CobolString.Window(string?, int, int)"/>). A number out of range counts as zero
     /// however it is held (docs/conformance D-FATAL-UNCHECKED), and an occurrence's own image has a position at least.</summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string SelectedImage(string image, in NumProfile item) => image.Length != 0 ? image : ZeroImage(item);
 
@@ -65,6 +69,9 @@ public static class NumericImage
     /// <see cref="FormatImage(Int128, in NumProfile)"/>, except that a zero value of such a signed
     /// item takes <paramref name="senderNegative"/>. A non-zero value's sign is its own (the sender's, since
     /// the store never changes a sign). A BINARY image is two's complement, which has one zero (D-EDIT-SIGN-ZERO).</summary>
+    /// <param name="unscaled">The value to store, without its decimal point.</param>
+    /// <param name="senderNegative">Whether the sending value is negative before its digits are cut.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string FormatImageSendersSign(Int128 unscaled, bool senderNegative, in NumProfile item) =>
         unscaled != 0 || !senderNegative || !item.Signed ? FormatImage(unscaled, item)
@@ -78,6 +85,7 @@ public static class NumericImage
     /// <summary>Is a sending value negative? The one sign test of <see cref="FormatImageSendersSign"/>'s
     /// <c>senderNegative</c> over every carrier a sending value is rendered on, so the compiler reads the sender once
     /// and asks its sign before the store truncates it.</summary>
+    /// <param name="value">The sending value.</param>
     [GeneratedCodeCallable]
     public static bool IsNegative(long value) => value < 0;
 
@@ -113,12 +121,15 @@ public static class NumericImage
     /// sign bit, which ISO/IEC 60559 gives it: the sign of the sending operand when that operand is the item itself, or a function that
     /// returns the item's content (MAX, MIN, §2023:15.59.4 RV1). The value of any other function is a value, whose zero is
     /// positive. A NaN has no sign of its own.</summary>
+    /// <param name="value">The content of the floating-point item.</param>
     [GeneratedCodeCallable]
     public static bool IsNegativeContent(double value) => value < 0 || (value == 0 && double.IsNegative(value));
 
     /// <summary>Storage-shape bridge (the <see cref="ZonedImage.FormatDisplay(string, in NumProfile)"/> pattern): a field whose
     /// backing the whole-group analysis already turned into its character image is in image form, pass it
     /// through. Lets the compiler emit one expression whose field storage is decided later.</summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string FormatImage(string image, in NumProfile item) => image;
 
@@ -127,6 +138,9 @@ public static class NumericImage
     /// dummy selects the conversion for the field's actual storage, the same overload bridge
     /// <see cref="ZonedImage.StoreDisplay(string, in NumProfile, long)"/> is: a native field decodes, an image-stored field
     /// keeps the image.</summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
+    /// <param name="current">Not used: its type names the carrier of the field.</param>
     [GeneratedCodeCallable]
     public static long StoreImage(string image, in NumProfile item, long current) => (long)ParseImage(image, item);
 
@@ -150,6 +164,8 @@ public static class NumericImage
     /// negative value at all. The rule would negate the bit pattern: an item holding 2^128−1 would encode as
     /// <c>00…01</c>. The 8-byte reinterpretation is safe (every <c>ulong</c> is a non-negative <c>Int128</c>), but
     /// that lane routes through the same unsigned path.</para></summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string FormatImage(ulong unscaled, in NumProfile item) =>
         FormatImage((UInt128)unscaled, item);
@@ -173,6 +189,8 @@ public static class NumericImage
     /// Reading such a window signed would give a wrong answer for values above Int128.MaxValue's
     /// bit pattern. A ulong-carried item needs no twin: the signed lane already returns its full width as a
     /// non-negative Int128.</summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static UInt128 ParseImageU128(string image, in NumProfile item) =>
         unchecked((UInt128)ParseImage(image, item));
@@ -191,6 +209,8 @@ public static class NumericImage
     /// Ieee32 profile narrows to binary32 first (the item's own precision).
     /// Distinctly named (not FormatImage overloads): an integer argument converts implicitly to both Int128
     /// and float, so overloading would make every integer call site ambiguous (CS0121).</summary>
+    /// <param name="value">The content of the floating-point item.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string FormatImageFloat(double value, in NumProfile item) =>
         item.ByteForm is NumericByteForm.Ieee32
@@ -206,6 +226,8 @@ public static class NumericImage
     /// group image round trip would quiet one that §2023:14.9.25.4 GR6c says "is transferred to the receiving data
     /// item without change". The emitter picks this lane from the item (the float image's
     /// <c>single</c> argument), never from the value's C# type. Distinctly named for its twin's CS0121 reason.</summary>
+    /// <param name="value">The content of the floating-point item.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string FormatImageSingle(float value, in NumProfile item) =>
         item.ByteForm is NumericByteForm.Ieee32
@@ -216,6 +238,8 @@ public static class NumericImage
     /// binary32 bits reinterpreted as a <c>float</c>, never through <see cref="ParseImageFloat"/>'s <c>double</c>,
     /// whose Ieee32 arm widens and so quiets a signaling NaN. <see cref="ParseImageFloat"/> is
     /// the arithmetic read, where the widening is the operation.</summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static float ParseImageSingle(string image, in NumProfile item) =>
         item.ByteForm is NumericByteForm.Ieee32
@@ -236,6 +260,8 @@ public static class NumericImage
     /// any numeric conversion. It exists because a binary32 → binary64 widening quiets a signaling NaN, so a
     /// question about which NaN an image holds (ISO §2023:8.8.4.4.4 GR3 j)/k)) must be asked of these
     /// bits and never of the decoded <c>double</c>.</summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
     public static ulong ImageFloatBits(string image, in NumProfile item)
     {
         int n = item.ByteForm is NumericByteForm.Ieee32 ? 4 : 8;
@@ -269,6 +295,8 @@ public static class NumericImage
 
     /// <summary>Decode an item's record-image bytes back to its unscaled value: the inverse of
     /// <see cref="FormatImage(Int128, in NumProfile)"/>.</summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static Int128 ParseImage(string image, in NumProfile item) => item.ByteForm switch
     {
@@ -311,6 +339,8 @@ public static class NumericImage
     /// <para>With checking off the flag test short-circuits before the O(digits) scan and the caller's tolerant
     /// value stands, which is conformant because the standard
     /// makes the result of the reference undefined in exactly this case.</para></summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static Int128 ParseImageSending(string image, in NumProfile item)
     {
@@ -322,6 +352,8 @@ public static class NumericImage
     /// <summary>The checked read of a GO TO … DEPENDING selector stored as its character image. Under checking it is <see cref="ParseImageSending"/>. With checking off,
     /// §2023:14.9.17.4 GR2 states the outcome that §2023:14.6.13.2 GR2 leaves undefined elsewhere: "If the content of identifier-1 is not numeric … no transfer occurs and
     /// control passes to the next statement". Such content therefore reads as zero, which selects no procedure-name, and never as the digits it happens to hold ("1A" is not 1).</summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static Int128 ParseImageSelector(string image, in NumProfile item) =>
         RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) || IsNumericImage(image, item) ? ParseImageSending(image, item) : 0;
@@ -344,6 +376,8 @@ public static class NumericImage
     /// execution of a statement" with no numeric-context qualification, so <c>DISPLAY N</c> and
     /// <c>MOVE N TO alphanumeric-item</c> reference it exactly as <c>ADD 1 TO N</c> does, the same two
     /// exemptions, the same raise, the same verbatim value once it has been reported.</summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string SendingImage(string image, in NumProfile item)
     {
@@ -357,6 +391,9 @@ public static class NumericImage
     /// that is not a valid representation (a numeric item still holding the spaces it was initialized with, such as an unused DEBUG-SUB-n) is
     /// copied as it stands, its separate sign character dropped, because the standard leaves the content of such a sender undefined and
     /// GnuCOBOL's display-to-alphanumeric MOVE copies the characters; decoding it would fabricate the digits <c>0000</c> for spaces.</summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
+    /// <param name="digits">The number of digit positions of the item.</param>
     [GeneratedCodeCallable]
     public static string DeSignImage(string image, in NumProfile item, int digits)
     {
@@ -367,6 +404,9 @@ public static class NumericImage
 
     /// <summary><see cref="DeSignImage"/> as the checked sending read of §2023:14.6.13.2 GR2 (the twin of <see cref="SendingImage"/>): invalid content
     /// raises EC-DATA-INCOMPATIBLE under checking, and the verbatim digits stand once it has been reported.</summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
+    /// <param name="digits">The number of digit positions of the item.</param>
     [GeneratedCodeCallable]
     public static string DeSignImageSending(string image, in NumProfile item, int digits)
     {
@@ -406,6 +446,8 @@ public static class NumericImage
     /// here keeps the fixed-point raise off a float operand rather than double-reporting it.</item>
     /// </list>
     /// </summary>
+    /// <param name="image">The characters of the item's storage, one for each byte.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static bool IsNumericImage(string? image, in NumProfile item) => item.ByteForm switch
     {

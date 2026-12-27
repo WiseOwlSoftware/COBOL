@@ -59,6 +59,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// components than this side declares. A shorter sender is the §2023:14.8.2.2 rule-1 direction the standard
     /// permits (the formal may be described with fewer bytes than the argument, and the reverse is diagnosed at
     /// bind), so a missing component is a zero-length value, never an index fault.</summary>
+    /// <param name="i">The 0-based number of the component, in the order of the group's layout.</param>
     [GeneratedCodeCallable]
     public string Dyn(int i) => (uint)i < (uint)Components.Length ? Components[i].Content : "";
 
@@ -69,6 +70,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// whereas a table whose sender carried a zero-capacity table is recreated at capacity zero by §2023:14.6.9.2's
     /// "recreates or overwrites the receiving table with a copy of the sending table". Both arrive as a
     /// zero-length component string; only this tells them apart.</summary>
+    /// <param name="i">The 0-based number of the component, in the order of the group's layout.</param>
     public bool HasDyn(int i) => (uint)i < (uint)Components.Length && !Components[i].Absent;
 
     /// <summary>The occurrences in use of the group's OCCURS DEPENDING table, stated when its occurrences share bytes
@@ -77,6 +79,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     internal int? TableOccurrences { get; private init; }
 
     /// <summary>This carrier, the DEPENDING operand's value stated (§2023:14.6.9.1).</summary>
+    /// <param name="occurrences">The number of occurrences the DEPENDING operand gives.</param>
     [GeneratedCodeCallable]
     public CobolVarGroup WithOccurrences(int occurrences) => this with { TableOccurrences = occurrences };
 
@@ -85,16 +88,20 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
 
     /// <summary>Component <paramref name="i"/>'s occurrence carriers when it is a nested component (a carried
     /// dynamic-capacity table of variable-length group elements) else null.</summary>
+    /// <param name="i">The 0-based number of the component, in the order of the group's layout.</param>
     public CobolVarGroup[]? ElementsAt(int i) => HasDyn(i) ? Components[i].Elements : null;
 
     /// <summary>Component <paramref name="i"/>'s element creation (<see cref="VarComponent.Created"/>) when it is a
     /// dynamic-capacity table of storage, else null.</summary>
+    /// <param name="i">The 0-based number of the component, in the order of the group's layout.</param>
     public Func<int, CobolVarGroup>? CreatedAt(int i) => HasDyn(i) ? Components[i].Created : null;
 
     /// <summary>The components of a host record's carrier: <paramref name="count"/> fresh components for
     /// the emitted <c>__Var</c> of a published record to land its members into, the write-back's own
     /// (<paramref name="written"/>, the carrier the record last read) when it carried exactly that many, so a component no
     /// member presents (FILLER) keeps what was read, else each carried empty. A value: no component states a creation.</summary>
+    /// <param name="written">The carrier the record last read, or null when it read none.</param>
+    /// <param name="count">The number of components the record has.</param>
     [GeneratedCodeCallable]
     public static VarComponent[] ValueComponents(CobolVarGroup? written, int count)
     {
@@ -112,6 +119,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// (the emitted composer, <see cref="VarGroupConversion.Reshape"/>, <see cref="VarGroupConversion.Overlay"/>): a fixed-length group meets one through the
     /// pair's two shapes (<see cref="VarGroupConversion.Reshape"/> over its image), so a nested component that holds
     /// characters but no occurrence is a carrier built wrongly, never a legal pair.</summary>
+    /// <param name="i">The 0-based number of the component, in the order of the group's layout.</param>
     /// <exception cref="InvalidOperationException">The component holds characters and no occurrence carriers.</exception>
     [GeneratedCodeCallable]
     public CobolVarGroup[] ElementCarriersAt(int i) =>
@@ -133,6 +141,11 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// a national component's UTF-16BE image to its characters first (<see cref="NationalImage.FromStorage"/>), so
     /// <paramref name="maxSize"/> counts positions and a store never cuts a position's pair; a receiver
     /// that holds the image itself (a cell's slot) passes false and its maximum in image characters.</summary>
+    /// <param name="i">The 0-based number of the component, in the order of the group's layout.</param>
+    /// <param name="maxSize">The maximum size of the receiving item in character positions.</param>
+    /// <param name="storage">Whether the receiver is a formal parameter that occupies the argument's storage, so nothing is
+    /// cut.</param>
+    /// <param name="national">Whether the receiving item is of usage national.</param>
     [GeneratedCodeCallable]
     public string ReceivedDyn(int i, int maxSize, bool storage, bool national = false)
     {
@@ -150,6 +163,12 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// in the element's own <paramref name="unit"/>, so a national element holds the national
     /// space (the pair 00, 20), never the byte 0x20 twice, which is U+2020. <paramref name="store"/>
     /// distributes one occurrence's image into a freshly seeded element.</summary>
+    /// <param name="i">The 0-based number of the component, in the order of the group's layout.</param>
+    /// <param name="table">The receiving table, whose capacity changes with the content.</param>
+    /// <param name="elementWidth">The size of one element in image characters.</param>
+    /// <param name="unit">The number of image characters one character position of an element takes: 1, or 2 for a national
+    /// one.</param>
+    /// <param name="store">Stores one occurrence into an element and gives the element back.</param>
     [GeneratedCodeCallable]
     public void StoreTableComponent<T>(int i, CobolDynTable<T> table, int elementWidth, int unit, Func<T, string, T> store)
     {
@@ -165,6 +184,9 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// element; not carried, it is in the GR9b excess part and §2023:14.6.9.4 space-fills each element at an unaffected
     /// capacity. The space-filled element is <see cref="VarComponent.Blank"/>, or the empty carrier, every position of which is
     /// stored as a space.</summary>
+    /// <param name="i">The 0-based number of the component, in the order of the group's layout.</param>
+    /// <param name="table">The receiving table, whose capacity changes with the content.</param>
+    /// <param name="store">Stores one occurrence into an element and gives the element back.</param>
     [GeneratedCodeCallable]
     public void StoreGroupTableComponent<T>(int i, CobolDynTable<T> table, Func<T, CobolVarGroup, T> store)
     {
@@ -175,6 +197,10 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
 
     /// <summary><see cref="StoreGroupTableComponent{T}"/> with the state the store needs handed to it, so the emitted store is a static lambda that captures nothing (a record
     /// struct's <c>FromVarImage</c> passes its <c>__storage</c>).</summary>
+    /// <param name="i">The 0-based number of the component, in the order of the group's layout.</param>
+    /// <param name="table">The receiving table, whose capacity changes with the content.</param>
+    /// <param name="state">The value given to every call of <paramref name="store"/>.</param>
+    /// <param name="store">Stores one occurrence into an element and gives the element back.</param>
     [GeneratedCodeCallable]
     public void StoreGroupTableComponent<T, TState>(int i, CobolDynTable<T> table, TState state, Func<T, CobolVarGroup, TState, T> store)
     {
@@ -188,6 +214,10 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// <paramref name="fixedAt"/> (space-padded when the sender's fixed run was shorter, the same store rule
     /// every image distribution uses), and <paramref name="dynCount"/> components starting at
     /// <paramref name="dynAt"/>.</summary>
+    /// <param name="fixedAt">The 0-based position in the fixed run where the nested group starts.</param>
+    /// <param name="fixedWidth">The width of the nested group's fixed run in characters.</param>
+    /// <param name="dynAt">The 0-based number of the nested group's first component.</param>
+    /// <param name="dynCount">The number of components the nested group has.</param>
     [GeneratedCodeCallable]
     public CobolVarGroup Slice(int fixedAt, int fixedWidth, int dynAt, int dynCount)
     {
@@ -202,6 +232,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     }
 
     /// <summary>The components of a carrier that splices a nested group's own components between its siblings': <paramref name="runs"/> end to end, in order.</summary>
+    /// <param name="runs">The groups of components, in the order of the layout.</param>
     [GeneratedCodeCallable]
     public static VarComponent[] Join(VarComponent[][] runs) => [.. runs.SelectMany(run => run)];
 
@@ -209,6 +240,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// occurrence's fixed run and components, in occurrence order, the same flattening a nested scalar group
     /// gets, repeated. §2023:8.5.1.12.2 puts each occurrence's dynamic-length items at their own relative byte
     /// positions, so the multiplicity is the table's compile-time <c>OCCURS</c> count.</summary>
+    /// <param name="occurrences">The content of each occurrence, the first one first.</param>
     [GeneratedCodeCallable]
     public static CobolVarGroup Concat(CobolVarGroup[] occurrences)
     {
@@ -228,23 +260,28 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// §2023:14.8.2.2 gives it the maximum length; in a record's contiguous layout it is the last variable-length
     /// component instead, because the record's own length (not a constant) says how many occurrences it holds.
     /// <paramref name="tailAt"/> is where the table starts in the fixed run.</summary>
+    /// <param name="tailAt">The 0-based position in the fixed run where the table starts.</param>
     public CobolVarGroup SplitTail(int tailAt) =>
         new(CobolString.Store(Fixed, tailAt), [.. Components, new VarComponent(Fixed.Length > tailAt ? Fixed[tailAt..] : "")]);
 
     /// <summary>The inverse of <see cref="SplitTail"/>: the last component rejoins the fixed run at
     /// <paramref name="tailAt"/>.</summary>
+    /// <param name="tailAt">The 0-based position in the fixed run where the table starts.</param>
     public CobolVarGroup JoinTail(int tailAt) =>
         Components.Length == 0 ? this
         : new(CobolString.Store(Fixed, tailAt) + Components[^1].Content, Components[..^1]);
 
     /// <summary>A fixed-length group's record image as a carrier in its own shape: no components, the whole image its
     /// fixed run.</summary>
+    /// <param name="image">The characters of the group.</param>
     public static CobolVarGroup OfImage(string image) => new(image, []);
 
     /// <summary>Split a dynamic-capacity table's carried content into its occurrences at
     /// <paramref name="elementWidth"/> character positions each: the read half of the concatenation the
     /// composer emits. A trailing partial occurrence is padded, so a sender whose capacity ended mid-element
     /// (only reachable through the rule-1 size latitude) still yields well-formed elements.</summary>
+    /// <param name="content">The characters of all occurrences, one after another.</param>
+    /// <param name="elementWidth">The size of one element in image characters.</param>
     [GeneratedCodeCallable]
     public static string[] Occurrences(string content, int elementWidth)
     {

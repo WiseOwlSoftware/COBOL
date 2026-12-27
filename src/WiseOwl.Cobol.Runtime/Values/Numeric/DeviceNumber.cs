@@ -26,6 +26,8 @@ public static class DeviceNumber
     /// (<c>long</c>, <c>ulong</c> and <c>Int128</c> carriers all bind here). A binary-capacity item
     /// (COMP-5, BINARY-CHAR … BINARY-DOUBLE) holds any value of its container, past its PICTURE's digit count, so it
     /// shows the container's digits (<see cref="DeviceDigits"/>) and a value is never cut to the picture.</summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="receiver">The numeric description of the item shown.</param>
     /// <param name="commaMode">The unit's decimal separator: <c>,</c> under DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14),
     /// else <c>.</c>.</param>
     [GeneratedCodeCallable]
@@ -34,6 +36,9 @@ public static class DeviceNumber
 
     /// <summary>The unsigned-wide twin (a 16-byte unsigned COMP-5's UInt128 carrier), distinctly named for the reason
     /// <see cref="ZonedImage.FormatDisplayU"/> is: an int constant converts to both <c>Int128</c> and <c>UInt128</c>.</summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="receiver">The numeric description of the item shown.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
     [GeneratedCodeCallable]
     public static string DisplayDecimalU(UInt128 unscaled, in NumProfile receiver, bool commaMode) =>
         Compose(false, unscaled.ToString(CultureInfo.InvariantCulture), receiver, commaMode);
@@ -53,6 +58,9 @@ public static class DeviceNumber
     /// positions are carried through as stored, so content a group MOVE deposited that is not a digit stays visible
     /// (§2023:14.6.13.2: it is undefined, and a decode-and-reformat round trip would turn it into zeros); only the sign
     /// position is read, by the item's own <see cref="NumProfile.SignKind"/> and over-punch convention.</summary>
+    /// <param name="image">The characters of the item, as a DISPLAY item of the same description holds them.</param>
+    /// <param name="receiver">The numeric description of the item shown.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
     [GeneratedCodeCallable]
     public static string DisplayDecimal(string image, in NumProfile receiver, bool commaMode)
     {
@@ -214,7 +222,7 @@ public static class DeviceNumber
     /// §2023:15.4.1: "When native arithmetic is in effect, the characteristics and representation of the returned value are defined
     /// by the implementor"; §2023:14.9.11.4 GR1; docs/conformance DOC-A.1-92). The standard leaves the temporary's description to
     /// the implementor, and WiseOwl COBOL follows GnuCOBOL 3.2.0, whose <c>cob_alloc_field</c> derives it
-    /// from the value (<see cref="ReturnedValueProfile"/>), and DISPLAY then shows the temporary as it shows any numeric item of
+    /// from the value (<see cref="ReturnedValueProfile(CobolDec, out string, out int)"/>), and DISPLAY then shows the temporary as it shows any numeric item of
     /// that description (<see cref="Compose"/>): <c>FUNCTION INTEGER(-12.5)</c> is <c>-000000013</c>, <c>FUNCTION NUMVAL("12.50")</c>
     /// is <c>00000012.5</c>, <c>FUNCTION NUMVAL("0.000000001")</c> is <c>.000000001</c>.
     /// </summary>
@@ -235,6 +243,9 @@ public static class DeviceNumber
 
     /// <summary>The same text for a returned value carried as a scaled integer (<c>unscaled</c> at <paramref name="scale"/> fraction
     /// digits, the native exact lanes') - the value lifted to an SDIDI with no rounding, then <see cref="DeviceFunctionText(CobolDec, bool)"/>.</summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
     [GeneratedCodeCallable]
     public static string DeviceFunctionText(Int128 unscaled, int scale, bool commaMode) =>
         DeviceFunctionText(CobolDec.From(unscaled, scale), commaMode);
@@ -242,6 +253,9 @@ public static class DeviceNumber
     /// <summary>The same text for a returned value carried on the exact wide intermediate (<paramref name="value"/> at
     /// <paramref name="scale"/> fraction digits): an argument expression past the <see cref="Int128"/> carrier, and
     /// the value of an exact function over one, show every digit, as GnuCOBOL's arbitrary-precision temporary does.</summary>
+    /// <param name="value">The returned value, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
     [GeneratedCodeCallable]
     public static string DeviceFunctionText(CobolWide value, int scale, bool commaMode) =>
         DeviceFunctionText(value, scale, signedItem: value.Sign < 0, commaMode);
