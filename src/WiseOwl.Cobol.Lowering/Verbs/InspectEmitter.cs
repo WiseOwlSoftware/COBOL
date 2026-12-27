@@ -166,7 +166,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numeri
                     body.Add(b.Do(b.Store(b.LocalAt(cnt), Tally())));
                 }
                 var count = b.Load(b.ElementAt(b.Load(b.LocalAt(cnt)), b.Constant(Int, k)));
-                body.AddRange(numericStore.StoreSum(t[k].Counter, "+", new NumX(count, 0)));
+                body.AddRange(numericStore.StoreSum(t[k].Counter, new NumX(count, 0)));
             }
             // GR19: a format 3 is two successive statements, so the REPLACING half takes identifier-1 as the
             // tallying half left it (D-INS2). The one snapshot is exact only while no counter overlaps identifier-1.

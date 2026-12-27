@@ -130,7 +130,7 @@ internal static class SetNodes
     /// <summary>The store of an occurrence number into an INDEX (§2023:14.9.39.4 GR2a, GR2b; PERFORM VARYING's index-name initialization, §2023:14.9.28.4 GR13): an
     /// index-name's cell or an index data item takes the integer <paramref name="value"/> unchanged (an index is its occurrence number, through the one carrier store,
     /// <see cref="PlaceTree.WriteCarrier"/>, which encodes the eight bytes of an index item that holds its image). A numeric data item (GR2c) is the arithmetic store's
-    /// (<c>SetEmitter.StoreSetTarget</c>). <paramref name="value"/> shall have come through the landing (<see cref="Land"/>): the integrality and range guards are stated over
+    /// (<c>SetEmitter.StoreSetTarget</c>), and a numeric induction variable's initialization a MOVE (<c>SetEmitter.Initialize</c>). <paramref name="value"/> shall have come through the landing (<see cref="Land"/>): the integrality and range guards are stated over
     /// the value before it reaches the <c>long</c> carrier.</summary>
     public static EmitStmt Occurrence(EmitBuilder b, PlaceTree places, BoundSetTarget t, EmitExpr value) => t switch
     {
@@ -143,7 +143,7 @@ internal static class SetNodes
 
     /// <summary>The augment of a SET-style index by ±<paramref name="amount"/> (§2023:14.9.39.4 GR4a; SET UP/DOWN BY, and PERFORM VARYING's and SEARCH's varied index,
     /// §2023:14.9.37.4 GR3 b and c): <paramref name="amount"/> aligned to scale 0 and widened to the <c>Int128</c> the guard takes, so a 31-digit BY operand reaches it unwrapped.
-    /// A numeric data item varied by PERFORM is its PICTURE's store, <c>SetEmitter.AugmentSetTarget</c>'s.</summary>
+    /// A numeric data item varied by PERFORM or SEARCH is added to, <c>SetEmitter.AugmentSetTarget</c>'s.</summary>
     public static EmitStmt Augment(EmitContext ctx, BoundSetTarget t, bool down, NumX amount, string detail)
     {
         var tree = ctx.RequiredTree("the augment of an index");

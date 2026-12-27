@@ -40,9 +40,9 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
         return body.ToImmutable();
     }
 
-    /// <summary>The access-and-store of receiving operand <paramref name="i"/> of <paramref name="m"/>: the body of
-    /// <see cref="Emit"/>'s per-receiver loop.</summary>
-    private ImmutableArray<Tree.EmitStmt> EmitReceiver(BoundMove m, int i)
+    /// <summary>The access-and-store of receiving operand <paramref name="i"/> of <paramref name="m"/>, without the receiver's object-property accessors: the body of
+    /// <see cref="Emit"/>'s per-receiver loop, and the store of a statement that places the accessors itself (<see cref="SetEmitter.Initialize"/>).</summary>
+    public ImmutableArray<Tree.EmitStmt> EmitReceiver(BoundMove m, int i)
     {
         var target = m.Targets[i];
         var (source, kind, origin) = m.Stores[i];
