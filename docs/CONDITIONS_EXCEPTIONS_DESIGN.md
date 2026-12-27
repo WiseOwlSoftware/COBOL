@@ -714,7 +714,8 @@ the numeric-edited image has exactly two readers, and the recipe reads `OperandP
 **Rationale.** ISO §2023:7.3.25.1: TURN turns checking on or off and "is processed during the compilation stage of processing", for the source text that follows it in the compilation group. EC-ALL expands to all level-3 names (§2023:7.3.25.4 GR2); a level-2 name expands to its children (§2023:7.3.25.4 GR3); EC-I-O-WARNING only toggles explicitly (§2023:7.3.25.4 GR4). Compile-time resolution means OFF compiles to nothing — the key C#-native win.
 
 **The two questions.** Whether checking is enabled at ONE statement is `TurnState`'s: the directives, and inside an exception-checking PERFORM the implicit TURN of its WHEN phrases
-(§2023:14.9.28.4 GR14). A phrase that names an open mode enables EC-I-O for the files in that mode, which the run time knows: `TurnState.EnabledInModes` answers the modes, the
+(§2023:14.9.28.4 GR14). That directive is one event with the name as the phrase writes it, and the fold asks what governed the condition before it: an enabling directive stands, anything
+else gives way. So it holds for a condition no list has (EC-USER-suffix) as for a catalogued one, and for each file. A phrase that names an open mode enables EC-I-O for the files in that mode, which the run time knows: `TurnState.EnabledInModes` answers the modes, the
 statement carries them (`EcStatementInfo.EnabledInModes`), and its I-O hook adds the names of the file's mode to its mask when the condition is detected
 (`EcState.IoChecksFor`, `CobolFile.CheckedInModes`; docs/conformance/3/D-PERFORM-WHEN-FILE-ENABLES.md). Whether something in the compilation GROUP can enable an exception is `Binding/GroupChecking.cs`'s alone, which counts both ways; `TurnState` has no such member. A
 statement's own state is asked where there is a statement, and the group for a clause, whose evaluating statement is not known where it is bound (`CheckingReach`).
