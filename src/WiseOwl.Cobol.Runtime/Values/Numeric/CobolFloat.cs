@@ -3,6 +3,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
@@ -408,11 +409,10 @@ public static class CobolFloat
             if (e2 >= 0)
             {
                 // p·2^e2 is an INTEGER: every rounding mode agrees on it; it either fits the carrier or the
-                // caller's landing form answers. The carrier holds -2^127 and not 2^127.
-                UInt128 limit = neg ? UInt128.One << 127 : (UInt128)Int128.MaxValue, magnitude = (UInt128)p;
-                if (e2 > 127 || magnitude > limit >> e2) return false;
-                magnitude <<= e2;
-                landed = unchecked((Int128)(neg ? UInt128.Zero - magnitude : magnitude));
+                // caller's landing form answers.
+                if (e2 > 126 || p > Int128.MaxValue >> e2) return neg && IsCarrierMinimum(p, e2, out landed);
+                p <<= e2;
+                landed = neg ? -p : p;
                 return true;
             }
             if (e2 >= -126)                                          // 2^-e2 is representable as the divisor
@@ -424,6 +424,15 @@ public static class CobolFloat
         return CobolBig.TryLandBinary64(v, scale, mode, out landed);
     }
 
+    /// <summary>The one value past the positive range that the carrier holds: whether -(<paramref name="p"/> × 2^<paramref name="e2"/>) is -2^127.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool IsCarrierMinimum(Int128 p, int e2, out Int128 landed)
+    {
+        bool minimum = e2 <= 127 && (UInt128)p == UInt128.One << (127 - e2);
+        landed = minimum ? Int128.MinValue : Int128.Zero;
+        return minimum;
+    }
+
     /// <summary>The widest scale <see cref="TryExactScaled"/>'s carrier fast path is proven exact for: 5^31 &lt;
     /// 2^72 and a significand below 2^53 put man·5^scale below 2^125. Raising it needs the proof re-run, not a
     /// bigger number.</summary>
@@ -432,6 +441,7 @@ public static class CobolFloat
     /// <summary>A binary64 landed at <paramref name="scale"/> in the <see cref="Int128"/> carrier, by the value its <paramref name="kind"/> gives it: the step every
     /// landing below and <see cref="FixedPointStore"/> take first. False where the shortest decimal needs its digits (<see cref="ShortestDecimal"/> then lands
     /// itself), where the exact expansion is past the carrier, and for a value that is not finite.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal static bool TryLand(double v, FloatKind kind, int scale, CobolRounding mode, out Int128 landed) =>
         ConvertsExactly(v, kind) || !double.IsFinite(v) ? TryExactScaled(v, scale, mode, out landed) : TryLandShortest(ShortestSource(v, kind), scale, mode, out landed);
 

@@ -83,15 +83,15 @@ public static class FixedPointStore
     public static Int128 StoreReal(double value, FloatKind kind, in NumProfile receiver, CobolRounding mode)
     {
         if (mode == CobolRounding.Prohibited) return ExactOnly(TryStoreReal(value, kind, receiver, mode, out Int128 exact), exact);
-        if (!double.IsFinite(value)) return 0;
         return CobolFloat.TryLand(value, kind, receiver.FractionScale, mode, out Int128 landed) ? Commit(landed, receiver)
             : StoreRealPastInt128(value, kind, receiver, mode);
     }
 
-    /// <summary>The unchecked store of a finite floating-point value the <see cref="Int128"/> does not hold at the receiver's scale.</summary>
+    /// <summary>The unchecked store of a floating-point value the <see cref="Int128"/> does not hold at the receiver's scale; 0 for one that is not finite.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static Int128 StoreRealPastInt128(double value, FloatKind kind, in NumProfile receiver, CobolRounding mode)
     {
+        if (!double.IsFinite(value)) return 0;
         if (!CobolFloat.ConvertsExactly(value, kind)) return Store(CobolFloat.ShortestDecimal(value, kind), receiver, mode);
         return receiver.Truncation != NumericTruncation.BinaryCapacity ? Commit(CobolBig.LowOrderDigitsOfBinary64(value, receiver.FractionScale, mode), receiver)
             : receiver.Signed ? Commit(CobolBig.LowOrderBitsOfBinary64(value, receiver.FractionScale, mode, 8 * receiver.StorageLength), receiver)
