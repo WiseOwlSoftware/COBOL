@@ -154,7 +154,7 @@ it does not need it, and when several combinations of qualifiers make it unique,
 subscripting or both, unless the scope of names conventions make it unique
 ([§1985:IV.4.3.8.6 p1](../../../../standard/1985/section-iv/#iv-4-3-8-6-p1)). The qualifiers
 come from the hierarchy of its conditional variable, whose own name may be the first qualifier
-([§1985:IV.4.3.8.6 p2](../../../../standard/1985/section-iv/#iv-4-3-8-6-p2)). When references to its conditional
+([§1985:IV.4.3.8.6 p2](../../../../standard/1985/section-iv/#iv-4-3-8-6)). When references to its conditional
 variable need subscripts, references to its condition-names need the same subscripts
 ([§1985:IV.4.3.8.6 p3](../../../../standard/1985/section-iv/#iv-4-3-8-6-p3)). Qualification and subscripting combine
 for a condition-name exactly as for an [identifier](../identifier/), with condition-name-1 in place of data-name-1
