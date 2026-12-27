@@ -216,9 +216,3 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 - [COBOL1645](../../../../reference/diagnostics/cobol1645/) (error): A table(ALL) argument is written to an intrinsic function whose general format does not repeat an argument.
 - [COBOL2513](../../../../reference/diagnostics/cobol2513/) (error): The second operand of a boolean shift operator (B-SHIFT-L / B-SHIFT-R / B-SHIFT-LC / B-SHIFT-RC) is not an integer…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-65 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

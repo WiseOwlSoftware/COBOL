@@ -157,9 +157,3 @@ NEXT SENTENCE REACHED
 - [COBOL2796](../../../../reference/diagnostics/cobol2796/) (error): A conditional statement is written where the general format requires an imperative-statement.
 - [COBOL7486](../../../../reference/diagnostics/cobol7486/) (error): An IF statement with the END-IF phrase also has the NEXT SENTENCE phrase.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-14 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

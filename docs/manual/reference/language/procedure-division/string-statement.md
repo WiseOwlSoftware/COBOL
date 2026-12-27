@@ -90,7 +90,7 @@ identifier-3, ([§2023:14.9.43.4 GR8](../../../../standard/2023/clause-14-9-43/#
 - no more data is moved,
 - the EC-OVERFLOW-STRING exception condition is set,
 - control goes to imperative-statement-1 if ON OVERFLOW is written, and otherwise continues as for a
-  [nonfatal exception condition](../../../../standard/2023/clause-14-6/#14-6-13-1-1),
+  [nonfatal exception condition](../../execution/exception-conditions/),
 - NOT ON OVERFLOW is ignored.
 
 An overflow is found only when a character is still waiting, so filling the receiver exactly is not an overflow. With no
@@ -116,8 +116,8 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**D-STR1**: WiseOwl COBOL reads a sending operand when its transfer begins, so a program that lets operands overlap
-gets no guarantee of a result.
+**D-STR1**: when operands overlap, WiseOwl COBOL reads each sending operand when its own transfer begins. A sending
+operand that shares storage with identifier-3 therefore supplies what the earlier transfers wrote there.
 
 **D-DL2**: a dynamic-length receiving item has its maximum size for STRING.
 
@@ -211,9 +211,3 @@ ABCD
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL2306](../../../../reference/diagnostics/cobol2306/) (error): A STRING, UNSTRING or INSPECT statement mixes operands of class national (or, for INSPECT, class boolean) with operands…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-141 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -317,9 +317,3 @@ FREE SEAT 3 IN ROW 2
 - [COBOL2325](../../../../reference/diagnostics/cobol2325/) (error): The VARYING operand of a serial SEARCH violates ISO §2023:14.9.37.3 SR5: "Identifier-2 shall reference a data item…
 - [COBOL2409](../../../../reference/diagnostics/cobol2409/) (error): A SEARCH or SEARCH ALL statement specifies both the END-SEARCH phrase and a WHEN phrase whose body is NEXT SENTENCE.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-169 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

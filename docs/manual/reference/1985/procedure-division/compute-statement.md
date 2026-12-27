@@ -120,9 +120,3 @@ EXACT= 6.67 WHOLE= 6
 <!-- generated:diagnostics -->
 - [COBOL1675](../../../../reference/diagnostics/cobol1675/) (error): An arithmetic statement's resultant identifier is not of a category its syntax rule admits.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-20 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

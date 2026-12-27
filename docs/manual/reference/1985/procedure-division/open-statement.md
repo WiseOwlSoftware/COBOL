@@ -456,9 +456,3 @@ THREE
 - [COBOL6814](../../../../reference/diagnostics/cobol6814/) (error): An OPEN statement's EXTEND phrase names a file that a MULTIPLE FILE TAPE clause places on a multiple file reel.
 - [COBOL6816](../../../../reference/diagnostics/cobol6816/) (error): An OPEN statement references a file on a multiple file reel, and a file of that reel is not a sequential file.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-203 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

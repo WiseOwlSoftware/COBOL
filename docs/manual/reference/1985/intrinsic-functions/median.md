@@ -90,9 +90,3 @@ Sorted, the three values 7, 1 and 4 are 1, 4, 7, and the middle one is 4. Sorted
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-7 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

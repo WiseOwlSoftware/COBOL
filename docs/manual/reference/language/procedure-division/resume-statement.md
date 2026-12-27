@@ -86,7 +86,7 @@ The conformance statement records these entries for this entry's rules:
 ## Editions
 
 <!-- generated:editions -->
-
+This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
@@ -209,9 +209,3 @@ done
 - [COBOL0876](../../../../reference/diagnostics/cobol0876/) (error): the RAISE statement
 - [COBOL1610](../../../../reference/diagnostics/cobol1610/) (error): A RESUME statement in a WHEN phrase of an exception-checking PERFORM does not specify NEXT STATEMENT.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-45 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

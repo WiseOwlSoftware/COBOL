@@ -144,9 +144,3 @@ AFTER
 - [COBOL2968](../../../../reference/diagnostics/cobol2968/) (error): A STOP statement is followed by an imperative statement in the same block of code, so that statement can never execute.
 - [COBOL6817](../../../../reference/diagnostics/cobol6817/) (error): The literal of an X3.23-1985 STOP literal statement breaks one of its syntax rules.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-31 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -248,9 +248,3 @@ Y = 8
 - [COBOL9640](../../../../reference/diagnostics/cobol9640/) (error): The declaratives of a procedure division shall be grouped at its beginning, preceded by the keyword DECLARATIVES and…
 - [COBOL9641](../../../../reference/diagnostics/cobol9641/) (error): A separator period in the procedure division ends no statement.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-133 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

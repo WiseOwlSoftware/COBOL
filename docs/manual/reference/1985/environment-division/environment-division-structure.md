@@ -157,9 +157,3 @@ WRITTEN AND READ
 - [COBOL1643](../../../../reference/diagnostics/cobol1643/) (error): A CONFIGURATION SECTION is specified in a program that is contained within another program.
 - [COBOL1971](../../../../reference/diagnostics/cobol1971/) (error): A paragraph header here is not one of the paragraphs the enclosing ISO general format lists, and that list is CLOSED.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-21 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

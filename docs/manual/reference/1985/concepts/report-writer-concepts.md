@@ -200,9 +200,3 @@ GRAND  750
 - [COBOL2729](../../../../reference/diagnostics/cobol2729/) (error): A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of ISO §2023:8.4.2.2.3 SR9/SR10 — the qualifier…
 - [COBOL2751](../../../../reference/diagnostics/cobol2751/) (error): A report group description entry uses a sum counter, LINE-COUNTER or PAGE-COUNTER as a subscript.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-22 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

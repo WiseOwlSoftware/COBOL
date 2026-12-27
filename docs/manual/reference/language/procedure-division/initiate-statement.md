@@ -48,7 +48,7 @@ declarative that executes RESUME with NEXT STATEMENT, processing resumes with th
 ### Conditions that stop it
 
 - **The report is already active.** Do not initiate an active report. The EC-REPORT-ACTIVE
-  [exception condition](../../../../standard/2023/clause-14-6/#14-6-13-1-1) exists and the statement has no other effect. TERMINATE
+  [exception condition](../../execution/exception-conditions/) exists and the statement has no other effect. TERMINATE
   the report before you initiate it again ([§2023:14.9.21.4 GR2](../../../../standard/2023/clause-14-9-21/#14-9-21-4-gr2)).
 - **The report file is not open for output.** INITIATE does not open the file. Unless the file is open in the output or
   extend mode, the EC-REPORT-FILE-MODE exception condition exists and nothing happens to the report ([§2023:14.9.21.4 GR3](../../../../standard/2023/clause-14-9-21/#14-9-21-4-gr3)).
@@ -65,8 +65,9 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 - **Counters.** PAGE-COUNTER and LINE-COUNTER are unsigned 32-bit binary integers, so DISPLAY shows each as 10 digits
-  (D-COUNTER-REGISTERS). See [report counters](../../../../standard/2023/clause-8-4/#8-4-3-15-2).
-- **Report file.** Each printed line is one record, written as text followed by the host's line ending (DOC-A.1-159).
+  (D-COUNTER-REGISTERS). See [report counters](../../special-registers/report-counters/).
+- **Report file.** Each printed line is one record, written as text followed by the host's line
+  ending, or by a form feed when the next line begins a new page (DOC-A.1-159).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -176,9 +177,3 @@ LINE 0000000001
 - [COBOL1605](../../../../reference/diagnostics/cobol1605/) (error): An INITIATE statement that names more than one report-name is specified within an exception-checking PERFORM.
 - [COBOL2392](../../../../reference/diagnostics/cobol2392/) (error): A GENERATE, INITIATE, or TERMINATE statement in a contained program names a report defined in a containing program, and…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-30 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

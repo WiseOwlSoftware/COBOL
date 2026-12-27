@@ -335,9 +335,3 @@ R = +0016
 - [COBOL3318](../../../../reference/diagnostics/cobol3318/) (error): The subject of a class condition is an expression or a literal.
 - [COBOL9590](../../../../reference/diagnostics/cobol9590/) (error): An address-identifier (ADDRESS OF identifier, ADDRESS OF PROGRAM, ADDRESS OF FUNCTION) is written where no operand of…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-185 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

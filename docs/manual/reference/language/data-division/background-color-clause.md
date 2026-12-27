@@ -35,7 +35,7 @@ integer data item of the file, working-storage, local-storage or linkage section
 identifier-1 must be from 0 to 7 when an ACCEPT or DISPLAY of the screen runs ([§2023:13.18.4.4 GR1](../../../../standard/2023/clause-13-18-4/#13-18-4-4-gr1)).
 
 **The color.** The number selects the background color with which the item is displayed, as the
-[color numbers](../../../../standard/2023/clause-9/#9-2-7) define ([§2023:13.18.4.4 GR2](../../../../standard/2023/clause-13-18-4/#13-18-4-4-gr2)):
+[color numbers](../../concepts/screens/) define ([§2023:13.18.4.4 GR2](../../../../standard/2023/clause-13-18-4/#13-18-4-4-gr2)):
 
 | Number | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|---|
@@ -97,9 +97,3 @@ SCREEN SECTION.
 - [COBOL9783](../../../../reference/diagnostics/cobol9783/) (error): The identifier of the FOREGROUND-COLOR or BACKGROUND-COLOR clause is no unsigned integer data item of the file…
 - [COBOL9784](../../../../reference/diagnostics/cobol9784/) (error): The integer of the FOREGROUND-COLOR or BACKGROUND-COLOR clause is not a color number.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-18 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

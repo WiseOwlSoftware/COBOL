@@ -103,9 +103,3 @@ DATECOMP RAN
 <!-- generated:diagnostics -->
 - [COBOL7165](../../../../reference/diagnostics/cobol7165/) (error): §1985:VI.3.2.1.2 SR1: "The continuation of the comment-entry by the use of the hyphen in the indicator area is not…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-8 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

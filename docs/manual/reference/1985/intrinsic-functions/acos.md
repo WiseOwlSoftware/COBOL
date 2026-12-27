@@ -87,9 +87,3 @@ The arccosine of -1 is pi, 3.14159265…, and the arccosine of 0.5 is pi/3, 1.04
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-7 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

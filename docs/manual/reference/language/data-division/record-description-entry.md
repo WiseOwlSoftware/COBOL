@@ -47,7 +47,7 @@ The conformance statement records no implementor-defined determination for this 
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [Data description entry](../../../../reference/1985/data-division/data-description-entry/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
@@ -95,9 +95,3 @@ PROCEDURE DIVISION.
 <!-- generated:diagnostics -->
 - [COBOL2771](../../../../reference/diagnostics/cobol2771/) (error): A level-number is out of position in the record or report group hierarchy.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-6 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

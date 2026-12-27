@@ -42,6 +42,8 @@ pages ([§2023:13.18.37.3 SR1](../../../../standard/2023/clause-13-18-37/#13-18-
 
 **Where the clause may appear.**
 
+- Only the level 01 entry of a report group has the clause
+  ([§2023:13.15.3 SR6](../../../../standard/2023/clause-13-15/#13-15-3-sr6)).
 - A report that is not divided into pages allows only the relative form
   ([§2023:13.18.37.3 SR3](../../../../standard/2023/clause-13-18-37/#13-18-37-3-sr3)).
 - A page heading or report footing has no NEXT GROUP clause
@@ -207,9 +209,3 @@ PROCEDURE DIVISION.
 <!-- generated:diagnostics -->
 - [COBOL2284](../../../../reference/diagnostics/cobol2284/) (error): A NEXT GROUP clause violates one of its syntax rules: it may be specified only in a level 1 entry (§2023:13.15.3 SR6)…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-93 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -173,9 +173,3 @@ change SHOWN-DATE in the calling program.
 - [COBOL2746](../../../../reference/diagnostics/cobol2746/) (error): The procedure division references a LINKAGE SECTION item that is not referenceable.
 - [COBOL5969](../../../../reference/diagnostics/cobol5969/) (warning): A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-33 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

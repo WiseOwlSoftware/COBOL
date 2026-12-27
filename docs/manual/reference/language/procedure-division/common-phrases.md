@@ -93,7 +93,7 @@ checking for EC-SIZE with a TURN directive or a WHEN phrase of PERFORM ([§2023:
 - a divisor is zero ([§2023:14.7.5 GR2](../../../../standard/2023/clause-14-7/#14-7-5-gr2));
 - after decimal point alignment and rounding, a result is farther from zero than its receiving item permits
   ([§2023:14.7.5 GR3](../../../../standard/2023/clause-14-7/#14-7-5-gr3));
-- a nonzero result is nearer to zero than its receiving item permits ([§2023:14.7.5 GR4](../../../../standard/2023/clause-14-7/#14-7-5-gr4)) (since COBOL 2014);
+- after decimal point alignment and rounding, a nonzero result is nearer to zero than its receiving item permits ([§2023:14.7.5 GR4](../../../../standard/2023/clause-14-7/#14-7-5-gr4)) (since COBOL 2014);
 - under native arithmetic, an operation on the intermediate data item leaves the range the implementor checks
   ([§2023:14.7.5 GR5](../../../../standard/2023/clause-14-7/#14-7-5-gr5));
 - under standard-binary or standard-decimal arithmetic, an operation leaves the range of the intermediate data item
@@ -237,7 +237,9 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
 Where the rules leave a point open, WiseOwl COBOL decides as follows.
 
 - **Size error without a phrase (DOC-A.1-70).** When checking for the condition is not enabled, execution continues with
-  the next statement and the receiving item gets the low-order digits of the result, aligned on its decimal point.
+  the next statement and the receiving item gets the low-order digits of the result, aligned on its decimal point. The
+  item keeps its value when the statement has a NOT ON SIZE ERROR phrase. Without either phrase, a zero divisor or an
+  invalid exponentiation has no result to store, and it ends the run unit.
 - **Which size errors the phrase takes (D-SIZE-ERROR-IN-IDENTIFICATION).** A size error in a subscript, a reference
   modifier or the identification of a receiving item is not the SIZE ERROR phrase's, and ends the run unit.
 - **Range of the intermediate value (DOC-A.1-179).** The range is checked whenever size error checking is enabled. When it
@@ -261,9 +263,9 @@ For COBOL-85, see [Common phrases and rules for statements](../../../../referenc
 - `--std 2002` has ROUNDED without a MODE phrase. It rounds to the nearest value, and away from zero when two are equally
   near ([§2002:14.6.3 p1](../../../../standard/2002/clause-14-6/#14-6-3-p1)). ROUNDED MODE IS and DEFAULT ROUNDED are COBOL 2014:
   [COBOL0803](../../../../reference/diagnostics/cobol0803/).
-- In 2002 and 2014 a result that is too near zero raises the size error condition in fewer cases: only for
-  floating-point receivers in 2014 (and for fixed-point ones under standard-binary or standard-decimal arithmetic), and
-  never in 2002 ([§2014:14.7.4 GR4](../../../../standard/2014/clause-14-7/#14-7-4-gr4), [§2014:14.7.4 GR5](../../../../standard/2014/clause-14-7/#14-7-4-gr5), [§2002:14.6.4 GR3](../../../../standard/2002/clause-14-6/#14-6-4-gr3)).
+- In 2002 and 2014 a result that is too near zero raises the size error condition in fewer cases: in 2014 only
+  for a floating-point numeric edited item or an item of a standard floating-point usage (and for other numeric receivers
+  under standard-binary or standard-decimal arithmetic), and never in 2002 ([§2014:14.7.4 GR4](../../../../standard/2014/clause-14-7/#14-7-4-gr4), [§2014:14.7.4 GR5](../../../../standard/2014/clause-14-7/#14-7-4-gr5), [§2002:14.6.4 GR3](../../../../standard/2002/clause-14-6/#14-6-4-gr3)).
 - COBOL 2002 has no standard-decimal or standard-binary arithmetic. Its ARITHMETIC IS STANDARD stores a standard
   intermediate value into the receiving items by the rules of the MOVE statement ([§2002:14.6.6 GR3](../../../../standard/2002/clause-14-6/#14-6-6-gr3)).
 <!-- /hand:editions -->
@@ -388,9 +390,3 @@ size error
 - [COBOL2048](../../../../reference/diagnostics/cobol2048/) (error): ISO §2023:13.18.63.3 syntax rule 27: "The value of literal-4 shall not be equal to the value of any occurrence of…
 - [COBOL2176](../../../../reference/diagnostics/cobol2176/) (error): ISO §2023:13.18.63.3 syntax rule 31: "Alphabet-name-1 may be specified only when the literals specified in the THROUGH…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-243 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

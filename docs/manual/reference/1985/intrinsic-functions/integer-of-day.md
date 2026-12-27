@@ -98,9 +98,3 @@ day 1 of 2001 is the length of the year 2000.
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-7 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

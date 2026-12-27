@@ -193,9 +193,3 @@ nothing allocated
 - [COBOL0869](../../../../reference/diagnostics/cobol0869/) (error): A pointer, address, object-reference or message-tag OPERAND is not of a shape its statement admits — the SET…
 - [COBOL1695](../../../../reference/diagnostics/cobol1695/) (error): A BASED record has a subordinate item of a data category that has no layout in the storage area the record is based on.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-51 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

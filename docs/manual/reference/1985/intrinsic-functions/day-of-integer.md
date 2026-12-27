@@ -97,9 +97,3 @@ is a leap year, so that is day 366 of the year. Day 146097 + 60 is the 60th day 
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-6 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

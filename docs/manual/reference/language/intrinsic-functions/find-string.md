@@ -13,8 +13,8 @@ Defined in [§2023:15.37](../../../../standard/2023/clause-15/#15-37).
 <!-- hand:purpose -->
 The FIND-STRING function returns the position at which one character string occurs within another. A program uses it to
 locate a separator, a keyword or a suffix before it takes the text apart with
-[reference modification](../../../../standard/2023/clause-8-4/#8-4-3-3). Without it, you count with
-[INSPECT](../../../../standard/2023/clause-14-9-22/#14-9-22) or test the positions one at a time in a loop.
+[reference modification](../../concepts/reference-modification/). Without it, you count with
+[INSPECT](../../procedure-division/inspect-statement/) or test the positions one at a time in a loop.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -56,7 +56,7 @@ to look for, and three optional phrases. The function is an integer function
 - When no match is found, the result is zero
   ([§2023:15.37.4 RV3](../../../../standard/2023/clause-15/#15-37-4-rv3)).
 - With ANYCASE, the match is made as if the uppercase letters of both arguments were replaced by their lowercase letters,
-  as the [LOWER-CASE function](../../../../standard/2023/clause-15/#15-57) does it without the LOCALE argument
+  as the [LOWER-CASE function](../lower-case/) does it without the LOCALE argument
   ([§2023:15.37.4 RV4](../../../../standard/2023/clause-15/#15-37-4-rv4)). Without ANYCASE, `A` and `a` differ.
 - When argument-1 or argument-2 has zero length, the result is zero
   ([§2023:15.37.4 RV5](../../../../standard/2023/clause-15/#15-37-4-rv5)).
@@ -137,9 +137,3 @@ NA anycase:3
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-28 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

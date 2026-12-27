@@ -120,9 +120,3 @@ CODE-ENTRY(+0003) = C
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-No test of the compiler's conformance suite names a rule of this entry yet.
-<!-- /generated:proven-by -->

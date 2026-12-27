@@ -146,9 +146,3 @@ OVER LIMIT (SPECIAL CHARACTER WORD)
 <!-- generated:diagnostics -->
 - [COBOL0901](../../../../reference/diagnostics/cobol0901/) (error): A word reserved in the targeted edition is used as a user-defined word.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-48 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -230,9 +230,3 @@ into PIC X(5) are placed from the left, with space fill and with truncation on t
 - [COBOL6003](../../../../reference/diagnostics/cobol6003/) (error): A NUMERIC class condition is written over a data item whose usage is neither display nor national and whose category is…
 - [COBOL6916](../../../../reference/diagnostics/cobol6916/) (error): At COBOL-85, a class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 is written over an…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-43 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

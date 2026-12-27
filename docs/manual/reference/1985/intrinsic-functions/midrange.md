@@ -92,9 +92,3 @@ The least of 7, 1, 4 and 10 is 1 and the greatest is 10, so the result is (1 + 1
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-8 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

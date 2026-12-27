@@ -132,9 +132,3 @@ PROCEDURE DIVISION.
 - [COBOL2562](../../../../reference/diagnostics/cobol2562/) (error): ISO §2023:13.18.45.3 syntax rule 10: "The area described by data-name-2 THROUGH data-name-3 shall define an integral…
 - [COBOL2740](../../../../reference/diagnostics/cobol2740/) (error): A RENAMES entry violates one of its entry-level syntax rules.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-124 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -244,9 +244,3 @@ FINAL 002
 - [COBOL6947](../../../../reference/diagnostics/cobol6947/) (error): The ALL PROCEDURES phrase of a USE FOR DEBUGGING statement is written a second time in the program, or a USE FOR…
 - [COBOL6948](../../../../reference/diagnostics/cobol6948/) (error): A debugging section (a section that contains a USE FOR DEBUGGING statement, §1985:III.2) follows a declarative section…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-112 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

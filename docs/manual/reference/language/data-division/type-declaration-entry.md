@@ -25,8 +25,9 @@ This entry has no general format of its own.
 ## Rules
 
 <!-- hand:rules -->
-A type declaration entry is a data description entry that contains a TYPEDEF clause. It may begin at level-number 1 and
-have a hierarchy of subordinate entries ([§2023:13.12 p1](../../../../standard/2023/clause-13-12/#13-12-p1)). The levels
+A type declaration entry is a data description entry that contains a TYPEDEF clause. The entry has level-number 1
+([§2023:13.16.3 SR15](../../../../standard/2023/clause-13-16/#13-16-3-sr15)) and may have a hierarchy of subordinate entries
+([§2023:13.12 p1](../../../../standard/2023/clause-13-12/#13-12-p1)). The levels
 of the hierarchy and the clauses an entry may contain are those of the
 [data description entry](../data-description-entry/). The [TYPEDEF clause](../typedef-clause/) says what the declaration
 and its names mean, and the [TYPE clause](../type-clause/) says how an item takes the type.
@@ -94,9 +95,3 @@ fee 00015 EUR
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-3 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

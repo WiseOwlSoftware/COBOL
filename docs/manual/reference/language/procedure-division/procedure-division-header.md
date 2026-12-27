@@ -160,8 +160,9 @@ clause ([§2023:14.2.2 SR5](../../../../standard/2023/clause-14-2/#14-2-2-sr5)),
 
 ### The RAISING phrase
 
-The phrase names what an EXIT or GOBACK statement in the element may raise: exception-names, objects of
-object-class-name-1 or of a subclass, and objects that implement interface-name-1
+The phrase names what an EXIT or GOBACK statement in the element may raise: user-defined exception-names, objects of
+object-class-name-1 or of a subclass, and objects that implement interface-name-1. The exception-names that the standard
+defines may be raised without being named here
 ([§2023:14.2.3 GR12](../../../../standard/2023/clause-14-2/#14-2-3-gr12)). Exception-name-1 is a level-3 exception-name of EC-USER
 ([§2023:14.2.2 SR7](../../../../standard/2023/clause-14-2/#14-2-2-sr7)). The class and the interface are named in the REPOSITORY paragraph
 ([§2023:14.2.2 SR8](../../../../standard/2023/clause-14-2/#14-2-2-sr8), [§2023:14.2.2 SR9](../../../../standard/2023/clause-14-2/#14-2-2-sr9)).
@@ -295,9 +296,3 @@ SECOND
 - [COBOL5848](../../../../reference/diagnostics/cobol5848/) (error): The identifier-1 of the X3.23-1985 USE FOR DEBUGGING operand ALL [REFERENCES OF] identifier-1 is a data item.
 - [COBOL9640](../../../../reference/diagnostics/cobol9640/) (error): The declaratives of a procedure division shall be grouped at its beginning, preceded by the keyword DECLARATIVES and…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-298 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

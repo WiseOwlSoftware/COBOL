@@ -159,9 +159,3 @@ separate record, is untouched.
 - [COBOL2915](../../../../reference/diagnostics/cobol2915/) (error): The REDEFINES clause's data-name-2 is written with a qualifier (OF / IN).
 - [COBOL7342](../../../../reference/diagnostics/cobol7342/) (error): A FORMAT clause breaks one of its syntax rules: more than one record description entry, not all of which carry a SELECT…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-58 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

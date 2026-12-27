@@ -165,9 +165,3 @@ not name, so it keeps its zeros.
 - [COBOL2030](../../../../reference/diagnostics/cobol2030/) (error): §2023:14.9.20.3 SR1: "Identifier-1 shall be strongly typed or of class alphabetic, alphanumeric, boolean, message-tag…
 - [COBOL2031](../../../../reference/diagnostics/cobol2031/) (error): §2023:14.9.20.3 SR4, second paragraph: "For each of the other categories specified in the REPLACING phrase, a MOVE…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-41 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -342,9 +342,3 @@ TOTAL  400
 - [COBOL2772](../../../../reference/diagnostics/cobol2772/) (error): A report group entry appears before any 01-level entry.
 - [COBOL5092](../../../../reference/diagnostics/cobol5092/) (error): A reference names a report group description entry where the standard admits none.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-107 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

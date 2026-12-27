@@ -440,9 +440,3 @@ PROCEDURE DIVISION.
 - [COBOL2882](../../../../reference/diagnostics/cobol2882/) (error): A numeric or fixed-point numeric-edited PICTURE describes no digit position (SR14's range starts at 1).
 - [COBOL2914](../../../../reference/diagnostics/cobol2914/) (error): ISO §2023:13.18.40.3 syntax rule 24, second sentence: "For extended editing sign control symbols, either one or two…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-471 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

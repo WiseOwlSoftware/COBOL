@@ -128,9 +128,3 @@ CHOICE 3: NO TRANSFER
 - [COBOL2324](../../../../reference/diagnostics/cobol2324/) (error): The DEPENDING ON operand of a GO TO statement is not a numeric elementary data item that is an integer.
 - [COBOL2967](../../../../reference/diagnostics/cobol2967/) (error): A Format 1 GO TO statement is followed by an imperative statement in the same consecutive sequence of imperative…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-45 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

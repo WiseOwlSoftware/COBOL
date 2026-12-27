@@ -178,9 +178,3 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 - [COBOL2993](../../../../reference/diagnostics/cobol2993/) (error): An arithmetic operator (+ - * / **), a concatenation operator (&amp;) or an invocation operator (::) is not immediately…
 - [COBOL3318](../../../../reference/diagnostics/cobol3318/) (error): The subject of a class condition is an expression or a literal.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-60 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

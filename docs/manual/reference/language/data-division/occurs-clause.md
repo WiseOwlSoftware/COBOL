@@ -385,9 +385,3 @@ lines 01
 - [COBOL9791](../../../../reference/diagnostics/cobol9791/) (error): The operand of the FROM, TO or USING clause of a screen item in a table is not an element of a table of the same shape…
 - [COBOL9792](../../../../reference/diagnostics/cobol9792/) (error): A screen description entry with the OCCURS clause writes a LINE or COLUMN clause without PLUS or MINUS, and its other…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-438 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

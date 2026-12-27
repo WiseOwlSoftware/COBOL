@@ -182,7 +182,7 @@ GROUP-USAGE NATIONAL under a national group ([§2023:13.16.4 GR2](../../../../st
 ### Condition-names (formats 3 and 4)
 
 Each condition-name has its own entry, in format 3 or 4, with level-number 88 ([§2023:13.16.3 SR24](../../../../standard/2023/clause-13-16/#13-16-3-sr24)). The entries of a
-conditional variable come right after its entry, and each condition-name is subordinate to the data-name it goes with
+conditional variable come right after its entry ([§2023:13.16.3 SR24](../../../../standard/2023/clause-13-16/#13-16-3-sr24)). Each condition-name is subordinate to the data-name it goes with
 ([§2023:13.16.3 SR23](../../../../standard/2023/clause-13-16/#13-16-3-sr23)). A condition-name can go with any entry that has a level-number, except these ([§2023:13.16.3 SR24](../../../../standard/2023/clause-13-16/#13-16-3-sr24)):
 
 - another level 88 entry, or a level 66 entry;
@@ -210,8 +210,8 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-From COBOL 2002 on, a condition-name whose literal is longer than its conditional variable is accepted. It is never
-true, and SET to TRUE stores the first positions of the literal (**D-CONDITION-NAME-VALUE-SIZE**).
+From COBOL 2002 on, a condition-name whose literal is longer than its conditional variable is accepted. A single
+value of that kind is never true, and SET to TRUE stores the first positions of the literal (**D-CONDITION-NAME-VALUE-SIZE**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -295,9 +295,3 @@ HELLO
 - [COBOL7987](../../../../reference/diagnostics/cobol7987/) (error): A condition-name entry's VALUE clause is written in the table format.
 - [COBOL9097](../../../../reference/diagnostics/cobol9097/) (error): A DEFAULT or DESTINATION clause breaks a syntax rule of its own: §2002:13.16.16.2 SR1 — the subject of the entry shall…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-422 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

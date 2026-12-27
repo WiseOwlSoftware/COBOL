@@ -162,9 +162,3 @@ APPLE015
 - [COBOL1970](../../../../reference/diagnostics/cobol1970/) (error): A word in this entry is not a clause of the ISO general format named in the message, whose printed syntax diagram is a…
 - [COBOL2973](../../../../reference/diagnostics/cobol2973/) (error): An input-output statement (CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE — the statements whose execution…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-31 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

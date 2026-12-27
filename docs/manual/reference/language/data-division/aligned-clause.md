@@ -32,7 +32,7 @@ The general format is [§2023:13.18.1.2](../../../../standard/2023/clause-13-18-
 ([§2023:13.18.1.3 SR1](../../../../standard/2023/clause-13-18-1/#13-18-1-3-sr1)).
 
 **What the clause does.** The item begins at the first bit of the first available byte. Filler bits may be added to
-achieve this, as the rules for the [alignment of bit data items](../../../../standard/2023/clause-8-5/#8-5-1-6-3)
+achieve this, as the rules for the [alignment of bit data items](../../concepts/data-description-concepts/)
 describe ([§2023:13.18.1.4 GR1](../../../../standard/2023/clause-13-18-1/#13-18-1-4-gr1)). On a repeated item the clause applies to every occurrence ([§2023:13.18.1.4 GR2](../../../../standard/2023/clause-13-18-1/#13-18-1-4-gr2)).
 
 **Without the clause.** The same alignment rules decide where a bit data item starts
@@ -103,9 +103,3 @@ TABLE   4
 <!-- generated:diagnostics -->
 - [COBOL1942](../../../../reference/diagnostics/cobol1942/) (error): ISO §2023:13.18.1.3 syntax rule 1: "The ALIGNED clause may be specified only for a bit group item or an elementary bit…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-30 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

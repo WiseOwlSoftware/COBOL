@@ -132,9 +132,3 @@ BACK IN MAINPGM
 - [COBOL2274](../../../../reference/diagnostics/cobol2274/) (error): A source unit does not follow its §2023:10.6.1 format.
 - [COBOL2793](../../../../reference/diagnostics/cobol2793/) (error): An end marker breaks a syntax rule: SR1 — an end marker shall be present in every source unit that contains, is…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-40 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

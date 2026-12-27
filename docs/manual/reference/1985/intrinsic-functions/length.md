@@ -124,9 +124,3 @@ count at each reference ([§1989:A.2.19.3 AR2](../../../../standard/1985/amendme
 <!-- generated:diagnostics -->
 - [COBOL1504](../../../../reference/diagnostics/cobol1504/) (error): The arguments of an intrinsic function do not follow its general format: the count is outside the format's range, or…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-11 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->
