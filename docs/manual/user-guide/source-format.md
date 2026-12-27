@@ -62,17 +62,34 @@ first searched place that has a subdirectory named `library`.
 
 Given `lib/greeting.cpy`:
 
-```cobol
+```cobol title="lib/greeting.cpy"
        01 GREETING PIC X(21) VALUE "Hello from a copybook".
 ```
 
-and a program with `COPY greeting.` in its WORKING-STORAGE SECTION:
+and a program that copies it:
+
+```cobol title="usecopy.cob" edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. USECOPY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY greeting.
+       PROCEDURE DIVISION.
+           DISPLAY GREETING
+           STOP RUN.
+```
+
+this command compiles and runs the program:
 
 ```bash
 cobol usecopy.cob --copy lib --run
 ```
 
-compiles and runs it. Without `--copy lib` the compile stops with `error COBOL3620: COPY copybook 'greeting' not found.
+```text title="Output"
+Hello from a copybook
+```
+
+Without `--copy lib` the compile stops with `error COBOL3620: COPY copybook 'greeting' not found.
 Searched: ...` followed by the places it looked.
 
 Library text begins in the reference format in effect at the COPY statement (section 7.3.24.3 general rule 3). A

@@ -212,6 +212,12 @@ record, the listing and every other reader of a diagnostic see the code and mess
 Every behavioral statement on a hand-written page was run on the compiler it describes and cites its clause
 (`cite.py --check`) or its CONFORMANCE.md determination.
 
+An example is a whole program wherever it can be, so that a reader can save it and run it. Its info string says what a reader sees and what
+the test needs: `cobol title="total.cob" edition=2023 format=fixed`, with `expect=CODE[,CODE]` for a program that draws diagnostics and
+`exit=N` for a run that ends with a status other than 0. The blocks `text title="Output"`, `title="Standard error"` and
+`title="Compiler output"` after it hold what it prints; a compiler message may end early with `...`. A block whose title is another file
+name (`orders.txt`, `mcs.json`, `lib/greeting.cpy`) is that file, and `csharp title="Host.cs"` is a host of the section's programs.
+
 ## §5 Keeping the pages true
 
 Each generator writes its chapter from the source it names, so a generated region states what the product states.
@@ -228,6 +234,11 @@ Each generator writes its chapter from the source it names, so a generated regio
   "Proven by" lists of conformance-suite tests aside) (`reference.published_findings`). Derived prose that names a path
   (a descriptor's title, a change record's reason) is corrected at its source: the descriptor, or the inventory record
   through a `record_verdicts.py` batch;
+- every example a hand-written page prints is in `tests/doc-facts/manual-examples.json` (`doc_audits.py --write-manual`), and the
+  Conformance test `ManualExamplesTests` puts the files and programs of a section (`##`) in one directory, compiles each program at its
+  edition, runs it and compares its output, its messages and its exit status with the page. An example that is no whole program is a
+  fragment: `ManualFragmentTests` completes each, or names it with the reason it does not run, and fails for one it does not name. It also
+  gives every `cobol` command line of the pages to the command's parser;
 - every example a reference page prints is in `tests/doc-facts/reference-examples.json`
   (`doc_audits.py --write-examples`), and the Conformance test `ReferenceExamplesTests` compiles each at the edition and in
   the reference format its info string states, runs it, and requires the page's Output block exactly. The writer

@@ -31,12 +31,14 @@ copy of the runtime library next to the assembly it produced; use that copy, whi
 against.
 
 Every outermost program and every user-defined function has a public static class `Cobol.<assembly>.<NAME>`, where
-`<assembly>` is the output file name without its extension and `<NAME>` is the program's name. The class has a method
-`Call` whose parameters are the PROCEDURE DIVISION USING formals, and a program's class also has `Cancel()`.
+`<assembly>` is the output file name without its extension and `<NAME>` is the name in the PROGRAM-ID or FUNCTION-ID paragraph, as the
+source writes it (an `AS "literal"` phrase does not change it). A character that a C# name cannot hold becomes `_`, and a name that starts
+with a digit gets a `_` before it: `Get-Rate` is `Get_Rate`, and `my-prog.dll` is `Cobol.my_prog`. The class has a method `Call` whose
+parameters are the PROCEDURE DIVISION USING formals, and a program's class also has `Cancel()`.
 
 Given `addtax.cob`:
 
-```cobol
+```cobol title="addtax.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ADDTAX.
        DATA DIVISION.
@@ -53,7 +55,7 @@ Given `addtax.cob`:
 
 compiled with `cobol addtax.cob -o addtax.dll`, a C# program calls it as:
 
-```csharp
+```csharp title="Host.cs"
 using System;
 using WiseOwl.Cobol.Runtime.Control;
 
@@ -64,10 +66,16 @@ public static class Host
         RunUnit.Run(_ =>
         {
             decimal total = Cobol.addtax.ADDTAX.Call(100.00m, 0.08m);
-            Console.WriteLine(total);   // 108.00
+            Console.WriteLine(total);
         });
     }
 }
+```
+
+It prints:
+
+```text title="Output"
+108.00
 ```
 
 `Call` here is `public static decimal Call(decimal AMOUNT, decimal RATE)`: both formals are BY VALUE, and the RETURNING
@@ -77,7 +85,7 @@ item is the return value.
 
 | COBOL | .NET |
 |---|---|
-| a numeric item with no decimal places | `long`, or `Int128` (`UInt128` for an unsigned 16-byte binary item) when its storage can hold more than a `long` |
+| a numeric item with no decimal places | `long`; `Int128` for an item of 19 digits or more; `UInt128` for an unsigned item that holds every value of 16 bytes, such as `PIC 9(25) COMP-5` |
 | a numeric item with decimal places | `decimal` (the runtime's `CobolDec` beyond 28 digits or 28 places) |
 | a floating-point item | its own CLR type |
 | an alphanumeric, national, boolean or edited item | `string` |
@@ -117,7 +125,7 @@ RUN](../user-guide/run-units/) describes what a `STOP RUN` in the program does t
 | Exception | When |
 |---|---|
 | `ArgumentException`, before the program runs | a value would lose anything on the way in (a digit at either end, a sign, or characters beyond the item's length, which is the subclass `ArgumentOutOfRangeException`); a non-OPTIONAL parameter is `null`; you pass one variable to two `ref` parameters whose COBOL descriptions differ (to two parameters of one description, the program gets one storage for both) |
-| `CobolCallException`, with the exception-name in `EcName` | the program cannot be activated, or a condition propagates out of it |
+| `CobolCallException`, with the exception-name in `EcName` | the program cannot be activated, or a condition propagates out of it. A CALL inside the program that finds no program to activate, and has no ON EXCEPTION phrase, reaches the host this way too: the run unit has not ended then, and its files stay open until `RunUnit.Run` ends |
 | `RunUnitEndedException` | the program executes `STOP RUN`, or a fatal condition ends the run unit; the run unit's files are closed and your process continues. For a fatal condition the message names it, and the COBOL statement with its source file and line when the program's `.pdb` file is deployed |
 | `FormatException` | the program leaves a numeric item holding characters that are not a number of its description; that variable is left as it was |
 
@@ -154,6 +162,21 @@ application that keeps the switch on must keep the whole runtime and deploy the 
   <TrimmerRootAssembly Include="WiseOwl.Cobol.Runtime" />
 </ItemGroup>
 ```
+
+## Publish the application
+
+`dotnet publish` of the host project copies the COBOL assembly and the runtime library with the host. This command makes one
+executable file that needs no .NET installation on the machine it runs on:
+
+```bash
+dotnet publish -r win-x64 --self-contained -p:PublishSingleFile=true
+```
+
+A COBOL program that the host does not reference, but that another COBOL program calls by name, is not part of the publish. Add a
+`Reference` item for its assembly, or copy the assembly beside the executable.
+
+A compiled program with no host needs no publish step: copy the files that
+[the compiler wrote](../getting-started/#what-the-compiler-produced).
 
 ## Building a host project
 

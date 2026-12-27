@@ -18,7 +18,7 @@ relative to the current working directory of the process that runs the program. 
 `ASSIGN TO "a.dat"` name the same file; `DISK` and `PRINTER` are the only device classes, because every file is a file
 of the host file system. This program writes one line to `notes.txt` and reads it back:
 
-```cobol
+```cobol title="fil.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FIL.
        ENVIRONMENT DIVISION.
@@ -47,6 +47,11 @@ of the host file system. This program writes one line to `notes.txt` and reads i
            READ NOTES
            DISPLAY NOTES-STATUS
            STOP RUN.
+```
+
+```text title="Output"
+price 5 €
+10
 ```
 
 It prints the record, then the status `10` of the second READ after the one record, the end-of-file condition. The

@@ -8,8 +8,9 @@ sidebar:
 <!-- before the first release -->
 ## Not released yet
 
-WiseOwl COBOL is not released yet. It will ship on NuGet as the .NET global tool `WiseOwl.COBOL`, which installs the
-`cobol` command. This page will give the install command when the package is published.
+WiseOwl COBOL is not released yet: no package of it is published, so there is no command that installs it. The compiler's source is
+public at [github.com/WiseOwlSoftware/COBOL](https://github.com/WiseOwlSoftware/COBOL), and the README there says how to
+build the compiler and run it from the build. The `LICENSE` file beside it says what you may use it for.
 
 ## What you need
 

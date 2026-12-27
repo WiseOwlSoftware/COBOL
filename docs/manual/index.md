@@ -18,7 +18,8 @@ answered.
 | If you want to | Read |
 |---|---|
 | install the compiler | [Install](install/) |
-| compile and run a first program | [Getting started](getting-started/) |
+| compile and run a first program, and one that reads a file | [Getting started](getting-started/) |
+| choose the edition of COBOL for a program | [Editions](user-guide/editions/#which-edition-to-choose) |
 | use the `cobol` command, its options and its editions | [User guide](user-guide/command-line/) |
 | look up a command-line option | [Command-line reference](reference/command-line/) |
 | see what each edition introduces, removes or calls obsolete | [Edition matrix](reference/editions/) |
@@ -27,6 +28,7 @@ answered.
 | understand a diagnostic and fix its cause | [Diagnostics reference](reference/diagnostics/) |
 | choose a file organization, or look up an I-O status | [File types](user-guide/file-types/) |
 | understand floating-point items in arithmetic, and get exact results | [Floating-point items](user-guide/floating-point/) |
+| find the statement that went wrong | [Find an error in a program](user-guide/debugging/) |
 | show a screen and read what an operator types into it | [Screens](user-guide/screens/) |
 | know how long an expression may be and how deep statements may nest | [Limits of the compiler](user-guide/limits/) |
 | call a COBOL program from C#, F# or Visual Basic | [.NET interoperability](dotnet-interop/) |
@@ -55,9 +57,9 @@ enforces.
 
 ## How this manual is built
 
-The manual is versioned with the compiler: the manual you read for a release is the one that was in the source tree
-when that release was built. The guides are written by hand. The language and diagnostics references are generated
-from the standard and the compiler's own diagnostics, with hand-written explanations and examples, and the appendices
+The manual belongs to one version of the compiler and describes that version. The compiler's own tests compile and run the
+programs that the pages print, and compare what they print with the output shown. The language and diagnostics references are
+generated from the standard and the compiler's own diagnostics, with written explanations and examples, and the appendices
 reproduce the four editions of the standard. A statement about behavior cites the clause of ISO/IEC 1989:2023
 that defines it, or the determination in the conformance statement where the standard leaves the choice to the
 implementor.

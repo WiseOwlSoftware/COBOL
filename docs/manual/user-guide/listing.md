@@ -70,7 +70,7 @@ source                  specified  prog.cob
 --listing-sections      default    standard
 ...
 --backend               default    csharp
-compiler                host       30.0.0
+compiler                host       1.0.0-preview.1
 .NET                    host       .NET 11.0.0
 ```
 
@@ -80,12 +80,15 @@ The `--backend` row names the back end of the compilation; `auto` is a name for 
 HTML listings have the same row, and their header names the back end that made the assembly (`backend` in the JSON) whichever sections
 you ask for.
 
-The program map lists each program in source order, a nested program indented under the program that contains it:
+The program map lists each program in source order, a nested program indented under the program that contains it. The row under a
+program gives its externalized name and its .NET type:
 
 ```text
     ID  KIND       FIRST    LAST  NAME
-     0  program        1      25  OUTER
-     1  program       15      22    INNER
+     0  program        1      27  OUTER
+                                    AS 'OUTER'  .NET _PRG_OUTER
+     1  program       20      25    INNER
+                                      AS 'INNER'  .NET _PRG_INNER
 ```
 
 The statistics count each line of the listing by kind (source, comment, blank, ...), and the lines omitted by a false
@@ -333,7 +336,7 @@ The document opens with the schema it follows:
 {
   "$schema": "urn:wiseowl:cobol:listing:v1",
   "schemaVersion": "1.0",
-  "header": { "compilerVersion": "30.0.0", "edition": 85, "editionName": "ANSI X3.23-1985", ... },
+  "header": { "compilerVersion": "1.0.0-preview.1", "edition": 85, "editionName": "ANSI X3.23-1985", ... },
   "files": [ { "id": 1, "path": "prog.cob", "role": "Source", "sha256": "..." } ],
   "lines": [ { "number": 1, "file": 1, "fileLine": 1, "depth": 0, "form": "Fixed", "kind": "Source", "text": "...", ... } ],
   ...
@@ -354,8 +357,7 @@ not know and accept an enumerated value it does not know, and a reader written f
 as `ListingJson.UnknownEnumValue` (-1, a value no member has, so `Enum.IsDefined` is false for it). It refuses a document
 that is not valid against its own version of the schema: a required property missing, a `null` where the schema allows
 none, an enumerated value written as a number, or, in a document of its own minor or an earlier one, a value it does not
-know. A new major is announced in the release notes of the
-release that ships it.
+know. The [release notes](../../release-notes/) name a new major.
 
 With `--listing-output -` the one format requested goes to standard output, before the diagnostics (which go to standard
 error). Redirected to a file or a pipe, it is the same UTF-8 bytes its file would hold, whatever the console's code page; on a
@@ -457,7 +459,7 @@ document as the text and the JSON listing, so the three always agree.
   character-strings; separators and operators; compiler directive lines. So a word a later edition reserves is coloured as the
   name it is in an older program (`GOBACK` as a data item at `--std 85`), and a word a REPLACE or COPY REPLACING changed keeps
   its written text uncoloured, since the compiler did not read it there. The colours follow the browser's light or dark scheme.
-  A COPY or REPLACE statement's own words are not coloured yet. The JSON listing carries the same classes, each line's `spans`;
+  A COPY or REPLACE statement's own words are not coloured. The JSON listing carries the same classes, each line's `spans`;
   the text listing prints the line as written.
 - **Inclusions.** Each COPY library text is a block under the COPY statement's line, opened by the same banner as the text listing
   (`COPY text-name OF library-name -> file (depth n)`); click the banner to fold it. A library text copied with `SUPPRESS` is folded
@@ -527,11 +529,6 @@ In the source section, the right margin of a line that references names and decl
 (`DEF 13`), and on the HTML page each name on a source line is a link to the line that defines it, and the cross-reference's rows
 link the definition and each reference to its line, so a name leads to its definition and the definition's row leads back to every use. A name the standard declares implicitly (no definition line) links to its row of the cross-reference instead. The names are links only when the page holds the cross-reference (`--listing-sections xref` or `all`). The JSON listing carries every reference with its line, column, length, use and verb.
 
-A reference is recorded where the compiler identifies the name, so it is exactly what the compiler bound: a name the compiler did
+A reference is recorded where the compiler identifies the name, so the table holds what the compiler bound: a name the compiler did
 not bind (a statement it refused) has no reference. Under `--permissive` an ambiguous reference is one to the first declaration, which is
 the one the compiled program uses.
-
-## Later additions
-
-The listing grows section by section. Each section joins `--listing-sections` with its builder, so `all` always names exactly the
-sections the compiler can produce.
