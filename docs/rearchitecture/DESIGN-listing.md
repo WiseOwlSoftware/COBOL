@@ -1983,24 +1983,43 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
   - *Method-names and property-names.* `ObjectClassNames.DeclareMethod` enters a METHOD-ID's name (class `Method`), which its END METHOD
     marker refers to; the GET and the SET PROPERTY method of one property-name share one entry (class `Property`), made by the first and
     referred to by the other. `RecordMethod` records literal-1 of an INVOKE statement or inline invocation where `MethodSearchBinder` has
-    selected the method, and the property-name of an object property where its accessor is chosen; the property of a PROPERTY clause is its data
+    selected the method; the property-name of an object property is a reference to its property-specifier; the property of a PROPERTY clause is its data
     item's entry. A method of BASE or of an imported class is entered at no position by its first reference. A method-name that is only known
     when the statement runs (a universal object reference, an identifier that holds the name) refers to nothing, and a statement can
-    activate a method through the prototype or method it implements or overrides, so `CrossReferenceBuilder` flags no method or property as unreferenced.
+    activate a method through the prototype or method it implements or overrides, so `CrossReferenceBuilder` flags no method or property
+    as unreferenced, nor a data item with a PROPERTY clause.
+  - *The words of the REPOSITORY paragraph.* One rule for every specifier (§2023:12.3.8.2): the word it declares is an entry at that word, a
+    reference in the specifier's scope is to that entry, and the word is itself a reference to the definition it names, when the group or an
+    imported unit has an entry for it. So a word with another externalized name (`CLASS BOXY AS "BOX"`) is listed as it is written, and the row of
+    the class shows each paragraph that names it. `PrototypeNames` does it for programs and functions, `ObjectClassNames.DeclareSpecifier` and
+    `RecordSpecifiers` for classes, interfaces and properties. A property-specifier refers to a definition only when one class or interface of
+    the paragraph has the property (§2023:12.3.8.3 SR16), for the word means the property of whichever object a reference names. Inside a
+    definition its own name is the definition's (§2023:12.3.8.3 SR5, SR8, SR11, SR15).
   - *Parameterized classes and interfaces.* `ObjectClassNames.DeclareParameterized` enters the definition's own name and its parameter-names,
     and records each word of the definition that names a parameter before any expansion binds the text with the actual parameter at that
     position. An expansion's entry stands at the specifier that asks for it (`SourceMap.NameOf`), and `RecordExpands` records the EXPANDS
-    phrase's target and actual parameters once every specifier has its answer. What the definition declares inside it is entered once for each expansion.
+    phrase's target and actual parameters once every specifier has its answer. Every expansion binds the one text of the definition, so what
+    the definition declares inside it is entered once for each expansion, with the data map's facts of each, and the snapshot marks each entry of a
+    later expansion with the first one's (`SymbolEntry.Repeats`). The cross-reference lists the word once, with the references through every
+    expansion. An occurrence is keyed by the position it is written at: a reference inside the definition whose meaning depends on the
+    actual parameter (an INVOKE through an object described with a parameter-name) is listed as the first expansion resolves it.
+  - *An operand measured in an open description.* `LENGTH OF` and `BYTE-LENGTH OF` can name an item that is not declared yet: one that a TYPE or
+    SAME AS clause supplies from a description still open, or a level-66 item of the record being described. `ConstantLengthOperand` keeps
+    the operand and records the reference when the unit's descriptions are complete.
   - *A question asked ahead of the statement records nothing.* The storage-claim pass resolves the operands of statements before they
     bind; an occurrence it recorded would stand before the statement's mark, and the statement's store would be listed as a read.
   - *The corpus of the occurrence check* is the NIST programs at COBOL-85 and the conformance-suite programs of
     `tests/WiseOwl.Cobol.Tests.Unit/Listing/occurrence-corpus.tsv` at 2002, 2014 and 2023, each in the reference format its case block is
-    written in: 110 compilations that together write the 351 name slots and statements for which some program of the suite binds clean and
+    written in: 125 compilations that together write the 354 name slots and statements for which some program of the suite binds clean and
     holds both invariants, every slot of the screen section and of the screen statements at each of the three editions among them. The check has no
-    exemption list. An occurrence is admitted at a `qual` label (a qualifier of a register or of an object property, an alphabet-name after IN).
-    What the check cannot ask is either a gap (section 11) or a form its grammar labels do not describe: a `dataReference` that proves to be
-    a function written without FUNCTION identifies no data-name; a method literal of a universal object reference names no method; VALIDATE, INSPECT and the communication
-    statements store into items the statement does not write.
+    exemption list. An occurrence is admitted at a `qual` label (a qualifier of a register or of an object property, an alphabet-name after IN), at the
+    word a REPOSITORY specifier declares, and, for a constant-name, wherever its word stands in the place of a literal (§2023:13.10.3 SR2). A
+    constant-name in a picture character-string is asked for by the check itself, for the grammar reads the string as one token. Each
+    REPOSITORY specifier's word has an entry or a reference at its position.
+    What the check cannot ask is a form its grammar labels do not describe: a keyword argument of a function (`CONVERT (X ANY HEX)`), a class
+    word of a partial expression (`WHEN NUMERIC`) and a code-name of an ALPHABET clause are parsed as names; a method literal of a universal
+    object reference names no method; VALIDATE, INSPECT and the communication statements store into items the statement does not write; a
+    second expansion's stores pair with the first one's occurrences.
 
 #### 6.7.2 The mechanism
 
@@ -2722,13 +2741,13 @@ that can close, ten of the twelve) take these tests as witnesses.
 
 ## 11. What is not built
 
-Every part of this design is built except the list below. Each item is a kb/Work item, never a silent gap:
+Every part of this design is built except:
 - Section 2.2's two 2002 DOC rows (`2002-DOC-B.1-90`, `-165`): documented in DOC-A.1-117 and DOC-A.1-200 but held at GAP.
 - Section 7's `IListingRenderer`: not built by decision (section 7; kb/Work PB5954).
-- A second expansion of a parameterized definition has its entries but not its references: an occurrence is keyed by the position it is
-  written at, which every expansion shares, so the references inside the definition are the first expansion's (section 6.7.1).
-- The word a class-, interface- or property-specifier declares with another externalized name (`CLASS BOXY AS "BOX"`) has no entry of its own:
-  a reference to it is listed under the name of the class, interface or property it means.
+
+These limits are the design's own, and the manual states them:
+- A reference inside a parameterized definition that depends on the actual parameter is listed as the first expansion resolves it (section 6.7.1).
+- A method that is found when the statement runs is no reference (section 6.7.1).
 
 ## 12. Documents and records that change with the listing
 

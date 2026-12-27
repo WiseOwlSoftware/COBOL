@@ -155,27 +155,113 @@ internal sealed class ObjectClassNames
         }
     }
 
-    /// <summary>Record the references of the group's EXPANDS phrases (§2023:12.3.8.2): the parameterized definition each names, and each
-    /// actual parameter, which its own specifier of the same REPOSITORY paragraph resolves (§2023:12.3.8.3 SR4, SR7). Asked once every
-    /// element has bound, so each specifier has its answer. A parameterized definition another group published is entered here, at no
-    /// position.</summary>
-    internal void RecordExpands()
+    /// <summary>The entry each class-specifier, interface-specifier and property-specifier of the group declares, by the position of its word.</summary>
+    private readonly Dictionary<SymbolPosition, SymbolId> _specifierWords = [];
+
+    /// <summary>The specifiers <see cref="_specifierWords"/> holds, in the order declared.</summary>
+    private readonly List<Core.RepositoryEntryContext> _specifiers = [];
+
+    /// <summary>Declare the word of the class-specifier, interface-specifier or property-specifier <paramref name="specifier"/>
+    /// (§2023:12.3.8.2: object-class-name-1, interface-name-2, property-name-1) and answer its entry, which stands at the word, as a
+    /// program-specifier's and a function-specifier's does (<see cref="PrototypeNames"/>): every reference in the specifier's scope is to it,
+    /// and it is itself a reference to what it names (<see cref="RecordSpecifiers"/>). An expansion's entry already stands at the word that
+    /// asks for it, a repeated specifier (§2023:12.3.8.3 SR1) is the first one's, and the specifiers of a definition expanded more than once
+    /// are written once. None for a parameter-name, which the USING phrase declares, and for a word of an expansion that is written elsewhere: an
+    /// actual parameter, and the text of a definition the external repository publishes.</summary>
+    internal SymbolId DeclareSpecifier(Core.RepositoryEntryContext specifier)
+    {
+        if (SpecifierWord(specifier) is not { } word
+            || word.Start is Frontend.Common.ExpansionToken { ClientWritten: true } or Frontend.Common.ExpansionToken { Region.IsRepositoryText: true }
+            || specifier.PROPERTY() is null && _elements.RepositoryScopeFor(specifier).IsFormal(word.GetText())) return default;
+        var at = NameKeys.PositionOf(word.Start);
+        if (_specifierWords.TryGetValue(at, out var known)) return known;
+        var entries = _elements.Entries;
+        var @class = ClassOfSpecifier(specifier);
+        var key = NameKeys.Key(word.GetText());
+        var first = (specifier.Parent as Core.RepositoryParagraphContext)?.repositoryEntry().FirstOrDefault(r =>
+            SpecifierWord(r) is { } declared && ClassOfSpecifier(r) == @class && NameKeys.Key(declared.GetText()) == key);
+        SymbolId id;
+        if (first is not null && !ReferenceEquals(first, specifier)) id = DeclareSpecifier(first);
+        else if (specifier.expandsPhrase() is not null && ResolveSpecifier(specifier) is { } answer && (answer.Class ?? (object?)answer.Interface) is { } expansion
+            && entries.IdOf(expansion) is { IsSet: true } expanded && entries[expanded].At == at) id = expanded;
+        else id = entries.Enter(null, @class, word.GetText(), at, specifier, Frontend.Common.CobolWordRule.WrittenSpelling(word, word.GetText()));
+        if (!id.IsSet) return default;
+        _specifierWords.Add(at, id);
+        _specifiers.Add(specifier);
+        return id;
+    }
+
+    /// <summary>The word a class-specifier, an interface-specifier or a property-specifier declares; null for every other specifier.</summary>
+    private static ParserRuleContext? SpecifierWord(Core.RepositoryEntryContext specifier) =>
+        specifier.PROPERTY() is not null ? specifier.propertyName() : ExpansionNames.DeclaredWord(specifier);
+
+    private static NameClass ClassOfSpecifier(Core.RepositoryEntryContext specifier) =>
+        specifier.PROPERTY() is not null ? NameClass.Property
+        : specifier.INTERFACE() is not null ? NameClass.Interface : NameClass.ObjectClass;
+
+    /// <summary>The entry a reference through <paramref name="specifier"/> is of: its word's, else that of <paramref name="named"/>, what it
+    /// names (also when no specifier declares the word: the containing definition's own name, §2023:12.3.8.3 SR5, SR8).</summary>
+    private SymbolId EntryThrough(Core.RepositoryEntryContext? specifier, object named) =>
+        specifier is not null && DeclareSpecifier(specifier) is { IsSet: true } word ? word : _elements.Entries.IdOf(named);
+
+    /// <summary>Record that the word of each class-specifier and interface-specifier refers to the class or interface it names, parameterized or
+    /// not, and what the EXPANDS phrases name (<see cref="RecordExpands"/>). Asked once every element has bound, so each specifier has its answer. A
+    /// property-specifier's is recorded where its property is searched for (<see cref="RecordSpecifiedProperty"/>).</summary>
+    internal void RecordSpecifiers()
     {
         var entries = _elements.Entries;
         if (!entries.RecordsReferences) return;
+        RecordExpands();
+        foreach (var specifier in _specifiers.Where(static s => s.PROPERTY() is null).ToList())
+        {
+            var (cls, ifc) = ResolveSpecifier(specifier);
+            object? named = cls ?? (object?)ifc ?? (Specified(specifier) is { IsParameterized: true, Unit.ExternalizedName: { } identity }
+                ? _table.ParameterizedDefinition(identity, specifier.INTERFACE() is not null)?.Ctx : null);
+            RecordSpecified(specifier, named is null ? default : entries.IdOf(named));
+        }
+    }
+
+    /// <summary>Record that the word of the property-specifier <paramref name="specifier"/> refers to the property that
+    /// <paramref name="accessor"/> is a method of; null when no one class or interface of the paragraph has the property alone.</summary>
+    internal void RecordSpecifiedProperty(Core.RepositoryEntryContext specifier, OoMethodSymbol? accessor)
+    {
+        if (_elements.Entries.RecordsReferences && DeclareSpecifier(specifier).IsSet)
+            RecordSpecified(specifier, accessor is null ? default : MethodEntry(accessor));
+    }
+
+    /// <summary>Record that the word of <paramref name="specifier"/> refers to <paramref name="named"/>, or to the first specifier of the word
+    /// when it repeats one. The word that asks for an expansion is the expansion's own.</summary>
+    private void RecordSpecified(Core.RepositoryEntryContext specifier, SymbolId named)
+    {
+        var entries = _elements.Entries;
+        var word = SpecifierWord(specifier)!.Start;
+        var at = NameKeys.PositionOf(word);
+        var declared = _specifierWords[at];
+        if (entries[declared].At != at) named = declared;
+        else if (named == declared) return;
+        entries.Record(named, at, word.Text.Length);
+    }
+
+    /// <summary>Record the references of the group's EXPANDS phrases (§2023:12.3.8.2): the parameterized definition each names, and each
+    /// actual parameter, each through its own specifier of the same REPOSITORY paragraph (§2023:12.3.8.3 SR4, SR7).
+    /// A parameterized definition another group published is entered here, at no position.</summary>
+    private void RecordExpands()
+    {
+        var entries = _elements.Entries;
         foreach (var (entry, of) in _table.Expands)
         {
             var phrase = entry.expandsPhrase();
             var target = phrase.expandsTarget();
             var definition = entries.IdOf(of.Ctx);
             if (!definition.IsSet) definition = entries.Enter(null, of.IsInterface ? NameClass.Interface : NameClass.ObjectClass, of.Name, default, of.Ctx);
-            entries.Record(definition, NameKeys.PositionOf(target.Start), target.Start.Text.Length);
             var paragraph = ((Core.RepositoryParagraphContext)entry.Parent).repositoryEntry();
+            entries.Record(EntryThrough(ExpansionNames.SpecifierDeclaring(paragraph, target.GetText(), specifierOnly: true, of.IsInterface), of.Ctx),
+                NameKeys.PositionOf(target.Start), target.Start.Text.Length);
             foreach (var actual in phrase.expandsActual())
             {
                 if (ExpansionNames.SpecifierDeclaring(paragraph, actual.GetText()) is not { } specifier) continue;
                 var (cls, ifc) = ResolveSpecifier(specifier);
-                if ((cls ?? (object?)ifc) is { } named) entries.Record(entries.IdOf(named), NameKeys.PositionOf(actual.Start), actual.Start.Text.Length);
+                if ((cls ?? (object?)ifc) is { } named) entries.Record(EntryThrough(specifier, named), NameKeys.PositionOf(actual.Start), actual.Start.Text.Length);
             }
         }
     }
@@ -207,18 +293,25 @@ internal sealed class ObjectClassNames
     }
 
     /// <summary>Record the reference <paramref name="written"/> to <paramref name="method"/>: literal-1 of an INVOKE statement or of an inline
-    /// method invocation, or the property-name of an object property. The property-name of a PROPERTY clause is its data item's
-    /// (§2023:13.18.42.4 GR1). A method no METHOD-ID of the group writes (the standard class BASE's, an imported class's) is entered
-    /// where its first reference is identified, at no position.</summary>
-    internal void RecordMethod(OoMethodSymbol method, IToken written)
+    /// method invocation, or the property-name of an object property, which <paramref name="specifier"/> declares.</summary>
+    internal void RecordMethod(OoMethodSymbol method, IToken written, Core.RepositoryEntryContext? specifier = null)
     {
         var entries = _elements.Entries;
         if (!entries.RecordsReferences) return;
+        var id = specifier is null ? default : DeclareSpecifier(specifier);
+        entries.Record(id.IsSet ? id : MethodEntry(method), NameKeys.PositionOf(written), written.Text.Length);
+    }
+
+    /// <summary>The entry of the method-name or property-name of <paramref name="method"/>. The property-name of a PROPERTY clause is its data
+    /// item's (§2023:13.18.42.4 GR1). A method no METHOD-ID of the group writes (the standard class BASE's, an imported class's) is entered
+    /// where its first reference is identified, at no position.</summary>
+    private SymbolId MethodEntry(OoMethodSymbol method)
+    {
+        var entries = _elements.Entries;
         var id = entries.IdOf((object?)method.PropertySubject ?? method);
-        if (!id.IsSet)
-            id = entries.Enter(null, method.PropertyName is null ? NameClass.Method : NameClass.Property, method.PropertyName ?? method.Name, default, method,
+        return id.IsSet ? id
+            : entries.Enter(null, method.PropertyName is null ? NameClass.Method : NameClass.Property, method.PropertyName ?? method.Name, default, method,
                 method.WrittenName);
-        entries.Record(id, NameKeys.PositionOf(written), written.Text.Length);
     }
 
     // ---- the external repository's identities ------------------------------------------------------------------------
@@ -373,12 +466,14 @@ internal sealed class ObjectClassNames
             _elements.RecordReferenceUse(site, written.GetText(),
                 found.Class is not null || found.IsFormal && _elements.RepositoryScopeFor(site).DeclaresClass(key.Word)
                     ? UserWordKind.ObjectClassName : UserWordKind.InterfaceName, written);
-            // The answer carries the entry its declaration made.
+            // The answer carries the entry its declaration made: the specifier's in force here, or the class's or interface's own.
+            var scope = _elements.RepositoryScopeFor(site);
             found = found with
             {
-                Entry = _elements.Entries.IdOf(found.Class ?? (object?)found.Interface
-                    ?? _elements.RepositoryScopeFor(site).FormalDeclaration(key.Word)
-                    ?? throw new InvalidOperationException($"the formal '{key.Word}' has no declaration")),
+                Entry = found.Ok
+                    ? EntryThrough(scope.SpecifierEntry(key.Word, interfaceSpecifier: found.Interface is not null), found.Class ?? (object)found.Interface!)
+                    : _elements.Entries.IdOf(scope.FormalDeclaration(key.Word)
+                        ?? throw new InvalidOperationException($"the formal '{key.Word}' has no declaration")),
             };
             if (!found.Entry.IsSet)
                 throw new InvalidOperationException($"ObjectClassNames.Lookup answered '{key.Word}', whose declaration entered no "
@@ -537,16 +632,16 @@ internal sealed class ObjectClassNames
         return surface;
     }
 
-    /// <summary>The accessor kind (<c>'G'</c> get, <c>'S'</c> set) of the first of <paramref name="methods"/> that is a property
+    /// <summary>The first of <paramref name="methods"/> that is a property
     /// accessor of the property <paramref name="property"/> (the name the declared classes know it by: a PROPERTY specifier's
-    /// literal-4, or its property-name-1, §2023:12.3.8.3 SR16); <c>'\0'</c> when none is. The search over a roster is the table's,
+    /// literal-4, or its property-name-1, §2023:12.3.8.3 SR16); null when none is. The search over a roster is the table's,
     /// so no caller applies a name equality to each method.</summary>
-    internal static char AccessorAmong(IEnumerable<OoMethodSymbol> methods, string property)
+    internal static OoMethodSymbol? AccessorAmong(IEnumerable<OoMethodSymbol> methods, string property)
     {
         var key = NameKeys.Key(property);
         foreach (var m in methods)
-            if (m.Accessor != '\0' && m.PropertyName is { } own && NameKeys.Key(own) == key) return m.Accessor;
-        return '\0';
+            if (m.Accessor != '\0' && m.PropertyName is { } own && NameKeys.Key(own) == key) return m;
+        return null;
     }
 
     /// <summary>Does the RETURNING reference graph lead from the class or interface named <paramref name="start"/> to the one

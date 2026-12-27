@@ -35,7 +35,7 @@ internal static class SymbolTableFinish
     /// has declared (<see cref="SymbolTableWriter.Snapshot"/>).</summary>
     /// <param name="names">Every entry; false writes the program entries alone (all the program map reads).</param>
     public static SymbolTableSnapshot Of(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes,
-        IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> interfaces, ElementBinders binders, EntryStore entries,
+        IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> interfaces, ElementBinders binders, SourceMap sources, EntryStore entries,
         bool names)
     {
         var into = new SymbolTableWriter(entries);
@@ -66,10 +66,44 @@ internal static class SymbolTableFinish
         }
         foreach (var element in elements.Where(static e => e.Count > 0).OrderBy(static e => FirstLine(e)))
             foreach (var (_, declare) in element) declare();
-        return into.Snapshot();
+        return into.Snapshot(names ? RepeatedEntries(classes, interfaces.Keys, binders, sources, entries) : []);
 
         static (int, int) FirstLine(List<(SymbolPosition At, Action Declare)> element) =>
             element.Where(static d => d.At.IsSet).Select(static d => (d.At.Line, d.At.Column)).DefaultIfEmpty((int.MaxValue, 0)).Min();
+    }
+
+    /// <summary>
+    /// The entries of the expansions of a parameterized definition that declare a word an earlier expansion declared, each with the earlier
+    /// one's. Every expansion binds the one text of the definition (§2023:12.3.8.4 GR5, GR8), so its names are declared once for each,
+    /// and a reference written in that text is one reference: the cross-reference lists the word once (<see cref="SymbolEntry.Repeats"/>).
+    /// The names of an expansion are found by where they are written, their class and their spelling, and by their order among the names one
+    /// word declares there.
+    /// </summary>
+    private static Dictionary<SymbolId, SymbolId> RepeatedEntries(IReadOnlyList<OoClassUnit> classes, IEnumerable<OoInterfaceSymbol> interfaces,
+        ElementBinders binders, SourceMap sources, EntryStore entries)
+    {
+        var first = new Dictionary<(SymbolPosition At, NameClass Class, CobolName Name, int Nth), SymbolId>();
+        var repeated = new Dictionary<SymbolId, SymbolId>();
+        foreach (var cls in classes)
+            if (sources.ExpansionOf(cls.Symbol) is not null)
+                Expansion([binders.ObjectOf(cls).Data.Symbols, binders.FactoryOf(cls).Data.Symbols], cls.Symbol.Methods.Concat(cls.Symbol.FactoryMethods));
+        foreach (var iface in interfaces)
+            if (sources.ExpansionOf(iface) is not null) Expansion([binders.Interfaces[iface].Symbols], iface.Prototypes);
+        return repeated;
+
+        void Expansion(SymbolTable[] tables, IEnumerable<OoMethodSymbol> methods)
+        {
+            var nth = new Dictionary<(SymbolPosition, NameClass, CobolName), int>();
+            foreach (var id in tables.Distinct().SelectMany(entries.MadeBy).Select(static m => m.Id)
+                .Concat(methods.Select(m => entries.IdOf(m)).Where(static id => id.IsSet)).Distinct())
+            {
+                var entry = entries[id];
+                if (!entry.At.IsSet) continue;
+                var word = (entry.At, entry.Class, NameKeys.Key(entry.Name));
+                int order = nth[word] = nth.GetValueOrDefault(word) + 1;
+                if (!first.TryAdd((entry.At, entry.Class, word.Item3, order), id)) repeated.Add(id, first[(entry.At, entry.Class, word.Item3, order)]);
+            }
+        }
     }
 
     /// <summary>
@@ -258,7 +292,8 @@ internal static class SymbolTableFinish
                 ? new DynamicCapacityAttributes(dynamic.InitialCap, dynamic.ExpectedMax, dynamic.Initialized,
                     dynamic.CapacityRegister is { } capacityRegister ? ids(capacityRegister) : null)
                 : null,
-            CapacityOf: null);
+            CapacityOf: null,
+            Property: item.Property is { PlacementRefused: false });
     }
 
     /// <summary>Declare the communication description entry <paramref name="cd"/>: its cd-name (§1985:XIV.2.2), then the implicit
@@ -296,7 +331,8 @@ internal static class SymbolTableFinish
         TypeDeclaration: false,
         Implicit: true,
         DynamicCapacity: null,
-        CapacityOf: ids(table));
+        CapacityOf: ids(table),
+        Property: false);
 
     /// <summary>The section of the data division an entry is described in.</summary>
     private static DataSection SectionOf(EntrySection? section) => section switch
@@ -369,7 +405,8 @@ internal static class SymbolTableFinish
         TypeDeclaration: false,
         Implicit: false,
         DynamicCapacity: null,
-        CapacityOf: null);
+        CapacityOf: null,
+        Property: false);
 
     private static FileNameAttributes FileAttributesOf(FileModel file, Func<object, int?> ids) =>
         new(file.IsSortMerge,
@@ -437,8 +474,8 @@ internal sealed class SymbolTableWriter(EntryStore bound)
     public void Alias(object other, object symbol) => _ids.TryAdd(other, _ids[symbol]);
 
     /// <summary>The finished table: every entry with its attributes, each read now, and the occurrences the bind recorded of it,
-    /// joined by the bind's entry id.</summary>
-    public SymbolTableSnapshot Snapshot()
+    /// joined by the bind's entry id. <paramref name="repeated"/> gives each entry of a later expansion the first expansion's of the same word.</summary>
+    public SymbolTableSnapshot Snapshot(IReadOnlyDictionary<SymbolId, SymbolId> repeated)
     {
         int? IdOf(object symbol) => _ids.TryGetValue(symbol, out int id) ? id : null;
         var occurrences = bound.RecordsReferences
@@ -447,6 +484,7 @@ internal sealed class SymbolTableWriter(EntryStore bound)
         IReadOnlyList<SymbolOccurrence> OccurrencesOf(object symbol) =>
             occurrences is not null && bound.IdOf(symbol) is { IsSet: true } id && occurrences.Contains(id) ? [.. occurrences[id]] : [];
         return new SymbolTableSnapshot([.. _entries.Select((e, i) =>
-            new SymbolEntry(i + 1, e.Class, e.Written, e.At, e.Attributes(IdOf), OccurrencesOf(e.Symbol), CobolNames.UpperFold(e.Name)))]);
+            new SymbolEntry(i + 1, e.Class, e.Written, e.At, e.Attributes(IdOf), OccurrencesOf(e.Symbol), CobolNames.UpperFold(e.Name),
+                repeated.TryGetValue(bound.IdOf(e.Symbol), out var first) ? IdOf(bound[first].Symbol) : null))]);
     }
 }

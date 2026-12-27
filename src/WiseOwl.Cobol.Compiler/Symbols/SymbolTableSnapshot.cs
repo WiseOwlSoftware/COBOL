@@ -142,8 +142,11 @@ internal readonly record struct SymbolPosition(int Line, int Column)
 /// asked for the cross-reference (<c>EditionContext.RecordsReferences</c>).</param>
 /// <param name="Fold">The name's Annex C fold (the standard's equality of two spellings, <c>CobolNames.UpperFold</c>): the key the
 /// cross-reference sorts by, made by the binder, which alone compares names.</param>
+/// <param name="Repeats">For a name of an expansion of a parameterized definition whose word an earlier expansion declared, the id of the
+/// earlier one's entry: the text of the definition is written once and every expansion declares its names (ISO §2023:12.3.8.4 GR5, GR8).
+/// Null for every other entry.</param>
 internal sealed record SymbolEntry(int Id, NameClass Class, string Name, SymbolPosition DeclaredAt, SymbolAttributes Attributes,
-    IReadOnlyList<SymbolOccurrence> Occurrences, string Fold);
+    IReadOnlyList<SymbolOccurrence> Occurrences, string Fold, int? Repeats);
 
 /// <summary>How an occurrence uses its name: the store kind of the position it is written at.</summary>
 internal enum SymbolUse
@@ -234,10 +237,11 @@ internal enum DataSection { File, WorkingStorage, LocalStorage, Linkage, Communi
 /// null for every other item.</param>
 /// <param name="CapacityOf">For the implicit register a CAPACITY IN phrase names (ISO §2023:13.18.38.3 SR30), the entry id of the
 /// table whose capacity it is, else null.</param>
+/// <param name="Property">The entry has a PROPERTY clause, which defines the property methods of its name (ISO §2023:13.18.42.4 GR1).</param>
 internal sealed record DataAttributes(int Level, int? Parent, DataSection Section, string? Usage, string? Picture, string Category,
     int? OccursMin, int? OccursMax, int? DependingOn, IReadOnlyList<int> Indexes, int? Redefines, int? RenamesFrom, int? RenamesThru,
     bool Global, bool External, bool Based, int? Offset, int? Length, int? Bytes, string? NativeField, string? NativeType,
-    bool TypeDeclaration, bool Implicit, DynamicCapacityAttributes? DynamicCapacity, int? CapacityOf) : SymbolAttributes;
+    bool TypeDeclaration, bool Implicit, DynamicCapacityAttributes? DynamicCapacity, int? CapacityOf, bool Property) : SymbolAttributes;
 
 /// <summary>The phrases of a Format 4 OCCURS clause (ISO §2023:13.18.38), each as the entry writes it.</summary>
 /// <param name="From">integer-4, the minimum capacity of the table (§2023:13.18.38.4 GR16: "If integer-4 is absent, a value of zero is

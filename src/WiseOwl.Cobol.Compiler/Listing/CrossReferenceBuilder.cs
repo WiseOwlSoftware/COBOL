@@ -25,8 +25,13 @@ internal static class CrossReferenceBuilder
         // The symbols in their final order first, then each symbol's references made once with its id (a reference is immutable, so
         // none is copied to take the id).
         var drafted = new List<Draft>(symbols.Entries.Count);
-        foreach (var entry in symbols.Entries)
+        var repeats = symbols.Entries.Where(static e => e.Repeats is not null).ToLookup(static e => e.Repeats!.Value);
+        foreach (var declared in symbols.Entries)
         {
+            // A word of a parameterized definition is one symbol, whose references are those every expansion of the definition makes.
+            if (declared.Repeats is not null) continue;
+            var entry = repeats.Contains(declared.Id)
+                ? declared with { Occurrences = [.. declared.Occurrences, .. repeats[declared.Id].SelectMany(static e => e.Occurrences)] } : declared;
             // A FILLER entry has no name to cross-reference (no reference can name it).
             if (entry.Class == NameClass.Data && entry.Occurrences.Count == 0 && entry.Fold == Filler) continue;
             var defined = DataMapBuilder.Place(entry.DeclaredAt, index, frontend, drafts);
@@ -34,7 +39,9 @@ internal static class CrossReferenceBuilder
                 dataItems is not null && dataItems.TryGetValue(entry.Id, out int item) ? item : null, entry, null,
                 // An INVOKE statement can name its method by the content of an identifier, and it can select a method that implements a
                 // prototype or overrides the method it names, so a method without a written reference is not one nothing invokes.
-                entry.DeclaredAt.IsSet && entry.Occurrences.Count == 0 && entry.Class is not (NameClass.Method or NameClass.Property), drafted.Count));
+                // The same holds for the property methods a PROPERTY clause defines.
+                entry.DeclaredAt.IsSet && entry.Occurrences.Count == 0 && entry.Class is not (NameClass.Method or NameClass.Property)
+                    && entry.Attributes is not DataAttributes { Property: true }, drafted.Count));
         }
         // The copy members: a library text each COPY statement names, its references the COPY lines.
         // A member is the library text the compiler read (its file), or, when none was found, the text-name and library as written.

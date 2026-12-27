@@ -5,7 +5,10 @@
 2002	conformance-suite/cases/12.3.4@2002-FILE-CONTROL-ENTRY/g2fc01_four_formats_every_clause.cob
 2014	conformance-suite/cases/12.3.6@2014-SPECIAL-NAMES-paragraph/2014-FMT-12_3_6_1.cob
 2014	conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb1094_dynamic_length_structure_record_size.cob
+2014	conformance-suite/cases/12.3.7-SPECIAL-NAMES/pb4108-symbolic-literal-then-constant-ordinals.cob
 2023	conformance-suite/cases/12.3.7-SPECIAL-NAMES/suite02-class-more-characters-than-set-control.cob
+2023	conformance-suite/cases/12.3.8-REPOSITORY/as_phrase_of_each_specifier.cob
+2023	conformance-suite/cases/12.3.8-REPOSITORY/expands_two_parameters_in_order.cob
 2023	conformance-suite/cases/12.3.8-REPOSITORY/g2023-repository-property-names-nothing-control.cob
 2023	conformance-suite/cases/12.4.4.6@2014-COLLATING-SEQUENCE-clause/2014-SR-12_4_4_6_2-2-control.cob
 2023	conformance-suite/cases/13.10-Constant/GR-13_10_4-3.cob
@@ -15,6 +18,9 @@
 2023	conformance-suite/cases/13.10-Constant/pb780_constant_name_options_fill.cob
 2023	conformance-suite/cases/13.10-Constant/pb780_constant_names_literal_operands.cob
 2023	conformance-suite/cases/13.10-Constant/pb8211_record_clause_constant.cob
+2023	conformance-suite/cases/13.10-Constant/pb9764_length_of_a_renamed_item.cob
+2023	conformance-suite/cases/13.10-Constant/pb9766_length_of_a_range_of_a_record_that_uses_the_length.cob
+2023	conformance-suite/cases/13.10-Constant/pb9766_length_of_an_item_supplied_by_a_description_that_uses_the_length.cob
 2002	conformance-suite/cases/13.15@2002-Screen-description-entry/scr-fmt-screen-description-entry-occurs.cob
 2014	conformance-suite/cases/13.15@2002-Screen-description-entry/scr-fmt-screen-description-entry-occurs.cob
 2023	conformance-suite/cases/13.15@2002-Screen-description-entry/scr-fmt-screen-description-entry-occurs.cob
@@ -36,12 +42,18 @@
 2023	conformance-suite/cases/13.16.58@2002-USAGE-CLAUSE/usage_restricted_program_pointer_in_typedef.cob
 2002	conformance-suite/cases/13.18.33-Level-number/pb5761_typed_pointer_records.cob
 2023	conformance-suite/cases/13.18.34-LINAGE/pb5801_linage_level66.cob
+2023	conformance-suite/cases/13.18.38-OCCURS/pb7863_constant_length_of_capacity_register.cob
 2023	conformance-suite/cases/13.18.40-PICTURE/picture-locale-repetition-of-one.cob
 2023	conformance-suite/cases/13.18.43-RECORD/record-contains-national-over-control.cob
 2023	conformance-suite/cases/13.18.51-SELECT-WHEN-clause/select_when_evaluated_by_each_statement.cob
+2014	conformance-suite/cases/13.18.51-SELECT-WHEN-clause/select_when_of_a_type_names_its_condition.cob
 2023	conformance-suite/cases/13.18.54-SUM/sum_of_a_report_item_reset_on_a_control.cob
+2023	conformance-suite/cases/13.18.57-TYPE/type_select_when_not_given_to_a_file_record.cob
 2014	conformance-suite/cases/13.18.60-USAGE/pb4235_pointer_operand_screen_word.cob
 2023	conformance-suite/cases/13.4.4@2014-File-description-entry/2014-FMT-13_4_4_1-4.cob
+2023	conformance-suite/cases/13.7-Linkage-section/pb133-arg-conformance-ok.cob
+2002	conformance-suite/cases/13.9@2002-CONSTANT-ENTRY/pb5709-constant-length-nonliteral-subscript.cob
+2002	conformance-suite/cases/13.9@2002-CONSTANT-ENTRY/pb6174-constant-length-alphanumeric-function-argument.cob
 2014	conformance-suite/cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_4-L2_1.cob
 2023	conformance-suite/cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_sort_merge_procedure_ends_at_last_paragraph.cob
 2014	conformance-suite/cases/14.6@2014-Execution/2014-GR-14_6_6-5.cob
@@ -50,6 +62,7 @@
 2014	conformance-suite/cases/14.8.10@2002-DISPLAY-STATEMENT/2002-SR-14_8_10_2-3-2-control.cob
 2023	conformance-suite/cases/14.8.10@2002-DISPLAY-STATEMENT/2002-SR-14_8_10_2-3-2-control.cob
 2002	conformance-suite/cases/14.8.1@2002-ACCEPT-STATEMENT/2002-SR-14_8_1_2-5.cob
+2002	conformance-suite/cases/14.8.22@2002-INVOKE-STATEMENT/invoke_omitted_parameter_as_an_argument_2002.cob
 2002	conformance-suite/cases/14.8.31@2002-RESUME-STATEMENT/2002-SR-14_8_31_2-3.cob
 2002	conformance-suite/cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-15.cob
 2002	conformance-suite/cases/14.8.35@2002-SET-STATEMENT/scr-sr-set-bell-twice-control.cob
@@ -89,6 +102,7 @@
 2014	conformance-suite/cases/8.4.2.3-Subscripts/screen_to_and_using_name_table_elements.cob
 2023	conformance-suite/cases/8.4.2.3-Subscripts/screen_to_and_using_name_table_elements.cob
 2023	conformance-suite/cases/8.4.3.15-Report-counters/report-page-counter-in-varying-clause-control.cob
+2023	conformance-suite/cases/8.4.3.6-EXCEPTION-OBJECT/exception-object-as-receiving-operand-of-set-control.cob
 2014	conformance-suite/cases/8.4.4-Condition-name/pb390_procedure_and_condition_operands.cob
 2002	conformance-suite/cases/8.4.5.1@2002-Local-and-global-names/scr-show-global-subordinate-screen-name.cob
 2014	conformance-suite/cases/8.4.5.1@2002-Local-and-global-names/scr-show-global-subordinate-screen-name.cob
@@ -107,4 +121,5 @@
 2002	conformance-suite/cases/_unassigned/pb1942_special_names_constant_literals.cob
 2014	conformance-suite/cases/_unassigned/pb1948_dynamic_length_limit_constant.cob
 2002	conformance-suite/cases/_unassigned/pb1948_locale_size_constant.cob
+2002	conformance-suite/cases/_unassigned/pb2588_as_constant_name.cob
 2002	conformance-suite/cases/_unassigned/pb3102_set_entry_not_found_declared.cob

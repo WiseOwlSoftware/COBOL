@@ -153,6 +153,11 @@ public sealed class OoClassTable
     /// <summary>The specifiers whose EXPANDS phrase names a parameterized definition (<see cref="ExpansionNames.Expands"/>).</summary>
     internal IReadOnlyList<(Core.RepositoryEntryContext Entry, OoExpansion.Skeleton Of)> Expands => _expansionNames.Expands;
 
+    /// <summary>The parameterized class (or, <paramref name="isInterface"/>, interface) externalized as <paramref name="identity"/>: the group's,
+    /// or one the external repository publishes that an EXPANDS phrase read; or null.</summary>
+    internal OoExpansion.Skeleton? ParameterizedDefinition(string identity, bool isInterface) =>
+        _expansionNames.SkeletonExternalized(identity, isInterface) ?? _expansionNames.ImportedSkeleton(identity);
+
     private readonly ExpansionNames _expansionNames;
 
     /// <summary>The method symbol <paramref name="md"/> declares: a class's instance or factory method, or an interface's method

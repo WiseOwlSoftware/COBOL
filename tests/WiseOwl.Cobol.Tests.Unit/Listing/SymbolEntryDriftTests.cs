@@ -337,8 +337,13 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         AssertEntry(symbols, ProgramOo, NameClass.Interface, "IFACE", line: 2);
         AssertEntry(symbols, ProgramOo, NameClass.ObjectClass, "ACLASS", line: 5);
         AssertEntry(symbols, ProgramOo, NameClass.ParameterName, "ELEM", line: 17);   // the definition is bound as itself
-        var standardBase = Assert.Single(symbols.Entries, e => e.Class == NameClass.ObjectClass && e.Name == "BASE");
-        Assert.False(standardBase.DeclaredAt.IsSet);   // declared by the standard, entered when the group first names it
+        // Each class- or interface-specifier's word is an entry (§2023:12.3.8.2).
+        AssertEntry(symbols, ProgramOo, NameClass.Interface, "IFACE", line: 10);
+        var bases = symbols.Entries.Where(e => e.Class == NameClass.ObjectClass && e.Name == "BASE").ToList();
+        Assert.Equal([9, 21], bases.Where(e => e.DeclaredAt.IsSet).Select(e => e.DeclaredAt.Line));
+        // The standard declares BASE; it is entered once, when the group first names it, and the specifiers refer to it.
+        var standardBase = Assert.Single(bases, e => !e.DeclaredAt.IsSet);
+        Assert.Equal([9, 21], standardBase.Occurrences.Select(o => o.At.Line).Order());
     }
 
     // ---- every identification answers the RIGHT entry ------------------------------------------------------------------------
@@ -479,10 +484,9 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var bind = BindLive(ProgramOo, 2023);
         var names = bind.Binder.Session.OoClasses.Names;
         var iface = Word(bind, 13, "IFACE");
-        AssertEntryIs(bind, names.Lookup(iface, iface, OoNameWant.Interface).Entry, NameClass.Interface, "IFACE", 2);
+        AssertEntryIs(bind, names.Lookup(iface, iface, OoNameWant.Interface).Entry, NameClass.Interface, "IFACE", 10);   // its specifier's word
         var standardBase = Word(bind, 5, "BASE");
-        var baseEntry = bind.Entries[names.Lookup(standardBase, standardBase, OoNameWant.Class).Entry];
-        Assert.Equal((NameClass.ObjectClass, "BASE", false), (baseEntry.Class, baseEntry.Name, baseEntry.At.IsSet));
+        AssertEntryIs(bind, names.Lookup(standardBase, standardBase, OoNameWant.Class).Entry, NameClass.ObjectClass, "BASE", 9);
         var formal = Word(bind, 22, "ELEM");
         AssertEntryIs(bind, names.Lookup(formal, formal, OoNameWant.Class).Entry, NameClass.ParameterName, "ELEM", 17);
     }

@@ -493,9 +493,17 @@ EXCEPTION-OBJECT as an `OBJECT` with no definition line.
 A method-name is listed as a `METHOD` and the property-name of a GET or SET PROPERTY method as a `PROPERTY`; the property of a PROPERTY
 clause is its data item. A method the source does not define, such as `New` of the class BASE, has no definition line. The references are
 the ones the compiler resolves: an INVOKE through a universal object reference, or one that names its method by an identifier, finds the
-method at run time and is not listed, so no method or property is flagged `UNREFERENCED`. A parameterized class or interface is defined by its
-CLASS-ID or INTERFACE-ID, and each expansion by the REPOSITORY entry whose EXPANDS phrase creates it. The names declared inside a
-parameterized definition are listed once for each expansion, and the references inside it under the first.
+method at run time and is not listed, so no method or property is flagged `UNREFERENCED`, nor a data item with a PROPERTY clause.
+
+Every word a REPOSITORY entry declares (a class, interface, program, function or property) has a row of its own, defined at that entry. The
+references in the scope of the entry are listed there, and the entry's line is a reference in the row of the class, interface, program, function or
+property it names. After `CLASS BOXY AS "BOX"`, the uses of `BOXY` are under `BOXY`, and the class externalized as `BOX` shows the line of the
+entry. A PROPERTY entry whose property more than one class or interface of the paragraph has refers to none of them.
+
+A parameterized class or interface is defined by its CLASS-ID or INTERFACE-ID, and each expansion by the REPOSITORY entry whose EXPANDS phrase
+creates it. A name declared inside a parameterized definition has one row, with the references made through every expansion. Where the meaning of
+a reference inside the definition depends on the actual parameter, such as an INVOKE through an object described with the
+parameter-name, the listing shows what it means in the first expansion. The data map lists the items of each expansion.
 
 Each row gives the name's kind, the listing line it is defined on and
 every line that references it, sorted by name:
