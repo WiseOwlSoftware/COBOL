@@ -666,9 +666,12 @@ takes the block key and `refuted`; `--blocks <slice>` is a slice of refuter reco
 85b-01). Since a unit with no record and no decided entry is refused, an ISO edition,
 whose regeneration makes a decided unit a row at once, imports all its dispositions in one mint.
 **A disposition by identity, and a reading before its refuter.** `import_dispositions.py --edition <year> --carry
-<years>` gives a unit or a block the disposition of the one entry of those editions with the same words
-under the same subject, and only where every edition that has the words agrees; anything else is new text and
-is read. Such an entry says so in `same-as` (`edition`, `clause`, `digest`, `order`), and the dispositions audit
+<years>` gives a unit or a block the disposition of the entry of those editions with the same words in the same clause,
+and only where every edition that has the words agrees; anything else is new text and is read. Two clauses are the same by
+their place, never by an equal title alone (`scripts/spec/clause_identity.py`): the titles above them agree, or one path is
+the other with levels left out, or half their lines are the same, and each is the other's one best candidate. A `restates`
+maps each rule to the one row of its words in the same clause. An ambiguous pair, of clauses, of units or of
+rules, is refused by name and read. Such an entry says so in `same-as` (`edition`, `clause`, `digest`, `order`), and the dispositions audit
 re-checks it on every run (`text_units.same_as_refusal`): it rests on the source entry's own UPHELD record, so it needs none, and
 an entry whose source changes or goes is refused.
 The prose-hole measure asks more: a printed paragraph disposed `restates` or `not-a-rule` by identity alone is counted until
