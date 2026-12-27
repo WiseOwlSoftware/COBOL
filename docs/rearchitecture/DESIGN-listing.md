@@ -2575,6 +2575,9 @@ accepts the sections built so far (`source`, `programs`, `diagnostics`, `options
   backend's sequence points: a line directive pair per statement and the portable PDB (section 6.9), and the
   symbol table's entries: one entry and one identity-index slot per declared name (section 6.7.1). Standard text
   listing: at most 10 % over the no-listing compile. Every section in every format: at most 25 %.
+- **Read in bytes.** The budget is decided by allocated bytes, which a loaded host does not change: `-- --allocations` of the benchmark
+  project (`ListingAllocations`) prints them, and the README holds the table. The standard text listing is +3.5 to +5.4 % and every section in
+  every format +19.1 to +23.9 %. An instruction's row of the object code has no string of its own (`RowText`), which `RowTextTests` holds.
 - **The harness.** `tests/WiseOwl.Cobol.Benchmarks/Compile/CompileBenchmarks.cs` (BenchmarkDotNet, Release, run by
   `dotnet run -c Release --project tests/WiseOwl.Cobol.Benchmarks -- --filter *CompileBenchmarks*`) has
   `[Params] ListingMode` (`None`, `Text`, `TextAndJson`, `All`), read by `CompileBenchmarks.Setup` into the
@@ -2709,7 +2712,6 @@ Every part of this design is built except the list below. Each item is a kb/Work
 - Method-names and property-names have no entry: INVOKE names a method by a literal or by the content of an identifier, so a list of
   methods with the references the source shows would call a method unreferenced that the program invokes (sections 6.7 and 6.7.1).
 - The names of a parameterized class or interface and its EXPANDS phrase have no entry of their own: the table enters each expansion.
-- Section 9's `All` budget: some runs of NC218A and SM201A still lie over 25 % by a share that is not the cross-reference's.
 
 ## 12. Documents and records that change with the listing
 

@@ -146,9 +146,9 @@ public sealed class ListingSectionRenderingTests
             "",
             "     6   12  Cobol.p.OUTER::__Dispatch  IL_002A-IL_0030",
             "             " + Lines[5].Text.TrimEnd(),
-        ], ObjectCodeText.CodeRows(map, Lines, 132));
+        ], ObjectCodeText.CodeRows(map, Lines, 132).Select(r => r.ToString()));
         // Without the source section the document holds no lines, and the rows name the line by its number alone.
-        Assert.Equal("     6   12  Cobol.p.OUTER::__Dispatch  IL_002A-IL_0030", ObjectCodeText.CodeRows(map, [], 132).Last());
+        Assert.Equal("     6   12  Cobol.p.OUTER::__Dispatch  IL_002A-IL_0030", ObjectCodeText.CodeRows(map, [], 132).Select(r => r.ToString()).Last());
     }
 
     /// <summary>A document asked for one section prints that section alone, its pages numbered from 1.</summary>

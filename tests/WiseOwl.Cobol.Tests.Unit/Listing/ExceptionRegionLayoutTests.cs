@@ -215,7 +215,7 @@ public sealed class ExceptionRegionLayoutTests
             pad + "  IL_0006  endfinally",
             pad + "} // end handler",
             pad + "IL_0007  ret",
-        ], ObjectCodeText.CodeRows(map, [], 132));
+        ], ObjectCodeText.CodeRows(map, [], 132).Select(r => r.ToString()));
     }
 
     /// <summary>A stretch that begins inside a block its method opened in an earlier stretch prints its instructions at that depth.</summary>
