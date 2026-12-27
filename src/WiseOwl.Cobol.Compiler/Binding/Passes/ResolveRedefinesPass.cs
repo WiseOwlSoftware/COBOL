@@ -102,7 +102,9 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 // reference to it is that report's consequence (ReferenceResolver.ItemFailure).
                 int decided = binder.Edition.ErrorsRecorded;
                 ResolveAlias(binder, root, ren, ref tiler);
-                if (binder.Edition.ErrorsRecorded != decided) binder.Edition.NoteEntryRefusalReported(ren);
+                if (binder.Edition.ErrorsRecorded == decided) continue;
+                binder.Edition.NoteEntryRefusalReported(ren);
+                ren.Renames!.From = ren.Renames.Thru = null;   // a refused alias stands for no item: a reference to it is the alias's fault, never data-name-2's
             }
         }
     }

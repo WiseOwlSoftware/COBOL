@@ -132,6 +132,87 @@ public sealed class RefusedOperandOneReportTests
     public void ASortOfARecordWithARefusedPointer(int year) =>
         AssertReports(year, string.Format(SortProgram, "", "GLOBAL"), "COBOL1724");
 
+    /// <summary>The same pointer in a file's record that shares its area with a second record: the rule on the level of the pointer
+    /// (§2023:13.18.60.3 SR14) is the one report, and the shared area (§2023:13.18.33.4 GR3) is not called a gap of the compiler.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void ASharedRecordAreaWithARefusedPointer(int year) => AssertReports(year, """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. ONEREP.
+        ENVIRONMENT DIVISION.
+        INPUT-OUTPUT SECTION.
+        FILE-CONTROL.
+            SELECT F ASSIGN TO "ONEREP.DAT".
+        DATA DIVISION.
+        FILE SECTION.
+        FD F.
+        01 R1.
+           05 A PIC X.
+           05 P USAGE POINTER.
+        01 R2 PIC X(20).
+        PROCEDURE DIVISION.
+        MAIN-P.
+            MOVE "A" TO A
+            MOVE "A" TO R2
+            SET P TO NULL
+            STOP RUN.
+
+        """, "COBOL1724");
+
+    /// <summary>A RENAMES clause that names a table element (§2023:13.18.45.3 SR3) or a range that data-name-3 does not end (SR11): the clause is
+    /// refused where it is written, and a statement on the alias adds nothing.</summary>
+    [Theory]
+    [InlineData(85, "B")]
+    [InlineData(2002, "B")]
+    [InlineData(2014, "B")]
+    [InlineData(2023, "B")]
+    [InlineData(85, "C THRU A")]
+    [InlineData(2023, "C THRU A")]
+    public void AStatementOnARefusedRenamesAlias(int year, string range) => AssertReports(year, $"""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. ONEREP.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 REC.
+           05 A PIC X(2) VALUE "AB".
+           05 B PIC X(2) OCCURS 2 TIMES.
+           05 C PIC X(2) VALUE "CD".
+        66 R RENAMES {range}.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            DISPLAY R
+            MOVE "Z" TO R
+            IF R = "Z" DISPLAY "Z".
+            STOP RUN.
+
+        """, "COBOL2740");
+
+    /// <summary>A constant entry and the ADDRESS OF PROGRAM identifier are COBOL-2002's. At COBOL-85 each is refused as a later construct, and a
+    /// reference to the constant, or the statement that holds the identifier, has no second report.</summary>
+    [Theory]
+    [InlineData("01 K CONSTANT AS 2 ** 3.", "MOVE K TO W")]
+    [InlineData("01 PP USAGE PROGRAM-POINTER.", "SET PP TO ADDRESS OF PROGRAM N\"SUB\"")]
+    public void AConstructOfALaterEditionInItsStatement(string entry, string statement)
+    {
+        var codes = Codes(85, $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. ONEREP.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 W PIC 9(4).
+            {entry}
+            PROCEDURE DIVISION.
+            MAIN-P.
+                {statement}.
+                STOP RUN.
+
+            """, out string text);
+        Assert.NotEmpty(codes);
+        Assert.True(codes.TrueForAll(static c => c == "COBOL0900"), text);
+    }
+
     /// <summary>LINAGE-COUNTER is an integer data item (§2023:8.4.3.14.4 GR1), so it is no object reference: the rule on identifier-1 is reported, and
     /// not a gap of the compiler.</summary>
     [Theory]

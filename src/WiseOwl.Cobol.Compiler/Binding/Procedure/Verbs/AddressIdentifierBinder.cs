@@ -338,7 +338,13 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
     private string? ProgramAddressLiteral(ProgramNameOperand literal1, string site)
     {
         var (name, fault) = literal1.Form(ctx.Edition.Edition.Year);
-        if (fault == ProgramNameFault.RefusedLiteral) return null;   // the literal's gate reported it
+        if (fault == ProgramNameFault.RefusedLiteral)
+        {
+            // The literal's own report is the one diagnostic, and its edition gate makes it after the statement is bound: the operand
+            // binds as a program address of no name, so the statement is not refused for a reason of its own.
+            ctx.Edition.NoteRestsOnRefusedClause();
+            return "";
+        }
         if (fault != ProgramNameFault.None)
         {
             ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.Literal1AlphanumericNationalLiteralWhose, site, literal1.Spelling,
