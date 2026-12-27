@@ -72,5 +72,5 @@ portable runtime. The set of files is everything a machine of the same platform 
 ([another platform](../getting-started/#what-the-compiler-produced) needs its own copy of the runtime library); the `.pdb` and
 `.g.cs` files are for you, and the program runs without them.
 
-The runtime library contains tables derived from Unicode data, whose licence requires its notice with every copy. When you
+The runtime library contains tables derived from Unicode data, whose license requires its notice with every copy. When you
 give a compiled program to others, include `THIRD-PARTY-NOTICES.txt` from the compiler's directory.

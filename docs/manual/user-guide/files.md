@@ -94,7 +94,7 @@ disk.
 | What is wrong | What the program gets |
 |---|---|
 | a file of variable-length records ends inside a record | `30` at OPEN EXTEND, and `30` at the READ that reaches it, never the end-of-file status `10`; `39` at any OPEN but OUTPUT when it is the first record |
-| a record length in the middle of such a file is damaged | `30` at the READ that reaches it. OPEN EXTEND looks at the end of the file and does not find it |
+| a record length in the middle of such a file is damaged | `30` at the READ that reaches it. OPEN EXTEND gives `30` too when it finds the damage; in a large file it reads only the end, and may not. A wrong length that happens to end where another record ends cannot be told from a right one |
 | the length of a file of fixed-length records is no multiple of the record | `39` at OPEN EXTEND; with INPUT, `04` at the READ of the incomplete last record |
 | the last line of a line sequential file has no line end | nothing: it is a record, and an EXTEND ends it before it adds one |
 | a page of a relative or indexed file is damaged | `30` at the statement that reads it |

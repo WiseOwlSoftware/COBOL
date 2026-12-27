@@ -154,14 +154,11 @@ application turns it off in its project file:
 </ItemGroup>
 ```
 
-A CALL that nothing registered is then an EC-PROGRAM-NOT-FOUND condition saying the dynamic probe is disabled. A trimmed
-application that keeps the switch on must keep the whole runtime and deploy the called assemblies untrimmed beside it:
+A CALL that nothing registered is then an EC-PROGRAM-NOT-FOUND condition saying the dynamic probe is disabled.
 
-```xml
-<ItemGroup>
-  <TrimmerRootAssembly Include="WiseOwl.Cobol.Runtime" />
-</ItemGroup>
-```
+Do not rely on loading in a trimmed application. The trimmer removes the parts of .NET that the published assemblies do not use, and an
+assembly you put beside the application later may need them: its program is then not found. Publish without trimming when a
+COBOL program is chosen at run time.
 
 ## Publish the application
 
