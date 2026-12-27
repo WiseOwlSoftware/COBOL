@@ -273,7 +273,8 @@ off-by-one through every later counter check.
     operand has no compile-time column, so its first repetition is an `AnchorSeed` — it places as GR8 says
     and remembers the column in a compose-local `__raN` — and the later ones are `AnchorStep`, placing at
     anchor + displacement. The anchor and not the horizontal counter is the datum because GR12 measures from
-    the preceding occurrence's LEFTMOST while §2023:13.18.14.4 GR9's counter holds its RIGHTMOST. With no STEP
+    the preceding occurrence's LEFTMOST while §2023:13.18.14.4 GR9's counter holds its RIGHTMOST. An occurrence
+    that is wholly absent keeps the layout its entry takes when present (D-RW-ABSENT-OCCURRENCE-STEP). With no STEP
     phrase nothing is displaced — GR12's closing sentence gives the interval to the relative COLUMN numbers,
     which the replayed operand reproduces against the counter.
   - **Vertically the same shape, one storage level up**: an absolute LINE clause displaces to
