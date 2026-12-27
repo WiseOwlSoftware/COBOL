@@ -93,7 +93,7 @@ public static class ReservationGateRewriter
     /// <para>Every round runs the one whole-group pass (<see cref="CobolTokenStream.ParseWithinLimits"/>), so every
     /// caller's rounds recover from an error alike and see the same offenders. The pass attaches the gate's second witness
     /// (<see cref="EditionWordPredicates.NoteGatedOffender"/>) and the listener <paramref name="listener"/> builds over that
-    /// round's own bag to its authoritative pass only (never a speculative SLL pass, which can fail where full LL succeeds).
+    /// round's own bag to its authoritative pass only (never the pass before it, which stops at a fault).
     /// The answer carries the last round's tree and the offending tokens of its syntax errors, in report order.</para>
     /// <para>Another kind of round puts a keyword back: before a word's retype, the pass's tree says
     /// which of its tokens it read in a keyword position (<see cref="KeywordsReadIn"/>); a later pass whose user-word reading

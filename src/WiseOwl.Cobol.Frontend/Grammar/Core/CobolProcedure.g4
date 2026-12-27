@@ -39,9 +39,8 @@ procedureDivision
 // the next section or at the end of the procedure division", so every paragraph after a section header is that
 // section's. Never one loop over `(sectionDefinition | paragraphDefinition)`: a paragraph after a section header could
 // then also close the section's paragraphDefinition* loop and be the division's own, both derivations accept every
-// token to the next section header or the end of the division, and full-context LL prediction (the pass every program
-// whose SLL pass bails takes) scans that far at every paragraph header, quadratic in a section's paragraphs (a legal
-// 400-paragraph section with one `SET p TO NULL` can take minutes to compile that way). In this shape the only continuations
+// token to the next section header or the end of the division, and full-context LL prediction
+// scans that far at every paragraph header, quadratic in a section's paragraphs. In this shape the only continuations
 // after a section's last paragraph are another section header, an end marker, a nested source unit or the end of
 // input, which differ from `paragraphName DOT` within the header's own tokens.
 // The union of the two formats is kept: sentences or paragraphs ahead of the first section, beside a section or a

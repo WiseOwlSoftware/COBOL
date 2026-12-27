@@ -88,6 +88,12 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// report it repeats could not.</summary>
     private void Report(Parser recognizer, IToken token, RecognitionException? e, ErrorKind kind)
     {
+        if (recognizer is CobolParserCoreBase { Prediction: { } prediction })
+        {
+            // Only a fault of the text is reported. What the parse guessed before it is settled with it.
+            if (prediction.WasMisled((ITokenStream)recognizer.InputStream, token)) throw new MisledParseException();
+            prediction.ForgetGuesses();
+        }
         var diedAt = token;
         token = HeaderAnEntryLoopReadAsAName(recognizer, token) ?? token;
         // A comma decimal is one literal, whichever of its tokens the parse died at: the report reads it whole, at its first character.
@@ -626,12 +632,6 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     private int _lastRecoveryIndex = -1;
 
     private readonly HashSet<(int State, int InvokingState)> _recoveriesAtIndex = [];
-
-    protected override void BeginErrorCondition(Parser recognizer)
-    {
-        base.BeginErrorCondition(recognizer);
-        if (recognizer is CobolParserCoreBase parser) parser.Repairs++;
-    }
 
     protected override void EndErrorCondition(Parser recognizer)
     {

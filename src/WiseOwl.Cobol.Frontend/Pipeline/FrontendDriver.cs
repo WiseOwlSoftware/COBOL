@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// pure syntactic artifact, no semantic analysis, storage layout, or emission is involved. It is consumed,
 /// unchanged, by the WiseOwl COBOL pipeline.
 /// <para>
-/// The parsing stages include the SLL→LL two-stage parse and the <c>ZERO</c>→<c>ZERO_ARITH</c> rewrite.
+/// The parsing stages include the two-stage parse and the <c>ZERO</c>→<c>ZERO_ARITH</c> rewrite.
 /// </para>
 /// </remarks>
 public sealed class FrontendDriver(FrontendOptions options)

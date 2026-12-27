@@ -275,7 +275,7 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     /// indentation (the scope is no C# block).</summary>
     bool IEmitStmtVisitor<bool>.Visit(StatementScope n)
     {
-        writer.BeginStatement(n.Span);
+        writer.BeginStatement(n.Span, n.Resumed);
         foreach (var inner in n.Body.Statements) Statement(inner);
         writer.EndStatement();
         return true;

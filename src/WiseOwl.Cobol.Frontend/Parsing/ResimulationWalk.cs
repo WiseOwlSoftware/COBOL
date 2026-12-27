@@ -316,8 +316,9 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     public static ResimulationWalk? Over(Parser recognizer, ParserRuleContext closed, bool throughItsPeriods = false, IToken? before = null)
     {
         var stream = (ITokenStream)recognizer.InputStream;
-        var walk = new ResimulationWalk(recognizer, recognizer.Atn.ruleToStartState[closed.RuleIndex], closed);
+        var start = recognizer.Atn.ruleToStartState[closed.RuleIndex];
         int end = before?.TokenIndex ?? closed.Stop.TokenIndex + 1;
+        var written = new List<int>();
         var faulted = new Dictionary<int, int>();
         var taken = new HashSet<int>();
         CollectWhatTheRecoveryRead(closed, closed, faulted, taken);
@@ -325,16 +326,23 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         {
             if (faulted.TryGetValue(i, out int last) && last < end)
             {
-                if (!walk.Consume(CobolLexer.CONTINUE)) return null;
+                written.Add(CobolLexer.CONTINUE);
                 i = last;
                 continue;
             }
             var t = stream.Get(i);
             if (t.Channel != Lexer.DefaultTokenChannel || taken.Contains(i)) continue;
-            if (t.Type == TokenConstants.EOF || t.Type == CobolLexer.DOT && !throughItsPeriods || !walk.Consume(t.Type))
-                return null;
+            if (t.Type == TokenConstants.EOF || t.Type == CobolLexer.DOT && !throughItsPeriods) return null;
+            written.Add(t.Type);
         }
-        return walk;
+        // The construct may be thousands of lines: all of it but its last token is read without the runtime's simulation.
+        var walk = new ResimulationWalk(recognizer, start, closed);
+        if (written.Count == 0) return walk;
+        var reading = new ReadingWalk(start, closed);
+        for (int i = 0; i < written.Count - 1; i++)
+            if (!reading.Over(written[i])) return null;
+        walk._configs = reading.Configurations();
+        return walk.Consume(written[^1]) ? walk : null;
     }
 
     /// <summary>What the recovery read inside <paramref name="root"/>. <paramref name="faulted"/>: the statements in which it met a fault,
