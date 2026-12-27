@@ -240,8 +240,39 @@ public sealed class StorageClaimScanTests
         Assert.Equal(["GA[invoke]", "GB[invoke]"], scan.ByReferenceOperands(program.procedureDivision(), _ => false, _ => false).Select(Show));
     }
 
+    /// <summary>A subscript of a FILE-CONTROL clause's operand is an arithmetic expression (§2023:8.4.2.3.2), so it may activate a function whose
+    /// argument is passed by reference: the environment division is a region of the element, and its operands are not the data division's.</summary>
     [Fact]
-    public void ARegionIsADataDivisionAProcedureDivisionOrAContainedProgram_NothingElse()
+    public void AnActivationInAFileControlSubscriptIsRead_UnderTheEnvironmentDivision()
+    {
+        var program = Parse(
+            """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. ENVP.
+                   ENVIRONMENT DIVISION.
+                   INPUT-OUTPUT SECTION.
+                   FILE-CONTROL.
+                       SELECT F ASSIGN USING NM (UF (GA)).
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01 GA PIC 9.
+                   PROCEDURE DIVISION.
+                       GOBACK.
+                   END PROGRAM ENVP.
+
+            """.ReplaceLineEndings("\r\n"));
+        var scan = new StorageClaimScan();
+        bool Activates(Antlr4.Runtime.IToken name) => name.Text is "UF";
+
+        Assert.Equal(["GA"], scan.ByReferenceOperands(program.environmentDivision(), Activates, _ => false).Select(Show));
+        Assert.Empty(scan.ByReferenceOperands(program.dataDivision(), Activates, _ => false));
+        Assert.Empty(scan.ByReferenceOperands(program.environmentDivision(), _ => false, _ => false));
+        Assert.Equal<Antlr4.Runtime.ParserRuleContext>([program.environmentDivision(), program.dataDivision(), program.procedureDivision()],
+            StorageClaimScan.DivisionsOf(program.environmentDivision(), program.dataDivision(), program.procedureDivision()));
+    }
+
+    [Fact]
+    public void ARegionIsADivisionThatHoldsReferencesOrAContainedProgram_NothingElse()
     {
         var top = Parse();
         var scan = new StorageClaimScan();
