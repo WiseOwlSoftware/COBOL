@@ -235,7 +235,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     }
 
     /// <summary>The written subscripts as an identity: the words of <paramref name="reference"/>'s subscript group, upper-cased (§2002:8.1.2)
-    /// and separated by one space, a comma dropped as the separator it is (§2002:8.1.3.4); empty when none is written. Where a rule
+    /// and separated by one space, a comma dropped as the separator it is (§2002:8.3.2 SR2); empty when none is written. Where a rule
     /// asks whether two references name the same element and a subscript is evaluated at run time, two references written with the same
     /// subscripts in the same words name the same element (the CONTROL footing's operand, §2002:13.16.55.2 SR10; the START key,
     /// §2002:14.8.37.2 SR5).</summary>

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Architecture;
 /// program-pointer (<c>PointerStoreScreen.PointerAssignmentReason</c>), a SET TO ADDRESS OF PROGRAM
 /// (<c>SetAddressBinder.BindSetProgramAddress</c>) and a program-address-identifier argument
 /// (<c>PtrBinder.AddressConformanceReason</c>) ask one predicate, <c>PrototypeSignatures.ProgramPointerStore</c>. An argument passed BY
-/// CONTENT or BY VALUE is held to the SET regime (§2023:14.8.2.3.3 GR2: "the same as if a SET statement were performed"), whose
+/// CONTENT or BY VALUE is held to the SET regime (§2023:14.8.2.3.3 p2: "the same as if a SET statement were performed"), whose
 /// SR22 constrains only a RESTRICTED receiver; BY REFERENCE is §2023:14.8.2.3.2 GR4b's "If either is a restricted pointer, both
 /// shall be restricted", which is symmetric. The matrix pins both regimes, so a refinement cannot reach one route and not another.
 /// </summary>

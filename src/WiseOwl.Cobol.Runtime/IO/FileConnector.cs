@@ -833,10 +833,10 @@ internal abstract class FileConnector
     protected string? SequentialReadGuard()
     {
         if (ReadOpenModeGuard() is { } notOpen) return notOpen;                     // '47' GR2
-        if (LastReadUnsuccessful) return FileStatusCode.NoValidNextRecord;          // '46' GR21 / §2023:9.1.13.7 6
+        if (LastReadUnsuccessful) return FileStatusCode.NoValidNextRecord;          // '46' GR21 / §2023:9.1.13.7 6)
         // This READ is itself unsuccessful, so its GR18 invalidation (Unsuccessful) arms GR21 for its successor,
         // that is what makes '10' first-time-only, and why the two arms shall be written in this order.
-        if (OptionalAbsent) return FileStatusCode.AtEnd;                            // '10' §2023:9.1.13.4 1 c)
+        if (OptionalAbsent) return FileStatusCode.AtEnd;                            // '10' §2023:9.1.13.4 1) c)
         return null;
     }
 

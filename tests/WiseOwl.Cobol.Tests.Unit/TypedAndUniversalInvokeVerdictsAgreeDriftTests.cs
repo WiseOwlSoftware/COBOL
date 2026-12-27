@@ -199,7 +199,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
 
     private const string Group4 = "       01 LF.\n          05 LF1 PIC X(4).";
 
-    /// <summary>The verdicts for a reference-modified argument, typed column (ISO §2023:9.3.6 3 c) / 3 e), §2023:14.8.2.2 SR1, §2023:9.3.6 4 d),
+    /// <summary>The verdicts for a reference-modified argument, typed column (ISO §2023:9.3.6 3) c) / 3 e), §2023:14.8.2.2 SR1, §2023:9.3.6 4) d),
     /// §2023:14.8.2.3.2 "Additionally" d); docs/CONFORMANCE.md D-RM1).</summary>
     [Theory]
     [InlineData("       01 LF PIC X(5).", "X(1:5)", true)]            // 3 e): the slice is described as PIC X(5) is (D-RM1)

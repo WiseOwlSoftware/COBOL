@@ -217,7 +217,7 @@ own seeded cell filled through the component carrier. A strongly-typed group wit
 formal, or a group claimed onto a cell because it is passed BY REFERENCE) the vector is composed and distributed member by
 member through `PlaceCursor` (`PlaceTree.GroupLeaves` / `WriteGroupLeaves`), in its record struct's field order, so
 the managed slots cross whole (no REDEFINES can sit inside such a type, §2023:13.18.44.3 SR14). The
-argument's storage is identified ONCE, when the statement begins (§2023:14.6.4 7; §2023:14.9.23.4 GR7a: the binder's identification point, `BoundIdentify`, built by `PropertyAccessBinder.Identified`,
+argument's storage is identified ONCE, when the statement begins (§2023:14.6.4 7); §2023:14.9.23.4 GR7a: the binder's identification point, `BoundIdentify`, built by `PropertyAccessBinder.Identified`,
 holds a cell-backed class's `StorageCell` in a statement-local, so a recursive activation that re-seats a method's
 per-activation cell (LOCAL-STORAGE, §2023:8.6.4) or an area formal's data-address pointer cannot redirect a view that is still
 another activation's formal — the CALL lane shares the mechanism. So `INVOKE O "M" USING G G` gives the method two
@@ -354,7 +354,7 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    the binding model chooses the edition's (`ConformanceChapter.Of`, over `EditionInfo.Choose`), the binder passes it and the generated case names its field (`ConformanceClauses.Field`), the
    COBOL-2002 name-bound relation is §2002's by definition, and a caller that names none (the run-time CALL lane, which has no edition)
    cites §2023. A BY REFERENCE INVOKE argument has NO second comparator; a reference-modified argument BY CONTENT takes
-   §2023:14.8.2.3.3's MOVE rules like any operand (§2023:9.3.6 4 d)). This item is the INVOKE step of item 7, whose pair mode
+   §2023:14.8.2.3.3's MOVE rules like any operand (§2023:9.3.6 4) d)). This item is the INVOKE step of item 7, whose pair mode
    (override, implements, property, RETURNING) asks `ActivationSignature.InterfaceDifference` or `SignatureDifference` (item 7) over the same
    descriptions. What the one relation settles by
    construction: a reference-modified argument is §2023:8.4.3.3.4 GR6's elementary item, described as a whole item `PIC X(n)`, `N(n)`, `A(n)` or
@@ -396,7 +396,7 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    `pb9146-invoke-slice-of-run-time-length`, `pb2077-refmod-shorter-than-group-formal`.
 
 7. **The relation family is the ONLY conformance comparator, at bind time as at run time (CALL, function, typed and universal INVOKE).** The standard writes the description identity once — §2023:9.3.5.3's eight clauses — and asks it from five
-   places: the method match (§2023:9.3.6 3 e)), prototyped activations (§2023:14.8.2.3.2 rule 2, imported by §2023:14.9.4.3 SR25,
+   places: the method match (§2023:9.3.6 3) e)), prototyped activations (§2023:14.8.2.3.2 rule 2, imported by §2023:14.9.4.3 SR25,
    §2023:8.4.3.2.3 SR13 and §2023:14.9.23.3 SR5c), interface conformance (§2023:9.3.8.2.3 GR3), OVERRIDE (§2023:11.7.3 SR3) and a
    prototype against its definition (§2023:13.7.3 SR2). The compiler writes it ONCE too: `ActivationDescriptions` builds the
    description (the `Clauses` key through `PictureClauseIdentity`, the ONE builder of that key; a `GroupAtom` carries
@@ -801,7 +801,7 @@ the slot, which selects.
 **Implementation.**
 The signature is `void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning)`:
 the mutable `CobolInvokeArg.Value` is the SR6 BY-REFERENCE
-write-back channel and its `Description` is the caller's `ActivationDescription` (runtime, `Control/ActivationDescription.cs`): shape, §2023:8.5.2 class and category, the §2023:9.3.6 3 e) clause identity, the LOCALE external identification,
+write-back channel and its `Description` is the caller's `ActivationDescription` (runtime, `Control/ActivationDescription.cs`): shape, §2023:8.5.2 class and category, the §2023:9.3.6 3) e) clause identity, the LOCALE external identification,
 ANY LENGTH, positions, the §2023:8.5.3.1 strong-type identity, the §2023:8.5.1.12 layout and signature, the object-reference
 phrases and, on a formal, OPTIONAL and BY VALUE. The compiler builds every description in ONE place
 (`Oo/ActivationDescriptions` — caller arguments and RETURNING in the binder, method formals and returning items as
@@ -866,7 +866,7 @@ prescribes:
   conform (`ArgumentConformance.ActiveClassFormalViolation`, asked by the same method for each such
   formal after the match bound the method and before it runs; an OMITTED argument has nothing to conform). Both proceed
   when checking is off: the delivery's class narrowing `CobolObject.NarrowUniversal` is the floor under the returning
-  arm, and the formal arm's match (§2023:9.3.6 3 d) 4./5.) already required an object of the class the method runs on. The EC-OO-UNIVERSAL
+  arm, and the formal arm's match (§2023:9.3.6 3) d) 4./5.) already required an object of the class the method runs on. The EC-OO-UNIVERSAL
   exception condition is set to exist WHEN checking for it is enabled in BOTH the activated method and the
   activating runtime element; the method invocation is then unsuccessful and control continues per GR7g through
   the §2023:14.6.13 EC machinery (declaratives / >>TURN), like every other EC. When checking is not enabled in both,
@@ -953,10 +953,10 @@ and the §2023:9.3.8.2.3 override / implements / interface-inheritance / propert
 before it a TO phrase is the word written, not the externalized name of the prototype it names). A temporary made later, such as
 a function's result, has both facts of the item it is described as (`DescriptionCopier`).
 `PointerRestrictions.SignatureRestriction` reads that identity, the text of `ActivationDescription.ContentRestriction`,
-which the SET relation and the rules that send to it read (§2023:14.9.39.3 SR20 / SR22; §2023:14.8.2.3.3; §2023:9.3.6 4 c), 5 c) and
+which the SET relation and the rules that send to it read (§2023:14.9.39.3 SR20 / SR22; §2023:14.8.2.3.3; §2023:9.3.6 4) c), 5 c) and
 rule 6's SET validity) and nothing else. Every other relation compares the USAGE clause's TO phrase by the prototype it
 NAMES (`PointerRestrictions.NamedRestriction`, the text of `ActivationDescription.Clauses`,
-docs/CONFORMANCE.md D-RP1): §2023:9.3.6 3 e), §2023:14.8.2.3.2, §2023:14.8.3.3, the pair-mode conformance of §2023:9.3.8.2.3 GR3
+docs/CONFORMANCE.md D-RP1): §2023:9.3.6 3) e), §2023:14.8.2.3.2, §2023:14.8.3.3, the pair-mode conformance of §2023:9.3.8.2.3 GR3
 and 6 (an override, an IMPLEMENTS pair, an interface pair, a property accessor pair) and the signature graph itself
 (§2023:13.7.3 SR2 / §2023:10.6.2 SR2 / SR3 through `PrototypeSignatures.Same`), all through `ActivationSignature.SignatureDifference`
 or the activation relations; and §2023:14.8.2.3.2's "of the same type" the item's §2023:8.5.3.1 type as well

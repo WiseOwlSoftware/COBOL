@@ -13,10 +13,10 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>What such a pointer may CONTAIN is fixed by the SIGNATURE of the prototype it names (ISO §2023:13.18.60.4 GR25 / GR26:
 /// "shall contain only … the address of a program with the same signature as that identified by the specified
 /// program-prototype-name"), so §2023:14.9.39.3 SR20 / SR22 admit a SET between pointers restricted to two differently named
-/// prototypes of one signature, and so do the rules that send to SET (§2023:14.8.2.3.3; §2023:9.3.6 4 c), 5 c), 6). Those ask
+/// prototypes of one signature, and so do the rules that send to SET (§2023:14.8.2.3.3; §2023:9.3.6 4) c), 5 c), 6). Those ask
 /// <c>PointerRestrictions.SignatureRestriction</c> (the identity of the prototype's signature
 /// <c>PrototypeSignatures.StampContentRestrictions</c> attached) or, with the unit's prototype tables in hand,
-/// <c>PrototypeSignatures.Same</c>. The identity rules — §2023:9.3.6 3 e), §2023:14.8.2.3.2's "of the same type", §2023:14.8.3.3, the
+/// <c>PrototypeSignatures.Same</c>. The identity rules — §2023:9.3.6 3) e), §2023:14.8.2.3.2's "of the same type", §2023:14.8.3.3, the
 /// pair-mode checks of §2023:9.3.8.2.3 and the signature graph itself (§2023:13.7.3 SR2) — compare the USAGE clause's
 /// TO phrase by the prototype it NAMES, which is
 /// <c>PointerRestrictions.NamedRestriction</c>: the folded EXTERNALIZED name, so neither a spelling's case nor a

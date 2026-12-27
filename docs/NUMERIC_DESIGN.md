@@ -1257,7 +1257,7 @@ digits though the value may fit, as `2 ** 130`): for an integer or exact base (`
 rounding of the exact quotient), and `CobolPower.ScreenRule6`'s §2023:8.8.1.2 rule-6 screen. A power past 77 digits is therefore ONE rounding
 of the exact power, round-to-odd, which is what every receiver of at most 32 digit positions sees as the exact value
 (`2.5 ** 100` is …0125, not the chain's …0127; `1.01 ** 119` is …851, not …852). Under
-STANDARD-DECIMAL the power is `CobolDec.Pow` (§2023:8.8.1.5.4 2 e), 34 digits, unchanged: `2 ** 130` is 1.361129467683753853853498429727073E+39.
+STANDARD-DECIMAL the power is `CobolDec.Pow` (§2023:8.8.1.5.4 2) e), 34 digits, unchanged: `2 ** 130` is 1.361129467683753853853498429727073E+39.
 
 ### D25. The ALPHANUMERIC SENDING OPERAND has THREE methods, one per rule — a SIZE rule (`FromAlphanumeric`), an EXCEPTION rule (`FromAlphanumericSending`) and a rule-free digit decode (`DigitMagnitude`) — and the emit side asks which of them applies through `SendingRefRules`, never at the call site.
 

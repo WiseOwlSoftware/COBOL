@@ -349,7 +349,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         return [b.Commented(b.If(invalid, b.Block(Flag(indicator, InvalidOnContent))), why)];
     }
 
-    /// <summary>Stage four for one element: its INVALID clauses' relation, asked only while the occurrence is still valid (§2023:13.18.31.4 GR2; GR5).</summary>
+    /// <summary>Stage four for one element: its INVALID clauses' relation, asked only while the occurrence is still valid (§2023:13.18.31.4 GR2).</summary>
     private ImmutableArray<EmitStmt> RelationCheck(ValidateElement e, Dictionary<ValidateElement, Local> indicators, Dictionary<ValidateElement, Held> stillValid,
         HashSet<ValidateElement> looped)
     {

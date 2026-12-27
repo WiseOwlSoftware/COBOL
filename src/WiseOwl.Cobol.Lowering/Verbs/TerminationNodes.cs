@@ -175,7 +175,7 @@ internal static class TerminationNodes
 
     /// <summary>"Is one of this element's GLOBAL declarative procedures activated and not yet returned" (§2023:14.9.18.4 GR6): the OR of the procedures' USE re-entrancy guards
     /// (<see cref="DispatchState.UseGuards"/>), or null when the element declares none and the answer is never true.
-    /// <para>It is the array §2023:14.9.49.4 GR2's re-entrancy guard uses, for a reason: "within the range of a declarative procedure" is a run-time relation (a declarative may
+    /// <para>It is the array §2023:14.9.49.4 GR10's re-entrancy guard uses, for a reason: "within the range of a declarative procedure" is a run-time relation (a declarative may
     /// PERFORM other procedures), so no bind-time question of where the statement stands answers it, and <c>__RunUse</c> already keeps the activated-and-not-yet-returned flag the rule asks
     /// for. "Specified in the same program", or "in the same function, method, or program" (§2002:14.8.13.3 GR2), comes free: the array is the program instance's or the method
     /// activation's, and a container's GLOBAL declarative selected on behalf of a contained program (§2023:14.9.49.4 GR4 b)) runs in the container's instance.</para>

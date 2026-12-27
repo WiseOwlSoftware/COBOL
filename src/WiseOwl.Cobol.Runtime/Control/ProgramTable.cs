@@ -725,7 +725,7 @@ public sealed class ProgramTable
     internal string? SignatureOf(FunctionPointer p) => p.IsNull ? null : _catalog.Outermost(p.Name!, function: true)?.Signature;
 
     /// <summary>Execute a CALL through a program-pointer (ISO §2023:14.9.4.3 SR1, identifier-1 references a
-    /// program-pointer item; §2023:14.9.4.4 GR3b, the item "contains the location of the program being called").
+    /// program-pointer item; §2023:14.9.4.4 GR3, the item "contains the location of the program being called").
     /// A NULL pointer has no program to call: §2023:14.9.4.4's "invalid program address" execution is undefined,
     /// this implementation defines it as the EC-PROGRAM-NOT-FOUND loud failure (never a silent no-op). The
     /// held name is an outermost program's identity (§2023:13.18.60.4 GR24: "For a COBOL program, the address is for an

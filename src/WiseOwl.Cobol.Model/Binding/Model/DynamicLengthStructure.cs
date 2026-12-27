@@ -50,7 +50,7 @@ public sealed record DynamicLengthStructure(
     /// <summary>The structure's definition as a key: what lays the item
     /// out (the PREFIXED phrase, the DELIMITED phrase, the physical structure) and never its name. A
     /// dynamic-length-structure-name is a word of its source element, so two separately compiled groups name one layout
-    /// two ways; every relation that asks whether two DYNAMIC LENGTH clauses are the same (the §2023:8.5.3.1 profile, §2023:9.3.6 3 e)'s
+    /// two ways; every relation that asks whether two DYNAMIC LENGTH clauses are the same (the §2023:8.5.3.1 profile, §2023:9.3.6 3) e)'s
     /// clause identity, §2023:14.8.2.3.2 rule 2) compares this, through <see cref="KeyOf"/>.</summary>
     public string DefinitionKey => $"{Prefix}/{(Delimited ? "DELIMITED" : "-")}/{PhysicalStructureName}";
 

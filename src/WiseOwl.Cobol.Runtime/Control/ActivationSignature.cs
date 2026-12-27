@@ -99,7 +99,7 @@ public static class ActivationSignature
                   + "clauses an elementary item is described with, so the two are not described "
                   + $"the same (ISO {clauses.InterfaceConformance} rules 3 / 6)";
         // Rules 3 / 6 ask "the same ... USAGE clauses", and a class pointer's USAGE clause carries its TO phrase, compared
-        // by what it names (Clauses) as the activation rules' clause identity compares it (§2023:9.3.6 3 e, §2023:14.8.3.3),
+        // by what it names (Clauses) as the activation rules' clause identity compares it (§2023:9.3.6 3) e, §2023:14.8.3.3),
         // for every asker, the prototype signature graph included.
         return first.AnyLength == second.AnyLength && ActivationClauses.SameElementaryClauses(first, second, clauses)
                && (!everyClause || first.Aligned == second.Aligned)

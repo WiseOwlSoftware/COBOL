@@ -1,7 +1,6 @@
 # PB6541: a finisher's targeted filter also skips BinderMemberReaders and RepoDrift's inventory code-location test (train 20261202T170841Z lead)
 
-PB6705 was allocated for this lead; it is not filed, because this note (the member-signature half) and PB6635 (the
-reflection-sweep half) already name the mechanism. This is the third and widest instance.
+PB6705 was allocated for this lead; it is not filed, because this note (the member-signature half) already names the mechanism. This is the third and widest instance.
 
 **New evidence.** Reports `w20262268a-PB6388-report.md` and `w20262273a-PB6388-report.md` (E:/COBOL-coord/scratch/reports/):
 three reds on PB6388's one branch, each passing the finisher's targeted run and failing the train's whole-population

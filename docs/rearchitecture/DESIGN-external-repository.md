@@ -1170,7 +1170,7 @@ the group.
   program with the same signature as that identified by the specified program-prototype-name" (`cite.py --check` OK,
   25)), and GR26 is its function-pointer twin, so the SET relation (and the rules that send to it) admits two pointers
   restricted to two differently named prototypes of one signature. Every other relation —
-  §2023:14.8.2.3.2's "of the same type", §2023:9.3.6 3 e), §2023:14.8.3.3, §2023:8.5.3.1's type-declaration equivalence, the pair-mode
+  §2023:14.8.2.3.2's "of the same type", §2023:9.3.6 3) e), §2023:14.8.3.3, §2023:8.5.3.1's type-declaration equivalence, the pair-mode
   conformance of §2023:9.3.8.2.3 rules 3 and 6 and the signature itself (§2023:8.13 "the description of the
   parameters", §2023:13.7.3 SR2) — compares the USAGE clause's TO phrase by the prototype it NAMES, its folded
   externalized name (`PointerRestrictions.NamedRestriction`; docs/CONFORMANCE.md D-RP1). So the §2023:8.5.3.1

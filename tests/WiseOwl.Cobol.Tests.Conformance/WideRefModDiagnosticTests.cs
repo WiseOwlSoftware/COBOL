@@ -177,7 +177,7 @@ public sealed class WideRefModDiagnosticTests
     }
 
     /// <summary>The compile-time screen of a LITERAL position names the literal too (COBOL2670, checking not enabled:
-    /// ISO §2023:14.6.13.1.3 GR8: "the implementor is not required to produce executable code" for a fatal condition the compiler detects). It printed the <c>long</c> clamp.</summary>
+    /// ISO §2023:14.6.13.1.3 p2: "the implementor is not required to produce executable code" for a fatal condition the compiler detects). It printed the <c>long</c> clamp.</summary>
     [Theory]
     [InlineData("N1", "MOVE X(100000000000000000001:1) TO Y", "leftmost-position 100000000000000000001 is not a position of the 10-position item")]
     [InlineData("N2", "MOVE X(1:100000000000000000001) TO Y", "the reference modification (1:100000000000000000001) extends past the 10-position item")]

@@ -249,7 +249,7 @@ is the user-word token type.
   `BeforeFirstCompilationUnit` placement — for the directive and for a PUSH/POP naming it (§2023:7.3.20.3 SR2, §2023:7.3.22.3
   SR2): a site after that line ⇒ COBOL2652. The site stage cannot judge it on
   the raw text, because it runs before the directive stage and so before any synonym exists.
-- **Operand reading (§2023:8.3.5 2, 5)** — the separator comma and semicolon (each followed by a space) are read as the space they
+- **Operand reading (§2023:8.3.5 2), 5)** — the separator comma and semicolon (each followed by a space) are read as the space they
   stand for ONCE, by the directive-line parse (`CompilerDirectiveLine.SeparatorsAsSpaces`), for every directive operand, so
   `>>COBOL-WORDS EQUATE "DISPLAY", WITH "SHOW"` and `>>TURN EC-SIZE; CHECKING ON` are the space-only spellings (a comma or
   semicolon ending the operand stays: §2023:7.3.3 SR3/SR4 allow only spaces and an inline comment after a directive). The

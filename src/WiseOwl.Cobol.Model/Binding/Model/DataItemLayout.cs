@@ -112,7 +112,7 @@ public static class DataItemLayout
                     return BitLayout.Characters(pic.Length);
                 if (pic.Category is PicCategory.Numeric)
                     // An item with a byte form of its own occupies those bytes in the image (BINARY 1-2-4-8-16,
-                    // PACKED its BCD nibbles), never a byte per decimal digit, so that §2023:15.14.4 GR1 (bytes) and
+                    // PACKED its BCD nibbles), never a byte per decimal digit, so that §2023:15.14.4 RV1 (bytes) and
                     // §2023:15.50.4 RV3 (alphanumeric character positions) agree in a single-byte-character model:
                     // a PIC 9(4) COMP is 2 in both. The zoned form's digit run is its byte form, so it stays digits
                     // plus a SIGN SEPARATE position (§2023:13.18.52; a binary item never carries a separate sign).

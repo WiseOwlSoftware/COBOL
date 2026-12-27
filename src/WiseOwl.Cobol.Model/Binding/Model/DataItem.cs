@@ -98,7 +98,7 @@ public sealed class DataItem
     /// ("shall contain only … the address of a program with the same signature as that identified by the specified
     /// program-prototype-name"), so two pointers restricted to two differently named prototypes of one signature hold the
     /// same set of values and a SET between them is valid (§2023:14.9.39.3 SR20 / SR22). It is not the pointer's type: §2023:14.8.2.3.2's
-    /// "of the same type" and the clause identity of §2023:9.3.6 3 e) / §2023:14.8.3.3 compare the TO phrase by the prototype it
+    /// "of the same type" and the clause identity of §2023:9.3.6 3) e) / §2023:14.8.3.3 compare the TO phrase by the prototype it
     /// names (<c>PointerRestrictions.NamedRestriction</c>).
     /// Read only through <c>PointerRestrictions.SignatureRestriction</c>. It lives here and not on <see cref="PicInfo"/>
     /// so that the PICTURE profile's record text (the §2023:8.5.3.1 same-type key) does not change with the stamping
