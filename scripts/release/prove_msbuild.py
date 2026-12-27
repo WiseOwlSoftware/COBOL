@@ -433,7 +433,7 @@ def templates(p: Projects) -> None:
 def manual(p: Projects) -> None:
     """The examples of the manual's page print what the page says."""
     text = MANUAL.read_text(encoding="utf-8")
-    versions = set(re.findall(rf"{re.escape(SDK)}/([0-9][^\"]*)\"", text)) | set(re.findall(rf"\"{re.escape(SDK)}\": \"([^\"]+)\"", text)) | set(re.findall(rf"{re.escape(TEMPLATES)}::(\S+)", text))
+    versions = set(re.findall(rf"{re.escape(SDK)}/([0-9][^\"]*)\"", text)) | set(re.findall(rf"\"{re.escape(SDK)}\": \"([^\"]+)\"", text)) | set(re.findall(rf"{re.escape(TEMPLATES)}@(\S+)", text))
     expect("the page's version of the SDK", versions, {p.version})
     blocks = re.findall(r"```(\w+)\n(.*?)```", text, re.S)
     project = next(b for k, b in blocks if k == "xml" and SDK in b)

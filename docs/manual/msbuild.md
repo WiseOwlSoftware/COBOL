@@ -75,7 +75,7 @@ runtime library are used at the same version. To state it once for many projects
 The package `WiseOwl.COBOL.Templates` makes such projects:
 
 ```bash
-dotnet new install WiseOwl.COBOL.Templates::1.0.0-preview.1
+dotnet new install WiseOwl.COBOL.Templates@1.0.0-preview.1
 dotnet new cobol-console -o hello
 dotnet new cobol-library -o taxes
 ```
