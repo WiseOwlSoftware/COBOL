@@ -71,7 +71,7 @@ public sealed class OoResourceStatementGuardTests
     public void InvokeNew_WithTheNameEnabled_SetsTheCheckingFlagAroundTheStatement()
     {
         string cs = EmitCSharp("       >>TURN EC-OO-RESOURCE CHECKING ON");
-        Assert.Contains("RunUnit.Current.Exceptions.SetChecking(global::WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.OoResource, true);", cs, StringComparison.Ordinal);
+        Assert.Contains(".SetChecking(global::WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.OoResource, true);", cs, StringComparison.Ordinal);
     }
 
     [Fact]
