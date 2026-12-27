@@ -1,0 +1,15 @@
+- **D-BINARY-MOVE-TRUNCATION — a value that a BINARY-CHAR, BINARY-SHORT, BINARY-LONG, BINARY-DOUBLE or COMP-5 item cannot hold, moved to it.** The item takes the low-order bits of the value that fill its container, and reads them as
+  the two's-complement number they are (as the unsigned number they are when it is unsigned). So `MOVE 40000` to a BINARY-SHORT item gives -25536, -40000 gives 25536, and 300 to an unsigned BINARY-CHAR gives 44: **the sign can change**.
+  An unsigned receiver takes the absolute value first (§2023:14.9.25.4 GR6d.2.b). No exception condition is set to exist, whatever checking is enabled: §2023:14.9.25.4 GR6d.4.a sets one, EC-DATA-OVERFLOW, for a floating-point receiver alone.
+  Every transfer that is not an arithmetic statement does this: MOVE of a literal, of an item or of a function's value, ACCEPT, INITIALIZE REPLACING. An arithmetic statement does it only where no size error condition is raised (A.1 item 70); with the
+  ON SIZE ERROR phrase the receiver is unchanged and the phrase's statement runs. A VALUE clause refuses such a literal (COBOL1625, §2023:13.18.63.3 SR2).
+  *The text.* A MOVE transfers the value "to the receiving digits with zero fill or truncation on either end as required" (§2023:14.6.8.2 GR4, §2014:14.6.8.1 GR4; §2002:14.5.8 GR2a the same). The receiving digits of an item with a PICTURE are the digits of the
+  PICTURE. The BINARY-CHAR family has no PICTURE, a COMP-5 item's range is its container's and not its PICTURE's (A.1 item 208), and "the representation and length" of the family "is implementor-defined" (§2023:13.18.60.4 GR21), so which digits truncation
+  leaves is the implementor's to say: here the binary digits of the container. GR6d.2.a, "the sign of the numeric value shall be represented in the receiving operand", is met by every value the item can hold; no rule says what the
+  sign is once a part of the value is cut off.
+  *Why this choice.* It is what programs written for other compilers rely on. GnuCOBOL 3.2 gives the same results for each of the values above, under its default, `ibm` and `mf` configurations. IBM Enterprise COBOL treats COMP-5 as binary data under TRUNC(BIN) whatever the
+  TRUNC option is, and truncates at the size of the native binary field and not at the PICTURE (Enterprise COBOL for z/OS 6.4 Programming Guide). Micro Focus Visual COBOL limits a COMP-5 item by its storage and not by the TRUNC directive (Language Reference, COMPUTATIONAL-X and
+  COMPUTATIONAL-5 Formats). It is also what a .NET program sees when it converts the number to `short`. The other choice, to cut decimal digits, needs a PICTURE, which the BINARY-CHAR family does not have.
+  A program that must know whether the value fits writes `COMPUTE item = value ON SIZE ERROR ...`.
+  An item of USAGE BINARY or COMP keeps the low-order decimal digits of its PICTURE, and the sign of the value: `MOVE 12345` to `PIC S9(4) BINARY` gives 2345.
+  Pinned by `conformance:wiseowl/cases/14.9.25-MOVE/move_past_the_range_of_a_native_binary_item`; the arithmetic statements by `conformance:wiseowl/cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb8254_native_binary_keeps_low_order_bits`.
