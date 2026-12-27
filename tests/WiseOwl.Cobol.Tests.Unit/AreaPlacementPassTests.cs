@@ -295,6 +295,22 @@ public sealed class AreaPlacementPassTests
         Assert.True(result.Success, string.Join('\n', result.Diagnostics.Errors()));
     }
 
+    /// <summary>The number of another clause after the list is that clause's, whatever follows it (a screen entry's clauses, §2023:13.17.2).</summary>
+    [Theory]
+    [InlineData("FOREGROUND-COLOR 4 HIGHLIGHT.")]
+    [InlineData("COLUMN 5 HIGHLIGHT.")]
+    [InlineData("LINE 4 COLUMN 5 BACKGROUND-COLOR 2 BLINK.")]
+    [InlineData("FOREGROUND-COLOR 4", "    BACKGROUND-COLOR 2", "    UNDERLINE.")]
+    public void TheNumberOfAClauseAfterAValueList_BeginsNoEntry(params string[] clauses)
+    {
+        foreach (int edition in new[] { 2002, 2023 })
+        {
+            var result = Check(edition, Source([L("IDENTIFICATION DIVISION."), L("PROGRAM-ID. VALSCR."), L("DATA DIVISION."), L("SCREEN SECTION."), L("01  SCR."),
+                L("    05  VALUE \"ALERT\""), .. clauses.Select(e => L("        " + e)), L("PROCEDURE DIVISION."), L("MAIN-PARA."), L("    DISPLAY SCR."), L("    STOP RUN.")]));
+            Assert.True(result.Success, string.Join('\n', result.Diagnostics.Errors()));
+        }
+    }
+
     /// <summary>A period that ends no statement (§2023:14.5.1) is the one fault: the paragraph goes on after it, and the programs that follow, a contained
     /// one and the end markers among them, are where they were.</summary>
     [Theory]

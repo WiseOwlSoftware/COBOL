@@ -45,11 +45,12 @@ internal sealed class ValueOperandRun(ITokenStream stream)
         return set;
     });
 
-    /// <summary>Reads the next token of the data division.</summary>
+    /// <summary>Reads the next token of the data division. A clause's word ends the list, and what follows it is that clause's:
+    /// <c>VALUE "A" FOREGROUND-COLOR 4 HIGHLIGHT</c>.</summary>
     internal void Read(IToken token)
     {
         if (token.Type is CobolLexer.VALUE or CobolLexer.VALUES) _open = true;
-        else if (_open) _open = IsWithin(token.Type);
+        else if (_open) _open = IsWithin(token.Type) && !OpensAClause(token);
     }
 
     /// <summary>The entry has ended.</summary>

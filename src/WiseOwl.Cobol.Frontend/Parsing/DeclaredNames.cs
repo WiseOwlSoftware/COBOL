@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>The names the program declares that a predicate decides by: those the grammar's actions record while the parse goes on, and the
-/// constant-names, read off the whole token stream. A predicate type of the parser (<see cref="CobolParserCoreBase.Declared"/>); the
+/// constant-names and procedure-names, read off the whole token stream. A predicate type of the parser (<see cref="CobolParserCoreBase.Declared"/>); the
 /// grammar's predicate and declaration actions call it.</summary>
 internal sealed class DeclaredNames(CobolParserCoreBase parser)
 {
@@ -89,6 +89,23 @@ internal sealed class DeclaredNames(CobolParserCoreBase parser)
                     names.Add(tokens[i - 1].Text);
             return _constantEntryNames = names;
         }
+    }
+
+    private HashSet<string>? _procedureNames;
+
+    /// <summary>Does the text have a paragraph or a section of the name <paramref name="word"/>? A reference comes before the header as often as
+    /// after it, so the headers are read off the whole token stream once: a word between two separator periods, or between one and SECTION.</summary>
+    internal bool NamesAProcedure(string word)
+    {
+        if (_procedureNames is null)
+        {
+            _procedureNames = new(CobolNames.Comparer);
+            var tokens = TokenSpan.DefaultChannelTokens(TokenStream);
+            for (int i = 1; i + 1 < tokens.Count; i++)
+                if (tokens[i - 1].Type == CobolLexer.DOT && tokens[i + 1].Type is CobolLexer.DOT or CobolLexer.SECTION)
+                    _procedureNames.Add(tokens[i].Text);
+        }
+        return _procedureNames.Contains(word);
     }
 
     /// <summary>Records a user-defined word the program declares (a data-name, a file-name): called by grammar

@@ -234,6 +234,7 @@ each by name:
 | the SELECT WHEN clause | [COBOL0900](../diagnostics/cobol0900/) |
 | the SHARING clause / OPEN SHARING phrase | [COBOL0900](../diagnostics/cobol0900/) |
 | the SOURCE phrase of the RECORD KEY or ALTERNATE RECORD KEY clause | [COBOL0900](../diagnostics/cobol0900/) |
+| the SPECIAL-NAMES CRT STATUS or CURSOR clause | [COBOL0900](../diagnostics/cobol0900/) |
 | the SPECIAL-NAMES LOCALE clause | [COBOL0900](../diagnostics/cobol0900/) |
 | the START KEY … WITH LENGTH phrase | [COBOL0900](../diagnostics/cobol0900/) |
 | the SUPPRESS phrase of the COPY statement | [COBOL0900](../diagnostics/cobol0900/) |
@@ -340,6 +341,7 @@ each by name:
 | RECEIVE/SEND (asynchronous messaging) | [COBOL0900](../diagnostics/cobol0900/) |
 | SET [SIZE OF] dyn-length TO n | [COBOL0900](../diagnostics/cobol0900/) |
 | SYNCHRONIZED on a group item | [COBOL0900](../diagnostics/cobol0900/) |
+| the COMMIT or ROLLBACK statement | [COBOL0900](../diagnostics/cobol0900/) |
 | the Format-3 (exception-checking) PERFORM | [COBOL0900](../diagnostics/cobol0900/) |
 | the logical XOR/EXCLUSIVE-OR operator | [COBOL0900](../diagnostics/cobol0900/) |
 | the PICTURE EDITING phrase | [COBOL0900](../diagnostics/cobol0900/) |

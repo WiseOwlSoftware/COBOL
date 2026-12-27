@@ -246,8 +246,10 @@ statement
     //    → validate-statement-2002 → COBOL0900). No COBOL-85 program loses a reading: a user-defined word VALIDATE
     //    cannot begin a statement, `VALIDATE.` (a paragraph header) cannot match the arm, which needs an operand, and a
     //    program that declares the word has every occurrence retyped to IDENTIFIER by the reservation gate.
-    //    COMMIT / ROLLBACK (reserved from 2023, their introduction) keep facilityWord: the statement is the bare verb,
-    //    so `COMMIT.` at 2014, where COMMIT is a user word, IS a paragraph header and no parse can tell otherwise. ──
+    //    COMMIT / ROLLBACK (reserved from 2023, their introduction) are the union grammar but for one spelling: the statement is
+    //    the bare verb, so `COMMIT.` alone at 2014, where COMMIT is a user word, IS a paragraph header and no parse can tell
+    //    otherwise (bareVerbStatementHere). Anywhere else in a sentence the edition pass names the introduction
+    //    (ProcedureConstructGate.CheckCommitStatement → commit-rollback-statements-2023 → COBOL0900). ──
     | {Words.wordAhead("RECEIVE") && !Declared.communicationNameFollows()}? messagingReceiveStatement
     | {Words.wordAhead("SEND") && !Declared.communicationNameFollows()}? messagingSendStatement
     //    The communication facility's statements are the union grammar too (CobolCommunication.g4), keyword-led
@@ -261,8 +263,8 @@ statement
     | {Words.wordAhead("DISABLE")}?     disableStatement
     | {Words.wordAhead("PURGE")}?       purgeStatement
     | {Words.wordAhead("VALIDATE")}?    validateFacilityStatement
-    | {EditionWords.facilityWord("COMMIT")}?   commitFacilityStatement
-    | {EditionWords.facilityWord("ROLLBACK")}? rollbackFacilityStatement
+    | {EditionWords.bareVerbStatementHere("COMMIT")}?   commitFacilityStatement
+    | {EditionWords.bareVerbStatementHere("ROLLBACK")}? rollbackFacilityStatement
     | continueStatement
     | nextSentenceStatement
     | embeddedBlockStatement

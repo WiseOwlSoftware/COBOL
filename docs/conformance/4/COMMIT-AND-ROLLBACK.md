@@ -8,4 +8,4 @@ order: 2
    may be specified."*): RELATIVE and INDEXED files and SEQUENTIAL and
    LINE SEQUENTIAL files and the print stream (the
    determinations are §5's A.4.3 row). The whole facility is a COBOL-2023 addition (E.3.2 item 2), so below
-   `--std 2023` `APPLY` and `COMMIT` are user-defined words and the clause draws the ordinary diagnostic for an element of a later edition instead.
+   `--std 2023` `APPLY` and `COMMIT` are user-defined words and the clause and the statements draw the ordinary diagnostic for an element of a later edition instead (COBOL0900). A program of those editions may use the words as its own names: `COMMIT.` alone on a line is the header of a paragraph.

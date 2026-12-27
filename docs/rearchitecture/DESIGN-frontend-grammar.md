@@ -223,15 +223,10 @@ ledger of exceptions are `DESIGN-version-conformance-pipeline.md`'s (§1.1 and �
 
 **The forward-detects.** The predicates that survive choose between two parses that are each legal somewhere:
 
-1. **`openClause` — `{editionHasRetryPhrase() || retryPhraseAhead()}?`.** `retryPhraseAhead()` is true iff, with `RETRY` at
-   the lookahead in the OPEN-clause position, the following tokens form a complete retry tail
-   (arithmetic-expression `TIMES` | `FOR?` arithmetic-expression `SECONDS` | `FOREVER`) AND at least one
-   further candidate file-name token remains before the sentence terminator (`openFileSpec+` must stay
-   satisfiable). Consequences: `OPEN INPUT RETRY FOREVER.` (no trailing name) stays a two-file-name list at
-   85; `OPEN INPUT RETRY 5 TIMES F.` forward-detects (an integer can never be a file name); the genuinely
-   ambiguous `OPEN INPUT RETRY FOREVER F.` resolves to file names below 2002 (`RETRY` is a legal §2023:8.9 user
-   word there) and to the phrase at ≥2002 (`editionHasRetryPhrase()` is true; the §2023:8.9 funnel reserves RETRY). Fail-safe: a
-   missed real gate degrades to a neutral parse error, never a wrong edition claim.
+1. **`openClause` — `{retryPhraseHere()}?`.** The phrase stands before the file-names, so `RETRY` there is its word or a file-name.
+   It is the phrase where the edition has it. Below 2002 `RETRY` is a user-defined word: a file-name where the program declares it, and
+   where none does the phrase, whose introduction the edition pass names (COBOL0900). This is the rule of every free word
+   (`IsKeywordReadingHere`): undeclared, its name reading could only be an unresolvable reference.
 2. **The boolean-expression ENTRY — `boolExprAhead()`** (one operand: a COMPUTE Format 2 source, a selection operand, an
    argument, a compile-time operand) **and `boolRelationAhead()`** (the operands of one relation or simple condition),
    asked at all editions. Both read the tokens through `BooleanExpressionLookahead`, which steps over whole operands
@@ -240,8 +235,8 @@ ledger of exceptions are `DESIGN-version-conformance-pipeline.md`'s (§1.1 and �
    tokens that may follow an operand; its operand starts are held to FIRST(`valueOperand`) by a unit test.
    Legality of the boolean operators themselves is decided by the pass
    (`Check(BooleanOperators2002)`).
-3. **`performLocationPhrase` — `{editionHasExceptionCheckingPerform()}? LOCATION`:** a bare `PERFORM LOCATION` performs a
-   procedure of that name below 2023.
+3. **`performLocationPhrase` — `{performLocationPhraseHere()}? LOCATION`:** below 2023 a bare `PERFORM LOCATION` performs the
+   procedure of that name where the program has one, and is the phrase of the later format otherwise (COBOL0900).
 
 Each asks a construct row; none compares a year.
 
@@ -530,10 +525,11 @@ warning, never where the policy says error.  ⚠ The report-section VALUE clause
 `{ VALUE IS | VALUES ARE } { literal-1 } …` — one or MORE literals (§2023:13.18.63.3 SR35 confines the multi-operand
 form to a repeating entry) — so the operand list is greedy by design and the reservation gate is what stops it.
 
-`reservedHere` keeps its own meaning ("is this token the reserved keyword here") for `facilityWord`
-and the SPECIAL-NAMES CRT/CURSOR clause guards, which must keep recognizing their clauses under `--permissive`.
-`facilityWord` guards only the bare-verb COMMIT and ROLLBACK arms (below 2023 `COMMIT.` is a paragraph header); a
-declined statement that takes operands — RECEIVE, SEND, VALIDATE — is the union grammar (`wordAhead`), and the
+`reservedHere` keeps its own meaning ("is this token the reserved keyword here") for `bareVerbStatementHere`
+which must keep recognizing its statements under `--permissive`.
+`bareVerbStatementHere` guards only the bare-verb COMMIT and ROLLBACK arms: below 2023 the word alone between two separator periods
+(`COMMIT.`) is a paragraph header, and inside a sentence it is the statement, whose introduction the edition pass names; a
+statement that takes operands — RECEIVE, SEND, VALIDATE — is the union grammar (`wordAhead`), and the
 edition pass names its introduction.
 
 **The gate has NO exclusions.** It once exempted the name-slot rows that the `functionName` rule
@@ -791,9 +787,9 @@ they are defined") means a lexer token is not a reservation, and the fifteen §2
 user-defined words at EVERY edition while the seven §2023:8.9 ones (COL, COLS, COLUMN, COLUMNS, CRT, CURSOR, SCREEN)
 are barred only where §2023:8.9 reserves them — all but COLUMN from 2002. A module's tokens may never cost the
 user its words. So each of the 22 carries a `nameSlot` row and the §2023:8.9 seven
-ride the derived gate above, and the SPECIAL-NAMES pair is gated the other way too: `crtStatusClause` /
-`cursorClause` are `{reservedHere("CRT")}?` / `{reservedHere("CURSOR")}?`, so `SPECIAL-NAMES. CURSOR IS FOO.` at
-`--std 85` stays the §2023:12.3.7 implementor-switch entry it is instead of drawing a screen verdict.
+ride the derived gate above. `crtStatusClause` and `cursorClause` are the union grammar: the word that begins an entry of the COBOL-85
+SPECIAL-NAMES paragraph is a system-name, and neither CRT nor CURSOR is one of ours, so at `--std 85` the edition pass names the
+clause's introduction (`screen-special-names-2002`, COBOL0900).
 **The population is DERIVED, never listed** (CLAUDE.md rule 5): it is `CobolScreen.g4` plus the SPECIAL-NAMES screen
 clauses, joined against `CobolLexer.g4`'s single-literal tokens, keeping what §2023:8.9 leaves free at ≥ 1 edition.
 Every member has a `nameSlot` row. The same shape is what any module that tokenizes its words owes them.
