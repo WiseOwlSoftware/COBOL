@@ -5,8 +5,20 @@ sidebar:
   order: 6
 ---
 
+<!-- before the first release -->
 No version of the compiler has been released yet, so there are no release notes to read. Each release will add a section
 to this page, newest first, headed with the version and its date.
+<!-- end -->
+<!-- from the first release
+Each release adds a section to this page, newest first, headed with the version and its date.
+
+## 1.0.0-preview.1
+
+The first public version. It is a preview: a later one may change an option, a diagnostic or the interface between a compiled
+program and the runtime library, so compile your programs again when you install a new version. The
+[edition matrix](../reference/editions/) says what each edition of the standard has, and the conformance statement what
+this compiler does with it.
+-->
 
 ## What a release's notes hold
 

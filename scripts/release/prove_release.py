@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""prove_packages.py — the packages of a release, installed and used as a user does (DESIGN-USER-DOCUMENTATION.md section 6).
+"""prove_release.py — the files of a release, installed and used as a user does (DESIGN-USER-DOCUMENTATION.md section 6).
 
-    python scripts/release/prove_packages.py --packages DIR [--keep]
+    python scripts/release/prove_release.py --packages DIR [--suites DIR [--sample N]] [--keep]
+    python scripts/release/prove_release.py --packages DIR --push-order      (the package files, first to push first)
 
-DIR holds the packages of one version (`python scripts/release/pack.py`). In a directory of its own, on the platform it runs
-on, this
+The packages are what `dotnet pack WiseOwl.Cobol.sln -c Release -p:ContinuousIntegrationBuild=true -o DIR` makes, and the suites what
+`python conformance-suite/harness/archive.py --out DIR` makes. In a directory of its own, on the platform it runs on, this
 
   * holds DIR to the release's packages, each once and all at one version;
   * installs the tool WiseOwl.COBOL from DIR and requires `cobol --version` to print that version;
   * compiles and runs proof/ledger.cob, which writes and reads a file, calls proof/addtax.cob, compiled apart from it, and
     writes a report, and compares its output and the report with what the standard requires;
   * does the same with the portable compiler of WiseOwl.COBOL.any, which the platforms without a package of their own install;
-  * builds and runs proof/consumer/, a C# program that references the package WiseOwl.COBOL.Runtime and calls ADDTAX.
+  * builds and runs proof/consumer/, a C# program that references the package WiseOwl.COBOL.Runtime and calls ADDTAX;
+  * unpacks each suite archive where no repository is above it and runs a sample of its tests (N at each edition, evenly
+    spread over the suite; 0 is every test) with its own harness on the installed compiler, and requires that none fails.
 
 Nothing of the user's is read or written: the tool goes into a tool path, the only package source is DIR, and the package
 cache and the dotnet command's home are directories of the run. They are removed at the end, unless --keep.
@@ -21,6 +24,7 @@ Exit status: 0 proven, 1 not (the reason on the last line), 2 a usage error.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -106,7 +110,7 @@ class Proof:
         print(f"  {name}: a file, a CALL and a report compiled and run")
         return at
 
-    def prove(self) -> str:
+    def prove(self, suites: list[Path], sample: int) -> str:
         version = release_version(sorted(p.name for p in self.packages.iterdir()))
         # The run's own directories stand under this file, so the packages come from DIR alone whatever the user's configuration says.
         (self.work / "nuget.config").write_text(
@@ -140,25 +144,66 @@ class Proof:
         if answer != "108.00":
             raise NotProven(f"the C# program printed {answer!r}, and 100.00 with 8 per cent is 108.00")
         print(f"  a C# program built on {RUNTIME} calls ADDTAX")
+        for archive in suites:
+            self.suite(archive, cobol, sample)
         return version
+
+    def suite(self, archive: Path, cobol: Path, sample: int) -> None:
+        """The suite archive `archive` unpacked and `sample` of its tests run on `cobol`."""
+        with zipfile.ZipFile(archive) as z:
+            folders = {n.split("/", 1)[0] for n in z.namelist()}
+            if len(folders) != 1:
+                raise NotProven(f"{archive.name} unpacks to {len(folders)} folders, not one")
+            z.extractall(self.work)
+        at = self.work / folders.pop()
+        checkout = [d for d in (at, *at.parents) if (d / ".git").exists()]
+        if checkout:
+            raise NotProven(f"{at} is in the checkout {checkout[0]}, so its run would prove nothing of an unpacked archive")
+        for left_out in ("LICENSE", "README.md"):
+            if not (at / left_out).is_file():
+                raise NotProven(f"{archive.name} holds no {left_out}")
+        manifests = list((at / "conformance-suite" / "suites").glob("*/manifest.json"))
+        if len(manifests) != 1:
+            raise NotProven(f"{archive.name} holds {len(manifests)} editions, not one")
+        ids = sorted(t["id"] for t in json.loads(manifests[0].read_text(encoding="utf-8"))["tests"])
+        chosen = ids[::max(1, len(ids) // sample)] if sample else []
+        said = self.run(sys.executable, at / "conformance-suite" / "harness" / "run.py", "--compiler", "wiseowl", "--set", f"cobol={cobol}",
+                        *(a for t in chosen for a in ("--test", t)), cwd=at)
+        verdict = said.strip().splitlines()[-1]
+        if "GREEN" not in verdict or " PASS 0 " in verdict:
+            raise NotProven(f"{archive.name}: {verdict}")
+        print(f"  {archive.stem}: {verdict.strip('= ')}")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--packages", type=Path, required=True, metavar="DIR", help="the directory of the release's packages")
+    ap.add_argument("--suites", type=Path, metavar="DIR", help="the directory of the suite archives")
+    ap.add_argument("--sample", type=int, default=60, metavar="N", help="how many tests of each archive to run (default 60; 0 is all)")
+    ap.add_argument("--push-order", action="store_true", help="only print the package files, in the order they are pushed")
     ap.add_argument("--keep", action="store_true", help="keep the run's directory and print it")
     a = ap.parse_args()
     if not a.packages.is_dir():
         ap.error(f"{a.packages} is no directory")
-    with tempfile.TemporaryDirectory(prefix="wiseowl-cobol-proof-", delete=not a.keep) as work:
+    if a.push_order:
+        version = release_version([p.name for p in a.packages.iterdir()])
+        for package in PACKAGES:
+            print((a.packages / f"{package}.{version}.nupkg").as_posix())
+        return 0
+    suites = sorted(a.suites.resolve().glob("*.zip")) if a.suites else []
+    if a.suites and not suites:
+        ap.error(f"{a.suites} holds no archive")
+    if a.sample < 0:
+        ap.error("--sample is a number of tests")
+    with tempfile.TemporaryDirectory(prefix="cobol-proof-", delete=not a.keep) as work:
         if a.keep:
             print(f"kept: {work}")
         try:
-            version = Proof(a.packages.resolve(), Path(work).resolve()).prove()
+            version = Proof(a.packages.resolve(), Path(work).resolve()).prove(suites, a.sample)
         except NotProven as e:
-            print(f"=== PACKAGES: NOT PROVEN: {e} ===")
+            print(f"=== RELEASE: NOT PROVEN: {e} ===")
             return 1
-    print(f"=== PACKAGES: PROVEN on {sys.platform}, version {version} ===")
+    print(f"=== RELEASE: PROVEN on {sys.platform}, version {version} ===")
     return 0
 
 

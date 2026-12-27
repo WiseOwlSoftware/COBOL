@@ -46,7 +46,7 @@ public static class RuntimeAbi
         if (!System.Version.TryParse(runtimeVersion, out var compiled))
             return $"it records the runtime version '{runtimeVersion}', which is not a version";
         if (compiled.Major != Version.Major)
-            return $"it was compiled against interface {compiled.Major} of the WiseOwl COBOL runtime, and this run unit's runtime has interface {Version.Major} (a different major version): compile it again with this runtime's compiler";
+            return $"it was compiled against interface {compiled} of the WiseOwl COBOL runtime, and this run unit's runtime has interface {Version} (a different major version): compile it again with this runtime's compiler";
         if (callAbi != CallAbi)
             return $"it was compiled for call ABI {callAbi}, and this runtime adopts call ABI {CallAbi}";
         return null;

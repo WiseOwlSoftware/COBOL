@@ -216,9 +216,8 @@ Each quotation was run through `cite.py --check`. **(group)** marks a row the in
 ### 3.1 Facts verified (source in parentheses; unverified items marked)
 - **Toolchain** (`dotnet --list-sdks/--list-runtimes`): SDKs 10.0.303, **10.0.401**, 11.0.100-preview.7; runtimes 10.0.11,
   10.0.12, 11.0.0-preview.7. The repo targets `net10.0`, `LangVersion 14`, `Nullable enable`, `TreatWarningsAsErrors`
-  (`Directory.Build.props`), whose `<Version>` carries the runtime major (raised whenever a shipped runtime member is
-  removed or changed; DESIGN-runtime-library.md) — §15.4 sets it from the package version and keys the ABI guard on its
-  major. The emitted assembly's simple name is the output file's base name
+  (`Directory.Build.props`). The runtime project's `AssemblyVersion` carries the runtime major (raised whenever a shipped runtime
+  member is removed or changed; DESIGN-runtime-library.md), on which §15.4 keys the ABI guard. The emitted assembly's simple name is the output file's base name
   (`CompilerDriver.Compile`); `BackendOptions.AssemblyName`'s remark "(the COBOL PROGRAM-ID)" is wrong and is
   corrected (§12).
 - **Support policy** (dotnet.microsoft.com): .NET 10 is LTS; .NET 9 is STS; .NET 8 is LTS; "LTS releases get free support and patches for three years. STS releases
@@ -2228,7 +2227,7 @@ work edits the same member.
 | `OoNameResolution.Resolve` message | "no … is defined in this compilation group" adds "and no information exists for it in the external repository" | — |
 | `RoslynBackend.Compile(csharp, path, name, OutputKind)` | A library for a group with no main unit; `RepositoryReferences` appended to the framework set; CS0435/CS0436/CS0437 escalated to errors (§10.2); GUID temp + retrying rename (§7.5), `Backend.CSharp/OutputFileProtocol.Replace`, which `AssemblyPackager`'s runtime copy and runtimeconfig write take too; a failed Emit leaves the previous build in place | `RoslynBackend.Emit`, `CompilerDriver`, `AssemblyPackager` |
 | `BackendOptions`; `CompilerDriver.Options` | `BackendOptions.RepositoryReferences`; `Options.RepositoryPaths`, `ReferencePaths`, `RepositoryCheck = true`, `RepositoryUpdate = true` and the options `--repository`, `--reference`, `--repository-check on|off`, `--repository-update on|off` (`CliOptions`; the one on/off parser `Program.TryParseOnOff`); the driver builds the bind's `RepositorySearchSpace`; `--repository-update` reaches the binder through `EditionContext.RepositoryUpdate` and is stated as `BoundCompilation.PublishesSignatures`; `BackendOptions.AssemblyName` is the output file's base name. `OutputKind` is `Compile`'s parameter, not an option (§10.2) | `WiseOwl.Cobol.Cli BuildParser`, test harnesses |
-| `Directory.Build.props` | `<Version>` from the package version; `RuntimeAbi.Version` reads the runtime's `AssemblyVersion`; `RuntimeAbi.CallAbi`, the call-ABI integer (§15.4); `Microsoft.CodeAnalysis.PublicApiAnalyzers` on `WiseOwl.Cobol.Runtime` with `PublicAPI.Shipped.txt` | `CobolRepositoryAttribute`, `ProgramTable.RegisterModule`, `EmitModuleRegistrar` (emits both versions) |
+| `WiseOwl.Cobol.Runtime.csproj` | `<AssemblyVersion>`, whose major is the runtime major and is apart from the package version; `RuntimeAbi.Version` reads it; `RuntimeAbi.CallAbi`, the call-ABI integer (§15.4); `Microsoft.CodeAnalysis.PublicApiAnalyzers` on `WiseOwl.Cobol.Runtime` with `PublicAPI.Shipped.txt` | `CobolRepositoryAttribute`, `ProgramTable.RegisterModule`, `EmitModuleRegistrar` (emits both versions) |
 | `WiseOwl.Cobol.Runtime.csproj` | `IsTrimmable`, `EnableTrimAnalyzer`; `RuntimeFeatures.DynamicProbe` (`[FeatureSwitchDefinition("WiseOwl.Cobol.Runtime.DynamicProbe")]`; no `FeatureGuard`, see §15.5) guarding `ProbeSiblingModule` (§15.5) | — |
 | 14 characterization snapshots (`tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/char_*.g.cs.txt`) | They record the namespace line, `global::`, the registrar attribute and `EnsureRegistered`, the host-entry class of each program, and the record attributes (`HasSignatures`, the `[CobolUnit]` signature properties, the description attributes) | — |
 | `NonCobolActivatorReturnTests`, `FunctionLocateResourceWitnessTests`, `InterProgramFileDifferentialTests` | Reach the module through `EnsureRegistered` named by `[CobolRepository(Registrar)]` (the witness fixture carries the record and a throwing `EnsureRegistered`); the activator test is a host of the generated entries (`Cobol.L1HSTGB.L1HSTGB.Call()` inside `RunUnit.Run`) | — |
@@ -2311,8 +2310,8 @@ Every decode failure is a diagnostic naming the file; a stray unreadable DLL the
 The record describes its own assembly; a CALLER goes stale: (1) `--repository-check` warned at the callee's compile;
 (2) GR3 d) at run time when checking is enabled in both (otherwise the lenient adoption, §4.2). **Version skew is
 guarded on both sides of the boundary, each by a recorded version.**
-- **The runtime side — the .NET rule.** `WiseOwl.Cobol.Runtime` carries a real `AssemblyVersion` (from the package version;
-  `Directory.Build.props`); its MAJOR changes exactly when its public surface or a codec's image layout changes
+- **The runtime side — the .NET rule.** `WiseOwl.Cobol.Runtime` carries an `AssemblyVersion` of its own (its project file; the
+  package version is another number); its MAJOR changes exactly when its public surface or a codec's image layout changes
   incompatibly. The recorded major is `RuntimeAbi.Version.Major`.
 - **The compiler side — the call ABI.** The crossing of each boundary item is a COMPILER decision: its crossing arm
   and carrier type (`ActivationCrossing.Of`, `ActivatedFormalEmitter.FormalCarrierType`), the
@@ -2853,7 +2852,7 @@ piece that finds this list incomplete makes the restructuring and corrects the l
    module's one public registration member, `Register` private; `ProgramTable.RegisterModule(registrar, runtimeVersion,
    callAbi, register)` with the version refusal and the staged duplicate-name refusal; `ProbeSiblingModule` reading
    `Registrar` from the loaded assembly's attribute and invoking `EnsureRegistered` (a sibling CALL never meets a
-   registrar it cannot find), its catch including `FileNotFoundException`; `Directory.Build.props` `<Version>`,
+   registrar it cannot find), its catch including `FileNotFoundException`; the runtime project's `AssemblyVersion`,
    `RuntimeAbi.Version`, `RuntimeAbi.CallAbi`. No prerequisite.
 2. **The one name allocator.** `CsNames.Allocate` with seeded scopes is the allocator at every caller (the class-level
    roots through `CsNameScope.ProgramClass()`, a group's members through `DataItem.AddMember`); the collision fixture

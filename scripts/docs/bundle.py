@@ -28,6 +28,8 @@ from standard_streams import ensure_utf8  # noqa: E402
 MANUAL = "docs/manual"
 #: The writers' brief: it stands beside the pages it is about, and is no page of the manual.
 BRIEF = "reference/CONTRIBUTING.md"
+#: The standard's own addresses and example path, which its text prints and the appendices keep.
+OF_THE_STANDARD = ("copyright@iso.ch", "copyright@iso.org", "D:\\LocaleLib")
 #: What the pages are made from: a change here would make the bundle another commit's.
 SOURCES = (MANUAL, "docs/rearchitecture", "specs", "scripts", "tests/version-matrix", "Directory.Build.props")
 
@@ -47,7 +49,7 @@ def write(out: Path) -> Path:
     commit = release_files.commit(REPO, SOURCES)
     version = release_files.product_version()
     held = pages()
-    if found := release_files.private(held):
+    if found := release_files.private(held, OF_THE_STANDARD):
         raise ReleaseError(f"the bundle would hold {len(found)} private text(s): {'; '.join(found[:5])}")
     held["index.json"] = (json.dumps({"version": version, "commit": commit.sha, "committed": commit.when.isoformat()}, indent=2) + "\n").encode()
     path = out / f"docs-bundle-{version}.zip"

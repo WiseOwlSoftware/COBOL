@@ -349,8 +349,8 @@ def self_test() -> int:
     def pointer_files() -> None:
         # a Windows drive path in a worktree's `.git` file is the WSL mount on Linux and itself on Windows; the
         # common dir comes from the pointer files alone, so a git that cannot read that path is never asked
-        win = host_path("E:/COBOL/.git/worktrees/w1")
-        assert win == (Path("E:/COBOL/.git/worktrees/w1") if IS_WINDOWS else Path("/mnt/e/COBOL/.git/worktrees/w1")), win
+        win = host_path("C:/repo/.git/worktrees/w1")
+        assert win == (Path("C:/repo/.git/worktrees/w1") if IS_WINDOWS else Path("/mnt/c/repo/.git/worktrees/w1")), win
         assert host_path("/srv/x/.git") == Path("/srv/x/.git") and host_path("rel/dir") == Path("rel/dir")
         common = root / "pointer-common"
         (common / "worktrees" / "w1").mkdir(parents=True)

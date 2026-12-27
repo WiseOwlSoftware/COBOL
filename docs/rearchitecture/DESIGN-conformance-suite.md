@@ -1217,7 +1217,8 @@ compiler handles differently from its free-form original is a compiler defect, f
 
 ```
 conformance-suite/
-  LICENSE, README.md            the suite's license (kb/Work PB3159); how to run it, ISO's acknowledgment (§7)
+  README.md                     how to write and run the tests, ISO's acknowledgment (§7)
+  VERSION, ARCHIVE.md           the suite's version; the README of a release archive (§7)
   cases/<clause>/<test id>.cob  the tests, by ISO clause (cases/14.9.8-COMPUTE/), beside their declared files (§3)
   cases/<clause>/<test id>[.<ed>][.<item>=<v>].out  expected outputs; the narrowest file that applies is the one read
   cases/<clause>@<edition>-<Name>/            tests of rules 2023 does not hold (§3.5)
@@ -2225,14 +2226,16 @@ with the excluded units listed. Only then does §6 step 4 retire `tests/nist/`. 
 
 ## 7. Releases, versioning and the license
 
-- CI builds per-edition release archives (tests, generated programs, harness, adapters, profiles, README,
-  LICENSE) from a tag. Nothing is published until the owner chooses the license (kb/Work PB3159); until then the folder is
-  under the repository's Business Source License.
-- The README carries the ISO standard's acknowledgment paragraphs verbatim: its Introduction permits reproducing the
+- `harness/archive.py` makes one archive per edition (the edition's tests with their files and its manifest, `run.py` with the modules
+  it imports, the adapters, the profiles, a README, the LICENSE), and the release workflow (DESIGN-USER-DOCUMENTATION.md §6)
+  makes them with it and runs a sample of each, unpacked where there is no repository, on Linux and on Windows. An archive
+  holds files of the commit only, and no e-mail address and no path of a machine. Nothing is published until the owner chooses
+  the license (kb/Work PB3159); until then the folder is under the repository's Business Source License.
+- The README (`ARCHIVE.md` is its text) carries the ISO standard's acknowledgment paragraphs verbatim: its Introduction permits reproducing the
   specifications wholly or partly on that condition (`specs/ISO_COBOL_2023.md:1146`, an unnumbered clause that `cite.py`
   cannot check).
-- The suite has its own version (`2026.1`); each archive names its edition, suite version and the WiseOwl commit it was
-  verified on.
+- The suite has its own version, in the file `VERSION` (`2026.1`), which changes when the tests of a published suite do; each
+  archive names its edition, suite version and the WiseOwl commit it was made from.
 
 ## 8. Order of work
 
@@ -2327,7 +2330,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    one at a time buys nothing.
 4. **NIST-85 subsumed** (§6.3): the mechanical map's residue adjudicated with a refuter; then `tests/nist/`
    is retired.
-5. **The shipped shape**: results; the archive (S4, held for the license, kb/Work PB3159).
+5. **The shipped shape**: results; the archives (§7), published when the owner has chosen the license (kb/Work PB3159).
 
 **The owner's order of work** (kb/Work PB7194):
 1. **Write every 1985 test**, each expected result derived from the rule's text and never from a compiler's output. A test WiseOwl fails
@@ -2413,8 +2416,6 @@ its `unit` disposition goes: the 1985 catalog holds Segmentation, Debug and ALTE
 lesson from 1985), so the 1985 point catalog is Stage 0's.
 
 ## 13. Implementation slices
-
-One slice is not built: **S4, the release archives (§7)**, waits until the owner chooses the license (kb/Work PB3159, PB3179).
 
 What the other sections describe is built. A slice name that stands beside an "As built" passage says which change brought it.
 
