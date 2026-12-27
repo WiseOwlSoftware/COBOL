@@ -105,7 +105,7 @@ internal sealed record WideCarrier(int Scale, int Digits = 0, int? Precision = n
 /// consumer settles it itself.</summary>
 /// <param name="Precision">The precision when every operand's is known at compile time, and <c>null</c>
 /// when only the run time knows it (the value carries it: <c>CobolExact.ImageWithPrecision</c>).</param>
-/// <param name="Kind"><see cref="Runtime.FloatKind.Standard"/> when the value may be the content of a standard floating-point item or was formed from one
+/// <param name="Kind"><see cref="FloatKind.Standard"/> when the value may be the content of a standard floating-point item or was formed from one
 /// (<see cref="FloatKinds.OfExact"/>), so a binary64 operation over it has such an operand.</param>
 internal sealed record ExactCarrier(int? Precision = null, FloatKind Kind = FloatKind.Approximation) : NumCarrier(0, 0, Precision);
 
@@ -114,21 +114,20 @@ internal sealed record ExactCarrier(int? Precision = null, FloatKind Kind = Floa
 internal sealed record SdidiCarrier(int? Precision = null) : NumCarrier(0, 0, Precision);
 
 /// <summary>A <c>double</c>, the floating-point intermediate (D16, any expression with a float operand evaluates in IEEE binary64).</summary>
-/// <param name="Approximate">The binary64 is an implementor-defined approximation the
-/// engine produced, a floating-math function's returned value (§2023:15.4.1: "the characteristics and representation of
-/// the returned value are defined by the implementor"), a non-integer native power (§2023:8.8.1.3: under native arithmetic the method of evaluation is the implementor's), and not the content
-/// of a floating-point data item or a floating-point carrier literal. The distinction is the lane's whole
-/// question: an operand "described with usage float-long" brings its expression into IEEE binary64
-/// (§2023:14.9.2.4 GR4's exemption for ADD, §2023:14.9.44.4 GR4's for SUBTRACT, D16 for the rest), but a returned value is described with no usage at all, so
-/// beside fixed-point operands nothing licenses binary64 (for ADD / SUBTRACT: "enough places shall be carried so as
-/// not to lose significant digits") and <c>NumericRenderer.CombineCore</c> lifts it to the SDIDI through the
-/// shortest-round-trip conversion (<c>CobolDec.FromApproximation</c>: an engine-produced approximation is not a float
-/// data item, whose own float→SDIDI conversion of §2023:8.8.1.5.1 is <c>CobolDec.FromBinary64</c>) instead of
-/// dragging <c>13.2</c> into binary64 (where it is 13.199999999999999 and a truncating store gives 17.1 for
-/// <c>13.2 + FUNCTION SQRT(16)</c>).</param>
 /// <param name="Kind">What the value is where it converts to decimal (<see cref="FloatKind"/>).</param>
 internal sealed record Binary64Carrier(FloatKind Kind = FloatKind.Long) : NumCarrier(0, 0, null)
 {
-    /// <summary>Is the value an engine's approximation?</summary>
+    /// <summary>Is the binary64 an implementor-defined approximation the
+    /// engine produced, a floating-math function's returned value (§2023:15.4.1: "the characteristics and representation of
+    /// the returned value are defined by the implementor"), a non-integer native power (§2023:8.8.1.3: under native arithmetic the method of evaluation is the implementor's), and not the content
+    /// of a floating-point data item or a floating-point carrier literal? The distinction is the lane's whole
+    /// question: an operand "described with usage float-long" brings its expression into IEEE binary64
+    /// (§2023:14.9.2.4 GR4's exemption for ADD, §2023:14.9.44.4 GR4's for SUBTRACT, D16 for the rest), but a returned value is described with no usage at all, so
+    /// beside fixed-point operands nothing licenses binary64 (for ADD / SUBTRACT: "enough places shall be carried so as
+    /// not to lose significant digits") and <c>NumericRenderer.CombineCore</c> lifts it to the SDIDI through the
+    /// shortest-round-trip conversion (<c>CobolDec.FromApproximation</c>: an engine-produced approximation is not a float
+    /// data item, whose own float→SDIDI conversion of §2023:8.8.1.5.1 is <c>CobolDec.FromBinary64</c>) instead of
+    /// dragging <c>13.2</c> into binary64 (where it is 13.199999999999999 and a truncating store gives 17.1 for
+    /// <c>13.2 + FUNCTION SQRT(16)</c>).</summary>
     public bool Approximate => Kind == FloatKind.Approximation;
 }

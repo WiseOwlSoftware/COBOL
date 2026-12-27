@@ -22,7 +22,7 @@ public interface IReportPresence
     List<ReportRepetitionGuard> RepetitionGuards { get; }
     /// <summary>The entry whose GROUP INDICATE clause gates the occurrence, null when none does. The clause "has the same effect as a PRESENT WHEN clause"
     /// (§2023:13.18.28.4 GR1) whose condition is the report engine's state and not a <see cref="PresentWhen"/> condition. A printable field carries it at every
-    /// edition; a line and a rolled-total occurrence carry it from COBOL-2002 (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.GroupIndicateAsPresentWhen"/>), because the 1985 clause
+    /// edition; a line and a rolled-total occurrence carry it from COBOL-2002 (<see cref="WiseOwl.Cobol.Runtime.Control.DialectBehavior.GroupIndicateAsPresentWhen"/>), because the 1985 clause
     /// supplies spaces and leaves the entry in place (§1985:XIII.3.13.4 GR1).</summary>
     ReportEntry? IndicatedBy { get; set; }
     /// <summary>The VARYING uses condition <paramref name="i"/> of the chain names, those of <see cref="PresentCounters"/> it reads.</summary>

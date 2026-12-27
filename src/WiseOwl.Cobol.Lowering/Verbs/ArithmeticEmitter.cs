@@ -63,6 +63,9 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     /// (<see cref="SumResultants"/>) and, for a floating-point one, by whether its usage is a standard one (<see cref="NumericLanes.Sum"/>). The answer
     /// gives each resultant its value. The operands are evaluated once. Where the resultants are of several families the sum is formed for each of them, before the first resultant is
     /// stored (§2023:14.7.7 GR4), so what one resultant takes does not depend on the others.</summary>
+    /// <param name="targets">The resultants, in the order written.</param>
+    /// <param name="operands">The operands the statement adds, in the order written.</param>
+    /// <param name="form">Forms the sum of the operands, or what the statement makes of it.</param>
     /// <param name="contextOf">The context the sum is formed in for a set of resultants.</param>
     /// <param name="run">Takes the steps that evaluate the operands and hold the values.</param>
     private Func<Receiver, NumX> InitialSum(IReadOnlyList<Receiver> targets, IReadOnlyList<BoundExpr> operands, NumericRenderer.SumForm form,
@@ -225,7 +228,12 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     /// <summary>A product or a quotient stored in several resultants: MULTIPLY and DIVIDE with GIVING, and a COMPUTE whose expression is one. The operation is each resultant's
     /// final transfer, rendered at that resultant's scale and ROUNDED mode from operands that are identified and evaluated once and materialized (§2023:14.7.7 GR4 + NOTE 3).
     /// The operands keep every digit: an exact wide one (a nested product past the Int128 carrier) is held as itself and the operation's own arm takes it exact.</summary>
+    /// <param name="targets">The resultants, in the order written.</param>
+    /// <param name="left">The multiplicand or the dividend.</param>
+    /// <param name="op"><c>*</c> or <c>/</c>.</param>
+    /// <param name="right">The multiplier or the divisor.</param>
     /// <param name="rightFirst">The right operand is the one written first (DIVIDE INTO).</param>
+    /// <param name="ise">Whether the statement handles a size error, by its ON SIZE ERROR phrase or by checking.</param>
     private ImmutableArray<EmitStmt> EmitFinalOperation(IReadOnlyList<Receiver> targets, BoundExpr left, char op, BoundExpr right, bool rightFirst, bool ise)
     {
         var run = ImmutableArray.CreateBuilder<EmitStmt>();

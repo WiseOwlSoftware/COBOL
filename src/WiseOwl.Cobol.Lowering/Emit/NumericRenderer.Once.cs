@@ -17,6 +17,7 @@ internal sealed partial class NumericRenderer
     /// <summary>Does the value of <paramref name="e"/>, an operand or the whole of an arithmetic statement's expression, depend on what kind of resultant it is formed for? An
     /// operation written in it does: it is in binary64 for a FLOAT-LONG resultant and exact for a fixed-point one (<see cref="NumericLanes.Combine"/>). So does a function
     /// whose argument is an operation or a function (<see cref="TakesOneValue"/>). A lone item, literal or other function has one value for them all.</summary>
+    /// <param name="e">An operand, or the whole expression of the statement.</param>
     /// <param name="scaleOnly">The kinds differ in nothing but the scale of a fixed-point resultant, which of the operations a quotient alone reads (<see cref="NumericLanes.NestedQuotient"/>).</param>
     public bool DependsOnResultant(BoundExpr e, bool scaleOnly)
     {
