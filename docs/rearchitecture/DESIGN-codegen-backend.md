@@ -113,9 +113,8 @@ Lowering (WiseOwl.Cobol.Lowering, every back end)
 CodeGen (backend-selectable)
   CodeGenBackend  ── Emit(BoundCompilation, BackendOptions) → BackendArtifact
     └─ TreePrinterBackend : CodeGenBackend     (lowers once, hands the EmitModule to Print)
-         ├─ RoslynBackend                      (C# printer → Roslyn compile)
-         ├─ CilBackend → SrmBackend, CecilBackend (IL emitter → IL module → SRM or Cecil writer)
-         └─ AutoBackend                        (the default; chooses per program, DESIGN-emit-tree.md §1)
+         ├─ RoslynBackend                      (the default; C# printer → Roslyn compile)
+         └─ CilBackend → SrmBackend, CecilBackend (IL emitter → IL module → SRM or Cecil writer)
   AssemblyPackager  ── runtimeconfig + runtime-dll deploy, shared by every back end
 ```
 

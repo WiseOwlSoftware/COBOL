@@ -88,12 +88,11 @@ source.cob
                `TreePrinterBackend`)
        → EmitModule
   → Backend   (CodeGenBackend, handed to CompilerDriver.Compile by the host; reached ONLY on a clean tree; chosen by
-               --backend, else WISEOWL_COBOL_BACKEND, else auto):
+               --backend, else WISEOWL_COBOL_BACKEND, else the default, csharp, which auto also names):
        ├─ csharp (WiseOwl.Cobol.Backend.CSharp): `CSharpPrinter` (idiomatic C#, .g.cs) → CSharpCompilation → assembly + PDB
        ├─ srm    (Backend.Cil.Srm)   ┐ ONE IL emitter for both writers (Backend.Cil: `IlEmitter` → the `IlModule` IL model,
        ├─ cecil  (Backend.Cil.Cecil) ┘ structured control lowered to branches privately) → the System.Reflection.Metadata
        │                               or Mono.Cecil writer → assembly + portable PDB
-       └─ auto   (`AutoBackend`): csharp
 ```
 
 **Edition conformance is a single dedicated pass** (`docs/rearchitecture/DESIGN-version-conformance-pipeline.md`).
@@ -128,9 +127,9 @@ end consumes it and reads no bound statement: the C# printer prints it as the so
 **`CodeGenBackend`** abstract class (`src/WiseOwl.Cobol.Model/Backend/CodeGenBackend.cs`). The compiler references no back
 end and no Roslyn, Cecil or writer package. The host composes the one a compilation uses and passes it in:
 `CompilerDriver.Compile(Options, CodeGenBackend)`, with `WiseOwl.Cobol.Cli.Backends.Create(BackendId)` the host's one factory
-(a direct `switch`, no reflection). `BackendId` is `Auto`, `CSharp`, `CilSrm`, `CilCecil`, and the command line selects one with
-`--backend auto|csharp|srm|cecil`, else the variable `WISEOWL_COBOL_BACKEND`, else `auto` (`BackendSelection`; kb/Work PB6855). `auto`
-(`AutoBackend`, `WiseOwl.Cobol.Lowering`) is `csharp` and loads no CIL assembly; `srm` and `cecil` are supported choices that compile every
+(a direct `switch`, no reflection). `BackendId` is `CSharp`, `CilSrm`, `CilCecil`, and the command line selects one with
+`--backend auto|csharp|srm|cecil`, else the variable `WISEOWL_COBOL_BACKEND`, else the default (`BackendSelection`; kb/Work PB6855). The
+default is `csharp`, which `auto` also names, and loads no CIL assembly; `srm` and `cecil` are supported choices that compile every
 program (`DESIGN-backend-abstraction.md` §3.6). Each back end
 is a DLL of its own, separate from the compiler and from the others:
 - **RoslynBackend (built, primary; `WiseOwl.Cobol.Backend.CSharp`, over the emitters of `WiseOwl.Cobol.Lowering`, kb/Work PB6839):** lowers the bound tree once (`Lowerer.Lower`), prints the emit tree as idiomatic, readable **C# source** (`CSharpPrinter`), the bound tree's COBOL structure mapped ~1:1
@@ -1937,7 +1936,7 @@ follows §16.*
 | P1 | **`WiseOwl.Cobol.Frontend`** | library | `WiseOwl.Cobol.Frontend` | `WiseOwl.Cobol.Frontend` | Preprocessor + ANTLR lexer/parser + parse-tree + diagnostics. The single front-end. |
 | P2 | **`WiseOwl.Cobol.Compiler`** | library | `WiseOwl.Cobol.Compiler` | `WiseOwl.Cobol.Compiler` | Bind and validate, and the driver. The compiler proper, minus the model, the lowering, the CLI shell and every back end; it references no Roslyn, Cecil or writer package (kb/Work PB6832). |
 | P2m | **`WiseOwl.Cobol.Model`** | library | `WiseOwl.Cobol.Compiler` | `WiseOwl.Cobol.Model` | What the binder hands to a back end: the data and environment model (`Binding/Model/`), the bound tree (`Binding/Bound/`) and the back-end contract (`Backend/`: `CodeGenBackend`, `AssemblyPackager`). It keeps the compiler's root namespace. References Frontend, Editions and Runtime. |
-| P2a | **`WiseOwl.Cobol.Lowering`** | library | `WiseOwl.Cobol.Lowering` | `WiseOwl.Cobol.Lowering` | The emitters (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`, `Roslyn/`), the emit tree they return (`Tree/`, with `EmitFamilies` and `Admission`), `CSharpLiteral`, `Lowerer.Lower`, which answers the `EmitModule`, `TreePrinterBackend` and `AutoBackend`. References the Model and not the Compiler (no Microsoft.CodeAnalysis); reads the model's internals by `InternalsVisibleTo`. |
+| P2a | **`WiseOwl.Cobol.Lowering`** | library | `WiseOwl.Cobol.Lowering` | `WiseOwl.Cobol.Lowering` | The emitters (`ProgramEmitter`, `Emit/`, `Verbs/`, `DataDivision/`, `Roslyn/`), the emit tree they return (`Tree/`, with `EmitFamilies` and `Admission`), `CSharpLiteral`, `Lowerer.Lower`, which answers the `EmitModule`, and `TreePrinterBackend`. References the Model and not the Compiler (no Microsoft.CodeAnalysis); reads the model's internals by `InternalsVisibleTo`. |
 | P2b | **`WiseOwl.Cobol.Backend.CSharp`** | library | `WiseOwl.Cobol.Backend.CSharp` | `WiseOwl.Cobol.Backend.CSharp` | The C# back end: `CSharpPrinter` (replays an `EmitModule` into `CSharpDirectiveWriter`, the sequence-point directives), `RoslynBackend : CodeGenBackend` and the Roslyn compile. References Model, Lowering and Microsoft.CodeAnalysis. |
 | P2b | **`WiseOwl.Cobol.Backend.Cil`**, **`.Cil.Srm`**, **`.Cil.Cecil`** | libraries | same as the project name | same as the project name | The two CIL back ends: the shared IL emitter (`IlEmitter`, which prints the emit tree as the `IlModule` IL model), the IL model and its writer seam, then one writer each (System.Reflection.Metadata, Mono.Cecil), each a `CodeGenBackend`. `Backend.Cil` references Model and Lowering; each writer references `Backend.Cil` only. Design: `docs/rearchitecture/DESIGN-backend-abstraction.md` §3. |
 | P3 | **`WiseOwl.Cobol.Cli`** | exe | `WiseOwl.Cobol.Cli` | **`cobol`** | Thin command-line driver and the host that composes a back end (`Backends.Create(BackendId)`) (`Main`, arg parsing, file orchestration). Produces **`cobol.exe`**. |
@@ -2296,7 +2295,7 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
     `long`/`Int128`-unscaled in the same change set that lands this document (no second SSOT).
 23. **Three back ends, each its own assembly, over one emit tree (owner-confirmed; assemblies owner decision,
     kb/Work PB6832; the emit tree owner decision, kb/Work PB6838).** Codegen is behind a `CodeGenBackend` abstract class.
-    The compiler references no back end; the host composes one (`Backends.Create(BackendId)`, default `auto`) and passes it
+    The compiler references no back end; the host composes one (`Backends.Create(BackendId)`, default `CSharp`) and passes it
     to `CompilerDriver.Compile`. `WiseOwl.Cobol.Lowering` lowers the bound tree once into the back-end-neutral emit tree
     (`docs/rearchitecture/DESIGN-emit-tree.md`), where every code-generation decision is made. `WiseOwl.Cobol.Backend.CSharp`
     (the C# printer prints the tree as idiomatic C# source compiled by Roslyn, the v1 deliverable) is built;

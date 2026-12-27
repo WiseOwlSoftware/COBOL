@@ -48,7 +48,7 @@ internal static class CompiledProgramCache
     internal const string MaxMbVariable = "WISEOWL_COBOL_COMPILE_CACHE_MAX_MB";
 
     /// <summary>The back end a compile through the cache uses when the caller names none: the one the command line selects without <c>--backend</c> (kb/Work PB6855,
-    /// <c>BackendSelection</c>): <c>WISEOWL_COBOL_BACKEND</c> when it is set, else auto. A value that names no back end fails the host loudly, as it fails the command line, so
+    /// <c>BackendSelection</c>): <c>WISEOWL_COBOL_BACKEND</c> when it is set, else the default. A value that names no back end fails the host loudly, as it fails the command line, so
     /// the in-process compile and the command <c>run.py</c> builds (RunnerReplay) read the one variable the same way.</summary>
     internal static BackendId DefaultBackend { get; } =
         BackendSelection.Resolve(null, out string? problem) ?? throw new InvalidOperationException(problem);
@@ -75,7 +75,7 @@ internal static class CompiledProgramCache
 
     private static readonly AsyncLocal<bool> s_cold = new();
 
-    /// <summary>Whether a cold compile also asks the back end that prints C# (csharp, or auto, the default) for the emit tree file (<c>--emit-tree</c>, kb/Work PB6848), which the
+    /// <summary>Whether a cold compile also asks the C# back end for the emit tree file (<c>--emit-tree</c>, kb/Work PB6848), which the
     /// architecture oracle hashes as its TreeHash (kb/Work PB6856). Only a cold scope sets it, so nothing stored or replayed ever carries
     /// the file and the entry layout is unchanged.</summary>
     private static readonly AsyncLocal<bool> s_emitTree = new();
@@ -174,9 +174,8 @@ internal static class CompiledProgramCache
     private static CompilerDriver.Result CompileWith(CompilerDriver.Options options, BackendId? backend)
     {
         BackendId chosen = backend ?? DefaultBackend;
-        // The emit tree (Cold(emitTree: true), the architecture oracle's TreeHash, kb/Work PB6856) is written by the back ends that lower through it: csharp, and
-        // auto, which is the cache's default (kb/Work PB6855) and prints by C# from the same tree. An explicit IL back end has none to write.
-        return Stored(CompilerDriver.Compile(options, Backends.Create(chosen, emitTree: s_emitTree.Value && chosen is BackendId.CSharp or BackendId.Auto)), chosen);
+        // The emit tree (Cold(emitTree: true), the architecture oracle's TreeHash, kb/Work PB6856) is written by the C# back end only.
+        return Stored(CompilerDriver.Compile(options, Backends.Create(chosen, emitTree: s_emitTree.Value && chosen is BackendId.CSharp)), chosen);
     }
 
     /// <summary><paramref name="result"/>, when the image an IL back end wrote for it reads no local it never stores (<see cref="IlUnstoredLocals"/>). A program that does computes with a
@@ -194,7 +193,7 @@ internal static class CompiledProgramCache
     /// would leave the back end unkeyed, and a back-end change would replay programs it does not emit. Only the SELECTED back
     /// end is walked: a change to another back end does not reach this one's output, so it does not miss here.</summary>
     private static Assembly[] ClosureRoots(BackendId backend) =>
-        [typeof(CompilerDriver).Assembly, .. Backends.Create(backend).ClosureAssemblies];
+        [typeof(CompilerDriver).Assembly, Backends.Create(backend).GetType().Assembly];
 
     /// <summary>Place an in-memory program at a path that is STABLE across runs, so its compilation can hit. A
     /// harness that writes its source into a fresh random directory gets a different <c>SourcePath</c> — a

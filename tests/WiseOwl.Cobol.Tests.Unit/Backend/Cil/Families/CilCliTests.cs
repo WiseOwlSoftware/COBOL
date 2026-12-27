@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 /// <c>RuntimeCompatibility</c>, <c>Debuggable</c> and the repository's; it is asserted present in the C# back
 /// end's image, so its absence from srm's and cecil's is evidence and not an accident of the probe.</item>
 /// </list>
-/// No source program is refused by an explicit CIL back end: every family is Converted and every frontier witness compiles (<c>CilRefusalWitnesses</c>), so the refusal
+/// No source program is refused by an explicit CIL back end: every construct witness compiles (<c>CilRefusalWitnesses</c>), so the refusal
 /// (CIL0001, exit status 69) is reached only by a node of no family, a defect of the lowering that <c>AdmissionTests.ANodeOfNoFamily_Declines</c> holds, and the status
 /// it maps to is <c>CliParserTests</c>'.
 /// </summary>

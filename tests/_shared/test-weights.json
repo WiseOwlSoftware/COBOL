@@ -457,7 +457,7 @@
       "WiseOwl.Cobol.Tests.Unit.ArithmeticOneInitialEvaluationDriftTests": 0.5,
       "WiseOwl.Cobol.Tests.Unit.ArithmeticOperandRoleDriftTests": 0.1,
       "WiseOwl.Cobol.Tests.Unit.AssignNameWrittenTextTests": 0.2,
-      "WiseOwl.Cobol.Tests.Unit.Backend.AutoBackendTests": 0.6,
+      "WiseOwl.Cobol.Tests.Unit.Backend.BackendSelectionTests": 0.6,
       "WiseOwl.Cobol.Tests.Unit.Backend.BackendLoadingDriftTests": 22.7,
       "WiseOwl.Cobol.Tests.Unit.Backend.CSharpExprPrinterTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.Backend.Cil.CilDifferentialPlantTests": 0.2,

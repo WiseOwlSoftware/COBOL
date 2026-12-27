@@ -65,7 +65,7 @@ The compiler writes five files: `hello.dll`, its debugging symbols `hello.pdb`, 
 `WiseOwl.Cobol.Runtime.dll`, and `hello.g.cs`, the C# it generated. Read the `.g.cs` file to see how your program maps
 to .NET.
 
-The default back end, `--backend auto`, writes that C# and compiles it with Roslyn; `--backend srm` and `--backend cecil` write the
+The default back end, `--backend csharp`, writes that C# and compiles it with Roslyn; `--backend srm` and `--backend cecil` write the
 assembly's IL directly (`WISEOWL_COBOL_BACKEND` sets the default; see the command-line page of the manual).
 
 The options you will use most:

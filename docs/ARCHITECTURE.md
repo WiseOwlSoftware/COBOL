@@ -54,7 +54,7 @@ source.cob
   → Validate     the edition gate: VersionConformancePass (WiseOwl.Cobol.Compiler.Validation)
   → Lower        WiseOwl.Cobol.Lowering.Lowerer → EmitModule, the one back-end-neutral emit tree
                  (run once per compile by TreePrinterBackend; docs/rearchitecture/DESIGN-emit-tree.md)
-  → one back end, chosen by --backend, else WISEOWL_COBOL_BACKEND, else auto (csharp | cecil | srm | auto):
+  → one back end, chosen by --backend, else WISEOWL_COBOL_BACKEND, else the default, csharp (which auto also names):
       csharp   PrintCSharp    CSharpPrinter → C# text (WiseOwl.Cobol.Backend.CSharp)
                RoslynCompile  RoslynBackend → Roslyn CSharpCompilation
                RoslynEmit     → assembly + PDB
@@ -63,7 +63,6 @@ source.cob
                               is private to it (IlBodyEmitter and IlExprEmitter, finished by IlBodyBuilder)
                WriteIl        the Mono.Cecil writer (Backend.Cil.Cecil) or the System.Reflection.Metadata
                               writer (Backend.Cil.Srm) → PE + portable PDB
-      auto     AutoBackend: csharp
   → Write        the .g.cs (csharp) and the runtime packaged beside the assembly (AssemblyPackager)
   → Listing      the source listing, when asked for (WiseOwl.Cobol.Compiler.Listing, WiseOwl.Cobol.Listing)
 Runtime: WiseOwl.Cobol.Runtime — CobolNum (numeric), CobolString (character), ManagedPointer, format/file helpers
@@ -128,7 +127,7 @@ subsets. (Task G4.)
 - `src/WiseOwl.Cobol.Compiler/` — the driver (`CompilerDriver`), binding (`Binding/`), validation and the edition gate
   (`Validation/`) and the listing's builder (`Listing/`); it references no back end.
 - `src/WiseOwl.Cobol.Lowering/` — `Lowerer`, the emitters, the emit tree (`Tree/`: the node kinds, `EmitBuilder`,
-  `EmitTreeChecker`, `EmitFamilies`, `Admission`), `TreePrinterBackend` and `AutoBackend`.
+  `EmitTreeChecker`, `EmitFamilies`, `Admission`) and `TreePrinterBackend`.
 - `src/WiseOwl.Cobol.Backend.CSharp/` — `CSharpPrinter`, `CSharpDirectiveWriter`, `RoslynBackend`.
 - `src/WiseOwl.Cobol.Backend.Cil/` — `IlEmitter` (`Emission/`), the IL model and the writer seam (`Model/`), the runtime
   member catalogue (`Catalog/`), `CilBackend`; `src/WiseOwl.Cobol.Backend.Cil.Cecil/` and `src/WiseOwl.Cobol.Backend.Cil.Srm/`

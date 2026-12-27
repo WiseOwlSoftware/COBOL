@@ -69,16 +69,16 @@ source                  specified  prog.cob
 ...
 --listing-sections      default    standard
 ...
---backend               default    csharp (auto: no construct family is lowered to IL yet)
+--backend               default    csharp
 compiler                host       30.0.0
 .NET                    host       .NET 11.0.0
 ```
 
 `default` means the option has the compiler's own default value (`--std` is `2023` by default, so `--std 85` is
 `specified`), `specified` that it was given another value, and `host` a fact of the compiler or the machine it ran on.
-The `--backend` row names the back end that made the assembly. Under `auto` it says so and gives the reason when that is not the IL
-writer; when the compilation stopped before a back end ran, the row holds the option's value. The JSON and HTML listings have the same
-row, and their header names the back end (`backend` and `backendReason` in the JSON) whichever sections you ask for.
+The `--backend` row names the back end of the compilation; `auto` is a name for the default, so the row then says `csharp`. The JSON and
+HTML listings have the same row, and their header names the back end that made the assembly (`backend` in the JSON) whichever sections
+you ask for.
 
 The program map lists each program in source order, a nested program indented under the program that contains it:
 

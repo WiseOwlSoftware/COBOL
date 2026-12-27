@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
 /// THE WITNESSES OF THE CIL BACK ENDS : the lead's probes, and one program per shape of the Converted families the
-/// IL emitter emits (<see cref="Admitted"/>). Each expected output is COMPUTED FROM THE RULE ITS
+/// IL emitter emits (<see cref="All"/>). Each expected output is COMPUTED FROM THE RULE ITS
 /// <see cref="CilWitnessProgram.Rule"/> cites, worked in the comment above it, never copied from a run; every citation
 /// was checked with <c>scripts/spec/cite.py --check</c>.
 /// <para>The decimal device form of a numeric item is the implementor-defined conversion of §2023:14.9.11.4 GR1, as
@@ -3014,10 +3014,6 @@ internal static class CilWitnesses
         P3.
             EXIT.
         """), "CONTINUE is a no-operation statement (§2023:14.9.9.1)", "A\nB\nC\n");
-
-    /// <summary>The accepted witnesses the IL emitter takes today: every family each one's tree holds is Converted.</summary>
-    public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
-
 
     /// <summary>Every accepted witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =

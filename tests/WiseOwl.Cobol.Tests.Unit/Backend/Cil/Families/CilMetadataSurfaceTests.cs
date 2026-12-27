@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 public sealed class CilMetadataSurfaceTests
 {
     /// <summary>The accepted witnesses, by name.</summary>
-    public static TheoryData<string> Witnesses => [.. CilWitnesses.Admitted.Select(w => w.Name)];
+    public static TheoryData<string> Witnesses => [.. CilWitnesses.All.Select(w => w.Name)];
 
     [Theory]
     [MemberData(nameof(Witnesses))]

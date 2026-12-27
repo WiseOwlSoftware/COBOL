@@ -16,7 +16,7 @@ values it takes. An external switch is the exception: any other value turns it o
 
 | Variable | What it sets | Values |
 |---|---|---|
-| `WISEOWL_COBOL_BACKEND` | the back end when the command line has no `--backend`; see [Choosing a back end](../command-line/#choosing-a-back-end) | `auto` (default), `csharp`, `srm`, `cecil`; any other value is a usage error |
+| `WISEOWL_COBOL_BACKEND` | the back end when the command line has no `--backend`; see [Choosing a back end](../command-line/#choosing-a-back-end) | `auto`, `csharp` (default), `srm`, `cecil`; any other value is a usage error |
 
 A `>>DEFINE name AS PARAMETER` directive also reads the compiler's environment: the variable has the compilation
 variable's name in uppercase letters (Annex A.1 item 49).

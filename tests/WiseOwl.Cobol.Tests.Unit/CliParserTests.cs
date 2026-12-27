@@ -296,15 +296,15 @@ public sealed class CliParserTests
         Assert.NotEmpty(Errors("a.cob", "--source-format", "--run"));
     }
 
-    /// <summary>kb/Work PB6834 — <c>--backend</c>: absent is auto (kb/Work PB6855; the variable <c>WISEOWL_COBOL_BACKEND</c> is read only when it is set); each name <see cref="BackendNames"/> spells selects
+    /// <summary>kb/Work PB6834 — <c>--backend</c>: absent is the default, which <c>auto</c> also selects (the variable <c>WISEOWL_COBOL_BACKEND</c> is read only when it is set); each name <see cref="BackendNames"/> spells selects
     /// its back end, and <see cref="Backends.Create"/> constructs that one and no other; any other spelling (a wrong case, an
     /// enum member's name, an option token) is a CLI argument error naming every shipped back end. The help names the option
     /// and every back end.</summary>
     [Fact]
-    public void Backend_DefaultsToAuto_SelectsEachNamedBackEnd_AndRejectsAnythingElse()
+    public void Backend_HasOneDefaultThatAutoSelects_SelectsEachNamedBackEnd_AndRejectsAnythingElse()
     {
-        Assert.Equal(BackendId.Auto, Resolve("a.cob").Backend);
-        Assert.Equal(BackendId.Auto, Backends.Default);
+        Assert.Equal(BackendId.CSharp, Resolve("a.cob").Backend);
+        Assert.Equal(BackendId.CSharp, Resolve("a.cob", "--backend", "auto").Backend);
         Assert.Equal(["auto", "csharp", "srm", "cecil"], BackendNames.All);
         foreach (BackendId id in Enum.GetValues<BackendId>())
         {
@@ -328,14 +328,15 @@ public sealed class CliParserTests
     }
 
     /// <summary>kb/Work PB6855 — the variable <c>WISEOWL_COBOL_BACKEND</c>: without <c>--backend</c> it selects each back end <see cref="BackendNames"/> spells; a value that is no
-    /// back end is a CLI argument error naming the VARIABLE (never a silent auto), with or without another option that reads the selection; <c>--backend</c> wins over it, a valid
+    /// back end is a CLI argument error naming the VARIABLE (never a silent default), with or without another option that reads the selection; <c>--backend</c> wins over it, a valid
     /// option over an invalid variable too, and an empty variable is unset.</summary>
     [Fact]
     public void BackendVariable_SelectsWithoutTheOption_FailsLoudlyWhenInvalid_AndTheOptionWins()
     {
         foreach (BackendId id in Enum.GetValues<BackendId>())
             Assert.Equal(id, ResolveUnder(Under(BackendNames.Of(id)), "a.cob").Backend);
-        Assert.Equal(BackendId.Auto, ResolveUnder(Under(""), "a.cob").Backend);
+        Assert.Equal(BackendId.CSharp, ResolveUnder(Under(""), "a.cob").Backend);
+        Assert.Equal(BackendId.CSharp, ResolveUnder(Under("auto"), "a.cob").Backend);
 
         foreach (string[] args in new[] { new[] { "a.cob" }, ["a.cob", "--emit-csharp"], ["a.cob", "--run"] })
         {

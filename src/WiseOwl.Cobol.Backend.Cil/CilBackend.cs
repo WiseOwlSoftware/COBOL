@@ -17,14 +17,14 @@ namespace WiseOwl.Cobol.Backend.Cil;
 /// module to the writer its derived class supplies, and deploys the program exactly as every back end does (<see cref="AssemblyPackager"/>, <see cref="OutputFileProtocol"/>).
 /// A CIL back end is this class plus an <see cref="IIlWriter"/>: <c>WiseOwl.Cobol.Backend.Cil.Srm.SrmBackend</c> and <c>WiseOwl.Cobol.Backend.Cil.Cecil.CecilBackend</c>, each
 /// in an assembly of its own that references this one and not the other.
-/// <para>A program whose tree <see cref="Admission.Decide"/> declines under <see cref="AdmissionPolicy.Explicit"/> (a node of no family, a defect of the lowering) is
+/// <para>A program whose tree <see cref="Admission.Decide"/> declines (a node of no family, a defect of the lowering) is
 /// refused: the artifact fails with one <see cref="RefusalCode"/> diagnostic per reason, no file is written, and nothing is compiled another
 /// way (<see cref="BackendArtifact.Refused"/>). An admitted tree the printer cannot print is the compiler's defect, never the program's: an ill-typed instruction is
 /// <see cref="IlStackTypeException.Code"/>, any other a <see cref="DefectCode"/>.</para>
 /// </summary>
 public abstract class CilBackend : TreePrinterBackend
 {
-    /// <summary>The CIL back ends' diagnostic for a program the IL emitter does not take yet. It is a back end's identifier, as Roslyn's <c>CS</c> codes are the C# back end's
+    /// <summary>The CIL back ends' diagnostic for a program the IL emitter does not take. It is a back end's identifier, as Roslyn's <c>CS</c> codes are the C# back end's
     /// (<see cref="Diagnostic.Code"/>): the catalog's <c>COBOL</c> codes are about the source under an edition, and a refusal says nothing against the source.</summary>
     public const string RefusalCode = "CIL0001";
 
@@ -47,7 +47,7 @@ public abstract class CilBackend : TreePrinterBackend
         IlFinishedModule finished;
         using (PhaseTimings.Begin(CompilePhase.PrintIl))
         {
-            AdmissionResult admission = Admission.Decide(tree, AdmissionPolicy.Explicit);
+            AdmissionResult admission = Admission.Decide(tree);
             if (!admission.Admitted)
                 return Failed([.. admission.Reasons.Select(Refusal)], library) with { Refused = true };
             try
@@ -102,10 +102,10 @@ public abstract class CilBackend : TreePrinterBackend
 
     private static BackendArtifact Failed(Diagnostic[] diagnostics, bool library) => new(false, diagnostics, null, null, null, [], library);
 
-    /// <summary>One reason the IL emitter does not take the program, as the seam's error: what the back end does not compile yet, where, and the back end that does.</summary>
+    /// <summary>One reason the IL emitter does not take the program, as the seam's error: what the back end does not compile, where, and the back end that does.</summary>
     private Diagnostic Refusal(AdmissionReason reason) =>
         new(RefusalCode, DiagnosticSeverity.Error,
-            $"the {BackendNames.Of(Id)} back end does not compile this program yet: {reason.Text}; compile it with --backend csharp",
+            $"the {BackendNames.Of(Id)} back end does not compile this program: {reason.Text}; compile it with --backend csharp",
             reason.Span is { } at ? new SourceLocation(at.File, 0, at.Line - 1, at.Column - 1) : null, default);
 
     /// <summary>An admitted tree the printer could not print: the compiler's defect, reported so, never as the program's.</summary>

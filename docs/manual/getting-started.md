@@ -49,7 +49,7 @@ The compile wrote five files:
 | `hello.pdb` | the debugging symbols: a .NET debugger uses them to step through the COBOL source |
 | `hello.runtimeconfig.json` | the file `dotnet` reads to find the .NET 11 runtime |
 | `WiseOwl.Cobol.Runtime.dll` | the COBOL runtime library the program calls |
-| `hello.g.cs` | the C# the compiler generated, which Roslyn built into `hello.dll` (the default `--backend auto` and `--backend csharp` always write it; `srm` and `cecil` write IL directly and no `.g.cs`) |
+| `hello.g.cs` | the C# the compiler generated, which Roslyn built into `hello.dll` (the default back end, `--backend csharp`, always writes it; `srm` and `cecil` write IL directly and no `.g.cs`) |
 
 Open `hello.g.cs` to see how your program maps to .NET: a COBOL record becomes a `record struct` and an elementary
 item becomes a native field. To run the program on another machine, copy `hello.dll`, `hello.runtimeconfig.json` and

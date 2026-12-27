@@ -7,9 +7,9 @@ the same backend-neutral input; the type every back end derives from; how every 
 **Status:** the seam and all three back ends are BUILT, each in an assembly of its own (kb/Work PB6832). The
 lowering (`WiseOwl.Cobol.Lowering`) turns the bound tree into the one emit tree (DESIGN-emit-tree.md, kb/Work PB6838);
 the C# printer prints the tree as source; the IL emitter translates it to an IL module, which the Cecil or SRM writer
-writes as an assembly. Every construct family is `Converted`, so an explicit `--backend srm|cecil` compiles every
-program the C# back end compiles, a class another assembly declares included (§3.6). `auto`, the default, compiles every
-program as C#: no family is `Lowered`. IL as the default is a new decision that needs a measured benefit for users.
+writes as an assembly. `--backend srm|cecil` compiles every program the C# back end compiles, a class another assembly
+declares included (§3.6). The C# back end is the default, and `auto` is a name for the default. IL as the default is a new
+decision that needs a measured benefit for users.
 
 **Related designs.**
 - `DESIGN-emit-tree.md`: the tree every back end prints or emits, the families and their admission.
@@ -148,11 +148,10 @@ public abstract class CodeGenBackend
 {
     public abstract BackendId Id { get; }
     public virtual string Composition => BackendNames.Of(Id);          // the compiled-program cache key's part (§3.6)
-    public virtual IReadOnlyList<System.Reflection.Assembly> ClosureAssemblies => [GetType().Assembly];
     internal abstract BackendArtifact Emit(BoundCompilation program, BackendOptions options);
 }
 
-public enum BackendId { Auto, CSharp, CilSrm, CilCecil }
+public enum BackendId { CSharp, CilSrm, CilCecil }
 
 public sealed record BackendOptions(           // what EVERY backend reads; nothing one target's
     string OutputPath, string AssemblyName, EditionInfo Edition,
@@ -176,8 +175,6 @@ public sealed record BackendArtifact(
     string? AssemblyPath, string? PdbPath, IReadOnlyList<string> OutputFiles, bool Library)
 {
     public bool Refused { get; init; }                // a CIL back end refused the program (§3.6); nothing was written
-    public BackendId? Chosen { get; init; }           // the back end auto chose, and why
-    public string? ChosenReason { get; init; }
 }
 ```
 
@@ -189,8 +186,7 @@ public sealed record BackendArtifact(
 - **Composition: the back end is an argument, never looked up.** `CompilerDriver.Compile(Options, CodeGenBackend)`
   takes it. The host holds the one factory, `WiseOwl.Cobol.Cli.Backends.Create(BackendId)`
   (`src/WiseOwl.Cobol.Cli/Backends.cs`): a `switch` over `BackendId` that constructs the back end directly
-  (`BackendId.Auto` gives an `AutoBackend` over a `RoslynBackend` and the Cecil back end, `BackendId.CSharp` a
-  `RoslynBackend`, `CilSrm` an `SrmBackend`, `CilCecil` a `CecilBackend`; an id the host does not ship throws naming the
+  (`BackendId.CSharp` gives a `RoslynBackend`, `CilSrm` an `SrmBackend`, `CilCecil` a `CecilBackend`; an id the host does not ship throws naming the
   ones it does). There is no reflection and no assembly scan, so trimming, ahead-of-time compilation and the
   ReadyToRun closure of the compiler process see every back end the host can run. Tests compose the
   same way. The command line selects with `--backend` (§3.6).
@@ -324,7 +320,7 @@ backend's `LocalNames.Of` spells each `MethodLocal`) and the access text a rende
 
 The owner's decision: three back ends, each in a DLL of its own, separate from each other
 and from the compiler. All three are built and each compiles every program; CI runs the whole Conformance population under
-each. `auto`, the default, is the C# back end.
+each. The C# back end is the default, which `auto` also selects.
 
 ### 3.1 The assemblies
 
@@ -385,10 +381,10 @@ branch-level IR" holds: the C# printer preserves structure and has no lowered fo
   §3.9, §6.2): it yields each attribute as values (type, constructor arguments, named arguments). The lowering builds
   those values as emit-tree attribute nodes (`RepositoryAttributeNodes`), which the C# printer spells as attribute text; `Backend.Cil` encodes the same values as
   custom-attribute blobs. A rule of DESIGN-external-repository §6.2 therefore lives once for every back end.
-- **Selection:** `--backend auto|csharp|srm|cecil` (default `auto`) through the host's `Backends.Create(BackendId)`, one
+- **Selection:** `--backend auto|csharp|srm|cecil` through the host's `Backends.Create(BackendId)`, one
   direct construction per back end, no reflection. The names are `BackendNames`, the one set the option, the refusal
-  diagnostic and the manual use.
-- An explicit CIL back end never falls back to C#: it refuses (§3.6). Only `auto` chooses, per program.
+  diagnostic and the manual use; `auto` names `BackendNames.Default`, the C# back end, and no back end of its own.
+- A CIL back end never falls back to C#: it refuses (§3.6).
 
 Design sources (coordinator scratch, not part of the repository): `D1-cecil-vs-srm-rerun.md` §3a "Two writers under one
 lowering" and `D1-compiler-backend.md`, whose measurements are §4.
@@ -489,27 +485,19 @@ a writer's doing; only heap order and identifiers may differ, and one module giv
 ### 3.6 Construct families, coverage as data, and refusal
 
 `EmitFamilies.All` (`WiseOwl.Cobol.Lowering/Tree/EmitFamilies.cs`) is the coverage of the lowering as data: one row per
-`EmitFamily`, with its `Title` (how a diagnostic names it), its `EmitFamilyStatus` (`Converted`, which an explicit
-`--backend srm|cecil` emits as IL, or `Lowered`, which `auto` emits as IL too; every family is `Converted` and none is
-`Lowered`) and the bound-statement types whose lowering opens its
-scope. Which code builds a family's nodes is the scope it opens, which stamps each node's `Origin`. A family is a set of bound-statement kinds (DISPLAY, MOVE, the arithmetic statements, STOP and GOBACK, the
+`EmitFamily`, with the bound-statement types whose lowering opens its
+scope. Every back end prints every family. Which code builds a family's nodes is the scope it opens, which stamps each node's `Origin`. A family is a set of bound-statement kinds (DISPLAY, MOVE, the arithmetic statements, STOP and GOBACK, the
 control-flow statements, SET, the file statements, and so on) or a property of the program that no statement states
 (the program shell, zoned integer data, other data, conditions, intrinsic functions, place access, numeric
-expressions). The table is the one place that says what is lowered; the refusal a user reads, the
-admission of the tree and the cache key's fingerprint (`EmitFamilyStatuses.Fingerprint`) all come from it. The CIL back
-ends read it and keep no table of their own (kb/Work PB6855).
+expressions). The CIL back ends keep no table of their own (kb/Work PB6855).
 
-**`auto`, the default back end (kb/Work PB6838, kb/Work PB6855).** `AutoBackend` (`WiseOwl.Cobol.Lowering`) is the C# back
-end: a user reads and debugs the C#, and a measured benefit of IL for users is what a change of the default needs. It can
-compose the C# printer and the IL emitter over the one emit tree:
+**The default back end (kb/Work PB6838).** The C# back end is the default: a user reads and debugs the C#, and a measured
+benefit of IL for users is what a change of the default needs. `BackendNames.Default` is the one place that names it. A
+default compile loads no `Backend.Cil*` assembly and no Mono.Cecil, for the runtime loads an assembly when the method that
+constructs its back end runs (`Backends.Create`).
 
-- With no family `Lowered`, the state of the table, it is the C# back end exactly: no tree is walked for admission and no IL emitter is
-  constructed, so a default compile loads no `Backend.Cil*` assembly and no Mono.Cecil. `BackendArtifact.Chosen` names `csharp` and `ChosenReason` says no family is lowered yet.
-- With a family `Lowered` it lowers once, asks `Admission.Decide` of the tree (a walk of the emit tree by the generated shape sink: every
-  node is judged by its `Origin`, and a node of a family that is not `Lowered` or a node of no origin each declines with a
-  reason), and translates that SAME module with the one IL emitter. A decline is
-  a reason, not a diagnostic: the program compiles by C#. An explicit `--backend srm|cecil` takes every family, and its own
-  refusal (`CIL0001`) names only a node of no origin.
+**What the CIL back ends do with a tree.**
+
 - A class or interface another assembly declares (the external repository's, `EmitModule.OoTypes`, each with its home:
   assembly, namespace and name) is a TypeRef in that assembly's scope. The IL emitter reads the assemblies of
   `CodeGenOptions.RepositoryReferences` once (`ReferencedAssemblyCatalog`, the compiler's metadata reader, which writes each
@@ -520,14 +508,12 @@ compose the C# printer and the IL emitter over the one emit tree:
   the loader finds the inherited override (`IlReferences.BaseMethod`, ECMA-334 12.8.15). A class's base type is set in a
   pass after every type is defined, and a MethodImpl row (an explicit implementation, a covariant override) after every
   member is, so a class may derive from, and override, a class or copy declared after it.
-- The host names Cecil as the IL writer `auto` would use (`Backends.Create(BackendId.Auto)`).
-- `CodeGenBackend.Composition` and `.ClosureAssemblies` feed the compiled-program cache key (`CompiledProgramCache`
-  format 8): auto's composition names its writer, the status it admits (`lowered`) and the fingerprint of the family statuses, so
-  promoting or demoting one family is a different key; its closure is the C# part's, plus the IL part's once a family
-  is `Lowered`.
-- The selection is `--backend`, else the variable `WISEOWL_COBOL_BACKEND`, else `auto` (`BackendSelection`); a name that
-  is no back end is an error naming its source, never a default. `--emit-csharp` is accepted under `auto` and `csharp`,
-  where the `.g.cs` is always printed, and refused under `srm` and `cecil`.
+- `CodeGenBackend.Composition` is the back end's part of the compiled-program cache key (`CompiledProgramCache`), beside
+  the hash of its assembly and of all that assembly references. Each back end has a composition of its own, so an image of
+  one never answers for another's.
+- The selection is `--backend`, else the variable `WISEOWL_COBOL_BACKEND`, else the default (`BackendSelection`); a name
+  that is no back end is an error naming its source, never a default. `--emit-csharp` is accepted under the C# back end,
+  which always writes the `.g.cs`, and refused under `srm` and `cecil`.
 - The phases are `Lower` (the one lowering), then `PrintCSharp` (the C# printer) or, under a CIL back end, `PrintIl`
   (admission and the IL emitter) and `WriteIl` (the writer). The IL emitter's internal failure on a tree it admitted is
   `CIL0003` (`IlModelException`), a defect of the compiler, never a refusal.
@@ -535,20 +521,19 @@ compose the C# printer and the IL emitter over the one emit tree:
   operand, store, argument, return or join of a verification type its rule does not accept (ECMA-335 III.1.5,
   III.1.8.1.2.3, III.1.7.5) is an `IlStackTypeException`, the back end's `CIL0002`, raised when the body is built
   instead of when the runtime JIT-compiles it. It is a model of the verifier's type rules; ILVerify still verifies
-  every image the tests write. `CompilerDriver.Result.Backend` and
-  `.BackendReason` carry the choice to `--timings` and to `ListingHeader.Backend` / `.BackendReason` (JSON and HTML).
+  every image the tests write. `CompilerDriver.Result.Backend` names the back end to `--timings` and to
+  `ListingHeader.Backend` (JSON and HTML).
 
 **Refusal.** A program that uses what the lowering does not compile is refused, never compiled another way:
 
-- Admission is the tree's (`Admission.Decide`, §3.6): every node is judged by the family that stamped it. Under an explicit
-  back end a node of no family declines. There is no separate predicate that could drift from the IL emitter:
+- Admission is the tree's (`Admission.Decide`, §3.6): a node that no family stamped declines. There is no separate predicate that could drift from the IL emitter:
   what the lowering built is what the IL emitter emits.
-- Every decline is reported, once per family and site, with the source position of the statement that holds it.
+- Every distinct decline is reported once, with the source position of the statement that holds it.
   `CilBackend` then writes no file and returns a `BackendArtifact` with `Refused = true` and one error diagnostic per
   decline.
 - The diagnostic code is `CIL0001` (`CilBackend.RefusalCode`), the CIL back ends' own identifier as Roslyn's `CS` codes are
   the C# back end's: it says nothing against the source. The message names the back end, the reason and the back end
-  that compiles the program: "the srm back end does not compile this program yet: *a Call was built outside every family
+  that compiles the program: "the srm back end does not compile this program: *a Call was built outside every family
   scope*; compile it with --backend csharp".
 - `CompilerDriver` maps a refused artifact to `Outcome.BackendRefused`, distinct from `Outcome.BackendError` (a back end
   failed on a program it should compile: the compiler is wrong, exit 70). The command line returns exit status **69**
@@ -559,8 +544,7 @@ Every concrete bound statement type belongs to exactly one family (`EmitFamilies
 that compiles under both writers, runs, and gives the C# back end's output (`CilWitnesses`); the frontier witnesses
 (`CilRefusalWitnesses`) each name the families a program waits on, and the test holds the refusal to exactly that set;
 none waits on one today, so each compiles under both writers and runs as its C# image runs.
-The node set has no text node, so no family can write C# text (DESIGN-emit-tree.md section 9). A family
-`auto` would print as IL is one whose status is `Lowered` in `EmitFamilies.All`.
+The node set has no text node, so no family can write C# text (DESIGN-emit-tree.md section 9).
 
 ---
 

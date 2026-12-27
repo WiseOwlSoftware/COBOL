@@ -5,20 +5,10 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 namespace WiseOwl.Cobol.Lowering.Tree;
 
-/// <summary>Which printer the decision is for.</summary>
-public enum AdmissionPolicy
-{
-    /// <summary><c>auto</c>: the IL emitter takes a module whose every node is of a <see cref="EmitFamilyStatus.Lowered"/> family. The walk stops at the first decline.</summary>
-    Auto,
-    /// <summary>An explicit <c>--backend cecil</c> or <c>srm</c>: the IL emitter takes a node of every family, and every decline is reported.</summary>
-    Explicit,
-}
-
 /// <summary>One reason the IL emitter does not take a module.</summary>
-/// <param name="Family">The family that built the node (<see cref="EmitNode.Origin"/>).</param>
 /// <param name="Span">The COBOL statement the node lies in, or null outside every <see cref="StatementScope"/>.</param>
-/// <param name="Text">The reason, in a few words naming the family.</param>
-public sealed record AdmissionReason(EmitFamily Family, StatementSpan? Span, string Text)
+/// <param name="Text">The reason, in a few words.</param>
+public sealed record AdmissionReason(StatementSpan? Span, string Text)
 {
     /// <inheritdoc/>
     public override string ToString() => Span is null ? Text : $"{Text} ({Span.File}:{Span.Line})";
@@ -26,52 +16,30 @@ public sealed record AdmissionReason(EmitFamily Family, StatementSpan? Span, str
 
 /// <summary>The verdict of <see cref="Admission.Decide"/>.</summary>
 /// <param name="Admitted">True when the IL emitter takes the module.</param>
-/// <param name="Reasons">Why not: empty when admitted; one reason under <see cref="AdmissionPolicy.Auto"/>, every distinct one under <see cref="AdmissionPolicy.Explicit"/>.</param>
+/// <param name="Reasons">Why not: every distinct reason; empty when admitted.</param>
 public sealed record AdmissionResult(bool Admitted, ImmutableArray<AdmissionReason> Reasons);
 
 /// <summary>
 /// The one admission predicate: whether the IL emitter takes an <see cref="EmitModule"/>. It walks the tree that would be
 /// printed, so the decision cannot disagree with the program: there is no pre-scan of the bound tree and the IL emitter has no refusal logic of its own.
-/// <list type="number">
-/// <item>Under <see cref="AdmissionPolicy.Auto"/>, a node whose <see cref="EmitNode.Origin"/> family is not <see cref="EmitFamilyStatus.Lowered"/> declines it. A shape lowered by
-/// another family's code carries that family's origin, so the cross-family decision is recorded by the code that made it.</item>
-/// <item>Under both, a node of no family (<see cref="EmitFamily.None"/>) declines it: a defect the checker reports too, so a module never reaches IL with an unattributed node.</item>
-/// </list>
+/// The IL emitter prints every construct family (<see cref="EmitFamilies"/>); a node of none (<see cref="EmitFamily.None"/>) declines the module: a defect the checker reports too,
+/// so a module never reaches IL with an unattributed node.
 /// </summary>
 public static class Admission
 {
-    /// <summary>Decide whether the IL emitter takes <paramref name="module"/>, reading family statuses from <paramref name="statuses"/> (<see cref="EmitFamilyStatuses.Current"/> when null).
+    /// <summary>Decide whether the IL emitter takes <paramref name="module"/>.
     /// Every node of the tree is judged where <see cref="EmitAttribution.Walk"/> attributes it: the units first, then the module's own declaration.</summary>
-    public static AdmissionResult Decide(EmitModule module, AdmissionPolicy policy, EmitFamilyStatuses? statuses = null)
+    public static AdmissionResult Decide(EmitModule module)
     {
         ArgumentNullException.ThrowIfNull(module);
-        var current = statuses ?? EmitFamilyStatuses.Current;
-        var seen = new HashSet<(EmitFamily, string)>();
+        var seen = new HashSet<string>();
         var reasons = new List<AdmissionReason>();
-        // under auto the first decline is the answer; an explicit back end reports every distinct one
-        bool Done() => policy == AdmissionPolicy.Auto && reasons.Count > 0;
-        void Decline(EmitFamily family, StatementSpan? span, string text)
-        {
-            if (seen.Add((family, text))) reasons.Add(new AdmissionReason(family, span, text));
-        }
         EmitAttribution.Walk(module, node =>
         {
-            Judge(node);
-            return !Done();
+            if (node.Family == EmitFamily.None && $"a {node.Kind} was built outside every family scope" is var text && seen.Add(text))
+                reasons.Add(new AdmissionReason(node.Span, text));
+            return true;
         });
         return new AdmissionResult(reasons.Count == 0, [.. reasons]);
-
-        void Judge(AttributedNode node)
-        {
-            var family = node.Family;
-            string? text = family == EmitFamily.None ? $"a {node.Kind} was built outside every family scope"
-                : policy == AdmissionPolicy.Auto && current.Of(family) != EmitFamilyStatus.Lowered ? $"{TitleOf(family)} is not lowered, so the auto back end prints the program as C#"
-                : null;
-            if (text is not null) Decline(family, node.Span, text);
-        }
     }
-
-    private static bool IsConstruct(EmitFamily family) => family is >= EmitFamily.ProgramShell and <= EmitFamily.NumericExpressions;
-
-    private static string TitleOf(EmitFamily family) => IsConstruct(family) ? EmitFamilies.Of(family).Title : family.ToString();
 }

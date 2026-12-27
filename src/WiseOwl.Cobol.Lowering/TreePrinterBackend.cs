@@ -10,8 +10,7 @@ namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
 /// A back end that prints the emit tree: <see cref="Emit"/> lowers the bound compilation once (<see cref="Lowerer.Lower"/>, the
-/// <see cref="CompilePhase.Lower"/> phase) and hands the module to <see cref="Print"/>, the one entry a composite (<see cref="AutoBackend"/>) also uses, so the tree is built once per
-/// compile on every route and nothing is lowered twice.
+/// <see cref="CompilePhase.Lower"/> phase) and prints the module (<see cref="PrintModule"/>), so the tree is built once per compile, whichever back end prints it.
 /// </summary>
 public abstract class TreePrinterBackend : CodeGenBackend
 {
@@ -40,7 +39,7 @@ public abstract class TreePrinterBackend : CodeGenBackend
 
     /// <summary>Print <paramref name="module"/>, the lowering of <paramref name="program"/>, and produce the executable per <paramref name="options"/>, unless its text is more than an assembly holds
     /// (<see cref="TextBeyondLimit"/>).</summary>
-    internal BackendArtifact Print(EmitModule module, BoundCompilation program, BackendOptions options) =>
+    private BackendArtifact Print(EmitModule module, BoundCompilation program, BackendOptions options) =>
         Tree.LongText.HeapBytes(module) > Tree.LongText.HeapLimit ? TextBeyondLimit(options, program.MainUnit is null) : PrintModule(module, program, options);
 
     /// <summary>The back end's own part of <see cref="Print"/>.</summary>
