@@ -17,24 +17,29 @@ internal sealed record ListingWritten(ListingDocument Document, IReadOnlyList<st
 /// </summary>
 internal static class ListingWriter
 {
+    /// <summary>The path of each file a listing <paramref name="request"/> asks for is written to, in the order of its formats; none when it goes to
+    /// standard output.</summary>
+    internal static IEnumerable<string> FilesOf(ListingRequest request, string outputDll) =>
+        request.WritesFiles ? ListingOutput.Each(request.Formats).Select(format => PathOf(request, outputDll, format)) : [];
+
+    private static string PathOf(ListingRequest request, string outputDll, ListingFormats format) =>
+        (request.OutputBase ?? Path.ChangeExtension(outputDll, null)) + ListingOutput.Extension(format);
+
     public static ListingWritten? Write(ListingFacts facts, ListingOutcome outcome, string? backend)
     {
         if (facts.Frontend is null) return null;
         var document = ListingBuilder.Build(facts, outcome, backend);
         if (!facts.Request.WritesFiles) return new ListingWritten(document, [], []);
-        string outputBase = facts.Request.OutputBase ?? Path.ChangeExtension(facts.OutputDll, null);
         List<string> files = [];
         List<Frontend.Diagnostics.Diagnostic> errors = [];
         foreach (var format in ListingOutput.Each(facts.Request.Formats))
         {
-            string path = outputBase + ListingOutput.Extension(format);
+            string path = PathOf(facts.Request, facts.OutputDll, format);
             try
             {
-                // The default place is the output assembly's own directory, which the backend makes when the compilation gets
-                // that far; a compilation that stops in the front end or the bind never does, and the listing is what such a
-                // compilation is read for. The user named no place, so the directory is the compilation's to
-                // make. An explicit --listing-output names the place: a missing directory there is a refused write, below.
-                if (facts.Request.OutputBase is null && Path.GetDirectoryName(Path.GetFullPath(path)) is { Length: > 0 } directory)
+                // The directory of an output is the compilation's to make, the listing's as the assembly's: a compilation that stops
+                // before the back end never makes the assembly's, and the listing is what such a compilation is read for.
+                if (Path.GetDirectoryName(Path.GetFullPath(path)) is { Length: > 0 } directory)
                     Directory.CreateDirectory(directory);
                 using (var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, FileBufferSize))   // not a compilation input: the listing the compilation writes
                     ListingOutput.Write(format, document, facts.Request, file);

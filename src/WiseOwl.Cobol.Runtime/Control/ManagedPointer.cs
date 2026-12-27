@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Values;
+
 namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
@@ -31,6 +33,9 @@ public abstract class ManagedPointer
 
     /// <summary>The reference an object-reference carrier (<see cref="ObjectReferenceType"/>) holds, read without its static type.</summary>
     internal virtual object? ObjectReferenceValue => null;
+
+    /// <summary>The kind of item the carrier reaches, as a run-time message names it to the user of the program; no message shows a type of the runtime.</summary>
+    internal virtual string ItemKind => "an address";
 
     /// <summary>True for the NULL carrier.</summary>
     [GeneratedCodeCallable]
@@ -182,6 +187,16 @@ public sealed class ManagedPointer<T> : ManagedPointer
 
     internal override Type? ObjectReferenceType =>
         typeof(T).IsInterface || typeof(CobolObject).IsAssignableFrom(typeof(T)) ? typeof(T) : null;
+
+    internal override string ItemKind =>
+        typeof(T) == typeof(string) ? "a character or display numeric item"
+        : typeof(T) == typeof(CobolVarGroup) ? "a variable-length group"
+        : typeof(T) == typeof(ManagedPointer) ? "a data-pointer"
+        : typeof(T) == typeof(ProgramPointer) ? "a program-pointer"
+        : typeof(T) == typeof(FunctionPointer) ? "a function-pointer"
+        : typeof(T) == typeof(Messaging.MessageTag) ? "a message-tag"
+        : ObjectReferenceType is { } described ? described == typeof(CobolObject) ? "a universal object reference" : $"an object reference to '{CobolObject.DeclaredName(described)}'"
+        : "a binary or floating-point item";
 
     internal override object? ObjectReferenceValue => ObjectReferenceType is null ? null : _get();
 

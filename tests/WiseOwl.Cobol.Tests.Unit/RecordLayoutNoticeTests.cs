@@ -61,6 +61,7 @@ public sealed class RecordLayoutNoticeTests : IDisposable
         Assert.Contains("not a whole multiple", err);
         Assert.Contains("13 bytes", err);
         Assert.Contains("5-byte record", err);
+        Assert.Contains("written with records of another length, or its last record is incomplete", err);
         Assert.Contains(path, err);
         Assert.Equal(FileStatusCode.Success, c.Status);   // ⛔ a notice, never a status change
         c.Close();

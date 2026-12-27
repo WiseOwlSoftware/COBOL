@@ -279,11 +279,13 @@ public sealed class ProgramTable
 
     private void RunOnThisThread(Action? ensureRegistered, string path)
     {
+        string? reported = null;
         try
         {
             // The text subsystems' start-up (Control/CollationRuntime.cs) inside the boundary: a setting it cannot read
             // ends the run unit through the catches below, never as a raw CLR exception.
             CollationRuntime.Initialize();
+            _owner.Locale.RefuseAnUnavailableDefault();
             // The module's own registration is a statement of the run unit like any other: a refusal
             // is a CobolCallException (EC-PROGRAM-NOT-FOUND, §2023:14.9.4.4 GR3b), and the catches below end the run unit.
             RegisterEntryModule(ensureRegistered);
@@ -298,7 +300,7 @@ public sealed class ProgramTable
         // the run unit for and a host's boundary hands its activator (CallFromHost). Runtime-side so a fatal from ANY
         // runtime element reaches the surface, incl. a separately-compiled CALLed module (an implementor
         // choice).
-        catch (Exception e) when (EndsRunUnitAbnormally(e) || e is CobolCallException) { AbnormalTermination(e); }
+        catch (Exception e) when (EndsRunUnitAbnormally(e) || e is CobolCallException) { AbnormalTermination(e); reported = EndingText(e); }
         finally
         {
             // §2023:14.6.11's runtime epilogue, item 2's implicit CLOSE of every open file in the RUN UNIT (executed even
@@ -306,7 +308,8 @@ public sealed class ProgramTable
             // is RunUnit.Terminate, the one epilogue the RunUnit.Run embedding boundary runs too (idempotent, so
             // nesting them is harmless). StopRun unwinding from Activate passes THROUGH here on its way to the entry
             // wrapper's catch.
-            _owner.Terminate();
+            try { _owner.Terminate(); }
+            catch (Exception failure) { ReportFailedEnd(failure, reported); }
         }
     }
 
@@ -367,6 +370,18 @@ public sealed class ProgramTable
         // and finds nothing to do.
         _owner.Screen.Leave();
         RunUnitReport.Write(AbnormalTerminationReport(ending));
+        _owner.ExitStatus = RunUnit.ErrorTerminationStatus;
+    }
+
+    /// <summary>What the run unit's end (<see cref="RunUnit.Terminate"/>) could not do. The end has run whole by then, and no caller is left to hand the failure to, so it is
+    /// an abnormal termination like a failure before it: a report on standard error and the ERROR status, never an exception that leaves the process. A failure
+    /// that says what <paramref name="reported"/>, the ending already reported, said is not said again. One no condition and no setting explains is a defect of the
+    /// runtime, and its report has the whole exception.</summary>
+    private void ReportFailedEnd(Exception failure, string? reported)
+    {
+        IEnumerable<Exception> failures = failure is AggregateException several ? several.Flatten().InnerExceptions : [failure];
+        foreach (string text in failures.Select(f => EndsRunUnitAbnormally(f) ? EndingText(f) : $"the end of the run unit failed: {f}").Distinct(StringComparer.Ordinal))
+            if (text != reported) RunUnitReport.Write("abnormal run-unit termination: " + text);
         _owner.ExitStatus = RunUnit.ErrorTerminationStatus;
     }
 
@@ -486,6 +501,7 @@ public sealed class ProgramTable
         try
         {
             CollationRuntime.Initialize();   // inside the boundary, as RunOnThisThread does
+            _owner.Locale.RefuseAnUnavailableDefault();
             Activate(name, scopePath: null, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers,
                 siteSizeTruncationChecking, asFunction, rules);
             // §2023:14.9.40.4 GR17 at the host boundary, the one activating site that emits no pickup of its own: the emitted
@@ -496,7 +512,12 @@ public sealed class ProgramTable
         if (ending is null) return;
         bool abnormal = ending is not StopRun;
         _owner.NoteEnding(ending);   // §2023:14.6.12's file-only ROLLBACK for an abnormal ending (RunUnit.Terminate)
-        _owner.EndForHost();
+        try { _owner.EndForHost(); }
+        catch (Exception failure) when (EndsRunUnitAbnormally(failure))
+        {
+            // The end failed after a normal ending (a trace that cannot be written): the host is told that, by the exception that says the run unit is over.
+            if (!abnormal) (ending, abnormal) = (failure, true);
+        }
         throw new RunUnitEndedException(abnormal ? RunUnit.ErrorTerminationStatus : _owner.ExitStatus, abnormal, abnormal
             ? AbnormalTerminationReport(ending)
             : $"STOP RUN ended the run unit during the host's activation of '{ExternalizedNames.Form(name)}' (ISO §2023:14.9.42.4 GR6)");

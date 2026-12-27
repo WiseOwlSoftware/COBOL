@@ -102,7 +102,7 @@ internal sealed class FileOperandResolution(DataBinder data)
         var hider = data.Symbols.Declared.FileNameHiddenBy(name);
         data.Edition.Error(DiagnosticArms.UndefinedReference.NotDefinedFileNamesFileName, nameWritten, verb, hider is null
                 ? "no SELECT or file description entry in this source element gives that name"
-                : NameResolution.HidingClause(hider.Value, nameWritten, "file-name", data.Edition.Edition), data.Edition.Edition.Quoted(),
+                : NameResolution.HidingClause(hider.Value, nameWritten, "file-name", data.Edition), data.Edition.Edition.Quoted(),
             hider is null ? "Check the spelling, or add the file to the FILE-CONTROL paragraph." : "Rename one of the two declarations.");
         return false;
     }
@@ -254,7 +254,7 @@ internal sealed class FileOperandResolution(DataBinder data)
         if (record.Item.CobolName is { } recordName && data.Symbols.Declared.RecordNameHiddenBy(recordName) is { } hider)
         {
             data.Edition.Error(DiagnosticArms.StatementOperandRule.NotLogicalRecordFileDescriptionEntry, verb, refText, rule,
-                NameResolution.HidingClause(hider, refText, "record-name", data.Edition.Edition));
+                NameResolution.HidingClause(hider, refText, "record-name", data.Edition));
             return false;
         }
         DataItem root = record.Item.Root;

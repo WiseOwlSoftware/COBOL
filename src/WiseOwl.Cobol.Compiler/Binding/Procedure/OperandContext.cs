@@ -19,15 +19,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 ///   <item><see cref="FunctionArgument"/>, governed instead by the individual function's §15.x argument rule,
 ///         which for the string functions explicitly admits alphanumeric data: <c>FUNCTION TRIM(S)</c>,
 ///         <c>SUBSTITUTE</c>, <c>FIND-STRING</c> and <c>CONVERT</c> over a <c>PIC X</c> item are all legal.</item>
-///   <item><see cref="CallByValue"/>, governed by ISO §2023:14.9.4.3 SR22 ("identifier-4 shall be of class numeric,
-///         object, or pointer"), a narrower rule than §2023:8.8.1.1 rather than a wider one, so a refusal must cite
-///         SR22 and not §2023:8.8.1.1.</item>
 /// </list>
 /// <para>
 /// This is an enum and not a <c>bool</c> deliberately. A boolean would read as <c>BindExpr(node, true)</c> at the
 /// call site, would not survive the arrival of a third context, and (as an optional parameter) silently breaks
 /// the method-group conversions this spine is used through (<c>Select(host.Expr.BindExpr)</c>). The public surface
-/// is therefore three intention-revealing entry points over one private core, so no caller ever passes a flag.
+/// is therefore intention-revealing entry points over one private core, so no caller ever passes a flag.
 /// </para></summary>
 internal enum OperandContext
 {
@@ -37,16 +34,6 @@ internal enum OperandContext
     /// <summary>An intrinsic-function argument: the function's own §15.x argument rule governs, so an alphanumeric
     /// operand may be perfectly legal here.</summary>
     FunctionArgument,
-
-    /// <summary>
-    /// A <c>CALL … USING BY VALUE</c> operand: ISO §2023:14.9.4.3 SR22 governs, not §2023:8.8.1.1.
-    /// </summary>
-    /// <remarks>
-    /// The grammar production is named <c>arithmeticExpression</c>, but the operand's rule is SR22, which requires
-    /// class numeric, object or pointer. An alphanumeric operand (<c>CALL "PROG2" USING BY VALUE X</c>) is refused
-    /// under SR22, not under the arithmetic-expression rule, so that the message names the rule broken.
-    /// </remarks>
-    CallByValue,
 
     /// <summary>The sending operand of an index-assignment SET statement written as one data reference (§2023:14.9.39.2 Format 1,
     /// <c>{ arithmetic-expression-1 | index-name-2 | identifier-2 }</c>): an index-name is index-name-2 and an index data item is

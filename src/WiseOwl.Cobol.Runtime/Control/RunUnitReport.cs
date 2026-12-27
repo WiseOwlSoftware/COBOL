@@ -13,9 +13,12 @@ internal static class RunUnitReport
 {
     /// <summary>Write <paramref name="report"/>, one or more lines, to standard error, its 2023 citations restated in the edition of the element that is running
     /// (<see cref="ExceptionEngine.CitingInForce"/>).</summary>
-    public static void Write(string report)
+    public static void Write(string report) => WriteAsIs(ExceptionEngine.CitingInRunUnit(report));
+
+    /// <summary>Write <paramref name="report"/> as it is: a report of the process, or of a thread that runs no element of a run unit.</summary>
+    public static void WriteAsIs(string report)
     {
-        try { Console.Error.WriteLine(ExceptionEngine.CitingInRunUnit(report)); }
+        try { Console.Error.WriteLine(report); }
         catch (Exception e) when (e is IOException or ObjectDisposedException or UnauthorizedAccessException) { }
     }
 }

@@ -17,14 +17,14 @@ public static partial class DiagnosticArms
     public static class DirectivePlacementViolation
     {
         public static readonly DiagnosticArm AllDirectiveLineWritten = new(DiagnosticCatalog.DirectivePlacementViolation,
-            "the >>{0} ALL directive on line {1} is written {2} — \"{3}\" ({4}).");
+            "the >>{0} ALL directive on {1} is written {2} — \"{3}\" ({4}).");
 
         public static readonly DiagnosticArm DirectiveNotSpecifiedWhereDirectiveName = new(DiagnosticCatalog.DirectivePlacementViolation,
-            "the >>{0} {1} directive on line {2} is written {3}, where {4} must not be specified ({5}: \"the {0} directive shall "
+            "the >>{0} {1} directive on {2} is written {3}, where {4} must not be specified ({5}: \"the {0} directive shall "
             + "not be specified where directive-name must not be specified\") — \"{6}\" ({7}).");
 
         public static readonly DiagnosticArm DirectiveLineWritten = new(DiagnosticCatalog.DirectivePlacementViolation,
-            "the >>{0} directive on line {1} is written {2} — \"{3}\" ({4}).");
+            "the >>{0} directive on {1} is written {2} — \"{3}\" ({4}).");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.IntrinsicRemovedByCobolWords"/>.</summary>

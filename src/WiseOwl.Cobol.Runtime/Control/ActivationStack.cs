@@ -117,7 +117,7 @@ public static class ActivationStack
         if (!IsAvailable())
             throw RunUnit.Current.Exceptions.Violation(CheckedCondition.OoMethod,    // checking-gated
                 $"INVOKE '{method}' of class '{className}': the stack the method needs {Exhausted} "
-                + "(ISO §2023:14.9.23.4 GR7b; docs/conformance DOC-A.1-102)");
+                + "(ISO §2023:14.9.23.4 GR7b; WiseOwl COBOL's conformance statement, DOC-A.1-102)");
     }
 
     /// <summary>The check at the head of every execution of a range of procedures: an out-of-line PERFORM, a SORT or MERGE procedure, a USE procedure. A PERFORM statement stays

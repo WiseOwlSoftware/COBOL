@@ -14,7 +14,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// produces the same numbers (see <see cref="PcRange"/>).</para></summary>
 /// <param name="name">The section-name as written.</param>
 /// <param name="startPc">The pc of the section's first paragraph.</param>
-/// <param name="headerLine">The 1-based resultant line of the section header.</param>
+/// <param name="headerLine">The 1-based line of the section header in the file that holds it.</param>
+/// <param name="headerPlace">That line as a message names it (<see cref="EditionContext.LineWords"/>).</param>
 /// <param name="isDeclarative">True for a section of the DECLARATIVES portion (ISO §2023:14.3). It is a property of
 /// the section, not of its pc numbers: the declarative sections share the one pc space with the ordinary
 /// procedure division (they are entered by the USE dispatch or an explicit PERFORM, ISO §2023:14.9.49.3 SR4), so "is this pc
@@ -23,13 +24,16 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// reference (<c>ProcedureReferenceRules.CheckDeclarativesBoundary</c>), ask about the SECTION.</param>
 /// <param name="segment">The section's segment-number (<see cref="Segmentation.ValueOf"/>): the written one, else 0
 /// (§1985:XVI.3.2.3 SR2).</param>
-internal sealed class SectionInfo(string name, int startPc, int headerLine, bool isDeclarative = false, int segment = 0)
+internal sealed class SectionInfo(string name, int startPc, int headerLine, string headerPlace, bool isDeclarative = false, int segment = 0)
 {
     public string Name { get; } = name;
 
-    /// <summary>The source line of the section header, where a diagnostic that names this declaration points.
+    /// <summary>The source line of the section header (DEBUG-LINE).
     /// Not its first paragraph's line: a section of no paragraphs has none.</summary>
     public int HeaderLine { get; } = headerLine;
+
+    /// <summary>The line of the section header in the words of a diagnostic that names this declaration.</summary>
+    public string HeaderPlace { get; } = headerPlace;
 
     /// <summary>The section's segment-number (§1985:XVI.3.2.4 GR1: "All sections which have the same segment-number constitute a
     /// program segment"); 0 when none is written (<see cref="Segmentation"/>).</summary>

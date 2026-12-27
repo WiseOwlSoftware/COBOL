@@ -60,6 +60,10 @@ internal sealed class CompilationGroupBinder
     /// takes it; nothing else reads it.</summary>
     internal global::WiseOwl.Cobol.Compiler.Symbols.SymbolTableSnapshot? Symbols { get; private set; }
 
+    /// <summary>The assemblies of the external repository whose units answered a name of the last bound group, a program and a function as well as a
+    /// class: files the compilation read, which its output must not replace.</summary>
+    internal IReadOnlyList<string> RepositoryFilesUsed { get; private set; } = [];
+
     /// <summary>Bind the whole compilation group in <paramref name="tree"/> under the targeted edition
     /// (<paramref name="edition"/>, bind-time rejection diagnostics accumulate there; the driver fails the
     /// compile when any exist, before emit). <paramref name="directives"/> holds the frontend's <c>&gt;&gt;TURN</c>
@@ -167,6 +171,7 @@ internal sealed class CompilationGroupBinder
         // The group is bound: what it publishes for its parameterized definitions, and where each expansion lives (§2023:10.5).
         var expansions = ExpansionPlacementPass.Run(table, forest.Elements, forest.Sources, groupClasses, session.Binders, session.External, edition, compileInputs, publishAs);
         RepresentationCheck.Run(units, groupClasses, expansions, forest.Sources, session.External, edition);
+        RepositoryFilesUsed = [.. session.External.Used.Select(u => u.Origin.Path).Distinct(StringComparer.Ordinal)];
         // What the module publishes (ISO §2023:8.13): the entry units always, and
         // under --repository-update on each published unit's record, encoded LAST, over the finished bound data, so the backend
         // carries a value across the seam and never runs the encoder. A group the binder refused is never emitted (the driver

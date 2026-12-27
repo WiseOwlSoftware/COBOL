@@ -82,7 +82,7 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
                 .Concat(implemented.Select(i => i.ClrName)).ToList();
             var hidden = new HashSet<MethodSlotKey>(carriedAncestors
                 .SelectMany(c => c.Lineage()).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.Slot)
-                .Concat(implemented.SelectMany(InterfaceClosure).SelectMany(i => i.Prototypes).Select(m => m.Slot with { Factory = factory })));
+                .Concat(implemented.SelectMany(i => i.InheritedClosure(includeSelf: true)).SelectMany(i => i.Prototypes).Select(m => m.Slot with { Factory = factory })));
             var seen = new HashSet<MethodSlotKey>();
             var members = ImmutableArray.CreateBuilder<EmitMember>();
             foreach (var m in sym.Lineage().SelectMany(c => factory ? c.FactoryMethods : c.Methods))
@@ -95,7 +95,4 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
         }
         return types.ToImmutable();
     }
-
-    /// <summary><paramref name="iface"/> and every interface it inherits, directly or indirectly (§2023:11.6.4 GR2).</summary>
-    private static IEnumerable<OoInterfaceSymbol> InterfaceClosure(OoInterfaceSymbol iface) => iface.Inherits.SelectMany(InterfaceClosure).Prepend(iface);
 }

@@ -23,7 +23,7 @@
     {
       "name": "AssumesImplicitPushAllFollowedTurn",
       "template": [
-        "the >>{0} directive on line {1} is written within an exception-checking (Format-3) PERFORM statement — \"{2}\" ({3} ",
+        "the >>{0} directive on {1} is written within an exception-checking (Format-3) PERFORM statement — \"{2}\" ({3} ",
         "{4}). The program still compiles ({rule0} requires a compile-time warning mechanism for a violation of the syntax ",
         "rules, not rejection). The checking state inside this statement is not the state the surrounding text reads as: ",
         "{cite1} assumes \"an implicit PUSH ALL followed by TURN OFF ALL … at the end of imperative-statement-1\" and ",

@@ -23,18 +23,18 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 internal sealed class UntilExitPlacement
 {
     private readonly List<(int Pc, DiagnosticCursor At)> _sites = [];
-    private readonly List<(PcRange Range, int Line)> _barring = [];
+    private readonly List<(PcRange Range, string Place)> _barring = [];
 
     /// <summary>Record a PERFORM statement specifying UNTIL EXIT, bound in paragraph <paramref name="pc"/>, that
     /// neither carries VARYING / TEST itself nor lies lexically under a PERFORM that does.</summary>
     public void AddSite(int pc, DiagnosticCursor at) => _sites.Add((pc, at));
 
     /// <summary>Record procedure ranges executed by a PERFORM written with the VARYING phrase or a TEST phrase at
-    /// source line <paramref name="line"/>: an out-of-line PERFORM's own specified set, or every procedure an
+    /// <paramref name="place"/> (<see cref="EditionContext.LineWords"/>): an out-of-line PERFORM's own specified set, or every procedure an
     /// inline PERFORM's imperative-statement-1 transfers to and returns from.</summary>
-    public void AddBarringRanges(IEnumerable<PcRange> ranges, int line)
+    public void AddBarringRanges(IEnumerable<PcRange> ranges, string place)
     {
-        foreach (var range in ranges) _barring.Add((range, line));
+        foreach (var range in ranges) _barring.Add((range, place));
     }
 
     /// <summary>Refuse every recorded UNTIL EXIT statement whose paragraph lies in the range of a recorded VARYING
@@ -46,9 +46,9 @@ internal sealed class UntilExitPlacement
         var under = ProcedureReach.Closure(paragraphs, _barring);
         foreach (var (pc, at) in _sites)
         {
-            if (!under.TryGetValue(pc, out int line)) continue;
+            if (!under.TryGetValue(pc, out string? place)) continue;
             using var _ = edition.At(at);
-            edition.Error(DiagnosticArms.PerformUntilExitPlacement.StatementParagraphPerformRangeUntilExit, line);
+            edition.Error(DiagnosticArms.PerformUntilExitPlacement.StatementParagraphPerformRangeUntilExit, place);
         }
     }
 }
