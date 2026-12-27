@@ -74,7 +74,7 @@
     RuntimeAbi.pin, a file scripts/abi_pin.py writes (its bump command raises this number and measures; kb/Work PB3610).
   -->
   <PropertyGroup>
-    <AssemblyVersion>73.0.0.0</AssemblyVersion>
+    <AssemblyVersion>74.0.0.0</AssemblyVersion>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />

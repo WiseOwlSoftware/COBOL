@@ -36,7 +36,7 @@ public sealed class WholeRecordWriterTests
     }
 
     private static string Write(FileRegistry reg, string name, string image, Shape shape) =>
-        reg.WriteShared(name, image, shape == Shape.Fixed ? -1 : image.Length, FileRecordLock.None, FileRetryKind.None, 0, page: null);
+        reg.WriteShared(name, TransferRecord.Undivided(image), shape == Shape.Fixed ? -1 : image.Length, FileRecordLock.None, FileRetryKind.None, 0, page: null);
 
     /// <summary>Records of seeded sizes: mostly far below an area (4,096 bytes), some larger than one.</summary>
     private static List<string> Records(Shape shape, int seed, int count)

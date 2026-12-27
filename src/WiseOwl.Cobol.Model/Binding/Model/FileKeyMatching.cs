@@ -43,7 +43,7 @@ internal static class FileKeyMatching
     public static KeyWindow? KeyWindowOf(DataItem root, DataItem key, int bytes, IReadOnlyList<int> occurrence)
     {
         if (OffsetInRecord(root, key, occurrence) is not { } off) return null;
-        if (IsVariableLengthRecord(root) && ContiguousPlaceOf(root, key) is { Preceding: > 0 } p)
+        if (IsVariableLengthRecord(root) && ContiguousPlaceOf(root, key, occurrence) is { Preceding: > 0 } p)
         {
             int shift = OccurrenceDisplacement(key, occurrence);
             return new KeyWindow(p.FixedOffset + shift, bytes, true, p.FixedOffset + shift + p.PrecedingMaxBytes + bytes);
@@ -65,10 +65,12 @@ internal static class FileKeyMatching
     /// <summary>The walk behind <see cref="KeyWindowOf"/>: <paramref name="key"/>'s offset in
     /// <paramref name="root"/>'s fixed run (every variable-length member contributing zero, the §2023:8.5.1.12.3
     /// accounting the emitted layout's <c>FixedAt</c> uses, flattened through nested variable-length groups the
-    /// same way), how many variable-length members precede it, and their summed maximum byte extents. The fixed
+    /// same way), how many variable-length members precede it, and their summed maximum byte extents. A fixed table of
+    /// variable-length elements before the key counts at every occurrence, one that holds the key at those before
+    /// <paramref name="occurrence"/>'s, the offset itself being the first occurrence's. The fixed
     /// members advance by <see cref="RecordLayout.ExactPhysicalAdvance"/>, as <see cref="RecordLayout.OffsetOf(DataItem)"/> does (the codec basis), so the offset is the one the
     /// layout's take step starts from.</summary>
-    private static (int FixedOffset, int Preceding, long PrecedingMaxBytes)? ContiguousPlaceOf(DataItem root, DataItem key)
+    private static (int FixedOffset, int Preceding, long PrecedingMaxBytes)? ContiguousPlaceOf(DataItem root, DataItem key, IReadOnlyList<int> occurrence)
     {
         // A level-66 alias is no child of the walk; its storage begins where data-name-2's does (§2023:13.18.45.4).
         if (key.Renames is { From: { } renamed }) key = renamed;
@@ -100,7 +102,15 @@ internal static class FileKeyMatching
                 }
                 if (VariableLengthCompatibility.IsVariableLength(c) && c.RedefinesTargetName is null)
                 {
-                    running = Walk(c, cStart);   // a nested variable-length group flattens in place
+                    // a nested variable-length group flattens in place, each occurrence of a table of them after the one before it
+                    long maxBefore = maxBytes, end = Walk(c, cStart);
+                    if (found is not null)
+                    {
+                        maxBytes += MaximumBeneath(c) * (OccurrenceOf(c) - 1);
+                        return end;
+                    }
+                    running = Plus(cStart, (end - cStart) * Occurrences(c));
+                    maxBytes = maxBefore + (maxBytes - maxBefore) * Occurrences(c);
                     continue;
                 }
                 Walk(c, cStart);
@@ -109,6 +119,19 @@ internal static class FileKeyMatching
             }
             return running;
         }
+
+        // The occurrence of a table that holds the key: the one its subscript names, the first without subscripts.
+        int OccurrenceOf(DataItem table)
+        {
+            var levels = key.SubscriptLevels();
+            for (int i = 0; i < levels.Count && i < occurrence.Count; i++)
+                if (ReferenceEquals(levels[i], table)) return occurrence[i];
+            return 1;
+        }
+
+        // The largest number of bytes the variable-length members of one occurrence of a group can hold.
+        static long MaximumBeneath(DataItem group) => group.Children.Where(c => c.RedefinesTargetName is null)
+            .Sum(c => c.IsDynamicLength ? MaxDynamicExtent(c) : VariableLengthCompatibility.IsVariableLength(c) ? MaximumBeneath(c) * Occurrences(c) : 0);
     }
 
     // ── Key-of-reference operand screens (ISO §2023:14.9.41.3 SR6 · §2023:14.9.30.3 SR11 · §2023:12.4.5.12.4 GR4) ─────────────

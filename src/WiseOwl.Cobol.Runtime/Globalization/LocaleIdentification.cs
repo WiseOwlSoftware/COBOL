@@ -51,7 +51,8 @@ public static class LocaleIdentification
     /// the spelling every locale cache is keyed by). The POSIX and .NET names of the root (<c>INVARIANT</c>, <c>C</c>,
     /// <c>POSIX</c>), the <c>.codeset</c> suffix and the <c>@modifier</c> are this rule's; the root's BCP 47 names, the
     /// <c>_</c> spelling and the subtag case are <see cref="LocaleTag"/>'s. Never throws; an unusable spelling comes back
-    /// in canonical form and is simply not available.</summary>
+    /// in canonical form and is simply not available. So does a name whose language is missing (<c>_</c>, <c>.UTF-8</c>, <c>@euro</c>):
+    /// it names no locale, and the root is named by its own names only.</summary>
     /// <param name="external">The identification as written; null or blank is the root.</param>
     public static string Normalize(string? external)
     {
@@ -66,6 +67,7 @@ public static class LocaleIdentification
         if (at >= 0) { modifier = s[(at + 1)..].Trim(); s = s[..at]; }
         int dot = s.IndexOf('.');
         if (dot >= 0) s = s[..dot];                     // the codeset suffix: ignored (UTF-16 repertoire)
+        if (s.Trim().Length == 0) return LocaleTag.Parse(external).Canonical;
         if (modifier is { Length: > 0 })
         {
             // A CLDR collation type modifier (bcp47/collation.xml's `co` key, name or alias) → the -u-co- extension,

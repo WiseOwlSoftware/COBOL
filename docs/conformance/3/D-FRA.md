@@ -68,7 +68,13 @@
   every organization — sequential, relative and indexed <!-- maintainers: witnessed for each: `conformance:cases/13.18.43-RECORD/pb1562_variable_group_under_fixed_record_clause`, `…/pb1880_variable_group_under_fixed_record_clause_relative` and `…/pb1880_variable_group_under_fixed_record_clause_indexed` --> — and an indexed RECORD KEY a dynamic member precedes is
   one plain window at its fixed-form offset, the key a second program names (§2023:9.1.7.4: a key's number of components, length and relative positions "are fixed file attributes"); a REWRITE's record-name-1 size is the
   maximum layout (§2023:13.18.43.4 GR13 — the number of bytes in the record — compared by §2023:14.9.35.4 GR16), and a dynamic-length ELEMENTARY record is its content padded to integer-1 and read back
-  without the padding. A file whose RECORD clause is Format 2 or 3, or is absent (the implied Format 2 of (iv)),
+  without the padding. A SORT or MERGE moves records between the two forms: a record read from such a file keeps its size
+  (§2023:14.9.40.4 GR12 b, §2023:14.9.24.4 GR7 b) and with it the padding, which belongs to no member: RETURN, and a READ of the GIVING file,
+  take each member without it; a GIVING file of fixed-length records gets each member at the place its own description gives it;
+  and a LINE SEQUENTIAL GIVING file gets the members without the padding.
+  The conditional variables of the SELECT WHEN clauses of a file are at one position (§2023:13.18.51.3 SR4) only when the variable-length members before
+  them stand at the same places in every entry, and in a file of fixed-length records also have the same maximum sizes; COBOL7343 is reported otherwise.
+  A file whose RECORD clause is Format 2 or 3, or is absent (the implied Format 2 of (iv)),
   keeps (v): its frames are variable-length records. **Rejected readings:** framing the Format 1 file as
   variable-length records with the extent table (a second program describing the file as
   `PIC X(20)` would get OPEN '39' on a relative file and read the framing bytes as data on a sequential one); keeping the

@@ -830,14 +830,14 @@ public sealed class DataItem
     public OmittedFormalGuard? OmittedGuard { get; set; }
 
     /// <summary>The <c>ManagedPointer&lt;T&gt;</c> carrier through which a carrier-resident formal parameter's storage, or a function result's
-    /// (<see cref="FormalCarrier.Result"/>), is reached on every access, the program class's carrier member (<see cref="FormalCarrier.Member"/>,
+    /// (<see cref="FormalCarrier.Result"/>) or an ANY LENGTH RETURNING item's (<see cref="FormalCarrier.Own"/>), is reached on every access, the program class's carrier member (<see cref="FormalCarrier.Member"/>,
     /// <c>LinkageFormal.CarrierField</c>) or the method's carrier local (<see cref="FormalCarrier.Local"/>,
     /// <c>OoFormal.Carrier</c>), and null for every other item. ISO §2023:14.2.3 GR8: "the activated runtime element operates
     /// as if the formal parameter occupies the same storage area as the argument", so the item has no storage member of
     /// its own. Every access path rooted here starts at the carrier's root and steps through
     /// <see cref="CarrierValueSegment"/> (<c>PlaceBuilder.AddRoot</c>), so the access is structure,
     /// <see cref="ClrName"/> stays a name and no C# local's name sits on the model. Set by <c>LinkageBinder.CallBindLinkage</c>,
-    /// <c>OoDataBinder.BindMethodData</c> and <c>CompilerTemps.ForFunction</c>.</summary>
+    /// <c>OoDataBinder.BindMethodData</c>, <c>CompilerTemps.ForFunction</c> and <c>PtrBindBasedAndAddressablesPass</c>.</summary>
     public FormalCarrier? ResidentCarrier { get; set; }
 
     /// <summary>The local of the generated METHOD that holds a METHOD's level-1 data root's own storage

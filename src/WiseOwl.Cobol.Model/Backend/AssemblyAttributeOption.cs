@@ -61,7 +61,8 @@ public static class AssemblyAttributeOption
                 return $"an assembly's version is one to four numbers from 0 to 65534 with points between them, not '{parts.Value}'";
             if (!given.Add(parts.Name)) return $"{parts.Name} is given twice";
         }
-        return null;
+        return VersionResource.HoldsAll(Read(options)) ? null
+            : "the values are too long together: Windows shows them in the file's version resource, which holds 65,535 bytes, two for each character";
     }
 
     /// <summary>The attributes <paramref name="options"/> state, in that order; <see cref="Problem"/> has found none.</summary>

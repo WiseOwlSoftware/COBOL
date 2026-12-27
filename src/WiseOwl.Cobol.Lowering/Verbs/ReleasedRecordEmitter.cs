@@ -18,8 +18,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, SequentialIoEmitter io, EcState ecState)
 {
 
-    /// <summary>The image a WRITE / REWRITE sends (determination D-WRT1, docs/conformance/3.1):
-    /// <see cref="RecordAreaImage.SendImageExpr"/> of record-name-1, except where the statement transfers more bytes
+    /// <summary>The record a WRITE / REWRITE sends, a <c>TransferRecord</c> (determination D-WRT1, docs/conformance/3.1):
+    /// <see cref="RecordAreaImage.SentExpr"/> of record-name-1, except where the statement transfers more bytes
     /// than record-name-1 holds (<see cref="FileModel.TransfersPastRecord"/>): §2023:14.9.51.4 GR13 and §2023:14.9.35.4 GR15
     /// leave the content of those bytes undefined (Annex A.2 items 64 and 49), as §2002:14.8.47.3 GR12 and §2002:14.8.33.3 GR15 do at
     /// COBOL-2002 (the 2002 Annex B.2 items 68 and 48), and the compiler's determination is
@@ -28,10 +28,8 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// §2023:13.18.33.4 GR3), whose leading positions are record-name-1. The runtime's <c>Stored</c> then cuts it to the
     /// transferred length or pads it past the backing with spaces, unchanged. The FROM phrase needs no case of its
     /// own: its implicit MOVE into record-name-1 has already run when this is asked (§2023:14.9.51.4 GR5a).</summary>
-    internal EmitExpr SentRecordImage(FileModel file, Place record) =>
-        file.TransfersPastRecord(record.Item) && RecordAreaSendImage(file) is { } area
-            ? area
-            : RecordAreaImage.SendImageExpr(Tree, record);
+    internal EmitExpr SentRecord(FileModel file, Place record) =>
+        file.TransfersPastRecord(record.Item) && places.RecordArea(file) is not null ? RecordAreaSent(file) : RecordAreaImage.SentExpr(Tree, record);
 
     /// <summary>The test of record-name-1's OCCURS DEPENDING count, for a statement that sends the record area (<see cref="FileModel.TransfersPastRecord"/>): the
     /// statement references the record, so data-name-1 "shall fall within the bounds" (§2023:13.18.38.4 GR7), and the image of the area reads no count. Null where
@@ -58,11 +56,11 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// <param name="file">The write file or the rewrite file.</param>
     /// <param name="record">The record of the statement.</param>
     /// <param name="recordMove">The statements of the MOVE to record-name-1; null where the binder bound none.</param>
-    /// <param name="image">The image the statement sends (<see cref="SentRecordImage"/>). An identifier-1 that is identified when the program runs is read into a local here: a
+    /// <param name="sent">The record the statement sends (<see cref="SentRecord"/>). An identifier-1 that is identified when the program runs is read into a local here: a
     /// condition of its identification is the MOVE's, which leaves the I-O status as it was (docs/conformance D-IO-EVALUATED-CONDITION).</param>
-    internal ImmutableArray<EmitStmt> FromPhrase(EmitBuilder b, FileModel file, Place record, ImmutableArray<EmitStmt>? recordMove, out EmitExpr image)
+    internal ImmutableArray<EmitStmt> FromPhrase(EmitBuilder b, FileModel file, Place record, ImmutableArray<EmitStmt>? recordMove, out EmitExpr sent)
     {
-        image = SentRecordImage(file, record);
+        sent = SentRecord(file, record);
         if (recordMove is { } moved) return [.. io.FromMove(b, file, moved), .. Test()];
         if (!IsImplicitRecord(file, record)) return Test();
         var move = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -71,9 +69,9 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
             move.Add(b.Do(new FieldCharacters(Tree).Of(record, deSign: false, SendingRef.SameUsageMove, deviceComma: null)));
         if (ItemIdentification.IdentifiesAtRunTime(record))
         {
-            var local = b.NewLocal(ctx.Names.Next(NameStems.ReleasedRecord), new PrimitiveType(Primitive.String));
-            move.Add(b.LocalDecl(local, image));
-            image = b.Load(b.LocalAt(local));
+            var local = b.NewLocal(ctx.Names.Next(NameStems.ReleasedRecord), RuntimeRefs.Types.TransferRecord);
+            move.Add(b.LocalDecl(local, sent));
+            sent = b.Load(b.LocalAt(local));
         }
         return io.FromMove(b, file, move.ToImmutable());
 
@@ -87,17 +85,15 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
         IsImplicitRecord(file, record) ? b.Constant(statement.Definition.ParameterTypes[position], true) : b.Omitted(statement, position);
 
     /// <summary>The image of the whole record area - what a WRITE or REWRITE sends for the bytes past a
-    /// shorter record-name-1 (<see cref="SentRecordImage"/>) and what a keyed READ, DELETE or START reads its key out of. The
+    /// shorter record-name-1 (<see cref="SentRecord"/>) and what a keyed READ, DELETE or START reads its key out of. The
     /// area is the storage every level-1 entry of the file implicitly redefines (§2023:13.18.33.4 GR3), so it is read at its
     /// full width (<see cref="AreaUse.Whole"/>), never through its widest record's OCCURS DEPENDING view: that
     /// record's DEPENDING item describes that record's current size, not the area's or another record's, and cutting the
-    /// image to it would lose the rest of a shorter record and any key that lies past it. Null for a file whose record area could
+    /// image to it would lose the rest of a shorter record and any key that lies past it. Empty for a file whose record area could
     /// not be resolved.</summary>
-    internal EmitExpr? RecordAreaSendImage(FileModel file) =>
-        places.RecordArea(file) is { } area ? RecordAreaImage.SendImageExpr(Tree, area, AreaUse.Whole) : null;
-
-    /// <summary>The extent table that travels beside a released record's image (<see cref="RecordAreaImage.SendExtentsExpr"/>), or null when it has none.</summary>
-    internal EmitExpr? SentExtents(Place record) => RecordAreaImage.SendExtentsExpr(Tree, record);
+    internal EmitExpr RecordAreaSent(FileModel file) =>
+        places.RecordArea(file) is { } area ? RecordAreaImage.SentExpr(Tree, area, AreaUse.Whole)
+            : RecordAreaImage.Undivided(Tree.Builder, Tree.Builder.Constant(new PrimitiveType(Primitive.String), ""));
 
     private TreeEmission Tree => ctx.Tree ?? throw new InvalidOperationException("a released record's image is built where no unit tree is open");
 
@@ -117,17 +113,17 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
 
     /// <summary>The first half of a released record's "also available" rule (see
     /// <see cref="ReleasedRecordNeedsAlsoAvailable"/>): when it applies, declares the local that holds the record
-    /// image the statement sends and rewrites <paramref name="image"/> to that local, so the statement and the store
+    /// the statement sends and rewrites <paramref name="sent"/> to that local, so the statement and the store
     /// after it (<see cref="EndReleasedRecord"/>) use one evaluation. Returns the local's declaration; <paramref name="released"/> is the local, or null when
-    /// the rule has nowhere to store (no declaration, and <paramref name="image"/> unchanged).</summary>
-    internal ImmutableArray<EmitStmt> BeginReleasedRecord(FileModel file, Place record, ref EmitExpr image, out Local? released)
+    /// the rule has nowhere to store (no declaration, and <paramref name="sent"/> unchanged).</summary>
+    internal ImmutableArray<EmitStmt> BeginReleasedRecord(FileModel file, Place record, ref EmitExpr sent, out Local? released)
     {
         released = null;
         if (!ReleasedRecordNeedsAlsoAvailable(file, record)) return [];
         var b = ctx.RequiredTree("an input-output statement").Builder;
-        var local = b.NewLocal(ctx.Names.Next(NameStems.ReleasedRecord), new PrimitiveType(Primitive.String));
-        EmitStmt declaration = b.LocalDecl(local, image);
-        image = b.Load(b.LocalAt(local));
+        var local = b.NewLocal(ctx.Names.Next(NameStems.ReleasedRecord), RuntimeRefs.Types.TransferRecord);
+        EmitStmt declaration = b.LocalDecl(local, sent);
+        sent = b.Load(b.LocalAt(local));
         released = local;
         return [declaration];
     }
@@ -140,28 +136,27 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
         if (released is null) return [];
         var b = ctx.RequiredTree("an input-output statement").Builder;
         var success = IoStatusClass.Successful(b, b.Call(RuntimeRefs.CobolFile.Status, null, FileOperands.Key(ctx, b, file)));
-        return [b.If(success, b.Block(EmitReleasedRecordAlsoAvailable(file, record, ReleasedRecord(b, released, length), SentExtents(record))))];
+        return [b.If(success, b.Block(EmitReleasedRecordAlsoAvailable(file, record, ReleasedRecord(b, released, length))))];
     }
 
-    /// <summary>The record a statement released, at its released length: <c>CobolFile.ReleasedRecord(image, length)</c> over the local <see cref="BeginReleasedRecord"/> held it in.</summary>
+    /// <summary>The record a statement released, at its released length: <c>TransferRecord.Released(length)</c> over the local <see cref="BeginReleasedRecord"/> held it in.</summary>
     internal static EmitExpr ReleasedRecord(EmitBuilder b, Local released, EmitExpr length) =>
-        b.Call(RuntimeRefs.CobolFile.ReleasedRecord, null, b.Load(b.LocalAt(released)), length);
+        b.Call(RuntimeRefs.TransferRecord.Released, b.AddressOf(b.LocalAt(released), EmitRefKind.In), length);
 
     /// <summary>The one "ALSO AVAILABLE" store of a released record, the WRITE / REWRITE / RELEASE twin of
     /// <see cref="SequentialIoEmitter.EmitRecordAreaStore"/>, and built from the same two halves so a record released and a record read
     /// reach the same records of the area: the CHARACTER half (<see cref="SequentialIoEmitter.AreaCharacterViewFor"/>) through
     /// <see cref="SequentialIoEmitter.ImageInto"/>, each OTHER out-of-line record of the area through <see cref="ReadEmitter.OutOfLineInto"/>.
     /// Emitted only after a successful statement (§2023:14.9.35.4 GR6 says "a successful execution"). The released
-    /// record is the statement's own, <paramref name="releasedRecord"/> is it at its released length (<see cref="ReleasedRecord"/>) and
-    /// <paramref name="extents"/> its extent table or null, never re-read from the record area after the statement.</summary>
-    internal ImmutableArray<EmitStmt> EmitReleasedRecordAlsoAvailable(FileModel file, Place released, EmitExpr releasedRecord, EmitExpr? extents)
+    /// record is the statement's own, <paramref name="releasedRecord"/> is it at its released length (<see cref="ReleasedRecord"/>), never re-read from the record area after the statement.</summary>
+    internal ImmutableArray<EmitStmt> EmitReleasedRecordAlsoAvailable(FileModel file, Place released, EmitExpr releasedRecord)
     {
         var b = ctx.RequiredTree("an input-output statement").Builder;
         var statements = ImmutableArray.CreateBuilder<EmitStmt>();
-        if (io.AreaCharacterViewFor(file, released.Item) is { } chars) statements.Add(io.ImageInto(b, chars, releasedRecord, storesIntoOwnItem: false));
+        if (io.AreaCharacterViewFor(file, released.Item) is { } chars) statements.Add(io.ImageInto(b, chars, RecordAreaImage.ImageOf(b, releasedRecord), storesIntoOwnItem: false));
         foreach (var record in file.OutOfLineRecordsOfArea(released.Item))
             if (places.Of(record) is { } place)
-                statements.AddRange(io.Read.OutOfLineInto(place, releasedRecord, extents));
+                statements.AddRange(io.Read.OutOfLineInto(place, releasedRecord));
         return statements.ToImmutable();
     }
 }

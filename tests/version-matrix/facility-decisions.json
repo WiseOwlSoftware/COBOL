@@ -85,8 +85,8 @@
    "why": "the INTERFACE-ID paragraph (11.6) opens the interface definition, the construct interface-definition"
   },
   "14.9.7": {
-   "facility": "construct:apply-commit-clause-2023",
-   "why": "the COMMIT statement (14.9.7) and APPLY COMMIT (12.4.6.3) arrived together in 2023; the construct names the clause"
+   "facility": "construct:commit-rollback-statements-2023",
+   "why": "the COMMIT statement (14.9.7) is the construct commit-rollback-statements"
   },
   "12.4.6.3": {
    "facility": "construct:apply-commit-clause-2023",

@@ -1,0 +1,14 @@
+{
+ "id": "screen-special-names-2002",
+ "status": "active",
+ "description": "The CRT STATUS and CURSOR clauses of the SPECIAL-NAMES paragraph (ISO §2023:12.3.7), which COBOL-2002 introduces with the screen facility: §2002:12.2.6 prints both; the ANSI X3.23-1985 paragraph (§1985:VI.4.5.2) prints neither. The grammar arms are the union grammar, so COBOL-85 names the edition on recognition.",
+ "display": "the SPECIAL-NAMES CRT STATUS or CURSOR clause",
+ "diagnosticCode": "COBOL0900",
+ "citation": "§2002:12.2.6; §2014:12.3.6; §2023:12.3.7.3 SR2",
+ "citation2002": "§2002:12.2.6",
+ "introducedIn": 2002,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL0900",
+ "vcr": "2002 introduction (§2002:12.2.6; screen handling, §2002:B.3 item 1)",
+ "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SPSN.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    CRT STATUS IS W-CRT.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W-CRT PIC X(4).\nPROCEDURE DIVISION.\nMAIN.\n    STOP RUN.\n"
+}

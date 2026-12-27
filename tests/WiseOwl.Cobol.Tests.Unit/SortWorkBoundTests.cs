@@ -96,7 +96,7 @@ public sealed class SortWorkBoundTests : IDisposable
     private static List<string> Drain(string sd)
     {
         var got = new List<string>();
-        while (CobolSort.Return(sd, out var image)) got.Add(image);
+        while (CobolSort.Return(sd, out var record)) got.Add(record.Image);
         return got;
     }
 
@@ -123,7 +123,7 @@ public sealed class SortWorkBoundTests : IDisposable
         {
             CobolSort.Init(sd, AlnumKey);
             CobolSort.EnterProcedure(sd, output: false);
-            foreach (var r in records) CobolSort.ReleaseStatement(sd, r, 0, r.Length);
+            foreach (var r in records) CobolSort.ReleaseStatement(sd, TransferRecord.Undivided(r), 0, r.Length);
             var work = WorkOf(sd);
             CobolSort.Sort(sd, duplicatesInOrder: true);
             CobolSort.EnterProcedure(sd, output: true);
@@ -148,7 +148,7 @@ public sealed class SortWorkBoundTests : IDisposable
         InRunUnit(() =>
         {
             CobolSort.Init(sd, AlnumKey);
-            foreach (var r in records) CobolSort.Release(sd, r, r.Length, 0, r.Length);
+            foreach (var r in records) CobolSort.Release(sd, TransferRecord.Undivided(r), r.Length, 0, r.Length);
             CobolSort.Sort(sd, duplicatesInOrder: true);
             CobolSort.Rewind(sd);
             var first = Drain(sd);
@@ -184,7 +184,7 @@ public sealed class SortWorkBoundTests : IDisposable
         InRunUnit(() =>
         {
             CobolSort.Init(sd, keys);
-            foreach (var r in rows) CobolSort.Release(sd, r.Image, r.Image.Length, 0, r.Image.Length);
+            foreach (var r in rows) CobolSort.Release(sd, TransferRecord.Undivided(r.Image), r.Image.Length, 0, r.Image.Length);
             CobolSort.Sort(sd, duplicatesInOrder: true);
             var got = Drain(sd);
             var expected = rows.OrderByDescending(r => r.Num).ThenBy(r => r.Nat, StringComparer.Ordinal).Select(r => r.Image);
@@ -209,7 +209,7 @@ public sealed class SortWorkBoundTests : IDisposable
             foreach (var stream in streams)
             {
                 CobolSort.NextInput(sd);
-                foreach (var r in stream) CobolSort.Release(sd, r, r.Length, 0, r.Length);
+                foreach (var r in stream) CobolSort.Release(sd, TransferRecord.Undivided(r), r.Length, 0, r.Length);
             }
             CobolSort.Merge(sd);
             var got = Drain(sd);
@@ -239,9 +239,9 @@ public sealed class SortWorkBoundTests : IDisposable
                 RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeSequence, true);
                 CobolSort.Init(sd, AlnumKey);
                 CobolSort.NextInput(sd);
-                foreach (var r in ordered) CobolSort.Release(sd, r, r.Length, 0, r.Length);
+                foreach (var r in ordered) CobolSort.Release(sd, TransferRecord.Undivided(r), r.Length, 0, r.Length);
                 CobolSort.NextInput(sd);
-                foreach (var r in unordered) CobolSort.Release(sd, r, r.Length, 0, r.Length);
+                foreach (var r in unordered) CobolSort.Release(sd, TransferRecord.Undivided(r), r.Length, 0, r.Length);
                 Assert.True(WorkOf(sd).RunsWritten >= 1);
                 var e = Assert.Throws<CobolFatalException>(() => CobolSort.Merge(sd));
                 Assert.Equal("EC-SORT-MERGE-SEQUENCE", e.EcName);
@@ -270,15 +270,15 @@ public sealed class SortWorkBoundTests : IDisposable
             var work = WorkOf(sd);
             try
             {
-                CobolSort.Release(sd, first, first.Length, 0, first.Length);   // into the first chunk
+                CobolSort.Release(sd, TransferRecord.Undivided(first), first.Length, 0, first.Length);   // into the first chunk
                 var e = Assert.Throws<CobolImplementorFatalException>(() =>
                 {
                     bool released = false;
                     foreach (var r in Records(20_000, seed: 6))
                     {
-                        CobolSort.Release(sd, r, r.Length, 0, r.Length);
+                        CobolSort.Release(sd, TransferRecord.Undivided(r), r.Length, 0, r.Length);
                         if (released || work.RunsWritten != 1) continue;
-                        CobolSort.Release(sd, second, second.Length, 0, second.Length);   // into the second chunk
+                        CobolSort.Release(sd, TransferRecord.Undivided(second), second.Length, 0, second.Length);   // into the second chunk
                         released = true;
                     }
                 });
@@ -315,7 +315,7 @@ public sealed class SortWorkBoundTests : IDisposable
                 foreach (var stream in streams)
                 {
                     CobolSort.NextInput(sd);
-                    foreach (var r in stream) CobolSort.Release(sd, r, r.Length, 0, r.Length);
+                    foreach (var r in stream) CobolSort.Release(sd, TransferRecord.Undivided(r), r.Length, 0, r.Length);
                 }
                 Assert.Equal(3, work.OpenRunFiles);   // every stream spilled to its own run
                 var e = Assert.Throws<CobolImplementorFatalException>(() => CobolSort.Merge(sd));
@@ -334,7 +334,7 @@ public sealed class SortWorkBoundTests : IDisposable
 
     /// <summary>A run file keeps every record exactly: the whole UTF-16 repertoire (HIGH-VALUE U+FFFF, a lone surrogate,
     /// U+0000) and the extent table with its layout OBJECT, which the fixed form of a GIVING file asks
-    /// (<c>CobolSort.FillTo</c>; D-FRA (v), (vi)).</summary>
+    /// (<c>CobolSort.GivingForm</c>; D-FRA (v), (vi)).</summary>
     [Fact]
     public void ARunFile_KeepsTheRepertoireAndTheExtentTable()
     {
@@ -346,23 +346,24 @@ public sealed class SortWorkBoundTests : IDisposable
             for (int i = 0; i < 4_000; i++)
             {
                 string image = $"K{i % 7:D3}" + "￿\uD800\u0000" + i.ToString("D6");
-                CobolSort.Release(sd, image, image.Length, 0, image.Length,
-                    i % 2 == 0 ? new RecordExtents([0], [i % 9], layout) : null);
+                CobolSort.Release(sd, new TransferRecord(image, i % 2 == 0 ? new RecordExtents([0], [i % 9], layout) { Padded = i % 4 == 0 } : null), image.Length, 0, image.Length);
             }
             CobolSort.Sort(sd, duplicatesInOrder: true);
             Assert.True(WorkOf(sd).RunsWritten > 1);
             int seen = 0;
-            while (CobolSort.Return(sd, out var image))
+            while (CobolSort.Return(sd, out var record))
             {
+                string image = record.Image;
                 int i = int.Parse(image[^6..]);
                 Assert.Equal($"K{i % 7:D3}" + "￿\uD800\u0000" + i.ToString("D6"), image);
-                var extents = CobolSort.LastReturnedExtents(sd);
+                var extents = record.Extents;
                 if (i % 2 == 0)
                 {
                     Assert.NotNull(extents);
                     Assert.Same(layout, extents.Layout);
                     Assert.Equal(new[] { 0 }, extents.FixedAt);
                     Assert.Equal(new[] { i % 9 }, extents.Lengths);
+                    Assert.Equal(i % 4 == 0, extents.Padded);   // whether the spaces at the ends of its items are padding
                 }
                 else Assert.Null(extents);
                 seen++;
@@ -382,7 +383,7 @@ public sealed class SortWorkBoundTests : IDisposable
         {
             unit.SortFiles.Memory = new SortMemory(Limit, missing);
             CobolSort.Init("PB3339-FIT", AlnumKey);
-            foreach (var r in Records(100, seed: 4)) CobolSort.Release("PB3339-FIT", r, r.Length, 0, r.Length);
+            foreach (var r in Records(100, seed: 4)) CobolSort.Release("PB3339-FIT", TransferRecord.Undivided(r), r.Length, 0, r.Length);
             CobolSort.Sort("PB3339-FIT", duplicatesInOrder: true);
             Assert.Equal(100, Drain("PB3339-FIT").Count);
             Assert.Equal(0, WorkOf("PB3339-FIT").RunsWritten);
@@ -391,7 +392,7 @@ public sealed class SortWorkBoundTests : IDisposable
             CobolSort.Init("PB3339-NODIR", AlnumKey);
             var e = Assert.Throws<CobolImplementorFatalException>(() =>
             {
-                foreach (var r in Records(4_000, seed: 5)) CobolSort.Release("PB3339-NODIR", r, r.Length, 0, r.Length);
+                foreach (var r in Records(4_000, seed: 5)) CobolSort.Release("PB3339-NODIR", TransferRecord.Undivided(r), r.Length, 0, r.Length);
             });
             Assert.Contains(missing, e.Message, StringComparison.Ordinal);
             Assert.Contains(SortMemory.DirectoryVariable, e.Message, StringComparison.Ordinal);

@@ -169,20 +169,13 @@ the **same** conformance pass emits the exact diagnostic. Forward-detection is n
 steers the parse so the single pass can do the diagnosing. Contrast with the residue: the guesser infers identity
 *after* a failed parse; forward-detection *proves* identity *during* the parse, then defers the verdict to the one pass.
 
-The OPEN site's predicate is `{editionHasRetryPhrase() || retryPhraseAhead()}?`. **`retryPhraseAhead()` canonical spec:** true iff,
-with RETRY at the lookahead in the OPEN-clause position, the tail after RETRY is an **UNAMBIGUOUS numeric** retry tail
-(`n TIMES` | `FOR`? `n SECONDS`, where `n` contains an integer literal — an integer can never be a file name, so RETRY
-must be the phrase keyword) **AND** at least one further candidate file-name token remains before the sentence
-terminator (`openFileSpec+` must stay satisfiable). A bare `RETRY FOREVER` (FOREVER is a §2023:8.10 user-legal word) or a
-`RETRY <name>` count is *genuinely ambiguous* below 2002 and is EXCLUDED — those defer to `editionHasRetryPhrase()`, the
-`retry-phrase-2002` construct row. Consequences:
-- `OPEN INPUT RETRY FOREVER.` (no numeric tail, no trailing name) stays a two-file-name list at 85;
-- `OPEN INPUT RETRY 5 TIMES F.` forward-detects (the integer `5` disambiguates; `F` remains);
-- the genuinely ambiguous `OPEN INPUT RETRY FOREVER F.` resolves to file names below 2002 (RETRY/FOREVER are legal user
-  words there) and to the phrase at ≥2002 (`editionHasRetryPhrase()` is true; the §2023:8.9 funnel reserves RETRY).
+The OPEN site's predicate is `{retryPhraseHere()}?`: true where the edition has the phrase (the `retry-phrase-2002` construct row), and
+below 2002 where the program does not declare `RETRY`. Consequences:
+- `OPEN INPUT RETRY FOREVER.` with files named RETRY and FOREVER stays a two-file-name list at 85;
+- `OPEN INPUT RETRY N TIMES F.` and `OPEN INPUT RETRY FOREVER F.` in a program that declares no RETRY are the phrase, refused by its
+  edition (COBOL0900): the name reading could only be an unresolvable reference.
 
-Fail-safe: a missed real gate (an ambiguous below-2002 tail) degrades to a neutral parse error, never a wrong edition
-claim. The other five RETRY sites name their file BEFORE the phrase, so they carry no ambiguity and are gated by the
+The other five RETRY sites name their file BEFORE the phrase, so they carry no ambiguity and are gated by the
 parse-tree arm on the RETRY phrase's recognition (`VisitRetryPhrase` → `Check(RetryPhrase2002)`), no forward detect needed.
 
 ### 2.4 The VersionConformancePass
@@ -410,7 +403,7 @@ the pass's parse-tree arm (`VisitCobolWord`).
 | 1 | `LogicalXorOperator2023` (XOR / EXCLUSIVE-OR) | gating-only | bind-time → pass | `XorOperatorContext` — the ONE `xorOperator` rule every tier (condition, EVALUATE partial expression, `>>IF` cce) spells the connective through; `LogicalOperatorGate`, shared with the directive stage | low |
 | 2 | `BooleanOperators2002` (B-AND/B-OR/B-XOR/B-NOT + condition ENTRY + COMPUTE F2) | **both** | hybrid: pass for operator tiers + COMPUTE F2; **forward-detect** `boolExprAhead()` for the condition ENTRY | `BindBoolExpr` (guard `HasBoolOp`) | medium |
 | 3 | `FileSharingClause2002` (SELECT + OPEN SHARING) | gating-only | bind-time → pass (both sites) | SELECT clause; OPEN phrase | medium (OPEN name-list collision) |
-| 4 | `RetryPhrase2002` (RETRY on OPEN/READ/WRITE/REWRITE/DELETE) | **both** | **6 predicate sites** (`openClause:232`, `readStatement:291`, `writeStatement:343`, `rewriteStatement:384`, `deleteStatement:407`, `deleteFileStatement:425` in `Core/CobolIO.g4`) — hybrid: bind-time → pass for the 5 statement sites; **forward-detect** `retryPhraseAhead()` (§2.3) for OPEN | `BindRetry` | medium |
+| 4 | `RetryPhrase2002` (RETRY on OPEN/READ/WRITE/REWRITE/DELETE) | **both** | **6 predicate sites** (`openClause:232`, `readStatement:291`, `writeStatement:343`, `rewriteStatement:384`, `deleteStatement:407`, `deleteFileStatement:425` in `Core/CobolIO.g4`) — hybrid: bind-time → pass for the 5 statement sites; `retryPhraseHere()` (§2.3) for OPEN | `BindRetry` | medium |
 | 5 | `UnlockStatement2002` | gating-only | bind-time → pass | `BoundUnlockStatement` (own token) | low |
 | 6 | `ProcedureRaising2002` (PD … RAISING) | gating-only | bind-time → pass | PD linkage bind (`raisingClause() is not null`) | low |
 | 7 | `PropertyClause2002` (data-desc PROPERTY) | gating-only | bind-time → pass | data-description clause loop | low |
@@ -418,14 +411,14 @@ the pass's parse-tree arm (`VisitCobolWord`).
 No construct requires the guesser to survive. #2-ENTRY and #4-OPEN retain a *grammar* predicate, but forward and
 identity-carrying. Disambiguation counterexamples that make the two load-bearing: `IF B-AND = 5` with `01 B-AND PIC 9`
 at `--std 85` (#2); `OPEN INPUT RETRY FOREVER.` with files named RETRY and FOREVER at `--std 85` (#4 — stays a
-two-file-name list under the `retryPhraseAhead()` canonical spec, §2.3).
+two-file-name list, because the program declares RETRY, §2.3).
 
 ## 6. Risks
 
 - **ANTLR optional-block / DFA greediness** on the two OPEN name-list sites (SHARING, RETRY) and the shared comparison
   DFA (boolean ENTRY): the one place static reasoning cannot fully certify. Contained by the adversarial characterization
   fixtures for the OPEN name-list collision (`OPEN INPUT RETRY FOREVER.` with files so named stays a two-file-name list).
-  The OPEN RETRY site keeps its forward `retryPhraseAhead()` by design (§2.3/§4); pre-designed
+  The OPEN RETRY site keeps its predicate `retryPhraseHere()` by design (§2.3/§4); pre-designed
   fallback for the OPEN SHARING site: retain an analogous forward `openSharingAhead()` — a config flip, not a redesign.
 - **Parse-arm ↔ bound-arm assignment** must be correct for every version-gated construct: an introduction/removal or
   otherwise purely-syntactic gate belongs on the parse-tree arm (so it fires on recognition even when the construct

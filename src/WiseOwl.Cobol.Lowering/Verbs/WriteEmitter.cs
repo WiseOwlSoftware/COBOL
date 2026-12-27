@@ -51,14 +51,12 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         body.AddRange(io.Registration.NameOperandEntry(b, wr.File, wr.FormatEntry));
         var write = RuntimeRefs.CobolFile.WriteShared;
         var types = write.Definition.ParameterTypes;
-        var extents = io.Released.SentExtents(wr.Record);
         int entry = io.Registration.NamedRecordEntry(wr.File, wr.Record, wr.FilePhrase) ?? RecordFormat.BySelectWhen;
         body.Add(b.Do(b.Call(write, null, name, image, Length(),
             FileOperands.EnumArg(b, write, 3, wr.Lock), FileOperands.EnumArg(b, write, 4, retryKind), retryAmount,
             io.Registration.LinageArg(b, wr.File), AdvanceArg(b, wr),
-            extents ?? b.Constant(types[8], null),
-            b.Constant(types[9], FileModel.IsNationalRecord(wr.Record.Item)), b.Constant(types[10], entry),
-            ReleasedRecordEmitter.ImplicitRecordArg(b, write, 11, wr.File, wr.Record))));
+            b.Constant(types[8], FileModel.IsNationalRecord(wr.Record.Item)), b.Constant(types[9], entry),
+            ReleasedRecordEmitter.ImplicitRecordArg(b, write, 10, wr.File, wr.Record))));
         body.AddRange(io.Released.EndReleasedRecord(wr.File, wr.Record, released, Length()));
         // The §2023:9.1.14 status snapshot for a --permissive INVALID KEY phrase. Taken here, before
         // the FILE STATUS store and the USE hook, for the same reason the end-of-page flag is read in the `if`
@@ -179,13 +177,11 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         var name = FileOperands.Key(ctx, b, rw.File);
         var rewrite = RuntimeRefs.CobolFile.RewriteShared;
         var types = rewrite.Definition.ParameterTypes;
-        var extents = io.Released.SentExtents(rw.Record);
         int entry = io.Registration.NamedRecordEntry(rw.File, rw.Record, rw.FilePhrase) ?? RecordFormat.BySelectWhen;
         body.Add(b.Do(b.Call(rewrite, null, name, image, Length(),
             FileOperands.EnumArg(b, rewrite, 3, rw.Lock), FileOperands.EnumArg(b, rewrite, 4, retryKind), retryAmount,
-            extents ?? b.Constant(types[6], null),
-            b.Constant(types[7], FileModel.IsNationalRecord(rw.Record.Item)), b.Constant(types[8], entry),
-            ReleasedRecordEmitter.ImplicitRecordArg(b, rewrite, 9, rw.File, rw.Record))));
+            b.Constant(types[6], FileModel.IsNationalRecord(rw.Record.Item)), b.Constant(types[7], entry),
+            ReleasedRecordEmitter.ImplicitRecordArg(b, rewrite, 8, rw.File, rw.Record))));
         body.AddRange(io.Released.EndReleasedRecord(rw.File, rw.Record, released, Length()));
         // The §2023:9.1.14 status snapshot for a --permissive INVALID KEY phrase, taken before the status store and
         // the USE hook: the WRITE arm above carries the full reasoning.

@@ -29,6 +29,10 @@ COBOL searches the current working directory, then each directory named by `--co
 and with the suffixes `.CPY`, `.CBL`, `.COB`, `.cpy`, `.cbl` and `.cob` (see
 [COPY libraries](../../../user-guide/source-format/#copy-libraries)). The message lists the places it searched.
 
+The message says "is found but cannot be read" when the library text is there and the operating system does not let the compiler read it: another
+program has the file open for itself, or you have no permission to read it. The message ends with the file's path and the operating system's
+own words.
+
 To fix it, correct the name in the COPY statement, or name the copybook's directory with `--copy DIR` (`--copy .` for
 the directory you compile from). Or write the library text into the program in place of the COPY statement.
 <!-- /hand:cause -->

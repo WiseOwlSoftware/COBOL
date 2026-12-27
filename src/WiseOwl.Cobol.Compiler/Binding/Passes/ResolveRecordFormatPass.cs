@@ -157,7 +157,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         foreach (var record in records)
         {
             if (record.SelectWhen is not { Condition: { } cond } sw) continue;
-            var shape = ShapeOf(cond.Parent, sw.Subscripts);
+            var shape = ShapeOf(record, cond.Parent, sw.Subscripts, file.FixedFormRecords);
             using var _ = edition.At(sw.At);
             if (shape is null)
             {
@@ -252,10 +252,15 @@ internal sealed class ResolveRecordFormatPass : IBindPass
     /// same usage, and with the same size" (§2023:13.18.51.3 SR4). Class, category, sign, scale and group-or-elementary are not in the sentence, so
     /// a <c>PIC X</c> and a <c>PIC 9</c> of usage display at one byte agree.
     /// <para>All three are held in bits: a usage bit item can begin inside a byte and end inside one (§2023:8.5.1.6.3), so two of them in one byte
-    /// can be at different positions or of different sizes. Every other usage takes whole bytes.</para></summary>
-    private readonly record struct VariableShape(long StartBit, Usage Usage, long Bits)
+    /// can be at different positions or of different sizes. Every other usage takes whole bytes.</para>
+    /// <para>The items of varying length before the variable are part of its position (<paramref name="After"/>): the record is contiguous (§2023:8.5.1.11.2), so the variable's place in
+    /// a record is its place among the other items plus the lengths those items have there. Where two entries have such items at different places, or only one of them has any, no
+    /// position is common to their variables. In a file of fixed-length records each such item takes its largest size (docs/conformance/3/D-FRA.md (vi)), so that size counts there too.</para></summary>
+    private readonly record struct VariableShape(long StartBit, Usage Usage, long Bits, string After)
     {
-        public string Describe() => Usage is Usage.Bit
+        public string Describe() => Place() + After;
+
+        private string Place() => Usage is Usage.Bit
             ? $"at byte {StartBit / BitLayout.BitsPerCharacter + 1}, bit {StartBit % BitLayout.BitsPerCharacter + 1}, usage BIT, {Count(Bits, "bit")}"
             : $"at byte {StartBit / BitLayout.BitsPerCharacter + 1}, usage {UsageFamilies.UsageWord(Usage)}, {Count(Bits / BitLayout.BitsPerCharacter, "byte")}";
 
@@ -265,12 +270,21 @@ internal sealed class ResolveRecordFormatPass : IBindPass
     /// <summary>The position, usage and size of a conditional variable in its record, at the occurrence the clause's subscripts name (SELECT
     /// WHEN SR4), or null when it has no one position. A usage bit item is placed by <see cref="BitLayout.StartBitInRecord(DataItem, IReadOnlyList{int})"/>; any other begins
     /// a byte of the record's image.</summary>
-    private static VariableShape? ShapeOf(DataItem variable, IReadOnlyList<int> subscripts)
+    private static VariableShape? ShapeOf(DataItem record, DataItem variable, IReadOnlyList<int> subscripts, bool fixedForm)
     {
         if (RecordLayout.OffsetOf(variable, subscripts) is not { } offset) return null;
         if (BitLayout.IsBitItem(variable))
-            return BitLayout.StartBitInRecord(variable, subscripts) is { } bit ? new(bit, Usage.Bit, BitLayout.WidthBits(variable)) : null;
-        return new(offset * (long)BitLayout.BitsPerCharacter, UsageOf(variable), RecordLayout.PhysicalWidth(variable) * (long)BitLayout.BitsPerCharacter);
+            return BitLayout.StartBitInRecord(variable, subscripts) is { } bit ? new(bit, Usage.Bit, BitLayout.WidthBits(variable), After(record, offset, fixedForm)) : null;
+        return new(offset * (long)BitLayout.BitsPerCharacter, UsageOf(variable), RecordLayout.PhysicalWidth(variable) * (long)BitLayout.BitsPerCharacter, After(record, offset, fixedForm));
+    }
+
+    /// <summary>The items of varying length of <paramref name="record"/> that stand before byte <paramref name="offset"/>, as <see cref="VariableShape.Describe"/> writes them; empty for none.
+    /// Their bytes are counted without the content of such items.</summary>
+    private static string After(DataItem record, int offset, bool fixedForm)
+    {
+        var items = CellComponents.InLayout(record).Where(c => c.At <= offset)
+            .Select(c => $"byte {c.At + 1}" + (fixedForm ? $" (at most {c.Item.SlotMaxSize} bytes)" : "")).ToList();
+        return items.Count == 0 ? "" : $", after {(items.Count == 1 ? "an item" : "items")} of varying length at {string.Join(", ", items)}";
     }
 
     /// <summary>The usage an item has. A group has one: "An alphanumeric group item is treated as though it had a usage of display"

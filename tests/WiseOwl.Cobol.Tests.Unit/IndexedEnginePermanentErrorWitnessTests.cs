@@ -82,10 +82,10 @@ public sealed class IndexedEnginePermanentErrorWitnessTests : WiseOwlCobolTestBa
         FileHarness.Register(reg, "IX", probe, FileOrg.Indexed, sharing: null, alternateKey: true);
         reg.OpenStatic("IX", FileOpenMode.IO);
         Assert.Equal("00", reg.Status("IX"));   // the fence needs no page
-        Assert.Equal("00", reg.ReadKeyedShared("IX", -1, "0001    ", FileRecordLock.None, ignoringLock: false,
+        Assert.Equal("00", reg.ReadKeyedShared("IX", -1, TransferRecord.Undivided("0001    "), FileRecordLock.None, ignoringLock: false,
             FileRetryKind.None, 0, out _));
-        Assert.Equal("24", reg.WriteShared("IX", "0003CCCC", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
-        Assert.Equal("30", reg.DeleteShared("IX", "0002    ", FileRetryKind.None, 0));
+        Assert.Equal("24", reg.WriteShared("IX", TransferRecord.Undivided("0003CCCC"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+        Assert.Equal("30", reg.DeleteShared("IX", TransferRecord.Undivided("0002    "), FileRetryKind.None, 0));
         reg.Close("IX");
         File.WriteAllBytes(host, boundary);
         return host;

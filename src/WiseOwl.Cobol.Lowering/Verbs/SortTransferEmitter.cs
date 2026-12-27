@@ -103,25 +103,27 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
             // each record releases at the size it was READ (GR12b; Read pads the area). The varying arm releases
             // the CURRENT RECORD itself (RecordArea.CurrentRecord, the record as the as-if READ obtained it, truncated to
             // the USING file's maximum, and whole when a variable-length record reaches past
-            // the character area, determination D-FRA), with the extent table it was read with
-            // (D-FRA (v)), so a variable-length record crosses the sort exactly as it crossed the file.
+            // the character area, determination D-FRA). Either arm releases it with its division (TransferRecord, D-FRA (v)): the
+            // extent table it was read with, or, from a file of fixed-length records, the places its fixed form gives the items; the
+            // fill of the fixed arm stands past the last item. So a variable-length record crosses the sort exactly as it crossed the file.
             var (min, max) = ReleaseReturnEmitter.RecordRange(varying, sdWidth);
             var release = RuntimeRefs.CobolSort.Release;
-            EmitExpr Filled() => FillTo(b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, Key(input)), sdWidth, ShortRecordFillNational(input, b.Load(b.LocalAt(tmp))), null);
+            EmitExpr Current() => RecordLayouts(input) is { Length: > 0 } layouts && input.FixedFormRecords
+                ? b.Call(RuntimeRefs.CobolSort.FixedFormRecord, null, Key(input), b.ArrayInit(RuntimeRefs.Types.CobolContiguousLayout, layouts))
+                : b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, Key(input));
+            EmitExpr Sent() => varying is not null ? Current()
+                : b.Call(RuntimeRefs.CobolSort.FillTo, null, Current(), b.Constant(Int, sdWidth), ShortRecordFillNational(input, Current()));
             // A SD record that holds pointer or message-tag leaves: the file record carried each leaf as its
             // 8-position token, so the transfer decodes the record into the SD record area (undefined during a USING transfer,
             // the SD record being the sort's own) and releases the managed slots beside the image, as RELEASE does.
-            EmitExpr slots = b.Omitted(release, 6);
+            EmitExpr slots = b.Omitted(release, 5);
             if (places.RecordArea(sdFile) is { } sdArea && ReleaseReturnEmitter.HoldsSlots(sdArea.Item))
             {
-                record.Add(b.Commented(Tree.Places.WriteRecordAreaImage(sdArea, Filled()), $"USING record of '{input.DisplayName}' into SD record"));
+                record.Add(b.Commented(Tree.Places.WriteRecordAreaImage(sdArea, RecordAreaImage.ImageOf(b, b.Call(RuntimeRefs.CobolSort.FillTo, null, Current(), b.Constant(Int, sdWidth), ShortRecordFillNational(input, Current())))), $"USING record of '{input.DisplayName}' into SD record"));
                 slots = Tree.Places.GroupLeaves(sdArea);
             }
             var readSize = b.Call(RuntimeRefs.CobolFile.RecordReadLength, null, Key(input));
-            record.Add(varying is not null
-                ? b.Do(b.Call(release, null, Key(sdFile), b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, Key(input)), readSize, b.Constant(Int, min), b.Constant(Int, max),
-                    b.Call(RuntimeRefs.CobolFile.CurrentRecordExtents, null, Key(input)), slots))
-                : b.Do(b.Call(release, null, Key(sdFile), Filled(), readSize, b.Constant(Int, min), b.Constant(Int, max), b.Omitted(release, 5), slots)));
+            record.Add(b.Do(b.Call(release, null, Key(sdFile), Sent(), readSize, b.Constant(Int, min), b.Constant(Int, max), slots)));
             return record.ToImmutable();
         }
         // The record the loop retrieves is the loop's own: the out variable its condition declares.
@@ -145,22 +147,17 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
         return transfer.ToImmutable();
     }
 
-    /// <summary>The short-record right-fill of a SORT/MERGE transfer (§2023:14.9.40.4 GR7 / GR16, §2023:14.9.24.4 GR2 / GR13), <c>CobolSort.FillTo</c>: <paramref name="national"/>
-    /// is the fill's national-space question for the file the record moves to (<see cref="ShortRecordFillNational"/>); <paramref name="extents"/> the returned record's extent
-    /// table on the GIVING side (null on the USING side, whose record has none).</summary>
-    private EmitExpr FillTo(EmitExpr image, int width, EmitExpr national, EmitExpr? extents)
-    {
-        var b = B;
-        var fill = RuntimeRefs.CobolSort.FillTo;
-        return b.Call(fill, null, image, b.Constant(Int, width), national, extents ?? b.Omitted(fill, 3));
-    }
+    /// <summary>The layouts of the record descriptions of <paramref name="file"/> that hold items of varying length, in the order they are written: what divides one of its
+    /// records where the medium keeps no extent table (determination D-FRA (vi)).</summary>
+    private ImmutableArray<EmitExpr> RecordLayouts(FileModel file) =>
+        [.. file.Records.Where(r => r.IsGroup && RecordLayout.IsVariableLengthRecord(r)).Select(places.Of).OfType<Place>().Select(Tree.Places.ContiguousLayout)];
 
     /// <summary>Whether the short-record fill of a SORT/MERGE transfer into <paramref name="file"/> is national (§2023:14.9.40.4 GR7, GR16; §2023:14.9.24.4 GR2, GR13): a constant
     /// where the file's one record description decides it (arm a; <c>FileModel.ShortRecordFillNational</c>), and the run-time answer where its several entries (arm b) carry
     /// SELECT WHEN clauses and "the rules of the SELECT WHEN clause are applied to the record to select its description" (<c>CobolFile.SelectedRecordIsNational</c>).</summary>
-    private EmitExpr ShortRecordFillNational(FileModel file, EmitExpr image) =>
+    private EmitExpr ShortRecordFillNational(FileModel file, EmitExpr record) =>
         file.SelectsRecordEntry && file.WrittenRecords.Count() > 1
-            ? B.Call(RuntimeRefs.CobolFile.SelectedRecordIsNational, null, Key(file), image)
+            ? B.Call(RuntimeRefs.CobolFile.SelectedRecordIsNational, null, Key(file), record)
             : B.Constant(Flag, file.ShortRecordFillNational);
 
     /// <summary>The as-if CLOSE that ends one USING file's processing (SORT GR12 c) / MERGE GR7 c)): its own step so
@@ -182,7 +179,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
     {
         var b = B;
         var transfer = ImmutableArray.CreateBuilder<EmitStmt>();
-        var tmp = b.NewLocal(ctx.Names.Next(NameStems.SortRecord), Str);
+        var tmp = b.NewLocal(ctx.Names.Next(NameStems.SortRecord), RuntimeRefs.Types.TransferRecord);
         transfer.Add(b.Commented(b.Do(b.Call(RuntimeRefs.CobolSort.Rewind, null, Key(sdFile))), "each GIVING file receives the FULL result (GR15 / MERGE GR12)"));
         // ISO §2023:14.9.40.4 GR15a / §2023:14.9.24.4 GR12a, unconditional, unlike the USING arm: "The initiation is
         // performed as if an OPEN statement with the OUTPUT and SHARING WITH NO OTHER phrases had been executed."
@@ -221,7 +218,6 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
             // record locks, so the governed body's release/acquire discipline is vacuous here, but the routing
             // decision is not the emitter's to make, and the runtime is where the open mode is known.
             var ws = b.NewLocal(ctx.Names.Next(NameStems.SortWorkRecord), Str);
-            EmitExpr Extents() => b.Call(RuntimeRefs.CobolSort.LastReturnedExtents, null, Key(sdFile));
             // §2023:14.9.40.4 GR16 / §2023:14.9.24.4 GR13: "If the file referenced by file-name-3 [file-name-4]
             // contains only fixed-length records, any record in the file referenced by file-name-1 containing fewer
             // character positions than that fixed-length is space filled on the right to that fixed length … when that
@@ -229,18 +225,23 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
             // says so (a)) and the alphanumeric one otherwise (c)), decided by FileModel.ShortRecordFillNational and
             // not by the connector's per-record-area national flag, which is the READ's GR15 test. A variable-length
             // file has no fixed length to fill to; a LINE SEQUENTIAL file's records are written without trailing
-            // spaces (§2023:14.9.51.4 GR21), so the connector's own fit-and-trim owns its shape.
-            if (!output.RecordSizeVaries && output.Organization != FileOrganization.LineSequential)
-                record.Add(b.Commented(b.Do(b.Store(b.LocalAt(tmp), FillTo(b.Load(b.LocalAt(tmp)), output.RecordWidth, ShortRecordFillNational(output, b.Load(b.LocalAt(tmp))), Extents()))),
+            // spaces (§2023:14.9.51.4 GR21), so the connector's own fit-and-trim owns its shape. Neither file keeps an extent
+            // table, so a record that holds items of varying length takes the form those files hold it in (D-FRA (vi), (x)).
+            // The record goes to a file of variable-length records as it was released, with its extent table (D-FRA (v)).
+            bool line = output.Organization == FileOrganization.LineSequential, filled = !output.RecordSizeVaries && !line;
+            var layouts = filled || line ? RecordLayouts(output).AddRange(RecordLayouts(sdFile)) : [];
+            if (filled || layouts.Length > 0)
+                record.Add(b.Commented(b.Do(b.Store(b.LocalAt(tmp), b.Call(RuntimeRefs.CobolSort.GivingForm, null, b.Load(b.LocalAt(tmp)),
+                    b.ArrayInit(RuntimeRefs.Types.CobolContiguousLayout, layouts), b.Constant(Int, line ? -1 : output.RecordWidth),
+                    line ? b.Constant(Flag, false) : ShortRecordFillNational(output, b.Load(b.LocalAt(tmp)))))),
                     "GR16 / MERGE GR13 — the short-record fill"));
-            // The returned record is written with the extent table it was released with (D-FRA (v)).
             var write = RuntimeRefs.CobolFile.WriteShared;
             var types = write.Definition.ParameterTypes;
             record.Add(b.Commented(b.LocalDecl(ws, b.Call(write, null, Key(output), b.Load(b.LocalAt(tmp)), b.Constant(types[2], -1),
                     FileOperands.EnumArg(b, write, 3, FileRecordLock.None), FileOperands.EnumArg(b, write, 4, FileRetryKind.None), b.Constant(types[5], 0L),
-                    seqIo.Registration.LinageArg(b, output), b.Omitted(write, 7), Extents(),
-                    output.RecordAreaIsNational ? b.Constant(types[9], true) : b.Omitted(write, 9),
-                    seqIo.Registration.TransferRecordEntry(output) is { } entry ? b.Constant(types[10], entry) : b.Omitted(write, 10), b.Omitted(write, 11))),
+                    seqIo.Registration.LinageArg(b, output), b.Omitted(write, 7),
+                    output.RecordAreaIsNational ? b.Constant(types[8], true) : b.Omitted(write, 8),
+                    seqIo.Registration.TransferRecordEntry(output) is { } entry ? b.Constant(types[9], entry) : b.Omitted(write, 9), b.Omitted(write, 10))),
                 "implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15)"));
             // Each as-if WRITE owes its own status store and its own hook (the GIVING twin of the
             // USING retrieval): GR15's closing paragraph performs the implicit functions "such that any

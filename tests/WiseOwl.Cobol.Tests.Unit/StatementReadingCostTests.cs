@@ -209,4 +209,28 @@ public sealed class StatementReadingCostTests
         Assert.Equal(few.Messages, many.Messages);
         Assert.True(many.Consumed < 12 * many.Tokens, $"{many.Tokens} tokens of 400 items were read as {many.Consumed}, {few.Tokens} of 20 as {few.Consumed}");
     }
+
+    /// <summary>The walk that says which token no reading of a list takes: the items after the first few stand where those stood, so they ask for no memory of their own.
+    /// The bytes allocated count the work, whatever else the machine does.</summary>
+    [Theory]
+    [InlineData(CobolParserCore.RULE_dataDescriptionEntry, "88 CC VALUES", "1")]
+    [InlineData(CobolParserCore.RULE_dataDescriptionEntry, "88 CC VALUES", "1 THRU 2")]
+    [InlineData(CobolParserCore.RULE_sentence, "MOVE 1 TO", "X")]
+    [InlineData(CobolParserCore.RULE_sentence, "CONTINUE", "IF X = 1 DISPLAY X END-IF")]
+    public void AWalkOverAList_StandsOnTheFramesOfOneItem(int rule, string head, string item)
+    {
+        var tokens = new CommonTokenStream(new CobolLexer(CharStreams.fromString($"{head} {string.Concat(Enumerable.Repeat(item + " ", 4000))}")));
+        tokens.Fill();
+        int[] types = [.. tokens.GetTokens().Where(t => t.Channel == Lexer.DefaultTokenChannel && t.Type != TokenConstants.EOF).Select(t => t.Type)];
+        long Walked(int count)
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            var walk = new ReadingWalk(CobolParserCore._ATN.ruleToStartState[rule], ParserRuleContext.EmptyContext);
+            Assert.All(types.Take(count), type => Assert.True(walk.Over(type)));
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Walked(200);   // what the grammar's states reach is found once in a process
+        var (few, many) = (Walked(200), Walked(4000));
+        Assert.True(many < 3 * few, $"{many} bytes for 4000 tokens, {few} for 200");
+    }
 }

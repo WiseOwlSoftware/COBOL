@@ -1251,7 +1251,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             record.Length == size ? record : record.Length > size ? record[..size] : RecordFill.Fit(record, size, national);
     }
 
-    /// <summary>Whether the record description entry selected for <paramref name="internalImage"/> is described as national
+    /// <summary>Whether the record description entry selected for <paramref name="record"/> is described as national
     /// (<see cref="RecordFormat.SelectedIsNational"/>), asked for the as-if WRITE of a SORT or MERGE.
     /// <para>A SELECT WHEN condition is program text, so its evaluation can set an exception condition to exist and leave the statement (a
     /// collating sequence whose locale is missing, a conditional variable whose content is not numeric). No entry is then
@@ -1259,10 +1259,10 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// identification failure, which is set before the condition is processed (§2023:9.1.13.1). Each operation that evaluates the
     /// clauses sets it as the condition passes: this one, the WRITE and REWRITE in <see cref="ExternalRecord"/>, and the READ in
     /// <see cref="InternalRecord"/>, whose unsuccessful end also leaves no valid record position.</para></summary>
-    internal bool SelectedRecordIsNational(string internalImage)
+    internal bool SelectedRecordIsNational(TransferRecord record)
     {
         if (Format is not { } format) return false;
-        try { return format.SelectedIsNational(internalImage); }
+        try { return format.SelectedIsNational(record); }
         catch { Status = FileStatusCode.RecordIdentificationFailure; throw; }
     }
 

@@ -221,19 +221,19 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         // A variable-length group instead carries CurrentImage(), the §2023:14.9.11.4 GR7 documented DISPLAY
         // format (A.1 item 57): fixed members by the one member-image law, dynamic members
         // at their current extent. Such a group stays out of the static record codec.
-        // Where it is also current-extent or message image capable it gets the AsVarImage()/FromVarImage() pair
+        // Where its image also decodes back (CurrentExtentRecordImageCapable) it gets the AsVarImage()/FromVarImage() pair
         // (with the record layout members) that an activation-boundary crossing needs (§2023:14.8.2.2 /
         // §2023:14.8.3.2 admit such a group subject to §2023:8.5.1.12 compatibility). They use
         // the same member-image law. The group still stays out of the static record codec (a record window has
         // a fixed width and this group does not).
-        // A variable-length group holding a class pointer/object leaf has the one-way CurrentImage()
+        // A variable-length group holding a class object leaf has the one-way CurrentImage()
         // alone: the carrier's receiving side stores components back and a placeholder has no inverse, so the pair
         // is withheld exactly as FromImage is for a fixed group (DataItem.CurrentExtentTransferImageCapable).
         if (item.ElementTransferImageCapable) members.AddRange(codec.ImageMembers(scope, item));
         else if (item.CurrentExtentTransferImageCapable)
         {
             members.Add(codec.CurrentImageMethod(scope, item));
-            if (item.CurrentExtentImageCapable || item.CurrentExtentMessageImageCapable)
+            if (item.CurrentExtentRecordImageCapable)
             {
                 members.Add(codec.AsVarImageMethod(scope, item));
                 members.AddRange(codec.LayoutMembers(scope, item));

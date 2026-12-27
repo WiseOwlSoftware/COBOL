@@ -126,9 +126,9 @@ internal static class PlaceFacts
         bool holdsNoTable = use != VarGroupUse.Store && odo is OdoCount.NoTable;
         return inner.Undecorated switch
         {
-            RedefViewPlace { Coding: VarGroupWindow g } v when holdsNoTable || (countKnown && Composes(v.Item, use, window: true)) =>
+            RedefViewPlace { Coding: VarGroupWindow g } v when holdsNoTable || (countKnown && Composes(v.Item, use)) =>
                 new VarGroupComposition.Cell(v, g, odo is OdoCount.NoTable ? null : odo),
-            _ when !countKnown || inner.Undecorated is RedefViewPlace { Coding: VarGroupWindow } || !Composes(inner.Item, use, window: false) =>
+            _ when !countKnown || inner.Undecorated is RedefViewPlace { Coding: VarGroupWindow } || !Composes(inner.Item, use) =>
                 new VarGroupComposition.Loud(inner.Item),
             _ => new VarGroupComposition.Struct(inner, odo ?? new OdoCount.NoTable()),
         };
@@ -137,17 +137,17 @@ internal static class PlaceFacts
     /// <summary>The operand's storage place with the occurs-depending wrapper peeled, and the count its current-extent methods take: none when the group holds no such table, the
     /// wrapper's count (current, or the maximum at a boundary), and null when the group holds the table but nothing names its count (a LINKAGE formal's own root, a method's root
     /// group: the maximum is a fact of the declaration, so a boundary needs no data-name-1, while a current count has no source, the Tier-C island and never a guessed extent).</summary>
-    private static (Place Inner, OdoCount? Count) PeelOdo(Place group, bool maximum) =>
+    internal static (Place Inner, OdoCount? Count) PeelOdo(Place group, bool maximum) =>
         group is OdoGroupPlace o ? (o.Inner, maximum ? new OdoCount.Maximum(o.MaxOccurs) : new OdoCount.Current(o))
         : RecordTree.OdoTableBeneath(group.Item) is { } table ? (group, maximum ? new OdoCount.Maximum(RecordLayout.Occurrences(table)) : null)
         : (group, new OdoCount.NoTable());
 
     /// <summary>The capability a use asks of the group: the one-way transfer admits a class pointer/object leaf (<see cref="ImageCapability.extension(DataItem).CurrentExtentTransferImageCapable"/>); a
-    /// record read back through the struct may also hold a message-tag leaf its <c>FromContiguousImage</c> decodes, which a cell's slots never hold; every other use asks
+    /// record read back may also hold a pointer or message-tag leaf, whose token decodes (<see cref="ImageCapability.extension(DataItem).CurrentExtentRecordImageCapable"/>); every other use asks
     /// <see cref="ImageCapability.extension(DataItem).CurrentExtentImageCapable"/>.</summary>
-    private static bool Composes(DataItem item, VarGroupUse use, bool window) =>
+    private static bool Composes(DataItem item, VarGroupUse use) =>
         use == VarGroupUse.TransferImage ? item.CurrentExtentTransferImageCapable
-        : use == VarGroupUse.Store ? item.CurrentExtentImageCapable || (!window && item.CurrentExtentMessageImageCapable)
+        : use == VarGroupUse.Store ? item.CurrentExtentRecordImageCapable
         : item.CurrentExtentImageCapable;
 
     /// <summary>True for an elementary dynamic-length item described in the LINKAGE SECTION, whose storage the

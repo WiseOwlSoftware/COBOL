@@ -42,7 +42,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class IndexedEngineTests
 {
     private static string ReadKey(FileRegistry reg, string name, int keyIndex, string image, out string record) =>
-        reg.ReadKeyedShared(name, keyIndex, image, FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out record);
+        reg.ReadKeyedShared(name, keyIndex, TransferRecord.Undivided(image), FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0, out record);
 
     /// <summary>Every record of the file, read by the next run unit's OPEN INPUT: by the prime key (READ NEXT from the
     /// OPEN) and by the alternate key (START at its lowest value, then READ NEXT), each walk ending at end ('10', never
@@ -55,7 +55,7 @@ public sealed class IndexedEngineTests
         reader.OpenStatic("R", FileOpenMode.Input);
         Assert.Equal("00", reader.Status("R"));
         var byPrime = Walk();
-        Assert.Equal(byPrime.Count == 0 ? "23" : "00", reader.StartIndexed("R", 0, ">=", Rec(0, "    "), StartKeyLength.OfWidth(4)));
+        Assert.Equal(byPrime.Count == 0 ? "23" : "00", reader.StartIndexed("R", 0, ">=", TransferRecord.Undivided(Rec(0, "    ")), StartKeyLength.OfWidth(4)));
         var byAlternate = byPrime.Count == 0 ? [] : Walk();
         reader.Close("R");
         return (byPrime, byAlternate);
@@ -377,7 +377,7 @@ public sealed class IndexedEngineTests
             var writer = new FileRegistry();
             Register(writer, "W", host, FileOrg.Indexed, FileSharing.AllOther, alternateKey: true);
             writer.OpenStatic("W", FileOpenMode.IO);
-            Assert.Equal("00", reader.StartIndexed("R", 0, "==", Rec(0, "DDDD"), StartKeyLength.OfWidth(4)));
+            Assert.Equal("00", reader.StartIndexed("R", 0, "==", TransferRecord.Undivided(Rec(0, "DDDD")), StartKeyLength.OfWidth(4)));
             var seen = new List<int>();
             string status;
             while ((status = FileHarness.ReadNext(reader, "R", out string image)) is "00" or "02")
@@ -584,7 +584,7 @@ public sealed class IndexedEngineTests
             wide.OpenStatic("W", FileOpenMode.IO);
             Assert.Equal("00", wide.Status("W"));
             Assert.Equal("23", ReadKey(wide, "W", 1, Rec(1, "AAAA"), out _));
-            Assert.Equal("23", wide.StartIndexed("W", 1, ">=", Rec(0, "    "), StartKeyLength.OfWidth(2)));
+            Assert.Equal("23", wide.StartIndexed("W", 1, ">=", TransferRecord.Undivided(Rec(0, "    ")), StartKeyLength.OfWidth(2)));
             Assert.Equal("02", Write(wide, "W", FileOrg.Indexed, 3, "AAAA"));       // the tree the file has is maintained
             wide.Close("W");
 
@@ -593,8 +593,8 @@ public sealed class IndexedEngineTests
                 primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);   // no alternate key: the file's tree is not its
             narrow.OpenStatic("N", FileOpenMode.IO);
             Assert.Equal("00", narrow.Status("N"));
-            Assert.Equal("00", narrow.WriteShared("N", Rec(4, "AAAA"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
-            Assert.Equal("00", narrow.DeleteShared("N", Rec(1, "    "), FileRetryKind.None, 0));
+            Assert.Equal("00", narrow.WriteShared("N", TransferRecord.Undivided(Rec(4, "AAAA")), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            Assert.Equal("00", narrow.DeleteShared("N", TransferRecord.Undivided(Rec(1, "    ")), FileRetryKind.None, 0));
             narrow.Close("N");
 
             Environment.SetEnvironmentVariable(FileRegistration.KeyCheckVariable, saved);

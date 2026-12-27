@@ -95,7 +95,7 @@ public sealed class LockPresencePublicationTests
     }
 
     private static string Read(FileRegistry reg, string name, string key, FileRecordLock phrase) =>
-        reg.ReadKeyedShared(name, keyIndex: -1, key + "    ", phrase, ignoringLock: false, FileRetryKind.None, 0, out _);
+        reg.ReadKeyedShared(name, keyIndex: -1, TransferRecord.Undivided(key + "    "), phrase, ignoringLock: false, FileRetryKind.None, 0, out _);
 
     /// <summary>Run unit A's first record lock meets a refused presence byte: that lock is A's table alone (the host carried
     /// neither byte). A's SECOND lock asks for the presence byte again, gets it, and publishes its record, so run unit B's
@@ -113,7 +113,7 @@ public sealed class LockPresencePublicationTests
                 primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
             seed.OpenStatic("S", FileOpenMode.Output);
             foreach (string record in new[] { "0001AAAA", "0002BBBB" })
-                Assert.Equal("00", seed.WriteShared("S", record, -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                Assert.Equal("00", seed.WriteShared("S", TransferRecord.Undivided(record), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             seed.Close("S");
 
             var refusing = new RefusingFirstPresenceHost();
@@ -147,7 +147,7 @@ public sealed class LockPresencePublicationTests
             seed.Registration.RegisterIndexed("S", host, recordWidth: 8, optional: false, accessMode: FileAccessMode.Dynamic,
                 primeKey: [new(0, 4)], varyMin: -1, varyMax: -1);
             seed.OpenStatic("S", FileOpenMode.Output);
-            Assert.Equal("00", seed.WriteShared("S", "0001AAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            Assert.Equal("00", seed.WriteShared("S", TransferRecord.Undivided("0001AAAA"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             seed.Close("S");
 
             var questioned = new QuestionInFlightHost();
