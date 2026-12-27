@@ -1,7 +1,7 @@
 # The per-edition conformance suites — design (kb/Work PB3160)
 
-**Status: Revision 4 (kb/Work PB6046)**, on the owner's "replan the test suite. Lots has changed". It keeps revision 3's tool contracts (§3-§5, the case file, the site judgment, the adapters and the
-verdicts) and the owner's decisions 1-17 (§1.1) except decision 15, whose order §8 replaces, and replaces its order of work (§8) and its slices (§13) for COBOL-85:
+**Status: Revision 4 (kb/Work PB6046)**, on the owner's "replan the test suite. Lots has changed". It keeps revision 3's tool contracts (§3-§5, the test file, the site judgment, the adapters and the
+verdicts) and the owner's decisions 1-16 (§1.1) except decision 15, whose order §8 replaces, and replaces its order of work (§8) and its slices (§13) for COBOL-85:
 the 85 suite's unit is the 1985 catalog's row; four denominators are measured first; one pilot runs end to end; tests clear
 mechanically where two compilers agree. Revision 3's figures, measured on
 main at 33f2c1ecc by the scripts in `E:/COBOL-coord/scratch/pb4614/`, stand in §2-§7 as that revision's measurement, and
@@ -59,19 +59,6 @@ version." And: "Fuzz generation is random and we want a comprehensive ISO spec t
 | 14 | The portable 2014 suite places the four 2014 edges the 2014 text decides: the PICTURE character-string of 63 characters (§2014:13.18.40.2 SR4; §2014:E.3 item 19), the endianness-phrase and encoding-phrase of the USAGE clause (§2014:13.18.60.1), the FLOAT-BINARY clause (§2014:11.9.7) and the FLOAT-DECIMAL clause (§2014:11.9.8) of the OPTIONS paragraph. The last three are processor-dependent at 2014 (§2014:A.3 items 6, 7, 12, 14 and 15), so a test of one names it in `requires` by its 2023 name: `A.3-12` for the FLOAT-BINARY clause (§3.1) | §3.5 |
 | 15 | The pilot (S3) runs after S5-S8 and before the coverage-point catalog, and sets its scope. **Superseded by revision 4** (kb/Work PB6046): the pilot runs after Stage 0's measurements, which include the 1985 point catalog | §8 |
 | 16 | The tool slices (generator, point extractor, NIST crosswalk) may start now as pilot work; the GAP rise they cause is reported as newly measured scope, not regression | §4.1, §8 |
-| 17 | Fewer files: "We should reduce the number of files in the test suites by colocating closely related COBOL features in the same source file." The unit of the tree is a case file holding the tests of closely related features | §3-§6, §9, §13 |
-
-Decision 17's sub-decisions, approved by the owner decision ("approve 17a-17j"):
-- 17a. **Grouping** (§3): one clause folder's tests in rule order, about 12 a file, at most 25.
-- 17b. **Identity** (§3.1): a file block for the source form, then one block per test.
-- 17c. **One run per file** (§3, §4): a generated driver labels and CALLs each test; a test's output is its section.
-- 17d. **Per-test verdicts** (§5): a closed, equal section PASSes; any other test reruns solo, and that verdict stands.
-- 17e. **Editions** (§3): bands stay per test; each edition's and profile's group holds only the tests that apply.
-- 17f. **Flagged tests** (§3.2): one `.flagged.jsonl` per file; the test holding a site is its control.
-- 17g. **A file that does not compile** (§5): each of its tests compiles solo.
-- 17h. **What runs alone** (§3): a test whose text or state reaches past its own units, or that needs its own compile.
-- 17i. **Migration** (§6): one slice, S5b, neutral by WiseOwl's verdicts.
-- 17j. **The WiseOwl layer** (§3.2, §4): a file per case file, keyed by test id.
 
 ## 2. What exists (main at 33f2c1ecc)
 
@@ -110,122 +97,57 @@ dialect", not a conformance mode.
   one-edition WiseOwl golden; refuters overturned 67 of 158 first-round decisions. Of one fuzz night's 1,028 AGREE
   programs, 99 passed the portability lint.
 
-## 3. The case file and its tests
+## 3. The test file
 
-**What is built.** Each test is a file of its own, `cases/<clause>/<test id>.cob`, with its header, its expected outputs and its declared
-files beside it, and runs alone. The case file that holds several tests (decision 17) is S5b's and is not built (kb/Work PB4685). This
-section's paragraphs on the file block, grouping, the driver, the grouped run, labelled output and independence, the `.flagged.jsonl` of §3.2,
-the three steps with INTERFERENCE of §5, and §6 step 2 state what S5b builds; until then "file" there is one test's.
-
-**A case file holds the tests of one clause** (decision 17). A test, also called a case, is one program or the few
+**Each test is a file of its own**, `cases/<clause>/<test id>.cob`, with its header, its expected outputs and its declared files
+beside it, and it runs alone. A test, also called a case, is one program or the few
 source units it needs (callees, functions, classes), witnessing one rule or a few tightly related ones, with its own
-placement and verdict. At 022838e99 each of 6,333 tests (6,114 in `cases/`) is a file; with 2,959 outputs, 3,376
-WiseOwl diagnosis files, 7 options files and 83 library and data texts, the suite holds 12,758 tracked files
-(`rev3e/group_files2.py`). CCVS85's 389 programs with paragraph-name units hold a median of 9 (`check17/ccvs_units.py`,
-counting 6,958 units case-insensitively against §2's 6,929). A test keeps its own program, not a paragraph of a shared
-one, so one test's SPECIAL-NAMES (453 of today's tests write one) cannot change another's meaning.
+placement and verdict. A test keeps its own program, not a paragraph of a shared
+one, so one test's SPECIAL-NAMES cannot change another's meaning.
 
-**The form.** A comment block opens the file and each test, which runs to the next test's block. A block holds one
-field per line, `*> <field>: <value>` (a scalar, `[a, b]` or `{k: v}`); in fixed form `*>` sits in columns 7-8, which
-every edition reads as commentary, in free form in column 1; a long list continues on lines indented four spaces.
+**The form.** A comment block, the header, opens the file. It holds one field per line, `*> <field>: <value>` (a scalar, `[a, b]` or
+`{k: v}`); in fixed form `*>` sits in columns 7-8, which every edition reads as commentary, in free form in column 1; a long list
+continues on lines indented four spaces.
 
 ```cobol
-      *>--- conformance-file
-      *> source-format: fixed
-      *>---
-      *>--- test
+      *>--- conformance-case
       *> id: compute-multi-receiver-size-error
       *> rules: [GR-14.9.8.4-2]
       *> accept: {from: 85}
+      *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CMPMR.
-      *> ... the test, ending with EXIT PROGRAM at 85 ...
-       END PROGRAM CMPMR.
-      *>--- test
-      *> id: compute-rounded-receiver
 ```
 
-**Grouping** (17a). A file's tests lie in one clause folder (§4), ordered by first rule and cut at rule boundaries into
-files of about 12, at most 25 (a refusal). Today's 4,928 assigned tests make 617 files, median 10: 86 of one, 346 of
-eight or more holding 4,134 tests (`rev3d/group_files.py`). A file is named for what it holds
-(`compute-size-error.cob`), uniquely across both trees. Sibling clauses are not merged: a folder is a clause.
-
-**One run per file** (17c, 17e). For each edition and profile the generator writes the file's grouped program (§4): a
-generated driver, then every test that applies there, meaning accepted at that edition, cleared for a portable suite,
-its `requires` claimed and none of its `words` reserved by the profile
-(§5), and not run alone. For each test the driver DISPLAYs `*TEST <id>` and CALLs its first program definition that is
-not a prototype (132 accepted assigned tests open with a prototype, function, class or interface,
-`check17/first_unit.py`); it ends by DISPLAYing `*DONE`. "The compilation units in a compilation group may be all or
-part of a run unit or may be unrelated compilation units" (§2023:10.2); 50 NIST-85 programs, 41 green in WiseOwl's NIST
-lane, hold a caller and its callees (`check17/nist_multi.py`; `inferred`). Each adapter states how the driver becomes
-the entry (§5): "The implementor shall document how a main program is identified" (§2023:15.65.4 RV5, MODULE-NAME; A.1
-item 136; the standard says nowhere else). A test's solo program, the driver and that test alone, defines what the test
-means; a grouped PASS stands for the solo verdict (§5). Bands stay per test: 216 of the 378 folders holding accepted
-tests mix `accept` sets, and splitting by band would make 1,215 files.
-
-**A test returns to the driver** and writes no STOP statement unless marked `main`. From 2002 it ends with GOBACK or at
-the end of its procedure division: "In these cases, an implicit GOBACK statement without any optional phrases is
-executed" (§2023:14.6.3; §2002:14.5.3 likewise). At 85 it ends with EXIT PROGRAM as the last statement of its
-sentence, which meets the 85 rule that §2002:F.2 item 50 relaxes: "EXIT PROGRAM is allowed to appear as other than
-the last statement in a consecutive sequence of imperative statements". EXIT
-PROGRAM is archaic in 2023 (F.1 item 1), and an archaic test's flagged program may hold no other archaic element
-(§3.2), so its control is accepted from 2002 and ends with GOBACK.
-
-**What runs alone** (17h). A test marked `main` runs as the main program, with no driver: its subject is the run unit's
-end or the main program, where EXIT PROGRAM "is treated as if it were a CONTINUE statement" (§2023:14.9.14.4 GR 2). The
-generator derives the rest. A test whose text reaches past its units runs solo: a REPLACE statement "remains active
-until it is placed in the inactive state, it is canceled, or the end of the compilation group is reached" (§2023:7.2.4.4 GR
-5), and TURN enables checking "for the procedure division statements and procedure division headers that follow in the
-compilation group" (§2023:7.3.25.4 GR 6). So does a test touching run-unit state, one that sets the runtime locale, which "remains
-in effect for the run unit until another runtime locale is established" (§2023:8.2.1); references RANDOM, whose
-"subsequent references without specifying argument-1 return the next number in the current sequence" (§2023:15.75.3 AR5);
-or reads the last exception status, which "exists for the entire run unit" (§2023:14.6.13.1.1). Of 2,329 accepted assigned
-tests, 382 hold a directive or REPLACE statement (283 a TURN), 21 sit in the EXIT, GOBACK and STOP clauses, and 26
-more touch that state: 426 (`check17/solo_union.py`, `check17/run_unit_state.py`). A refused test, a flagged program,
-a control's leg (§3.2), a `build` test, a test that starts `servers` and a test with its own WiseOwl compile options (§4) run solo too.
-
-**Labelled output** (17c). A test's output is its section, the lines after its header up to the next header or `*DONE`.
-`<file>.out` holds the expected sections, headers included, so where every test applies it equals the grouped program's
-stdout. A narrower file, `<file>.<edition>.out` or `<file>.<item>=<value>.out` (§3.3) or both, holds only the sections
-that differ; a test's expected section comes from the narrowest file holding it. Every accepted test DISPLAYs a line,
-so a test that never ran cannot pass by printing nothing; no test writes a literal beginning `*TEST `.
-
-**Independence.** In one file the generator refuses two accepted tests defining one outermost source-unit name or the
-driver's (a contained program's name need be unique only within its outermost program, §2023:11.10.3 SR 3), naming one
-external file, or declaring one EXTERNAL name: the run unit would share them. Today's accepted assigned tests reuse 5
-outermost names in 10 tests and 2 external file names in 4 (`rev3e/outer_names.py`, `rev3e/assign_names_accepted.py`;
-19 file names in 41 counting refused tests, which run solo, `check17/assign_names.py`); S5b renames them.
+**Output.** `<test id>.out` holds what the test prints. A narrower file, `<test id>.<edition>.out` or `<test id>.<item>=<value>.out`
+(§3.3) or both, holds the output where it differs; the narrowest file that applies is the one read.
 
 ### 3.1 Fields
 
-The file block holds one field, `source-format` (`fixed`, `free` or `default`, required; fixed form in any file with a test accepted at
-85). `default` is a text in fixed form that is compiled without telling the compiler its reference format, for the rule "The default
+`source-format` is `fixed`, `free` or `default`, and required; a test accepted at 85 is in fixed form. `default` is a text in fixed form that is compiled without telling the compiler its reference format, for the rule "The default
 reference format of a compilation group is fixed form" (§2023:7.3.24.3 GR2): each adapter then passes no option, or, where its compiler's own default is another
-one, the option that gives the standard's default (`source-formats`, §5). The manifest entry says `source-format: fixed` and `format-option: false`. A test's block holds the rest (17b):
+one, the option that gives the standard's default (`source-formats`, §5). The manifest entry says `source-format: fixed` and `format-option: false`. The other fields:
 
 | Field | Meaning |
 |---|---|
 | `id` | Unique across both trees; letters, digits, `-`, `_`; stable from the first release. Naming neither clause nor file, so a test can move |
 | `rules` | The inventory rows witnessed. A rule of an older HELD edition is its own catalog's id (`1985-GR-VI.6.18.4-3`), its band that edition alone, filed in its own clause (§3.5); a rule 2023 lacks of an edition not yet held has a qualified id (`GR-A.2.5.3-4@2002`); a facility no held text describes is `construct:<id>` (§3.5). `[]` only in `_unassigned/`. Format points are read from the parse, never written here (§3.4) |
-| `accept` | Editions at which the test compiles and runs with its section equal to its expected section. `{from: <edition>}` means that edition and every later one, so a new edition inherits the test |
+| `accept` | Editions at which the test compiles and runs with its output equal to its expected output. `{from: <edition>}` means that edition and every later one, so a new edition inherits the test |
 | `constructs` | The `constructs/` rows the test uses incidentally whose window is not every edition; each accepted edition lies inside each window. The constructs of its rules come from their facilities (§3.5) |
 | `requires` | Every optional or processor-dependent element the program uses, also one it uses only incidentally, and the form it assumes of a file it reads back (`A.1-159`, `A.3-37-line`, `A.1-84`, `A.1-129`, below the table). An element has one name in every header: its 2023 annex name, `A.4.<n>` for an optional module or `A.3-<n>` for a processor-dependent element (`generate.annex_names`), or, for an element the 2023 annexes do not name, the id of its `tests/version-matrix/constructs/` row, whose `optionalIn` lists the editions where it is optional or hardware-dependent (`communication-facility-removed-2014`, `optionalIn` [85, 2002]). `requires.ANNEX` maps each 2023 name to the item of each older edition that makes the element optional or processor-dependent, `requires.OLDER_ONLY` gives the row of each 2002 and 2014 item 2023 does not have, and a name applies at those editions only: RESUME (A.4.12) is optional from 2014 and required at 2002, so a test accepted at both needs the claim at 2014 and none at 2002, and the manifest entry of an edition lists only the names that apply there. A profile not claiming such a name (its `modules`, `elements` or `constructs`) gets NOT APPLICABLE. `harness/requires.py` reads each element from the program's tokens, and `requires.py --apply` writes the missing names into the headers. The generator refuses a test that uses an element it does not state, a name that applies at none of the test's editions, and any other name. An element no syntax shows (A.3-5, -7, -11, -24, -38, -42, -45) is the author's to state, A.3-44 is what a `termination` needs, which `requires.py` reads from the header, and A.3-46 follows the rule below the table |
 | `implementor-defined` | A.1 items whose enumerated value the output depends on (§3.3) |
-| `files` | Copybooks, data files and other units the test needs, beside the case file |
+| `files` | Copybooks, data files and other units the test needs, beside the test file |
 | `libraries` | `{<library-name>: [<text>, ...], ...}`: the named COBOL libraries a COPY statement's OF or IN phrase names (§1985:XII.2.2), each with the library texts it holds. Which libraries are available during a compilation is a specification outside the source program (§1985:I.1.5.2.4), the way the default library is the harness's, so a portable test declares them: the standard gives a library-name no implementor-defined meaning (§1985:XII.2.3 SR1 says when a text-name is qualified; the Implementor-Defined Language Element List, §1985:p.XVII-87, holds no COPY item). Each text lies in a folder of the library's name beside the test (`<library-name>/<text>`) and is a `files` entry of the test; every adapter maps a library to that folder of its working directory (the WiseOwl `COPY ... OF library` finds the library in the folder, and `cobc -I .` does likewise, measured on 3.2.0). A library-name is a word of letters, digits and hyphens, at most 30 characters; a text is a file name; a COPY whose OF or IN names a library the test does not declare, or whose text the named library does not hold, is refused, as is an unqualified COPY of a text only a named library holds |
 | `stdin` | A file beside the test, LF line ends only, that is the program's standard input. For a program that executes an ACCEPT screen the file holds the operator's keys: its characters are keyed in order and a line end is the enter key (§2002:9.2.1 gives a terminal a keyboard, §2002:9.2.3 names the enter key). No other key has a portable form, so a rule of the function keys, or of the keys that move the cursor, has no such test. The keys are typed ahead: those one ACCEPT does not take are kept for the next, in order, so an adapter feeds the whole file to the run unit, and it may do so through a pseudo-terminal, since some systems read a keyboard from a terminal alone. The text does not say whether a key replaces the character at the cursor or moves it to the right (§2002:9.2.6 assigns the keyed data to the current screen item and no more), so no expected output depends on it: the keys go to positions that hold spaces, or give the same content either way, and a test that keys into an item full of digits rests on a convention the standard does not have. Without it the input is closed (end of file), and what an ACCEPT then stores is the implementor's (DOC-A.1-5), which no rule states. The generator refuses a test that names a rule of the transfer of data from the input device (an ACCEPT statement's general rule whose catalog text speaks of its device and not of a screen: §1985:VI.6.5.4 GR1-GR5, §2023:14.9.1.4 GR1-GR5), executes an ACCEPT reading standard input (no FROM, or FROM CONSOLE, SYSIN or a mnemonic-name SPECIAL-NAMES binds to one) and declares none. The test runs solo |
 | `output-file` | `{name: <file the program leaves in its run directory>, expected: <file beside the test holding its content>}`: the file may be one of `files`, which is there before the run; compared once the process has ended, on the normalization of the standard output, in addition to it, so a rule whose effect shows only after the run unit ends (STOP RUN's implicit CLOSE, §1985:VI.6.24.4 GR2) has an observable. A missing file, a file that differs and an absent expected file are three distinct FAILs, each naming the file. `expected` never ends in `.out`; the files of one test (`files`, `stdin`, `expected`) are distinct. Only an accepted test declares it; it runs solo |
 | `termination` | `normal` or `error`: how the run unit tells the operating system it ended (§3.2), judged on the exit status after the output. The test names `A.3-44`, and an adapter says which statuses mean which. Only an accepted test declares it, at 2002 or later; the exit status of a test that declares none is not judged |
-| `main` | `yes`: the test runs as the run unit's main program, alone; the only test that may write a STOP statement |
-| `build` | WiseOwl tests only: ordered compile steps of a multi-unit test, `"<file>"` or `"<file> > <output>"`, `"{self}"` for the test; it runs solo. Refused in `cases/`, whose tests state `compilations` |
+| `build` | WiseOwl tests only: ordered compile steps of a multi-unit test, `"<file>"` or `"<file> > <output>"`, `"{self}"` for the test. Refused in `cases/`, whose tests state `compilations` |
 | `compilations` | The compilations of a test that is several, in order, for a rule of the external repository (§2023:8.13): each `<declared file> [update] [check]`, `"{self}"` for the test's own source, the last one. A word asks for its mechanism, and a compilation without the word is made with the mechanism declined; the implementor provides both and documents them (§2023:8.13 p3, p4; §2023:A.1 item 66), so the adapter says how its compiler does each (`repository`, §5), and a test of several compilations is NOT APPLICABLE to a compiler whose adapter names none. They run in the test's one working directory, whose repository holds nothing at the start; a control makes its own, from its own list. A unit has the name of its program as its file name and the extension `.cbl` (a `.cob` file is a test). Not at 85, and not with `build` |
 | `servers` | WiseOwl tests only (DESIGN-message-control.md §0 Q9): a map from a message server name to a declared file, `{BALANCE: balsrv.cbl}`. The in-process runner compiles each file as a `build` unit is (its options `wiseowl/options/<id>.<file>.json`) and starts its main program, before the test, as a concurrent run unit serving the name in the test's own MCS directory; it ends them with the test. A name is compared as a server name is (trailing spaces removed, without regard to case); a file's assembly is neither the test's nor a build step's nor another server's. It runs solo. Refused in `cases/`: how a second run unit is started and found is implementor-defined |
 | `environment` | WiseOwl tests only: a map from a runtime variable to its value, `{WISEOWL_COBOL_MCS_SCHEDULED: T1}`, set in the program's process before its run, in that test's process alone (a compile, another test and the harness never see it). A name is `WISEOWL_COBOL_` then upper-case letters, digits and `_`, so no test sets a variable that is not the runtime's; the variables the runner sets for every program (`WISEOWL_COBOL_MCS`, the two default locales) are refused, so each test keeps the pinned locales and its own MCS directory; a value is not empty (the empty string removes a variable on Windows and keeps it on Linux); a name is not blank or repeated. Both runners apply it to the run: the in-process runner through `CutRunner.ProgramPins` (the pins first, then the test's), `run.py` in its operation for a run. A test of `wiseowl/` reaches only the in-process runner (§4), so `generate.py`'s `RUNNER_ENVIRONMENT` names the variables of `ProgramPins`. Refused in `cases/`: which variable configures a run unit is the implementor's. Only an accepted test declares it |
 | `default-locales` | `{user: <placeholder>, system: <placeholder>}`: the locales that are to be the user default and the system default of the run (§2023:8.2.1), for a rule that tells the two apart (SET LOCALE to USER-DEFAULT and to SYSTEM-DEFAULT; the current locale when a run unit begins). A run otherwise has one locale as both, so no other test can show which is used. Each value is a placeholder of a locale (`implementor_names.DEFAULT_LOCALES`), one of them `SUITE-LOCALE` and the other not: an adapter promises how the others differ from that one, and nothing of two others. So the promise is the smallest one: the two locales exist, the adapter can make each a default, and they differ in the category the placeholder names. The test shows the locale by the same operation under the named locale (LOCALE-DATE with its locale-name argument), never by a text of its own. An adapter says how it sets each default (its own `default-locales`, §5), and the test is NOT APPLICABLE to one that does not. Only an accepted test asks |
 | `portable` | `unverified` on every migrated test until its clause pass clears it; the suites carry only cleared tests. The field stands in the metadata block: `portable: unverified` in a comment below it marks nothing and is refused (`generate.STRAY_MARK`). A test a decision withdrew from the portable suites carries a comment line `*> NOT PORTABLE: <reason>` (or `*> kb/Work PB<n>: NOT PORTABLE.` when a decision note names it), and the generator refuses it without `portable: unverified`, so no clearing (`harness/clear.py`, an edit) puts it back while the note stands. A cleared test whose expectation one edition's text leaves to the implementor, where the other editions' texts fix it, carries `*> NOT PORTABLE AT <edition>[, <edition>]...: <reason>` instead: it stays cleared, and those editions' suites omit it (`Case.withdrawn_at`, as a WiseOwl failure record withdraws a test at its edition); the generator refuses the line on an unverified test and an edition the test is not accepted at |
-
-A flagged test has no block of its own: it is one line of its file's `<file>.flagged.jsonl` (§3.2).
 
 **The detection of exception conditions** (`A.3-46`; kb/Work PB9158). "The ability to detect any specific level-3
 exception condition is dependent on the ability of the processor to detect that level-3 exception condition" (§2023:A.3 item 46,
@@ -381,7 +303,7 @@ rows stand in several modules (the RERUN clause of 1985) has one test for all of
 sequence number area holds `<<a`, because 85 has no floating comment and margin R "is a fixed position defined by the
 implementor" (§2023:6.3.1), while the sequence number area "may consist of any character in the computer's coded character
 set" (§2023:6.3.2; §2014:6.3.1 and §2002:6.2.1 likewise; inferred for 85). A label has at most four
-characters, so `<<` and it fit the six columns, and is unique in its case file. The lines carrying one label form one
+characters, so `<<` and it fit the six columns, and is unique in its test file. The lines carrying one label form one
 site: the whole statement or entry, both places for a rule that relates two, the entry a required clause is missing
 from. Every flagged test has one site holding one violation. An obsolete or archaic flagged program holds its element
 once and no other of that kind, because §2023:4.2.13 asks for a mechanism "to indicate use of an obsolete element in a
@@ -444,21 +366,13 @@ refused MOVE to a boolean item).
 for general rules, "it is left to the implementor's discretion to determine what is syntactically distinguishable"
 (§2023:4.2.2), so WiseOwl's diagnosis of them is recorded only in the WiseOwl layer.
 
-*As built*, a flagged test is a test file whose header names its `control` and whose text marks its line, and the generator holds the two
-together. **In a case file a flagged test is derived from its control** (17f, S5b). The control is an accepted test of the case file written without
-the violation (for an obsolete or archaic element, with its replacement: GOBACK for EXIT PROGRAM), its site's lines
-marked. The test whose text holds a site is its control, so a flagged line names none, and the generator refuses a
-label in no test or in two. `<file>.flagged.jsonl` holds one line per flagged test:
-`{"id": "pic-x-before-s", "rules": ["SR-13.18.40.3-2"], "kind": "syntax", "at": {"from": 85}, "site": "a", "with": ["       01 V PIC XS9."]}`.
-The flagged program is the control's solo program with the site's lines replaced by `with`, so no other test of the
-file can stop it compiling or add a diagnostic to it. The twin is exact by construction, one control serves any number
-of violations, and PICTURE's 413 forbidden Table 10 cells are 413 lines of one file. An obsolete or archaic line is
-also accepted, with its control's section unless it names its own (`"out"`). The control is accepted at every edition
-its lines flag.
+A flagged test is a test file whose header names its `control` and whose text marks its line, and the generator holds the two
+together. The control is an accepted test written without the violation (for an obsolete or archaic element, with its replacement:
+GOBACK for EXIT PROGRAM), its site's lines marked, and it is accepted at every edition the flagged test flags.
 
 **The verdict of a flagged test**, judged in order:
-1. the control's solo program did not compile: NOT APPLICABLE (a compiler lacking the feature gets no vacuous PASS);
-2. the control's solo program, under the same mechanism (flag-mode, the `conformance` command, or the directive's option
+1. the control did not compile: NOT APPLICABLE (a compiler lacking the feature gets no vacuous PASS);
+2. the control, under the same mechanism (flag-mode, the `conformance` command, or the directive's option
    off or the POP successful), reports a diagnostic at its site, and the test reports there none of another severity or code: NOT DISCRIMINATING. Not a FAIL, because §2023:4.2.2, unlike §2023:4.2.10, has no "shall flag only",
    and the harness cannot tell an informational message from a flag;
 3. the test's legs report a diagnostic at a line of its site: PASS;
@@ -498,7 +412,7 @@ whose warning WiseOwl's layer alone holds.
 
 **Run-time violations** are judged only from 2002: common exception processing (§2002:F.2 item 28)
 "is enabled by the TURN compiler directive and changes to the USE statement". The test
-turns checking on, traps the condition and prints its `EC-` name, an ordinary `accept` test that runs solo (§3). The
+turns checking on, traps the condition and prints its `EC-` name, an ordinary `accept` test (§3). The
 generator refuses a run-time expectation at 85.
 
 **How a run unit ends** is an expectation of its own, the header's `termination`. The text has the operating system indicate "an error
@@ -517,11 +431,11 @@ else; no status stands in both lists or is a crash's. The runner judges the outp
 or in neither, is a FAIL. A STATUS phrase passes a value whose constraints are the implementor's (§2023:14.9.42.4 GR5), so a test that
 declares a termination writes none.
 
-**The WiseOwl layer** (17j). The layer is one file per test, `wiseowl/diagnostics/<id>.json`, `{"refuse-at": [...], "warn-at": [...],
+**The WiseOwl layer.** The layer is one file per test, `wiseowl/diagnostics/<id>.json`, `{"refuse-at": [...], "warn-at": [...],
 "expect": "..."}`: `refuse-at` is the refusal of a test WiseOwl does not accept, and `warn-at` the editions at which WiseOwl compiles
 the test (accepted or flagged there) and reports `expect` as a warning, which `warns` on the test's own manifest entry carries to the
 in-process runner. A flagged test needs the file for one of the two lists. A flagged test's site is its marked line, and the severity is
-the key; `expect` is a code or the words of a message. S5b moves each file, unchanged, into a line of its case file's `.jsonl`.
+the key; `expect` is a code or the words of a message.
 
 ### 3.3 Expected output that is portable
 
@@ -1352,7 +1266,7 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   refusals are raised. The derivations are sibling modules that take
   the parsed tests and return facts or refusals, each with its self-test: `completeness.py` (§4.1), `obligations.py` (§6.1),
   `measurements.py` (§5), `suite_status.py` (§8), `placement.py` (§3.5), `formats.py`, `points.py` and `coverage.py` (the format-point
-  catalogs and their credit, §3.4), `crosswalk.py` (§6.3), and the tool `reformat.py` (§3.6). S5b adds `casefile.py` and the one-time `group.py`.
+  catalogs and their credit, §3.4), `crosswalk.py` (§6.3), and the tool `reformat.py` (§3.6).
   A sibling's cases are a case file under `harness/selftests/` (scripts/selftest_layout.py); `generate.py --self-test`
   runs its own cases and then every case file, and the Unit assembly's `HarnessSelfTestDriftTests` runs it, so CI and
   build-local hold every sibling to its cases (kb/Work PB7497).
@@ -1374,23 +1288,17 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   it; a flagged line whose control is unaccepted at its editions, an obsolete or archaic flagged line at an edition where
   its control holds another element of that kind, and a mark no line names; free form ACCEPTED or FLAGGED at 85 in
   `cases/` (a free-form REFUSAL test may refuse there, §3.6); a test the inventory names as a row's witness whose `rules`
-  do not cite the row (§3.6); a STOP
-  statement in a test that is not marked `main` and enters a grouped program; a test not marked `main` holding no program
-  definition that is not a prototype (none today, `rev3e/noprog.py`); a test with no `accept`, no flagged line and no
-  WiseOwl diagnosis; an accepted test that displays nothing; a literal beginning `*TEST `; an undeclared COPY (a COPY
+  do not cite the row (§3.6); a test with no `accept`, no flagged line and no
+  WiseOwl diagnosis; an accepted test that displays nothing; an undeclared COPY (a COPY
   in an 85 comment-entry is part of the comment-entry, §1985:XII.2.3 SR10, and is none) or file,
-  an output section naming no test of the file or equal to the section it narrows, an unknown field, a block in the
+  an output equal to the one it narrows, an unknown field, a block in the
   other form; an optional or processor-dependent element the program uses and `requires` does not state (`requires.omitted`),
-  a `requires` name that is no annex name or optional construct row, or one that applies at no edition of the test; a lint violation in a suite test or a
-  driver; a `wiseowl/` line naming no test of its file, a code `DiagnosticCatalog` lacks, an accepted edition recorded
+  a `requires` name that is no annex name or optional construct row, or one that applies at no edition of the test; a lint violation in a suite test; a `wiseowl/` file naming no test, a code `DiagnosticCatalog` lacks, an accepted edition recorded
   without a warning severity, or a points entry naming an unknown point or edition; a file under the removed
   `tests/conformance/`.
 - **The manifests.** `suites/<edition>/manifest.json` lists every cleared test with its program, its expectation
   (an output per A.1 value, or the flag kind, legs, site lines and control), `words` and `clause`
-  (§5). With case files (S5b) it lists per file its tests in run order, and `generate.py --profile <file>` writes `suites/<edition>/<compiler>/`,
-  that profile's grouped programs (§3). A release archive carries those of the shipped profiles, WiseOwl's and
-  GnuCOBOL's, with the case files and the generator, so another compiler's profile gets its own; with none, a runner
-  runs every test solo. `suites/wiseowl/manifest.json` holds every test of both trees at each edition it names, with the WiseOwl diagnoses, options and `build` steps; only the in-process runner reads it.
+  (§5). `suites/wiseowl/manifest.json` holds every test of both trees at each edition it names, with the WiseOwl diagnoses, options and `build` steps; only the in-process runner reads it.
 
 ### 4.1 The completeness report
 
@@ -1455,7 +1363,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   for the flagging of differences, on and off, which replace the `{repository-options}` argument of the compile commands; absent,
   the tests with `compilations` are NOT APPLICABLE); the edition map; the names the implementor supplies (`implementor-names`, required, each entry optional:
   the name the harness writes over a test's placeholder, §3.3); how
-  its compile command makes a group's driver the entry (§3; S3 verifies it on both compilers). GnuCOBOL: `cobc -std={std} {source-format} {edition-options} -x -I . -o {program} {source}`, `{85: cobol85,
+  its compile command makes the test's first program the entry. GnuCOBOL: `cobc -std={std} {source-format} {edition-options} -x -I . -o {program} {source}`, `{85: cobol85,
   2002: cobol2002, 2014: cobol2014, 2023: cobol2014}` (cobc 3.2 has no 2023 dialect, so 2023 runs at the standard dialect
   nearest the 2023 text, and a 2023 facility cobc lacks is a measured FAIL whose cause cites the 2023 text), base names of at
   most 31 characters. Its flag command enables the
@@ -1513,29 +1421,17 @@ under its release line in `versions-without`, with the evidence (cobc 4.0 and `A
   hang guard is the limit of its time. The working directory goes with the test. The cases are a GnuCOBOL preprocessor loop on a
   REPLACE test, which wrote about 100 GB of temporary file in the 600 s of the hang guard, and two compiles of a partial-word
   REPLACING test (kb/GnuCOBOL PB8658), which came to hold 46 GiB.
-- **A case file runs in three steps** (17d, 17g; S5b: a test of today's tree runs solo), so one failing test never hides another or fails the file. (1) Compile
-  the profile's grouped program (§4), which holds only tests the profile can apply; if it does not translate, compile
-  each of them solo, since "Translation may be unsuccessful due to factors other than lack of conformance of a
-  compilation group" (§2023:4.5) and limits "may prevent the successful translation by a conforming implementation of some
-  compilation groups that meet the requirements of standard COBOL" (§2023:4.2.15). A construct the compiler lacks without
-  its profile saying so then costs only its own test, so no file is split by construct. (2) Run it and split stdout at
-  the driver's headers wherever they fall (a test ending WITH NO ADVANCING leaves the next header mid-line); a test whose
-  section closes and equals its expected section PASSes. (3) Run every other test solo (a section that differs, or one
-  never closed: an abnormal end, a crash, the hang guard); the solo run gives its verdict. A test that FAILs grouped and
-  PASSes solo is recorded as INTERFERENCE beside its PASS, a suite defect counted apart. A grouped PASS stands for the
-  solo verdict; the reverse, a grouped PASS whose solo run would FAIL, is checked only by a solo run of the whole suite on WiseOwl.
-  A file of n tests costs one compile when all pass, at most n + 1 when the group does not translate.
-- **Verdicts**, per test and edition: PASS; FAIL (an output difference; an accepted test whose solo program did not
+- **Verdicts**, per test and edition: PASS; FAIL (an output difference; an accepted test whose program did not
   translate or run; a flagged test whose control was clean and whose compiles reported nothing the control did not);
   NOT APPLICABLE (the edition, or a needed optional or processor-dependent element, unclaimed; the control did not
   compile; an extra reserved word used; the adapter lacks the mechanism); UNLOCATED
-  (§3.2, no pass and no FAIL); NO VERDICT (a crash or the hang guard on the solo run). The last three are counted apart. Exit
+  (§3.2, no pass and no FAIL); NO VERDICT (a crash or the hang guard). The last three are counted apart. Exit
   status is not judged.
 - **An extra reserved word counts only as a user-defined word.** "An implementation that introduces additional reserved
   words as nonstandard extensions conforms" (§2023:4.2.10), and a word "reserved in the specified language construct or
   context" (§2023:8.10) used in that context is a keyword use. So each test's `words` are its words that are none of the
-  standard's, plus the names it defines that its edition does not reserve; the generator intersects them with a
-  profile to build its group, and a runner does so for a solo test, reading no program.
+  standard's, plus the names it defines that its edition does not reserve; a runner intersects
+  them with the profile, reading no program.
 - **A second compiler's measurement** is not its baseline. A baseline names only tests the edition's suite
   holds (a record naming any other is STALE, `config.stale_records`: reported and the tree RED, but the generator still writes the suites, because `run.py --record-baseline` needs them to bring the record up to date), and Stage 2 has yet to clear most tests, so
   `measurements/<compiler>/<edition>/<test id>.json` records, one file per test (§4), the verdict of every test of `cases/`
@@ -1628,9 +1524,9 @@ under its release line in `versions-without`, with the evidence (cobc 4.0 and `A
   process as a program that does not finish or as other output. A test that now passes FAILS the judgement as a stale record, naming the file
   to delete, so a compiler fix forces the record's removal; one that fails differently names the kind it now fails as. Nothing is skipped.
 - **Results** are JUnit XML and JSON, one result per test naming its file, totalled per edition, clause and placement
-  class, INTERFERENCE apart, with CHANGES against the compiler's baseline, so a second compiler is a regression net, not
+  class, with CHANGES against the compiler's baseline, so a second compiler is a regression net, not
   a permanently red leg. A run is RED when a verdict differs from its record and is FAIL, UNLOCATED or NO VERDICT or was a recorded
-  PASS; with no baseline, on any FAIL, UNLOCATED or NO VERDICT; on WiseOwl, also on any INTERFERENCE. `--record-baseline`
+  PASS; with no baseline, on any FAIL, UNLOCATED or NO VERDICT. `--record-baseline`
   replaces the baseline (with `--editions`, those editions' records), and is its one writer besides `measurements.py record`
   (which adds the cleared tests' verdicts of the population it measures): no verdict of it is edited by hand.
 - **In WiseOwl's pipeline** the xUnit runner in `WiseOwl.Cobol.Tests.Conformance` executes the same manifests
@@ -1644,41 +1540,16 @@ under its release line in `versions-without`, with the evidence (cobc 4.0 and `A
 1. **Done (S0a-S2):** the `editions` field in one spelling, every empty row decided, and every program moved,
    behaviour-neutrally, into `cases/<clause>/`, `_unassigned/` or `wiseowl/cases/`, each negative's expectation in
    `wiseowl/diagnostics/`.
-2. **Case files, once (S5b, 17i).** `harness/group.py` concatenates each clause folder's tests in rule order into case
-   files (§3), and the 219 `wiseowl/cases/` tests into 76 likewise. The 1,186 `_unassigned/` tests take the same
-   blocks as one-test case files, since one block parser serves every tree (§10). Test ids do not change, so the
-   inventory's 8,579 `conformance:` refs stand; the 259 references to 211 moved `.cob` paths on 226 lines of `kb/`,
-   `docs/`, `tests/`, `scripts/` and `src/` (`rev3e/path_refs.py`) are rewritten in the same
-   change. The tool:
-   - converts free form to fixed with `reformat.py` (S8), since 217 folders hold both forms and keeping them apart
-     would make 781 files; a test it refuses, or whose rules concern the reference format, stays free in its folder's
-     free-form file;
-   - makes every test that enters a group return to the driver (§3), in every source unit of both trees. Of the 2,329
-     accepted assigned tests, 2,292 outside the EXIT, GOBACK and STOP clauses write a STOP statement, 127 in a later
-     unit (a callee, or a program after a prototype or class), as do 216 of the 219 `wiseowl/cases/` tests
-     (`rev3e/d17_fix_measures.py`, `check17/stop_other_units.py`). STOP RUN becomes EXIT PROGRAM in a test accepted at
-     85, otherwise GOBACK. In a callee that changes where control goes, so a test whose section then differs is marked
-     `main`, as are the three clauses' tests. Refused and `_unassigned/` tests (2,487 and 1,154 write a STOP) enter no
-     group and keep it;
-   - renames the reused outermost names and external file names (§3) with their CALLs and ASSIGNs, and writes each
-     `.out` as its test's section;
-   - adds a DISPLAY to the 13 accepted tests with an empty `.out` (8 assigned), their one recorded output change, since
-     a test that displays nothing is refused (§4);
-   - moves each diagnosis file, unchanged, into a line of its case file's `.jsonl`, and each of
-     the 7 options files into its case file's, keyed by test id.
-   Apart from those DISPLAYs, every test's WiseOwl verdict and output at every edition, solo and grouped, must equal
-   its verdict before (S2's neutrality rows); a test that differs runs solo or `main`, with a kb/Work note. 12,758 files
-   become 4,306, of which 2,372 are `_unassigned/`'s (`rev3e/group_files2.py`).
-3. **Clause by clause, COBOL-85 first** (decision 4). For each test: run it on WiseOwl at every later edition; write a
+2. **Clause by clause, COBOL-85 first** (decision 4). For each test: run it on WiseOwl at every later edition; write a
    control for each negative and derive its flagged line; apply the lint; read its points. Each difference is decided
    by the ISO text as a real edition difference (a narrower expected section, a flag, or a `variants` entry), a
    compiler defect (a kb/Work note), or a non-portable test (rewritten, or kept WiseOwl-only). A test that clears is
    marked portable. The 85 pass starts from the 1,074 tests that
    cite only rules in band at 85 and name no later construct (703 accepted, 371 refused), which reach at most 539 more
    85 rows; S3 replaces that bound. The 166 `_unassigned/` tests that run only at 85 get their construct key. Uncited
-   programs get rule ids in their clause's pass and join one of its case files, or stay WiseOwl-only.
-4. **Unmet obligations** get tests written from the standard into their clause's case files (§6.1).
-5. **NIST CCVS85 stays in `tests/nist/` until the 85 suite subsumes it** (§6.3), then is retired as a test run; its
+   programs get rule ids in their clause's pass, or stay WiseOwl-only.
+3. **Unmet obligations** get tests written from the standard into their clause's folder (§6.1).
+4. **NIST CCVS85 stays in `tests/nist/` until the 85 suite subsumes it** (§6.3), then is retired as a test run; its
    source stays as the crosswalk's input.
 
 ### 6.1 Obligations: every case derived from the text
@@ -2349,12 +2220,12 @@ without `differs`; an exclusion without a known reason; a test number written NO
 
 **"Subsumes and replaces NIST-85"** holds when no unit is `open`, every `rows` and `unit` unit is subsumed, every
 divergent unit has its `differs`, and the report reads 100% of the units not excluded, rule-level and unit-level apart,
-with the excluded units listed. Only then does §6 step 5 retire `tests/nist/`. The crosswalk's cost
+with the excluded units listed. Only then does §6 step 4 retire `tests/nist/`. The crosswalk's cost
 (6,969 units in 442 programs, adjudicated per program with a refuter) is unmeasured, so S3 maps a sample first.
 
 ## 7. Releases, versioning and the license
 
-- CI builds per-edition release archives (case files, generated programs, harness, adapters, profiles, README,
+- CI builds per-edition release archives (tests, generated programs, harness, adapters, profiles, README,
   LICENSE) from a tag. Nothing is published until the owner chooses the license (kb/Work PB3159); until then the folder is
   under the repository's Business Source License.
 - The README carries the ISO standard's acknowledgment paragraphs verbatim: its Introduction permits reproducing the
@@ -2456,8 +2327,7 @@ Revision 4 (kb/Work PB6046) orders the work in stages, COBOL-85 first (decision 
    one at a time buys nothing.
 4. **NIST-85 subsumed** (§6.3): the mechanical map's residue adjudicated with a refuter; then `tests/nist/`
    is retired.
-5. **The shipped shape**: case files (decision 17, S5b) over the 85 folders, held neutral by both compilers'
-   verdicts; results; the archive (S4, held for the license, kb/Work PB3159).
+5. **The shipped shape**: results; the archive (S4, held for the license, kb/Work PB3159).
 
 **The owner's order of work** (kb/Work PB7194):
 1. **Write every 1985 test**, each expected result derived from the rule's text and never from a compiler's output. A test WiseOwl fails
@@ -2510,9 +2380,9 @@ The catalog holds these facts:
 - **Must-refuse negatives, vendor codes in tests, a portable judgment of severity**: the standard leaves message form
   to the implementor.
 - **The clause in the test id**: a mis-filed test could never move. **Two block parsers**: two semantics.
-- **One test per file**: 12,758 files (decision 17). **Tests as paragraphs of one shared program**, CCVS's shape:
-  shared data-names, configuration and directives. **Files split by edition band** (1,215 files) **or by construct**:
-  per-profile groups and the solo fallback make both unnecessary. **A label on every output line**: every DISPLAY
+- **Several tests in one file, run as one group** (the owner's decision): most of the suite's files are the records per test, which stay one a test, so it saves
+  few; the move touches every test and shows nothing about a compiler, and one test's failure reaches the others. **Tests as paragraphs of one shared program**, CCVS's shape:
+  shared data-names, configuration and directives. **A label on every output line**: every DISPLAY
   rewritten.
 - **One row per format alternative**: about 2,000 rows with no rule text. **Pairwise coverage**: INSPECT alone needs
   700 statements.
@@ -2539,20 +2409,12 @@ are in `E:/COBOL-coord/scratch/pb4614/`. §1.1's "Lands in" column maps each dec
 The 1985 text is held and its catalog complete, so the 85 suite is counted on the 1985 rows, not on 2023 rows banded at
 85, and a 1985 row's test runs at 85 alone, which takes the cross-edition placement (§3.5) off the 85 path. NIST's
 ANSI-REFERENCE settings resolve in the held 1985 text (`cite.py --edition 1985`), so the crosswalk starts mechanically and
-its `unit` disposition goes: the 1985 catalog holds Segmentation, Debug and ALTER. The tree doubled (11,098 tests), so
-the whole-tree migration (S5b) comes after the suite it packages. Denominators come first (the owner's
+its `unit` disposition goes: the 1985 catalog holds Segmentation, Debug and ALTER. Denominators come first (the owner's
 lesson from 1985), so the 1985 point catalog is Stage 0's.
 
 ## 13. Implementation slices
 
-Two slices are not built:
-- **S4, the release archives (§7)**, wait until the owner chooses the license (kb/Work PB3159, PB3179).
-- **S5b, the case file (§3-§5, §6 step 2; decision 17; kb/Work PB4685).** `casefile.py`: blocks, solo programs, per-profile grouped
-  programs and their driver (`generate.py --profile`), sectioned outputs, `main` and what runs alone, the case-file
-  refusals, `<file>.flagged.jsonl` with labelled sites and derived controls; the three-step run and INTERFERENCE in both runners, one xUnit
-  result per test; the adapters' entry statement; the per-file WiseOwl layer and options keyed by test; `group.py` and the one migration of
-  §6 step 2, which runs `reformat.py` over the folders that hold both source forms. It changes how the tests are filed and run, and no test's
-  expected behaviour.
+One slice is not built: **S4, the release archives (§7)**, waits until the owner chooses the license (kb/Work PB3159, PB3179).
 
 What the other sections describe is built. A slice name that stands beside an "As built" passage says which change brought it.
 
