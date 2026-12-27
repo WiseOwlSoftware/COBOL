@@ -106,7 +106,7 @@ group item is neither edited nor de-edited ([§2023:14.9.25.4 GR6](../../../../s
 receiver is numeric or numeric edited ([§2023:14.9.25.4 GR5](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr5)). What happens depends on the receiver ([§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6)):
 
 - *Alphanumeric, alphanumeric edited, national or national edited.* The value is aligned and space filled by the
-  [standard alignment rules](../../../../standard/2023/clause-14-6/#14-6-8). The sign of a signed numeric sender is not
+  [standard alignment rules](../../execution/item-identification-and-transfer/). The sign of a signed numeric sender is not
   moved; a separate sign character is not moved either, and the sender counts as one character shorter. Positions of a
   numeric sender described with `P` count as zeros and belong to its size. A boolean sender moves its boolean value.
   Alphanumeric characters that go to a national receiver are converted first.
@@ -125,7 +125,7 @@ receiver is numeric or numeric edited ([§2023:14.9.25.4 GR5](../../../../standa
 **Moving an item to itself.** When the sender and a receiver are the same item, the result is undefined if the item is
 alphanumeric edited or national edited. For a variable-length item, the result is as if the content went through a
 temporary fixed-length item ([§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6)). Other overlaps follow the rules for
-[overlapping operands](../../../../standard/2023/clause-14-6/#14-6-10) ([§2023:14.9.25.4 GR10](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr10)).
+[overlapping operands](../../execution/item-identification-and-transfer/) ([§2023:14.9.25.4 GR10](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr10)).
 
 **Group moves.** A move that is not elementary, and involves no variable-length group, works like an alphanumeric to
 alphanumeric move with no conversion. The receiving area is filled without regard to the items inside either group,

@@ -27,7 +27,7 @@ The EXCEPTION-LOCATION function reports where the last exception occurred: the p
 <!-- hand:rules -->
 The format above ([§2023:15.30.2](../../../../standard/2023/clause-15/#15-30-2)) takes no argument. The function returns an alphanumeric string, part of which is the implementor-defined location of the statement associated with the last exception status ([§2023:15.30.1 p1](../../../../standard/2023/clause-15/#15-30-1-p1)). It is an alphanumeric function ([§2023:15.30.1 p2](../../../../standard/2023/clause-15/#15-30-1-p2)).
 
-**Turning the location on.** Ask for location information with the LOCATION phrase of the [TURN directive](../../../../standard/2023/clause-7/#7-3-25) or of the exception-checking PERFORM statement that enables checking. If you do not, and the implementor does not save the information, the result is one alphanumeric space ([§2023:15.30.3 RV1](../../../../standard/2023/clause-15/#15-30-3-rv1)).
+**Turning the location on.** Ask for location information with the LOCATION phrase of the [TURN directive](../../compiler-directing/turn-directive/) or of the exception-checking PERFORM statement that enables checking. If you do not, and the implementor does not save the information, the result is one alphanumeric space ([§2023:15.30.3 RV1](../../../../standard/2023/clause-15/#15-30-3-rv1)).
 
 **Returned value with LOCATION** ([§2023:15.30.3 RV2](../../../../standard/2023/clause-15/#15-30-3-rv2)). The length of the result depends on its contents. When no exception condition was raised, the result is one alphanumeric space. Otherwise it has three parts, and the names are spelled as in the source:
 

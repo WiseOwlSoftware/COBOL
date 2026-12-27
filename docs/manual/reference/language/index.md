@@ -10,8 +10,15 @@ This reference describes COBOL as ISO/IEC 1989:2023 defines it, which WiseOwl CO
 
 A rule is cited by its block and number: SR3 is syntax rule 3, GR4 general rule 4. Each citation links the standard's own text in the appendix.
 
-- [Language concepts](concepts/): 1 entry. The concepts the rest of the language is defined in: character-strings, data description, references, literals, files, tables, modules and levels.
+- [Language concepts](concepts/): 26 entries. The concepts the rest of the language is defined in: character-strings, data description, references, literals, files, tables, modules and levels.
+- [Program structure](program-structure/): 3 entries. A compilation group, its source units and compilation units, the end markers and the reference format.
+- [Objects and classes](objects/): 11 entries. Classes, interfaces, methods, object references and the standard classes.
+- [Identification Division](identification-division/): 11 entries. The Identification Division and its paragraphs.
 - [Environment Division](environment-division/): 21 entries. The Environment Division: its sections, paragraphs, entries and clauses.
 - [Data Division](data-division/): 80 entries. The Data Division: its sections, entries and clauses, the screen and report clauses included.
 - [Procedure Division](procedure-division/): 57 entries. The Procedure Division: expressions, common phrases and every statement.
+- [Execution](execution/): 4 entries. Run units, exception conditions, transfer of data, parameters and returning items.
+- [Compiler-directing statements](compiler-directing/): 22 entries. COPY, REPLACE, the USE statement and the compiler directives.
+- [COBOL words](words/): 3 entries. COBOL words, reserved words, context-sensitive words and figurative constants.
+- [Special registers](special-registers/): 2 entries. LINAGE-COUNTER and the report counters.
 - [Intrinsic functions](intrinsic-functions/): 95 entries. The intrinsic functions.

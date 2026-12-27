@@ -182,7 +182,7 @@ The result is undefined if identifier-1, identifier-3 or identifier-4 shares sto
 Literal-1 and literal-3 are the same size, except that a figurative constant literal-3 takes the size of literal-1
 ([§2023:14.9.22.3 SR6](../../../../standard/2023/clause-14-9-22/#14-9-22-3-sr6)). With CHARACTERS, literal-3 is one character ([§2023:14.9.22.3 SR7](../../../../standard/2023/clause-14-9-22/#14-9-22-3-sr7)). If identifier-3 or identifier-5 makes the sizes
 differ, or identifier-5 is not one character with CHARACTERS, the EC-RANGE-INSPECT-SIZE
-[exception condition](../../../../standard/2023/clause-14-6/#14-6-13-1-1) exists and the results are undefined ([§2023:14.9.22.4 GR14](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr14),
+[exception condition](../../execution/exception-conditions/) exists and the results are undefined ([§2023:14.9.22.4 GR14](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr14),
 [§2023:14.9.22.4 GR15](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr15)).
 
 ALL, FIRST and LEADING apply to each BY phrase that follows, until the next adjective ([§2023:14.9.22.4 GR16](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr16)). Replacement works

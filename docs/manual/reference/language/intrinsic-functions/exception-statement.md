@@ -27,7 +27,7 @@ The EXCEPTION-STATEMENT function returns the name of the statement that caused t
 <!-- hand:rules -->
 The format above ([§2023:15.32.2](../../../../standard/2023/clause-15/#15-32-2)) takes no argument. The function returns the name of the statement that caused the associated exception condition ([§2023:15.32.1 p1](../../../../standard/2023/clause-15/#15-32-1-p1)). It is an alphanumeric function ([§2023:15.32.1 p2](../../../../standard/2023/clause-15/#15-32-1-p2)).
 
-**Turning the location on.** Ask for location information with the LOCATION phrase of the [TURN directive](../../../../standard/2023/clause-7/#7-3-25) or of the exception-checking PERFORM statement that enables checking. If you do not, and the implementor does not save the information, the result is 63 spaces ([§2023:15.32.3 RV1](../../../../standard/2023/clause-15/#15-32-3-rv1)).
+**Turning the location on.** Ask for location information with the LOCATION phrase of the [TURN directive](../../compiler-directing/turn-directive/) or of the exception-checking PERFORM statement that enables checking. If you do not, and the implementor does not save the information, the result is 63 spaces ([§2023:15.32.3 RV1](../../../../standard/2023/clause-15/#15-32-3-rv1)).
 
 **Returned value with LOCATION.** The result is 63 characters: the name of the statement in uppercase letters, followed by spaces ([§2023:15.32.3 RV2](../../../../standard/2023/clause-15/#15-32-3-rv2)). The names are those in the "Statement name" column of the table of procedural statements ([§2023:15.32.3 RV3](../../../../standard/2023/clause-15/#15-32-3-rv3)).
 <!-- /hand:rules -->

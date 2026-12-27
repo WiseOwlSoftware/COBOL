@@ -13,7 +13,7 @@ Defined in [§2023:15.37](../../../../standard/2023/clause-15/#15-37).
 <!-- hand:purpose -->
 The FIND-STRING function returns the position at which one character string occurs within another. A program uses it to
 locate a separator, a keyword or a suffix before it takes the text apart with
-[reference modification](../../../../standard/2023/clause-8-4/#8-4-3-3). Without it, you count with
+[reference modification](../../concepts/reference-modification/). Without it, you count with
 [INSPECT](../../procedure-division/inspect-statement/) or test the positions one at a time in a loop.
 <!-- /hand:purpose -->
 

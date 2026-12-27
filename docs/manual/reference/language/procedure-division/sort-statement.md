@@ -193,7 +193,7 @@ statement is terminated ([§2023:14.9.40.4 GR17](../../../../standard/2023/claus
 ### Format 2: sorting a table
 
 SORT sorts the table that data-name-2 names and leaves the sorted elements in that table ([§2023:14.9.40.4 GR18](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr18), [§2023:14.9.40.4 GR24](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr24)). Data-name-2
-has an OCCURS clause and is subscripted as [Subscripts](../../../../standard/2023/clause-8-4/#8-4-2-3-2) requires ([§2023:14.9.40.3 SR13](../../../../standard/2023/clause-14-9-40/#14-9-40-3-sr13)). In a table
+has an OCCURS clause and is subscripted as [Subscripts](../../concepts/subscripting/) requires ([§2023:14.9.40.3 SR13](../../../../standard/2023/clause-14-9-40/#14-9-40-3-sr13)). In a table
 with more than one dimension, the subscripts select the outer occurrences. The rightmost subscript is omitted or written
 as ALL ([§2023:8.4.2.3.3 SR5](../../../../standard/2023/clause-8-4/#8-4-2-3-3-sr5)). The OCCURS clause determines how
 many elements there are ([§2023:14.9.40.4 GR20](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr20)).
