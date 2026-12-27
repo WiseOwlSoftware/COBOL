@@ -153,8 +153,14 @@ internal static class StatementRaiseDeclarations
     internal static readonly string[] ActivationSiteNames =
         [.. ProgramNames, .. ExternalConditions.Names, .. FunctionActivationNames, .. OoInvokeNames];
 
-    /// <summary>The EC-I-O family, once per file <see cref="IoStatements.IoFilesOf"/> names.</summary>
-    internal static readonly FileRaise IoRaise = new(IoStatements.IoFilesOf, IoNames);
+    /// <summary>The EC-I-O family, once per file the statement operates on: <see cref="IoStatements.IoFilesOf"/> without the files of another
+    /// element's clause, whose refusal has its own row (<see cref="ForeignRefusalRaise"/>).</summary>
+    internal static readonly FileRaise IoRaise = new(s => s is BoundCommitRollback cr ? cr.Files : IoStatements.IoFilesOf(s), IoNames);
+
+    /// <summary>The one condition the refusal of another element's file raises at a COMMIT or ROLLBACK (I-O status 30), once per such file
+    /// this element can name: the name the row of the unnamed foreign file declares, so the two checkings differ only where a directive that
+    /// names the file makes them (<c>SequentialIoEmitter.ForeignFileCheckedApart</c>).</summary>
+    internal static readonly FileRaise ForeignRefusalRaise = new(s => s is BoundCommitRollback cr ? cr.ForeignFiles : [], ["EC-I-O-PERMANENT-ERROR"]);
 
     /// <summary>The locale conditions an input-output statement on a file with a locale-based key sequence sets itself
     /// (<see cref="ExceptionCatalog.KeySequenceMaskNames"/>): the connector answers each with an unsuccessful I-O status, which
@@ -164,7 +170,7 @@ internal static class StatementRaiseDeclarations
     /// (<c>EcState.IoChecksFor</c>) then carries the names; TURN names no file for them (§2023:7.3.25.3), so
     /// their checking is that of the directive that names none.</summary>
     internal static readonly FileRaise KeySequenceRaise =
-        new(s => IoStatements.IoFilesOf(s).Where(f => f.OrdersKeysByLocale), ExceptionCatalog.KeySequenceMaskNames);
+        new(s => IoRaise.FilesOf(s).Where(f => f.OrdersKeysByLocale), ExceptionCatalog.KeySequenceMaskNames);
 
     /// <summary>The statement-shape declarations: one row per node kind that raises through its own shape. A row is the
     /// precise form (the raise site is a precondition of the engine call the node emits, so the guard binds exactly
@@ -471,6 +477,9 @@ internal static class StatementRaiseDeclarations
         foreach (var file in IoRaise.FilesOf(node))
             foreach (string n in IoRaise.Names)
                 yield return (n, file);
+        foreach (var file in ForeignRefusalRaise.FilesOf(node))
+            foreach (string n in ForeignRefusalRaise.Names)
+                yield return (n, file);
         foreach (var file in KeySequenceRaise.FilesOf(node))
             foreach (string n in KeySequenceRaise.Names)
                 yield return (n, file);
@@ -488,6 +497,7 @@ internal static class StatementRaiseDeclarations
     internal static IReadOnlySet<string> AllDeclaredNames { get; } = new HashSet<string>(
         NodeKindRaises.SelectMany(r => r.Names)
             .Concat(IoRaise.Names)
+            .Concat(ForeignRefusalRaise.Names)
             .Concat(ActivationSiteNames)
             .Concat(OperandRaises.Select(r => r.Name))
             .Concat(SizeNames)

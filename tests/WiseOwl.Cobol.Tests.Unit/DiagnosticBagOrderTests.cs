@@ -90,4 +90,24 @@ public sealed class DiagnosticBagOrderTests
         bag.AddBeforeEffects([], 0);
         Assert.Equal(["E1", "E2"], Order(bag));
     }
+
+    /// <summary>A compilation presents the diagnostics of a file by line and column, whatever phase reported them.</summary>
+    [Fact]
+    public void BySource_OrdersTheDiagnosticsOfOneFile_ByLineAndThenColumn()
+        => Assert.Equal(["A", "B", "C", "D"], BySource(
+            At("C", "a.cob", 7, 8), At("B", "a.cob", 6, 21), At("D", "a.cob", 10, 1), At("A", "a.cob", 6, 3)));
+
+    [Fact]
+    public void BySource_KeepsTheOrderReported_AtOnePosition()
+        => Assert.Equal(["A", "CAUSE", "EFFECT"], BySource(
+            At("CAUSE", "a.cob", 7, 8), At("EFFECT", "a.cob", 7, 8), At("A", "a.cob", 6, 1)));
+
+    /// <summary>Positions of two files do not order: each file keeps its places, and so does a diagnostic of no position.</summary>
+    [Fact]
+    public void BySource_KeepsThePlacesOfEachFile_AndOfADiagnosticWithoutAPosition()
+        => Assert.Equal(["M1", "C1", "HOST", "M2", "C2"], BySource(
+            At("M2", "a.cob", 9, 1), At("C2", "b.cpy", 5, 1), Diagnostic.OfTheHost("HOST"), At("M1", "a.cob", 2, 1), At("C1", "b.cpy", 3, 1)));
+
+    private static string[] BySource(params Diagnostic[] reported) =>
+        [.. DiagnosticOrder.BySource(reported).Select(d => d.IsOfTheHost ? d.Message : d.Code)];
 }

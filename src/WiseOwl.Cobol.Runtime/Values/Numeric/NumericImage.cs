@@ -351,7 +351,7 @@ public static class NumericImage
     }
 
     /// <summary>The magnitude digits of a signed zoned numeric image that is the de-signed source of an alphanumeric MOVE or compare (ISO §2023:14.9.25.4
-    /// GR6a: "the operational sign is dropped"). A valid image is decoded and re-emitted (an over-punched digit becomes its plain digit); content
+    /// GR6a: "the operational sign is not moved"). A valid image is decoded and re-emitted (an over-punched digit becomes its plain digit); content
     /// that is not a valid representation (a numeric item still holding the spaces it was initialized with, such as an unused DEBUG-SUB-n) is
     /// copied as it stands, its separate sign character dropped, because the standard leaves the content of such a sender undefined and
     /// GnuCOBOL's display-to-alphanumeric MOVE copies the characters; decoding it would fabricate the digits <c>0000</c> for spaces.</summary>

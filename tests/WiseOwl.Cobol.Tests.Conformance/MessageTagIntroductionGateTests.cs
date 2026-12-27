@@ -640,6 +640,9 @@ public sealed class MessageTagIntroductionGateTests
     [Theory]
     [InlineData("CALL \"SUBN\" AS NESTED USING N", "")]
     [InlineData("CALL \"SU\" & \"BN\" AS NESTED USING N", "")]
+    [InlineData("CALL X\"5355424E\" AS NESTED USING N", "")]
+    [InlineData("CALL N\"SUBN\" AS NESTED USING N", "")]
+    [InlineData("CALL SUBNAME AS NESTED USING N", "")]
     [InlineData("CALL \"SUBN\" AS SUBN USING N", "PROGRAM SUBN.")]
     [InlineData("CALL SUBN USING N", "PROGRAM SUBN.")]
     public void AFormatTwoCallToAMessageTagFormal_IsTheGateAloneBelowTheIntroduction(string call, string repository)
@@ -672,6 +675,7 @@ public sealed class MessageTagIntroductionGateTests
                 DATA DIVISION.
                 WORKING-STORAGE SECTION.
                 01 N PIC 9(4) VALUE 7.
+                01 SUBNAME CONSTANT AS "SUBN".
                 PROCEDURE DIVISION.
                 MAIN-P.
                     {call}.

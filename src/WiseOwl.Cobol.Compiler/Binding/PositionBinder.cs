@@ -527,10 +527,10 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             PositionItemRead.FormOf(item, position == SegmentPosition.Subscript ? PositionReadForm.Subscript : PositionReadForm.RefMod));
     }
 
-    /// <summary>An index-name reference as a position: its declaration's cell, or (for a failed reference whose
+    /// <summary>An index-name reference as a position: its declaration, or (for a failed reference whose
     /// error already fails the compile) an inert occurrence number, so the bind continues without a cascade.</summary>
     private static Position IndexCellOf(IndexRef ix) =>
-        ix.Decl is { } decl ? new PositionIndexCell(decl.Cell) : new PositionConstant(1);
+        ix.Decl is { } decl ? new PositionIndexCell(decl) : new PositionConstant(1);
 
     /// <summary>The fast path's admission test: may <paramref name="item"/> be read directly as an
     /// ordinal position (<see cref="PositionItemRead"/>), or must its position be materialized into the §2023:15.4

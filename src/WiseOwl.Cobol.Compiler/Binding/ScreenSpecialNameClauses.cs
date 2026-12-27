@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -55,16 +57,16 @@ internal sealed class ScreenSpecialNameClauses
         var edition = unit.Edition;
         if (clauses._cursorClause is { } cursorClause)
             clauses.Cursor = ItemOf(unit, cursorClause.dataReference(), "CURSOR",
-                "an ACCEPT screen statement stores the position of the cursor in the item the CURSOR clause names ("
-                    + edition.Edition.CiteRuleFrom2002("§2002:14.8.1.3 GR23", "§2023:14.9.1.4 GR23", "§2014:14.9.1.3 GR23") + ")",
+                new(SymbolUse.Modified, "an ACCEPT screen statement stores the position of the cursor in the item the CURSOR clause names ("
+                    + edition.Edition.CiteRuleFrom2002("§2002:14.8.1.3 GR23", "§2023:14.9.1.4 GR23", "§2014:14.9.1.3 GR23") + ")"),
                 CursorFault, DiagnosticCatalog.CursorClauseItem, Sr(edition.Edition, 29, 25),
                 "Data-name-1 shall be described in the working-storage or local-storage section as either an elementary unsigned "
                 + "integer of 6 digits described implicitly or explicitly as usage display, or an alphanumeric group item consisting of two "
                 + "elementary unsigned integers of 3 digits described implicitly or explicitly as usage display");
         if (clauses._crtStatusClause is { } crtClause)
             clauses.CrtStatus = ItemOf(unit, crtClause.dataReference(), "CRT STATUS",
-                "an ACCEPT screen statement stores the CRT status in the item the CRT STATUS clause names ("
-                    + edition.Edition.CiteFrom2002("§2002:9.2.3", "§2023:9.2.3", "§2014:9.2.3") + ")",
+                new(SymbolUse.Written, "an ACCEPT screen statement stores the CRT status in the item the CRT STATUS clause names ("
+                    + edition.Edition.CiteFrom2002("§2002:9.2.3", "§2023:9.2.3", "§2014:9.2.3") + ")"),
                 CrtStatusFault, DiagnosticCatalog.CrtStatusClauseItem, Sr(edition.Edition, 30, 26),
                 "Data-name-2 shall be described in the working-storage or local-storage section as an alphanumeric data item 4 "
                 + "characters in length");
@@ -77,7 +79,7 @@ internal sealed class ScreenSpecialNameClauses
 
     /// <summary>The item one clause names, or null after a report: the name resolves to one data item (§2023:8.4.2.2), which meets
     /// the clause's description rule and, in a program that contains programs, is GLOBAL (SR4).</summary>
-    private static DataItem? ItemOf(DataBinder unit, Core.DataReferenceContext reference, string clause, string stored,
+    private static DataItem? ItemOf(DataBinder unit, Core.DataReferenceContext reference, string clause, StoredOperand stored,
         Func<DataItem, EditionInfo, string?> fault, DiagnosticDescriptor descriptor, string rule, string ruleText)
     {
         var edition = unit.Edition;

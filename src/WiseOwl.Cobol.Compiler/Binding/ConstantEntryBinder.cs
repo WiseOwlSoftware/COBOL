@@ -159,6 +159,10 @@ internal sealed class ConstantEntryBinder(DataBinder owner)
             if (d.State is not ConstantBindState.Finished) BindDeclaredConstant(d, demanded: true);
     }
 
+    /// <summary>Record the references of the length phrases whose operand was measured in a description still open
+    /// (<see cref="ConstantLengthOperand.RecordReferencesToOpenDescriptions"/>), when every TYPE and SAME AS clause is expanded.</summary>
+    internal void RecordReferencesToOpenDescriptions() => Length.RecordReferencesToOpenDescriptions();
+
     /// <summary>Bind one declared constant entry, in source order (<paramref name="demanded"/> false, reached by the
     /// section's walk) or on demand (a reference needs its value now). A re-entry while it is evaluating closes a
     /// circular dependence: reported once, as §2023:13.10.3 SR4 when a length phrase is on the cycle and SR5 otherwise. A

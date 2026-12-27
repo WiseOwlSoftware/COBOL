@@ -40,7 +40,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
             // In the PROCEDURE DIVISION the LINE-COUNTER / PAGE-COUNTER registers may appear wherever an integer item may
             // (§2023:8.4.3.15.3 SR1).
             BareDataReference.ReportRegister rr => rr.Value,
-            BareDataReference.IndexName ix => host.ArithmeticOperand.IndexNameExpr(dref, ix.Field, context),
+            BareDataReference.IndexName ix => host.ArithmeticOperand.IndexNameExpr(dref, ix.Index, context),
             // A constant-name substitutes its literal (§2023:13.10.3 SR2 / §2023:13.10.4 GR1), in a numeric-expression
             // position only a NUMERIC constant is legal, exactly as for a written literal (§2023:8.8.1.1); a symbolic-character
             // is a figurative constant other than ZERO, never a numeric operand.

@@ -31,7 +31,7 @@ public sealed partial class NistRunEnvironmentTests
             .Select(e => $"  {e.Key}\t{e.Value}").ToList();
         Assert.True(missing.Count == 0,
             $"tests/nist/run-environment.tsv lacks (or gives another value to) what CutRunner.RunExit sets for every program:\n{string.Join("\n", missing)}");
-        Assert.Equal("ON", declared["COBOL_SWITCH_1"]);
+        Assert.Equal("ON", declared["WISEOWL_COBOL_SWITCH_1"]);
     }
 
     [Fact]

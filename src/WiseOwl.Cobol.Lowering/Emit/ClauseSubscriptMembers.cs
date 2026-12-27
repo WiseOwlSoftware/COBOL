@@ -35,8 +35,7 @@ internal sealed class ClauseSubscriptMembers(EmitContext ctx, StatementEmitter s
     private readonly Queue<PositionEvaluated> _unemitted = new();
     private Dictionary<PositionEvaluated, LocalFunction>? _functions;   // an OO method's, while its statements are emitted
     private readonly Queue<PositionEvaluated> _unemittedFunctions = new();
-    private DataEmitter Data => _data ??= new DataEmitter(ctx);
-    private DataEmitter? _data;
+    private DataEmitter Data => ctx.DataDivision;
 
     /// <summary>The call of <paramref name="position"/>'s member, the member named on first use.</summary>
     public EmitExpr Call(PositionEvaluated position)

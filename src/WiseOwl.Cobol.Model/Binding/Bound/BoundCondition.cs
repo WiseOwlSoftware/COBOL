@@ -45,6 +45,10 @@ public sealed record BoundBooleanCondition(BoundBoolExpr Expr) : BoundCondition;
 /// <summary>A level-88 condition-name membership test over its (already-resolved) conditional variable place.</summary>
 public sealed record BoundCondition88(Place Parent, Condition88 Condition, bool CheckRangeInvalid = false) : BoundCondition, IBoundImplicitOperands
 {
+    /// <summary>The relation of the conditional variable to a single value of the condition-name. A condition-name condition is
+    /// equality (§2023:8.8.4.5.3); SEARCH ALL asks on which side of the value a key lies (<see cref="SearchKeyTest.Relate"/>).</summary>
+    public RelationalOperator Relation { get; init; } = RelationalOperator.Equal;
+
     /// <summary>A condition-name reference names the condition-name, not its conditional variable, which the test reads on the statement's
     /// behalf (X3.23-1985 USE FOR DEBUGGING general rule 5: "explicitly references").</summary>
     public IEnumerable<object> ImplicitOperands => [Parent];

@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
 /// THE WITNESSES OF THE CIL BACK ENDS : the lead's probes, and one program per shape of the Converted families the
-/// IL emitter emits (<see cref="Admitted"/>). Each expected output is COMPUTED FROM THE RULE ITS
+/// IL emitter emits (<see cref="All"/>). Each expected output is COMPUTED FROM THE RULE ITS
 /// <see cref="CilWitnessProgram.Rule"/> cites, worked in the comment above it, never copied from a run; every citation
 /// was checked with <c>scripts/spec/cite.py --check</c>.
 /// <para>The decimal device form of a numeric item is the implementor-defined conversion of §2023:14.9.11.4 GR1, as
@@ -1246,6 +1246,48 @@ internal static class CilWitnesses
             GOBACK.
         END PROGRAM SUBR.
         """), "§2023:14.2.3 GR9; §2023:8.4.3.2.4 GR1; §2023:8.6.4", "042\n6\n6\n");
+
+    /// <summary>A RETURNING item of class alphanumeric, of a program and of a function: the value of each is in the activator's receiving item when the activation ends
+    /// (§2023:14.9.4.4 GR4 and §2023:8.4.3.2.4 GR1), <c>PROG</c> and <c>FUNC</c>.</summary>
+    public static readonly CilWitnessProgram LinkageReturning = new("linkreturning", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        FUNCTION-ID. WORD-OF.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 R PIC X(4).
+        PROCEDURE DIVISION RETURNING R.
+        WORD-P.
+            MOVE "FUNC" TO R.
+            GOBACK.
+        END FUNCTION WORD-OF.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. LINKR.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            FUNCTION WORD-OF.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 W PIC X(4) VALUE SPACES.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            CALL "SUBX" RETURNING W.
+            DISPLAY W.
+            MOVE FUNCTION WORD-OF() TO W.
+            DISPLAY W.
+            STOP RUN.
+        END PROGRAM LINKR.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SUBX.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 R PIC X(4).
+        PROCEDURE DIVISION RETURNING R.
+        SUBX-P.
+            MOVE "PROG" TO R.
+            GOBACK.
+        END PROGRAM SUBX.
+        """), "§2023:14.9.4.4 GR4; §2023:8.4.3.2.4 GR1", "PROG\nFUNC\n");
 
     /// <summary>A sequential file written and read back. OPEN OUTPUT and the WRITE complete successfully, I-O status 00 (§2023:9.1.13.2 GR1); the record read back is the
     /// record written, with status 00; the second READ finds no next logical record, so its AT END phrase runs with status 10 (§2023:9.1.13.4 GR1):
@@ -2973,10 +3015,6 @@ internal static class CilWitnesses
             EXIT.
         """), "CONTINUE is a no-operation statement (§2023:14.9.9.1)", "A\nB\nC\n");
 
-    /// <summary>The accepted witnesses the IL emitter takes today: every family each one's tree holds is Converted.</summary>
-    public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
-
-
     /// <summary>Every accepted witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
         [Cil2, Cil3, Cil5, Cil5At85, Cil5At2002, DisplayForms, DisplayNoAdvancing, DisplayUponSyserr, MoveForms, MoveAt85, AddForms,
@@ -2984,7 +3022,7 @@ internal static class CilWitnesses
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, PerformUntil, PerformTestAfter, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
-         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, GlobalConditionStore, CallForms, CallChecked, CallUsing, PublishedGroup, LinkageFormals,
+         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, GlobalConditionStore, CallForms, CallChecked, CallUsing, PublishedGroup, LinkageFormals, LinkageReturning,
          SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, NamesTimesAndTableSorts, NamesCallAndTableSort, NamesValidateVarying, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
          OoForms, OoImport, OoMulti, OoLater, GroupsOfASecondSuperclass, PerformFormat3InAMethod, MethodUseDeclarative, ReferenceModifiedArgumentInAMethod, DynamicTableGroupArgument,
          ExternalDataMismatch, OoUniversalBase, OoFinalAndProperty, DynamicTableGroupMove,

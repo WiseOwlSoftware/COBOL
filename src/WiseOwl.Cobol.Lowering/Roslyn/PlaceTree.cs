@@ -639,11 +639,19 @@ internal sealed partial class PlaceTree
         CharactersInPlace(from) is var (v, kernels) ? AreaCall(v.View, AccessDir.Sending, kernels.UnstringFrom, [v.At, v.Size])
             : from is MemberPlace m && FormalInPlace(m) ? _b.Call(RuntimeRefs.TextViews.UnstringFrom, null, FormalCarrier(m)) : null;
 
-    /// <summary>The carrier of a BY REFERENCE argument that is a view of characters of a cell (<c>StorageCell.Carrier</c>), which knows the characters it is; null when
+    /// <summary>The carrier of a BY REFERENCE argument that is a view of characters of a cell (<c>StorageCell.Carrier</c>), which knows the characters it is, or a
+    /// reference-modified part of such a view or of a formal (<c>TextViews.SliceCarrier</c>); null when
     /// <paramref name="p"/> is another place, or one whose stores the activation records (<see cref="Received"/>).</summary>
-    public EmitExpr? CharactersCarrier(Place p) =>
-        CharactersInPlace(p) is ({ View: { Cell: { } cell } view } v, var kernels) && !PlaceFacts.RecordsReceipt(view)
-            ? _b.Call(kernels.Carrier, Value(Walk(cell, AccessDir.Sending)), v.At, v.Size) : null;
+    public EmitExpr? CharactersCarrier(Place p) => p switch
+    {
+        RefModPlace { Inner: MemberPlace formal } slice when FormalInPlace(formal) => SliceCarrier(FormalCarrier(formal), slice),
+        RefModPlace slice => CharactersCarrier(slice.Inner) is { } whole ? SliceCarrier(whole, slice) : null,
+        _ => CharactersInPlace(p) is ({ View: { Cell: { } cell } view } v, var kernels) && !PlaceFacts.RecordsReceipt(view)
+            ? _b.Call(kernels.Carrier, Value(Walk(cell, AccessDir.Sending)), v.At, v.Size) : null,
+    };
+
+    private EmitExpr SliceCarrier(EmitExpr whole, RefModPlace slice) =>
+        _b.Call(RuntimeRefs.TextViews.SliceCarrier, null, whole, SliceStart(slice), SliceLength(slice), _b.Constant(Bool, slice.AllowZeroLength));
 
     /// <summary>The characters a receiving slice is spliced into: a group's image as a receiving operand presents it (§2023:13.18.38.4 GR8), a
     /// depending-inside occurs-depending group its maximum length and a depending-outside one its current extent, which the store then splices back (<see cref="WriteGroupImage"/>);
@@ -1295,7 +1303,7 @@ internal sealed partial class PlaceTree
     {
         PositionConstant c => LongConstant(c.Value),
         PositionWideConstant w => _b.Call(OccurrenceOfLiteral, null, _b.Constant(new PrimitiveType(Primitive.String), w.Value.ToString())),
-        PositionIndexCell ix => IndexCell(ix.Cell),
+        PositionIndexCell ix => _b.Load(IndexCellPlace(ix.Index)),
         PositionItemRead r => PositionOfItem(Value(Walk(r.Path, AccessDir.Sending)), r.Item, r.Form),
         PositionLocal l => LocalPosition(l),
         PositionLocalElement e => _b.Load(_b.ElementAt(_b.Load(VariableAt(e.Vector.Local)), _b.Constant(Int, e.Index))),
@@ -1354,11 +1362,12 @@ internal sealed partial class PlaceTree
         ? _b.Convert(_b.Constant(Int, (int)value), Long, ConversionKind.NumericWiden)
         : _b.Constant(Long, value);
 
-    private EmitExpr IndexCell(string cell) => _b.Load(IndexCellPlace(cell));
-
     /// <summary>The <c>long</c> occurrence-number cell of an index-name (§2023:3.5: an index is its 1-based occurrence number), as a place: the field a position reads
-    /// (<see cref="PositionIndexCell"/>) and a SET of the index-name stores into; the cell of an OO method's own table is a local of the method (<see cref="MethodIndexCell"/>).</summary>
-    public EmitPlace IndexCellPlace(string cell) => MethodIndexCell(cell) ?? Member(cell, Long);
+    /// (<see cref="PositionIndexCell"/>) and a SET of the index-name stores into; the cell of an OO method's own table is a local of the method (<see cref="MethodIndexCell"/>).
+    /// A reference that identifies no declaration is reported when it is bound, so none reaches the lowering.</summary>
+    public EmitPlace IndexCellPlace(IndexDeclaration? index) =>
+        index is null ? throw new InvalidOperationException("an index-name reference that identifies no declaration reached the lowering")
+        : MethodIndexCell(index) ?? Member(index.Cell, Long);
 
     /// <summary>The member <paramref name="name"/> of the program class, of type <paramref name="type"/>, as a place: a static field on the class, an instance field on
     /// <c>this</c>, or the variable a by-reference bridge returns, as the class declares it.</summary>

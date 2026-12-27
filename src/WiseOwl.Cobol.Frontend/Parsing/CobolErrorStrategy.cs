@@ -267,7 +267,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// words or system-names") is what keeps <c>DISPLAY CONSTANT.</c> at --std 2002 from degrading to "unexpected
     /// 'CONSTANT'", and <c>MOVE CONTINUE TO W-X.</c> from a COBOL0001 and a COBOL2269 at TO.
     /// <para>But where §2023:8.9 reserves the word the token is its keyword, and the rule is broken only by a use of it as a
-    /// user-defined word. Three readings of the source say it is not used so:
+    /// user-defined word. Four readings of the source say it is not used so:
     /// <list type="bullet">
     /// <item>the token is an explicit scope terminator no open statement owns (<see cref="ScopeTerminatorOwnership.UnownedScopeTerminator"/>, hint
     /// 13's COBOL0306, read from the ATN), written where a statement may end (<see cref="OffendingPosition.AStatementMayEndBefore"/>). ISO §2023:14.5.3.2: "The
@@ -287,6 +287,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// (<c>ADD 1 TO.</c>) where the word read as a name would not let the source go on; its own fault is not lost to a
     /// COBOL0901 that consumed the verb. A statement that parses only as a prefix, stopping at a token no
     /// statement is followed by (<c>GOBACK</c> in <c>MOVE GOBACK TO W-X</c>), is an operand.</item>
+    /// <item>the word is a phrase word that a statement open around it prints after a statement it holds, written where the statement
+    /// before it may end: the second FINALLY of <c>FINALLY DISPLAY "C" FINALLY DISPLAY "B" END-PERFORM</c> is the keyword of a phrase
+    /// written twice (hint 0h), though the DISPLAY would take another operand.</item>
     /// </list>
     /// So END-ACCEPT, END-DISPLAY, END-RECEIVE and END-SEND, gated because some edition leaves them free, draw at an edition
     /// that reserves them what every other terminator draws, after a statement and at the start of a sentence alike: the
@@ -312,6 +315,10 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         if (isTheLocaleName) return violation;
         // No terminator ends a statement where an entry's name is due: END-IF there is a reserved word written as a name.
         if (!at.EntryNameIsDue && ScopeTerminatorOwnership.UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not null && at.AStatementMayEndBefore())
+            return null;
+        if (at.AStatementMayEndBefore() && at.OpenRules() is { } around
+            && around.Select(parser.GetRuleIndex).Any(rule => ParserGrammarFacts.IsStatementRule(rule)
+                && ParserGrammarFacts.TokensAfterANestedStatement(rule).Contains(at.Token.Type)))
             return null;
         // A verb that is its sentence's only word (`FREE.`) is a use of the word as a name only where a procedure reference
         // elsewhere shows one; with none it is the verb's statement lacking its operand, whose own report stands
@@ -454,6 +461,35 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             ? parser.ProcedureNames.PeriodOfAnIncompleteVerbSentence(word)
             : null;
 
+    /// <summary>A prediction died inside a statement that begins after the decision. The fault is reported, and the statement is set aside
+    /// (<see cref="FaultedStatement"/>), so the decision is made again and no rule fails: true. False where the recovery has the
+    /// fault, reported or not: a report given here is not given again, since the error condition it began lasts until the recovery.</summary>
+    internal bool SetsAsideTheStatementOf(CobolParserCoreBase parser, NoViableAltException died)
+    {
+        // The rule of the statement itself has no other alternative to give: its recovery sets it aside.
+        if (InErrorRecoveryMode(parser) || FaultedStatementOf(parser, died) is not { } statement
+            || FaultedStatement.IsTheParsersOwn(parser, statement.Verb))
+            return false;
+        int left = _ledger.Count;
+        ReportError(parser, died);
+        if (_fault.ReparsedFromItsStart) return false;
+        _ledger.ForgetFrom(left);   // the statements the report took for ended are open
+        SetAside(parser, statement);
+        return true;
+    }
+
+    private static FaultedStatement? FaultedStatementOf(CobolParserCoreBase parser, NoViableAltException died)
+        => died.StartToken is { } start && died.OffendingToken is { } dead && dead.TokenIndex > start.TokenIndex
+            ? FaultedStatement.Around(parser, start, dead) : null;
+
+    /// <summary>Sets the statement aside. The error condition ends with it, and what follows it has its own reports.</summary>
+    private void SetAside(CobolParserCoreBase parser, FaultedStatement statement)
+    {
+        parser.SetAside(statement);
+        _fault = new() { Covered = (statement.Verb.TokenIndex, statement.End - 1) };
+        ReportMatch(parser);
+    }
+
     /// <summary>A residue refused where its prediction failed is consumed as one run. When the 0g arm
     /// names the decision's first token as a closed format's residue (<see cref="ClosedFormatResidues.ClosedFormatResidue"/> with
     /// <c>predictionFailedAt</c>: a word a text-predicated clause refused, or a reserved word such as the CHARACTER of
@@ -482,6 +518,13 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         _discardedUnitTail = false;   // a loop recovery (Sync) discards without a Recover to finish it: never carry its mark over
         var input = (ITokenStream)recognizer.InputStream;
+        if (!_fault.ReparsedFromItsStart && recognizer is CobolParserCoreBase parser && e is NoViableAltException died
+            && FaultedStatementOf(parser, died) is { } statement && FaultedStatement.IsTheParsersOwn(parser, statement.Verb))
+        {
+            SetAside(parser, statement);
+            parser.Consume();
+            return;
+        }
         if (e is NoViableAltException { OffendingToken: { } word } && IsPredictionFailedAt(e, word)
             && input.LT(1).TokenIndex == word.TokenIndex
             && ClosedFormatResidues.ClosedFormatResidue(recognizer, new OffendingPosition(recognizer, word), predictionFailedAt: true) is { } residue)
@@ -767,7 +810,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// asks after the report (<see cref="IsReportedReservedOperand"/>): the same decision, so a word the report calls a
     /// misplaced keyword (a stray scope terminator, a phrase word where no user-defined word can stand, or
     /// the next statement's verb) is never deleted as a refused name.</summary>
-    private static bool IsReservedOperand(Parser recognizer, IToken token)
+    internal static bool IsReservedOperand(Parser recognizer, IToken token)
         => ReservedWordUse(recognizer, new OffendingPosition(recognizer, token)) is not null;
 
     /// <summary>A word slot is a decision among its words, never a token the recovery conjures. <c>cobolWord</c>

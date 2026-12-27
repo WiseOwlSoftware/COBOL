@@ -84,6 +84,7 @@ public sealed class SrmWriter : IIlWriter
             foreach (IlPropertyDef property in type.Properties)
             {
                 PropertyDefinitionHandle handle = md.AddProperty(PropertyAttributes.None, md.GetOrAddString(property.Name), references.PropertySignature(property));
+                foreach (IlAttribute attribute in property.Attributes) AddAttribute(md, references, handle, attribute);
                 md.AddMethodSemantics(handle, MethodSemanticsAttributes.Getter, plan.MethodOf(property.Getter));
                 if (property.Setter is { } setter) md.AddMethodSemantics(handle, MethodSemanticsAttributes.Setter, plan.MethodOf(setter));
                 propertyRow++;
@@ -94,7 +95,11 @@ public sealed class SrmWriter : IIlWriter
         {
             TypeDefinitionHandle handle = plan.TypeOf(type);
             if (type.DeclaringType is { } enclosing) md.AddNestedType(handle, plan.TypeOf(enclosing));
-            foreach (IlType implemented in type.Interfaces) md.AddInterfaceImplementation(handle, references.Type(implemented));
+            for (int i = 0; i < type.Interfaces.Count; i++)
+            {
+                InterfaceImplementationHandle implementation = md.AddInterfaceImplementation(handle, references.Type(type.Interfaces[i]));
+                foreach (IlAttribute attribute in type.InterfaceAttributes(i)) AddAttribute(md, references, implementation, attribute);
+            }
             foreach (IlMethodOverride over in type.Overrides)
                 md.AddMethodImplementation(handle, plan.MethodOf(over.Body), references.Method(over.Declaration));
         }

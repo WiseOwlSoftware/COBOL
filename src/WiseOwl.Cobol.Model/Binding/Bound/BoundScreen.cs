@@ -18,8 +18,12 @@ public sealed record BoundAcceptScreen(
     BoundOperand? Line,
     BoundOperand? Column,
     IReadOnlyList<BoundStatement>? OnException,
-    IReadOnlyList<BoundStatement>? NotOnException) : BoundStatement, IProfiledStatement
+    IReadOnlyList<BoundStatement>? NotOnException) : BoundStatement, IProfiledStatement, IBoundImplicitOperands
 {
+    /// <summary>The items of the clauses: the statement writes the screen-name, and the screen's description and the SPECIAL-NAMES paragraph
+    /// write the items its transfers, the CRT status and the cursor locator are.</summary>
+    public IEnumerable<object> ImplicitOperands => [Item, Record, SpecialNames];
+
     /// <inheritdoc/>
     public EcCheckingProfile CheckingProfile { get; init; } = EcCheckingProfile.None;
 
@@ -41,8 +45,11 @@ public sealed record BoundDisplayScreen(
     BoundOperand? Line,
     BoundOperand? Column,
     IReadOnlyList<BoundStatement>? OnException,
-    IReadOnlyList<BoundStatement>? NotOnException) : BoundStatement, IProfiledStatement
+    IReadOnlyList<BoundStatement>? NotOnException) : BoundStatement, IProfiledStatement, IBoundImplicitOperands
 {
+    /// <summary>The items of the screen's description, which the statement does not write.</summary>
+    public IEnumerable<object> ImplicitOperands => [Item, Record];
+
     /// <inheritdoc/>
     public EcCheckingProfile CheckingProfile { get; init; } = EcCheckingProfile.None;
 

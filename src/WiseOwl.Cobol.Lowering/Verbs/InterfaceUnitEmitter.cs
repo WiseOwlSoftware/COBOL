@@ -3,7 +3,6 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime.Repository;
@@ -38,7 +37,7 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
             attributes.AddRange(RepositoryAttributes.TableAttributes(record).Concat(RepositoryAttributes.PropertyAttributes(record.Class!, factory: false))
                 .Select(a => RepositoryAttributeNodes.Node(b, a)));
         var members = ImmutableArray.CreateBuilder<EmitMember>();
-        members.AddRange(new DataEmitter(Ctx).Emit());   // profiles + struct types only (LINKAGE roots are suppressed)
+        members.AddRange(Ctx.DataDivision.Emit());   // profiles + struct types only (LINKAGE roots are suppressed)
         MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Slot(b, CarrierTypes.OfModuleClass(iface.ClrName), iface.DisplayName, proto, proto, methodRecord, hides);
         // A prototype of another signature than an inherited one of its name (§2023:11.7.3 SR4 b)) conforms to it, so the two have one member name, and this one hides that one.
         var inheritedMembers = iface.InheritedClosure(includeSelf: false).SelectMany(i => i.Prototypes).Select(p => p.ClrName).ToHashSet();

@@ -155,7 +155,7 @@ invokeTarget
 
 // `literal-1 | identifier-2` (§2023:14.9.23.2), identifier-2 in any identifier format.
 invokeMethodName
-    : literal
+    : litMethodName1=literal
     | sendingIdentifier
     ;
 
@@ -309,5 +309,5 @@ inlineMethodInvocation
 // plain LPAREN, `O :: "F" (N, (A + B))` would read N (A + B) and `O :: "F" (N -1)` one subtraction, and inside a function's
 // arguments or a subscript the comma would be a token the list did not take.
 inlineInvocationSegment
-    : COLONCOLON (literal | refCobolWord1=cobolWord) (FNARG_LPAREN argumentList FNARG_RPAREN)?
+    : COLONCOLON (litMethodName1=literal | refCobolWord1=cobolWord) (FNARG_LPAREN argumentList FNARG_RPAREN)?
     ;

@@ -235,7 +235,7 @@ internal sealed class ActivatedFormalEmitter
             yield return b.Commented(b.Do(b.Store(seed.At(b), seed.Fresh)),
                 "per-activation data-pointer storage (ISO §2023:14.6.2.3.2 action 5; §2023:8.6.4; §2023:8.6.5)");
         if (unit.Data.Forest.LocalStorageRoots.Count == 0) yield break;
-        var fields = new DataEmitter(ctx);
+        var fields = ctx.DataDivision;
         foreach (var root in unit.Data.Forest.LocalStorageRoots)
         {
             if (linkage.SuppressedRootFields.Contains(root.ClrName)) continue;
@@ -253,7 +253,7 @@ internal sealed class ActivatedFormalEmitter
             }
             foreach (var idx in IndexDeclaration.Under(root))
                 if (!linkage.SuppressedRootFields.Contains(idx.Cell))
-                    yield return b.Commented(b.Do(b.Store(tree.Places.IndexCellPlace(idx.Cell), b.Constant(Long, 1L))), $"INDEX-NAME {idx.Name} (LOCAL-STORAGE table cell)");
+                    yield return b.Commented(b.Do(b.Store(tree.Places.IndexCellPlace(idx), b.Constant(Long, 1L))), $"INDEX-NAME {idx.Name} (LOCAL-STORAGE table cell)");
         }
     }
 

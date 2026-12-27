@@ -43,7 +43,7 @@ public sealed class CilIlVerifyTests
         }
     }
 
-    public static TheoryData<string> Witnesses => [.. CilWitnesses.Admitted.Select(w => w.Name)];
+    public static TheoryData<string> Witnesses => [.. CilWitnesses.All.Select(w => w.Name)];
 
     private const string LoweredSource = """
                IDENTIFICATION DIVISION.

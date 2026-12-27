@@ -197,7 +197,6 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
     [InlineData("PB3832AJ", true, "MOVE X TO N N N N N N N N N N N N N N N N N\n           IF X = 1 END-IF", "IF")]
     [InlineData("PB3832AE", false, "SEARCH R AT END WHEN R (I) = 7 DISPLAY \"F\" END-SEARCH", "SEARCH")]
     [InlineData("PB3832AF", true, "SEARCH R AT END WHEN R (I) = 7 DISPLAY \"F\" END-SEARCH", "SEARCH")]
-    [InlineData("PB3832AG", true, "EVALUATE X WHEN 3 DISPLAY \"T\" WHEN OTHER END-EVALUATE", "EVALUATE")]
     public void ATrulyEmptyBlock_IsNamedByItsOwnStatement_AtEveryDepth(string id, bool nested, string statement, string owner)
     {
         var (ok, _, detail) = CompileAndRun(Program(id, (nested ? OpenNest : "") + "           " + statement), 2023);
@@ -208,6 +207,22 @@ public sealed class RequiredImperativeStatementDriftTests : WiseOwlCobolTestBase
             Assert.DoesNotContain($"The {other} statement's general format", detail, StringComparison.Ordinal);
         // The scope-terminator hint asked the parser's rule stack too: nested, the statement opened after the dangling
         // END-IF decision was on no stack of the parser's, and its own terminator was "without a matching" statement.
+        Assert.DoesNotContain("appears without a matching", detail, StringComparison.Ordinal);
+    }
+
+    /// <summary>The statement of a WHEN OTHER phrase stands inside the phrase's bracket (§2023:14.9.13.2), so the report of an empty one names
+    /// the phrase and says no block of the statement is unbracketed, at every depth.</summary>
+    [Theory]
+    [InlineData("PB3832AG", true)]
+    [InlineData("PB3832AG0", false)]
+    public void AnEmptyWhenOther_IsNamedAsThePhrases_AtEveryDepth(string id, bool nested)
+    {
+        var (ok, _, detail) = CompileAndRun(Program(id, (nested ? OpenNest : "")
+            + "           EVALUATE X WHEN 3 DISPLAY \"T\" WHEN OTHER END-EVALUATE"), 2023);
+        Assert.False(ok, $"{id}: an empty imperative-statement compiled");
+        Assert.Contains("COBOL2072", detail, StringComparison.Ordinal);
+        Assert.Contains("The WHEN OTHER phrase carries an imperative-statement INSIDE its bracket", detail, StringComparison.Ordinal);
+        Assert.DoesNotContain("statement's general format", detail, StringComparison.Ordinal);
         Assert.DoesNotContain("appears without a matching", detail, StringComparison.Ordinal);
     }
 

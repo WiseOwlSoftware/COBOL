@@ -134,7 +134,7 @@ still holds an exact value.
 
 The external switches that format 3 can reference are `SWITCH-0` through `SWITCH-36` and `UPSI-0` through `UPSI-7`,
 and SET may reference every one of them (entries **DOC-A.1-189** and **DOC-A.1-191**). A switch's initial status comes
-from the environment variable named after it (`COBOL_SWITCH_1` for `SWITCH-1`); a SET then governs for the rest of the
+from the environment variable named after it (`WISEOWL_COBOL_SWITCH_1` for `SWITCH-1`); a SET then governs for the rest of the
 run unit.
 <!-- /hand:specifics -->
 

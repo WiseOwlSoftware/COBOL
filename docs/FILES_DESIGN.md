@@ -503,8 +503,7 @@ answers, each stated in the code where that organization's format lives:
   and one keys; the one whose key table disagrees with the file's answers '39' on OPEN.
 
 **The key check has a runtime opt-out — `WISEOWL_COBOL_KEYCHECK=OFF`**, GnuCOBOL's `COB_KEYCHECK=OFF` under this
-repository's own naming (`WISEOWL_COBOL_`, not `COBOL_`, because `COBOL_` is the external-switch family's prefix —
-`SwitchStore.Prefix`). It is read **once per run unit**, at the first keyed file's registration (`FileRegistration.KeyCheck`;
+repository's own naming. It is read **once per run unit**, at the first keyed file's registration (`FileRegistration.KeyCheck`;
 a value outside `ON`/`1`/`TRUE`/`YES`/`OFF`/`0`/`FALSE`/`NO` stops the run), and registered in
 `RuntimeConfig` like every other variable the runtime honours. It is itself part of the A.1 item 129
 determination rather than an escape from it: with it OFF the key table leaves the validated set for that run,
@@ -2585,7 +2584,7 @@ record-name-1"), and its READ INTO general rule refers an overlap to the overlap
 (an earlier DETERMINATION, made while the 2014 text was not in the repository, had kept it there). **The decision:** the five phrases already
 funnel through `MoveBinder` (D23), so the screen is asked there, once: `IntoReceiverRules.CheckPhraseOperandIsNotRecordArea`, from
 `BindFromPhrase` (the sender; the file is now a parameter) and from `CheckIntoReceiver` (the receiver). Its question is
-`StorageSharing.IsRecordAreaOf`, which is EXACT where `MayShare` is conservative, because it refuses the statement. The rule forbids a
+`StorageSharing.IsRecordAreaOf`, which is EXACT where `StorageOverlap.MayShareStorage` is conservative, because it refuses the statement. The rule forbids a
 STORAGE, whatever reference names it, so the question is the storage the operand denotes against the records of the
 area: the file's own, a SAME RECORD AREA peer's (every 01 under an FD redefines one area) and a SAME AREA peer's ("The area being shared
 includes all storage areas assigned to the files", §1985:VII.2.13.4 GR1; `FileModel.StorageSharingFiles`). The operand names the area

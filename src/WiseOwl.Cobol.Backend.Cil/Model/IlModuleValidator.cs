@@ -157,7 +157,11 @@ public static class IlModuleValidator
                 throw new IlModelException($"the base type of {type} is {spelled}, spelled as the core library's and not the core library's own");
             if (type.IsValueType != coreValueBase)
                 throw new IlModelException($"{type} is stated {(type.IsValueType ? "a value type" : "a reference type")} and its base type {type.BaseType?.ToString() ?? "(none)"} says otherwise");
-            foreach (IlType face in type.Interfaces) Token(face, new Where(Place.Interface, type));
+            for (int i = 0; i < type.Interfaces.Count; i++)
+            {
+                Token(type.Interfaces[i], new Where(Place.Interface, type));
+                foreach (IlAttribute attribute in type.InterfaceAttributes(i)) Attribute(attribute);
+            }
             foreach (IlAttribute attribute in type.Attributes) Attribute(attribute);
             foreach (IlFieldDef field in type.Fields)
             {
@@ -167,7 +171,10 @@ public static class IlModuleValidator
             foreach (IlMethodDef method in type.Methods) MethodDefinition(method);
             var propertyNames = new HashSet<string>(StringComparer.Ordinal);
             foreach (IlPropertyDef property in type.Properties)
+            {
                 if (!propertyNames.Add(property.Name)) throw new IlModelException($"{type} defines the property {property.Name} twice");
+                foreach (IlAttribute attribute in property.Attributes) Attribute(attribute);
+            }
             foreach (IlMethodOverride over in type.Overrides)
             {
                 if (over.Declaration is IlMethodInstance)
@@ -183,6 +190,9 @@ public static class IlModuleValidator
                 throw new IlModelException($"{method} is a generic method definition, and the seam names no generic parameter to define");
             Signature(method.Signature, method);
             foreach (IlAttribute attribute in method.Attributes) Attribute(attribute);
+            foreach (IlAttribute attribute in method.ReturnAttributes) Attribute(attribute);
+            for (int p = 0; p < method.ParameterNames.Length; p++)
+                foreach (IlAttribute attribute in method.ParameterAttributes(p)) Attribute(attribute);
             // ECMA-335 II.22.26: a method has a body unless it is abstract, a P/Invoke, an internal call, unmanaged, or
             // native or runtime code.
             MethodImplAttributes codeType = method.ImplFlags & MethodImplAttributes.CodeTypeMask;

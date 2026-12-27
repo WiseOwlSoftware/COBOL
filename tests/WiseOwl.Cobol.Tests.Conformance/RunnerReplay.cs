@@ -253,8 +253,7 @@ internal static class RunnerReplay
         CompilerDriver.Options theirs = Program.ToDriverOptions(resolved), ours = seen.Options!;
         // The back end is the compile's other input, beside its options (CompilerDriver.Compile, kb/Work PB6834): the in-process runner compiles with the cache's default back end
         // (ConformanceSuiteRunner, CompiledProgramCache.Compile), which reads WISEOWL_COBOL_BACKEND as the command line does (BackendSelection), and the command run.py builds is
-        // parsed here under the same process environment, so both read the one variable; they must select a back end of the same COMPOSITION (kb/Work PB6855, F8: auto and csharp
-        // write the same program today, and are two compositions).
+        // parsed here under the same process environment, so both read the one variable; they must select a back end of the same composition.
         string theirComposition = Backends.Create(resolved.Backend).Composition, ourComposition = Backends.Create(CompiledProgramCache.DefaultBackend).Composition;
         if (theirComposition != ourComposition)
             yield return $"  {at}: run.py's command selects the back end {theirComposition}, the in-process compile {ourComposition}";

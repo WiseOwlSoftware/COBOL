@@ -114,11 +114,9 @@ public sealed class ParseRecoveryHintTruthTests
     /// once, on the fault's FIRST report, at depth 0 and inside an open statement alike.
     /// The parse fails there as a failed prediction, whose report carries no expected set, so the hint would speak only on
     /// the recovery's repeat at the same token, and the one-report-per-fault rule drops that repeat: the commonest
-    /// COBOL syntax error would draw a bare COBOL0001. Each row pins the report kind its fault takes: inside an open
-    /// statement the header fails a prediction that looked past it ("cannot parse construct near", PBHT37); at depth 0
-    /// the header is the token the sentence's statement loop cannot take ("unexpected"), in a section exactly as in a
-    /// division without sections, since a section's paragraphs are its own in the grammar's shape and no prediction
-    /// there looks past a header.</summary>
+    /// COBOL syntax error would draw a bare COBOL0001. Each row pins the report kind its fault takes: the header is
+    /// the token the sentence's statement loop cannot take ("unexpected"), after nested statements (PBHT37) as at depth 0, and
+    /// in a section exactly as in a division without sections.</summary>
     [Theory]
     [InlineData("PBHT31", "MOVE 1 TO W-N", "S2 SECTION.", "unexpected 'SECTION'")]
     [InlineData("PBHT32", "DISPLAY \"X\"", "S2 SECTION.", "unexpected 'SECTION'")]
@@ -127,7 +125,7 @@ public sealed class ParseRecoveryHintTruthTests
     [InlineData("PBHT35", "STOP RUN", "P2.", "unexpected 'P2'")]
     [InlineData("PBHT36", "IF W-N = 0 MOVE 1 TO W-N", "S2 SECTION.", "unexpected 'SECTION'")]
     [InlineData("PBHT37", "IF W-N = 0 DISPLAY \"A\" ELSE IF W-N = 2 DISPLAY \"B\" END-IF DISPLAY \"C\"", "S2 SECTION.",
-        "cannot parse construct near 'SECTION'")]
+        "unexpected 'SECTION'")]
     // a context-sensitive word is a legal paragraph-name, so this header IS the next sentence: the
     // negative of PBHT42, whose IGNORING is followed by a LOCK no paragraph header takes
     [InlineData("PBHT38", "CONTINUE", "IGNORING.", "unexpected 'IGNORING'")]

@@ -84,6 +84,8 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr Sub(EmitExpr a, EmitExpr c) => b.Call(RuntimeRefs.Int128.op_Subtraction, null, W(a), W(c));
     /// <summary><c>Int128</c> product.</summary>
     public EmitExpr Mul(EmitExpr a, EmitExpr c) => b.Call(RuntimeRefs.Int128.op_Multiply, null, W(a), W(c));
+    /// <summary><c>CobolNum.Pow</c>: the <c>Int128</c> power.</summary>
+    public EmitExpr Pow(EmitExpr a, int exponent) => b.Call(RuntimeRefs.CobolNum.Pow, null, W(a), I(exponent));
     /// <summary><c>Int128</c> negation.</summary>
     public EmitExpr Neg(EmitExpr a) => b.Call(RuntimeRefs.Int128.op_UnaryNegation, null, W(a));
 

@@ -432,6 +432,28 @@ public sealed class CommitRollbackRefusalWitnessTests : WiseOwlCobolTestBase
         AssertRecordAbsent(host, org);
     }
 
+    /// <summary>A refused COMMIT asks which file was refused only where a directive names one: the checking of a file differs from that of a
+    /// file this element cannot name by what a directive naming the file says (§2023:7.3.25.4 GR6, GR8), so under a directive that names
+    /// no file the statement ends a refusal at one place.</summary>
+    [Theory]
+    [InlineData(">>TURN EC-I-O CHECKING ON", 1)]
+    [InlineData(">>TURN EC-I-O KF CHECKING ON", 2)]
+    public void A_refusal_is_told_apart_by_file_only_under_a_directive_that_names_the_file(string directive, int endings)
+    {
+        string dir = ScratchDirectory.Create("cfapart");
+        try
+        {
+            string source = Path.Combine(dir, "p.cob");
+            File.WriteAllText(source, ForeignProgram("CFAPART", Path.Combine(dir, "kf.dat"), FileOrg.Relative, "COMMIT",
+                ForeignCover.NamedFileCheckingWithStatusItem).Replace(">>TURN EC-I-O KF CHECKING ON", directive, StringComparison.Ordinal));
+            var compiled = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Of(2023), Path.Combine(dir, "p.dll"),
+                CheckOnly: false, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+            Assert.True(compiled.Success, string.Join("; ", compiled.Diagnostics.Errors()));
+            Assert.Equal(endings, File.ReadAllText(compiled.GeneratedSourcePath!).Split("TerminateOnRefusalWithoutStatusItem").Length - 1);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     // ── Item 8 after an ordinary input-output statement ──────────────────────────────────────────────────────────────
 
     /// <summary>§2023:14.6.13.1.3 GR8 after a READ of the closed file ('47', EC-I-O-LOGIC-ERROR: fatal, §2023:9.1.13.1) — the line

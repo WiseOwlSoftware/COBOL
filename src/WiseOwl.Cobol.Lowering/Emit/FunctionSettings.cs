@@ -59,7 +59,7 @@ internal sealed class FunctionSettings(EmitContext ctx)
 
     /// <summary>The <c>&gt;&gt;LEAP-SECOND ON</c> argument every §2023:15.3 date/time function that reads a seconds subfield or
     /// a standard numeric time form takes (ISO §2023:7.3.17 / §2023:15.3.3.3): the compilation group's one
-    /// directive fact (<c>DataBinder.LeapSecond</c>), passed as a trailing named argument only when ON.</summary>
+    /// directive fact (<c>DataBindResult.LeapSecond</c>), passed as a trailing named argument only when ON.</summary>
     internal IEnumerable<Named> LeapSecondFlag => Flag("leapSecond", ctx.Data.LeapSecond);
 
     /// <summary>The weights argument of a function relative to the program collating sequence, trailing for CHAR, ORD and CHAR-NATIONAL and first for the

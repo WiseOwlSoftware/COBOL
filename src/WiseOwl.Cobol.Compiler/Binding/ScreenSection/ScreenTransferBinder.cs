@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
+using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -146,6 +147,9 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
         if (destination is null || entry.Using is not null && source is null or BoundOperandError) return;
         mark = host.Window.Mark;
         if (Identifier(entry, destination, occurrenceItems, where, entry.Using is not null ? "USING" : "TO") is not BoundFieldOperand { Place: var receiver }) return;
+        // The clause's reference stands outside every statement; the screen's ACCEPT statements store into its item, and its ACCEPT and
+        // DISPLAY statements read the item of USING too.
+        ctx.Data.Symbols.Entries.Use(destination.Start, entry.Using is null ? SymbolUse.Written : SymbolUse.Modified);
         if (MoveTable16.Validity(new BoundFieldOperand(conceptual), receiver, Edition.Edition) is { } storeRefusal)
         {
             Edition.Error(entry.Using is not null

@@ -129,6 +129,9 @@ internal static class NameStems
     public static readonly NameStem SearchAtEnd = new("__searchAtEnd", NameSequence.Search);
     public static readonly NameStem SearchEnd = new("__searchEnd", NameSequence.Search);
     public static readonly NameStem SearchProbe = new("__search", NameSequence.Search);
+    /// <summary>The bounds of the occurrences a SEARCH ALL has yet to exclude.</summary>
+    public static readonly NameStem SearchLow = new("__searchLow", NameSequence.Search);
+    public static readonly NameStem SearchHigh = new("__searchHigh", NameSequence.Search);
     public static readonly NameStem SearchCondition = new("__searchEc", NameSequence.Search);
 
     // ── CALL ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

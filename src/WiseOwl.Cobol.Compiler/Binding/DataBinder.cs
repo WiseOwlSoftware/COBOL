@@ -596,6 +596,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             }
             State.MarkProduced(pass.Produces);
         }
+        Constants.RecordReferencesToOpenDescriptions();
     }
 
     // ── FILE-CONTROL clause operands + FILE SECTION (the SELECT entry is FileControlBinder; ISO §2023:12.4.5 / §2023:13.18) ─────────────────────────────────

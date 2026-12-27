@@ -16,7 +16,7 @@ values it takes. An external switch is the exception: any other value turns it o
 
 | Variable | What it sets | Values |
 |---|---|---|
-| `WISEOWL_COBOL_BACKEND` | the back end when the command line has no `--backend`; see [Choosing a back end](../command-line/#choosing-a-back-end) | `auto` (default), `csharp`, `srm`, `cecil`; any other value is a usage error |
+| `WISEOWL_COBOL_BACKEND` | the back end when the command line has no `--backend`; see [Choosing a back end](../command-line/#choosing-a-back-end) | `auto`, `csharp` (default), `srm`, `cecil`; any other value is a usage error |
 
 A `>>DEFINE name AS PARAMETER` directive also reads the compiler's environment: the variable has the compilation
 variable's name in uppercase letters (Annex A.1 item 49).
@@ -74,7 +74,7 @@ it checks the tables that an ORDER TABLE clause names.
 |---|---|---|
 | `WISEOWL_COBOL_CLOCK` | the date and time of the run unit, for a test that must give the same output each time: ACCEPT FROM DATE, DAY, DAY-OF-WEEK and TIME, and `FUNCTION CURRENT-DATE` use it | a date and time, such as `2026-06-10T14:30:45.67` or `2026-06-10T14:30:45.67+02:30`; the default is the clock of the host |
 | `WISEOWL_COBOL_DEBUG` | the object-time debug switch of COBOL-85, for a program compiled at `--std 85` with the WITH DEBUGGING MODE clause | `ON` (default) or `OFF`, which keeps every USE FOR DEBUGGING section from running |
-| `COBOL_<SWITCH-NAME>` | the state an external switch of the SPECIAL-NAMES paragraph has when the run unit starts: `SWITCH-1` is `COBOL_SWITCH_1`, and `UPSI-0` is `COBOL_UPSI_0` | `ON`, `1` or `TRUE`; the switch is off for any other value and when the variable is unset |
+| `WISEOWL_COBOL_<SWITCH-NAME>` | the state an external switch of the SPECIAL-NAMES paragraph has when the run unit starts: `SWITCH-1` is `WISEOWL_COBOL_SWITCH_1`, and `UPSI-0` is `WISEOWL_COBOL_UPSI_0` | `ON`, `1` or `TRUE`; the switch is off for any other value and when the variable is unset |
 
 ## Screens
 

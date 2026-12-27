@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// ALTER + the 85-only target-less GO TO (ANSI X3.23-1985; deleted by ISO/IEC 1989:2002 — the 2023 §2023:14.9.17 GO TO
 /// has only Formats 1–2) and the SPECIAL-NAMES external-switch family (ISO §2023:12.3.7; SET F3 §2023:14.9.39; switch-status
 /// condition §2023:8.8.4.6). Differential against the committed golden (NIST-85 green: NC174A/254A/302M/303M); the
-/// edition-gating fact uses the per-edition harness. Switch facts avoid the guard's COBOL_SWITCH_1 env contract by
+/// edition-gating fact uses the per-edition harness. Switch facts avoid the guard's WISEOWL_COBOL_SWITCH_1 env contract by
 /// using SWITCH-31…SWITCH-34 (available switch-names, docs/CONFORMANCE.md §7 item 191, that no environment sets ⇒
 /// deterministic default OFF in both engines; they were SWTEST-* until kb/Work PB862 closed the name set).
 /// </summary>
@@ -91,13 +91,13 @@ public sealed class AlterSwitchesDifferentialTests
             """));
 
     [Theory] // The implementor external facility (ISO implementor-defined item 191 / §2023:12.3.7.4 GR4; §2014:A.1 items 171
-             // and 176): the initial status comes from COBOL_<SWITCH-NAME> (dashes→underscores), value ON ⇒ on — both engines
-             // share the contract (the NIST guard exports COBOL_SWITCH_1=ON on the same basis).
+             // and 176): the initial status comes from WISEOWL_COBOL_<SWITCH-NAME> (dashes→underscores), value ON ⇒ on — both engines
+             // share the contract (the NIST guard exports WISEOWL_COBOL_SWITCH_1=ON on the same basis).
     [InlineData(85)]
     [InlineData(2014)]
     public void Switch_EnvironmentVariableSuppliesInitialState(int edition)
     {
-        Environment.SetEnvironmentVariable("COBOL_SWITCH_34", "ON");
+        Environment.SetEnvironmentVariable("WISEOWL_COBOL_SWITCH_34", "ON");
         try
         {
             DifferentialGolden.Assert("""
@@ -118,7 +118,7 @@ public sealed class AlterSwitchesDifferentialTests
                     STOP RUN.
                 """, edition);
         }
-        finally { Environment.SetEnvironmentVariable("COBOL_SWITCH_34", null); }
+        finally { Environment.SetEnvironmentVariable("WISEOWL_COBOL_SWITCH_34", null); }
     }
 
     [Fact]   // ANSI X3.23-1985 ALTER GR: until an ALTER executes, the WRITTEN GO TO target governs (the D4 field's

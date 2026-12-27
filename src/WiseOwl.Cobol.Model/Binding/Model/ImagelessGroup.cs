@@ -6,7 +6,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>
 /// The one reason source for an operation that needs the whole-group character image of a group that has none: a variable-length group (the dynamic axis of
 /// <see cref="ImageCapability.extension(DataItem).IsImageCapable"/>), or a group with a pointer, program-pointer, function-pointer or object reference leaf (class pointer or object). Every numeric leaf has an
-/// image. The operation fails loud by name: a bind-time site reports the reason, an emit-time site renders it as the run-time refusal. Each site asks the capability its
+/// image. The binder refuses or reports every statement that needs such an image, so a statement's lowering that meets one states a broken invariant (<see cref="Unbound"/>); an
+/// activation's carrier renders the reason as a run-time stop, because the activated element, known only at run time, decides which view of the operand it reads. Each site asks the capability its
 /// operation needs (<see cref="Place.ImageCapable"/>, <see cref="Place.TransferImageCapable"/>, <see cref="Place.RecordImageCapable"/>) and names the operation; the rest of the text is here.
 /// </summary>
 internal static class ImagelessGroup
@@ -36,6 +37,10 @@ internal static class ImagelessGroup
             : "a dynamic-length / dynamic-capacity member (a variable-length group has no fixed record window)";
         return Reason($"{context} '{item.DisplayName}' with {offender}");
     }
+
+    /// <summary>The broken invariant of a statement whose lowering needs the image of <paramref name="item"/>, a group the binder admits to no such statement.</summary>
+    public static InvalidOperationException Unbound(DataItem item, string context) =>
+        new($"the binder admitted a statement that needs an image its operand has not: {Reason(item, context)}");
 
     /// <summary>Any elementary descendant whose shape is imageless: the leaf half of
     /// <see cref="ImageCapability.extension(DataItem).ElementImageCapable"/> answered false: the pointer and object-class usages

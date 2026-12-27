@@ -28,15 +28,20 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     /// (a hexadecimal-alphanumeric literal in <c>IF G = X"6162"</c> is the same operand as in a MOVE), and adding a
     /// literal form is a one-line change.
     /// </para></summary>
-    public BoundOperand? NonNumericLiteralOperand(Core.NonNumericLiteralContext? nn)
+    public BoundOperand? NonNumericLiteralOperand(Core.NonNumericLiteralContext? nn) => NonNumericLiteralOperand(nn, report: true);
+
+    /// <summary>The mapping itself. With <paramref name="report"/> false it reports nothing, for a reader that only needs the value of the literal and is
+    /// not its reporting site; a form such a reader can take no value from (a boolean literal, NULL, a refused figurative constant) is then null.</summary>
+    private BoundOperand? NonNumericLiteralOperand(Core.NonNumericLiteralContext? nn, bool report)
     {
         if (nn is null) return null;
         using var _ = ctx.Edition.At(nn);   // a refusal of this literal stands at the literal
         // A concatenation expression folds to its equivalent single literal at compile time (ISO §2023:8.8.3.3
         // GR3, "equivalent to a literal of the same class and value"): there is no bound node or emitter path for
         // concatenation; the folded value takes the same operand shapes the plain literals produce.
-        if (nn.concatenationExpression() is { } ce) return ConcatOperand(ce);
-        if (nn.figurativeConstant() is { } fig) return FigurativeOperand(fig);
+        if (nn.concatenationExpression() is { } ce)
+            return report ? ConcatOperand(ce) : ConcatFolder.StringLiteral(ConcatFolder.Peek(ce, ctx.Data.LiteralEnv), ctx.Edition);
+        if (nn.figurativeConstant() is { } fig) return report ? FigurativeOperand(fig) : FigurativeOperand(fig, report: null);
         // X"…" is an alphanumeric literal, not a separate kind: §2023:8.3.3.2 Format 2 is the
         // hexadecimal-alphanumeric format of the alphanumeric literal, and §2023:8.3.3.2.1 makes every format of it "of
         // the class and category alphanumeric". So it belongs wherever an alphanumeric literal belongs: a relation
@@ -47,26 +52,14 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
         // For national N"…" (§2023:8.3.3.5) and boolean B"…" (§2023:8.3.3.4) literals, the introduction gate
         // applies to every occurrence (0900 below 2002), and the length rule (COBOL0814) is LiteralScreen's, for
         // every class and position. The lexer already restricts a BOOLLIT's content to [01]+ (CobolLexer.g4).
-        if (QuotedLiteral.In(nn) is { } literal) return QuotedLiteralOperand(literal, ctx.Edition);
-        if (nn.predefinedNull() is { } pn) return RefusePredefinedNull(pn);
+        if (QuotedLiteral.In(nn) is { } literal && (report || literal.Class is not LiteralClass.Boolean)) return QuotedLiteralOperand(literal, ctx.Edition);
+        if (report && nn.predefinedNull() is { } pn) return RefusePredefinedNull(pn);
         return null;
     }
 
-    /// <summary>The operand a non-numeric literal reads as without reporting anything: the diagnostic-free twin of
-    /// <see cref="NonNumericLiteralOperand"/> for a reader that only needs the value of an alphanumeric or national literal -- the
-    /// callee name of a statement-funnel question that is not the literal's reporting site. A concatenation expression is the pure fold
-    /// (<see cref="ConcatFolder.Peek"/>), and a figurative constant is the operand it always is; a boolean literal and NULL are null,
-    /// which is what they are to such a reader (neither names a program).</summary>
-    internal BoundOperand? PeekNonNumericLiteralOperand(Core.NonNumericLiteralContext? nn)
-    {
-        if (nn is null) return null;
-        if (nn.concatenationExpression() is { } ce)
-        {
-            return ConcatFolder.StringLiteral(ConcatFolder.Peek(ce, ctx.Data.LiteralEnv), ctx.Edition);
-        }
-        if (nn.figurativeConstant() is { } fig) return FigurativeOperand(fig, report: null);
-        return QuotedLiteral.In(nn) is { Class: not LiteralClass.Boolean } literal ? QuotedLiteralOperand(literal, ctx.Edition) : null;
-    }
+    /// <summary>The operand a non-numeric literal reads as without reporting anything: <see cref="NonNumericLiteralOperand(Core.NonNumericLiteralContext?)"/> for a reader
+    /// that only needs the value of an alphanumeric or national literal, the callee name of a statement-funnel question.</summary>
+    internal BoundOperand? PeekNonNumericLiteralOperand(Core.NonNumericLiteralContext? nn) => NonNumericLiteralOperand(nn, report: false);
 
     /// <summary>A <c>literal</c> node as an operand: the non-numeric forms through the one
     /// <see cref="NonNumericLiteralOperand"/> mapping, else a numeric literal (its digit capacity is asked by

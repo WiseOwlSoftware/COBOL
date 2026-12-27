@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// operand undefined; WiseOwl COBOL runs it in place, as GnuCOBOL does (docs/CONFORMANCE.md D-UNS1/D-UNS2), so the
 /// emitter renders a re-read of the sender or of an identifier delimiter before each later receiving area.
 /// <para>Three properties keep that true as the compiler grows. (1) The decision is
-/// <c>StorageSharing.MayShare</c> and nothing in the UNSTRING emitter re-derives it from a record walk, so a new way
+/// <c>StorageOverlap.MayShareStorage</c> and nothing in the UNSTRING emitter re-derives it from a record walk, so a new way
 /// of sharing storage is one edit there. (2) The re-read is paid only where the predicate says so: an UNSTRING over
 /// disjoint operands, or over a literal delimiter, emits the code it always did — which is also why the
 /// Characterization emit snapshots did not move. This class reads the EMITTED C#, over every arm of the predicate
@@ -90,6 +90,20 @@ public sealed class UnstringLiveReadDriftTests
         string cs = EmitCSharp(Program(data, """UNSTRING REC DELIMITED BY "," INTO F2 R1 END-UNSTRING"""));
         Assert.Matches(SenderReread, cs);
         Assert.DoesNotMatch(DelimiterReread, cs);
+    }
+
+    /// <summary>Two items side by side in one record occupy different storage, so no store into one reaches the other.</summary>
+    [Fact]
+    public void SiblingReceiverOfTheSender_RendersNoReread()
+    {
+        const string data = """
+            01 REC.
+               05 F1 PIC X(8) VALUE "AAA,BBB,".
+               05 F2 PIC X(4).
+            01 R1   PIC X(8).
+            """;
+        string cs = EmitCSharp(Program(data, """UNSTRING F1 DELIMITED BY "," INTO F2 R1 END-UNSTRING"""));
+        Assert.DoesNotMatch(SenderReread, cs);
     }
 
     [Fact]

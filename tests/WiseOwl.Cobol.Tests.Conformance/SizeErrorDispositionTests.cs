@@ -276,6 +276,40 @@ public sealed class SizeErrorDispositionTests
         Assert.Equal(verdict, stdout.Trim());
     }
 
+    /// <summary>The same statement with a receiver whose capacity is its binary container's, in both value lanes: it keeps its value like
+    /// any other (docs/CONFORMANCE.md DOC-A.1-70). X holds 99; 99 + 200 and 99 * 50 are past two digits and past one byte, 99 - 90 fits.</summary>
+    [Theory]
+    [InlineData("NATIVE", "PIC 99 COMP-5", "ADD 200 TO X", "99-")]
+    [InlineData("NATIVE", "PIC 99 COMP-5", "MULTIPLY 50 BY X", "99-")]
+    [InlineData("NATIVE", "PIC 99 COMP-5", "SUBTRACT 90 FROM X", " 9N")]
+    [InlineData("STANDARD-DECIMAL", "PIC 99 COMP-5", "ADD 200 TO X", "99-")]
+    [InlineData("STANDARD-DECIMAL", "PIC 99 COMP-5", "COMPUTE X = X * 50", "99-")]
+    [InlineData("STANDARD-DECIMAL", "PIC 99 COMP-5", "SUBTRACT 90 FROM X", " 9N")]
+    [InlineData("NATIVE", "USAGE BINARY-CHAR UNSIGNED", "ADD 200 TO X", "99-")]
+    [InlineData("STANDARD-DECIMAL", "USAGE BINARY-CHAR UNSIGNED", "ADD 200 TO X", "99-")]
+    public void NotSizeErrorAlone_CheckingOff_LeavesABinaryReceiver(string arithmetic, string description, string statement, string verdict)
+    {
+        var (exit, stdout, _) = Run($$"""
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. NSEBIN.
+               OPTIONS.
+                   ARITHMETIC IS {{arithmetic}}.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 X  {{description}} VALUE 99.
+               01 F  PIC X VALUE "-".
+               01 V  PIC Z9.
+               PROCEDURE DIVISION.
+               MAIN-P.
+                   {{statement}} NOT ON SIZE ERROR MOVE "N" TO F END-{{statement[..statement.IndexOf(' ')]}}.
+                   MOVE X TO V.
+                   DISPLAY V F.
+                   STOP RUN.
+            """);
+        Assert.Equal(0, exit);
+        Assert.Equal(verdict, stdout.TrimEnd());
+    }
+
     /// <summary>ROUNDED MODE IS PROHIBITED in a statement with NO SIZE ERROR phrase and checking off.
     /// §2023:14.7.4.3 GR7: "If the PROHIBITED phrase is specified, and the arithmetic value cannot be represented exactly
     /// in the resultant identifier, the EC-SIZE-TRUNCATION exception condition is set to exist, the size error condition

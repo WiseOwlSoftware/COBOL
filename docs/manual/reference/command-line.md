@@ -123,7 +123,7 @@ See [Source format and COPY libraries](../../user-guide/source-format/).
 `--backend <auto|csharp|srm|cecil>`
 
 <!-- generated:backend -->
-The back end that generates the assembly, one of auto, csharp, srm, cecil (default: auto: chooses per program, and prints C# for Roslyn while no construct family is lowered to IL; csharp is C# compiled by Roslyn; srm and cecil write CIL directly). Without the option the environment variable WISEOWL_COBOL_BACKEND selects it. An explicit srm or cecil refuses, by name, a program it does not compile yet (exit 69).
+The back end that generates the assembly, one of auto, csharp, srm, cecil (default: auto, which is csharp; csharp is C# compiled by Roslyn; srm and cecil write CIL directly). Without the option the environment variable WISEOWL_COBOL_BACKEND selects it. An explicit srm or cecil refuses, by name, a program it does not compile (exit 69).
 <!-- /generated:backend -->
 
 <!-- hand:backend -->
@@ -135,7 +135,7 @@ See [Choosing a back end](../../user-guide/command-line/#choosing-a-back-end).
 `--emit-csharp`
 
 <!-- generated:emit-csharp -->
-Write the generated C# beside the assembly as BASE.g.cs. The auto and csharp back ends always do; srm and cecil cannot yet.
+Write the generated C# beside the assembly as BASE.g.cs. The C# back end always does; srm and cecil write no C#.
 <!-- /generated:emit-csharp -->
 
 <!-- hand:emit-csharp -->

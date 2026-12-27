@@ -3,7 +3,6 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
@@ -42,7 +41,7 @@ internal static class ObjectCellEmitter
             // The byte image and the area's managed slots are two halves of one StorageCell, which every view of the area reads and stores through.
             members.Add(b.Stamp(new PropertyDecl(ext.CellClrName, CellType, Nullability.Oblivious, false, Visibility.Private,
                 b.Block(b.Return(b.Call(RuntimeRefs.ExternalStore.Cell, null, b.Constant(Str, ext.ExternalName),
-                    b.Constant(new PrimitiveType(Primitive.Int32), ext.Width), new DataEmitter(ctx).ExternalCellFactory(ext)))))) with
+                    b.Constant(new PrimitiveType(Primitive.Int32), ext.Width), ctx.DataDivision.ExternalCellFactory(ext)))))) with
             { Comments = [OwnLine(b, "EXTERNAL — ONE storage copy per run unit (ISO §2023:8.6.7); survives CANCEL (§2023:14.9.5.4 GR8)")] });
         }
         return members.ToImmutable();
@@ -99,7 +98,7 @@ internal static class ObjectCellEmitter
 
     /// <summary>The cell of an ADDRESS-OF-taken record, a field that holds the record's storage.</summary>
     private static FieldDecl CellField(EmitContext ctx, EmitBuilder b, string cell, DataItem canonical, int width, bool isReadOnly, Visibility visibility) =>
-        b.Stamp(new FieldDecl(cell, CellType, Nullability.Oblivious, false, isReadOnly, visibility, [], new DataEmitter(ctx).NewCellNode(canonical, width))) with
+        b.Stamp(new FieldDecl(cell, CellType, Nullability.Oblivious, false, isReadOnly, visibility, [], ctx.DataDivision.NewCellNode(canonical, width))) with
         { Comments = [Note(b, "ADDRESS-OF-taken record — cell storage (ISO §2023:8.4.3.11)")] };
 
     /// <summary>The implicit data-address pointer of a BASED item.</summary>
@@ -148,7 +147,7 @@ internal static class ObjectCellEmitter
             else if (data.StorageTier.AddressableCellOf.TryGetValue(cls, out var cell))
             {
                 var member = new FieldRef(self, cell, CellType, false);
-                yield return new(member, new DataEmitter(ctx).NewCellNode(root, cls.Width),
+                yield return new(member, ctx.DataDivision.NewCellNode(root, cls.Width),
                     b.Do(b.Call(RuntimeRefs.StorageCell.End, b.Load(ActivationPointerSeed.At(b, member)), b.Constant(RuntimeRefs.Types.StorageEnd, (int)StorageEnd.ActivationEnded))));
             }
         }

@@ -69,16 +69,16 @@ source                  specified  prog.cob
 ...
 --listing-sections      default    standard
 ...
---backend               default    csharp (auto: no construct family is lowered to IL yet)
+--backend               default    csharp
 compiler                host       30.0.0
 .NET                    host       .NET 11.0.0
 ```
 
 `default` means the option has the compiler's own default value (`--std` is `2023` by default, so `--std 85` is
 `specified`), `specified` that it was given another value, and `host` a fact of the compiler or the machine it ran on.
-The `--backend` row names the back end that made the assembly. Under `auto` it says so and gives the reason when that is not the IL
-writer; when the compilation stopped before a back end ran, the row holds the option's value. The JSON and HTML listings have the same
-row, and their header names the back end (`backend` and `backendReason` in the JSON) whichever sections you ask for.
+The `--backend` row names the back end of the compilation; `auto` is a name for the default, so the row then says `csharp`. The JSON and
+HTML listings have the same row, and their header names the back end that made the assembly (`backend` in the JSON) whichever sections
+you ask for.
 
 The program map lists each program in source order, a nested program indented under the program that contains it:
 
@@ -485,11 +485,27 @@ The bar at the top links to each section and holds a filter: type text to show o
 ## The cross-reference
 
 With `xref` in the sections, the listing holds every name the program declares: data items, condition-names, index-names,
-constants, files, record-key-names, reports, CDs, paragraphs and sections, programs, the CONFIGURATION SECTION and REPOSITORY names, classes and
+constants, files, record-key-names, screen-names, reports, CDs, paragraphs and sections, programs, the CONFIGURATION SECTION and REPOSITORY names, classes and
 interfaces, and each library text a COPY statement names. A LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER the program refers to
 is listed as a `REGISTER` defined on the line of the LINAGE clause or report description entry that describes it, and
-EXCEPTION-OBJECT as an `OBJECT` with no definition line. Method-names and property-names are not listed, because an INVOKE
-statement can name its method at run time. Each row gives the name's kind, the listing line it is defined on and
+EXCEPTION-OBJECT as an `OBJECT` with no definition line.
+
+A method-name is listed as a `METHOD` and the property-name of a GET or SET PROPERTY method as a `PROPERTY`; the property of a PROPERTY
+clause is its data item. A method the source does not define, such as `New` of the class BASE, has no definition line. The references are
+the ones the compiler resolves: an INVOKE through a universal object reference, or one that names its method by an identifier, finds the
+method at run time and is not listed, so no method or property is flagged `UNREFERENCED`, nor a data item with a PROPERTY clause.
+
+Every word a REPOSITORY entry declares (a class, interface, program, function or property) has a row of its own, defined at that entry. The
+references in the scope of the entry are listed there, and the entry's line is a reference in the row of the class, interface, program, function or
+property it names. After `CLASS BOXY AS "BOX"`, the uses of `BOXY` are under `BOXY`, and the class externalized as `BOX` shows the line of the
+entry. A PROPERTY entry whose property more than one class or interface of the paragraph has refers to none of them.
+
+A parameterized class or interface is defined by its CLASS-ID or INTERFACE-ID, and each expansion by the REPOSITORY entry whose EXPANDS phrase
+creates it. A name declared inside a parameterized definition has one row, with the references made through every expansion. Where the meaning of
+a reference inside the definition depends on the actual parameter, such as an INVOKE through an object described with the
+parameter-name, the listing shows what it means in the first expansion. The data map lists the items of each expansion.
+
+Each row gives the name's kind, the listing line it is defined on and
 every line that references it, sorted by name:
 
 ```
@@ -500,7 +516,10 @@ every line that references it, sorted by name:
 ```
 
 A reference marked `W` is a position its statement stores into (MOVE's receiving operand, STRING's INTO); one marked `M` is read
-and stored (ADD's TO operand, SUBTRACT's FROM operand, a STRING POINTER); an unmarked one is read. A name defined and never
+and stored (ADD's TO operand, SUBTRACT's FROM operand, a STRING POINTER); an unmarked one is read. The operand of a clause is marked by
+what the statements do with its item: `W` for FILE STATUS, CRT STATUS and a screen item's TO, `M` for RELATIVE KEY, RECORD DEPENDING ON,
+a report's CONTROL, CURSOR and a screen item's USING. A screen-name (`SCREEN`) is marked `W` in ACCEPT and in SET ATTRIBUTE and unmarked in
+DISPLAY. A name defined and never
 referenced is flagged `UNREFERENCED`. Under the table, the PERFORM graph lists each procedure a PERFORM names, from the procedure
 the PERFORM is written in, and the CALL graph each program or function a statement activates by name.
 

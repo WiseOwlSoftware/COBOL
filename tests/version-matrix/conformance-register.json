@@ -679,7 +679,7 @@
   },
   {
    "key": "DOC-A.1-170",
-   "lead": "A forward scan in occurrence order.** The initial setting of the"
+   "lead": "A binary search by the keys the WHEN phrase tests.** The initial"
   },
   {
    "key": "DOC-A.1-171",

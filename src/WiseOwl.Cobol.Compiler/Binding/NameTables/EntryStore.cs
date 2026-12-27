@@ -199,6 +199,14 @@ internal sealed class EntryStore
         return id;
     }
 
+    /// <summary>Say how the reference written at <paramref name="at"/> uses its name where no store position of its statement does: a
+    /// screen-name, which names no data item, and the operand of a clause whose item the statements of its file or screen store into.
+    /// The statement's classification keeps it (<see cref="Classify"/>).</summary>
+    internal void Use(SymbolPosition at, SymbolUse use)
+    {
+        if (OccurrenceAt(at) is { IsSet: true } id) _occurrences![id.Value - 1].Use = use;
+    }
+
     /// <summary>The occurrence recorded at <paramref name="at"/>, or none.</summary>
     internal OccurrenceId OccurrenceAt(SymbolPosition at) =>
         _byPosition is not null && _byPosition.TryGetValue(at, out var id) ? id : default;
@@ -268,7 +276,7 @@ internal sealed class EntryStore
     /// <paramref name="mark"/> and not yet classified (a nested statement classified its own first) is
     /// <paramref name="statement"/>'s, written in it with its <paramref name="verb"/>; an occurrence whose linked place stands at
     /// one of <paramref name="storePositions"/> takes that position's kind (<c>Write</c> and <c>WriteInPart</c> written,
-    /// <c>ReadWrite</c> modified), and every other is read.
+    /// <c>ReadWrite</c> modified), and every other keeps the use it was recorded with (<see cref="Use"/>), read unless said.
     /// </summary>
     internal void Classify(int mark, WiseOwl.Cobol.Editions.DiagnosticCursor statement, string verb,
         IEnumerable<(object Site, StoreKind Kind)> storePositions)
@@ -303,7 +311,7 @@ internal sealed class EntryStore
                 _unpaired.Add((NameKeys.PositionOf(statement), verb, site switch
                 {
                     Place place => place.NamedItem?.CobolName ?? place.GetType().Name,
-                    SetIndexTarget index => index.IndexField,
+                    SetIndexTarget index => index.Index?.DisplayName ?? "an index-name that identifies no declaration",
                     _ => site.GetType().Name,
                 }));
     }

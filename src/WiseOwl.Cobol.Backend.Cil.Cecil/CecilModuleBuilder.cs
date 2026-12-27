@@ -110,6 +110,8 @@ internal sealed class CecilModuleBuilder
             foreach (IlMethodOverride over in seam.Overrides)
                 ((MethodDefinition)Method(over.Body)).Overrides.Add(Method(over.Declaration));
             AddAttributes(cecil.CustomAttributes, seam.Attributes);
+            for (int i = 0; i < seam.Interfaces.Count; i++) AddAttributes(cecil.Interfaces[i].CustomAttributes, seam.InterfaceAttributes(i));
+            for (int i = 0; i < seam.Properties.Count; i++) AddAttributes(cecil.Properties[i].CustomAttributes, seam.Properties[i].Attributes);
             foreach (IlFieldDef field in seam.Fields) AddAttributes(((FieldDefinition)Field(field)).CustomAttributes, field.Attributes);
             foreach (IlMethodDef method in seam.Methods)
             {

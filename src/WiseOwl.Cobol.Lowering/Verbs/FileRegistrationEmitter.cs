@@ -220,7 +220,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         if (op is null) return b.Constant(Int, 0);
         if (op.Literal is { } lit) return b.Constant(Int, lit);
         if (op.Item is { } item && places.OccurrenceOf(item, op.Occurrence) is { } p) return NumericRenderer.HostInt32Node(num.FieldNum(p));
-        return b.Call(RuntimeRefs.NotImplemented.Value.On(Int), null, b.Constant(Str, $"LINAGE operand '{op.DataName}' is not resolvable to storage (ISO §2023:13.18.34.3 SR2)"));
+        return new NumNodes(b).Loud(Int, $"LINAGE operand '{op.DataName}' is not resolvable to storage (ISO §2023:13.18.34.3 SR2)");
     }
 
     /// <summary>§2023:14.9.30.4 GR15's record-area category, told to the connector: "If the

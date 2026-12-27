@@ -68,6 +68,49 @@ internal static class CilSurface
         return lines;
     }
 
+    /// <summary>Every <c>NullableContextAttribute</c> and <c>NullableAttribute</c> row of the assembly at <paramref name="path"/> as it stands, one line each, sorted: the owner
+    /// (a type, one of its interfaces, a member, a parameter or a return value, public or not) and the attribute's bytes. A closure's own members, which a compiler names between
+    /// <c>&lt;</c> and <c>&gt;</c> and no source can name, are left out: each back end makes its closures its own way. So is a constant's field, which an IL image has no row for.</summary>
+    public static IReadOnlyList<string> NullableRows(string path)
+    {
+        using var assembly = new CilMetadata(path);
+        MetadataReader md = assembly.Reader;
+        var lines = new List<string>();
+        void Rows(string owner, CustomAttributeHandleCollection attributes)
+        {
+            if (NullableByte(md, attributes, NullableContextAttribute) is { } context) lines.Add($"{owner} context {context}");
+            if (Nullable(md, attributes) is { } own) lines.Add($"{owner} nullable [{string.Join(",", own)}]");
+        }
+        static bool Named(string name) => !name.StartsWith('<') || name.EndsWith("k__BackingField", StringComparison.Ordinal);
+        foreach (TypeDefinitionHandle h in md.TypeDefinitions)
+        {
+            TypeDefinition type = md.GetTypeDefinition(h);
+            string typeName = CilMetadata.FullName(md, h);
+            if (typeName.Contains('<', StringComparison.Ordinal)) continue;
+            Rows(typeName, type.GetCustomAttributes());
+            foreach (InterfaceImplementationHandle i in type.GetInterfaceImplementations())
+            {
+                InterfaceImplementation face = md.GetInterfaceImplementation(i);
+                Rows($"{typeName} : {TypeName(md, face.Interface)}", face.GetCustomAttributes());
+            }
+            foreach (FieldDefinitionHandle f in type.GetFields())
+                if (md.GetFieldDefinition(f) is var field && Named(md.GetString(field.Name)) && !field.Attributes.HasFlag(FieldAttributes.Literal)) Rows($"{typeName}::{md.GetString(field.Name)}", field.GetCustomAttributes());
+            foreach (PropertyDefinitionHandle p in type.GetProperties())
+                if (md.GetPropertyDefinition(p) is var property) Rows($"{typeName}::{md.GetString(property.Name)} property", property.GetCustomAttributes());
+            foreach (MethodDefinitionHandle m in type.GetMethods())
+            {
+                MethodDefinition method = md.GetMethodDefinition(m);
+                if (!Named(md.GetString(method.Name))) continue;
+                string methodName = $"{typeName}::{md.GetString(method.Name)}{CilMetadata.MethodSignature(md, method.Signature)}";
+                Rows(methodName, method.GetCustomAttributes());
+                foreach (ParameterHandle ph in method.GetParameters())
+                    if (md.GetParameter(ph) is var parameter) Rows($"{methodName} #{parameter.SequenceNumber}", parameter.GetCustomAttributes());
+            }
+        }
+        lines.Sort(StringComparer.Ordinal);
+        return lines;
+    }
+
     private static bool Visible(MetadataReader md, TypeDefinition type) => (type.Attributes & TypeAttributes.VisibilityMask) switch
     {
         TypeAttributes.Public => true,

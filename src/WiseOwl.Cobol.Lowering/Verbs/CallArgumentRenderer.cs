@@ -71,7 +71,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
     private EmitExpr Cell(EmitType carrier, EmitExpr value) => B.Call(RuntimeRefs.ManagedPointer_1.Cell.On(carrier), null, value);
 
     /// <summary>A construct the compiler gives no argument value: <c>NotImplemented.Value&lt;string&gt;(feature)</c>, which fails loud when it is reached.</summary>
-    private EmitExpr LoudText(string feature) => B.Call(RuntimeRefs.NotImplemented.Value.On(Text), null, B.Constant(Text, feature));
+    private EmitExpr LoudText(string feature) => new NumNodes(B).Loud(Text, feature);
 
     /// <summary>The argument's <c>CobolArg</c> before the §2023:14.2.3 GR9/GR10 landing <see cref="LandedForFormal"/> wraps around it.</summary>
     /// <param name="a">The argument.</param>

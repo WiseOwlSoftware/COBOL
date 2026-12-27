@@ -47,7 +47,11 @@ internal static class RepositoryPrototypeBinder
             // §2023:12.3.8.3 SR15: a specifier naming the element's own or a containing program definition "is ignored" -- never
             // resolved (it would take c) and draw REPO-1: a definition does not precede itself); the self entry below is the
             // reference's target.
-            if (table.Prototypes.NamesContainingDefinition(word, function: false)) continue;
+            if (table.Prototypes.NamesContainingDefinition(word, function: false))
+            {
+                table.Prototypes.RecordSpecified(spec.At, table.Prototypes.ContainingDefinition(word));
+                continue;
+            }
             // GR10 a) / b): the in-group definition specified previously, else the in-group program PROTOTYPE definition,
             // supplies the details; c) the external repository entry that publishes the externalized name; else, without a literal, the
             // program the word alone names, whose own externalized name is what is called. None is REPO-1 (SR14), at the specifier,
@@ -57,6 +61,7 @@ internal static class RepositoryPrototypeBinder
             if (answer is not null)
             {
                 resolved.Add((word, new ProgramPrototype(spec.Name, answer.ExternalizedName, answer), spec));
+                if (answer.Origin is GroupUnitOrigin { Unit: var program }) table.Prototypes.RecordSpecified(spec.At, program);
                 RepositoryNameRule.ReportShadowed(RepositoryFamily.Program, spec.Name, named, data.Edition);
             }
             else
@@ -108,7 +113,11 @@ internal static class RepositoryPrototypeBinder
             // REPOSITORY paragraph is specified, references to function-prototype-name-1 are to that function definition and this
             // function-specifier is ignored" -- whatever its AS literal says, so it is never resolved (a remap there would bind the
             // recursive self-call against another function's signature); the self entry below is the target.
-            if (table.Prototypes.NamesContainingDefinition(name, function: true)) continue;
+            if (table.Prototypes.NamesContainingDefinition(name, function: true))
+            {
+                table.Prototypes.RecordSpecified(specifier.At, table.Prototypes.ContainingDefinition(name));
+                continue;
+            }
             using var _ = data.Edition.At(specifier.At);
             var (named, answer) = repository.ResolveFunction(name, specifier.ExternalizedName, specifier.ByLiteral, position);
             if (answer is null)
@@ -121,6 +130,7 @@ internal static class RepositoryPrototypeBinder
                 continue;
             }
             resolved.Add((name, answer.Signature with { Name = name }));
+            if (answer.Origin is GroupUnitOrigin { Unit: var function }) table.Prototypes.RecordSpecified(specifier.At, function);
             RepositoryNameRule.ReportShadowed(RepositoryFamily.Function, name, named, data.Edition);
         }
         // §2023:8.4.6.6's no-specifier leg: the containing function definition, i.e. the element's own when it is one.

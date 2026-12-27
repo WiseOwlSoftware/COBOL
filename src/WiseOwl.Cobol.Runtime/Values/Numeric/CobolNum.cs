@@ -72,6 +72,19 @@ public static class CobolNum
         return value <= Int128.MaxValue / f && value >= Int128.MinValue / f;
     }
 
+    /// <summary>The exact power <paramref name="value"/>^<paramref name="n"/> of an unscaled value, for <paramref name="n"/> ≥ 1: square-and-multiply. The
+    /// compiler chooses it where base digits × <paramref name="n"/> is at most the 38 digits an <c>Int128</c> holds, so no factor leaves the range.</summary>
+    [GeneratedCodeCallable]
+    public static Int128 Pow(Int128 value, int n)
+    {
+        Int128 power = 1;
+        for (Int128 square = value; ; square *= square)
+        {
+            if ((n & 1) != 0) power *= square;
+            if ((n >>= 1) == 0) return power;
+        }
+    }
+
     /// <summary>The size-error-CHECKED sibling of <see cref="Rescale"/> for a numeric-EDITED receiver's final
     /// transfer: under <see cref="CobolRounding.Prohibited"/> an inexact narrowing throws
     /// <see cref="CobolSizeError"/> (ISO §2023:14.7.4.3 GR7), and a widening the carrier cannot form throws the

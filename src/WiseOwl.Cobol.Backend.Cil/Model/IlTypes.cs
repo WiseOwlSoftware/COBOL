@@ -406,6 +406,12 @@ public sealed class IlTypeDef : IlNamedType
     /// <summary>The interfaces it implements, in declaration order.</summary>
     public IReadOnlyList<IlType> Interfaces => _interfaces;
 
+    /// <summary>The custom attributes of the implementation of the interface <paramref name="index"/> of <see cref="Interfaces"/>: the parent of each is its InterfaceImpl row
+    /// (ECMA-335 II.22.23).</summary>
+    public IReadOnlyList<IlAttribute> InterfaceAttributes(int index) => _interfaceAttributes[index];
+
+    private readonly List<List<IlAttribute>> _interfaceAttributes = [];
+
     /// <summary>Its fields, in declaration order.</summary>
     public IReadOnlyList<IlFieldDef> Fields => _fields;
 
@@ -449,6 +455,14 @@ public sealed class IlTypeDef : IlNamedType
     {
         Module.ThrowIfFinished();
         _interfaces.Add(interfaceType);
+        _interfaceAttributes.Add([]);
+    }
+
+    /// <summary>Attach a custom attribute to the implementation of the interface <paramref name="index"/> of <see cref="Interfaces"/>.</summary>
+    public void AddInterfaceAttribute(int index, IlAttribute attribute)
+    {
+        Module.ThrowIfFinished();
+        _interfaceAttributes[index].Add(attribute);
     }
 
     /// <summary>Attach a custom attribute.</summary>
@@ -658,6 +672,18 @@ public sealed class IlPropertyDef
 
     /// <summary>The property's type: the getter's return type.</summary>
     public IlType PropertyType => Getter.Signature.ReturnType;
+
+    /// <summary>Its custom attributes, in order.</summary>
+    public IReadOnlyList<IlAttribute> Attributes => _attributes;
+
+    private readonly List<IlAttribute> _attributes = [];
+
+    /// <summary>Attach a custom attribute.</summary>
+    public void AddAttribute(IlAttribute attribute)
+    {
+        DeclaringType.Module.ThrowIfFinished();
+        _attributes.Add(attribute);
+    }
 
     /// <summary>Whether it is an instance property: the getter's <c>HasThis</c>.</summary>
     public bool HasThis => Getter.Signature.HasThis;

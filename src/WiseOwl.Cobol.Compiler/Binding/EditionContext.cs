@@ -90,6 +90,9 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// <summary>True when any failing diagnostic has been recorded (the CompilerDriver fail-fast gate).</summary>
     public bool HasErrors => _errorCount > 0;
 
+    /// <summary>How many errors stand so far: two readings around a bind say whether that bind reported one.</summary>
+    internal int ErrorCount => _errorCount;
+
     /// <summary>The fixed-point digit capacity of the targeted edition: 18 at COBOL-85, 31 at 2002+ (ISO
     /// §2023:8.3.3.3.2 fixed-point literals 1-31 digits; the §2023:14.7 composite-of-operands rules; PICTURE digit
     /// positions), delegated to <see cref="Edition"/>.</summary>

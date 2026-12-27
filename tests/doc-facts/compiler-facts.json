@@ -1579,13 +1579,13 @@
       "name": "--backend",
       "aliases": [],
       "value": "<auto|csharp|srm|cecil>",
-      "help": "The back end that generates the assembly, one of auto, csharp, srm, cecil (default: auto: chooses per program, and prints C# for Roslyn while no construct family is lowered to IL; csharp is C# compiled by Roslyn; srm and cecil write CIL directly). Without the option the environment variable WISEOWL_COBOL_BACKEND selects it. An explicit srm or cecil refuses, by name, a program it does not compile yet (exit 69)."
+      "help": "The back end that generates the assembly, one of auto, csharp, srm, cecil (default: auto, which is csharp; csharp is C# compiled by Roslyn; srm and cecil write CIL directly). Without the option the environment variable WISEOWL_COBOL_BACKEND selects it. An explicit srm or cecil refuses, by name, a program it does not compile (exit 69)."
     },
     {
       "name": "--emit-csharp",
       "aliases": [],
       "value": "",
-      "help": "Write the generated C# beside the assembly as BASE.g.cs. The auto and csharp back ends always do; srm and cecil cannot yet."
+      "help": "Write the generated C# beside the assembly as BASE.g.cs. The C# back end always does; srm and cecil write no C#."
     },
     {
       "name": "--flag-extensions",
@@ -1692,9 +1692,9 @@
     75
   ],
   "environmentVariables": [
-    "COBOL_<SWITCH-NAME>",
     "NO_COLOR",
     "TERM",
+    "WISEOWL_COBOL_<SWITCH-NAME>",
     "WISEOWL_COBOL_BACKEND",
     "WISEOWL_COBOL_CLDR_DIR",
     "WISEOWL_COBOL_CLOCK",

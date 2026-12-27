@@ -91,7 +91,7 @@ internal sealed class TableSortEmitter(EmitContext ctx, PlaceTable places, SortK
             scope.Add(b.LocalDecl(ix, b.NewArray(Int, b.Call(RuntimeRefs.Span_1.get_Length.On(element), b.AddressOf(b.LocalAt(oc))))));
             scope.Add(ElementLoop(id, () => b.ArrayLength(b.Load(b.LocalAt(ix))), at => b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(ix)), b.Load(b.LocalAt(at))), b.Load(b.LocalAt(at))))));
             var compare = KeyComparer(ts, weights, Int, (key, v) => tree.Read(
-                places.Window(key.Key, [.. outer, CSharpLocal.OneBased(v.Name)])
+                places.Window(key.Key, [.. outer, .. key.PositionsAt(CSharpLocal.OneBased(v.Name))])
                 ?? throw new InvalidOperationException($"SORT table '{ts.Table.CobolName}': no window for '{key.Key.CobolName}' — the binder checked it")),
                 shared: true);
             var tc = b.NewLocal(NameStems.TableComparer.At(id), compare.DelegateType);
@@ -141,7 +141,7 @@ internal sealed class TableSortEmitter(EmitContext ctx, PlaceTable places, SortK
             "SORT table over a shared-storage area (ISO §2023:14.9.40.4 GR18/GR20/GR24, Format 2; §2023:13.18.44.4 GR1)"));
         scope.Add(b.LocalDecl(ix, b.NewArray(Int, N())));
         scope.Add(ElementLoop(id, N, at => b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(ix)), b.Load(b.LocalAt(at))), b.Load(b.LocalAt(at))))));
-        var compare = KeyComparer(ts, weights, Int, (key, v) => tree.Read(At(key.Key, CSharpLocal.OneBased(v.Name))), shared: true);
+        var compare = KeyComparer(ts, weights, Int, (key, v) => tree.Read(At(key.Key, CSharpLocal.OneBased(v.Name), key.PositionsAt(CSharpLocal.OneBased(v.Name)).Skip(1))), shared: true);
         var tc = b.NewLocal(NameStems.TableComparer.At(id), compare.DelegateType);
         scope.Add(b.LocalDecl(tc, compare));
         scope.Add(b.Commented(SortInPlace(Int, b.Call(new MethodInstance(RuntimeRefs.MemoryExtensions.AsSpan_TArray, [Int]), null, b.Load(b.LocalAt(ix))), tc),
@@ -318,7 +318,7 @@ internal sealed class TableSortEmitter(EmitContext ctx, PlaceTable places, SortK
         // items are "compared according to the rules for comparison of operands in a relation condition") and an alphanumeric group operand (the GROUP-USAGE
         // groups took the arm above) is treated as an elementary alphanumeric item (§2023:8.8.4.2.1 GR13), compared over its representation, which the relation
         // condition reads through AsImage() gated on IsImageCapable; the stricter predicate would make SORT and `IF a > b` disagree about the same two operands.
-        // A group with a dynamic member or a pointer/object-class leaf is genuinely imageless and stays loud.
+        // A group with a dynamic member or a pointer/object-class leaf has no image, and SortKeyAdmission refuses both as keys.
         // Not a bug, and deliberate: a big-endian two's-complement image is not order-preserving across zero, so a group key holding a NEGATIVE binary leaf
         // orders by its bytes and not by its value. That is what the standard prescribes (GR8 defers to the relation-condition rules, which treat an
         // alphanumeric group as an elementary alphanumeric item) and what the same group compared with IF does. A program wanting value order names the
@@ -326,7 +326,7 @@ internal sealed class TableSortEmitter(EmitContext ctx, PlaceTable places, SortK
         if (k.IsGroup)
             return shared || k.IsImageCapable   // a shared-area window read is the group's byte image
                 ? StrCompare(shared ? pa : StructText(pa, RecordStructMembers.AsImage), shared ? pb : StructText(pb, RecordStructMembers.AsImage), weights)
-                : b.Call(RuntimeRefs.NotImplemented.Value.On(Int), null, b.Constant(Str, ImagelessGroup.Reason($"table-sort key '{k.CobolName}' over a mixed-usage group")));
+                : throw ImagelessGroup.Unbound(k, "table SORT key");
         return k.Pic switch
         {
             // A windowed numeric key decodes through the one windowed reader (NumericRenderer.WindowedNode), never a lane spelled here: an unsigned

@@ -179,6 +179,7 @@ internal static class OoExpansion
         foreach (var e in entries)
             if (NamesOwnSkeleton(e) is null && Validate(e) is { } x)
             {
+                names.DeclareExpands(e, x.Of);
                 if (names.DeclareExpansion(x) is not { } prior) order.Add(x);
                 else if (!SameDefinition(prior.Of, x.Of) || !prior.ActualIdentities.SequenceEqual(x.ActualIdentities, Runtime.ExternalizedNames.Comparer))
                 {
@@ -552,6 +553,11 @@ internal static class OoExpansion
             for (int i = n.ChildCount - 1; i >= 0; i--) stack.Push(n.GetChild(i));
         }
     }
+
+    /// <summary>The words of the parameterized <paramref name="definition"/> that refer to one of its <paramref name="formals"/>: each
+    /// occurrence an expansion replaces, and the word of the class-specifier or interface-specifier that says which of the two it is.</summary>
+    internal static IEnumerable<IToken> FormalReferences(ParserRuleContext definition, Core.OoParameterNameContext[] formals) =>
+        UserWordOccurrences(definition, formals).Where(t => ExpansionNames.IsFormal(formals, t.GetText())).Select(t => t.Symbol);
 
     /// <summary>The REPOSITORY entry whose declared class-name or interface-name is the terminal <paramref name="t"/>, or null.</summary>
     private static Core.RepositoryEntryContext? FormalSpecifierName(ITerminalNode t) =>

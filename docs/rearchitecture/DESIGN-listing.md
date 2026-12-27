@@ -617,13 +617,10 @@ did not read the source cleanly (`LexAndParse`'s `parsed` is false: a syntax err
 section 6.5, and the statistics' programs, statements and verbs, section 6.8) is read off a recovered tree too, and the
 recovery may skip source, so after a recovery those parts hold only what it kept; each says so (below), from this one fact.
 
-The header also carries `Backend` and `BackendReason` (JSON `backend` and `backendReason`, HTML the "Back end" term; absent
-when null): the back end that produced or refused the assembly (`csharp`, `srm` or `cecil`, by the spelling `--backend` uses), whether
-the command line named it or `auto` chose it, and, when `auto` did not choose the IL writer, why (no family is lowered to IL yet, or the
-admission predicate's first decline). A decline is information, never a diagnostic. Both are null when the compilation stopped before a
-back end ran. `CompilerDriver.Result.Backend` and `.BackendReason` carry them; the back end `auto` chose is `BackendArtifact.Chosen`. The
-text listing says the same in the options section's `--backend` row (section 6.4), which `BackendNames.Describe` words for it and for
-the `--timings` line.
+The header also carries `Backend` (JSON `backend`, HTML the "Back end" term): the back end that produced or refused the
+assembly (`csharp`, `srm` or `cecil`, by the spelling `--backend` uses), from `CompilerDriver.Result.Backend`. It is null,
+and absent from the JSON, when the compilation stopped before a back end ran. The text listing names the back end in the
+options section's `--backend` row (section 6.4).
 
 ### 6.2 Source
 
@@ -753,8 +750,8 @@ informational version, else its assembly version), so the rows of one listing sp
   property by `nameof`, the command line's spelling of the option and of its value), and the listing request expands into one
   row per settable public property of `ListingRequest` (`RequestTable`: `--listing-output`, `--listing-format`,
   `--listing-sections`, `--listing-page-length`, `--listing-page-width`). Then the `--backend` row, which no property
-  of the options holds because the host composes the back end: the one the compilation used, and under `auto` that `auto` chose it and why it
-  is no IL writer (`csharp (auto: no construct family is lowered to IL yet)`). Then four `Host` rows: `compiler`, `runtime` (the
+  of the options holds because the host composes the back end: its name, `Default` for the one a
+  compilation uses when none is named. Then four `Host` rows: `compiler`, `runtime` (the
   `WiseOwl.Cobol.Runtime` assembly's informational version), `.NET` and `operating system`. The edition is the `--std` row
   (`85 (ANSI X3.23-1985)`).
 - **Default means the library's default.** `ListingOption.Origin` is `Default` when the value is spelled as
@@ -1976,15 +1973,53 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     clause keeps (`WrittenTypeClause.TypeNameAt`, `WrittenUsageClause.RestrictionAt`). A report group's control operand records whichever
     arm answers its level. END CLASS and END INTERFACE are references to the name they repeat (§2023:10.7.3 SR4, SR6). A record-key-name
     (class `RecordKeyName`) is defined by its SOURCE phrase, and READ, START and COLLATING SEQUENCE OF refer to it.
+  - *The use of a reference that is no store position.* `EntryStore.Use` says it, and the statement's classification keeps it. A screen-name
+    (class `ScreenName`, entered in `DataBinder.BindScreenSection` at the word of its screen description entry) names no data item, so
+    `ScreenStatementBinder.ScreenNameOf` records the reference with the use its statement makes: ACCEPT and SET ATTRIBUTE written, DISPLAY read.
+    The operand of a clause whose item statements store into takes its use from the clause's `StoredOperand`: FILE STATUS and CRT STATUS
+    written, RELATIVE KEY, RECORD DEPENDING ON, CONTROL and CURSOR modified; a screen item's TO written and USING modified, FROM read.
+    The items an ACCEPT or DISPLAY screen statement transfers are its implicit operands (`IBoundImplicitOperands`): the screen's
+    description writes them, so the pairing check asks no occurrence of them in the statement.
+  - *Method-names and property-names.* `ObjectClassNames.DeclareMethod` enters a METHOD-ID's name (class `Method`), which its END METHOD
+    marker refers to; the GET and the SET PROPERTY method of one property-name share one entry (class `Property`), made by the first and
+    referred to by the other. `RecordMethod` records literal-1 of an INVOKE statement or inline invocation where `MethodSearchBinder` has
+    selected the method; the property-name of an object property is a reference to its property-specifier; the property of a PROPERTY clause is its data
+    item's entry. A method of BASE or of an imported class is entered at no position by its first reference. A method-name that is only known
+    when the statement runs (a universal object reference, an identifier that holds the name) refers to nothing, and a statement can
+    activate a method through the prototype or method it implements or overrides, so `CrossReferenceBuilder` flags no method or property
+    as unreferenced, nor a data item with a PROPERTY clause.
+  - *The words of the REPOSITORY paragraph.* One rule for every specifier (§2023:12.3.8.2): the word it declares is an entry at that word, a
+    reference in the specifier's scope is to that entry, and the word is itself a reference to the definition it names, when the group or an
+    imported unit has an entry for it. So a word with another externalized name (`CLASS BOXY AS "BOX"`) is listed as it is written, and the row of
+    the class shows each paragraph that names it. `PrototypeNames` does it for programs and functions, `ObjectClassNames.DeclareSpecifier` and
+    `RecordSpecifiers` for classes, interfaces and properties. A property-specifier refers to a definition only when one class or interface of
+    the paragraph has the property (§2023:12.3.8.3 SR16), for the word means the property of whichever object a reference names. Inside a
+    definition its own name is the definition's (§2023:12.3.8.3 SR5, SR8, SR11, SR15).
+  - *Parameterized classes and interfaces.* `ObjectClassNames.DeclareParameterized` enters the definition's own name and its parameter-names,
+    and records each word of the definition that names a parameter before any expansion binds the text with the actual parameter at that
+    position. An expansion's entry stands at the specifier that asks for it (`SourceMap.NameOf`), and `RecordExpands` records the EXPANDS
+    phrase's target and actual parameters once every specifier has its answer. Every expansion binds the one text of the definition, so what
+    the definition declares inside it is entered once for each expansion, with the data map's facts of each, and the snapshot marks each entry of a
+    later expansion with the first one's (`SymbolEntry.Repeats`). The cross-reference lists the word once, with the references through every
+    expansion. An occurrence is keyed by the position it is written at: a reference inside the definition whose meaning depends on the
+    actual parameter (an INVOKE through an object described with a parameter-name) is listed as the first expansion resolves it.
+  - *An operand measured in an open description.* `LENGTH OF` and `BYTE-LENGTH OF` can name an item that is not declared yet: one that a TYPE or
+    SAME AS clause supplies from a description still open, or a level-66 item of the record being described. `ConstantLengthOperand` keeps
+    the operand and records the reference when the unit's descriptions are complete.
   - *A question asked ahead of the statement records nothing.* The storage-claim pass resolves the operands of statements before they
     bind; an occurrence it recorded would stand before the statement's mark, and the statement's store would be listed as a read.
   - *The corpus of the occurrence check* is the NIST programs at COBOL-85 and the conformance-suite programs of
-    `tests/WiseOwl.Cobol.Tests.Unit/Listing/occurrence-corpus.tsv` at 2002, 2014 and 2023: 66 programs that together write the 280
-    name slots and statements for which some program of the suite binds clean and holds both invariants. The check has no
-    exemption list. What it cannot ask is either a gap (section 11) or a form its grammar labels do not describe: a qualifier of a register or of
-    an object property and an alphabet-name after IN record an occurrence at a word no `ref` label marks; a `dataReference` that proves to be
-    an object property, a screen-name or a function written without FUNCTION identifies no data-name; VALIDATE, INSPECT and the communication
-    statements store into items the statement does not write.
+    `tests/WiseOwl.Cobol.Tests.Unit/Listing/occurrence-corpus.tsv` at 2002, 2014 and 2023, each in the reference format its case block is
+    written in: 125 compilations that together write the 354 name slots and statements for which some program of the suite binds clean and
+    holds both invariants, every slot of the screen section and of the screen statements at each of the three editions among them. The check has no
+    exemption list. An occurrence is admitted at a `qual` label (a qualifier of a register or of an object property, an alphabet-name after IN), at the
+    word a REPOSITORY specifier declares, and, for a constant-name, wherever its word stands in the place of a literal (§2023:13.10.3 SR2). A
+    constant-name in a picture character-string is asked for by the check itself, for the grammar reads the string as one token. Each
+    REPOSITORY specifier's word has an entry or a reference at its position.
+    What the check cannot ask is a form its grammar labels do not describe: a keyword argument of a function (`CONVERT (X ANY HEX)`), a class
+    word of a partial expression (`WHEN NUMERIC`) and a code-name of an ALPHABET clause are parsed as names; a method literal of a universal
+    object reference names no method; VALIDATE, INSPECT and the communication statements store into items the statement does not write; a
+    second expansion's stores pair with the first one's occurrences.
 
 #### 6.7.2 The mechanism
 
@@ -2706,12 +2741,13 @@ that can close, ten of the twelve) take these tests as witnesses.
 
 ## 11. What is not built
 
-Every part of this design is built except the list below. Each item is a kb/Work item, never a silent gap:
+Every part of this design is built except:
 - Section 2.2's two 2002 DOC rows (`2002-DOC-B.1-90`, `-165`): documented in DOC-A.1-117 and DOC-A.1-200 but held at GAP.
 - Section 7's `IListingRenderer`: not built by decision (section 7; kb/Work PB5954).
-- Method-names and property-names have no entry: INVOKE names a method by a literal or by the content of an identifier, so a list of
-  methods with the references the source shows would call a method unreferenced that the program invokes (sections 6.7 and 6.7.1).
-- The names of a parameterized class or interface and its EXPANDS phrase have no entry of their own: the table enters each expansion.
+
+These limits are the design's own, and the manual states them:
+- A reference inside a parameterized definition that depends on the actual parameter is listed as the first expansion resolves it (section 6.7.1).
+- A method that is found when the statement runs is no reference (section 6.7.1).
 
 ## 12. Documents and records that change with the listing
 
