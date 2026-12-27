@@ -147,7 +147,7 @@ internal static class FunctionCarrierLaw
     /// <param name="function">What the law reads of the function itself.</param>
     /// <param name="arguments">The carriers of the arguments, in the order written; empty for a function without
     /// any.</param>
-    /// <param name="arithmetic">The arithmetic mode in effect for the source element (§2023:11.9.4.3).</param>
+    /// <param name="arithmetic">The arithmetic mode in effect for the source element (§2023:11.9.5.2).</param>
     /// <param name="receiver">What is known of the receiving item, <see cref="ReceiverFacts.Unknown"/> at bind time.</param>
     /// <param name="checksIntermediateRange">The statement checks the range of its native intermediate (DOC-A.1-179), so a value past the
     /// Int128 carrier is the size error condition there and not a value to be held.</param>
