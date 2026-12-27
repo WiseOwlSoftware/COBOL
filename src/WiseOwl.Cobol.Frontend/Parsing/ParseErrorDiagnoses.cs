@@ -181,10 +181,17 @@ internal static class ParseErrorDiagnoses
     }
 
     // 0k. "A sentence is a sequence of one or more procedural statements, the last of which is terminated by a separator period"
-    // (§2023:14.5.1): a separator period after a separator period, in the procedure division, ends no statement.
+    // (§2023:14.5.1): a separator period after a separator period, in the procedure division, ends no statement. Elsewhere the one before
+    // it has ended the header or the entry, and no format shows a second (§2023:8.3.5 SR3).
     private static void SentenceWithoutStatement(Fault fault, List<DiagnosticHint> hints)
     {
-        if (fault.Token.Type == CobolLexer.DOT && FollowsAPeriodInTheProcedureDivision(fault, fault.Token))
+        if (fault.Token.Type != CobolLexer.DOT || PreviousDefault(fault) is not { Type: CobolLexer.DOT }) return;
+        if (!FollowsAPeriodInTheProcedureDivision(fault, fault.Token))
+            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Overriding,
+                ["This separator period ends nothing: the one before it has ended the header or the entry, and a separator period is written only at the end "
+                + $"of a sentence or where a general format shows it ({CiteRuleAt(fault.Recognizer, "§1985:IV.4.2.1 SR3", "§2023:8.3.5 SR3", "§2002:8.3.2 SR3", "§2014:8.3.2 SR3")})."],
+                LeavesNoTail: true));
+        else
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL9641, HintRank.Overriding,
                 ["This separator period ends no statement: a sentence is one or more statements, the last of which is ended by a separator period "
                 + $"({CiteRuleAt(fault.Recognizer, "§1985:IV.6.4.1.2", "§2023:14.5.1", "§2002:14.4", "§2014:14.5")})."]));
@@ -597,6 +604,9 @@ internal static class ParseErrorDiagnoses
             }
             if (fault.Token.Type == TokenConstants.EOF || ResimulationWalk.After(recognizer, open).Takes(fault.Token.Type))
             {
+                // The word is of a statement written before it, which the parse ended early: the fault is that statement's (READ F AT, then
+                // END-PERFORM), and the terminator is still to come. A whole conditional phrase that statement cannot have twice is not its.
+                if (fault.At.Carried is not null && ConditionalPhrases.KindAhead(fault.Stream) is null) return;
                 hints.Add(UnclosedStatement(fault, opened, required!, fault.Token, leavesNoTail: true));
                 return;
             }

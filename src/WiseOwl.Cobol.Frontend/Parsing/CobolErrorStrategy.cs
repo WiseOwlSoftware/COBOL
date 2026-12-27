@@ -4,6 +4,7 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Misc;
 using Antlr4.Runtime.Atn;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Cst;          // ClosedFormats: the one table of closed general formats (0g)
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
@@ -144,8 +145,17 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             // The prediction closed the construct before the fault: each statement it holds that a terminator closes,
             // down its last branch, is left before its end.
             if (carried.ClosedEarly is { } root) _ledger.NoteLeftBefore(recognizer, root);
+            // The parser stands before the fault, so a terminator there is still due to the statement it ends.
             for (var closed = carried.ClosedEarly; closed is not null; closed = ParseTreeTail.LastRuleChild(closed))
-                _ledger.NoteLeft(recognizer, closed.RuleIndex, closed.Start.TokenIndex, closed, at.Token);
+                _ledger.NoteLeft(recognizer, closed.RuleIndex, closed.Start.TokenIndex, closed, null);
+        }
+        // It or a statement of the same kind inside it failed, and the terminator written may be either one's: the one fault is that statement's.
+        if (hints.Count > 0 && hints.MinBy(h => h.Rank) is { Unclosed: { } lacking }
+            && FailedInItsOwnWords(recognizer, lacking.Statement, ParserGrammarFacts.ScopeTerminators.Values.First(t => t.Word == lacking.Terminator), e))
+        {
+            _fault.Covered = (at.Token.TokenIndex, at.Token.TokenIndex);
+            if (at.Token.Type == CobolLexer.DOT) _ledger.NoteUnclosed(lacking.Statement, lacking.Terminator);
+            return;
         }
         _fault.LiteralThrough = literalThrough;
         _fault.Covered = (Math.Min(at.ParserTokenIndex, at.Token.TokenIndex),
@@ -212,6 +222,25 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             // One fault, one wording: which decision met the word after a dangling level-number is the
             // grammar's shape (a data entry's optional name, a section's entry loop) and tells the user nothing.
             : ParseErrorReport.BuildMessage(subject ?? at.Token, at.EntrySlotYields ? ErrorKind.InputMismatch : kind, hints);
+    }
+
+    /// <summary>Did <paramref name="around"/>, or a statement inside it that <paramref name="terminator"/> closes too, fail to parse in its own
+    /// words, not in a statement inside it? <c>PERFORM 2 TIMES PERFORM VARYING N END-PERFORM</c> has the fault of its second PERFORM. Whether the
+    /// END-PERFORM is that statement's or the first one's is known only when it is written right. <paramref name="now"/> is the fault being
+    /// reported, which is none of them.</summary>
+    private static bool FailedInItsOwnWords(Parser recognizer, ParserRuleContext around, ScopeTerminatorInfo terminator, RecognitionException? now)
+    {
+        var within = new Stack<(ParserRuleContext Node, bool Own)>([(around, true)]);
+        while (within.TryPop(out var at))
+            for (int i = 0; i < at.Node.ChildCount; i++)
+            {
+                if (at.Node.GetChild(i) is not ParserRuleContext child) continue;
+                bool own = terminator.Statements.Contains(recognizer.RuleNames[child.RuleIndex])
+                    || (at.Own && child.RuleIndex != CobolParserCore.RULE_statement);
+                if (own && child.exception is { } failed && failed != now) return true;
+                within.Push((child, own));
+            }
+        return false;
     }
 
     /// <summary>What the report says of the reserved word <paramref name="named"/>: that it is no name (<paramref name="violation"/>), except
@@ -498,7 +527,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             return false;
         int left = _ledger.Count;
         ReportError(parser, died);
-        if (_fault.ReparsedFromItsStart) return false;
+        if (_fault.ReparsedFromItsStart || CoversMoreThan(statement)) return false;
         _ledger.ForgetFrom(left);   // the statements the report took for ended are open
         SetAside(parser, statement);
         return true;
@@ -507,6 +536,10 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     private static FaultedStatement? FaultedStatementOf(CobolParserCoreBase parser, NoViableAltException died)
         => died.StartToken is { } start && died.OffendingToken is { } dead && dead.TokenIndex > start.TokenIndex
             ? FaultedStatement.Around(parser, start, dead) : null;
+
+    /// <summary>Does the last report cover the text beyond <paramref name="statement"/>? It read the sentence otherwise than the parse did
+    /// (<c>PERFORM MOVE END-PERFORM</c>, whose MOVE is a word written as a procedure-name), and the statement is none.</summary>
+    private bool CoversMoreThan(FaultedStatement statement) => _fault.Covered.Through > statement.End;
 
     /// <summary>Sets the statement aside. The error condition ends with it, and what follows it has its own reports.</summary>
     private void SetAside(CobolParserCoreBase parser, FaultedStatement statement)
@@ -545,7 +578,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         _discardedUnitTail = false;   // a loop recovery (Sync) discards without a Recover to finish it: never carry its mark over
         var input = (ITokenStream)recognizer.InputStream;
         if (!_fault.ReparsedFromItsStart && recognizer is CobolParserCoreBase parser && e is NoViableAltException died
-            && FaultedStatementOf(parser, died) is { } statement && FaultedStatement.IsTheParsersOwn(parser, statement.Verb))
+            && FaultedStatementOf(parser, died) is { } statement && FaultedStatement.IsTheParsersOwn(parser, statement.Verb) && !CoversMoreThan(statement))
         {
             SetAside(parser, statement);
             parser.Consume();
@@ -590,12 +623,15 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             if (recognizer.Context.RuleIndex == CobolParserCore.RULE_statementBlock
                 && RecoveryLedger.OwningStatement(recognizer, recognizer.Context) is { Start: { } ownerStart } owner)
                 _ledger.NoteLeft(recognizer, owner.RuleIndex, ownerStart.TokenIndex, owner, e.OffendingToken);
+            // A prediction made at the statement's first word can die at its terminator (COMPUTE X = END-COMPUTE): the words between are its own.
+            if (e is NoViableAltException { OffendingToken: { } dies } && EndsTheStatementOf(recognizer, dies)
+                && !HoldsAStatement(input, input.LT(1), dies))
+                while (input.LT(1).TokenIndex < dies.TokenIndex) recognizer.Consume();
             // A fault AT the statement's own terminator (IF W-N = 1 END-IF) is the one fault, and the terminator is consumed
             // with it, as the statement's rule would have matched it (§2023:14.5.3.2 GR1). Left to the resynchronization it would
             // be taken by the statement enclosing it, whose recovery set holds the same word (IF A IF B END-IF END-IF),
             // and the enclosing statement's own terminator would be a stray one.
-            if (input.LT(1) is { } at && at.TokenIndex == e.OffendingToken?.TokenIndex
-                && ParserGrammarFacts.ScopeTerminator(at.Type) is { } own && own.Statements.Contains(recognizer.RuleNames[recognizer.Context.RuleIndex]))
+            if (input.LT(1) is { } at && at.TokenIndex == e.OffendingToken?.TokenIndex && EndsTheStatementOf(recognizer, at))
             {
                 _fault.OrphansItsTail = false;
                 ReportMatch(recognizer);
@@ -622,6 +658,18 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         FinishUnitTailDiscard(recognizer);
     }
 
+    /// <summary>Is <paramref name="token"/> the explicit scope terminator of the statement whose rule the parser is in?</summary>
+    private static bool EndsTheStatementOf(Parser recognizer, IToken token)
+        => ParserGrammarFacts.ScopeTerminator(token.Type) is { } own && own.Statements.Contains(recognizer.RuleNames[recognizer.Context.RuleIndex]);
+
+    /// <summary>Does a statement begin between <paramref name="from"/> and <paramref name="to"/>?</summary>
+    private static bool HoldsAStatement(ITokenStream stream, IToken from, IToken to)
+    {
+        for (var at = from; at is not null && at.TokenIndex < to.TokenIndex; at = TokenSpan.NextDefault(stream, at.TokenIndex))
+            if (ParserGrammarFacts.StatementOpeners.Contains(at.Type)) return true;
+        return false;
+    }
+
     /// <summary>A recovery that makes no progress is one at the same state of the same call, not of any call.
     /// ANTLR's recovery consumes one token before it resynchronizes when the last recovery stood at this
     /// token and at this ATN state, the guard that keeps a loop failing at one token from recovering forever. It keys
@@ -629,17 +677,20 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// <c>RECEIVE FROM W-X GIVING</c> then <c>DISPLAY W-Y …</c> recovers the missing identifier-1 at DISPLAY (the
     /// verb of the next statement, where the resynchronization rightly stops), and then the missing data-name-2,
     /// the same <c>dataReference</c> state, so the base guard would consume the DISPLAY: the next statement would be lost
-    /// into the RECEIVE's tail and a fault in it would go unreported. The guard here keys on the state and the call that reached it
-    /// (the invoking state): a loop failing again re-enters the same state from the same call and still consumes, and
-    /// at one token the pairs are finite, so every recovery still makes progress. Otherwise the base recovery: begin
-    /// at the recovery set of the rule invocation stack.</summary>
+    /// into the RECEIVE's tail and a fault in it would go unreported. So does a statement inside another of its kind:
+    /// <c>PERFORM 2 TIMES PERFORM 2 TIMES PERFORM READ END-PERFORM END-PERFORM.</c> has one fault, and both PERFORM statements left at
+    /// the period recover there in one state reached from one call. Consuming the period for the second would make the next sentence
+    /// a part of the outer PERFORM, and report it as not closed. The guard here keys on the state, the call that reached it
+    /// (the invoking state) and how deep that call is: a loop failing again re-enters the same state from the same call at the same
+    /// depth and still consumes, and at one token they are finite, so every recovery still makes progress. Otherwise the base
+    /// recovery: begin at the recovery set of the rule invocation stack.</summary>
     private void Resynchronize(Parser recognizer)
     {
         var input = (ITokenStream)recognizer.InputStream;
         // A unit that ends at its period returns here before it: what follows the terminator is its tail, discarded to the
         // period (FinishUnitTailDiscard); only a list that goes on (Sync) or a rule inside the unit parses on after it.
         if (ParserGrammarFacts.EndsWithPeriod(recognizer.Context.RuleIndex)) _ledger.ForgetSuppressedTerminator();
-        var at = (recognizer.State, recognizer.Context?.invokingState ?? -1);
+        var at = (recognizer.State, recognizer.Context?.invokingState ?? -1, recognizer.Context?.Depth() ?? 0);
         if (_lastRecoveryIndex == input.Index && _recoveriesAtIndex.Contains(at)) recognizer.Consume();
         if (_lastRecoveryIndex != input.Index) _recoveriesAtIndex.Clear();
         _lastRecoveryIndex = input.Index;
@@ -647,11 +698,11 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         ConsumeUntil(recognizer, GetErrorRecoverySet(recognizer));
     }
 
-    /// <summary>The token index of the last <see cref="Resynchronize"/>, and the (state, invoking state) pairs that
+    /// <summary>The token index of the last <see cref="Resynchronize"/>, and the state, invoking state and depth of each rule that
     /// recovered there; cleared when the error condition ends.</summary>
     private int _lastRecoveryIndex = -1;
 
-    private readonly HashSet<(int State, int InvokingState)> _recoveriesAtIndex = [];
+    private readonly HashSet<(int State, int InvokingState, int Depth)> _recoveriesAtIndex = [];
 
     protected override void EndErrorCondition(Parser recognizer)
     {
@@ -810,6 +861,31 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         }
     }
 
+    /// <summary>A keyword that is written further on in the statement is not missing: the words before it are the ones too many, and they are
+    /// skipped. Taking it for written in <c>MOVE FUNCTION MODULE-NAME STACK TO V</c> would make STACK the receiver and the statement's own TO
+    /// a second fault. The keyword matched, or null where the match wants something else or the statement ends first.</summary>
+    private IToken? SkipsToTheKeyword(Parser recognizer)
+    {
+        if (recognizer.Atn.states[recognizer.State].Transition(0) is not { IsEpsilon: false, Label: { Count: 1 } due }
+            || ParserGrammarFacts.ScopeTerminator(due.MinElement) is not null)
+            return null;
+        var stream = (ITokenStream)recognizer.InputStream;
+        for (var at = stream.LT(1); at is { Type: not (CobolLexer.DOT or TokenConstants.EOF) }; at = TokenSpan.NextDefault(stream, at.TokenIndex))
+        {
+            // One in parentheses is the fault of what they hold (the first TO of MOVE FUNCTION MAX(A TO 4) TO B).
+            if (at.Type == due.MinElement && ExpressionSymbolPairs.OpenParenthesisAround(stream, at) is null)
+            {
+                if (!CobolKeywordTokens.IsReservedWord(at)) return null;
+                ReportUnwantedToken(recognizer);
+                while (stream.LT(1).TokenIndex < at.TokenIndex) recognizer.Consume();
+                ReportMatch(recognizer);
+                return at;
+            }
+            if (ParserGrammarFacts.StatementOpeners.Contains(at.Type) || ParserGrammarFacts.ScopeTerminator(at.Type) is not null) break;
+        }
+        return null;
+    }
+
     /// <summary>A REFERENCE refused as a reserved word is consumed as the name it was written as. A
     /// syntax error on a reserved word §2023:8.9 reserves at this edition, written where a user-defined word stands, is
     /// reported as that word's §2023:8.9 violation (COBOL0901, <see cref="ReservedWordUse"/>), and ISO §2023:8.3.2.1 SR1) ("Reserved
@@ -899,6 +975,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// statement written after it to be read as written.</para></summary>
     protected override IToken? SingleTokenDeletion(Parser recognizer)
     {
+        if (SkipsToTheKeyword(recognizer) is { } keyword) return keyword;
         var stream = (ITokenStream)recognizer.InputStream;
         if (IsOpenParen(stream.LA(1))) return null;
         // The word FUNCTION brings a function-name and its argument list with it: deleted alone, it leaves them to be refused again.
@@ -1006,12 +1083,15 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
                 while (((ITokenStream)recognizer.InputStream).LT(1).TokenIndex < statementAt) recognizer.Consume();
                 return;
             }
-            if (_ledger.TakesTheTerminatorAhead(recognizer))
+            // Each terminator in a row that ends a left statement (END-IF END-PERFORM), so the statement around them all goes on after the last.
+            bool ended = false;
+            while (_ledger.TakesTheTerminatorAhead(recognizer))
             {
                 ReportMatch(recognizer);
                 recognizer.Consume();
-                return;
+                ended = true;
             }
+            if (ended) return;
         }
         EndTheErrorWhereANamedEntryBegins(recognizer);
         if (!InErrorRecoveryMode(recognizer) && IsClosedFormatResidueAhead(recognizer))

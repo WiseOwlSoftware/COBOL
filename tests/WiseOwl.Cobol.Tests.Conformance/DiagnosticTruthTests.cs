@@ -49,6 +49,85 @@ public sealed class DiagnosticTruthTests
         }
     }
 
+    /// <summary>The statements with an explicit scope terminator: how one that holds a statement begins, and its terminator.</summary>
+    private static readonly (string Opening, string Terminator)[] Nesting =
+    [
+        ("IF N = 1", "END-IF"), ("IF N = 1\nCONTINUE\nELSE", "END-IF"), ("EVALUATE N\nWHEN 1", "END-EVALUATE"), ("PERFORM 2 TIMES", "END-PERFORM"),
+        ("PERFORM VARYING N FROM 1 BY 1 UNTIL N > 3", "END-PERFORM"), ("READ F\nAT END", "END-READ"), ("READ F\nAT END\nCONTINUE\nNOT AT END", "END-READ"),
+        ("SEARCH E\nWHEN N = 1", "END-SEARCH"), ("CALL \"Q\"\nON EXCEPTION", "END-CALL"), ("ADD 1 TO N\nON SIZE ERROR", "END-ADD"),
+        ("STRING A DELIMITED BY SIZE INTO B\nON OVERFLOW", "END-STRING"), ("COMPUTE N = 1\nNOT ON SIZE ERROR", "END-COMPUTE"),
+    ];
+
+    /// <summary>A statement that breaks its general format is one fault. Every statement around it is written with its terminator, which ends the statement it is defined for
+    /// (§2023:14.5.3.2 GR1, §1985:IV.6.4.3), so none of them is reported as not closed and no terminator as one too many.</summary>
+    [Theory]
+    [InlineData("PERFORM READ", "COBOL0901", 0)]
+    [InlineData("PERFORM MOVE", "COBOL0901", 0)]
+    [InlineData("GO TO READ", "COBOL0901", 0)]
+    [InlineData("MOVE 1 TO", "COBOL0001", 1)]
+    [InlineData("READ F AT", "COBOL0001", 1)]
+    [InlineData("ADD 1 TO N ON", "COBOL0001", 1)]
+    [InlineData("PERFORM VARYING N", "COBOL0001", 1)]
+    [InlineData("PERFORM UNTIL END-PERFORM", "COBOL0001", 0)]
+    [InlineData("READ F AT END-READ", "COBOL0001", 0)]
+    [InlineData("COMPUTE N = END-COMPUTE", "COBOL0001", 0)]
+    public void AFaultInANest_IsTheOneError(string faulty, string code, int linesAfter)
+    {
+        const string head = "IDENTIFICATION DIVISION.\nPROGRAM-ID. T.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\nSELECT F ASSIGN TO \"f\".\n"
+            + "DATA DIVISION.\nFILE SECTION.\nFD F.\n01 R PIC X(5).\nWORKING-STORAGE SECTION.\n01 N PIC 9(5).\n01 A PIC X(5).\n01 B PIC X(5).\n01 T. 05 E PIC 9 OCCURS 5 INDEXED BY IX.\n"
+            + "PROCEDURE DIVISION.\nP1.\n";
+        var wrong = new List<string>();
+        // each statement in each edition, around itself and around two others
+        foreach (int edition in (int[])[85, 2023])
+            for (int i = 0; i < 3 * Nesting.Length; i++)
+            {
+                var outer = Nesting[i % Nesting.Length];
+                var inner = Nesting[(i + (i / Nesting.Length * 5)) % Nesting.Length];
+                string before = head + $"{outer.Opening}\n{inner.Opening}\n{outer.Opening}\n";
+                string expected = $"{code}@{before.Count(c => c == '\n') + 1 + linesAfter}";
+                string places = Places(before + $"{faulty}\n{outer.Terminator}\n{inner.Terminator}\n{outer.Terminator}\n.\nSTOP RUN.\n", edition);
+                if (places.Split(',')[0] != expected || places.Contains(' ')) wrong.Add($"{edition} {outer.Opening} / {inner.Opening}: {places}, not {expected}");
+            }
+        Assert.Empty(wrong);
+    }
+
+    /// <summary>A PERFORM that lacks its END-PERFORM is still named beside the fault of a statement in it.</summary>
+    [Fact]
+    public void AnUnclosedPerformAroundAFault_IsNamedBesideIt() =>
+        Assert.Equal("COBOL2996@9,1 COBOL5506@12,1", Places(Program("PERFORM 2 TIMES\nPERFORM 2 TIMES\nMOVE 1 TO\nADD 1 TO A\nEND-PERFORM.\nSTOP RUN."), 2023));
+
+    /// <summary>An operand is due after an arithmetic operator (§2023:8.8.1.1).</summary>
+    [Theory]
+    [InlineData("IF A + .", "COBOL5506@9,8")]
+    [InlineData("IF A = A + .", "COBOL5506@9,12")]
+    [InlineData("COMPUTE A = A + .", "COBOL5506@9,17")]
+    public void APeriodAfterAnOperator_EndsTheStatementWhereAnOperandIsDue(string statement, string expected)
+    {
+        foreach (int edition in EditionHarness.Editions) Assert.Equal($"{edition} {expected}", $"{edition} {Places(Program(statement + "\nSTOP RUN."), edition)}");
+    }
+
+    /// <summary>One word too many is one fault: the TO of the statement is written after it, so none is missing (§2023:14.9.25.2).</summary>
+    [Theory]
+    [InlineData("MOVE A A TO A.", "COBOL5506@9,8")]
+    [InlineData("MOVE 1 A A TO A.", "COBOL5506@9,8")]
+    [InlineData("IF A = 1 MOVE A A TO A MOVE READ TO A ELSE MOVE A A TO A END-IF.", "COBOL5506@9,17 COBOL0901@9,29 COBOL5506@9,51")]
+    public void AWordTooManyBeforeAKeyword_IsTheOneError(string statement, string expected)
+    {
+        foreach (int edition in EditionHarness.Editions) Assert.Equal($"{edition} {expected}", $"{edition} {Places(Program(statement + "\nSTOP RUN."), edition)}");
+    }
+
+    /// <summary>A separator period "shall be used only to indicate the end of a sentence, or as shown in formats" (§2023:8.3.5 SR3): a second one after a header is reported by that
+    /// rule, and in the procedure division by the rule of the sentence.</summary>
+    [Fact]
+    public void ASecondSeparatorPeriod_IsReportedAsEndingNothing()
+    {
+        foreach (int edition in EditionHarness.Editions)
+        {
+            Assert.Contains("This separator period ends nothing", Assert.Single(Compile("IDENTIFICATION DIVISION.\nPROGRAM-ID. T. .\nPROCEDURE DIVISION.\nP1.\nSTOP RUN.", edition).Errors));
+            Assert.Contains("This separator period ends no statement", Assert.Single(Compile(Program("DISPLAY A. .\nSTOP RUN."), edition).Errors));
+        }
+    }
+
     /// <summary>A period ends an IF, an EVALUATE and a SEARCH that write no terminator, and an out-of-line PERFORM has none.</summary>
     [Theory]
     [InlineData("IF A = 1 DISPLAY A.\nSTOP RUN.")]
