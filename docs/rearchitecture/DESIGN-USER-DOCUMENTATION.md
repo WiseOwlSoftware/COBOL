@@ -54,19 +54,20 @@ them, and `/cobol/docs/latest/` is the default. Everything below is BUILD plumbi
 - **The standard appendices** (`docs/manual/standard/<edition>/`) are rendered from `specs/` by
   `scripts/docs/ref_standard.py --write` when the bundle is built, and are not committed (`.gitignore`): they are the
   transcriptions themselves, and a second committed copy of them would only drift.
-- **Bundle (a build input, never a user download):** the release pipeline produces `docs-bundle-<version>.zip` (the
-  pages, the rendered appendices and an `index.json` with version and commit) as a release artifact. `main` publishes
-  a rolling `next` bundle.
-- **Site:** the wiseowlsoftware.com repo mounts Starlight at `/cobol/docs/` and its BUILD (CI, at deploy time) fetches the bundles into
-  `src/content/docs/cobol/<version>/`; `/cobol/docs/latest/` aliases the newest release. The site repo owns theme,
+- **Bundle (a build input, never a user download):** `scripts/docs/bundle.py` makes `docs-bundle-<version>.zip` (the
+  pages, the rendered appendices and an `index.json` with version and commit), and the publishing workflow (§6) attaches it to the
+  release. `main` has no bundle of its own: a rolling one would need a release that changes under its name, and the site
+  makes `next` from a checkout of `main`.
+- **Site:** the wiseowlsoftware.com repo mounts Starlight at `/cobol/docs/` and its build puts each release's bundle into
+  `src/content/docs/cobol/<version>/`, beside `next`; `/cobol/docs/latest/` aliases the newest release. The site repo owns theme,
   navigation and the bifurcated home page; this repo owns the content. Neither copies the other's files by hand.
 - **Why a bundle, not a submodule or a copy:** the site builds any number of versions without checking out old
   compiler trees, and the conformance statement a user reads is byte-for-byte the one that shipped with their version.
 
 Every link between pages is relative and ends in a slash (`../editions/`), so a bundle mounted at any version prefix
 keeps its links; no page links a file outside `docs/manual/`, and no page sends the reader to a path of the source
-repository (`docs/…`, `tests/…`), which is private: a page names the document it means (the conformance statement)
-and, once the manual carries it, links that chapter.
+repository (`docs/…`, `tests/…`): the manual describes the installed product, whose user has no checkout. A page names the
+document it means (the conformance statement) and, once the manual carries it, links that chapter.
 
 ## §4 Content map
 
@@ -181,10 +182,11 @@ record, the listing and every other reader of a diagnostic see the code and mess
 
 ### §4.6 Hand-written pages
 
-- *Install* (`install.md`) — prerequisites (.NET 11 runtime), verifying the install and what a compile deploys. The page
-  is public, so it says the compiler is not released yet and gives no install command that does not work today (no
-  clone of the source repository, which is private); once the packages of §6 are published, it gives
-  `dotnet tool install -g WiseOwl.COBOL` and doubles as the package README.
+- *Install* (`install.md`) — prerequisites, verifying the install and what a compile deploys. Until the packages of §6 are
+  published it says that the compiler is not released yet, and gives no install command that does not work today. Its text for
+  the first release stands beside today's in the same page (and so in `release-notes.md`):
+  `python scripts/release/may_publish.py --write-first-release` switches the pages, and the publishing workflow refuses to publish
+  while a page has not been switched.
 - *Getting started* (`getting-started.md`) — hello world; compile, run, the produced assembly, reading a diagnostic.
 - *User guide* (`user-guide/`, one page each) — `command-line.md`: the `cobol` command, options, `--explain`, output
   files, exit statuses; `editions.md`: `--std 85|2002|2014|2023`, `--permissive`, archaic/obsolete warnings,
@@ -246,13 +248,39 @@ data: the exit status examples of `run-units.md` are
 `StopGobackExitCodeTests.TheManualsExitStatusExamples_AreWhatTheProgramExitsWith`. A page that moves a fact under a
 generated chapter leaves it to that chapter's generator.
 
-## §6 Distribution (proposal)
+## §6 Distribution
+
+The decisions and their reasons are in kb/Work PB9982.
 
 | Package | Content | Notes |
 |---|---|---|
-| `WiseOwl.COBOL` | the compiler as a .NET global tool, command `cobol` | `PackAsTool`, `ToolCommandName=cobol` |
-| `WiseOwl.COBOL.Runtime` | the runtime library compiled programs reference | versioned in lockstep with the compiler |
-| `WiseOwl.COBOL.MSBuild` | optional: compile `.cob` items inside a .csproj | mirrors `WiseOwl.Demeanor.MSBuild`; decided with the packaging |
+| `WiseOwl.COBOL` | the compiler as a .NET global tool, command `cobol` | names the package of each platform, one of which `dotnet tool install` fetches |
+| `WiseOwl.COBOL.win-x64`, `WiseOwl.COBOL.linux-x64` | the compiler precompiled for the platform | the two platforms CI tests |
+| `WiseOwl.COBOL.any` | the portable compiler, for every other platform | runs wherever .NET does; CI tests it on the two above only |
+| `WiseOwl.COBOL.Runtime` | the runtime library, for a .NET project that uses it; its symbols beside it | the compiler's version, always |
+
+`scripts/release/packages.py` is the list of them, one entry each with the license it must carry; the proof, the check before a publish
+and the order of the push read it there.
+
+There is no MSBuild package: a .NET project references a compiled program's assembly and the runtime package.
+
+**One version.** `VersionPrefix` and `VersionSuffix` in the root `Directory.Build.props` are the version of every package, of
+`cobol --version` and of the documentation. The number by which a run unit refuses a module that was compiled against another
+interface (`RuntimeAbi.Version`) is not it: that is the runtime project's `AssemblyVersion`, which `scripts/abi_pin.py` raises.
+
+**The publishing workflow** (`.github/workflows/publish.yml`) gets the packages to nuget.org by the mechanism of WiseOwl.Casc and
+Demeanor (owner decision). The owner publishes a GitHub release `v<version>`, which is its only trigger that publishes. It first
+refuses a release that may not be published (`scripts/release/may_publish.py`): the tag is not the version, its commit is not on
+main, the license is not decided (kb/Work PB3159) or a package does not carry it, a page that a user reads still says that no release exists, or the environment
+`nuget` does not ask for an approval. Then it packs the packages, makes the docs bundle and the conformance suite
+archives (DESIGN-conformance-suite.md §7), and proves them on Linux and on Windows with `scripts/release/prove_release.py`: the
+tool installed from the packages compiles and runs programs, a C# program uses the runtime package, and every suite archive
+runs outside a repository. The job that pushes waits for the approval of a reviewer of the environment `nuget`, and takes only the
+files that were made and proven, by their digest. nuget.org gives it a key that is valid for an hour through Trusted
+Publishing, so the repository holds none. The docs bundle and the archives are then attached to the release (`scripts/release/attach.py`),
+which replaces no file. A version is made of one commit: when nuget.org holds a package of it from another, the release is refused, and
+a second attempt only completes the set of the same commit. Started by hand, the workflow is a
+rehearsal: it makes and proves the files, and publishes nothing.
 
 **The tool ships the ReadyToRun runtime (owner decision, kb/Work PB2528; DESIGN-test-build-ci §3.16).**
 The `WiseOwl.COBOL` package is the CLI's publish output, and that output already carries
@@ -260,12 +288,11 @@ The `WiseOwl.COBOL` package is the CLI's publish output, and that output already
 `linux-x64`), the same images the test programs run. The `cobol` command deploys the one for the platform it runs
 on beside every compiled program, and the portable runtime on any other platform. The CLI's publish fails if any
 image is missing (`CobolAssertReadyToRunRuntimePublished`), so the tool pack needs no step of its own for
-them; which further platforms the package targets (`osx-arm64`, `linux-arm64`, `win-arm64`) is decided with the
-packaging, and each is one entry in that property. `WiseOwl.COBOL.Runtime`, for programs referenced from a .csproj, is a portable
+them; a further platform is one entry in that property, added when CI tests it. `WiseOwl.COBOL.Runtime`, for programs referenced from a .csproj, is a portable
 library package; a project that publishes with `PublishReadyToRun` precompiles it for its own platform.
 
 License metadata (settled): `PackageLicenseFile` `LICENSE`, set once in `Directory.Build.props`, which
 also packs the repository's `LICENSE` at the root of every package whose project is packable. Not a
 `PackageLicenseExpression`: nuget.org accepts an expression only for an OSI- or FSF-approved license, and the SPDX id
 `BUSL-1.1` would drop the license's parameters (the Additional Use Grant, the Change Date and the Change License).
-Package README = the Install + Getting started pages.
+Each package's README is the `PACKAGE.md` of its project: what it is, how to install it and where the manual is.

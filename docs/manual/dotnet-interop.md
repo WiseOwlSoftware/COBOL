@@ -160,6 +160,17 @@ application that keeps the switch on must keep the whole runtime and deploy the 
 The compiler builds a program against the framework's reference assemblies, the same ones an SDK project compiles
 against, so the emitted assembly refers to `System.Runtime` and a host project references it like any other library: a
 `Reference` item whose `HintPath` names the COBOL assembly, and one that names `WiseOwl.Cobol.Runtime.dll` beside it.
+<!-- from the first release
+
+Instead of the second reference, a project can take the runtime library from its NuGet package. Give the package the version of the compiler,
+which `cobol --version` prints up to its `+`:
+
+```xml
+<ItemGroup>
+  <PackageReference Include="WiseOwl.COBOL.Runtime" Version="1.0.0-preview.1" />
+</ItemGroup>
+```
+-->
 
 The compiler writes the C# it generated (`.g.cs`) beside the assembly, and an SDK project compiles every `.cs` file under its own
 directory. When the COBOL output is in that directory, the host project compiles the program a second time: the build warns

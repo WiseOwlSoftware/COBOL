@@ -12,6 +12,32 @@
     <RootNamespace>WiseOwl.Cobol.Cli</RootNamespace>
   </PropertyGroup>
 
+  <!--
+    THE TOOL PACKAGE WiseOwl.COBOL (docs/rearchitecture/DESIGN-USER-DOCUMENTATION.md section 6; kb/Work PB1613). A pack makes one package per
+    platform and the package WiseOwl.COBOL, which holds no program and names them: `dotnet tool install` takes the one of the
+    user's platform. The packages of the precompiled platforms hold the ReadyToRun images of the whole compiler (below); the
+    package `any` holds the portable assemblies and serves every other platform. Each package holds every platform's runtime
+    image (ReadyToRun/<rid>/), so a program can be deployed to another platform.
+  -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>WiseOwl.COBOL</PackageId>
+    <Title>WiseOwl COBOL compiler</Title>
+    <Description>The WiseOwl COBOL compiler as a .NET tool: the command cobol compiles standard COBOL (ISO/IEC 1989, the editions of 1985, 2002, 2014 and 2023) to .NET assemblies.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>cobol</ToolCommandName>
+    <!-- One way to start the command on every platform: the tool's own launcher (cobol.exe on Windows) starts cobol.dll. The default
+         for a package of one platform starts that platform's executable, on Windows through a batch file (cobol.cmd), which
+         asks "Terminate batch job (Y/N)?" at Ctrl+C and rewrites a percent sign in an argument. -->
+    <ToolCommandRunner>dotnet</ToolCommandRunner>
+    <ToolEntryPoint>$(AssemblyName).dll</ToolEntryPoint>
+    <ToolPackageRuntimeIdentifiers>$(CobolRuntimeReadyToRunIdentifiers);any</ToolPackageRuntimeIdentifiers>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="PACKAGE.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\WiseOwl.Cobol.Compiler\WiseOwl.Cobol.Compiler.csproj" />
     <!-- The back ends this host ships and composes (Backends.cs, selected by the backend option; kb/Work PB6832, PB6834). -->
@@ -45,9 +71,7 @@
   </ItemGroup>
 
   <!-- THE PUBLISH SHIPS EVERY READYTORUN RUNTIME IMAGE (kb/Work PB2528; DESIGN-test-build-ci §3.16). The CLI's publish
-       output is what the WiseOwl.COBOL tool package of DESIGN-USER-DOCUMENTATION section 6 packs. This project sets no
-       PackAsTool (publishing the tool is the owner's decision), so a pack of it makes the library package cobol, which
-       carries no image. The runtime project lays one image per platform of $(CobolRuntimeReadyToRunIdentifiers) at
+       output is what the WiseOwl.COBOL tool package of DESIGN-USER-DOCUMENTATION section 6 packs. The runtime project lays one image per platform of $(CobolRuntimeReadyToRunIdentifiers) at
        ReadyToRun/<rid>/ in every referencing project's output; a publish that would ship without one of them fails here
        rather than ship a package whose compiled programs JIT the runtime on that platform. -->
   <Target Name="CobolAssertReadyToRunRuntimePublished" AfterTargets="ComputeResolvedFilesToPublishList"
@@ -86,8 +110,13 @@
     * CobolCliReadyToRun=false leaves the IL (no crossgen on the build; the compiler JITs as before).
   -->
   <PropertyGroup>
-    <RuntimeIdentifiers>$(CobolRuntimeReadyToRunIdentifiers)</RuntimeIdentifiers>
-    <PublishReadyToRun>true</PublishReadyToRun>
+    <RuntimeIdentifiers>$(ToolPackageRuntimeIdentifiers)</RuntimeIdentifiers>
+    <!-- `any` is the portable package's: it has no platform to compile an image for. -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != 'any'">true</PublishReadyToRun>
+    <!-- The documentation comments are the maintainers' reading: 24 MB no user of the command opens. -->
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
     <SelfContained>false</SelfContained>
     <DisableTransitiveFrameworkReferenceDownloads>true</DisableTransitiveFrameworkReferenceDownloads>
     <!-- A process that lives 2 s never reaches the tier where dynamic PGO pays for its instrumented code: measured -0.4 s CPU on a cold compile (kb/Work PB6808). -->

@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 /// The first entry wins. A later entry from another build (another module version id) whose signature differs is REPO-2;
 /// the same build in two places is one entry.</item>
 /// <item><b>Every reader outcome is reported.</b> An unreadable file the search names for the unit is REPO-3, a malformed
-/// or oversized record REPO-4, a description the codec cannot rebuild REPO-5, another schema, runtime major or call ABI REPO-7,
+/// or oversized record REPO-4, a description the codec cannot rebuild REPO-5, another schema, an incompatible runtime version or another call ABI REPO-7,
 /// an entry built with <c>--repository-update off</c> REPO-8, an object reference to a class or interface identity no class of
 /// the group has REPO-11, and a named location that does not exist REPO-10 (reported when the search space is set up). A query that drew
 /// one of the others answers nothing and <see cref="Refused"/> says so, so the resolver does not add REPO-1. Each finding is reported once, at the specifier that
@@ -361,8 +361,8 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         return hit;
     }
 
-    /// <summary>The entry's records, or null (the finding reported when <paramref name="report"/>): another runtime major or
-    /// call ABI, another schema, no signatures, an unreadable or malformed record.
+    /// <summary>The entry's records, or null (the finding reported when <paramref name="report"/>): an incompatible runtime version or
+    /// another call ABI, another schema, no signatures, an unreadable or malformed record.
     /// <para>The records are the located build's, or the entry is located again. The locator read the file's header and let it go (no lingering handle), and this opens it again to decode the
     /// signatures: a build that replaced the file between the two reads is another build (another module version id), whose
     /// compatibility, collisions and signatures the locator never judged. So a reopened index of another module version id is

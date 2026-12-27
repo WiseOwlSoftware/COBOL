@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime.Control;
@@ -53,8 +54,8 @@ internal static class RepositoryAttributes
             .Concat(entryUnits.Select(u => new RepositoryUnitRow(u.RepositoryKind, u.ExternalizedName, u.Name)))];
 
     /// <summary>The module's assembly-level record, <c>[assembly: CobolRepository(schema, runtimeVersion, callAbi, …)]</c>:
-    /// the versions it was compiled against (so a run unit can refuse a module whose runtime major or call ABI
-    /// differs, <see cref="RuntimeAbi.Skew"/>), the compiler and edition that wrote it (diagnostics only), whether it carries
+    /// the versions it was compiled against (so a run unit can refuse a module whose runtime version or call ABI
+    /// does not fit, <see cref="RuntimeAbi.Skew"/>), the compiler and edition that wrote it (diagnostics only), whether it carries
     /// signatures, its registrar and its unit index. Written before the module's namespace.</summary>
     /// <param name="registrarClrName">The module's registrar type, as metadata names it.</param>
     /// <param name="units">The index rows (<see cref="IndexOf"/>).</param>
@@ -264,9 +265,10 @@ internal static class RepositoryAttributes
             (nameof(CobolPrototypeDescriptionAttribute.Formal), formal), (nameof(CobolDescriptionFieldsAttribute.Ordinal), ordinal),
             (nameof(CobolDescriptionFieldsAttribute.Parent), parent));
 
-    /// <summary>The version of this compiler, as a record states it. The compiler and the runtime ship from one package
-    /// version (<c>Directory.Build.props</c>), so it is the compiler assembly's own, never the runtime's.</summary>
-    internal static string CompilerVersion { get; } = typeof(RepositoryAttributes).Assembly.GetName().Version?.ToString() ?? "";
+    /// <summary>The version of this compiler, as a record states it: the product version (<c>Directory.Build.props</c>), without
+    /// the commit a Release build adds after a plus sign, so a program compiled by two builds of one version is one text.</summary>
+    internal static string CompilerVersion { get; } = (typeof(RepositoryAttributes).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "").Split('+')[0];
 
     /// <summary>A description tree in preorder: each entry with its ordinal and its parent's (-1 at the root), the
     /// numbering <see cref="CobolDescriptionFieldsAttribute.Ordinal"/> and <see cref="CobolDescriptionFieldsAttribute.Parent"/>

@@ -1891,11 +1891,11 @@ public static partial class DiagnosticCatalog
         "ISO §2023:8.13",
         No1985Rule: No1985Repository);
 
-    /// <summary>COBOL5967: a repository entry of another schema version, runtime major version or call ABI
+    /// <summary>COBOL5967: a repository entry of another schema version, runtime interface version or call ABI
     /// .</summary>
     public static readonly DiagnosticDescriptor RepositoryEntryVersionSkew = new(
         "COBOL5967", "repository-entry-version-skew", DiagnosticSeverity.Error,
-        "A repository entry was written for another repository schema, compiled against another major version of the WiseOwl "
+        "A repository entry was written for another repository schema, compiled against another major or a newer minor version of the WiseOwl "
         + "COBOL runtime, or for another call ABI (the crossing form of every item passed by a CALL) than this compiler's. Its "
         + "signature cannot be read, or its program could not be activated by programs this compiler produces; recompile it. "
         + "The schema version and the two versions are what the repository records beside the signature (Annex A.1 item 67, "
@@ -1924,15 +1924,15 @@ public static partial class DiagnosticCatalog
         "ISO §2023:8.13",
         No1985Rule: No1985Repository);
 
-    /// <summary>COBOL5972: the previous build of the output carries another schema, runtime major or call ABI, so
+    /// <summary>COBOL5972: the previous build of the output carries another schema, runtime interface or call ABI, so
     /// <c>--repository-check</c> does not compare against it.</summary>
     public static readonly DiagnosticDescriptor RepositoryPreviousBuildSkew = new(
         "COBOL5972", "repository-previous-build-skew", DiagnosticSeverity.Warning,
-        "The previous build of this compilation's output was written for another repository schema, runtime major version or "
+        "The previous build of this compilation's output was written for another repository schema, runtime interface version or "
         + "call ABI, so --repository-check does not compare this group's signatures against it (ISO §2023:8.13's \"flag "
         + "differences\" mechanism has nothing it can read). Every caller compiled against that build must be recompiled with "
         + "this compiler in any case. The same code reports an expansion's own assembly "
-        + "that is replaced because it was written for another schema, runtime major version or call ABI.",
+        + "that is replaced because it was written for another schema, runtime interface version or call ABI.",
         "ISO §2023:8.13",
         No1985Rule: No1985Repository);
 

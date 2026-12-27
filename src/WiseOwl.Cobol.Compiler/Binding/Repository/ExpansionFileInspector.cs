@@ -46,7 +46,7 @@ internal sealed class ExpansionFileInspector(RepositoryIndexCache cache)
         /// <summary>An expansion of that name this compiler can read (stale or fresh): the compilation that finds it fresh imports it, and
         /// one that finds it stale replaces it under REPO-9.</summary>
         Expansion,
-        /// <summary>An assembly of this family of another repository schema, runtime major or call ABI: replaced under REPO-12.</summary>
+        /// <summary>An assembly of this family of another repository schema, an incompatible runtime version or another call ABI: replaced under REPO-12.</summary>
         Skewed,
         /// <summary>Anything else: another unit, or no WiseOwl COBOL module at all: not ours to overwrite.</summary>
         Foreign,

@@ -145,7 +145,7 @@ public sealed class ProgramTable
     /// <list type="number">
     ///   <item>a module already in the run unit's registration set (<paramref name="registrar"/>) returns at once: a
     ///     module a host registered is never registered again by a probe, and vice versa;</item>
-    ///   <item>a module compiled against another runtime major or another call ABI is refused
+    ///   <item>a module compiled against another runtime major, a newer minor or another call ABI is refused
     ///     (<see cref="RuntimeAbi.Skew"/>): loading it would fail later inside the callee, or read
     ///     argument images the two sides lay out differently;</item>
     ///   <item><paramref name="register"/> runs into a staging list, committed only when none of the module's
@@ -227,7 +227,7 @@ public sealed class ProgramTable
     /// <summary>Run a compiled module as the run unit's entry, the standalone executable's <c>Main</c>:
     /// <see cref="RunMain"/>'s boundary with the module's own registration inside it. <paramref name="ensureRegistered"/>
     /// is the module's registration member (<c>__CobolModule.EnsureRegistered</c>), and a registration the run unit
-    /// refuses (a module built against another runtime major or call ABI, or one carrying an already-registered
+    /// refuses (a module built against a runtime version or call ABI that does not fit, or one carrying an already-registered
     /// outermost name) is a <see cref="CobolCallException"/> that reaches the same §2023:14.6.12 abnormal-termination
     /// surface as any other fatal condition, because no statement of the entry runs outside the boundary that owns it.
     /// A .NET host never enters here: it activates a program through the program's generated host entry,

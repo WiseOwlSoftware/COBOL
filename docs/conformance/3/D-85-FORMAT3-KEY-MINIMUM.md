@@ -30,6 +30,3 @@
     key item 'FK'";
   - `k5-f3-small-prime-out.cob` (30 TO 50 over records of 50 and 10): "size of record 'FS' (10) smaller than minimum of
     file 'F' (30)".
-
-  Both probes are in `E:/COBOL-coord/scratch/reread-1985-pb6827/gc/`. The refuter that raised the question is in
-  `E:/COBOL-coord/scratch/reread-1985-pb6827/out/1985-pb6827-a-refute.json`.
