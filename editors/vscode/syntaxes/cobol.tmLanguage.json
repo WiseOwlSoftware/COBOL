@@ -1,0 +1,833 @@
+{
+  "information_for_contributors": [
+    "Written by scripts/vscode/grammar.py from the compiler's word tables: change the script or its sources and run it with --write."
+  ],
+  "name": "COBOL",
+  "scopeName": "source.cobol.wiseowl",
+  "fileTypes": [
+    "cob",
+    "cbl",
+    "cobol",
+    "cpy"
+  ],
+  "patterns": [
+    {
+      "name": "meta.free-form.cobol",
+      "begin": "^(?i:(?=.{0,6}\\s*>>\\s*SOURCE\\s+(?:FORMAT\\s+)?(?:IS\\s+)?FREE(?![\\p{L}\\p{M}\\p{N}_-])))",
+      "end": "^(?i:(?=.{0,6}\\s*>>\\s*SOURCE\\s+(?:FORMAT\\s+)?(?:IS\\s+)?FIXED(?![\\p{L}\\p{M}\\p{N}_-])))",
+      "patterns": [
+        {
+          "include": "#free-line"
+        }
+      ]
+    },
+    {
+      "name": "meta.fixed-form.cobol",
+      "begin": "^(?i:(?=.{0,6}\\s*>>\\s*SOURCE\\s+(?:FORMAT\\s+)?(?:IS\\s+)?FIXED(?![\\p{L}\\p{M}\\p{N}_-])))",
+      "end": "^(?i:(?=.{0,6}\\s*>>\\s*SOURCE\\s+(?:FORMAT\\s+)?(?:IS\\s+)?FREE(?![\\p{L}\\p{M}\\p{N}_-])))",
+      "patterns": [
+        {
+          "include": "#fixed-line"
+        }
+      ]
+    },
+    {
+      "name": "meta.fixed-form.cobol",
+      "begin": "^(?=(?:[0-9]{6}| {6}|(?= *[0-9]+[ */Dd-])[ 0-9]{6}|(?=[A-Za-z]*[0-9])[A-Za-z0-9]{6})(?:[ */-]|[Dd] )| {0,5}\\t)",
+      "end": "^(?=[^\\t]{6}(?:[^\\s*/Dd-]|[Dd][\\p{L}\\p{N}-]))(?![0-9]{6})|^(?i:(?=.{0,6}\\s*>>\\s*SOURCE\\s+(?:FORMAT\\s+)?(?:IS\\s+)?FREE(?![\\p{L}\\p{M}\\p{N}_-])))|^(?i:(?=.{0,6}\\s*>>\\s*SOURCE\\s+(?:FORMAT\\s+)?(?:IS\\s+)?FIXED(?![\\p{L}\\p{M}\\p{N}_-])))",
+      "patterns": [
+        {
+          "include": "#fixed-line"
+        }
+      ]
+    },
+    {
+      "name": "meta.free-form.cobol",
+      "begin": "^(?=.*\\S)",
+      "end": "^(?=[0-9]{6}[ */-]| {6}[*/](?!>))|^(?i:(?=.{0,6}\\s*>>\\s*SOURCE\\s+(?:FORMAT\\s+)?(?:IS\\s+)?FREE(?![\\p{L}\\p{M}\\p{N}_-])))|^(?i:(?=.{0,6}\\s*>>\\s*SOURCE\\s+(?:FORMAT\\s+)?(?:IS\\s+)?FIXED(?![\\p{L}\\p{M}\\p{N}_-])))",
+      "patterns": [
+        {
+          "include": "#free-line"
+        }
+      ]
+    }
+  ],
+  "repository": {
+    "fixed-line": {
+      "patterns": [
+        {
+          "begin": "(?i)^(.{6})( )( {0,3})((?:AUTHOR|DATE-(?:COMPILED|WRITTEN)|INSTALLATION|REMARKS|SECURITY))(\\s*)(\\.)((?:(?!(?<=^.{72})).)*)(.*)$",
+          "beginCaptures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "4": {
+              "name": "keyword.other.paragraph.cobol"
+            },
+            "6": {
+              "name": "punctuation.terminator.period.cobol"
+            },
+            "7": {
+              "name": "comment.block.comment-entry.cobol"
+            },
+            "8": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          },
+          "while": "^(?=.{6}(?:[*/]| {5}|\\s*$)|.{0,6}$)",
+          "patterns": [
+            {
+              "match": "^(.{6})([*/])(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "3": {
+                  "name": "comment.line.indicator.cobol"
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            },
+            {
+              "match": "^(.{6})(.)(.{0,65})(.*)$",
+              "captures": {
+                "1": {
+                  "name": "comment.line.sequence-area.cobol"
+                },
+                "2": {
+                  "name": "comment.block.comment-entry.cobol"
+                },
+                "3": {
+                  "name": "comment.block.comment-entry.cobol"
+                },
+                "4": {
+                  "name": "comment.line.identification-area.cobol"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "match": "^(.{6})([*/])(.{0,65})(.*)$",
+          "captures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "2": {
+              "name": "comment.line.indicator.cobol"
+            },
+            "3": {
+              "name": "comment.line.indicator.cobol"
+            },
+            "4": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          }
+        },
+        {
+          "match": "^(.{6})([Dd])(.{0,65})(.*)$",
+          "captures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "2": {
+              "name": "keyword.control.indicator.debugging.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#program-text"
+                }
+              ]
+            },
+            "4": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          }
+        },
+        {
+          "match": "^(.{6})(-)(.{0,65})(.*)$",
+          "captures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "2": {
+              "name": "keyword.control.indicator.continuation.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#code"
+                }
+              ]
+            },
+            "4": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          }
+        },
+        {
+          "match": "^([^\\t]{0,6})(\\t)(.*)$",
+          "captures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#code"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "match": "^(.{6})(.)(.{0,65})(.*)$",
+          "captures": {
+            "1": {
+              "name": "comment.line.sequence-area.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#program-text"
+                }
+              ]
+            },
+            "4": {
+              "name": "comment.line.identification-area.cobol"
+            }
+          }
+        },
+        {
+          "name": "comment.line.sequence-area.cobol",
+          "match": "^.{1,6}$"
+        }
+      ]
+    },
+    "program-text": {
+      "patterns": [
+        {
+          "match": "(?i)(?<=^.{7})(\\s*)(?!(?:A(?:C(?:CE(?:PT|SS)|TIVE-CLASS)|D(?:D(?:RESS)?|VANCING)|FTER|L(?:IGNED|L(?:OCATE)?|PHA(?:BET(?:IC(?:-(?:LOWER|UPPER))?)?|NUMERIC(?:-EDITED)?)|SO|TER(?:NATE)?)|N(?:D|Y(?:CASE)?)|RE(?:A(?:S)?)?|S(?:CENDING|SIGN)?|T|UTHOR)|B(?:-(?:AND|NOT|OR|SHIFT-(?:L(?:C)?|R(?:C)?)|XOR)|ASED|EFORE|I(?:NARY(?:-(?:CHAR|DOUBLE|LONG|SHORT))?|T)|L(?:ANK|OCK)|O(?:OLEAN|TTOM)|Y)|C(?:A(?:LL|NCEL)|D|F|H(?:ARACTER(?:S)?)?|L(?:ASS(?:-ID)?|O(?:CK-UNITS|SE))|O(?:BOL|DE(?:-SET)?|L(?:LATING|S|UMN(?:S)?)?|M(?:M(?:A|IT|ON|UNICATION)|P(?:-(?:1|2|3|4|5)|UT(?:ATIONAL(?:-(?:1|2|3|4|5))?|E))?)|N(?:DITION|FIGURATION|STANT|T(?:AINS|ENT|INUE|ROL(?:S)?)|VERTING)|PY|RR(?:ESPONDING)?|UNT)|RT|UR(?:RENCY|SOR))|D(?:A(?:T(?:A(?:-POINTER)?|E(?:-(?:COMPILED|WRITTEN))?)|Y(?:-OF-WEEK)?)|E(?:BUG(?:-(?:CONTENTS|ITEM|LINE|NAME|SUB-(?:1|2|3))|GING)|C(?:IMAL-POINT|LARATIVES)|FAULT|L(?:ETE|IMITE(?:D|R))|PENDING|S(?:CENDING|TINATION)|TAIL)?|I(?:S(?:ABLE|PLAY)|VI(?:DE|SION))|OWN|UPLICATES|YNAMIC)|E(?:C|DITING|GI|LSE|MI|N(?:ABLE|D(?:-(?:A(?:CCEPT|DD)|C(?:ALL|OMPUTE)|D(?:ELETE|I(?:SPLAY|VIDE))|EVALUATE|IF|MULTIPLY|OF-PAGE|PERFORM|RE(?:AD|CEIVE|TURN|WRITE)|S(?:E(?:ARCH|ND)|T(?:ART|RING)|UBTRACT)|UNSTRING|WRITE))?|TER|VIRONMENT)|O(?:P)?|QUAL|RROR|SI|V(?:ALUATE|ERY)|X(?:C(?:EPTION(?:-OBJECT)?|LUSIVE-OR)|IT|TE(?:ND|RNAL)))|F(?:A(?:CTORY|LSE|RTHEST-FROM-ZERO)|D|I(?:L(?:E(?:-CONTROL)?|LER)|NAL(?:LY)?|RST)|LOAT-(?:BINARY-(?:128|32|64)|DECIMAL-(?:16|34)|EXTENDED|INFINITY|LONG|NOT-A-NUMBER(?:-(?:QUIET|SIGNALING))?|SHORT)|O(?:OTING|R(?:MAT)?)|R(?:EE|OM)|UNCTION(?:-(?:ID|POINTER))?)|G(?:E(?:NERATE|T)|IVING|LOBAL|O(?:BACK)?|R(?:EATER|OUP(?:-USAGE)?))|H(?:EADING|IGH-VALUE(?:S)?)|I(?:-O(?:-CONTROL)?|DENTIFICATION|F|N(?:-ARITHMETIC-RANGE|D(?:EX(?:ED)?|ICATE)|HERITS|ITIA(?:L(?:IZE)?|TE)|PUT(?:-OUTPUT)?|S(?:PECT|TALLATION)|T(?:ERFACE(?:-ID)?|O)|V(?:ALID|OKE))?|S)|JUST(?:IFIED)?|KEY|L(?:A(?:BEL|ST)|E(?:ADING|FT|NGTH|SS)|I(?:MIT(?:S)?|N(?:AGE(?:-COUNTER)?|E(?:-COUNTER|S)?|KAGE))|O(?:C(?:A(?:L(?:-STORAGE|E)|TION)|K)|W-VALUE(?:S)?))|M(?:E(?:MORY|RGE|SSAGE(?:-TAG)?|THOD(?:-ID)?)|INUS|O(?:D(?:E|ULES)|VE)|ULTIPL(?:E|Y))|N(?:ATI(?:ONAL(?:-EDITED)?|VE)|E(?:AREST-TO-ZERO|GATIVE|STED|XT)|O(?:T)?|U(?:LL|M(?:BER|ERIC(?:-EDITED)?)))|O(?:BJECT(?:-(?:COMPUTER|REFERENCE))?|CCURS|F(?:F)?|MITTED|N|P(?:EN|TION(?:AL|S))|R(?:DER|GANIZATION)?|THER|UTPUT|VER(?:FLOW|RIDE))|P(?:A(?:CKED-DECIMAL|DDING|GE(?:-COUNTER)?)|ERFORM|F|H|IC(?:TURE)?|LUS|O(?:INTER|SITI(?:ON|VE))|R(?:ESENT|INTING|O(?:CE(?:DURE(?:S)?|ED)|GRAM(?:-(?:ID|POINTER))?|PERTY|TOTYPE))|URGE)|QU(?:EUE|OTE(?:S)?)|R(?:A(?:IS(?:E|ING)|NDOM)|D|E(?:AD|C(?:EIVE|ORD(?:S)?)|DEFINES|EL|FERENCE(?:S)?|L(?:ATIVE|EASE)|M(?:AINDER|OVAL)|NAMES|P(?:LAC(?:E|ING)|O(?:RT(?:ING|S)?|SITORY))|RUN|S(?:E(?:RVE|T)|UME)|T(?:RY|URN(?:ING)?)|VERSED|W(?:IND|RITE))|F|H|IGHT|O(?:LLBACK|UNDED)|UN)|S(?:AME|CREEN|D|E(?:ARCH|C(?:TION|URITY)|GMENT(?:-LIMIT)?|L(?:ECT|F)|N(?:D|TENCE)|PARATE|QUEN(?:CE|TIAL)|T)|HARING|I(?:GN|ZE)|O(?:RT(?:-MERGE)?|URCE(?:-COMPUTER|S)?)|P(?:ACE(?:S)?|ECIAL-NAMES)|T(?:A(?:NDARD(?:-(?:1|2))?|RT|TUS)|OP|RING)|U(?:B(?:-QUEUE-(?:1|2|3)|TRACT)|M|P(?:ER|PRESS))|Y(?:MBOLIC|NC(?:HRONIZED)?|STEM-DEFAULT))|T(?:A(?:BLE|LLYING|PE)|E(?:RMINA(?:L|TE)|ST|XT)|H(?:AN|EN|R(?:OUGH|U))|IME(?:S)?|O(?:P)?|R(?:AILING|UE)|YPE(?:DEF)?)|U(?:N(?:I(?:T|VERSAL)|LOCK|STRING|TIL)|P(?:ON)?|S(?:AGE|E(?:R-DEFAULT)?|ING))|VA(?:L(?:-STATUS|ID(?:ATE(?:-STATUS)?)?|UE(?:S)?)|RYING)|W(?:HEN|ITH|OR(?:DS|KING-STORAGE)|RITE)|XOR|ZERO(?:ES|S)?)(?![\\p{L}\\p{M}\\p{N}_-]))([\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_-]*)(?=\\s+SECTION(?![\\p{L}\\p{M}\\p{N}_-]))",
+          "captures": {
+            "2": {
+              "name": "entity.name.section.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<=^.{7})(\\s*)([0-9]{1,2})(?=\\s*$|\\s+(?!(?:AND|BY|FROM|GIVING|INTO|OR|T(?:HR(?:OUGH|U)|IMES|O))(?![\\p{L}\\p{M}\\p{N}_-]))[\\p{L}\\p{N}])(?:(\\s+)(?!(?:A(?:C(?:CE(?:PT|SS)|TIVE-CLASS)|D(?:D(?:RESS)?|VANCING)|FTER|L(?:IGNED|L(?:OCATE)?|PHA(?:BET(?:IC(?:-(?:LOWER|UPPER))?)?|NUMERIC(?:-EDITED)?)|SO|TER(?:NATE)?)|N(?:D|Y(?:CASE)?)|RE(?:A(?:S)?)?|S(?:CENDING|SIGN)?|T|UTHOR)|B(?:-(?:AND|NOT|OR|SHIFT-(?:L(?:C)?|R(?:C)?)|XOR)|ASED|EFORE|I(?:NARY(?:-(?:CHAR|DOUBLE|LONG|SHORT))?|T)|L(?:ANK|OCK)|O(?:OLEAN|TTOM)|Y)|C(?:A(?:LL|NCEL)|D|F|H(?:ARACTER(?:S)?)?|L(?:ASS(?:-ID)?|O(?:CK-UNITS|SE))|O(?:BOL|DE(?:-SET)?|L(?:LATING|S|UMN(?:S)?)?|M(?:M(?:A|IT|ON|UNICATION)|P(?:-(?:1|2|3|4|5)|UT(?:ATIONAL(?:-(?:1|2|3|4|5))?|E))?)|N(?:DITION|FIGURATION|STANT|T(?:AINS|ENT|INUE|ROL(?:S)?)|VERTING)|PY|RR(?:ESPONDING)?|UNT)|RT|UR(?:RENCY|SOR))|D(?:A(?:T(?:A(?:-POINTER)?|E(?:-(?:COMPILED|WRITTEN))?)|Y(?:-OF-WEEK)?)|E(?:BUG(?:-(?:CONTENTS|ITEM|LINE|NAME|SUB-(?:1|2|3))|GING)|C(?:IMAL-POINT|LARATIVES)|FAULT|L(?:ETE|IMITE(?:D|R))|PENDING|S(?:CENDING|TINATION)|TAIL)?|I(?:S(?:ABLE|PLAY)|VI(?:DE|SION))|OWN|UPLICATES|YNAMIC)|E(?:C|DITING|GI|LSE|MI|N(?:ABLE|D(?:-(?:A(?:CCEPT|DD)|C(?:ALL|OMPUTE)|D(?:ELETE|I(?:SPLAY|VIDE))|EVALUATE|IF|MULTIPLY|OF-PAGE|PERFORM|RE(?:AD|CEIVE|TURN|WRITE)|S(?:E(?:ARCH|ND)|T(?:ART|RING)|UBTRACT)|UNSTRING|WRITE))?|TER|VIRONMENT)|O(?:P)?|QUAL|RROR|SI|V(?:ALUATE|ERY)|X(?:C(?:EPTION(?:-OBJECT)?|LUSIVE-OR)|IT|TE(?:ND|RNAL)))|F(?:A(?:CTORY|LSE|RTHEST-FROM-ZERO)|D|I(?:L(?:E(?:-CONTROL)?|LER)|NAL(?:LY)?|RST)|LOAT-(?:BINARY-(?:128|32|64)|DECIMAL-(?:16|34)|EXTENDED|INFINITY|LONG|NOT-A-NUMBER(?:-(?:QUIET|SIGNALING))?|SHORT)|O(?:OTING|R(?:MAT)?)|R(?:EE|OM)|UNCTION(?:-(?:ID|POINTER))?)|G(?:E(?:NERATE|T)|IVING|LOBAL|O(?:BACK)?|R(?:EATER|OUP(?:-USAGE)?))|H(?:EADING|IGH-VALUE(?:S)?)|I(?:-O(?:-CONTROL)?|DENTIFICATION|F|N(?:-ARITHMETIC-RANGE|D(?:EX(?:ED)?|ICATE)|HERITS|ITIA(?:L(?:IZE)?|TE)|PUT(?:-OUTPUT)?|S(?:PECT|TALLATION)|T(?:ERFACE(?:-ID)?|O)|V(?:ALID|OKE))?|S)|JUST(?:IFIED)?|KEY|L(?:A(?:BEL|ST)|E(?:ADING|FT|NGTH|SS)|I(?:MIT(?:S)?|N(?:AGE(?:-COUNTER)?|E(?:-COUNTER|S)?|KAGE))|O(?:C(?:A(?:L(?:-STORAGE|E)|TION)|K)|W-VALUE(?:S)?))|M(?:E(?:MORY|RGE|SSAGE(?:-TAG)?|THOD(?:-ID)?)|INUS|O(?:D(?:E|ULES)|VE)|ULTIPL(?:E|Y))|N(?:ATI(?:ONAL(?:-EDITED)?|VE)|E(?:AREST-TO-ZERO|GATIVE|STED|XT)|O(?:T)?|U(?:LL|M(?:BER|ERIC(?:-EDITED)?)))|O(?:BJECT(?:-(?:COMPUTER|REFERENCE))?|CCURS|F(?:F)?|MITTED|N|P(?:EN|TION(?:AL|S))|R(?:DER|GANIZATION)?|THER|UTPUT|VER(?:FLOW|RIDE))|P(?:A(?:CKED-DECIMAL|DDING|GE(?:-COUNTER)?)|ERFORM|F|H|IC(?:TURE)?|LUS|O(?:INTER|SITI(?:ON|VE))|R(?:ESENT|INTING|O(?:CE(?:DURE(?:S)?|ED)|GRAM(?:-(?:ID|POINTER))?|PERTY|TOTYPE))|URGE)|QU(?:EUE|OTE(?:S)?)|R(?:A(?:IS(?:E|ING)|NDOM)|D|E(?:AD|C(?:EIVE|ORD(?:S)?)|DEFINES|EL|FERENCE(?:S)?|L(?:ATIVE|EASE)|M(?:AINDER|OVAL)|NAMES|P(?:LAC(?:E|ING)|O(?:RT(?:ING|S)?|SITORY))|RUN|S(?:E(?:RVE|T)|UME)|T(?:RY|URN(?:ING)?)|VERSED|W(?:IND|RITE))|F|H|IGHT|O(?:LLBACK|UNDED)|UN)|S(?:AME|CREEN|D|E(?:ARCH|C(?:TION|URITY)|GMENT(?:-LIMIT)?|L(?:ECT|F)|N(?:D|TENCE)|PARATE|QUEN(?:CE|TIAL)|T)|HARING|I(?:GN|ZE)|O(?:RT(?:-MERGE)?|URCE(?:-COMPUTER|S)?)|P(?:ACE(?:S)?|ECIAL-NAMES)|T(?:A(?:NDARD(?:-(?:1|2))?|RT|TUS)|OP|RING)|U(?:B(?:-QUEUE-(?:1|2|3)|TRACT)|M|P(?:ER|PRESS))|Y(?:MBOLIC|NC(?:HRONIZED)?|STEM-DEFAULT))|T(?:A(?:BLE|LLYING|PE)|E(?:RMINA(?:L|TE)|ST|XT)|H(?:AN|EN|R(?:OUGH|U))|IME(?:S)?|O(?:P)?|R(?:AILING|UE)|YPE(?:DEF)?)|U(?:N(?:I(?:T|VERSAL)|LOCK|STRING|TIL)|P(?:ON)?|S(?:AGE|E(?:R-DEFAULT)?|ING))|VA(?:L(?:-STATUS|ID(?:ATE(?:-STATUS)?)?|UE(?:S)?)|RYING)|W(?:HEN|ITH|OR(?:DS|KING-STORAGE)|RITE)|XOR|ZERO(?:ES|S)?)(?![\\p{L}\\p{M}\\p{N}_-]))([\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_-]*))?",
+          "captures": {
+            "2": {
+              "name": "constant.numeric.level-number.cobol"
+            },
+            "4": {
+              "name": "variable.other.definition.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<=^.{7})( {0,3})(?!(?:A(?:C(?:CE(?:PT|SS)|TIVE-CLASS)|D(?:D(?:RESS)?|VANCING)|FTER|L(?:IGNED|L(?:OCATE)?|PHA(?:BET(?:IC(?:-(?:LOWER|UPPER))?)?|NUMERIC(?:-EDITED)?)|SO|TER(?:NATE)?)|N(?:D|Y(?:CASE)?)|RE(?:A(?:S)?)?|S(?:CENDING|SIGN)?|T|UTHOR)|B(?:-(?:AND|NOT|OR|SHIFT-(?:L(?:C)?|R(?:C)?)|XOR)|ASED|EFORE|I(?:NARY(?:-(?:CHAR|DOUBLE|LONG|SHORT))?|T)|L(?:ANK|OCK)|O(?:OLEAN|TTOM)|Y)|C(?:A(?:LL|NCEL)|D|F|H(?:ARACTER(?:S)?)?|L(?:ASS(?:-ID)?|O(?:CK-UNITS|SE))|O(?:BOL|DE(?:-SET)?|L(?:LATING|S|UMN(?:S)?)?|M(?:M(?:A|IT|ON|UNICATION)|P(?:-(?:1|2|3|4|5)|UT(?:ATIONAL(?:-(?:1|2|3|4|5))?|E))?)|N(?:DITION|FIGURATION|STANT|T(?:AINS|ENT|INUE|ROL(?:S)?)|VERTING)|PY|RR(?:ESPONDING)?|UNT)|RT|UR(?:RENCY|SOR))|D(?:A(?:T(?:A(?:-POINTER)?|E(?:-(?:COMPILED|WRITTEN))?)|Y(?:-OF-WEEK)?)|E(?:BUG(?:-(?:CONTENTS|ITEM|LINE|NAME|SUB-(?:1|2|3))|GING)|C(?:IMAL-POINT|LARATIVES)|FAULT|L(?:ETE|IMITE(?:D|R))|PENDING|S(?:CENDING|TINATION)|TAIL)?|I(?:S(?:ABLE|PLAY)|VI(?:DE|SION))|OWN|UPLICATES|YNAMIC)|E(?:C|DITING|GI|LSE|MI|N(?:ABLE|D(?:-(?:A(?:CCEPT|DD)|C(?:ALL|OMPUTE)|D(?:ELETE|I(?:SPLAY|VIDE))|EVALUATE|IF|MULTIPLY|OF-PAGE|PERFORM|RE(?:AD|CEIVE|TURN|WRITE)|S(?:E(?:ARCH|ND)|T(?:ART|RING)|UBTRACT)|UNSTRING|WRITE))?|TER|VIRONMENT)|O(?:P)?|QUAL|RROR|SI|V(?:ALUATE|ERY)|X(?:C(?:EPTION(?:-OBJECT)?|LUSIVE-OR)|IT|TE(?:ND|RNAL)))|F(?:A(?:CTORY|LSE|RTHEST-FROM-ZERO)|D|I(?:L(?:E(?:-CONTROL)?|LER)|NAL(?:LY)?|RST)|LOAT-(?:BINARY-(?:128|32|64)|DECIMAL-(?:16|34)|EXTENDED|INFINITY|LONG|NOT-A-NUMBER(?:-(?:QUIET|SIGNALING))?|SHORT)|O(?:OTING|R(?:MAT)?)|R(?:EE|OM)|UNCTION(?:-(?:ID|POINTER))?)|G(?:E(?:NERATE|T)|IVING|LOBAL|O(?:BACK)?|R(?:EATER|OUP(?:-USAGE)?))|H(?:EADING|IGH-VALUE(?:S)?)|I(?:-O(?:-CONTROL)?|DENTIFICATION|F|N(?:-ARITHMETIC-RANGE|D(?:EX(?:ED)?|ICATE)|HERITS|ITIA(?:L(?:IZE)?|TE)|PUT(?:-OUTPUT)?|S(?:PECT|TALLATION)|T(?:ERFACE(?:-ID)?|O)|V(?:ALID|OKE))?|S)|JUST(?:IFIED)?|KEY|L(?:A(?:BEL|ST)|E(?:ADING|FT|NGTH|SS)|I(?:MIT(?:S)?|N(?:AGE(?:-COUNTER)?|E(?:-COUNTER|S)?|KAGE))|O(?:C(?:A(?:L(?:-STORAGE|E)|TION)|K)|W-VALUE(?:S)?))|M(?:E(?:MORY|RGE|SSAGE(?:-TAG)?|THOD(?:-ID)?)|INUS|O(?:D(?:E|ULES)|VE)|ULTIPL(?:E|Y))|N(?:ATI(?:ONAL(?:-EDITED)?|VE)|E(?:AREST-TO-ZERO|GATIVE|STED|XT)|O(?:T)?|U(?:LL|M(?:BER|ERIC(?:-EDITED)?)))|O(?:BJECT(?:-(?:COMPUTER|REFERENCE))?|CCURS|F(?:F)?|MITTED|N|P(?:EN|TION(?:AL|S))|R(?:DER|GANIZATION)?|THER|UTPUT|VER(?:FLOW|RIDE))|P(?:A(?:CKED-DECIMAL|DDING|GE(?:-COUNTER)?)|ERFORM|F|H|IC(?:TURE)?|LUS|O(?:INTER|SITI(?:ON|VE))|R(?:ESENT|INTING|O(?:CE(?:DURE(?:S)?|ED)|GRAM(?:-(?:ID|POINTER))?|PERTY|TOTYPE))|URGE)|QU(?:EUE|OTE(?:S)?)|R(?:A(?:IS(?:E|ING)|NDOM)|D|E(?:AD|C(?:EIVE|ORD(?:S)?)|DEFINES|EL|FERENCE(?:S)?|L(?:ATIVE|EASE)|M(?:AINDER|OVAL)|NAMES|P(?:LAC(?:E|ING)|O(?:RT(?:ING|S)?|SITORY))|RUN|S(?:E(?:RVE|T)|UME)|T(?:RY|URN(?:ING)?)|VERSED|W(?:IND|RITE))|F|H|IGHT|O(?:LLBACK|UNDED)|UN)|S(?:AME|CREEN|D|E(?:ARCH|C(?:TION|URITY)|GMENT(?:-LIMIT)?|L(?:ECT|F)|N(?:D|TENCE)|PARATE|QUEN(?:CE|TIAL)|T)|HARING|I(?:GN|ZE)|O(?:RT(?:-MERGE)?|URCE(?:-COMPUTER|S)?)|P(?:ACE(?:S)?|ECIAL-NAMES)|T(?:A(?:NDARD(?:-(?:1|2))?|RT|TUS)|OP|RING)|U(?:B(?:-QUEUE-(?:1|2|3)|TRACT)|M|P(?:ER|PRESS))|Y(?:MBOLIC|NC(?:HRONIZED)?|STEM-DEFAULT))|T(?:A(?:BLE|LLYING|PE)|E(?:RMINA(?:L|TE)|ST|XT)|H(?:AN|EN|R(?:OUGH|U))|IME(?:S)?|O(?:P)?|R(?:AILING|UE)|YPE(?:DEF)?)|U(?:N(?:I(?:T|VERSAL)|LOCK|STRING|TIL)|P(?:ON)?|S(?:AGE|E(?:R-DEFAULT)?|ING))|VA(?:L(?:-STATUS|ID(?:ATE(?:-STATUS)?)?|UE(?:S)?)|RYING)|W(?:HEN|ITH|OR(?:DS|KING-STORAGE)|RITE)|XOR|ZERO(?:ES|S)?)(?![\\p{L}\\p{M}\\p{N}_-]))([\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_-]*)(?=\\s*\\.(?:\\s|$))",
+          "captures": {
+            "2": {
+              "name": "entity.name.function.paragraph.cobol"
+            }
+          }
+        },
+        {
+          "include": "#code"
+        }
+      ]
+    },
+    "free-line": {
+      "patterns": [
+        {
+          "match": "(?i)^(\\s*)((?:AUTHOR|DATE-(?:COMPILED|WRITTEN)|INSTALLATION|REMARKS|SECURITY))(\\s*)(\\.)(.*)$",
+          "captures": {
+            "2": {
+              "name": "keyword.other.paragraph.cobol"
+            },
+            "4": {
+              "name": "punctuation.terminator.period.cobol"
+            },
+            "5": {
+              "name": "comment.block.comment-entry.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)^(\\s*)(?!(?:A(?:C(?:CE(?:PT|SS)|TIVE-CLASS)|D(?:D(?:RESS)?|VANCING)|FTER|L(?:IGNED|L(?:OCATE)?|PHA(?:BET(?:IC(?:-(?:LOWER|UPPER))?)?|NUMERIC(?:-EDITED)?)|SO|TER(?:NATE)?)|N(?:D|Y(?:CASE)?)|RE(?:A(?:S)?)?|S(?:CENDING|SIGN)?|T|UTHOR)|B(?:-(?:AND|NOT|OR|SHIFT-(?:L(?:C)?|R(?:C)?)|XOR)|ASED|EFORE|I(?:NARY(?:-(?:CHAR|DOUBLE|LONG|SHORT))?|T)|L(?:ANK|OCK)|O(?:OLEAN|TTOM)|Y)|C(?:A(?:LL|NCEL)|D|F|H(?:ARACTER(?:S)?)?|L(?:ASS(?:-ID)?|O(?:CK-UNITS|SE))|O(?:BOL|DE(?:-SET)?|L(?:LATING|S|UMN(?:S)?)?|M(?:M(?:A|IT|ON|UNICATION)|P(?:-(?:1|2|3|4|5)|UT(?:ATIONAL(?:-(?:1|2|3|4|5))?|E))?)|N(?:DITION|FIGURATION|STANT|T(?:AINS|ENT|INUE|ROL(?:S)?)|VERTING)|PY|RR(?:ESPONDING)?|UNT)|RT|UR(?:RENCY|SOR))|D(?:A(?:T(?:A(?:-POINTER)?|E(?:-(?:COMPILED|WRITTEN))?)|Y(?:-OF-WEEK)?)|E(?:BUG(?:-(?:CONTENTS|ITEM|LINE|NAME|SUB-(?:1|2|3))|GING)|C(?:IMAL-POINT|LARATIVES)|FAULT|L(?:ETE|IMITE(?:D|R))|PENDING|S(?:CENDING|TINATION)|TAIL)?|I(?:S(?:ABLE|PLAY)|VI(?:DE|SION))|OWN|UPLICATES|YNAMIC)|E(?:C|DITING|GI|LSE|MI|N(?:ABLE|D(?:-(?:A(?:CCEPT|DD)|C(?:ALL|OMPUTE)|D(?:ELETE|I(?:SPLAY|VIDE))|EVALUATE|IF|MULTIPLY|OF-PAGE|PERFORM|RE(?:AD|CEIVE|TURN|WRITE)|S(?:E(?:ARCH|ND)|T(?:ART|RING)|UBTRACT)|UNSTRING|WRITE))?|TER|VIRONMENT)|O(?:P)?|QUAL|RROR|SI|V(?:ALUATE|ERY)|X(?:C(?:EPTION(?:-OBJECT)?|LUSIVE-OR)|IT|TE(?:ND|RNAL)))|F(?:A(?:CTORY|LSE|RTHEST-FROM-ZERO)|D|I(?:L(?:E(?:-CONTROL)?|LER)|NAL(?:LY)?|RST)|LOAT-(?:BINARY-(?:128|32|64)|DECIMAL-(?:16|34)|EXTENDED|INFINITY|LONG|NOT-A-NUMBER(?:-(?:QUIET|SIGNALING))?|SHORT)|O(?:OTING|R(?:MAT)?)|R(?:EE|OM)|UNCTION(?:-(?:ID|POINTER))?)|G(?:E(?:NERATE|T)|IVING|LOBAL|O(?:BACK)?|R(?:EATER|OUP(?:-USAGE)?))|H(?:EADING|IGH-VALUE(?:S)?)|I(?:-O(?:-CONTROL)?|DENTIFICATION|F|N(?:-ARITHMETIC-RANGE|D(?:EX(?:ED)?|ICATE)|HERITS|ITIA(?:L(?:IZE)?|TE)|PUT(?:-OUTPUT)?|S(?:PECT|TALLATION)|T(?:ERFACE(?:-ID)?|O)|V(?:ALID|OKE))?|S)|JUST(?:IFIED)?|KEY|L(?:A(?:BEL|ST)|E(?:ADING|FT|NGTH|SS)|I(?:MIT(?:S)?|N(?:AGE(?:-COUNTER)?|E(?:-COUNTER|S)?|KAGE))|O(?:C(?:A(?:L(?:-STORAGE|E)|TION)|K)|W-VALUE(?:S)?))|M(?:E(?:MORY|RGE|SSAGE(?:-TAG)?|THOD(?:-ID)?)|INUS|O(?:D(?:E|ULES)|VE)|ULTIPL(?:E|Y))|N(?:ATI(?:ONAL(?:-EDITED)?|VE)|E(?:AREST-TO-ZERO|GATIVE|STED|XT)|O(?:T)?|U(?:LL|M(?:BER|ERIC(?:-EDITED)?)))|O(?:BJECT(?:-(?:COMPUTER|REFERENCE))?|CCURS|F(?:F)?|MITTED|N|P(?:EN|TION(?:AL|S))|R(?:DER|GANIZATION)?|THER|UTPUT|VER(?:FLOW|RIDE))|P(?:A(?:CKED-DECIMAL|DDING|GE(?:-COUNTER)?)|ERFORM|F|H|IC(?:TURE)?|LUS|O(?:INTER|SITI(?:ON|VE))|R(?:ESENT|INTING|O(?:CE(?:DURE(?:S)?|ED)|GRAM(?:-(?:ID|POINTER))?|PERTY|TOTYPE))|URGE)|QU(?:EUE|OTE(?:S)?)|R(?:A(?:IS(?:E|ING)|NDOM)|D|E(?:AD|C(?:EIVE|ORD(?:S)?)|DEFINES|EL|FERENCE(?:S)?|L(?:ATIVE|EASE)|M(?:AINDER|OVAL)|NAMES|P(?:LAC(?:E|ING)|O(?:RT(?:ING|S)?|SITORY))|RUN|S(?:E(?:RVE|T)|UME)|T(?:RY|URN(?:ING)?)|VERSED|W(?:IND|RITE))|F|H|IGHT|O(?:LLBACK|UNDED)|UN)|S(?:AME|CREEN|D|E(?:ARCH|C(?:TION|URITY)|GMENT(?:-LIMIT)?|L(?:ECT|F)|N(?:D|TENCE)|PARATE|QUEN(?:CE|TIAL)|T)|HARING|I(?:GN|ZE)|O(?:RT(?:-MERGE)?|URCE(?:-COMPUTER|S)?)|P(?:ACE(?:S)?|ECIAL-NAMES)|T(?:A(?:NDARD(?:-(?:1|2))?|RT|TUS)|OP|RING)|U(?:B(?:-QUEUE-(?:1|2|3)|TRACT)|M|P(?:ER|PRESS))|Y(?:MBOLIC|NC(?:HRONIZED)?|STEM-DEFAULT))|T(?:A(?:BLE|LLYING|PE)|E(?:RMINA(?:L|TE)|ST|XT)|H(?:AN|EN|R(?:OUGH|U))|IME(?:S)?|O(?:P)?|R(?:AILING|UE)|YPE(?:DEF)?)|U(?:N(?:I(?:T|VERSAL)|LOCK|STRING|TIL)|P(?:ON)?|S(?:AGE|E(?:R-DEFAULT)?|ING))|VA(?:L(?:-STATUS|ID(?:ATE(?:-STATUS)?)?|UE(?:S)?)|RYING)|W(?:HEN|ITH|OR(?:DS|KING-STORAGE)|RITE)|XOR|ZERO(?:ES|S)?)(?![\\p{L}\\p{M}\\p{N}_-]))([\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_-]*)(?=\\s+SECTION(?![\\p{L}\\p{M}\\p{N}_-]))",
+          "captures": {
+            "2": {
+              "name": "entity.name.section.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)^(\\s*)([0-9]{1,2})(?=\\s*$|\\s+(?!(?:AND|BY|FROM|GIVING|INTO|OR|T(?:HR(?:OUGH|U)|IMES|O))(?![\\p{L}\\p{M}\\p{N}_-]))[\\p{L}\\p{N}])(?:(\\s+)(?!(?:A(?:C(?:CE(?:PT|SS)|TIVE-CLASS)|D(?:D(?:RESS)?|VANCING)|FTER|L(?:IGNED|L(?:OCATE)?|PHA(?:BET(?:IC(?:-(?:LOWER|UPPER))?)?|NUMERIC(?:-EDITED)?)|SO|TER(?:NATE)?)|N(?:D|Y(?:CASE)?)|RE(?:A(?:S)?)?|S(?:CENDING|SIGN)?|T|UTHOR)|B(?:-(?:AND|NOT|OR|SHIFT-(?:L(?:C)?|R(?:C)?)|XOR)|ASED|EFORE|I(?:NARY(?:-(?:CHAR|DOUBLE|LONG|SHORT))?|T)|L(?:ANK|OCK)|O(?:OLEAN|TTOM)|Y)|C(?:A(?:LL|NCEL)|D|F|H(?:ARACTER(?:S)?)?|L(?:ASS(?:-ID)?|O(?:CK-UNITS|SE))|O(?:BOL|DE(?:-SET)?|L(?:LATING|S|UMN(?:S)?)?|M(?:M(?:A|IT|ON|UNICATION)|P(?:-(?:1|2|3|4|5)|UT(?:ATIONAL(?:-(?:1|2|3|4|5))?|E))?)|N(?:DITION|FIGURATION|STANT|T(?:AINS|ENT|INUE|ROL(?:S)?)|VERTING)|PY|RR(?:ESPONDING)?|UNT)|RT|UR(?:RENCY|SOR))|D(?:A(?:T(?:A(?:-POINTER)?|E(?:-(?:COMPILED|WRITTEN))?)|Y(?:-OF-WEEK)?)|E(?:BUG(?:-(?:CONTENTS|ITEM|LINE|NAME|SUB-(?:1|2|3))|GING)|C(?:IMAL-POINT|LARATIVES)|FAULT|L(?:ETE|IMITE(?:D|R))|PENDING|S(?:CENDING|TINATION)|TAIL)?|I(?:S(?:ABLE|PLAY)|VI(?:DE|SION))|OWN|UPLICATES|YNAMIC)|E(?:C|DITING|GI|LSE|MI|N(?:ABLE|D(?:-(?:A(?:CCEPT|DD)|C(?:ALL|OMPUTE)|D(?:ELETE|I(?:SPLAY|VIDE))|EVALUATE|IF|MULTIPLY|OF-PAGE|PERFORM|RE(?:AD|CEIVE|TURN|WRITE)|S(?:E(?:ARCH|ND)|T(?:ART|RING)|UBTRACT)|UNSTRING|WRITE))?|TER|VIRONMENT)|O(?:P)?|QUAL|RROR|SI|V(?:ALUATE|ERY)|X(?:C(?:EPTION(?:-OBJECT)?|LUSIVE-OR)|IT|TE(?:ND|RNAL)))|F(?:A(?:CTORY|LSE|RTHEST-FROM-ZERO)|D|I(?:L(?:E(?:-CONTROL)?|LER)|NAL(?:LY)?|RST)|LOAT-(?:BINARY-(?:128|32|64)|DECIMAL-(?:16|34)|EXTENDED|INFINITY|LONG|NOT-A-NUMBER(?:-(?:QUIET|SIGNALING))?|SHORT)|O(?:OTING|R(?:MAT)?)|R(?:EE|OM)|UNCTION(?:-(?:ID|POINTER))?)|G(?:E(?:NERATE|T)|IVING|LOBAL|O(?:BACK)?|R(?:EATER|OUP(?:-USAGE)?))|H(?:EADING|IGH-VALUE(?:S)?)|I(?:-O(?:-CONTROL)?|DENTIFICATION|F|N(?:-ARITHMETIC-RANGE|D(?:EX(?:ED)?|ICATE)|HERITS|ITIA(?:L(?:IZE)?|TE)|PUT(?:-OUTPUT)?|S(?:PECT|TALLATION)|T(?:ERFACE(?:-ID)?|O)|V(?:ALID|OKE))?|S)|JUST(?:IFIED)?|KEY|L(?:A(?:BEL|ST)|E(?:ADING|FT|NGTH|SS)|I(?:MIT(?:S)?|N(?:AGE(?:-COUNTER)?|E(?:-COUNTER|S)?|KAGE))|O(?:C(?:A(?:L(?:-STORAGE|E)|TION)|K)|W-VALUE(?:S)?))|M(?:E(?:MORY|RGE|SSAGE(?:-TAG)?|THOD(?:-ID)?)|INUS|O(?:D(?:E|ULES)|VE)|ULTIPL(?:E|Y))|N(?:ATI(?:ONAL(?:-EDITED)?|VE)|E(?:AREST-TO-ZERO|GATIVE|STED|XT)|O(?:T)?|U(?:LL|M(?:BER|ERIC(?:-EDITED)?)))|O(?:BJECT(?:-(?:COMPUTER|REFERENCE))?|CCURS|F(?:F)?|MITTED|N|P(?:EN|TION(?:AL|S))|R(?:DER|GANIZATION)?|THER|UTPUT|VER(?:FLOW|RIDE))|P(?:A(?:CKED-DECIMAL|DDING|GE(?:-COUNTER)?)|ERFORM|F|H|IC(?:TURE)?|LUS|O(?:INTER|SITI(?:ON|VE))|R(?:ESENT|INTING|O(?:CE(?:DURE(?:S)?|ED)|GRAM(?:-(?:ID|POINTER))?|PERTY|TOTYPE))|URGE)|QU(?:EUE|OTE(?:S)?)|R(?:A(?:IS(?:E|ING)|NDOM)|D|E(?:AD|C(?:EIVE|ORD(?:S)?)|DEFINES|EL|FERENCE(?:S)?|L(?:ATIVE|EASE)|M(?:AINDER|OVAL)|NAMES|P(?:LAC(?:E|ING)|O(?:RT(?:ING|S)?|SITORY))|RUN|S(?:E(?:RVE|T)|UME)|T(?:RY|URN(?:ING)?)|VERSED|W(?:IND|RITE))|F|H|IGHT|O(?:LLBACK|UNDED)|UN)|S(?:AME|CREEN|D|E(?:ARCH|C(?:TION|URITY)|GMENT(?:-LIMIT)?|L(?:ECT|F)|N(?:D|TENCE)|PARATE|QUEN(?:CE|TIAL)|T)|HARING|I(?:GN|ZE)|O(?:RT(?:-MERGE)?|URCE(?:-COMPUTER|S)?)|P(?:ACE(?:S)?|ECIAL-NAMES)|T(?:A(?:NDARD(?:-(?:1|2))?|RT|TUS)|OP|RING)|U(?:B(?:-QUEUE-(?:1|2|3)|TRACT)|M|P(?:ER|PRESS))|Y(?:MBOLIC|NC(?:HRONIZED)?|STEM-DEFAULT))|T(?:A(?:BLE|LLYING|PE)|E(?:RMINA(?:L|TE)|ST|XT)|H(?:AN|EN|R(?:OUGH|U))|IME(?:S)?|O(?:P)?|R(?:AILING|UE)|YPE(?:DEF)?)|U(?:N(?:I(?:T|VERSAL)|LOCK|STRING|TIL)|P(?:ON)?|S(?:AGE|E(?:R-DEFAULT)?|ING))|VA(?:L(?:-STATUS|ID(?:ATE(?:-STATUS)?)?|UE(?:S)?)|RYING)|W(?:HEN|ITH|OR(?:DS|KING-STORAGE)|RITE)|XOR|ZERO(?:ES|S)?)(?![\\p{L}\\p{M}\\p{N}_-]))([\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_-]*))?",
+          "captures": {
+            "2": {
+              "name": "constant.numeric.level-number.cobol"
+            },
+            "4": {
+              "name": "variable.other.definition.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)^( {0,3}|\\t)(?!(?:A(?:C(?:CE(?:PT|SS)|TIVE-CLASS)|D(?:D(?:RESS)?|VANCING)|FTER|L(?:IGNED|L(?:OCATE)?|PHA(?:BET(?:IC(?:-(?:LOWER|UPPER))?)?|NUMERIC(?:-EDITED)?)|SO|TER(?:NATE)?)|N(?:D|Y(?:CASE)?)|RE(?:A(?:S)?)?|S(?:CENDING|SIGN)?|T|UTHOR)|B(?:-(?:AND|NOT|OR|SHIFT-(?:L(?:C)?|R(?:C)?)|XOR)|ASED|EFORE|I(?:NARY(?:-(?:CHAR|DOUBLE|LONG|SHORT))?|T)|L(?:ANK|OCK)|O(?:OLEAN|TTOM)|Y)|C(?:A(?:LL|NCEL)|D|F|H(?:ARACTER(?:S)?)?|L(?:ASS(?:-ID)?|O(?:CK-UNITS|SE))|O(?:BOL|DE(?:-SET)?|L(?:LATING|S|UMN(?:S)?)?|M(?:M(?:A|IT|ON|UNICATION)|P(?:-(?:1|2|3|4|5)|UT(?:ATIONAL(?:-(?:1|2|3|4|5))?|E))?)|N(?:DITION|FIGURATION|STANT|T(?:AINS|ENT|INUE|ROL(?:S)?)|VERTING)|PY|RR(?:ESPONDING)?|UNT)|RT|UR(?:RENCY|SOR))|D(?:A(?:T(?:A(?:-POINTER)?|E(?:-(?:COMPILED|WRITTEN))?)|Y(?:-OF-WEEK)?)|E(?:BUG(?:-(?:CONTENTS|ITEM|LINE|NAME|SUB-(?:1|2|3))|GING)|C(?:IMAL-POINT|LARATIVES)|FAULT|L(?:ETE|IMITE(?:D|R))|PENDING|S(?:CENDING|TINATION)|TAIL)?|I(?:S(?:ABLE|PLAY)|VI(?:DE|SION))|OWN|UPLICATES|YNAMIC)|E(?:C|DITING|GI|LSE|MI|N(?:ABLE|D(?:-(?:A(?:CCEPT|DD)|C(?:ALL|OMPUTE)|D(?:ELETE|I(?:SPLAY|VIDE))|EVALUATE|IF|MULTIPLY|OF-PAGE|PERFORM|RE(?:AD|CEIVE|TURN|WRITE)|S(?:E(?:ARCH|ND)|T(?:ART|RING)|UBTRACT)|UNSTRING|WRITE))?|TER|VIRONMENT)|O(?:P)?|QUAL|RROR|SI|V(?:ALUATE|ERY)|X(?:C(?:EPTION(?:-OBJECT)?|LUSIVE-OR)|IT|TE(?:ND|RNAL)))|F(?:A(?:CTORY|LSE|RTHEST-FROM-ZERO)|D|I(?:L(?:E(?:-CONTROL)?|LER)|NAL(?:LY)?|RST)|LOAT-(?:BINARY-(?:128|32|64)|DECIMAL-(?:16|34)|EXTENDED|INFINITY|LONG|NOT-A-NUMBER(?:-(?:QUIET|SIGNALING))?|SHORT)|O(?:OTING|R(?:MAT)?)|R(?:EE|OM)|UNCTION(?:-(?:ID|POINTER))?)|G(?:E(?:NERATE|T)|IVING|LOBAL|O(?:BACK)?|R(?:EATER|OUP(?:-USAGE)?))|H(?:EADING|IGH-VALUE(?:S)?)|I(?:-O(?:-CONTROL)?|DENTIFICATION|F|N(?:-ARITHMETIC-RANGE|D(?:EX(?:ED)?|ICATE)|HERITS|ITIA(?:L(?:IZE)?|TE)|PUT(?:-OUTPUT)?|S(?:PECT|TALLATION)|T(?:ERFACE(?:-ID)?|O)|V(?:ALID|OKE))?|S)|JUST(?:IFIED)?|KEY|L(?:A(?:BEL|ST)|E(?:ADING|FT|NGTH|SS)|I(?:MIT(?:S)?|N(?:AGE(?:-COUNTER)?|E(?:-COUNTER|S)?|KAGE))|O(?:C(?:A(?:L(?:-STORAGE|E)|TION)|K)|W-VALUE(?:S)?))|M(?:E(?:MORY|RGE|SSAGE(?:-TAG)?|THOD(?:-ID)?)|INUS|O(?:D(?:E|ULES)|VE)|ULTIPL(?:E|Y))|N(?:ATI(?:ONAL(?:-EDITED)?|VE)|E(?:AREST-TO-ZERO|GATIVE|STED|XT)|O(?:T)?|U(?:LL|M(?:BER|ERIC(?:-EDITED)?)))|O(?:BJECT(?:-(?:COMPUTER|REFERENCE))?|CCURS|F(?:F)?|MITTED|N|P(?:EN|TION(?:AL|S))|R(?:DER|GANIZATION)?|THER|UTPUT|VER(?:FLOW|RIDE))|P(?:A(?:CKED-DECIMAL|DDING|GE(?:-COUNTER)?)|ERFORM|F|H|IC(?:TURE)?|LUS|O(?:INTER|SITI(?:ON|VE))|R(?:ESENT|INTING|O(?:CE(?:DURE(?:S)?|ED)|GRAM(?:-(?:ID|POINTER))?|PERTY|TOTYPE))|URGE)|QU(?:EUE|OTE(?:S)?)|R(?:A(?:IS(?:E|ING)|NDOM)|D|E(?:AD|C(?:EIVE|ORD(?:S)?)|DEFINES|EL|FERENCE(?:S)?|L(?:ATIVE|EASE)|M(?:AINDER|OVAL)|NAMES|P(?:LAC(?:E|ING)|O(?:RT(?:ING|S)?|SITORY))|RUN|S(?:E(?:RVE|T)|UME)|T(?:RY|URN(?:ING)?)|VERSED|W(?:IND|RITE))|F|H|IGHT|O(?:LLBACK|UNDED)|UN)|S(?:AME|CREEN|D|E(?:ARCH|C(?:TION|URITY)|GMENT(?:-LIMIT)?|L(?:ECT|F)|N(?:D|TENCE)|PARATE|QUEN(?:CE|TIAL)|T)|HARING|I(?:GN|ZE)|O(?:RT(?:-MERGE)?|URCE(?:-COMPUTER|S)?)|P(?:ACE(?:S)?|ECIAL-NAMES)|T(?:A(?:NDARD(?:-(?:1|2))?|RT|TUS)|OP|RING)|U(?:B(?:-QUEUE-(?:1|2|3)|TRACT)|M|P(?:ER|PRESS))|Y(?:MBOLIC|NC(?:HRONIZED)?|STEM-DEFAULT))|T(?:A(?:BLE|LLYING|PE)|E(?:RMINA(?:L|TE)|ST|XT)|H(?:AN|EN|R(?:OUGH|U))|IME(?:S)?|O(?:P)?|R(?:AILING|UE)|YPE(?:DEF)?)|U(?:N(?:I(?:T|VERSAL)|LOCK|STRING|TIL)|P(?:ON)?|S(?:AGE|E(?:R-DEFAULT)?|ING))|VA(?:L(?:-STATUS|ID(?:ATE(?:-STATUS)?)?|UE(?:S)?)|RYING)|W(?:HEN|ITH|OR(?:DS|KING-STORAGE)|RITE)|XOR|ZERO(?:ES|S)?)(?![\\p{L}\\p{M}\\p{N}_-]))([\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_-]*)(?=\\s*\\.(?:\\s|$))",
+          "captures": {
+            "2": {
+              "name": "entity.name.function.paragraph.cobol"
+            }
+          }
+        },
+        {
+          "include": "#code"
+        }
+      ]
+    },
+    "code": {
+      "patterns": [
+        {
+          "include": "#directive"
+        },
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#literal"
+        },
+        {
+          "include": "#picture"
+        },
+        {
+          "include": "#function"
+        },
+        {
+          "include": "#heading"
+        },
+        {
+          "include": "#level"
+        },
+        {
+          "include": "#usage"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "include": "#word"
+        },
+        {
+          "include": "#symbol"
+        }
+      ]
+    },
+    "directive": {
+      "patterns": [
+        {
+          "match": "(?i)(>>)\\s*(D)(?=\\s)",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.directive.cobol"
+            },
+            "2": {
+              "name": "keyword.control.directive.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(>>)\\s*(?:((?:C(?:ALL-CONVENTION|OBOL-WORDS)|D(?:EFINE|ISPLAY)|E(?:LSE|ND-(?:EVALUATE|IF)|VALUATE)|FLAG-(?:02|14|85|NATIVE-ARITHMETIC)|IF|L(?:EAP-SECOND|ISTING)|P(?:AGE|OP|ROPAGATE|USH)|REF-MOD-ZERO-LENGTH|SOURCE|TURN|WHEN))(?![\\p{L}\\p{M}\\p{N}_-]))?(.*)$",
+          "name": "meta.preprocessor.cobol",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.directive.cobol"
+            },
+            "2": {
+              "name": "keyword.control.directive.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#comment"
+                },
+                {
+                  "include": "#literal"
+                },
+                {
+                  "include": "#number"
+                },
+                {
+                  "include": "#word"
+                },
+                {
+                  "include": "#symbol"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "comment": {
+      "name": "comment.line.floating.cobol",
+      "match": "\\*>.*$"
+    },
+    "literal": {
+      "patterns": [
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(BX)(\")((?:[^\"]|\"\")*)(\"|$)",
+          "name": "string.quoted.double.boolean.cobol",
+          "captures": {
+            "1": {
+              "name": "storage.type.string.cobol"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.cobol",
+                  "match": "\"\""
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(BX)(')((?:[^']|'')*)('|$)",
+          "name": "string.quoted.single.boolean.cobol",
+          "captures": {
+            "1": {
+              "name": "storage.type.string.cobol"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.cobol",
+                  "match": "''"
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(NX)(\")((?:[^\"]|\"\")*)(\"|$)",
+          "name": "string.quoted.double.national.cobol",
+          "captures": {
+            "1": {
+              "name": "storage.type.string.cobol"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.cobol",
+                  "match": "\"\""
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(NX)(')((?:[^']|'')*)('|$)",
+          "name": "string.quoted.single.national.cobol",
+          "captures": {
+            "1": {
+              "name": "storage.type.string.cobol"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.cobol",
+                  "match": "''"
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(X)(\")((?:[^\"]|\"\")*)(\"|$)",
+          "name": "string.quoted.double.hexadecimal.cobol",
+          "captures": {
+            "1": {
+              "name": "storage.type.string.cobol"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.cobol",
+                  "match": "\"\""
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(X)(')((?:[^']|'')*)('|$)",
+          "name": "string.quoted.single.hexadecimal.cobol",
+          "captures": {
+            "1": {
+              "name": "storage.type.string.cobol"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.cobol",
+                  "match": "''"
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(B)(\")((?:[^\"]|\"\")*)(\"|$)",
+          "name": "string.quoted.double.boolean.cobol",
+          "captures": {
+            "1": {
+              "name": "storage.type.string.cobol"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.cobol",
+                  "match": "\"\""
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(B)(')((?:[^']|'')*)('|$)",
+          "name": "string.quoted.single.boolean.cobol",
+          "captures": {
+            "1": {
+              "name": "storage.type.string.cobol"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.cobol",
+                  "match": "''"
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(N)(\")((?:[^\"]|\"\")*)(\"|$)",
+          "name": "string.quoted.double.national.cobol",
+          "captures": {
+            "1": {
+              "name": "storage.type.string.cobol"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.cobol",
+                  "match": "\"\""
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(N)(')((?:[^']|'')*)('|$)",
+          "name": "string.quoted.single.national.cobol",
+          "captures": {
+            "1": {
+              "name": "storage.type.string.cobol"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.cobol",
+                  "match": "''"
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.cobol"
+            }
+          }
+        },
+        {
+          "match": "()(\")((?:[^\"]|\"\")*)(\"|$)",
+          "name": "string.quoted.double.cobol",
+          "captures": {
+            "1": {
+              "name": "storage.type.string.cobol"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.cobol",
+                  "match": "\"\""
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.cobol"
+            }
+          }
+        },
+        {
+          "match": "()(')((?:[^']|'')*)('|$)",
+          "name": "string.quoted.single.cobol",
+          "captures": {
+            "1": {
+              "name": "storage.type.string.cobol"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.cobol"
+            },
+            "3": {
+              "patterns": [
+                {
+                  "name": "constant.character.escape.cobol",
+                  "match": "''"
+                }
+              ]
+            },
+            "4": {
+              "name": "punctuation.definition.string.end.cobol"
+            }
+          }
+        }
+      ]
+    },
+    "picture": {
+      "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(PICTURE|PIC)(?:(\\s+)(IS))?(\\s+)((?:(?!==)[^\\s.,;]|[.,;](?!\\s|$))+)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.clause.cobol"
+        },
+        "3": {
+          "name": "keyword.other.clause.cobol"
+        },
+        "5": {
+          "name": "support.type.picture.cobol"
+        }
+      }
+    },
+    "function": {
+      "patterns": [
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(FUNCTION)(\\s+)((?:A(?:BS|COS|NNUITY|SIN|TAN)|B(?:ASECONVERT|OOLEAN-OF-INTEGER|YTE-LENGTH)|C(?:HAR(?:-NATIONAL)?|O(?:MBINED-DATETIME|N(?:CAT|VERT)|S)|URRENT-DATE)|D(?:A(?:TE-(?:OF-INTEGER|TO-YYYYMMDD)|Y-(?:OF-INTEGER|TO-YYYYDDD))|ISPLAY-OF)|E(?:X(?:CEPTION-(?:FILE(?:-N)?|LOCATION(?:-N)?|STAT(?:EMENT|US))|P(?:10)?))?|F(?:ACTORIAL|IND-STRING|ORMATTED-(?:CURRENT-DATE|DATE(?:TIME)?|TIME)|RACTION-PART)|HIGHEST-ALGEBRAIC|INTEGER(?:-(?:OF-(?:BOOLEAN|DA(?:TE|Y)|FORMATTED-DATE)|PART))?|L(?:ENGTH|O(?:CALE-(?:COMPARE|DATE|TIME(?:-FROM-SECONDS)?)|G(?:10)?|WE(?:R-CASE|ST-ALGEBRAIC)))|M(?:AX|E(?:AN|DIAN)|I(?:DRANGE|N)|OD(?:ULE-NAME)?)|N(?:ATIONAL-OF|UMVAL(?:-(?:C|F))?)|ORD(?:-M(?:AX|IN))?|P(?:I|RESENT-VALUE)|R(?:AN(?:DOM|GE)|E(?:M|VERSE))|S(?:ECONDS-(?:FROM-FORMATTED-TIME|PAST-MIDNIGHT)|I(?:GN|N)|MALLEST-ALGEBRAIC|QRT|TANDARD-(?:COMPARE|DEVIATION)|U(?:BSTITUTE|M))|T(?:AN|EST-(?:DA(?:TE-YYYYMMDD|Y-YYYYDDD)|FORMATTED-DATETIME|NUMVAL(?:-(?:C|F))?)|RIM)|UPPER-CASE|VARIANCE|WHEN-COMPILED|YEAR-TO-YYYY))(?![\\p{L}\\p{M}\\p{N}_-])",
+          "captures": {
+            "1": {
+              "name": "keyword.other.function.cobol"
+            },
+            "3": {
+              "name": "support.function.intrinsic.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(FUNCTION)(\\s+)(?!(?:A(?:C(?:CE(?:PT|SS)|TIVE-CLASS)|D(?:D(?:RESS)?|VANCING)|FTER|L(?:IGNED|L(?:OCATE)?|PHA(?:BET(?:IC(?:-(?:LOWER|UPPER))?)?|NUMERIC(?:-EDITED)?)|SO|TER(?:NATE)?)|N(?:D|Y(?:CASE)?)|RE(?:A(?:S)?)?|S(?:CENDING|SIGN)?|T|UTHOR)|B(?:-(?:AND|NOT|OR|SHIFT-(?:L(?:C)?|R(?:C)?)|XOR)|ASED|EFORE|I(?:NARY(?:-(?:CHAR|DOUBLE|LONG|SHORT))?|T)|L(?:ANK|OCK)|O(?:OLEAN|TTOM)|Y)|C(?:A(?:LL|NCEL)|D|F|H(?:ARACTER(?:S)?)?|L(?:ASS(?:-ID)?|O(?:CK-UNITS|SE))|O(?:BOL|DE(?:-SET)?|L(?:LATING|S|UMN(?:S)?)?|M(?:M(?:A|IT|ON|UNICATION)|P(?:-(?:1|2|3|4|5)|UT(?:ATIONAL(?:-(?:1|2|3|4|5))?|E))?)|N(?:DITION|FIGURATION|STANT|T(?:AINS|ENT|INUE|ROL(?:S)?)|VERTING)|PY|RR(?:ESPONDING)?|UNT)|RT|UR(?:RENCY|SOR))|D(?:A(?:T(?:A(?:-POINTER)?|E(?:-(?:COMPILED|WRITTEN))?)|Y(?:-OF-WEEK)?)|E(?:BUG(?:-(?:CONTENTS|ITEM|LINE|NAME|SUB-(?:1|2|3))|GING)|C(?:IMAL-POINT|LARATIVES)|FAULT|L(?:ETE|IMITE(?:D|R))|PENDING|S(?:CENDING|TINATION)|TAIL)?|I(?:S(?:ABLE|PLAY)|VI(?:DE|SION))|OWN|UPLICATES|YNAMIC)|E(?:C|DITING|GI|LSE|MI|N(?:ABLE|D(?:-(?:A(?:CCEPT|DD)|C(?:ALL|OMPUTE)|D(?:ELETE|I(?:SPLAY|VIDE))|EVALUATE|IF|MULTIPLY|OF-PAGE|PERFORM|RE(?:AD|CEIVE|TURN|WRITE)|S(?:E(?:ARCH|ND)|T(?:ART|RING)|UBTRACT)|UNSTRING|WRITE))?|TER|VIRONMENT)|O(?:P)?|QUAL|RROR|SI|V(?:ALUATE|ERY)|X(?:C(?:EPTION(?:-OBJECT)?|LUSIVE-OR)|IT|TE(?:ND|RNAL)))|F(?:A(?:CTORY|LSE|RTHEST-FROM-ZERO)|D|I(?:L(?:E(?:-CONTROL)?|LER)|NAL(?:LY)?|RST)|LOAT-(?:BINARY-(?:128|32|64)|DECIMAL-(?:16|34)|EXTENDED|INFINITY|LONG|NOT-A-NUMBER(?:-(?:QUIET|SIGNALING))?|SHORT)|O(?:OTING|R(?:MAT)?)|R(?:EE|OM)|UNCTION(?:-(?:ID|POINTER))?)|G(?:E(?:NERATE|T)|IVING|LOBAL|O(?:BACK)?|R(?:EATER|OUP(?:-USAGE)?))|H(?:EADING|IGH-VALUE(?:S)?)|I(?:-O(?:-CONTROL)?|DENTIFICATION|F|N(?:-ARITHMETIC-RANGE|D(?:EX(?:ED)?|ICATE)|HERITS|ITIA(?:L(?:IZE)?|TE)|PUT(?:-OUTPUT)?|S(?:PECT|TALLATION)|T(?:ERFACE(?:-ID)?|O)|V(?:ALID|OKE))?|S)|JUST(?:IFIED)?|KEY|L(?:A(?:BEL|ST)|E(?:ADING|FT|NGTH|SS)|I(?:MIT(?:S)?|N(?:AGE(?:-COUNTER)?|E(?:-COUNTER|S)?|KAGE))|O(?:C(?:A(?:L(?:-STORAGE|E)|TION)|K)|W-VALUE(?:S)?))|M(?:E(?:MORY|RGE|SSAGE(?:-TAG)?|THOD(?:-ID)?)|INUS|O(?:D(?:E|ULES)|VE)|ULTIPL(?:E|Y))|N(?:ATI(?:ONAL(?:-EDITED)?|VE)|E(?:AREST-TO-ZERO|GATIVE|STED|XT)|O(?:T)?|U(?:LL|M(?:BER|ERIC(?:-EDITED)?)))|O(?:BJECT(?:-(?:COMPUTER|REFERENCE))?|CCURS|F(?:F)?|MITTED|N|P(?:EN|TION(?:AL|S))|R(?:DER|GANIZATION)?|THER|UTPUT|VER(?:FLOW|RIDE))|P(?:A(?:CKED-DECIMAL|DDING|GE(?:-COUNTER)?)|ERFORM|F|H|IC(?:TURE)?|LUS|O(?:INTER|SITI(?:ON|VE))|R(?:ESENT|INTING|O(?:CE(?:DURE(?:S)?|ED)|GRAM(?:-(?:ID|POINTER))?|PERTY|TOTYPE))|URGE)|QU(?:EUE|OTE(?:S)?)|R(?:A(?:IS(?:E|ING)|NDOM)|D|E(?:AD|C(?:EIVE|ORD(?:S)?)|DEFINES|EL|FERENCE(?:S)?|L(?:ATIVE|EASE)|M(?:AINDER|OVAL)|NAMES|P(?:LAC(?:E|ING)|O(?:RT(?:ING|S)?|SITORY))|RUN|S(?:E(?:RVE|T)|UME)|T(?:RY|URN(?:ING)?)|VERSED|W(?:IND|RITE))|F|H|IGHT|O(?:LLBACK|UNDED)|UN)|S(?:AME|CREEN|D|E(?:ARCH|C(?:TION|URITY)|GMENT(?:-LIMIT)?|L(?:ECT|F)|N(?:D|TENCE)|PARATE|QUEN(?:CE|TIAL)|T)|HARING|I(?:GN|ZE)|O(?:RT(?:-MERGE)?|URCE(?:-COMPUTER|S)?)|P(?:ACE(?:S)?|ECIAL-NAMES)|T(?:A(?:NDARD(?:-(?:1|2))?|RT|TUS)|OP|RING)|U(?:B(?:-QUEUE-(?:1|2|3)|TRACT)|M|P(?:ER|PRESS))|Y(?:MBOLIC|NC(?:HRONIZED)?|STEM-DEFAULT))|T(?:A(?:BLE|LLYING|PE)|E(?:RMINA(?:L|TE)|ST|XT)|H(?:AN|EN|R(?:OUGH|U))|IME(?:S)?|O(?:P)?|R(?:AILING|UE)|YPE(?:DEF)?)|U(?:N(?:I(?:T|VERSAL)|LOCK|STRING|TIL)|P(?:ON)?|S(?:AGE|E(?:R-DEFAULT)?|ING))|VA(?:L(?:-STATUS|ID(?:ATE(?:-STATUS)?)?|UE(?:S)?)|RYING)|W(?:HEN|ITH|OR(?:DS|KING-STORAGE)|RITE)|XOR|ZERO(?:ES|S)?)(?![\\p{L}\\p{M}\\p{N}_-]))([\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_-]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.function.cobol"
+            },
+            "3": {
+              "name": "entity.name.function.user.cobol"
+            }
+          }
+        }
+      ]
+    },
+    "heading": {
+      "patterns": [
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])([\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_-]*)(\\s+)(DIVISION)(?![\\p{L}\\p{M}\\p{N}_-])",
+          "captures": {
+            "1": {
+              "name": "keyword.other.division.cobol"
+            },
+            "3": {
+              "name": "keyword.other.division.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])((?:CO(?:MMUNICATION|NFIGURATION)|FILE|INPUT-OUTPUT|L(?:INKAGE|OCAL-STORAGE)|REPORT|SCREEN|WORKING-STORAGE))(\\s+)(SECTION)(?![\\p{L}\\p{M}\\p{N}_-])",
+          "captures": {
+            "1": {
+              "name": "keyword.other.section.cobol"
+            },
+            "3": {
+              "name": "keyword.other.section.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])((?:CLASS-ID|FUNCTION-ID|INTERFACE-ID|METHOD-ID|PROGRAM-ID))(\\s*)(\\.)(\\s*)(?!(?:A(?:C(?:CE(?:PT|SS)|TIVE-CLASS)|D(?:D(?:RESS)?|VANCING)|FTER|L(?:IGNED|L(?:OCATE)?|PHA(?:BET(?:IC(?:-(?:LOWER|UPPER))?)?|NUMERIC(?:-EDITED)?)|SO|TER(?:NATE)?)|N(?:D|Y(?:CASE)?)|RE(?:A(?:S)?)?|S(?:CENDING|SIGN)?|T|UTHOR)|B(?:-(?:AND|NOT|OR|SHIFT-(?:L(?:C)?|R(?:C)?)|XOR)|ASED|EFORE|I(?:NARY(?:-(?:CHAR|DOUBLE|LONG|SHORT))?|T)|L(?:ANK|OCK)|O(?:OLEAN|TTOM)|Y)|C(?:A(?:LL|NCEL)|D|F|H(?:ARACTER(?:S)?)?|L(?:ASS(?:-ID)?|O(?:CK-UNITS|SE))|O(?:BOL|DE(?:-SET)?|L(?:LATING|S|UMN(?:S)?)?|M(?:M(?:A|IT|ON|UNICATION)|P(?:-(?:1|2|3|4|5)|UT(?:ATIONAL(?:-(?:1|2|3|4|5))?|E))?)|N(?:DITION|FIGURATION|STANT|T(?:AINS|ENT|INUE|ROL(?:S)?)|VERTING)|PY|RR(?:ESPONDING)?|UNT)|RT|UR(?:RENCY|SOR))|D(?:A(?:T(?:A(?:-POINTER)?|E(?:-(?:COMPILED|WRITTEN))?)|Y(?:-OF-WEEK)?)|E(?:BUG(?:-(?:CONTENTS|ITEM|LINE|NAME|SUB-(?:1|2|3))|GING)|C(?:IMAL-POINT|LARATIVES)|FAULT|L(?:ETE|IMITE(?:D|R))|PENDING|S(?:CENDING|TINATION)|TAIL)?|I(?:S(?:ABLE|PLAY)|VI(?:DE|SION))|OWN|UPLICATES|YNAMIC)|E(?:C|DITING|GI|LSE|MI|N(?:ABLE|D(?:-(?:A(?:CCEPT|DD)|C(?:ALL|OMPUTE)|D(?:ELETE|I(?:SPLAY|VIDE))|EVALUATE|IF|MULTIPLY|OF-PAGE|PERFORM|RE(?:AD|CEIVE|TURN|WRITE)|S(?:E(?:ARCH|ND)|T(?:ART|RING)|UBTRACT)|UNSTRING|WRITE))?|TER|VIRONMENT)|O(?:P)?|QUAL|RROR|SI|V(?:ALUATE|ERY)|X(?:C(?:EPTION(?:-OBJECT)?|LUSIVE-OR)|IT|TE(?:ND|RNAL)))|F(?:A(?:CTORY|LSE|RTHEST-FROM-ZERO)|D|I(?:L(?:E(?:-CONTROL)?|LER)|NAL(?:LY)?|RST)|LOAT-(?:BINARY-(?:128|32|64)|DECIMAL-(?:16|34)|EXTENDED|INFINITY|LONG|NOT-A-NUMBER(?:-(?:QUIET|SIGNALING))?|SHORT)|O(?:OTING|R(?:MAT)?)|R(?:EE|OM)|UNCTION(?:-(?:ID|POINTER))?)|G(?:E(?:NERATE|T)|IVING|LOBAL|O(?:BACK)?|R(?:EATER|OUP(?:-USAGE)?))|H(?:EADING|IGH-VALUE(?:S)?)|I(?:-O(?:-CONTROL)?|DENTIFICATION|F|N(?:-ARITHMETIC-RANGE|D(?:EX(?:ED)?|ICATE)|HERITS|ITIA(?:L(?:IZE)?|TE)|PUT(?:-OUTPUT)?|S(?:PECT|TALLATION)|T(?:ERFACE(?:-ID)?|O)|V(?:ALID|OKE))?|S)|JUST(?:IFIED)?|KEY|L(?:A(?:BEL|ST)|E(?:ADING|FT|NGTH|SS)|I(?:MIT(?:S)?|N(?:AGE(?:-COUNTER)?|E(?:-COUNTER|S)?|KAGE))|O(?:C(?:A(?:L(?:-STORAGE|E)|TION)|K)|W-VALUE(?:S)?))|M(?:E(?:MORY|RGE|SSAGE(?:-TAG)?|THOD(?:-ID)?)|INUS|O(?:D(?:E|ULES)|VE)|ULTIPL(?:E|Y))|N(?:ATI(?:ONAL(?:-EDITED)?|VE)|E(?:AREST-TO-ZERO|GATIVE|STED|XT)|O(?:T)?|U(?:LL|M(?:BER|ERIC(?:-EDITED)?)))|O(?:BJECT(?:-(?:COMPUTER|REFERENCE))?|CCURS|F(?:F)?|MITTED|N|P(?:EN|TION(?:AL|S))|R(?:DER|GANIZATION)?|THER|UTPUT|VER(?:FLOW|RIDE))|P(?:A(?:CKED-DECIMAL|DDING|GE(?:-COUNTER)?)|ERFORM|F|H|IC(?:TURE)?|LUS|O(?:INTER|SITI(?:ON|VE))|R(?:ESENT|INTING|O(?:CE(?:DURE(?:S)?|ED)|GRAM(?:-(?:ID|POINTER))?|PERTY|TOTYPE))|URGE)|QU(?:EUE|OTE(?:S)?)|R(?:A(?:IS(?:E|ING)|NDOM)|D|E(?:AD|C(?:EIVE|ORD(?:S)?)|DEFINES|EL|FERENCE(?:S)?|L(?:ATIVE|EASE)|M(?:AINDER|OVAL)|NAMES|P(?:LAC(?:E|ING)|O(?:RT(?:ING|S)?|SITORY))|RUN|S(?:E(?:RVE|T)|UME)|T(?:RY|URN(?:ING)?)|VERSED|W(?:IND|RITE))|F|H|IGHT|O(?:LLBACK|UNDED)|UN)|S(?:AME|CREEN|D|E(?:ARCH|C(?:TION|URITY)|GMENT(?:-LIMIT)?|L(?:ECT|F)|N(?:D|TENCE)|PARATE|QUEN(?:CE|TIAL)|T)|HARING|I(?:GN|ZE)|O(?:RT(?:-MERGE)?|URCE(?:-COMPUTER|S)?)|P(?:ACE(?:S)?|ECIAL-NAMES)|T(?:A(?:NDARD(?:-(?:1|2))?|RT|TUS)|OP|RING)|U(?:B(?:-QUEUE-(?:1|2|3)|TRACT)|M|P(?:ER|PRESS))|Y(?:MBOLIC|NC(?:HRONIZED)?|STEM-DEFAULT))|T(?:A(?:BLE|LLYING|PE)|E(?:RMINA(?:L|TE)|ST|XT)|H(?:AN|EN|R(?:OUGH|U))|IME(?:S)?|O(?:P)?|R(?:AILING|UE)|YPE(?:DEF)?)|U(?:N(?:I(?:T|VERSAL)|LOCK|STRING|TIL)|P(?:ON)?|S(?:AGE|E(?:R-DEFAULT)?|ING))|VA(?:L(?:-STATUS|ID(?:ATE(?:-STATUS)?)?|UE(?:S)?)|RYING)|W(?:HEN|ITH|OR(?:DS|KING-STORAGE)|RITE)|XOR|ZERO(?:ES|S)?)(?![\\p{L}\\p{M}\\p{N}_-]))([\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_-]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.paragraph.cobol"
+            },
+            "3": {
+              "name": "punctuation.terminator.period.cobol"
+            },
+            "5": {
+              "name": "entity.name.type.program.cobol"
+            }
+          }
+        },
+        {
+          "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(END)(\\s+)((?:CLASS|FUNCTION|INTERFACE|METHOD|PROGRAM))(\\s+)(?!(?:A(?:C(?:CE(?:PT|SS)|TIVE-CLASS)|D(?:D(?:RESS)?|VANCING)|FTER|L(?:IGNED|L(?:OCATE)?|PHA(?:BET(?:IC(?:-(?:LOWER|UPPER))?)?|NUMERIC(?:-EDITED)?)|SO|TER(?:NATE)?)|N(?:D|Y(?:CASE)?)|RE(?:A(?:S)?)?|S(?:CENDING|SIGN)?|T|UTHOR)|B(?:-(?:AND|NOT|OR|SHIFT-(?:L(?:C)?|R(?:C)?)|XOR)|ASED|EFORE|I(?:NARY(?:-(?:CHAR|DOUBLE|LONG|SHORT))?|T)|L(?:ANK|OCK)|O(?:OLEAN|TTOM)|Y)|C(?:A(?:LL|NCEL)|D|F|H(?:ARACTER(?:S)?)?|L(?:ASS(?:-ID)?|O(?:CK-UNITS|SE))|O(?:BOL|DE(?:-SET)?|L(?:LATING|S|UMN(?:S)?)?|M(?:M(?:A|IT|ON|UNICATION)|P(?:-(?:1|2|3|4|5)|UT(?:ATIONAL(?:-(?:1|2|3|4|5))?|E))?)|N(?:DITION|FIGURATION|STANT|T(?:AINS|ENT|INUE|ROL(?:S)?)|VERTING)|PY|RR(?:ESPONDING)?|UNT)|RT|UR(?:RENCY|SOR))|D(?:A(?:T(?:A(?:-POINTER)?|E(?:-(?:COMPILED|WRITTEN))?)|Y(?:-OF-WEEK)?)|E(?:BUG(?:-(?:CONTENTS|ITEM|LINE|NAME|SUB-(?:1|2|3))|GING)|C(?:IMAL-POINT|LARATIVES)|FAULT|L(?:ETE|IMITE(?:D|R))|PENDING|S(?:CENDING|TINATION)|TAIL)?|I(?:S(?:ABLE|PLAY)|VI(?:DE|SION))|OWN|UPLICATES|YNAMIC)|E(?:C|DITING|GI|LSE|MI|N(?:ABLE|D(?:-(?:A(?:CCEPT|DD)|C(?:ALL|OMPUTE)|D(?:ELETE|I(?:SPLAY|VIDE))|EVALUATE|IF|MULTIPLY|OF-PAGE|PERFORM|RE(?:AD|CEIVE|TURN|WRITE)|S(?:E(?:ARCH|ND)|T(?:ART|RING)|UBTRACT)|UNSTRING|WRITE))?|TER|VIRONMENT)|O(?:P)?|QUAL|RROR|SI|V(?:ALUATE|ERY)|X(?:C(?:EPTION(?:-OBJECT)?|LUSIVE-OR)|IT|TE(?:ND|RNAL)))|F(?:A(?:CTORY|LSE|RTHEST-FROM-ZERO)|D|I(?:L(?:E(?:-CONTROL)?|LER)|NAL(?:LY)?|RST)|LOAT-(?:BINARY-(?:128|32|64)|DECIMAL-(?:16|34)|EXTENDED|INFINITY|LONG|NOT-A-NUMBER(?:-(?:QUIET|SIGNALING))?|SHORT)|O(?:OTING|R(?:MAT)?)|R(?:EE|OM)|UNCTION(?:-(?:ID|POINTER))?)|G(?:E(?:NERATE|T)|IVING|LOBAL|O(?:BACK)?|R(?:EATER|OUP(?:-USAGE)?))|H(?:EADING|IGH-VALUE(?:S)?)|I(?:-O(?:-CONTROL)?|DENTIFICATION|F|N(?:-ARITHMETIC-RANGE|D(?:EX(?:ED)?|ICATE)|HERITS|ITIA(?:L(?:IZE)?|TE)|PUT(?:-OUTPUT)?|S(?:PECT|TALLATION)|T(?:ERFACE(?:-ID)?|O)|V(?:ALID|OKE))?|S)|JUST(?:IFIED)?|KEY|L(?:A(?:BEL|ST)|E(?:ADING|FT|NGTH|SS)|I(?:MIT(?:S)?|N(?:AGE(?:-COUNTER)?|E(?:-COUNTER|S)?|KAGE))|O(?:C(?:A(?:L(?:-STORAGE|E)|TION)|K)|W-VALUE(?:S)?))|M(?:E(?:MORY|RGE|SSAGE(?:-TAG)?|THOD(?:-ID)?)|INUS|O(?:D(?:E|ULES)|VE)|ULTIPL(?:E|Y))|N(?:ATI(?:ONAL(?:-EDITED)?|VE)|E(?:AREST-TO-ZERO|GATIVE|STED|XT)|O(?:T)?|U(?:LL|M(?:BER|ERIC(?:-EDITED)?)))|O(?:BJECT(?:-(?:COMPUTER|REFERENCE))?|CCURS|F(?:F)?|MITTED|N|P(?:EN|TION(?:AL|S))|R(?:DER|GANIZATION)?|THER|UTPUT|VER(?:FLOW|RIDE))|P(?:A(?:CKED-DECIMAL|DDING|GE(?:-COUNTER)?)|ERFORM|F|H|IC(?:TURE)?|LUS|O(?:INTER|SITI(?:ON|VE))|R(?:ESENT|INTING|O(?:CE(?:DURE(?:S)?|ED)|GRAM(?:-(?:ID|POINTER))?|PERTY|TOTYPE))|URGE)|QU(?:EUE|OTE(?:S)?)|R(?:A(?:IS(?:E|ING)|NDOM)|D|E(?:AD|C(?:EIVE|ORD(?:S)?)|DEFINES|EL|FERENCE(?:S)?|L(?:ATIVE|EASE)|M(?:AINDER|OVAL)|NAMES|P(?:LAC(?:E|ING)|O(?:RT(?:ING|S)?|SITORY))|RUN|S(?:E(?:RVE|T)|UME)|T(?:RY|URN(?:ING)?)|VERSED|W(?:IND|RITE))|F|H|IGHT|O(?:LLBACK|UNDED)|UN)|S(?:AME|CREEN|D|E(?:ARCH|C(?:TION|URITY)|GMENT(?:-LIMIT)?|L(?:ECT|F)|N(?:D|TENCE)|PARATE|QUEN(?:CE|TIAL)|T)|HARING|I(?:GN|ZE)|O(?:RT(?:-MERGE)?|URCE(?:-COMPUTER|S)?)|P(?:ACE(?:S)?|ECIAL-NAMES)|T(?:A(?:NDARD(?:-(?:1|2))?|RT|TUS)|OP|RING)|U(?:B(?:-QUEUE-(?:1|2|3)|TRACT)|M|P(?:ER|PRESS))|Y(?:MBOLIC|NC(?:HRONIZED)?|STEM-DEFAULT))|T(?:A(?:BLE|LLYING|PE)|E(?:RMINA(?:L|TE)|ST|XT)|H(?:AN|EN|R(?:OUGH|U))|IME(?:S)?|O(?:P)?|R(?:AILING|UE)|YPE(?:DEF)?)|U(?:N(?:I(?:T|VERSAL)|LOCK|STRING|TIL)|P(?:ON)?|S(?:AGE|E(?:R-DEFAULT)?|ING))|VA(?:L(?:-STATUS|ID(?:ATE(?:-STATUS)?)?|UE(?:S)?)|RYING)|W(?:HEN|ITH|OR(?:DS|KING-STORAGE)|RITE)|XOR|ZERO(?:ES|S)?)(?![\\p{L}\\p{M}\\p{N}_-]))([\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_-]*)",
+          "captures": {
+            "1": {
+              "name": "keyword.other.division.cobol"
+            },
+            "3": {
+              "name": "keyword.other.division.cobol"
+            },
+            "5": {
+              "name": "entity.name.type.program.cobol"
+            }
+          }
+        }
+      ]
+    },
+    "level": {
+      "match": "(?i)(?<=\\.\\s)(\\s*)([0-9]{1,2})(?=\\s*$|\\s+(?!(?:AND|BY|FROM|GIVING|INTO|OR|T(?:HR(?:OUGH|U)|IMES|O))(?![\\p{L}\\p{M}\\p{N}_-]))[\\p{L}\\p{N}])(?:(\\s+)(?!(?:A(?:C(?:CE(?:PT|SS)|TIVE-CLASS)|D(?:D(?:RESS)?|VANCING)|FTER|L(?:IGNED|L(?:OCATE)?|PHA(?:BET(?:IC(?:-(?:LOWER|UPPER))?)?|NUMERIC(?:-EDITED)?)|SO|TER(?:NATE)?)|N(?:D|Y(?:CASE)?)|RE(?:A(?:S)?)?|S(?:CENDING|SIGN)?|T|UTHOR)|B(?:-(?:AND|NOT|OR|SHIFT-(?:L(?:C)?|R(?:C)?)|XOR)|ASED|EFORE|I(?:NARY(?:-(?:CHAR|DOUBLE|LONG|SHORT))?|T)|L(?:ANK|OCK)|O(?:OLEAN|TTOM)|Y)|C(?:A(?:LL|NCEL)|D|F|H(?:ARACTER(?:S)?)?|L(?:ASS(?:-ID)?|O(?:CK-UNITS|SE))|O(?:BOL|DE(?:-SET)?|L(?:LATING|S|UMN(?:S)?)?|M(?:M(?:A|IT|ON|UNICATION)|P(?:-(?:1|2|3|4|5)|UT(?:ATIONAL(?:-(?:1|2|3|4|5))?|E))?)|N(?:DITION|FIGURATION|STANT|T(?:AINS|ENT|INUE|ROL(?:S)?)|VERTING)|PY|RR(?:ESPONDING)?|UNT)|RT|UR(?:RENCY|SOR))|D(?:A(?:T(?:A(?:-POINTER)?|E(?:-(?:COMPILED|WRITTEN))?)|Y(?:-OF-WEEK)?)|E(?:BUG(?:-(?:CONTENTS|ITEM|LINE|NAME|SUB-(?:1|2|3))|GING)|C(?:IMAL-POINT|LARATIVES)|FAULT|L(?:ETE|IMITE(?:D|R))|PENDING|S(?:CENDING|TINATION)|TAIL)?|I(?:S(?:ABLE|PLAY)|VI(?:DE|SION))|OWN|UPLICATES|YNAMIC)|E(?:C|DITING|GI|LSE|MI|N(?:ABLE|D(?:-(?:A(?:CCEPT|DD)|C(?:ALL|OMPUTE)|D(?:ELETE|I(?:SPLAY|VIDE))|EVALUATE|IF|MULTIPLY|OF-PAGE|PERFORM|RE(?:AD|CEIVE|TURN|WRITE)|S(?:E(?:ARCH|ND)|T(?:ART|RING)|UBTRACT)|UNSTRING|WRITE))?|TER|VIRONMENT)|O(?:P)?|QUAL|RROR|SI|V(?:ALUATE|ERY)|X(?:C(?:EPTION(?:-OBJECT)?|LUSIVE-OR)|IT|TE(?:ND|RNAL)))|F(?:A(?:CTORY|LSE|RTHEST-FROM-ZERO)|D|I(?:L(?:E(?:-CONTROL)?|LER)|NAL(?:LY)?|RST)|LOAT-(?:BINARY-(?:128|32|64)|DECIMAL-(?:16|34)|EXTENDED|INFINITY|LONG|NOT-A-NUMBER(?:-(?:QUIET|SIGNALING))?|SHORT)|O(?:OTING|R(?:MAT)?)|R(?:EE|OM)|UNCTION(?:-(?:ID|POINTER))?)|G(?:E(?:NERATE|T)|IVING|LOBAL|O(?:BACK)?|R(?:EATER|OUP(?:-USAGE)?))|H(?:EADING|IGH-VALUE(?:S)?)|I(?:-O(?:-CONTROL)?|DENTIFICATION|F|N(?:-ARITHMETIC-RANGE|D(?:EX(?:ED)?|ICATE)|HERITS|ITIA(?:L(?:IZE)?|TE)|PUT(?:-OUTPUT)?|S(?:PECT|TALLATION)|T(?:ERFACE(?:-ID)?|O)|V(?:ALID|OKE))?|S)|JUST(?:IFIED)?|KEY|L(?:A(?:BEL|ST)|E(?:ADING|FT|NGTH|SS)|I(?:MIT(?:S)?|N(?:AGE(?:-COUNTER)?|E(?:-COUNTER|S)?|KAGE))|O(?:C(?:A(?:L(?:-STORAGE|E)|TION)|K)|W-VALUE(?:S)?))|M(?:E(?:MORY|RGE|SSAGE(?:-TAG)?|THOD(?:-ID)?)|INUS|O(?:D(?:E|ULES)|VE)|ULTIPL(?:E|Y))|N(?:ATI(?:ONAL(?:-EDITED)?|VE)|E(?:AREST-TO-ZERO|GATIVE|STED|XT)|O(?:T)?|U(?:LL|M(?:BER|ERIC(?:-EDITED)?)))|O(?:BJECT(?:-(?:COMPUTER|REFERENCE))?|CCURS|F(?:F)?|MITTED|N|P(?:EN|TION(?:AL|S))|R(?:DER|GANIZATION)?|THER|UTPUT|VER(?:FLOW|RIDE))|P(?:A(?:CKED-DECIMAL|DDING|GE(?:-COUNTER)?)|ERFORM|F|H|IC(?:TURE)?|LUS|O(?:INTER|SITI(?:ON|VE))|R(?:ESENT|INTING|O(?:CE(?:DURE(?:S)?|ED)|GRAM(?:-(?:ID|POINTER))?|PERTY|TOTYPE))|URGE)|QU(?:EUE|OTE(?:S)?)|R(?:A(?:IS(?:E|ING)|NDOM)|D|E(?:AD|C(?:EIVE|ORD(?:S)?)|DEFINES|EL|FERENCE(?:S)?|L(?:ATIVE|EASE)|M(?:AINDER|OVAL)|NAMES|P(?:LAC(?:E|ING)|O(?:RT(?:ING|S)?|SITORY))|RUN|S(?:E(?:RVE|T)|UME)|T(?:RY|URN(?:ING)?)|VERSED|W(?:IND|RITE))|F|H|IGHT|O(?:LLBACK|UNDED)|UN)|S(?:AME|CREEN|D|E(?:ARCH|C(?:TION|URITY)|GMENT(?:-LIMIT)?|L(?:ECT|F)|N(?:D|TENCE)|PARATE|QUEN(?:CE|TIAL)|T)|HARING|I(?:GN|ZE)|O(?:RT(?:-MERGE)?|URCE(?:-COMPUTER|S)?)|P(?:ACE(?:S)?|ECIAL-NAMES)|T(?:A(?:NDARD(?:-(?:1|2))?|RT|TUS)|OP|RING)|U(?:B(?:-QUEUE-(?:1|2|3)|TRACT)|M|P(?:ER|PRESS))|Y(?:MBOLIC|NC(?:HRONIZED)?|STEM-DEFAULT))|T(?:A(?:BLE|LLYING|PE)|E(?:RMINA(?:L|TE)|ST|XT)|H(?:AN|EN|R(?:OUGH|U))|IME(?:S)?|O(?:P)?|R(?:AILING|UE)|YPE(?:DEF)?)|U(?:N(?:I(?:T|VERSAL)|LOCK|STRING|TIL)|P(?:ON)?|S(?:AGE|E(?:R-DEFAULT)?|ING))|VA(?:L(?:-STATUS|ID(?:ATE(?:-STATUS)?)?|UE(?:S)?)|RYING)|W(?:HEN|ITH|OR(?:DS|KING-STORAGE)|RITE)|XOR|ZERO(?:ES|S)?)(?![\\p{L}\\p{M}\\p{N}_-]))([\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_-]*))?",
+      "captures": {
+        "2": {
+          "name": "constant.numeric.level-number.cobol"
+        },
+        "4": {
+          "name": "variable.other.definition.cobol"
+        }
+      }
+    },
+    "usage": {
+      "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(USAGE)(?:(\\s+)(IS))?(\\s+)((?:A(?:C(?:CE(?:PT|SS)|TIVE-CLASS)|D(?:D(?:RESS)?|VANCING)|FTER|L(?:IGNED|L(?:OCATE)?|PHA(?:BET(?:IC(?:-(?:LOWER|UPPER))?)?|NUMERIC(?:-EDITED)?)|SO|TER(?:NATE)?)|N(?:D|Y(?:CASE)?)|RE(?:A(?:S)?)?|S(?:CENDING|SIGN)?|T|UTHOR)|B(?:-(?:AND|NOT|OR|SHIFT-(?:L(?:C)?|R(?:C)?)|XOR)|ASED|EFORE|I(?:NARY(?:-(?:CHAR|DOUBLE|LONG|SHORT))?|T)|L(?:ANK|OCK)|O(?:OLEAN|TTOM)|Y)|C(?:A(?:LL|NCEL)|D|F|H(?:ARACTER(?:S)?)?|L(?:ASS(?:-ID)?|O(?:CK-UNITS|SE))|O(?:BOL|DE(?:-SET)?|L(?:LATING|S|UMN(?:S)?)?|M(?:M(?:A|IT|ON|UNICATION)|P(?:-(?:1|2|3|4|5)|UT(?:ATIONAL(?:-(?:1|2|3|4|5))?|E))?)|N(?:DITION|FIGURATION|STANT|T(?:AINS|ENT|INUE|ROL(?:S)?)|VERTING)|PY|RR(?:ESPONDING)?|UNT)|RT|UR(?:RENCY|SOR))|D(?:A(?:T(?:A(?:-POINTER)?|E(?:-(?:COMPILED|WRITTEN))?)|Y(?:-OF-WEEK)?)|E(?:BUG(?:-(?:CONTENTS|ITEM|LINE|NAME|SUB-(?:1|2|3))|GING)|C(?:IMAL-POINT|LARATIVES)|FAULT|L(?:ETE|IMITE(?:D|R))|PENDING|S(?:CENDING|TINATION)|TAIL)?|I(?:S(?:ABLE|PLAY)|VI(?:DE|SION))|OWN|UPLICATES|YNAMIC)|E(?:C|DITING|GI|LSE|MI|N(?:ABLE|D(?:-(?:A(?:CCEPT|DD)|C(?:ALL|OMPUTE)|D(?:ELETE|I(?:SPLAY|VIDE))|EVALUATE|IF|MULTIPLY|OF-PAGE|PERFORM|RE(?:AD|CEIVE|TURN|WRITE)|S(?:E(?:ARCH|ND)|T(?:ART|RING)|UBTRACT)|UNSTRING|WRITE))?|TER|VIRONMENT)|O(?:P)?|QUAL|RROR|SI|V(?:ALUATE|ERY)|X(?:C(?:EPTION(?:-OBJECT)?|LUSIVE-OR)|IT|TE(?:ND|RNAL)))|F(?:A(?:CTORY|LSE|RTHEST-FROM-ZERO)|D|I(?:L(?:E(?:-CONTROL)?|LER)|NAL(?:LY)?|RST)|LOAT-(?:BINARY-(?:128|32|64)|DECIMAL-(?:16|34)|EXTENDED|INFINITY|LONG|NOT-A-NUMBER(?:-(?:QUIET|SIGNALING))?|SHORT)|O(?:OTING|R(?:MAT)?)|R(?:EE|OM)|UNCTION(?:-(?:ID|POINTER))?)|G(?:E(?:NERATE|T)|IVING|LOBAL|O(?:BACK)?|R(?:EATER|OUP(?:-USAGE)?))|H(?:EADING|IGH-VALUE(?:S)?)|I(?:-O(?:-CONTROL)?|DENTIFICATION|F|N(?:-ARITHMETIC-RANGE|D(?:EX(?:ED)?|ICATE)|HERITS|ITIA(?:L(?:IZE)?|TE)|PUT(?:-OUTPUT)?|S(?:PECT|TALLATION)|T(?:ERFACE(?:-ID)?|O)|V(?:ALID|OKE))?|S)|JUST(?:IFIED)?|KEY|L(?:A(?:BEL|ST)|E(?:ADING|FT|NGTH|SS)|I(?:MIT(?:S)?|N(?:AGE(?:-COUNTER)?|E(?:-COUNTER|S)?|KAGE))|O(?:C(?:A(?:L(?:-STORAGE|E)|TION)|K)|W-VALUE(?:S)?))|M(?:E(?:MORY|RGE|SSAGE(?:-TAG)?|THOD(?:-ID)?)|INUS|O(?:D(?:E|ULES)|VE)|ULTIPL(?:E|Y))|N(?:ATI(?:ONAL(?:-EDITED)?|VE)|E(?:AREST-TO-ZERO|GATIVE|STED|XT)|O(?:T)?|U(?:LL|M(?:BER|ERIC(?:-EDITED)?)))|O(?:BJECT(?:-(?:COMPUTER|REFERENCE))?|CCURS|F(?:F)?|MITTED|N|P(?:EN|TION(?:AL|S))|R(?:DER|GANIZATION)?|THER|UTPUT|VER(?:FLOW|RIDE))|P(?:A(?:CKED-DECIMAL|DDING|GE(?:-COUNTER)?)|ERFORM|F|H|IC(?:TURE)?|LUS|O(?:INTER|SITI(?:ON|VE))|R(?:ESENT|INTING|O(?:CE(?:DURE(?:S)?|ED)|GRAM(?:-(?:ID|POINTER))?|PERTY|TOTYPE))|URGE)|QU(?:EUE|OTE(?:S)?)|R(?:A(?:IS(?:E|ING)|NDOM)|D|E(?:AD|C(?:EIVE|ORD(?:S)?)|DEFINES|EL|FERENCE(?:S)?|L(?:ATIVE|EASE)|M(?:AINDER|OVAL)|NAMES|P(?:LAC(?:E|ING)|O(?:RT(?:ING|S)?|SITORY))|RUN|S(?:E(?:RVE|T)|UME)|T(?:RY|URN(?:ING)?)|VERSED|W(?:IND|RITE))|F|H|IGHT|O(?:LLBACK|UNDED)|UN)|S(?:AME|CREEN|D|E(?:ARCH|C(?:TION|URITY)|GMENT(?:-LIMIT)?|L(?:ECT|F)|N(?:D|TENCE)|PARATE|QUEN(?:CE|TIAL)|T)|HARING|I(?:GN|ZE)|O(?:RT(?:-MERGE)?|URCE(?:-COMPUTER|S)?)|P(?:ACE(?:S)?|ECIAL-NAMES)|T(?:A(?:NDARD(?:-(?:1|2))?|RT|TUS)|OP|RING)|U(?:B(?:-QUEUE-(?:1|2|3)|TRACT)|M|P(?:ER|PRESS))|Y(?:MBOLIC|NC(?:HRONIZED)?|STEM-DEFAULT))|T(?:A(?:BLE|LLYING|PE)|E(?:RMINA(?:L|TE)|ST|XT)|H(?:AN|EN|R(?:OUGH|U))|IME(?:S)?|O(?:P)?|R(?:AILING|UE)|YPE(?:DEF)?)|U(?:N(?:I(?:T|VERSAL)|LOCK|STRING|TIL)|P(?:ON)?|S(?:AGE|E(?:R-DEFAULT)?|ING))|VA(?:L(?:-STATUS|ID(?:ATE(?:-STATUS)?)?|UE(?:S)?)|RYING)|W(?:HEN|ITH|OR(?:DS|KING-STORAGE)|RITE)|XOR|ZERO(?:ES|S)?)(?![\\p{L}\\p{M}\\p{N}_-]))",
+      "captures": {
+        "1": {
+          "name": "keyword.other.clause.cobol"
+        },
+        "3": {
+          "name": "keyword.other.clause.cobol"
+        },
+        "5": {
+          "name": "storage.type.usage.cobol"
+        }
+      }
+    },
+    "number": {
+      "name": "constant.numeric.cobol",
+      "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_)-])[+-]?(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)(?:E[+-]?[0-9]+(?:[.,][0-9]+)?)?(?![\\p{L}\\p{M}\\p{N}_-])"
+    },
+    "word": {
+      "match": "(?i)(?<![\\p{L}\\p{M}\\p{N}_-])(?:(?:(ALL)(?=\\s+(?:[BNX]{0,2}[\\\"']|(?:HIGH-VALUE(?:S)?|LOW-VALUE(?:S)?|NULL|QUOTE(?:S)?|SPACE(?:S)?|ZERO(?:ES|S)?)(?![\\p{L}\\p{M}\\p{N}_-])))|((?:HIGH-VALUE(?:S)?|LOW-VALUE(?:S)?|NULL|QUOTE(?:S)?|SPACE(?:S)?|ZERO(?:ES|S)?))|((?:A(?:CCEPT|DD|L(?:LOCATE|TER))|C(?:A(?:LL|NCEL)|LOSE|O(?:M(?:MIT|PUTE)|NTINUE|PY))|D(?:ELETE|I(?:S(?:ABLE|PLAY)|VIDE))|E(?:N(?:ABLE|D-(?:A(?:CCEPT|DD)|C(?:ALL|OMPUTE)|D(?:ELETE|I(?:SPLAY|VIDE))|EVALUATE|IF|MULTIPLY|PERFORM|RE(?:AD|CEIVE|TURN|WRITE)|S(?:E(?:ARCH|ND)|T(?:ART|RING)|UBTRACT)|UNSTRING|WRITE)|TER)|VALUATE|XIT)|FREE|G(?:ENERATE|O(?:BACK)?)|I(?:F|N(?:ITIA(?:LIZE|TE)|SPECT|VOKE))|M(?:ERGE|OVE|ULTIPLY)|OPEN|P(?:ERFORM|URGE)|R(?:AISE|E(?:AD|CEIVE|LEASE|PLACE|SUME|TURN|WRITE)|OLLBACK)|S(?:E(?:ARCH|ND|T)|ORT|T(?:ART|OP|RING)|U(?:BTRACT|PPRESS))|TERMINATE|U(?:N(?:LOCK|STRING)|SE)|VALIDATE|WRITE))|((?:A(?:C(?:CESS|TIVE-CLASS)|D(?:DRESS|VANCING)|FTER|L(?:IGNED|L|PHA(?:BET(?:IC(?:-(?:LOWER|UPPER))?)?|NUMERIC(?:-EDITED)?)|SO|TERNATE)|N(?:D|Y(?:CASE)?)|RE(?:A(?:S)?)?|S(?:CENDING|SIGN)?|T|UTHOR)|B(?:-(?:AND|NOT|OR|SHIFT-(?:L(?:C)?|R(?:C)?)|XOR)|ASED|EFORE|I(?:NARY(?:-(?:CHAR|DOUBLE|LONG|SHORT))?|T)|L(?:ANK|OCK)|O(?:OLEAN|TTOM)|Y)|C(?:D|F|H(?:ARACTER(?:S)?)?|L(?:ASS(?:-ID)?|OCK-UNITS)|O(?:BOL|DE(?:-SET)?|L(?:LATING|S|UMN(?:S)?)?|M(?:M(?:A|ON|UNICATION)|P(?:-(?:1|2|3|4|5)|UTATIONAL(?:-(?:1|2|3|4|5))?)?)|N(?:DITION|FIGURATION|STANT|T(?:AINS|ENT|ROL(?:S)?)|VERTING)|RR(?:ESPONDING)?|UNT)|RT|UR(?:RENCY|SOR))|D(?:A(?:T(?:A(?:-POINTER)?|E(?:-(?:COMPILED|WRITTEN))?)|Y(?:-OF-WEEK)?)|E(?:BUG(?:-(?:CONTENTS|ITEM|LINE|NAME|SUB-(?:1|2|3))|GING)|C(?:IMAL-POINT|LARATIVES)|FAULT|LIMITE(?:D|R)|PENDING|S(?:CENDING|TINATION)|TAIL)?|IVISION|OWN|UPLICATES|YNAMIC)|E(?:C|DITING|GI|LSE|MI|N(?:D(?:-OF-PAGE)?|VIRONMENT)|O(?:P)?|QUAL|RROR|SI|VERY|X(?:C(?:EPTION(?:-OBJECT)?|LUSIVE-OR)|TE(?:ND|RNAL)))|F(?:A(?:CTORY|LSE|RTHEST-FROM-ZERO)|D|I(?:L(?:E(?:-CONTROL)?|LER)|NAL(?:LY)?|RST)|LOAT-(?:BINARY-(?:128|32|64)|DECIMAL-(?:16|34)|EXTENDED|INFINITY|LONG|NOT-A-NUMBER(?:-(?:QUIET|SIGNALING))?|SHORT)|O(?:OTING|R(?:MAT)?)|ROM|UNCTION(?:-(?:ID|POINTER))?)|G(?:ET|IVING|LOBAL|R(?:EATER|OUP(?:-USAGE)?))|HEADING|I(?:-O(?:-CONTROL)?|DENTIFICATION|N(?:-ARITHMETIC-RANGE|D(?:EX(?:ED)?|ICATE)|HERITS|ITIAL|PUT(?:-OUTPUT)?|STALLATION|T(?:ERFACE(?:-ID)?|O)|VALID)?|S)|JUST(?:IFIED)?|KEY|L(?:A(?:BEL|ST)|E(?:ADING|FT|NGTH|SS)|I(?:MIT(?:S)?|N(?:AGE(?:-COUNTER)?|E(?:-COUNTER|S)?|KAGE))|OC(?:A(?:L(?:-STORAGE|E)|TION)|K))|M(?:E(?:MORY|SSAGE(?:-TAG)?|THOD(?:-ID)?)|INUS|OD(?:E|ULES)|ULTIPLE)|N(?:ATI(?:ONAL(?:-EDITED)?|VE)|E(?:AREST-TO-ZERO|GATIVE|STED|XT)|O(?:T)?|UM(?:BER|ERIC(?:-EDITED)?))|O(?:BJECT(?:-(?:COMPUTER|REFERENCE))?|CCURS|F(?:F)?|MITTED|N|PTION(?:AL|S)|R(?:DER|GANIZATION)?|THER|UTPUT|VER(?:FLOW|RIDE))|P(?:A(?:CKED-DECIMAL|DDING|GE(?:-COUNTER)?)|F|H|IC(?:TURE)?|LUS|O(?:INTER|SITI(?:ON|VE))|R(?:ESENT|INTING|O(?:CE(?:DURE(?:S)?|ED)|GRAM(?:-(?:ID|POINTER))?|PERTY|TOTYPE)))|QUEUE|R(?:A(?:ISING|NDOM)|D|E(?:CORD(?:S)?|DEFINES|EL|FERENCE(?:S)?|LATIVE|M(?:AINDER|OVAL)|NAMES|P(?:LACING|O(?:RT(?:ING|S)?|SITORY))|RUN|SE(?:RVE|T)|T(?:RY|URNING)|VERSED|WIND)|F|H|IGHT|OUNDED|UN)|S(?:AME|CREEN|D|E(?:C(?:TION|URITY)|GMENT(?:-LIMIT)?|L(?:ECT|F)|NTENCE|PARATE|QUEN(?:CE|TIAL))|HARING|I(?:GN|ZE)|O(?:RT-MERGE|URCE(?:-COMPUTER|S)?)|PECIAL-NAMES|TA(?:NDARD(?:-(?:1|2))?|TUS)|U(?:B-QUEUE-(?:1|2|3)|M|PER)|Y(?:MBOLIC|NC(?:HRONIZED)?|STEM-DEFAULT))|T(?:A(?:BLE|LLYING|PE)|E(?:RMINAL|ST|XT)|H(?:AN|EN|R(?:OUGH|U))|IME(?:S)?|O(?:P)?|R(?:AILING|UE)|YPE(?:DEF)?)|U(?:N(?:I(?:T|VERSAL)|TIL)|P(?:ON)?|S(?:AGE|ER-DEFAULT|ING))|VA(?:L(?:-STATUS|ID(?:ATE-STATUS)?|UE(?:S)?)|RYING)|W(?:HEN|ITH|OR(?:DS|KING-STORAGE))|XOR))|((?:A(?:CTIVATING|NUM|PPLY|RITHMETIC|TTRIBUTE|UTO(?:MATIC)?|WAY-FROM-ZERO)|B(?:ACK(?:GROUND-COLOR|WARD)|ELL|INARY-ENCODING|LINK|YTE(?:-LENGTH|S)?)|C(?:APACITY|ENTER|LASSIFICATION|URRENT|YCLE)|DECIMAL-ENCODING|E(?:NTRY-CONVENTION|O(?:L|S)|RASE|XPANDS)|F(?:LOAT-(?:BINARY|DECIMAL)|ORE(?:GROUND-COLOR|VER)|ULL)|H(?:EX|IGH(?:-ORDER-(?:LEFT|RIGHT)|LIGHT))|I(?:GNORING|MPLEMENTS|N(?:ITIALIZED|T(?:ERMEDIATE|RINSIC)))|L(?:C_(?:ALL|C(?:OLLATE|TYPE)|M(?:ESSAGES|ONETARY)|NUMERIC|TIME)|OWLIGHT)|MANUAL|N(?:AT|EAREST-(?:AWAY-FROM-ZERO|EVEN|TOWARD-ZERO)|O(?:NE|RMAL)|UMBERS)|ONLY|P(?:ARAGRAPH|R(?:E(?:FIXED|VIOUS)|OHIBITED))|R(?:E(?:CURSIVE|LATION|QUIRED|VERSE-VIDEO)|OUNDING)|S(?:EC(?:ONDS|URE)|HORT|IGNED|T(?:A(?:CK|NDARD-(?:BINARY|DECIMAL)|TEMENT)|EP|R(?:ONG|UCTURE))|YMBOL)|T(?:O(?:P-LEVEL|WARD-(?:GREATER|LESSER))|RUNCATION)|U(?:CS-4|N(?:DERLINE|SIGNED)|TF-(?:16|8))|YYYY(?:DDD|MMDD))))(?![\\p{L}\\p{M}\\p{N}_-])|([\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}_-]*))",
+      "captures": {
+        "1": {
+          "name": "constant.language.figurative.cobol"
+        },
+        "2": {
+          "name": "constant.language.figurative.cobol"
+        },
+        "3": {
+          "name": "keyword.control.statement.cobol"
+        },
+        "4": {
+          "name": "keyword.other.clause.cobol"
+        },
+        "5": {
+          "name": "keyword.other.context.cobol"
+        },
+        "6": {
+          "name": "variable.other.cobol"
+        }
+      }
+    },
+    "symbol": {
+      "patterns": [
+        {
+          "name": "punctuation.definition.pseudo-text.cobol",
+          "match": "=="
+        },
+        {
+          "name": "keyword.operator.cobol",
+          "match": "\\*\\*|<=|>=|<>|::|[+*/=<>&-]"
+        },
+        {
+          "name": "punctuation.terminator.period.cobol",
+          "match": "\\."
+        },
+        {
+          "name": "punctuation.separator.cobol",
+          "match": "[,;:]"
+        },
+        {
+          "name": "punctuation.section.parens.cobol",
+          "match": "[()]"
+        }
+      ]
+    }
+  }
+}
