@@ -295,7 +295,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
                 if (!ctx.Data.DataNameOperands.ScreenDataNameShape(dref, "SORT table key", DataNameOperands.OperandSubscriptRule(ctx.Edition.Edition, "",
                         "a key data-name names the key data item of every table element, for \"the table element containing the key data "
                         + "item with the lower value has the lower occurrence number\" (ISO §2002:14.8.36.3 GR18), and a subscript would "
-                        + "name the key data item of one element (docs/conformance, D-CLAUSE-SUBSCRIPT)",
+                        + "name the key data item of one element (WiseOwl COBOL's conformance statement, D-CLAUSE-SUBSCRIPT)",
                         "\"Key data items shall not be subscripted\" (ISO §2014:14.9.36.2 SR14b)",
                         "\"Key data names shall not be subscripted\" (ISO §2023:14.9.40.3 SR14b)")))
                     return BoundRejected.Reported(ctx.Edition);

@@ -316,6 +316,8 @@ COBOL is not provided*" (`--check` OK). WiseOwl COBOL:
 | user default | `WISEOWL_COBOL_USER_LOCALE` env var → `CultureInfo.CurrentCulture.Name` at run-unit activation → `INVARIANT` | .NET already derives `CurrentCulture` from the user's regional settings (Windows) or `LC_ALL`/`LC_CTYPE`/`LANG` (POSIX), which is exactly ISO 9945's user default. The env override exists so a **golden test is reproducible on any host** (§10). |
 | system default | `WISEOWL_COBOL_SYSTEM_LOCALE` env var → `CultureInfo.InstalledUICulture.Name` → `INVARIANT` | The OS-installed culture is the machine-wide value; COBOL cannot set it, matching the §2023:8.2.1 prohibition. |
 
+A variable that names a locale that is not available stops the run at its first activation (`LocaleState.RefuseAnUnavailableDefault`), as every setting the runtime cannot use does.
+
 §2023:8.2.1 also fixes the non-COBOL interaction: a default switched by a non-COBOL module "*is not utilized by
 COBOL unless a SET statement is executed to make it the current runtime locale*", and it is implementor-defined
 "*whether, and for which locale categories, a switch of current locale by a non-COBOL runtime module is

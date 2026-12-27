@@ -22,7 +22,7 @@ internal static class RuntimeFeatures
     /// <c>LoadFromStream</c>, <c>Assembly.GetType(string)</c> and the <c>EnsureRegistered</c> member's lookup are the trim analyzer's IL2026 and
     /// IL2075 sites), and so it is the one thing a trimmed
     /// or native-AOT application removes. On unless the application switches it off: a trimmed publish that keeps it roots
-    /// the whole runtime (a callee found at run time may use any member of it); an application that publishes trimmed or
+    /// the whole runtime and the assemblies of the .NET library a compiled program names (<see cref="TrimmerRoots"/>; a callee found at run time may use any member of them); an application that publishes trimmed or
     /// ahead of time and composes its run unit itself (§2023:11.4) sets the switch false and the probe is removed, so a CALL no
     /// registered module answers is EC-PROGRAM-NOT-FOUND with the reason. A native-AOT application must set it false: the default
     /// does not follow <c>RuntimeFeature.IsDynamicCodeSupported</c> (a trimmed self-contained application throws
@@ -31,4 +31,10 @@ internal static class RuntimeFeatures
     [FeatureSwitchDefinition(DynamicProbeSwitch)]
     internal static bool DynamicProbe =>
         !AppContext.TryGetSwitch(DynamicProbeSwitch, out bool configured) || configured;
+
+    /// <summary>The assemblies a trimmed application that keeps <see cref="DynamicProbe"/> names in <c>TrimmerRootAssembly</c> items: the runtime, and the assemblies of the .NET
+    /// library that compiled programs refer to, with the one those forward to. The trimmer removes from each what the application itself does not use, a type as
+    /// basic as <c>System.Object</c>'s forward in <c>System.Runtime</c> included, and no assembly beside the application can then be loaded.</summary>
+    internal static readonly string[] TrimmerRoots =
+        ["WiseOwl.Cobol.Runtime", "System.Runtime", "System.Private.CoreLib", "System.Collections", "System.Console", "System.Linq", "System.Memory"];
 }

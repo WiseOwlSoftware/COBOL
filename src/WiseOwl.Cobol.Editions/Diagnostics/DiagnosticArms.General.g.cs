@@ -149,7 +149,7 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm Argument1NamesTypeDeclarationTable = new(DiagnosticCatalog.ConvertFunctionRule,
             "FUNCTION CONVERT: argument-1 names the type declaration '{0}' — Table 21 lists a type-name here, but {1} defines no "
-            + "semantics for one (recorded as a standard-text inconsistency, docs/conformance); write a data item described with the "
+            + "semantics for one (recorded as a standard-text inconsistency in WiseOwl COBOL's conformance statement); write a data item described with the "
             + "type instead");
 
         public static readonly DiagnosticArm ArgumentsAfterArgument1SourceFormat = new(DiagnosticCatalog.ConvertFunctionRule,

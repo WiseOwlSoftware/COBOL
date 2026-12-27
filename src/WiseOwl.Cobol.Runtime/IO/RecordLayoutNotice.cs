@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
+
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
@@ -53,7 +55,7 @@ internal static class RecordLayoutNotice
         lock (Reported)
             if (!Reported.Add(hostPath)) return;
         long whole = byteLength / recordLength;
-        Console.Error.WriteLine(
+        RunUnitReport.WriteAsIs(
             $"WiseOwl COBOL notice: file '{hostPath}' is {byteLength} bytes, which is not a whole multiple "
             + $"of the {recordLength}-byte record described for it ({whole} whole records + {byteLength % recordLength} "
             + "trailing bytes). The record description and the file's layout disagree; reads after the first record "

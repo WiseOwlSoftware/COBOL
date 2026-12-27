@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Net.Sockets;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
@@ -43,5 +44,5 @@ internal static class MessagingThreads
     /// <summary>The process's report of a transport fault: one line on standard error naming the thread or step and the whole exception, its stack included. A server
     /// started by a requestor has its standard error in its log (<c>WISEOWL_COBOL_MCS_LOG</c>, <see cref="ServerActivation"/>), so the log names the fault too.</summary>
     internal static void ReportFault(string where, Exception fault) =>
-        Console.Error.WriteLine($"WiseOwl COBOL: messaging fault in {where}: {fault}");
+        RunUnitReport.WriteAsIs($"WiseOwl COBOL: messaging fault in {where}: {fault}");
 }
