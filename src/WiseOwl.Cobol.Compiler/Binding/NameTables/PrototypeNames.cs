@@ -191,6 +191,17 @@ internal sealed class PrototypeNames(ElementEntries entries)
             ? program.Restriction
             : null;
 
+    /// <summary>Record the reference the TO phrase of a restricted pointer writes, at <paramref name="at"/>, to the prototype it names in
+    /// this element's table.</summary>
+    internal void RecordRestrictingPrototype(PicInfo pointer, Editions.DiagnosticCursor at)
+    {
+        if (!entries.RecordsReferences || at.Line == 0 || pointer.RestrictedPrototypeName is not { } name) return;
+        var key = NameKeys.Key(name);
+        var entry = pointer.Category is PicCategory.FunctionPointer ? FunctionPrototypeNamed(key).Id
+            : ProgramPrototypeNamed(key) is { } program ? entries.EntryOf(program) : default;
+        entries.Record(entry, NameKeys.PositionOf(at), name.Length);
+    }
+
     /// <summary>The signature of the program-prototype a restricted program-pointer <paramref name="pointer"/> names in its USAGE TO
     /// phrase: the prototype resolved where the item was declared (<see cref="DataItem.RestrictedPrototype"/>, which the temporary of a returned
     /// item has of the activated element), else read in this element's table (§2023:8.4.6.8). The one reader every

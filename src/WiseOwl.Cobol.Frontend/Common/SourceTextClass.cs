@@ -6,7 +6,8 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// What a stretch of source text is to the compiler that read it: the classes the
 /// source listing colours the text by. Each is decided where the compiler decides it, never by a pattern over the text: the
 /// reference-format areas and the kind of each line by the reference format (<see cref="Preprocessor.ReferenceFormatMap"/>), a
-/// word or literal by the lexer's token and the parse that read it, at the edition in force. The character-strings are the
+/// word or literal by the lexer's token and the parse that read it, at the edition in force, and a word of a COPY or REPLACE
+/// statement by the text stages' parse of that statement. The character-strings are the
 /// standard's (§2023:8.3.1: "forms a COBOL word, a literal, or a picture character-string"; §1985:IV.4.2.2 adds the
 /// comment-entry), and the COBOL words its categories (§2023:8.3.2.1).
 /// </summary>
@@ -47,12 +48,17 @@ public enum SourceTextClass
     FigurativeConstant,
     /// <summary>A picture character-string (§2023:8.3.4).</summary>
     Picture,
-    /// <summary>A separator other than the space (§2023:8.3.5): the period, comma, semicolon, parentheses and colon.</summary>
+    /// <summary>A separator other than the space (§2023:8.3.5): the period, comma, semicolon, parentheses, colon and pseudo-text
+    /// delimiter.</summary>
     Separator,
     /// <summary>An arithmetic, relational, concatenation or invocation operator.</summary>
     Operator,
     /// <summary>The text of an embedded precompiler block (EXEC ... END-EXEC), another language.</summary>
     EmbeddedText,
+    /// <summary>A character-string of the pseudo-text, or of another operand of the REPLACING phrase, of a COPY or REPLACE statement
+    /// (§2023:7.2.3.4 GR8, §2023:7.2.4.4 GR8): the compiler compares it or puts it in place of other text, and reads it only
+    /// there.</summary>
+    PseudoText,
     /// <summary>A character no lexical rule reads, which the compiler reports.</summary>
     Unrecognized,
 }

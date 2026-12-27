@@ -1,0 +1,29 @@
+{
+  "name": "ObjectPropertyWithoutSet",
+  "code": "COBOL2911",
+  "id": "object-property-without-set",
+  "severity": "error",
+  "title": [
+    "An object property is used as a receiving item and its class has no set property method for it: \"If the object property is used as a ",
+    "receiving item, a set property method shall exist for property-name-1\" (§2023:8.4.3.9.3 SR4). A PROPERTY clause with the phrase WITH NO SET defines none."
+  ],
+  "no1985Reason": "No1985Oo",
+  "doc": "COBOL2911: an object property stored into, whose class has no set property method for it (§2023:8.4.3.9.3 SR4).",
+  "arms": [
+    {
+      "name": "ReceivingOperandWithoutSet",
+      "template": [
+        "the object-property reference {0} is a RECEIVING operand but the class has no SET property method ({rule0} — WITH NO ",
+        "SET, or no accessor defined)"
+      ],
+      "citations": [
+        {
+          "y1985": "§2023:8.4.3.9.3 SR4",
+          "later": "§2023:8.4.3.9.3 SR4",
+          "y2002": "§2002:8.4.2.9.2 SR4",
+          "y2014": "§2014:8.4.2.9.2 SR4"
+        }
+      ]
+    }
+  ]
+}

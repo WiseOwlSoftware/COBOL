@@ -229,4 +229,22 @@ public sealed class DisplayDirectiveTests
         }
         finally { ScratchDirectory.Remove(dir); }
     }
+
+    /// <summary>§2023:7.3.12.4 GR1 and GR5, through the command itself: the line of a directive with no UPON phrase, whose device is the listing's, is on standard output when
+    /// no listing is produced (DOC-A.1-53), the line UPON SYSERR on standard error, and neither is on the other stream.</summary>
+    [Fact]
+    public void TheCommand_WritesEachTransferredLineToItsStream()
+    {
+        string dir = ScratchDirectory.Create("WiseOwlCobol_DisplayStreams_");
+        try
+        {
+            string path = Path.Combine(dir, "d.cob");
+            File.WriteAllText(path, "       >>DISPLAY \"TO-ERR\" UPON SYSERR\n       >>DISPLAY \"TO-OUT\"\n"
+                + "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STREAMS.\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
+            var capture = OemConsoleCli.Run(dir, path);
+            Assert.Equal("TO-OUT", System.Text.Encoding.UTF8.GetString(capture.Output).TrimEnd());
+            Assert.Equal("TO-ERR", System.Text.Encoding.UTF8.GetString(capture.Error).TrimEnd());
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
 }

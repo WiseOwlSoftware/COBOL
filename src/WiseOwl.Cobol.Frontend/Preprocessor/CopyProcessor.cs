@@ -199,6 +199,7 @@ public sealed class CopyProcessor(
 
         var statement = ParseCopyStatement(mapped, copyIdx);
         afterCopy = statement.End;
+        if (Trace.Records) Trace.CopyStatementRead(mapped, statement.Words!);
         if (statement.TextName.Value is not { } libraryName)
             return new OneCopyResult(CopyOutcome.NotFound, TextCarrier.CopyNote.Text + "statement not processed — see its diagnostic", null);
         // §1985:IV.4.2.2.1.1: the names written as words are user-defined words of the program; the binder asks the rule of them.
@@ -374,9 +375,9 @@ public sealed class CopyProcessor(
     /// <summary>A parsed COPY statement: text-name-1 or literal-1 (without a value when the statement names no
     /// usable library text), library-name-1 or literal-2 (null when the statement has no OF/IN), where
     /// the REPLACING phrase is written, null when it is not (§2023:7.2.3.4 GR10 turns on that, not on how many operands parsed), its operands,
-    /// and the position just past the statement's separator period.</summary>
+    /// the position just past the statement's separator period, and its words as read when a listing asks.</summary>
     private readonly record struct CopyStatement(CopyName TextName, CopyName? LibraryName, bool Suppress, int? ReplacingAt,
-        List<Replacement> Replacements, int End);
+        List<Replacement> Replacements, int End, List<StatementWord>? Words);
 
     /// <summary>Parse the COPY statement at <paramref name="copyIdx"/> in its §2023:7.2.3.2 general-format order, over
     /// §2023:7.2.2.5 text-words: <c>COPY {text-name-1 | literal-1} [{OF | IN} {library-name-1 | literal-2}]
@@ -390,7 +391,8 @@ public sealed class CopyProcessor(
     {
         var edition = Edition;
         var c = new StatementCursor(mapped, copyIdx + "COPY".Length, _diagnostics, "COPY",
-            edition.Cite("§1985:XII.2.2", "§2023:7.2.3.2", y2002: "§2002:7.1.2.1", y2014: "§2014:7.2.2.1"), _referenceFormats, edition);
+            edition.Cite("§1985:XII.2.2", "§2023:7.2.3.2", y2002: "§2002:7.1.2.1", y2014: "§2014:7.2.2.1"), _referenceFormats, edition,
+            recordsWords: Trace.Records);
 
         var textName = ReadCopyName(mapped, c, "text-name-1 or literal-1");
         CopyName? libraryName = null;
@@ -434,7 +436,7 @@ public sealed class CopyProcessor(
             c.MarkError();
         }
         c.ExpectSeparatorPeriod();
-        return new CopyStatement(textName, libraryName, suppress, replacingAt, replacements, c.Pos);
+        return new CopyStatement(textName, libraryName, suppress, replacingAt, replacements, c.Pos, c.Words);
     }
 
     /// <summary>The edition gate of the COPY statement's own phrases, the introduction gate (COBOL0900 below the
@@ -531,7 +533,7 @@ public sealed class CopyProcessor(
             c.Error(w.Start, $"{operand} is missing — found '{w.Value}'");
             return new CopyName(null, IsWord: false, w.Start);
         }
-        c.Advance(w);
+        c.Advance(w, SourceTextClass.UserWord);
 
         string? name;
         bool isWord = false;
@@ -608,10 +610,10 @@ public sealed class CopyProcessor(
                 + "literal-1, literal-2, literal-3, or literal-4\""));
             while (c.TryPeek(out amp) && amp.IsWord("&"))
             {
-                c.Advance(amp);
+                c.Advance(amp, SourceTextClass.Operator);
                 if (c.TryPeek(out var operandWord) && operandWord.Kind is TextWordKind.Literal or TextWordKind.CharacterString
                     && !IsCopyPhraseWord(operandWord))
-                    c.Advance(operandWord);
+                    c.Advance(operandWord, SourceTextClass.UserWord);
             }
             return new CopyName(null, IsWord: false, w.Start);
         }

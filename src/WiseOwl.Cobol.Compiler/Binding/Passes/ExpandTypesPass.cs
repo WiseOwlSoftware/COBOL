@@ -71,7 +71,11 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
         // the pending mark: a constant's length phrase may have expanded an entry already.
         foreach (var written in binder.Forests.DeclaredForest())
             if (binder.Symbols.Types.TypeDeclarationOf(written, TypeNameCarried.TypeClause) is { } decl)
+            {
                 decl.ReferencedByTypeClause = true;
+                var clause = written.Written!.Get<WrittenTypeClause>()!;
+                binder.Symbols.Types.RecordTypeName(decl, clause.TypeName, clause.TypeNameAt);
+            }
         RecordContainedReferences(binder);
         foreach (var template in binder.Forests.AllTypeDecls().ToList())
             binder.Expansion.ExpandTemplate(template);
@@ -155,6 +159,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
             if (binder.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.RestrictedPointer) is { } decl)
             {
                 item.Pic = item.Pic with { RestrictedTypeDecl = decl };
+                if (item.Written?.Get<WrittenUsageClause>() is { } usage) binder.Symbols.Types.RecordTypeName(decl, typeName, usage.RestrictionAt);
                 continue;
             }
             // The refused word restricts nothing, so no later rule compares the pointer's type with an operand's.

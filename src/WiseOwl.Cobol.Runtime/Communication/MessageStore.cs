@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Security.Cryptography;
 using System.Text.Json;
 using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.Mcs;
@@ -64,9 +63,7 @@ internal sealed class MessageStore : IDisposable
         devices ??= HostMedium.Production;
         try
         {
-            if (McsDefinitionsFile.Read(root) is not { } file) return new MessageStore(null, null, broken: false, scheduled, devices);
-            var parsed = MessageDefinitions.Parse(file.Root, DateTimeOffset.UnixEpoch);   // a definition that cannot be used is refused here, once
-            return new MessageStore(root, new DefinitionFile(file.Root, SHA256.HashData(file.Bytes), parsed), broken: false, scheduled, devices);
+            return DefinitionFile.Read(root) is { } definitions ? new MessageStore(root, definitions, broken: false, scheduled, devices) : new MessageStore(null, null, broken: false, scheduled, devices);
         }
         catch (Exception e) when (IsUnusable(e))
         {

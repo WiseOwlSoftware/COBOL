@@ -1467,6 +1467,9 @@ public sealed record KeyLevelCollatingClause(
 /// footing ⇒ no end-of-page condition independent of page overflow, GR1).</summary>
 public sealed record LinageInfo(LinageOperand Body, LinageOperand? Footing, LinageOperand? Top, LinageOperand? Bottom)
 {
+    /// <summary>Where the clause is written: the place that describes the file's LINAGE-COUNTER (§2023:13.18.34.4 GR7).</summary>
+    public WiseOwl.Cobol.Editions.DiagnosticCursor At { get; init; }
+
     /// <summary>The non-null operands, for uniform post-build resolution.</summary>
     public IEnumerable<LinageOperand> Operands
     {

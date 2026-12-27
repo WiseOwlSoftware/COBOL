@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Symbols;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
@@ -36,14 +37,28 @@ internal sealed class ElementEntries(EntryStore group, SymbolTable element)
     /// its first literal is bound (<see cref="EntryStore.ExternalProgram"/>).</summary>
     internal SymbolId ExternalProgram(ExternalizedProgramName name) => group.ExternalProgram(element, name);
 
+    /// <summary>Record the reference <paramref name="written"/> to the <paramref name="register"/> of the file or report
+    /// <paramref name="owner"/>, which its description at <paramref name="at"/> describes (<see cref="EntryStore.Register"/>).</summary>
+    internal void RecordRegister(object owner, SpecialRegister register, Editions.DiagnosticCursor at, ParserRuleContext written)
+    {
+        if (group.RecordsReferences) Record(group.Register(group.IdOf(owner), register, NameKeys.PositionOf(at)), written, report: true);
+    }
+
+    /// <summary>Record the reference <paramref name="written"/> to EXCEPTION-OBJECT (<see cref="EntryStore.ExceptionObject"/>).</summary>
+    internal void RecordExceptionObject(WrittenReference written, bool report)
+    {
+        if (report && group.RecordsReferences) Record(group.ExceptionObject, written, report);
+    }
+
     /// <summary>A symbol that is its declaration's own object, with the entry the declaration made (a token's resolver,
     /// <see cref="NameClasses"/>).</summary>
     internal (T? Symbol, SymbolId Id) Entered<T>(T? symbol) where T : class => symbol is null ? default : (symbol, group.IdOf(symbol));
 
-    /// <summary>The entry an identification's occurrence joins: its own, or a candidate set's when the set has exactly one member
-    /// (a set of several, or of none, identifies nothing and records no occurrence).</summary>
-    internal static SymbolId OneEntry(object symbol, SymbolId id) =>
-        id.IsSet ? id : symbol is ICandidateEntries { Ids: [var only] } ? only : default;
+    /// <summary>The entry an identification's occurrence joins: its own, or a candidate set's when the set has one member. Of a set of
+    /// several it is the first-declared under <c>--permissive</c> (<paramref name="permissive"/>), which is what the reference then
+    /// references (<c>ReferenceUniqueness.Referenced</c>), else none.</summary>
+    internal static SymbolId ReferencedEntry(object symbol, SymbolId id, bool permissive) =>
+        id.IsSet ? id : symbol is ICandidateEntries { Ids: { Count: > 0 } ids } && (ids.Count == 1 || permissive) ? ids[0] : default;
 
     /// <summary>Record the reference <paramref name="written"/> (a context: its first token's position, its characters as written)
     /// to <paramref name="entry"/>, when <paramref name="report"/> says it is the reference itself and not a probe.</summary>

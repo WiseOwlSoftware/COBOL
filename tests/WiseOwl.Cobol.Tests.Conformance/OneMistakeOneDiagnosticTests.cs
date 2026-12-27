@@ -421,7 +421,7 @@ public sealed class OneMistakeOneDiagnosticTests
     }
 
     /// <summary>A refused statement stores nothing: the property that a data-pointer SET may not name as its receiver (COBOL0869) is not also
-    /// said to be read, which its NO GET phrase would forbid (COBOL0843).</summary>
+    /// said to be read, which its NO GET phrase would forbid (COBOL2910).</summary>
     [Fact]
     public void ARefusedStatement_SaysNothingOfTheUseOfAProperty()
     {
@@ -460,7 +460,7 @@ public sealed class OneMistakeOneDiagnosticTests
     }
 
     /// <summary>A receiving operand refused for its category is bound out of its statement, which goes on without it: the property it names is not then said to be a sending
-    /// operand with no get property method (COBOL0843; §2023:8.4.3.9.3 SR3), which it never was. One statement per place that screens a receiver
+    /// operand with no get property method (COBOL2910; §2023:8.4.3.9.3 SR3), which it never was. One statement per place that screens a receiver
     /// and keeps the rest: each arithmetic statement's resultants, DIVIDE's remainder, INSPECT's counter and the varied identifier of PERFORM.</summary>
     [Theory]
     [InlineData("COMPUTE NM OF O = 1 + 1", "COBOL1675")]

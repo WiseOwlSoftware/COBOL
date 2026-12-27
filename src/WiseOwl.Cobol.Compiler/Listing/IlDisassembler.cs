@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Buffers;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Reflection;
@@ -33,9 +34,9 @@ internal static class IlDisassembler
         Dictionary<int, string>? names = null)
     {
         names ??= [];
-        // The instructions of the span: a body's IL averages three bytes an instruction, so the list starts near its final size.
-        var instructions = new List<ListingInstruction>(Math.Max(4, (Math.Min(end, il.Length) - start) / 3));
-        int at = 0;
+        // An instruction takes a byte or more, so a pooled buffer of the span's length holds them all, and the array made is the exact one.
+        var buffer = ArrayPool<ListingInstruction>.Shared.Rent(Math.Max(1, Math.Min(end, il.Length) - start));
+        int count = 0, at = 0;
         while (at < end && at < il.Length)
         {
             int offset = at;
@@ -44,9 +45,11 @@ internal static class IlDisassembler
             if (!s_opCodes.TryGetValue(value, out var opCode))
                 throw new BadImageFormatException(string.Create(CultureInfo.InvariantCulture, $"IL byte 0x{value:X2} at offset {offset} is no instruction"));
             string? operand = Operand(metadata, il, ref at, opCode.OperandType, names);
-            if (offset >= start) instructions.Add(new ListingInstruction(offset, opCode.Name!, operand));
+            if (offset >= start) buffer[count++] = new ListingInstruction(offset, opCode.Name!, operand);
         }
-        return [.. instructions];
+        var instructions = buffer[..count];
+        ArrayPool<ListingInstruction>.Shared.Return(buffer, clearArray: true);
+        return instructions;
     }
 
     /// <summary>The operand of an instruction of <paramref name="type"/> at <paramref name="at"/>, which it moves past the operand.</summary>

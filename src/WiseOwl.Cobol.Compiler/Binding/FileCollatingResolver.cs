@@ -177,12 +177,16 @@ internal sealed class FileCollatingResolver(DataBinder host, EditionContext edit
                 .Where(i => keys.Any(key => key.Names(i, k.Subscripts)))
                 .Select(KeyNameReading (i) => new KeyNameReading.DataName(i)));
         if (readings.Count > 0)
-            return _host.Uniqueness.UniqueOrReportAmbiguous(readings, $"file '{file.DisplayName}': COLLATING SEQUENCE OF", written, out _) switch
+        {
+            var named = _host.Uniqueness.UniqueOrReportAmbiguous(readings, $"file '{file.DisplayName}': COLLATING SEQUENCE OF", written, out _);
+            if (named is KeyNameReading.RecordKeyName recordKey) _host.Symbols.Files.RecordRecordKeyName(recordKey, k.Operand);
+            return named switch
             {
                 KeyNameReading.RecordKeyName rk => file.KeyAt(rk.KeyIndex),
                 KeyNameReading.DataName dn => keys.Single(key => key.Names(dn.Item, k.Subscripts)),
                 _ => null,
             };
+        }
         if (!_host.Symbols.Files.DeclaresUnresolvedKeyNamed(file, k.Operand))
             Edition.Error(DiagnosticArms.FileCollatingKey.CollatingSequenceNotRecordKeyAlternate, file.DisplayName, written);
         return null;

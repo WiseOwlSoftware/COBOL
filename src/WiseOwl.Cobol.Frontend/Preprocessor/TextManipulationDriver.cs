@@ -43,7 +43,7 @@ public static class TextManipulationDriver
         var replacements = new ReplacementsInForce(edition, copyProcessor.InclusionReplacements);
         var resultant = ReplaceStatementProcessor.ApplyReplaceStatements(expanded, edition, diagnostics, copyProcessor.ReferenceFormats,
             trace.Records ? at => trace.ReplacedByReplace(expanded.LineIndexAt(at), expanded.PointAt(at).Origin) : null,
-            inForce: replacements);
+            inForce: replacements, read: trace.Records ? words => trace.ReplaceStatementRead(expanded, words) : null);
         IReadOnlyList<(int Inclusion, int First, int Last)> LibraryTexts(int[] resultantLine) =>
             [.. run.LibraryTexts.Where(t => t.Count > 0).Select(t => (t.Inclusion, resultantLine[t.First] + 1, resultantLine[t.First + t.Count - 1] + 1))];
         if (run.Encounters.Count == 0 && !copyProcessor.Trace.Records)

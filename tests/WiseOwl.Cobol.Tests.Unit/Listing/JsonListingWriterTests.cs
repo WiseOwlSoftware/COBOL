@@ -59,7 +59,8 @@ public sealed class JsonListingWriterTests
             new ListingLineCounts(4, [new ListingKindCount(ListingLineKind.Source, 3), new ListingKindCount(ListingLineKind.PageEjectComment, 1)], 1, 1, 1),
             [new ListingFileStatistics(1, new ListingLineCounts(3, [new ListingKindCount(ListingLineKind.Source, 3)], 0, 0, 0))],
             [new ListingSeverityCount(ListingSeverity.Error, 1), new ListingSeverityCount(ListingSeverity.Warning, 1)],
-            new ListingParseStatistics(2, 3, [new ListingVerb("MOVE", 2, [4, 4]), new ListingVerb("STOP", 1, [])])),
+            new ListingParseStatistics(2, 3, [new ListingVerb("MOVE", 2, [4, 4]), new ListingVerb("STOP", 1, [])]),
+            new ListingNameStatistics(2, [new ListingNameCount(ListingSymbolKind.Data, 2)], 1, 3, [new ListingUseCount(ListingUse.Read, 3)])),
         new ListingDataMap(
             [new ListingDataItem(1, ListingDataItemKind.Data, "REC", 0, 1, 8, 1, null, "WORKING-STORAGE", null, null, "GROUP", 1, 3, 2,
                 [3], null, null, null, true, false, true, 0, 15, 15, "REC", "_T_1[]", [], false, false, null, null),

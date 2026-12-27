@@ -11,6 +11,8 @@ cobol --explain <code>
 cobol check-batch <manifest>
 cobol points-batch <manifest> --frames <rules> --operands <rules> [--flat <rules>]
 cobol serve
+cobol mcs status [--mcs <directory>]
+cobol mcs reset [--mcs <directory>]
 ```
 
 `cobol` compiles one COBOL compilation group, the source file named by `<source>`, to a .NET assembly. The default
@@ -95,11 +97,13 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | 1 | a usage error: the command does not have the option, the option does not take the value, two options do not go together, or the source is missing or written twice. The command prints what is wrong and the options, and compiles nothing |
 | 64 | `--run` was given for a library, which has no main program to run; or `--explain` was given a code that has no page; or a `serve` worker refused the request |
 | 65 | the source is wrong: a parse error or a conformance or binding diagnostic |
-| 66 | the source file was not found |
+| 66 | the source file was not found; or `cobol mcs` was given a directory that does not exist |
 | 69 | the selected back end does not compile a construct the program uses yet (`--backend srm` or `--backend cecil`; diagnostic `CIL0001`, which names the construct): the source is correct, and `--backend csharp` compiles it |
 | 70 | an internal error, a fault of the compiler and not of the source: the C# the compiler generated was refused by Roslyn, or a compiler pass threw an exception (the output begins `internal compiler error:`, names the pass and prints the exception with its stack) |
 | 72 | the compiler's own files are not whole: its runtime library or a reference assembly is missing or damaged. The message names the file; install the compiler again |
 | 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or the file system refuses a file the compile writes |
+| 74 | `cobol mcs`: the store `mcs.store` cannot be read or written, or its file system cannot lock it |
+| 75 | `cobol mcs reset`: a program has the message control system open, so nothing was changed; try again when it has ended |
 
 With `--run` the status is the program's own: the value of the `STATUS n` of a `STOP RUN` (or of a main program's
 `GOBACK` in COBOL 2023), whether `WITH ERROR` or `WITH NORMAL` precedes it; 1 for `WITH ERROR` with no status and for
@@ -115,6 +119,20 @@ The variables that set a default for the command or change a compiled program's 
 the page's address, and exits 0. The code is read without regard to case, and a bare number is a `COBOL` code:
 `cobol --explain 1639` prints the page of `COBOL1639`. The page is the one the compiler was built with, so it describes
 the diagnostic this compiler reports. A code that has no page prints a message naming it and exits 64.
+
+## mcs
+
+`cobol mcs status` prints what the message control system of the [communication facility](../communication/) holds: whether
+the store was seeded from the `mcs.json` that is there now, every queue, source, destination and terminal with its state and
+its messages, the length of every device's output, and every `RECEIVE` that waits. It waits for a statement of a running
+program to end, and changes nothing.
+
+`cobol mcs reset` empties the store, so that the next program starts from `mcs.json` again, and deletes the sockets that
+programs which were killed left behind. It is refused, with status 75, while a program has the message control system open. The
+`.out` files are kept: the next message to a device follows what its file holds.
+
+Both use the directory `--mcs` names, else the one the variable `WISEOWL_COBOL_MCS` names, else the current directory. They serve
+the communication facility of COBOL 1985 and 2002; the servers of COBOL 2023's `SEND` and `RECEIVE` keep no store.
 
 ## check-batch
 

@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Runtime;
 using static WiseOwl.Cobol.Frontend.Preprocessor.ReplacingMatcher;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
@@ -20,9 +21,19 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// statement's first error: nothing else is reported for the text it swallowed.</para>
 /// <para>The same place asks the rest of the literal's rules: the statement leaves the text before the lexer reads it, so the
 /// literals of its operands and of its pseudo-text are judged here (<see cref="InitialTextLiterals"/>), the separators beside them
-/// at every edition, for §1985:IV.4.2.1 SR5 names the pseudo-text delimiters among them.</para></summary>
+/// at every edition, for §1985:IV.4.2.1 SR5 names the pseudo-text delimiters among them.</para>
+/// <para>For the same reason the source listing learns from here what each word of the statement was read as: with
+/// <paramref name="recordsWords"/> every word consumed is one of <see cref="Words"/>.</para></summary>
+/// <param name="mapped">The text that holds the statement.</param>
+/// <param name="pos">The position just past the statement's keyword.</param>
+/// <param name="diagnostics">Where the statement's errors are reported; null reports none.</param>
+/// <param name="statement">The statement's keyword, COPY or REPLACE.</param>
+/// <param name="clause">The clause that prints the statement's general format.</param>
+/// <param name="formats">The reference format of each file.</param>
+/// <param name="edition">The edition in force.</param>
+/// <param name="recordsWords">Whether a listing asks for <see cref="Words"/>.</param>
 internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag? diagnostics, string statement,
-    string clause, IReadOnlyDictionary<string, ReferenceFormatMap>? formats, EditionInfo edition)
+    string clause, IReadOnlyDictionary<string, ReferenceFormatMap>? formats, EditionInfo edition, bool recordsWords = false)
 {
     /// <summary>
     /// Find the next COPY or REPLACE statement (<paramref name="keyword"/>) from <paramref name="startPos"/> (a
@@ -79,6 +90,11 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
 
         public string Text { get; } = mapped.Text;
 
+        /// <summary>Each word the statement consumed and what it was read as, in the order written, its keyword first; null when
+        /// no listing asks.</summary>
+        public List<StatementWord>? Words { get; } = recordsWords
+            ? [new StatementWord(pos - statement.Length, pos, KeywordClass(statement, edition))] : null;
+
         /// <summary>The position just past the last text-word consumed.</summary>
         public int Pos { get; private set; } = pos;
 
@@ -113,15 +129,48 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
             int p = Pos;
             if (!TextWordScanner.TryNext(Text, ref p, out word, edition.HasCompilerDirectives)) return false;
             Pos = p;
+            Record(word, SourceTextClass.PseudoText);
             ScreenLiteral(word, pseudoText: true);
             return true;
         }
 
-        public void Advance(in TextWord word)
+        /// <summary>Consume <paramref name="word"/>, which <see cref="TryPeek"/> returned: a word of the statement's general format,
+        /// or, when <paramref name="readAs"/> says so, a name or an operator the format holds there.</summary>
+        public void Advance(in TextWord word, SourceTextClass? readAs = null)
         {
+            // The separator commas and semicolons TryPeek stepped over are read too.
+            for (int p = Pos; Words is not null && TextWordScanner.TryNext(Text, ref p, out var passed, edition.HasCompilerDirectives)
+                && passed.Start < word.Start;)
+                Record(passed, readAs);
             Pos = word.End;
+            Record(word, readAs);
             ScreenLiteral(word, pseudoText: false);
         }
+
+        /// <summary>Record <paramref name="word"/> as read: a character-string as <paramref name="readAs"/>, or without it as a word of
+        /// the general format; a literal and a separator as what each is. A compiler directive line is a line of its own kind, and
+        /// the words skipped after an error were read as nothing.</summary>
+        private void Record(in TextWord word, SourceTextClass? readAs)
+        {
+            if (Words is null || HasError || word.Kind == TextWordKind.DirectiveLine) return;
+            Words.Add(new StatementWord(word.Start, word.End, word.Kind switch
+            {
+                TextWordKind.CharacterString => readAs ?? KeywordClass(word.Value, edition),
+                TextWordKind.Literal => CobolNames.UpperFold(TextWordScanner.DecomposeLiteral(word.Value).Prefix) switch
+                {
+                    "N" or "NX" => SourceTextClass.NationalLiteral,
+                    "B" or "BX" => SourceTextClass.BooleanLiteral,
+                    _ => SourceTextClass.AlphanumericLiteral,
+                },
+                _ => SourceTextClass.Separator,
+            }));
+        }
+
+        /// <summary>The class of a keyword of the two general formats: reserved at the edition in force, or else a word the format
+        /// recognizes by its spelling.</summary>
+        private static SourceTextClass KeywordClass(string word, EditionInfo edition) =>
+            ReservedWordSet.Default.RejectsAt(CobolNames.UpperFold(word), edition.Year)
+                ? SourceTextClass.ReservedWord : SourceTextClass.ContextWord;
 
         private void ScreenLiteral(in TextWord word, bool pseudoText)
         {
@@ -172,3 +221,9 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
                 if (w.IsSeparatorPeriod) return;
         }
     }
+
+/// <summary>One word of a COPY or REPLACE statement as the statement's parse read it.</summary>
+/// <param name="Start">Its first character's position in the text the statement was read from.</param>
+/// <param name="End">The position just past its last character.</param>
+/// <param name="Class">What it was read as.</param>
+internal readonly record struct StatementWord(int Start, int End, SourceTextClass Class);

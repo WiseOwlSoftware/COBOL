@@ -29,8 +29,28 @@ public sealed record ListingOption(string Name, string Value, ListingOptionOrigi
 /// <param name="Diagnostics">The diagnostics the compilation reported, counted by severity, every severity once.</param>
 /// <param name="Parse">The programs, statements and verbs the parse read, or null when the source was not parsed. After a parse
 /// that recovered from a syntax error (the header's parse is Recovered) they are only those the recovery kept.</param>
+/// <param name="Names">The names and their references, counted from the cross-reference, or null when the listing holds none.</param>
 public sealed record ListingStatistics(ListingLineCounts Lines, IReadOnlyList<ListingFileStatistics> Files,
-    IReadOnlyList<ListingSeverityCount> Diagnostics, ListingParseStatistics? Parse);
+    IReadOnlyList<ListingSeverityCount> Diagnostics, ListingParseStatistics? Parse, ListingNameStatistics? Names);
+
+/// <summary>The names of the cross-reference and the references to them, counted.</summary>
+/// <param name="Names">The symbols of the cross-reference (<see cref="ListingCrossReference.Symbols"/>).</param>
+/// <param name="Kinds">The symbols of each kind, every kind once, in the order of <see cref="ListingSymbolKind"/>.</param>
+/// <param name="Unreferenced">The names the program never references (<see cref="ListingSymbol.Unreferenced"/>).</param>
+/// <param name="References">Every reference to them, their definitions not counted.</param>
+/// <param name="Uses">Those references by use, every use but the definition once, in the order of <see cref="ListingUse"/>.</param>
+public sealed record ListingNameStatistics(int Names, IReadOnlyList<ListingNameCount> Kinds, int Unreferenced, int References,
+    IReadOnlyList<ListingUseCount> Uses);
+
+/// <summary>The names of one kind.</summary>
+/// <param name="Kind">The kind.</param>
+/// <param name="Count">The names of that kind.</param>
+public sealed record ListingNameCount(ListingSymbolKind Kind, int Count);
+
+/// <summary>The references of one use.</summary>
+/// <param name="Use">The use.</param>
+/// <param name="Count">The references that use their name so.</param>
+public sealed record ListingUseCount(ListingUse Use, int Count);
 
 /// <summary>A count of listing lines.</summary>
 /// <param name="Lines">The lines.</param>

@@ -779,6 +779,6 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// the sending side, because both directions ask <see cref="CounterResolver.ReportOf"/>.</summary>
     public Place? CounterPlace(Core.DataReferenceContext dref) =>
         ctx.Refs.Counters.ReportOf(dref) is { } report
-            ? new ReportPageCounterPlace(report.CsIndex, report.PageCounterRegister, ctx.Data.State.Reports.Depth(report))
+            ? ctx.Refs.Linked(new ReportPageCounterPlace(report.CsIndex, report.PageCounterRegister, ctx.Data.State.Reports.Depth(report)), dref.Start)
             : null;
 }

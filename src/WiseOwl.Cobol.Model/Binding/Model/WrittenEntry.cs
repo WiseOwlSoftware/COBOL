@@ -10,12 +10,13 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// operand of a clause whose operand a rule reads as written; a rule that asks only whether the clause is written needs none.</summary>
 public record WrittenClause(DataClauseKind Kind, DiagnosticCursor At);
 
-/// <summary>The USAGE clause (ISO §2023:13.18.60).</summary>
-public sealed record WrittenUsageClause(Usage Usage, DiagnosticCursor At) : WrittenClause(DataClauseKind.Usage, At);
+/// <summary>The USAGE clause (ISO §2023:13.18.60), with the position of the name that restricts a pointer (the type-name-1 of POINTER TO, the
+/// prototype-name of PROGRAM-POINTER TO or FUNCTION-POINTER TO), unset without one.</summary>
+public sealed record WrittenUsageClause(Usage Usage, DiagnosticCursor RestrictionAt, DiagnosticCursor At) : WrittenClause(DataClauseKind.Usage, At);
 
 /// <summary>The TYPE clause (ISO §2023:13.18.57). It stays after the clause is expanded, so §2023:8.4.2.2.1 SR4's "type declaration … not
-/// referenced in any TYPE clause" does not depend on when that happened.</summary>
-public sealed record WrittenTypeClause(string TypeName, DiagnosticCursor At) : WrittenClause(DataClauseKind.Type, At);
+/// referenced in any TYPE clause" does not depend on when that happened. <paramref name="TypeNameAt"/> is the position of its type-name-1.</summary>
+public sealed record WrittenTypeClause(string TypeName, DiagnosticCursor TypeNameAt, DiagnosticCursor At) : WrittenClause(DataClauseKind.Type, At);
 
 /// <summary>The REDEFINES clause (ISO §2023:13.18.44), with the position of its data-name-2, where a rule about the redefined item stands.</summary>
 public sealed record WrittenRedefinesClause(DiagnosticCursor DataName2At, DiagnosticCursor At) : WrittenClause(DataClauseKind.Redefines, At);

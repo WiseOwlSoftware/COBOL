@@ -109,6 +109,13 @@ public enum ListingSymbolKind
     FunctionPrototype,
     /// <summary>The DEBUG-ITEM special register or one of its members.</summary>
     DebugRegister,
+    /// <summary>The LINAGE-COUNTER of a file, or the LINE-COUNTER or PAGE-COUNTER of a report: its definition is the LINAGE clause or the
+    /// report description entry that describes it implicitly.</summary>
+    SpecialRegister,
+    /// <summary>The predefined object reference EXCEPTION-OBJECT.</summary>
+    PredefinedObject,
+    /// <summary>A record-key-name, defined by the SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause.</summary>
+    RecordKeyName,
     /// <summary>A type-name.</summary>
     TypeName,
     /// <summary>A named OCCURS DYNAMIC CAPACITY register.</summary>

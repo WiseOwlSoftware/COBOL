@@ -1,6 +1,6 @@
 ---
 title: "COBOL0843"
-description: "An object-property reference breaks a rule of §2023:8.4.3.9.3: SR1 \"Property-name-1 shall be an object property specified in the REPOSITORY paragraph\"; SR2…"
+description: "An object property (property-name OF object) is used in a source element whose REPOSITORY paragraph does not specify it: \"Property-name-1 shall be an object…"
 sidebar:
   order: 61
 ---
@@ -11,36 +11,25 @@ sidebar:
 ## What it reports
 
 <!-- generated:summary -->
-### `object-property-reference-rule`
+### `object-property-not-in-repository`
 
 - **Severity:** error
-- **Reported by:** the descriptor `object-property-reference-rule`
-- **Rule:** ISO [§2023:8.4.3.9.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-9-3-sr1), SR2, SR3, SR4 / [§2023:8.4.3.9.2](../../../standard/2023/clause-8-4/#8-4-3-9-2) / [§2023:8.4.2.2.3 SR3](../../../standard/2023/clause-8-4/#8-4-2-2-3-sr3) / [§2023:12.3.8](../../../standard/2023/clause-12/#12-3-8)
+- **Reported by:** the descriptor `object-property-not-in-repository`
+- **Rule:** ISO [§2023:8.4.3.9.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-9-3-sr1) / [§2023:12.3.8](../../../standard/2023/clause-12/#12-3-8)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
-An object-property reference breaks a rule of [§2023:8.4.3.9.3](../../../standard/2023/clause-8-4/#8-4-3-9-3): SR1 "Property-name-1 shall be an object property specified in the REPOSITORY paragraph"; SR2: "Identifier-1 shall be an object reference"; SR3, as a sending item, needs a get property method; SR4: "If the object property is used as a receiving item, a set property method shall exist for property-name-1". Its general format ([§2023:8.4.3.9.2](../../../standard/2023/clause-8-4/#8-4-3-9-2)) writes the property-name, the word OF and the object: IN does not stand for OF there.
+An object property (property-name OF object) is used in a source element whose REPOSITORY paragraph does not specify it: "Property-name-1 shall be an object property specified in the REPOSITORY paragraph" ([§2023:8.4.3.9.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-9-3-sr1)).
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-A reference of the form `property-name OF object-reference` (an object property) breaks one of the rules of
-[§2023:8.4.3.9.3](../../../standard/2023/clause-8-4/#8-4-3-9-3):
+A reference of the form `property-name OF object` names an object property, and the REPOSITORY paragraph of the source
+element does not specify that property. [§2023:8.4.3.9.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-9-3-sr1): "Property-name-1 shall be an object
+property specified in the REPOSITORY paragraph".
 
-- the REPOSITORY paragraph of the program does not declare the property. SR1: "Property-name-1 shall be an object
-  property specified in the REPOSITORY paragraph";
-- the property is read (a sending item) and the class has no get property method for it (SR3), for example because
-  its PROPERTY clause says WITH NO GET;
-- the property is written (a receiving item, as in `MOVE 250 TO BALANCE OF CHECKING`) and the class has no set
-  property method for it (SR4): "If the object property is used as a receiving item, a set property method shall exist
-  for property-name-1".
-- the reference writes IN between the property-name and the object (`BALANCE IN CHECKING`). The general format
-  ([§2023:8.4.3.9.2](../../../standard/2023/clause-8-4/#8-4-3-9-2)) prints OF there. IN and OF are equivalent only in a
-  qualified name ([§2023:8.4.2.2.3 SR3](../../../standard/2023/clause-8-4/#8-4-2-2-3-sr3)).
-
-To fix it, write OF, or add `PROPERTY property-name` to the REPOSITORY paragraph of the program that uses the property. If the
-class withholds the get or set method (`WITH NO GET`, `WITH NO SET`, or only one of the two methods defined), either
-provide that method in the class or invoke a method of the class that does the work.
+To fix it, add `PROPERTY property-name` to the REPOSITORY paragraph of the program that uses the property, or of a program
+that contains it.
 <!-- /hand:cause -->
 
 ## Example
@@ -82,44 +71,7 @@ draws the code:
        END CLASS ACCOUNT.
 ```
 
-This one assigns to a property whose class generates no set method:
-
-```cobol edition=2023 format=fixed expect=COBOL0843
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. BANK.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS ACCOUNT
-           PROPERTY BALANCE.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  CHECKING        USAGE OBJECT REFERENCE ACCOUNT.
-       PROCEDURE DIVISION.
-       MAIN-PARAGRAPH.
-           INVOKE ACCOUNT "NEW" RETURNING CHECKING
-           MOVE 250 TO BALANCE OF CHECKING
-           DISPLAY BALANCE OF CHECKING
-           STOP RUN.
-       END PROGRAM BANK.
-
-       IDENTIFICATION DIVISION.
-       CLASS-ID. ACCOUNT INHERITS FROM BASE.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS BASE.
-       IDENTIFICATION DIVISION.
-       OBJECT.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  BALANCE         PIC 9(5) VALUE 0 PROPERTY WITH NO SET.
-       END OBJECT.
-       END CLASS ACCOUNT.
-```
-
-The corrected program declares the property, and the class generates both methods. The program sets the balance
-and reads it back:
+The corrected program declares the property. It sets the balance and reads it back:
 
 ```cobol edition=2023 format=fixed
        IDENTIFICATION DIVISION.

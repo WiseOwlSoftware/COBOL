@@ -36,10 +36,13 @@ internal static class ReplaceStatementProcessor
     /// <para><paramref name="states"/>, when given, are the REPLACE statements in force where the text begins, and
     /// <paramref name="inForce"/>, when given, is told what each statement of the text leaves in force
     /// (<see cref="ReplacementsInForce"/>).</para>
+    /// <para><paramref name="read"/>, when given, is told the words of each statement as its parse read them, for the source
+    /// listing.</para>
     /// </summary>
     internal static MappedText ApplyReplaceStatements(MappedText mapped, EditionInfo edition,
         DiagnosticBag? diagnostics, IReadOnlyDictionary<string, ReferenceFormatMap>? formats = null,
-        Action<int>? matched = null, ReplaceStates? states = null, ReplacementsInForce? inForce = null)
+        Action<int>? matched = null, ReplaceStates? states = null, ReplacementsInForce? inForce = null,
+        Action<List<StatementWord>>? read = null)
     {
         string text = mapped.Text;
         var w = new OriginWriter();
@@ -95,7 +98,8 @@ internal static class ReplaceStatementProcessor
             // The statement is parsed over text-words (§2023:7.2.4.2 general format) through its separator period: a
             // period inside pseudo-text is a text-word of the operand, never the statement's end.
             var statement = new StatementCursor(mapped, replaceIdx + "REPLACE".Length, diagnostics, "REPLACE",
-                edition.Cite("§1985:XII.3.2", "§2023:7.2.4.2", y2002: "§2002:7.1.3.1", y2014: "§2014:7.2.3.1"), formats, edition);
+                edition.Cite("§1985:XII.3.2", "§2023:7.2.4.2", y2002: "§2002:7.1.3.1", y2014: "§2014:7.2.3.1"), formats, edition,
+                recordsWords: read is not null);
             // §2023:7.2.4.3 SR2: "A REPLACE statement shall be preceded by a space except when it is the first statement in
             // a compilation group": REPLACE directly after a parenthesis, a colon, a literal or a pseudo-text delimiter.
             if (replaceIdx > 0 && !CobolSpace.IsSeparator(text[replaceIdx - 1]))
@@ -168,6 +172,7 @@ internal static class ReplaceStatementProcessor
             }
             statement.ExpectSeparatorPeriod();
             pos = statement.Pos;
+            read?.Invoke(statement.Words!);
             inForce?.Record(w.LineCount + 1, mapped.PointAt(Math.Max(pos - 1, replaceIdx)).Origin, states);
         }
 

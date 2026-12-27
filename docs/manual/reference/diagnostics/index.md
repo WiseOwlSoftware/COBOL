@@ -70,7 +70,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL0840](cobol0840/) | error | An INHERITS clause of an INTERFACE-ID paragraph, or an IMPLEMENTS clause of a FACTORY or OBJECT paragraph, names no… |
 | [COBOL0841](cobol0841/) | error | A class does not implement an interface it names in an IMPLEMENTS clause: the implementing class shall implement all… |
 | [COBOL0842](cobol0842/) | error | A PROPERTY clause is specified for a data description entry that has no data-name: the PROPERTY clause may be specified… |
-| [COBOL0843](cobol0843/) | error | An object-property reference breaks a rule of §2023:8.4.3.9.3: SR1 "Property-name-1 shall be an object property… |
+| [COBOL0843](cobol0843/) | error | An object property (property-name OF object) is used in a source element whose REPOSITORY paragraph does not specify… |
 | [COBOL0844](cobol0844/) | error | An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric. |
 | [COBOL0845](cobol0845/) | error | INSPECT BACKWARD |
 | [COBOL0846](cobol0846/) | error | An INSPECT literal is of the wrong size: §2023:14.9.22.3 SR7 "When the CHARACTERS phrase is specified, literal-3 shall… |
@@ -372,7 +372,6 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1982](cobol1982/) | error | §2023:14.9.20.3 SR3: "For each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE, or PROGRAM-POINTER phrase… |
 | [COBOL1983](cobol1983/) | error | §2023:14.9.20.3 SR4: "For each of the categories data-pointer, function-pointer, message-tag, object-reference, and… |
 | [COBOL1984](cobol1984/) | error | ISO §2023:13.18.40.3 syntax rule 25, second sentence: "When extended editing sign control symbols are used and two are… |
-| [COBOL1985](cobol1985/) | error | ISO §2023:13.18.40.3 syntax rule 24, second sentence: "For extended editing sign control symbols, either one or two… |
 | [COBOL1994](cobol1994/) | error | ISO §2023:14.9.30.3 syntax rule 1 (READ) and §2023:14.9.34.3 syntax rule 2 (RETURN) each admit the INTO phrase on… |
 | [COBOL1995](cobol1995/) | error | ISO §2023:14.9.30.3 syntax rule 2: "If identifier-1 is a strongly-typed group item, there shall be at most one record… |
 | [COBOL1997](cobol1997/) | error | The IN phrase of a THROUGH range (ISO §2023:14.9.13.2's range-expression, and the VALUE clause's condition-name list… |
@@ -632,7 +631,11 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2897](cobol2897/) | error | The RESERVE clause asks for more input-output areas than this implementation can allocate: a file connector's areas are… |
 | [COBOL2900](cobol2900/) | error | SUPER selects WHERE a method search starts; it is not an object of its own. |
 | [COBOL2904](cobol2904/) | error | LINAGE-COUNTER is referenced in a data division entry. |
+| [COBOL2910](cobol2910/) | error | An object property is used as a sending item and its class has no get property method for it: "If the object property… |
+| [COBOL2911](cobol2911/) | error | An object property is used as a receiving item and its class has no set property method for it: "If the object property… |
 | [COBOL2912](cobol2912/) | error | A file control entry writes a clause that only ISO §2023:12.4.5.1's Format 3 (sequential) carries — the RECORD… |
+| [COBOL2913](cobol2913/) | error | An object property is written with IN between the property-name and the object. |
+| [COBOL2914](cobol2914/) | error | ISO §2023:13.18.40.3 syntax rule 24, second sentence: "For extended editing sign control symbols, either one or two… |
 | [COBOL2915](cobol2915/) | error | The REDEFINES clause's data-name-2 is written with a qualifier (OF / IN). |
 | [COBOL2918](cobol2918/) | error | The object of an object-property reference (property-name OF identifier) selects the class whose get or set property… |
 | [COBOL2921](cobol2921/) | error | A file control entry whose ORGANIZATION clause specifies LINE SEQUENTIAL also specifies a RESERVE clause. |

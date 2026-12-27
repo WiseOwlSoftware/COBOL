@@ -33,8 +33,11 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// is empty), so the day a binder rebuilds a linked place by value the pairing is red.</item>
 /// </list>
 /// <para>The corpus is every NIST CCVS program the golden run compiles (a green or divergent row of <c>tests/nist/corpus.tsv</c>), at its
-/// own edition, as <c>SequencePointCoverageDriftTests</c> reads it: every verb of every 1985 module. The test is in the Unit assembly,
-/// which reads the generated parser's label fields (as <c>GrammarNameSlotDriftTests</c> does) and the driver's internal front end.</para>
+/// own edition, as <c>SequencePointCoverageDriftTests</c> reads it: every verb of every 1985 module; and, for the names and verbs of the
+/// later editions, the conformance-suite programs <c>occurrence-corpus.tsv</c> beside this file lists with the edition each is compiled
+/// at. The list is fixed, so a change of the suite does not change what is asked: a program of it writes each name slot and each
+/// statement the two invariants hold for. DESIGN-listing section 6.7.1 names the slots no program can show, and why. The test is in the Unit
+/// assembly, which reads the generated parser's label fields (as <c>GrammarNameSlotDriftTests</c> does) and the driver's internal front end.</para>
 /// </summary>
 public sealed class ReferenceOccurrenceDriftTests
 {
@@ -49,12 +52,11 @@ public sealed class ReferenceOccurrenceDriftTests
     internal readonly record struct Slot(int Line, int Column, string Prefix, string Rule, string Label, bool Optional, string Word);
 
     /// <summary>Whether a labelled node writes no name: the alternative its rule matched is an element labelled <c>nn</c> (a literal
-    /// beside a constant-name, a class word beside a class-name, a keyword beside a file-name), or it is a special register's reference
-    /// (<c>LINAGE-COUNTER</c>, <c>LINE-COUNTER</c>, <c>PAGE-COUNTER</c>: a dataReference whose word is its qualifier, section 6.7.1's
-    /// "A reference that writes no name is no name").</summary>
+    /// beside a constant-name, a class word beside a class-name, a keyword beside a file-name). A special register's reference
+    /// (<c>LINAGE-COUNTER</c>, <c>LINE-COUNTER</c>, <c>PAGE-COUNTER</c>) writes the register's name, which no label marks.</summary>
     private static bool NamesNothing(ParserRuleContext node)
     {
-        if (node.Start.Type is CobolParserCore.LINAGE_COUNTER or CobolParserCore.LINE_COUNTER or CobolParserCore.PAGE_COUNTER) return true;
+        if (node.Start.Type is CobolParserCore.LINAGE_COUNTER or CobolParserCore.LINE_COUNTER or CobolParserCore.PAGE_COUNTER) return false;
         // A reference rule writes a name only when the path it matched BEGINS with its head slot (an integer operand's literal, a USE
         // phrase's INPUT keyword is no name).
         if (ReferenceRules.Contains(CobolParserCore.ruleNames[node.RuleIndex]))
@@ -179,5 +181,23 @@ public sealed class ReferenceOccurrenceDriftTests
             Path.Combine(Path.GetTempPath(), "wiseowl-xref-oracle", program + ".dll"), NistTestName: program);
         var findings = Findings(options);
         Assert.True(findings.Count == 0, $"{program}: {findings.Count} findings\n" + string.Join("\n", findings.Take(30)));
+    }
+
+    /// <summary>The conformance-suite programs of the corpus, each with its edition.</summary>
+    public static TheoryData<int, string> SuitePrograms()
+    {
+        var data = new TheoryData<int, string>();
+        foreach (var line in File.ReadLines(TestRepo.At("tests", "WiseOwl.Cobol.Tests.Unit", "Listing", "occurrence-corpus.tsv")))
+            if (line.Split('\t') is [var year, var path]) data.Add(int.Parse(year, System.Globalization.CultureInfo.InvariantCulture), path);
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(SuitePrograms))]
+    public void EveryWrittenReferenceOfTheLaterEditions_IsRecordedOnce_AndEveryStorePairs(int year, string program)
+    {
+        var findings = Findings(new CompilerDriver.Options(TestRepo.Within("conformance-suite/cases/", program), EditionInfo.Of(year),
+            Path.Combine(Path.GetTempPath(), "wiseowl-xref-oracle", Path.GetFileNameWithoutExtension(program) + ".dll")));
+        Assert.True(findings.Count == 0, $"{program} at {year}: {findings.Count} findings\n" + string.Join("\n", findings.Take(30)));
     }
 }

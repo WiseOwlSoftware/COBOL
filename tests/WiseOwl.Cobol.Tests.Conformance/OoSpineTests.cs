@@ -2420,7 +2420,7 @@ public sealed class OoSpineTests
         END PROGRAM {pid}.
         """;
 
-    /// <summary>§2023:8.4.3.9.3 SR1 — a property reference requires a REPOSITORY PROPERTY specifier (0843).</summary>
+    /// <summary>§2023:8.4.3.9.3 SR1 — a property reference requires a REPOSITORY PROPERTY specifier (COBOL0843).</summary>
     [Fact]
     public void PropertyReference_NoRepositorySpecifier_0843()
         => EditionHarness.AssertHasDiagnostic(ErrorsOf(PropRefDriver("OOSP61", "CPRR61", "",
@@ -2442,9 +2442,9 @@ public sealed class OoSpineTests
             END CLASS CPRR61.
             """), "COBOL0843");
 
-    /// <summary>§2023:8.4.3.9.3 SR3 — a SENDING property reference needs a GET accessor; WITH NO GET → 0843.</summary>
+    /// <summary>§2023:8.4.3.9.3 SR3 — a SENDING property reference needs a GET accessor; WITH NO GET → COBOL2910.</summary>
     [Fact]
-    public void PropertyReference_SendingWithNoGet_0843()
+    public void PropertyReference_SendingWithNoGet_IsRefused()
         => EditionHarness.AssertHasDiagnostic(ErrorsOf(PropRefDriver("OOSP62", "CPRR62", "    PROPERTY BAL.",
             "    MOVE BAL OF A TO W.") + """
 
@@ -2462,12 +2462,12 @@ public sealed class OoSpineTests
             PROCEDURE DIVISION.
             END OBJECT.
             END CLASS CPRR62.
-            """), "COBOL0843");
+            """), "COBOL2910");
 
-    /// <summary>§2023:8.4.3.9.3 SR4 — a RECEIVING property reference needs a SET accessor; WITH NO SET → 0843.
+    /// <summary>§2023:8.4.3.9.3 SR4 — a RECEIVING property reference needs a SET accessor; WITH NO SET → COBOL2911.
     /// The polarity is CLASSIFIED (BoundStores), so the same reference is fine as a sender.</summary>
     [Fact]
-    public void PropertyReference_ReceivingWithNoSet_0843()
+    public void PropertyReference_ReceivingWithNoSet_IsRefused()
     {
         string cls = """
 
@@ -2487,7 +2487,7 @@ public sealed class OoSpineTests
             END CLASS CPRR63.
             """;
         EditionHarness.AssertHasDiagnostic(ErrorsOf(PropRefDriver("OOSP63", "CPRR63", "    PROPERTY BAL.",
-            "    MOVE 9 TO BAL OF A.") + cls), "COBOL0843");
+            "    MOVE 9 TO BAL OF A.") + cls), "COBOL2911");
         var (ok, errors, _) = EditionHarness.CompileFull(PropRefDriver("OOSP64", "CPRR63", "    PROPERTY BAL.",
             "    MOVE BAL OF A TO W.") + cls, 2002);
         Assert.True(ok, "the SAME property must remain readable (GR1 — sending only): "

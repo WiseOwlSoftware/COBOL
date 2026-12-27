@@ -104,22 +104,32 @@ internal sealed class ObjectClassNames
     internal bool NamesInterface(string word) => _interfaces.ContainsKey(NameKeys.Key(word));
 
     /// <summary>Declare a class of the group under its object-class-name, written at <paramref name="word"/> (its CLASS-ID's), where
-    /// its entry stands; false (and no entry) when one is already declared.</summary>
-    internal bool TryDeclareClass(OoClassSymbol symbol, IToken word)
+    /// its entry stands; false (and no entry) when one is already declared. <paramref name="endMarker"/>, the name of its END CLASS
+    /// marker, is a reference to it when it repeats the name (§2023:10.7.3 SR4).</summary>
+    internal bool TryDeclareClass(OoClassSymbol symbol, IToken word, ParserRuleContext? endMarker)
     {
         if (!_classes.TryAdd(NameKeys.Key(symbol.Name), symbol)) return false;
-        _elements.Entries.Enter(null, NameClass.ObjectClass, symbol.DeclaredName, new(word.Line, word.Column), symbol,
+        var id = _elements.Entries.Enter(null, NameClass.ObjectClass, symbol.DeclaredName, new(word.Line, word.Column), symbol,
             Frontend.Common.CobolWordRule.WrittenSpelling(word, symbol.DeclaredName));
+        RecordEndMarker(id, symbol.Name, endMarker);
         return true;
     }
 
+    private void RecordEndMarker(SymbolId declared, string name, ParserRuleContext? endMarker)
+    {
+        if (endMarker is not null && NameKeys.WordOf(endMarker) == NameKeys.Key(name))
+            _elements.Entries.Record(declared, NameKeys.PositionOf(endMarker.Start), endMarker.Start.Text.Length);
+    }
+
     /// <summary>Declare an interface of the group under its interface-name, written at <paramref name="word"/> (its INTERFACE-ID's),
-    /// where its entry stands (the caller has refused a duplicate).</summary>
-    internal void DeclareInterface(OoInterfaceSymbol symbol, IToken word)
+    /// where its entry stands (the caller has refused a duplicate). <paramref name="endMarker"/>, the name of its END INTERFACE marker, is a
+    /// reference to it when it repeats the name (§2023:10.7.3 SR6).</summary>
+    internal void DeclareInterface(OoInterfaceSymbol symbol, IToken word, ParserRuleContext? endMarker)
     {
         _interfaces.Add(NameKeys.Key(symbol.Name), symbol);
-        _elements.Entries.Enter(null, NameClass.Interface, symbol.DeclaredName, new(word.Line, word.Column), symbol,
+        var id = _elements.Entries.Enter(null, NameClass.Interface, symbol.DeclaredName, new(word.Line, word.Column), symbol,
             Frontend.Common.CobolWordRule.WrittenSpelling(word, symbol.DeclaredName));
+        RecordEndMarker(id, symbol.Name, endMarker);
     }
 
     /// <summary>Declare the parameter-names of a parameterized class or interface definition bound as itself (§2023:11.3.2 /

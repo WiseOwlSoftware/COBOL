@@ -1043,7 +1043,7 @@ public static partial class DiagnosticCatalog
         + " / §2023:8.4.6.6 / §2023:8.4.6.8",
         No1985Rule: No1985Function);
 
-    // COBOL1984 and COBOL1985 judge the extended editing sign control symbols as a set (ISO §2023:13.18.40.3 SR25 and
+    // COBOL1984 and COBOL2914 judge the extended editing sign control symbols as a set (ISO §2023:13.18.40.3 SR25 and
     // SR24, each second sentence). Both rules are stated over the whole list of EDITING phrases, so neither can be asked
     // while validating one phrase. The first sentence of each rule needs no code of its own: the precedence table
     // (Table 10, COBOL1935) carries it.
@@ -1061,22 +1061,6 @@ public static partial class DiagnosticCatalog
         + "character-string-1. §2023:13.18.40.6's sentence giving 'es' the precedence of 'cs' is applied to every symbol "
         + "but another currency-like one, so Annex D.24's `PIC IS L9999.99F` is accepted.",
         "ISO §2023:13.18.40.3 SR25",
-        No1985Rule: No1985PictureEditing);
-
-    /// <summary>COBOL1985: more than two extended editing sign control symbols in one PICTURE clause (ISO
-    /// §2023:13.18.40.3 SR24, second sentence).</summary>
-    public static readonly DiagnosticDescriptor PictureEditingExtendedCount = new(
-        "COBOL1985", "picture-editing-extended-count", DiagnosticSeverity.Error,
-        "ISO §2023:13.18.40.3 syntax rule 24, second sentence: \"For extended editing sign control symbols, either "
-        + "one or two extended editing sign control symbols may be used in character-string-1.\" A third extended "
-        + "symbol exceeds that maximum — each non-floating occurrence of a FOR-phrase character-1 is one, and a "
-        + "floating string of one such character-1 is one (Annex D.24's `PIC LLLL9.99F` uses two). An extended "
-        + "symbol is the FOR form alone (SR12: \"If literal-1 is specified, character-1 is a fixed editing sign "
-        + "control symbol. If the FOR phrase is specified, character-1 is an extended editing sign control "
-        + "symbol\"), so any number of IS-form (simple insertion) phrases is untouched by this rule. The bound is "
-        + "what makes SR25's second sentence well-formed — it pairs the FIRST phrase with the leftmost symbol "
-        + "and the SECOND with the rightmost, and says nothing about a third.",
-        "ISO §2023:13.18.40.3 SR24",
         No1985Rule: No1985PictureEditing);
 
     // COBOL2009 and COBOL2010: the RECORD clause's own size syntax rules (ISO §2023:13.18.43.3).
@@ -2069,6 +2053,22 @@ public static partial class DiagnosticCatalog
         "A numeric or fixed-point numeric-edited PICTURE describes no digit position (SR14's range starts at 1).",
         "ISO §2023:13.18.40.3 SR14",
         Rule1985: "§1985:VI.5.9.4 GR3a / §1985:VI.5.9.4 GR6a.1");
+
+    /// <summary>COBOL2914: more than two extended editing sign control symbols in one PICTURE clause (ISO
+    /// §2023:13.18.40.3 SR24, second sentence).</summary>
+    public static readonly DiagnosticDescriptor PictureEditingExtendedCount = new(
+        "COBOL2914", "picture-editing-extended-count", DiagnosticSeverity.Error,
+        "ISO §2023:13.18.40.3 syntax rule 24, second sentence: \"For extended editing sign control symbols, either "
+        + "one or two extended editing sign control symbols may be used in character-string-1.\" A third extended "
+        + "symbol exceeds that maximum — each non-floating occurrence of a FOR-phrase character-1 is one, and a "
+        + "floating string of one such character-1 is one (Annex D.24's `PIC LLLL9.99F` uses two). An extended "
+        + "symbol is the FOR form alone (SR12: \"If literal-1 is specified, character-1 is a fixed editing sign "
+        + "control symbol. If the FOR phrase is specified, character-1 is an extended editing sign control "
+        + "symbol\"), so any number of IS-form (simple insertion) phrases is untouched by this rule. The bound is "
+        + "what makes SR25's second sentence well-formed — it pairs the FIRST phrase with the leftmost symbol "
+        + "and the SECOND with the rightmost, and says nothing about a third.",
+        "ISO §2023:13.18.40.3 SR24",
+        No1985Rule: No1985PictureEditing);
 
     // The base data-name of the REDEFINES operand is what resolves, and a qualifier is refused by this rule (a subscript
     // or reference-modifier on the operand is COBOL2024's).

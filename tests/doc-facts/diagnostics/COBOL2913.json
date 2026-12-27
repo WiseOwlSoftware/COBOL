@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2913",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "object-property-written-with-in",
+      "severity": "error",
+      "title": "An object property is written with IN between the property-name and the object. Its general format (§2023:8.4.3.9.2) prints the word OF there; IN is another word for OF in a qualified name only (§2023:8.4.2.2.3 SR3).",
+      "rule": "ISO §2023:8.4.3.9.2 / §2023:8.4.2.2.3 SR3",
+      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it."
+    }
+  ]
+}

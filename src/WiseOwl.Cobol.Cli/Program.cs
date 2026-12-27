@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Cli;
 /// [--listing-format text|json|html]... [--listing-sections LIST] [--listing-page-length N] [--listing-page-width N]
 /// [--backend NAME] [--emit-csharp] [--suppress NAME]... [--conformance-checking on|off] [--timings]</c>. Every value option accepts both
 /// <c>--opt value</c> and <c>--opt=value</c>; no option can swallow a following flag. A compile that prints C# writes it next to the output assembly
-/// (<c>&lt;name&gt;.g.cs</c>) so the translation is directly inspectable. The other verbs are <c>check-batch</c>, <c>points-batch</c>, <c>serve</c> and
+/// (<c>&lt;name&gt;.g.cs</c>) so the translation is directly inspectable. The other verbs are <c>check-batch</c>, <c>points-batch</c>, <c>serve</c>, <c>mcs</c> and
 /// <c>--explain</c> (<see cref="Parse"/>).
 /// </remarks>
 internal static class Program
@@ -52,7 +52,8 @@ internal static class Program
     /// exit-status table is held to this list (<c>DocumentedFactsDriftTests</c>).</summary>
     internal static IReadOnlyList<int> ExitStatuses { get; } =
         [.. Enum.GetValues<CompilerDriver.Outcome>().Select(ExitCode)
-            .Concat([UsageErrorExitCode, LibraryRunExitCode, DiagnosticHelp.UsageExitCode, InternalErrorExitCode, DeploymentFaultExitCode])
+            .Concat([UsageErrorExitCode, LibraryRunExitCode, DiagnosticHelp.UsageExitCode, InternalErrorExitCode, DeploymentFaultExitCode,
+                McsCommand.NoDirectoryExitCode, McsCommand.StoreRefusedExitCode, McsCommand.InUseExitCode])
             .Distinct().Order()];
 
     /// <summary>The exit status of a compiler fault: POSIX sysexits EX_SOFTWARE, the code <see cref="ExitCode"/> gives the backend's
@@ -103,7 +104,8 @@ internal static class Program
     };
 
     /// <summary>The compiler type that threw: the innermost stack frame in a <c>WiseOwl.Cobol</c> namespace (past the parallel-loop wrapper's
-    /// <see cref="AggregateException"/>), else the exception's own declaring site, else <c>the compiler</c>.</summary>
+    /// <see cref="AggregateException"/>), else <c>the compiler</c>: an exception raised outside every
+    /// frame of this compiler, whose own stack, printed whole beside this name, says where.</summary>
     private static string FaultingPass(Exception e)
     {
         Exception innermost = e;
@@ -121,7 +123,7 @@ internal static class Program
     internal const string PointsBatchName = "points-batch";
 
     /// <summary>The one route from a command line to its parse. The compile and the other verbs (the batch commands,
-    /// <c>serve</c>, <c>--explain</c>) are not a command and its children: <c>System.CommandLine</c> writes a parent command's arguments before
+    /// <c>serve</c>, <c>mcs</c>, <c>--explain</c>) are not a command and its children: <c>System.CommandLine</c> writes a parent command's arguments before
     /// a subcommand, both in the subcommand's usage line and in its grammar, so as a subcommand of the compile root
     /// check-batch's help would list <c>&lt;source&gt;</c> and print <c>cobol &lt;source&gt; check-batch
     /// &lt;manifest&gt;</c>, and <c>cobol x.cob check-batch m.tsv</c> would run the batch and ignore <c>x.cob</c>. Each verb
@@ -131,6 +133,7 @@ internal static class Program
         [CheckBatchName, ..] => BuildCheckBatchParser().Parse(args),
         [PointsBatchName, ..] => BuildPointsBatchParser().Parse(args),
         [CompileWorker.Name, ..] => CompileWorker.BuildParser().Parse(args),
+        [McsCommand.Name, ..] => McsCommand.BuildParser().Parse(args),
         [DiagnosticHelp.ExplainName, ..] => DiagnosticHelp.BuildParser().Parse(args),
         _ => BuildParser().Command.Parse(args),
     };
@@ -442,7 +445,8 @@ internal static class Program
         // The batch check and --explain are separate trees (Parse), so this description is where the compile's help names them.
         var root = new RootCommand("cobol — translate a COBOL source unit to typed-native .NET (by default C# compiled by Roslyn; --backend selects another). "
             + $"`cobol {CheckBatchName} <manifest>` checks many sources without emitting (`cobol {CheckBatchName} --help`). "
-            + $"`cobol {DiagnosticHelp.ExplainName} <code>` prints a diagnostic's reference page.")
+            + $"`cobol {DiagnosticHelp.ExplainName} <code>` prints a diagnostic's reference page. "
+            + $"`cobol {McsCommand.Name} status` and `cobol {McsCommand.Name} reset` show and empty the message control system (`cobol {McsCommand.Name} --help`).")
         {
             sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
             signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, timingsOption, repositoryUpdateOption,

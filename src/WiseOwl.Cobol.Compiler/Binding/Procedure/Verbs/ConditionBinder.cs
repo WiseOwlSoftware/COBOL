@@ -510,7 +510,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
         // more than one) is genuine ambiguity. Strict: report
         // and bind the first anyway (the compile already fails; no caller fallback runs a different reading).
         // --permissive: the traditional first match, warned.
-        var matches = ctx.Symbols.IdentifyConditionName(written, report: true);
+        var matches = ctx.Symbols.IdentifyConditionName(written);
         // The NEGATIVE side of §2023:13.16.3 SR23: no condition-name of this spelling is subordinate to
         // the written qualifiers, so this reference names no condition-name. It is not reported here because the
         // same word may still be a DATA-name those qualifiers do reach; the caller falls through to the data
@@ -522,6 +522,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
         // The register has one lookup, which judges the written reference
         // (ReferenceResolver.CapacityRegisterFor, already weighed against a nearer condition-name), so it is asked here.
         if (CapacityRegisterHides(dref, matches)) return null;
+        ctx.Symbols.RecordConditionName(matches, written);
         // A condition-name takes no reference modifier. §2023:8.4.4.2 prints condition-name-1,
         // qualified and subscripted (§2023:8.4.2.3.2 Format 2), and §2023:8.8.4.5.2 condition-name-1 alone; §2023:8.4.3.3.3 SR5 admits
         // reference modification only where "an identifier referencing a data item of class alphanumeric, boolean,

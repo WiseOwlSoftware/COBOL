@@ -1257,6 +1257,116 @@ WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.Deconstruct(out string!
 WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.Equals(WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt other) -> bool
 WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.Into.get -> string!
 WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.Into.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsDefinitionsState
+WiseOwl.Cobol.Runtime.Communication.McsDefinitionsState.Absent = 0 -> WiseOwl.Cobol.Runtime.Communication.McsDefinitionsState
+WiseOwl.Cobol.Runtime.Communication.McsDefinitionsState.Unusable = 1 -> WiseOwl.Cobol.Runtime.Communication.McsDefinitionsState
+WiseOwl.Cobol.Runtime.Communication.McsDefinitionsState.Usable = 2 -> WiseOwl.Cobol.Runtime.Communication.McsDefinitionsState
+WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus
+WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.<Clone>$() -> WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus!
+WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.CommittedLength.get -> long
+WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.CommittedLength.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.Deconstruct(out string! Name, out long CommittedLength, out long? FileLength) -> void
+WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.Equals(WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus? other) -> bool
+WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.FileLength.get -> long?
+WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.FileLength.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.McsDeviceStatus(string! Name, long CommittedLength, long? FileLength) -> void
+WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.Name.get -> string!
+WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.Name.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsEndpointKind
+WiseOwl.Cobol.Runtime.Communication.McsEndpointKind.Destination = 2 -> WiseOwl.Cobol.Runtime.Communication.McsEndpointKind
+WiseOwl.Cobol.Runtime.Communication.McsEndpointKind.Queue = 0 -> WiseOwl.Cobol.Runtime.Communication.McsEndpointKind
+WiseOwl.Cobol.Runtime.Communication.McsEndpointKind.Source = 1 -> WiseOwl.Cobol.Runtime.Communication.McsEndpointKind
+WiseOwl.Cobol.Runtime.Communication.McsEndpointKind.Terminal = 3 -> WiseOwl.Cobol.Runtime.Communication.McsEndpointKind
+WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus
+WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.<Clone>$() -> WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus!
+WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.Deconstruct(out WiseOwl.Cobol.Runtime.Communication.McsEndpointKind Kind, out string! Name, out bool Enabled, out ulong? Messages) -> void
+WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.Enabled.get -> bool
+WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.Enabled.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.Equals(WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus? other) -> bool
+WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.Kind.get -> WiseOwl.Cobol.Runtime.Communication.McsEndpointKind
+WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.Kind.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.McsEndpointStatus(WiseOwl.Cobol.Runtime.Communication.McsEndpointKind Kind, string! Name, bool Enabled, ulong? Messages) -> void
+WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.Messages.get -> ulong?
+WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.Messages.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.Name.get -> string!
+WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.Name.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsOperator
+WiseOwl.Cobol.Runtime.Communication.McsResetOutcome
+WiseOwl.Cobol.Runtime.Communication.McsResetOutcome.InUse = 2 -> WiseOwl.Cobol.Runtime.Communication.McsResetOutcome
+WiseOwl.Cobol.Runtime.Communication.McsResetOutcome.LocksUnavailable = 3 -> WiseOwl.Cobol.Runtime.Communication.McsResetOutcome
+WiseOwl.Cobol.Runtime.Communication.McsResetOutcome.NoStore = 1 -> WiseOwl.Cobol.Runtime.Communication.McsResetOutcome
+WiseOwl.Cobol.Runtime.Communication.McsResetOutcome.Refused = 4 -> WiseOwl.Cobol.Runtime.Communication.McsResetOutcome
+WiseOwl.Cobol.Runtime.Communication.McsResetOutcome.Reset = 0 -> WiseOwl.Cobol.Runtime.Communication.McsResetOutcome
+WiseOwl.Cobol.Runtime.Communication.McsResetResult
+WiseOwl.Cobol.Runtime.Communication.McsResetResult.<Clone>$() -> WiseOwl.Cobol.Runtime.Communication.McsResetResult!
+WiseOwl.Cobol.Runtime.Communication.McsResetResult.BellsRemoved.get -> int
+WiseOwl.Cobol.Runtime.Communication.McsResetResult.BellsRemoved.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsResetResult.Deconstruct(out string! Directory, out WiseOwl.Cobol.Runtime.Communication.McsResetOutcome Outcome, out int BellsRemoved, out string? Problem) -> void
+WiseOwl.Cobol.Runtime.Communication.McsResetResult.Directory.get -> string!
+WiseOwl.Cobol.Runtime.Communication.McsResetResult.Directory.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsResetResult.Equals(WiseOwl.Cobol.Runtime.Communication.McsResetResult? other) -> bool
+WiseOwl.Cobol.Runtime.Communication.McsResetResult.McsResetResult(string! Directory, WiseOwl.Cobol.Runtime.Communication.McsResetOutcome Outcome, int BellsRemoved, string? Problem) -> void
+WiseOwl.Cobol.Runtime.Communication.McsResetResult.Outcome.get -> WiseOwl.Cobol.Runtime.Communication.McsResetOutcome
+WiseOwl.Cobol.Runtime.Communication.McsResetResult.Outcome.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsResetResult.Problem.get -> string?
+WiseOwl.Cobol.Runtime.Communication.McsResetResult.Problem.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus
+WiseOwl.Cobol.Runtime.Communication.McsStatus.<Clone>$() -> WiseOwl.Cobol.Runtime.Communication.McsStatus!
+WiseOwl.Cobol.Runtime.Communication.McsStatus.BackstopFinds.get -> ulong
+WiseOwl.Cobol.Runtime.Communication.McsStatus.BackstopFinds.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.BackstopFires.get -> ulong
+WiseOwl.Cobol.Runtime.Communication.McsStatus.BackstopFires.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.BellUnavailable.get -> ulong
+WiseOwl.Cobol.Runtime.Communication.McsStatus.BellUnavailable.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Definitions.get -> WiseOwl.Cobol.Runtime.Communication.McsDefinitionsState
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Definitions.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.DefinitionsHash.get -> string?
+WiseOwl.Cobol.Runtime.Communication.McsStatus.DefinitionsHash.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.DefinitionsMatch.get -> bool
+WiseOwl.Cobol.Runtime.Communication.McsStatus.DefinitionsMatch.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.DefinitionsProblem.get -> string?
+WiseOwl.Cobol.Runtime.Communication.McsStatus.DefinitionsProblem.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Devices.get -> System.Collections.Generic.IReadOnlyList<WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus!>!
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Devices.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Directory.get -> string!
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Directory.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Endpoints.get -> System.Collections.Generic.IReadOnlyList<WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus!>!
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Endpoints.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Equals(WiseOwl.Cobol.Runtime.Communication.McsStatus? other) -> bool
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Identity.get -> string?
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Identity.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.LockHost.get -> string!
+WiseOwl.Cobol.Runtime.Communication.McsStatus.LockHost.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.McsStatus() -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Store.get -> WiseOwl.Cobol.Runtime.Communication.McsStoreState
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Store.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.StoreProblem.get -> string?
+WiseOwl.Cobol.Runtime.Communication.McsStatus.StoreProblem.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Waits.get -> System.Collections.Generic.IReadOnlyList<WiseOwl.Cobol.Runtime.Communication.McsWaitStatus!>!
+WiseOwl.Cobol.Runtime.Communication.McsStatus.Waits.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsStoreState
+WiseOwl.Cobol.Runtime.Communication.McsStoreState.Absent = 0 -> WiseOwl.Cobol.Runtime.Communication.McsStoreState
+WiseOwl.Cobol.Runtime.Communication.McsStoreState.LocksUnavailable = 3 -> WiseOwl.Cobol.Runtime.Communication.McsStoreState
+WiseOwl.Cobol.Runtime.Communication.McsStoreState.Refused = 4 -> WiseOwl.Cobol.Runtime.Communication.McsStoreState
+WiseOwl.Cobol.Runtime.Communication.McsStoreState.Seeded = 2 -> WiseOwl.Cobol.Runtime.Communication.McsStoreState
+WiseOwl.Cobol.Runtime.Communication.McsStoreState.Unseeded = 1 -> WiseOwl.Cobol.Runtime.Communication.McsStoreState
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.<Clone>$() -> WiseOwl.Cobol.Runtime.Communication.McsWaitStatus!
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.BellExists.get -> bool
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.BellExists.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.BellPath.get -> string!
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.BellPath.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.Deconstruct(out WiseOwl.Cobol.Runtime.Communication.McsEndpointKind Kind, out string! Name, out string! RunId, out ulong Stamp, out string! BellPath, out bool BellExists) -> void
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.Equals(WiseOwl.Cobol.Runtime.Communication.McsWaitStatus? other) -> bool
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.Kind.get -> WiseOwl.Cobol.Runtime.Communication.McsEndpointKind
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.Kind.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.McsWaitStatus(WiseOwl.Cobol.Runtime.Communication.McsEndpointKind Kind, string! Name, string! RunId, ulong Stamp, string! BellPath, bool BellExists) -> void
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.Name.get -> string!
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.Name.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.RunId.get -> string!
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.RunId.init -> void
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.Stamp.get -> ulong
+WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.Stamp.init -> void
 WiseOwl.Cobol.Runtime.Communication.MessageControl
 WiseOwl.Cobol.Runtime.Communication.SendIndicator
 WiseOwl.Cobol.Runtime.Communication.SendIndicator.EndOfGroup = 3 -> WiseOwl.Cobol.Runtime.Communication.SendIndicator
@@ -2823,6 +2933,21 @@ const WiseOwl.Cobol.Runtime.TextFunctions.ReturnedValueMaximum = 1073741791 -> i
 override WiseOwl.Cobol.Runtime.BASE.__CobolInvoke(string! name, string! written, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning) -> void
 override WiseOwl.Cobol.Runtime.CobolDecWithPrecision.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.Equals(object? obj) -> bool
+override WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.ToString() -> string!
+override WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.Equals(object? obj) -> bool
+override WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.ToString() -> string!
+override WiseOwl.Cobol.Runtime.Communication.McsResetResult.Equals(object? obj) -> bool
+override WiseOwl.Cobol.Runtime.Communication.McsResetResult.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.Communication.McsResetResult.ToString() -> string!
+override WiseOwl.Cobol.Runtime.Communication.McsStatus.Equals(object? obj) -> bool
+override WiseOwl.Cobol.Runtime.Communication.McsStatus.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.Communication.McsStatus.ToString() -> string!
+override WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.Equals(object? obj) -> bool
+override WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.ToString() -> string!
 override WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.ExternalFileDescriptor.<Clone>$() -> WiseOwl.Cobol.Runtime.ExternalFileDescriptor!
 override WiseOwl.Cobol.Runtime.ExternalFileDescriptor.Equals(object? obj) -> bool
@@ -3073,6 +3198,18 @@ static WiseOwl.Cobol.Runtime.Collation.Locale.TailoringSearch.SearchDirectories(
 static WiseOwl.Cobol.Runtime.Collation.Locale.TailoringSearch.TailoringsIn(string! directory) -> System.Collections.Generic.IEnumerable<string!>!
 static WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.operator !=(WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt left, WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt right) -> bool
 static WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt.operator ==(WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt left, WiseOwl.Cobol.Runtime.Communication.CommunicationReceipt right) -> bool
+static WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.operator !=(WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus? left, WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus? right) -> bool
+static WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus.operator ==(WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus? left, WiseOwl.Cobol.Runtime.Communication.McsDeviceStatus? right) -> bool
+static WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.operator !=(WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus? left, WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus? right) -> bool
+static WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus.operator ==(WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus? left, WiseOwl.Cobol.Runtime.Communication.McsEndpointStatus? right) -> bool
+static WiseOwl.Cobol.Runtime.Communication.McsOperator.Reset(string? directory) -> WiseOwl.Cobol.Runtime.Communication.McsResetResult!
+static WiseOwl.Cobol.Runtime.Communication.McsOperator.Status(string? directory) -> WiseOwl.Cobol.Runtime.Communication.McsStatus!
+static WiseOwl.Cobol.Runtime.Communication.McsResetResult.operator !=(WiseOwl.Cobol.Runtime.Communication.McsResetResult? left, WiseOwl.Cobol.Runtime.Communication.McsResetResult? right) -> bool
+static WiseOwl.Cobol.Runtime.Communication.McsResetResult.operator ==(WiseOwl.Cobol.Runtime.Communication.McsResetResult? left, WiseOwl.Cobol.Runtime.Communication.McsResetResult? right) -> bool
+static WiseOwl.Cobol.Runtime.Communication.McsStatus.operator !=(WiseOwl.Cobol.Runtime.Communication.McsStatus? left, WiseOwl.Cobol.Runtime.Communication.McsStatus? right) -> bool
+static WiseOwl.Cobol.Runtime.Communication.McsStatus.operator ==(WiseOwl.Cobol.Runtime.Communication.McsStatus? left, WiseOwl.Cobol.Runtime.Communication.McsStatus? right) -> bool
+static WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.operator !=(WiseOwl.Cobol.Runtime.Communication.McsWaitStatus? left, WiseOwl.Cobol.Runtime.Communication.McsWaitStatus? right) -> bool
+static WiseOwl.Cobol.Runtime.Communication.McsWaitStatus.operator ==(WiseOwl.Cobol.Runtime.Communication.McsWaitStatus? left, WiseOwl.Cobol.Runtime.Communication.McsWaitStatus? right) -> bool
 static WiseOwl.Cobol.Runtime.Communication.MessageControl.AcceptMessageCount(string! area) -> string!
 static WiseOwl.Cobol.Runtime.Communication.MessageControl.Disable(WiseOwl.Cobol.Runtime.Communication.CdActivation! cd, WiseOwl.Cobol.Runtime.Communication.CommunicationFormat format, WiseOwl.Cobol.Runtime.Communication.CommunicationPath path, string! area, string? key) -> string!
 static WiseOwl.Cobol.Runtime.Communication.MessageControl.Enable(WiseOwl.Cobol.Runtime.Communication.CdActivation! cd, WiseOwl.Cobol.Runtime.Communication.CommunicationFormat format, WiseOwl.Cobol.Runtime.Communication.CommunicationPath path, string! area, string? key) -> string!

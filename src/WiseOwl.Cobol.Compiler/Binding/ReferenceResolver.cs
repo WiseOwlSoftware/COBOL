@@ -444,7 +444,11 @@ public sealed class ReferenceResolver
         // The receiving half of SR1 is screened at the one receiving chokepoint (ReceivingOperandBinder.ResolveReceiving);
         // this arm is what makes the sending half legal source rather than a typo.
         // The predicate is <see cref="IsExceptionObjectRegister"/>: the one answer every caller asks for.
-        if (IsExceptionObjectRegister(reference)) return Ends(Resolved(new ExceptionObjectPlace(_data.State.Implicit.ExceptionObjectRegister)));
+        if (IsExceptionObjectRegister(reference))
+        {
+            _data.Symbols.Entries.RecordExceptionObject(reference, report);
+            return Ends(Resolved(new ExceptionObjectPlace(_data.State.Implicit.ExceptionObjectRegister)));
+        }
 
         // The X3.23-1985 DEBUG-ITEM special register / member: an IMPLICITLY-defined read-only
         // view over the program-instance __dbgItem, not in ByName, so resolved here (before ordinary name lookup) to
@@ -820,7 +824,7 @@ public sealed class ReferenceResolver
         // The word is identified before its text is read: a token's text is a new string at each read, and every data reference
         // asks this arm first.
         if (reference.Head is not { } word
-            || _data.Symbols.Identify(word, NameClasses.CapacityRegister, report) is not { Symbol: { Tables: var tables } })
+            || _data.Symbols.Identify(word, NameClasses.CapacityRegister, report: false) is not { Symbol: { Tables: var tables } })
             return null;
         string name = word.GetText();
         // The nearest declaring element's reached registers, or the nearest register at all when the qualifiers reach none, so the
@@ -828,6 +832,9 @@ public sealed class ReferenceResolver
         if (_data.Symbols.NearestCapacityRegister(tables, name, reference.Qualifiers) is not { } nearest
             || nearest.Table.OccursSpec?.CapacityRegister is not { } reg) return null;
         var (table, reached) = nearest;
+        // The reference is one to the register it reaches, whatever else is wrong with it.
+        if (_data.Uniqueness.Referenced(new NameCandidates<DataItem>(reached))?.OccursSpec?.CapacityRegister is { } referenced)
+            _data.Symbols.Entries.Record(_data.Symbols.Entries.EntryOf(referenced), word, report);
         var place = CapacityRegisterPlaceOf(table);
         var fault =
               reference.SubscriptGroup is not null                     ? CapacityRefFault.Subscripted

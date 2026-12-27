@@ -405,7 +405,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var record = entries.IdentifyDataName(WrittenOf(bind, 57, "IN-REC"), report: false).Single;
         Assert.NotNull(record);
         AssertEntryIs(bind, entries.DataNames.DataEntryOf(record), NameClass.Data, "IN-REC", 40, "01");
-        var condition = Assert.Single(entries.IdentifyConditionName(WrittenOf(bind, 55, "N-ZERO"), report: false));
+        var condition = Assert.Single(entries.IdentifyConditionName(WrittenOf(bind, 55, "N-ZERO")));
         AssertEntryIs(bind, entries.DataNames.DataEntryOf(condition), NameClass.Condition, "N-ZERO", 51, "88");
 
         var copy = entries.IdentifyDataName(new WrittenQualifiedName(new CommonToken(1, "T-A"), []), report: false).Single;

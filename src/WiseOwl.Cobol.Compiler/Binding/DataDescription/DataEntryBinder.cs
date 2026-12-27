@@ -251,6 +251,10 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
             RecordFormatCitations.SelectWhen(Edition.DialectLevel, "SR1"));
     }
 
+    /// <summary>Where the TO phrase of a restricted pointer writes its name.</summary>
+    private static Editions.DiagnosticCursor RestrictionAt(Core.UsageKeywordContext? usage) => ExpansionToken.CursorOf(
+        (usage?.dataPointerUsage()?.cobolWord() ?? usage?.programPointerUsage()?.cobolWord() ?? usage?.functionPointerUsage()?.cobolWord())?.Start);
+
     /// <summary>The clauses <paramref name="entry"/> writes, less the <paramref name="refused"/> ones, as its item keeps them
     /// (<see cref="WrittenEntry"/>). <paramref name="usage"/> is the USAGE clause the entry binds (<see cref="UsageClauseRules.BoundUsageClause"/>) and
     /// <paramref name="boundUsage"/> its usage; of any other clause the entry repeats the last one binds. An unrecognized word is no
@@ -268,8 +272,9 @@ internal sealed class DataEntryBinder(DataBinder host) : DataDescriptionPart(hos
             var at = ExpansionToken.CursorOf(clause.Start);
             clauses.Add(kind switch
             {
-                DataClauseKind.Usage => new WrittenUsageClause(boundUsage, at),
-                DataClauseKind.Type => new WrittenTypeClause(clause.TypeRefName()!, at),
+                DataClauseKind.Usage => new WrittenUsageClause(boundUsage,
+                    RestrictionAt(clause.usageClause()?.usageKeyword()), at),
+                DataClauseKind.Type => new WrittenTypeClause(clause.TypeRefName()!, ExpansionToken.CursorOf(clause.typeClause()?.cobolWord()?.Start), at),
                 DataClauseKind.Redefines => new WrittenRedefinesClause(ExpansionToken.CursorOf(clause.RedefinesTarget()?.Start), at),
                 _ => new WrittenClause(kind, at),
             });
