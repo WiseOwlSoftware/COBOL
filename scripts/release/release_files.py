@@ -5,10 +5,16 @@ made from, the check that they hold nothing private, and the one writer of their
 scripts/docs/bundle.py and conformance-suite/harness/archive.py make their files with it. A file is made of a commit and says which, so
 each refuses a checkout whose sources are not the commit's.
 
-    python scripts/release/release_files.py      (prints the product version)
+    python scripts/release/release_files.py digest DIR                 (prints one digest of every file in DIR)
+    python scripts/release/release_files.py verify DIR --digest D      (refuses DIR unless its files are those the digest is of)
+
+The jobs of the publishing workflow hand the files on as an artifact and their digest apart from it, so that what is pushed is what
+was proven.
 """
 from __future__ import annotations
 
+import argparse
+import hashlib
 import re
 import subprocess
 import sys
@@ -90,6 +96,37 @@ def write_zip(path: Path, files: Mapping[str, bytes], when: datetime) -> None:
             z.writestr(info, files[name])
 
 
+def digest(folder: Path) -> tuple[str, list[str]]:
+    """One SHA-256 of every file under `folder`, of its path and its content, and the line of each file it is made of."""
+    listed = [f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(folder).as_posix()}"
+              for p in sorted(folder.rglob("*"), key=lambda p: p.relative_to(folder).as_posix()) if p.is_file()]
+    if not listed:
+        raise ReleaseError(f"{folder} holds no file")
+    return hashlib.sha256("\n".join(listed).encode("utf-8")).hexdigest(), listed
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=["digest", "verify"])
+    ap.add_argument("folder", type=Path, metavar="DIR")
+    ap.add_argument("--digest", metavar="D")
+    a = ap.parse_args()
+    if (a.what == "verify") != (a.digest is not None):
+        ap.error("verify takes --digest, and digest does not")
+    try:
+        found, listed = digest(a.folder)
+    except ReleaseError as e:
+        print(f"=== RELEASE FILES: REFUSED: {e} ===", file=sys.stderr)
+        return 1
+    print("\n".join(listed), file=sys.stderr)
+    if a.what == "digest":
+        print(found)
+        return 0
+    same = found == a.digest
+    print(f"=== RELEASE FILES: {f'the {len(listed)} files that were made' if same else 'REFUSED: not the files that were made'} ===")
+    return 0 if same else 1
+
+
 if __name__ == "__main__":
     ensure_utf8()
-    print(product_version())
+    sys.exit(main())

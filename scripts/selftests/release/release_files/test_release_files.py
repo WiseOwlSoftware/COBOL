@@ -77,6 +77,23 @@ def case_05_the_same_files_are_the_same_bytes(expect):
         expect.equal("the commit's time", {i.date_time for i in z.infolist()}, {(2026, 5, 4, 3, 2, 0)})
 
 
+def case_06_the_digest_of_the_files(expect):
+    root = scratch_dir("release-digest-")
+    (root / "p").mkdir()
+    expect("a directory with no file is refused", "holds no file" in _refusal(lambda: rf.digest(root)))
+    (root / "p" / "a").write_bytes(b"1")
+    (root / "b").write_bytes(b"2")
+    made, listed = rf.digest(root)
+    expect.equal("a line for each file, in order", [ln.split("  ")[1] for ln in listed], ["b", "p/a"])
+    expect.equal("the same files have the same digest", rf.digest(root)[0], made)
+    for label, change, undo in (("a changed file", lambda: (root / "b").write_bytes(b"3"), lambda: (root / "b").write_bytes(b"2")),
+                                ("a file too many", lambda: (root / "c").write_bytes(b""), lambda: (root / "c").unlink()),
+                                ("a renamed file", lambda: (root / "b").rename(root / "d"), lambda: (root / "d").rename(root / "b"))):
+        change()
+        expect(f"{label} changes it", rf.digest(root)[0] != made)
+        undo()
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))

@@ -1,0 +1,207 @@
+name: Publish
+
+# Publishes the files of a GitHub release: the packages to nuget.org, by the mechanism of WiseOwl.Casc's publish.yml, and the docs
+# bundle and suite archives to the release itself. A version on nuget.org is permanent (it can be unlisted, never deleted or
+# replaced), so the way to a push is narrow:
+#
+#   1. The only trigger that publishes is "a GitHub release was published". A start by hand is a rehearsal: it makes and proves
+#      the files, and the jobs that publish do not run.
+#   2. check: the release's tag is `v` and the version in Directory.Build.props, its commit is on main, the license is decided
+#      (kb/Work PB3159), the manual says that the release exists, and the environment `nuget` asks for an approval and takes
+#      only tags v*. It fails before anything is packed (scripts/release/may_publish.py).
+#   3. make and prove: the files are made once, and proven on Linux and on Windows as a user gets them
+#      (scripts/release/prove_release.py). Neither job holds a credential.
+#   4. publish: runs in the environment `nuget`, so it waits for a person's approval. It holds the only token for nuget.org,
+#      refuses files that are not the ones `make` made, and pushes each package before the package that names it.
+#      --skip-duplicate makes a second attempt finish the set.
+#   5. attach: adds the docs bundle and the suite archives to the release. It holds the only right to write.
+#
+# nuget.org's Trusted Publishing gives the job a key that lasts for it, so the repository stores none. The policy there names this
+# file and the environment (owner WiseOwlSoftware, repository COBOL, workflow publish.yml, environment nuget): renaming either
+# breaks publishing. The owner's steps are in kb/Work PB3159.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions: {}
+
+# Never two publishes of one tag at once, and never one cancelled in flight: that would leave half a release.
+concurrency:
+  group: publish-${{ github.event.release.tag_name || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: May this release be published
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read   # to read the environment's protection
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 5
+        with:
+          submodules: false
+          persist-credentials: false
+      - name: Setup the toolchain (toolchain.env's exact versions)
+        uses: ./.github/actions/setup-toolchain
+        timeout-minutes: 5
+      - name: The tag, the commit, the license, the manual and the environment
+        if: ${{ github.event_name == 'release' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: python scripts/release/may_publish.py --tag "$TAG" --commit "$GITHUB_SHA"
+
+  make:
+    name: Make the release files
+    needs: check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      digest: ${{ steps.digest.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 5
+        with:
+          submodules: false
+          persist-credentials: false
+      - name: Setup the toolchain (toolchain.env's exact versions)
+        uses: ./.github/actions/setup-toolchain
+        timeout-minutes: 5
+      - name: Pack the packages
+        run: dotnet pack WiseOwl.Cobol.sln --configuration Release -p:ContinuousIntegrationBuild=true --output "$RUNNER_TEMP/release/packages"
+      - name: Make the docs bundle
+        run: python scripts/docs/bundle.py --out "$RUNNER_TEMP/release/docs"
+      - name: Make the conformance suite archives
+        run: python conformance-suite/harness/archive.py --out "$RUNNER_TEMP/release/suites"
+      - name: Take their digest
+        id: digest
+        shell: bash
+        run: |
+          set -euo pipefail
+          digest="$(python scripts/release/release_files.py digest "$RUNNER_TEMP/release")"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - name: Upload them
+        uses: ./.github/actions/upload-results
+        with:
+          name: release-files
+          path: ${{ runner.temp }}/release/
+
+  prove:
+    name: Prove the release files (${{ matrix.os }})
+    needs: make
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, windows-2025-vs2026]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 5
+        with:
+          submodules: false
+          persist-credentials: false
+      - name: Setup the toolchain (toolchain.env's exact versions)
+        uses: ./.github/actions/setup-toolchain
+        timeout-minutes: 5
+      - name: Download the release files
+        uses: ./.github/actions/download-results
+        with:
+          name: release-files
+          path: release
+      - name: They are the files that were made
+        shell: bash
+        env:
+          DIGEST: ${{ needs.make.outputs.digest }}
+        run: python scripts/release/release_files.py verify release --digest "$DIGEST"
+      - name: Install and use them
+        run: python scripts/release/prove_release.py --packages release/packages --suites release/suites
+
+  publish:
+    name: Publish to nuget.org
+    if: ${{ github.event_name == 'release' }}
+    needs: [make, prove]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    environment: nuget
+    permissions:
+      contents: read
+      id-token: write   # to prove to nuget.org which workflow this is
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 5
+        with:
+          submodules: false
+          persist-credentials: false
+      - name: Setup the toolchain (toolchain.env's exact versions)
+        uses: ./.github/actions/setup-toolchain
+        timeout-minutes: 5
+      - name: Download the release files
+        uses: ./.github/actions/download-results
+        with:
+          name: release-files
+          path: release
+      - name: They are the files that were made and proven
+        shell: bash
+        env:
+          DIGEST: ${{ needs.make.outputs.digest }}
+        run: python scripts/release/release_files.py verify release --digest "$DIGEST"
+      - name: NuGet Trusted Publishing login (OIDC)
+        id: nugetlogin
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841   # v1.2.0
+        with:
+          # the nuget.org account that made the Trusted Publishing policy: a variable of the environment `nuget`, no secret
+          user: ${{ vars.NUGET_USER }}
+      - name: Push (the runtime and the platform packages first, the package that names them last)
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.nugetlogin.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          packages="$(python scripts/release/prove_release.py --packages release/packages --push-order)"
+          while IFS= read -r package; do
+            dotnet nuget push "$package" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          done <<< "$packages"
+
+  attach:
+    name: Attach the docs bundle and the suite archives to the release
+    if: ${{ github.event_name == 'release' }}
+    needs: [make, publish]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: write   # to add files to the release
+    steps:
+      - uses: actions/checkout@v7
+        timeout-minutes: 5
+        with:
+          submodules: false
+          persist-credentials: false
+      - name: Setup the toolchain (toolchain.env's exact versions)
+        uses: ./.github/actions/setup-toolchain
+        timeout-minutes: 5
+      - name: Download the release files
+        uses: ./.github/actions/download-results
+        with:
+          name: release-files
+          path: release
+      - name: They are the files that were made and proven
+        shell: bash
+        env:
+          DIGEST: ${{ needs.make.outputs.digest }}
+        run: python scripts/release/release_files.py verify release --digest "$DIGEST"
+      - name: Attach them
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber release/docs/*.zip release/suites/*.zip

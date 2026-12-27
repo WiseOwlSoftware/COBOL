@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cases of prove_release.py's reading of a directory of packages. What it proves of them needs the packages: the release workflow
+"""Cases of prove_release.py's reading of a directory of packages. What it proves of them needs the packages: the publishing workflow
 runs it. Run: PYTHONPATH=scripts python scripts/selftests/release/prove_release/test_prove_release.py"""
 from __future__ import annotations
 
