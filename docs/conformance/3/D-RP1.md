@@ -1,10 +1,10 @@
-- **D-RP1 — restricted pointers passed BY REFERENCE, matched, and returned: identity, not signature** (the ISO text's reading). A
+- **D-RP1 — restricted pointers passed BY REFERENCE, matched, and returned: identity, not signature** (the ISO text's reading, with no choice left to the implementor but the one named below). A
   restricted data- or program-pointer is a typed item (§2023:13.18.60.3 SR18 / SR19 require the TYPEDEF clause on the entry
   that restricts it). §2023:14.8.2.3.2's "If either is a restricted pointer, both shall be restricted and of the same type"
   is §2023:8.5.3.1's relation: the two items are described with TYPE clauses that reference equivalent type declarations —
   the same type-name, and "the same … USAGE clauses" including the TO phrase. §2023:9.3.6 match rule 3 e), §2023:14.8.2.3.2 rule 2
   and §2023:14.8.3.3 compare "the same … USAGE clauses", and the TO phrase is compared by the prototype (or type) it NAMES —
-  the prototype's externalized name, folded — never by its signature: the standard lists the clause texts that match on
+  the prototype's externalized name, upper and lower case alike — never by its signature: the standard lists the clause texts that match on
   meaning (currency strings, DECIMAL-POINT IS COMMA, the LOCALE phrase) and none for the TO phrase, and a prototype
   whose details the external repository supplies (§2023:12.3.8.4 GR10c) is as much a name as one whose details the group
   does. The signature relation (§2023:8.13;
@@ -21,12 +21,11 @@
   (`ADDRESS OF S`, S of strong type T-REC, conforms to a formal `TYPE PT` with `PT TYPEDEF USAGE POINTER TO T-REC`) <!-- maintainers: as
   `conformance:cases/_unassigned/pb1408_universal_address_of_subordinate_group` pins -->; two TYPED items are compared by
   their type declarations as well. §2023:8.5.3.1's equivalence of two type declarations compares a member pointer's USAGE
-  clause the same way, by the prototype it names (`StrongTypeModel.SameAnalyzedProfile` and its key,
-  `EssentialCharacteristicsKey`): one declaration `TB TYPEDEF USAGE PROGRAM-POINTER TO P` is one type in a compilation
+  clause the same way, by the prototype it names: one declaration `TB TYPEDEF USAGE PROGRAM-POINTER TO P` is one type in a compilation
   that holds P's signature and in one that only names P (§2023:12.3.8.4 GR10c), and a strongly-typed group whose pointer
   member is `TO QA` is not of the type of one whose member is `TO QB`, whatever the signatures — so two prototypes whose
   strong-group formals differ so have two signatures (§2023:9.3.8.2.3 GR7).
-  The pair-mode conformance of §2023:9.3.8.2.3 asks the same identity of an ELEMENTARY pointer: rule 3 (a
+  The conformance of two interfaces, §2023:9.3.8.2.3, asks the same identity of an ELEMENTARY pointer: rule 3 (a
   formal) and rule 6 (a returning item) require "the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH,
   JUSTIFIED, PICTURE, SIGN, and USAGE clauses" — the very words §2023:9.3.6 3) e) and §2023:14.8.3.3 use, and those of the
   2002 and 2014 lists but for ALIGNED (and, in 2002, DYNAMIC LENGTH), which they lack — and a restricted
@@ -43,17 +42,17 @@
   §2023:8.13 puts "type declarations required for the description of parameters and returning items" in the signature, and
   §2023:14.8.2.3.2's "of the same type" refuses a pointer of type T1 BY REFERENCE into a formal of type T9 (§2023:8.5.3.1: "the same
   type-name"), so a prototype `USING TYPE T1` and a definition `USING TYPE T9`, both `TO Q1`, are refused too, as are an
-  untyped `FUNCTION-POINTER TO F1` formal and a typed one (`PrototypeSignatures.SameDescription` over
-  `ActivationDescription.PointerType`) — the pair-mode relation does not ask it,
+  untyped `FUNCTION-POINTER TO F1` formal and a typed one. The conformance of two interfaces does not ask it,
   since §2023:9.3.8.2.3 GR3 / 6 list only the clauses. Two prototypes whose formals name each other are two signatures,
-  so §2023:14.9.39.3 SR22 refuses a SET between their pointers (COBOL1959): the signature is compared as TEXT and has no fixed
-  point to find. What a pointer may CONTAIN is still its prototype's signature (§2023:13.18.60.4 GR25 / GR26), spelled
-  `PrototypeSignatures.Identity`, a hash of that signature's key.
-  GnuCOBOL, IBM and Micro Focus have no restricted prototype pointer. Implementing site: `ArgumentConformance.RestrictedPointerTypeViolation` (BY REFERENCE, both the
+  so §2023:14.9.39.3 SR22 refuses a SET between their pointers (COBOL1959): the signature is compared by the names written in it, and a
+  prototype that refers to itself through another gets no special treatment. What a pointer may CONTAIN is still its prototype's signature (§2023:13.18.60.4 GR25 / GR26).
+  GnuCOBOL, IBM and Micro Focus have no restricted prototype pointer.
+  <!-- maintainers: Implementing sites: `ArgumentConformance.RestrictedPointerTypeViolation` (BY REFERENCE, both the
   CALL and the INVOKE lanes), `ActivationMatch.MatchViolation` / `ReturningConformance.PairViolation` over
   `ActivationDescription.Clauses` (`PointerRestrictions.NamedRestriction`), `ActivationSignature.SignatureDifference` (pair mode and the signature graph, over `Clauses`), `PrototypeSignatures.Identity` / `StampContentRestrictions`, `ActivationClauses.MaySet` over
   `ActivationDescription.ContentRestriction` (`PointerRestrictions.SignatureRestriction`), `StrongTypeModel.SameAnalyzedProfile`
-  / `EssentialCharacteristicsKey` (`PointerRestrictions.NamedRestriction`). <!-- maintainers: Witnesses:
+  / `EssentialCharacteristicsKey` (`PointerRestrictions.NamedRestriction`), `PrototypeSignatures.SameDescription` over
+  `ActivationDescription.PointerType`. `PrototypeSignatures.Identity` is a hash of the signature's key. Witnesses:
   `conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb4107_restricted_pointer_identity_and_signature`,
   `conformance:cases/_unassigned/pb2464_prototype_pointer_signature_type`,
   `conformance:cases/_unassigned/pb2464_function_pointer_signature_type`,

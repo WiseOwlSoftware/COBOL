@@ -235,7 +235,7 @@
   },
   {
    "key": "DOC-A.1-60",
-   "lead": "The SMALLER of 1,073,741,823 (`0x3FFFFFFF`, `CobolDynTable.MaxOc"
+   "lead": "The SMALLER of 1,073,741,823 (`0x3FFFFFFF`)<!-- maintainers: `Co"
   },
   {
    "key": "DOC-A.1-61",
@@ -575,7 +575,7 @@
   },
   {
    "key": "DOC-A.1-144",
-   "lead": "Per-process OS entropy — sequences are deliberately NOT reproduc"
+   "lead": "Entropy of the operating system, taken in each process — sequenc"
   },
   {
    "key": "DOC-A.1-145",
@@ -615,11 +615,11 @@
   },
   {
    "key": "DOC-A.1-154",
-   "lead": "255** — the standard's minimum (`RecordLockTable.RunUnitLockMax`"
+   "lead": "255** — the standard's minimum<!-- maintainers: `RecordLockTable"
   },
   {
    "key": "DOC-A.1-155",
-   "lead": "15** — the standard's minimum (`RecordLockTable.ConnectorLockMax"
+   "lead": "15** — the standard's minimum<!-- maintainers: `RecordLockTable."
   },
   {
    "key": "DOC-A.1-156",
@@ -715,7 +715,7 @@
   },
   {
    "key": "DOC-A.1-179",
-   "lead": "Checked, in five places.** (1) Whenever size-error checking is E"
+   "lead": "Checked, in five places.** (Below, the *carrier* is the signed 1"
   },
   {
    "key": "DOC-A.1-180",
@@ -863,7 +863,7 @@
   },
   {
    "key": "DOC-A.1-216",
-   "lead": "A data-pointer item is **one managed `ManagedPointer` reference "
+   "lead": "A data-pointer item is **one managed reference — 8 bytes as repo"
   },
   {
    "key": "DOC-A.1-217",
@@ -5569,7 +5569,7 @@
   {
    "key": "DRV-1985-GR-III.2-p29",
    "arm": "definitional",
-   "names": "defines the COBOL character set of a user's source program as exactly the characters listed in the table that follows (rows 1985-GR-III.2-T7.*)",
+   "names": "defines the COBOL character set of a user's source program as exactly the characters listed in the table that follows it in the standard<!-- maintainers: rows 1985-GR-III.2-T7.* -->",
    "signature": "claude: 2026-11-21",
    "refuter": "tests/version-matrix/derivation-refutations/lineage-reads-1985-g-01.jsonl"
   },
@@ -6080,7 +6080,7 @@
   {
    "key": "DRV-1985-GR-IV.4.1-p2",
    "arm": "unpopulatable-antecedent",
-   "names": "the readings SourceTextDecoder.Decode can give a source or library text file: UTF-8, UTF-16LE/BE, UTF-32LE/BE (named by a byte-order mark), unmarked UTF-8, or ISO/IEC 8859-1 (unmarked and not well-formed UTF-8); each represents every one of the 78 characters of the 1985 COBOL character set (glossary, III-3) at its ASCII code point, so the set of COBOL characters 'not graphically represented' is empty in every reading",
+   "names": "the readings the compiler can give a source or library text file<!-- maintainers: SourceTextDecoder.Decode -->: UTF-8, UTF-16LE/BE, UTF-32LE/BE (named by a byte-order mark), unmarked UTF-8, or ISO/IEC 8859-1 (unmarked and not well-formed UTF-8); each represents every one of the 78 characters of the 1985 COBOL character set (glossary, III-3) at its ASCII code point, so the set of COBOL characters 'not graphically represented' is empty in every reading",
    "signature": "claude: 2026-11-21",
    "refuter": "tests/version-matrix/derivation-refutations/lineage-reads-1985-s-101.jsonl"
   },
@@ -6206,7 +6206,7 @@
   {
    "key": "DRV-1985-GR-VI.6.10.4-10",
    "arm": "unpopulatable-antecedent",
-   "names": "the DISPLAY device set at --std 85 is closed at two streams: CONSOLE and SYSOUT name standard output and SYSERR names standard error (the only output-capable device rows of ImplementorNames, a table no edition varies), and both are line streams on which vertical positioning applies",
+   "names": "the DISPLAY device set at --std 85 is closed at two streams: CONSOLE and SYSOUT name standard output and SYSERR names standard error (the only device names that can take output, the same at every edition)<!-- maintainers: the output-capable device rows of ImplementorNames -->, and both are line streams on which vertical positioning applies",
    "signature": "claude: 2026-11-16",
    "refuter": "tests/version-matrix/derivation-refutations/pb5822-1985-kept.jsonl"
   },
@@ -6241,21 +6241,21 @@
   {
    "key": "DRV-1985-GR-VII.1.3.3-p1",
    "arm": "unpopulatable-antecedent",
-   "names": "a sequential file of more than one physical volume (reel/unit): WiseOwl provides single-volume files only, the reel/unit swap of GR-14.9.51.4-24 being DOCUMENTED-NON-SUPPORT",
+   "names": "a sequential file of more than one physical volume (reel/unit): WiseOwl COBOL provides single-volume files only, and the reel/unit swap of §2023:14.9.51.4 GR24 is not supported<!-- maintainers: GR-14.9.51.4-24, DOCUMENTED-NON-SUPPORT -->",
    "signature": "claude: 2026-11-21",
    "refuter": "tests/version-matrix/derivation-refutations/lineage-reads-1985-s-12.jsonl"
   },
   {
    "key": "DRV-1985-GR-VII.3.3.3-3",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of consumers of a physical record size in character positions is empty: BLOCK CONTAINS is screened for nonzero integers, for the order of its pair and for equality between the entries of one external file, no OPEN validates the size, and no block is filled with padding",
+   "names": "the set of consumers of a physical record size in character positions is empty: BLOCK CONTAINS is checked for nonzero integers, for the order of its pair and for equality between the entries of one external file, no OPEN validates the size, and no block is filled with padding",
    "signature": "claude: 2026-12-24",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-1985-own-tests.jsonl"
   },
   {
    "key": "DRV-1985-GR-VII.4.3.4-22",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of files spanning more than one reel/unit is empty: every file is ONE host path (SequentialConnector, RelativeConnector, IndexedConnector) and an ASSIGN TO naming more than one operand is refused (COBOL2256)",
+   "names": "the set of files spanning more than one reel/unit is empty: every file is ONE host path<!-- maintainers: SequentialConnector, RelativeConnector, IndexedConnector --> and an ASSIGN TO naming more than one operand is refused (COBOL2256)",
    "signature": "claude: 2026-11-16",
    "refuter": "tests/version-matrix/derivation-refutations/pb5822-1985-kept.jsonl"
   },
@@ -6325,14 +6325,14 @@
   {
    "key": "DRV-1985-GR-XIII.4.5.4-9",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of storage media WiseOwl COBOL supports at --std 85 that permit rewinding is empty: by the documented determination D-MEDIUM-85 (section 3 of the conformance register) every physical file is one host path on a non-reel/unit medium",
+   "names": "the set of storage media WiseOwl COBOL supports at --std 85 that permit rewinding is empty: by the determination D-MEDIUM-85 (§3) every physical file is one host path on a medium that is not a reel or unit",
    "signature": "claude: 2026-11-16",
    "refuter": "tests/version-matrix/derivation-refutations/pb5822-1985-kept-2.jsonl"
   },
   {
    "key": "DRV-1985-GR-XIII.4.5.4-15",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of report files spanning more than one reel/unit is empty: a report file is one host path (SequentialConnector) and an ASSIGN TO naming more than one operand is refused (COBOL2256)",
+   "names": "the set of report files spanning more than one reel/unit is empty: a report file is one host path<!-- maintainers: SequentialConnector --> and an ASSIGN TO naming more than one operand is refused (COBOL2256)",
    "signature": "claude: 2026-11-16",
    "refuter": "tests/version-matrix/derivation-refutations/pb5822-1985-kept.jsonl"
   },
@@ -6367,21 +6367,21 @@
   {
    "key": "DRV-1985-GR-XIV.3.6.4-16",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of communication devices that can present two characters at one position is empty: every device (a terminal, or a destination with no deliverTo, the closed set MessageDefinitions.Devices) is a line-structured file <name>.out to which McsStore.Transmit, its only writer, appends each complete message as a new line; nothing writes a carriage-return overstrike or repositions onto a used line, and ADVANCING and REPLACING LINE are ignored (section 3.3, \"Communication devices\")",
+   "names": "the set of communication devices that can present two characters at one position is empty: the devices are a closed set (a terminal, or a destination with no `deliverTo`), each a line-structured file `<name>.out` to which only the messaging runtime writes, appending each complete message as a new line<!-- maintainers: MessageDefinitions.Devices; the one writer is McsStore.Transmit -->; nothing writes a carriage-return overstrike or repositions onto a used line, and ADVANCING and REPLACING LINE are ignored (section 3.3, \"Communication devices\")",
    "signature": "claude: 2026-11-14",
    "refuter": "tests/version-matrix/derivation-refutations/pb5373-class2.jsonl"
   },
   {
    "key": "DRV-1985-GR-XIV.3.6.4-17",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of communication devices that are character-imaging, line-oriented devices onto whose used line a SEND can be positioned (GR16's class, of which the device of GR17 that does not support replacement and the device of GR18 that does not support superimposition are the two cases) is empty: every device (a terminal, or a destination with no deliverTo) takes variable-length messages (GR2; section 3.3, \"Communication devices\"), McsStore.Transmit is its only writer and writes each complete message at the device's committed end, and ADVANCING and REPLACING LINE are ignored (GR12)",
+   "names": "the set of communication devices that are character-imaging, line-oriented devices onto whose used line a SEND can be positioned (GR16's class, of which the device of GR17 that does not support replacement and the device of GR18 that does not support superimposition are the two cases) is empty: every device (a terminal, or a destination with no `deliverTo`) takes variable-length messages (GR2; section 3.3, \"Communication devices\"), only the messaging runtime writes to it, each complete message at the device's committed end<!-- maintainers: McsStore.Transmit -->, and ADVANCING and REPLACING LINE are ignored (GR12)",
    "signature": "claude: 2026-11-14",
    "refuter": "tests/version-matrix/derivation-refutations/records-85-held-send-gr17-gr18.jsonl"
   },
   {
    "key": "DRV-1985-GR-XIV.3.6.4-18",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of communication devices that are character-imaging, line-oriented devices onto whose used line a SEND can be positioned (GR16's class, of which the device of GR17 that does not support replacement and the device of GR18 that does not support superimposition are the two cases) is empty: every device (a terminal, or a destination with no deliverTo) takes variable-length messages (GR2; section 3.3, \"Communication devices\"), McsStore.Transmit is its only writer and writes each complete message at the device's committed end, and ADVANCING and REPLACING LINE are ignored (GR12)",
+   "names": "the set of communication devices that are character-imaging, line-oriented devices onto whose used line a SEND can be positioned (GR16's class, of which the device of GR17 that does not support replacement and the device of GR18 that does not support superimposition are the two cases) is empty: every device (a terminal, or a destination with no `deliverTo`) takes variable-length messages (GR2; section 3.3, \"Communication devices\"), only the messaging runtime writes to it, each complete message at the device's committed end<!-- maintainers: McsStore.Transmit -->, and ADVANCING and REPLACING LINE are ignored (GR12)",
    "signature": "claude: 2026-11-14",
    "refuter": "tests/version-matrix/derivation-refutations/records-85-held-send-gr17-gr18.jsonl"
   },
@@ -6395,7 +6395,7 @@
   {
    "key": "DRV-1985-SR-IV.4.1-p3",
    "arm": "unpopulatable-antecedent",
-   "names": "the readings SourceTextDecoder.Decode can give a source or library text file: UTF-8, UTF-16LE/BE, UTF-32LE/BE (named by a byte-order mark), unmarked UTF-8, or ISO/IEC 8859-1; each has at least 256 characters and contains all 52 characters of the COBOL character set less the lowercase letters, so no source character set with fewer than 52 characters can arise",
+   "names": "the readings the compiler can give a source or library text file<!-- maintainers: SourceTextDecoder.Decode -->: UTF-8, UTF-16LE/BE, UTF-32LE/BE (named by a byte-order mark), unmarked UTF-8, or ISO/IEC 8859-1; each has at least 256 characters and contains all 52 characters of the COBOL character set less the lowercase letters, so no source character set with fewer than 52 characters can arise",
    "signature": "claude: 2026-11-21",
    "refuter": "tests/version-matrix/derivation-refutations/lineage-reads-1985-s-101.jsonl"
   },
@@ -6416,14 +6416,14 @@
   {
    "key": "DRV-1989-RV-A.2.11.3-2",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of clock readings CURRENT-DATE formats is closed at DateTimeOffset values (IClock.Now), each of which carries a fractional second, and Format21 always writes its hundredths into positions 15-16: the system never lacks the facility",
+   "names": "the set of clock readings CURRENT-DATE formats is closed at DateTimeOffset values (IClock.Now), each of which carries a fractional second, and CURRENT-DATE always writes its hundredths into positions 15-16<!-- maintainers: Format21 -->: the system never lacks the facility",
    "signature": "claude: 2026-11-16",
    "refuter": "tests/version-matrix/derivation-refutations/pb5822-1985-kept.jsonl"
   },
   {
    "key": "DRV-1989-RV-A.2.11.3-3",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of clock readings CURRENT-DATE formats is closed at DateTimeOffset values (IClock.Now), each of which carries a UTC offset, and Format21 always writes \"+\" or \"-\" and the offset into positions 17-21: the system never lacks the facility",
+   "names": "the set of clock readings CURRENT-DATE formats is closed at DateTimeOffset values (IClock.Now), each of which carries a UTC offset, and CURRENT-DATE always writes \"+\" or \"-\" and the offset into positions 17-21<!-- maintainers: Format21 -->: the system never lacks the facility",
    "signature": "claude: 2026-11-16",
    "refuter": "tests/version-matrix/derivation-refutations/pb5822-1985-kept.jsonl"
   },
@@ -6542,7 +6542,7 @@
   {
    "key": "DRV-2002-GR-7.2.3-3",
    "arm": "unpopulatable-antecedent",
-   "names": "the implementation's directive words are the closed set in CompilerDirectiveCatalog, built from the construct registry rows; IMP is not one, so no IMP directive is defined",
+   "names": "the implementation's directive words are a closed set<!-- maintainers: CompilerDirectiveCatalog, built from the construct registry rows --> and IMP is not one of them, so no IMP directive is defined",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w3.jsonl"
   },
@@ -6941,14 +6941,14 @@
   {
    "key": "DRV-2002-GR-9.1.12-2",
    "arm": "unpopulatable-antecedent",
-   "names": "No condition is implementor-specified: FileStatusCode's successful values are only 00, 02, 04, 05, 06, 07 and 09, none a 0x letter status",
+   "names": "No condition is implementor-specified: the successful I-O status values the implementation sets<!-- maintainers: FileStatusCode --> are only 00, 02, 04, 05, 06, 07 and 09, none a 0x letter status",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w3.jsonl"
   },
   {
    "key": "DRV-2002-GR-9.1.12.2-1",
    "arm": "unpopulatable-antecedent",
-   "names": "No implementor-defined 0x condition exists: FileStatusCode's successful values are only 00, 02, 04, 05, 06, 07 and 09, none with a letter",
+   "names": "No implementor-defined 0x condition exists: the successful I-O status values the implementation sets<!-- maintainers: FileStatusCode --> are only 00, 02, 04, 05, 06, 07 and 09, none with a letter",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w3.jsonl"
   },
@@ -7018,7 +7018,7 @@
   {
    "key": "DRV-2002-GR-12.3.4.8.3-2",
    "arm": "unpopulatable-antecedent",
-   "names": "the one processor: the WiseOwl runtime supports record locking (2002-DOC-B.3-28 claimed)",
+   "names": "the set of processors without record locking on which a program can run is empty: the compiler has one runtime, which supports record locking on every host (§11, 2002-DOC-B.3-28, claimed)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w3.jsonl"
   },
@@ -7074,14 +7074,14 @@
   {
    "key": "DRV-2002-GR-13.16.10.3-3",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of run-time consumers of a physical-record size is empty: BLOCK CONTAINS is screened for the order of its integers and sizes nothing, and OPEN does not validate the physical record size",
+   "names": "the set of run-time consumers of a physical-record size is empty: BLOCK CONTAINS is checked for the order of its integers and sizes nothing, and OPEN does not validate the physical record size",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },
   {
    "key": "DRV-2002-GR-13.16.10.3-4",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of run-time consumers of a physical-record size is empty: BLOCK CONTAINS is screened for the order of its integers and sizes nothing, and OPEN does not validate the physical record size",
+   "names": "the set of run-time consumers of a physical-record size is empty: BLOCK CONTAINS is checked for the order of its integers and sizes nothing, and OPEN does not validate the physical record size",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },
@@ -7193,7 +7193,7 @@
   {
    "key": "DRV-2002-GR-14.5.12.1-p6",
    "arm": "unpopulatable-antecedent",
-   "names": "the closed ExceptionCatalog table holds no level-3 EC-IMP- name and TryGet synthesizes none (A.1 item 99)",
+   "names": "the set of exception-names is closed and holds no level-3 EC-IMP- name (A.1 item 99)<!-- maintainers: the ExceptionCatalog table; TryGet synthesizes none -->",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },
@@ -7333,14 +7333,14 @@
   {
    "key": "DRV-2002-GR-14.8.26.3-10",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of storage media that permit rewinding is empty: PhysicalFileCategory is NonUnit for sequential and NonSequential for relative and indexed connectors",
+   "names": "the set of storage media that permit rewinding is empty: every sequential file is of the non-unit category and every relative or indexed file of the non-sequential category (A.1 item 24)<!-- maintainers: PhysicalFileCategory NonUnit / NonSequential -->",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },
   {
    "key": "DRV-2002-GR-14.8.26.3-17",
    "arm": "unpopulatable-antecedent",
-   "names": "no supported physical file has reels or units: connectors report only PhysicalFileCategory NonUnit (sequential) or NonSequential (relative, indexed)",
+   "names": "no supported physical file has reels or units: every file is of the non-unit category (sequential) or the non-sequential category (relative, indexed) (A.1 item 24)<!-- maintainers: PhysicalFileCategory NonUnit / NonSequential -->",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },
@@ -7508,7 +7508,7 @@
   {
    "key": "DRV-2002-GR-A.2.6.3-1",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of receiving devices oriented to a fixed line size is empty: every communication device is a terminal or a destination with no deliverTo (the closed set MessageDefinitions.Devices), a line file <name>.out written only by McsStore.Transmit, one complete message per new line of any length, and no definition carries a line width (§3.3, Communication devices)",
+   "names": "the set of receiving devices oriented to a fixed line size is empty: every communication device is a terminal or a destination with no `deliverTo` (a closed set), a line file `<name>.out` written only by the messaging runtime, one complete message per new line of any length, and no definition carries a line width (§3.3, Communication devices)<!-- maintainers: MessageDefinitions.Devices; McsStore.Transmit -->",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w3.jsonl"
   },
@@ -7522,28 +7522,28 @@
   {
    "key": "DRV-2002-GR-A.2.6.3-15",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of communication devices where vertical positioning is applicable is empty: every communication device is a terminal or a destination with no deliverTo (the closed set MessageDefinitions.Devices), a line file <name>.out written only by McsStore.Transmit, one complete message per new line, oriented to variable-length messages, and ADVANCING is screened and discarded (2002-DOC-B.3-22)",
+   "names": "the set of communication devices where vertical positioning is applicable is empty: every communication device is a terminal or a destination with no `deliverTo` (a closed set), a line file `<name>.out` written only by the messaging runtime, one complete message per new line<!-- maintainers: MessageDefinitions.Devices; McsStore.Transmit -->, oriented to variable-length messages, and ADVANCING is checked and discarded (2002-DOC-B.3-22)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w3.jsonl"
   },
   {
    "key": "DRV-2002-GR-A.2.6.3-16",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of character-imaging devices that can present two characters at one position is empty: every communication device is a terminal or a destination with no deliverTo (the closed set MessageDefinitions.Devices), a line file <name>.out written only by McsStore.Transmit, one complete message per new line, and nothing overstrikes or repositions onto a used line",
+   "names": "the set of character-imaging devices that can present two characters at one position is empty: every communication device is a terminal or a destination with no `deliverTo` (a closed set), a line file `<name>.out` written only by the messaging runtime, one complete message per new line<!-- maintainers: MessageDefinitions.Devices; McsStore.Transmit -->, and nothing overstrikes or repositions onto a used line",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w3.jsonl"
   },
   {
    "key": "DRV-2002-GR-A.2.6.3-17",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of devices onto whose already used line a SEND can be positioned is empty: every communication device is a terminal or a destination with no deliverTo (the closed set MessageDefinitions.Devices), a line file <name>.out written only by McsStore.Transmit, one complete message per new line, and ADVANCING and REPLACING LINE are ignored",
+   "names": "the set of devices onto whose already used line a SEND can be positioned is empty: every communication device is a terminal or a destination with no `deliverTo` (a closed set), a line file `<name>.out` written only by the messaging runtime, one complete message per new line<!-- maintainers: MessageDefinitions.Devices; McsStore.Transmit -->, and ADVANCING and REPLACING LINE are ignored",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w3.jsonl"
   },
   {
    "key": "DRV-2002-GR-A.2.6.3-18",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of devices onto whose already used line a SEND can be positioned is empty: every communication device is a terminal or a destination with no deliverTo (the closed set MessageDefinitions.Devices), a line file <name>.out written only by McsStore.Transmit, one complete message per new line, and ADVANCING and REPLACING LINE are ignored",
+   "names": "the set of devices onto whose already used line a SEND can be positioned is empty: every communication device is a terminal or a destination with no `deliverTo` (a closed set), a line file `<name>.out` written only by the messaging runtime, one complete message per new line<!-- maintainers: MessageDefinitions.Devices; McsStore.Transmit -->, and ADVANCING and REPLACING LINE are ignored",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w3.jsonl"
   },
@@ -8516,14 +8516,14 @@
   {
    "key": "DRV-2014-GR-13.18.10.3-3",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of run-time consumers of a physical record size is empty: BLOCK CONTAINS sizes nothing and OPEN does not validate the physical record size",
+   "names": "nothing at run time uses a physical record size: BLOCK CONTAINS sizes nothing and OPEN does not validate the physical record size",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
   {
    "key": "DRV-2014-GR-13.18.10.3-4",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of run-time consumers of a physical record size is empty: BLOCK CONTAINS sizes nothing and OPEN does not validate the physical record size",
+   "names": "nothing at run time uses a physical record size: BLOCK CONTAINS sizes nothing and OPEN does not validate the physical record size",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
@@ -8670,7 +8670,7 @@
   {
    "key": "DRV-2014-GR-14.6.12.1-p6",
    "arm": "unpopulatable-antecedent",
-   "names": "the exception catalog holds no level-3 EC-IMP- name and synthesizes none, so no implementor-defined exception condition exists",
+   "names": "there is no level-3 EC-IMP- exception-name <!-- maintainers: the exception catalog holds none and synthesizes none -->, so no implementor-defined exception condition exists",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
@@ -9244,14 +9244,14 @@
   {
    "key": "DRV-GR-7.3.4-4",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of implementor-defined IMP directives is empty: CompilerDirectiveCatalog has no IMP row (§7's A.1 item 30, condition absent), and a >>IMP line is refused at every edition",
+   "names": "there is no implementor-defined IMP directive (§7's A.1 item 30, condition absent) <!-- maintainers: CompilerDirectiveCatalog has no IMP row -->, and a >>IMP line of a compiled branch is refused at every edition",
    "signature": "owner: 2026-10-08",
    "refuter": "—"
   },
   {
    "key": "DRV-GR-7.3.9.3-3",
    "arm": "unpopulatable-antecedent",
-   "names": "the call-convention set is closed at one member, COBOL: CompilerDirectiveCatalog admits only >>CALL-CONVENTION COBOL, and any call-convention-name-1 is refused (COBOL1911), so the directive has no second value whose other details could differ from the default's",
+   "names": "the call-convention set is closed at one member, COBOL: the only >>CALL-CONVENTION operand accepted is COBOL <!-- maintainers: CompilerDirectiveCatalog admits no other -->, and any call-convention-name-1 is refused (COBOL1911), so the directive has no second value whose other details could differ from the default's",
    "signature": "owner: 2026-10-08",
    "refuter": "—"
   },
@@ -9286,7 +9286,7 @@
   {
    "key": "DRV-GR-9.1.13.3-1",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of 0x I-O status values this implementation provides is empty: FileStatus defines the successful values 00, 02, 04, 05, 06, 07 and 09 only, and no runtime site produces a 0 followed by a letter (§7's A.1 item 106, not provided)",
+   "names": "this implementation provides no 0x I-O status value: the successful values are 00, 02, 04, 05, 06, 07 and 09 only, and no statement produces a 0 followed by a letter (§7's A.1 item 106, not provided) <!-- maintainers: FileStatus defines the successful values; no runtime site produces a 0x status -->",
    "signature": "owner: 2026-10-08",
    "refuter": "—"
   },
@@ -9300,7 +9300,7 @@
   {
    "key": "DRV-GR-11.9.7.4-4",
    "arm": "unpopulatable-antecedent",
-   "names": "the entry-convention set is closed at one member, COBOL: OptionsBinder.ScreenEntryConvention refuses every other entry-convention-name (COBOL2385, A.1 item 64), and an INHERITS clause names only classes and interfaces of the compilation group (COBOL0821), so no parent can carry a convention other than the COBOL that arm c) gives",
+   "names": "the entry-convention set is closed at one member, COBOL: every other entry-convention-name is refused (COBOL2385, A.1 item 64) <!-- maintainers: OptionsBinder.ScreenEntryConvention -->, and an INHERITS clause names only classes and interfaces of the compilation group (COBOL0821), so no parent can carry a convention other than the COBOL that case c) of the rule gives",
    "signature": "owner: 2026-10-08",
    "refuter": "—"
   },
@@ -9321,7 +9321,7 @@
   {
    "key": "DRV-GR-12.4.5.9.4-2",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of file connectors for which this processor does not support record locking is empty: every organization (sequential, the LINE SEQUENTIAL extension among them, relative and indexed) sets and honours record locks through RecordLockTable.Acquire and RecordLockTable.HolderOf, answering '51' to another connector in the same run unit and in a different one, and every host carries the cross-run-unit half (HostRegionLocks.HostOfThisProcess: HandleRegionLocks on Windows and Linux, SidecarRegionLocks on every other host)",
+   "names": "the set of file connectors for which this processor does not support record locking is empty: every organization (sequential, the LINE SEQUENTIAL extension among them, relative and indexed) sets and honours record locks, answering '51' to another connector in the same run unit and in a different one, and every host carries the locks across run units (through locks on the file itself on Windows and Linux, through lock files beside it on every other host) <!-- maintainers: RecordLockTable.Acquire and RecordLockTable.HolderOf; HostRegionLocks.HostOfThisProcess chooses HandleRegionLocks on Windows and Linux, SidecarRegionLocks elsewhere -->",
    "signature": "owner: 2026-10-23",
    "refuter": "—"
   },
@@ -9335,14 +9335,14 @@
   {
    "key": "DRV-GR-13.18.10.4-3",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of run-time consumers of a physical-record size is empty: BLOCK CONTAINS is claimed inert under A.3 item 5 (FileSectionBinder.BindBlockContainsClause screens SR1 and models nothing), and the minimum and maximum physical record size is outside the A.1 item 129 OPEN-validated fixed-attribute set",
+   "names": "nothing at run time uses a physical-record size: BLOCK CONTAINS is inert (A.3 item 5; its syntax rule 1 is checked, and the clause does nothing else), and the minimum and maximum physical record size is not among the fixed file attributes that OPEN validates (A.1 item 129) <!-- maintainers: FileSectionBinder.BindBlockContainsClause screens SR1 and models nothing -->",
    "signature": "owner: 2026-10-08",
    "refuter": "—"
   },
   {
    "key": "DRV-GR-13.18.10.4-4",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of run-time consumers of a physical-record size is empty: BLOCK CONTAINS is claimed inert under A.3 item 5 (FileSectionBinder.BindBlockContainsClause screens SR1 and models nothing), and the minimum and maximum physical record size is outside the A.1 item 129 OPEN-validated fixed-attribute set",
+   "names": "nothing at run time uses a physical-record size: BLOCK CONTAINS is inert (A.3 item 5; its syntax rule 1 is checked, and the clause does nothing else), and the minimum and maximum physical record size is not among the fixed file attributes that OPEN validates (A.1 item 129) <!-- maintainers: FileSectionBinder.BindBlockContainsClause screens SR1 and models nothing -->",
    "signature": "owner: 2026-10-08",
    "refuter": "—"
   },
@@ -9405,7 +9405,7 @@
   {
    "key": "DRV-GR-14.9.11.4-11",
    "arm": "unpopulatable-antecedent",
-   "names": "the DISPLAY device set is closed at two members — System.Console and System.Console.Error, admitted by the output-capable device rows of ImplementorNames (read by AcceptDisplayBinder.MnemonicDevice) and emitted by a two-valued ternary in AcceptDisplayEmitter.EmitDisplay",
+   "names": "there are two DISPLAY devices and no others, standard output (System.Console) and standard error (System.Console.Error) <!-- maintainers: admitted by the output-capable device rows of ImplementorNames (read by AcceptDisplayBinder.MnemonicDevice) and emitted by a two-valued ternary in AcceptDisplayEmitter.EmitDisplay -->",
    "signature": "owner: 2026-09-03",
    "refuter": "—"
   },
@@ -9454,7 +9454,7 @@
   {
    "key": "DRV-GR-14.9.27.4-12",
    "arm": "unpopulatable-antecedent",
-   "names": "the physical-file category set is closed at the two `PhysicalFileCategory` values any connector can report — `SequentialConnector` answers (a) Non-unit and `RelativeConnector`/`IndexedConnector` answer (d), so no medium permits rewinding",
+   "names": "a file connector reports only two of the physical-file categories, (a) Non-unit for a sequential file and (d) for a relative or indexed file, so no medium permits rewinding <!-- maintainers: PhysicalFileCategory; SequentialConnector answers (a), RelativeConnector and IndexedConnector answer (d) -->",
    "signature": "owner: 2026-09-03",
    "refuter": "—"
   },
@@ -9482,7 +9482,7 @@
   {
    "key": "DRV-GR-14.9.30.4-20",
    "arm": "unpopulatable-antecedent",
-   "names": "the physical-file set is closed at one host path per connector — FileConnector.HostPath resolves exactly one, on a mass-storage medium with no reel or unit model, and FileRegistry.CloseReelUnit is the matching no-op",
+   "names": "each file connector has exactly one physical file, one host path on a mass-storage medium with no reel or unit model, and CLOSE with the REEL or UNIT phrase accordingly switches to no other volume <!-- maintainers: FileConnector.HostPath resolves exactly one; FileRegistry.CloseReelUnit changes no volume -->",
    "signature": "owner: 2026-09-03",
    "refuter": "—"
   },

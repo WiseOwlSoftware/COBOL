@@ -42,6 +42,11 @@ cobol program.cob --std 85 --flag-extensions
 | Binary items | two's complement, most significant byte first, in 1 byte for 1 to 2 digits, 2 for 3 to 4, 4 for 5 to 9, 8 for 10 to 18 and 16 for 19 to 38 (Annex A.1 item 205). |
 | COPY libraries | supported; see the search order in [Source format and COPY libraries](../user-guide/source-format/). |
 
+**A value that does not fit a binary item.** A MOVE to a `COMP-5`, `BINARY-CHAR`, `BINARY-SHORT`, `BINARY-LONG` or `BINARY-DOUBLE` item
+keeps the low-order bits of the value, as GnuCOBOL, IBM Enterprise COBOL and Micro Focus do for `COMP-5`. The sign can change: `MOVE 40000` to a `BINARY-SHORT` item
+stores -25536. A `COMP`, `COMP-4` or `BINARY` item keeps the low-order decimal digits of its PICTURE: `MOVE 12345` to `PIC S9(4) COMP` stores 2345.
+Neither raises an exception condition. To detect such a value, write `COMPUTE item = value ON SIZE ERROR ...`; the item is then unchanged.
+
 Check three layout differences in records that are written to files or passed to other programs. A binary item of 1 or
 2 digits takes one byte, where IBM Enterprise COBOL stores 1 to 4 digits in two bytes: `PIC S9(2) COMP` is 1 byte and
 `PIC S9(4) COMP` is 2. A `SYNCHRONIZED` binary item adds no padding (Annex A.1 item 205): in `01 REC.  05 A PIC X.

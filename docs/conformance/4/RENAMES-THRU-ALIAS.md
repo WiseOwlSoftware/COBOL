@@ -11,6 +11,6 @@ order: 27
 > SHORTER redefinition of a LATER item (its end still follows data-name-2's end) the alias ends at data-name-3's last
 > character, a partial view of the underlying leaf. A data-name-3 that is a shorter redefinition of an EARLIER item —
 > `RENAMES A THRU B`, B redefining A's first two characters — is not legal source: §2023:13.18.45.3 SR11 says "the end of the
-> storage area described by data-name-3 shall follow the end of the storage area described by data-name-2"), and the offset arithmetic GnuCOBOL and IBM apply there is a vendor leniency the standard's syntax
+> storage area described by data-name-3 shall follow the end of the storage area described by data-name-2", and the offset arithmetic GnuCOBOL and IBM apply there is a vendor leniency the standard's syntax
 > rule controls over <!-- maintainers: `conformance:cases/13.18.45-RENAMES/pb1283-renames-thru-redefinition` -->. <!-- maintainers: Pinned by
 > `conformance:cases/13.18.45-RENAMES/pb96_renames_span_over_redefines`. -->

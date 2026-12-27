@@ -10,14 +10,13 @@ order: 15
 > counter ≤ page size` is arm b). Three other rules force it. §2023:13.18.34.4 GR2 — the page size is "the number of
 > lines that may be written or spaced on the logical page" — and under the literal reading the line NUMBERED page
 > size can never receive a record from an AFTER-advancing write, so an N-line body would hold at most N−1 written
-> lines on every page, forever; that is also true of a file with NO FOOTING phrase, which is the arm a
-> FOOTING-only fixture cannot see. §2023:13.18.34.4 GR3 puts that same line INSIDE the footing area ("between the
+> lines on every page, forever; that is also true of a file with NO FOOTING phrase. §2023:13.18.34.4 GR3 puts that same line INSIDE the footing area ("between the
 > footing start and the page size, **inclusive**"), which arm b)'s clamp then excludes. And GR26's own lead
 > sentence conditions the whole rule on lines that "do not fit within the current page body" — a line landing on
 > the last body line fits. §2023:13.18.34.4 GR7c 1 corroborates the strict boundary from the other side: the
 > standard's way of making arm a) fire for ADVANCING PAGE is to say the counter "is implicitly incremented to
 > **exceed** the value specified by integer-1" — equality would have sufficed had equality been the trigger.
-> **The survey does not split** (the standing answer): IBM Enterprise COBOL for z/OS 6.3 states the
+> **The other implementations agree:** IBM Enterprise COBOL for z/OS 6.3 states the
 > footing END-OF-PAGE as the counter reaching a value that "equal[s] or exceed[s] the value specified in the WITH
 > FOOTING phrase" with **no upper clamp**, and page overflow as a write that "would cause the value in the
 > LINAGE-COUNTER to **exceed** the number of lines for the page body"; Micro Focus Visual COBOL documents the

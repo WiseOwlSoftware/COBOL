@@ -7,14 +7,10 @@
   (space-filled). **The ALL phrase's run of repeated delimiters (§2023:14.9.48.4 GR7) is consumed after the receiving area's
   INTO store and before its DELIMITER IN and COUNT IN stores**, over the sender and the matched delimiter as the store left
   them (libcob `cob_unstring_into`: `cob_memcpy` into the receiving area, then the repeat loop against the delimiter
-  item's own storage), so an INTO store into an `ALL` delimiter or into the sender changes how much of the run is
-  skipped (`CobolStringOps.UnstringExtract` consumes one occurrence and returns the matched delimiter's position,
-  `CobolStringOps.UnstringSkipRun` consumes the repeats, `StringEmitter.EmitAllRun` re-reads and orders them). Measured (cobc 3.2.0 and this build agree): `UNSTRING ";,a;b,c" DELIMITED BY DLM INTO DLM DELIMITER IN
+  item's own storage), so an INTO store into an `ALL` delimiter or into the sender changes how much of the run is skipped. <!-- maintainers: `CobolStringOps.UnstringExtract` consumes one occurrence and returns the matched delimiter's position, `CobolStringOps.UnstringSkipRun` consumes the repeats, `StringEmitter.EmitAllRun` re-reads and orders them. --> Measured (cobc 3.2.0 and WiseOwl COBOL agree): `UNSTRING ";,a;b,c" DELIMITED BY DLM INTO DLM DELIMITER IN
   D1 P2 DELIMITER IN D2 P3` with `DLM = ","` gives `DLM=[;] D1=[;] P2=[a  ] D2=[;] P3=[b,c]` (a snapshot gives `D1=[,]
   P2=[a;b] D2=[,] P3=[c  ]`), and `UNSTRING "a;;b;;;;c;" DELIMITED BY ALL D3 INTO D3 Y2 Y3` (`D3 = ";"`) gives `D3=[a]
   Y2=[;b;;;;c; ]` — the run after the first `;` is measured against the `"a"` the first area stored, so the second `;` is
   not skipped (consuming the run before the store would give `Y2=[b;;;;c;  ]`); and `"a;aab"` with `D4` overwritten the same
-  way skips the `aa` after the first `;` (`Z2=[b  ]`, POINTER 6). The two-character delimiter, the INTO store that reaches the
-  sender and the matched-position choice among several `ALL` delimiters were run through cobc 3.2.0 as well; every line
-  agrees. <!-- maintainers: Pinned by `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_delimiter` (legs B1 to B5)
+  way skips the `aa` after the first `;` (`Z2=[b  ]`, POINTER 6). cobc 3.2.0 also gives the same results for a two-character delimiter, for an INTO store that reaches the sender and for the choice among several `ALL` delimiters. <!-- maintainers: Pinned by `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_delimiter` (legs B1 to B5)
   and `unit:UnstringKernelTests`, held by `unit:UnstringLiveReadDriftTests`. -->

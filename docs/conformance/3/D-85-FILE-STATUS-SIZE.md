@@ -1,5 +1,5 @@
 - **D-85-FILE-STATUS-SIZE — "two-character" for the FILE STATUS item is measured in character positions of its storage at COBOL-85.**
-  This entry speaks for COBOL-85, row `1985-SR-VII.2.5.3-2`. The FILE STATUS item "must be defined in the Data Division as a
+  This entry speaks for COBOL-85. <!-- maintainers: Row `1985-SR-VII.2.5.3-2`. --> The FILE STATUS item "must be defined in the Data Division as a
   two-character data item of the category alphanumeric" (`§1985:VII.2.5.3 SR2`). The 1985 text measures an item's size two
   ways:
   - `§1985:IV.4.3.4`: "the number of characters in standard data format of the item. Synchronization and usage may cause a

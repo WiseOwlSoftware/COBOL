@@ -1,5 +1,5 @@
 ---
-heading: "### 3.9 The language level at COBOL-85: level 2, so no level 1 restriction is enforced "
+heading: "### 3.9 The language level at COBOL-85: level 2, so no level 1 restriction is enforced"
 ---
 X3.23-1985 divides nine of its modules into level 1 and level 2 elements (§1985:I.1.2), and a conforming implementation (§1985:I.1.5.2) must support one of the three
 subsets of §1985:I.1.5.1 in full. `--std 85` claims the HIGH subset, the highest level of every required module, so it is a LEVEL 2

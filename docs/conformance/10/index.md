@@ -5,7 +5,7 @@ columns: ["B.1 item", "Element", "Shares", "Our determination at --std 2002", "P
 At `--std 2002` WiseOwl COBOL compiles the language of ISO/IEC 1989:2002, and Annex B.1 of that edition lists the
 language elements that "depend on implementor definition to complete the specification of the elements" (§2002:B.1).
 This section is the register of WiseOwl COBOL's determination of each of them. Section 7 is the 2023 Annex A.1
-register; an edition's annex numbers its own items, so the 2002 items stand here, each checked against the 2002 catalog.
+register; an edition's annex numbers its own items, so the 2002 items stand here. <!-- maintainers: Each is checked against the 2002 catalog. -->
 
 <!-- maintainers: ⚙ **THE ROW KEY IS THE 2002 INVENTORY RULE-ID.** Each row's first cell is `2002-DOC-B.1-<n>`, the rule-id of the
 traceability-inventory row for B.1 item *n*, whose anchor `docs/CONFORMANCE.md#2002-DOC-B.1-<n>` is computed from that

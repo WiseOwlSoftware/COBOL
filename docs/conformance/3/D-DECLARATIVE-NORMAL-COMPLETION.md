@@ -12,7 +12,7 @@
   and one that ended another declarative run during this one. The disposition after a declarative falls
   off its end is by FATALITY, not by how it completed, wherever a rule does not key on normal completion (§2023:14.9.49.4
   GR13, GR7 b)/c), GR12 b)/c)), so only a USE procedure invoked while a format 1 SORT is active (§2023:14.9.40.4 GR17) and the MERGE (§2023:14.9.24.4 GR7, GR12) implicit transfers tell a not-normal fall-off from a normal one; a CALL, an explicit
-  input-output statement and a RAISE go on (nonfatal) or end the run unit (fatal) alike after both. **(d) A Format 4 (EXCEPTION OBJECT) declarative's not-normal fall-off is
+  input-output statement and a RAISE go on (nonfatal) or end the run unit (fatal) alike after both. For example, when the implicit OPEN of a MERGE's GIVING file fails, a declarative that completes normally bypasses that file, and the MERGE is terminated after one that executed a RESUME, that fell off its end after another declarative of the program executed a RESUME within it, or that performed a procedure whose RESUME §2023:14.9.33.4 GR1 made a CONTINUE. **(d) A Format 4 (EXCEPTION OBJECT) declarative's not-normal fall-off is
   treated as normal**: §2023:14.6.13.1.5 names only the normal case ("completes normally, execution continues as specified
   in the activating statement for normal execution"). <!-- maintainers: Witnesses `conformance:cases/14.6.13.1.2-Normal-completion-of-a-declarative-procedure/pb8080_declarative_completion_sort`
   and `pb8080_declarative_completion_merge` (COBOL-2002, COBOL-2014 and COBOL-2023, whose answers differ), `conformance:cases/14.6.13.1.2-Normal-completion-of-a-declarative-procedure/pb1122_declarative_fatal_in_scope_merge`

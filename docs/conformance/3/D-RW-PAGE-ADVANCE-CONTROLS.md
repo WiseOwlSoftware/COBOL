@@ -5,12 +5,11 @@
   USE procedure and SOURCE clauses (a), and at TERMINATE to the control footings and the report footing (b); "All other
   data item references within report groups and their USE procedures access the current values" (c). **Choice:
   PER EDITION, each edition's own text.** At `--std 85` the page footing, page heading and OR PAGE
-  control headings of the advance, and the TERMINATE page footing, see the CURRENT values (`ReportControlBreaks.WithPageGroupControlValues`,
-  `DialectBehavior.ControlFootingPageGroupsSeePriorControlValues`); from 2002 they see the prior ones.
-  <!-- maintainers: Witnesses: `conformance:cases/13.18.16-CONTROL/pb5128_footing_page_groups_control_values` and `.../pb5128_terminate_page_footing_control_values` (each `.85.out` and `.out`). -->
+  control headings of the advance, and the TERMINATE page footing, see the CURRENT values; from 2002 they see the prior ones.
+  <!-- maintainers: `ReportControlBreaks.WithPageGroupControlValues`, `DialectBehavior.ControlFootingPageGroupsSeePriorControlValues`. Witnesses: `conformance:cases/13.18.16-CONTROL/pb5128_footing_page_groups_control_values` and `.../pb5128_terminate_page_footing_control_values` (each `.85.out` and `.out`). -->
   The sum-counter side of the same 1985 rule (GR10 a)–c): crossfoot and roll forward BEFORE the USE procedure) is
-  every edition's order, §2023:14.9.49.4 GR9b saying the same. A group that owes such additions takes the presence
-  snapshot §2023:13.18.54.4 GR11 reads for them BEFORE the USE procedure, and takes the snapshot its printing reads
-  AFTER it (a declarative decides its own group's presence).
+  every edition's order, §2023:14.9.49.4 GR9b saying the same. For a group that owes such additions, which of its
+  items are present (§2023:13.18.54.4 GR11) is determined for the additions BEFORE the USE procedure, and is determined again for
+  printing AFTER it (a declarative decides its own group's presence).
   <!-- maintainers: Witness `conformance:cases/14.9.49-USE/pb5127_use_before_reporting_sees_crossfoot` (85 only: a same-group addend is
   §2023:13.18.54.3 SR4b 's repeating-item case from 2002). -->

@@ -3,14 +3,13 @@
   §2023:14.9.25.4 GR6 item 4a says a MOVE whose sending value is farther from zero than the picture permits sets
   EC-DATA-OVERFLOW "and the content of the receiving data item is undefined"; item 4b says a value nearer to zero
   than permitted "is treated as zero". WiseOwl COBOL: **under EC-DATA-OVERFLOW checking the exception is fatal at the
-  store and the receiver is UNCHANGED** (a USE declarative may RESUME); **with checking off the receiver holds the
-  pinned SATURATED image** — the all-nines significand at the maximum exponent with the value's sign (`9.99E+9`
+  store and the receiver is UNCHANGED** (a USE declarative may RESUME); **with checking off the receiver holds the SATURATED image** — the all-nines significand at the maximum exponent with the value's sign (`9.99E+9`
   for `PIC 9.99E+9`; `-9.99999E+99` for a negative value into `-9.9(5)E+99`) — never arbitrary content; underflow
   stores the §2023:13.18.40.5 rule-8 zero image (all digit positions zero, both signs positive; BLANK WHEN ZERO applies)
   with no exception. **An infinity is a value farther from zero than every picture permits**, and has the disposition of a finite
   one: a MOVE of it sets EC-DATA-OVERFLOW, and with checking off stores the saturated image with its sign (`+9.99E+99`, `-9.99E+99`),
   and an arithmetic statement whose result is one meets the size error condition of its resultant, in native and in standard-decimal
-  arithmetic (`CobolDec.FromBinary64ToOdd`, `CobolDec.FromNativeApproximation`; D-FLOAT-TO-SDIDI). A NaN has no digits and stores the zero image, as a fixed-point receiver of it holds zero. With checking for
+  arithmetic (D-FLOAT-TO-SDIDI). <!-- maintainers: `CobolDec.FromBinary64ToOdd`, `CobolDec.FromNativeApproximation` --> A NaN has no digits and stores the zero image, as a fixed-point receiver of it holds zero. With checking for
   EC-DATA-NOT-FINITE on, a standard floating-point sending item that holds either one meets that condition first (D-FLOAT-EC-DATA).
   <!-- maintainers: Pinned by `conformance:cases/14.9.25-MOVE/pb8250_infinity_overflows_float_edited` and
   `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-unchecked-float-edited`. --> An ARITHMETIC statement's floating-point numeric-edited resultant takes the size error

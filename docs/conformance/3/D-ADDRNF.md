@@ -2,10 +2,10 @@
   §2023:8.4.3.13.4 GR4; §2023:8.4.3.12.4 GR4)**: `SET … TO ADDRESS OF PROGRAM` (and `SET … TO ENTRY`) that cannot locate the
   program sets EC-PROGRAM-NOT-FOUND and gives the address-identifier the predefined address NULL (§2023:8.4.3.13.4 GR4);
   `ADDRESS OF FUNCTION` likewise sets EC-FUNCTION-NOT-FOUND with NULL (§2023:8.4.3.12.4 GR4). A function address whose
-  signature is not the receiving pointer's sets EC-FUNCTION-PTR-INVALID at the same site, and there "no data items are
+  signature is not the receiving pointer's sets EC-FUNCTION-PTR-INVALID in the same statement, and there "no data items are
   changed" (§2023:14.9.39.4 GR14); so does a function-pointer sender that holds neither NULL nor such an address, in a SET, in
-  INITIALIZE's implicit SET, and in the SET that fills a parameter's record from a BY CONTENT or BY VALUE argument. All three are FATAL in Table 13. With checking ENABLED the condition goes through the one
-  selection (`ConditionRaiseEmitter.Select`): the declarative runs, and a run that is not resumed terminates
+  INITIALIZE's implicit SET, and in the SET that fills a parameter's record from a BY CONTENT or BY VALUE argument. All three are FATAL in Table 13. With checking ENABLED the condition is handled as any other
+  fatal condition is: the declarative runs, and a run that is not resumed terminates
   abnormally (§2023:14.6.13.1.3 5) / 7)). With checking NOT enabled, §2023:14.6.13.1.3 GR8 makes it the
   implementor's choice: "the implementor defines whether or not execution will continue, how it will continue, and
   how any receiving operands are affected". **WiseOwl COBOL continues with the next statement. For the two
@@ -22,7 +22,7 @@
   §2023:8.4.3.2.3 SR13), and an INVOKE locates no method, with EC-OO-METHOD (§2023:9.3.6, §2023:14.9.23.4 GR7b). When the two
   elements do not both check EC-PROGRAM-ARG-MISMATCH, the activation goes on to the SET that fills the parameter's record, and
   GR14 decides: EC-FUNCTION-PTR-INVALID, or, unchecked, a record that keeps its NULL.
-  <!-- maintainers: Code sites: `PtrEmitter.EmitSetEntry` and `PtrEmitter.EmitSetFunctionAddress` (the `_ = nf` lines),
+  <!-- maintainers: Code sites: `ConditionRaiseEmitter.Select` (the one selection), `PtrEmitter.EmitSetEntry` and `PtrEmitter.EmitSetFunctionAddress` (the `_ = nf` lines),
   `PtrEmitter.ScreenedStores` and `ProgramAddresses.SentFunctionPointer`, `FunctionLanding.Land` and
   `ActivationMatch.RequireFunction`; pinned by
   `conformance-test:FatalRaiseSelectionTests` (the checking-off case) and

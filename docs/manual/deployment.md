@@ -23,7 +23,8 @@ not need the compiler.
 **The platform.** The compiler puts the runtime library for its own platform beside the program. The program's assembly runs on every
 platform; the runtime library does not. To compile on Windows and run on Linux, replace `WiseOwl.Cobol.Runtime.dll` by the file of that
 name in the compiler's directory `ReadyToRun/linux-x64`; for the other direction, take the one in `ReadyToRun/win-x64`. With the wrong
-library the program ends at once with a `System.BadImageFormatException`.
+library the program ends at once with a .NET exception: `System.BadImageFormatException` for the Windows library on Linux,
+`System.IO.FileNotFoundException` for the Linux library on Windows.
 
 ## With the .NET runtime on the machine
 
@@ -37,9 +38,10 @@ The program uses the newest .NET 11 update installed. It does not start where on
 with [`DOTNET_ROLL_FORWARD`](https://learn.microsoft.com/dotnet/core/versions/selection).
 
 The runtime library takes the form of a locale's dates and times from the language data of the operating system, which is ICU on Linux.
-Where .NET runs in its invariant mode, without that data, no locale is available for them: `FUNCTION LOCALE-DATE` raises
-EC-LOCALE-MISSING when checking for it is on, and otherwise writes the date in the form of the root locale. Comparisons and sorts by a
-locale do not need the data.
+.NET can run without that data, in its invariant mode. A program then writes dates and times in the form of the root locale, `06/10/2026`.
+A function that names a locale, such as `FUNCTION LOCALE-DATE(DATE-TEXT, SPANISH)`, does the same while checking for EC-LOCALE is off; with
+checking on it raises EC-LOCALE-INVALID. A default locale in `WISEOWL_COBOL_USER_LOCALE` or `WISEOWL_COBOL_SYSTEM_LOCALE` that is not
+available, such as `de-DE` in this mode, ends the program with status 1. Comparisons and sorts by a locale do not need the data.
 
 ## Without a .NET installation
 
@@ -132,18 +134,18 @@ the same. On Linux, a file copied from Windows needs `chmod +x orders-app`.
 Leave out `-p:PublishSingleFile=true` to get a directory of files. Leave out `--self-contained` as well for a host that uses the .NET
 installed on the machine.
 
-**Trimming and Native AOT.** Both work when the host references every COBOL assembly of the run unit and registers it. A program that
-is found by its name at run time does not work in them. [.NET interoperability](../dotnet-interop/#trimmed-and-aot-applications) shows
-the setting and the call.
+**Trimming and Native AOT.** Both work when the host references every COBOL assembly of the run unit and registers it. A trimmed
+application can also load a program that is found by its name at run time; a Native AOT one cannot. [.NET interoperability](../dotnet-interop/#trimmed-and-aot-applications) shows
+the settings and the call.
 
 ## Data files and rights
 
 - A relative file name in an ASSIGN clause is relative to the current directory of the process, not to the program's directory. Start
   the program in its data directory.
 - The program needs the right to read its own directory. It writes nothing there.
-- It needs the right to create files in the directory of each data file it changes, not only to write to the file: it may put a
-  directory with its locks beside the file ([Where a file is found](../user-guide/files/#where-a-file-is-found)). When access is
-  refused, the I-O status of the OPEN is `37`.
+- It needs the right to read or write each data file it uses. To create a file, and to use a file under APPLY COMMIT, whose journal is in a
+  directory beside it ([Where a file is found](../user-guide/files/#where-a-file-is-found)), it also needs the right to create files in the
+  file's directory. When access is refused, the I-O status of the OPEN is `37`.
 - A large SORT writes temporary files to the temporary directory of the machine. `WISEOWL_COBOL_SORT_TMPDIR` names another one.
 - On Linux the umask of the process decides who can read a file the program creates.
 
@@ -195,8 +197,8 @@ the program wrote. A timer unit of the same name starts it by the clock.
 0 6 * * * cd /var/lib/orders && /usr/bin/dotnet /opt/orders/orders.dll >> orders.log 2>&1
 ```
 
-**Stopping a program.** On Linux a program that receives SIGTERM, which `systemctl stop` sends, ends with status 143. The records it has
-written stay in its files. [Files](../user-guide/files/#when-a-record-is-in-the-file) says when a record is in the file.
+**Stopping a program.** On Linux SIGTERM, which `kill` and `systemctl stop` send, ends the program. A shell shows status 143; systemd shows
+the signal (`Result=signal`, `status=15/TERM`). The records the program has written stay in its files. [Files](../user-guide/files/#when-a-record-is-in-the-file) says when a record is in the file.
 
 A compiled program is not a Windows service by itself. A .NET service can call it, with one `RunUnit.Run` for each piece of work.
 
@@ -204,8 +206,9 @@ A compiled program is not a Windows service by itself. A .NET service can call i
 
 A container needs the files above with the Linux runtime library, and an image that has the .NET 11 runtime, such as
 `mcr.microsoft.com/dotnet/runtime:11.0`. Its command is `dotnet` and the path of the program. Make the data directory a volume and the
-working directory, and give the user of the container the right to create files in it. Choose an image with ICU when the program writes
-dates or times in the form of a locale: small images, such as the `alpine` ones, leave ICU out and run .NET in its invariant mode.
+working directory, and give the user of the container the right to create files in it when the program creates any. Choose an image with
+ICU when the program writes dates or times in the form of a locale, or when a variable names its default locale: small images, such as
+the `alpine` ones, leave ICU out and run .NET in its invariant mode.
 
 ## Upgrade the runtime library
 

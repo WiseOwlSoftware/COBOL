@@ -9,7 +9,7 @@ section identifies them for `--std 2014`, one row per item of the lists §2014:A
 <!-- maintainers: ⚙ **THE ROW KEY IS THE 2014 INVENTORY RULE-ID.** Each row's first cell is the rule-id of the traceability-inventory row
 for the item, whose anchor `docs/CONFORMANCE.md#<rule-id>` is computed from it (`kinds.DOC.anchor-template`). One row per item. -->
 
-**A shared disposition names its section 5 row.** (`A.4.<n>`, the 2023 module), and says how the 2014 item differs where it does. A
+**A shared disposition names its section 5 row** (`A.4.<n>`, the 2023 module), and says how the 2014 item differs where it does. A
 row with `—` in `Shares` carries a disposition of its own: **Claimed** or **Not claimed**, as section 5 uses them.
 
 <!-- maintainers: ⚙ `python scripts/doc_audits.py --check` holds every row to the 2014 catalog and to section

@@ -7,5 +7,5 @@
   literal and ZERO stands for the value zero SR5 permits. The text does not settle which, so the order of precedence
   decides: GnuCOBOL 3.2 accepts it (`-std=cobol85`). The COBOL-85 validation suite reads it the same way: CCVS-85 program
   SQ101M (test WRT-TEST-GF-25) writes `BEFORE ADVANCING ZERO` to overprint a marker line as
-  a feature under test; it is evidence of how the text was read when it was in force, not the authority. Decided by the Mythos
-  session: `SEND ... ADVANCING ALL ZERO` is accepted.
+  a feature under test; it is evidence of how the text was read when it was in force, not the authority. `SEND ... ADVANCING ALL ZERO` is
+  accepted too.

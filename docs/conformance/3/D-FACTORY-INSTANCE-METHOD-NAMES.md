@@ -17,10 +17,9 @@
     compete.
 
   So the uniqueness sentence is read per half (the factory definition's methods, the instance definition's methods).
-  The order of precedence settles it at the first step: the text, read as a whole, decides. GnuCOBOL
+  The order of precedence (the standard, then GnuCOBOL, then IBM and Micro Focus) settles it at the first step: the text, read as a whole, decides. GnuCOBOL
   implements no object orientation to compare with, and the IBM documentation does not
-  address the pair. The compiler keeps one method roster per half (`OoClassTableBuilder.AddMethods`,
-  `OoClassSymbol.FactoryMethods`) and refuses a duplicate only within a roster. <!-- maintainers: Witnesses, accepted at 2002:
+  address the pair. The compiler refuses a duplicate only within one half. <!-- maintainers: one method roster per half (`OoClassTableBuilder.AddMethods`, `OoClassSymbol.FactoryMethods`). Witnesses, accepted at 2002:
   `conformance:cases/11.4-FACTORY/oo_implements_repeated` (one interface implemented by both halves) and
   `conformance:cases/9.3@2002-Objects/2002-GR-9_3_5-1` (a factory method and an instance method resolved by the
   object's kind). -->

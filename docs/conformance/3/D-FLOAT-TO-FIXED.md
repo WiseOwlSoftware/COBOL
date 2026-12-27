@@ -8,7 +8,7 @@
   - **FLOAT-BINARY-32, FLOAT-BINARY-64, and a native expression with such an operand.** The exact algebraic value is converted, whatever the receiver. The binary64 nearest 0.29 is 0.28999999999999998001598555674718…, so a FLOAT-BINARY-64 item that holds it stores
     .28 into PIC V99 by MOVE, COMPUTE and ADD alike (§2023:14.9.2.4 GR4 asks the exact sum of ADD).
 
-  (`FloatKind`; `CobolFloat.ToScaled`, `ToScaledUnchecked`, `ToScaledIntermediate`, `ToScaledBits`.) A COMP-2 holding 8.2 moves 8.2 into PIC 9V9, one holding 1.15 moves 1.15 into PIC 9V99, one holding 0.1 moves .1000000000000000000 into PIC V9(19), and one
+  A COMP-2 holding 8.2 moves 8.2 into PIC 9V9, one holding 1.15 moves 1.15 into PIC 9V99, one holding 0.1 moves .1000000000000000000 into PIC V9(19), and one
   holding 2 to the power 60 moves 1152921504606846976 into PIC 9(19). A FLOAT-SHORT 0.1 moves .1 and twenty-six zeros into PIC V9(27).
   **Why.** A decimal of at most 15 digits put in a FLOAT-LONG item, or of at most 6 in a FLOAT-SHORT one, comes back whole when that item is moved, or is the whole expression of a COMPUTE. The binary expansion does not have that property: a truncating receiver of two
   places would store 0.28 from the binary64 nearest 0.29, and one hundredth less than the amount for almost half of the amounts from 0.00 to 9.99. The rule asks nothing about the receiver, because an amount can pass through more than one: a FLOAT-LONG
@@ -40,11 +40,12 @@
   An approximation (the value of SIN, SQRT, EXP10 and the other functions that have no exact value) is converted by its shortest decimal in every receiver (D-FLOAT-TO-SDIDI).
   **ROUNDED MODE IS PROHIBITED** (§2023:14.7.4.3 GR7) asks whether the receiver holds the chosen value exactly: a COMP-2 0.1 is stored into PIC 9V9, a FLOAT-BINARY-64 0.1 and 0.1 + 0.2 =
   0.30000000000000004 are EC-SIZE-TRUNCATION with the receiver unchanged.
-  **Large values.** 1.0E+40 in a COMP-2 item is exactly 10000000000000000303786028427003666890752 and moves 90752 into PIC 9(5); a MOVE keeps the low-order digits past the carrier too, never those of a saturation value
-  (`CobolBig.LowOrderDigitsOfBinary64`). A value that is not finite and reaches a fixed-point receiver with checking off (NaN, an infinity; EC-DATA-NOT-FINITE at
-  the sending read under checking, §2023:14.6.13.2 GR3) stores zero. The checked store (ON SIZE ERROR or EC-SIZE checking) raises EC-SIZE-TRUNCATION past the carrier (A.1 item 179), so
-  a 16-byte COMP-5 receiver, whose capacity is the whole carrier, takes the size error too.
-  <!-- maintainers: Pinned by `conformance:wiseowl/cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/float_amounts_come_back_whole`, `conformance:wiseowl/cases/14.7.4-ROUNDED/rounded_modes_round_the_decimal_of_a_float`,
+  **Large values.** 1.0E+40 in a COMP-2 item is exactly 10000000000000000303786028427003666890752 and moves 90752 into PIC 9(5); a MOVE keeps the low-order digits of the value itself also when
+  the value is past the range of the 128-bit native intermediate data item (A.1 item 123), never those of the largest value that item holds. A value that is not finite and reaches a fixed-point receiver with checking off (NaN, an infinity; EC-DATA-NOT-FINITE at
+  the sending read under checking, §2023:14.6.13.2 GR3) stores zero. The checked store (ON SIZE ERROR or EC-SIZE checking) raises EC-SIZE-TRUNCATION past that range (A.1 item 179), so
+  a 16-byte COMP-5 receiver, whose capacity is the whole range, takes the size error too.
+  <!-- maintainers: Code: `FloatKind`; `CobolFloat.ToScaled`, `ToScaledUnchecked`, `ToScaledIntermediate`, `ToScaledBits`; `CobolBig.LowOrderDigitsOfBinary64`.
+  Pinned by `conformance:wiseowl/cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/float_amounts_come_back_whole`, `conformance:wiseowl/cases/14.7.4-ROUNDED/rounded_modes_round_the_decimal_of_a_float`,
   `conformance:wiseowl/cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/float_through_a_wide_item_keeps_the_amount`, `conformance:wiseowl/cases/14.9.2-ADD/add_float_binary_to_float_long_exact`,
   `conformance:wiseowl/cases/14.9.2-ADD/sum_result_does_not_depend_on_other_resultants`,
   `conformance:wiseowl/cases/14.7.7-Arithmetic-statements/compute_result_does_not_depend_on_other_resultants`, `conformance:wiseowl/cases/15.59.4-Returned-value-rules/selection_lands_by_the_kind_of_the_selected_item`,

@@ -32,6 +32,9 @@ parentheses, for the edition the program was compiled for. The lists leave that 
 The message is the name of the condition, the word `(fatal)`, a colon and one of the texts below. The exit status is 1.
 [Exception conditions](../exception-conditions/) says what a program can do about each.
 
+At COBOL 2023 an unhandled condition of a SORT or MERGE statement ends that statement, not the run unit, and writes no message. The messages of the EC-SORT-MERGE family that begin with
+`SORT/MERGE on`, `MERGE on` and `implicit release` are therefore written at COBOL 2002 and 2014 only.
+
 A condition that is not fatal writes no message.
 <!-- /hand:fatal -->
 
@@ -39,14 +42,20 @@ A condition that is not fatal writes no message.
 
 <!-- generated:ec-argument-messages -->
 - `EC-ARGUMENT-FUNCTION`
+  - FUNCTION *function* argument-*argument* is of zero length, and shall be at least *number* character positions in length
+  - FUNCTION *function* argument-*argument* is of zero length, and shall be *number* character positions in length
+  - FUNCTION *function* argument-*argument* is *number* character positions in length, and shall be at least *number* character positions in length
+  - FUNCTION *function* argument-*argument* is *number* character positions in length, and shall be *number* character positions in length
   - LOCALE-DATE argument-1 '*argument*' is not a valid date in CURRENT-DATE positions 1-8 form, YYYYMMDD
   - LOCALE-TIME argument-1 '*argument*' is not a time in CURRENT-DATE positions 9-14 form, HHMMSS
   - LOCALE-TIME argument-1 '*argument*': hours shall be 00 through 24, minutes 00 through 59, seconds 00 through 99
   - BASECONVERT base(s) *from base*/*to base* out of the range 2..16
   - BASECONVERT argument-2 and argument-3 shall have unequal values — both are *from base*
   - BASECONVERT argument-2 is *from base*, less than 11, and argument-1 is not an unsigned integer data item or literal
-  - BASECONVERT argument-1 *bad*
-  - CONVERT: the HEX source *bad*
+  - BASECONVERT argument-1 contains no digits
+  - BASECONVERT argument-1 holds '*character*', which is not a digit of base *from base*
+  - CONVERT: the HEX source holds '*character*', which is not a hexadecimal digit
+  - CONVERT: the HEX source holds *source* hexadecimal digits, which do not represent complete bytes
   - FUNCTION BOOLEAN-OF-INTEGER argument-2 *length* shall be a positive nonzero integer
   - FUNCTION BOOLEAN-OF-INTEGER argument-1 *value* is negative
   - FUNCTION INTEGER-OF-BOOLEAN argument-1 is not of class boolean
@@ -60,13 +69,13 @@ A condition that is not fatal writes no message.
   - DAY-OF-INTEGER argument *integer date* is in year *year*, whose YYYYDDD the returned value cannot hold
   - INTEGER-OF-DATE argument *yyyymmdd* is not a valid standard date
   - INTEGER-OF-DAY argument *yyyyddd* is not a valid Julian date
-  - YEAR-TO-YYYY argument-1 *yy* is not a nonnegative integer less than 100
-  - YEAR-TO-YYYY argument-3 *b* is not greater than 1600 and less than 10000
+  - YEAR-TO-YYYY argument-1 *year* is not a nonnegative integer less than 100
+  - YEAR-TO-YYYY argument-3 *value* is not greater than 1600 and less than 10000
   - YEAR-TO-YYYY argument-2 + argument-3 = *max* is not greater than 1699 and less than 10000
   - DATE-TO-YYYYMMDD argument-1 *date* is not a positive integer less than 1000000
   - DAY-TO-YYYYDDD argument-1 *day* is not a positive integer less than 100000
   - FORMATTED-DATE argument *integer date* outside 1..3,067,671
-  - *fn* *arg name* is *offset minutes* minutes; the magnitude shall be &lt;= 1439, one minute less than a day (ISO *cite*)
+  - *function* *argument* is *offset minutes* minutes; the magnitude shall be &lt;= 1439, one minute less than a day
   - FORMATTED-DATETIME argument *integer date* outside 1..3,067,671
   - INTEGER-OF-FORMATTED-DATE: '*data*' is not valid per '*format*'
   - INTEGER-OF-FORMATTED-DATE: '*data*' per '*format*' denotes a date after 9999-12-31, which has no integer date form
@@ -75,32 +84,34 @@ A condition that is not fatal writes no message.
   - COMBINED-DATETIME argument-1 *integer date* outside 1..3,067,671
   - ANNUITY argument-2 *periods* is not a positive integer
   - *subject* — the evaluation of an ALL subscript shall result in at least one argument
-  - the intrinsic integer argument *shown* is outside the range the function can represent
-  - the intrinsic integer argument *v* is not the value of any integer
-  - the intrinsic integer argument *shown* is not an integer
+  - the intrinsic integer argument *value* is outside the range the function can represent
+  - the intrinsic integer argument *value* is not the value of any integer
+  - the intrinsic integer argument *value* is not an integer
   - the intrinsic integer argument *unscaled*E*scale* is outside the range the function can represent
-  - the intrinsic integer argument *v* is outside the range the function can represent
   - FUNCTION *function* argument-*argument* is *value*, which is not an integer
-  - *function* argument-1 shall be greater than or equal to -1 and less than or equal to +1 or greater than or equal to zero or greater than zero or greater than -1
+  - *function* argument-1 shall be greater than or equal to -1 and less than or equal to +1
+  - *function* argument-1 shall be greater than or equal to zero
+  - *function* argument-1 shall be greater than zero
+  - *function* argument-1 shall be greater than -1
   - MOD with a zero divisor
   - REM with a zero divisor
-  - FACTORIAL argument *n* violates §2023:15.36.3 AR1 (shall be an integer greater than or equal to zero)
+  - FACTORIAL argument *number* violates §2023:15.36.3 AR1 (shall be an integer greater than or equal to zero)
   - SQRT argument-1 shall be zero or positive
   - RANDOM argument-1 *seed* is not zero or a positive integer
   - FUNCTION *function* has no value for its argument, an infinity or a NaN
   - floating-point intrinsic argument out of domain (NaN result)
-  - *fn* *arg name* is not in standard numeric time form: the value shall be &gt;= 0 and &lt; *bound*
-  - *fn*: argument-1 has more than *cap* digits (*digits* so far), the most it may have (*clause*)
-  - NUMVAL argument-1 "*text*" does not conform to the §2023:15.67.3 formats
-  - NUMVAL-F argument-1 "*text*" does not conform to the §2023:15.69.3 format
+  - *function* *argument* is not in standard numeric time form: the value shall be &gt;= 0 and &lt; *bound*
+  - *function*: argument-1 has more than *number* digits (*digits* so far), the most it may have (*clause*)
+  - NUMVAL argument-1 "*text*" does not conform to the §2023:15.67.3 formats (first character in error at position *position*; §2023:15.93 TEST-NUMVAL reports the same position)
+  - NUMVAL-F argument-1 "*text*" does not conform to the §2023:15.69.3 format (first character in error at position *position*; §2023:15.95 TEST-NUMVAL-F reports the same position)
   - NUMVAL-C argument-2 "*currency*" shall contain at least one non-space character and none of the digits 0-9, the characters '*' '+' '-' ',' '.', or the letter pair CR/DB in any case
-  - NUMVAL-C argument-1 "*text*" does not conform to either §2023:15.68.3 AR4a format
+  - NUMVAL-C argument-1 "*text*" does not conform to either §2023:15.68.3 AR4a format (first character in error at position *position*; §2023:15.94 TEST-NUMVAL-C reports the same position)
   - TEST-NUMVAL-C argument-2 "*currency*" shall contain at least one non-space character and none of the digits 0-9, the characters '*' '+' '-' ',' '.', or the letter pair CR/DB in any case
   - NUMVAL-C argument-1 "*text*" is not in a format consistent with locale category LC_MONETARY in the locale in use
   - FUNCTION *function*'s returned value reaches *length* character positions, past the documented maximum of *returned value maximum*
-  - CHAR argument *n* outside the collating sequence of *positions* positions
-  - CHAR argument *n* outside the collating sequence of *position count* positions
-  - CHAR-NATIONAL argument *n* outside the national collating sequence
+  - CHAR argument *number* outside the collating sequence of *positions* positions
+  - CHAR argument *number* outside the collating sequence of *position count* positions
+  - CHAR-NATIONAL argument *number* outside the national collating sequence
   - SUBSTITUTE argument-1 or an argument-2 is of zero length
   - SUBSTITUTE: the enumerated argument-2 / argument-3 list has an odd number of elements — every argument-2 needs its argument-3
   - SUBSTITUTE: FIRST and LAST are specified for one argument-2 / argument-3 pair
@@ -113,18 +124,32 @@ A condition that is not fatal writes no message.
 
 <!-- generated:ec-bound-messages -->
 - `EC-BOUND-ODO`
-  - OCCURS DEPENDING value *depending* is outside *min*..*max**where*
+  - OCCURS DEPENDING value *depending* is outside *min*..*max*
+  - OCCURS DEPENDING value *depending* is outside *min*..*max* *where*
 - `EC-BOUND-PTR`
   - reference to a based item whose data-address pointer does not address data storage
-  - reference to a based item outside its addressed storage (offset *offset* + width *width* over *length* positions
+  - reference to a based item addressing storage released by FREE
+  - reference to a based item addressing storage whose life ended with its activation — a LOCAL-STORAGE or initial item persists only while the runtime element is in active state
+  - reference to a based item addressing static storage whose life ended at a CANCEL of the program that contains it
+  - reference to a based item addressing storage that no longer exists
+  - reference to a based item outside its addressed storage (offset *offset* + width *width* over *length* positions)
   - SET pointer UP/DOWN BY over a pointer that does not address data storage
 - `EC-BOUND-REF-MOD`
-  - reference-modification position *shown* is not an integer
-  - reference modification (*leftmost*:*value*) out of range for a *size*-position *statement*
+  - reference-modification position *value* is not an integer
+  - reference modification (*leftmost*:) out of range for a *size*-position *item*
+  - reference modification (*leftmost*:*length*) out of range for a *size*-position *item*
 - `EC-BOUND-SUBSCRIPT`
-  - subscript value *shown* is not an integer
+  - subscript value *value* is not an integer
+  - *statement* — a non-integer value
+  - *statement* — a non-integer amount
   - *statement* — a negative amount
-  - *subject*subscript *occurrence* *outside*
+  - subscript *occurrence* is outside 1..*highest*
+  - subscript *occurrence* is outside 1..*highest*, *range*
+  - subscript *occurrence* is not a positive integer
+  - *subject* subscript *occurrence* is outside 1..*highest*
+  - *subject* subscript *occurrence* is outside 1..*highest*, *range*
+  - *subject* subscript *occurrence* is not a positive integer
+  - *statement* — the occurrence number *occurrence* is outside 1..*highest*
 - `EC-BOUND-TABLE-LIMIT`
   - OCCURS DYNAMIC growth to *requested* exceeds *limit*
   - *statement* — the requested capacity exceeds the implementor maximum
@@ -134,23 +159,30 @@ A condition that is not fatal writes no message.
 
 <!-- generated:ec-data-messages -->
 - `EC-DATA-INCOMPATIBLE`
-  - a dynamic-capacity table *why*
+  - a dynamic-capacity table has a current capacity of *capacity*, below the OCCURS clause's minimum *min*
+  - a dynamic-capacity table has elements of *ref sending* positions, and the OCCURS clause's element is *element width*
   - the storage area holds no dynamic-capacity table at component *ordinal*: the area was created by a description that does not agree with this one
-  - SORT/MERGE on *select name*: the key at byte position *offset* of a record it compared is not valid for its data description
+  - SORT/MERGE on *select name*: the key at byte position *number* of a record it compared is not valid for its data description
   - an invalid operation over an infinite operand (infinity - infinity, infinity * 0 or infinity / infinity) in standard-decimal arithmetic
   - a NaN operand of an ordering relation in standard-decimal arithmetic
+  - the content '*content*' is not a possible result of editing into *picture* (a de-editing MOVE, ISO §2023:14.6.13.2 GR4)
+  - PICTURE LOCALE de-editing: the item is all spaces, which is not a possible result for any editing operation in that data item
+  - PICTURE LOCALE de-editing: the item's content "*content*" is not a possible result for any editing operation in that data item under the locale in effect
   - a NaN floating-point operand where an exact numeric value is needed
-  - the content of an alphanumeric or national sending operand is not numeric (ISO §2023:14.9.25.4 GR6 d) 1 — it would result in a false value in a numeric class condition)
+  - a signaling NaN operand in standard-decimal arithmetic
+  - the content of a numeric sending item is not valid for its data description
+  - the content of an alphanumeric or national sending operand is not numeric
   - the content of a boolean sending item is not valid for its data description
-  - the content of the sending operand of a MOVE to a boolean item is not boolean (ISO §2002:14.8.24.3 GR4 d) — it would result in a false value in a boolean class condition)
+  - the content of the sending operand of a MOVE to a boolean item is not boolean
   - a dynamic-length item holds *value* characters and its DYNAMIC LENGTH clause allows at most *max size*
 - `EC-DATA-NOT-FINITE`
-  - SORT/MERGE on *select name*: the key at byte position *offset* of a record it compared is a NaN or infinite standard-float item
+  - SORT/MERGE on *select name*: the key at byte position *number* of a record it compared is a NaN or infinite standard-float item
   - a NaN or infinite standard-float sending operand was referenced
 - `EC-DATA-OVERFLOW`
   - a MOVE algebraic value overflows the single-precision float receiver
-  - a MOVE algebraic value is farther from zero than the single or double-precision float receiver's usage permits (ISO §2023:14.9.25.4 GR6 d)4.a)
-  - the value *sig*E*exp10* is farther from zero than the picture *picture* permits
+  - a MOVE algebraic value is farther from zero than the single-precision float receiver's usage permits
+  - a MOVE algebraic value is farther from zero than the double-precision float receiver's usage permits
+  - the value *digits*E*exponent* is farther from zero than the picture *picture* permits
 - `EC-DATA-PTR-NULL`
   - reference to a based item whose data-address pointer is NULL
   - SET pointer UP/DOWN BY with a NULL pointer operand
@@ -160,21 +192,32 @@ A condition that is not fatal writes no message.
 
 <!-- generated:ec-external-messages -->
 - `EC-EXTERNAL-DATA-MISMATCH`
-  - external file '*name*': the FILE STATUS / LINAGE / RELATIVE KEY data items of '*other*' and '*describer*' are not external data items and/or do not refer to the same corresponding storage in each runtime element
+  - external file '*name*': the FILE STATUS / LINAGE / RELATIVE KEY data items of '*program*' and '*program*' are not external data items and/or do not refer to the same corresponding storage in each runtime element
 - `EC-EXTERNAL-FILE-MISMATCH`
-  - external file '*name*': the file control entries of '*other*' and '*describer*' are not consistent ('*entry*' vs '*entry*')
+  - external file '*name*': the file control entries of '*program*' and '*program*' are not consistent ('*clauses*&#124;DELIM=*record delimiter*&#124;RELKEY=*relative key ref*&#124;STATUS=*file status ref*' vs '*clauses*&#124;DELIM=*record delimiter*&#124;RELKEY=*relative key ref*&#124;STATUS=*file status ref*')
 - `EC-EXTERNAL-FORMAT-CONFLICT`
-  - external record '*name*': the descriptions in '*other*' and '*describer*' do not conform — byte count variable vs variable, VALUE/strong-type/CONSTANT-RECORD identity
+  - external record '*name*': the descriptions in '*program*' and '*program*' do not conform — byte count *byte count* vs *byte count*, VALUE/strong-type/CONSTANT-RECORD identity
+  - external record '*name*': the descriptions in '*program*' and '*program*' do not conform — byte count *byte count* vs variable, VALUE/strong-type/CONSTANT-RECORD identity
+  - external record '*name*': the descriptions in '*program*' and '*program*' do not conform — byte count variable vs *byte count*, VALUE/strong-type/CONSTANT-RECORD identity
+  - external record '*name*': the descriptions in '*program*' and '*program*' do not conform — byte count variable vs variable, VALUE/strong-type/CONSTANT-RECORD identity
 <!-- /generated:ec-external-messages -->
 
 ### EC-FLOW messages
 
 <!-- generated:ec-flow-messages -->
 - `EC-FLOW-APPLY-COMMIT`
-  - an APPLY COMMIT clause activated *why*
+  - an APPLY COMMIT clause activated under the control of a recursive runtime element
+  - an APPLY COMMIT clause activated under the control of a file SORT or MERGE statement
+  - an APPLY COMMIT clause activated
   - the address of a data item is changed that holds the argument of a linkage item subject to an active APPLY COMMIT clause
 - `EC-FLOW-COMMIT`
-  - COMMIT executed *why*
+  - COMMIT executed under the control of a recursive runtime element
+  - COMMIT executed under the control of a file SORT or MERGE statement
+  - COMMIT executed
+- `EC-FLOW-GLOBAL-EXIT`
+  - *statement* executed within the range of a USE ... GLOBAL declarative procedure of the same element
+- `EC-FLOW-GLOBAL-GOBACK`
+  - a GOBACK statement executed within the range of a USE ... GLOBAL declarative procedure of the same program
 - `EC-FLOW-RELEASE`
   - RELEASE for sort file *select name*: not within the range of an input procedure being executed by a SORT statement that references it
 - `EC-FLOW-REPORT`
@@ -184,9 +227,13 @@ A condition that is not fatal writes no message.
 - `EC-FLOW-RETURN`
   - RETURN for sort-merge file *select name*: not within the range of an output procedure being executed by a MERGE or SORT statement that references it
 - `EC-FLOW-ROLLBACK`
-  - ROLLBACK executed *why*
+  - ROLLBACK executed under the control of a recursive runtime element
+  - ROLLBACK executed under the control of a file SORT or MERGE statement
+  - ROLLBACK executed
 - `EC-FLOW-SEARCH`
   - SET of a dynamic-capacity table's capacity during a SEARCH of that same table
+- `EC-FLOW-USE`
+  - USE declarative *number* is already active
 <!-- /generated:ec-flow-messages -->
 
 ### EC-FUNCTION messages
@@ -194,18 +241,14 @@ A condition that is not fatal writes no message.
 <!-- generated:ec-function-messages -->
 - `EC-FUNCTION-ARG-OMITTED`
   - reference to formal parameter *formal*, for which the omitted-argument condition is true
+- `EC-FUNCTION-NOT-FOUND`
+  - ADDRESS OF FUNCTION '*name*': the function could not be located; the sibling module was not usable: *reason*
+  - ADDRESS OF FUNCTION '*name*': the function could not be located
 - `EC-FUNCTION-PTR-INVALID`
   - the address a SET sends is neither NULL nor the address of a function with the signature of its prototype
 - `EC-FUNCTION-PTR-NULL`
   - function-identifier through a NULL function-pointer: the pointer contains the predefined address NULL, so no function is activated
 <!-- /generated:ec-function-messages -->
-
-### EC-I-O messages
-
-<!-- generated:ec-i-o-messages -->
-- `EC-I-O`
-  - I-O status *status* on *select name* (*statement*); the file has no FILE STATUS clause and no USE procedure applies
-<!-- /generated:ec-i-o-messages -->
 
 ### EC-LOCALE messages
 
@@ -215,17 +258,19 @@ A condition that is not fatal writes no message.
   - a locale-based comparison over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand
   - a locale-based key over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand
 - `EC-LOCALE-INVALID`
-  - *operation*: the locale '*collate*' has no *category name* content in this environment — its locale content is incomplete
-  - FUNCTION *fn*: the locale '*collate*' defines mon_thousands_sep and mon_decimal_point as the same string, which makes the monetary format ambiguous
+  - *operation*: the locale '*locale*' has no *category name* content in this environment — its locale content is incomplete
+  - FUNCTION *function*: the locale '*locale*' defines mon_thousands_sep and mon_decimal_point as the same string, which makes the monetary format ambiguous
 - `EC-LOCALE-INVALID-PTR`
-  - *statement*: the pointer does not reference saved locale information of this run unit (*statement*)
+  - *statement*: the pointer does not reference saved locale information of this run unit (NULL)
+  - *statement*: the pointer does not reference saved locale information of this run unit (a saved locale of another run unit)
+  - *statement*: the pointer does not reference saved locale information of this run unit (a data address, not saved locale information)
 - `EC-LOCALE-MISSING`
-  - SET LOCALE: the locale '*external*' is not available in this operating environment
-  - SET LOCALE USER-DEFAULT: the locale '*external*' is not available in this operating environment
-  - *operation*: the locale '*collate*' is not available in this operating environment
-  - the locale '*tag*' of the IS LOCALE collating sequence is not available in this operating environment
+  - SET LOCALE: the locale '*locale*' is not available in this operating environment
+  - SET LOCALE USER-DEFAULT: the locale '*locale*' is not available in this operating environment
+  - *operation*: the locale '*locale*' is not available in this operating environment
+  - the locale '*locale*' of the IS LOCALE collating sequence is not available in this operating environment
 - `EC-LOCALE-SIZE`
-  - PICTURE LOCALE editing: the edit produced *h* character positions and the item's SIZE is *size*; the truncated character '*h*' is neither a zero nor a space caused by a suppressed zero
+  - PICTURE LOCALE editing: the edit produced *number* character positions and the item's SIZE is *size*; the truncated character '*number*' is neither a zero nor a space caused by a suppressed zero
 <!-- /generated:ec-locale-messages -->
 
 ### EC-OO messages
@@ -234,30 +279,39 @@ A condition that is not fatal writes no message.
 - `EC-OO-ARG-OMITTED`
   - reference to formal parameter *formal*, for which the omitted-argument condition is true
 - `EC-OO-CONFORMANCE`
-  - *statement*: the object referenced is *class*, which does not conform to the object-view's description ('*declared name*' ONLY)
+  - *statement*: the object referenced is the factory object of class '*class*', which does not conform to the object-view's description ('*class*' ONLY)
+  - *statement*: the object referenced is the factory object of class '*class*', which does not conform to the object-view's description ('*class*')
+  - *statement*: the object referenced is class '*class*', which does not conform to the object-view's description ('*class*' ONLY)
+  - *statement*: the object referenced is class '*class*', which does not conform to the object-view's description ('*class*')
 - `EC-OO-METHOD`
-  - INVOKE "*method*": no method of that name matches the invocation (ISO §2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b): *reason*
+  - INVOKE "*method*": no method of that name matches the invocation: *reason*
   - INVOKE '*method*' of class '*class name*': the stack the method needs is not available — the run unit's activations have used the stack the implementation provides
-  - INVOKE: *class* implements no method named '*trim*' that matches the invocation
-  - INVOKE: *class* implements no method named '*trim*'
-  - the deployed module of '*owner*' has no method '*method*' of the description this program was compiled with
+  - INVOKE: the factory object of class '*class*' implements no method named '*method*' that matches the invocation
+  - INVOKE: class '*class*' implements no method named '*method*' that matches the invocation
+  - INVOKE: the factory object of class '*class*' implements no method named '*method*'
+  - INVOKE: class '*class*' implements no method named '*method*'
+  - the deployed module of '*owner*' has no method '*method*' of the description this program was compiled with (*fault*; ISO §2023:14.9.23.4 GR7b)
   - the class of the object has no method '*method*' of the description that '*owner*' states
-  - *not available*, so no method and no object of its classes is available
-  - INVOKE: the class '*factory*' could not be initialized, so its method cannot be executed
+  - *module*, so no method and no object of its classes is available
+  - INVOKE: the class '*class name*' could not be initialized, so its method cannot be executed (*fault text*; ISO §2023:14.9.23.4 GR7b)
 - `EC-OO-NULL`
   - INVOKE: the object reference used as the receiver is null
 - `EC-OO-RESOURCE`
   - New: the resources needed to create an object by *class* are not available
 - `EC-OO-UNIVERSAL`
-  - *statement*: the object delivered is *class*, which does not conform to the receiving item's class '*declared name*'
+  - *statement*: the object delivered is the factory object of class '*class*', which does not conform to the receiving item's class '*class*'
+  - *statement*: the object delivered is class '*class*', which does not conform to the receiving item's class '*class*'
+  - *statement*: the returning item (*sending*) is described ACTIVE-CLASS and the method is invoked through a UNIVERSAL object reference, so the sending operand is a universal object reference, which is not a valid sending operand of a SET into the receiving item (*receiving*): *reason*
+  - *statement*: the formal parameter (*formal*) is described ACTIVE-CLASS and the method is invoked through a UNIVERSAL object reference, which is neither SELF, SUPER, an ACTIVE-CLASS reference nor an object-class-name or ONLY reference, so the argument (*argument*) cannot conform
+  - *statement*: the formal parameter (*formal*) is described ACTIVE-CLASS and the method is invoked through a UNIVERSAL object reference, which is neither SELF, SUPER, an ACTIVE-CLASS reference nor a class-name or ONLY reference, so the argument (*argument*) cannot conform
+  - *statement*: a formal parameter or the returning item is described with the ANY LENGTH clause, which a method invoked through a universal object reference shall not have
+  - *statement*: a formal parameter is specified BY VALUE and a universal invocation passes every argument by reference
 <!-- /generated:ec-oo-messages -->
 
 ### EC-ORDER messages
 
 <!-- generated:ec-order-messages -->
 - `EC-ORDER-NOT-SUPPORTED`
-  - the cultural ordering table '*ordering table*' is not available on this processor (ISO §2023:15.85.4 RV2; §2023:12.3.7.4 GR17 leaves literal-9's allowable content to the implementor) :
-  - ordering level *lvl* is not defined in the ordering table '*ordering table*', which defines levels 1..4
   - FUNCTION STANDARD-COMPARE: *statement*
 <!-- /generated:ec-order-messages -->
 
@@ -265,35 +319,60 @@ A condition that is not fatal writes no message.
 
 <!-- generated:ec-program-messages -->
 - `EC-PROGRAM-ARG-MISMATCH`
-  - *activated*: *args* argument(s) against *formal count* formal parameter(s) (*required count* required)
-  - *activated*: argument *i* (*describe*, *to upper invariant*) and the corresponding formal parameter (*describe*) do not conform: *why*
-  - *activated*: the RETURNING item of the activated *element* (*describe*) and the receiving item (*describe*) do not conform: *ret why*
-  - CALL argument #*position*: its carrier (*type*) cannot be read through *formal* — the argument and the formal parameter do not conform
+  - FUNCTION '*name*': *number* argument(s) against *number* formal parameter(s) (*number* required)
+  - CALL '*name*': *number* argument(s) against *number* formal parameter(s) (*number* required)
+  - FUNCTION '*name*': argument *number* (*description*, *mode*) and the corresponding formal parameter (*description*) do not conform: *reason below*
+  - CALL '*name*': argument *number* (*description*, *mode*) and the corresponding formal parameter (*description*) do not conform: *reason below*
+  - FUNCTION '*name*': the activated function's procedure division header specifies a RETURNING item and the activating statement specifies none
+  - FUNCTION '*name*': the activated program's procedure division header specifies a RETURNING item and the activating statement specifies none
+  - FUNCTION '*name*': the activating statement specifies a RETURNING item and the activated function's procedure division header specifies none
+  - FUNCTION '*name*': the activating statement specifies a RETURNING item and the activated program's procedure division header specifies none
+  - CALL '*name*': the activated function's procedure division header specifies a RETURNING item and the activating statement specifies none
+  - CALL '*name*': the activated program's procedure division header specifies a RETURNING item and the activating statement specifies none
+  - CALL '*name*': the activating statement specifies a RETURNING item and the activated function's procedure division header specifies none
+  - CALL '*name*': the activating statement specifies a RETURNING item and the activated program's procedure division header specifies none
+  - FUNCTION '*name*': the RETURNING item of the activated function (*description*) and the receiving item (*description*) do not conform: *reason below*
+  - FUNCTION '*name*': the RETURNING item of the activated program (*description*) and the receiving item (*description*) do not conform: *reason below*
+  - CALL '*name*': the RETURNING item of the activated function (*description*) and the receiving item (*description*) do not conform: *reason below*
+  - CALL '*name*': the RETURNING item of the activated program (*description*) and the receiving item (*description*) do not conform: *reason below*
+  - CALL argument #*number*: *item kind* cannot be read through *formal* — the argument and the formal parameter do not conform
   - RETURNING delivery: the receiver of a strongly-typed group with an object-reference or pointer leaf states no storage area to hold its references
-  - RETURNING delivery: *statement* has no conforming store into the activating element's RETURNING item (carrier *type*)
+  - RETURNING delivery: *statement* has no conforming store into the activating element's RETURNING item, *item kind*
 - `EC-PROGRAM-ARG-OMITTED`
   - reference to formal parameter *formal*, for which the omitted-argument condition is true
 - `EC-PROGRAM-CANCEL-ACTIVE`
-  - CANCEL '*n*': program is active
-  - CANCEL '*n*': program has been called and has not executed an EXIT PROGRAM statement
+  - CANCEL '*name*': program is active
+  - CANCEL '*name*': program has been called and has not executed an EXIT PROGRAM statement
 - `EC-PROGRAM-NOT-FOUND`
-  - module *registrar* cannot run in this run unit: *problem*
+  - ADDRESS OF PROGRAM '*name*': the program could not be located; the sibling module was not usable: *reason*
+  - ADDRESS OF PROGRAM '*name*': the program could not be located
+  - module *registrar* cannot run in this run unit: *reason*
   - module *registrar* cannot run in this run unit: its registrar failed with *fault text*, so none of its programs is registered
-  - module *registrar* cannot run in this run unit: *skew*
-  - module *registrar* cannot run in this run unit: *conflict*
-  - module *registrar* cannot run in this run unit: *unserved*
+  - module *registrar* cannot run in this run unit: it records the runtime version '*runtime version*', which is not a version
+  - module *registrar* cannot run in this run unit: it was compiled against interface *compiled* of the WiseOwl COBOL runtime, and this run unit's runtime has interface *version* (a different major version): compile it again with this runtime's compiler
+  - module *registrar* cannot run in this run unit: it was compiled against interface *compiled* of the WiseOwl COBOL runtime, and this run unit's runtime has the older interface *version*, which can lack what it uses: run it with the runtime library of the compiler that compiled it, or compile it again with this runtime's compiler
+  - module *registrar* cannot run in this run unit: it was compiled for call ABI *call abi*, and this runtime adopts call ABI *call abi*
+  - module *registrar* cannot run in this run unit: it was compiled with --sign-encoding *spelling* and *program* with --sign-encoding *spelling*, and each holds a signed item whose sign shares a character position with a digit, which the other would read as another value; compile both with one --sign-encoding
+  - module *registrar* cannot run in this run unit: *reason*, and this module was deployed after the process had begun without it
   - module *registrar* cannot run in this run unit: a module whose type it names has no registration this runtime can read, *fault text*
-  - module *registrar* cannot run in this run unit: its function or program '*call name*' is already registered, as a function or program, by module *module*, and an externalized name identifies one instance in a run unit
+  - module *registrar* cannot run in this run unit: its function '*call name*' is already registered, as a function, by module *module*, and an externalized name identifies one instance in a run unit
+  - module *registrar* cannot run in this run unit: its function '*call name*' is already registered, as a program, by module *module*, and an externalized name identifies one instance in a run unit
+  - module *registrar* cannot run in this run unit: its program '*call name*' is already registered, as a function, by module *module*, and an externalized name identifies one instance in a run unit
+  - module *registrar* cannot run in this run unit: its program '*call name*' is already registered, as a program, by module *module*, and an externalized name identifies one instance in a run unit
   - the module could not be loaded and registered: *fault text*
-  - FUNCTION '*form*': the user-defined function could not be located in the run unit*not located reason*
-  - CALL '*form*': program not found in the run unit*not located reason* (*not found*)
+  - FUNCTION '*name*': the user-defined function could not be located in the run unit; the sibling module was not usable: *reason*
+  - FUNCTION '*name*': the user-defined function could not be located in the run unit
+  - CALL '*name*': program not found in the run unit; the sibling module was not usable: *reason*
+  - CALL '*name*': program not found in the run unit
+  - FUNCTION '*name*': the code of the user-defined function could not be loaded: *fault text*
+  - CALL '*name*': the code of the program could not be loaded: *fault text*
 - `EC-PROGRAM-PTR-NULL`
-  - CALL through a NULL program-pointer: the pointer contains the predefined address NULL (*pointer null*)
+  - CALL through a NULL program-pointer: the pointer contains the predefined address NULL
 - `EC-PROGRAM-RECURSIVE-CALL`
-  - CALL '*n*': program is already active and has no RECURSIVE attribute (*recursive call*)
+  - CALL '*name*': program is already active and has no RECURSIVE attribute
 - `EC-PROGRAM-RESOURCES`
-  - FUNCTION '*n*': the stack the function activation needs *exhausted*
-  - CALL '*n*': the stack the program needs *exhausted* (*resources*)
+  - FUNCTION '*name*': the stack the function activation needs is not available — the run unit's activations have used the stack the implementation provides
+  - CALL '*name*': the stack the program needs is not available — the run unit's activations have used the stack the implementation provides
 <!-- /generated:ec-program-messages -->
 
 ### EC-RANGE messages
@@ -303,9 +382,9 @@ A condition that is not fatal writes no message.
   - *statement* — the resulting occurrence number is outside the implementor index range
   - *statement* — outside the implementor index range
 - `EC-RANGE-INSPECT-SIZE`
-  - INSPECT REPLACING CHARACTERS BY a *repl*-character replacement; ISO §2023:14.9.22.4 GR15 requires one character
-  - INSPECT REPLACING operand *k*: a *pat*-character pattern replaced by a *repl*-character replacement; ISO §2023:14.9.22.4 GR14 requires equal sizes
-  - INSPECT CONVERTING a *from set*-character set to a *to set*-character set; ISO §2023:14.9.22.4 GR22 requires equal sizes
+  - INSPECT REPLACING CHARACTERS BY a *number*-character replacement; ISO §2023:14.9.22.4 GR15 requires one character
+  - INSPECT REPLACING operand *number*: a *number*-character pattern replaced by a *number*-character replacement; ISO §2023:14.9.22.4 GR14 requires equal sizes
+  - INSPECT CONVERTING a *number*-character set to a *number*-character set; ISO §2023:14.9.22.4 GR22 requires equal sizes
 - `EC-RANGE-PTR`
   - a data-pointer displaced outside the implementor range of data-pointer values
 <!-- /generated:ec-range-messages -->
@@ -321,8 +400,8 @@ A condition that is not fatal writes no message.
   - GENERATE for report *name*: the report is not in the active state
   - TERMINATE *name*: the report is not in the active state
 - `EC-REPORT-SUM-SIZE`
-  - report *report*: an addition into sum counter *sum id* is a size error
-  - report *report*: sum counter *id* is presented with its size error indicator set
+  - report *name*: an addition into sum counter *number* is a size error
+  - report *name*: sum counter *number* is presented with its size error indicator set
 <!-- /generated:ec-report-messages -->
 
 ### EC-SIZE messages
@@ -332,29 +411,37 @@ A condition that is not fatal writes no message.
   - SET pointer UP/DOWN BY an amount that does not evaluate to an integer
 - `EC-SIZE-EXPONENTIATION`
   - exponentiation: a zero base requires an exponent greater than zero, not *reason*
-  - exponentiation: a negative base (*b*) requires an integer exponent, not *reason*
-  - exponentiation: no real number is the result of the negative base (*b*) raised to *as binary64*
+  - exponentiation: a negative base (*value*) requires an integer exponent, not *reason*
+  - exponentiation: no real number is the result of the negative base (*value*) raised to *exponent*
 - `EC-SIZE-OVERFLOW`
-  - FUNCTION *fn*: an arithmetic operation took the intermediate outside the Int128 carrier's range
-  - a native intermediate exceeds the exact range
+  - FUNCTION *function*: an arithmetic operation took the intermediate outside the Int128 carrier's range
+  - a native intermediate exceeds the exact range (&#124;value&#124; &gt;= 10^6145; ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, WiseOwl COBOL's conformance statement, DOC-A.1-179: EC-SIZE-OVERFLOW)
   - standard intermediate data item exceeds its magnitude range
   - standard intermediate data item exceeds its magnitude range after rounding
+  - an intermediate value exceeds the native Int128 carrier at this scale
   - standard-decimal intermediate exceeds the decimal128 range
   - a binary64 operation over finite operands exceeds the intermediate's range
   - an infinite floating-point operand where an exact numeric value is needed
+  - a float intermediate is further from zero than the native Int128 carrier holds at this scale
   - *statement*: the result is farther from zero than the binary64 intermediate allows
-  - operand *value* exceeds the native arithmetic intermediate range
+  - operand *value* exceeds the native arithmetic intermediate range (Int128 — the documented native technique, ISO §2023:8.8.1.3; WiseOwl COBOL's conformance statement, DOC-A.1-123)
   - scale alignment to *to scale* fraction digits exceeds the Int128 intermediate
   - the rounded value is further from zero than a standard-decimal intermediate data item permits
+  - the quotient exceeds the native Int128 carrier at the result scale
+  - a native intermediate exceeds the exact 256-bit range
   - intermediate sum exceeds the Int128 carrier
   - standard-decimal exponentiation exceeds the decimal128 range
+  - a VARYING counter's value exceeds the native Int128 carrier
 - `EC-SIZE-TRUNCATION`
   - radix point alignment to *to scale* fraction digits is further from zero than permitted for the receiving data item
   - *value* is further from zero than any fixed-point receiver permits
   - ROUNDED MODE IS PROHIBITED and the value cannot be represented exactly in the resultant identifier
   - INTERMEDIATE ROUNDING IS PROHIBITED and an intermediate value cannot be represented exactly in the standard intermediate data item of the arithmetic in effect
-  - the value is further from zero, or nearer to it, than the binary32 or binary64 floating-point receiving item permits
-  - the value is further from zero than the *digits*-digit receiving item permits
+  - the value is further from zero, or nearer to it, than the binary32 floating-point receiving item permits
+  - the value is further from zero, or nearer to it, than the binary64 floating-point receiving item permits
+  - the value is further from zero than the binary32 floating-point receiving item permits
+  - the value is further from zero than the binary64 floating-point receiving item permits
+  - the value is further from zero than the *receiver digits*-digit receiving item permits
 - `EC-SIZE-UNDERFLOW`
   - standard intermediate data item is below its magnitude range
   - standard-decimal intermediate is below the decimal128 range
@@ -372,50 +459,153 @@ A condition that is not fatal writes no message.
   - RELEASE for sort file *select name*: executed within the range of an output procedure of an executing SORT/MERGE statement
   - RETURN for sort-merge file *select name*: executed within the range of an input procedure of an executing SORT statement
 - `EC-SORT-MERGE-FILE-OPEN`
-  - SORT/MERGE on *select name*: the USING/GIVING file *select name* is open (*mode*)
+  - SORT/MERGE on *select name*: the USING/GIVING file *select name* is open (*open mode*)
 - `EC-SORT-MERGE-RELEASE`
   - RELEASE for sort file *select name*: a *bytes*-byte record is outside the record range *min* to *max*
-  - implicit release to sort-merge file *select name*: a *read size*-byte record is outside the record range *min* to *max* (ISO §2023:14.9.40.4 GR12 b), §2023:14.9.24.4 GR7 b))
+  - implicit release to sort-merge file *select name*: a *read size*-byte record is outside the record range *min* to *max*
 - `EC-SORT-MERGE-RETURN`
   - RETURN for sort-merge file *select name*: executed after the at end condition in the current output procedure
 - `EC-SORT-MERGE-SEQUENCE`
   - MERGE on *select name*: record *record* of USING file *stream* is out of KEY order
 <!-- /generated:ec-sort-merge-messages -->
 
-### Conditions with other words
+### Why a pair does not conform
 
-<!-- generated:other-words -->
-The report of these fatal conditions has the same first words, the name and `(fatal)`, and then says what the statement did: `EC-FLOW-GLOBAL-EXIT`, `EC-FLOW-GLOBAL-GOBACK`, `EC-FLOW-USE`, `EC-FUNCTION-NOT-FOUND`, `EC-I-O-IMP`, `EC-I-O-LINAGE`, `EC-I-O-LOGIC-ERROR`, `EC-I-O-PERMANENT-ERROR`, `EC-I-O-RECORD-CONTENT`, `EC-MCS-IMP`, `EC-OO-EXCEPTION`, `EC-PROGRAM-IMP`, `EC-RAISING-NOT-SPECIFIED`, `EC-RANGE-PERFORM-VARYING`, `EC-REPORT-VARYING`, `EC-VALIDATE-VARYING`.
-<!-- /generated:other-words -->
+<!-- generated:reasons -->
+The *reason below* in a message of `EC-PROGRAM-ARG-MISMATCH`, `EC-OO-METHOD` and `EC-OO-UNIVERSAL` is one of these:
+
+- the formal parameter (*formal*) and the argument (*argument*) are not object references of the same description
+- the formal parameter (*formal*) and the argument (*argument*) are not pointers of the same category
+- the formal parameter (*formal*) is a restricted pointer and the argument (*argument*) is not
+- the argument (*argument*) is a restricted pointer and the formal parameter (*formal*) is not
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions*difference*
+- the formal parameter (*formal*) and the argument (*argument*) are restricted alike but are not of the same type: they are not described with TYPE clauses that reference equivalent type declarations
+- the formal parameter (*formal*) and the argument (*argument*) are not of the same type — two type declarations of one type-name are the same type only when equivalent
+- the formal parameter (*formal*) and the argument (*argument*) are not of the same type — a strongly-typed group item conforms only to a group item of its type
+- the *item* (*description*) and the *item* (*value*) are not compatible: *reason*
+- the formal parameter (*size* character positions, as *the standard* measures the pair) is larger than the argument (*size*)
+- the formal parameter (*formal*) and the argument (*argument*): opposite an alphanumeric group the other item shall be an alphanumeric group item or an elementary item of category alphanumeric
+- the formal parameter (*formal positions* character positions) is larger than the argument (*argument positions*)
+- the argument (*argument*) is described with the ANY LENGTH clause and the formal parameter is not
+- the formal parameter (*formal*) and the argument (*argument*) do not match
+- the formal parameter (*formal*) and the argument (*argument*) do not match: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
+- the formal parameter (*formal*) and the argument (*argument*) do not match: the *item* has *item positions* positions and the *item* has *other positions*
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the *item* has *item positions* positions and the *item* has *other positions*
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the *item* is described with *clauses* where the *item* is described with *clauses*
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the *item* is described with *clauses* and the *item* is not
+- the formal parameter (*formal*) and the argument (*argument*) are not described with the same *required* clauses: the two are restricted to type declarations that are not equivalent
+- the argument (*argument*) is not a valid sending operand of a SET into the formal parameter (*formal*)
+- NULL is a sending operand only of a SET into a data item of class pointer or object reference, and the formal parameter (*formal*) is neither
+- an arithmetic expression has no character image for the group move into the formal parameter (*formal*) to copy
+- the argument (*argument*) is not a valid sending operand of a MOVE to the formal parameter (*formal*): *reason*
+- the argument (*argument*) is not a data item of class index, which a SET into an index data item formal parameter requires
+- the argument (*argument*) is not a numeric sending operand of the COMPUTE into the numeric formal parameter (*formal*)
+- the formal parameter is not of the same length as the argument
+- the receiving item (*receiving*) is described with the ANY LENGTH clause and the returning item (*sending*) is not
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the *item* has *item positions* positions and the *item* has *other positions*
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the *item* is described with *clauses* where the *item* is described with *clauses*
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the *item* is described with *clauses* and the *item* is not
+- the returning item (*sending*) and the receiving item (*receiving*) are not described with the same clauses: the two are restricted to type declarations that are not equivalent
+- the returning item (*sending*) and the receiving item (*receiving*) are not both object references
+- the returning item (*sending*) is not a valid sending operand of a SET into the receiving item (*receiving*): *reason*
+- the returning items (*sending* / *receiving*) are not of the same type
+- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
+- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length: the *item* has *item positions* positions and the *item* has *other positions*
+- the returning item (*sending*) and the receiving item (*receiving*) are not two alphanumeric items of the same length
+- the returning item (*sending*) and the receiving item (*receiving*) do not match: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
+- the returning item (*sending*) and the receiving item (*receiving*) do not match: the *item* has *item positions* positions and the *item* has *other positions*
+- the returning item (*sending*) and the receiving item (*receiving*) do not match
+- they are not described with the same PICTURE, SIGN and USAGE clauses
+- the returning item is described with the ANY LENGTH clause, which a method invoked through a universal object reference shall not have
+- the invocation's number of arguments differs from the method's number of formal parameters (*formals*)
+- the invocation's number of arguments differs from the method's number of formal parameters (*formals*, *required* without the trailing OPTIONAL ones)
+- a returning item is specified for the invocation if and only if the method has one
+- the formal parameter (*formal*) is specified BY VALUE and the argument is passed by reference
+- the argument is OMITTED and the formal parameter (*formal*) is not described with the OPTIONAL phrase
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the length of the reference-modified *item* is known only when the program runs, and the *item* has *other positions* positions
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the *item* has *item positions* positions and the *item* has *other positions*
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the *item* is described with *clauses* where the *item* is described with *clauses*
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the *item* is described with *clauses* and the *item* is not
+- the formal parameter (*formal*) and the argument (*argument*) are restricted pointers that are not of the same type: their USAGE clauses name different restrictions: the two are restricted to type declarations that are not equivalent
+- the formal parameter (*formal*) and the argument (*argument*) have different numbers of positions
+<!-- /generated:reasons -->
+
+### Conditions a statement raises itself
+
+<!-- generated:program -->
+These messages follow the name of the condition too. The compiled program writes them for more than one condition.
+
+| Text | Conditions | What happened |
+|---|---|---|
+| *name* was set to exist and not resumed | every condition a statement sets to exist itself | No handler took the condition. |
+| *statement* — *name* was set to exist and not resumed | the same conditions, where the statement can say more | No handler took the condition. |
+| size error and not resumed | `EC-SIZE-`... | An arithmetic statement without ON SIZE ERROR had a size error, and no handler took it. |
+| size error and not resumed in *statement* | `EC-SIZE-`... | The same; the message names the statement. |
+| raised by RAISE and not resumed | the condition of the RAISE statement | A RAISE statement raised it, and no handler took it. |
+| exception condition propagated by GOBACK/EXIT PROGRAM RAISING and not resumed | the condition of the RAISING phrase | The program called ended with a RAISING phrase, and the calling program has no handler for the condition. |
+| *name* was set to exist by a message control statement and not resumed | `EC-MCS-`... | A SEND, RECEIVE or other message control statement had the condition, and no handler took it. |
+| I-O status *status* on *file name* | `EC-I-O-`... | An input-output statement had a fatal I-O status, checking for the condition is on, and no handler took it. |
+| I-O status *status* on *file name* (*statement*) | `EC-I-O-`... | The same; the message names the statement. |
+| PERFORM VARYING index-name initialized from a non-positive item | `EC-RANGE-PERFORM-VARYING` | The FROM phrase gives an index-name an occurrence number that is zero or negative. |
+| report *name*: VARYING *name* *phrase* evaluated to a noninteger value | `EC-REPORT-VARYING` | A FROM or BY phrase of a report's VARYING clause is no integer. |
+| VALIDATE: VARYING *name* FROM evaluated to a noninteger value | `EC-VALIDATE-VARYING` | The FROM phrase of a VARYING clause that VALIDATE applies is no integer. |
+| VALIDATE: VARYING *name* BY evaluated to a noninteger value | `EC-VALIDATE-VARYING` | The BY phrase of a VARYING clause that VALIDATE applies is no integer. |
+| the value cannot be stored in the numeric-edited item *name*: it is further from zero than its picture permits, or ROUNDED MODE IS PROHIBITED and it is inexact | `EC-SIZE-TRUNCATION` | An arithmetic statement could not store its result in a numeric-edited item. |
+
+These conditions have one of the messages of the table and none of their own: `EC-I-O-IMP`, `EC-I-O-LINAGE`, `EC-I-O-LOGIC-ERROR`, `EC-I-O-PERMANENT-ERROR`, `EC-I-O-RECORD-CONTENT`, `EC-MCS-IMP`, `EC-OO-EXCEPTION`, `EC-PROGRAM-IMP`, `EC-RAISING-NOT-SPECIFIED`, `EC-RANGE-PERFORM-VARYING`, `EC-REPORT-VARYING`, `EC-VALIDATE-VARYING`.
+<!-- /generated:program -->
 
 ## Endings that name no exception condition
 
 <!-- hand:stops -->
 These end the run unit abnormally with exit status 1 where no exception condition is raised: at COBOL-85, which has none, and
-where the program cannot go on although checking for the condition is off. In the second case the message is the text of the
-condition above, followed by `checking for` *name* `is not enabled, so no exception condition is raised and the run unit is terminated`.
-A declarative does not run. Turn checking on to handle the condition.
+where the program cannot go on although checking for the condition is off. A declarative does not run. Turn checking on to handle the condition.
+
+With checking off the message is the text of the condition in the lists above, without its name and `(fatal)`:
+
+- For a reference through a bad address, a reference modification, an INVOKE or a RAISE it is followed by `checking for` *name* `is not enabled, so no exception condition is raised and the
+  run unit is terminated`.
+- For a CALL (the program is not found, the program-pointer is `NULL`, the program is active and not RECURSIVE) and for a CANCEL of an active program, the rule in the
+  parentheses is followed by the name of the condition. Nothing about checking is added.
+
+A size error is reported with the name of its condition and `(fatal)`, with checking on or off.
 <!-- /hand:stops -->
 
 <!-- generated:stops -->
 - a range of procedures cannot be performed: the active PERFORM statements, those whose range control has left without reaching its end included, have used the stack the implementation provides
-- *statement*: the object delivered is *class*, which does not conform to the receiving item's class '*declared name*'
-- *statement*: the object referenced is *class*, which does not conform to the object-view's description ('*declared name*' ONLY)
+- the class '*class*' of the deployed module '*name*' does not inherit from or implement '*class*' of the module '*name*', as it did when this program was compiled: one of the modules was compiled again
+- *statement*: the object delivered is the factory object of class '*class*', which does not conform to the receiving item's class '*class*'
+- *statement*: the object delivered is class '*class*', which does not conform to the receiving item's class '*class*'
+- *statement*: the object referenced is the factory object of class '*class*', which does not conform to the object-view's description ('*class*' ONLY)
+- *statement*: the object referenced is the factory object of class '*class*', which does not conform to the object-view's description ('*class*')
+- *statement*: the object referenced is class '*class*', which does not conform to the object-view's description ('*class*' ONLY)
+- *statement*: the object referenced is class '*class*', which does not conform to the object-view's description ('*class*')
 - the file of a module that is deployed is damaged, so its code cannot be executed (*fault text*)
 - a module that is deployed is not the one another module of the run unit was compiled with, so the code that names it cannot be executed (*fault text*)
-- *statement*; at COBOL-85 the result of such a reference is undefined (§1989:A.2.2 p3) and the run unit is terminated, as §1993:p.B-46 allows
-- I-O status *status* on *select name* (*statement*); the file has no FILE STATUS clause and no USE procedure applies
+- *statement*: a formal parameter or the returning item is described with the ANY LENGTH clause, which a method invoked through a universal object reference shall not have
+- *statement*: a formal parameter is specified BY VALUE and a universal invocation passes every argument by reference
+- *text of the condition*; at COBOL-85 the result of such a reference is undefined (§1989:A.2.2 p3) and the run unit is terminated, as §1993:p.B-46 allows
+- *text of the condition*; checking for *exception name* is not enabled, so no exception condition is raised and the run unit is terminated (implementor-defined, ISO §2023:14.6.13.1.1)
 - WISEOWL_COBOL_IO_TRACE='*path*': the I-O status trace cannot be written: *reason*
+- SORT/MERGE: a temporary sort work file in '*directory*' could not be *created or used*: *reason* (set WISEOWL_COBOL_SORT_TMPDIR to a writable directory with room for the sort; WiseOwl COBOL's conformance statement, D-SWK)
 - a subclass carries a copy of the class '*copied*', and *problem*
 - the class '*copied*' in '*name*' no longer carries the definition a subclass's copy of it was made from: recompile the subclass's module against the module now deployed
+- reference-modification position *value* is not an integer
 - a NaN floating-point operand where an exact numeric value is needed
+- reference modification (*leftmost*:) out of range for a *size*-position *item*
+- reference modification (*leftmost*:*length*) out of range for a *size*-position *item*
 <!-- /generated:stops -->
 
 ## Settings that cannot be read
 
 <!-- hand:settings -->
 An [environment variable](../../user-guide/environment-variables/) of the runtime that holds a value it cannot read ends the run unit abnormally, with exit
-status 1, at the first statement that needs the setting. Correct the value or remove the variable.
+status 1, at the first statement that needs the setting. A default locale that is not available ends it before the first statement. Correct the value or remove the variable.
 <!-- /hand:settings -->
 
 <!-- generated:settings -->
@@ -423,6 +613,7 @@ status 1, at the first statement that needs the setting. Correct the value or re
 - WISEOWL_COBOL_COLLATION_CACHE_EVICTION='*value*' is not lru or fifo; unset it to keep the default (lru)
 - WISEOWL_COBOL_MCS_BACKSTOP='*value*' is not a number of seconds from 1 to 86400, or infinite; unset it to wait 30 seconds
 - WISEOWL_COBOL_COLLATION_WARMUP='*value*' is not ON, 1, TRUE or YES (on) or OFF, 0, FALSE or NO (off); unset it to leave it off
+- *variable*='*value*' is not the name of a locale that is available here (such as es-ES, or C for the root); unset it to use *unset*
 - WISEOWL_COBOL_DEBUG='*value*' is not ON or OFF (the object-time debug switch, §1985:XV.1.3.4); unset it to leave the switch on
 - WISEOWL_COBOL_CLOCK='*value*' is not a date-time this runtime can read (an invariant-culture date-time such as 2026-06-10T14:30:45.67, optionally with a UTC offset such as +02:30); unset it to read the system clock
 - WISEOWL_COBOL_KEYCHECK='*value*' is not ON, 1, TRUE or YES (on) or OFF, 0, FALSE or NO (off); unset it to leave it on
@@ -441,13 +632,18 @@ These reports say that records may be missing, where no I-O status can say it. T
 <!-- generated:reports -->
 | Report | What follows |
 |---|---|
+| abnormal run-unit termination: *ending text* | Exit status 1. The program itself had ended. |
+| abnormal run-unit termination: the end of the run unit failed: *fault* | Exit status 1. The program itself had ended. |
 | WiseOwl COBOL: the run unit's implicit CLOSE at process exit failed: *reason* | The process is already ending, and its exit status is unchanged. |
 | WiseOwl COBOL: the SORT or MERGE of *sort file* did not write *records* of its records to the GIVING file *file name*: an implicit WRITE had I-O status *status*, and no USE procedure applies | The program goes on and its exit status is unchanged. |
 | WiseOwl COBOL: the SORT or MERGE of *sort file* did not take the last records of the USING file *file name*: an implicit READ had I-O status *status*, a relative record number with more digits than the RELATIVE KEY item holds | The program goes on and its exit status is unchanged. |
-| WiseOwl COBOL: a RELEASE for the sort file *sort file* released no record: *why*; others for the same reason are not reported | The program goes on and its exit status is unchanged. |
+| WiseOwl COBOL: a RELEASE for the sort file *sort file* released no record: *reason*; others for the same reason are not reported | The program goes on and its exit status is unchanged. |
 | WiseOwl COBOL: I-O status *status* on file *file name* is a fatal exception condition for a file under APPLY COMMIT, so a ROLLBACK is executed: the changes since the last COMMIT are taken back, and the FILE STATUS items are as they were then | The program goes on and its exit status is unchanged. |
 | WiseOwl COBOL: the implicit CLOSE of file *file name* ('*host path*') failed with I-O status *status*: records the program wrote may be missing from the file | Exit status 1, unless the program ended with a status of its own. |
 | WiseOwl COBOL: the implicit COMMIT at the end of the run unit failed with I-O status *status*: the changes since the last COMMIT to the files of the APPLY COMMIT clauses are rolled back | Exit status 1, unless the program ended with a status of its own. |
 | WiseOwl COBOL: the file '*host path*' could not be written at the end of the process: records the program wrote may be missing from it | The process is already ending, and its exit status is the one the system gives it. |
 | WiseOwl COBOL notice: the file '*host path*' was not closed by the program that last changed it, and what its last statements wrote is not whole on the disk (a power failure, or damage): it is opened as it was at its last COMMIT, CLOSE or checkpoint, and later changes are lost | The OPEN succeeds, the program goes on and its exit status is unchanged. |
+| WiseOwl COBOL notice: file '*host path*' is *byte length* bytes, which is not a whole multiple of the *record length*-byte record described for it (*whole* whole records + *record length* trailing bytes). The file was written with records of another length, or its last record is incomplete. In the first case the program reads each record after the first from the wrong position. In a record a BINARY or COMP item takes 1, 2, 4, 8 or 16 bytes and a PACKED-DECIMAL or COMP-3 item two digits a byte. | The OPEN has the I-O status it would have without the report, the program goes on and its exit status is unchanged. |
+| cannot open the message server log: *reason* | The message server goes on and writes to the console it was started with. |
+| WiseOwl COBOL: messaging fault in *where*: *fault* | The message control system goes on with the other links, and the exit status is unchanged. |
 <!-- /generated:reports -->

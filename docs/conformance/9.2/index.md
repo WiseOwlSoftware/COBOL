@@ -27,4 +27,4 @@ Each element of the Hardware Dependent Language Element List (§1985:C.3):
 | 19 | WRITE … BEFORE/AFTER ADVANCING | vertical positioning in a print file | Supported (DOC-A.3-37; A.1 item 221, A.1 item 222) |
 | 20 | SEND … BEFORE/AFTER ADVANCING | a communication device | The message control system's devices are oriented to variable-length messages and have no vertical positioning, so the phrase is ignored (§3.3) |
 
-A rule of a reel or unit device that the 1985 catalog holds is a row of §9.1 with this paragraph as its ground.
+Each rule of the 1985 standard about a reel or unit device is a row of §9.1 with this paragraph as its ground.

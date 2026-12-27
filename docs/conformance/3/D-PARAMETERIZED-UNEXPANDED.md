@@ -1,6 +1,5 @@
 - **D-PARAMETERIZED-UNEXPANDED — at `--std 2002`, a reference to a parameterized interface or class that is not expanded is
-  refused** (a defect in the 2002 text, recorded here and not coded
-  around). At 2014 and 2023 the refusal is the standard's own rule, not this determination: §2014:12.3.7.3 GR7 "If
+  refused** (a defect in the 2002 text). At 2014 and 2023 the refusal is the standard's own rule, not this determination: §2014:12.3.7.3 GR7 "If
   interface-name-1 is an interface described with the USING phrase, interface-name-1 may be specified only in the
   REPOSITORY paragraph" and GR1 the same for a class ("class-name-1 may be specified only in the REPOSITORY paragraph");
   §2023:12.3.8.4 GR7 in the same words, and GR1 for a class ("object-class-name-1 may be specified only in the REPOSITORY

@@ -71,7 +71,7 @@ and WiseOwl COBOL defines them this way:
 | system default | the environment variable `WISEOWL_COBOL_SYSTEM_LOCALE`; else the installed UI culture of the host; else the root locale |
 
 A variable's value is a locale name such as `es-ES`, `de-DE` or `es_ES.UTF-8`; surrounding spaces are ignored, and `C`
-names the root locale. The run unit does not report a name that no locale has; it uses the root locale then. Compiling the program above and running it with different values shows the effect:
+names the root locale. A name that is not available ends the run unit with exit status 1 before its first statement. Compiling the program above and running it with different values shows the effect:
 
 ```text title="Terminal"
 $ dotnet loc.dll                              (no variables set)
@@ -87,7 +87,7 @@ while a run unit is active does not change that run unit's locale: the run unit 
 and Annex A.1 item 120 records that a switch by a non-COBOL runtime module is not utilized, in any locale category.
 `SET LOCALE LC_ALL TO USER-DEFAULT` after such a change still gives the user default the run unit began with. The next run unit starts from the culture then in effect.
 
-Where the machine has no culture data (the .NET invariant globalization mode), both defaults are the root locale.
+Where the machine has no culture data (the .NET invariant globalization mode), both defaults are the root locale, and a variable that names another one ends the run unit.
 
 You can add your own collation files, and set how much memory the collation keys take, with the variables that
 [Environment variables](../environment-variables/#locale-and-collation) lists.
