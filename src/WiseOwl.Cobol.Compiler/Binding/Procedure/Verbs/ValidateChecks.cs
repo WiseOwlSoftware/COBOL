@@ -120,8 +120,11 @@ internal static class ValidateChecks
     public static bool Follows(DataItem subject, DataItem named, DataItem operand) =>
         IsWithin(named, operand) && IsWithin(subject, operand) && named.Uid < subject.Uid;
 
+    /// <summary>Whether <paramref name="item"/> is <paramref name="group"/> or a data item subordinate to it (§2023:14.9.50.4 GR2). The item the CAPACITY phrase of an OCCURS clause
+    /// defines is subordinate to no group: its place among the entries is for qualification alone (§2023:13.18.38.3 SR30; docs/conformance D-VALIDATE-CAPACITY).</summary>
     public static bool IsWithin(DataItem item, DataItem group)
     {
+        if (item.CapacityOf is not null) return ReferenceEquals(item, group);
         for (DataItem? x = item; x is not null; x = x.Parent) if (ReferenceEquals(x, group)) return true;
         return false;
     }

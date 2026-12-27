@@ -78,7 +78,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 14 rule(s), ISO/IEC 1989:2023 keeps 9 as they are, changes 4 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -136,46 +136,5 @@ BACK IN MAINPGM
 ## Proven by
 
 <!-- generated:proven-by -->
-40 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/10.7-End-markers/end-program-name-of-a-later-program`
-- `conformance-suite/cases/10.7-End-markers/end-program-name-of-a-later-program-control`
-- `conformance-suite/cases/10.7-End-markers/pb7806-contained-program-without-end-marker`
-- `conformance-suite/cases/10.7-End-markers/pb7806_contained_program_with_end_marker`
-- `conformance-suite/cases/10.7-End-markers/pb988-end-program-missing-container`
-- `conformance-suite/cases/10.7-End-markers/pb988-end-program-missing-container-control`
-- `conformance-suite/cases/10.7-End-markers/pb988-end-program-name-mismatch`
-- `conformance-suite/cases/10.7-End-markers/pb988-end-program-name-mismatch-control`
-- `conformance-suite/cases/10.7-End-markers/pb988-end-program-order-reversed`
-- `conformance-suite/cases/10.7-End-markers/pb988-end-program-order-reversed-control`
-- `conformance-suite/cases/10.7-End-markers/suite14-contained-program-without-end-marker`
-- `conformance-suite/cases/10.7-End-markers/suite14_contained_program_with_end_marker`
-- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-program-area-b-85`
-- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-program-area-b-85-control`
-- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-program-column-9-85`
-- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-FMT-VI_2_3_1`
-- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2-control-85`
-- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/1985-FMT-VI_2_4_2`
-- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/1985-GR-VI_2_4_4-2`
-- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/1985-GR-VI_2_4_4-2-division-85`
-- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/1985-GR-VI_2_4_4-2-paragraph-85`
-- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/pb7029-end-program-header-85`
-- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-digits`
-- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-of-no-program`
-- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-of-no-program-control`
-- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-reserved-word`
-- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-with-a-last-hyphen`
-- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-with-a-last-hyphen-control`
-- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85_end_program_name_is_a_user_word`
-- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/1985-GR-X_2_5_4-1`
-- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/1985-GR-X_2_5_4-3`
-- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/1985-GR-X_2_5_4-4`
-- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/1985-SR-X_2_5_3-1`
-- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/1985-SR-X_2_5_3-1-control`
-- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/g85_f05_02`
-- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/paragraph-after-contained-end-program-85`
-- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/paragraph-after-contained-end-program-85-control`
-- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/paragraph-after-end-program-85`
-- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/paragraph-after-end-program-85-control`
-- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/pb7033_end_program_nesting_85`
+40 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

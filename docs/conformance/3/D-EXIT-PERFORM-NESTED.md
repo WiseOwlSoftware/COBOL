@@ -5,4 +5,4 @@
   defines its target as "the most closely preceding, and as yet unterminated, inline PERFORM statement", and an exception-checking PERFORM has no
   next cycle, which the nested loop has. So in the nested loop EXIT PERFORM leaves the loop and CYCLE goes to its next cycle; directly in the
   exception-checking PERFORM (its imperative-statement-1 or any of its phrases) EXIT PERFORM leaves it by way of FINALLY, and CYCLE is refused
-  (COBOL1604). Witness: `conformance:cases/14.9.14-EXIT/exit_leaves_when_from_any_nesting`.
+  (COBOL1604). <!-- maintainers: Witness: `conformance:cases/14.9.14-EXIT/exit_leaves_when_from_any_nesting`. -->

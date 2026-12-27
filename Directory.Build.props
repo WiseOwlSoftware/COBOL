@@ -58,10 +58,11 @@
        §2023:4.2.16 user documentation is the conformance statement, whose sources are docs/conformance/ (one file per
        entry) and whose whole, docs/CONFORMANCE.md, is a gitignored view. Every package that holds compiler or runtime code renders it at pack time and
        carries it at docs/CONFORMANCE.md beside LICENSE, so the compiler and CLI messages that name that path name a file
-       every user installed. The render is the checkout's (scripts/spec/conformance_doc.py, the one renderer), and a
-       source out of shape fails the render and so the pack: a package never ships without its statement. Only a pack
-       runs the target (a project that is not packable is never packed). The packages of project files and templates, which say so with
-       CobolPackageCarriesConformanceStatement=false, link to the page instead: every build that fetches them would fetch its 2.5 MB. -->
+       every user installed. The render is the checkout's (scripts/spec/conformance_doc.py, the one renderer; its customer
+       option leaves out what is written for the maintainers), and a source out of shape fails the render and so the pack: a
+       package never ships without its statement. Only a pack runs the target (a project that is not packable is never
+       packed). The packages of project files and templates, which say so with CobolPackageCarriesConformanceStatement=false,
+       link to the page instead: every build that fetches them would fetch its 2.5 MB. -->
   <PropertyGroup>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);CobolPackConformanceStatement</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
@@ -69,7 +70,7 @@
     <PropertyGroup>
       <CobolConformanceStatement>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)CONFORMANCE.md</CobolConformanceStatement>
     </PropertyGroup>
-    <Exec Command="python &quot;$(MSBuildThisFileDirectory)scripts/spec/conformance_doc.py&quot; --out &quot;$(CobolConformanceStatement)&quot;"
+    <Exec Command="python &quot;$(MSBuildThisFileDirectory)scripts/spec/conformance_doc.py&quot; --customer --out &quot;$(CobolConformanceStatement)&quot;"
           StdOutEncoding="utf-8" StdErrEncoding="utf-8" />
     <ItemGroup>
       <TfmSpecificPackageFile Include="$(CobolConformanceStatement)" PackagePath="docs/CONFORMANCE.md" />

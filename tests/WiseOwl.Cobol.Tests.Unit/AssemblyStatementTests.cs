@@ -199,6 +199,34 @@ public sealed class AssemblyStatementTests : IDisposable
         Assert.False(File.Exists(Path.Combine(_work, "app.dll")));
     }
 
+    /// <summary>A file that is no key, whole or cut short, and a key too short for a strong name are refused alike by every back end.</summary>
+    [Theory]
+    [InlineData("csharp")]
+    [InlineData("cecil")]
+    [InlineData("srm")]
+    public void AFileThatIsNoKeyOfAStrongName_IsRefusedByEveryBackEnd(string backend)
+    {
+        Program();
+        using var good = new RSACryptoServiceProvider(1024);
+#pragma warning disable CA5385   // the key too short is the case
+        using var small = new RSACryptoServiceProvider(512);
+#pragma warning restore CA5385
+        foreach (var (name, content, why) in ((string, byte[], string)[])[
+            ("empty.snk", [], "holds no strong-name key pair"),
+            ("cut.snk", good.ExportCspBlob(includePrivateParameters: true)[..300], "holds no strong-name key pair"),
+            ("small.snk", small.ExportCspBlob(includePrivateParameters: true), "has 512 bits")])
+        {
+            File.WriteAllBytes(Path.Combine(_work, name), content);
+            foreach (string[] how in (string[][])[[], ["--public-sign"], ["--delay-sign"]])
+            {
+                var refused = Cobol(["a.cob", "-o", "app.dll", "--backend", backend, "--key-file", name, .. how]);
+                Assert.Equal(66, refused.ExitCode);
+                Assert.Contains(why, refused.Stderr, StringComparison.Ordinal);
+            }
+        }
+        Assert.False(File.Exists(Path.Combine(_work, "app.dll")));
+    }
+
     /// <summary>What the file says of its strong name: the flag, whether the signature is the key's, the room for it and the public key. The signature is over
     /// the headers without their padding and every section without the signature, with the checksum and the certificate's place read as zero.</summary>
     private (bool Flagged, bool Valid, int Room, string PublicKey) Signature(string file)
@@ -227,10 +255,30 @@ public sealed class AssemblyStatementTests : IDisposable
     [Fact]
     public void AResponseFile_HoldsAnyText()
     {
-        Assert.Equal(["a", "b c", "d\"e", "", "f\ng", "#h", "C:\\x y\\"], ResponseFile.Words("a \"b c\"\r\n# a \"comment\n  # another\n\"d\"\"e\" \"\" \"f\ng\" #h \"C:\\x y\\\"\n"));
-        Assert.Equal([], ResponseFile.Words(" \n"));
+        string[] Words(string text) => [.. ResponseFile.Words(text).Select(w => w.Text)];
+        Assert.Equal(["a", "b c", "d\"e", "", "f\ng", "#h", "C:\\x y\\"], Words("a \"b c\"\r\n# a \"comment\n  # another\n\"d\"\"e\" \"\" \"f\ng\" #h \"C:\\x y\\\"\n"));
+        Assert.Equal([], Words(" \n"));
         Assert.Equal(1, Cobol("@gone.rsp").ExitCode);
         Assert.Contains("gone.rsp", Cobol("@gone.rsp").Stderr, StringComparison.Ordinal);
+    }
+
+    /// <summary>A word of a response file that begins with @ names a further file, but for one written with a quotation mark, which is what it says;
+    /// a file that names itself is refused.</summary>
+    [Fact]
+    public void AWordOfAResponseFile_NamesAFile_UnlessItIsQuoted()
+    {
+        Directory.CreateDirectory(Path.Combine(_work, "@books"));
+        File.WriteAllText(Path.Combine(_work, "@books", "said.cpy"), "display \"FROM BOOKS\".\n");
+        File.WriteAllLines(Path.Combine(_work, "copies.cob"), [">>SOURCE FORMAT FREE", "identification division.", "program-id. copies1.", "procedure division.", "copy said."]);
+        File.WriteAllText(Path.Combine(_work, "outer.rsp"), "copies.cob @inner.rsp --run");
+        File.WriteAllText(Path.Combine(_work, "inner.rsp"), "--copy \"@books\"");
+        File.WriteAllText(Path.Combine(_work, "circle.rsp"), "copies.cob @circle.rsp");
+
+        var run = Cobol("@outer.rsp");
+        Assert.Equal((0, "FROM BOOKS"), (run.ExitCode, run.Stdout.Trim()));
+        var circle = Cobol("@circle.rsp");
+        Assert.Equal(1, circle.ExitCode);
+        Assert.Contains("'circle.rsp' names itself", circle.Stderr, StringComparison.Ordinal);
     }
 
     /// <summary>The attributes the assembly has of the namespaces the option's names stand for, as <c>Type(argument,argument)</c>.</summary>

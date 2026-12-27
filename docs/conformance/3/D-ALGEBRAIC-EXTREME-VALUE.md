@@ -11,5 +11,5 @@
   value beneath it (D-FLOAT-TO-SDIDI consequence (b)); with ROUNDED it takes the extreme. The NOTE of the function's argument rules says why this is no contradiction: the extreme can always
   be set exactly by the SET statement (§2023:14.9.39.2 Format 15, numeric-content), "regardless of the mode of arithmetic that is in effect", which WiseOwl COBOL stores from the exact number.
   Under plain ARITHMETIC IS STANDARD an operation with a float-short, float-long or float-extended operand is native (§2002:8.8.1.3), and the value is the native one.
-  Witnesses: `conformance:cases/15.43.4-Returned-value-rules/pb8200_float_extreme_is_the_value`, `pb8200_standard_float_extreme_is_the_value` and `pb8200_float_extreme_standard_decimal`
-  (same directory), `conformance:cases/15.33@2002-HIGHEST-ALGEBRAIC-FUNCTION/pb8200_float_extreme_is_the_value_2002` and `pb8200_float_extreme_standard_2002`.
+  <!-- maintainers: Witnesses: `conformance:cases/15.43.4-Returned-value-rules/pb8200_float_extreme_is_the_value`, `pb8200_standard_float_extreme_is_the_value` and `pb8200_float_extreme_standard_decimal`
+  (same directory), `conformance:cases/15.33@2002-HIGHEST-ALGEBRAIC-FUNCTION/pb8200_float_extreme_is_the_value_2002` and `pb8200_float_extreme_standard_2002`. -->

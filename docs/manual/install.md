@@ -8,9 +8,10 @@ sidebar:
 <!-- before the first release -->
 ## Not released yet
 
-WiseOwl COBOL is not released yet. It will ship on NuGet as the .NET global tool `WiseOwl.COBOL`, which installs the
-`cobol` command, and as the project SDK `WiseOwl.COBOL.Sdk`, with which `dotnet build` builds COBOL projects. This page will give
-the install command when the packages are published; [Building with MSBuild](../msbuild/) says how to use the packages before that.
+WiseOwl COBOL is not released yet: no package of it is published, so there is no command that installs it. The compiler's source is
+public at [github.com/WiseOwlSoftware/COBOL](https://github.com/WiseOwlSoftware/COBOL), and the README there says how to
+build the compiler and run it from the build. The `LICENSE` file beside it says what you may use it for. [Building with MSBuild](../msbuild/) says how to
+make the packages from the source and build COBOL projects with them.
 
 ## What you need
 
@@ -65,6 +66,8 @@ cobol --help
 `cobol --help` lists every option. If `cobol` prints its usage and `dotnet --list-runtimes` shows a
 `Microsoft.NETCore.App 11.` line, the install is complete. Continue with [Getting started](../getting-started/).
 
+For syntax coloring of COBOL source in Visual Studio Code, run `cobol vscode install` ([its page](../user-guide/command-line/#vscode)).
+
 ## What a compile deploys
 
 Each compile writes the program's assembly, its debugging symbols (`.pdb`), its `.runtimeconfig.json` (a library, which has no main program, gets
@@ -75,5 +78,5 @@ portable runtime. The set of files is everything a machine of the same platform 
 ([another platform](../getting-started/#what-the-compiler-produced) needs its own copy of the runtime library); the `.pdb` and
 `.g.cs` files are for you, and the program runs without them.
 
-The runtime library contains tables derived from Unicode data, whose licence requires its notice with every copy. When you
+The runtime library contains tables derived from Unicode data, whose license requires its notice with every copy. When you
 give a compiled program to others, include `THIRD-PARTY-NOTICES.txt` from the compiler's directory.

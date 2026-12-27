@@ -1,7 +1,7 @@
 ---
 heading: "### 3.11 The RERUN clause at COBOL-85: one of its seven forms is provided"
 ---
-The clause (§1985:VII.2.12) is an obsolete element, deleted from 2002 (COBOL0902, VCR Table 7 row 7.15). It is not in the hardware dependent list (§1985:p.XVII-94), so
+The clause (§1985:VII.2.12) is an obsolete element, deleted from 2002 (COBOL0902). It is not in the hardware dependent list (§1985:p.XVII-94), so
 §1985:I.1.5.2.2 asks the function of it ("An implementation must accept the syntax and provide the function for all Standard COBOL language elements"), and §1985:VII.2.12.4
 GR2 d lets the implementor choose the forms: "The implementor must provide at least one of the specified forms of the RERUN clause." The earlier "null rerun facility" posture
 wrote no rerun information for any form; it did not meet GR2. WiseOwl COBOL provides the integer-1 RECORDS form (GR2 d) and accepts the other six.
@@ -16,5 +16,5 @@ wrote no rerun information for any form; it did not meet GR2. WiseOwl COBOL prov
 | integer-1 of zero | No rerun point: the count after a record is never zero. An integer-1 beyond 2^63-1 is read as 2^63-1, a count no run unit reaches |
 | The six forms not provided: END OF REEL or END OF UNIT (GR2 a, b, c), integer-2 CLOCK-UNITS (e), condition-name-1 (f, g) | Accepted, their syntax rules enforced (COBOL6496, COBOL6529-COBOL6531), and no rerun information written. A disk file has no reel or unit to end, WiseOwl COBOL claims no reel device (§3.4), and the standard leaves the interval of CLOCK-UNITS and the interrogation of a switch to the implementor (GR2 e, f) |
 
-Basis, CLAUDE.md rule 1: the 1985 text decides, and it leaves the choice of forms to the implementor. The form chosen is the one that applies to every organization, so it
-needs no device the host lacks. The test is `conformance-suite/wiseowl/cases/VII.2.12@1985-RERUN-CLAUSE/pb5198_rerun_records_device_85`.
+Basis, the order of precedence: the 1985 text decides, and it leaves the choice of forms to the implementor. The form chosen is the one that applies to every organization, so it
+needs no device the host lacks. <!-- maintainers: The test is `conformance-suite/wiseowl/cases/VII.2.12@1985-RERUN-CLAUSE/pb5198_rerun_records_device_85`. -->

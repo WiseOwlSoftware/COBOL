@@ -11,6 +11,6 @@
   by the first measure and one character position by the second. The text does not say which measure SR2 uses, so this
   compiler takes the second: the item's storage. A two-character status value has to be stored in that storage.
 
-  GnuCOBOL decides the same way (CLAUDE.md rule 1: the text leaves the choice, and GnuCOBOL decides). `cobc -std=cobol85`
+  GnuCOBOL decides the same way (the order of precedence: the text leaves the choice, and GnuCOBOL decides). `cobc -std=cobol85`
   refuses a group of one `PIC 99 COMP` ("FILE STATUS 'FSC' must be 2 characters long") and accepts a group of one
   `PIC 9(4) COMP`, as this compiler does with COBOL2455. That a group is admitted at all is D-85-GROUP-CATEGORY.

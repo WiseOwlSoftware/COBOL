@@ -55,6 +55,7 @@ AUDITS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("ANNEX A.2 of 2023: the undefined items are current", ("scripts/spec/extract_annex_a2.py", "--check")),
     ("ANNEX B AND C DATA are current", ("scripts/spec/gen_annex_bc.py", "--check")),
     ("INTRINSIC CITATIONS are current", ("scripts/spec/gen_intrinsic_citation_concordance.py", "--check")),
+    ("VS CODE GRAMMAR is what the word tables yield", ("scripts/vscode/grammar.py", "--check")),
     ("PUBLIC API BASELINES list no symbol twice", ("scripts/public_api_baselines.py", "--check")),
 )
 #: The lines of a red audit that are shown: the end of its output, where its verdict is.

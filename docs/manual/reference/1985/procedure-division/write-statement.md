@@ -245,8 +245,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-SORT-IMPLICIT-TRANSFERS** (determination): The SORT/MERGE implicit transfers after an unsuccessful as-if OPEN, READ, WRITE or CLOSE ([§2023:14.9.40.4 GR12](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr12), GR15, GR17; [§2023:14.9.24.4 GR7](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr7), GR12; [§2023:9.1.13.1](../../../../standard/2023/clause-9/#9-1-13-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-USE-OPEN-MODE-BOTH** (determination): the USE procedure of an OPEN that fails on a file open in another mode
 - **D-OVL1** (Annex A.2, undefined): operands that overlap: a MOVE (and an arithmetic statement) reads its sender in full, then writes its receiver
-- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
-- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live (row GR-14.9.48.4-18)
+- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins
+- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live
 - **ADVANCING-PAGE-OVERFLOW** (documented non-support): WRITE ADVANCING PAGE on a logical page is a page overflow
 - **ADVANCING-ZERO** (documented non-support): ADVANCING 0 is an overprint, represented by a bare carriage return
 - **LINAGE-PAGE-BOUNDARY** (documented non-support): the [§2023:14.9.51.4 GR26](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr26) a)/b) boundary at LINAGE-COUNTER = page size
@@ -267,7 +267,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-80** (Annex A.1, implementor-defined): FLAG-14 directive — the warning mechanism
 - **DOC-A.1-84** (Annex A.1, implementor-defined): FORMAT clause — the representation produced
 
-These rules of the entry are documented as not supported (the traceability inventory records why):
+WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§1985:VII.4.7.4 GR15](../../../../standard/1985/section-vii/#vii-4-7-4-gr15)
 <!-- /generated:specifics -->
@@ -302,7 +302,7 @@ of the file reaches.
 
 <!-- generated:editions -->
 Of this entry's 70 rule(s), ISO/IEC 1989:2023 keeps 47 as they are, changes 22 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -490,186 +490,5 @@ BRAVO IS RECORD 0002
 ## Proven by
 
 <!-- generated:proven-by -->
-180 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
-- `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-13`
-- `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-14`
-- `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-15`
-- `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/write-from-another-record-of-the-file`
-- `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/write-from-another-record-of-the-file-control`
-- `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity_85`
-- `conformance-suite/cases/14.9.47@2014-WRITE-statement/2014-SR-14_9_47_2-18`
-- `conformance-suite/cases/14.9.47@2014-WRITE-statement/2014-SR-14_9_47_2-18-2`
-- `conformance-suite/cases/14.9.51-WRITE/l1_write_indexed_every_key`
-- `conformance-suite/cases/14.9.51-WRITE/l1c37_indexed_dup_prime_key`
-- `conformance-suite/cases/14.9.51-WRITE/l1c37_relative_io_insert`
-- `conformance-suite/cases/14.9.51-WRITE/l1c37_write_eop_spelling`
-- `conformance-suite/cases/14.9.51-WRITE/l1c37_write_keeps_fpi`
-- `conformance-suite/cases/14.9.51-WRITE/l1c38_write_key_any_order`
-- `conformance-suite/cases/14.9.51-WRITE/pb1023_write_advancing_count`
-- `conformance-suite/cases/14.9.51-WRITE/pb1027_plain_write_is_after_advancing_85`
-- `conformance-suite/cases/14.9.51-WRITE/pb347-write-record-of-no-file`
-- `conformance-suite/cases/14.9.51-WRITE/pb347-write-record-of-no-file-control`
-- `conformance-suite/cases/14.9.51-WRITE/w-advancing-alphanumeric-item`
-- `conformance-suite/cases/14.9.51-WRITE/w-advancing-page-with-end-of-page`
-- `conformance-suite/cases/14.9.51-WRITE/write-advancing-refusal-control`
-- `conformance-suite/cases/14.9.51-WRITE/write_unsuccessful_keeps_record_area`
-- `conformance-suite/cases/8.4.3.14-LINAGE-COUNTER/pb578_advancing_page_overflow_85`
-- `conformance-suite/cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1190_varying_advancing_bounds`
-- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p19`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-GR-IX_2_5_4-3`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/indexed_write_to_a_closed_file_85`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
-- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb7032_indexed_duplicate_keys_85`
-- `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/g85_bf28_03`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-FMT-IX_4_9_2`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-GR-IX_4_9_4-1`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-GR-IX_4_9_4-1-use-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-GR-IX_4_9_4-10`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-GR-IX_4_9_4-3`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-GR-IX_4_9_4-4`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-GR-IX_4_9_4-9`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-SR-IX_4_9_3-1`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-SR-IX_4_9_3-3`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-SR-IX_4_9_3-3-control`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-from-same-record-area`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-of-subordinate-item`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-of-subordinate-item-control`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-record-not-of-file`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-record-not-of-file-control`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-same-record-area`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/e85-idx-write-size-not-allowed`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_bf02_07`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f16_08`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f22_07`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f25_05`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/indexed-write-keeps-the-file-position-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-indexed-use-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-use-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb6752-idx-write-rewrite-status`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb6854-idx-key-in-non-global-record-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-extend-above-the-highest-existing-key-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-from-indexed-refusal-control-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-dynamic-without-invalid-key-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-dynamic-without-invalid-key-85-control`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-from-numeric-function-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-from-same-storage-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-only-not-invalid-key-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-sequence-after-a-refused-key-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-use-procedure-of-another-file-85`
-- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-use-procedure-of-another-file-85-control`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1-use-85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-counter-advancing-page`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_data_names_next_page_85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_top_bottom_margins_85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/suite85_linage_without_margins_and_footing`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_not_read_back_85`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_open_no_use_no_status_85`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_open_use_declarative_85`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb7031_open_write_status_and_extend_85`
-- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb7031_read_into_use_at_end_and_rewrite_from_85`
-- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb7031_statement_optional_words_omitted_85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-FMT-VII_4_7_2`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-FMT-VII_4_7_2-end-of-page-pair`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-FMT-VII_4_7_2-function-advancing-operand`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-FMT-VII_4_7_2-not-at-end-of-page-first`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-GR-VII_4_7_4-10`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-GR-VII_4_7_4-13`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-GR-VII_4_7_4-16`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-GR-VII_4_7_4-16-external`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-GR-VII_4_7_4-16-plain-first`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-GR-VII_4_7_4-17`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-GR-VII_4_7_4-18`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-GR-VII_4_7_4-3`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-GR-VII_4_7_4-4`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-GR-VII_4_7_4-9`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/1985-SR-VII_4_7_3-1`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-record-name-qualified`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-advancing-zero-item`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-from-alphanumeric-function`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-of-subordinate-item`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-of-subordinate-item-control`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-record-not-of-file`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-record-not-of-file-control`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-size-not-allowed`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-seq-write-smallest-and-largest-record`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_bf21_02`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03-input-use-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03-io-use-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03-notopen-use-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f22_03`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f22_04`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f22_05`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/linage-margins-are-read-again-for-the-next-page-at-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-use-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-min-use-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5486-write-from-function-cites-1985`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5805-write-advancing-plus-sign-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5914_line_delimited_advancing_keeps_size_85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5984_line_delimited_advancing_one_record_per_write_85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5984_line_delimited_linage_one_record_per_write_85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6752-seq-write-rewrite-status`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6854-seq-indirectly-contained-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6854-seq-larger-non-global-record-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6854-seq-linage-footing-operands-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6854-seq-varying-depending-on-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb7031_write_advancing_forms_85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/record-item-as-from-or-into-operand-control`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/w85_l1c37_write_same_record_area`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7142_rd_absent_linage_counter`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-before-and-after-advancing-page-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-from-a-record-of-the-same-record-area`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-from-a-record-of-the-same-record-area-control`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-from-sequential-refusal-control-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-from-the-item-that-is-the-whole-record`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-sequential-from-numeric-function-85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-sequential-from-same-storage-85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_05`
-- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/1985-GR-VIII_4_4_4-12`
-- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
-- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/relative_write_to_a_closed_file_85`
-- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/g85_bf28_02`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-FMT-VIII_4_9_2`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-1`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-10`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-11`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-12`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-14`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-3`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-4`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-9`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-SR-VIII_4_9_3-1`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-SR-VIII_4_9_3-3`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-SR-VIII_4_9_3-3-control`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-from-same-record-area`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-of-subordinate-item`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-of-subordinate-item-control`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-record-not-of-file`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-record-not-of-file-control`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/e85-rel-write-size-not-allowed`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/g85_bf02_06`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/g85_bf26_05`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/g85_f22_06`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/pb6752-rel-write-rewrite-status`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/pb6888-rel-write-size-large-85`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/pb6888-rel-write-size-small-85`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-from-relative-refusal-control-85`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-from-numeric-function-85`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-from-same-storage-85`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-only-not-invalid-key-85`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-random-without-invalid-key-85`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-random-without-invalid-key-85-control`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-use-procedure-of-another-file-85`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-use-procedure-of-another-file-85-control`
-- `conformance-suite/wiseowl/cases/IX.4.9@1985-WRITE-STATEMENT/pb5591_indexed_input_use_excuses_write_85`
-- `conformance-suite/wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/pb5683_print_close_ends_the_line_85`
-- `conformance-suite/wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/pb5766_external_advancing_separate_unit`
-- `conformance-suite/wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7151_pin_write_feature`
-- `conformance-suite/wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7178_pin_sequential_boundary`
-- `conformance-suite/wiseowl/cases/VIII.4.9@1985-WRITE-STATEMENT/pb5591_relative_input_use_excuses_write_85`
+180 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

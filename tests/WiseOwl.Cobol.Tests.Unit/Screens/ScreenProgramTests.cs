@@ -112,6 +112,35 @@ public sealed class ScreenProgramTests
         Assert.Equal("WORLD", terminal.Last.Line(3));
     }
 
+    /// <summary>The identifiers of FOREGROUND-COLOR and BACKGROUND-COLOR are table elements whose subscripts are evaluated as each DISPLAY executes: the content of the element
+    /// they name then is the color number (§2023:13.18.23.4 GR2; §2023:13.18.4.4 GR2).</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AColorNamedByAnEvaluatedSubscript_IsThatOfTheElementTheSubscriptNamesThen(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SCOLSUB", """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PROGID.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 CT.
+               05 C PIC 9 OCCURS 4.
+            01 IT.
+               05 I PIC 9 OCCURS 2 VALUE 1.
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 2 COLUMN 1 VALUE "A" FOREGROUND-COLOR C(I(2)) BACKGROUND-COLOR C(FUNCTION MAX(I(1) I(2)) + 1).
+            PROCEDURE DIVISION.
+            P1.
+                MOVE "3461" TO CT.
+                DISPLAY S1.
+                MOVE 3 TO I(2).
+                DISPLAY S1.
+                GOBACK.
+            """);
+        Assert.Equal([(3, 4), (6, 1)], terminal.Presented.Select(screen => screen[2, 1]).Where(cell => cell.Character == 'A').Select(cell => (cell.Foreground, cell.Background)).Distinct());
+    }
+
     /// <summary>ACCEPT of an alphanumeric USING item: the field first shows the item's value (§2023:14.9.1.4 GR13), the operator's characters are moved to the
     /// item at the terminator (GR22), and the CRT status of a normal termination is 0000 (§2023:9.2.3).</summary>
     [Theory]

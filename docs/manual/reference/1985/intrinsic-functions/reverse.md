@@ -56,7 +56,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 4 rule(s), ISO/IEC 1989:2023 keeps 2 as they are, changes 1 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -98,14 +98,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.78-REVERSE-function/reverse-numeric-argument`
-- `conformance-suite/cases/15.78-REVERSE-function/reverse-numeric-literal-argument`
-- `conformance-suite/cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_77`
-- `conformance-suite/cases/A.2.38@1985-REVERSE-FUNCTION/1989-AR-A_2_38_3-1`
-- `conformance-suite/cases/A.2.38@1985-REVERSE-FUNCTION/1989-RV-A_2_38_1-p1`
-- `conformance-suite/cases/A.2.38@1985-REVERSE-FUNCTION/g85_f39_03`
-- `conformance-suite/cases/A.2.38@1985-REVERSE-FUNCTION/w85_1989-AR-A_2_38_3-1`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_f33_01`
+8 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

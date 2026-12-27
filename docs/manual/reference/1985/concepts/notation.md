@@ -92,7 +92,7 @@ does at execution or compilation, and how elements relate
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-CE1** (determination): where a FREE-form comment-entry ends
-- **D-F2-85** (determination): the ISO/IEC 1989:2002 Annex F.2 relaxations decide the COBOL-85 edge (VCR row 7.47)
+- **D-F2-85** (determination): the ISO/IEC 1989:2002 Annex F.2 relaxations decide the COBOL-85 edge
 - **DRV-1985-GR-IV.1-p1** (signed derivation): informative
 - **DRV-1985-GR-IV.2.1.5-p1** (signed derivation): informative
 - **DRV-1985-GR-IV.3.1-p1** (signed derivation): informative
@@ -108,7 +108,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 <!-- generated:editions -->
 Of this entry's 18 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 0; 18 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -167,58 +167,5 @@ SHORT FORM
 ## Proven by
 
 <!-- generated:proven-by -->
-52 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/12.4.5-File-control/l1c11-select-not-first`
-- `conformance-suite/cases/13.18.63-VALUE/c13n2-value-thru-at-non-88`
-- `conformance-suite/cases/8.3.5-Separators/w73a_separator_context_conforming`
-- `conformance-suite/cases/8.7.5-Relational-operators/pb1034_printed_relational_operator_set`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_2-p2`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_2-p2-control`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_4-p1`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_4-p3`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_6-p2`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_6-p2-control`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/common-written-twice-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/common-written-twice-85-control`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/key-word-misspelled-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-braces-legal-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-braces-refused-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-braces-refused-85-control`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-keyword-required-refused-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-keyword-required-refused-85-control`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-level-number-legal-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-level-number-refused-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-level-number-refused-85-control`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-special-char-word-legal-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-special-char-word-refused-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-special-char-word-refused-85-control`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-spelling-refused-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb5924-spelling-refused-85-control`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb7028_general_format_words_85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/program-attributes-without-an-option-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/program-attributes-without-an-option-85-control`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/relation-character-left-out-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/subscript-operator-left-out-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/subscript-operator-left-out-85-control`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/two-options-of-one-pair-of-brackets-85`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/two-options-of-one-pair-of-brackets-85-control`
-- `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/optional-phrases-out-of-sequence-85`
-- `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/optional-phrases-out-of-sequence-85-control`
-- `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-clause-sequence-legal-85`
-- `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-clause-sequence-refused-85`
-- `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-clause-sequence-refused-85-control`
-- `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-explicit-any-order-legal-85`
-- `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-optional-sequence-legal-85`
-- `conformance-suite/cases/IV.2@1985-NOTATION-USED-IN-FORMATS/pb5924-optional-sequence-refused-85`
-- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb5793_list_separator_where_space`
-- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb5867_picture_separator_85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb7028_subscript_forms_85`
-- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5171-special-names-out-of-order-85`
-- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5171-special-names-out-of-order-85-control`
-- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-duplicate-character-control`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/1985-GR-VI_6_13_4-2`
-- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb5180-initialize-replacing-two-categories-85`
-- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb5180-initialize-replacing-two-categories-85-control`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`
+52 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

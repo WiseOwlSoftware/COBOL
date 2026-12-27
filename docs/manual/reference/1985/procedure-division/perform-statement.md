@@ -210,8 +210,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-F3S** (determination): the reach of an exception-checking PERFORM's WHEN phrase: dynamic within the activation, bounded by it ([§2023:14.9.28.4 GR1](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr1), GR17, GR20; [§2023:14.6.13.1.4 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-4-gr2); [§2023:9.1.12 GR1](../../../../standard/2023/clause-9/#9-1-12-gr1); the clauses word the…
 - **D-PERFORM-ACTIVE-LIMIT** (determination): how many out-of-line PERFORM statements can be active at once ([§2023:14.9.28.4 GR5](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr5))
 - **D-PERFORM-WHEN-IO** (determination): WHEN EXCEPTION IO in the format of the exception-checking PERFORM ([§2023:14.9.28.2 Format 3](../../../../standard/2023/clause-14-9-28/#14-9-28-2), a typesetting slip of the standard)
-- **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached (rows GR-14.6.3-3, GR-14.9.28.4-5)
-- **D-SR8** (determination): what "with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase" reaches (row SR-14.9.28.3-8)
+- **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached
+- **D-SR8** (determination): what "with or under a PERFORM statement with the VARYING phrase or either the TEST BEFORE or TEST AFTER phrase" reaches
 - **DOC-A.1-128** (Annex A.1, implementor-defined): OCCURS clause — range of values allowed in the index
 <!-- /generated:specifics -->
 
@@ -227,7 +227,7 @@ edition the order is the other way. The second example below shows the 1985 orde
 
 <!-- generated:editions -->
 Of this entry's 29 rule(s), ISO/IEC 1989:2023 keeps 21 as they are, changes 4 and removes 4.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -347,128 +347,5 @@ BODIES 6 A 4 B 4
 ## Proven by
 
 <!-- generated:proven-by -->
-122 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by-control`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-noninteger-from-index`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-noninteger-from-index-control`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-from-index-noninteger-by-item`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-from-index-noninteger-by-item-control`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-from-index-noninteger-by-literal`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-from-index-noninteger-by-literal-control`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-from-index-noninteger-varying`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-from-index-noninteger-varying-control`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-by-noninteger-literal`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-by-noninteger-literal-control`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-from-noninteger-literal`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-from-noninteger-literal-control`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-noninteger-by`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-noninteger-by-control`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-noninteger-from`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-noninteger-from-control`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-zero-by`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-zero-by-control`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-zero-from`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-zero-from-control`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-times-alphanumeric-identifier`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-times-noninteger-identifier`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-times-noninteger-identifier-control`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-varying-alphanumeric-identifier`
-- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-varying-alphanumeric-identifier-control`
-- `conformance-suite/cases/14.9.17-GO-TO/pb3491_go_to_depending_out_of_perform_range`
-- `conformance-suite/cases/14.9.28-PERFORM/pb432_varying_brace_group`
-- `conformance-suite/cases/14.9.28-PERFORM/pb433_perform_range_one_declarative_section`
-- `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
-- `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_range_composition`
-- `conformance-suite/cases/14.9.28-PERFORM/pb5101_varying_after_from_outer_1985`
-- `conformance-suite/cases/14.9.28-PERFORM/perform-inline-index-varying-negative-from`
-- `conformance-suite/cases/14.9.28-PERFORM/perform-inline-index-varying-negative-from-control`
-- `conformance-suite/cases/14.9.28-PERFORM/perform-range-across-declarative-sections`
-- `conformance-suite/cases/14.9.28-PERFORM/perform-range-across-declarative-sections-control`
-- `conformance-suite/cases/14.9.28-PERFORM/perform-thru-paragraph-of-contained-program`
-- `conformance-suite/cases/14.9.28-PERFORM/perform-thru-paragraph-of-contained-program-control`
-- `conformance-suite/cases/14.9.28-PERFORM/perform_operands_numeric_elementary`
-- `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-after-by-nonnumeric`
-- `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-after-by-zero`
-- `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-after-from-nonnumeric`
-- `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-varying-by-nonnumeric`
-- `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-varying-by-zero`
-- `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-varying-from-nonnumeric`
-- `conformance-suite/cases/14.9.28-PERFORM/suite14_perform_varying_literals_control`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-FMT-VI_6_21_2`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-1`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-10`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-11`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-14`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-15`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-16`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-2`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-5`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-SR-VI_6_21_3-2`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/e85-perform-test-after-until-repeats`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_01`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_02`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_03`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/pb7030_perform_through_test_forms_85`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-after-condition-true-at-once-85`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-after-variable-changed-in-the-range-85`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-varying-with-after`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-varying-with-after-control`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-without-end-perform`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-without-end-perform-control`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-without-statement`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-without-statement-control`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-paragraph-of-separate-program`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-paragraph-of-separate-program-control`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-procedure-with-end-perform`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-procedure-with-end-perform-control`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-after-by-alphanumeric-85`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-after-from-alphanumeric-85`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-after-item-alphanumeric-85`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-after-operands-85-control`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-by-alphanumeric-85`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-from-a-group`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-from-a-group-control`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-after-with-index-names`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-in-line-without-statement`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-into-another-independent-segment`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-into-another-independent-segment-control`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paragraph-of-contained-program`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paragraph-of-contained-program-control`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paragraph-of-containing-program`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paragraph-of-containing-program-control`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paths-to-an-exit-paragraph`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-procedure-name-with-end-perform`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-procedure-name-with-end-perform-control`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-excluded-or-overlapping`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-into-declaratives`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-of-two-independent-segments`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-of-two-independent-segments-control`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-out-of-declaratives`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-over-a-fixed-and-its-own-segment`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-over-two-declarative-sections`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-with-a-declarative`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-from-index-by-literal`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-from-index-by-not-integer`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-index-by-not-integer`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-index-from-not-integer`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-index-from-zero`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-not-integer-from-index`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-operands-changed`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85_perform_range_reaches_another_program_by_call`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/w85_1985-SR-VI_6_21_3-legal`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/w85_l1_perform_test_before_default`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/w85_l1_perform_thru_through_equivalent`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/w85_pb440_perform_range_composition`
-- `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/1985-GR-VI_6_22_4-10`
-- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-3`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-GR-X_5_4_4-2`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-1-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-L2_1-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-p1-use-85`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-p2-use-85`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-unreached-section-s1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-unreached-section-s3`
+122 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

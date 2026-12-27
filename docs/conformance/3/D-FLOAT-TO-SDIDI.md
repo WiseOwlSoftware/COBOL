@@ -13,7 +13,7 @@
   expression** (`COMPUTE R = F`, `ADD F GIVING R`: `COMPUTE D = F` and `COMPUTE D = F + 0` both store
   `.1000000000000000055` into PIC V9(19)), a relation operand (§2023:8.8.4.2.4)
   and an intrinsic function's argument. `IF S = L` is true after `MOVE S TO L`. A MOVE is no arithmetic: a FLOAT-SHORT or FLOAT-LONG item moves by D-FLOAT-TO-FIXED,
-  the shortest decimal unless the value is a whole number, so `MOVE F TO D` stores `.1000000000000000000`; a FLOAT-BINARY item moves by its exact value, as it enters here. The choice follows the precedence of CLAUDE.md rule 1:
+  the shortest decimal unless the value is a whole number, so `MOVE F TO D` stores `.1000000000000000000`; a FLOAT-BINARY item moves by its exact value, as it enters here. The choice follows the order of precedence:
   the standard leaves the mechanism open, GnuCOBOL 3.2.0 has no standard-decimal mode and no precedent to follow
   (measured: it stores a COMP-2 0.1 as 0.099999999999999991673327315311 by `COMPUTE D = F`, `COMPUTE D = F + 0`
   and `MOVE F TO D` alike, and says `F = 0.1` is true), so the choice is the implementor's, made for
@@ -41,12 +41,12 @@
   (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.61.1), INTEGER the greatest integer not above it (§2023:15.44.4 RV1), and ABS, INTEGER-PART, FRACTION-PART, REM, SUM,
   MEAN, RANGE and MIDRANGE have equivalent arithmetic expressions that the item's binary64 evaluates exactly or as the written-out expression
   does (D16), so `MOVE FUNCTION ABS (DN) TO X5` stores 73792 where `MOVE DN TO X5` does, and `COMPUTE R ROUNDED MODE IS PROHIBITED = FUNCTION
-  ABS (A1)` stores or raises the size error as `= A1` does (`IntrinsicCarrierRules.Binary64ResultIsApproximation`; witnesses
-  `conformance:cases/15.4.1-Numeric-and-integer-functions/pb4622_float_item_function_value_exact`, `…_prohibited`, `…_standard_decimal`). An
-  infinity has no decimal and keeps its binary64 disposition. Witnesses:
+  ABS (A1)` stores or raises the size error as `= A1` does (`IntrinsicCarrierRules.Binary64ResultIsApproximation`; `…_prohibited`, `…_standard_decimal`) <!-- maintainers: witnesses
+  `conformance:cases/15.4.1-Numeric-and-integer-functions/pb4622_float_item_function_value_exact` -->. An
+  infinity has no decimal and keeps its binary64 disposition. <!-- maintainers: Witnesses:
   `conformance:cases/15.35.4-Returned-value-rule/pb4516_function_value_lands_one_way`,
   `conformance:cases/15.35.4-Returned-value-rule/pb4516_function_value_prohibited`,
-  `CarrierLandingFormTests.ApproximationLanding_IsTheShortestDecimal_NotTheBinaryExpansion`. The floating-point numeric-edited
+  `CarrierLandingFormTests.ApproximationLanding_IsTheShortestDecimal_NotTheBinaryExpansion`. --> The floating-point numeric-edited
   receiver reads a binary64 sender the same exact way (`CobolDec.FromBinary64ToOdd`, a 38-digit round-to-odd
   significand, because the mask's rounding is the receiver's; it enters no SDIDI:
   D-FLOAT-EDITED-RECEIVER): `COMPUTE FE ROUNDED MODE IS PROHIBITED = F` with F =
@@ -75,14 +75,14 @@
   the value of their expressions (`NumericResults.NoReturnedValue`, the one place). An infinity of native arithmetic (`CobolDec.OfNative`)
   has the same results, and an invalid operation over it sets no condition, because §2023:8.8.1.5.1 is a rule of standard-decimal arithmetic. The
   standard intermediate data item of COBOL 2002 and 2014 (ARITHMETIC IS STANDARD) is no decimal128 item and holds no infinity: a standard
-  floating-point item's is EC-SIZE-OVERFLOW there (§2014:8.8.1.3.1 GR2, `CobolDec.ToSidi`). Witnesses:
+  floating-point item's is EC-SIZE-OVERFLOW there (§2014:8.8.1.3.1 GR2, `CobolDec.ToSidi`). <!-- maintainers: Witnesses:
   `conformance:cases/8.8.1.5.1-General/combination_of_infinities_in_sign_condition`,
   `conformance:cases/8.8.1.5.3-Standard-decimal-arithmetic/infinite_operands_in_sign_conditions`,
   `conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/infinite_base_of_a_power`,
   `conformance:wiseowl/cases/A@2014-Rules/infinite_operands_of_arithmetic_statements`,
   `conformance:wiseowl/cases/A@2014-Rules/infinite_arguments_under_standard_decimal`,
   `conformance:wiseowl/cases/15.3-Arguments/function_without_a_value_for_its_argument`,
-  `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-unchecked-infinite-operand`.
+  `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-unchecked-infinite-operand`. -->
   **A NaN.** A quiet NaN enters as decimal128's quiet NaN (`CobolDec.NaN`): each operation over it gives
   a quiet NaN and no exception, a floating-point resultant stores a NaN, a fixed-point or numeric-edited one stores zero
   (A.1 item 70, §7), and an equality with it is false. A signaling NaN is the 'invalid operation' state of ISO/IEC 60559, for which
@@ -90,8 +90,8 @@
   a quiet NaN in one of the relations <, <=, > and >= (`CobolDec.CompareOrder`). That condition is fatal and is not a size error, so
   neither SIZE ERROR phrase runs; with checking for it off the statement goes on with the quiet NaN, and the ordering relation is
   false. A standard floating-point item's NaN or infinity meets EC-DATA-NOT-FINITE first when that is checked (D-FLOAT-EC-DATA).
-  Witnesses: `conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_signaling_nan_is_data_incompatible`,
+  <!-- maintainers: Witnesses: `conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_signaling_nan_is_data_incompatible`,
   `pb7742_quiet_nan_operand_signals_nothing` (same directory), `conformance:cases/14.6.13.2-Incompatible-data/pb7742_standard_usage_nan_is_not_finite`,
   `conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb1606_fixed_sender_float_edited_formal`, `conformance:cases/14.9.25-MOVE/pb370_move_function_value_digits`, `conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb1606_float_item_conversion`
   (every position, the rounding modes, the negative and the huge),
-  `_unassigned/pb3017_sdidi_divide_remainder_beyond_the_int128_carrier`, `CobolDecBinary64ConversionTests`.
+  `_unassigned/pb3017_sdidi_divide_remainder_beyond_the_int128_carrier`, `CobolDecBinary64ConversionTests`. -->

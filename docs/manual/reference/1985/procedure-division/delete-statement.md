@@ -100,7 +100,7 @@ mean, and what WiseOwl COBOL does after a critical status, is on the [files](../
 
 <!-- generated:editions -->
 Of this entry's 25 rule(s), ISO/IEC 1989:2023 keeps 20 as they are, changes 4 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -189,65 +189,5 @@ REMAINS C03CLARK
 ## Proven by
 
 <!-- generated:proven-by -->
-59 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
-- `conformance-suite/cases/14.9.10-DELETE/delete-invalid-key-access-mode-omitted`
-- `conformance-suite/cases/14.9.10-DELETE/delete-invalid-key-access-mode-omitted-ok`
-- `conformance-suite/cases/14.9.10-DELETE/delete-record-invalid-key-sequential-access`
-- `conformance-suite/cases/14.9.10-DELETE/delete-record-invalid-key-sequential-access-ok`
-- `conformance-suite/cases/14.9.10-DELETE/delete_removes_the_record_read`
-- `conformance-suite/cases/14.9.10-DELETE/s14-delete-indexed-invalid-key`
-- `conformance-suite/cases/14.9.10-DELETE/s14-delete-indexed-invalid-key-ok`
-- `conformance-suite/cases/14.9.10-DELETE/s14-delete-relative-not-invalid-key`
-- `conformance-suite/cases/14.9.10-DELETE/s14-delete-relative-not-invalid-key-ok`
-- `conformance-suite/cases/14.9.10-DELETE/suite14_indexed_delete_by_key`
-- `conformance-suite/cases/14.9.30-READ/pb5076_keyed_statements_without_phrases_covered_by_use_io`
-- `conformance-suite/cases/14.9.9@2014-DELETE-statement/2014-SR-14_9_9_2-2`
-- `conformance-suite/cases/14.9.9@2014-DELETE-statement/2014-SR-14_9_9_2-2-ok`
-- `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x39`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/g85_bf18_06`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/1985-FMT-IX_4_3_2`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/1985-SR-IX_4_3_3-2`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/1985-SR-IX_4_3_3-2-control`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-and-rewrite-of-closed-keyed-files-85`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-indexed-file-open-output-85`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-indexed-only-not-invalid-key-85`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-indexed-use-of-another-file-85`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-indexed-use-of-another-file-85-control`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf30_04`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf30_04-use-85`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_bf31_02`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_f21_04`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_f23_04`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_f25_01`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_f25_01-use-85`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf21_06`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1-use-85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1-use-85`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/1985-FMT-VIII_4_3_2`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/1985-SR-VIII_4_3_3-2`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/1985-SR-VIII_4_3_3-2-control`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-after-a-read-at-end-85`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-after-a-rewrite-or-a-start-85`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-not-invalid-key-alone-85`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-of-a-closed-relative-file-85`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-relative-file-open-output-85`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-relative-only-not-invalid-key-85`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-relative-use-of-another-file-85`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-relative-use-of-another-file-85-control`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete_relative_without_phrase_under_use_on_i_o_85`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf30_03`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf30_03-use-85`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf31_01`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_f21_02`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_f23_02`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_f23_03`
-- `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/pb5933-delete-sequential-file-85`
-- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
-- `conformance-suite/wiseowl/cases/VIII.4.5@1985-READ-STATEMENT/pb5591_relative_output_use_excuses_phrases_85`
+59 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

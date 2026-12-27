@@ -1,4 +1,5 @@
-<Project>
+<!-- What the .NET SDK would do for the C# compiler alone stays off when it is given for the whole build (-p:), as for the C# projects of a solution. -->
+<Project TreatAsLocalProperty="DebugType;GenerateTargetFrameworkAttribute;ImplicitUsings;GenerateDocumentationFile;ProduceReferenceAssembly">
 
   <!-- What the project may have left out, and what a file that every project of a solution imports may have said for its C# projects. -->
   <PropertyGroup>

@@ -60,7 +60,7 @@ test of the switch in the run unit, and from then on only a SET statement change
 
 <!-- generated:editions -->
 Of this entry's 2 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 0; 2 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -108,8 +108,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-2 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/IV.4@1985-LANGUAGE-CONCEPTS/1985-GR-IV_4_5-p3`
-- `conformance-suite/cases/IV.4@1985-LANGUAGE-CONCEPTS/pb7028_external_switch_85`
+2 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

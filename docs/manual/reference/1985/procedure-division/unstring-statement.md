@@ -172,8 +172,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-PROPAGATED-NOT-ON-EXCEPTION** (determination): A condition PROPAGATED from a called program versus the CALL's NOT ON EXCEPTION phrase ([§2023:14.9.4.4 GR3i](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3) — "If an exception condition is propagated from the called program, execution continues as…
 - **D-TERMINATION-STATUS** (determination): STOP RUN / GOBACK termination status ([§2023:14.9.42.4 GR5](../../../../standard/2023/clause-14-9-42/#14-9-42-4-gr5) / [§2023:14.9.18.4 GR10](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr10) — Annex A required items 192/193)
 - **D-UN3** (determination): which side of UNSTRING's all-national rule a NUMERIC receiver stands on
-- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live (row GR-14.9.48.4-18)
-- **D-UNS2** (Annex A.2, undefined): UNSTRING: an identifier DELIMITER is read live and DELIMITER IN receives its live content (row GR-14.9.48.4-18)
+- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live
+- **D-UNS2** (Annex A.2, undefined): UNSTRING: an identifier DELIMITER is read live and DELIMITER IN receives its live content
 - **DOC-A.1-56** (Annex A.1, implementor-defined): DISPLAY statement — conversion of data
 - **DOC-A.1-74** (Annex A.1, implementor-defined): Figurative constant values — representation of ZERO, SPACE and QUOTE
 <!-- /generated:specifics -->
@@ -187,7 +187,7 @@ gives no guarantee for such a statement.
 
 <!-- generated:editions -->
 Of this entry's 29 rule(s), ISO/IEC 1989:2023 keeps 24 as they are, changes 4 and removes 1.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -272,70 +272,5 @@ NO OVERFLOW
 ## Proven by
 
 <!-- generated:proven-by -->
-64 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`
-- `conformance-suite/cases/14.9.43-STRING/pb5607-string-unstring-pointer-fits`
-- `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_multichar_delimiter`
-- `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_or_delimiter_sequence`
-- `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_or_operands_equal`
-- `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_receiving_operands`
-- `conformance-suite/cases/14.9.48-UNSTRING/l1c35_unstring_tallying_accessed`
-- `conformance-suite/cases/14.9.48-UNSTRING/pb979_unstring_receiver_size`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/w85_pb7024_scope_terminators`
-- `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x41`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-FMT-VI_6_27_2`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-GR-VI_6_27_4-10`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-GR-VI_6_27_4-18`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-SR-VI_6_27_3-2`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-SR-VI_6_27_3-3`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-SR-VI_6_27_3-7`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-SR-VI_6_27_3-7-control`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/g85_bf02_05`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/g85_f08_08`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/g85_f14_04`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/g85_f14_05`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/pb5816_unstring_zero_length_sender_overflow`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/pb7030_unstring_forms_85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-count-not-integer`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-count-scaled`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-delimited-by-a-numeric-literal`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-delimited-by-all-figurative`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-delimiters-in-sequence`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-overflow-without-the-phrase`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-tallying-not-integer`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-tallying-scaled`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-count-alphanumeric-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-count-in-without-delimited-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-count-noninteger-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-count-with-p-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-delimiter-in-numeric-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-delimiter-in-without-delimited-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-delimiter-numeric-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-later-operands-85-control`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-literal1-figurative-all-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-literal1-numeric-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-literal2-figurative-all-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-literal2-numeric-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-operands-refusal-control-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-pointer-alphanumeric-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-pointer-group-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-pointer-noninteger-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-pointer-noninteger-85-control`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-pointer-too-small-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-pointer-with-p-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-receiver-computational-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-receiver-edited-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-receiver-with-p-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-second-delimiter-numeric-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-second-receiver-edited-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-sender-alphabetic-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-sender-alphanumeric-edited-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-sender-numeric-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-tallying-alphanumeric-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-tallying-noninteger-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-tallying-with-p-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-third-delimiter-numeric-literal-85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring_all_delimiter_of_two_characters_85`
-- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring_receiver_of_explicit_usage_display_85`
+64 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

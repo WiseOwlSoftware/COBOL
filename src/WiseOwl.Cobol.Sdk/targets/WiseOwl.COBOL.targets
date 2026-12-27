@@ -67,8 +67,8 @@
 
   <!--
     WHAT THE COMPILATION DEPENDS ON. The command line is a file, rewritten only when it differs, so a changed option, source list, compiler
-    or main program makes it newer than the assembly. The report of the last compilation names the copybooks and the assemblies it read, which are inputs, and
-    says whether anything it depended on in another way has changed (CobolReport); then an output that never exists makes the target run.
+    or main program makes it newer than the assembly. The report of the last compilation names the copybooks it read, which are inputs, and
+    says whether anything it depended on in another way has changed, an assembly of the external repository among them (CobolReport); then an output that never exists makes the target run.
   -->
   <PropertyGroup>
     <_CobolPrepareDependsOn>_GenerateCompileInputs</_CobolPrepareDependsOn>
@@ -116,7 +116,6 @@
     </CobolCommandLine>
     <CobolReport File="$(_CobolReportFile)" Sources="@(_CobolSource)">
       <Output TaskParameter="Copybooks" ItemName="_CobolCopybook" />
-      <Output TaskParameter="Assemblies" ItemName="_CobolRepositoryAssembly" />
       <Output TaskParameter="Stale" PropertyName="_CobolStale" />
     </CobolReport>
     <PropertyGroup>
@@ -131,7 +130,7 @@
   <Target Name="CoreCompile"
           Condition="'$(_CobolCompiles)' == 'true'"
           DependsOnTargets="$(CoreCompileDependsOn)"
-          Inputs="$(_CobolCommandLineFile);@(_CobolSource);@(_CobolReference);@(_CobolCopybook);@(_CobolRepositoryAssembly);@(_CoreCompileResourceInputs);$(KeyOriginatorFile);@(CustomAdditionalCompileInputs)"
+          Inputs="$(_CobolCommandLineFile);@(_CobolSource);@(_CobolReference);@(_CobolCopybook);@(_CoreCompileResourceInputs);$(KeyOriginatorFile);@(CustomAdditionalCompileInputs)"
           Outputs="@(IntermediateAssembly);$(_CobolReportFile);$(_CobolNeverWritten);@(CustomAdditionalCompileOutputs)">
     <!-- The compiler takes a listing's directory as it finds it, and a build makes the directories it writes to. -->
     <PropertyGroup>
@@ -143,6 +142,7 @@
                   Compiler="$(_CobolCompilerPath)"
                   CommandLineFile="$(_CobolCommandLineFile)"
                   Report="$(_CobolReportFile)"
+                  Assembly="@(IntermediateAssembly->'%(FullPath)')"
                   WorkingDirectory="$(MSBuildProjectDirectory)"
                   ProjectPath="$(MSBuildProjectFullPath)"
                   MainProgramRequired="$(_CobolMainProgramRequired)" />

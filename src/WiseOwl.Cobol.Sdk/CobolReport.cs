@@ -26,9 +26,6 @@ public sealed class CobolReport : Task
     /// <summary>The files read that are no source and no assembly.</summary>
     [Output] public ITaskItem[] Copybooks { get; set; } = [];
 
-    /// <summary>The assemblies of the external repository that were candidates.</summary>
-    [Output] public ITaskItem[] Assemblies { get; set; } = [];
-
     /// <summary>Every file written.</summary>
     [Output] public ITaskItem[] Outputs { get; set; } = [];
 
@@ -36,18 +33,19 @@ public sealed class CobolReport : Task
     [Output] public ITaskItem[] FurtherAssemblies { get; set; } = [];
 
     /// <summary>Whether a compilation now could differ though no file it read is newer (<see cref="LastCompilation.IsStale"/>).</summary>
-    [Output] public bool Stale { get; set; }
+    [Output] public bool Stale => _last?.IsStale() ?? false;
+
+    private LastCompilation? _last;
 
     /// <inheritdoc/>
     public override bool Execute()
     {
-        if (LastCompilation.Read(File) is not { } last) return true;
+        _last = LastCompilation.Read(File);
+        if (_last is not { } last) return true;
         var sources = Sources.Select(s => s.GetMetadata("FullPath")).ToList();
         Copybooks = Items(last.FilesRead.Where(f => !IsAssembly(f) && !sources.Contains(f, PathComparer.Instance)));
-        Assemblies = Items(last.FilesRead.Where(IsAssembly));
         Outputs = Items(last.Outputs);
         FurtherAssemblies = Items(last.Outputs.Where(f => IsAssembly(f) && Path.GetFileName(f) is var name && name != Runtime && name != Assembly));
-        Stale = last.IsStale();
         return true;
     }
 

@@ -9,7 +9,7 @@
     <ItemGroup>
       <_CobolModuleCandidate Include="@(ResolvedFileToPublish)"
                              Condition="'%(Extension)' == '.dll' and '%(Filename)' != 'WiseOwl.Cobol.Runtime' and '%(Filename)%(Extension)' != '$(TargetFileName)' and !$([System.String]::Copy('%(ResolvedFileToPublish.NuGetPackageId)').StartsWith('Microsoft.NETCore.App.Runtime'))" />
-      <_CobolModule Include="@(_CobolModuleCandidate)" Condition="$([System.IO.File]::ReadAllText('%(FullPath)').Contains('WiseOwl.Cobol.Runtime'))" />
+      <_CobolModule Include="@(_CobolModuleCandidate)" Condition="Exists('%(FullPath)') and $([System.IO.File]::ReadAllText('%(FullPath)').Contains('WiseOwl.Cobol.Runtime'))" />
       <ResolvedFileToPublish Remove="@(_CobolModule)" />
       <ResolvedFileToPublish Include="@(_CobolModule)" ExcludeFromSingleFile="true" />
     </ItemGroup>

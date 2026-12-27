@@ -62,7 +62,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 4 rule(s), ISO/IEC 1989:2023 keeps 2 as they are, changes 1 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -100,12 +100,5 @@ fragment shows the Report Section only.
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/XIII.3.12@1985-DATA-NAME-CLAUSE/1985-FMT-XIII_3_12_2`
-- `conformance-suite/cases/XIII.3.12@1985-DATA-NAME-CLAUSE/1985-GR-XIII_3_12_1-p1`
-- `conformance-suite/cases/XIII.3.12@1985-DATA-NAME-CLAUSE/1985-GR-XIII_3_12_4-1`
-- `conformance-suite/cases/XIII.3.12@1985-DATA-NAME-CLAUSE/g85_bf09_06`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
+6 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

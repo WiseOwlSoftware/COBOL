@@ -153,7 +153,7 @@ its digits, and a group as its storage image with each such item replaced by its
 
 <!-- generated:editions -->
 Of this entry's 25 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 25.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -318,66 +318,5 @@ TEXT LENGTH 11      50
 ## Proven by
 
 <!-- generated:proven-by -->
-60 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/A.2.6@2002-SEND-STATEMENT/2002-SR-A_2_6_2-5-legal`
-- `conformance-suite/cases/A.2.6@2002-SEND-STATEMENT/2002-SR-A_2_6_2-6`
-- `conformance-suite/cases/A.2.6@2002-SEND-STATEMENT/send-without-indicator-input-cd`
-- `conformance-suite/cases/A.2.6@2002-SEND-STATEMENT/send-without-indicator-input-cd-control`
-- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/r85-status-key-of-unknown-names`
-- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7175_destination_count_invalid`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5278_receive_send_any_category_85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-FMT-XIV_3_6_2`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-1`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-10`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-11`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-12`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-13`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-14`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-15`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-17`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-2`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-3`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-4`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-6`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-6-duplicate-destination`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-7`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-8`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-9`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-SR-XIV_3_6_3-1`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-SR-XIV_3_6_3-2`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-SR-XIV_3_6_3-3`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-SR-XIV_3_6_3-4`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-SR-XIV_3_6_3-4-control`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-SR-XIV_3_6_3-5`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-SR-XIV_3_6_3-6`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5289-send-advancing-index-item`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5289-send-advancing-symbolic-character`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5289_send_integer_operands_85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5378-send-group-size-standard-data-format`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5384-send-advancing-refmod`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5384-send-with-linage-counter`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5384-send-with-refmod`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5384_send_linage_counter_85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-advancing-alphanumeric-85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-advancing-mnemonic-name-85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-advancing-non-integer-85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-advancing-non-integer-85-control`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-fraction-85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-not-integer-85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-not-integer-85-control`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-signed-85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-signed-85-control`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-two-digits-85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-two-digits-85-control`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-input-cd-85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-input-cd-85-control`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-numeric-function-85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-numeric-function-85-control`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-numeric-function-format-1-85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-numeric-function-format-1-85-control`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-replacing-without-advancing-85`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/w85_pb7024_send_forms_accepted`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/w85_pb7035_send_formats_both_output_cd_kinds`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/w85_pb7175_send_function_forms`
+60 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

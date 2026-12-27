@@ -1,10 +1,8 @@
-- **D-UNS1 — UNSTRING runs in place: the SENDING item is read live (kb/Work PB1907, row `GR-14.9.48.4-18`).**
+- **D-UNS1 — UNSTRING runs in place: the SENDING item is read live.**
   §2023:14.9.48.4 GR18 — *"If identifier-1, identifier-2, or identifier-3, occupies the same storage area as identifier-4,
   identifier-5, identifier-6, identifier-7, or identifier-8, … the result of the execution of this statement is
-  undefined, even if they are defined by the same data description entry"* (`cite.py --check 14.9.48.4 "the result of the
-  execution of this statement is undefined, even if they are defined by the same data description entry"` → OK, 18)) —
-  and Annex A.2 item 61 (`cite.py --check A.2 "UNSTRING statement. If the UNSTRING identifier, DELIMITED BY identifier,
-  or OR identifier, occupies the same storage area as the INTO identifier"` → OK, 61)) leave the case open; GR18 widens
+  undefined, even if they are defined by the same data description entry"* (18)) —
+  and Annex A.2 item 61 (61)) leave the case open; GR18 widens
   §2023:14.6.10 GR2 (*"When the data items are described by the same data description entry, the result of the statement is
   the same as if the data items shared no part of their respective storage areas"*, OK) so the overlap is undefined even
   then. **WiseOwl COBOL examines identifier-1 as it stands before each receiving area:** the characters of the sending
@@ -18,6 +16,6 @@
   `REC = "AAA,BBB,CCC"`, gives `REC=[AAA,AAA CCC] B=[AAA CCC] C=[zzz] T=02` (a snapshot would give `B=[BBB    ] C=[CCC]
   T=03`). The decision "does a store reach this operand" is `StorageOverlap.MayShareStorage`, a conservative storage-overlap
   predicate (a false positive costs one redundant re-read and changes no result); an UNSTRING whose operands are
-  provably disjoint emits no re-read. Pinned by `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_sender` (same record,
+  provably disjoint emits no re-read. <!-- maintainers: Pinned by `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_sender` (same record,
   COUNT IN, REDEFINES) and `conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_linkage` (by-reference aliasing), and held by
-  `unit:UnstringLiveReadDriftTests`.
+  `unit:UnstringLiveReadDriftTests`. -->

@@ -20,8 +20,8 @@
   that has one. In every case the subject is identified, and a function in it activated, once at the beginning, and every WHEN
   phrase sees the content the subject had there, a class condition included, though a function in an earlier phrase changes the
   item. The subject can be an item, a part of one (reference modification), a group, a function's result or an object property.
-  Code: `SendingValueTemp.HoldSubject`. Witnesses:
+  <!-- maintainers: Code: `SendingValueTemp.HoldSubject`. Witnesses:
   `conformance:cases/14.9.13-EVALUATE/pb9160_evaluate_class_condition_content`,
   `conformance:cases/14.9.13-EVALUATE/pb9160_evaluate_function_subject_content`,
   `conformance:cases/14.9.13-EVALUATE/pb9163_evaluate_subject_changed_by_object` and
-  `conformance:wiseowl/cases/14.9.13-EVALUATE/pb9163_evaluate_boolean_slice_content`.
+  `conformance:wiseowl/cases/14.9.13-EVALUATE/pb9163_evaluate_boolean_slice_content`. -->

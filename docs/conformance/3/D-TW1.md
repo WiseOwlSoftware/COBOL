@@ -5,6 +5,6 @@
   space or a line end. But §2023:8.3.5 SR8 lets the separator space OPTIONALLY precede every separator but three, and the
   closing pseudo-text delimiter is not one of the three, so `==STOP RUN.==` and `==STOP RUN. ==` are the same
   pseudo-text written with and without an optional space and must form the same text-words. Everywhere else the
-  rule is applied as printed — `ZZ.ZZ`, `Z,ZZ9` and `X.COPY` are single text-words. Written once, in
+  rule is applied as printed — `ZZ.ZZ`, `Z,ZZ9` and `X.COPY` are single text-words. <!-- maintainers: Written once, in
   `TextWordScanner.SeparatorFollows`; witnessed by `unit:TextManipulationTextWordTests.ReplaceStatement_PeriodInsidePseudoText`
-  and `conformance:cases/7.2.2.5-Text-words/pb1350_text_words_85` (`[ZZZ]`).
+  and `conformance:cases/7.2.2.5-Text-words/pb1350_text_words_85` (`[ZZZ]`). -->

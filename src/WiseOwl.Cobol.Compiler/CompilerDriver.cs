@@ -394,6 +394,7 @@ public static class CompilerDriver
                 LineMap = parsed.LineMap,
                 SourceFile = options.SourcePath,
                 Sources = parsed.Sources,
+                LaterSourcesAnswer = options.RepositoryUpdate,
                 // The COBOL-85 area-placement rules read where each token begins its fixed-form line.
                 Areas = parsed.Areas,
                 // Below COBOL-2002 a COPY statement's text-name and library-name are user-defined words of the program.

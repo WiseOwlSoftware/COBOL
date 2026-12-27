@@ -9,6 +9,6 @@
   refused (COBOL7343); **BINARY-LONG SIGNED and BINARY-LONG UNSIGNED are one usage**, since SIGNED and UNSIGNED are phrases within it,
   so a pair of them is accepted. The same holds for BINARY-CHAR, BINARY-SHORT and BINARY-DOUBLE. **Size** is the number of bits of an
   item of usage bit and the storage the item occupies for every other usage, a separate sign included, so `PIC 9(3) COMP` and
-  `PIC 9(4) COMP` (two bytes each) are of one size. Implemented at `ResolveRecordFormatPass.cs#ShapeOf`, pinned by
+  `PIC 9(4) COMP` (two bytes each) are of one size. <!-- maintainers: Implemented at `ResolveRecordFormatPass.cs#ShapeOf`, pinned by
   `conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/pb7870_select_when_usage_determination` and
-  `conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/pb7870-select-when-comp-binary`.
+  `conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/pb7870-select-when-comp-binary`. -->

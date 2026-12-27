@@ -121,6 +121,11 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// (<see cref="Frontend.Pipeline.FrontendResult.Sources"/>).</summary>
     public IReadOnlyList<Frontend.Pipeline.SourcePart> Sources { get; init; } = [];
 
+    /// <summary>Whether a REPOSITORY specifier finds a definition of a later source of <see cref="Sources"/>, as one of the external repository: only a
+    /// compilation that updates the repository has it there (§2023:8.4.6.7). The option as given, unlike <see cref="RepositoryUpdate"/>: a
+    /// compilation that only checks answers as the one that writes.</summary>
+    public bool LaterSourcesAnswer { get; init; } = true;
+
     /// <summary>Where each token of the unit being bound stands with respect to the areas of a fixed-form line; the driver sets it from the frontend (<c>FrontendResult.Areas</c>), beside <see cref="LineMap"/>, whose map it
     /// composes. Null = no source text was read (a unit-test bind without a frontend), so no position has an area.</summary>
     public Frontend.Preprocessor.FixedFormAreas? Areas { get; set; }

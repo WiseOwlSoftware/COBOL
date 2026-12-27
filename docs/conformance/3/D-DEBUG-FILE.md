@@ -1,6 +1,5 @@
 - **D-DEBUG-FILE — when a file-name USE FOR DEBUGGING section runs**. The text is that of the Debug module of ANSI X3.23-1985
-  (Section XV, paragraph 3.2, The USE FOR DEBUGGING Statement), USE FOR DEBUGGING general rules 2 and 23 and syntax rule 6; the design is
-  `docs/CONTROL_FLOW_DESIGN.md` D20. Rule 2: the section runs after an OPEN or CLOSE that references the file, after a READ "not resulting in the
+  (Section XV, paragraph 3.2, The USE FOR DEBUGGING Statement), USE FOR DEBUGGING general rules 2 and 23 and syntax rule 6. Rule 2: the section runs after an OPEN or CLOSE that references the file, after a READ "not resulting in the
   execution of an associated AT END or INVALID KEY imperative statement", and after a DELETE or START that references it; rule 23: DEBUG-NAME is
   the file-name, DEBUG-CONTENTS the entire record read for a READ and spaces for every other reference. **Determinations** where the text leaves the
   choice: (1) a DELETE or START section runs whatever the outcome of the I-O, because rule 2 c states no condition, and AFTER the whole statement: its
@@ -14,6 +13,6 @@
   statement that references the file-name and runs the section as GnuCOBOL's `cb_emit_delete_file` does. (4) WRITE, REWRITE, SORT, MERGE, RELEASE and
   RETURN are not in rule 2 and run no file-name section (GnuCOBOL agrees). (5) DEBUG-CONTENTS is the file's record area, as wide as the largest
   record of the file. (6) A sort-merge file may be named, and no statement references it in rule 2's sense, so its section never runs.
-  Witnesses: `conformance:cases/_unassigned/pb4811-debug-file-name-triggers`, `conformance:cases/_unassigned/pb4811-debug-file-name-repeated`
+  <!-- maintainers: Witnesses: `conformance:cases/_unassigned/pb4811-debug-file-name-triggers`, `conformance:cases/_unassigned/pb4811-debug-file-name-repeated`
   (COBOL6335), `conformance:cases/_unassigned/pb4811-debug-file-name-failures` (the failing OPEN, CLOSE, READ, START and DELETE under a USE procedure
-  and without one, DEBUG-CONTENTS, an INTO receiver), `conformance:cases/_unassigned/pb4811-debug-file-name-removed-2002` (COBOL0902).
+  and without one, DEBUG-CONTENTS, an INTO receiver), `conformance:cases/_unassigned/pb4811-debug-file-name-removed-2002` (COBOL0902). -->

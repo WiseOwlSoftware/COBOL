@@ -19,11 +19,11 @@
   word, §2023:8.1.3.2 GR3). Two different REPOSITORY names for one externalized interface (§2023:12.3.8.3: `INTERFACE
   ALX AS "EXT-ALI"` and `INTERFACE ALY AS "EXT-ALI"`) are two interface-names, no sentence of the standard forbids them,
   and the inheriting interface has ONE base — the emitted C# base list carries it once. This follows the
-  determination for IMPLEMENTS (ISO controls where it states the prohibition; SR6 names the NAME). Witnesses:
+  determination for IMPLEMENTS (ISO controls where it states the prohibition; SR6 names the NAME). <!-- maintainers: Witnesses:
   `conformance:cases/11.6-INTERFACE-ID/pb1502_interface_inherits_legal`, `conformance:cases/11.6-INTERFACE-ID/pb1502-interface-inherits-conflicting-prototypes`,
   `conformance:cases/11.7-METHOD-ID/pb1502-interface-prototype-redeclares-inherited`,
   `conformance:cases/11.7-METHOD-ID/pb1502-interface-prototype-contradicts-inherited`,
   `conformance:cases/11.7-METHOD-ID/interface_prototype_of_another_signature`,
   `conformance:cases/11.7-METHOD-ID/interface_prototype_returns_a_subclass`,
   `conformance:cases/11.6-INTERFACE-ID/interfaces_whose_prototypes_have_other_signatures`,
-  `conformance:cases/11.6-INTERFACE-ID/pb1502-interface-inherits-same-name-twice`.
+  `conformance:cases/11.6-INTERFACE-ID/pb1502-interface-inherits-same-name-twice`. -->

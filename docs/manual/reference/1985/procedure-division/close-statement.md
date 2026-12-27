@@ -171,7 +171,7 @@ USE procedure.
 
 <!-- generated:editions -->
 Of this entry's 43 rule(s), ISO/IEC 1989:2023 keeps 25 as they are, changes 12 and removes 1; 5 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -254,68 +254,5 @@ OPEN AGAIN:  38
 ## Proven by
 
 <!-- generated:proven-by -->
-62 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.6-CLOSE/suite14_close_by_file_category`
-- `conformance-suite/cases/9.1.13.2-Successful-completion/pb141_close_forms`
-- `conformance-suite/cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_close_status`
-- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p136-use-85`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb5210_close_lock_locks_physical_file_85`
-- `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/1985-FMT-IX_4_2_2`
-- `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/1985-GR-IX_4_2_4-2`
-- `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/1985-GR-IX_4_2_4-2-use-85`
-- `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/1985-GR-IX_4_2_4-5`
-- `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/g85_bf18_07`
-- `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/g85_bf18_07-use-85`
-- `conformance-suite/cases/IX.4.2@1985-CLOSE-STATEMENT/pb140_close_status-indexed-use-85`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
-- `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/1985-GR-VII_2_11_3-1`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1-use-85`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/1985-FMT-VII_4_2_2`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/1985-FMT-VII_4_2_2-use-85`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/1985-GR-VII_4_2_4-3`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/1985-GR-VII_4_2_4-3-use-85`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/1985-GR-VII_4_2_4-6`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/1985-SR-VII_4_2_3-1`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/e85-close-unit-absent-optional-file`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/g85_bf18_02`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/g85_bf18_02-first-use-85`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/g85_bf18_02-last-use-85`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb140_close_status-use-85`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb141_close_forms-use-85`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb5210_close_lock_exception_paths-use-85`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb5210_close_lock_exception_paths_85`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb5847_cancel_implicit_close_status-use-85`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb5847_initial_exit_implicit_close_status-use-85`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/suite85_optional_phrases_on_mass_storage`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/w85_pb7024_close_any_category`
-- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb7031_statement_optional_words_omitted_85`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1-use-85`
-- `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/1985-FMT-VIII_4_2_2`
-- `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/1985-GR-VIII_4_2_4-2`
-- `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/1985-GR-VIII_4_2_4-5`
-- `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/1985-SR-VIII_4_2_3-1`
-- `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_05`
-- `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_05-use-85`
-- `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_05-use2-85`
-- `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/pb140_close_status-relative-use-85`
-- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/pb5847_cancel_implicit_close_status_85`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/pb5847_initial_exit_implicit_close_status_85`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`
-- `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/1985-FMT-XIII_4_2_2`
-- `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/1985-GR-XIII_4_2_1-p1`
-- `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/1985-GR-XIII_4_2_1-p1-use-85`
-- `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/1985-GR-XIII_4_2_4-3`
-- `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/1985-GR-XIII_4_2_4-5`
-- `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/1985-SR-XIII_4_2_3-1`
-- `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/1985-SR-XIII_4_2_3-2`
-- `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_09`
-- `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_09-use-85`
-- `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/g85_bf18_09-use2-85`
-- `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/pb6888-report-close-forms-85`
-- `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/w85_pb7024_report_no_rewind`
-- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/1985-GR-XIII_4_5_4-13`
+62 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

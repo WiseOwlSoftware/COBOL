@@ -5,4 +5,4 @@
   §2023:13.18.40.4 GR7 and GR10 build items in which no cell of Table 10 lets 'cs' stand beside `A`, `X` or `N`, and
   because the sentence reads naturally of the FOR form alone, the extended editing sign control symbol, to which
   WiseOwl COBOL applies it. A program that must be portable writes the IS form only at an end of the character-string.
-  Witness: `conformance:cases/13.18.40-PICTURE/editing_character_1_between_digits_2023`.
+  <!-- maintainers: Witness: `conformance:cases/13.18.40-PICTURE/editing_character_1_between_digits_2023`. -->

@@ -355,7 +355,7 @@ gives it; a column past that size is not recorded.
 
 <!-- generated:editions -->
 Of this entry's 48 rule(s), ISO/IEC 1989:2023 keeps 26 as they are, changes 9 and removes 8; 5 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -461,120 +461,5 @@ WRITTEN BY ADDLINE
 ## Proven by
 
 <!-- generated:proven-by -->
-114 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
-- `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`
-- `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read-control`
-- `conformance-suite/cases/13.4.5-File-description/fd-code-set-relative`
-- `conformance-suite/cases/13.4.5-File-description/fd-code-set-relative-control`
-- `conformance-suite/cases/13.4.5-File-description/fd-linage-indexed`
-- `conformance-suite/cases/13.4.5-File-description/fd-linage-indexed-ok`
-- `conformance-suite/cases/13.4.5-File-description/pb1171-report-fd-record-entry`
-- `conformance-suite/cases/13.4.5-File-description/pb1171-report-fd-record-entry-ok`
-- `conformance-suite/cases/13.4.5-File-description/pb1238-fd-linage-relative`
-- `conformance-suite/cases/13.4.5-File-description/pb1238-fd-linage-relative-ok`
-- `conformance-suite/cases/13.4.5-File-description/pb1238_fd_formats_admitted`
-- `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/merge-giving-report-file`
-- `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/merge-giving-report-file-control`
-- `conformance-suite/cases/8.4.6.2-Local-and-global-names/global-record-qualified-by-a-redeclared-file-name`
-- `conformance-suite/cases/8.4.6.2-Local-and-global-names/global-record-under-a-redeclared-file-name`
-- `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
-- `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-FMT-IX_3_2_2`
-- `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-IX_3_2_4-3`
-- `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-IX_3_2_4-4`
-- `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-IX_3_2_4-6`
-- `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-IX_3_2_3-1`
-- `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-IX_3_2_3-1-control`
-- `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-IX_3_2_3-3`
-- `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-IX_3_2_3-3-control`
-- `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_03`
-- `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_08`
-- `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7032_indexed_fd_record_forms_85`
-- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-7`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-FMT-VII_3_2_2`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VII_3_2_1-p1`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VII_3_2_4-2`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VII_3_2_3-1`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VII_3_2_3-1-control`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VII_3_2_3-3`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VII_3_2_3-3-control`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_01`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_02`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-file-description-without-period`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-file-description-without-period-control`
-- `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/pb7031_code_set_data_records_fd_85`
-- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/obsolete-85-data-records`
-- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/obsolete-85-data-records-control`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_3-1`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/obsolete-85-label-records`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/obsolete-85-label-records-control`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/1985-GR-VII_3_7_4-2`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_data_names_next_page_85`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/obsolete-85-value-of`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/obsolete-85-value-of-control`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb7031_value_of_literal_and_data_name_85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p3`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1-use-85`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-FMT-VIII_3_2_2`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VIII_3_2_4-3`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VIII_3_2_4-4`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VIII_3_2_4-6`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VIII_3_2_3-1`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VIII_3_2_3-1-control`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VIII_3_2_3-3`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VIII_3_2_3-3-control`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/e85-fd-optional-words-omitted-rel-idx`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/e85-label-records-omitted-rel-idx`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_02`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_05`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb5299-value-of-table-element-relative`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7032_relative_fd_record_forms_85`
-- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-X_1_3_2-p1`
-- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/file-connectors-of-one-name-are-internal-85`
-- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/names-not-global-in-the-middle-program-85`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-FMT-X_4_2_2`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_2_1-p1`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_2_4-2`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-SR-X_4_2_3-3`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/fd-external-global-value-of-series-indexed-85`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/fd-external-global-value-of-series-relative-85`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/fd-external-global-value-of-series-sequential-85`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/g85_f06_07`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/linage-counter-of-a-local-file-85`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/linage-counter-of-a-local-file-85-control`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/linage-counters-of-two-local-files-of-one-name-85`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_fd_forms_85`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_fd_value_of_pairs_85`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_linage_counter_scope_85`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7199_report_fd_varying_85`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/report-file-entry-with-linage-85`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/report-file-entry-with-linage-85-control`
-- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_rd_forms_85`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/external-names-are-not-global-85`
-- `conformance-suite/cases/XIII.1@1985-INTRODUCTION-TO-THE-REPORT-WRITER-MODULE/1985-GR-XIII_1_1-p1`
-- `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/pb6024_column_past_999_accepted_85`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-FMT-XIII_3_2_2`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-XIII_3_2_4-3`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-XIII_3_2_4-4`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-XIII_3_2_3-5`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-XIII_3_2_3-6`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_04`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_09`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb5299-value-of-table-element-report`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb6027-report-fd-data-records-85`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_report_files_open_close_use_85`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7198_report_file_value_of_85`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-report-file-entry-without-indicator`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-report-file-entry-without-indicator-control`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-report-file-of-relative-organization`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-report-file-of-relative-organization-control`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/report-file-of-indexed-organization-85`
-- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb7034_report_clause_and_rd_forms_85`
-- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-i-o`
-- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input`
+114 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

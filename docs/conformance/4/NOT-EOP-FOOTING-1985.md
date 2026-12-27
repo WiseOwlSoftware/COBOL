@@ -11,4 +11,3 @@ order: 28
 > NOT END-OF-PAGE would have no such condition, would transfer inside the footing area and would not transfer on page
 > overflow, which the paragraph after GR18 defines "with or without an END-OF-PAGE phrase". Two causes of one condition would
 > take opposite arms of one phrase, so the 1985 text is read as above. The same code takes the same arm at every edition.
-> (kb/Work PB6968.)

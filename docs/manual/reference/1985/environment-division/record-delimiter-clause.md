@@ -77,7 +77,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-69** (Annex A.1, implementor-defined): Fatal exception conditions — which are detected at compile time, and when
 - **DOC-A.1-72** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — consistency rules for external file connectors
 
-These rules of the entry are documented as not supported (the traceability inventory records why):
+WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§1985:VII.2.8.3 SR2](../../../../standard/1985/section-vii/#vii-2-8-3-sr2)
 - [§1985:VII.2.8.4 GR2](../../../../standard/1985/section-vii/#vii-2-8-4-gr2)
@@ -108,7 +108,7 @@ phrase. An entry with no clause agrees with any entry. Entries in one compilatio
 
 <!-- generated:editions -->
 Of this entry's 9 rule(s), ISO/IEC 1989:2023 keeps 8 as they are, changes 1 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -182,19 +182,5 @@ clause's DEPENDING ON phrase names, to the length that was written
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/suite85_record_delimiter_in_the_entry`
-- `conformance-suite/cases/VII.2.8@1985-RECORD-DELIMITER/pb5844_rd_external_specs_differ_85`
-- `conformance-suite/cases/VII.2.8@1985-RECORD-DELIMITER/pb5844_rd_on_fixed_length_85`
-- `conformance-suite/cases/VII.2.8@1985-RECORD-DELIMITER/w85_pb292_record_delimiter_witness`
-- `conformance-suite/cases/VII.2.8@1985-RECORD-DELIMITER/w85_pb7142_rd_absent_lengths_read_back`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb6965-reversed-line-delimited-85`
-- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb5903_line_delimited_length_conflict_85`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb5915_line_delimited_rewrite_medium_85`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb5915_line_delimited_rewrite_size_85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5914_line_delimited_advancing_keeps_size_85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5984_line_delimited_advancing_one_record_per_write_85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5984_line_delimited_linage_one_record_per_write_85`
-- `conformance-suite/wiseowl/cases/VII.2.8@1985-RECORD-DELIMITER/w85_pb7024_pin_record_delimiter`
+13 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

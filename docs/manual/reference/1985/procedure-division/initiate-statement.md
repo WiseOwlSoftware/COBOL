@@ -65,7 +65,7 @@ PAGE-COUNTER and LINE-COUNTER are unsigned 32-bit binary integers in WiseOwl COB
 
 <!-- generated:editions -->
 Of this entry's 6 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 2 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -133,19 +133,5 @@ INITIATE AGAIN:  0000000001 0000000000
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.8.20@2002-INITIATE-STATEMENT/g2-initiate-not-a-report`
-- `conformance-suite/cases/14.8.20@2002-INITIATE-STATEMENT/g2-initiate-not-a-report-control`
-- `conformance-suite/cases/14.9.21-INITIATE/initiate-second-operand-not-a-report`
-- `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/1985-GR-XIII_4_4_4-2`
-- `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/1985-GR-XIII_4_4_4-3`
-- `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_bf36_05`
-- `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_bf37_03`
-- `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_f29_08`
-- `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_f31_02`
-- `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/initiate-85-names-no-report`
-- `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/initiate-85-names-no-report-ok`
-- `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/initiate-85-second-name-no-report`
-- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/g85_bf37_04`
+13 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

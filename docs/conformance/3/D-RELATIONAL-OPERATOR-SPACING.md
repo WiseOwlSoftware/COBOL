@@ -11,9 +11,9 @@
   followed by a separator space" (8.7.3 and 8.7.4 of each). COBOL-2002 dropped the 1985 sentence for the relational operator, and with it "A character-string may only be concatenated with a separator"
   (`§1985:IV.4.2`). The START statement prints the operator itself without a space, 'IS NOT=' (`§2002:14.8.37.2 SR3`, `§2014:14.9.37.2 SR3`, `§2023:14.9.41.3 SR3`).
   This is an argument from silence and not a proof: the operator sentences ask for a space where 8.3.1 would be satisfied by any separator, so they would say something even under the first reading.
-  **Determination:** the second reading, at `--std 2002`, `2014` and `2023`. By the precedence of CLAUDE.md rule 1 GnuCOBOL decides between two readings, and GnuCOBOL 3.2.0
+  **Determination:** the second reading, at `--std 2002`, `2014` and `2023`. By the order of precedence GnuCOBOL decides between two readings, and GnuCOBOL 3.2.0
   accepts all these forms at `-std=cobol2002` and `-std=cobol2014`. The reading concerns the operators written as characters. An operator word (`EQUAL`, `NOT`) still needs a separator before and after it, since
   letters run together are one word; a hyphen still joins (`A-B` is one word); the arithmetic, concatenation and invocation operators keep their own sentences; and
-  a quotation mark beside an operator keeps the rule for opening and closing delimiters (`IF C="Q"` is refused, COBOL2633). Witnessed at the three editions by
+  a quotation mark beside an operator keeps the rule for opening and closing delimiters (`IF C="Q"` is refused, COBOL2633). <!-- maintainers: Witnessed at the three editions by
   `conformance:wiseowl/cases/8.3.1-General/pb8168_relational_operator_without_spaces`; the refusal at COBOL-85 by
-  `conformance:cases/_unassigned/pb5989-relop-char-unspaced-refused-85`.
+  `conformance:cases/_unassigned/pb5989-relop-char-unspaced-refused-85`. -->

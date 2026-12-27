@@ -124,7 +124,7 @@ def case_05_the_live_document_parses_to_the_populations_the_readers_rely_on(expe
            and all(r.key.startswith("2002-DOC-B.3-") for r in conf.annex_rows(cs.OLDER_ANNEXES[1])))
     expect("sections 1 to 8 are all found", all(conf.find_section(n) is not None for n in "12345678"), "")
     expect("sections 3.1 to 3.10 are subsections of 3", all(conf.find_section(f"3.{i}") is not None for i in range(1, 11)), "")
-    expect("the facility titles are the four whole facilities", len(conf.facility_titles()) == 4, str(conf.facility_titles()))
+    expect("the facility titles are the three numbered facilities", len(conf.facility_titles()) == 3, str(conf.facility_titles()))
 
 
 if __name__ == "__main__":

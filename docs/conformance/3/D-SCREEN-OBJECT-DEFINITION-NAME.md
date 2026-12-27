@@ -17,5 +17,5 @@
   "a screen item described in a screen description entry" (§2023:8.3.2.2.6). The 2002 and 2014 texts have the shorter lists
   (§2002:8.4.5.1.1: constant-name, data-name, file-name; §2014:8.4.5.1.1 adds type-name), no such definition of a data-name,
   and the same two syntax rules (§2002:13.8.2 SR1 with §2002:13.16.25.2 SR4, §2014:13.9.2 SR1 with §2014:13.18.27.2 SR4); the
-  determination is the same there. Test:
-  `conformance-suite/cases/13.8@2002-Screen-section/scr-show-screen-section-in-a-class`.
+  determination is the same there. <!-- maintainers: Test:
+  `conformance-suite/cases/13.8@2002-Screen-section/scr-show-screen-section-in-a-class`. -->

@@ -1,5 +1,5 @@
 - **D-85-EXTERNAL-FD-AGREEMENT — the agreement of file description entries for one external file connector across
-  separately compiled programs at COBOL-85 (kb/Work PB5912).** This entry speaks for COBOL-85. The 1985 general rules that
+  separately compiled programs at COBOL-85.** This entry speaks for COBOL-85. The 1985 general rules that
   tie the descriptions of one external file connector together state what the run unit must have, for instance "all file
   description entries in the run unit which are associated with this file connector must have" a LINAGE clause and its values
   in common (`§1985:VII.3.7.4 GR11`), and none states a consequence; `§1985:I.1.6` gives the result of a violation: "The

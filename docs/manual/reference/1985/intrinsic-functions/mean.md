@@ -52,7 +52,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 0 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -94,13 +94,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.60-MEAN-function/mean-alphanumeric-argument`
-- `conformance-suite/cases/15.60-MEAN-function/mean-alphanumeric-later-argument`
-- `conformance-suite/cases/A.2.24@1985-MEAN-FUNCTION/1989-GR-A_2_24_1-p1`
-- `conformance-suite/cases/A.2.24@1985-MEAN-FUNCTION/g85_bf05_05`
-- `conformance-suite/cases/A.2.24@1985-MEAN-FUNCTION/g85_bf40_02`
-- `conformance-suite/cases/A.2.24@1985-MEAN-FUNCTION/g85_f37_02`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mean-of-integers-as-an-integer`
+7 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

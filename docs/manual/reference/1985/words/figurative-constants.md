@@ -107,7 +107,7 @@ sequence changes the order in which characters compare, never the characters the
 
 <!-- generated:editions -->
 Of this entry's 16 rule(s), ISO/IEC 1989:2023 keeps 9 as they are, changes 2 and removes 0; 5 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -179,53 +179,5 @@ ABABA
 ## Proven by
 
 <!-- generated:proven-by -->
-47 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/8.3.3.6-Figurative-constant-values/figurative_constant_beside_a_group_of_no_positions`
-- `conformance-suite/cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars`
-- `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb1415_all_zero_numeric_85`
-- `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb3846_all_zero_in_expression_85`
-- `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb8240_long_all_literal`
-- `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb8240_many_all_literals`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/high-value-low-value-of-the-program-sequence-85`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-compared-numeric`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-compared-numeric-control`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-numeric`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-numeric-control`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-numeric-edited`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-numeric-edited-control`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-numeric-not-alphanumeric`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-numeric-not-alphanumeric-control`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-value-edited`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-value-edited-control`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb7005_all_literal_opposite_literal_85`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb9231-all-numeric-literal-85`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb9231-all-numeric-literal-85-control`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb9231-all-of-an-all-literal-85`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb9231-all-of-an-all-literal-85-control`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/quote-in-place-of-a-quotation-mark-85`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/quote-in-place-of-a-quotation-mark-85-control`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/quotes-in-place-of-a-quotation-mark-85`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/suite02-all-literal-removed-flagged`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/w85_pb7024_fig_space_quote`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/1985-GR-IV_4_2_2_2_3-1`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/1985-GR-IV_4_2_2_2_3-3`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/1985-GR-IV_4_2_2_2_3-4`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/1985-GR-IV_4_2_2_2_3-6`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/1985-GR-IV_4_2_2_2_3-L2_1`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/1985-GR-IV_4_2_2_2_3-L2_3`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/1985-SR-IV_4_2_2_2_3-L3_1`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/1985-SR-IV_4_2_2_2_3-L3_1-control`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/1985-SR-IV_4_2_2_2_3-L3_2`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/1985-SR-IV_4_2_2_2_3-L3_3`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/1985-SR-IV_4_2_2_2_3-p1`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/all-literal-of-digits-for-a-numeric-literal-85`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/g85_bf02_01`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/g85_bf03_01`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/g85_bf03_09`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb7028_literal_types_85`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb7790_value_all_multichar_edited_85`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/pb5809_stop_symbolic_character`
-- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/1985-GR-VI_6_3_1_1_2-1-sign-separate`
-- `conformance-suite/wiseowl/cases/8.3.3.6-Figurative-constant-values/pb732_value_symbolic_character`
+47 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -28,11 +28,26 @@ sorts after `z`.
 To compare and sort by the rules of a locale, define an alphabet whose collating sequence is the locale's and name it as
 the program collating sequence:
 
-```cobol
+```cobol title="loc.cob" edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
        OBJECT-COMPUTER. GENERIC-BOX
            PROGRAM COLLATING SEQUENCE IS BY-LOCALE.
        SPECIAL-NAMES.
            ALPHABET BY-LOCALE IS LOCALE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 A PIC X(2) VALUE "ñu".
+       01 B PIC X(2) VALUE "nz".
+       PROCEDURE DIVISION.
+           IF A < B
+               DISPLAY "n-tilde sorts first"
+           ELSE
+               DISPLAY "nz sorts first"
+           END-IF
+           STOP RUN.
 ```
 
 When `LOCALE` is written with no locale name, the sequence is the one defined by the locale that is current when the
@@ -40,8 +55,7 @@ sequence is used (section 12.3.7.4 general rule 7 e). The same alphabet can be n
 SORT, a MERGE or a file. The locale functions (`LOCALE-COMPARE`, `LOCALE-DATE`, `LOCALE-TIME`, `LOCALE-TIME-FROM-SECONDS`), the
 `LOCALE` phrase of `UPPER-CASE` and `LOWER-CASE`, locale editing PICTUREs and `SET LOCALE` are all supported.
 
-For example, a program that compares `"ñu"` with `"nz"` under such an alphabet answers according to the current
-locale: in a Spanish locale `ñ` is a letter after `n`, so `"nz"` sorts first; in a German locale `ñ` is `n` with an
+The answer of this program depends on the current locale: in a Spanish locale `ñ` is a letter after `n`, so `"nz"` sorts first; in a German locale `ñ` is `n` with an
 accent, the letters `u` and `z` decide, and `"ñu"` sorts first.
 
 ## Which locale is current
@@ -57,9 +71,9 @@ and WiseOwl COBOL defines them this way:
 | system default | the environment variable `WISEOWL_COBOL_SYSTEM_LOCALE`; else the installed UI culture of the host; else the root locale |
 
 A variable's value is a locale name such as `es-ES`, `de-DE` or `es_ES.UTF-8`; surrounding spaces are ignored, and `C`
-names the root locale. Compiling the comparison program above and running it with different values shows the effect:
+names the root locale. The run unit does not report a name that no locale has; it uses the root locale then. Compiling the program above and running it with different values shows the effect:
 
-```text
+```text title="Terminal"
 $ dotnet loc.dll                              (no variables set)
 n-tilde sorts first
 $ WISEOWL_COBOL_USER_LOCALE=es-ES dotnet loc.dll

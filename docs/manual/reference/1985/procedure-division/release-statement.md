@@ -68,12 +68,12 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
-- **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached (rows GR-14.6.3-3, GR-14.9.28.4-5)
+- **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached
 - **D-SMA** (determination): the sort-merge STATEMENT exception conditions ([§2023:14.9.40.4 GR9](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr9), GR10, GR12 b), GR13; [§2023:14.9.24.4 GR6](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr6), GR7, GR8, GR12; [§2023:13.18.43.4 GR14b](../../../../standard/2023/clause-13-18-43/#13-18-43-4-gr14), GR19 b); [§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-SWK** (determination): the sort-merge file's storage: a memory limit and temporary run files ([§2023:13.4.6.1](../../../../standard/2023/clause-13-4/#13-4-6-1); [§2023:14.9.40.4 GR3](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr3), GR4, GR9; [§2023:14.9.24.4 GR4](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr4), GR6)
 - **D-OVL1** (Annex A.2, undefined): operands that overlap: a MOVE (and an arithmetic statement) reads its sender in full, then writes its receiver
-- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
-- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live (row GR-14.9.48.4-18)
+- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins
+- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
@@ -92,7 +92,7 @@ files never outlive the SORT statement. Records with equal keys come back in the
 
 <!-- generated:editions -->
 Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 4 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -175,48 +175,5 @@ LAST RELEASED: BRAVO
 ## Proven by
 
 <!-- generated:proven-by -->
-42 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.32-RELEASE/release-record-of-an-fd-file`
-- `conformance-suite/cases/14.9.32-RELEASE/release-record-of-an-fd-file-control`
-- `conformance-suite/cases/14.9.32-RELEASE/suite14_release_from_converts`
-- `conformance-suite/cases/9.1@2002-Files/pb7681-release-of-merge-file-2002`
-- `conformance-suite/cases/9.1@2002-Files/pb7681-release-of-merge-file-2002-control`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-GR-XI_3_2_4-1`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/1985-FMT-XI_4_2_2`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/1985-GR-XI_4_2_4-3`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/1985-SR-XI_4_2_3-3`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/g85_f27_02`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104-release-in-section-outside-every-procedure-85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104-release-of-file-no-sort-names-85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104_release_return_in_performed_range_85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104_release_return_through_goto_85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5486-release-from-function-cites-1985`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5572-release-in-declarative-no-input-procedure-85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5572_release_in_declarative_of_input_procedure_85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5628-release-in-contained-program-outside-range-85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5768-release-in-declarative-not-executable-from-range-85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5768_release_in_debugging_declarative_85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5768_release_in_declarative_nested_io_85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5768_release_in_declarative_open_mode_use_85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5768_release_in_declarative_performed_io_85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5768_release_in_declarative_reached_by_call_85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb6008-release-in-unreached-section-after-85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/r85-release-record-of-a-file-description-entry`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/r85-release-record-of-a-file-description-entry-control`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/r85-release-record-of-another-sort-file`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-integer-function`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-integer-function-control`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-own-record-area`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-own-record-area-control`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-in-output-procedure-85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-in-output-procedure-85-control`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-outside-input-procedure`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-outside-input-procedure-control`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-subordinate-item-of-sort-record`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-subordinate-item-of-sort-record-control`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/w85_l1_release_from_sender_available`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/w85_l1_release_same_record_area`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb7033_release_return_paths_85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5628_release_in_called_contained_program_85`
+42 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

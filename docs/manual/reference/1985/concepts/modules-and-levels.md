@@ -120,7 +120,7 @@ them) draws warning COBOL0903.
 
 <!-- generated:editions -->
 Of this entry's 37 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 0; 37 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -165,66 +165,5 @@ SEA PORT
 ## Proven by
 
 <!-- generated:proven-by -->
-60 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.40-SORT/suite14_sort_giving_opened_after_input`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-chars-legal-85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-GR-IV_4_3_8_2_4-1`
-- `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
-- `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/1985-SR-VI_1_3_1-p1`
-- `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/1985-SR-VI_1_3_3-p1`
-- `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/1985-SR-VI_1_3_4-p1`
-- `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/1985-SR-VI_1_3_5-p1`
-- `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/eight-subscripts-85`
-- `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/eight-subscripts-85-control`
-- `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/pb5924-broken-word-literal-picture-85`
-- `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/pb5924-fifty-qualifiers-85`
-- `conformance-suite/cases/VI.1@1985-INTRODUCTION-TO-THE-NUCLEUS-MODULE/1985-GR-VI_1_1-p1`
-- `conformance-suite/cases/VI.1@1985-INTRODUCTION-TO-THE-NUCLEUS-MODULE/1985-GR-VI_1_2-p2`
-- `conformance-suite/cases/VI.1@1985-INTRODUCTION-TO-THE-NUCLEUS-MODULE/table-elements-of-three-and-seven-dimensions-85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_4-5`
-- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-FMT-VI_4_5_2`
-- `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/g85_bf09_02`
-- `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/w85_pb7151_accept_formats`
-- `conformance-suite/cases/VII.1@1985-INTRODUCTION-TO-THE-SEQUENTIAL-I-O/1985-GR-VII_1_2-p1`
-- `conformance-suite/cases/VII.1@1985-INTRODUCTION-TO-THE-SEQUENTIAL-I-O/1985-GR-VII_1_2-p1-use-85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1-use-85`
-- `conformance-suite/cases/VIII.1@1985-INTRODUCTION-TO-THE-RELATIVE-I-O/1985-GR-VIII_1_1-p1`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
-- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/w85_pb370_read_relative_invalid_key`
-- `conformance-suite/cases/X.1@1985-INTRODUCTION-TO-THE-INTER-PROGRAM-COMMUNICATION/1985-GR-X_1_1-p1`
-- `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-GR-XI_4_4_4-9`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
-- `conformance-suite/cases/XII.1@1985-INTRODUCTION-TO-THE-SOURCE-TEXT-MANIPULATION/1985-GR-XII_1_1-p1`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-FMT-XII_2_2-named-libraries`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-7`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb5469-replacing-identifier-operands`
-- `conformance-suite/cases/XIII.1@1985-INTRODUCTION-TO-THE-REPORT-WRITER-MODULE/1985-GR-XIII_1_1-p1`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/1985-GR-XIII_3_10_7-p4`
-- `conformance-suite/cases/XIV.1@1985-INTRODUCTION-TO-THE-COMMUNICATION-MODULE/1985-GR-XIV_1_1-p1`
-- `conformance-suite/cases/XIV.3.1@1985-ACCEPT-MESSAGE-COUNT-STATEMENT/1985-GR-XIV_3_1_4-1`
-- `conformance-suite/cases/XIV.3.1@1985-ACCEPT-MESSAGE-COUNT-STATEMENT/w85_pb7175_accept_message_count_forms`
-- `conformance-suite/cases/XIV.3.2@1985-DISABLE-STATEMENT/1985-GR-XIV_3_2_4-1`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-GR-XIV_3_3_4-1`
-- `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-GR-XIV_3_4_4-1`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-1`
-- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-1`
-- `conformance-suite/cases/XV.1@1985-INTRODUCTION-TO-THE-DEBUG-MODULE/1985-GR-XV_1_2-p1`
-- `conformance-suite/cases/XV.1@1985-INTRODUCTION-TO-THE-DEBUG-MODULE/1985-GR-XV_1_2-p2`
-- `conformance-suite/cases/XV.1@1985-INTRODUCTION-TO-THE-DEBUG-MODULE/obsolete-85-use-for-debugging`
-- `conformance-suite/cases/XV.1@1985-INTRODUCTION-TO-THE-DEBUG-MODULE/obsolete-85-use-for-debugging-control`
-- `conformance-suite/cases/XV.1@1985-INTRODUCTION-TO-THE-DEBUG-MODULE/w85_pb7024_debug_level2_forms`
-- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-FMT-XV_3_2_2`
-- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-GR-XV_3_2_4-10`
-- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-GR-XV_3_2_4-5`
-- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7024_debugging_all_procedures_switch_free`
-- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7024_debugging_forms_switch_free`
-- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/1985-GR-XVI_1_4_3-1`
-- `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/1985-GR-XVI_1_1-p1`
-- `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/obsolete-85-segment-limit`
-- `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/obsolete-85-segment-limit-control`
-- `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/obsolete-85-segment-number`
-- `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/obsolete-85-segment-number-control`
+60 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

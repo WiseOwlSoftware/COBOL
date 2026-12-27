@@ -77,7 +77,7 @@ not a control break (**D-RW-NEXT-GROUP-SUM-SIZE-CONTROL**, item c).
 
 <!-- generated:editions -->
 Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 7 as they are, changes 1 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -193,38 +193,5 @@ END REGION S
 ## Proven by
 
 <!-- generated:proven-by -->
-32 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-sum-without-picture-control`
-- `conformance-suite/cases/13.18.16-CONTROL/pb177-control-occurs-depending`
-- `conformance-suite/cases/13.18.16-CONTROL/pb177-control-occurs-depending-ok`
-- `conformance-suite/cases/13.18.16-CONTROL/pb205-control-operand-not-unique`
-- `conformance-suite/cases/13.18.16-CONTROL/pb205-control-operand-not-unique-ok`
-- `conformance-suite/cases/13.18.16-CONTROL/pb205-control-operand-report-section`
-- `conformance-suite/cases/13.18.16-CONTROL/pb205-control-operand-report-section-ok`
-- `conformance-suite/cases/13.18.16-CONTROL/pb5782_numeric_control_signed_zero`
-- `conformance-suite/cases/14.9.16-GENERATE/pb1131_control_break_collating_85`
-- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_rd_forms_85`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-11`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f01_02`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/controls-later-group-inner-odo-at-85`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/controls-later-group-inner-odo-control-at-85`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/controls-of-one-name-in-two-groups-85`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/g85_bf35_01`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/g85_f29_01`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5573-control-clause-ref-mod-85`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5573_qualified_control_name_85`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5774_control_index_data_item_85`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5775-control-homonym-85`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5801_control_level66_85`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5866-controls-renames-one-item-85`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5866_controls_distinct_items_85`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb7034_code_and_control_clauses_85`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/r85-controls-third-operand-names-the-first`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/r85-controls-third-operand-names-the-first-control`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/rw85-levels-of-four-controls`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/second-control-is-a-sum-counter-85`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/second-control-is-a-sum-counter-85-control`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/w85_l1c12_generate_detail_and_summary`
+32 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

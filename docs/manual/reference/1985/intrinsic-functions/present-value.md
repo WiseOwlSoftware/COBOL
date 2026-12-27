@@ -57,7 +57,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 0 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -101,14 +101,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-argument-1`
-- `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-argument-2`
-- `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-later-argument`
-- `conformance-suite/cases/15.74.3-Argument-rules/pb1000_present_value_rate_near_minus_one`
-- `conformance-suite/cases/15.74.4-Returned-value-rule/pb1565_variadic_exact_argument_list`
-- `conformance-suite/cases/A.2.34@1985-PRESENT-VALUE-FUNCTION/1989-GR-A_2_34_1-p1`
-- `conformance-suite/cases/A.2.34@1985-PRESENT-VALUE-FUNCTION/g85_bf42_03`
-- `conformance-suite/cases/A.2.34@1985-PRESENT-VALUE-FUNCTION/g85_f32_06`
+8 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

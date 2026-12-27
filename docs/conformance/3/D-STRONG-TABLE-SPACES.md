@@ -11,6 +11,6 @@
   them as unequal to spaces whatever they hold: a boolean, pointer, object reference or message tag makes the groups unequal
   (no order is asked of them, §2023:8.8.4.2.3 SR4, §2014:8.8.4.1.1.2 SR4), and a numeric item that is not an integer, or is not of usage
   display or national, or an index data item, is greater than spaces. Every value of these kinds is a value and none is spaces, and digits follow the space in the native
-  collating sequence, so a numeric item is ordered as the integer of usage display is. Witnesses:
+  collating sequence, so a numeric item is ordered as the integer of usage display is. <!-- maintainers: Witnesses:
   `conformance:cases/8.8.4.2-Simple-relation-conditions/pb7914_strong_group_dynamic_table`, `pb7914_strong_group_table_positions`,
-  `conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb7914_strong_group_remaining_elements`.
+  `conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb7914_strong_group_remaining_elements`. -->

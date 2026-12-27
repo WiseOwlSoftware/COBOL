@@ -14,7 +14,7 @@ At `--std 85` the constructs are language of a later edition and the compiler re
 
 ## A first screen
 
-```cobol
+```cobol title="orders.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ORDERS.
        ENVIRONMENT DIVISION.
@@ -45,6 +45,12 @@ At `--std 85` the constructs are language of a later edition and the compiler re
 `DISPLAY ORDER-SCREEN` clears the screen and draws the two labels and the two fields. `ACCEPT ORDER-SCREEN` puts the
 cursor in the first field and lets the operator type. The Enter key ends the ACCEPT, moves each field to its data item and
 runs the NOT ON EXCEPTION phrase. A function key ends it too, and runs the ON EXCEPTION phrase.
+
+When the operator types `SMITH` and presses Enter, the program then displays:
+
+```text title="Output"
+Order for SMITH
+```
 
 ## The keys
 

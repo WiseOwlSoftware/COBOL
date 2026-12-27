@@ -271,10 +271,12 @@ Where .NET has a property for something, that one is used:
 These properties of C# projects change nothing in a COBOL project:
 
 - `Deterministic` and `PathMap`: the same sources always give the same assembly, and its symbols name them relative to their common folder.
-- `Optimize` and `PlatformTarget`: there is one kind of code, for every platform.
+- `Optimize`: there is one kind of code.
 - `DebugType` with another value than `none`: the symbols are always a `.pdb` file of the portable format.
 - `GenerateDocumentationFile`, `ProduceReferenceAssembly`, `DefineConstants`, `EmbedAllSources`, `LangVersion`, `Nullable`, `ImplicitUsings` and the
   settings of the analyzers: they concern the C# language or files that a COBOL compilation does not make.
+
+`PlatformTarget` changes the start program alone, since the assembly runs on every platform: `x86` gives a 32-bit one, which needs the 32-bit .NET runtime.
 
 `ApplicationIcon`, `ApplicationManifest` and `Win32Resource` cannot be put into a COBOL assembly, and the build warns with COBOLSDK04.
 
@@ -300,8 +302,8 @@ The SDK has errors of its own:
 ## When a build compiles again
 
 A build compiles when a source, a copybook, a referenced assembly, an option or the compiler has changed, and when a copybook appears
-in a folder that is searched before the one it was found in. The assemblies in the folders of the external repository count as well, and so does a listing that
-was deleted. Otherwise it is up to date and compiles nothing. An environment variable
+in a folder that is searched before the one it was found in. The assemblies in the folders of the external repository count as well, by their content, and so does a listing that
+was deleted. Configurations or target frameworks that write to one listing file leave the listing of the last one that compiled. Otherwise it is up to date and compiles nothing. An environment variable
 that a `>>DEFINE ... AS PARAMETER` directive reads counts too. The clock does not: a program that uses `WHEN-COMPILED` keeps the time it
 was last compiled.
 
@@ -315,5 +317,5 @@ was last compiled.
 
 ## Visual Studio and Visual Studio Code
 
-Visual Studio's MSBuild builds COBOL projects as the `dotnet` command does, alone and in solutions. There is no COBOL editor
-service: the editors show COBOL as plain text unless you install an extension that colors it.
+Visual Studio's MSBuild builds COBOL projects as the `dotnet` command does, alone and in solutions. `cobol vscode install` gives Visual Studio Code
+the coloring of COBOL source ([its page](../user-guide/command-line/#vscode)). Neither editor completes COBOL as you type or shows an error before a build.

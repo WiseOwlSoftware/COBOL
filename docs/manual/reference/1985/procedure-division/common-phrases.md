@@ -184,7 +184,7 @@ Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
 
 <!-- generated:editions -->
 Of this entry's 23 rule(s), ISO/IEC 1989:2023 keeps 9 as they are, changes 2 and removes 0; 12 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -260,59 +260,5 @@ SIZE ERROR
 ## Proven by
 
 <!-- generated:proven-by -->
-53 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_association`
-- `conformance-suite/cases/14.7.5-SIZE-ERROR-phrase-and-size-error/suite14_size_error_negative_result`
-- `conformance-suite/cases/14.7.6-CORRESPONDING/corresponding_occurs_and_redefines_in_the_receiver_alone`
-- `conformance-suite/cases/14.7.6-CORRESPONDING/l1c04_corr_arith_numeric_pairs`
-- `conformance-suite/cases/14.7.6-CORRESPONDING/l1c04_corr_occurs_redefines_subordinate`
-- `conformance-suite/cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4`
-- `conformance-suite/cases/14.7.6-CORRESPONDING/pb391_corresponding_rule2_table16_85`
-- `conformance-suite/cases/14.7.6-CORRESPONDING/pb6721_move_corresponding_subscripted_group_interior_redefines`
-- `conformance-suite/cases/14.7.6-CORRESPONDING/suite14_corresponding_elementary_to_group`
-- `conformance-suite/cases/14.7.6-CORRESPONDING/suite14_corresponding_ignores_renames`
-- `conformance-suite/cases/14.7.6-CORRESPONDING/suite14_corresponding_qualifiers_and_no_name`
-- `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions`
-- `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
-- `conformance-suite/cases/14.9.44-SUBTRACT/l1_subtract_format1_initial_evaluation`
-- `conformance-suite/cases/14.9.8-COMPUTE/pb157_compute_multi_sizeerr`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_bf14_04`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_f04_05`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_1-p1`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_2-3`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_2-p2`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_3-3`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_3-3-control`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_3-3-usage-index`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_3-3-usage-index-control`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_3-4`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_6-p1`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_7-p1`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-SR-VI_6_4_4-2`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-SR-VI_6_4_4-2-control`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/corresponding-group-and-numeric-item-of-one-name-85`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/corresponding-ignores-index-items-85`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/corresponding-index-item-in-the-receiver-alone-85`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/e85-corresponding-qualifiers-of-two-levels`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf04_05`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf14_02`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf15_03`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_f04_03`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb5484_no_phrase_size_error_continues`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb5501_size_error_in_condition_continues`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb5630-subordinate-group-of-index-group`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb7030_composite_18_digits_85`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb8201_function_argument_at_1985`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/r85-arithmetic-operand-of-19-digits`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/r85-arithmetic-operand-of-19-digits-control`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/r85-corresponding-into-a-level-77-item`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/r85-corresponding-into-a-reference-modified-group`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/r85-corresponding-of-a-condition-name`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/r85-corresponding-operands-control`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/r85-corresponding-with-a-duplicate-name`
-- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/suite85-corresponding-reference-modified`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb7030_add_operand_kinds_85`
-- `conformance-suite/wiseowl/cases/VI.6.15@1985-GO-TO-STATEMENT/pb8100_go_to_depending_not_numeric_85`
-- `conformance-suite/wiseowl/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb9768_power_range_is_the_value_85`
+53 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

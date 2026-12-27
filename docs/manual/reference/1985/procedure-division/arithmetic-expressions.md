@@ -122,7 +122,7 @@ Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
 
 <!-- generated:editions -->
 Of this entry's 16 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 2 and removes 0; 10 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -182,66 +182,5 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 ## Proven by
 
 <!-- generated:proven-by -->
-60 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/8.7-Operators/arithmetic_operators_with_spaces_control`
-- `conformance-suite/cases/8.7-Operators/binary-operator-no-space-before`
-- `conformance-suite/cases/8.7-Operators/binary-operator-no-space-before-parenthesis`
-- `conformance-suite/cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158-stacked-unary-identifier`
-- `conformance-suite/cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158_arith_precedence_spine`
-- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4`
-- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-10`
-- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-2`
-- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-3`
-- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-4`
-- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-5`
-- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-6`
-- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-7`
-- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-8`
-- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4-9`
-- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-5`
-- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-5-control`
-- `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/arithmetic_symbol_pairs_control`
-- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-T7_1`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/1985-GR-VI_6_2_2-T1_1`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/1985-GR-VI_6_2_3-5`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/1985-GR-VI_6_2_3-6`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/arithmetic-figurative-constant-space-85`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/arithmetic-figurative-constant-space-85-control`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/exponentiation-operator-without-spaces-85`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/exponentiation-operator-without-spaces-85-control`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/g85_bf14_01`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/g85_bf15_01`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5186_negative_base_real_root_85`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-alnum-operand-85`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-alnum-operand-85-control`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-edited-operand-85`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-edited-operand-85-control`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-group-operand-85`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-group-operand-85-control`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-numeric-operands-85`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-op-spaced-85`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-op-unspaced-85`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-op-unspaced-85-control`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-unary-paren-85`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb5924-arith-unary-paren-85-control`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7030_arith_order_and_pairs_85`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804-arithmetic-operator-after-operator`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804-arithmetic-right-parenthesis-after-operator`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804_arithmetic_pairs_permitted`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-begins-with-operator`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-ends-with-operator`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-ends-with-operator-control`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-left-parenthesis-unmatched`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-left-parenthesis-unmatched-control`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-nonnumeric-literal`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-nonnumeric-literal-control`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-parentheses-in-the-wrong-order`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-parentheses-in-the-wrong-order-control`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-right-parenthesis-unmatched`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-right-parenthesis-unmatched-control`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/unary-operator-after-an-argument-without-parenthesis`
-- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/unary-operator-after-an-argument-without-parenthesis-control`
-- `conformance-suite/wiseowl/cases/A.2.6@1985-ANNUITY-FUNCTION/pb9769_decimal_value_of_a_native_function_85`
-- `conformance-suite/wiseowl/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb9768_power_range_is_the_value_85`
+60 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

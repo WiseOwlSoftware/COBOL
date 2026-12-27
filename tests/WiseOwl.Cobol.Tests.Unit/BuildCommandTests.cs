@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Text.Json;
+using WiseOwl.Cobol.Cli;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -41,6 +43,24 @@ public sealed class BuildCommandTests : IDisposable
         Assert.Contains(why, refused.Stderr, StringComparison.Ordinal);
         Assert.Equal([Path.Combine(_work, "a.cob")], Directory.GetFileSystemEntries(_work));
         Assert.Equal(source, File.ReadAllText(Path.Combine(_work, "a.cob")));
+    }
+
+    /// <summary>An option that takes one value and is given two, or none, is an error of the command line that says so, whatever other rule reads the option.</summary>
+    [Fact]
+    public void AnOptionGivenTwice_IsAnErrorOfTheCommandLine()
+    {
+        foreach (var option in Program.BuildParser().Command.Options.Where(o => o.Arity is { MinimumNumberOfValues: 1, MaximumNumberOfValues: 1 }))
+        {
+            foreach (string[] arguments in (string[][])[[option.Name, "x", option.Name, "y"], [option.Name]])
+            {
+                var refused = Program.Parse(["a.cob", .. arguments]);
+                Assert.Contains(refused.Errors, e => e.Message.Contains(option.Name, StringComparison.Ordinal)
+                    && e.Message.Contains(arguments.Length == 1 ? "argument missing" : "expects a single argument but 2 were provided", StringComparison.Ordinal));
+            }
+        }
+        var twice = Cobol("a.cob", "-o", "a.dll", "--output", "b.dll");
+        Assert.Equal(1, twice.ExitCode);
+        Assert.DoesNotContain("internal compiler error", twice.Stderr, StringComparison.Ordinal);
     }
 
     /// <summary>A name with a question mark that is no warning's is a warning, which no option turns into an error; one that is a warning's works as
@@ -83,6 +103,9 @@ public sealed class BuildCommandTests : IDisposable
         Assert.Equal(["SAID"], Texts(report.RootElement.GetProperty("messages")));
         Assert.Contains(Path.Combine(_work, "repo", "f1.dll"), Texts(report.RootElement.GetProperty("filesRead")));
         Assert.DoesNotContain(Path.Combine(_work, "repo", "b.dll"), Texts(report.RootElement.GetProperty("filesRead")));
+        var assembly = Assert.Single(report.RootElement.GetProperty("assemblies").EnumerateArray());
+        Assert.Equal((Path.Combine(_work, "repo", "f1.dll"), Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(Path.Combine(_work, "repo", "f1.dll"))))),
+            (assembly.GetProperty("path").GetString(), assembly.GetProperty("sha256").GetString()));
         var directory = Assert.Single(report.RootElement.GetProperty("directoriesRead").EnumerateArray());
         Assert.Equal(Path.Combine(_work, "repo"), directory.GetProperty("path").GetString());
         Assert.Contains(Path.Combine(_work, "repo", "f1.dll"), Texts(directory.GetProperty("files")));

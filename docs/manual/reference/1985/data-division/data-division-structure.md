@@ -95,7 +95,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 <!-- generated:editions -->
 Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 1 and removes 0; 7 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -166,38 +166,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-32 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.46-REPORT/report-file-without-a-report-description`
-- `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/cd-initial-using-refusal-control`
-- `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/1985-FMT-IV_4_3_8_5_2`
-- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/1985-FMT-IV_6_3_2_2_1`
-- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/data-division-sections-out-of-order-85`
-- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/data-division-sections-out-of-order-85-control`
-- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/data-division-sections-without-entries-85`
-- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5071-fd-varying-without-record-85`
-- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5924-group-before-rd-85`
-- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5924-rd-without-group-85`
-- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5924-rd-without-group-85-control`
-- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/pb7198_empty_communication_and_report_sections_85`
-- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-GR-IV_6_3_2_1-p3`
-- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-GR-IV_6_3_2_1-p4`
-- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-GR-IV_6_3_2_1-p5`
-- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-GR-IV_6_3_2_1-p6`
-- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-SR-IV_6_3_2_1-p2`
-- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/record-description-before-its-file-description-85`
-- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/record-description-before-its-file-description-85-control`
-- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/record-description-of-a-report-file-85`
-- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/record-description-of-a-report-file-85-control`
-- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/report-description-in-the-file-section-85`
-- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-GR-IV_7_4-p3`
-- `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_4_1-p1`
-- `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/1985-GR-VI_6_7_4-2`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VII_3_2_3-3`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-GR-XI_3_2_1-p1`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85-sort-file-without-record`
-- `conformance-suite/cases/XIII.3.18@1985-SOURCE-CLAUSE/source_from_file_and_linkage_section_85`
-- `conformance-suite/cases/XIII.4.2@1985-CLOSE-STATEMENT/1985-FMT-XIII_4_2_2`
-- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7035_cd_entry_legal_forms`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/w85_pb7024_receive_forms_accepted`
+32 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

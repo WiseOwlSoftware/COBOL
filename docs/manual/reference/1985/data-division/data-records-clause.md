@@ -61,7 +61,7 @@ conformance statement, section 3.7).
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 4; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -131,22 +131,5 @@ ITEM BOLT   QTY 025
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
-- `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
-- `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/pb7031_code_set_data_records_fd_85`
-- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/1985-FMT-VII_3_5_2`
-- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/1985-GR-VII_3_5_4-1`
-- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/1985-GR-VII_3_5_4-2`
-- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/1985-SR-VII_3_5_3-1`
-- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/1985-SR-VII_3_5_3-1-control`
-- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/data-records-name-of-a-working-storage-record-85`
-- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/data-records-second-name-of-level-02-85`
-- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/data-records-second-name-of-level-02-85-control`
-- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/obsolete-85-data-records`
-- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/obsolete-85-data-records-control`
-- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/suite02-data-records-flagged`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_fd_forms_85`
+16 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

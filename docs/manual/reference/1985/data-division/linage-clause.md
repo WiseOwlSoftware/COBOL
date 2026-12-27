@@ -144,7 +144,7 @@ of separately compiled programs at `--std 85`; a run unit that breaks the rule h
 
 <!-- generated:editions -->
 Of this entry's 16 rule(s), ISO/IEC 1989:2023 keeps 15 as they are, changes 1 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -274,65 +274,5 @@ WRITE STATUS 48
 ## Proven by
 
 <!-- generated:proven-by -->
-59 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.16.32@2002-LINAGE-CLAUSE/2002-SR-13_16_32_2-1`
-- `conformance-suite/cases/13.16.32@2002-LINAGE-CLAUSE/2002-SR-13_16_32_2-1-ok`
-- `conformance-suite/cases/13.18.34-LINAGE/linage-footing-one-above-page`
-- `conformance-suite/cases/13.18.34-LINAGE/linage-footing-operand-not-unsigned-integer`
-- `conformance-suite/cases/13.18.34-LINAGE/linage-footing-operand-not-unsigned-integer-control`
-- `conformance-suite/cases/13.18.34-LINAGE/pb524-linage-footing-beyond-page`
-- `conformance-suite/cases/13.18.34-LINAGE/pb524-linage-footing-beyond-page-ok`
-- `conformance-suite/cases/13.18.34-LINAGE/pb524-linage-operand-not-unsigned-integer`
-- `conformance-suite/cases/13.18.34-LINAGE/pb524-linage-operand-not-unsigned-integer-ok`
-- `conformance-suite/cases/13.18.34-LINAGE/pb524_linage_operand_shapes`
-- `conformance-suite/cases/13.18.34@2014-LINAGE-clause/2014-SR-13_18_34_2-2-2`
-- `conformance-suite/cases/13.18.34@2014-LINAGE-clause/2014-SR-13_18_34_2-2-2-ok`
-- `conformance-suite/cases/13.18.34@2014-LINAGE-clause/2014-SR-13_18_34_2-2-3`
-- `conformance-suite/cases/13.18.34@2014-LINAGE-clause/2014-SR-13_18_34_2-2-3-ok`
-- `conformance-suite/cases/14.9.51-WRITE/pb1023_write_advancing_count`
-- `conformance-suite/cases/8.4.3.14-LINAGE-COUNTER/pb578_advancing_page_overflow_85`
-- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_1-L2_8`
-- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_1-L2_8-control`
-- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect_linage_counter_85`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_7-p1`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_7-p1-control`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/linage-counter-receives-add-85`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb7031_linage_counter_size_85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/1985-GR-VII_3_7_4-2`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/1985-SR-VII_3_7_3-2`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-counter-advancing-page`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-counter-as-report-source`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-counter-as-report-source-control`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-footing-beyond-body`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-footing-beyond-body-control`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-footing-zero`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-page-values-at-overflow`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-zero-lines`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-zero-lines-control`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/g85_bf10_07`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/g85_bf22_05`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/linage-counter-of-a-file-without-linage-at-85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/linage-counter-of-a-file-without-linage-control-at-85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/linage-integers-on-every-page-85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/linage-values-at-each-open-85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/linage_footing_area_from_line_one_85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb5300-external-linage-differs`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb5361-linage-sum-counter-85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb5638-external-linage-agree`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb5638-external-linage-data-names-differ`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb5638-external-linage-one-describer`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb5801_linage_level66_85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb5982-external-linage-not-external`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb5982-external-linage-two-programs-not-external`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7007_linage_violation_then_advancing_page_85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_data_names_next_page_85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_top_bottom_margins_85`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/suite85_linage_without_margins_and_footing`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/w85_pb489_linage_qualified_operands`
-- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/w85_pb523_linage_margins_on_the_medium_85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5984_line_delimited_linage_one_record_per_write_85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb7031_write_advancing_forms_85`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7142_rd_absent_linage_counter`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-before-and-after-advancing-page-85`
+59 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

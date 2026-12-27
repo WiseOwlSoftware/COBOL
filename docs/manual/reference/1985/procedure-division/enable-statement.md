@@ -96,7 +96,7 @@ against a password that is not spaces is status 40. The KEY phrase draws the obs
 
 <!-- generated:editions -->
 Of this entry's 12 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 11; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -191,44 +191,5 @@ SEND    00 0
 ## Proven by
 
 <!-- generated:proven-by -->
-38 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/2002-SR-A_2_3_2-1-2`
-- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/2002-SR-A_2_3_2-2-2`
-- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/2002-SR-A_2_3_2-3-2`
-- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-input-io-cd`
-- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-input-terminal-io-cd`
-- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-output-input-cd`
-- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-refusal-control`
-- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-refusal-control-output`
-- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-refusal-control-terminal`
-- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-terminal-output-cd`
-- `conformance-suite/cases/XIV.3.2@1985-DISABLE-STATEMENT/1985-GR-XIV_3_2_4-1-repeated-destination`
-- `conformance-suite/cases/XIV.3.2@1985-DISABLE-STATEMENT/1985-GR-XIV_3_2_4-3-known-prefix-unknown-level`
-- `conformance-suite/cases/XIV.3.2@1985-DISABLE-STATEMENT/pb5287_key_matches_password_with_trailing_space`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-FMT-XIV_3_3_2`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-GR-XIV_3_3_4-1`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-GR-XIV_3_3_4-1-repeated-destination`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-GR-XIV_3_3_4-2`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-GR-XIV_3_3_4-3`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-GR-XIV_3_3_4-4`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-GR-XIV_3_3_4-5`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-GR-XIV_3_3_4-6`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-SR-XIV_3_3_3-1`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-SR-XIV_3_3_3-2`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-SR-XIV_3_3_3-3`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-SR-XIV_3_3_3-4`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/1985-SR-XIV_3_3_3-4-control`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/obsolete-85-enable-key`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/obsolete-85-enable-key-control`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/pb5240_key_function_identifier`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/pb5286_enable_input_reopens_source_path`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/pb5286_enable_terminal_reopens_queue_path`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/pb5384_key_refmod_85`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/pb6150_enable_key_alphanumeric_edited`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/pb6150_key_alphanumeric_85`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/r85-enable-key-numeric-item`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/r85-enable-key-numeric-item-control`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/w85_pb7024_enable_forms_accepted`
-- `conformance-suite/cases/XIV.3.3@1985-ENABLE-STATEMENT/w85_pb7035_enable_each_cd_kind`
+38 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

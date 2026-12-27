@@ -111,7 +111,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 17 rule(s), ISO/IEC 1989:2023 keeps 7 as they are, changes 3 and removes 1; 6 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -176,45 +176,5 @@ COUNTER CALL 1
 ## Proven by
 
 <!-- generated:proven-by -->
-39 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/10.7-End-markers/pb988-end-program-missing-container`
-- `conformance-suite/cases/10.7-End-markers/pb988-end-program-missing-container-control`
-- `conformance-suite/cases/10.7-End-markers/suite14-contained-program-without-end-marker`
-- `conformance-suite/cases/10.7-End-markers/suite14_contained_program_with_end_marker`
-- `conformance-suite/cases/11.10-PROGRAM-ID/l1c21_initial_program_state`
-- `conformance-suite/cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested`
-- `conformance-suite/cases/8.6.7-Sharing-data-items/l1c31_global_indirect_container`
-- `conformance-suite/cases/IV.5@1985-A-COBOL-SOURCE-PROGRAM/e85-copy-and-replace-outside-the-divisions`
-- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-number-indentation-85`
-- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-FMT-VI_2_3_1`
-- `conformance-suite/cases/VI.2@1985-A-COBOL-SOURCE-PROGRAM/1985-GR-VI_2_2-p2`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1-division-85`
-- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb7033_scope_of_names_85`
-- `conformance-suite/cases/X.2.3@1985-STRUCTURE/1985-FMT-X_2_3_1`
-- `conformance-suite/cases/X.2.3@1985-STRUCTURE/1985-GR-X_2_3_3-1`
-- `conformance-suite/cases/X.2.3@1985-STRUCTURE/1985-GR-X_2_3_3-3`
-- `conformance-suite/cases/X.2.3@1985-STRUCTURE/1985-SR-X_2_3_2-1`
-- `conformance-suite/cases/X.2.3@1985-STRUCTURE/g85_f06_05`
-- `conformance-suite/cases/X.2.3@1985-STRUCTURE/pb5239_contained_without_procedure_division`
-- `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/1985-GR-X_2_4_1-1`
-- `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/1985-GR-X_2_4_1-3`
-- `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/1985-GR-X_2_4_1-4`
-- `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/1985-GR-X_2_4_2-1`
-- `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/1985-GR-X_2_4_2-3`
-- `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/e85-cancel-of-indirect-container`
-- `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/g85_bf06_02`
-- `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/g85_f02_02`
-- `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/1985-GR-X_2_5_4-3`
-- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-GR-X_2_1-p1`
-- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-GR-X_2_2-p2`
-- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1`
-- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1-control`
-- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_3-p1`
-- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/data-division-after-procedure-division-85`
-- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/data-division-after-procedure-division-85-control`
-- `conformance-suite/cases/X.3.1@1985-PROGRAM-ID-PARAGRAPH-AND-NESTED-SOURCE/pb7033_program_id_forms_85`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-GR-X_5_3_4-5`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/cancel-leaves-a-file-of-an-external-connector-open-85`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf31_09`
+39 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

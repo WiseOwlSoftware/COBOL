@@ -19,10 +19,10 @@
   under its own name is one item, "a property of the object" (§2023:13.18.42.1), and no conflict with itself. (7) Under `--permissive` a pair in which a
   method-name or property-name takes part is accepted with a warning, because nothing finds a method or a property by a name alone; any
   other pair is an error under either, because the operating environment would have two entities to find. GnuCOBOL compiles no class, so it
-  gives no precedent. Witnesses:
+  gives no precedent. <!-- maintainers: Witnesses:
   `conformance:cases/8.3.2.2-User-defined-words/pb8150_externalized_names_of_one_kind`,
   `conformance:wiseowl/cases/8.3.2.2-User-defined-words/pb8150_program_new_beside_the_method_of_base` (the program named NEW),
   `conformance:cases/8.3.2.2-User-defined-words/pb8150-method-and-class`,
   `conformance:cases/8.3.2.2-User-defined-words/pb8150-method-and-program`,
   `conformance:cases/8.3.2.2-User-defined-words/pb8150-property-and-method`,
-  `unit-test:DefinitionNameUniquenessTests.UnderPermissive_AMethodNamedLikeAProgramIsAWarning`.
+  `unit-test:DefinitionNameUniquenessTests.UnderPermissive_AMethodNamedLikeAProgramIsAWarning`. -->

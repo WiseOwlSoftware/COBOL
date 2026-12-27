@@ -110,7 +110,7 @@ message partly received belongs to the run unit and is discarded when the run un
 
 <!-- generated:editions -->
 Of this entry's 13 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 13.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -201,30 +201,5 @@ NO DATA
 ## Proven by
 
 <!-- generated:proven-by -->
-24 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-FMT-XIV_3_5_2`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-1`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-10`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-11`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-2`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-3`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-4`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-5`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-6`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-7`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-8`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-GR-XIV_3_5_4-9`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/1985-SR-XIV_3_5_3-1`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5278_receive_send_any_category_85`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5363-mcs-seeded-message-disabled-terminal-85`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5377-receive-into-group-with-own-odo`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5489_receive_into_numeric_characters_85`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/r85-end-receive-ends-the-statement`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/receive-from-output-cd`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/receive-from-output-cd-85`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/receive-from-output-cd-control`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/receive-input-cd-refusal-control-85`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/w85_pb7024_receive_forms_accepted`
-- `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/w85_pb7035_receive_each_form`
+24 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

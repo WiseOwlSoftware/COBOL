@@ -42,6 +42,9 @@ public sealed class CobolCompile : ToolTask
     /// <summary>The report the command line asks for.</summary>
     [Required] public string Report { get; set; } = "";
 
+    /// <summary>The assembly the command line asks for, by full path.</summary>
+    [Required] public string Assembly { get; set; } = "";
+
     /// <summary>The directory the project's relative paths start from.</summary>
     [Required] public string WorkingDirectory { get; set; } = "";
 
@@ -93,11 +96,12 @@ public sealed class CobolCompile : ToolTask
     }
 
     /// <summary>Compile, with the report and the files of the compilation before out of the way: a compiler that ends without a report has
-    /// failed, and an assembly left in the directory would be a repository the new one is compared with.</summary>
+    /// failed, and an assembly it no longer writes would be one of its repository. The project's own assembly stays, because the compiler compares
+    /// the new one with it (<c>--repository-check</c>).</summary>
     protected override int ExecuteTool(string pathToTool, string responseFileCommands, string commandLineCommands)
     {
         string report = Path.Combine(WorkingDirectory, Report);
-        foreach (string old in (LastCompilation.Read(report)?.Outputs ?? []).Where(File.Exists)) File.Delete(old);
+        foreach (string old in (LastCompilation.Read(report)?.Outputs ?? []).Where(f => File.Exists(f) && !PathComparer.Instance.Equals(f, Assembly))) File.Delete(old);
         File.Delete(report);
         Log.LogMessage(MessageImportance.Low, File.ReadAllText(Path.Combine(WorkingDirectory, CommandLineFile)));
         int status = base.ExecuteTool(pathToTool, responseFileCommands, commandLineCommands);

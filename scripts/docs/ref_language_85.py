@@ -32,7 +32,7 @@ on the first run: Purpose and Examples with a TODO marker, Syntax with the trans
 unchecked, Rules with the list of every catalog rule of the page (id, linked citation, text) for the writer to rewrite as
 prose. WISEOWL COBOL SPECIFICS (the conformance determinations, Annex rows and documented non-support that touch the
 page), EDITIONS (the 1985 inventory's change records into 2023), DIAGNOSTICS (the codes whose descriptors cite a rule
-of the page) and PROVEN BY (the conformance-suite tests whose header names a rule of the page) are generated. The check
+of the page) and PROVEN BY (how many conformance-suite tests name a rule of the page in their header) are generated. The check
 (`findings`) holds every page to what --write would write and every rule of a page to a mention, by id or citation, in
 that page's Rules region.
 """
@@ -706,9 +706,13 @@ def specifics_text(page: Page, root: Path) -> str:
         out += ["These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` "
                 "only where the entry says so:", "", *listed(later), ""]
     if dns:
-        out += ["These rules of the entry are documented as not supported (the traceability inventory records why):", ""]
+        out += ["WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:", ""]
         out += [f"- {ref_standard.link(r['citation'], page.url, root)}" for r in dns]
     return "\n".join(out).strip()
+
+
+#: A parenthesis of a change record's reason that names a maintainers' record, which no reader of the page has.
+_MAINTAINERS_RECORD = re.compile(r" ?\((?:VCR|band-85|kb/Work)\b[^()]*\)")
 
 
 def editions_text(page: Page, root: Path) -> str:
@@ -724,8 +728,7 @@ def editions_text(page: Page, root: Path) -> str:
     out = [f"Of this entry's {total} rule(s), ISO/IEC 1989:2023 keeps {len(kinds['KEPT'])} as they are, changes "
            f"{len(kinds['CHANGED'])} and removes {len(kinds['REMOVED'])}"
            + (f"; {len(kinds['NONE'])} have no change record yet." if kinds["NONE"] else "."),
-           "The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 "
-           "editions are between the two."]
+           "The 2002 and 2014 editions are between the two."]
     for kind, heading in (("CHANGED", "Changed in 2023"), ("REMOVED", "Removed in 2023")):
         if not kinds[kind]:
             continue
@@ -734,7 +737,7 @@ def editions_text(page: Page, root: Path) -> str:
             nxt = inv[r["id"]]["next"]
             to = [c23[t] for t in nxt.get("to", []) or [] if t in c23]
             now = f" Now {', '.join(ref_standard.link(t, page.url, root) for t in to)}." if to else ""
-            reason = ref_standard.linked_text(nxt.get("reason") or "", page.url, root)
+            reason = ref_standard.linked_text(_MAINTAINERS_RECORD.sub("", nxt.get("reason") or ""), page.url, root)
             out.append(f"- {ref_standard.link(r['citation'], page.url, root)}: {reason}{now}")
     return "\n".join(out)
 
@@ -750,9 +753,9 @@ def diagnostics_text(page: Page, root: Path) -> str:
 def proven_text(page: Page, root: Path) -> str:
     tests = proving_tests(root).get(page.key, [])
     if not tests:
-        return "No conformance-suite test names a rule of this entry yet."
-    return (f"{len(tests)} conformance-suite test(s) name a rule of this entry in their header:\n\n"
-            + "\n".join(f"- `{t}`" for t in tests))
+        return "No test of the compiler's conformance suite names a rule of this entry yet."
+    return (f"{len(tests)} test{'s' if len(tests) > 1 else ''} of the compiler's conformance suite "
+            f"{'name' if len(tests) > 1 else 'names'} a rule of this entry.")
 
 
 def register_text(page: Page, m: Model, root: Path) -> str:

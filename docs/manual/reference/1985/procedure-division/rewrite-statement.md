@@ -154,8 +154,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-IO-STATUS-37-WRITE** (determination): I-O status '37' write capability on OPEN ([§2023:14.9.27.4 GR16](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr16); [§2023:9.1.13.6 GR6a](../../../../standard/2023/clause-9/#9-1-13-6-gr6))
 - **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
 - **D-OVL1** (Annex A.2, undefined): operands that overlap: a MOVE (and an arithmetic statement) reads its sender in full, then writes its receiver
-- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
-- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live (row GR-14.9.48.4-18)
+- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins
+- **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
 - **DOC-A.1-104** (Annex A.1, implementor-defined): I-O status — the value placed when more than one value applies
 - **DOC-A.1-146** (Annex A.1, implementor-defined): RECORD clause — the calculations to derive the size of records on the storage medium
@@ -183,7 +183,7 @@ the REWRITE statement (DOC-A.1-218).
 
 <!-- generated:editions -->
 Of this entry's 53 rule(s), ISO/IEC 1989:2023 keeps 39 as they are, changes 13 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -334,146 +334,5 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-140 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.30-READ/pb5076_keyed_statements_without_phrases_covered_by_use_io`
-- `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
-- `conformance-suite/cases/14.9.35-REWRITE/l1c25_rewrite_length_differs`
-- `conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key`
-- `conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key`
-- `conformance-suite/cases/14.9.35-REWRITE/l1m8_rewrite_format_85`
-- `conformance-suite/cases/14.9.35-REWRITE/pb347-rewrite-subordinate-item`
-- `conformance-suite/cases/14.9.35-REWRITE/pb347-rewrite-subordinate-item-control`
-- `conformance-suite/cases/14.9.35-REWRITE/pb600-rewrite-record-of-no-file`
-- `conformance-suite/cases/14.9.35-REWRITE/pb600-rewrite-record-of-no-file-control`
-- `conformance-suite/cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description`
-- `conformance-suite/cases/14.9.35-REWRITE/rewrite-not-invalid-key-relative-seq-access`
-- `conformance-suite/cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1190_varying_advancing_bounds`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/w85_pb7024_scope_terminators`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/e85-idx-rewrite-creates-duplicate`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
-- `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/delete-and-rewrite-of-closed-keyed-files-85`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-statement-not-permitted-in-mode`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
-- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb7032_indexed_duplicate_keys_85`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/1985-FMT-IX_4_6_2`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/1985-GR-IX_4_6_4-3`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/1985-GR-IX_4_6_4-5`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/1985-GR-IX_4_6_4-6`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/1985-SR-IX_4_6_3-1`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/1985-SR-IX_4_6_3-3`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-position-kept-by-update`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-after-at-end`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-order-of-each-alternate-key`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-record-not-of-file`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-record-not-of-file-control`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-size-not-allowed`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-with-no-read`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf07_09`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf26_07`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf26_07-use-85`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf27_03`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_f16_07`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_f25_04`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_f25_04-use-85`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/l1c26_rewrite_relative_invalid_key-bounds-use-85`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/l1c26_rewrite_relative_invalid_key-indexed-use-85`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-from-integer-function-indexed`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-from-integer-function-indexed-control`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-from-own-record-indexed`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-from-own-record-indexed-control`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-indexed-only-not-invalid-key-85`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-indexed-only-not-invalid-key-85-control`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-indexed-sequential-no-invalid-key-85`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-indexed-sequential-no-invalid-key-85-control`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-indexed`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-indexed-control`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-record-of-no-file-indexed`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-record-of-no-file-indexed-control`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-indexed`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-indexed-control`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-with-use-of-another-file-indexed-85`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/rewrite-with-use-of-another-file-indexed-85-control`
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5924-seq-update-in-place-use-85`
-- `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
-- `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_03-use-85`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/e85-seq-rewrite-output-extend-mode`
-- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb7031_read_into_use_at_end_and_rewrite_from_85`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/1985-FMT-VII_4_5_2`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/1985-GR-VII_4_5_4-1`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/1985-GR-VII_4_5_4-1-use-85`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/1985-GR-VII_4_5_4-4`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/1985-GR-VII_4_5_4-5`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/1985-SR-VII_4_5_3-1`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-end-rewrite-within-if`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-after-at-end`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-of-a-closed-file`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-record-not-of-file`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-record-not-of-file-control`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/e85-seq-rewrite-size-not-allowed`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_bf07_06`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_bf26_01`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_bf26_01-use-85`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_bf27_01`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_f20_02`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_f20_02-use-85`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_f22_02`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb5915_line_delimited_rewrite_medium_85`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb5915_line_delimited_rewrite_size_85`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb6752-seq-write-rewrite-status-use-85`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-a-record-of-the-same-record-area`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-a-record-of-the-same-record-area-control`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-integer-function-sequential`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-integer-function-sequential-control`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-own-record-area`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-own-record-area-control`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/w85_l1c25_rewrite_position_unaffected`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/e85-record-name-qualified`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6752-seq-write-rewrite-status`
-- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6854-seq-indirectly-contained-85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_4-L2_5`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
-- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/1985-FMT-VIII_4_6_2`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/1985-GR-VIII_4_6_4-5`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/1985-GR-VIII_4_6_4-6`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/1985-SR-VIII_4_6_3-1`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/1985-SR-VIII_4_6_3-4`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-after-at-end`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-after-rewrite`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-record-not-of-file`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-record-not-of-file-control`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-size-not-allowed`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-smallest-and-largest-record`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf07_08`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03-use-85`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf27_02`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_f24_03`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/l1c26_rewrite_relative_invalid_key-use-85`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/l1c26_rewrite_relative_invalid_key-use2-85`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/pb5486-rewrite-from-function-cites-1985`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/relative-rewrite-and-start-under-use-on-i-o-85`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-from-integer-function-relative`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-from-integer-function-relative-control`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-from-own-record-relative`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-from-own-record-relative-control`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-relative`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-relative-control`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-relative-dynamic`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-missing-relative-dynamic-control`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-relative-seq-access`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-invalid-key-relative-seq-access-control`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-record-of-no-file-relative`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-record-of-no-file-relative-control`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-relative-after-the-key-item-has-changed-85`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-relative-only-not-invalid-key-85`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-relative`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-subordinate-item-relative-control`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-with-use-of-another-file-relative-85`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/rewrite-with-use-of-another-file-relative-85-control`
-- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/pb6752-rel-write-rewrite-status`
-- `conformance-suite/wiseowl/cases/IX.4.5@1985-READ-STATEMENT/pb5591_indexed_output_use_excuses_phrases_85`
-- `conformance-suite/wiseowl/cases/VIII.4.5@1985-READ-STATEMENT/pb5591_relative_output_use_excuses_phrases_85`
+140 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

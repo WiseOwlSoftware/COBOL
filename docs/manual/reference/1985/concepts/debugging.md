@@ -88,7 +88,7 @@ does not make obsolete. COBOL-2002 makes them obsolete, so they draw COBOL0903 f
 
 <!-- generated:editions -->
 Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 0; 8 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -154,46 +154,5 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-40 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5466-debugging-line-no-mode-parses-both-ways`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/1985-GR-VI_7_2-p3`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/1985-GR-VI_7_3-p1`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/1985-SR-VI_7_3-p4`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/debugging-indicator-lower-case-85`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/debugging-line-in-the-data-division-85`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/debugging_line_of_a_contained_program_85`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/pb5924-debug-line-both-ways-runs-85`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/pb5924-debug-line-not-source-syntax-85`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/pb5924-debug-line-not-source-syntax-85-control`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/pb7315-nucleus-debugging-not-obsolete-85`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-debugging-line-before-object-computer`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-debugging-line-before-object-computer-control`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-debugging-line-between-the-computer-paragraphs`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-debugging-mode-from-a-library-text`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-debugging-mode-taken-away-by-replace`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-incomplete-without-debugging-line-mode-on`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-incomplete-without-debugging-line-mode-on-control`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-program-incomplete-without-debugging-line`
-- `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/r85-program-incomplete-without-debugging-line-control`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-XV_1_3_2-p1`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-XV_1_3_4-p2`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-contents-85`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-contents-85-control`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-item-85`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-item-85-control`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-line-85`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-line-85-control`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-name-85`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-name-85-control`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-sub-1-85`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-sub-1-85-control`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-sub-2-85`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-sub-2-85-control`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-sub-3-85`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-sub-3-85-control`
-- `conformance-suite/cases/XV.1@1985-INTRODUCTION-TO-THE-DEBUG-MODULE/1985-GR-XV_1_2-p2`
-- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-GR-XV_3_2_4-2-use-85`
-- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7024_debugging_forms_switch_free`
-- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7035_debugging_sections_legal_forms_names`
+40 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

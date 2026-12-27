@@ -6,6 +6,6 @@
   nothing; a DECLARATIVES portion holding only such sections leaves with them, since the format admits no empty portion. With the mode, a debugging
   section is a declarative section (§1985:XV.3.2.3 SR1: it follows "the DECLARATIVES header"), so the placement rules that ask whether a statement is in the
   declaratives ask it of a debugging section too (`EnclosingContext.InDeclarative`): a SORT may appear "except in the declarative portion" (§1985:XI.4.4.3
-  SR1), a MERGE "except in the declaratives portion" (§1985:XI.4.1.3 SR1), COBOL2700. Witnesses:
+  SR1), a MERGE "except in the declaratives portion" (§1985:XI.4.1.3 SR1), COBOL2700. <!-- maintainers: Witnesses:
   `conformance:cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/pb5291_debug_section_is_comment_without_mode_85`,
-  `conformance:wiseowl/diagnostics/pb5275-sort-merge-in-debugging-section`.
+  `conformance:wiseowl/diagnostics/pb5275-sort-merge-in-debugging-section`. -->

@@ -135,6 +135,23 @@ public sealed class SeveralSourcesTests : IDisposable
         }
     }
 
+    /// <summary>A definition of a later source is one of the external repository, which is there only when it is updated (§2023:8.4.6.7): with
+    /// <c>--repository-update off</c> a source names what the command gives before it, as §2023:12.3.8.4 GR10 a) has it.</summary>
+    [Theory]
+    [InlineData("on", 0, 0)]
+    [InlineData("off", 65, 0)]
+    public void ALaterSource_IsFoundOnlyWhenTheRepositoryIsUpdated(string update, int askedFirst, int askedLast)
+    {
+        File("asks.cob", ">>SOURCE FORMAT FREE", "identification division.", "program-id. asks1.", "environment division.", "configuration section.", "repository.",
+            "program given1.", "procedure division.", "call given1.");
+        Shows("given.cob", "given1", "GIVEN");
+
+        var first = Cobol("asks.cob", "given.cob", "--repository-update", update, "-o", "first.dll");
+        Assert.Equal(askedFirst, first.ExitCode);
+        Assert.Equal(askedFirst != 0, first.Stderr.Contains("asks.cob(7,1): error COBOL5962", StringComparison.Ordinal));
+        Assert.Equal(askedLast, Cobol("given.cob", "asks.cob", "--main", "asks1", "--repository-update", update, "-o", "last.dll").ExitCode);
+    }
+
     /// <summary>Within one source a specifier still names a program specified before it, a prototype, or one of the external repository (§2023:12.3.8.3 SR14).</summary>
     [Fact]
     public void AProgramSpecifiedLaterInTheSameSource_IsNotFound()

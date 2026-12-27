@@ -263,6 +263,12 @@ arm's.
 `TargetsForTfmSpecificContentInPackage`, runs only inside a pack: it renders the statement UNSTAMPED (the stamp's
 remedy names a checkout's command) and packs it at `docs/CONFORMANCE.md` as a `TfmSpecificPackageFile` in every packable
 project, beside `LICENSE`. A malformed entry file fails the pack with `conformance_doc.py`'s refusal (MSB3073).
+What a package carries is the CUSTOMER'S READING (`conformance_doc.py --customer`, `conformance_source.customer_text`):
+the same headings, entries and rows without what is written for the maintainers, which the sources hold in two places
+only, a comment `<!-- maintainers: ... -->` (the tests that hold an entry, a code site, a note) and the columns
+`MAINTAINER_COLUMNS` (`Pinned by`; section 8's argument and signatures). The register readers above read the sources, so
+they see both. `docchecks/customer.py` refuses a work note, a repository path, a test's name or an account of earlier
+work in the customer's reading, in the customer's part of `docs/conformance/README.md` and in the user manual.
 `docs/manual/` is hand-written Markdown that nothing builds; its index says the packages carry the statement.
 Publishing a package is the owner's (CLAUDE.md, Ownership).
 

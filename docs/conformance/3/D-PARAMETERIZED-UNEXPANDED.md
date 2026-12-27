@@ -1,5 +1,5 @@
 - **D-PARAMETERIZED-UNEXPANDED — at `--std 2002`, a reference to a parameterized interface or class that is not expanded is
-  refused** (kb/Work PB5625 reading A; a defect in the 2002 text, recorded here and not coded
+  refused** (a defect in the 2002 text, recorded here and not coded
   around). At 2014 and 2023 the refusal is the standard's own rule, not this determination: §2014:12.3.7.3 GR7 "If
   interface-name-1 is an interface described with the USING phrase, interface-name-1 may be specified only in the
   REPOSITORY paragraph" and GR1 the same for a class ("class-name-1 may be specified only in the REPOSITORY paragraph");
@@ -23,14 +23,11 @@
   a parameterized interface) is created based on the specification of the parameterized interface") could be read to
   create an instance without EXPANDS; it is not, because the next paragraph identifies an instance by "the same actual
   parameters", so an instance without actual parameters is not a thing the clause describes. GnuCOBOL and IBM
-  Enterprise COBOL have no parameterized interfaces or classes, so CLAUDE.md rule 1's precedence offers nothing below the
-  ISO text. Refusals: COBOL0859 (USE AFTER EXCEPTION OBJECT), COBOL0813 (USAGE OBJECT REFERENCE) and COBOL0823 (INVOKE,
-  whose wording does not yet state this ground); their text cites 2023 rules at every edition, a PB4950
-  instance at 2002 and 2014. **A reference inside
+  Enterprise COBOL have no parameterized interfaces or classes, so the order of precedence offers nothing below the
+  ISO text. Refusals: COBOL0859 (USE AFTER EXCEPTION OBJECT), COBOL0813 (USAGE OBJECT REFERENCE) and COBOL0823 (INVOKE). **A reference inside
   the parameterized definition itself** is refused as well. §2002:12.2.7.2 SR5 (SR8 for an interface) says that there
   "references to class-name-1 are to that class definition", so the name denotes the skeleton and nothing else; the
   class an EXPANDS phrase creates is made "by replacing each specification of the formal parameter by the corresponding
   actual parameter" (§2002:12.2.7.3 GR5), which replaces no occurrence of the class's own name. Inside the expansion
   the name would still denote the skeleton, a class of no object, so an item typed by it could hold only NULL. A class
-  that links objects of its own expansion writes ACTIVE-CLASS or a universal object reference. The owner may overturn this determination; overturning it means implementing the
-  unexpanded reference at `--std 2002` only.
+  that links objects of its own expansion writes ACTIVE-CLASS or a universal object reference.

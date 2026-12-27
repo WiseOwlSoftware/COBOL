@@ -208,7 +208,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 18 rule(s), ISO/IEC 1989:2023 keeps 9 as they are, changes 5 and removes 1; 3 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -312,129 +312,5 @@ SAME 012 012
 ## Proven by
 
 <!-- generated:proven-by -->
-123 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
-- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-external-filler-record`
-- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-external-filler-record-ok`
-- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-global-unnamed-record`
-- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-global-unnamed-record-ok`
-- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-filler-external`
-- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-filler-external-ok`
-- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-sync-group`
-- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-sync-group-ok`
-- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-unnamed-global`
-- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-ws-unnamed-global-ok`
-- `conformance-suite/cases/13.16-Data-description/condition-name-of-a-group-inner-group-usage`
-- `conformance-suite/cases/13.16-Data-description/condition-name-of-a-group-inner-group-usage-ok`
-- `conformance-suite/cases/13.16-Data-description/condition-name-on-an-item-of-an-index-group`
-- `conformance-suite/cases/13.16-Data-description/dde-blank-when-zero-on-a-group`
-- `conformance-suite/cases/13.16-Data-description/dde-blank-when-zero-on-a-group-ok`
-- `conformance-suite/cases/13.16-Data-description/dde-entry-name-after-a-clause`
-- `conformance-suite/cases/13.16-Data-description/dde-entry-name-after-a-clause-ok`
-- `conformance-suite/cases/13.16-Data-description/dde-picture-on-a-renames-entry`
-- `conformance-suite/cases/13.16-Data-description/dde-picture-on-a-renames-entry-ok`
-- `conformance-suite/cases/13.16-Data-description/dde-picture-on-index`
-- `conformance-suite/cases/13.16-Data-description/dde-picture-on-index-ok`
-- `conformance-suite/cases/13.16-Data-description/filler_record_of_a_local_file`
-- `conformance-suite/cases/13.16-Data-description/item-of-an-index-group-control`
-- `conformance-suite/cases/13.16-Data-description/l1_renames_through_thru`
-- `conformance-suite/cases/13.16-Data-description/pb1280-redefines-after-picture`
-- `conformance-suite/cases/13.16-Data-description/pb1280-redefines-after-picture-ok`
-- `conformance-suite/cases/13.16-Data-description/pb487-picture-required-elementary`
-- `conformance-suite/cases/13.16-Data-description/pb487-picture-required-elementary-ok`
-- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-alphanumeric-group-usage`
-- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-alphanumeric-group-usage-ok`
-- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-class-index`
-- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-class-index-ok`
-- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-group-justified`
-- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-group-justified-ok`
-- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-group-synchronized-member`
-- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-group-synchronized-member-ok`
-- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-level-66`
-- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-level-66-ok`
-- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-none`
-- `conformance-suite/cases/13.16-Data-description/pb488-cond-var-none-ok`
-- `conformance-suite/cases/13.16-Data-description/pb512-justified-on-a-group`
-- `conformance-suite/cases/13.16-Data-description/pb512-justified-on-a-group-ok`
-- `conformance-suite/cases/13.16-Data-description/pb515_index_item_without_value`
-- `conformance-suite/cases/13.16-Data-description/pb518-global-below-level-1`
-- `conformance-suite/cases/13.16-Data-description/pb518-global-below-level-1-ok`
-- `conformance-suite/cases/13.16-Data-description/pb518_clause_placement_legal`
-- `conformance-suite/cases/13.16-Data-description/pb519-external-redefines`
-- `conformance-suite/cases/13.16-Data-description/pb519-external-redefines-ok`
-- `conformance-suite/cases/13.16-Data-description/pb527-picture-on-a-group`
-- `conformance-suite/cases/13.16-Data-description/pb527-picture-on-a-group-ok`
-- `conformance-suite/cases/13.16-Data-description/picture-on-an-item-of-an-index-group`
-- `conformance-suite/cases/13.18.22-EXTERNAL/suite14-external-level-5`
-- `conformance-suite/cases/13.18.22-EXTERNAL/suite14-external-level-77`
-- `conformance-suite/cases/13.18.22-EXTERNAL/suite14_external_level_1`
-- `conformance-suite/cases/13.18.27-GLOBAL/global-clause-at-level-77`
-- `conformance-suite/cases/13.18.32-JUSTIFIED/l1c16_justified_spellings`
-- `conformance-suite/cases/13.18.38-OCCURS/l1c20_occurs_clauses_per_occurrence`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines-after-picture-unnamed`
-- `conformance-suite/cases/14.9.41-START/pb602_start_key_identity`
-- `conformance-suite/cases/8.5.1.3-Levels/level_number_49_of_an_elementary_item`
-- `conformance-suite/cases/8.5.2.8-Index-category/l1c04_index_category_implicit`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-GR-IV_4_3_2_1-1-renames`
-- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-00-85`
-- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-00-85-control`
-- `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/1985-SR-VI_5_2_1-p2-no-picture-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-FMT-VI_5_3_2`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1-blank-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1-control-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1-justified-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1-picture-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1-synchronized-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-control-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-index-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-justified-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-no-variable-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-renames-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-synchronized-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-usage-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-SR-VI_5_3_3-1-control-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-SR-VI_5_3_3-1-level-50-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-SR-VI_5_3_3-3`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/g85_bf08_02`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/g85_bf09_01`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/g85_bf10_01`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/pb5993-justified-on-group-cites-1985-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/pb7029-data-description-entry-forms-85`
-- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/r85-level-number-50`
-- `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/1985-FMT-VI_5_5_2`
-- `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/r85-filler-after-picture`
-- `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/g85_bf10_02`
-- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-FMT-VI_5_8_2`
-- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb7029-occurs-clause-forms-85`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-FMT-VI_5_9_2`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/item-with-a-value-and-no-picture-85`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/item-with-a-value-and-no-picture-85-control`
-- `conformance-suite/cases/VI.5@1985-DATA-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_5_2-p1`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb6771-external-relative-key-other-name-85`
-- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-X_1_3_2-p1`
-- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/names-not-global-in-the-middle-program-85`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_2_1-p1`
-- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/1985-FMT-X_4_3_2`
-- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_3_1-p1`
-- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_3_4-1`
-- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/1985-SR-X_4_3_3-1`
-- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/data-description-entry-unnamed-and-two-keys-85`
-- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/external-file-second-record-without-a-data-name-85`
-- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/external-file-second-record-without-a-data-name-85-control`
-- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/g85_f06_06`
-- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/global-record-of-a-file-that-is-not-global-85`
-- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/local-names-of-subordinate-items-85`
-- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_dd_forms_85`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-SR-X_4_5_3-1`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-SR-X_4_5_3-1-control`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/pb7033_external_record_rules_85`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/r85-external-in-file-section-record`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/r85-external-in-file-section-record-control`
-- `conformance-suite/cases/X.4.6@1985-GLOBAL-CLAUSE/pb7033_global_data_rules_85`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb5876-linkage-odo-object-using-operand`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb5853_unpaged_first_line_zero_85`
-- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7035_cd_entry_legal_forms`
+123 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

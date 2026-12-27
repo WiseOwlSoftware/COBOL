@@ -75,11 +75,11 @@ document it means (the conformance statement) and, once the manual carries it, l
 
 | Part | Where | State |
 |---|---|---|
-| 1. Getting started and a tutorial | `install.md`, `getting-started.md` | hand-written; the tutorial is to come |
-| 2. Programming guide | `user-guide/`, `dotnet-interop.md`, `separately-compiled-units.md` | hand-written (§4.6) |
+| 1. Getting started and a tutorial | `install.md`, `getting-started.md`, `tutorial/` | hand-written |
+| 2. Programming guide | `user-guide/`, `dotnet-interop.md`, `separately-compiled-units.md`, `deployment.md` | hand-written (§4.6) |
 | 3. Language reference | `reference/1985/` | generated frame, hand-written entries (§4.2) |
 | 4. Diagnostics reference | `reference/diagnostics/` | generated frame, hand-written cause and example (§4.5) |
-| 5. Runtime reference | file status, exception conditions, run-time errors, the `WISEOWL_COBOL_*` variables | to come (§4.4) |
+| 5. Runtime reference | `reference/exception-conditions.md`, `reference/run-time-messages.md`; the I-O status values in `user-guide/file-types.md`; `user-guide/environment-variables.md` | §4.4 |
 | 6. Conformance and editions | the conformance statement, `reference/editions.md`, `reference/command-line.md`, `user-guide/editions.md` | §4.4 |
 | 7. Migrating | `migrating.md` | hand-written (§4.6) |
 
@@ -108,7 +108,7 @@ A page has eight sections:
 | Editions | generated | what ISO/IEC 1989:2023 keeps, changes and removes of the page's rules, from the 1985 traceability inventory's change records |
 | Examples | writer | programs in a `cobol edition=85 format=fixed` fenced block, each followed by the `text title="Output"` block of what it displays |
 | Diagnostics | generated | the codes whose descriptors cite a rule of the page |
-| Proven by | generated | the conformance-suite tests whose header names a rule of the page |
+| Proven by | generated | how many conformance-suite tests name a rule of the page in their header |
 
 The 2002, 2014 and 2023 editions are added as annotations of the same entries (decision 5), each from its own rule
 catalog and transcription. `docs/manual/reference/CONTRIBUTING.md` is the writers' brief.
@@ -152,7 +152,9 @@ it.
 ### §4.4 Conformance, editions and the runtime reference
 
 - *Conformance statement* (§2023:4.2.5, §2023:4.2.6, §2023:4.2.10) is one document, `docs/CONFORMANCE.md`, rendered
-  from `docs/conformance/` and carried by every package. The manual points to it and holds no second copy.
+  from `docs/conformance/` and carried by every package in the customer's reading, which leaves out what the sources say to
+  the maintainers (`docs/rearchitecture/DESIGN-orchestrator-loop.md` §16.8). The manual points to it and holds no second copy.
+  Neither names a work note, a repository path or a test (`scripts/docchecks/customer.py`).
 - *Edition matrix* (§2023:4.2.12, §2023:4.2.13), `reference/editions.md`: per construct, the introducing edition, the
   removing edition, archaic or obsolete status and the diagnostic, written by `scripts/docs/ref_compiler.py` from
   `tests/version-matrix/constructs/`. The elements the catalogue lists and the compiler does not provide are named in the
@@ -160,8 +162,13 @@ it.
 - *Command-line reference*, `reference/command-line.md`: written by the same generator from the `cliOptionReference` fact,
   which `DocumentedFactsDriftTests` holds equal to the options and help texts of `cobol --help`; a hand region per option
   adds what the help text leaves to the manual.
-- *Runtime reference* (to come): the file status values, the exception conditions, the run-time errors and the
-  `WISEOWL_COBOL_*` variables, from the runtime's own tables; and the runtime API from its XML documentation comments.
+- *Runtime reference*, `reference/exception-conditions.md` and `reference/run-time-messages.md`, written by
+  `scripts/docs/ref_runtime.py`. The conditions are the `exceptionConditions` fact, which `DocumentedFactsDriftTests`
+  holds equal to the runtime's `ExceptionCatalog` and to the names the compiler's `StatementRaiseDeclarations` declares;
+  what raises each is Table 13 of §2023:14.6.13.1.6, read from the transcription; a hand region per family says what a
+  program can do. The messages stand at the statements that raise them, so `scripts/docs/runtime_texts.py` reads them from
+  the runtime's source, with the tooling's one C# lexer: a message that changes makes the page stale, and a new report
+  that ends no run unit is refused until the generator's table states what it does to the exit status.
 
 ### §4.5 The diagnostics reference and `cobol --explain`
 
@@ -212,6 +219,12 @@ record, the listing and every other reader of a diagnostic see the code and mess
 Every behavioral statement on a hand-written page was run on the compiler it describes and cites its clause
 (`cite.py --check`) or its CONFORMANCE.md determination.
 
+An example is a whole program wherever it can be, so that a reader can save it and run it. Its info string says what a reader sees and what
+the test needs: `cobol title="total.cob" edition=2023 format=fixed`, with `expect=CODE[,CODE]` for a program that draws diagnostics and
+`exit=N` for a run that ends with a status other than 0. The blocks `text title="Output"`, `title="Standard error"` and
+`title="Compiler output"` after it hold what it prints; a compiler message may end early with `...`. A block whose title is another file
+name (`orders.txt`, `mcs.json`, `lib/greeting.cpy`) is that file, and `csharp title="Host.cs"` is a host of the section's programs.
+
 ## §5 Keeping the pages true
 
 Each generator writes its chapter from the source it names, so a generated region states what the product states.
@@ -224,10 +237,17 @@ Each generator writes its chapter from the source it names, so a generated regio
   contents and the transcription's own cross-references), each appendix page as `ref_standard.rendered` writes it;
 - every §-citation anywhere in `docs/manual/` resolves (`cite.resolve`, the citation checker's own judgment);
 - no published page opens a general format with a styled `<pre>`, prints a bare box bar `║` outside code (a level 2
-  box is the `l2` mark), and no published page names a path of the source repository outside an HTML comment (§3; the
-  "Proven by" lists of conformance-suite tests aside) (`reference.published_findings`). Derived prose that names a path
+  box is the `l2` mark), and no published page names a path of the source repository outside an HTML comment (§3)
+  (`reference.published_findings`). Derived prose that names a path
   (a descriptor's title, a change record's reason) is corrected at its source: the descriptor, or the inventory record
   through a `record_verdicts.py` batch;
+- every example a hand-written page prints is in `tests/doc-facts/manual-examples.json` (`doc_audits.py --write-manual`), and the
+  Conformance test `ManualExamplesTests` puts the files and programs of a section (`##`) in one directory, compiles each program at its
+  edition, runs it and compares its output, its messages, its exit status and the files the page shows (`title="Contents of FILE"`) with the
+  page. A section with the comment `<!-- example: after PAGE.md#section -->` continues that section, as each step of the tutorial
+  continues the step before it: the test runs both in one directory. An example that is no whole program is a
+  fragment: `ManualFragmentTests` completes each, or names it with the reason it does not run, and fails for one it does not name. It also
+  gives every `cobol` command line of the pages to the command's parser;
 - every example a reference page prints is in `tests/doc-facts/reference-examples.json`
   (`doc_audits.py --write-examples`), and the Conformance test `ReferenceExamplesTests` compiles each at the edition and in
   the reference format its info string states, runs it, and requires the page's Output block exactly. The writer
@@ -282,6 +302,37 @@ which replaces no file. A version is made of one commit: when nuget.org holds a 
 a second attempt only completes the set of the same commit. Started by hand, the workflow is a
 rehearsal: it makes and proves the files, and publishes nothing.
 
+**The extension for Visual Studio Code** (`editors/vscode/`, id `wiseowlsoftware.wiseowl-cobol`) colors COBOL source and holds no
+program. Neither NuGet nor `dotnet tool install` runs a step of a package, so the extension is a file of the compiler's
+package, `vscode/wiseowl-cobol.vsix` beside `cobol.dll`, and the user asks for it with `cobol vscode install`
+(`VsCodeCommand`), which runs the editor's own `--install-extension`. Nothing else starts it and it changes no setting. On Windows the
+editor's command is a .cmd file; `EditorSession` starts it through cmd.exe with every part quoted, so that no character of a path is read as
+part of a command. The file could be left out by starting the editor's program with its `cli.js`, but where that lies is no contract:
+it moved into a folder named for the build.
+
+- *The words.* `scripts/vscode/grammar.py` writes the TextMate grammar; its word lists are the edition tables' sources and the parser's
+  grammar, and `doc_audits.py --check` holds the written file current. The word lists are the union of the editions: a grammar
+  cannot see `--std`.
+- *The package file.* `scripts/vscode/package.py` writes the .vsix in the build of `src/WiseOwl.Cobol.Cli`, without Node, the same bytes on
+  every platform.
+- *The version.* An extension's version is three plain numbers and the Marketplace takes each version once, so `package.py` maps the product's
+  version: major and minor are the same, and the last number is patch x 1000 plus the number of the preview, or plus 999 for a release.
+  1.0.0-preview.1 has 1.0.1, 1.0.0-preview.2 has 1.0.2, 1.0.0 has 1.0.999, 1.0.1-preview.1 has 1.0.1001. It rises with every version of the
+  product. A preview is marked as a pre-release in the manifest, as `vsce --pre-release` does. The Marketplace advises an odd minor
+  for pre-releases, so that the two channels never share a number; the last number does that here, and an odd minor would leave no
+  place for the preview of a patch. Any other form of version stops the build.
+- *Beside another COBOL extension.* Visual Studio Code reads the extensions in the order of their folder names and the last one wins, for a
+  file name's language and for a language's grammar alike (`extensionDescriptionRegistry.ts`, `languagesAssociations.ts`, `TMGrammarFactory.ts`). This
+  one would win over nearly every other and take its files from it, so the command refuses to install beside one unless
+  the user says `--force`. The language id is the usual `cobol`, so settings for `[cobol]` hold, and the scope name
+  `source.cobol.wiseowl` is this grammar's own, so it replaces no other grammar file.
+- *The proof.* `VsCodeExtensionTests` runs the grammar with an engine of its own over two programs and compares every stretch of text with the
+  class the compiler's listing gives it (`ListingSpanClass`). The same comparison with the editor's engine
+  (npm `vscode-textmate`, `vscode-oniguruma`) over the suites' programs is a measurement made by hand after a change of the grammar.
+- *The Marketplace* is the owner's: it needs an account. Create the publisher `wiseowlsoftware` (display name Wise Owl Software) at
+  marketplace.visualstudio.com/manage, choose New extension, Visual Studio Code, and upload the .vsix of the released package. If that id is
+  taken, `publisher` in `editors/vscode/package.json` and `VsCodeCommand.ExtensionId` change together. Open VSX, which VSCodium reads, has an account of its own.
+
 **The tool ships the ReadyToRun runtime (owner decision, kb/Work PB2528; DESIGN-test-build-ci §3.16).**
 The `WiseOwl.COBOL` package is the CLI's publish output, and that output already carries
 `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll` for every platform of `CobolRuntimeReadyToRunIdentifiers` (`win-x64`,
@@ -327,14 +378,16 @@ Windows shows and then the strong-name signature, so the three back ends cannot 
 
 **Incremental builds.** `CoreCompile` runs when a source, a referenced assembly, the compiler or an option changed (a file in
 `obj/` holds the options), when a file the last compilation read changed, a repository assembly included, when a file it looked for and did not find
-is there now, when a repository directory holds other assemblies, or when a file it wrote is gone or was written again since. The record of those is in `obj/` too. A compilation that read the clock is not repeated for that: a build
+is there now, when a repository directory holds other assemblies, or when a file it wrote is gone. The record of those is in `obj/` too. An assembly of
+the repository counts by its content, whose digest the report holds: a copy can keep an older time, and projects that share one directory write each
+other's inputs again without changing them. A copy of the project's own assembly there does not count. A compilation that read the clock is not repeated for that: a build
 that recompiled every program that uses WHEN-COMPILED would never be up to date.
 
 **Clean** removes the files the last report names, wherever they are; the .NET SDK's own Clean looks in `bin/` and `obj/` alone.
 
 **Editors.** A design-time build resolves references and compiles nothing. Visual Studio's targets for the managed project system are
 imported where they are installed, and `CompileDesignTime`, which they ask of each language, has nothing to answer. The project type
-`dotnet sln add` writes is the common project system's. No editor service for COBOL exists.
+`dotnet sln add` writes is the common project system's. No editor service for COBOL exists; Visual Studio Code has the coloring of `cobol vscode install`.
 
 **The proof** is `scripts/release/prove_msbuild.py`: it writes projects outside the repository, builds them with the packages alone and
 compares what they print, report and rebuild with the manual's page `docs/manual/msbuild.md`, whose own examples it builds too. The
@@ -344,15 +397,16 @@ build, because the compiler's packages take minutes to make.
 ### §6.2 Several sources, one module
 
 `cobol a.cob b.cob -o app.dll` compiles both into one assembly. They are one compilation group, whose compilation units are
-those of every source, and each source is read as though it were compiled alone:
+those of every source (§2023:3.40). Each source is nevertheless read as though it were compiled alone, which is our choice and
+no provision of the standard:
 
 * **Text.** The text stages and their directives run for each source apart: each starts in the initial reference format with
   no directive in force, and nothing a source sets reaches another. The texts are then joined and parsed as one group, with
   the END PROGRAM or END FUNCTION marker that a source's last unit may omit.
 * **Order.** A REPOSITORY specifier takes its details from a unit "specified previously" in the group (§2023:12.3.8). Within a
-  source that rule holds. The other sources of the command are compilation units compiled apart, and what they define is known to a
-  source as the external repository's units are, by a mechanism that is the implementor's (§2023:8.13). So the order of the sources does not
-  matter, and two may name each other.
+  source that rule holds. A definition of a later source is known to a source as the external repository's units are, so the order
+  of the sources does not matter and two may name each other. The repository has to be updated for that (§2023:8.4.6.7), so with
+  `--repository-update off` a specifier finds only what the command gives before it.
 * **Prototypes** precede the other units of their own source (§2023:10.6.2 SR1, asked of each source).
 * **`>>COBOL-WORDS`** changes the words of the whole group (§2023:7.3.10), so sources with different ones are refused.
 * **The main program** is the one `--main` names, else the first program of the first source given; `--library` makes a

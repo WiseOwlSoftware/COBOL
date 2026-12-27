@@ -66,7 +66,7 @@ compiler also gives warning COBOL0903 for the paragraph at `--std 85`, because t
 
 <!-- generated:editions -->
 Of this entry's 3 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 3.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -107,14 +107,5 @@ DATECOMP RAN
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p212`
-- `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/1985-FMT-VI_3_4_2`
-- `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/1985-SR-VI_3_4_3-1`
-- `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/pb5168-date-compiled-header-without-period`
-- `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/pb5169-date-compiled-hyphen-continuation`
-- `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/pb5169-date-compiled-hyphen-continuation-control`
-- `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/pb7029-date-compiled-comment-entry-85`
-- `conformance-suite/wiseowl/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/w85_pb7146_pin_date_compiled_listing`
+8 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

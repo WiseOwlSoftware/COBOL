@@ -96,7 +96,7 @@ implementor-names on the [SPECIAL-NAMES](../special-names-paragraph/) page.
 
 <!-- generated:editions -->
 Of this entry's 6 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 1 and removes 0; 5 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -161,27 +161,5 @@ WRITTEN AND READ
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/12.2-Environment-division-structure/l1c08-env-division-section-order`
-- `conformance-suite/cases/12.2-Environment-division-structure/l1c08-env-division-section-order-control`
-- `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1`
-- `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/2002-SR-12_2_2-1-control`
-- `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/configuration-section-in-an-indirectly-contained-program`
-- `conformance-suite/cases/12.2@2002-CONFIGURATION-SECTION/configuration-section-in-an-indirectly-contained-program-control`
-- `conformance-suite/cases/12.4-Input-output-section/l1c16-io-control-before-file-control`
-- `conformance-suite/cases/12.4-Input-output-section/l1c16-io-control-before-file-control-control`
-- `conformance-suite/cases/IV.6.2.3@1985-Structure/1985-FMT-IV_6_2_3_1`
-- `conformance-suite/cases/IV.6.2.3@1985-Structure/environment-paragraphs-without-entries-85`
-- `conformance-suite/cases/IV.6.2.3@1985-Structure/pb5167-empty-repository`
-- `conformance-suite/cases/IV.6.2.3@1985-Structure/pb5167-input-output-without-file-control`
-- `conformance-suite/cases/IV.6.2.3@1985-Structure/pb5167-input-output-without-file-control-control`
-- `conformance-suite/cases/IV.6.2@1985-ENVIRONMENT-DIVISION/1985-GR-IV_6_2_1-p1`
-- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-SR-IV_6_3_2_1-p2`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_1-p1`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/r85_collating_sequence_applies_to_contained_programs`
-- `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_4_1-p1`
-- `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/pb5924-cfg-contained-85`
-- `conformance-suite/cases/VI.4@1985-ENVIRONMENT-DIVISION-IN-THE-NUCLEUS-MODULE/pb5924-cfg-container-only-85`
-- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/separate-program-names-class-85-control`
+21 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

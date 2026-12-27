@@ -34,12 +34,23 @@ public sealed record StrongName(ImmutableArray<byte> PublicKey, StrongNameSignin
     /// <summary>The bytes of a CSP public key blob besides the modulus.</summary>
     private const int KeyHeader = 20;
 
+    /// <summary>The bits of the shortest key: a strong name's signature has at least 128 bytes, whatever the key (.NET's own rule).</summary>
+    private const int ShortestKey = 1024;
+
     /// <summary>The length of the signature, which is that of the key's modulus.</summary>
     public int SignatureSize => PublicKey.Length - PublicKeyHeader - KeyHeader;
 
     /// <summary>The strong name of the key file <paramref name="content"/>, which <c>sn -k</c> writes (a key pair) or <c>sn -p</c> (a public key, which signs
     /// nothing); null with the reason when it holds no key that can sign so.</summary>
     public static StrongName? Read(byte[] content, StrongNameSigning signing, out string? problem)
+    {
+        if (KeyOf(content, signing, out problem) is not { } name) return null;
+        if (name.SignatureSize * 8 >= ShortestKey) return name;
+        problem = $"its key has {name.SignatureSize * 8} bits, and a strong name needs {ShortestKey} or more";
+        return null;
+    }
+
+    private static StrongName? KeyOf(byte[] content, StrongNameSigning signing, out string? problem)
     {
         problem = null;
         if (IsPublicKey(content))
@@ -48,11 +59,11 @@ public sealed record StrongName(ImmutableArray<byte> PublicKey, StrongNameSignin
             problem = "it holds a public key alone, which signs nothing: give the key pair, --public-sign or --delay-sign";
             return null;
         }
-        try
+        if (IsKeyPair(content)) try
         {
             using var rsa = new RSACryptoServiceProvider();
             rsa.ImportCspBlob(content);
-            if (!rsa.PublicOnly) return new StrongName(PublicKeyOf(rsa.ExportCspBlob(includePrivateParameters: false)), signing, signing is StrongNameSigning.Full ? [.. content] : []);
+            return new StrongName(PublicKeyOf(rsa.ExportCspBlob(includePrivateParameters: false)), signing, signing is StrongNameSigning.Full ? [.. content] : []);
         }
         catch (CryptographicException) { }
         problem = "it holds no strong-name key pair (sn -k writes one)";
@@ -63,6 +74,12 @@ public sealed record StrongName(ImmutableArray<byte> PublicKey, StrongNameSignin
     private static bool IsPublicKey(ReadOnlySpan<byte> content) =>
         content.Length > PublicKeyHeader + KeyHeader && BinaryPrimitives.ReadUInt32LittleEndian(content[8..]) == content.Length - PublicKeyHeader
         && content[PublicKeyHeader] == 0x06 && content.Slice(PublicKeyHeader + 8, 4).SequenceEqual("RSA1"u8);
+
+    /// <summary>Whether <paramref name="content"/> is as long as the CSP private key blob its header says it is: a modulus and an exponent of the key's
+    /// length and five numbers of half of it.</summary>
+    private static bool IsKeyPair(ReadOnlySpan<byte> content) =>
+        content.Length > KeyHeader && content[0] == 0x07 && content.Slice(8, 4).SequenceEqual("RSA2"u8)
+        && BinaryPrimitives.ReadUInt32LittleEndian(content[12..]) is var bits && content.Length >= KeyHeader + (long)bits / 16 * 9;
 
     private static ImmutableArray<byte> PublicKeyOf(byte[] key)
     {

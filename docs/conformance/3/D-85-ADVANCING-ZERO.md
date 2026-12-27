@@ -4,8 +4,8 @@
   format" (`§1985:IV.4.2.2.2.3`), and the ADVANCING format writes `integer`, which "must be a numeric literal which is an
   integer" (`§1985:III.2`), of which "Integer-1 may be positive or zero, but must not be negative" (`§1985:VII.4.7.3 SR5`): read
   narrowly, ZERO may stand only where the word `literal` is printed; read as the definition gives it, `integer` is a numeric
-  literal and ZERO stands for the value zero SR5 permits. The text does not settle which, so the precedence of CLAUDE.md rule 1
+  literal and ZERO stands for the value zero SR5 permits. The text does not settle which, so the order of precedence
   decides: GnuCOBOL 3.2 accepts it (`-std=cobol85`). The COBOL-85 validation suite reads it the same way: CCVS-85 program
-  SQ101M (`tests/nist/programs/SQ101M.cob`, test WRT-TEST-GF-25) writes `BEFORE ADVANCING ZERO` to overprint a marker line as
+  SQ101M (test WRT-TEST-GF-25) writes `BEFORE ADVANCING ZERO` to overprint a marker line as
   a feature under test; it is evidence of how the text was read when it was in force, not the authority. Decided by the Mythos
   session: `SEND ... ADVANCING ALL ZERO` is accepted.

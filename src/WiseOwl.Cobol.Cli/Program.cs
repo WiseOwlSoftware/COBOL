@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.CommandLine;
+using System.CommandLine.Parsing;
 using System.Diagnostics;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
@@ -25,7 +26,7 @@ namespace WiseOwl.Cobol.Cli;
 /// [--listing-format text|json|html]... [--listing-sections LIST] [--listing-page-length N] [--listing-page-width N]
 /// [--backend NAME] [--emit-csharp] [--suppress NAME]... [--warning-as-error NAME]... [--warning-not-as-error NAME]... [--build-report FILE] [--conformance-checking on|off] [--timings]</c>. Every value option accepts both
 /// <c>--opt value</c> and <c>--opt=value</c>; no option can swallow a following flag. A compile that prints C# writes it next to the output assembly
-/// (<c>&lt;name&gt;.g.cs</c>) so the translation is directly inspectable. The other verbs are <c>check-batch</c>, <c>points-batch</c>, <c>serve</c>, <c>mcs</c> and
+/// (<c>&lt;name&gt;.g.cs</c>) so the translation is directly inspectable. The other verbs are <c>check-batch</c>, <c>points-batch</c>, <c>serve</c>, <c>mcs</c>, <c>vscode</c> and
 /// <c>--explain</c> (<see cref="Parse"/>).
 /// </remarks>
 internal static class Program
@@ -53,7 +54,7 @@ internal static class Program
     internal static IReadOnlyList<int> ExitStatuses { get; } =
         [.. Enum.GetValues<CompilerDriver.Outcome>().Select(ExitCode)
             .Concat([UsageErrorExitCode, LibraryRunExitCode, DiagnosticHelp.UsageExitCode, InternalErrorExitCode, DeploymentFaultExitCode,
-                McsCommand.NoDirectoryExitCode, McsCommand.StoreRefusedExitCode, McsCommand.InUseExitCode])
+                McsCommand.NoDirectoryExitCode, McsCommand.StoreRefusedExitCode, McsCommand.InUseExitCode, VsCodeCommand.NotDoneExitCode])
             .Distinct().Order()];
 
     /// <summary>The exit status of a compiler fault: POSIX sysexits EX_SOFTWARE, the code <see cref="ExitCode"/> gives the backend's
@@ -126,7 +127,7 @@ internal static class Program
     private static readonly string[] Verbs = [CheckBatchName, PointsBatchName, CompileWorker.Name, McsCommand.Name];
 
     /// <summary>The one route from a command line to its parse. The compile and the other verbs (the batch commands,
-    /// <c>serve</c>, <c>mcs</c>, <c>--explain</c>) are not a command and its children: <c>System.CommandLine</c> writes a parent command's arguments before
+    /// <c>serve</c>, <c>mcs</c>, <c>vscode</c>, <c>--explain</c>) are not a command and its children: <c>System.CommandLine</c> writes a parent command's arguments before
     /// a subcommand, both in the subcommand's usage line and in its grammar, so as a subcommand of the compile root
     /// check-batch's help would list <c>&lt;source&gt;</c> and print <c>cobol &lt;source&gt; check-batch
     /// &lt;manifest&gt;</c>, and <c>cobol x.cob check-batch m.tsv</c> would run the batch and ignore <c>x.cob</c>. Each verb
@@ -137,8 +138,9 @@ internal static class Program
         [PointsBatchName, ..] => BuildPointsBatchParser().Parse(args),
         [CompileWorker.Name, ..] => CompileWorker.BuildParser().Parse(args),
         [McsCommand.Name, ..] => McsCommand.BuildParser().Parse(args),
+        [VsCodeCommand.Name, ..] => VsCodeCommand.BuildParser().Parse(args),
         [DiagnosticHelp.ExplainName, ..] => DiagnosticHelp.BuildParser().Parse(args),
-        _ => BuildParser().Command.Parse(args, new ParserConfiguration { ResponseFileTokenReplacer = ResponseFile.TryRead }),
+        _ => ResponseFile.Parse(BuildParser().Command, args),
     };
 
     /// <summary>Build the argument parser (exposed for unit testing the grammar without spawning a process):
@@ -479,12 +481,19 @@ internal static class Program
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
             listingPageWidthOption,
         };
-        root.Validators.Add(result =>
+        // A rule over several options reads their values, so it waits for a command line whose every option has as many as it takes: one given twice,
+        // or without its value, is an error of its own, which the parser reports.
+        void TogetherRule(Action<CommandResult> rule) => root.Validators.Add(result =>
+        {
+            if (result.Children.OfType<OptionResult>().All(o => o.Tokens.Count >= o.Option.Arity.MinimumNumberOfValues && o.Tokens.Count <= o.Option.Arity.MaximumNumberOfValues))
+                rule(result);
+        });
+        TogetherRule(result =>
         {
             if (result.GetValue(libraryOption) && result.GetValue(mainOption) is not null)
                 result.AddError("--library makes an assembly that starts no program, and --main names one to start: give one of them.");
         });
-        root.Validators.Add(result =>
+        TogetherRule(result =>
         {
             bool @public = result.GetValue(publicSignOption), delayed = result.GetValue(delaySignOption);
             if (@public && delayed) result.AddError("--public-sign and --delay-sign are two ways to sign: give one of them.");
@@ -492,7 +501,7 @@ internal static class Program
                 result.AddError($"{(@public ? "--public-sign" : "--delay-sign")} needs --key-file, which names the key.");
         });
         // No file the command writes is one it reads, or one it writes too.
-        root.Validators.Add(result =>
+        TogetherRule(result =>
         {
             if (result.GetValue(sourceArgument) is not [var first, ..] sources) return;
             var written = new OutputFiles();
@@ -516,20 +525,18 @@ internal static class Program
             foreach (string conflict in written.Conflicts) result.AddError(conflict);
         });
         // Two options together: a listing written to standard output is written in one format.
-        root.Validators.Add(result =>
+        TogetherRule(result =>
         {
             if (result.GetValue(listingFormatOption) is { Length: > 0 } named
                 && WiseOwl.Cobol.Listing.ListingRequest.FormatsProblem(result.GetValue(listingOutputOption), ListingFormatsOf(named)) is { } problem)
                 result.AddError($"--listing-format: {problem}.");
         });
 
-        root.Validators.Add(result =>
+        TogetherRule(result =>
         {
             // The one judge of the selection: the option when it is given, else the variable. A name that is no back end is an error naming its
-            // source, whichever it is: an invalid WISEOWL_COBOL_BACKEND is never a silent default. An option with no argument is the option's own error, and the
-            // variable is judged in its place.
-            var named = result.GetResult(backendOption);
-            BackendId? chosen = BackendSelection.Resolve(named is null || named.Tokens.Count == 0 ? null : named.GetValueOrDefault<string?>(), backendVariable, out string? problem);
+            // source, whichever it is: an invalid WISEOWL_COBOL_BACKEND is never a silent default.
+            BackendId? chosen = BackendSelection.Resolve(result.GetValue(backendOption), backendVariable, out string? problem);
             if (chosen is null)
             {
                 result.AddError(problem!);

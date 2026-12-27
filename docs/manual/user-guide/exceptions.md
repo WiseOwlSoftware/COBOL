@@ -7,7 +7,7 @@ sidebar:
 
 An exception condition is a run-time event the standard names, such as a subscript outside its table or a numeric
 field that holds characters that are not digits. Each has an exception-name that starts `EC-`, for example
-`EC-BOUND-SUBSCRIPT`.
+`EC-BOUND-SUBSCRIPT`. The [exception conditions](../../reference/exception-conditions/) reference lists them all.
 
 ## Checking is off until you turn it on
 
@@ -19,7 +19,7 @@ by case, what WiseOwl COBOL does then.
 
 The TURN directive (section 7.3.25) enables checking from where it is written. This program checks subscripts:
 
-```cobol
+```cobol title="exc.cob" edition=2023 format=fixed exit=1
        >>TURN EC-BOUND-SUBSCRIPT CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXC.
@@ -39,7 +39,7 @@ checking is off and the program carries on unchecked. Because a fatal exception 
 run unit abnormally (section 14.6.13.1.3, rules 4 to 7), the checked program prints this on the standard error stream
 and exits with status 1:
 
-```text
+```text title="Standard error"
 abnormal run-unit termination: EC-BOUND-SUBSCRIPT (fatal): subscript 5 is outside 1..3 (ISO §2023:8.4.2.3.4 GR2)
    at exc.cob(10,12) in program EXC
 ```
@@ -53,13 +53,22 @@ A `USE AFTER EXCEPTION CONDITION` declarative runs when its condition is raised 
 `FUNCTION EXCEPTION-STATUS` names the condition that caused it. In a procedure division with declaratives every statement is in a
 section, so the program's own statements now start with a section header:
 
-```cobol
+```cobol title="handle.cob" edition=2023 format=fixed
+       >>TURN EC-BOUND-SUBSCRIPT CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HANDLE-IT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 TBL.
+          05 ITEM PIC 9 OCCURS 3 TIMES VALUE 7.
+       01 I PIC 9 VALUE 5.
        PROCEDURE DIVISION.
        DECLARATIVES.
        HANDLE SECTION.
            USE AFTER EXCEPTION CONDITION EC-BOUND-SUBSCRIPT.
        H1.
            DISPLAY "caught " FUNCTION EXCEPTION-STATUS
+           RESUME NEXT STATEMENT
            .
        END DECLARATIVES.
        MAIN SECTION.
@@ -68,19 +77,15 @@ section, so the program's own statements now start with a section header:
            STOP RUN.
 ```
 
-For a fatal condition, a declarative that ends normally is followed by the abnormal termination (section 14.6.13.1.3,
-rule 5): the program above prints `caught EC-BOUND-SUBSCRIPT` and then ends with status 1. The declarative can continue
-the program instead with a RESUME statement (the standard notes this might not be advisable for most fatal conditions):
-
-```cobol
-       H1.
-           DISPLAY "caught " FUNCTION EXCEPTION-STATUS
-           RESUME NEXT STATEMENT
-           .
+```text title="Output"
+caught EC-BOUND-SUBSCRIPT
+after
 ```
 
-With `RESUME NEXT STATEMENT` the statement that raised the condition is abandoned, the program prints `after`, and the
-run unit ends normally. RESUME is the optional module of Annex A.4.12, which WiseOwl COBOL claims.
+`RESUME NEXT STATEMENT` abandons the statement that raised the condition and continues after it, so the program prints `after`
+and the run unit ends normally. The standard notes that this might not be advisable for most fatal conditions. Without the
+RESUME statement the declarative ends normally, and for a fatal condition the abnormal termination follows (section 14.6.13.1.3,
+rule 5): the program prints `caught EC-BOUND-SUBSCRIPT` and ends with status 1. RESUME is the optional module of Annex A.4.12, which WiseOwl COBOL claims.
 
 ## Test the content of an item in an EVALUATE
 
@@ -88,7 +93,7 @@ With checking for `EC-DATA-INCOMPATIBLE` on, a class condition is the safe way t
 it raises nothing, whatever the item holds (section 14.6.13.2). In an EVALUATE statement the protection depends on how the
 other WHEN phrases are written. Take `W`, a numeric item that holds the characters `12A`:
 
-```cobol
+```cobol title="evalw.cob" edition=2023 format=fixed
        >>TURN EC-DATA-INCOMPATIBLE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EVALW.
@@ -104,7 +109,13 @@ other WHEN phrases are written. Take `W`, a numeric item that holds the characte
            STOP RUN.
 ```
 
-This program prints `not numeric`. Write `WHEN 5` in place of `WHEN = 5` and the statement raises
+It prints:
+
+```text title="Output"
+not numeric
+```
+
+Write `WHEN 5` in place of `WHEN = 5` and the statement raises
 `EC-DATA-INCOMPATIBLE` before it looks at any WHEN phrase:
 
 | Written | With `W` not numeric |

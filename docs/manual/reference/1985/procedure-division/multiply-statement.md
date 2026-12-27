@@ -91,7 +91,7 @@ is stored when no SIZE ERROR phrase is written is on the [common phrases](../com
 
 <!-- generated:editions -->
 Of this entry's 7 rule(s), ISO/IEC 1989:2023 keeps 5 as they are, changes 2 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -144,37 +144,5 @@ TOTAL= 11.25
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions`
-- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/g2mul03_rounded_each_format`
-- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-alphanumeric-literal-operand`
-- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-alphanumeric-literal-operand-control`
-- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-alphanumeric-multiplier`
-- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-alphanumeric-multiplier-control`
-- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-by-alphanumeric-item-giving`
-- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-by-alphanumeric-item-giving-control`
-- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-by-alphanumeric-literal-giving`
-- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-by-alphanumeric-literal-giving-control`
-- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-giving-alphanumeric`
-- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-giving-alphanumeric-control`
-- `conformance-suite/cases/14.9.26-MULTIPLY/multiply-alphanumeric-literal-by-giving`
-- `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x40`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/1985-FMT-VI_6_20_2`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/1985-FMT-VI_6_20_2-function-operand-m3`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/1985-FMT-VI_6_20_2-not-on-size-error-first`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/1985-SR-VI_6_20_3-3`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/1985-SR-VI_6_20_3-3-control`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/g85_bf14_05`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/multiply-a-numeric-edited-item-giving`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/multiply-by-a-numeric-edited-item`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/multiply-by-a-numeric-edited-item-control`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/multiply-by-a-second-item-numeric-edited`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/multiply-by-the-digits-of-a-group`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/multiply-composite-over-18-digits`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/multiply-composite-over-18-digits-control`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/multiply-giving-a-second-item-alphanumeric`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/multiply-operands-elementary-control`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/pb5075_composite_receivers_only_85`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/pb7030_multiply_operands_and_forms_85`
+31 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

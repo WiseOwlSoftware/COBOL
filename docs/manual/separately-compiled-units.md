@@ -25,7 +25,7 @@ never searched: its previous build is the information this compilation updates.
 
 `pay.cob` is a program compiled on its own:
 
-```cobol
+```cobol title="pay.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PAY.
        DATA DIVISION.
@@ -38,19 +38,31 @@ never searched: its previous build is the information this compilation updates.
 
 `caller.cob` names it in its REPOSITORY paragraph and calls it:
 
-```cobol
+```cobol title="caller.cob" edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CALLER.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
            PROGRAM PAY.
-       ...
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 AMOUNT PIC 9(7)V99 VALUE 1234.5.
+       PROCEDURE DIVISION.
            CALL PAY USING AMOUNT
+           STOP RUN.
 ```
 
-```
+Compile `pay.cob` first. `PAY.dll` in the output directory then gives the second compilation the signature of `PAY`:
+
+```bash
 cobol pay.cob -o PAY.dll
-cobol caller.cob -o CALLER.dll      # PAY.dll in the output directory supplies PAY's signature
+cobol caller.cob -o CALLER.dll
 dotnet CALLER.dll
+```
+
+```text title="Output"
+0001234.50
 ```
 
 A program or function found in the repository is checked at compile time exactly as one defined in your compilation
@@ -143,6 +155,8 @@ ahead of every other unit, or compile it apart.
 | COBOL5969 | warning | A unit compiled here differs in signature from the previous build of the output or from another entry of its name, or that entry is another type of unit (a program where a function is compiled here); callers compiled against that entry must be recompiled. |
 | COBOL5970 | error | A `--repository` directory or `--reference` file does not exist. |
 | COBOL5971 | error | An entry's parameter is an object reference to a class or interface this compilation group does not have. |
+| COBOL9467 | error | A class that inherits from several classes needs a copy of an imported one, and that class's module was compiled without `--repository-definitions on`. Recompile the module with the option, or compile the classes in one group. |
+| COBOL9468 | error | The definition that the module of the imported class carries does not compile in this compilation as it did in its own: another edition, option or directive is in force at the INHERITS clause, or a class of its REPOSITORY paragraph names another class here. Compile the subclass at the same edition, with the same options and directives. |
 | COBOL5972 | warning | The previous build of the output was written for another schema, runtime interface version or call ABI, so it is not compared. |
 
 A REPOSITORY entry names its unit by one rule, whether it is a `PROGRAM`, `FUNCTION`, `CLASS` or `INTERFACE` entry. For

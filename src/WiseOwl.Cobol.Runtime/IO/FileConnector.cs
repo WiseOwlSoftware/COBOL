@@ -224,6 +224,10 @@ internal abstract class FileConnector
     /// statement and cleared when it ends, like <see cref="CommitGate"/>.</summary>
     internal int NamedRecordEntry { get; set; } = RecordFormat.BySelectWhen;
 
+    /// <summary>The record description entry whose own record, at its current size, the WRITE now executing sends, or <see cref="RecordFormat.NoSelection"/>
+    /// (<see cref="RecordFormat.OccurrencesToWrite"/>). Set by the registry around the statement and cleared when it ends, like <see cref="CommitGate"/>.</summary>
+    internal int OwnRecordEntry { get; set; } = RecordFormat.NoSelection;
+
     /// <summary>The FILE phrase's implicit RECORD, as the program sent it: identifier-1 or the runtime representation of literal-1
     /// (ISO §2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9), or null when the statement about to execute names a record of the file. Two sizes
     /// rule a statement with the FILE phrase, each by its own rule. The number of bytes in the record written is the content of
@@ -247,10 +251,6 @@ internal abstract class FileConnector
     /// a FORMAT clause (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c) or a CODE-SET clause (§2023:13.18.13.4 GR4) and no record description entry, or null. The program names it just before the statement,
     /// and the governed statement clears it when it ends, whatever its outcome.</summary>
     internal string? NamedOperandEntry { get; set; }
-
-    /// <summary>What the plan of the named operand entry asks the program for (<see cref="FileRegistry.NameOperandFromProgram"/>, <see cref="RecordPlan.FromProgram"/>). The statement of the program that owns the item reads
-    /// it, whichever program registered the file's plans, and the governed statement clears it when it ends.</summary>
-    internal int NamedOperandFromProgram { get; set; }
 
     /// <summary>The failing status of <see cref="CommitGate"/>, or null: the call every organization's WRITE and
     /// REWRITE makes once its own rules have passed and before it changes anything.</summary>

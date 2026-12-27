@@ -21,12 +21,13 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// group" (not "previously": §2023:10.6.2 SR1 puts every prototype ahead of every other unit anyway), the details come
 /// from the prototype definition;</item>
 /// <item>c) otherwise the details come from the external repository, another provider's answer, never this one's, but for a
-/// definition of another source of the same command.</item>
+/// definition of a later source of the same command.</item>
 /// </list>
-/// <para><b>The other sources of the command.</b> A compilation of several sources reads each as though it were compiled alone
-/// (DESIGN-USER-DOCUMENTATION.md §6.2). For a source the definitions of the others are then units compiled apart: what §2023:8.13 has the external
-/// repository hold, by the means the implementor chooses (Annex A.1 item 66). So a specifier finds a definition of another source wherever
-/// the command names that source, and two sources may name each other. Within one source "previously" stays what it is.</para>
+/// <para><b>The other sources of the command.</b> The sources of one command are one compilation group (§2023:3.40). That each is read as though it
+/// were compiled alone (DESIGN-USER-DOCUMENTATION.md §6.2) is this compiler's choice and no provision of the standard. By that choice a definition of
+/// a later source is what a unit compiled before would be, one of the external repository, and two sources may name each other. The
+/// repository has to be updated for that (§2023:8.4.6.7: "if the external repository is updated"), so <c>--repository-update off</c> leaves a) and
+/// b) alone. Within one source "previously" stays what it is.</para>
 /// <para><b>"Previously" is a position, not a membership.</b> A membership test would make every definition in the group visible to every
 /// source element, so a REPOSITORY entry naming a definition that follows the element would take a)'s details from it
 /// (an order-blind table). The search takes the position of the referencing element
@@ -46,13 +47,18 @@ internal sealed class GroupRepositoryProvider : IRepositoryProvider
 {
     private readonly List<BoundUnit> _functions = [];
     private readonly List<BoundUnit> _programs = [];
-    private readonly IReadOnlyList<Frontend.Pipeline.SourcePart> _sources;   // of a compilation of several; none for one
+    private readonly IReadOnlyList<Frontend.Pipeline.SourcePart> _sources;   // of a compilation of several whose later sources answer; else none
     private readonly ElementBinders _binders;   // each unit's signature is its binder's linkage facts
     private readonly ProcedureUnitNames _unitNames;   // the group tier's units by word: the one answer to which carry a word
 
     /// <summary>The group's FUNCTION-ID units (definitions and prototypes, §2023:9.4 puts them in the function namespace)
     /// and its outermost PROGRAM-ID units (a contained program is part of its container's definition and is reachable
     /// only through §2023:14.9.4.3 SR15's AS NESTED, which has its own table), in source order.</summary>
+    /// <param name="units">The group's units.</param>
+    /// <param name="unitNames">The units by word.</param>
+    /// <param name="binders">The units' binders.</param>
+    /// <param name="sources">The sources of a compilation of several, where a later one answers a specifier of an earlier one; none where
+    /// only what was specified before does.</param>
     public GroupRepositoryProvider(IReadOnlyList<BoundUnit> units, ProcedureUnitNames unitNames, ElementBinders binders,
         IReadOnlyList<Frontend.Pipeline.SourcePart> sources)
     {

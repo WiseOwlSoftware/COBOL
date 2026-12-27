@@ -15,10 +15,10 @@ public sealed class MsBuildSdkTests
 {
     /// <summary>What a change of the compiler, the targets or the tasks can break in a build. The proofs left to the release (packing, templates,
     /// published folders of referencing projects) are of what the .NET SDK does with the files this one makes.</summary>
-    private static readonly string[] Proofs = ["one-program", "several-sources", "main-program", "options", "statement", "references", "errors-and-warnings", "up-to-date", "project-changes", "repository", "listing", "single-file", "design-time"];
+    private static readonly string[] Proofs = ["one-program", "several-sources", "main-program", "options", "statement", "references", "errors-and-warnings", "up-to-date", "project-changes", "repository", "listing", "single-file", "framework", "design-time"];
 
     /// <summary>The dotnet commands the proofs start, at most, and how many run side by side.</summary>
-    private const int Commands = 110, Parallel = 4;
+    private const int Commands = 140, Parallel = 4;
 
     [Fact]
     public void CobolProjects_BuildAsTheManualSays()

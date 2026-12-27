@@ -221,7 +221,7 @@ and an entry that writes two of them is refused (**D-RW-85**, item e).
 
 <!-- generated:editions -->
 Of this entry's 14 rule(s), ISO/IEC 1989:2023 keeps 6 as they are, changes 7 and removes 1.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -346,113 +346,5 @@ TOTAL  400
 ## Proven by
 
 <!-- generated:proven-by -->
-107 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-content`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-content-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-line`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-line-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-entry-name-after-clause`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-entry-name-after-clause-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-first-entry-not-level-1`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-first-entry-not-level-1-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-group-referenced`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-group-referenced-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-in-working-storage`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-in-working-storage-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-level-1-without-type`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-level-1-without-type-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-level-50`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-level-50-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-line-in-line`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-line-in-line-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-next-group-below-level-1`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-next-group-below-level-1-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-report-item-referenced`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-report-item-referenced-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-source-without-picture`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-source-without-picture-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-sum-without-picture`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-sum-without-picture-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-type-below-level-1`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-type-below-level-1-control`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-value-without-column`
-- `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-value-without-column-control`
-- `conformance-suite/cases/13.15-Report-group-description/report-group-level-00`
-- `conformance-suite/cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-not-detail`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-regions-legal`
-- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/sum-counter-qualified-by-its-report-group-85`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/1985-GR-XIII_3_10_4-p1`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb5789_page_heading_nonprintable_85`
-- `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/g85_bf09_05`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/line-clause-two-levels-below-a-line-clause-85`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/line-clause-two-levels-below-a-line-clause-85-control`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/pb7034_line_and_next_group_forms_85`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/pb5790-report-sign-separate-blank-when-zero-85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-clause-in-a-report-footing-85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-clause-in-a-report-footing-85-control`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb7034_report_group_types_85`
-- `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/g85_f10_02`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-FMT-XIII_3_9_2`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-10`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-11`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-3`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-3-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-4`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-5`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-6`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-6-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-7`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-7-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-8`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-8-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-blank-zero-sum-no-column`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-blank-zero-sum-no-column-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-blank-zero-with-value`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-blank-zero-with-value-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-entry-under-format-3`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-entry-under-format-3-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-format2-childless`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-format2-childless-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-format2-level-48-childless`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-format2-level-48-childless-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-four-levels`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-four-levels-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-group-indicate-not-detail`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-group-indicate-not-detail-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-group-indicate-with-sum`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-group-indicate-with-sum-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-justified-with-blank-zero`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-justified-with-blank-zero-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-justified-with-sum`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-justified-with-sum-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-sum-in-detail`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-sum-in-detail-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-usage-sum-no-column`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-usage-sum-no-column-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/g85_bf09_04`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb5243-sum-with-justified`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb5243-value-with-blank-when-zero`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb5243_table1_permitted_rows`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb5310_nested_global_sum_counter_odo_object`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb5310_nested_sum_counter_hides_global`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb5310_sum_counter_occurs_depending_object`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb6026-elementary-entry-name-referenced-85`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_clause_forms_85`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_line_sum_forms_85`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-source-and-value-in-one-entry`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-sum-and-source-in-one-entry`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-sum-and-value-in-one-entry`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-in-group-with-no-printable-item`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-in-group-with-no-printable-item-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-over-no-printable-item`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-over-no-printable-item-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-source-without-column`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-source-without-column-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-value-entry-without-picture`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/report_group_format_2_levels_02_and_48_85`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/suite85-line-entry-level-49`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/suite85-line-entry-level-49-control`
+107 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

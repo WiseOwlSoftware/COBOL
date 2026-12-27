@@ -309,7 +309,7 @@ Write what the compilation read, wrote and found to FILE as JSON, for a build to
 
 <!-- hand:build-report -->
 The document has the members `version` (1), `compiler`, `exitCode`, `library`, `filesRead` (every source, copybook,
-resource, key and repository assembly), `directoriesRead` (every directory of the external repository, with the assemblies in it), `notFound`
+resource, key and repository assembly), `assemblies` (each of those repository assemblies, with its `path` and the `sha256` of its content), `directoriesRead` (every directory of the external repository, with the assemblies in it), `notFound`
 (every file and directory looked for in vain), `environment` (every variable a directive read, with its value), `outputs` (every file written),
 `messages` (the text of each `>>DISPLAY` directive and the lines of the `--timings` table) and `diagnostics` (each with `severity`, `code`, `message`, `file`, `line`, `column` and `help`). Paths are full paths, and lines and columns
 count from 1. It is written for a refused compilation too, but not for a command line the command refuses.
@@ -324,7 +324,8 @@ Whether the compilation updates the external repository (ISO 8.13): on (default 
 <!-- /generated:repository-update -->
 
 <!-- hand:repository-update -->
-
+With `off`, a source of a command of several cannot name a function or program that a later source defines; see
+[Several sources](../../user-guide/command-line/#several-sources).
 <!-- /hand:repository-update -->
 
 ### --repository

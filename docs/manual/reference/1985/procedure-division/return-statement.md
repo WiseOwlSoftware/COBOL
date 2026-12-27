@@ -103,7 +103,7 @@ RETURN in a declarative procedure is accepted only when a statement of the range
 
 <!-- generated:editions -->
 Of this entry's 10 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 6 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -195,46 +195,5 @@ RETURNED 3 RECORDS
 ## Proven by
 
 <!-- generated:proven-by -->
-40 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
-- `conformance-suite/cases/14.9.28-PERFORM/pb440_sort_procedure_range`
-- `conformance-suite/cases/14.9.30-READ/pb337_into_receiver_admissible_85`
-- `conformance-suite/cases/14.9.30-READ/pb5077_from_into_outside_the_record_area`
-- `conformance-suite/cases/14.9.34-RETURN/pb350_return_at_end_required_85`
-- `conformance-suite/cases/14.9.34-RETURN/pb351_delimited_conditional_operand`
-- `conformance-suite/cases/14.9.34-RETURN/suite14_return_into_varying_group_move`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/w85_pb7024_scope_terminators`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-collating-order`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104_release_return_in_performed_range_85`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104_release_return_through_goto_85`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/1985-FMT-XI_4_3_2`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/1985-GR-XI_4_3_4-2`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/1985-GR-XI_4_3_4-5`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/1985-GR-XI_4_3_4-6`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/1985-SR-XI_4_3_3-1`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/e85-return-into-numeric-record`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/e85-return-into-numeric-record-control`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/e85-return-into-varying-group-move`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/g85_bf33_03`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/g85_f27_03`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb5104-return-of-file-no-sort-names-85`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb5352-return-into-cites-1985`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb5572-return-in-declarative-no-output-procedure-85`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb5768-return-in-declarative-not-executable-from-range-85`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb6008-return-in-unreached-section-after-85`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb6008_return_through_fall_through_85`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/pb7033_release_return_paths_85`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/r85-return-into-numeric-identifier`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/r85-return-into-numeric-identifier-control`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/r85-return-of-another-sort-file`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/r85-return-of-another-sort-file-control`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-file-not-sort-merge`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-file-not-sort-merge-control`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-in-input-procedure-85`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-in-input-procedure-85-control`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-into-own-record-area`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-into-own-record-area-control`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-outside-output-procedure`
-- `conformance-suite/cases/XI.4.3@1985-RETURN-STATEMENT/return-outside-output-procedure-control`
+40 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->
