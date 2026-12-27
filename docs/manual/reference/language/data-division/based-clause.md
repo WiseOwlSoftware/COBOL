@@ -34,7 +34,7 @@ elementary item or a variable-length group ([§2023:13.18.5.3 SR2](../../../../s
 **The implicit pointer.** A based entry is a template that is attached to storage at run time through an implicit
 data-address pointer ([§2023:13.18.5.4 GR1](../../../../standard/2023/clause-13-18-5/#13-18-5-4-gr1)). The pointer starts as NULL. The SET statement changes it
 ([§2023:14.9.39.4 GR17](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr17), [§2023:14.9.39.4 GR18](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr18), [§2023:14.9.39.4 GR19](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr19)), and
-[based entries and based data items](../../../../standard/2023/clause-8-6/#8-6-5) describes how long the association
+[based entries and based data items](../../concepts/scope-and-life-cycle-of-data/) describes how long the association
 lasts ([§2023:13.18.5.4 GR2](../../../../standard/2023/clause-13-18-5/#13-18-5-4-gr2)). You refer to the pointer as `ADDRESS OF` the data-name of the entry.
 
 **Errors.** A reference to the item, or to any item under it, while the address is NULL sets the EC-DATA-PTR-NULL

@@ -18,7 +18,7 @@ user-defined function, uses a class or interface, or refers to an object propert
 
 The names apply throughout the scope of the environment division that contains the paragraph. To check a declared unit
 and learn how to use it, the compiler looks at the compilation group and at the
-[external repository](../../../../standard/2023/clause-8-13/#8-13), which holds what it needs to know about units compiled
+[external repository](../../concepts/external-repository/), which holds what it needs to know about units compiled
 earlier.
 <!-- /hand:purpose -->
 

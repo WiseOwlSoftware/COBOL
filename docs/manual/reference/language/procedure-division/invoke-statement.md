@@ -122,7 +122,7 @@ The statement works in this order ([§2023:14.9.23.4 GR7](../../../../standard/2
    exception condition.
 
 When an exception condition is raised, its exception processing runs, and execution then continues as the condition
-requires. If identifier-1 is null, the EC-OO-NULL [exception condition](../../../../standard/2023/clause-14-6/#14-6-13-1-1) exists
+requires. If identifier-1 is null, the EC-OO-NULL [exception condition](../../execution/exception-conditions/) exists
 and the statement ends ([§2023:14.9.23.4 GR5](../../../../standard/2023/clause-14-9-23/#14-9-23-4-gr5)).
 <!-- /hand:rules -->
 

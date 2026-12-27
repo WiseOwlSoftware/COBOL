@@ -13,7 +13,7 @@ Defined in [§2023:15](../../../../standard/2023/clause-15/#15).
 <!-- hand:purpose -->
 An intrinsic function is a value that the run time computes when a statement refers to it: the square root of a number,
 the length of an item, today's date, the largest element of a table. A program refers to a function with a
-[function-identifier](../../../../standard/2023/clause-8-4/#8-4-3-2-2): the word FUNCTION, the function's name and, for most
+[function-identifier](../../concepts/function-identifier/): the word FUNCTION, the function's name and, for most
 functions, a list of arguments in parentheses. You can omit the word FUNCTION for a function that the
 [REPOSITORY paragraph](../../environment-division/repository-paragraph/) names ([§2023:8.4.3.2.3 SR2](../../../../standard/2023/clause-8-4/#8-4-3-2-3-sr2)).
 

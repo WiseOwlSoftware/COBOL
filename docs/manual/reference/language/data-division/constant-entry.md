@@ -53,7 +53,7 @@ literal ([§2023:13.10.4 GR2](../../../../standard/2023/clause-13-10/#13-10-4-gr
 **Everything else.** With arithmetic-expression-1, data-name-1 or data-name-2, the effect is as if you wrote an integer
 literal in place of the name ([§2023:13.10.4 GR3](../../../../standard/2023/clause-13-10/#13-10-4-gr3)).
 
-- An arithmetic expression is evaluated as a [compile-time arithmetic expression](../../../../standard/2023/clause-7/#7-3-1),
+- An arithmetic expression is evaluated as a [compile-time arithmetic expression](../../compiler-directing/compiler-directives/),
   and the constant is a numeric integer ([§2023:13.10.4 GR4](../../../../standard/2023/clause-13-10/#13-10-4-gr4)).
 - BYTE-LENGTH OF data-name-1 gives the value that the BYTE-LENGTH function returns. For an occurs-depending group it
   uses the maximum size ([§2023:13.10.4 GR5](../../../../standard/2023/clause-13-10/#13-10-4-gr5)).

@@ -36,7 +36,7 @@ The general format is shown under Syntax ([§2023:12.4.5.15.2](../../../../stand
 The clause gives the sharing mode of the file. The SHARING phrase of an [OPEN statement](../../procedure-division/open-statement/)
 overrides it for that opening. The clause also decides whether record locks have an effect
 ([§2023:12.4.5.15.3 GR1](../../../../standard/2023/clause-12/#12-4-5-15-3-gr1)). The three modes are those of
-[sharing mode](../../../../standard/2023/clause-9/#9-1-15):
+[sharing mode](../../concepts/files/):
 
 | Mode | What other connectors may do while this one is open | Record locks |
 |---|---|---|

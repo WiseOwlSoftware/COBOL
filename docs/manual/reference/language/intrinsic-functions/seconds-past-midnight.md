@@ -36,7 +36,7 @@ The function takes no argument ([§2023:15.80.2](../../../../standard/2023/claus
 - It is the current local time of day that the system provides ([§2023:15.80.3 RV2](../../../../standard/2023/clause-15/#15-80-3-rv2)).
 - The implementor specifies its precision ([§2023:15.80.3 RV3](../../../../standard/2023/clause-15/#15-80-3-rv3)).
 - The implementor also specifies whether it can be 86,400 or more when the
-  [LEAP-SECOND directive](../../../../standard/2023/clause-7/#7-3-17) with ON is in effect ([§2023:15.80.3 RV4](../../../../standard/2023/clause-15/#15-80-3-rv4)).
+  [LEAP-SECOND directive](../../compiler-directing/leap-second-directive/) with ON is in effect ([§2023:15.80.3 RV4](../../../../standard/2023/clause-15/#15-80-3-rv4)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics

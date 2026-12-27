@@ -90,7 +90,7 @@ identifier-3, ([§2023:14.9.43.4 GR8](../../../../standard/2023/clause-14-9-43/#
 - no more data is moved,
 - the EC-OVERFLOW-STRING exception condition is set,
 - control goes to imperative-statement-1 if ON OVERFLOW is written, and otherwise continues as for a
-  [nonfatal exception condition](../../../../standard/2023/clause-14-6/#14-6-13-1-1),
+  [nonfatal exception condition](../../execution/exception-conditions/),
 - NOT ON OVERFLOW is ignored.
 
 An overflow is found only when a character is still waiting, so filling the receiver exactly is not an overflow. With no

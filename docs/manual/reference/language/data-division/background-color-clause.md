@@ -35,7 +35,7 @@ integer data item of the file, working-storage, local-storage or linkage section
 identifier-1 must be from 0 to 7 when an ACCEPT or DISPLAY of the screen runs ([§2023:13.18.4.4 GR1](../../../../standard/2023/clause-13-18-4/#13-18-4-4-gr1)).
 
 **The color.** The number selects the background color with which the item is displayed, as the
-[color numbers](../../../../standard/2023/clause-9/#9-2-7) define ([§2023:13.18.4.4 GR2](../../../../standard/2023/clause-13-18-4/#13-18-4-4-gr2)):
+[color numbers](../../concepts/screens/) define ([§2023:13.18.4.4 GR2](../../../../standard/2023/clause-13-18-4/#13-18-4-4-gr2)):
 
 | Number | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|---|
