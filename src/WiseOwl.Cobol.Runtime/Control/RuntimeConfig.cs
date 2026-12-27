@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="RuntimeConfig"/>. <see cref="CurrentValue"/> is the only thing here that touches the process, and it
 /// only reads.
 /// </summary>
-/// <param name="Name">The variable name (<c>WISEOWL_COBOL_USER_LOCALE</c>), or the family pattern (<c>COBOL_&lt;SWITCH-NAME&gt;</c>) when <see cref="IsPattern"/>.</param>
+/// <param name="Name">The variable name (<c>WISEOWL_COBOL_USER_LOCALE</c>), or the family pattern (<c>WISEOWL_COBOL_&lt;SWITCH-NAME&gt;</c>) when <see cref="IsPattern"/>.</param>
 /// <param name="Subsystem">Which subsystem reads it ("locale", "collation", "clock", "debug", "communication", "messaging", "terminal",
 /// "files" or "switches").</param>
 /// <param name="Purpose">What it configures, in one sentence.</param>
@@ -56,7 +56,7 @@ public sealed record ConfigEntry(string Name, string Subsystem, string Purpose, 
 /// and reads the environment (no stale entry).
 /// <para>Every entry references the declaring constant (<see cref="LocaleState.UserDefaultVariable"/>,
 /// <see cref="CacheConfig.SizeVariable"/>, …), so renaming a variable without updating the registry does not
-/// compile. The one family whose names are computed, the external switches' <c>COBOL_&lt;SWITCH-NAME&gt;</c>
+/// compile. The one family whose names are computed, the external switches' <c>WISEOWL_COBOL_&lt;SWITCH-NAME&gt;</c>
 /// (<see cref="SwitchStore.VariableNameFor"/>), is a pattern entry.</para>
 /// <para>The runtime is dependency-free and stays so: there is no appsettings file, no configuration framework
 /// and no second source of these values; the environment is the facility ISO/IEC 1989:2023 leaves to the
@@ -192,7 +192,7 @@ public static class RuntimeConfig
 
         // ── external switches (Control/SwitchStore.cs, the one computed family) ──
         new(SwitchStore.Prefix + "<SWITCH-NAME>", "switches",
-            "the initial status of an implementor-defined external switch named in SPECIAL-NAMES (ISO/IEC 1989:2023 §2023:12.3.7.4 GR4, implementor-defined item 191): SWITCH-1 reads COBOL_SWITCH_1 (hyphens become underscores, upper-cased; SwitchStore.VariableNameFor)",
+            "the initial status of an implementor-defined external switch named in SPECIAL-NAMES (ISO/IEC 1989:2023 §2023:12.3.7.4 GR4, implementor-defined item 191): SWITCH-1 reads WISEOWL_COBOL_SWITCH_1 (hyphens become underscores, upper-cased; SwitchStore.VariableNameFor)",
             "ON | 1 | TRUE (case-insensitive) = on; anything else, empty or unset = off; read once, at the switch's first interrogation in the run unit, then SET governs; the switch-names are SWITCH-0 … SWITCH-36 and UPSI-0 … UPSI-7 (SwitchStore.Names)",
             typeof(SwitchStore), "Control/SwitchStore.cs", IsPattern: true) { FamilyMember = SwitchStore.IsVariableName },
     ];

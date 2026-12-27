@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using WiseOwl.Cobol.Compiler.Backend;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Listing;
 
 namespace WiseOwl.Cobol.Compiler;
@@ -57,11 +58,11 @@ internal static class OptionsSectionBuilder
             $"{o.Edition.Year} ({o.Edition.StandardName})")),
         new(EditionPermissive, "--permissive", o => OnOff(o.Edition.Permissive)),
         new(nameof(CompilerDriver.Options.CopyPaths), "--copy", o => List(o.CopyPaths)),
-        new(nameof(CompilerDriver.Options.SignEncoding), "--sign-encoding", o => o.SignEncoding.ToString().ToLowerInvariant()),
+        new(nameof(CompilerDriver.Options.SignEncoding), "--sign-encoding", o => ClosedSetOption<Runtime.SignEncoding>.SpellingOf(o.SignEncoding)),
         new(nameof(CompilerDriver.Options.NumericDisplay), "--numeric-display",
-            o => Binding.Model.NumericDisplayFormOption.OptionSpellings[(int)o.NumericDisplay]),
+            o => ClosedSetOption<Binding.Model.NumericDisplayForm>.SpellingOf(o.NumericDisplay)),
         new(nameof(CompilerDriver.Options.SourceFormat), "--source-format",
-            o => Frontend.Preprocessor.InitialReferenceFormatOption.OptionSpellings[(int)o.SourceFormat]),
+            o => ClosedSetOption<Frontend.Preprocessor.InitialReferenceFormat>.SpellingOf(o.SourceFormat)),
         new(nameof(CompilerDriver.Options.FlagExtensions), "--flag-extensions", o => OnOff(o.FlagExtensions)),
         new(nameof(CompilerDriver.Options.Suppress), "--suppress",
             o => o.Suppress is { Count: > 0 } names ? string.Join(",", names) : "none"),

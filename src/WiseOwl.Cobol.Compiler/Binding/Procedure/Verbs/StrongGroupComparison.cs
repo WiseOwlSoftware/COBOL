@@ -209,7 +209,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     /// the storage of the entry it redefines, which is already compared at that entry's position (the same
     /// exclusion §2023:8.5.1.12.1 makes for group compatibility, "any subordinate data items that specify the
     /// REDEFINES clause … are ignored", and §2023:14.9.20.4 GR5a.3 for INITIALIZE).</summary>
-    private static List<DataItem> ComparedChildren(DataItem group) =>
+    internal static List<DataItem> ComparedChildren(DataItem group) =>
         [.. group.StorageChildren.Where(c => (c.IsGroup || c.IsElementary) && c.Renames is null)];
 
     /// <summary>Do the two operands' elements correspond one to one: an elementary item to an elementary item, a table to a table whose occurrences

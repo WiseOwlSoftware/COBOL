@@ -615,6 +615,21 @@
       ]
     },
     {
+      "name": "StronglyTypedKeyHasNoOrder",
+      "template": [
+        "{0} key '{1}' is a strongly-typed group that holds an item of a class without an order, and such a group \"may be ",
+        "compared only for equality or inequality\" ({cite0}), and a sort key is ordered ({2})"
+      ],
+      "citations": [
+        {
+          "y1985": "§2002:8.8.4.1.1.2 SR4",
+          "later": "§2023:8.8.4.2.3 SR4",
+          "y2002": "§2002:8.8.4.1.1.2 SR4",
+          "y2014": "§2014:8.8.4.1.1.2 SR4"
+        }
+      ]
+    },
+    {
       "name": "MessageTagOperandMayComparedAnother",
       "template": [
         "{0} key '{1}' is of class message-tag, which has no ordering: a message-tag operand \"may be compared with another ",

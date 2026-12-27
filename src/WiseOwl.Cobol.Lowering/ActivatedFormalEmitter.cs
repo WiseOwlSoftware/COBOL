@@ -235,7 +235,7 @@ internal sealed class ActivatedFormalEmitter
             yield return b.Commented(b.Do(b.Store(seed.At(b), seed.Fresh)),
                 "per-activation data-pointer storage (ISO §2023:14.6.2.3.2 action 5; §2023:8.6.4; §2023:8.6.5)");
         if (unit.Data.Forest.LocalStorageRoots.Count == 0) yield break;
-        var fields = new DataEmitter(ctx);
+        var fields = ctx.DataDivision;
         foreach (var root in unit.Data.Forest.LocalStorageRoots)
         {
             if (linkage.SuppressedRootFields.Contains(root.ClrName)) continue;

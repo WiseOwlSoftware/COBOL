@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.Json;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
@@ -204,7 +205,7 @@ internal static class VersionMatrixCatalogue
 
     /// <summary>A row's <c>sourceFormat</c>: <c>fixed</c> or <c>free</c>. Anything else, <c>auto</c> included, is a broken row.</summary>
     private static InitialReferenceFormat StatedFormat(string id, string? value) =>
-        InitialReferenceFormatOption.TryParse(value, out var format) && format is InitialReferenceFormat.Fixed or InitialReferenceFormat.Free
+        ClosedSetOption<InitialReferenceFormat>.TryParse(value, out var format) && format is InitialReferenceFormat.Fixed or InitialReferenceFormat.Free
             ? format
             : throw new InvalidOperationException($"construct row {id}: sourceFormat is fixed or free, not '{value}'");
 }

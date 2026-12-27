@@ -80,7 +80,7 @@ public sealed record ImplementorName(string Name, SystemNameKind Kind,
 /// <para><b>switch-names</b> (A.1 item 191): <c>SWITCH-0</c> … <c>SWITCH-36</c> (GnuCOBOL's set) and
 /// <c>UPSI-0</c> … <c>UPSI-7</c> (IBM's User Program Status Indicators). Every switch may be referenced by SET
 /// (§2023:12.3.7.4 GR3); the scope of every switch is the run unit and the external facility that sets its initial status
-/// is the process environment variable <c>COBOL_&lt;SWITCH-NAME&gt;</c> (§2023:12.3.7.4 GR4, <c>SwitchStore</c>).</para>
+/// is the process environment variable <c>WISEOWL_COBOL_&lt;SWITCH-NAME&gt;</c> (§2023:12.3.7.4 GR4, <c>SwitchStore</c>).</para>
 /// </summary>
 public static class ImplementorNames
 {

@@ -1191,7 +1191,9 @@ a constant-name, on the literal §2023:13.10.4 GR1/GR2 substitutes.
   `.Dynamic`, the ONE builder, `Control/TextViews.cs`) records what it is (`ManagedPointer<T>.ViewTag`) and the next
   adaptation builds ITS view over the underlying carrier, composing the windows: a window of width w over a window
   (Trunc a, Width w1) is one window over the base with Trunc = min(a, w1), reading `Store(Trunc(B, ·), w)` and
-  splicing `min(w, a, w1, |B|)` characters. The depth is one however many activations pass the formal on, so a
+  splicing `min(w, a, w1, |B|)` characters. A reference-modified part of a formal passed on is a view of the same
+  cell (`TextViews.SliceCarrier`), its position taken once, when the CALL statement identifies it; a part of a formal whose argument is no cell (a
+  dynamic-length item) is a view over the formal's carrier. Of every other formal the depth is one however many activations pass the formal on, so a
   deep recursion costs O(1) per access and ends in EC-PROGRAM-RESOURCES (§2023:14.9.4.4 GR3c rather than a .NET stack
   overflow. A native numeric cell's image arm is a window over the cell's image carrier, so it composes too.
   Witnessed by the golden `call_by_reference_formal_passed_on`.

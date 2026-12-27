@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <see cref="Names"/> (<c>SWITCH-0</c> … <c>SWITCH-36</c>, <c>UPSI-0</c> … <c>UPSI-7</c>); every switch is settable;
 /// switch scope is the run unit (one switch shared by all runtime elements, held by an instance of this store on
 /// <see cref="RunUnit"/>); the external facility that supplies the initial status is the process environment, variable
-/// <c>COBOL_&lt;SWITCH-NAME&gt;</c> (hyphens become underscores, upper-cased), value <c>ON</c> | <c>1</c> |
+/// <c>WISEOWL_COBOL_&lt;SWITCH-NAME&gt;</c> (hyphens become underscores, upper-cased), value <c>ON</c> | <c>1</c> |
 /// <c>TRUE</c> (case-insensitive) = on, anything else, empty or absent = off. The status is read once, at the
 /// switch's first interrogation, and cached whatever the environment held (an absent variable caches OFF exactly as
 /// an empty one does), so a later <c>SET</c> (and nothing else) governs for the remainder of the run unit.
@@ -23,9 +23,9 @@ public sealed class SwitchStore
     /// scope (one switch referenced by all runtime elements of the run unit).</summary>
     private readonly Dictionary<string, bool> _states = new(CobolNames.Comparer);
 
-    /// <summary>The prefix of the external facility's variables: <c>COBOL_</c>, the one place the family
-    /// <c>COBOL_&lt;SWITCH-NAME&gt;</c> is spelled (<see cref="RuntimeConfig"/> registers the family by it).</summary>
-    public const string Prefix = "COBOL_";
+    /// <summary>The prefix of the external facility's variables: <c>WISEOWL_COBOL_</c>, the one place the family
+    /// <c>WISEOWL_COBOL_&lt;SWITCH-NAME&gt;</c> is spelled (<see cref="RuntimeConfig"/> registers the family by it).</summary>
+    public const string Prefix = "WISEOWL_COBOL_";
 
     /// <summary>The implementor-defined switch-names (docs/conformance DOC-A.1-191): <c>SWITCH-0</c> …
     /// <c>SWITCH-36</c> (GnuCOBOL's set) and <c>UPSI-0</c> … <c>UPSI-7</c> (IBM's User Program Status Indicators).
@@ -38,15 +38,15 @@ public sealed class SwitchStore
         Names.Select(VariableNameFor).ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>The environment variable that supplies an implementor switch-name's initial status:
-    /// <see cref="Prefix"/> + the name with hyphens as underscores, upper-cased (<c>SWITCH-1</c> → <c>COBOL_SWITCH_1</c>).</summary>
+    /// <see cref="Prefix"/> + the name with hyphens as underscores, upper-cased (<c>SWITCH-1</c> → <c>WISEOWL_COBOL_SWITCH_1</c>).</summary>
     public static string VariableNameFor(string implementorName) => Prefix + implementorName.Replace("-", "_").ToUpperInvariant();
 
     /// <summary>True when <paramref name="variableName"/> is a variable this store reads: <see cref="VariableNameFor"/>
-    /// of one of <see cref="Names"/>, not every <c>COBOL_</c>-prefixed word (<c>COBOL_TYPO</c> is read by nothing).</summary>
+    /// of one of <see cref="Names"/>, not every <c>WISEOWL_COBOL_</c>-prefixed word (<c>WISEOWL_COBOL_TYPO</c> is read by nothing).</summary>
     public static bool IsVariableName(string variableName) => VariableNames.Contains(variableName);
 
     /// <summary>The current status of the switch (true = ON). The first interrogation of a switch probes the
-    /// <c>COBOL_&lt;NAME&gt;</c> environment variable once and caches the result (§2023:12.3.7.4 GR4 leaves the facility
+    /// <c>WISEOWL_COBOL_&lt;NAME&gt;</c> environment variable once and caches the result (§2023:12.3.7.4 GR4 leaves the facility
     /// to the implementor; DOC-A.1-191 defines it as read at the first interrogation). An absent or empty variable
     /// means OFF (the all-conditions-default of an uninitialized external switch) and is cached too, so the
     /// environment changing afterwards never changes a switch-status condition.</summary>

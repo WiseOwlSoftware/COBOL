@@ -121,6 +121,14 @@ public sealed record BoundTableSortKey(bool Descending, IReadOnlyList<DataItem>?
     /// element itself when data-name-1 is omitted (ISO/IEC 1989:2023 §2023:14.9.40.4 GR23, which is data-name-2, already
     /// <see cref="BoundTableSort.Written"/>) and the keys of the table's own KEY phrase (GR21).</summary>
     public TableAllPlace? Written { get; init; }
+
+    /// <summary>The occurrence number of <see cref="Key"/> in each fixed table that lies between it and the table element: an elementary item of a
+    /// strongly-typed group key (§2023:8.8.4.2.12), which is read through its window. Empty for every key data-name, which
+    /// no OCCURS separates from the element (§2023:14.9.40.3 SR14 e).</summary>
+    public IReadOnlyList<int> InnerOccurrences { get; init; } = [];
+
+    /// <summary>The positions that select the key: <paramref name="element"/>, the element's own, then <see cref="InnerOccurrences"/>.</summary>
+    public IEnumerable<Position> PositionsAt(Position element) => [element, .. InnerOccurrences.Select(k => new PositionConstant(k))];
 }
 
 /// <summary><c>MERGE file-name-1 …</c> (ISO §2023:14.9.24): a k-way merge of the pre-sorted <paramref name="Using"/>

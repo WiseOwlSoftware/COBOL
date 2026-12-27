@@ -1838,8 +1838,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // silently. One exact power for every base shape, so a function's value
         // never depends on the shape of its receiver or operand (§2023:15.4; `A ** 2` under DISPLAY and under COMPUTE).
         //   · A literal exponent n ≥ 1 has the compile-time result scale (base scale × n) and digit bound (base digits × n), so while
-        //     that bound fits the exact wide lane the power is a WideCarrier (settled once at the public entry, like a nested
-        //     product): `A ** 2` is `A * A` by construction, rounded once at the receiver. An INTEGER base is scale 0 for ANY
+        //     that bound fits an exact lane the power is a value of it, the Int128 lane or the wide one as the same product's
+        //     (a wide one is settled once at the public entry, like a nested product): `A ** 2` is `A * A` by construction, rounded once at the receiver. An INTEGER base is scale 0 for ANY
         //     exponent, so its result scale is known without the exponent's value.
         //   · Every other integer exponent (a data item, a negative or zero literal, a bound past the wide lane though the VALUE may
         //     fit, as `2 ** 130`) cannot land at a compile-time scale: §2023:8.8.1.2's reciprocal for a negative exponent is not an
@@ -1855,8 +1855,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             e = new NumX(AlignNode(e, 0), 0);
             // A literal exponent at a compile-time scale: the one exact-lane digit law's (NumericLanes.LiteralPower).
             if (literalExponent is { } n && NumericLanes.LiteralPower(b.Carrier.Facts, n) is { } literal)
-                return n == 1
-                    ? b
+                return n == 1 ? b
+                    : literal.Lane == NumericLane.Scaled ? new NumX(K.Pow(b.Node, (int)n), new ScaledCarrier(literal.Scale, Digits: literal.Digits, Precision: literal.Precision))
                     : new NumX(K.WidePow(WideOperand(b), (int)n), new WideCarrier(literal.Scale, Digits: literal.Digits, Precision: literal.Precision));
             return new NumX(K.ExactPow(ExactOperandNode(b), e.Node), new ExactCarrier());
         }

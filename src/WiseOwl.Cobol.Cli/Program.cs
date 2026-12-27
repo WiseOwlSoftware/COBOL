@@ -198,51 +198,26 @@ internal static class Program
         // A representation option, orthogonal to --std/--permissive: every edition grants the same latitude
         // (ISO §2023:13.18.52.4 GR4 / GR5 b). An unknown value is refused by the parser exactly as --std's is: a CLI
         // argument error, never a COBOL#### source diagnostic (nothing about the SOURCE is wrong).
-        var signEncodingOption = new Option<string?>("--sign-encoding")
-        {
-            Description = "DISPLAY operational-sign convention for a signed item whose sign is not SEPARATE: "
-                + "ibm (default — {A-I / }J-R, IBM / Micro Focus compatible) or ascii (plain digits / p-y).",
-            HelpName = string.Join("|", ZonedSign.OptionSpellings),
-        };
-        signEncodingOption.Validators.Add(result =>
-        {
-            if (result.GetValueOrDefault<string?>() is { } v && !ZonedSign.TryParseOption(v, out _))
-                result.AddError($"--sign-encoding must be one of {string.Join(", ", ZonedSign.OptionSpellings)} (got {v}).");
-        });
+        var signEncodingOption = ClosedSet<SignEncoding>("--sign-encoding",
+            "DISPLAY operational-sign convention for a signed item whose sign is not SEPARATE: "
+                + "ibm (default — {A-I / }J-R, IBM / Micro Focus compatible) or ascii (plain digits / p-y).");
 
         // The form DISPLAY gives a numeric operand, Annex A.1 item 56. ISO
         // §2023:14.9.11.4 GR1 leaves the device conversion to the implementor; the default follows GnuCOBOL 3.2.0 (the
         // decimal point, a leading sign) and `digits` keeps the digit image. A representation option, orthogonal to
         // --std/--permissive, refused by the parser when unknown exactly as --sign-encoding's value is.
-        var numericDisplayOption = new Option<string?>("--numeric-display")
-        {
-            Description = "How DISPLAY shows, and ACCEPT reads, a numeric item: decimal (default — the decimal point and a "
+        var numericDisplayOption = ClosedSet<NumericDisplayForm>("--numeric-display",
+            "How DISPLAY shows, and ACCEPT reads, a numeric item: decimal (default — the decimal point and a "
                 + "leading +/-, 00012.50 and -00012.50) or digits (the digit image, 0001250 and 000125}, ACCEPT's digit "
-                + "window — see --sign-encoding).",
-            HelpName = string.Join("|", NumericDisplayFormOption.OptionSpellings),
-        };
-        numericDisplayOption.Validators.Add(result =>
-        {
-            if (result.GetValueOrDefault<string?>() is { } v && !NumericDisplayFormOption.TryParse(v, out _))
-                result.AddError($"--numeric-display must be one of {string.Join(", ", NumericDisplayFormOption.OptionSpellings)} (got {v}).");
-        });
+                + "window — see --sign-encoding).");
 
         // The reference format the source starts in. ISO §2023:7.3.24.3 GR2 makes FIXED form the default;
         // free form and the structural auto-detection are the implementor-defined selection mechanism §2023:4.2.10 GR3
         // requires for a nonstandard behavior (docs/conformance DOC-A.1-158). A >>SOURCE FORMAT directive in the
         // text switches the format whichever one it started in. An unknown value is a CLI argument error.
-        var sourceFormatOption = new Option<string?>("--source-format")
-        {
-            Description = "Reference format the source starts in, before any >>SOURCE FORMAT directive: fixed "
-                + "(default — ISO 7.3.24.3), free, or auto (detect fixed or free form from the text's layout).",
-            HelpName = string.Join("|", InitialReferenceFormatOption.OptionSpellings),
-        };
-        sourceFormatOption.Validators.Add(result =>
-        {
-            if (result.GetValueOrDefault<string?>() is { } v && !InitialReferenceFormatOption.TryParse(v, out _))
-                result.AddError($"--source-format must be one of "
-                    + $"{string.Join(", ", InitialReferenceFormatOption.OptionSpellings)} (got {v}).");
-        });
+        var sourceFormatOption = ClosedSet<InitialReferenceFormat>("--source-format",
+            "Reference format the source starts in, before any >>SOURCE FORMAT directive: fixed "
+                + "(default — ISO 7.3.24.3), free, or auto (detect fixed or free form from the text's layout).");
 
         // The code generator a compilation uses (Backends.Create). Its spellings are BackendNames', the one set a
         // refusal diagnostic and the manual name; an unknown value is a CLI argument error naming every shipped back end.
@@ -499,11 +474,11 @@ internal static class Program
 
             // The validator above has already refused any unparseable value, so a false here can only be the
             // absent option: the documented IBM default.
-            _ = ZonedSign.TryParseOption(parse.GetValue(signEncodingOption), out var signEncoding);
+            _ = ClosedSetOption<SignEncoding>.TryParse(parse.GetValue(signEncodingOption), out var signEncoding);
             // Likewise: false can only be the absent option, the decimal form, the documented default.
-            _ = NumericDisplayFormOption.TryParse(parse.GetValue(numericDisplayOption), out var numericDisplay);
+            _ = ClosedSetOption<NumericDisplayForm>.TryParse(parse.GetValue(numericDisplayOption), out var numericDisplay);
             // Likewise: false can only be the absent option, fixed form, the standard default.
-            _ = InitialReferenceFormatOption.TryParse(parse.GetValue(sourceFormatOption), out var sourceFormat);
+            _ = ClosedSetOption<InitialReferenceFormat>.TryParse(parse.GetValue(sourceFormatOption), out var sourceFormat);
             // Likewise: false can only be the absent option, on, the documented default.
             _ = TryParseOnOff(parse.GetValue(repositoryUpdateOption), out bool repositoryUpdate);
             // Likewise: on, the documented default.
@@ -643,7 +618,7 @@ internal static class Program
         string std = f.Length > 1 ? f[1] : "";
         ParseNodeReader.Reading reading = new(false, []);
         if (TryParseStd(std, out int year) && File.Exists(source)
-            && InitialReferenceFormatOption.TryParse(f.Length > 2 && f[2].Length > 0 ? f[2] : null, out var format))
+            && ClosedSetOption<InitialReferenceFormat>.TryParse(f.Length > 2 && f[2].Length > 0 ? f[2] : null, out var format))
         {
             reading = ParseNodeReader.Read(new CompilerDriver.Options(
                 source, EditionInfo.Of(year), CopyPaths: [Path.GetDirectoryName(Path.GetFullPath(source))!],
@@ -734,6 +709,19 @@ internal static class Program
     /// <summary>The spellings an on/off option (<c>--repository-update</c>, <c>--repository-check</c>, <c>--repository-definitions</c>,
     /// <c>--conformance-checking</c>) accepts.</summary>
     internal static readonly string[] OnOffSpellings = ["on", "off"];
+
+    /// <summary>An option whose value is one of a closed set of spellings (<see cref="ClosedSetOption{TEnum}"/>): its help names them, and any
+    /// other value is a command-line argument error that lists them.</summary>
+    private static Option<string?> ClosedSet<TEnum>(string name, string description) where TEnum : struct, Enum
+    {
+        var option = new Option<string?>(name) { Description = description, HelpName = string.Join("|", ClosedSetOption<TEnum>.Spellings) };
+        option.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<string?>() is { } v && !ClosedSetOption<TEnum>.TryParse(v, out _))
+                result.AddError($"{name} must be one of {string.Join(", ", ClosedSetOption<TEnum>.Spellings)} (got {v}).");
+        });
+        return option;
+    }
 
     /// <summary>Parse an on/off option's value (case-insensitive); an absent value is the default, on, and answers
     /// false.</summary>

@@ -118,6 +118,17 @@ public static class TextViews
         return start + 1;
     }
 
+    /// <summary>The carrier of a BY REFERENCE argument that is a reference-modified part of <paramref name="item"/>, an item of its own (ISO §2023:8.4.3.3.4 GR5) that stands
+    /// where the CALL statement identifies it. Of a carrier that knows its characters it is a view of the same cell, so the depth is one here too.</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<string> SliceCarrier(ManagedPointer<string> item, Occurrence leftmost, Occurrence length, bool allowZeroLength)
+    {
+        int start = SliceAt(item, leftmost, length, allowZeroLength, out int size);
+        if (item.Characters is { } c)
+            return c.National ? c.Cell.NationalCarrier(c.View + NationalImage.BytesPerNational * (start - 1), size) : c.Cell.Carrier(c.View + start - 1, size);
+        return ManagedPointer<string>.OverView(() => Slice(item, start, size, true), v => StoreSlice(item, start, size, v, ' ', true, repeat: false), null);
+    }
+
     /// <summary>The number of positions of the formal: its description's, or, described ANY LENGTH, its argument's (ISO §2023:13.18.2.4 GR1).</summary>
     [GeneratedCodeCallable]
     public static int Positions(ManagedPointer<string> formal) => formal.Characters is { } c ? c.Width : formal.Value?.Length ?? 0;

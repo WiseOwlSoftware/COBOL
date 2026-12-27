@@ -543,14 +543,14 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// GR3, back to the state at the last COMMIT) hold bytes another description reads, so converting them would rewrite
     /// that description's content.</para>
     /// <para>It returns the statement, and writes nothing: the caller places it among the statements it returns, or in a converted member's statement list. The
-    /// store is <see cref="RecordAreaStore.TryImageInto"/>'s nodes; a group record with no character image (a pointer or object leaf the file carries no token for) is the
-    /// loud Tier-C island, and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para></summary>
+    /// store is <see cref="RecordAreaStore.TryImageInto"/>'s nodes; a group record with no character image is a
+    /// broken invariant (<see cref="ImagelessGroup.Unbound"/>), and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para></summary>
     public EmitStmt ImageInto(EmitBuilder b, Place record, EmitExpr image, bool storesIntoOwnItem)
     {
         var tree = ctx.Tree ?? throw new InvalidOperationException($"the record area '{record.Item.CobolName}' is stored where no unit tree is open");
         if (RecordAreaStore.TryImageInto(tree, record, image, storesIntoOwnItem, out var node)) return node;
         if (record.Item.IsGroup && record is not (RedefViewPlace or RenamesPlace) && !record.ImageCapable && !record.RecordImageCapable)
-            return LoudStmt(b, ImagelessGroup.Reason(record.Item, $"record area '{record.Item.CobolName}' read"));
+            throw ImagelessGroup.Unbound(record.Item, "record read into");
         throw new InvalidOperationException($"no store of a record image into the record area '{record.Item.CobolName}' ({record.GetType().Name}) is stated as nodes");
     }
 
@@ -595,7 +595,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             return node;
         }
         // Same image-capability rule as every other group receiver: only a variable-length group or a group with a pointer/object-class leaf stays loud.
-        if (item.IsGroup && place is not RedefViewPlace && !item.IsImageCapable) return LoudStmt(b, ImagelessGroup.Reason(item, "FILE STATUS into group"));
+        if (item.IsGroup && place is not RedefViewPlace && !item.IsImageCapable) throw ImagelessGroup.Unbound(item, "FILE STATUS into group");
         throw new InvalidOperationException($"no store of the I-O status of '{file.CobolName}' into its FILE STATUS item '{item.CobolName}' ({place.GetType().Name}) is stated as nodes");
     }
 }

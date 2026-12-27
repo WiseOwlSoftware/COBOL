@@ -18,11 +18,9 @@ internal sealed class ReportLineEmitter(EmitContext ctx, ElementaryMoveConverter
 {
     private const string ItemWithoutValue = "no function was activated, so the item has no value: the next report item (§2023:14.9.16.4 GR8)";
 
-    /// <summary>The DATA DIVISION emitter of this unit, built once on first use, the report lane reaches it for exactly one thing:
-    /// <see cref="DataEmitter.ValueOf"/>, the one §2023:13.18.63 VALUE recipe a format-4 operand is initialized by. Lazy and cached because a compose method asks once per
-    /// printable item per repetition, and a DataEmitter builds a PhysicalModel and its slicer/codec collaborators.</summary>
-    private DataEmitter? _data;
-    private DataEmitter Data => _data ??= new DataEmitter(Ctx);
+    /// <summary>The DATA DIVISION emitter of this unit, which the report lane reaches for exactly one thing:
+    /// <see cref="DataEmitter.ValueOf"/>, the one §2023:13.18.63 VALUE recipe a format-4 operand is initialized by.</summary>
+    private DataEmitter Data => Ctx.DataDivision;
 
     /// <summary>The locals of one compose method: the line buffer, the §2023:13.18.14.4 GR7 horizontal counter when some operand is relative, and the
     /// §2023:13.18.38.4 GR12 step anchors of the line's repeating entries.</summary>

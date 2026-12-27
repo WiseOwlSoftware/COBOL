@@ -175,10 +175,12 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 **DOC-A.1-170.** The 1985 standard lets the implementor choose how SEARCH ALL varies the search index
-([§1985:VI.6.22.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr4)). WiseOwl COBOL scans forward in
-occurrence order: it sets the index to occurrence 1, evaluates the WHEN phrase, and advances the index by one until the
-phrase is satisfied or the last element has been tested. The index never leaves the range of the table. After an
-unsuccessful search it holds the last element tested, which the standard leaves unpredictable, so a program must not
+([§1985:VI.6.22.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr4)). WiseOwl COBOL makes a
+binary search: it sets the index to the middle element, evaluates the WHEN phrase, and when the phrase is not true
+goes on with the half of the table that the order of the keys leaves. A table of 1000 elements takes at most 10 tests.
+The search relies on the order the KEY IS phrase describes: in a table that is not in that order it can miss an element
+that satisfies the WHEN phrase, so search such a table with SEARCH. The index never leaves the range of the table. After
+an unsuccessful search it holds the last element tested, which the standard leaves unpredictable, so a program must not
 rely on it.
 
 **DOC-A.1-128.** An index holds its occurrence number as a signed 64-bit integer. It may hold an occurrence number

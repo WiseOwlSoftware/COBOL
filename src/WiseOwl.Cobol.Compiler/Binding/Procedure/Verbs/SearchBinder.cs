@@ -272,24 +272,12 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
             VaryingIndex: varyingIndex)));
     }
 
-    /// <summary>Bind <c>SEARCH ALL</c> (ISO §2023:14.9.37 Format 2, the ordered-table search form). The initial index
-    /// setting is ignored and this implementation scans from occurrence 1; both are inside the latitude
-    /// §2023:14.9.37.4 GR9 grants ("A non serial type of search operation MAY take place. The initial setting of the
-    /// search index is ignored. Its setting is varied during the search operation in a manner specified by the
-    /// implementor") so a serial probe is one permitted technique, not a concession.
-    /// <para>The latitude is the technique, not the range. The same rule's next sentence ("At no time is it
-    /// set to a value that exceeds the value that corresponds to the last element of the table or is less than
-    /// the value that corresponds to the first element of the table") is a hard bound on whatever technique is
-    /// chosen, and it is why <c>SearchEmitter.AllScan</c> is a separate lowering from the Format-1
-    /// serial scan rather than the same loop under a flag.</para>
-    /// <para>The conformance argument for the technique does not rest on syntax rule 7. SR7 requires only that the OCCURS clause carry a KEY phrase: a requirement on the data
-    /// description entry, saying nothing about how the data is ordered at run time. The proposition a search
-    /// technique would need is §2023:14.9.37.4 GR5a) ("The contents of each key data item referenced in the WHEN
-    /// phrase shall be sequenced in the table according to the ASCENDING or DESCENDING phrase"), and that is a
-    /// condition the PROGRAM shall satisfy, never a guarantee the compiler may rely on: GR6 exists precisely to
-    /// define behaviour when it is false, and GR6 a) 2. ends "It is undefined which of these alternatives
-    /// occurs". A serial scan over unsequenced data therefore lands inside GR6 a)'s first alternative, which is
-    /// an outcome the standard explicitly allows. The technique needs no syntax rule at all.</para>
+    /// <summary>Bind <c>SEARCH ALL</c> (ISO §2023:14.9.37 Format 2, the ordered-table search form), whose initial index setting is ignored
+    /// and whose technique is the implementor's (§2023:14.9.37.4 GR9: "A non serial type of search operation may take place"): a binary
+    /// search over the keys the WHEN phrase tests (<see cref="BoundSearch.KeyTests"/>, <c>SearchEmitter.AllScan</c>).
+    /// <para>It relies on §2023:14.9.37.4 GR5 a) ("The contents of each key data item referenced in the WHEN phrase shall be sequenced in the
+    /// table according to the ASCENDING or DESCENDING phrase"), a condition the program shall satisfy. Where the program does not, GR6
+    /// admits both answers the search can give: a setting that satisfies the whole WHEN phrase, or an unsuccessful search.</para>
     /// <para>SR7-SR13 are screened by <see cref="SearchAllFormat2Rules"/> (the one Format-2 operand model,
     /// COBOL1964-1966); bound onto the same <see cref="BoundSearch"/> node with <c>IsAll</c>, which selects the
     /// Format-2 lowering.</para></summary>
@@ -303,7 +291,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         // general condition binder made of them; the bind proceeds either way (§2023:4.2.2 ¶2, the indication is at
         // compile time, and one compile reports every violation it can see).
         // An operand refused here is reported once: the bind passes it over.
-        var refused = new SearchAllFormat2Rules(ctx.Data, ctx.Refs, ctx.Phrases, host.Cond).Check(s, table);
+        var refused = new SearchAllFormat2Rules(ctx.Data, ctx.Refs, ctx.Phrases, host.Cond).Check(s, table, out var keyTests);
 
         // Format 2 prints exactly one when phrase (its ellipsis is on the AND bracket), and the
         // grammar spells that, so there is one arm.
@@ -316,9 +304,10 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         return Preceded(prelude, ScreenedDepending(s.dataReference(), new BoundSearch(table.Indexes[0].Cell, whole,
             AlsoVaried: null, atEnd, whens, Borrowed(written, whenEnclosing.Named), ReferenceOf(table, written), IsAll: true,
             DynTable: dynTable,   // EC-FLOW-SEARCH bracket (§2023:14.9.39.4 GR31)
-            // SEARCH ALL forces the index to 1 (GR9 ignores the initial setting) so SEARCH-INDEX can never arise;
-            // only an unsuccessful scan (incl. an empty table) sets EC-RANGE-SEARCH-NO-MATCH.
+            // SEARCH ALL ignores the initial setting (GR9), so SEARCH-INDEX can never arise;
+            // only an unsuccessful search (incl. an empty table) sets EC-RANGE-SEARCH-NO-MATCH.
             CheckSearchIndex: false,
-            CheckSearchNoMatch: ctx.EcState.Turn.Enabled("EC-RANGE-SEARCH-NO-MATCH", null, s.Start.Line))));
+            CheckSearchNoMatch: ctx.EcState.Turn.Enabled("EC-RANGE-SEARCH-NO-MATCH", null, s.Start.Line),
+            KeyTests: keyTests)));
     }
 }

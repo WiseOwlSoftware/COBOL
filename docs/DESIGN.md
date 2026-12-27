@@ -893,7 +893,7 @@ banned substrate.)* See §14.8 for the `CobolString` and `CobolInspect`/`CobolSt
   consumes the contiguous repeats (GR7) over the delimiter and sender as the store left them.
   Overlapping operands (§2023:14.9.48.4 GR18, Annex A.2 item 61) run IN PLACE, as libcob does (CONFORMANCE.md D-UNS1 to
   D-UNS4): `StringEmitter` re-reads the sender and each identifier delimiter before every receiving area after the
-  first, but only where `StorageSharing.MayShare` says a store (INTO, DELIMITER IN, COUNT IN) can reach it; the TALLYING
+  first, but only where `StorageOverlap.MayShareStorage` says a store (INTO, DELIMITER IN, COUNT IN) can reach it; the TALLYING
   item receives its content at the end plus the count, stored before the POINTER item.
 - **National (PIC N)** uses the IDENTICAL string helpers with NO surrogate-aware handling — one COBOL char = one
   UTF-16 code unit (ISO §2023:8.5.1.4: "each two-octet code element of UTF-16 is treated as though it were itself a

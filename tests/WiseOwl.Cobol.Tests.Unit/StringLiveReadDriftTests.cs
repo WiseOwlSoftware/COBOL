@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// leaves a STRING whose sending or delimiter operand shares storage with the receiving item undefined;
 /// WiseOwl COBOL runs it in place, as GnuCOBOL's <c>cob_string_append</c> does (docs/CONFORMANCE.md D-STR1 to D-STR3),
 /// so the emitter stores the receiver image back and reads the operand again when its transfer begins.
-/// <para>Three properties keep that true. (1) The decision is <c>StorageOverlap.MayShareStorage</c> (the finer of the two
-/// predicates) and nothing in the STRING emitter walks a record. (2) The cost is paid only
+/// <para>Three properties keep that true. (1) The decision is <c>StorageOverlap.MayShareStorage</c>
+/// and nothing in the STRING emitter walks a record. (2) The cost is paid only
 /// where the predicate says so: a STRING over disjoint operands, or whose only reachable operand is its first, renders
 /// ONE store of the image, the code it always had, which is also why the Characterization emit snapshots did not move.
 /// This class reads the EMITTED C# over each arm of the predicate (the same record, REDEFINES, LINKAGE, a level-66
