@@ -8,8 +8,9 @@ sidebar:
 <!-- before the first release -->
 ## Not released yet
 
-WiseOwl COBOL is not released yet. It will ship on NuGet as the .NET global tool `WiseOwl.COBOL`, which installs the
-`cobol` command. This page will give the install command when the package is published.
+WiseOwl COBOL is not released yet: no package of it is published, so there is no command that installs it. The compiler's source is
+public at [github.com/WiseOwlSoftware/COBOL](https://github.com/WiseOwlSoftware/COBOL), and the README there says how to
+build the compiler and run it from the build. The `LICENSE` file beside it says what you may use it for.
 
 ## What you need
 
@@ -73,5 +74,5 @@ portable runtime. The set of files is everything a machine of the same platform 
 ([another platform](../getting-started/#what-the-compiler-produced) needs its own copy of the runtime library); the `.pdb` and
 `.g.cs` files are for you, and the program runs without them.
 
-The runtime library contains tables derived from Unicode data, whose licence requires its notice with every copy. When you
+The runtime library contains tables derived from Unicode data, whose license requires its notice with every copy. When you
 give a compiled program to others, include `THIRD-PARTY-NOTICES.txt` from the compiler's directory.

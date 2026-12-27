@@ -42,7 +42,7 @@ cobol program.cob --std 85 --flag-extensions
 | Binary items | two's complement, most significant byte first, in 1 byte for 1 to 2 digits, 2 for 3 to 4, 4 for 5 to 9, 8 for 10 to 18 and 16 for 19 to 38 (Annex A.1 item 205). |
 | COPY libraries | supported; see the search order in [Source format and COPY libraries](../user-guide/source-format/). |
 
-Three layout differences to check in records that are written to files or passed to other programs. A binary item of 1 or
+Check three layout differences in records that are written to files or passed to other programs. A binary item of 1 or
 2 digits takes one byte, where IBM Enterprise COBOL stores 1 to 4 digits in two bytes: `PIC S9(2) COMP` is 1 byte and
 `PIC S9(4) COMP` is 2. A `SYNCHRONIZED` binary item adds no padding (Annex A.1 item 205): in `01 REC.  05 A PIC X.
 05 B PIC S9(9) COMP SYNC.` the record is 5 bytes, where a compiler that aligns would make it 8. And a `HIGH-VALUE` byte read back from a fixed-record file is the
@@ -58,17 +58,52 @@ change them.
 | `ENTRY "name"` secondary entry points | COBOL2269 | make the entry point a separate program, or a nested program, and CALL it |
 | `JSON GENERATE`, `JSON PARSE`, `XML GENERATE`, `XML PARSE` | COBOL0313 | not supported; generate or parse the text in a .NET host that calls the program |
 | `EXEC SQL`, `EXEC CICS` and other embedded-language blocks | COBOL5818, once per block, at its `EXEC` | run the vendor's precompiler first and compile the COBOL it writes; the compiler has no precompiler; a block with no `END-EXEC` before the period that ends its sentence is COBOL5842 instead, once, at its `EXEC`. `EXEC` and `END-EXEC` are not reserved words, so a data item may still be named so, and a program that names one is read as COBOL throughout |
-| a class that inherits from more than one class and needs a copy of an imported class (no one class of its lineage inherits every imported class in the order the subclass's lineage inspects them, such as two imported classes on two lineages) whose module was compiled without `--repository-definitions on` | COBOL9467 | recompile the imported class's module with `--repository-definitions on`, or compile the classes in one group |
-| the same, where the imported class's carried definition does not bind in the subclass's compilation as it was compiled (another edition, option or directive in force at the INHERITS clause, or a class of its REPOSITORY paragraph naming another class there) | COBOL9468 | compile the subclass under the imported module's edition, options and directives |
 
-For example, a program that writes `ENTRY "OTHER"` is refused:
+For example, this program is refused:
 
-```text
-  migentry.cob(6,12): error COBOL2269: ENTRY: ISO/IEC 1989 defines no ENTRY statement — a secondary entry point is a vendor extension, and this implementation admits none (ISO §2023:4.2.2). Make the entry point a separate program, or a nested program, and CALL it
+```cobol title="migentry.cob" edition=2023 format=fixed expect=COBOL2269
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MIGENTRY.
+       PROCEDURE DIVISION.
+           DISPLAY "main entry"
+           GOBACK.
+           ENTRY "OTHER"
+           DISPLAY "other entry"
+           GOBACK.
 ```
 
-The full list of optional facilities WiseOwl COBOL does not claim, with the diagnostic for each, is section 4 and
-section 5 of the conformance statement. A construct that is neither accepted nor listed there is either not standard
+```text title="Compiler output"
+  migentry.cob(6,12): error COBOL2269: ENTRY: ISO/IEC 1989 defines no ENTRY statement — a secondary entry point is a vendor extension, and this implementation admits none (ISO §2023:4.2.2). Make the entry point a separate program, or a nested program, and CALL it ...
+```
+
+## Vendor words that have a standard form
+
+These are common in programs for other compilers. Each is an error here, because the standard does not define it. Most of the
+standard forms are newer than COBOL 1985: compile such a program at the edition in the last column or a later one.
+
+| Source construct | Standard form | From edition |
+|---|---|---|
+| `78 name VALUE 5` | `01 name CONSTANT AS 5` | 2002 |
+| `MOVE 4 TO RETURN-CODE`, `STOP RUN 4`, `STOP RUN GIVING 4` | `STOP RUN WITH ERROR STATUS 4`, or `WITH NORMAL STATUS 4` | 2002 |
+| `LENGTH OF X` | `FUNCTION LENGTH(X)` for character positions, `FUNCTION BYTE-LENGTH(X)` (2002) for bytes | 85; there, in an arithmetic expression only |
+| `COMP-6` | `PACKED-DECIMAL WITH NO SIGN` | 2023 |
+| `PIC X COMP-X`, `PIC XX COMP-X` | `BINARY-CHAR UNSIGNED`, `BINARY-SHORT UNSIGNED`, with no PICTURE | 2002 |
+| `PIC G(3) DISPLAY-1` | `PIC N(3) USAGE NATIONAL` | 2002 |
+| `Z"abc"` | `"abc" & X"00"` | 2002 |
+| `ASSIGN TO DYNAMIC name` | `ASSIGN USING name` | 2002 |
+| `FUNCTION CONCATENATE` | `FUNCTION CONCAT` | 2023 |
+| `WHEN-COMPILED` as a special register | `FUNCTION WHEN-COMPILED` | 85 |
+| `TALLY` as a special register | declare it: `01 TALLY PIC 9(5) COMP.` | 85 |
+| `EXHIBIT NAMED X`, `TRANSFORM X FROM "a" TO "b"` | `DISPLAY "X = " X`, `INSPECT X CONVERTING "a" TO "b"` | 85 |
+| `EJECT`, `SKIP1`, `CBL` and `PROCESS` lines, `$SET` lines | delete them; the [command's options](../user-guide/command-line/#options) take the place of the settings, and a comment line with `/` in column 7 starts a new page of the listing | 85 |
+| `ACCEPT ... FROM COMMAND-LINE`, `ACCEPT ... FROM ENVIRONMENT` | none: a [.NET host](../dotnet-interop/) passes the values as arguments | |
+
+A `CALL` of a library routine that another compiler supplies, such as `CALL "SYSTEM"` or `CALL "CBL_DELETE_FILE"`, compiles, because the
+compiler cannot know which programs are there when it runs. If none is, the `ON EXCEPTION` phrase runs, or the run unit ends with a
+message that names the program. Write the routine as a COBOL program of that name, or do its work in the .NET host.
+
+Sections 4 and 5 of the conformance statement list every optional facility that WiseOwl COBOL does not claim, with the
+diagnostic for each. A construct that is neither accepted nor listed there is either not standard
 COBOL or a defect; report it.
 
 ## Interaction between COBOL implementations (clause 4.2.4)

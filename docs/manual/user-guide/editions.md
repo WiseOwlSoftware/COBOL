@@ -15,13 +15,40 @@ written for, and the compiler accepts what that edition defines, no more and no 
 | `2014` | ISO/IEC 1989:2014 |
 | `2023` | ISO/IEC 1989:2023, the default |
 
+## Which edition to choose
+
+- **A new program:** 2023, the default. You need no option.
+- **A program written for another COBOL compiler:** usually `85`, with the additions that [Migrating](../../migrating/) lists. If it uses
+  free-form source or user-defined functions, use `2002` or later.
+- **A program that has to compile with another vendor's standard mode:** the edition of that mode, so that the compiler refuses what
+  the other one does not have.
+
+Programs of different editions can call each other in one run unit; see
+[Units compiled at different editions](../../separately-compiled-units/#units-compiled-at-different-editions).
+
 ## A construct the edition does not have yet
 
 A construct introduced by a later edition is an error, naming the edition that introduced it. `EXIT PERFORM` came in
-with COBOL 2002:
+with COBOL 2002, so `cobol loop.cob --std 85` refuses this program:
 
-```text
-$ cobol loop.cob --std 85
+```cobol title="loop.cob" edition=85 format=fixed expect=COBOL0900
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. LOOP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 I PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 10
+               IF I = 5
+                   EXIT PERFORM
+               END-IF
+               DISPLAY I
+           END-PERFORM
+           STOP RUN.
+```
+
+```text title="Compiler output"
   loop.cob(10,20): error COBOL0900: the EXIT PERFORM statement requires COBOL-2002 (targeting COBOL-85) — ...
 ```
 
@@ -36,12 +63,12 @@ was removed by COBOL 2002:
 
 | `--std` | Result for a program that uses `ALTER` |
 |---|---|
-| `85` | compiles |
+| `85` | compiles, with the warning `COBOL0903`: the statement is obsolete in COBOL-85 |
 | `2002`, `2014`, `2023` | `error COBOL0810: the ALTER statement was removed in COBOL-2002` |
 
 With `--permissive` the removed construct compiles at every edition and the error becomes a warning with the same
 code (`STOP "pause"`, removed by COBOL 2002, is COBOL0902 as an error and as a warning). `--permissive` is the
-migration mode: it lets a program that uses deleted constructs build under a current edition while you replace them, and the warnings are the list of what is left to replace. It is orthogonal to `--std`.
+migration mode: it lets a program that uses deleted constructs build under a current edition while you replace them, and the warnings are the list of what is left to replace. It works with any `--std`.
 
 ## A paragraph whose clause order changed
 
@@ -59,8 +86,21 @@ A clause written after one the edition prints later is error COBOL2987, once for
 program that writes a switch entry before `ALPHABET`, `CLASS` or `CURRENCY SIGN` therefore compiles at `--std 85`
 and `--std 2002` and is refused at `--std 2014` and `--std 2023`:
 
-```text
-  nc108m.cob(55,12): error COBOL2987: SPECIAL-NAMES paragraph: 'CURRENCY "<"' is written after 'SWITCH-1 IS ABBREV-SWITCH ON ON-…', but ISO §2023:12.3.7.2's general format prints it before — no rule of that format frees the order, so the elements shall be written in the sequence the format gives (§2023:5.2.1)
+```cobol title="names.cob" edition=2023 format=fixed expect=COBOL2987
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NAMES.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SWITCH-1 IS PRICES-ON
+           CURRENCY SIGN IS "<".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           STOP RUN.
+```
+
+```text title="Compiler output"
+  names.cob(7,12): error COBOL2987: SPECIAL-NAMES paragraph: 'CURRENCY SIGN IS "<"' is written after 'SWITCH-1 IS PRICES-ON', but ISO §2023:12.3.7.2's general format prints it before — ...
 ```
 
 `--permissive` does not change this: nothing was removed, the edition orders the clauses otherwise. Compile the program
@@ -75,10 +115,25 @@ COBOL 2014 in its Annex F, COBOL 2002 in its Annex G, and COBOL-85 its obsolete 
 They should not be used in new programs, and an obsolete element will normally be removed from the next edition. The
 compiler supports them in the editions that have them, and flags each use with warning COBOL0903, which does not change
 the program; the message calls the element archaic or obsolete, as the list of the edition being compiled does. For example,
-`NEXT SENTENCE` is archaic from COBOL 2002 (Annex G.1 item 3) on:
+`NEXT SENTENCE` is archaic from COBOL 2002 (Annex G.1 item 3) on, and `cobol skip.cob --std 2002` says so:
 
-```text
-  hello.cob(8,16): warning COBOL0903: the NEXT SENTENCE phrase is archaic as of COBOL-2002 — ...
+```cobol title="skip.cob" edition=2002 format=fixed expect=COBOL0903
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SKIP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N PIC 9 VALUE 1.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           IF N = 1
+               NEXT SENTENCE
+           ELSE
+               DISPLAY "not one".
+           STOP RUN.
+```
+
+```text title="Compiler output"
+  skip.cob(9,16): warning COBOL0903: the NEXT SENTENCE phrase is archaic as of COBOL-2002 — ...
 ```
 
 The same use compiles silently with `--std 85`, whose list does not name it. The archaic elements of COBOL 2002 and 2014
@@ -131,8 +186,8 @@ cobol payroll.cob --flag-extensions
 With the option, every use of an extension the compiler accepts draws warning COBOL2894, naming the construct, where it
 comes from and the standard form to write instead. For example, `USAGE COMP-3` draws a warning that names `USAGE
 PACKED-DECIMAL` (ISO section 13.18.60.4). The option is off by default, a compile without it is the same as a compile
-that never had the option, and it never changes whether a program compiles or what it does. It is orthogonal to `--std`
-and `--permissive`.
+that never had the option, and it never changes whether a program compiles or what it does. It works with any `--std` and with
+`--permissive`.
 
 Constructs the compiler recognizes only to refuse them, such as `JSON GENERATE` or `ENTRY`, are errors, not
 extensions; see [Migrating](../../migrating/).
@@ -142,5 +197,5 @@ extensions; see [Migrating](../../migrating/).
 Every edition-dependent behavior is derived from the standards themselves. The conformance statement's section 3 records
 the choices the standard leaves to the implementor, edition by edition. Each entry of the
 [COBOL-85 language reference](../../reference/1985/) shows, under *Editions*, how the 2002, 2014 and 2023 editions
-change its rules. An edition matrix, which states for each construct the edition that introduced it, the edition that
-removed or obsoleted it and the diagnostic code involved, is planned as a chapter of this manual.
+change its rules. The [edition matrix](../../reference/editions/) states for each construct the edition that introduced it, the
+edition that removed it or made it obsolete, and the diagnostic code.

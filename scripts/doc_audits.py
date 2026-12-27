@@ -4,7 +4,7 @@
     python scripts/doc_audits.py --check            # every check, over the committed tree (the gate's audit, CI's too)
     python scripts/doc_audits.py --write-register   # regenerate tests/version-matrix/conformance-register.json
     python scripts/doc_audits.py --write-vcr        # regenerate the VERSION_CHANGE_REFERENCE.md gating status index
-    python scripts/doc_audits.py --write-manual     # regenerate tests/doc-facts/manual-programs/ from the user manual
+    python scripts/doc_audits.py --write-manual     # regenerate tests/doc-facts/manual-examples.json from the user manual
     python scripts/doc_audits.py --write-examples   # regenerate tests/doc-facts/reference-examples.json from the reference
     python scripts/doc_audits.py --reference-coverage [--strict]   # the TODO markers the reference pages still carry
     python scripts/doc_audits.py --self-test
@@ -114,7 +114,7 @@ def main() -> int:
         load("vcr").write_index(args.root)
         return 0
     if args.write_manual:
-        load("manual").write_programs(args.root)
+        load("manual").write_examples(args.root)
         return 0
     if args.write_examples:
         load("reference").write_examples(args.root)

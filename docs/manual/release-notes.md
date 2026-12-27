@@ -6,8 +6,8 @@ sidebar:
 ---
 
 <!-- before the first release -->
-No version of the compiler has been released yet, so there are no release notes to read. Each release will add a section
-to this page, newest first, headed with the version and its date.
+No version of the compiler is released, so there are no release notes to read. A release's notes are a section of this page,
+headed with the version and its date, the newest first.
 <!-- end -->
 <!-- from the first release
 Each release adds a section to this page, newest first, headed with the version and its date.

@@ -42,8 +42,8 @@ runtime library and produces the same output for a program it compiles.
 
 The `--timings` line and the listing name the back end that a compilation used.
 
-Every back end compiles every program. A program that `srm` or `cecil` could not compile would be refused: no file is
-written, each construct is reported once as `CIL0001`, naming the back end and the construct, and the exit status is 69.
+The three back ends compile the same programs. If `srm` or `cecil` meets a construct that it does not compile, it writes no file,
+reports the construct as `CIL0001` with the name of the back end, and ends with exit status 69.
 Nothing is compiled another way; recompile with `--backend csharp`. A value other than the four names is a usage error
 that lists them.
 
@@ -98,7 +98,7 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | Status | Meaning |
 |---|---|
 | 0 | the compile succeeded (with `--run`: the program ended normally) |
-| 1 | a usage error: the command does not have the option, the option does not take the value, two options do not go together, or the source is missing or written twice. The command prints what is wrong and the options, and compiles nothing |
+| 1 | a usage error: the command does not have the option, the option does not take the value, two options do not go together, or the command names no source, or names one twice. The command prints what is wrong and the options, and compiles nothing |
 | 64 | `--run` was given for a library, which has no main program to run; or `--explain` was given a code that has no page; or a `serve` worker refused the request |
 | 65 | the source is wrong: a parse error or a conformance or binding diagnostic |
 | 66 | the source file was not found; or `cobol mcs` was given a directory that does not exist |
@@ -111,7 +111,7 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 
 With `--run` the status is the program's own: the value of the `STATUS n` of a `STOP RUN` (or of a main program's
 `GOBACK` in COBOL 2023), whether `WITH ERROR` or `WITH NORMAL` precedes it; 1 for `WITH ERROR` with no status and for
-an abnormal termination; 0 otherwise. A `.NET` host that starts the program itself receives the same information.
+an abnormal termination; 0 otherwise. A .NET host that starts the program itself receives the same information.
 [Run units and STOP RUN](../run-units/) has the full mapping.
 
 The variables that set a default for the command or change a compiled program's run are in
