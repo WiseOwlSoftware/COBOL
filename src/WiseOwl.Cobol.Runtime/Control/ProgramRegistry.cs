@@ -302,16 +302,16 @@ public static class ProgramRegistry
 
     /// <inheritdoc cref="ProgramTable.CallPointer"/>
     [GeneratedCodeCallable]
-    public static void CallPointer(ProgramPointer target, string callerPath, CobolArg[] args,
+    public static void CallPointer(ProgramPointer target, CobolArg[] args,
         CobolArg? returning, bool siteArgMismatchChecking = false, string[]? programSpecifiers = null,
         bool siteSizeTruncationChecking = false, string? notFoundRule = null, string? resourcesRule = null,
         string? recursiveCallRule = null, string? pointerNullRule = null)
-        => RunUnit.Current.Programs.CallPointer(target, callerPath, args, returning, siteArgMismatchChecking,
+        => RunUnit.Current.Programs.CallPointer(target, args, returning, siteArgMismatchChecking,
             programSpecifiers, siteSizeTruncationChecking, notFoundRule, resourcesRule, recursiveCallRule, pointerNullRule);
 
     /// <inheritdoc cref="ProgramTable.CallFunctionPointer"/>
     [GeneratedCodeCallable]
-    public static void CallFunctionPointer(FunctionPointer target, string callerPath, CobolArg[] args,
+    public static void CallFunctionPointer(FunctionPointer target, CobolArg[] args,
         CobolArg? returning, bool siteArgMismatchChecking = false)
-        => RunUnit.Current.Programs.CallFunctionPointer(target, callerPath, args, returning, siteArgMismatchChecking);
+        => RunUnit.Current.Programs.CallFunctionPointer(target, args, returning, siteArgMismatchChecking);
 }

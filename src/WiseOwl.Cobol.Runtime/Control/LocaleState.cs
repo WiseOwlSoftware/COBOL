@@ -70,7 +70,7 @@ public sealed record LocaleValue(string Collate, string Ctype, string Messages, 
 /// the named categories; §2023:14.9.39.4 GR25, each stays until another SET names it. Values are per-category
 /// (<see cref="LocaleValue"/>) because a saved locale (GR26) snapshots a state whose categories may differ.</para>
 /// <para><b>Determination L4, the saved-locale pointer is a managed handle:</b> SET format 12 allocates a
-/// <see cref="SavedLocalePointer"/> (an immutable snapshot, owned by this state, numbered monotonically) and stores it
+/// <see cref="SavedLocalePointer"/> (an immutable snapshot, owned by this state, one for each distinct content saved) and stores it
 /// in the data-pointer; format 11 through a pointer accepts only a live handle of this run unit's state: NULL, an
 /// <c>ADDRESS OF</c> pointer or another run unit's handle is EC-LOCALE-INVALID-PTR and the statement is unsuccessful
 /// (GR21). The handle is never an address into a byte image.</para>
@@ -85,7 +85,10 @@ public sealed class LocaleState
     public const string SystemDefaultVariable = "WISEOWL_COBOL_SYSTEM_LOCALE";
 
     private LocaleValue _current;
-    private long _nextHandle = 1;
+
+    /// <summary>The saved locales of this run unit, one for each distinct content. A reference to a saved locale stays good for the run unit (a data-pointer or a
+    /// file record can hold it), so a program that saves its locale at every iteration of a loop keeps one snapshot and not one for each iteration.</summary>
+    private readonly Dictionary<LocaleValue, SavedLocalePointer> _saved = [];
 
     /// <summary>The L2 user default as a run unit created now would determine it: <c>WISEOWL_COBOL_USER_LOCALE</c> when set
     /// (L1-normalized; blank = root), else <see cref="CultureInfo.CurrentCulture"/>'s name, else the root. Read afresh on
@@ -176,10 +179,15 @@ public sealed class LocaleState
 
     /// <summary><c>SET identifier TO LOCALE LC_ALL</c> (GR26, "the current locale is saved and a reference to the
     /// saved locale is placed into the pointer data item") / <c>… TO LOCALE USER-DEFAULT</c> (GR27, the user
-    /// default is saved): a new handle over an immutable snapshot, owned by this state.</summary>
+    /// default is saved): the handle of an immutable snapshot, owned by this state. A locale of the same content as one saved before is that
+    /// saved locale: a snapshot never changes, so no SET through either reference can tell them apart.</summary>
     [GeneratedCodeCallable]
-    public SavedLocalePointer Save(bool userDefault) =>
-        new(this, _nextHandle++, userDefault ? UserDefault : _current);
+    public SavedLocalePointer Save(bool userDefault)
+    {
+        var value = userDefault ? UserDefault : _current;
+        if (!_saved.TryGetValue(value, out var saved)) _saved[value] = saved = new(this, _saved.Count + 1, value);
+        return saved;
+    }
 
     /// <summary>Is <paramref name="pointer"/> a live saved-locale handle of this run unit (GR21's "saved locale
     /// information")?</summary>
@@ -237,7 +245,7 @@ public sealed class LocaleState
 /// <summary>
 /// A saved-locale handle (ISO §2023:14.9.39.4 GR26/GR27): the value SET format
 /// 12 places into a data-pointer, an immutable per-category snapshot owned by one run unit's
-/// <see cref="LocaleState"/>, numbered monotonically (handles are never reused, so a stale or foreign one is
+/// <see cref="LocaleState"/> and numbered in the order first saved (a number is never reused, so a stale or foreign one is
 /// detectable rather than aliasing). A data-pointer holding one is neither NULL nor an address: dereferencing it as
 /// a data address is EC-BOUND-PTR (<see cref="CobolPtr.Deref"/>, "does not address data storage"). SET format 11 reads
 /// it (GR21), and so does a locale-dependent function whose statement held the locale before the function's arguments ran

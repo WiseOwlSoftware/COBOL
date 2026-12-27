@@ -732,9 +732,7 @@ public sealed class ProgramTable
     /// outermost program"; <see cref="EntryOf"/> forms it from the outermost table alone), so the activation locates it by
     /// the outermost table alone (§2023:8.4.6.3 SR3, <see cref="Activate"/> with no scope path). Asked through the activator's scope, a program
     /// it contains, the activator itself or a COMMON program of the same name would shadow the outermost program the pointer
-    /// addresses, and a different program would run.
-    /// <para><paramref name="callerPath"/> locates nothing here, for that reason; it stays because the member is shipped
-    /// public surface, whose change raises the runtime major (RuntimeAbiPinDriftTests).</para></summary>
+    /// addresses, and a different program would run.</summary>
     /// <param name="notFoundRule">The citation the CALL site's edition gives a program that cannot be located, or null for
     /// COBOL-2023's (<see cref="CallSiteRules"/>).</param>
     /// <param name="resourcesRule">The citation the CALL site's edition gives a program whose resources are not available, or null
@@ -743,7 +741,7 @@ public sealed class ProgramTable
     /// or null for COBOL-2023's (<see cref="CallSiteRules"/>).</param>
     /// <param name="pointerNullRule">The citation the CALL site's edition gives a program-pointer holding NULL, or null for
     /// COBOL-2023's (<see cref="CallSiteRules"/>).</param>
-    public void CallPointer(ProgramPointer target, string callerPath, CobolArg[] args, CobolArg? returning,
+    public void CallPointer(ProgramPointer target, CobolArg[] args, CobolArg? returning,
         bool siteArgMismatchChecking = false, string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false,
         string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null, string? pointerNullRule = null)
     {
@@ -774,8 +772,8 @@ public sealed class ProgramTable
     /// activation a function-prototype reference takes (<see cref="Activate"/> with GR6b's EC-FUNCTION-NOT-FOUND as the
     /// locate-miss name) never a second lookup path, located as the program-pointer twin <see cref="CallPointer"/> locates
     /// its program: by the outermost table alone, since the pointer holds an address, not a name the activator's scope
-    /// re-resolves. <paramref name="callerPath"/> locates nothing, and stays as shipped public surface.</summary>
-    public void CallFunctionPointer(FunctionPointer target, string callerPath, CobolArg[] args,
+    /// re-resolves.</summary>
+    public void CallFunctionPointer(FunctionPointer target, CobolArg[] args,
         CobolArg? returning, bool siteArgMismatchChecking = false)
     {
         if (target.IsNull)

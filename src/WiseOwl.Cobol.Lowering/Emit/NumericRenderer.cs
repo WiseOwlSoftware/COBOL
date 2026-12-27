@@ -76,7 +76,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     internal IntrinsicRenderer Intrinsics => _intrinsics ??= new IntrinsicRenderer(ctx, this);
     private IntrinsicRenderer? _intrinsics;
 
-    /// <summary>The emitting unit's own DECIMAL-POINT IS COMMA mode (§2023:12.3.7.4 GR14 a; a contained program inherits it,
+    /// <summary>The emitting unit's own DECIMAL-POINT IS COMMA mode (§2023:12.3.7.4 GR14; a contained program inherits it,
     /// §2023:12.3.4 GR1), for what the unit itself evaluates and spells, never for an item's PICTURE (that is
     /// <c>PicInfo.DecimalPointIsComma</c>, and <c>DecimalPointModeDriftTests</c> holds the line): the
     /// literal-form text image of a numeric function's returned value.</summary>

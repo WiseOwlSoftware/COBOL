@@ -82,14 +82,37 @@ public static class CobolBits
     internal static string ReadWindow(ReadOnlySpan<char> image, int startBit, int count)
     {
         if (startBit < 0) return "";
-        var bits = new char[count];
-        for (int i = 0; i < count; i++)
+        return string.Create(count, new BitSource(image, startBit), static (bits, from) =>
         {
-            int p = startBit + i, b = p / BitsPerByte;
-            bits[i] = b < image.Length
-                      && (StorageByte.ImageByte(image[b]) & (1 << (BitsPerByte - 1 - p % BitsPerByte))) != 0 ? '1' : '0';
-        }
-        return new string(bits);
+            // one byte of the image at a time: an item of many positions is read whole as often as by parts
+            int at = 0;
+            for (int p = from.StartBit; at < bits.Length && p / BitsPerByte < from.Image.Length; p = from.StartBit + at)
+            {
+                int bite = StorageByte.ImageByte(from.Image[p / BitsPerByte]);
+                if (p % BitsPerByte == 0 && bits.Length - at >= BitsPerByte)
+                {
+                    PositionsOfByte.AsSpan(bite * BitsPerByte, BitsPerByte).CopyTo(bits[at..]);
+                    at += BitsPerByte;
+                }
+                else
+                    for (int shift = BitsPerByte - 1 - p % BitsPerByte; shift >= 0 && at < bits.Length; shift--)
+                        bits[at++] = (char)('0' + ((bite >> shift) & 1));
+            }
+            bits[at..].Fill('0');
+        });
+    }
+
+    /// <summary>The boolean positions of each value of a byte, eight for each, the high-order bit first.</summary>
+    private static readonly string PositionsOfByte = string.Create((byte.MaxValue + 1) * BitsPerByte, 0, static (positions, _) =>
+    {
+        for (int i = 0; i < positions.Length; i++) positions[i] = (char)('0' + ((i / BitsPerByte >> (BitsPerByte - 1 - i % BitsPerByte)) & 1));
+    });
+
+    /// <summary>What <see cref="ReadWindow(ReadOnlySpan{char}, int, int)"/> reads: the image and the first bit in it.</summary>
+    private readonly ref struct BitSource(ReadOnlySpan<char> image, int startBit)
+    {
+        public readonly ReadOnlySpan<char> Image = image;
+        public readonly int StartBit = startBit;
     }
 
     /// <summary>
@@ -111,7 +134,7 @@ public static class CobolBits
     }
 
     /// <summary>The store rule of <see cref="WriteWindow"/>, made in place in the characters <paramref name="image"/>.</summary>
-    internal static void StoreWindow(Span<char> image, int startBit, string bits)
+    internal static void StoreWindow(Span<char> image, int startBit, ReadOnlySpan<char> bits)
     {
         if (startBit >= 0) Blit(image, startBit, bits, bits.Length);
     }
@@ -131,7 +154,7 @@ public static class CobolBits
     /// Shared by <see cref="Pack"/> (into a fresh all-zero image) and <see cref="WriteWindow"/> (into a copy of
     /// an existing one) so the two cannot disagree about which bit is position 1. A position past the end of the
     /// buffer is dropped: the same truncation a short window gets everywhere else.</summary>
-    private static void Blit(Span<char> buf, int startBit, string bits, int count)
+    private static void Blit(Span<char> buf, int startBit, ReadOnlySpan<char> bits, int count)
     {
         for (int i = 0; i < count; i++)
         {

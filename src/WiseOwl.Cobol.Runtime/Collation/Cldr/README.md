@@ -148,8 +148,8 @@ disagreements except the pairs a documented CLDR release change explains (Latvia
 
 **Not implemented** (reported per collation in `CldrCollation.Unsupported` / `ResolvedLocaleCollation.Unsupported`, never
 silently dropped): `hiraganaQ` only. CLDR's `bcp47/collation.xml` marks the key `deprecated="true"` ("Hiragana to be
-sorted before all non-variable on quaternary level"), ICU 53+ ignores it, and doing it needs the Script property
-(Hiragana is not a block), which the pinned data lacks: an owner question.
+sorted before all non-variable on quaternary level"), no collation of the pack asks for it, and ICU 53+ ignores it, so a
+program moved here from ICU sees the order it had. The setting is declined for those reasons and stays reported.
 
 **Settings and ICU.** `caseLevel` at primary strength agrees with the host ICU (.NET reaches it as
 `CompareOptions.IgnoreNonSpace`), `numericOrdering` with .NET's `CompareOptions.NumericOrdering` over 20,000 random

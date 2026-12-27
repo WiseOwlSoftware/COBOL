@@ -156,6 +156,25 @@ public struct CharacterArea
     [GeneratedCodeCallable]
     public void StoreBitWindow(int startBit, string bits) => CobolBits.StoreWindow(Writable(), startBit, bits);
 
+    /// <summary><see cref="Slice"/> of a bit view: the slice is counted in its <paramref name="positions"/> boolean positions, and only its own bits are read.</summary>
+    [GeneratedCodeCallable]
+    public readonly string BitSlice(int startBit, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength)
+    {
+        var (start, count) = CobolString.SliceOf(leftmost, length, startBit < 0 || IsNoStorage ? 0 : positions, allowZeroLength, "item");
+        return count == 0 ? "" : CobolBits.ReadWindow(Characters, startBit + start, count);
+    }
+
+    /// <summary><see cref="StoreSlice"/> of a bit view.</summary>
+    [GeneratedCodeCallable]
+    public void StoreBitSlice(int startBit, int positions, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
+    {
+        var (start, count) = CobolString.SliceOf(leftmost, length, startBit < 0 || IsNoStorage ? 0 : positions, allowZeroLength, "receiver");
+        if (count == 0) return;
+        Span<char> bits = count <= 256 ? stackalloc char[count] : new char[count];
+        CobolString.StoreSlice(bits, slice, pad, repeat);
+        CobolBits.StoreWindow(Writable(), startBit + start, bits);
+    }
+
     /// <summary>The national characters of a national view (<see cref="NationalImage.ReadWindow(string?, int, int)"/>).</summary>
     [GeneratedCodeCallable]
     public readonly string NationalWindow(int startByte, int positions) => IsNoStorage ? "" : NationalImage.ReadWindow(Characters, startByte, positions);

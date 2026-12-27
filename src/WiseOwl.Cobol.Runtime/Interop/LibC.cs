@@ -27,7 +27,7 @@ internal static partial class LibC
 
     /// <summary>Linux <c>struct flock</c> on a 64-bit process (<see cref="HostAbi.IsLinux64"/>):
     /// <c>{ short l_type; short l_whence; off_t l_start; off_t l_len; pid_t l_pid; }</c>, 32 bytes with its padding.
-    /// <c>Size = 32</c> Is the native size and is load-bearing: <c>fcntl</c> copies the whole struct back
+    /// <c>Size = 32</c> is the native size and is load-bearing: <c>fcntl</c> copies the whole struct back
     /// (the kernel writes <c>l_pid</c> on <c>F_OFD_GETLK</c>), so a smaller managed struct would let it write past the
     /// argument into the caller's frame. <c>l_pid</c> is never read here (an open-file-description lock has no owning
     /// process to report, and the kernel writes -1), so it has no field and the size carries it;

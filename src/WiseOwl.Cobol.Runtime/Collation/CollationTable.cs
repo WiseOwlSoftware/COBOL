@@ -376,7 +376,8 @@ public sealed class CollationTable
         }
         int p = aaaa << _primaryShift;
         if (PrimaryMap is not null) p = PrimaryMap.Map(p);
-        first = new CollationElement(p, 0x0020, 0x0002);
+        // the common weights of UTS #10 Table 16, on this table's scale like the primary
+        first = new CollationElement(p, SecondaryMap?.Map(0x0020) ?? 0x0020, TertiaryMap?.Map(0x0002) ?? 0x0002);
         second = new CollationElement(bbbb << _primaryShift, 0, 0);
     }
 
@@ -529,10 +530,25 @@ public sealed class CollationTable
         // as it does in this (already canonically closed) table.
         var touched = new HashSet<int>();
         if (plan.SuppressContractionsStartingWith is { } suppressed) touched.UnionWith(suppressed);
-        foreach (var (codePoints, elements) in plan.Entries)
+
+        // Canonically equivalent keys are one key, and every spelling of it maps as the last entry to name it says (sgs.xml places ā and
+        // then a + macron): ICU's builder reads every string of a rule in NFD. NFD spellings are null where the key is its own, or keeps it (MapsItsNfdSpelling).
+        var spellings = new int[]?[plan.Entries.Count];
+        var lastOf = new Dictionary<CodePointKey, int>(plan.Entries.Count);
+        for (int i = 0; i < spellings.Length; i++)
         {
-            AddMapping(singles, contractions, codePoints, Append(elements), elements.Length, ref contractionCount);
+            int[] key = plan.Entries[i].CodePoints;
+            if (MapsItsNfdSpelling(key)) spellings[i] = CanonicalForm(key);
+            lastOf[new CodePointKey(spellings[i] ?? key)] = i;
+        }
+        var mappedSingles = new HashSet<int>();   // the characters the plan maps itself, which closure must not override
+        for (int i = 0; i < spellings.Length; i++)
+        {
+            int[] codePoints = plan.Entries[i].CodePoints;
+            var elements = plan.Entries[lastOf[new CodePointKey(spellings[i] ?? codePoints)]].Elements;
             touched.UnionWith(codePoints);
+            AddMapping(singles, contractions, codePoints, Append(elements), elements.Length, ref contractionCount);
+            if (codePoints is [var single]) mappedSingles.Add(single);
         }
 
         // Canonical closure (the Collator.Compare contract: canonically equivalent texts compare equal; Normalizer walks
@@ -540,13 +556,12 @@ public sealed class CollationTable
         // rule set and a numeric .tailor file alike, as ICU's builder closes every tailoring:
         // (1) every tailored key that is not in NFD (a precomposed letter, a contraction whose first code point
         //     decomposes, marks out of canonical order) also maps its NFD spelling, what Normalizer turns the text
-        //     into whenever it holds a combining mark, unless the plan maps that spelling itself;
+        //     into whenever it holds a combining mark;
         //     a key that starts with a precomposed Hangul syllable is passed over (MapsItsNfdSpelling).
-        foreach (var (codePoints, elements) in plan.Entries)
+        for (int i = 0; i < spellings.Length; i++)
         {
-            if (!MapsItsNfdSpelling(codePoints)) continue;
-            var nfd = CanonicalForm(codePoints);
-            if (nfd is null || plan.Defines(nfd)) continue;
+            if (spellings[i] is not { } nfd || lastOf[new CodePointKey(nfd)] != i) continue;
+            var elements = plan.Entries[i].Elements;
             AddMapping(singles, contractions, nfd, Append(elements), elements.Length, ref contractionCount);
             touched.UnionWith(nfd);
         }
@@ -561,7 +576,7 @@ public sealed class CollationTable
         {
             foreach (var (cp, decomposition) in _nfd)
             {
-                if (plan.Defines([cp]) || !decomposition.Any(touched.Contains)) continue;
+                if (mappedSingles.Contains(cp) || !decomposition.Any(touched.Contains)) continue;
                 var walked = provisional.Walk(decomposition);
                 if (!provisional.GetElements(cp).Span.SequenceEqual(walked)) composites.Add((cp, walked));
             }
@@ -890,7 +905,7 @@ internal sealed class TailoringPlan
     public TailoringRules? Tailoring { get; init; }
     /// <summary>The re-weighting of every element of the base pool (renumbering + reordering), or null for identity.</summary>
     public ElementRemap? Remap { get; init; }
-    /// <summary>The mappings to add or replace, elements in the new table's scale.</summary>
+    /// <summary>The mappings to add or replace, elements in the new table's scale, a later one over an earlier one of a canonically equivalent key.</summary>
     public required List<(int[] CodePoints, CollationElement[] Elements)> Entries { get; init; }
     /// <summary>First code points whose contractions are removed (CLDR <c>[suppressContractions]</c>).</summary>
     public HashSet<int>? SuppressContractionsStartingWith { get; init; }
@@ -899,13 +914,4 @@ internal sealed class TailoringPlan
     public WeightMap? PrimaryMap { get; init; }
     public WeightMap? SecondaryMap { get; init; }
     public WeightMap? TertiaryMap { get; init; }
-
-    private HashSet<CodePointKey>? _keys;
-
-    /// <summary>True when the plan itself defines this code point sequence (canonical closure must not override it).</summary>
-    public bool Defines(ReadOnlySpan<int> codePoints)
-    {
-        _keys ??= new HashSet<CodePointKey>(Entries.Select(e => new CodePointKey(e.CodePoints)));
-        return _keys.Contains(new CodePointKey(codePoints));
-    }
 }

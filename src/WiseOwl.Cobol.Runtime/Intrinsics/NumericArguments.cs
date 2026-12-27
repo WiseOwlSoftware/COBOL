@@ -481,12 +481,24 @@ public static class NumericArguments
     [GeneratedCodeCallable]
     public static CobolExact? DomainExactAdmitted(CobolExact value, ArgumentDomain domain, string function, string rule)
     {
-        if (value.TryBinary64(out double d) ? AdmitsReal(d, domain)
-            : Admits(domain, CobolExact.Compare(value, MinusOneExact), value.Sign, CobolExact.Compare(value, OneExact)))
-            return value;
+        if (AdmitsExact(value, domain)) return value;
         DomainViolation(domain, function, rule);
         return null;
     }
+
+    /// <summary>The same screen for a body that screens its own exact argument-1 (ANNUITY and PRESENT-VALUE, whose lead stays one element of
+    /// the exact argument list): whether the value is admitted, after the condition is raised for one that is not. The body supplies the rule of
+    /// each edition (<see cref="Exceptions.ExceptionState.EditionRule"/>), read only for a breach.</summary>
+    internal static bool Admitted(CobolExact value, ArgumentDomain domain, string function, string rule1985, string later)
+    {
+        if (AdmitsExact(value, domain)) return true;
+        DomainViolation(domain, function, Exceptions.ExceptionState.EditionRule(rule1985, later));
+        return false;
+    }
+
+    private static bool AdmitsExact(CobolExact value, ArgumentDomain domain) =>
+        value.TryBinary64(out double d) ? AdmitsReal(d, domain)
+            : Admits(domain, CobolExact.Compare(value, MinusOneExact), value.Sign, CobolExact.Compare(value, OneExact));
 
     private static bool AdmitsDec(CobolDec value, ArgumentDomain domain) =>
         Admits(domain, Math.Sign(CobolDec.Compare(value, MinusOneDec)), Math.Sign(value.Sig.CompareTo(Int128.Zero)),

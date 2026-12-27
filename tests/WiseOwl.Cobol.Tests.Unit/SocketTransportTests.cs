@@ -490,6 +490,37 @@ public sealed class SocketTransportTests : IDisposable
         };
     }
 
+    /// <summary>A failure in the step after an accept closes that connection's socket, is reported, and leaves the loop accepting.</summary>
+    [Fact]
+    public void AConnectionWhoseAdoptionFailsIsClosedAndTheNextOneIsAccepted()
+    {
+        var wake = new ManualResetEventSlim(false);
+        string run = McsSocketDirectory.NewRunId();
+        int wakes = 0;
+        var server = Made(new SocketTransport(_sockets, run, () =>
+        {
+            if (Interlocked.Increment(ref wakes) == 1) throw new NotSupportedException("the first wake fails");
+            wake.Set();
+        }), wake);
+        var accepted = new System.Collections.Concurrent.ConcurrentQueue<Socket>();
+        var accept = server.AcceptSocketAsync;
+        server.AcceptSocketAsync = async (listener, stop) =>
+        {
+            var socket = await accept(listener, stop);
+            accepted.Enqueue(socket);
+            return socket;
+        };
+        server.Publish(Server("ADOPTF", run));
+        Assert.Equal(ConnectOutcome.Connected, Run().Transport.Connect(Server("ADOPTF", run)).Outcome);
+        Assert.Equal(ConnectOutcome.Connected, Run().Transport.Connect(Server("ADOPTF", run)).Outcome);
+        Assert.IsType<LinkAccepted>(Next(server, wake));
+        Assert.IsType<LinkAccepted>(Next(server, wake));
+        Assert.True(accepted.TryPeek(out var first) && first.SafeHandle.IsClosed, "the socket of the failed adoption was not closed before the next accept");
+        Assert.True(_faults.TryDequeue(out var fault));
+        Assert.StartsWith("messaging adoption ", fault.Item1);
+        Assert.IsType<NotSupportedException>(fault.Item2);
+    }
+
     [Fact]
     public void AnAcceptedSocketThatCannotBeAdoptedIsClosedAndLeavesTheServerAcceptingAndTheBellRinging()
     {

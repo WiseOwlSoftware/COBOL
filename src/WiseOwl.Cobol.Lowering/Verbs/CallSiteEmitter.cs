@@ -166,7 +166,6 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
             _ => null,
         };
         EmitExpr? name = target is null ? Name(c.LiteralName, c.DynamicName) : null;
-        var callerPath = CallerPath(c.ScopePath);
         var args = ArgsArray(c, describe, argMismatchChecking);
         var returning = c.Returning is { } rp
             ? (EmitExpr)b.New(RuntimeRefs.Nullable_1.New.On(ArgType), arguments.ReturningArg(rp, describe ? c.ReturningDescription : null, asked))
@@ -174,18 +173,18 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         bool landsAtRunTime = LandsAtRunTime(c);
         var siteArgMismatch = b.Constant(Bool, argMismatchChecking);
         if (target is not null && c.IsFunction)
-            return b.Call(RuntimeRefs.ProgramRegistry.CallFunctionPointer, null, target, callerPath, args, returning, siteArgMismatch);
+            return b.Call(RuntimeRefs.ProgramRegistry.CallFunctionPointer, null, target, args, returning, siteArgMismatch);
         var specifiers = describe || landsAtRunTime ? ProgramSpecifiers() : b.Constant(new ArrayType(Text), null);
         var siteSizeTruncation = b.Constant(Bool, landsAtRunTime && ecState.SizeTruncationChecking);
         var edition = Editions.EditionInfo.Of(ctx.Data.DialectLevel);
         var latest = Editions.EditionInfo.Latest;
         EmitExpr Rule(Func<Editions.EditionInfo, string> rule) => b.Constant(Text, c.IsFunction || rule(edition) == rule(latest) ? null : rule(edition));
         if (target is not null)
-            return b.Call(RuntimeRefs.ProgramRegistry.CallPointer, null, target, callerPath, args, returning, siteArgMismatch, specifiers, siteSizeTruncation,
+            return b.Call(RuntimeRefs.ProgramRegistry.CallPointer, null, target, args, returning, siteArgMismatch, specifiers, siteSizeTruncation,
                 Rule(NotFoundRule), Rule(ResourcesRule), Rule(RecursiveCallRule), Rule(PointerNullRule));
         // §2023:8.4.3.2.4 GR6b; §2002:8.4.2.2.3 GR5 names EC-PROGRAM-NOT-FOUND
         var notFoundEc = b.Constant(Text, c.IsFunction ? Editions.ExceptionNameRule.NameInEdition("EC-FUNCTION-NOT-FOUND", ctx.Data.DialectLevel) : "EC-PROGRAM-NOT-FOUND");
-        return b.Call(RuntimeRefs.ProgramRegistry.CallProgram, null, name!, callerPath, args, returning, notFoundEc, siteArgMismatch, specifiers, siteSizeTruncation,
+        return b.Call(RuntimeRefs.ProgramRegistry.CallProgram, null, name!, CallerPath(c.ScopePath), args, returning, notFoundEc, siteArgMismatch, specifiers, siteSizeTruncation,
             b.Constant(Bool, c.IsFunction), Rule(NotFoundRule), Rule(ResourcesRule), Rule(RecursiveCallRule));
     }
 
