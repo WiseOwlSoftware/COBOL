@@ -103,7 +103,7 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | 69 | the selected back end does not compile a construct the program uses (`--backend srm` or `--backend cecil`; diagnostic `CIL0001`, which names the construct): the source is correct, and `--backend csharp` compiles it |
 | 70 | an internal error, a fault of the compiler and not of the source: the C# the compiler generated was refused by Roslyn, or a compiler pass threw an exception (the output begins `internal compiler error:`, names the pass and prints the exception with its stack) |
 | 72 | the compiler's own files are not whole: its runtime library or a reference assembly is missing or damaged. The message names the file; install the compiler again |
-| 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or the file system refuses a file the compile writes |
+| 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or no assembly (its file name does not end in `.dll` or `.exe`); a file the compile would write is one it reads (the source, a copybook, a referenced assembly) or another of its outputs, and then nothing is written; or the file system refuses a file the compile writes |
 | 74 | `cobol mcs`: the store `mcs.store` cannot be read or written, or its file system cannot lock it |
 | 75 | `cobol mcs reset`: a program has the message control system open, so nothing was changed; try again when it has ended |
 

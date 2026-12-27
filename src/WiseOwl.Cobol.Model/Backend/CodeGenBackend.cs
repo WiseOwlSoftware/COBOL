@@ -131,6 +131,14 @@ public abstract class CodeGenBackend
     /// without its assemblies changing: its name, and a setting that divides its code otherwise. No two back ends share one, so neither's image answers for the other's.</summary>
     public virtual string Composition => BackendNames.Of(Id);
 
+    /// <summary>What <see cref="FilesOf"/> calls the assembly.</summary>
+    internal const string AssemblyItself = "the assembly";
+
+    /// <summary>Every file this back end may write for an assembly at <paramref name="outputPath"/>, the assembly first, each with what it is. The
+    /// driver holds them against the files the compilation reads before it writes one, so a file a back end writes is named here.</summary>
+    internal virtual IReadOnlyList<(string What, string Path)> FilesOf(string outputPath) =>
+        [(AssemblyItself, outputPath), ("its debug symbols", Path.ChangeExtension(outputPath, ".pdb")), .. AssemblyPackager.FilesOf(outputPath)];
+
     /// <summary>Render <paramref name="program"/> and produce the executable per <paramref name="options"/>.</summary>
     internal abstract BackendArtifact Emit(BoundCompilation program, BackendOptions options);
 }

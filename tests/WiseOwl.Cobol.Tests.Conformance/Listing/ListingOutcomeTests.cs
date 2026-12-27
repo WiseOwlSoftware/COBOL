@@ -115,16 +115,17 @@ public sealed class ListingOutcomeTests : IDisposable
     public void ARefusedListingWrite_IsOneError_AndTheOutputIsNotWritable()
     {
         string source = Source();
-        string missing = Path.Combine(_dir, "no-such-directory", "outcome");
+        string taken = Path.Combine(_dir, "taken");
+        Directory.CreateDirectory(taken + ListingOutput.Extension(ListingFormats.Text));   // a directory at the listing's path
         var result = Compile(new CompilerDriver.Options(source, EditionInfo.Of(85), Path.Combine(_dir, "outcome.dll"),
-            Listing: new ListingRequest(OutputBase: missing)));
+            Listing: new ListingRequest(OutputBase: taken)));
         Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
         using var output = new StringWriter();
         using var errors = new StringWriter();
         Assert.Equal(73, WiseOwl.Cobol.Cli.Program.Report(result, output, errors));
-        Assert.Contains($"cannot write the listing '{missing}", errors.ToString(), StringComparison.Ordinal);
+        Assert.Contains($"cannot write the listing '{taken}", errors.ToString(), StringComparison.Ordinal);
         var error = Assert.Single(result.Diagnostics.Errors());
-        Assert.StartsWith($"cannot write the listing '{missing}{ListingOutput.Extension(ListingFormats.Text)}': ", error.ToString(), StringComparison.Ordinal);
+        Assert.StartsWith($"cannot write the listing '{taken}{ListingOutput.Extension(ListingFormats.Text)}': ", error.ToString(), StringComparison.Ordinal);
         var listing = Assert.IsType<ListingDocument>(result.Listing);
         Assert.Equal(ListingOutcome.Success, listing.Header.Outcome);
         AssertEverySectionProduced(listing);
@@ -132,10 +133,30 @@ public sealed class ListingOutcomeTests : IDisposable
         Assert.True(File.Exists(Path.Combine(_dir, "outcome.dll")));
     }
 
+    /// <summary>A directory of the listing's path that is not there is created, as the assembly's is (<c>-o</c>); a file where the directory would be, and a
+    /// place that names no file, are faults of the command line, found before the source is compiled.</summary>
+    [Fact]
+    public void AListingInADirectoryThatIsNotThere_IsWritten()
+    {
+        string source = Source();
+        string dll = Path.Combine(_dir, "made.dll");
+        string deeper = Path.Combine(_dir, "not-there", "deeper", "made");
+        var result = Compile(new CompilerDriver.Options(source, EditionInfo.Of(85), dll, Listing: new ListingRequest(OutputBase: deeper)));
+        Assert.True(result.Success, string.Join("\n", result.Diagnostics));
+        Assert.True(File.Exists(deeper + ListingOutput.Extension(ListingFormats.Text)));
+
+        foreach (string refused in (string[])[Path.Combine(dll, "made"), deeper + Path.DirectorySeparatorChar])
+        {
+            var fault = Compile(new CompilerDriver.Options(source, EditionInfo.Of(85), Path.Combine(_dir, "none.dll"), Listing: new ListingRequest(OutputBase: refused)));
+            Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, fault.Status);
+            Assert.StartsWith($"listing output '{refused}' ", Assert.Single(fault.Diagnostics.Errors()).ToString(), StringComparison.Ordinal);
+            Assert.False(File.Exists(Path.Combine(_dir, "none.dll")));
+        }
+    }
+
     /// <summary>The DEFAULT place of a listing is beside the output assembly, in a directory the backend makes when
     /// the compilation reaches it. A compilation that fails before the backend (a bind error here) still lists its source, so
-    /// the compilation makes that directory; the listing is the output such a compilation is read for, and the user named no
-    /// place a missing directory could refuse.</summary>
+    /// the compilation makes that directory; the listing is the output such a compilation is read for.</summary>
     [Fact]
     public void AFailedCompilation_ListsBesideAnAssemblyInADirectoryItNeverMade()
     {
