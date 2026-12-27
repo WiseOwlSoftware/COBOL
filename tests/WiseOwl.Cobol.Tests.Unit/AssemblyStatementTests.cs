@@ -259,7 +259,7 @@ public sealed class AssemblyStatementTests : IDisposable
         Assert.Equal(["a", "b c", "d\"e", "", "f\ng", "#h", "C:\\x y\\"], Words("a \"b c\"\r\n# a \"comment\n  # another\n\"d\"\"e\" \"\" \"f\ng\" #h \"C:\\x y\\\"\n"));
         Assert.Equal([], Words(" \n"));
         Assert.Equal(1, Cobol("@gone.rsp").ExitCode);
-        Assert.Contains("gone.rsp", Cobol("@gone.rsp").Stderr, StringComparison.Ordinal);
+        Assert.Contains("gone.rsp", Assert.Single(WiseOwl.Cobol.Cli.Program.Parse(["@gone.rsp"]).Errors).Message, StringComparison.Ordinal);
     }
 
     /// <summary>A word of a response file that begins with @ names a further file, but for one written with a quotation mark, which is what it says;
