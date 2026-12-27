@@ -16,10 +16,9 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// the end-marker rule then reports). The two readings differ in nothing before that marker, so full-context prediction walks the
 /// text to its end to tell them apart, once for each contained program: a compilation group of 200 contained programs and one
 /// misspelled word would be read 200 times. Here the end markers of the whole stream are matched with their programs once.</para>
-/// <para>The fast pass answers one decision without looking ahead: a sign after a term of a sum joins another term to it. The other
-/// reading ends the sum before the sign and takes the sign as the start of what follows, an argument written without a comma. The two
-/// read the same tokens to the end of the statement, where ANTLR takes the first, so a sum of n terms was read n times over. Where only
-/// the other reading is a program, the fast pass fails, and the full-context pass predicts this decision as any other.</para>
+/// <para>The fast pass answers some decisions without reading ahead (<see cref="Known"/>). ANTLR reads on while two alternatives match the same tokens, and in these the tokens they share are a
+/// whole construct that holds others like itself, so a nest would be read once for each of its levels. Where only the reading not taken is a program, the fast pass fails, and the full-context pass
+/// predicts the decision as any other.</para>
 /// </summary>
 internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimulator generated)
     : ParserATNSimulator(cobol, generated.atn, generated.decisionToDFA, generated.getSharedContextCache())
@@ -31,8 +30,7 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
 
     public override int AdaptivePredict(ITokenStream input, int decision, ParserRuleContext outerContext)
     {
-        if (PredictionMode != PredictionMode.LL)
-            return decision == _sumLoop && input.LA(1) is CobolLexer.PLUS or CobolLexer.MINUS ? AnotherTerm : Predict(input, decision, outerContext);
+        if (PredictionMode != PredictionMode.LL) return Known(input, decision) ?? Predict(input, decision, outerContext);
         if (!IsTheContainedProgramLoop(atn.GetDecisionState(decision))) return Predict(input, decision, outerContext);
         if (_ended is null || !ReferenceEquals(_of, input)) (_ended, _of) = (EndedPrograms(input), input);
         return _ended.TryGetValue(input.Index, out bool ended) ? ended ? Contained : NotContained
@@ -94,11 +92,119 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
         return reach!;
     }
 
-    private const int AnotherTerm = 1;     // the loop's alternatives: go round, leave
+    // ── the decisions that need no reading ahead ─────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>The decision of <c>( addOp multiplicativeExpression )*</c>.</summary>
-    private readonly int _sumLoop = generated.atn.decisionToState
-        .Single(state => state is StarLoopEntryState && state.ruleIndex == CobolParserCore.RULE_additiveExpression).decision;
+    private const int GoRound = 1;     // the alternatives of a loop: go round, leave
+
+    private readonly int _sumLoop = Loop<StarLoopEntryState>(generated.atn, CobolParserCore.RULE_additiveExpression);
+    private readonly int _statementLoop = Loop<PlusLoopbackState>(generated.atn, CobolParserCore.RULE_statementBlock);
+    private readonly Dictionary<int, (int List, int Modifier)> _parentheses = Parentheses(generated.atn);
+    private readonly Choice _argument = new(generated.atn, CobolParserCore.RULE_functionArgument);
+    private readonly Choice _primary = new(generated.atn, CobolParserCore.RULE_primaryExpression);
+
+    /// <summary>The alternative the next tokens settle, or null where ANTLR decides.
+    /// <list type="bullet">
+    /// <item>A sign after a term of a sum joins another term to it. The other reading takes it as the start of an argument written without a comma.</item>
+    /// <item>A verb after a statement of a block is another statement of that block, as §2023:14.5.3.3 gives a phrase to the innermost statement. The other reading ends the block and the statement around
+    /// it before the verb.</item>
+    /// <item>Subscripts or arguments and a reference modification are told apart by the colon between the parentheses.</item>
+    /// <item>A name or a function with its parentheses is the operand, unless an object construct goes on after them; as an argument it is an arithmetic expression where no boolean operator makes it a
+    /// boolean one.</item>
+    /// </list></summary>
+    private int? Known(ITokenStream input, int decision)
+    {
+        if (decision == _sumLoop) return input.LA(1) is CobolLexer.PLUS or CobolLexer.MINUS ? GoRound : null;
+        if (decision == _statementLoop) return ParserGrammarFacts.StatementOpeners.Contains(input.LA(1)) ? GoRound : null;
+        if (_parentheses.TryGetValue(decision, out var kinds))
+            return input.LA(1) is CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN && GroupAt(input, input.Index) is { } pair ? pair.HoldsColon ? kinds.Modifier : kinds.List : null;
+        if (decision != _argument.Decision && decision != _primary.Decision) return null;
+        bool function = input.LA(1) == CobolLexer.FUNCTION;
+        if (!function && input.LA(1) != CobolLexer.IDENTIFIER || input.LT(function ? 3 : 2) is not { } paren || GroupAt(input, paren.TokenIndex) is not { } group) return null;
+        if (decision == _argument.Decision) return cobol.Lookahead.boolExprAhead() ? null : _argument.Of(CobolParserCore.RULE_arithmeticExpression);
+        IToken? after;
+        while ((after = TokenSpan.NextDefault(input, group.Close)) is not null && GroupAt(input, after.TokenIndex) is { } next) group = next;
+        return after?.Type is CobolLexer.COLONCOLON or CobolLexer.AS or CobolLexer.OF or CobolLexer.IN ? null
+            : _primary.Of(function ? CobolParserCore.RULE_functionCall : CobolParserCore.RULE_dataReference);
+    }
+
+    /// <summary>The parentheses that open at the stream index, or null where no closed pair does.</summary>
+    private Group? GroupAt(ITokenStream input, int open)
+    {
+        if (!ReferenceEquals(_grouped, input) || _groups is null) (_groups, _grouped) = (Groups(input), input);
+        return _groups.TryGetValue(open, out var group) ? group : null;
+    }
+
+    private Dictionary<int, Group>? _groups;
+    private ITokenStream? _grouped;
+
+    /// <summary>A pair of parentheses: the stream index of the closing one, and whether a colon stands between the two outside any inner pair.</summary>
+    private readonly record struct Group(int Close, bool HoldsColon);
+
+    /// <summary>The pairs of parentheses of the stream by the index of the opening one, each read once. A period ends every pair still open.</summary>
+    private static Dictionary<int, Group> Groups(ITokenStream tokens)
+    {
+        var groups = new Dictionary<int, Group>();
+        var open = new Stack<(int At, bool Colon)>();
+        for (int i = 0; i < tokens.Size; i++)
+            switch (tokens.Get(i).Type)
+            {
+                case CobolLexer.LPAREN or CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN: open.Push((i, false)); break;
+                case CobolLexer.COLON when open.TryPop(out var holder): open.Push((holder.At, true)); break;
+                case CobolLexer.RPAREN or CobolLexer.REF_RPAREN or CobolLexer.FNARG_RPAREN when open.TryPop(out var pair): groups[pair.At] = new Group(i, pair.Colon); break;
+                case CobolLexer.DOT: open.Clear(); break;
+            }
+        return groups;
+    }
+
+    /// <summary>The decision of a rule among its alternatives, with the alternative that begins with the call of a rule.</summary>
+    private sealed class Choice
+    {
+        private readonly Dictionary<int, int> _byRule = [];
+
+        public Choice(ATN atn, int rule)
+        {
+            var state = atn.decisionToState.Where(s => s.ruleIndex == rule && s is BasicBlockStartState).MaxBy(s => s.NumberOfTransitions)!;
+            Decision = state.decision;
+            for (int i = 0; i < state.NumberOfTransitions; i++)
+            {
+                if (First(state.Transition(i)) is RuleTransition call) _byRule[call.target.ruleIndex] = i + 1;
+            }
+        }
+
+        public int Decision { get; }
+
+        public int Of(int rule) => _byRule[rule];
+    }
+
+    /// <summary>The decisions between a list in parentheses, the subscripts of a data item or the arguments of a function, and a reference modification: the alternative of each. Where the list is
+    /// optional, the reference modification stands after it, and leaving the list out is the alternative.</summary>
+    private static Dictionary<int, (int List, int Modifier)> Parentheses(ATN atn)
+    {
+        var found = new Dictionary<int, (int, int)>();
+        foreach (var state in atn.decisionToState.Where(s => s is BasicBlockStartState && s.ruleIndex is CobolParserCore.RULE_dataReferenceSuffix or CobolParserCore.RULE_functionCall))
+        {
+            int list = 0, modifier = 0;
+            for (int i = 0; i < state.NumberOfTransitions; i++)
+                switch (First(state.Transition(i)))
+                {
+                    case RuleTransition { target.ruleIndex: CobolParserCore.RULE_subscriptPart }: list = i + 1; break;
+                    case AtomTransition atom when atom.Label.Contains(CobolLexer.FNARG_LPAREN): list = i + 1; break;
+                    case RuleTransition { target.ruleIndex: CobolParserCore.RULE_refModPart }: modifier = i + 1; break;
+                }
+            if (list == 0) continue;
+            found[state.decision] = (list, modifier != 0 ? modifier : state.NumberOfTransitions);
+        }
+        return found;
+    }
+
+    /// <summary>The first transition from <paramref name="transition"/> on that is no step within its rule.</summary>
+    private static Transition First(Transition transition)
+    {
+        while (transition is EpsilonTransition && transition.target is not BlockEndState) transition = transition.target.Transition(0);
+        return transition;
+    }
+
+    private static int Loop<T>(ATN atn, int rule) where T : DecisionState => atn.decisionToState.Single(state => state is T && state.ruleIndex == rule).decision;
 
     private const int Contained = 1;       // the loop's alternatives: go round, leave
     private const int NotContained = 2;

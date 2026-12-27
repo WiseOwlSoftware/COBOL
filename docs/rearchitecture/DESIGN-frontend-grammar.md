@@ -1593,6 +1593,11 @@ target:
   two readings of `nestedProgram*` differ only at the marker, so the full-context prediction would read the text to its end for every
   contained program. The simulator answers that one decision itself in the full-context pass; every other
   decision is ANTLR's, made again where a faulted statement ahead of it is set aside (`FaultedStatement`).
+- **A decision that one token or one pair of parentheses settles is not read ahead** (`CobolPrediction.Known`), so the text of a nest is
+  read once and not once per level: a `+` or `-` after a term goes on with the sum; a verb after a statement goes on with the innermost
+  block (§2023:14.5.3.3); parentheses after a name hold a reference modification where a colon stands between them outside any inner
+  pair, and subscripts or arguments otherwise; a name or a FUNCTION with such parentheses is an operand. The fast pass alone asks it: a
+  wrong answer there fails the pass, and the full-context pass decides. `StatementReadingCostTests` counts the tokens read.
 - ⛔ **Every fact the parse layer derives from the generated grammar has one home, `Parsing/ParserGrammarFacts.cs`.**
   The statement openers, the block follows of a statement, the explicit scope terminators,
   the rules that end at a separator period and the tokens they hold, a unit's sole opener, the residue-run tokens, the
