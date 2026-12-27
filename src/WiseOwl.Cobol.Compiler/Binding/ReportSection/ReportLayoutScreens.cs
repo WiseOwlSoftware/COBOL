@@ -271,8 +271,12 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             if (lastAbsolute >= 0 && AlwaysPresent(g.Lines[lastAbsolute]))
             {
                 (ReportLineModel Line, long At, int With)? lowest = null;
-                foreach (var (with, hold) in placed[^1].At > lower ? ReportPresence.EachAlternative(links, lastAbsolute + 1) : [])
-                    if (Placed(hold, seed)[^1] is var (tailLine, reach) && reach > lower && !(lowest?.At >= reach)) lowest = (tailLine, reach, with);
+                foreach (var (with, hold) in ReportPresence.EachAlternative(links, lastAbsolute + 1))
+                {
+                    if (placed[^1].At <= lower) break;   // with every line present the group ends where it may
+                    var end = Placed(hold, seed)[^1];
+                    if (end.At > lower && !(lowest?.At >= end.At)) lowest = (end.Line, end.At, with);
+                }
                 if (lowest is { } line)
                 {
                     using var at = Edition.At(line.Line.Entry);
@@ -406,8 +410,9 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
         int lastAbsolute = all.FindLastIndex(p => p.Spec.Kind == ReportColumnKindModel.Absolute);
         if (lastAbsolute == all.Count - 1 || model.PageWidth is not { } pageWidth) return;   // no page width at COBOL-85
         (NominalPlacement Item, int Right, int With)? widest = null;
-        foreach (var (with, hold) in all[^1].Right > pageWidth ? ReportPresence.EachAlternative(links, lastAbsolute + 1) : [])
+        foreach (var (with, hold) in ReportPresence.EachAlternative(links, lastAbsolute + 1))
         {
+            if (all[^1].Right <= pageWidth) break;   // with every item present the line ends where it may
             var last = NominalPlacements(ln, (f, op) => ReportPresence.Present(ReportPresence.ConditionsOf(f, Edition.DialectLevel, op), hold))[^1];
             if (last.Right > pageWidth && !(widest?.Right >= last.Right)) widest = (last, last.Right, with);
         }
