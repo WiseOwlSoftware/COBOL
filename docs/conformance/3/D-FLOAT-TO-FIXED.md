@@ -33,8 +33,10 @@
   fixed-point numeric-edited receiver, a function whose value is a binary floating-point one, the arguments of CALL, INVOKE and a function call, a report's SUM counter, CONTINUE AFTER. So `MOVE F TO R` and
   the native `COMPUTE R = F` agree for every F. A floating-point numeric-edited receiver takes the exact value of every sender (§2023:14.6.8.4 GR1; D-FLOAT-EDITED-RECEIVER).
   A selection among arguments of several of these usages (MAX, MIN, MEDIAN) returns the content of one of them, and that argument's own usage decides: `FUNCTION MAX (L B)` is the shortest decimal when the FLOAT-LONG item is
-  selected and the exact value when the FLOAT-BINARY one is. **The other resultants of a statement do not change what one resultant takes**: ADD, SUBTRACT and COMPUTE form the value for the
+  selected and the exact value when the FLOAT-BINARY one is. **Under native arithmetic the other resultants of a statement do not change what one resultant takes**: ADD, SUBTRACT and COMPUTE form the value for the
   fixed-point, the floating-point edited and the binary floating-point resultants they have, each from operands evaluated once (§2023:14.7.7 GR4; A.1 item 123).
+  Under the 2002 and 2014 ARITHMETIC IS STANDARD they can: a resultant of a floating-point usage or of BINARY-CHAR, BINARY-SHORT, BINARY-LONG or BINARY-DOUBLE is an operand (§2002:14.5.7 p1) that puts the
+  whole statement under native arithmetic (§2002:8.8.1.3 p1; §2014:8.8.1.3 p1), so a fixed-point resultant beside it takes the native value (`2002|2014|conformance:wiseowl/cases/8.8.1.3@2002-Standard-arithmetic/native_resultant_puts_statement_under_native_arithmetic`).
   An approximation (the value of SIN, SQRT, EXP10 and the other functions that have no exact value) is converted by its shortest decimal in every receiver (D-FLOAT-TO-SDIDI).
   **ROUNDED MODE IS PROHIBITED** (§2023:14.7.4.3 GR7) asks whether the receiver holds the chosen value exactly: a COMP-2 0.1 is stored into PIC 9V9, a FLOAT-BINARY-64 0.1 and 0.1 + 0.2 =
   0.30000000000000004 are EC-SIZE-TRUNCATION with the receiver unchanged.

@@ -34,6 +34,7 @@ internal sealed partial class NumericRenderer
     /// would give it to the next receiver-less render (<c>DISPLAY FUNCTION SQRT(2)</c> after an ADD would show the ADD's scale).</para></summary>
     public NumX Sum(IReadOnlyList<BoundExpr> operands, SumForm form, in ReceiverContext rcv, SumResultants resultants)
     {
+        using var scope = Numeric();
         using var unit = OpenUnit();
         return unit.Evaluated(form(this, ReadOperands(operands, rcv), rcv, resultants));
     }

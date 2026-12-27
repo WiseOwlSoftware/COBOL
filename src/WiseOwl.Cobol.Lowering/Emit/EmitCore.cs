@@ -176,7 +176,9 @@ internal readonly record struct NumX(EmitExpr Node, NumCarrier Carrier, EmitExpr
     {
         if (WithPrecision is not { } pair) return this with { Node = hold(NumValue.Held(b, this)) };
         var both = hold(pair);
-        return this with { Node = NumNodes.Shared.DecWithPrecisionValue(both), WithPrecision = both };
+        var kernels = NumNodes.Shared;
+        using var scope = kernels.B.Family(EmitFamily.NumericExpressions);   // the caller's scope is of its own builder
+        return this with { Node = kernels.DecWithPrecisionValue(both), WithPrecision = both };
     }
 }
 
