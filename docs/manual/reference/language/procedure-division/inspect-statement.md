@@ -243,8 +243,6 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- generated:editions -->
 For COBOL-85, see [INSPECT statement](../../../../reference/1985/procedure-division/inspect-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2014: [§2023:14.9.22.4 GR2](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr2).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

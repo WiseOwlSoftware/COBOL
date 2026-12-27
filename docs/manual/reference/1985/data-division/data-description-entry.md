@@ -196,7 +196,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
 - **D-ODO2** (determination): a READ of a record made variable by OCCURS DEPENDING ON is judged AFTER the record lands, against the file's maximum record size
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
-- **VALIDATE** (documented non-support): facility
+- **VALIDATE** (optional facility): facility
 - **DOC-A.1-173** (Annex A.1, implementor-defined): SELECT WHEN clause — whether it takes effect for READ, and for REWRITE or WRITE with the FILE phrase, without a CODE-SET or FORMAT clause
 <!-- /generated:specifics -->
 

@@ -55,7 +55,7 @@ element, or of a file SORT or MERGE statement, the EC-FLOW-COMMIT exception cond
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
-- **COMMIT-AND-ROLLBACK** (documented non-support): Commit and rollback
+- **COMMIT-AND-ROLLBACK** (optional facility): Commit and rollback
 - **A.4.3** (Annex A.4, optional module): Commit and rollback
 - **DOC-A.1-109** (Annex A.1, implementor-defined): I-O status 52 — conditions under which deadlock is detected
 - **DOC-A.1-75** (Annex A.1, implementor-defined): File sharing — interaction with other facilities and languages

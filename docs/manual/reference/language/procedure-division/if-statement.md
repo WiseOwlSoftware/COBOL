@@ -84,8 +84,6 @@ WiseOwl COBOL implements the IF statement as the standard defines it, with no im
 
 <!-- generated:editions -->
 For COBOL-85, see [IF statement](../../../../reference/1985/procedure-division/if-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-Every rule of this entry has stood since COBOL 2002 or earlier.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

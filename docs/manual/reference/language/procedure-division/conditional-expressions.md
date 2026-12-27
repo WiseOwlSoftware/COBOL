@@ -571,9 +571,9 @@ The conformance statement records these entries for this entry's rules:
 - **D-RW-NEXT-GROUP-SUM-SIZE-CONTROL** (determination): Report Writer: the group after a saved NEXT GROUP integer, the time EC-REPORT-SUM-SIZE is raised, and the break test of a numeric CONTROL item
 - **D-STRONG-TABLE-SPACES** (determination): two strongly-typed groups of one type whose OCCURS DYNAMIC tables differ in capacity ([§2023:8.8.4.2.12](../../../../standard/2023/clause-8-8/#8-8-4-2-12), [§2014:8.8.4.1.1.9](../../../../standard/2014/clause-8-8/#8-8-4-1-1-9))
 - **D-VALIDATE-CLASS-NON-CHARACTER** (determination): a group's CLASS clause over a subordinate item that holds no characters
-- **LOCALE** (documented non-support): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
-- **MCS** (documented non-support): Message Control System (MCS) asynchronous messaging
-- **VALIDATE** (documented non-support): facility
+- **LOCALE** (determination): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
+- **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
+- **VALIDATE** (optional facility): facility
 - **DOC-A.1-110** (Annex A.1, implementor-defined): I-O status 9x — the value of x
 - **DOC-A.1-123** (Annex A.1, implementor-defined): Native arithmetic — techniques used, intermediate data item
 - **DOC-A.1-125** (Annex A.1, implementor-defined): NULL — the value of NULL
@@ -635,10 +635,6 @@ WiseOwl COBOL does not support `ARITHMETIC IS STANDARD-BINARY`, so the compariso
 
 <!-- generated:editions -->
 For COBOL-85, see [Conditional expressions](../../../../reference/1985/procedure-division/conditional-expressions/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2014: [§2023:8.7.5.2 SR11](../../../../standard/2023/clause-8-7/#8-7-5-2-sr11), [§2023:8.8.4.2.1 p6](../../../../standard/2023/clause-8-8/#8-8-4-2-1-p6), [§2023:8.8.4.2.4 p3](../../../../standard/2023/clause-8-8/#8-8-4-2-4-p3), [§2023:8.8.4.2.4 p4](../../../../standard/2023/clause-8-8/#8-8-4-2-4-p4), [§2023:8.8.4.2.17 p1](../../../../standard/2023/clause-8-8/#8-8-4-2-17-p1), [§2023:8.8.4.2.17 p2](../../../../standard/2023/clause-8-8/#8-8-4-2-17-p2), [§2023:8.8.4.4.3 SR6](../../../../standard/2023/clause-8-8/#8-8-4-4-3-sr6), [§2023:8.8.4.4.3 SR7](../../../../standard/2023/clause-8-8/#8-8-4-4-3-sr7), [§2023:8.8.4.7.3 SR2](../../../../standard/2023/clause-8-8/#8-8-4-7-3-sr2), [§2023:8.8.4.7.4 GR2](../../../../standard/2023/clause-8-8/#8-8-4-7-4-gr2).
-
-New in COBOL 2023: [§2023:8.8.4.2.1 GR9](../../../../standard/2023/clause-8-8/#8-8-4-2-1-gr9), [§2023:8.8.4.2.14 p2](../../../../standard/2023/clause-8-8/#8-8-4-2-14-p2), [§2023:8.8.4.9 Table 1 row 2](../../../../standard/2023/clause-8-8/#8-8-4-9-table-1-row-2), [§2023:8.8.4.11.2](../../../../standard/2023/clause-8-8/#8-8-4-11-2).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

@@ -107,8 +107,6 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- generated:editions -->
 For COBOL-85, see [CLOSE statement](../../../../reference/1985/procedure-division/close-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2023: [§2023:14.9.6.3 SR3](../../../../standard/2023/clause-14-9-6/#14-9-6-3-sr3).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

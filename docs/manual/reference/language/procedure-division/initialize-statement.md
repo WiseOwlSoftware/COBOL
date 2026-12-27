@@ -152,7 +152,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-DL1** (determination): [§2023:14.9.20.4 GR7](../../../../standard/2023/clause-14-9-20/#14-9-20-4-gr7)'s length-zeroing is the GR6c arm's rule, not a post-pass over all three sending-operand arms
 - **D-INIT85** (determination): when INITIALIZE identifies identifier-1's subscripts and reference modifier
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
-- **MCS** (documented non-support): Message Control System (MCS) asynchronous messaging
+- **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
 - **DOC-A.1-57** (Annex A.1, implementor-defined): DISPLAY statement — format for display of a variable-length group
 <!-- /generated:specifics -->
 
@@ -170,10 +170,6 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- generated:editions -->
 For COBOL-85, see [INITIALIZE statement](../../../../reference/1985/procedure-division/initialize-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2014: [§2023:14.9.20.4 GR7](../../../../standard/2023/clause-14-9-20/#14-9-20-4-gr7), [§2023:14.9.20.4 GR10](../../../../standard/2023/clause-14-9-20/#14-9-20-4-gr10).
-
-New in COBOL 2023: [§2023:14.9.20.3 SR2](../../../../standard/2023/clause-14-9-20/#14-9-20-3-sr2).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

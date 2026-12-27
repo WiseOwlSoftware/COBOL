@@ -64,8 +64,9 @@ python scripts/docs/ref_language.py --dossier procedure-division/move-statement 
 ```
 
 - **Rules** state the 2023 rule. Every rule keeps its citation (`§2023:14.9.25.4 GR6`), linked. The seed marks a rule
-  that is newer than COBOL 2002; say so in the prose, "(since COBOL 2014)", where the reader meets it.
-- **Editions** has a hand region under the generated list. Say what a program sees with `--std 2014` and `--std 2002`
+  that is newer than COBOL 2002; confirm it in the dossier, and say so in the prose, "(since COBOL 2014)", where the
+  reader meets it. The mark is a hint, and a rule can be newer than it says.
+- **Editions** has a hand region. Say what a program sees with `--std 2014` and `--std 2002`
   that differs from the rules above, one bullet for each difference, with the older edition's citation
   (`§2014:14.9.24.2 SR10`), linked as the dossier prints it. The dossier finds the candidates: a rule in other words, and an older rule that no 2023 rule
   matches. Read each pair, because the match is mechanical and most rewordings change nothing. Leave out a rewording that

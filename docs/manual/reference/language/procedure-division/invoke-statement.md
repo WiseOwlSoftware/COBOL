@@ -157,8 +157,6 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- generated:editions -->
 This entry's rules began with COBOL 2002.
-
-Every rule of this entry has stood since COBOL 2002 or earlier.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

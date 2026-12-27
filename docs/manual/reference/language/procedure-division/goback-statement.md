@@ -151,7 +151,7 @@ The conformance statement records these entries for this entry's rules:
 ## Editions
 
 <!-- generated:editions -->
-New in COBOL 2023: [§2023:14.9.18.3 SR6](../../../../standard/2023/clause-14-9-18/#14-9-18-3-sr6), [§2023:14.9.18.3 SR7](../../../../standard/2023/clause-14-9-18/#14-9-18-3-sr7), [§2023:14.9.18.3 SR8](../../../../standard/2023/clause-14-9-18/#14-9-18-3-sr8), [§2023:14.9.18.4 GR7](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr7), [§2023:14.9.18.4 GR8](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr8), [§2023:14.9.18.4 GR10](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr10).
+
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

@@ -103,8 +103,6 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- generated:editions -->
 For COBOL-85, see [GENERATE statement](../../../../reference/1985/procedure-division/generate-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-Every rule of this entry has stood since COBOL 2002 or earlier.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

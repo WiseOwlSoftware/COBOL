@@ -74,8 +74,6 @@ sequence of imperative statements is an error, COBOL2967. A conditional statemen
 
 <!-- generated:editions -->
 For COBOL-85, see [GO TO statement](../../../../reference/1985/procedure-division/go-to-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2023: [§2023:14.9.17.3 SR3](../../../../standard/2023/clause-14-9-17/#14-9-17-3-sr3).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

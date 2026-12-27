@@ -128,7 +128,7 @@ The conformance statement records these entries for this entry's rules:
 
 - **DOC-A.3-11** (Annex A.3, processor-dependent): I-O status '37' for insufficient authority
 - **DOC-A.3-6** (Annex A.3, processor-dependent): Commit and rollback facility
-- **DELETE-FILE-GR20-GR21** (documented non-support): the DELETE FILE statement's GR20/GR21 are internally contradictory in the printed &gt; standard ([§2023:14.9.10.4](../../../../standard/2023/clause-14-9-10/#14-9-10-4))
+- **DELETE-FILE-GR20-GR21** (determination): the DELETE FILE statement's GR20/GR21 are internally contradictory in the printed standard ([§2023:14.9.10.4](../../../../standard/2023/clause-14-9-10/#14-9-10-4))
 - **A.4.3** (Annex A.4, optional module): Commit and rollback
 - **DOC-A.1-104** (Annex A.1, implementor-defined): I-O status — the value placed when more than one value applies
 - **DOC-A.1-107** (Annex A.1, implementor-defined): I-O status 24 — the manner in which the boundaries of a relative or indexed file are defined
@@ -153,8 +153,6 @@ USE procedure runs for that statement, even for a successful '05' that raises a 
 
 <!-- generated:editions -->
 For COBOL-85, see [DELETE statement](../../../../reference/1985/procedure-division/delete-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2023: [§2023:14.9.10.3 SR3](../../../../standard/2023/clause-14-9-10/#14-9-10-3-sr3), [§2023:14.9.10.3 SR4](../../../../standard/2023/clause-14-9-10/#14-9-10-3-sr4), [§2023:14.9.10.4 GR12](../../../../standard/2023/clause-14-9-10/#14-9-10-4-gr12), [§2023:14.9.10.4 GR13](../../../../standard/2023/clause-14-9-10/#14-9-10-4-gr13), [§2023:14.9.10.4 GR14](../../../../standard/2023/clause-14-9-10/#14-9-10-4-gr14), [§2023:14.9.10.4 GR15](../../../../standard/2023/clause-14-9-10/#14-9-10-4-gr15), [§2023:14.9.10.4 GR16](../../../../standard/2023/clause-14-9-10/#14-9-10-4-gr16), [§2023:14.9.10.4 GR17](../../../../standard/2023/clause-14-9-10/#14-9-10-4-gr17), [§2023:14.9.10.4 GR18](../../../../standard/2023/clause-14-9-10/#14-9-10-4-gr18), [§2023:14.9.10.4 GR19](../../../../standard/2023/clause-14-9-10/#14-9-10-4-gr19), [§2023:14.9.10.4 GR20](../../../../standard/2023/clause-14-9-10/#14-9-10-4-gr20), [§2023:14.9.10.4 GR21](../../../../standard/2023/clause-14-9-10/#14-9-10-4-gr21).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

@@ -255,8 +255,6 @@ Where the rules leave a point open, WiseOwl COBOL decides as follows.
 
 <!-- generated:editions -->
 For COBOL-85, see [Common phrases and rules for statements](../../../../reference/1985/procedure-division/common-phrases/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2014: [§2023:14.7.5 GR4](../../../../standard/2023/clause-14-7/#14-7-5-gr4), [§2023:14.7.5 GR6](../../../../standard/2023/clause-14-7/#14-7-5-gr6), [§2023:14.7.5 GR7](../../../../standard/2023/clause-14-7/#14-7-5-gr7), [§2023:14.7.5 GRL3.5](../../../../standard/2023/clause-14-7/#14-7-5-grl3-5), [§2023:14.7.9.2](../../../../standard/2023/clause-14-7/#14-7-9-2).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

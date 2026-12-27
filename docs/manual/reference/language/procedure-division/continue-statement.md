@@ -79,8 +79,6 @@ statement give the details.
 
 <!-- generated:editions -->
 For COBOL-85, see [CONTINUE statement](../../../../reference/1985/procedure-division/continue-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2023: [§2023:14.9.9.4 GR2](../../../../standard/2023/clause-14-9-9/#14-9-9-4-gr2).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

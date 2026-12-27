@@ -8,12 +8,60 @@ sidebar:
 
 The Procedure Division: expressions, common phrases and every statement.
 
-- [ACCEPT statement](accept-statement/): The execution of a device format ACCEPT statement causes information from a device to be transferred to the specified data item, where the device is a hardware or software device in the operating environment.
-- [ADD statement](add-statement/): The ADD statement causes two or more numeric operands to be summed and the result to be stored.
+- [ACCEPT statement](accept-statement/): The ACCEPT statement brings data into your program from outside it.
+- [ADD statement](add-statement/): The ADD statement sums two or more numeric operands and stores the result.
 - [ALLOCATE statement](allocate-statement/): The ALLOCATE statement obtains storage while the program runs.
-- [CALL statement](call-statement/): The CALL statement causes control to be transferred to a specific program within the run unit.
-- [CANCEL statement](cancel-statement/): The CANCEL statement ensures that the next time the referenced program is called it will be in its initial state.
-- [CLOSE statement](close-statement/): The CLOSE statement terminates the processing of reels/units and files with rewind or removal where applicable.
-- [COMMIT statement](commit-statement/): The COMMIT statement makes permanent all changes to all files subject to active APPLY COMMIT clauses in the run unit and releases all record locks on those files.
-- [Conditional expressions](conditional-expressions/): Conditional expressions: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [Arithmetic expressions](arithmetic-expressions/): An arithmetic expression combines numeric operands with the arithmetic operators to compute a value.
+- [Boolean expressions](boolean-expressions/): A boolean expression combines boolean values, strings of the boolean characters 0 and 1, with the boolean operators.
+- [CALL statement](call-statement/): The CALL statement transfers control from one program to another program of the same run unit.
+- [CANCEL statement](cancel-statement/): The CANCEL statement makes sure that the next CALL of a program finds it in its initial state.
+- [CLOSE statement](close-statement/): The CLOSE statement ends the processing of a file.
+- [COMMIT statement](commit-statement/): The COMMIT statement makes permanent all changes to the files that are subject to active APPLY COMMIT clauses in the run unit, and releases the record locks on those files.
+- [Common phrases and rules for statements](common-phrases/): Several statements share the same phrases and the same rules.
+- [COMPUTE statement](compute-statement/): The COMPUTE statement evaluates an arithmetic expression or a boolean expression and stores its value in one or more data items.
+- [Concatenation expressions](concatenation-expressions/): A concatenation expression joins two literals, or a literal and another concatenation expression, into one value with the operator &amp;. A program uses it to build a long literal from pieces on several lines, or to add a figurative constant such as QUOTE or SPACE to a literal.
+- [Conditional expressions](conditional-expressions/): A conditional expression is a test with a truth value, true or false.
+- [CONTINUE statement](continue-statement/): The CONTINUE statement does nothing.
+- [DELETE statement](delete-statement/): The DELETE statement removes data from mass storage.
+- [DISPLAY statement](display-statement/): The DISPLAY statement sends data out of the program.
+- [DIVIDE statement](divide-statement/): The DIVIDE statement divides one number into another, or by another, and stores the quotient.
+- [EVALUATE statement](evaluate-statement/): The EVALUATE statement chooses one of several paths.
+- [EXIT statement](exit-statement/): EXIT gives a program a place to leave early or a point to name.
+- [FREE statement](free-statement/): The FREE statement (since COBOL 2002) releases dynamic storage that an ALLOCATE statement obtained.
+- [GENERATE statement](generate-statement/): The GENERATE statement drives a report.
+- [GO TO statement](go-to-statement/): The GO TO statement transfers control from one place in the Procedure Division to a named paragraph or section, with no return.
+- [GOBACK statement](goback-statement/): The GOBACK statement ends the current program, function or method and returns control to whatever activated it.
+- [IF statement](if-statement/): The IF statement evaluates a condition and chooses what the program does next.
+- [INITIALIZE statement](initialize-statement/): The INITIALIZE statement sets data items to starting values, chosen by category.
+- [INITIATE statement](initiate-statement/): The INITIATE statement starts the processing of one or more reports: it sets their counters to their starting values before any line prints.
+- [INSPECT statement](inspect-statement/): The INSPECT statement examines a data item character by character.
+- [INVOKE statement](invoke-statement/): The INVOKE statement calls a method of an object.
+- [MERGE statement](merge-statement/): The MERGE statement combines two or more files that are already in the same order into one sequence, by the same keys.
 - [MOVE statement](move-statement/): The MOVE statement copies a value into one or more data items.
+- [MULTIPLY statement](multiply-statement/): The MULTIPLY statement multiplies numeric operands and stores the products.
+- [OPEN statement](open-statement/): The OPEN statement starts the processing of a file.
+- [PERFORM statement](perform-statement/): The PERFORM statement runs a set of statements and then returns control to the end of the PERFORM.
+- [Procedure Division header and structure](procedure-division-header/): The Procedure Division holds the statements a program, function or method executes.
+- [RAISE statement](raise-statement/): The RAISE statement raises an exception condition, either a named exception condition or an exception object (since COBOL 2002).
+- [READ statement](read-statement/): The READ statement makes a record of a file available to the program.
+- [RECEIVE statement](receive-statement/): The RECEIVE statement receives a message from a requestor run unit or from a message server run unit.
+- [RELEASE statement](release-statement/): The RELEASE statement passes one record to a sort operation.
+- [RESUME statement](resume-statement/): The RESUME statement ends a declarative, or a WHEN phrase of an exception-checking PERFORM, and says where the program goes on.
+- [RETURN statement](return-statement/): The RETURN statement obtains the next record from a sort or merge operation.
+- [REWRITE statement](rewrite-statement/): The REWRITE statement replaces a record that already exists in a mass storage file.
+- [ROLLBACK statement](rollback-statement/): The ROLLBACK statement reverses the changes made since the last COMMIT to the files and data items that are subject to active APPLY COMMIT clauses.
+- [SEARCH statement](search-statement/): The SEARCH statement looks through a table for an element that satisfies a condition, and leaves the table's index set to that element.
+- [SEND statement](send-statement/): The SEND statement sends a message from one running program to another through the message control system (MCS).
+- [SET statement](set-statement/): The SET statement changes values that other statements cannot write directly.
+- [SORT statement](sort-statement/): The SORT statement arranges records or table elements in the order of one or more keys.
+- [START statement](start-statement/): The START statement provides a basis for logical positioning within a file, for subsequent sequential retrieval of records.
+- [Statements and sentences](statements-and-sentences/): Statements and sentences: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [STOP statement](stop-statement/): The STOP statement causes termination of the execution of the run unit.
+- [STRING statement](string-statement/): STRING statement: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [SUBTRACT statement](subtract-statement/): The SUBTRACT statement is used to subtract one, or the sum of two or more, numeric data items from one or more items, and set the values of one or more items equal to the results.
+- [SUPPRESS statement](suppress-statement/): The SUPPRESS statement inhibits the printing of a report group.
+- [TERMINATE statement](terminate-statement/): The TERMINATE statement completes a report.
+- [UNLOCK statement](unlock-statement/): The UNLOCK statement releases the record locks that a file connector holds.
+- [UNSTRING statement](unstring-statement/): The UNSTRING statement splits the contents of one sending item into several receiving items.
+- [VALIDATE statement](validate-statement/): The VALIDATE statement checks a data item against the rules written in its data description, moves its values where the description says, and reports what it found.
+- [WRITE statement](write-statement/): The WRITE statement releases a logical record for an output or input-output file.

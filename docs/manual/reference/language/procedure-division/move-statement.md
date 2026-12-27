@@ -204,8 +204,6 @@ Where the standard leaves a point open, WiseOwl COBOL decides as follows:
 
 <!-- generated:editions -->
 For COBOL-85, see [MOVE statement](../../../../reference/1985/procedure-division/move-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2014: [§2023:14.9.25.3 SR9](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr9), [§2023:14.9.25.4 GR8](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr8), [§2023:14.9.25.4 GR9](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr9).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

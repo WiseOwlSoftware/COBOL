@@ -188,7 +188,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-OO-EXCEPTION-PROPAGATED** (determination): An exception object converted to EC-OO-EXCEPTION is "propagated" (CALL / INVOKE NOT ON EXCEPTION) only when it is RAISED in the activator ([§2023:14.9.4.4 GR3i](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3), [§2023:14.6.13.1.5](../../../../standard/2023/clause-14-6/#14-6-13-1-5) items 1 and 4, spec…
 - **D-PROPAGATED-NOT-ON-EXCEPTION** (determination): A condition PROPAGATED from a called program versus the CALL's NOT ON EXCEPTION phrase ([§2023:14.9.4.4 GR3i](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3) — "If an exception condition is propagated from the called program, execution continues as…
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
-- **RETURNING-MISMATCH** (documented non-support): a RETURNING result whose description does not conform, with EC-PROGRAM-ARG-MISMATCH checking &gt; off in either element
+- **RETURNING-MISMATCH** (determination): a RETURNING result whose description does not conform, with EC-PROGRAM-ARG-MISMATCH checking off in either element
 - **DOC-A.1-116** (Annex A.1, implementor-defined): Linkage section — whether access to linkage items is guaranteed, and their initial value, when a non-COBOL runtime element activates the program
 - **DOC-A.1-13** (Annex A.1, implementor-defined): CALL statement — rules for program-name formation for a non-COBOL program
 - **DOC-A.1-14** (Annex A.1, implementor-defined): CALL statement — runtime resources that are checked
@@ -221,8 +221,6 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- generated:editions -->
 For COBOL-85, see [CALL statement](../../../../reference/1985/procedure-division/call-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2014: [§2023:14.9.4.3 SR12](../../../../standard/2023/clause-14-9-4/#14-9-4-3-sr12).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

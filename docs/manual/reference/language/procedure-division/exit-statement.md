@@ -135,8 +135,6 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- generated:editions -->
 For COBOL-85, see [EXIT statement](../../../../reference/1985/procedure-division/exit-statement/), [EXIT PROGRAM statement](../../../../reference/1985/procedure-division/exit-program-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2023: [§2023:14.9.14.4 GR4](../../../../standard/2023/clause-14-9-14/#14-9-14-4-gr4).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

@@ -245,8 +245,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-SORT-IMPLICIT-TRANSFERS** (determination): The SORT/MERGE implicit transfers after an unsuccessful as-if OPEN, READ, WRITE or CLOSE ([§2023:14.9.40.4 GR12](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr12), GR15, GR17; [§2023:14.9.24.4 GR7](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr7), GR12; [§2023:9.1.13.1](../../../../standard/2023/clause-9/#9-1-13-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-USE-OPEN-MODE-BOTH** (determination): the USE procedure of an OPEN that fails on a file open in another mode
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
-- **ADVANCING-PAGE-OVERFLOW** (documented non-support): WRITE ADVANCING PAGE on a logical page is a page overflow
-- **READ-STATUS-46** (documented non-support): a sequential READ whose I-O status is '46' takes neither the AT END nor the NOT AT END &gt; phrase ([§2023:14.9.30.4 GR21](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr21) → GR24)
+- **ADVANCING-PAGE-OVERFLOW** (determination): WRITE ADVANCING PAGE on a logical page is a page overflow
+- **READ-STATUS-46** (determination): a sequential READ whose I-O status is '46' takes neither the AT END nor the NOT AT END phrase ([§2023:14.9.30.4 GR21](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr21) → GR24)
 - **DOC-A.1-110** (Annex A.1, implementor-defined): I-O status 9x — the value of x
 - **DOC-A.1-115** (Annex A.1, implementor-defined): Line sequential character set
 - **DOC-A.1-129** (Annex A.1, implementor-defined): OPEN statement — validation of fixed file attributes

@@ -56,8 +56,6 @@ The conformance statement records no implementor-defined determination for FREE.
 
 <!-- generated:editions -->
 This entry's rules began with COBOL 2002.
-
-Every rule of this entry has stood since COBOL 2002 or earlier.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

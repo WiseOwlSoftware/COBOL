@@ -59,7 +59,7 @@ declarative that executes RESUME with NEXT STATEMENT, processing resumes with th
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
-- **ADVANCING-ZERO** (documented non-support): ADVANCING 0 is an overprint, represented by a bare carriage return
+- **ADVANCING-ZERO** (determination): ADVANCING 0 is an overprint, represented by a bare carriage return
 - **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure
 <!-- /generated:specifics -->
 
@@ -73,8 +73,6 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- generated:editions -->
 For COBOL-85, see [INITIATE statement](../../../../reference/1985/procedure-division/initiate-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2023: [§2023:14.9.21.3 SR3](../../../../standard/2023/clause-14-9-21/#14-9-21-3-sr3).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

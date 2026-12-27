@@ -99,7 +99,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
 - **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified
-- **REFMOD-UNCHECKED** (documented non-support): an unchecked out-of-range reference modification ends the run unit
+- **REFMOD-UNCHECKED** (determination): an unchecked out-of-range reference modification ends the run unit
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **A.4.8** (Annex A.4, optional module): FORMAT and SELECT WHEN file handling
 - **DOC-A.1-79** (Annex A.1, implementor-defined): FLAG-02 directive — the warning mechanism

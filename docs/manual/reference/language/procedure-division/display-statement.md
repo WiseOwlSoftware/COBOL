@@ -156,8 +156,6 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- generated:editions -->
 For COBOL-85, see [DISPLAY statement](../../../../reference/1985/procedure-division/display-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2014: [§2023:14.9.11.4 GR7](../../../../standard/2023/clause-14-9-11/#14-9-11-4-gr7).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

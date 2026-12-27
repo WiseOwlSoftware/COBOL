@@ -114,8 +114,7 @@ A page has eight sections:
 `reference/language/<group>/<element>/`, on the 1985 generator's own model and seeds. The layout is the 1985 reference's:
 its groups, its page names and its eight sections in their order; a group is added only for what COBOL-85 has none of
 (objects, execution). Every rule of clauses 4 to 16 of the 2023 catalog is on exactly one page. The 2014 and 2002 editions
-are annotations of these entries (decision 5), never pages of their own: a rule's first edition comes from its inventory
-row's `editions` band, the generated Editions section lists the rules each edition added, and a hand region under it says
+are annotations of these entries (decision 5), never pages of their own: the Editions section has a hand region that says
 what the two older texts say otherwise, which the writer reads from `--dossier` (each rule beside the 2014 and 2002 rule
 closest to it, and the older rules that match none). The COBOL-85 text of an entry is its page of the 1985 reference, and
 the page links it; `COUNTERPARTS` pairs the elements the two editions name or divide differently. COBOL-85 keeps pages of

@@ -21,7 +21,8 @@ published in the appendix, and are no part of the reference.
 
 THE FIRST EDITION OF A RULE is the first its 2023 inventory row's `editions` band names, or an earlier one that prints the
 same words for the same element (`_date`): the standard's text decides over the band. The seed of the Rules region marks
-each rule that is newer than COBOL 2002, and the Editions section lists them. What the 2002 and 2014 texts say otherwise is the writer's, in
+each rule that is newer than COBOL 2002. It is a hint for the writer, never printed as a list: a band can name an edition
+that states only a related rule. What the 2002 and 2014 texts say otherwise is the writer's, in
 the `editions` hand region, read from `--dossier`.
 """
 from __future__ import annotations
@@ -324,7 +325,7 @@ def conformance_entries(root: Path = REPO) -> dict[str, list[tuple[str, str, str
         text = path.read_text(encoding="utf-8")
         title = r85._title_of(path.stem, text)
         for key in _pages_cited(title, m) or _pages_cited(text, m):
-            out[key].append((path.stem, r85._CONFORMANCE_KINDS[section], title))
+            out[key].append((path.stem, r85.kind_of(section, text), title))
     return out
 
 
@@ -371,10 +372,7 @@ def specifics_text(page: Page, root: Path) -> str:
 
 
 def editions_text(page: Page, root: Path) -> str:
-    begun: dict[int, list[dict]] = defaultdict(list)
-    for r in page.rules:
-        begun[r["since"]].append(r)
-    first = min(begun)
+    first = min(r["since"] for r in page.rules)
     old = counterparts(page, root)
     out: list[str] = []
     if old:
@@ -382,12 +380,6 @@ def editions_text(page: Page, root: Path) -> str:
         out += [f"For COBOL-85, see {links} in the COBOL-85 reference, which also says what later editions changed.", ""]
     if first > 1985 and not old:
         out += [f"This entry's rules began with {_NAMED_YEARS[first]}.", ""]
-    for year in (2014, 2023):
-        if begun[year] and year != first:
-            links = ", ".join(ref_standard.link(r["citation"], page.url, root) for r in begun[year])
-            out += [f"New in {_NAMED_YEARS[year]}: {links}.", ""]
-    if not (begun[2014] or begun[2023]):
-        out += ["Every rule of this entry has stood since COBOL 2002 or earlier.", ""]
     return "\n".join(out).strip()
 
 

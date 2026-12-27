@@ -121,7 +121,7 @@ Where the rules leave a point open, WiseOwl COBOL decides as follows.
 ## Editions
 
 <!-- generated:editions -->
-New in COBOL 2023: [§2023:8.7.2 Table 3 row 1](../../../../standard/2023/clause-8-7/#8-7-2-table-3-row-1), [§2023:8.7.2 Table 3 row 2](../../../../standard/2023/clause-8-7/#8-7-2-table-3-row-2), [§2023:8.7.2 Table 3 row 3](../../../../standard/2023/clause-8-7/#8-7-2-table-3-row-3), [§2023:8.7.2 Table 3 row 4](../../../../standard/2023/clause-8-7/#8-7-2-table-3-row-4), [§2023:8.8.2 SR5](../../../../standard/2023/clause-8-8/#8-8-2-sr5).
+
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

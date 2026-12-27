@@ -131,8 +131,6 @@ Where the standard leaves the choice to the implementor, WiseOwl COBOL decides a
 
 <!-- generated:editions -->
 For COBOL-85, see [ADD statement](../../../../reference/1985/procedure-division/add-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-Every rule of this entry has stood since COBOL 2002 or earlier.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

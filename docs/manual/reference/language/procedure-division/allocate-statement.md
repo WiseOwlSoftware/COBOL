@@ -90,7 +90,7 @@ RETURNING.
 The conformance statement records these entries for this entry's rules:
 
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
-- **ALLOCATE-FILL** (documented non-support): ALLOCATE's GR8/GR9 fill keys on the OPTIONS INITIALIZE clause's PRESENCE, not its &gt; section list
+- **ALLOCATE-FILL** (determination): ALLOCATE's GR8/GR9 fill keys on the OPTIONS INITIALIZE clause's PRESENCE, not its section list
 - **DOC-A.1-212** (Annex A.1, implementor-defined): USAGE MESSAGE-TAG (size and contents) — alignment, size and representation of a message tag
 - **DOC-A.1-216** (Annex A.1, implementor-defined): USAGE POINTER clause — alignment, size, representation, and range of values
 <!-- /generated:specifics -->
@@ -110,8 +110,6 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- generated:editions -->
 This entry's rules began with COBOL 2002.
-
-New in COBOL 2023: [§2023:14.9.3.4 GR8](../../../../standard/2023/clause-14-9-3/#14-9-3-4-gr8), [§2023:14.9.3.4 GR9](../../../../standard/2023/clause-14-9-3/#14-9-3-4-gr9).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

@@ -233,8 +233,6 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- generated:editions -->
 For COBOL-85, see [OCCURS clause](../../../../reference/1985/data-division/occurs-clause/) in the COBOL-85 reference, which also says what later editions changed.
-
-New in COBOL 2014: [§2023:13.18.38.3 SR9](../../../../standard/2023/clause-13-18-38/#13-18-38-3-sr9), [§2023:13.18.38.3 SR19](../../../../standard/2023/clause-13-18-38/#13-18-38-3-sr19), [§2023:13.18.38.3 SR23](../../../../standard/2023/clause-13-18-38/#13-18-38-3-sr23), [§2023:13.18.38.3 SR28](../../../../standard/2023/clause-13-18-38/#13-18-38-3-sr28), [§2023:13.18.38.3 SR29](../../../../standard/2023/clause-13-18-38/#13-18-38-3-sr29), [§2023:13.18.38.3 SR30](../../../../standard/2023/clause-13-18-38/#13-18-38-3-sr30), [§2023:13.18.38.3 SR31](../../../../standard/2023/clause-13-18-38/#13-18-38-3-sr31), [§2023:13.18.38.3 SR32](../../../../standard/2023/clause-13-18-38/#13-18-38-3-sr32), [§2023:13.18.38.3 SR33](../../../../standard/2023/clause-13-18-38/#13-18-38-3-sr33), [§2023:13.18.38.4 GR14](../../../../standard/2023/clause-13-18-38/#13-18-38-4-gr14), [§2023:13.18.38.4 GR15](../../../../standard/2023/clause-13-18-38/#13-18-38-4-gr15), [§2023:13.18.38.4 GR16](../../../../standard/2023/clause-13-18-38/#13-18-38-4-gr16), [§2023:13.18.38.4 GR17](../../../../standard/2023/clause-13-18-38/#13-18-38-4-gr17), [§2023:13.18.38.4 GR18](../../../../standard/2023/clause-13-18-38/#13-18-38-4-gr18).
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

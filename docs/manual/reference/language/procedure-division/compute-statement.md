@@ -95,8 +95,6 @@ Where the rules leave a point open, WiseOwl COBOL decides as follows.
 
 <!-- generated:editions -->
 For COBOL-85, see [COMPUTE statement](../../../../reference/1985/procedure-division/compute-statement/) in the COBOL-85 reference, which also says what later editions changed.
-
-Every rule of this entry has stood since COBOL 2002 or earlier.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
