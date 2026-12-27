@@ -9,7 +9,7 @@ and section 11 of the 2002 Annex B.3.
 <!-- maintainers: ⚙ **THE ROW KEY IS THE 2014 INVENTORY RULE-ID.** Each row's first cell is the rule-id of the traceability-inventory row
 for the item, whose anchor `docs/CONFORMANCE.md#<rule-id>` is computed from it (`kinds.DOC.anchor-template`). One row per item. -->
 
-**A shared disposition names its section 2 row.** (`DOC-A.3-15`), and says how the 2014 item differs where it
+**A shared disposition names its section 2 row** (`DOC-A.3-15`), and says how the 2014 item differs where it
 does. A row with `—` in `Shares` carries a disposition of its own: **Claimed**, **Not claimed** or **N/A**, as section 2 uses them.
 
 <!-- maintainers: ⚙ `python scripts/doc_audits.py --check` holds every row to the 2014 catalog and to section

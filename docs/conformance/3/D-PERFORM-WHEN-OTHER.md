@@ -9,20 +9,19 @@
   imperative-statement-3 (and imperative-statement-4 when WHEN COMMON is specified) GR20 decides: a NONFATAL condition resumes
   with the implicit CONTINUE immediately after the statement of imperative-statement-1 that raised it, so the rest of
   imperative-statement-1 still runs; a FATAL one proceeds as 14.6.13.1.3 (abnormal termination) unless a RESUME redirects it.
-  *Why, from the text and not from the code:* (1) GR20 itself says "the processing in General rules 17, 18, and 19 is completed,
+  *Why:* (1) GR20 itself says "the processing in General rules 17, 18, and 19 is completed,
   return depends on whether the exception condition was fatal or nonfatal" - it names GR18, and that return would be vacuous for
   a WHEN OTHER whose first sentence had already sent control to the end of the PERFORM; (2) the first sentence cannot be the
   rule alone, because with WHEN COMMON both sentences hand control to imperative-statement-4 and GR19 then passes it "as
   indicated in General rule 20" - so a WHEN COMMON written beside a WHEN OTHER would turn "abandon imperative-statement-1" into
   "resume in place", and one WHEN OTHER whose destination depends on whether an unrelated phrase is present is no reading of GR18;
   (3) a named condition (GR17, returning by GR20) would otherwise resume in place where an unnamed one (WHEN OTHER) abandons imperative-statement-1, though GR14 enables both the same way and
-  GR17 and GR18 select the same handler machinery. §2023:14.9.28.4's own cross-clause statement, §2023:14.6.13.1.4 GR2, describes only a
+  GR17 and GR18 hand control on in the same words. §2023:14.9.28.4's own cross-clause statement, §2023:14.6.13.1.4 GR2, describes only a
   PERFORM "that contains a WHEN phrase that specifies the exception-name" and says the WHEN phrase's statement "completes as
   specified in the rules for the PERFORM statement" - GR20; it is silent on WHEN OTHER, which GR18 supplies, and that silence is
-  the one consideration the other way. This is not implementor latitude (the order of precedence never starts: the ISO
-  text controls, through GR20). Realized in one place: `ControlFlowEmitter.EmitMatcherArms`
-  sends the WHEN OTHER arm through the same `__RunF3` return path (`DeclarativeDispatchEmitter.EmitRunF3`) as a named WHEN, so GR17, GR18 and GR19
-  cannot drift. <!-- maintainers: Witnesses: `PerformFormat3BehaviorTests.WhenOther_NonfatalWithoutResume_ContinuesInPlace`,
+  the one consideration the other way. This is not a choice of the implementor: the ISO
+  text decides, through GR20. <!-- maintainers: Realized in one place: `ControlFlowEmitter.EmitMatcherArms`
+  sends the WHEN OTHER arm through the same `__RunF3` return path (`DeclarativeDispatchEmitter.EmitRunF3`) as a named WHEN. Witnesses: `PerformFormat3BehaviorTests.WhenOther_NonfatalWithoutResume_ContinuesInPlace`,
   `WhenOther_NonfatalWithCommon_RunsCommonThenContinues`, `WhenOther_Fatal_ThenTerminates` and
-  `conformance:cases/14.9.28-PERFORM/pb438_f3_when_other_nonfatal_resumes_in_place`; the test that stood for GR18 before wrote
-  RESUME NEXT STATEMENT inside the WHEN OTHER, which prints the same output under either reading. -->
+  `conformance:cases/14.9.28-PERFORM/pb438_f3_when_other_nonfatal_resumes_in_place`. A test that
+  writes RESUME NEXT STATEMENT inside the WHEN OTHER prints the same output under either reading. -->

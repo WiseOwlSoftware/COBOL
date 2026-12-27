@@ -711,11 +711,10 @@ internal sealed class FileRegistry
     /// status.</summary>
     public string WriteShared(string name, string image, int length, FileRecordLock phrase,
         FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance = default,
-        RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen, bool implicitRecord = false,
-        int ownEntry = RecordFormat.NoSelection)
+        RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen, bool implicitRecord = false)
     {
         using var statement = GovernedStatement.Begin(this, name, retryKind, retryAmount);
-        return statement.Write(image, length, phrase, page, advance, extents, nationalRecord, namedEntry, implicitRecord, ownEntry);
+        return statement.Write(image, length, phrase, page, advance, extents, nationalRecord, namedEntry, implicitRecord);
     }
 
     /// <summary>Governed REWRITE for a sharing-active connector, any organization (§2023:14.9.35.4 GR11/GR12 + §2023:14.7.9):

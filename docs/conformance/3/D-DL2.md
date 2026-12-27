@@ -12,10 +12,7 @@
   the last position written, and a position between the old end and the pointer is a space — the character
   §2023:14.9.39.4 GR39 gives every position a dynamic-length item grows by. **Rejected reading:** the CURRENT length,
   which makes an empty dynamic-length item unwritable by STRING (every character an overflow) and makes UNSTRING
-  examine zero characters. Written once for the emitters (`ReceivingStore.DynamicReceivingSize`, beside the one
-  elementary character receiving store `ReceivingStore.Characters`) and read by STRING and, through the ONE receiver-size reader
-  `ReceivingStore.CharacterPositions`, by UNSTRING's examination size
-  (`ReceivingStore.ExaminationSize`). <!-- maintainers: witnessed by `conformance:cases/14.9.43-STRING/pb871_dynamic_length_receivers`
+  examine zero characters. <!-- maintainers: `ReceivingStore.DynamicReceivingSize`, read by STRING and, through `ReceivingStore.CharacterPositions`, by UNSTRING's examination size (`ReceivingStore.ExaminationSize`); witnessed by `conformance:cases/14.9.43-STRING/pb871_dynamic_length_receivers`
   (STRING into an empty item, into a longer one, through a grown gap and past the maximum; UNSTRING with and
   without DELIMITED BY) -->
   **ACCEPT format 1 fills no maximum.** §2014:14.9.1.3 GR4a and §2023:14.9.1.4 GR4a request additional data while *"the size of the
@@ -39,9 +36,7 @@
   **SET of a condition-name is no part of this determination.** §2023:14.9.39.4 GR6 and GR7 and §2014:14.9.35.3 GR6 and GR7 ask the LENGTH
   of the conditional variable, not its size, and put no condition before the question: *"If the length of the conditional variable is zero,
   the SET statement leaves it unchanged"*. A dynamic-length item has a current length, *"the number of character positions in the content of
-  the data item at any given time"* (§2014:8.5.1.7, §2023:8.5.1.10.1), so one of length zero keeps it and stores no VALUE literal
-  (`SetNodes.Conditions`); one with a content takes the literal as its new content (§2014:8.5.1.7.3, §2023:8.5.1.10.4). <!-- maintainers: Witnessed by
-  `conformance:cases/14.9.39-SET/set-condition-name-of-an-emptied-dynamic-item`. --> A MOVE does store into an empty dynamic-length item, because
+  the data item at any given time"* (§2014:8.5.1.7, §2023:8.5.1.10.1), so one of length zero keeps it and stores no VALUE literal; one with a content takes the literal as its new content (§2014:8.5.1.7.3, §2023:8.5.1.10.4). <!-- maintainers: `SetNodes.Conditions`. Witnessed by `conformance:cases/14.9.39-SET/set-condition-name-of-an-emptied-dynamic-item`. --> A MOVE does store into an empty dynamic-length item, because
   §2014:14.9.24.3 GR8 and §2023:14.9.25.4 GR8 send that item to §2014:8.5.1.7.3 and §2023:8.5.1.10.4.
   **An item in an element that the statement creates is of length zero.** A SET or an ACCEPT that refers to an element above the capacity of a
   dynamic-capacity table creates the element (§2014:8.5.1.6.3.2, §2023:8.5.1.9.3), and no rule gives the content that a dynamic-length item of it

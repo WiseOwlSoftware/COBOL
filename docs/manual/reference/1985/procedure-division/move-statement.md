@@ -135,6 +135,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-B3** (determination): the usage of a boolean literal is DISPLAY, so a MOVE of one to a group deposits its '0'/'1' characters
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
+- **D-BINARY-MOVE-TRUNCATION** (determination): a value that a BINARY-CHAR, BINARY-SHORT, BINARY-LONG, BINARY-DOUBLE or COMP-5 item cannot hold, moved to it
 - **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **D-DEBUG-STORE** (determination): a program's store into DEBUG-ITEM or a member
 - **D-DEBUG-SUB** (determination): what DEBUG-SUB-1 to DEBUG-SUB-3 are

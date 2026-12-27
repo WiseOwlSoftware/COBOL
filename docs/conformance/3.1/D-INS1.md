@@ -6,14 +6,12 @@
   statement AFTER the operands before it have stored theirs (GR11 still ADDS each count to its counter). The counter's
   new value is therefore visible to identifier-1's image, to a later operand's pattern and to its BEFORE/AFTER
   delimiter: `INSPECT G TALLYING T FOR ALL "A" T FOR ALL "2"` with T inside G counts the "2" the first operand
-  stored (D2 = `31A1A1`, not `21A1A1`). A single-operand statement is unaffected (the counter is stored after the
-  scan). The mechanism is one rule in `InspectEmitter.EmitBody`: before each operand after the first, when the
+  stored (over `01A1A1` the result is `31A1A1`, not `21A1A1`). A single-operand statement is unaffected (the counter is stored after the
+  scan). One rule decides when the operands are read again: before each operand after the first, when the
   previous counter MAY share storage with identifier-1 or any operand the cycle reads, the data items it may share
-  are read again and the one comparison cycle re-run (`StorageOverlap.MayShareStorage` is a conservative
-  declaration-level proof of disjointness: containment, REDEFINES, LINKAGE and BASED storage answer "may"; a false
-  "may" costs one re-run and changes no result). **A function-identifier is outside this choice and is evaluated
+  are read again and the one comparison cycle re-run. The compiler decides from the declarations: containment, REDEFINES, LINKAGE and BASED storage count as storage that may be shared, and where the storage turns out not to be shared the re-run changes no result. <!-- maintainers: `InspectEmitter.EmitBody`, `StorageOverlap.MayShareStorage`. --> **A function-identifier is outside this choice and is evaluated
   ONCE, when the tallying begins:** it *"references a temporary data item whose value is determined
-  when the function is referenced at runtime"*), INSPECT
+  when the function is referenced at runtime"* (§2023:8.4.3.2.4 GR1), INSPECT
   references each identifier once (§2023:14.9.22.4 GR6), and no counter can occupy a temporary item, so GR13's overlap
   never arises for one whatever its arguments: `INSPECT FUNCTION UPPER-CASE(G) TALLYING T FOR ALL "A" T FOR ALL "3"`
   with T inside G over `0A1A1A` gives `3A1A1A`, and `INSPECT FUNCTION CURRENT-DATE` with two counters reads the
@@ -22,9 +20,8 @@
   controls, and this compiler does not follow it. <!-- maintainers: Pinned by
   `conformance:cases/14.9.22-INSPECT/pb4115_inspect_function_evaluated_once` and held by
   `unit:InspectFunctionOnceDriftTests`. --> **A statement whose counters overlap nothing it reads is the single shared comparison cycle of
-  GR8, unchanged** — so two non-overlapping phrases still compete for characters in source order at each position
+  GR8** — so two non-overlapping phrases still compete for characters in source order at each position
   (`ALL "BC"` then `ALL "AB"` over "ABCABC" counts BC=0, AB=2, §2023:14.9.22.4 GR8 a), b)); GnuCOBOL runs every phrase as
   its own pass and counts BC=2, AB=0 there, a divergence from the standard on a case with no overlap, which this
-  compiler does not follow because the standard controls). Measured against GnuCOBOL 3.2: D2, D3, D5 and the
-  reference-modified case agree. <!-- maintainers: Pinned by `conformance:cases/14.9.22-INSPECT/pb1907_inspect_tally_overlap` (D1-D5, RM, and controls C1
+  compiler does not follow because the standard controls). GnuCOBOL 3.2 gives the same results where the counter does share the storage: a counter inside identifier-1, reference-modified or not, a counter that is a later operand's pattern, and one that is its delimiter. <!-- maintainers: Pinned by `conformance:cases/14.9.22-INSPECT/pb1907_inspect_tally_overlap` (D1-D5, RM, and controls C1
   and C2: C1 a statement that overlaps nothing, C2 one the compiler cannot prove disjoint although it is), and at 2002 by `conformance:wiseowl/cases/14.8.21@2002-INSPECT-STATEMENT/g2-inspect-tally-counter-overlap`. -->

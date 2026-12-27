@@ -24,7 +24,8 @@ A limit of this compiler is passed: {0}.
 <!-- hand:cause -->
 The standard sets no limit on the length of an expression or on the depth of nested statements; WiseOwl COBOL sets the
 limits that [Limits of the compiler](../../../user-guide/limits/) lists. The message says which one the source passes, and
-the position is where the compiler stopped reading: it reports no other error of the source until this one is gone.
+the position is where the compiler stopped reading: it reports the syntax errors before that place, and the other errors
+of the source when this one is gone.
 
 To fix it, divide the statement. Compute a long sum in several COMPUTE statements that each add to one item, and move
 deeply nested statements into a paragraph that is performed. The usual source of such a text is a program that generates

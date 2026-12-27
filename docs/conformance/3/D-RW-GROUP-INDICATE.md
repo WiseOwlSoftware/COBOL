@@ -19,7 +19,7 @@
   At `--std 85` neither question arises for a line or a sum: the clause "causes the SOURCE or VALUE clause to be ignored and spaces supplied"
   (§1985:XIII.3.13.4 GR1), so the entry keeps its line, and a SUM clause cannot name it (§1985:XIII.3.19.3 SR1). The indication is printed at "the first
   presentation of the detail report group" after a page advance, and a GENERATE report-name presents none.
-  In code: `ReportGroup.SetGroupIndicated`, `ReportGroupPresentation.IndicatedWhenPrinted`, `CobolReport.GenerateCore`. <!-- maintainers: Witnesses:
+  <!-- maintainers: In code: `ReportGroup.SetGroupIndicated`, `ReportGroupPresentation.IndicatedWhenPrinted`, `CobolReport.GenerateCore`. Witnesses:
   `conformance:cases/13.18.28@2014-GROUP-INDICATE-clause/2014-GR-13_18_28_3-1` (the rule),
   `conformance:cases/13.18.28-GROUP-INDICATE/pb5495_group_indicate_only_line` and
   `conformance:cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/pb5495_group_indicate_only_line_85` (the line, from 2002 and at 1985),

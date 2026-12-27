@@ -101,6 +101,8 @@ public static class CompilerDriver
     /// <param name="Resources">The files the assembly carries (<c>--resource [NAME=]FILE</c>), as <see cref="ResourceOption"/> spells them; null for none.</param>
     /// <param name="KeyFile">The file of the key the assembly's strong name has (<c>--key-file</c>); null for no strong name.</param>
     /// <param name="Signing">How the assembly is signed with it.</param>
+    /// <param name="BuildReportPath">The file the host writes its report of the compilation to when it has ended (<c>--build-report</c>), an output
+    /// like the others; null for none.</param>
     public sealed record Options(
         string SourcePath,
         Editions.EditionInfo Edition,
@@ -128,7 +130,8 @@ public static class CompilerDriver
         IReadOnlyList<string>? AssemblyAttributes = null,
         IReadOnlyList<string>? Resources = null,
         string? KeyFile = null,
-        StrongNameSigning Signing = StrongNameSigning.Full)
+        StrongNameSigning Signing = StrongNameSigning.Full,
+        string? BuildReportPath = null)
     {
         /// <summary>The edition, refused at the composition root when it names none: a
         /// <c>default(EditionInfo)</c> handed to the constructor or to a <c>with</c> expression throws here, before any
@@ -173,7 +176,8 @@ public static class CompilerDriver
         /// a volume root, an empty path); it names a directory (`-o outdir`, `-o outdir/`), which the write would meet only after
         /// the whole compilation, as an access fault or an assembly with an empty name; or a directory it must be written in
         /// cannot be created because a file stands at that path. A fault the host raises only at the write (a read-only
-        /// directory, a file another process holds) is still reported there, as <see cref="Outcome.OutputNotWritable"/>.</summary>
+        /// directory, a file another process holds) is still reported there, as <see cref="Outcome.OutputNotWritable"/>. A place the user
+        /// names for the listing is held to the same.</summary>
         internal string? OutputPathFault()
         {
             string dll = OutputDll();
@@ -183,11 +187,48 @@ public static class CompilerDriver
             if (Path.EndsInDirectorySeparator(dll) || Directory.Exists(dll))
                 return $"output path '{dll}' names a directory, not a file: give the assembly's file path "
                     + $"(-o {Path.Combine(Path.TrimEndingDirectorySeparator(dll), Path.GetFileNameWithoutExtension(SourcePath) + ".dll")})";
-            for (string? ancestor = directory; ancestor is not null && !Directory.Exists(ancestor); ancestor = Path.GetDirectoryName(ancestor))
-                if (File.Exists(ancestor))
-                    return $"output path '{dll}' cannot be written: '{ancestor}' is a file, so the directory the assembly "
-                        + "is written in cannot be created there";
-            return null;
+            if (FileInTheWay(directory) is { } file)
+                return $"output path '{dll}' cannot be written: '{file}' is a file, so the directory the assembly "
+                    + "is written in cannot be created there";
+            // The .NET host starts a file with one of two extensions (`dotnet noext` is a command of the SDK to it), and a CALL and the external
+            // repository look for a .dll, so an assembly of another name is one nothing can use.
+            if (Path.GetExtension(dll).ToLowerInvariant() is not (".dll" or ".exe"))
+                return $"output path '{dll}' does not name an assembly: its file name ends in .dll (or .exe), or the .NET host cannot start it "
+                    + $"(-o {dll}.dll)";
+            if (Listing is not { WritesFiles: true, OutputBase: { } named }) return null;
+            if (Path.GetFileName(named).Length == 0)
+                return $"listing output '{named}' names no file: give the listing's path without its extension";
+            return FileInTheWay(Path.GetDirectoryName(Path.GetFullPath(named))) is { } inTheWay
+                ? $"listing output '{named}' cannot be written: '{inTheWay}' is a file, so the directory the listing is written in cannot be created there"
+                : null;
+
+            static string? FileInTheWay(string? directory)
+            {
+                for (string? ancestor = directory; ancestor is not null && !Directory.Exists(ancestor); ancestor = Path.GetDirectoryName(ancestor))
+                    if (File.Exists(ancestor)) return ancestor;
+                return null;
+            }
+        }
+
+        /// <summary>The files the options have the compilation read (<see cref="CompilationFiles"/>), with the host's report, which is written however
+        /// the compilation ends; the driver adds those it learns of later, the library texts and the assemblies of the external repository.</summary>
+        internal CompilationFiles FilesRead()
+        {
+            var files = new CompilationFiles();
+            foreach (string source in SourcePaths()) files.Reads("the source file", source);
+            foreach (string reference in ReferencePaths ?? []) files.Reads("the referenced assembly", reference);
+            foreach (string resource in Resources ?? []) files.Reads("the resource file", ResourceOption.Read(resource).File);
+            if (KeyFile is { } key) files.Reads("the key file", key);
+            if (BuildReportPath is { } report) files.Writes("the build report", report);
+            return files;
+        }
+
+        /// <summary>Add the files the options have the compilation write; the driver adds the expansions written, which it learns of later.</summary>
+        internal void AddFilesWritten(CompilationFiles files, CodeGenBackend backend)
+        {
+            if (!CheckOnly) files.WritesAssembly(backend, OutputDll(), CodeGenBackend.AssemblyItself);
+            if (Listing is { } listing)
+                foreach (string path in WiseOwl.Cobol.Compiler.Listing.ListingWriter.FilesOf(listing, OutputDll())) files.Writes("the listing", path);
         }
 
         /// <summary>The external repository's directories in search order: <see cref="RepositoryPaths"/>, else the output
@@ -247,6 +288,10 @@ public static class CompilerDriver
         internal Result Promoted(Options options) =>
             this with { Diagnostics = WarningPromotion.Of(options.WarningsAsErrors, options.WarningsNotAsErrors).Applied(Diagnostics) };
 
+        /// <summary>An output of the compilation is a file it reads, or two of them are one file (<see cref="CompilationFiles"/>), so nothing was
+        /// written, the listing included, and the host writes no report (<see cref="Options.BuildReportPath"/>).</summary>
+        public bool OutputsRefused { get; init; }
+
         /// <summary>The source listing, when <see cref="Options.Listing"/> asked for one and the
         /// source text was read; null otherwise. Present on every outcome that read the source, failures included.</summary>
         public WiseOwl.Cobol.Listing.ListingDocument? Listing { get; init; }
@@ -281,7 +326,7 @@ public static class CompilerDriver
         var facts = new WiseOwl.Cobol.Compiler.Listing.ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
             options.Edition, Frontend.Common.CompilationInputs.CompileClock);
         var result = CompileCore(options, backend, inputs, facts).Promoted(options);
-        if (facts.Frontend is null) return result;   // no source text was read: nothing to list
+        if (facts.Frontend is null || result.OutputsRefused) return result;   // no source text was read: nothing to list; or no output may be written
         facts.DepositDiagnostics([.. result.Diagnostics.Where(d => !d.IsOfTheHost)]);   // every return carries them
         if (request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options))
             facts.DepositOptions(OptionsSectionBuilder.Build(options, backend.Id));
@@ -343,6 +388,15 @@ public static class CompilerDriver
     private static Result CompileCore(Options options, CodeGenBackend backend, Frontend.Common.CompilationInputs inputs,
         WiseOwl.Cobol.Compiler.Listing.ListingFacts? listing)
     {
+        // No output is a file the compilation reads, nor two outputs one file: asked of the files the options name before the source is
+        // compiled, and again as the compilation learns of more, always before it writes one. The host's report comes first: it is written of a
+        // compilation that ends at once too.
+        var files = options.FilesRead();
+        Result? OutputsRefused(IReadOnlyList<Frontend.Diagnostics.CompileOutputLine> compileOutput) =>
+            files.Conflict is not { } conflict ? null
+                : new Result(Outcome.OutputNotWritable, "", null)
+                    { Inputs = inputs, OutputsRefused = true, CompileOutput = compileOutput, Diagnostics = [Diagnostic.OfTheHost(conflict)] };
+        if (OutputsRefused([]) is { } reportOverAnInput) return reportOverAnInput;
         if (options.SourcePaths().Where(source => !inputs.FileExists(source)).ToList() is { Count: > 0 } missing)
             return new Result(Outcome.SourceNotFound, "", null)
                 { Inputs = inputs, Diagnostics = [.. missing.Select(source => Diagnostic.OfTheHost($"source file not found: {source}"))] };
@@ -365,12 +419,16 @@ public static class CompilerDriver
         if (options.OutputPathFault() is { } fault)
             return new Result(Outcome.OutputNotWritable, "", null)
                 { Inputs = inputs, Diagnostics = [Diagnostic.OfTheHost(fault)] };
+        options.AddFilesWritten(files, backend);
+        if (OutputsRefused([]) is { } namedTwice) return namedTwice;
 
         // Front-end: preprocess + parse.
         var suppression = WarningSuppression.Of(options.Suppress ?? []);
         var diagnostics = new DiagnosticBag { Suppression = suppression, Edition = options.Edition };
         var frontend = NewFrontend(options, inputs, recordsListing: listing is not null);
         var parsed = frontend.Parse(options.SourcePaths(), diagnostics);
+        foreach (string text in inputs.FilesRead) files.Reads("the library text", text);   // a source, a resource and the key have their names already
+        if (OutputsRefused(diagnostics.CompileOutput) is { } overLibraryText) return overLibraryText;
         var tree = parsed.Tree;
         listing?.DepositFrontend(parsed);   // the listed pass
 
@@ -455,12 +513,14 @@ public static class CompilerDriver
             DirectoriesNamed: options.RepositoryPaths is not null,
             options.ReferencePaths ?? [], outputDll, options.RepositoryCheck, inputs);
         WiseOwl.Cobol.Compiler.Binding.Bound.BoundCompilation bound;
+        IReadOnlyList<string> repositoryFiles;
         try
         {
             var binder = new CompilationGroupBinder();
             using var bindSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Bind);
             bound = binder.Bind(tree, edition, parsed.Directives, repository, options.PublishAs,   // ends with the conformance pass
                 new Binding.MainProgramRule(options.MainProgram, options.Library));
+            repositoryFiles = binder.RepositoryFilesUsed;
             // §1985:VI.7.3 under the binder's syntax rules: each other reading of the debugging lines whose parse was clean, bound
             // check-only (a COBOL-85 program with debugging lines only).
             OtherDebuggingReadingCheck.Run(parsed, edition, () => NewEdition(check: true), repository, options.SourcePath);
@@ -474,6 +534,8 @@ public static class CompilerDriver
             return new Result(Outcome.BindError, "", null)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
         }
+        foreach (string assembly in repositoryFiles) files.Reads("the assembly of the external repository", assembly);
+        if (OutputsRefused(diagnostics.CompileOutput) is { } overARepositoryAssembly) return overARepositoryAssembly;   // a refused source has a listing and a report too
         if (edition.HasErrors)
             return new Result(Outcome.BindError, "", null)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
@@ -495,6 +557,12 @@ public static class CompilerDriver
         if (options.CheckOnly)
             return new Result(Outcome.Success, "", null)
                 { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = Reported() };
+
+        foreach (string assembly in bound.Expansions.All.Where(e => e.Where is Binding.Model.ExpansionWhere.Imported).Select(e => e.HoldingFile!))
+            files.Reads("the assembly of the external repository", assembly);
+        foreach (string own in bound.Expansions.ToWrite.Select(e => e.Placement.HoldingFile!))
+            files.WritesAssembly(backend, own, $"the assembly of the expansion {Path.GetFileNameWithoutExtension(own)}");
+        if (OutputsRefused(diagnostics.CompileOutput) is { } overAnAssembly) return overAnAssembly;
 
         // The back end (CodeGenBackend): render the bound tree and produce the assembly.
         // Everything after Bind sits behind the contract, and the host chose the implementation. Emit is unreachable when any

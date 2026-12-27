@@ -15,7 +15,7 @@
   IS PROHIBITED no rounding makes it zero: the condition exists (§2014:14.7.3.2 GR7 and 14.7.4 GR5) and the item is unchanged. The other
   reading of 2014 tests the value before the statement's rounding, and makes a size error of every such statement in standard-binary or
   standard-decimal arithmetic, the two modes of GR5. The 2023 text gives the no-phrase condition to PROHIBITED alone, and its annex says this "was
-  already implied" though the older text "partially contradicted" it, so no portable test asserts either answer at 2014. GR4 is read
+  already implied" though the older text "partially contradicted" it, so a portable program relies on neither answer at 2014. GR4 is read
   otherwise for a resultant with an exponent, because the alignment differs: that of a fixed-point item truncates "on either end"
   (§2014:14.6.8.1 GR4), and the rules of the floating-point items (§2014:14.6.8.2 and 14.6.8.3) cut no value to zero, so the value tested is
   the nonzero one.

@@ -22,7 +22,6 @@
   **Two consequences.** (1) A file with RECORD CONTAINS 12 whose only description has 8 positions can be written and read, and no REWRITE of it
   succeeds: every one is '44'. (2) A file with no RECORD clause and descriptions of 4 and 10 positions is a fixed file of 10 (D-FRA): a record
   written through the shorter description occupies 10, so rewriting it through that same description is '44', and through the longer one '00'.
-  **Mechanism:** `WriteEmitter.RewriteLengthArg` sends the description's size, which `SequentialConnector` compares with the record read.
-  <!-- maintainers: Witnesses, from 85: `conformance:cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description` (RECORD CONTAINS) and
+  The size compared with that of the record read is the size of the description the REWRITE names. <!-- maintainers: `WriteEmitter.RewriteLengthArg` sends the size, `SequentialConnector` compares it. Witnesses, from 85: `conformance:cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description` (RECORD CONTAINS) and
   `conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1168_rs_rewrite_size_gr16` (also a file with no RECORD
   clause, D-FRA). -->

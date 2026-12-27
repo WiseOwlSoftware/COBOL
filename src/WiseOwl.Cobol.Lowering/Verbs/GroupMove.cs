@@ -208,9 +208,9 @@ internal static class GroupMove
     internal static EmitExpr FieldImage(TreeEmission tree, Place place, string context) => tree.Places.StorageImage(place, transfer: true, context);
 
     /// <summary>The storage image of an elementary operand an overlapping MOVE lays over another: a REDEFINES view's byte window is its storage as it stands, every other
-    /// elementary place <see cref="FieldImage"/>'s image. The four in-place kinds of <see cref="MoveOverlap"/> are elementary moves by construction.</summary>
+    /// elementary place <see cref="FieldImage"/>'s image, a reference-modified group's among them: the slice is an elementary item (§2023:8.4.3.3.4 GR6). The four in-place kinds of <see cref="MoveOverlap"/> are elementary moves by construction.</summary>
     internal static EmitExpr StorageImageOf(TreeEmission tree, Place place) =>
         place is RedefViewPlace { Coding: null } ? tree.Places.Read(place)
-        : place.Item.IsGroup ? throw new InvalidOperationException($"an overlapping in-place MOVE of the group '{place.Item.CobolName}': MoveOverlap chooses an in-place kind only for elementary operands")
+        : place.DenotesGroupItem ? throw new InvalidOperationException($"an overlapping in-place MOVE of the group '{place.Item.CobolName}': MoveOverlap chooses an in-place kind only for elementary operands")
         : FieldImage(tree, place, "overlapping MOVE operand");
 }

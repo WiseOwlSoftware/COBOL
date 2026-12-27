@@ -4,7 +4,8 @@
   at 2002 and 2014, a user-defined word at 85 (no OO) and at 2023. The standard still SPELLS METHOD in the END METHOD
   marker (§2023:10.7.2) and in EXIT METHOD (the 2002 and 2014 statement,
   removed at 2023); those keyword positions read the word whether or not the program also declares a data item of that
-  name (`methodKeyword`, generated into `CobolWords.g4` from the row's `keywordWhereFree` determination in `cobol-words.json`, the rule MESSAGE and MULTIPLE share). ⚠ DETERMINATION: the standard's own text decides — a
+  name, as those of MESSAGE and MULTIPLE do. <!-- maintainers: `methodKeyword`, generated into `CobolWords.g4` from the row's `keywordWhereFree` determination in
+  `cobol-words.json`. --> ⚠ DETERMINATION: the standard's own text decides — a
   word its list does not reserve is not reserved (§2023:4.2.8, §2023:8.3.2.1 SR1) — so the alternative, treating the
   omission as a typo and keeping METHOD reserved at 2023, would be an added reserved word that §2023:4.2.10 GR3 obliges this
   document to list, and would refuse a program the standard permits. <!-- maintainers: Pinned by `conformance:cases/_unassigned/pb2623_method_is_a_user_word_at_2023`,

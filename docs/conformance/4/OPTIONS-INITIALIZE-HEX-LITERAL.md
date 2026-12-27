@@ -7,5 +7,4 @@ order: 11
 > format 2 (`X"…"` / `X'…'`) — and the term names format 2. `INITIALIZE ALL TO "Z"` is therefore **not** a
 > conforming spelling however short the literal is; `X"5A"` is, and one byte is exactly two hexadecimal digits
 > (§2023:8.3.3.2.3 SR5). This is recorded as a determination because the natural reading of SR1 diverges from its
-> letter here, and because the previous decoder took the literal's first character for ANY shape — so
-> `INITIALIZE ALL TO "AB"` silently filled with `A`.
+> letter here. `INITIALIZE ALL TO "AB"` is refused for the same reason; it is never taken as a fill with `A`.

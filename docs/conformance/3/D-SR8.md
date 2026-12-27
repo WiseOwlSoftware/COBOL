@@ -10,11 +10,11 @@
   GR1, "The range includes all statements that are executed as the result of a transfer of control in the range of the
   PERFORM statement"), decided statically: an inline PERFORM's imperative-statement-1 at any depth, an out-of-line
   PERFORM's specified set (§2023:14.9.28.4 GR4, both physical orders of a GR6 inverted THRU), closed over every transfer that
-  RETURNS — an out-of-line PERFORM, a SORT/MERGE INPUT or OUTPUT PROCEDURE, an exception-checking PERFORM's handler
-  (`ProcedureReach`). A GO TO's destination and a declarative are NOT followed: where control goes after a GO TO leaves a
+  RETURNS — an out-of-line PERFORM, a SORT/MERGE INPUT or OUTPUT PROCEDURE, an exception-checking PERFORM's handler.
+  A GO TO's destination and a declarative are NOT followed: where control goes after a GO TO leaves a
   range, and whether an I/O failure runs a USE procedure, are run-time facts, and following them statically would refuse
   statements no execution reaches under the PERFORM. GnuCOBOL 3.2.0 enforces neither half (measured), so no
-  vendor behavior informs the reading. <!-- maintainers: Witnesses: `conformance:cases/14.9.28-PERFORM/pb434-until-exit-under-varying`,
+  vendor behavior informs the reading. <!-- maintainers: `ProcedureReach`. Witnesses: `conformance:cases/14.9.28-PERFORM/pb434-until-exit-under-varying`,
   `conformance:cases/14.9.28-PERFORM/pb434-varying-until-exit`, `conformance:cases/14.9.28-PERFORM/pb434_until_exit_unbarred`,
   `conformance-test:PerformUntilExitPlacementTests.UntilExit_WithOrUnderAVaryingOrTestPerform_IsRefusedOnce`,
   `conformance-test:PerformUntilExitPlacementTests.UntilExit_InASortInputProcedureUnderAVaryingPerform_IsRefusedOnce`,

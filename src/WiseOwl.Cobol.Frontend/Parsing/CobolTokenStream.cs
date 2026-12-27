@@ -175,20 +175,45 @@ public static class CobolTokenStream
     }
 
     /// <summary><see cref="ParsePass"/> of a text that passes no limit of the compiler (<see cref="SourceLimits"/>). One that does is refused with COBOL9743 and has no tree: what
-    /// stands after the limit was not read, so nothing else is reported of it.</summary>
+    /// stands after the limit was not read, so nothing is reported of it; a syntax error before it is.</summary>
     internal static CobolParserCore.CompilationGroupContext ParseWithinLimits(CobolParserCore parser, ITokenStream tokens,
         IAntlrErrorListener<IToken>? listener, IAntlrErrorListener<IToken> witness)
     {
-        try { return ParsePass(parser, tokens, listener, witness); }
+        try
+        {
+            if (SourceLimits.Unclosed(tokens) is not { } unclosed) return ParsePass(parser, tokens, listener, witness);
+            parser.TokenStream = SentencesBefore(tokens, unclosed.At);
+            ParsePass(parser, parser.TokenStream, listener is null ? null : new ErrorsWithin(listener), new ErrorsWithin(witness));
+            throw unclosed;
+        }
         catch (SourceLimitException limit)
         {
-            parser.Reset();
+            parser.TokenStream = tokens;
             parser.RemoveErrorListeners();
             if (listener is not null) parser.AddErrorListener(listener);
             parser.AddErrorListener(witness);
             parser.NotifyParseError(limit.At, new ParseError(Diagnostics.DiagnosticDescriptors.COBOL9743.Code,
                 Diagnostics.DiagnosticDescriptors.COBOL9743.Format(limit.Message)), null);
             return new CobolParserCore.CompilationGroupContext(null, -1) { Start = limit.At, Stop = limit.At };
+        }
+    }
+
+    /// <summary>The text of <paramref name="tokens"/> up to the last period before <paramref name="at"/>.</summary>
+    private static CommonTokenStream SentencesBefore(ITokenStream tokens, IToken at)
+    {
+        int length = at.TokenIndex;
+        while (length > 0 && tokens.Get(length - 1).Type != CobolLexer.DOT) length--;
+        var before = new CommonTokenStream(new ListTokenSource([.. Enumerable.Range(0, length).Select(tokens.Get)]));
+        before.Fill();
+        return before;
+    }
+
+    /// <summary>The errors of a text that is cut: what is found at its end is the cut's and is not reported.</summary>
+    private sealed class ErrorsWithin(IAntlrErrorListener<IToken> listener) : IAntlrErrorListener<IToken>
+    {
+        public void SyntaxError(TextWriter output, IRecognizer recognizer, IToken offendingSymbol, int line, int charPositionInLine, string msg, RecognitionException e)
+        {
+            if (offendingSymbol is not { Type: TokenConstants.EOF }) listener.SyntaxError(output, recognizer, offendingSymbol!, line, charPositionInLine, msg, e);
         }
     }
 

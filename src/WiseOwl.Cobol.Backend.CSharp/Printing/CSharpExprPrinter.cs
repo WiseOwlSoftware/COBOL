@@ -189,26 +189,30 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
                 return n.Args.Length == 1 ? $"{callee}.{PropertyName(method)} = {value}" : $"{callee}[{string.Join(", ", n.Args.Take(n.Args.Length - 1).Select(Print))}] = {value}";
             case MethodRole.Initializer:
                 throw new NotSupportedException($"the C# printer prints no call of the init accessor {method.Name}: an init-only property is set by a PropertyInit");
-            case MethodRole.Operator when n.Receiver is null && n.Args.Length == 2 && EqualitySymbol(method.Name) is { } symbol:
+            case MethodRole.Operator when n.Receiver is null && n.Args.Length == 2 && EqualitySymbol(method.Name) is not null:
                 // string's == and != (the USE tiers' `__f == key`): C# binds the operator the tree names, so the call prints as it
-                return $"{Operand(n.Args[0])} {symbol} {Operand(n.Args[1])}";
-            case MethodRole.Operator when n.Receiver is null && n.Args.Length == 2 && ArithmeticSymbol(method.Name) is { } arithmetic:
+                return Chain(n);
+            case MethodRole.Operator when n.Receiver is null && n.Args.Length == 2 && ArithmeticSymbol(method.Name) is not null:
                 // Int128's + - * (the numeric lane's scaled arithmetic, NumNodes): C# binds the operator the tree names
-                return $"{Operand(n.Args[0])} {arithmetic} {Operand(n.Args[1])}";
+                return Chain(n);
             case MethodRole.Operator when n.Receiver is null && n.Args.Length == 1 && method.Name == "op_UnaryNegation":
                 return $"-{Operand(n.Args[0])}";
             case MethodRole.Operator:
                 throw new NotSupportedException($"the C# printer prints no call of the operator {method.Name} yet: the family package that first builds one adds its arm");
         }
-        string generic = CallStyle.PrintsTypeArguments(n.Target) ? "<" + string.Join(", ", n.Target.TypeArguments.Select(CSharpTypeText.Of)) + ">" : "";
+        if (NestsCalls(n)) return Chain(n);
         var named = CallStyle.NamedArguments(method);
         bool outer = _implicitLambdaParameters;
         _implicitLambdaParameters = CallStyle.InfersLambdaParameters(method);
         var args = named.IsEmpty ? Arguments(n.Args, method.ParameterTypes, method.Defaults, method.IsParams) : NamedArguments(n.Args, method, named);
-        string text = $"{callee}.{method.Name}{generic}({string.Join(", ", args)})";
+        string text = $"{Named(n, callee)}({string.Join(", ", args)})";
         _implicitLambdaParameters = outer;
         return text;
     }
+
+    /// <summary>What an ordinary call names: the method of <paramref name="of"/>, its receiver or type, and the type arguments C# cannot infer.</summary>
+    private static string Named(Call n, string of) =>
+        $"{of}.{n.Target.Definition.Name}" + (CallStyle.PrintsTypeArguments(n.Target) ? "<" + string.Join(", ", n.Target.TypeArguments.Select(CSharpTypeText.Of)) + ">" : "");
 
     /// <summary>The runtime type object of a type: <c>typeof(T)</c>, the type by its C# text with no nullable annotation.</summary>
     string IEmitExprVisitor<string>.Visit(TypeOf n) => $"typeof({CSharpTypeText.Of(n.Operand)})";
@@ -244,8 +248,8 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
 
     /// <summary>The argument texts of a call: the tree states every argument, and the C# leaves out each last one that is a constant equal to its parameter's default (the runtime
     /// member declares the default). Only trailing arguments can be left out this way; an argument the tree itself omits (<see cref="OmittedArgument"/>) may stand before passed
-    /// ones, which are then named.</summary>
-    private IEnumerable<string> Arguments(ImmutableArray<EmitExpr> args, ImmutableArray<EmitType> parameters, ImmutableArray<ParameterDefault> defaults, bool isParams)
+    /// ones, which are then named. The first <paramref name="from"/> arguments, 0 or 1 passed by position, are left to the caller.</summary>
+    private IEnumerable<string> Arguments(ImmutableArray<EmitExpr> args, ImmutableArray<EmitType> parameters, ImmutableArray<ParameterDefault> defaults, bool isParams, int from = 0)
     {
         // a params call's expanded form: the elements are the last arguments
         if (isParams && args is [.., ArrayInit expanded])
@@ -254,9 +258,9 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         while (count > 0 && !defaults.IsDefaultOrEmpty && defaults.FirstOrDefault(d => d.Position == count - 1) is { } d
             && (args[count - 1] is Constant c && d.Matches(c.Value) || args[count - 1] is OmittedArgument)) count--;
         int omitted = args.Take(count).ToList().FindIndex(a => a is OmittedArgument);
-        if (omitted < 0) return args.Take(count).Select((a, i) => Argument(parameters[i], a));
+        if (omitted < 0) return args.Take(count).Skip(from).Select((a, i) => Argument(parameters[from + i], a));
         // an argument left out before one passed: every later argument passed is named, as C# requires and as Roslyn compiles it (the named ones into temporaries)
-        return args.Take(omitted).Select((a, i) => Argument(parameters[i], a))
+        return args.Take(omitted).Skip(from).Select((a, i) => Argument(parameters[from + i], a))
             .Concat(Enumerable.Range(omitted, count - omitted).Where(i => args[i] is not OmittedArgument)
                 .Select(i => $"{ParameterName(defaults, i)}: {Argument(parameters[i], args[i])}"));
     }
@@ -333,8 +337,64 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         _ => "~" + Operand(n.Operand),
     };
 
-    string IEmitExprVisitor<string>.Visit(Binary n) =>
-        $"{Operand(n.Left)} {(n.Checked ? throw Unbuilt(n) : BinarySymbol(n.Op))} {Operand(n.Right)}";
+    string IEmitExprVisitor<string>.Visit(Binary n) => Chain(n);
+
+    /// <summary>The operands and the symbol of an operation that prints between its operands: a <see cref="Binary"/>, or a call of a two-operand operator method; null for any other
+    /// expression. None is an atom (<see cref="IsAtom"/>).</summary>
+    private static (EmitExpr Left, string Symbol, EmitExpr Right)? InfixParts(EmitExpr expression) => expression switch
+    {
+        Binary n => (n.Left, n.Checked ? throw Unbuilt(n) : BinarySymbol(n.Op), n.Right),
+        Call { Target.Definition: { Role: MethodRole.Operator } method, Receiver: null, Args: [var left, var right] } when (EqualitySymbol(method.Name) ?? ArithmeticSymbol(method.Name)) is { } symbol
+            => (left, symbol, right),
+        _ => null,
+    };
+
+    /// <summary>Whether <paramref name="expression"/> is a call of a static method whose first argument, passed by position, is itself an operation or a call.</summary>
+    private static bool NestsCalls(EmitExpr expression) =>
+        expression is Call { Receiver: null, IsBaseCall: false, Args: [Call or Binary, ..], Target.Definition: { Role: MethodRole.Ordinary, IsParams: false } method }
+        && CallStyle.NamedArguments(method).IsEmpty && !CallStyle.InfersLambdaParameters(method);
+
+    /// <summary>The text of <paramref name="call"/> (<see cref="NestsCalls"/>) before its first argument, and after it.</summary>
+    private (string Head, string Tail) AroundFirstArgument(Call call)
+    {
+        var method = call.Target.Definition;
+        var rest = Arguments(call.Args, method.ParameterTypes, method.Defaults, isParams: false, from: 1);
+        return (Named(call, StaticQualifier(method.DeclaringType)) + "(", string.Concat(rest.Select(a => ", " + a)) + ")");
+    }
+
+    /// <summary><c>left symbol right</c>, or a call. A chain of them, each the left operand or the first argument of the one around it (<c>((a + b) + c) + d</c>,
+    /// <c>Add(Add(Add(a, b), c), d)</c>: a sum of thousands of terms), is written into one text from its first operand on, not copied once per operation.</summary>
+    private string Chain(EmitExpr expression)
+    {
+        bool outer = _implicitLambdaParameters;
+        _implicitLambdaParameters = false;
+        var tails = new Stack<string>();
+        var text = new System.Text.StringBuilder();
+        var first = expression;
+        bool operand = false;   // `first` stands as an operand, not as an argument or alone
+        while (true)
+        {
+            if (InfixParts(first) is { } infix)
+            {
+                if (operand) text.Append('(');
+                tails.Push($" {infix.Symbol} {Operand(infix.Right)}{(operand ? ")" : "")}");
+                (first, operand) = (infix.Left, true);
+            }
+            else if (NestsCalls(first))
+            {
+                var call = (Call)first;
+                var (head, tail) = AroundFirstArgument(call);
+                text.Append(head);
+                tails.Push(tail);
+                (first, operand) = (call.Args[0], false);
+            }
+            else break;
+        }
+        text.Append(operand ? Operand(first) : Print(first));
+        while (tails.TryPop(out string? after)) text.Append(after);
+        _implicitLambdaParameters = outer;
+        return text.ToString();
+    }
 
     string IEmitExprVisitor<string>.Visit(Logical n) => string.Join(n.Op == LogicalOp.AndAlso ? " && " : " || ", n.Operands.Select(Operand));
 

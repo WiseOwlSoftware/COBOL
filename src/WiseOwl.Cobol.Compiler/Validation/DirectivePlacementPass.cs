@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
@@ -51,7 +52,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 internal static class DirectivePlacementPass
 {
     public static void Run(CobolParserCore.CompilationGroupContext tree, IReadOnlyList<DirectiveSite> sites,
-        WiseOwl.Cobol.Compiler.Binding.EditionContext sink)
+        EditionContext sink)
     {
         List<(DirectiveSite Site, ConstructDialectStatus? Named, bool BetweenClauses, DirectivePlacement? Placement)>? judged = null;
         foreach (var s in sites)
@@ -81,15 +82,15 @@ internal static class DirectivePlacementPass
             {
                 // OutsideCompilationUnits (§2023:7.3.17.3 SR1, §2023:7.3.21.3 SR1).
                 if (!insideUnit) continue;
-                sink.Error(Describe(site, named, placement!, "within a compilation unit", sink.Edition));
+                sink.Error(Describe(site, named, placement!, "within a compilation unit", sink));
                 continue;
             }
             string? where = !insideUnit ? "outside every compilation unit"
-                : InnermostContainer(prev!, next) is { } c ? $"inside {DescribeContainer(c)}"
+                : InnermostContainer(prev!, next) is { } c ? $"inside {DescribeContainer(c, sink)}"
                 : null;
             if (where is null) continue;
             sink.Warning(DiagnosticArms.DirectiveBetweenClausesPlacement.DirectiveStillProcessedMovePointBetween,
-                Describe(site, named, placement, where, sink.Edition).In(sink.Edition));
+                Describe(site, named, placement, where, sink).In(sink.Edition));
         }
     }
 
@@ -97,22 +98,24 @@ internal static class DirectivePlacementPass
     /// own words, the named directive's for a PUSH/POP that names one (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2), the ALL
     /// form's own otherwise.</summary>
     private static DiagnosticMessage Describe(DirectiveSite site, ConstructDialectStatus? named, DirectivePlacement? placement, string where,
-        EditionInfo edition)
+        EditionContext sink)
     {
+        string line = sink.LineWords(site.Line);
+        var edition = sink.Edition;
         if (site.AllForm)
         {
             var (rule, text) = CobolKeywords.Same(site.Word, "PUSH") ? PushRule : PopRule;
-            return DiagnosticArms.DirectivePlacementViolation.AllDirectiveLineWritten.With(site.Word, site.Line, where, text,
+            return DiagnosticArms.DirectivePlacementViolation.AllDirectiveLineWritten.With(site.Word, line, where, text,
                 EditionInfo.Designated(rule));
         }
         if (named is not null)
         {
             var (rule, _) = CobolKeywords.Same(site.Word, "PUSH") ? PushNameRule : PopNameRule;
             return DiagnosticArms.DirectivePlacementViolation.DirectiveNotSpecifiedWhereDirectiveName.With(site.Word,
-                named.DirectiveWords[0], site.Line, where, named.DirectiveWords[0], EditionInfo.Designated(rule), placement!.Text,
+                named.DirectiveWords[0], line, where, named.DirectiveWords[0], EditionInfo.Designated(rule), placement!.Text,
                 EditionInfo.Designated(placement.CitationAt(edition)));
         }
-        return DiagnosticArms.DirectivePlacementViolation.DirectiveLineWritten.With(site.Word, site.Line, where, placement!.Text,
+        return DiagnosticArms.DirectivePlacementViolation.DirectiveLineWritten.With(site.Word, line, where, placement!.Text,
             EditionInfo.Designated(placement.CitationAt(edition)));
     }
 
@@ -224,10 +227,10 @@ internal static class DirectivePlacementPass
         return true;
     }
 
-    private static string DescribeContainer(ParserRuleContext c) => c switch
+    private static string DescribeContainer(ParserRuleContext c, EditionContext sink) => c switch
     {
-        CobolParserCore.StatementContext s => $"the {s.Start.Text.ToUpperInvariant()} statement starting on line {s.Start.Line}",
-        CobolParserCore.ProcedureDivisionContext => $"the procedure division header starting on line {c.Start.Line}",
-        _ => $"a clause ({CobolParserCore.ruleNames[c.RuleIndex]}) starting on line {c.Start.Line}",
+        CobolParserCore.StatementContext s => $"the {s.Start.Text.ToUpperInvariant()} statement starting on {sink.LineWords(s.Start.Line)}",
+        CobolParserCore.ProcedureDivisionContext => $"the procedure division header starting on {sink.LineWords(c.Start.Line)}",
+        _ => $"a clause ({CobolParserCore.ruleNames[c.RuleIndex]}) starting on {sink.LineWords(c.Start.Line)}",
     };
 }

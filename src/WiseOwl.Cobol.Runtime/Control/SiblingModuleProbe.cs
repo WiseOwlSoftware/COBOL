@@ -44,9 +44,9 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
 
     // Reflection, reached only when RuntimeFeatures.DynamicProbe is on:
     // the trimmer removes this method when an application switches the feature off, and an application that keeps it roots the
-    // whole runtime, so no member the located callee uses can have been trimmed. FeatureGuard(RequiresUnreferencedCode) cannot
+    // whole runtime and the .NET library's assemblies a program names (RuntimeFeatures.TrimmerRoots), so no member the located callee uses can have been trimmed. FeatureGuard(RequiresUnreferencedCode) cannot
     // state that to the analyzer (IL4000 refuses every body a runtime-configured switch can have), hence the suppression.
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; an application that keeps the probe roots the whole runtime.")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; an application that keeps the probe roots RuntimeFeatures.TrimmerRoots.")]
     [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = "The registrar's type is found by the name its record gives; the callee is an untrimmed assembly deployed beside the application.")]
     private bool LocateSiblingModule(string name, bool wantFunction)
     {
@@ -63,7 +63,7 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
         {
             var asm = System.Runtime.Loader.AssemblyLoadContext.Default.LoadFromAssemblyPath(hit.Path);
             var ensure = string.IsNullOrEmpty(hit.Registrar) ? null
-                : asm.GetType(hit.Registrar)?.GetMethod("EnsureRegistered", BindingFlags.Public | BindingFlags.Static, Type.EmptyTypes);
+                : asm.GetType(hit.Registrar, throwOnError: true)!.GetMethod("EnsureRegistered", BindingFlags.Public | BindingFlags.Static, Type.EmptyTypes);
             if (ensure is null)
                 return ProbeFailed(name, wantFunction, $"'{hit.Path}' has no registrar {(string.IsNullOrEmpty(hit.Registrar) ? "(none named)" : hit.Registrar)} with an EnsureRegistered() member");
             ensure.Invoke(null, null);   // → RegisterModule, the one way in
@@ -82,14 +82,22 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
     /// registrar arrives as TargetInvocationException; ArgumentException is a registrar name Assembly.GetType cannot parse (a
     /// hand-made or damaged record); NotSupportedException (PlatformNotSupportedException included) is a platform with no assembly
     /// loader by path, a native-AOT application that left the <see cref="RuntimeFeatures.DynamicProbe"/> switch on, and its reason
-    /// says what to do.</summary>
+    /// says what to do. A type or an assembly of the .NET library that is not there is what a trimmed application that did not root the library's assemblies
+    /// gives (<see cref="RuntimeFeatures.TrimmerRoots"/>), and the reason says that.</summary>
     internal static string? ProbeFaultReason(string path, Exception e) => e switch
     {
         NotSupportedException => $"'{path}': this application cannot load an assembly by path (a native-AOT application): its host registers every module it composes and sets the switch {RuntimeFeatures.DynamicProbeSwitch} false",
+        _ when IsPartOfTheNetLibrary(e.GetBaseException())
+            => $"'{path}': {e.GetBaseException().Message.TrimEnd('.')}: the .NET library of this application does not have it; an application that is published trimmed and loads COBOL "
+                + $"assemblies names {string.Join(", ", RuntimeFeatures.TrimmerRoots)} in TrimmerRootAssembly items, or registers the modules itself and sets the switch {RuntimeFeatures.DynamicProbeSwitch} false",
         _ when CodeLoadFaults.IsCodeLoadFailure(e) || e is System.IO.IOException or UnauthorizedAccessException or TargetInvocationException or ArgumentException
             => $"'{path}': {e.GetBaseException().Message}",
         _ => null,
     };
+
+    /// <summary>Whether what <paramref name="absent"/> says is not there is a type or an assembly of the .NET library.</summary>
+    private static bool IsPartOfTheNetLibrary(Exception absent) =>
+        (absent switch { TypeLoadException type => type.TypeName, FileNotFoundException file => file.FileName, _ => null })?.StartsWith("System.", StringComparison.Ordinal) ?? false;
 
     /// <summary>The one key of the probe's two per-lookup tables (<see cref="_probedNames"/>, <see cref="_probeFailure"/>):
     /// the externalized name and the kind of unit asked for. §2023:8.4.6.3's first paragraph makes a

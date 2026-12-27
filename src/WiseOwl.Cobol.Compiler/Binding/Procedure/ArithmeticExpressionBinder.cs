@@ -60,8 +60,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// VARYING, relation/EVALUATE operands) are bound by <see cref="BindIndexWindowExpr"/> and its siblings, which keep the §2023:8.8.1.1 screening.
     /// <para>Deliberately takes no context parameter: an optional one would break the method-group conversions this
     /// spine is used through (<c>Select(host.Expr.BindExpr)</c>) and would put a bare <c>true</c> at a call site.
-    /// The contexts that differ have their own named entries, <see cref="BindFunctionArgumentExpr"/> and
-    /// <see cref="BindByValueExpr"/>.</para></summary>
+    /// The context that differs has its own named entry, <see cref="BindFunctionArgumentExpr"/>.</para></summary>
     public BoundExpr BindExpr(IParseTree node) => BindExprCore(node, OperandContext.Arithmetic);
 
     /// <summary>Bind a sending operand of ADD, SUBTRACT, MULTIPLY or DIVIDE: the <c>sendingOperand</c> or <c>arithmeticPhraseOperand</c>
@@ -89,12 +88,6 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// a subscript segment: an index-NAME is legal, an index data item is not.</summary>
     public BoundExpr BindIndexNameWindowExpr(IParseTree node) =>
         BindExprCore(node, OperandContext.ArithmeticIndexNameWindow);
-
-    /// <summary>Bind a <c>CALL … USING BY VALUE</c> operand. Identical to <see cref="BindExpr"/> except that the
-    /// §2023:8.8.1.1 numeric-operand screen does not apply: the operand's legality is ISO §2023:14.9.4.3 SR22's business
-    /// ("identifier-4 shall be of class numeric, object, or pointer"), which the CALL binder enforces with its own
-    /// diagnostic. Binding it as arithmetic would quote §2023:8.8.1.1 at a programmer who had broken SR22.</summary>
-    public BoundExpr BindByValueExpr(IParseTree node) => BindExprCore(node, OperandContext.CallByValue);
 
     /// <summary>Bind a sole (unparenthesized) intrinsic-function argument. Identical to <see cref="BindExpr"/> except that the
     /// §2023:8.8.1.1 numeric-operand screen does not apply: a sole argument's legality is governed by the individual

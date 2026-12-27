@@ -92,6 +92,7 @@ internal static class OptionsSectionBuilder
             StrongNameSigning.Delayed => "--delay-sign",
             _ => "none",
         }),
+        new(nameof(CompilerDriver.Options.BuildReportPath), "--build-report", o => o.BuildReportPath ?? "none"),
         new(nameof(CompilerDriver.Options.CheckOnly), "check-only", o => OnOff(o.CheckOnly)),
         new(nameof(CompilerDriver.Options.Listing), "--listing", o => OnOff(o.Listing is not null)),
     ];

@@ -6,5 +6,5 @@ ENTRY` names a program by value, so its sender is an unrestricted program-addres
 program-pointer shall contain only the predefined address NULL or the address of a program with the same signature as
 that identified by the specified program-prototype-name") binds the receiving item whatever statement loads it, so the
 vendor spelling is refused (COBOL1959) for a restricted program-pointer exactly as the ISO `ADDRESS OF PROGRAM`
-literal-1 and identifier-1 arms are (§2023:14.9.39.3 SR22); the conforming load is `ADDRESS OF PROGRAM program-prototype-name-1`
-(§2023:8.4.3.13.4 GR3). An unrestricted program-pointer takes the ENTRY form as before.
+literal-1 and identifier-1 forms are (§2023:14.9.39.3 SR22); the conforming load is `ADDRESS OF PROGRAM program-prototype-name-1`
+(§2023:8.4.3.13.4 GR3). An unrestricted program-pointer takes the ENTRY form.

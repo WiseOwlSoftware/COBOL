@@ -142,6 +142,7 @@ above for ROUNDED and ON SIZE ERROR.
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-BINARY-MOVE-TRUNCATION** (determination): a value that a BINARY-CHAR, BINARY-SHORT, BINARY-LONG, BINARY-DOUBLE or COMP-5 item cannot hold, moved to it
 - **D-DIVIDE-FLOAT-REMAINDER** (determination): DIVIDE ... GIVING identifier-3 REMAINDER identifier-4 with a floating-point identifier-3: the subsidiary quotient ([§2023:14.9.12.4](../../../../standard/2023/clause-14-9-12/#14-9-12-4) 6) c), 7))
 - **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5))
 - **D-FLOAT-TO-FIXED** (determination): Floating-point value → fixed-point receiver: the conversion manner ([§2023:14.6.8.2 GR1](../../../../standard/2023/clause-14-6/#14-6-8-2-gr1)/GR2/GR4)

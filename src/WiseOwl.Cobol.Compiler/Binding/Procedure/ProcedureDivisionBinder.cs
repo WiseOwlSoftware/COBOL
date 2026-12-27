@@ -73,7 +73,7 @@ internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindCo
         // as a program unit's does, once, before any method body: a report operand is a written reference bound in the
         // PROCEDURE phase, and a class's methods are where that phase runs for it.
         BindDeclaredDataClauses();
-        var used = new HashSet<string>(StringComparer.Ordinal);
+        var used = CsNameScope.Unreserved();
         var methods = new List<BoundMethod>(roster.Count);
         var table = ctx.Table;
         // scope → owning method, so the appended Format-3 handler pc-ranges (keyed by their binding-time

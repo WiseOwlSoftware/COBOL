@@ -81,6 +81,7 @@ public sealed class CompileStateDriftTests
             [nameof(CompilerDriver.Options.AssemblyAttributes)] = "says what the assembly states of itself",
             [nameof(CompilerDriver.Options.Resources)] = "names files",
             [nameof(CompilerDriver.Options.KeyFile)] = "names a file",
+            [nameof(CompilerDriver.Options.BuildReportPath)] = "names a file",
             [nameof(CompilerDriver.Options.Signing)] = "says how the assembly is signed",
             [nameof(CompilerDriver.Options.Library)] = "leaves the module without a program that starts",
             [nameof(CompilerDriver.Options.WarningsAsErrors)] = "reports",

@@ -174,6 +174,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-UN3** (determination): which side of UNSTRING's all-national rule a NUMERIC receiver stands on
 - **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live
 - **D-UNS2** (Annex A.2, undefined): UNSTRING: an identifier DELIMITER is read live and DELIMITER IN receives its live content
+- **D-UNS3** (Annex A.2, undefined): UNSTRING: the TALLYING item is incremented at the END, and the POINTER is stored last
+- **D-UNS4** (Annex A.2, undefined): UNSTRING: the POINTER is read once at initiation and stored last
 - **DOC-A.1-56** (Annex A.1, implementor-defined): DISPLAY statement — conversion of data
 - **DOC-A.1-74** (Annex A.1, implementor-defined): Figurative constant values — representation of ZERO, SPACE and QUOTE
 <!-- /generated:specifics -->

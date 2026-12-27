@@ -14,15 +14,16 @@
   statement following the statement that caused a declarative to be executed" (§2014:14.9.31; §2023:14.9.33.1 "to the statement
   following the statement that caused a declarative or an imperative-statement"), GR3 is unchanged (§2014:14.9.31.3 GR3,
   §2023:14.9.33.4 GR3), and TERMINATE's rule still presumes the behaviour (§2014:14.9.42.3 GR4, §2023:14.9.46.4 GR4). **WiseOwl COBOL
-  keeps the COBOL-2002 behaviour at all three editions**, with no edition gate.
+  keeps the COBOL-2002 behaviour at all three editions**.
   **What the abandoned statement leaves.** The declarative runs before the group's page fit and LINE clauses (§2002:14.8.45.3 GR9c,
   GR9d), so the group is not produced and LINE-COUNTER does not move for it. Everything the statement did before the declarative
-  stands (an earlier group printed, sum counters added). Nothing after it is performed: a control break's priors are not adopted
+  stands (an earlier group printed, sum counters added). Nothing after it is performed: the new control values do not become the prior ones
   (the next GENERATE senses the break again), GROUP INDICATE is not consumed, and an abandoned TERMINATE leaves the report active.
-  The control data items the statement swapped for their priors (§2002:13.16.15.3 GR4a, §2002:14.8.42.3 GR3a) get their own values
-  back, so after the statement the program sees what it stored. The engine raises the RESUME as `RaiseResumeSignal` from
+  The control data items the statement replaced by their prior values (§2002:13.16.15.3 GR4a, §2002:14.8.42.3 GR3a) get their own values
+  back, so after the statement the program sees what it stored.
+  <!-- maintainers: The engine raises the RESUME as `RaiseResumeSignal` from
   `ReportGroupPresentation.RunBeforeReporting`, and the statement's activation-site catch lands it (`EcCheckingEmitter.EmitActivationSite`).
-  <!-- maintainers: Tests: `conformance:cases/14.8.31@2002-RESUME-STATEMENT/pb7601_resume_next_before_reporting`, its `_method` twin and
+  Tests: `conformance:cases/14.8.31@2002-RESUME-STATEMENT/pb7601_resume_next_before_reporting`, its `_method` twin and
   `pb7601_resume_at_before_reporting`; `conformance:cases/14.8.42@2002-TERMINATE-STATEMENT/pb7601_terminate_series_resume`;
   `conformance:wiseowl/cases/14.9.33-RESUME/pb7601_resume_before_reporting_2014_2023`;
   `conformance:wiseowl/cases/14.8.31@2002-RESUME-STATEMENT/pb7601_resume_control_footing_restores` and

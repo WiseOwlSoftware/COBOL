@@ -240,7 +240,7 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
                     FileOperands.EnumArg(b, write, 3, FileRecordLock.None), FileOperands.EnumArg(b, write, 4, FileRetryKind.None), b.Constant(types[5], 0L),
                     seqIo.Registration.LinageArg(b, output), b.Omitted(write, 7), Extents(),
                     output.RecordAreaIsNational ? b.Constant(types[9], true) : b.Omitted(write, 9),
-                    seqIo.Registration.TransferRecordEntry(output) is { } entry ? b.Constant(types[10], entry) : b.Omitted(write, 10), b.Omitted(write, 11), b.Omitted(write, 12))),
+                    seqIo.Registration.TransferRecordEntry(output) is { } entry ? b.Constant(types[10], entry) : b.Omitted(write, 10), b.Omitted(write, 11))),
                 "implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15)"));
             // Each as-if WRITE owes its own status store and its own hook (the GIVING twin of the
             // USING retrieval): GR15's closing paragraph performs the implicit functions "such that any

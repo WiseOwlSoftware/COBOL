@@ -487,7 +487,6 @@ Every operand slot answers **four independent axes**, and all live in `OperandCo
 | `ArithmeticIndexNameWindow` | screen | exempt | no | no | r7 lists it, SR10 does not (subscript segment · PERFORM VARYING FROM/BY) |
 | `FunctionArgument` | exempt | screen | yes | no | a SOLE intrinsic argument: the function's own §15.x argument rule governs (COBOL1627) |
 | `GroupedFunctionArgument` | screen | screen | no | yes | a PARENTHESIZED sole intrinsic argument is an arithmetic expression (§2023:8.8.1.1) and also "a boolean expression enclosed in parentheses" (§2023:8.8.2), the two alternatives §2023:8.4.3.2.3 SR8 lists beside the identifier and the literal |
-| `CallByValue` | exempt | exempt | yes | no | §2023:14.9.4.3 SR22 governs, and screens the operand itself (COBOL1628) |
 
 ⛔ **AXIS C IS NOT A CONSEQUENCE OF AXIS A, and assuming it was is a measured mistake.** The two index lists
 are genuinely different rules about different things:
@@ -527,7 +526,7 @@ to offer, and `dialect_two_axes` constrains the leniencies this compiler impleme
 | simple/compound subscript name · ref-mod bound name (the token renderer's fast path) | §2023:8.4.2.3.2 / §2023:8.4.3.3.3 SR4 → §2023:8.8.1.1 | axis A: `PositionBinder.ScreenPositionOperandClass`; axis B: `ResolveSubscriptName`'s index arm → `IndexNameInPositionError` (a SEPARATE site) | arithmetic: warn+coerce |
 | sign-condition operand | §2023:8.8.4.7.3 SR1 → §2023:8.8.1.1 | `BindOperandExpr` — reached by a **wrapper WALK**, not `BindExprCore` | arithmetic: warn+coerce |
 | **SOLE** relation / EVALUATE comparand | §2023:8.8.4.2.1 + §2023:15.2 — **exempt**; the operand is a sending item of its own class | `RelationConditionBinder.ComparisonOperandOf` short-circuits — **one body**: EVALUATE's `BindValueOperand` calls it, since §2023:14.9.13.4 GR4a.6 makes each subject/object pair a relation. A COMPOUND comparand (an operator, a sign, or enclosing parentheses) is the computed operand of an arithmetic expression (`CompoundOperand`), never the item or literal it encloses | exempt (r7 lists a relation operand) |
-| CALL … USING BY VALUE | §2023:14.9.4.3 SR22 — **exempt** | `BindByValueExpr` + COBOL1628 | exempt |
+| CALL … USING BY VALUE | identifier-4 and literal-2 alone: §2023:14.9.4.3 SR22 and SR23 — **exempt**; every other operand is `arithmetic-expression-1`: §2023:8.8.1.1 | `CallArgumentBinder.ExpressionOperand` + COBOL1628; `BindExpr` | identifier slot: SR22 refuses in BOTH lanes · expression: warn+coerce |
 | intrinsic-function argument | the function's §15.x argument rule — **exempt** | `BindFunctionArgumentExpr` + COBOL1627 | arithmetic: warn+coerce |
 | PERFORM … TIMES count | §2023:14.9.28.3 SR2 — **exempt** | `PerformBinder.CountOperand` | n/a |
 | OCCURS DEPENDING ON data-name-1 | §2023:13.18.38.3 SR17 — **exempt** | `DataBinder.Odo` | n/a |

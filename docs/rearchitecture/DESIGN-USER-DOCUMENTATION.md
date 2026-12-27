@@ -166,9 +166,12 @@ it.
   `scripts/docs/ref_runtime.py`. The conditions are the `exceptionConditions` fact, which `DocumentedFactsDriftTests`
   holds equal to the runtime's `ExceptionCatalog` and to the names the compiler's `StatementRaiseDeclarations` declares;
   what raises each is Table 13 of §2023:14.6.13.1.6, read from the transcription; a hand region per family says what a
-  program can do. The messages stand at the statements that raise them, so `scripts/docs/runtime_texts.py` reads them from
-  the runtime's source, with the tooling's one C# lexer: a message that changes makes the page stale, and a new report
-  that ends no run unit is refused until the generator's table states what it does to the exit status.
+  program can do. The messages stand at the statements that write them, so `scripts/docs/runtime_texts.py` reads them from
+  the two sources that hold one: the runtime, and the constants the compiler's lowering writes into a program. It follows a
+  text through the members that hand it on, and `scripts/docs/csharp_strings.py` works out each alternative the C#
+  expression can say. A message that changes makes the page stale. The generator refuses a report whose message it cannot read, a
+  new text of the program without what it says (`PROGRAM_SAYS`), and a report that ends no run unit without what it
+  does to the exit status (`REPORT_EFFECT`), so every message that can reach a user stands on the page.
 
 ### §4.5 The diagnostics reference and `cobol --explain`
 

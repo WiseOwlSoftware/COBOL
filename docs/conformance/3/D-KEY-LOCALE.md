@@ -10,7 +10,7 @@
   outcome to the implementor) the OPEN is successful and the keys are ordered by the root locale, as every other
   comparison under a missing locale is; the file's recorded sequence is the root's, so opening it again under the same clause
   is no conflict. The open file keeps the sequence it was opened with, so no READ, WRITE, REWRITE, DELETE or START
-  raises EC-LOCALE-MISSING, whatever its own checking. **EC-LOCALE-INCOMPATIBLE** (§2023:8.8.4.2.11, L6) belongs to the
+  raises EC-LOCALE-MISSING, whatever its own checking. **EC-LOCALE-INCOMPATIBLE** (§2023:8.8.4.2.11) belongs to the
   statement whose key is not well-formed UTF-16: with the checking enabled that READ by key, WRITE, REWRITE, DELETE or START
   is unsuccessful with the implementor-defined status **'9A'** (A.1 item 110) and the file is unchanged; without it the
   statement goes on in the order the collation gives every code unit. <!-- maintainers: Witnesses:

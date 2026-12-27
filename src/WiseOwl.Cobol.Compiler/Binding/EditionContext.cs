@@ -252,6 +252,15 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// physically holds it, the main source or a copybook).</summary>
     public int SourceLineOf(int resultantLine) => OriginOf(resultantLine).Line;
 
+    /// <summary>Resultant line <paramref name="resultantLine"/> as a message names it: <c>line 10</c> of the source, <c>line 3 of CP.cpy</c> where a
+    /// COPY statement brought the line in. Every message that names a line in its text writes it with this; the line of a token counts the lines
+    /// COPY brought in, which is no line of a file.</summary>
+    public string LineWords(int resultantLine)
+    {
+        var origin = OriginOf(resultantLine);
+        return string.Equals(origin.File, SourceFile, StringComparison.Ordinal) ? $"line {origin.Line}" : $"line {origin.Line} of {Path.GetFileName(origin.File)}";
+    }
+
     /// <summary>The one record of a diagnostic, for the current cursor: at the location the cursor
     /// names (<see cref="LocationOf(DiagnosticCursor)"/>, which keeps its resultant line), or at the start of the text
     /// (<see cref="DiagnosticCursor.StartOfText"/>) when no cursor is set, so every record this context makes has a location and a new

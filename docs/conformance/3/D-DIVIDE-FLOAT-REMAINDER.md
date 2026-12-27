@@ -6,11 +6,10 @@
   have as a pair, so WiseOwl COBOL takes the phrase to mean **identifier-3's own shape under truncation**: for a
   floating-point numeric-edited item, the quotient truncated to the significand's digit count, normalized as in §2023:14.6.8.4
   1), at the quotient's own exponent (1/3000 into `+9.99E+99` has the subsidiary quotient 3.33E-04, so
-  `DIVIDE 1 BY 3000 GIVING FE REMAINDER R` leaves R = 1 - 3.33E-04 * 3000 = 0.001; a value past the exponent's range is the
-  pinned saturated content and one nearer to zero than the item holds is zero, exactly as the item's store leaves them);
+  `DIVIDE 1 BY 3000 GIVING FE REMAINDER R` leaves R = 1 - 3.33E-04 * 3000 = 0.001; a value past the exponent's range is the saturated content (D-FLOAT-EDITED-RECEIVER) and one nearer to zero than the item holds is zero, exactly as the item's store leaves them);
   for a binary floating-point item, the quotient truncated toward zero into the item's format (binary32 for COMP-1,
   FLOAT-SHORT and FLOAT-BINARY-32, binary64 for every other; a quotient the format holds is itself), which is the landing
-  the item's own store performs under implied TRUNCATION (§2023:14.7.4.3 GR10, `FloatResultant`, so the two cannot disagree. The remainder is GR7's
+  the item's own store performs under implied TRUNCATION (§2023:14.7.4.3 GR10) <!-- maintainers: `FloatResultant` -->, so the two cannot disagree. The remainder is GR7's
   expression over that subsidiary quotient: the SDIDI expression under STANDARD-DECIMAL, the binary64 one natively
   (A.1 item 123). **The stored quotient is never derived from the subsidiary quotient** (§2023:14.9.12.4 GR6b forms and stores it,
   as §2023:14.9.12.4 GR5b does for the statement without REMAINDER): it keeps all its digits and its exponent, rounded by the

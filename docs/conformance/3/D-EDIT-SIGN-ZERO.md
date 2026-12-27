@@ -6,10 +6,7 @@
   stores zero and prints ` 0.00` (`+0.00` for `PIC +9.99`, `0.00  ` for `PIC 9.99CR`), and `MOVE -100 TO PIC -99`, whose
   high-order digit truncates, prints ` 00` (§2023:8.8.4.2.4 says the same of comparisons: "Zero is considered a unique value
   regardless of the sign"). The sign is decided
-  ONCE per edit, from the digit string the receiver holds (`CobolEdit.Render`), and the format-2 locale editor
-  (`CobolLocaleEdit.Format`, GR18 `+`) reads the same stored value. GnuCOBOL 3.2 agrees for the edited receiver
-  (`cob_move_display_to_edited` guards every `-`, CR and DB with `neg && !is_zero`, `is_zero` taken from the digits that
-  land in the picture). The editing sign follows the stored value at every edition: the 1985 PICTURE clause's editing sign
+  ONCE per edit, from the digit string the receiver holds, and the sign of a format 2 (locale) PICTURE (GR18 `+`) is decided from the same stored value. GnuCOBOL 3.2 agrees for the edited receiver: it shows no `-`, CR or DB when the digits that land in the picture are all zero. <!-- maintainers: `CobolEdit.Render`, `CobolLocaleEdit.Format`; GnuCOBOL `cob_move_display_to_edited`, `neg && !is_zero` --> The editing sign follows the stored value at every edition: the 1985 PICTURE clause's editing sign
   table heads the same first column `DATA ITEM POSITIVE OR ZERO`, and a negative zero's value is zero. A signed NUMERIC receiver is the adjacent case,
   and its sign is the SENDER's at every edition: §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1 place "the sign of the
   sending operand", and §2014:14.9.24.3 GR6d.2.a and §2023:14.9.25.4 GR6d.2.a represent "the sign of the numeric value", the

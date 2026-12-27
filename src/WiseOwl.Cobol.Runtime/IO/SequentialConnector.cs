@@ -1199,10 +1199,6 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// read (<see cref="InternalRecord"/>).</summary>
     internal RecordFormat? Format { get; set; }
 
-    /// <summary>The length on the medium of the record the last READ delivered, for a file with a <see cref="Format"/>: the RECORD clause bounds the record
-    /// on the medium, so the '04' of a record outside its bounds (§2023:14.9.30.4 GR14) is asked of this length.</summary>
-    private int _lastExternalLength = -1;
-
     /// <summary>A record the <see cref="Format"/> could not translate, carried from <see cref="InternalRecord"/> to the READ that
     /// reports it as its I-O status.</summary>
     private sealed class RecordFormatRefusal(string status) : Exception
@@ -1211,9 +1207,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     }
 
     /// <summary>Translate the record a WRITE is about to put on the medium (ISO §2023:13.18.24.4 GR8; §2023:13.18.51.4 GR3).
-    /// The image becomes the external record at its own length, the RECORD clause bounds the length after the FORMAT clause's
-    /// changes (§2023:14.9.51.4 GR14), so the DEPENDING length, which counts the record area's bytes, does not apply, and the
-    /// extent table of a variable-length group, which describes the record area, has no external twin.
+    /// The record is the image at <paramref name="length"/>, or at its own length, and becomes the external record; the RECORD clause bounds the length after the FORMAT clause's
+    /// changes (§2023:14.9.51.4 GR14). The extent table of a variable-length group, which describes the record area, has no external twin.
     /// <para>A file with no FORMAT clause, translated by record plan because its CODE-SET clause has SELECT WHEN clauses, changes no
     /// length: its record has the size any other file's has, <paramref name="length"/> or the image's own (§2023:13.18.43.4 GR13), and
     /// the size rules of WRITE and REWRITE measure that size. A size outside the RECORD clause's range is left to them.</para>
@@ -1227,38 +1222,25 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         try { entry = format.EntryToWrite(image, NamedRecordEntry, NamedOperandEntry); }
         catch { Status = FileStatusCode.RecordIdentificationFailure; throw; }   // a condition of the program's text: see SelectedRecordIsNational
         if (entry is null) return RefusalStatus(RecordFormat.Failure.NoRecordSelected);
-        // The entry's DEPENDING ON data item, evaluated for a record that is not the entry's own, is program text too. An entry is selected, so the status is not '45'
-        // (§2023:9.1.13.7 GR5: "because no record description entry was selected"): it is that of any other operand. It is set here and not left to the statement's
-        // guard, because the as-if WRITE of a SORT or MERGE follows the as-if OPEN, which has set a status.
-        int occurrences;
-        try { occurrences = format.OccurrencesToWrite(entry, image, OwnRecordEntry); }
-        catch { Status = FileStatusCode.OperandCondition; throw; }
-        var failure = format.ToExternal(entry, image, occurrences, out string external);
-        if (failure is not RecordFormat.Failure.None) return RefusalStatus(failure);
-        if (format.KeepsSizes)
+        // The record has the size the RECORD clause gives it (§2023:13.18.43.4 GR13): the DEPENDING ON item's value (a), else the bytes of the record sent (b, c). An implicit
+        // record's own size is the FROM operand's, bounded beside it.
+        var failure = format.ToExternal(entry, Sized(image, size, national), out string external);
+        if (failure is RecordFormat.Failure.None && ImplicitRecord is not null)
         {
-            string operand = external;
-            failure = format.AtSize(ref external, image, size, national);
-            if (failure is RecordFormat.Failure.None && ImplicitRecord is not null)
-            {
-                failure = format.AtSize(ref operand, image, image.Length, national);
-                ImplicitRecord = operand;
-            }
-            if (failure is not RecordFormat.Failure.None) return RefusalStatus(failure);
-            image = Area.IsVarying ? external : format.PadToWidth(external, Area.Width, national);
-            national = false;
-            extents = null;
-            return null;
+            failure = format.ToExternal(entry, image, out string operand);
+            ImplicitRecord = operand;
         }
+        if (failure is not RecordFormat.Failure.None) return RefusalStatus(failure);
         // A fixed-length file's record is as long as its records are (§2023:13.18.43.4 GR6) and the fill is the medium's space, so it is made here,
         // while the record is still the one the alphabet converts.
-        // §2023:14.9.51.4 GR14 measures the operand "after any changes made to the record length by the FORMAT clause".
-        if (ImplicitRecord is not null) ImplicitRecord = external;
         image = Area.IsVarying ? external : format.PadToWidth(external, Area.Width, national);
-        length = -1;
+        if (!format.KeepsSizes) length = -1;   // §2023:14.9.51.4 GR14: the size "after any changes made to the record length by the FORMAT clause"
         national = false;   // the external image is characters: a national item crosses the medium as its byte pairs
         extents = null;
         return null;
+
+        static string Sized(string record, int size, bool national) =>
+            record.Length == size ? record : record.Length > size ? record[..size] : RecordFill.Fit(record, size, national);
     }
 
     /// <summary>Whether the record description entry selected for <paramref name="internalImage"/> is described as national
@@ -1279,28 +1261,31 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <summary>The record area's form of a record just read from the medium (ISO §2023:13.18.24.4 GR9; §2023:13.18.51.4 GR3): itself
     /// for a file with no <see cref="Format"/>; a record no entry is selected for, or one this implementation did not write,
     /// is the READ's refusal (<see cref="RecordFormatRefusal"/>).</summary>
-    private string InternalRecord(string external)
+    /// <param name="external">The record on the medium.</param>
+    /// <param name="maximum">The characters of it the record has (<see cref="RecordFormat.ToInternal"/>).</param>
+    private string InternalRecord(string external, int maximum)
     {
         if (Format is not { } format) return external;
-        _lastExternalLength = external.Length;
         RecordFormat.Failure failure;
         RecordPlan plan;
         try { failure = format.EntryRead(external, NamedOperandEntry, out plan); }
         catch { ReadUnsuccessful(FileStatusCode.RecordIdentificationFailure); throw; }   // a condition of the program's SELECT WHEN text: see SelectedRecordIsNational
         if (failure is not RecordFormat.Failure.None) throw new RecordFormatRefusal(RefusalStatus(failure));
-        failure = format.ToInternal(plan, external, out string image);
+        failure = format.ToInternal(plan, external, maximum, _lineSequential, out string image);
         return failure is RecordFormat.Failure.None ? image : throw new RecordFormatRefusal(RefusalStatus(failure));
     }
 
     /// <summary>The I-O status of a record the <see cref="Format"/> could not translate: 45 when no record description entry is
     /// selected (§2023:9.1.13.7 GR5), the status of a character the file's coded character set has no code for
     /// (§2023:14.9.51.4 GR23 for a line sequential file, §2023:9.1.13.11 for the others, the whole-record CODE-SET's own
-    /// answers), and the permanent error (§2023:9.1.13.6 GR1) for an item whose external text, on a READ, is no
+    /// answers), 44 for a record to be written that has no size "after any changes made to the record length by the FORMAT clause" (§2023:14.9.51.4 GR14)
+    /// because it ends inside an item that has no text for its part (docs/conformance/7/DOC-A.1-84.md), and the permanent error (§2023:9.1.13.6 GR1) for an item whose external text, on a READ, is no
     /// content of the item.</summary>
     private string RefusalStatus(RecordFormat.Failure failure) => failure switch
     {
         RecordFormat.Failure.NoRecordSelected => FileStatusCode.RecordIdentificationFailure,
         RecordFormat.Failure.CharacterWithoutImage => _lineSequential ? FileStatusCode.LineRecordInvalidChar : FileStatusCode.CharacterWithoutByteImage,
+        RecordFormat.Failure.PartOfItem => FileStatusCode.RecordSizeViolation,
         _ => FileStatusCode.PermanentError,
     };
 
@@ -1823,7 +1808,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             string? line;
             string? onMedium = null;   // a FORMAT file's line as it stands on the medium: the line character set is about that text, not the record area's
             if (lineForm.TakeRemainder() is { } remainder) line = remainder;
-            else if (NextFrame(out _, out _) is { } physical) { onMedium = physical; line = InternalRecord(physical); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
+            else if (NextFrame(out _, out _) is { } physical) { onMedium = physical; line = InternalRecord(physical, physical.Length); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
             else return ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
             // The bound is GR15's "maximum size specified by the record description entries" (MaxRecordSize): the record
             // area's width, except for a variable-length record and for a Format 2 RECORD clause whose
@@ -1869,8 +1854,11 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         }
         else if (NextFrame(out _, out RecordExtents? extents) is { } physicalRecord)
         {
-            string data = InternalRecord(physicalRecord);   // FORMAT / SELECT WHEN: the record area's form (§2023:13.18.24.4 GR9; §2023:13.18.51.4 GR3)
-            Area.NoteRecordRead(data, extents);
+            // FORMAT / SELECT WHEN: the record area's form (§2023:13.18.24.4 GR9; §2023:13.18.51.4 GR3). The RECORD clause bounds the record on the medium
+            // (§2023:14.9.51.4 GR14), so a longer one is truncated on the right (GR14) before its items are restored.
+            int past = Format is not null && Area.IsVarying ? Math.Max(0, physicalRecord.Length - Area.VaryMax) : 0;
+            string data = InternalRecord(physicalRecord, physicalRecord.Length - past);
+            Area.NoteRecordRead(data, extents, readLength: data.Length + past);
             image = Area.Fit(data);   // §2023:14.9.30.4 GR14/GR15 fill: national-aware
             // A VARYING record outside the file's min/max is §2023:14.9.30.4 GR14's '04' (§2023:9.1.13.2 GR3): its
             // length is the frame's length word. A FIXED-length record sequential file carries no length at all,
@@ -1882,7 +1870,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             // final record is the '04'. A file written under another record length is not detected here, no
             // boundary exists on the medium to detect it by; RecordLayoutNotice reports the arithmetic case at
             // OPEN.
-            shortLong = Area.RecordLengthConflicts(Format is null ? data.Length : _lastExternalLength);   // the RECORD clause bounds the record on the medium (§2023:14.9.51.4 GR14)
+            shortLong = Area.RecordLengthConflicts(physicalRecord.Length);
         }
         else return ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
         _readOrdinal++;   // the record just made available is ordinal N+1 (§2023:9.1.16 lock identity)

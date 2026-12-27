@@ -18,8 +18,8 @@
   `§2014:14.9.26.3 GR22`, `§2023:14.9.27.4 GR23`; WiseOwl's default, A.1 item 77: INPUT is SHARING WITH READ ONLY, every other mode
   SHARING WITH NO OTHER), and a refusal is the file sharing conflict condition, I-O status 61 (`§2002:9.1.12.8`, `§2014:9.1.12.8`,
   `§2023:9.1.13.9 GR1`). Two clause-less readers therefore share the file (00), and every other pair answers 61. Toward another run
-  unit COBOL-85 promises nothing: no file lock is taken, and a host refusal by a process outside the run unit answers 30. One
-  read of the edition decides it, `DialectBehavior.FileSharingFacility` through `FileConnector.SharingFacilityInEffect`, in
-  `OpenStatement.Attempt`. <!-- maintainers: Witnesses: `conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file_85`
+  unit COBOL-85 promises nothing: no file lock is taken, and a host refusal by a process outside the run unit answers 30.
+  <!-- maintainers: One read of the edition decides it, `DialectBehavior.FileSharingFacility` through
+  `FileConnector.SharingFacilityInEffect`, in `OpenStatement.Attempt`. Witnesses: `conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file_85`
   (85), `conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file` (2002, 2014, 2023), and
   `unit:SharingFacilityEditionTests` (every organization and every pair of modes at each edition, a third connector). -->

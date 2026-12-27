@@ -187,6 +187,11 @@ internal static class Program
             Description = "Write what the compilation read, wrote and found to FILE as JSON, for a build tool.",
             HelpName = "FILE",
         };
+        buildReportOption.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<string?>() is { } report && (Path.GetFileName(report).Length == 0 || Directory.Exists(report)))
+                result.AddError($"--build-report: '{report}' names no file.");
+        });
         var nistOption = new Option<string?>("--nist")
         {
             Description = "Enable NIST CCVS placeholder preprocessing; the optional test name defaults to the "
@@ -499,30 +504,6 @@ internal static class Program
             if (@public && delayed) result.AddError("--public-sign and --delay-sign are two ways to sign: give one of them.");
             else if ((@public || delayed) && result.GetValue(keyFileOption) is null)
                 result.AddError($"{(@public ? "--public-sign" : "--delay-sign")} needs --key-file, which names the key.");
-        });
-        // No file the command writes is one it reads, or one it writes too.
-        TogetherRule(result =>
-        {
-            if (result.GetValue(sourceArgument) is not [var first, ..] sources) return;
-            var written = new OutputFiles();
-            foreach (string read in (string[])[.. sources, .. result.GetValue(referenceOption) ?? [], .. (result.GetValue(resourceOption) ?? []).Select(r => ResourceOption.Read(r).File)])
-                written.Reads(read);
-            if (result.GetValue(keyFileOption) is { } key) written.Reads(key);
-            string assembly = result.GetValue(outputOption) ?? Path.ChangeExtension(first, ".dll");
-            written.Writes("--output", assembly);
-            if (result.GetValue(listingOutputOption) is { } listed && listed != WiseOwl.Cobol.Listing.ListingRequest.StandardOutput)
-            {
-                if (Path.GetFileName(listed).Length == 0) result.AddError($"--listing-output: '{listed}' names no file. BASE is a path and the listing's file name without its extension.");
-                else
-                    foreach (var format in WiseOwl.Cobol.Listing.ListingOutput.Each(ListingFormatsOf(result.GetValue(listingFormatOption) is { Length: > 0 } names ? names : ["text"])))
-                        written.Writes("--listing-output", listed + WiseOwl.Cobol.Listing.ListingOutput.Extension(format));
-            }
-            if (result.GetValue(buildReportOption) is { } report)
-            {
-                if (Path.GetFileName(report).Length == 0 || Directory.Exists(report)) result.AddError($"--build-report: '{report}' names no file.");
-                else written.Writes("--build-report", report);
-            }
-            foreach (string conflict in written.Conflicts) result.AddError(conflict);
         });
         // Two options together: a listing written to standard output is written in one format.
         TogetherRule(result =>
@@ -881,7 +862,7 @@ internal static class Program
         Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking, RepositoryDefinitions: options.RepositoryDefinitions,
         AdditionalSourcePaths: options.AdditionalSourcePaths, MainProgram: options.MainProgram, Library: options.Library,
         AssemblyAttributes: options.AssemblyAttributes, Resources: options.Resources, KeyFile: options.KeyFile, Signing: options.Signing,
-        WarningsAsErrors: options.WarningsAsErrors, WarningsNotAsErrors: options.WarningsNotAsErrors);
+        WarningsAsErrors: options.WarningsAsErrors, WarningsNotAsErrors: options.WarningsNotAsErrors, BuildReportPath: options.BuildReportPath);
 
     /// <summary>What a compile prints, and the exit code it ends with: the one rendering of a <see cref="CompilerDriver.Result"/> as the
     /// command's standard output and error (the lines of the compilation's own DISPLAY directives, ISO §2023:7.3.12.4 GR1, DOC-A.1-53,
@@ -932,7 +913,7 @@ internal static class Program
             WiseOwl.Cobol.Listing.ListingOutput.Write(request.Formats, document, request, Console.Out);
 
         int exit = Report(result, Console.Out, Console.Error);
-        if (options.BuildReportPath is { } reportPath)
+        if (options.BuildReportPath is { } reportPath && !result.OutputsRefused)
             try
             {
                 BuildReport.Of(result, exit, table).Write(reportPath);

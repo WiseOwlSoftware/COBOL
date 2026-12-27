@@ -78,9 +78,9 @@ public sealed class IntrinsicCitationConcordanceDriftTests
         // NUMVAL-C's only-one-currency-string rule is AR3 of COBOL-2023 and AR4 of COBOL-2002 and COBOL-2014
         Assert.Equal("ISO §2002:15.55.2 AR4", IntrinsicCitations.Rule(e2002, "§2023:15.68.3 AR3"));
         Assert.Equal("ISO §2014:15.63.2 AR4", IntrinsicCitations.Rule(e2014, "§2023:15.68.3 AR3"));
-        // a citation the table does not hold fails loudly, naming the generator
+        // a citation the table does not hold fails loudly, naming the citation
         var ex = Assert.Throws<InvalidOperationException>(() => IntrinsicCitations.Rule(e2002, "§2023:15.999.3 AR1"));   // citation-audit: example
-        Assert.Contains("gen_intrinsic_citation_concordance.py", ex.Message, StringComparison.Ordinal);
+        Assert.Contains("no row for '§2023:15.999.3 AR1'", ex.Message, StringComparison.Ordinal);
     }
 
     /// <summary>A string literal that is nothing but a §2023:15 citation: an input to <c>IntrinsicCitations.Rule</c>, <c>BareRule</c> or

@@ -7,12 +7,12 @@
   conditions, and the Correction Amendment's clarification of that rule "allows an implementation of amended third Standard COBOL
   to terminate processing" (`§1993:p.B-46`). **Determination:** at `--std 85` every such breach detected at run time terminates
   the run unit with a message naming the function, the argument and its value and the rule it breaks; no reference returns a
-  value the implementation made up. It is the same path an integer argument that is not an integer takes
-  (D-INTEGER-ARGUMENT-SCREEN), and the one place it is decided is the runtime's answer to every broken argument rule
-  (`ArgumentExceptions.ArgumentError` and its two text twins), keyed by the edition of the element executing, so a COBOL-85 program
+  value the implementation made up. The same happens for an integer argument that is not an integer
+  (D-INTEGER-ARGUMENT-SCREEN). The edition of the program that executes the reference decides, so a COBOL-85 program
   CALLed from a later-edition one terminates and a later-edition program CALLed from a COBOL-85 one raises EC-ARGUMENT-FUNCTION.
   From COBOL-2002 the text names the condition ("the EC-ARGUMENT-FUNCTION exception condition is set to exist", `§2002:15.2 AR13`,
-  `§2014:15.3 AR13`, `§2023:15.3 AR14`) and A.1 item 90 is the result with checking off. <!-- maintainers: Witnesses: `conformance:cases/A.2.14@1985-FACTORIAL-FUNCTION/pb6019_argument_breach_85`,
+  `§2014:15.3 AR13`, `§2023:15.3 AR14`) and A.1 item 90 is the result with checking off. <!-- maintainers: The one place it is decided is `ArgumentExceptions.ArgumentError` and
+  its two text twins, keyed by the edition of the element executing. Witnesses: `conformance:cases/A.2.14@1985-FACTORIAL-FUNCTION/pb6019_argument_breach_85`,
   `conformance:cases/A.2.9@1985-CHAR-FUNCTION/pb6019_argument_breach_text_85`,
   `conformance:wiseowl/cases/15.67.3-Argument-rules/pb9203_numval_of_19_digits_at_85`,
   `conformance:wiseowl/cases/15.68.3-Argument-rules/pb9203_numval_c_of_19_digits_at_85`,

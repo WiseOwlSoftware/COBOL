@@ -44,6 +44,20 @@ public sealed class RoslynBackend : TreePrinterBackend
     }
 
     /// <inheritdoc/>
+    internal override IReadOnlyList<(string What, string Path)> FilesOf(string outputPath)
+    {
+        List<(string, string)> files = [.. base.FilesOf(outputPath), ("the generated C#", GeneratedSourcePath(outputPath))];
+        if (EmitTree) files.AddRange([("the emit tree", TreePath(outputPath)), ("the emit tree's families", FamiliesPath(outputPath))]);
+        return files;
+    }
+
+    private static string GeneratedSourcePath(string outputPath) => Path.ChangeExtension(outputPath, ".g.cs");
+
+    private static string TreePath(string outputPath) => Path.ChangeExtension(outputPath, ".tree.txt");
+
+    private static string FamiliesPath(string outputPath) => Path.ChangeExtension(outputPath, ".families.txt");
+
+    /// <inheritdoc/>
     /// <remarks>Print the lowered module as C# (<see cref="CSharpPrinter"/>), write the <c>.g.cs</c> beside the
     /// assembly (always, and before compiling, so the debugging artifact survives a failed compile), then
     /// <see cref="Compile(string, string, string?, string, OutputKind, IReadOnlyList{string}, Statement, ClassMemberLimits, out ClassMemberExcess?)"/>, whose Roslyn diagnostics cross the seam as the front end's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s
@@ -58,17 +72,17 @@ public sealed class RoslynBackend : TreePrinterBackend
 
         string outDir = Path.GetDirectoryName(Path.GetFullPath(options.OutputPath)) is { Length: > 0 } d ? d : ".";
         Directory.CreateDirectory(outDir);
-        string csPath = Path.ChangeExtension(options.OutputPath, ".g.cs");
+        string csPath = GeneratedSourcePath(options.OutputPath);
         File.WriteAllText(csPath, csharp);
         written.Add(Path.GetFullPath(csPath));
         if (EmitTree)
         {
-            string treePath = Path.ChangeExtension(options.OutputPath, ".tree.txt");
+            string treePath = TreePath(options.OutputPath);
             File.WriteAllText(treePath, TreeFile(module, options.DocumentRoot));
             written.Add(Path.GetFullPath(treePath));
             // The families that built at least one node, beside the tree (the canonical dump carries no origin): what the architecture oracle's
             // `--conversion --families` reads to hold a moved tree to the family that moved it.
-            string familiesPath = Path.ChangeExtension(options.OutputPath, ".families.txt");
+            string familiesPath = FamiliesPath(options.OutputPath);
             File.WriteAllText(familiesPath, string.Join('\n', EmitCensus.Of(module).FamiliesUsed) + "\n");
             written.Add(Path.GetFullPath(familiesPath));
         }

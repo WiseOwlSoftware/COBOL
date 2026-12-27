@@ -27,22 +27,32 @@ public sealed class BuildCommandTests : IDisposable
         return ProcessObserver.ObserveOrThrow(psi);
     }
 
+    /// <summary>Every file the command names is one it reads or one it writes, the build report, a second source, a resource, the key and a copybook included, and
+    /// no file is two of them: nothing is written then, the report neither, even where the compilation would end at once.</summary>
     [Theory]
-    [InlineData("the command reads it", "-o", "a.cob")]
-    [InlineData("the command reads it", "--build-report", "./a.cob")]
-    [InlineData("--output writes it", "-o", "app.dll", "--build-report", "app.dll")]
-    [InlineData("--listing-output writes it", "--listing-output", "x", "--build-report", "x.lst")]
-    [InlineData("names no file", "--build-report", "")]
-    [InlineData("names no file", "--build-report", ".")]
-    [InlineData("names no file", "--listing-output", "./")]
-    public void AFileThatCannotBeWritten_IsRefusedBeforeAnythingIsWritten(string why, params string[] arguments)
+    [InlineData(73, "(the build report) is the source file", "--build-report", "./a.cob")]
+    [InlineData(73, "(the build report) is the source file", "b.dll", "-o", "app.dll", "--build-report", "b.dll")]
+    [InlineData(73, "(the build report) is the source file", "gone.cob", "--build-report", "a.cob")]
+    [InlineData(73, "(the assembly) is the source file", "b.dll", "-o", "b.dll")]
+    [InlineData(73, "(the assembly) is the resource file", "--resource", "r=b.dll", "-o", "b.dll")]
+    [InlineData(73, "(the build report) is the resource file", "--resource", "b.dll", "--build-report", "b.dll")]
+    [InlineData(73, "(the build report) is the key file", "--key-file", "key.snk", "--build-report", "key.snk")]
+    [InlineData(73, "(the build report) is the library text", "c.cob", "--build-report", "said.cpy")]
+    [InlineData(73, "is also the path of", "-o", "app.dll", "--build-report", "app.dll")]
+    [InlineData(73, "is also the path of", "--listing-output", "x", "--build-report", "x.lst")]
+    [InlineData(1, "names no file", "--build-report", "")]
+    [InlineData(1, "names no file", "--build-report", ".")]
+    [InlineData(73, "names no file", "--listing-output", "./")]
+    public void AFileThatCannotBeWritten_IsRefusedBeforeAnythingIsWritten(int status, string why, params string[] arguments)
     {
-        string source = File.ReadAllText(Path.Combine(_work, "a.cob"));
+        File.WriteAllLines(Path.Combine(_work, "b.dll"), [">>SOURCE FORMAT FREE", "identification division.", "program-id. b1.", "procedure division.", "continue."]);
+        File.WriteAllLines(Path.Combine(_work, "c.cob"), [">>SOURCE FORMAT FREE", "identification division.", "program-id. c1.", "procedure division.", "copy said."]);
+        File.WriteAllText(Path.Combine(_work, "said.cpy"), "continue.\n");
+        using (var rsa = new RSACryptoServiceProvider(1024)) File.WriteAllBytes(Path.Combine(_work, "key.snk"), rsa.ExportCspBlob(includePrivateParameters: true));
+        var before = Directory.GetFiles(_work).ToDictionary(f => f, File.ReadAllText);
         var refused = Cobol(["a.cob", .. arguments]);
-        Assert.Equal(1, refused.ExitCode);
-        Assert.Contains(why, refused.Stderr, StringComparison.Ordinal);
-        Assert.Equal([Path.Combine(_work, "a.cob")], Directory.GetFileSystemEntries(_work));
-        Assert.Equal(source, File.ReadAllText(Path.Combine(_work, "a.cob")));
+        Assert.Equal((status, true), (refused.ExitCode, refused.Stderr.Contains(why, StringComparison.Ordinal)));
+        Assert.Equal(before, Directory.GetFiles(_work).ToDictionary(f => f, File.ReadAllText));
     }
 
     /// <summary>An option that takes one value and is given two, or none, is an error of the command line that says so, whatever other rule reads the option.</summary>

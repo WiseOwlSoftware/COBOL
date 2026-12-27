@@ -59,7 +59,7 @@ public sealed class CommentEntryPins
         if (_pins.Contains(pin))
             throw new InvalidOperationException(
                 $"the comment-entry candidate at {pin.File} line {pin.Line} (inclusion {pin.Inclusion}) was named program text "
-                + "twice: a pinned candidate is read as program text and never carried again (docs/conformance D-CE2)");
+                + "twice: a pinned candidate is read as program text and never carried again (WiseOwl COBOL's conformance statement, D-CE2)");
         return new CommentEntryPins([.. _pins, pin]);
     }
 }

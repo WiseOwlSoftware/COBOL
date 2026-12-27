@@ -2,8 +2,8 @@
   implementation that introduces additional reserved words as nonstandard extensions conforms to this Working
   Draft International Standard, even though the additional reserved words may prevent translation of some
   conforming compilation groups", and "Documentation associated with an implementation … shall specify any
-  reserved words added for nonstandard extensions". This is that specification. Every OTHER keyword the lexer tokenizes is
-  a legal user-defined word wherever ISO §2023:8.9 leaves it free (reservation-gated per edition) and, for a §2023:8.10
+  reserved words added for nonstandard extensions". This is that specification. Every OTHER keyword the compiler knows is
+  a legal user-defined word wherever ISO §2023:8.9, or the reserved word list of the edition compiled for, leaves it free and, for a §2023:8.10
   context-sensitive word, everywhere outside its context. The
   words below are reserved at EVERY edition although ISO reserves none of them, following GnuCOBOL (the model
   implementation for implementor latitude), because each spells a vendor construct this compiler recognizes:
@@ -17,7 +17,7 @@
   terminator (§2023:14.9.23.2's INVOKE format
   ends at `[ RETURNING identifier-4 ]`), so `INVOKE … END-INVOKE`, `SORT … END-SORT` and `MERGE … END-MERGE` are
   not recognized — the word is an ordinary user word in the position after the statement (a syntax error after
-  INVOKE, an undefined GIVING file after SORT/MERGE) — and none of the three has a lexer token. <!-- maintainers: The single source is
+  INVOKE, an undefined GIVING file after SORT/MERGE). <!-- maintainers: None of the three has a lexer token. The single source is
   `tests/version-matrix/cobol-words.json` `extensionReserved`; `CobolWordsDriftTests` fails when this list, that array and the lexer disagree,
   and `NonstandardExtensionRegisterDriftTests` fails when it and the `ReservedWords` of the §3.2 register's rows disagree
   (each word is reserved on the account of one extension row). -->

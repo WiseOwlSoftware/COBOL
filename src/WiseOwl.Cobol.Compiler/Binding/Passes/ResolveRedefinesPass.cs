@@ -320,8 +320,9 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // data-name-2 that begins mid-byte has no storage association §2023:13.18.44.4 GR1 can make: the area "starts at
         // the first bit of the data item referenced by data-name-2". A bit-aligned subject fits any starting bit. The
         // "requires a byte boundary" is the layout's own placement predicate, so a bit group whose first item is
-        // ALIGNED requires one too: it begins where that item does (§2023:8.5.1.6.3).
-        if (!BitLayout.KeepsPosition(item))
+        // ALIGNED requires one too: it begins where that item does (§2023:8.5.1.6.3). A data-name-2 that is no bit item begins a byte,
+        // and the walk that finds where one begins reads its whole group.
+        if (!BitLayout.KeepsPosition(item) && (BitLayout.IsBitItem(target) || target.RedefinesTargetName is not null))
         {
             int start = TargetStartBit(target);
             if (start > 0 && start % BitLayout.BitsPerCharacter != 0)

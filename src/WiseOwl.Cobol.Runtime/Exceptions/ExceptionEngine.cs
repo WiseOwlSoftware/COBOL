@@ -129,6 +129,13 @@ public sealed class ExceptionEngine
         Last.Associate(file, ioStatus);
     }
 
+    /// <summary>The termination of a statement with no SIZE ERROR phrase whose size error <paramref name="ecName"/>, already recorded (<see cref="Set"/>), no procedure resumed: "size error"
+    /// with the statement the status names, marked processed (<see cref="CobolFatalException.Dispatched"/>), so the guards around it let it pass to the run-unit boundary (§2023:14.6.12).</summary>
+    /// <param name="ecName">The exception-name.</param>
+    [GeneratedCodeCallable]
+    public CobolFatalException SizeErrorNotResumed(string ecName) =>
+        new(ecName, "size error and not resumed (ISO §2023:14.7.5; §2023:14.6.13.1.3 GR5/GR7)" + (Last.Statement is { } statement ? " in " + statement.TrimEnd() : "")) { Dispatched = true };
+
     /// <summary><c>SET LAST EXCEPTION TO OFF</c> (ISO §2023:14.9.39 Format 13): the last exception status indicates
     /// that no exception condition exists.</summary>
     [GeneratedCodeCallable]
@@ -148,19 +155,23 @@ public sealed class ExceptionEngine
     [GeneratedCodeCallable]
     public bool IsChecked(CheckedCondition condition) => _checking[condition];
 
-    /// <summary>Enable or disable checking for <paramref name="condition"/>, inside a scope that <see cref="SaveChecking"/> opened.</summary>
+    /// <summary>Enable or disable checking for <paramref name="condition"/>, inside a scope that <see cref="BeginChecking"/> opened.</summary>
     /// <param name="condition">The condition.</param>
     /// <param name="enabled">Whether checking is on.</param>
-    [GeneratedCodeCallable]
     public void SetChecking(CheckedCondition condition, bool enabled) => _checking.Set(condition, enabled);
 
-    /// <summary>Open a checking scope that keeps the current state: return it so the scope's <c>finally</c> can
-    /// hand it back to <see cref="RestoreChecking"/>. A statement guard takes this before it sets the flags its
-    /// own statement enables, so leaving the statement restores what was in force: it never assumes "off"
-    /// (a reset to <c>= false</c> would clear an enclosing statement's enable, and the raise
-    /// site it guarded later in the same statement would read "not enabled").</summary>
+    /// <summary>Open a statement's checking scope: enable the conditions its own source line enables, in addition to those in force, and return the state before, which the scope's
+    /// <c>finally</c> hands back to <see cref="RestoreChecking"/>. Leaving the statement restores what was in force: it never assumes "off" (clearing a flag would clear an
+    /// enclosing statement's enable, and the raise site it guarded later in the same statement would read "not enabled").</summary>
+    /// <param name="low">The conditions of values 0 to 63, bit i for the <see cref="CheckedCondition"/> of value i (<see cref="CheckingFlags.Encode"/>).</param>
+    /// <param name="high">The conditions of values 64 to 127, bit i for the condition of value 64 + i.</param>
     [GeneratedCodeCallable]
-    public CheckingFlags SaveChecking() => _checking;
+    public CheckingFlags BeginChecking(ulong low, ulong high)
+    {
+        var saved = _checking;
+        _checking.Enable(new UInt128(high, low));
+        return saved;
+    }
 
     /// <summary>Open a checking scope at the <b>baseline</b>, return the current state and disable all of it: every
     /// flag, and the ambient statement context the same value carries (<see cref="CheckingFlags.Statement"/>). Pair with <see cref="RestoreChecking"/> in a <c>finally</c>.
@@ -183,7 +194,7 @@ public sealed class ExceptionEngine
         return saved;
     }
 
-    /// <summary>Close a checking scope opened by <see cref="SaveChecking"/> or <see cref="PushAllCheckingOff"/>:
+    /// <summary>Close a checking scope opened by <see cref="BeginChecking"/> or <see cref="PushAllCheckingOff"/>:
     /// restore the ambient state it returned (GR14's <b>implicit POP ALL</b> is this).</summary>
     /// <param name="saved">The state the scope began with.</param>
     [GeneratedCodeCallable]

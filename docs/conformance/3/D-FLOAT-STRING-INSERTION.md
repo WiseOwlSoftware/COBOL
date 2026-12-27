@@ -1,8 +1,7 @@
 - **D-FLOAT-STRING-INSERTION — A floating string's landed text on a simple insertion symbol embedded in it (§2023:13.18.40.5 GR6, 6 a); §2023:13.18.40.4 GR14).** Rule 6 makes "the simple insertion editing symbols embedded in this string" part of a floating
   string, and rule 6 a) lands the replacement character(s) immediately before the first nonzero digit, so the landing
   can be an embedded `B`, `,`, `0`, `/` or an IS-form PICTURE EDITING character-1. What lands there is the FLOATING
-  symbol's text (the currency string; literal-2 or literal-3 of an extended editing sign control symbol), written
-  whole, and `DeEdit` reads it back, so `PIC --T--9 EDITING T IS ":"` holding -555 is
+  symbol's text (the currency string; literal-2 or literal-3 of an extended editing sign control symbol), written whole, and a de-editing MOVE reads it back, so `PIC --T--9 EDITING T IS ":"` holding -555 is
   `  -555` and de-edits to -555, and `PIC $$B$$9` with CURRENCY SIGN IS "USD" holding 555 is `  USD555`. The standard
   does not say how an embedded symbol wider than one character (SR9 allows a 50-character literal) shares its slot with
   a landed text of another width, only that GR14 counts both widths in the item's size. WiseOwl COBOL keeps the
@@ -18,4 +17,4 @@
   character, the leading space belonging to the suppressed run before it.
   A FOR phrase naming only POSITIVE has a blank negative text (SR12c): the sign of a de-edited floating string is
   then read from the positive text landing, since a blank cannot be told from the suppressed positions.
-  <!-- maintainers: Witnesses: `conformance:cases/13.18.40.5-Editing-rules/pb4703_deedit_for_floating_embedded_landing`, `CobolEditStoredSignTests`. -->
+  <!-- maintainers: `DeEdit`. Witnesses: `conformance:cases/13.18.40.5-Editing-rules/pb4703_deedit_for_floating_embedded_landing`, `CobolEditStoredSignTests`. -->

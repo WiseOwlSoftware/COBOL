@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -16,6 +17,41 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// </summary>
 public sealed class CSharpDirectiveWriterTests : WiseOwlCobolTestBase
 {
+    /// <summary>What follows the last use of a constant local decides nothing of whether the build keeps its store, so the text is read to that use: the inner statements of a nest of inline
+    /// PERFORMs are not read once per level. A longer name that begins with the local's is no use of it.</summary>
+    [Theory]
+    [InlineData("long __n1 = 2L;\nfor (long i = 0L; i < __n1; i++)\n{\nx = 1;\n", true)]
+    [InlineData("long __n1 = 2L;\nlong y = __n1;\nfor (long i = 0L; i < 3; i++)\n{\nx = 1;\n", false)]
+    [InlineData("bool f = false;\ntry\n{\nif (f)\n{\ny = 1;\n", true)]
+    [InlineData("bool f = false;\nif (a)\n{\ny = f;\n}\nelse\n{\n", true)]
+    [InlineData("bool f = false;\nif (f)\n{\n", false)]
+    public void TheTextAfterTheLastUseOfALocal_ChangesNoAnswer(string start, bool kept)
+    {
+        List<string> locals = [start.Split(' ')[1]];
+        foreach (string rest in (string[])["", "z = 2;\n", $"while (b)\n{{\n{locals[0]}2 = {locals[0]}22 + 1;\n}}\n"])
+        {
+            Assert.Equal(kept, CSharpDirectiveWriter.Kept(start + rest, locals));
+            Assert.Equal(kept, CSharpDirectiveWriter.KeptByParse(start + rest, locals));
+        }
+    }
+
+    /// <summary>A line stands at most 64 levels in, so the text of nested statements grows with their number.</summary>
+    [Fact]
+    public void ADeepNest_IsIndentedToAFixedDepth()
+    {
+        const int depth = 150;
+        string source = Path.Combine(TempDir, "nest.cob");
+        File.WriteAllText(source, "IDENTIFICATION DIVISION.\nPROGRAM-ID. NEST.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 T PIC 9(4) VALUE 0.\nPROCEDURE DIVISION.\n"
+            + string.Concat(Enumerable.Repeat("PERFORM 1 TIMES\n", depth)) + "ADD 1 TO T\n" + string.Concat(Enumerable.Repeat("END-PERFORM\n", depth)) + "DISPLAY T.\nSTOP RUN.\n");
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Of(2023), Path.Combine(TempDir, "nest.dll"),
+            SourceFormat: WiseOwl.Cobol.Frontend.Preprocessor.InitialReferenceFormat.Free), new RoslynBackend());
+        Assert.True(result.Success, string.Join('\n', result.Diagnostics.Errors()));
+        string[] lines = File.ReadAllLines(result.GeneratedSourcePath!);
+        Assert.Equal(depth, lines.Count(line => line.Contains("for (long __i", StringComparison.Ordinal)));
+        Assert.Equal(256, lines.Max(line => line.Length - line.TrimStart(' ').Length));
+        Assert.Equal((true, "0001", ""), RunAssembly(result.OutputDll));
+    }
+
     /// <summary>The shapes the writer reads without a parse (<see cref="LexicalLine"/>): each is the parser's answer, point
     /// and droppable locals alike. A shape the reading answers differently from Roslyn would place a point the build never keeps.</summary>
     [Theory]

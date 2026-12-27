@@ -23,6 +23,8 @@ using static WiseOwl.Cobol.Lowering.ProgramClassRefs;
 /// </summary>
 internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
 {
+    private static readonly PrimitiveType UInt64 = new(Primitive.UInt64);
+
     private EmitBuilder B => ctx.NodeBuilder;
 
     /// <summary>The flag scope of one statement guard around <paramref name="body"/>: save the ambient checking state, set the flags this statement's own line enables, lower the body, and
@@ -40,14 +42,14 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
         Local saved, engine;
         using (b.Family(EmitFamily.ExceptionMachinery))
         {
-            // A statement under EC-ALL sets some twenty flags: the scope reads the run unit once and holds its engine.
+            // The conditions are one operand, however many the line enables (EC-ALL enables some twenty at a statement).
             engine = b.NewLocal(ctx.Names.Next(NameStems.CheckingEngine), RuntimeRefs.Types.ExceptionEngine);
             EmitExpr Engine() => b.Load(b.LocalAt(engine));
             opening.Add(b.LocalDecl(engine, RunUnitNodes.Exceptions(b)));
             saved = b.NewLocal(ctx.Names.Next(NameStems.SavedChecking), RuntimeRefs.Types.CheckingFlags);
-            opening.Add(b.Commented(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionEngine.SaveChecking, Engine())), "this statement's checking scope (§2023:7.3.25.4 GR6)"));
-            foreach (var condition in checking.Conditions)
-                opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionEngine.SetChecking, Engine(), Condition(b, condition), b.Constant(Bool, true))));
+            var (low, high) = CheckingFlags.Encode(checking.Conditions);
+            opening.Add(b.Commented(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionEngine.BeginChecking, Engine(), b.Constant(UInt64, low), b.Constant(UInt64, high))),
+                "this statement's checking scope (§2023:7.3.25.4 GR6)"));
             if (checking.EndsAtIdentification) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionEngine.IdentificationEndsStatement.Setter!, Engine(), b.Constant(Bool, true))));
             if (checking.GoesOnAfterNonfatal) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionEngine.NonfatalGoesOnChecking.Setter!, Engine(), b.Constant(Bool, true))));
             if (checking.Clauses is { } clauses) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionEngine.ClauseChecking.Setter!, Engine(), b.Constant(Str, clauses.Encoded))));
@@ -70,7 +72,7 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
         return enabled == SizeChecks.None ? calls() : GateScope(new StatementChecking([.. EcState.SizeCheckRows.Where(row => (enabled & row.Bit) != 0).Select(row => row.Gate)]), calls);
     }
 
-    /// <summary><paramref name="condition"/> as an operand of <c>ExceptionEngine.SetChecking</c>, <c>IsChecked</c> and <c>RaiseIfEnabled</c>.</summary>
+    /// <summary><paramref name="condition"/> as an operand of <c>ExceptionEngine.IsChecked</c> and <c>RaiseIfEnabled</c>.</summary>
     internal static EmitExpr Condition(EmitBuilder b, CheckedCondition condition) => b.Constant(RuntimeRefs.Types.CheckedCondition, (int)condition);
 
     /// <summary><c>ExceptionEngine.RaiseIfEnabled(condition, detail)</c>: the raise of a condition a rule states for the generated code itself.</summary>
@@ -96,12 +98,14 @@ internal sealed class CheckingScopeEmitter(EmitContext ctx, EcState ecState)
     }
 
     /// <summary>The close of a checking scope (<see cref="GateScope"/>, <see cref="CheckingBaseline"/>): the scope's statements as a <c>try</c> whose <c>finally</c> is the one
-    /// restore, and the static standing of the flags put back as it was before the scope opened. <paramref name="engine"/> is the engine the scope holds, or null when it holds none.</summary>
+    /// restore, and the static standing of the flags put back as it was before the scope opened. <paramref name="engine"/> is the engine the scope holds, or null when it holds none.
+    /// Statements that are one guard, a <c>try</c> with catches alone, take the restore as its <c>finally</c>: a <c>try</c> around it would do the same.</summary>
     private Try Restoring(Local saved, Local? engine, bool savedStanding, ImmutableArray<EmitStmt> statements)
     {
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
-        var scope = b.Try(b.Block(statements), [], b.Block(RestoredChecking(b, saved, engine)));
+        var restore = b.Block(RestoredChecking(b, saved, engine));
+        var scope = statements is [Try { Finally: null } guard] ? b.Try(guard.Body, guard.Catches, restore) : b.Try(b.Block(statements), [], restore);
         ecState.FlagsStanding = savedStanding;
         return scope;
     }

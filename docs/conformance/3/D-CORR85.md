@@ -1,17 +1,18 @@
 - **D-CORR85 — when a CORRESPONDING statement's group-operand subscripts are evaluated.** MOVE CORRESPONDING at
   `--std 85` is "the same as if the user had referred to each pair of corresponding identifiers in separate MOVE
-  statements", and each separate MOVE evaluates "Any length
+  statements" (`§1985:VI.6.19.4 GR1`), and each separate MOVE evaluates "Any length
   evaluation or subscripting associated with identifier-2 ... immediately before the data is moved to the respective data
-  item" (`§1985:VI.6.19.4 GR2`, OK), so each pair evaluates the group operands' subscripts afresh and a pair that stores
+  item" (`§1985:VI.6.19.4 GR2`), so each pair evaluates the group operands' subscripts afresh and a pair that stores
   into one moves the later pairs' element. That holds for every subscript, including one whose data-name lies in a
-  redefined record, which the compiler reads through a statement-level temporary: at 85 the MOVE's identification steps
-  are re-run before each pair (`BoundCorresponding.PairIdentification`). ADD and SUBTRACT CORRESPONDING state no
+  redefined record: at 85 the MOVE identifies its operands again before each pair.
+  <!-- maintainers: `BoundCorresponding.PairIdentification`; such a subscript is read through a statement-level temporary. --> ADD and SUBTRACT CORRESPONDING state no
   exception (§1985:VI.6.6.4 GR3 gives only "data items in identifier-1 are added to and stored in corresponding data
   items in identifier-2"), so the general sentence of §1985:IV.4.3.8 as amended by X3.23a-1989 governs them: "any
   subscripting and reference modification are evaluated only once as the first operation of the execution of that
   statement". The standard controls, so there is no implementor latitude for
   the order of precedence to hand to GnuCOBOL (§1985:IV.4.3.8, as amended, prints the identification time for the two verbs).
-  From 2002 the MOVE rule carries the exception that freezes the subscripts at the start of the statement, and every verb is identified once (§2023:14.7.6); §2002:F.1 item 16
+  From 2002 the MOVE rule carries the exception that freezes the subscripts at the start of the statement (§2023:14.9.25.4 GR11: "the
+  subscript value used is that resulting from the evaluation of the subscript at the start of the execution of the statement"), and every verb is identified once (§2023:14.7.6); §2002:F.1 item 16
   records the 2002 freeze as a change that the earlier text only "implied". So: per pair for MOVE below 2002, once at the
   start for ADD and SUBTRACT at every edition and for MOVE from 2002. <!-- maintainers: Implemented at `CorrespondingBinder.cs#Bind`
   (`perPair`, `pairIdentification`) and `#CorrOperand`, and `CorrespondingEmitter.Emit`; pinned by
