@@ -350,4 +350,77 @@ public sealed class ParseRecoveryCascadeTests
     [InlineData("GO TO P-1, P-1. MOVE 1 W-N.", "COBOL2172@.", "COBOL5506@W-N")]
     public void APhraseTheStatementDoesNotPrint_IsOneReport(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
+
+    /// <summary>A conditional phrase written again after a statement that failed is a fault of its own (§2023:14.5.3.3 GR4: "If all
+    /// permitted occurrences of a phrase have already been specified for a given statement, a subsequent occurrence of that phrase
+    /// is not syntactically associated with that statement"), and the terminators of the statements around it are not.</summary>
+    [Theory]
+    [InlineData("IF W-N = 1 ADD 1 TO W-N NOT ON SIZE ERROR MOVE TO W-N NOT ON SIZE ERROR DISPLAY \"B\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 ADD 1 TO W-N ON SIZE ERROR MOVE TO W-N ON SIZE ERROR DISPLAY \"B\" END-ADD END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@ON", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 STRING W-A DELIMITED BY SIZE INTO W-A NOT ON OVERFLOW MOVE TO W-N NOT ON OVERFLOW DISPLAY \"B\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 CALL \"Z\" NOT ON EXCEPTION MOVE TO W-N NOT ON EXCEPTION DISPLAY \"B\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 READ F1 NEXT AT END MOVE TO W-N AT END DISPLAY \"B\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@AT", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 READ F1 NEXT NOT AT END MOVE TO W-N NOT AT END DISPLAY \"B\" END-READ END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 READ F1 INVALID KEY MOVE TO W-N INVALID KEY DISPLAY \"B\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@INVALID", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 READ F1 NOT INVALID KEY MOVE TO W-N NOT INVALID KEY DISPLAY \"B\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("PERFORM UNTIL W-N = 1 ADD 1 TO W-N NOT ON SIZE ERROR MOVE TO W-N NOT ON SIZE ERROR DISPLAY \"B\" END-PERFORM. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("EVALUATE W-N WHEN 1 ADD 1 TO W-N NOT ON SIZE ERROR MOVE TO W-N NOT ON SIZE ERROR DISPLAY \"B\" WHEN 2 DISPLAY \"C\" END-EVALUATE. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 ADD 1 TO W-N NOT ON SIZE ERROR MOVE TO W-N NOT ON SIZE ERROR DISPLAY \"B\" ELSE DISPLAY \"C\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 IF W-K = 2 ADD 1 TO W-N NOT ON SIZE ERROR MOVE TO W-N NOT ON SIZE ERROR DISPLAY \"B\" END-IF END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 READ F1 AT END ADD 1 TO W-N NOT ON SIZE ERROR MOVE TO W-N NOT ON SIZE ERROR DISPLAY \"B\" END-ADD END-READ END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("ADD 1 TO W-N NOT ON SIZE ERROR MOVE TO W-N NOT ON SIZE ERROR DISPLAY \"B\". MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 ADD 1 TO W-N NOT ON SIZE ERROR DISPLAY \"Q\" MOVE TO W-N NOT ON SIZE ERROR DISPLAY \"B\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 READ F1 AT END ADD 1 TO W-N NOT ON SIZE ERROR IF W-K = 2 MOVE TO W-N ELSE DISPLAY \"Q\" END-IF NOT ON SIZE ERROR DISPLAY \"B\" END-ADD END-READ END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@NOT", "COBOL5506@W-N")]
+    public void AConditionalPhraseRepeatedAfterAFaultedStatement_IsReported_AndNoTerminatorIs(string statements, params string[] diagnostics)
+        => AssertDiagnostics(statements, diagnostics);
+
+    /// <summary>A phrase its statement may still take is no second fault, whether the statement is open or is the faulted one
+    /// ("Any phrase encountered is the next phrase of the most-recently preceding unterminated statement with which that phrase may be
+    /// syntactically associated", §2023:14.5.3.3 GR4), nor is a word of the faulted statement's tail that looks like a phrase. The
+    /// terminators after it are the statements' own.</summary>
+    [Theory]
+    [InlineData("IF W-N = 1 ADD 1 TO W-N ON SIZE ERROR MOVE TO W-N NOT ON SIZE ERROR DISPLAY \"B\" END-ADD END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 READ F1 AT END ADD 1 TO W-N NOT ON SIZE ERROR MOVE TO W-N DISPLAY \"B\" END-ADD END-READ END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("SUBTRACT 1 FROM W-N ON SIZE ERROR ADD TO W-N ON SIZE ERROR DISPLAY \"B\" END-ADD NOT ON SIZE ERROR DISPLAY \"C\" END-SUBTRACT. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 SUBTRACT 1 FROM W-N ON SIZE ERROR ADD TO W-N ON SIZE ERROR DISPLAY \"B\" END-ADD END-SUBTRACT END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 READ F1 AT END ADD TO W-N ON SIZE ERROR DISPLAY \"B\" NOT ON SIZE ERROR DISPLAY \"D\" END-ADD NOT AT END DISPLAY \"C\" END-READ END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 ADD 1 TO W-N ON SIZE ERROR MOVE TO W-N ON W-A NOT ON SIZE ERROR DISPLAY \"C\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 ADD 1 TO W-N NOT ON SIZE ERROR MOVE TO W-N AT END DISPLAY \"C\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    // The EVALUATE the parse ended before its WHEN OTHER, whose statement fails, still takes its END-EVALUATE.
+    [InlineData("READ F1 INVALID KEY SUBTRACT 1 FROM W-N NOT ON SIZE ERROR EVALUATE W-N WHEN 1 DISPLAY \"A\" WHEN OTHER MOVE TO W-N DISPLAY \"B\" END-EVALUATE END-SUBTRACT END-READ. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    public void APermittedPhraseAfterAFaultedStatement_IsNoSecondFault(string statements, params string[] diagnostics)
+        => AssertDiagnostics(statements, diagnostics);
+
+    /// <summary>A terminator more than the statements written is still a stray one (§2023:14.5.3.2 GR1).</summary>
+    [Theory]
+    [InlineData("IF W-N = 1 READ F1 AT END ADD TO W-N ON SIZE ERROR DISPLAY \"B\" NOT ON SIZE ERROR DISPLAY \"D\" END-ADD NOT AT END DISPLAY \"C\" END-READ END-READ END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL0306@END-READ", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 ADD TO W-N NOT ON SIZE ERROR DISPLAY \"B\" END-ADD END-ADD DISPLAY \"C\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL0306@END-ADD", "COBOL5506@W-N")]
+    public void ATerminatorTooManyAfterAPhraseTheRecoveryTook_IsStray(string statements, params string[] diagnostics)
+        => AssertDiagnostics(statements, diagnostics);
 }

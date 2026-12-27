@@ -51,10 +51,13 @@ internal sealed class RecoveryLedger
         // a fault reported at it (the empty block it ends, COBOL2072) is that statement's own.
         if ((_left.Count == 0 && _unclosed.Count == 0) || ScopeTerminatorOwnership.UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not { } terminator)
             return false;
-        if (!TakenByALeftStatement(recognizer, at.Token, left => terminator.Statements.Contains(recognizer.RuleNames[left.Rule]), consume: true, out _)
-            && !ClosesAStatementReportedUnclosed(recognizer, at.Token.Type))
+        // A prediction that died at the terminator from an earlier token meets it again when the parse reaches it, and the phrases
+        // before it are still the statement's: the record stays until then.
+        bool reached = at.ParserTokenIndex == at.Token.TokenIndex;
+        if (!TakenByALeftStatement(recognizer, at.Token, left => terminator.Statements.Contains(recognizer.RuleNames[left.Rule]), reached, out _)
+            && !ClosesAStatementReportedUnclosed(recognizer, at.Token.Type, reached))
             return false;
-        SuppressedTerminator = at.Token.TokenIndex;
+        if (reached) SuppressedTerminator = at.Token.TokenIndex;
         return true;
     }
 
@@ -70,11 +73,11 @@ internal sealed class RecoveryLedger
     /// paragraph was reported to lack? <c>PERFORM 3 TIMES ADD 1 TO A. DISPLAY A END-PERFORM.</c> has one fault, the period
     /// inside the PERFORM; its END-PERFORM is written, after the period that ended the statement's scope
     /// (§2023:14.5.3.3 GR1), and is no second fault.</summary>
-    private bool ClosesAStatementReportedUnclosed(Parser recognizer, int terminator)
+    private bool ClosesAStatementReportedUnclosed(Parser recognizer, int terminator, bool consume)
     {
         int at = _unclosed.FindLastIndex(u => u.Terminator == terminator && ReferenceEquals(u.Paragraph, ParagraphAround(recognizer.Context)));
         if (at < 0) return false;
-        _unclosed.RemoveAt(at);
+        if (consume) _unclosed.RemoveAt(at);
         return true;
     }
 
@@ -98,7 +101,8 @@ internal sealed class RecoveryLedger
     /// statement open on the parser's stack would take, and that a record of a statement begun after it is due, is
     /// the left statement's own (its record retired; the strategy consumes it, <c>CobolErrorStrategy.Sync</c>), so the statements around it go on as the source wrote them (the EVALUATE
     /// takes the DISPLAY and its END-EVALUATE, the outer IF its END-IF). Where no statement of the kind is open the terminator
-    /// is unowned, and <see cref="EndsAStatementTheRecoveryLeft"/> consumes it at its report.</summary>
+    /// is unowned: between two statements of a list it is taken here, so the statements around the list stay open for their own
+    /// terminators, and elsewhere <see cref="EndsAStatementTheRecoveryLeft"/> consumes it at its report.</summary>
     public bool TakesTheTerminatorAhead(Parser recognizer)
     {
         var stream = (ITokenStream)recognizer.InputStream;
@@ -108,7 +112,7 @@ internal sealed class RecoveryLedger
         for (RuleContext? c = recognizer.Context; c is not null && open < 0; c = c.Parent)
             if (c is ParserRuleContext { Start: { } begun } && terminator.Statements.Contains(recognizer.RuleNames[c.RuleIndex]))
                 open = begun.TokenIndex;
-        if (open < 0
+        if ((open < 0 && !StandsInAStatementList(recognizer))
             || !TakenByALeftStatement(recognizer, token, left => left.Start > open
                                                                   && terminator.Statements.Contains(recognizer.RuleNames[left.Rule]),
                 consume: true, out _))
@@ -128,27 +132,50 @@ internal sealed class RecoveryLedger
     /// terminator), the records of the statements begun after that open statement are decided newest first: the word is the
     /// next phrase of a record whose format permits it (its own, recorded: the newest such statement is the one it is
     /// associated with), and a record whose format does not is ended by it and retired. A phrase word of a statement begun
-    /// after the record ends nothing the record holds.</summary>
-    public void EndsLeftStatementsAtAContainingStatementsPhrase(Parser recognizer)
+    /// after the record ends nothing the record holds.
+    /// <para>Between two statements of a list the phrase of a left statement is taken whole: the index of the statement it
+    /// begins is returned, the strategy consumes the words before it, and the list goes on with that statement
+    /// (<c>SUBTRACT 1 FROM X ON SIZE ERROR ADD TO X ON SIZE ERROR DISPLAY "B" END-ADD END-SUBTRACT.</c>: the second phrase is the
+    /// ADD's, and the SUBTRACT stays open for its END-SUBTRACT). Null where the token ahead is no left statement's
+    /// phrase, or stands elsewhere.</para></summary>
+    public int? TakesThePhraseAhead(Parser recognizer)
     {
         var stream = (ITokenStream)recognizer.InputStream;
         var token = stream.LT(1);
         if (token.Type is CobolLexer.DOT or TokenConstants.EOF || ParserGrammarFacts.ScopeTerminator(token.Type) is not null
-            || BeginsAStatement(token.Type)
-            || OpenStatementTaking(recognizer, token.Type) is not { Start: { } begun })
-            return;
+            || BeginsAStatement(token.Type))
+            return null;
+        if (OpenStatementTaking(recognizer, token.Type) is not { Start: { } begun })
+            return StandsInAStatementList(recognizer)
+                   && TakenByALeftStatement(recognizer, token, left => IsTheNextPhraseOf(recognizer, left, token.TokenIndex), consume: false, out var due)
+                ? Take(due!) : null;
         while (TakenByALeftStatement(recognizer, token, left => left.Start > begun.TokenIndex, consume: false, out var left))
         {
             // Every synchronization point at this token meets it again: a word taken already is the record's own.
-            if (left!.Phrases.Contains(token.TokenIndex)) return;
-            if (IsTheNextPhraseOf(recognizer, left, token.TokenIndex))
-            {
-                left.Phrases.Add(token.TokenIndex);
-                return;
-            }
+            if (left!.Phrases.Contains(token.TokenIndex) || IsTheNextPhraseOf(recognizer, left, token.TokenIndex)) return Take(left);
             _left.Remove(left);
         }
+        return null;
+
+        int? Take(LeftStatement left)
+        {
+            if (!left.Phrases.Contains(token.TokenIndex)) left.Phrases.Add(token.TokenIndex);
+            if (!StandsInAStatementList(recognizer)) return null;
+            for (var at = token; at is { Type: not (CobolLexer.DOT or TokenConstants.EOF) }; at = TokenSpan.NextDefault(stream, at.TokenIndex))
+                if (BeginsAStatement(at.Type)) return at.TokenIndex;
+            return null;
+        }
     }
+
+    /// <summary>Does the parser stand between two statements of a list, an imperative block's or the sentence's?</summary>
+    public static bool StandsInAStatementList(Parser recognizer)
+        => recognizer.Context.RuleIndex is CobolParserCore.RULE_statementBlock or CobolParserCore.RULE_sentence;
+
+    /// <summary>Is a statement the recovery left, and still due something, one whose format prints the conditional phrase
+    /// <paramref name="kind"/> at <paramref name="token"/>, spent already or not?</summary>
+    public bool HoldsAStatementPrinting(Parser recognizer, IToken token, ConditionalPhraseKind kind)
+        => _left.Count > 0
+           && TakenByALeftStatement(recognizer, token, left => ConditionalPhraseAssociation.Prints(left.Rule, kind), consume: false, out _);
 
     /// <summary>Can a token of type <paramref name="type"/> begin a statement (<c>statement</c>'s first set, read once from the
     /// ATN)? Such a word at a synchronization point inside the statement before it is the next statement's start, which an
@@ -203,7 +230,8 @@ internal sealed class RecoveryLedger
             // Only where the statement before the word is complete: a statement still short of an operand
             // (IF A MOVE B TO ADD 1 TO ELSE …) is refused at the word by its own fault.
             || !at.AStatementMayEndBefore()
-            || !TakenByALeftStatement(recognizer, at.Token, left => IsTheNextPhraseOf(recognizer, left, at.Token.TokenIndex),
+            || !TakenByALeftStatement(recognizer, at.Token,
+                left => left.Phrases.Contains(at.Token.TokenIndex) || IsTheNextPhraseOf(recognizer, left, at.Token.TokenIndex),
                 consume: false, out var taker))
             return false;
         if (!taker!.Phrases.Contains(at.Token.TokenIndex)) taker.Phrases.Add(at.Token.TokenIndex);
@@ -381,6 +409,17 @@ internal sealed class RecoveryLedger
         ParserRuleContext? previous = null;
         for (int i = 0; i < list.ChildCount && !ReferenceEquals(list.GetChild(i), statement); i++)
             previous = list.GetChild(i) as ParserRuleContext;
+        NoteUnterminated(recognizer, previous);
+    }
+
+    /// <summary>Records the last statement of <paramref name="list"/> and those down its last branch, where they end in a block and
+    /// not in their terminators: the fault after the list's last statement stands inside that statement
+    /// (<c>EVALUATE W WHEN 1 DISPLAY X WHEN OTHER MOVE TO Y …</c>, ended before its WHEN OTHER).</summary>
+    public void NoteLeftAtTheEndOf(Parser recognizer, RuleContext list)
+        => NoteUnterminated(recognizer, list.ChildCount > 0 ? list.GetChild(list.ChildCount - 1) as ParserRuleContext : null);
+
+    private void NoteUnterminated(Parser recognizer, ParserRuleContext? previous)
+    {
         var unterminated = new List<ParserRuleContext>();
         bool endsInABlock = false;
         for (var c = previous; c is not null; c = ParseTreeTail.LastRuleChild(c))
