@@ -101,7 +101,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             // FNARG_ paren can occur without a FUNCTION, which is no literal).
             if (LiteralSubscriptsRequired
                 && toks.Any(t => t.Type is not (Core.INTEGERLIT or Core.REF_LPAREN or Core.REF_RPAREN
-                    or Core.LPAREN or Core.RPAREN or Core.FNARG_SEPARATOR or Core.COMMA)
+                    or Core.LPAREN or Core.RPAREN or Core.LIST_SEPARATOR or Core.COMMA)
                 && !(WrittenListReader.IsNameToken(t) && IsIntegerConstant(t))))
             {
                 owner.Edition.Error(DiagnosticArms.ConstantEntryRule.AllSubscriptsOperandLiterals, where, phrase);
@@ -166,7 +166,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                         frames.Push(frames.Count != 0 ? frames.Peek() with { Own = false } : new SubscriptFrame(null, Own: false));
                         continue;
                     case Core.FNARG_RPAREN or Core.REF_RPAREN or Core.RPAREN: if (frames.Count != 0) frames.Pop(); continue;
-                    case Core.FNARG_SEPARATOR or Core.COMMA:
+                    case Core.LIST_SEPARATOR or Core.COMMA:
                         if (frames.Count != 0 && frames.Peek() is { Own: true, Function: not null }) frames.Push(frames.Pop().NextArgument());
                         continue;
                 }

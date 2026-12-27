@@ -189,7 +189,7 @@ internal sealed class ProcedureNames(ElementEntries entries)
             : operand.dataReferenceSuffix() switch
             {
                 [] => (head.GetText(), null),
-                [{ } only] when only.qualification() is { } q && q.subscriptPart().Length == 0 && q.refModPart().Length == 0
+                [{ } only] when only.qualification() is { } q
                     => (head.GetText(), q.cobolWord().GetText()),
                 _ => null,
             },

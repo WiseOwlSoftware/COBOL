@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class PerformFormat3ParseTests
 {
-    private static (CobolParserCore.CompilationUnitContext? Tree, DiagnosticBag Diags) Parse(string src, int edition)
+    private static (CobolParserCore.CompilationGroupContext? Tree, DiagnosticBag Diags) Parse(string src, int edition)
     {
         string path = Path.Combine(Path.GetTempPath(), "cn_p3_" + Guid.NewGuid().ToString("N")[..8] + ".cob");
         File.WriteAllText(path, src);
@@ -51,7 +51,7 @@ public sealed class PerformFormat3ParseTests
         }
     }
 
-    private static void AssertParses((CobolParserCore.CompilationUnitContext? Tree, DiagnosticBag Diags) r)
+    private static void AssertParses((CobolParserCore.CompilationGroupContext? Tree, DiagnosticBag Diags) r)
     {
         Assert.NotNull(r.Tree);
         Assert.False(r.Diags.HasErrors, string.Join("\n", r.Diags.Diagnostics.Select(d => d.ToString())));

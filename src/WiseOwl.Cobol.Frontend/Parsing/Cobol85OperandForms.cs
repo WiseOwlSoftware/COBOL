@@ -105,7 +105,7 @@ public static class Cobol85OperandForms
     /// the 2002 form. Only the subscript is asked: a reference-modified operand is alphanumeric, §2023:8.8.1.1's refusal
     /// (COBOL0844) at every edition, so a 2002 refusal beside it would name an edition that does not admit it either.</summary>
     private static bool IsSubscripted(Core.DataReferenceContext reference) =>
-        reference.dataReferenceSuffix().Any(s => s.subscriptPart() is not null || s.qualification()?.subscriptPart().Length > 0);
+        reference.dataReferenceSuffix().Any(s => s.subscriptPart() is not null);
 
     /// <summary>The data reference that is a subscript's first term, or null when the first term is something else. What
     /// follows the first term is not examined; <see cref="IsSubscript"/> judges the whole form.</summary>

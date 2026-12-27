@@ -5,7 +5,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 
 public partial class CobolParserCore
 {
-    public partial class CompilationUnitContext
+    public partial class CompilationGroupContext
     {
         /// <summary>The post-lex token decisions this tree was parsed under (<see cref="Parsing.TokenRetypes"/>:
         /// the <c>&gt;&gt;COBOL-WORDS</c> map and the §2023:8.9 words the token-level gate freed). Every

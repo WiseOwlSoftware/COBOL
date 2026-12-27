@@ -341,4 +341,13 @@ public sealed class ParseRecoveryCascadeTests
                 + "MOVE 1 W-N.", "OTHER")]
     public void ARepeatedOrLeadingWhenOther_IsCOBOL2073(string statements, string word)
         => AssertDiagnostics(statements, $"COBOL2073@{word}", "COBOL5506@W-N");
+
+    /// <summary>A phrase the statement does not print is one report: the recovery takes the whole phrase, its imperative statement
+    /// included, and the statement goes on after it (§2023:14.9.37.2, §2023:14.9.17.2).</summary>
+    [Theory]
+    [InlineData("SEARCH W-A AT END DISPLAY \"E\" NOT AT END DISPLAY \"N\" WHEN W-N = 1 DISPLAY \"A\" END-SEARCH. MOVE 1 W-N.", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("GO TO P-1 ON W-N. MOVE 1 W-N.", "COBOL2269@ON", "COBOL5506@W-N")]
+    [InlineData("GO TO P-1, P-1. MOVE 1 W-N.", "COBOL2172@.", "COBOL5506@W-N")]
+    public void APhraseTheStatementDoesNotPrint_IsOneReport(string statements, params string[] diagnostics)
+        => AssertDiagnostics(statements, diagnostics);
 }

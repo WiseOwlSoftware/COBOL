@@ -43,38 +43,38 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
         for (int i = 0; i < n; i++)
         {
             int at = i;
-            using var atOperand = ctx.Edition.At(phrases[i].strUnstrOperand());
-            values[i] = order.Operand(() => StrUnstrOperand(phrases[at].strUnstrOperand(), "STRING sending operand"));
-            if (BeginsWithAllWord(phrases[i].strUnstrOperand(), values[i]))   // SR2: literal-1 shall not be a figurative beginning with the word ALL (a bare symbolic character is not)
+            using var atOperand = ctx.Edition.At(phrases[i].sendingOperand());
+            values[i] = order.Operand(() => StrUnstrOperand(phrases[at].sendingOperand(), "STRING sending operand"));
+            if (BeginsWithAllWord(phrases[i].sendingOperand(), values[i]))   // SR2: literal-1 shall not be a figurative beginning with the word ALL (a bare symbolic character is not)
                 values[i] = BoundFailure.Report<BoundOperandError>(ctx.Edition,
                     DiagnosticArms.StatementOperandRule.StringSendingOperandFigurativeConstantBegins,
                     $"STRING sending ALL literal ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})",
-                    WrittenSource.Of(phrases[i].strUnstrOperand()));
+                    WrittenSource.Of(phrases[i].sendingOperand()));
             // SR1 is one sentence about every operand of the statement, and it is enforced at all of its
             // three identifier positions (sender, delimiter and INTO receiver). Without it,
             // `STRING P DELIMITED BY SIZE INTO A` over a USAGE POINTER sender would reach the emitter, which has no
             // character image for a class pointer, and `STRING <COMP> …`, `STRING <INDEX> …` or a numeric
             // literal-1 would be accepted the same way.
             if (Sr1Offence(values[i], ctx.Edition.Edition) is { } sendOffence)
-                return Sr1Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].strUnstrOperand())}'", sendOffence);
+                return Sr1Reject($"STRING sending operand '{WrittenSource.Of(phrases[i].sendingOperand())}'", sendOffence);
             if (Sr8Offence(values[i], ctx.Edition.Edition) is { } sendSr8)
-                return Reject(DiagnosticArms.StringUnstringOperandRule.StringSendingOperand.With(WrittenSource.Of(phrases[i].strUnstrOperand()),
+                return Reject(DiagnosticArms.StringUnstringOperandRule.StringSendingOperand.With(WrittenSource.Of(phrases[i].sendingOperand()),
                     sendSr8));
             if (values[i] is BoundFieldOperand { Place: var sendPlace } && IsVariableLengthGroup(sendPlace))
-                return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier1NotSpecifyVariableLength.With(WrittenSource.Of(phrases[i].strUnstrOperand())));
+                return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier1NotSpecifyVariableLength.With(WrittenSource.Of(phrases[i].sendingOperand())));
             if (phrases[i].delimitedByPhrase() is not { } dp) continue;
             hasPhrase[i] = true;
             if (dp.SIZE() is not null) { bySize[i] = true; continue; }
-            using var atDelimiter = ctx.Edition.At(dp.strUnstrOperand());
-            var d = order.Operand(() => StrUnstrOperand(dp.strUnstrOperand(), "STRING delimiter"));
+            using var atDelimiter = ctx.Edition.At(dp.sendingOperand());
+            var d = order.Operand(() => StrUnstrOperand(dp.sendingOperand(), "STRING delimiter"));
             // SR2: literal-2 shall not be an ALL figurative; the grammar's (ALL)? token is not in the ISO format.
-            if (dp.ALL() is not null || BeginsWithAllWord(dp.strUnstrOperand(), d))
+            if (dp.ALL() is not null || BeginsWithAllWord(dp.sendingOperand(), d))
                 d = BoundFailure.Report<BoundOperandError>(ctx.Edition,
                     DiagnosticArms.StatementOperandRule.DelimiterFigurativeConstantBeginsWordAll,
                     $"STRING DELIMITED BY ALL literal ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.43.3 SR2", y2002: "§2002:14.8.39.2 SR2", y2014: "§2014:14.9.39.2 SR2")})",
-                    dp.ALL() is not null ? "ALL " : "", WrittenSource.Of(dp.strUnstrOperand()));
+                    dp.ALL() is not null ? "ALL " : "", WrittenSource.Of(dp.sendingOperand()));
             if (Sr1Offence(d, ctx.Edition.Edition) is { } delimOffence)     // identifier-2 / literal-2: SR1's second named position
-                return Sr1Reject($"STRING DELIMITED BY '{WrittenSource.Of(dp.strUnstrOperand())}'", delimOffence);
+                return Sr1Reject($"STRING DELIMITED BY '{WrittenSource.Of(dp.sendingOperand())}'", delimOffence);
             // SR3: literal-2 shall not be a zero-length literal (§2023:8.3.3.1: contiguous delimiters). The run-time kernel
             // reads a zero-length delimiter as DELIMITED BY SIZE, which is GR3 b)'s rule for a zero-length IDENTIFIER-2
             // and is no licence for a zero-length literal-2.
@@ -82,12 +82,12 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
             // literal, and the implementor allows "nonnumeric literals of 1 through 160
             // characters in length" (§1985:IV.4.2.2.2.1). So this citation is written by hand.
             if (IsZeroLengthLiteral(d))
-                return Reject(DiagnosticArms.StringUnstringOperandRule.Literal2ZeroLengthLiteral.With(WrittenSource.Of(dp.strUnstrOperand())));
+                return Reject(DiagnosticArms.StringUnstringOperandRule.Literal2ZeroLengthLiteral.With(WrittenSource.Of(dp.sendingOperand())));
             if (Sr8Offence(d, ctx.Edition.Edition) is { } delimSr8)
-                return Reject(DiagnosticArms.StringUnstringOperandRule.StringDelimited.With(WrittenSource.Of(dp.strUnstrOperand()),
+                return Reject(DiagnosticArms.StringUnstringOperandRule.StringDelimited.With(WrittenSource.Of(dp.sendingOperand()),
                     delimSr8));
             if (d is BoundFieldOperand { Place: var delimPlace } && IsVariableLengthGroup(delimPlace))
-                return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier2NotSpecifyVariableLength.With(WrittenSource.Of(dp.strUnstrOperand())));
+                return Reject(DiagnosticArms.StringUnstringOperandRule.Identifier2NotSpecifyVariableLength.With(WrittenSource.Of(dp.sendingOperand())));
             delims[i] = d;
         }
         // Back-propagate each DELIMITED phrase over its preceding phraseless run (the general format attaches the
@@ -242,13 +242,13 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
             foreach (var item in dp.unstringDelimiterItem())
             {
                 bool all = item.ALL() is not null;
-                using var atDelimiter = ctx.Edition.At(item.strUnstrOperand());
-                var v = order.Operand(() => StrUnstrOperand(item.strUnstrOperand(), "UNSTRING delimiter"));
+                using var atDelimiter = ctx.Edition.At(item.sendingOperand());
+                var v = order.Operand(() => StrUnstrOperand(item.sendingOperand(), "UNSTRING delimiter"));
                 // SR1: literal-1 and literal-2 shall be neither a figurative constant that begins with the word ALL
                 // nor a zero-length literal. `ALL ALL ","` and `ALL ALL SPACES` are the ALL phrase
                 // followed by exactly such a figurative; the fold below would otherwise read both ALLs as one.
-                string delimText = WrittenSource.Of(item.strUnstrOperand());
-                if (all && BeginsWithAllWord(item.strUnstrOperand(), v))
+                string delimText = WrittenSource.Of(item.sendingOperand());
+                if (all && BeginsWithAllWord(item.sendingOperand(), v))
                     return Reject(DiagnosticArms.StringUnstringOperandRule.DelimiterFigurativeConstantBeginsWordAll.With(delimText));
                 if (IsZeroLengthLiteral(v))
                     return Reject(DiagnosticArms.StringUnstringOperandRule.DelimiterZeroLengthLiteralLiteral1.With(all ? "ALL " : "",
@@ -459,15 +459,14 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
     /// </para>
     /// <para>One helper serves all four sending positions (STRING identifier-1 and identifier-2, UNSTRING
     /// identifier-1 and the DELIMITED BY … OR … items), so this arm is written once rather than four times. The
-    /// grammar names the two shapes, <c>strUnstrOperand</c> (identifier or literal) and its strict subset
+    /// grammar names the two shapes, <c>sendingOperand</c> (identifier or literal) and its strict subset
     /// <c>sendingIdentifier</c> (identifier only), so this takes one context parameter rather than a row of
     /// mutually-exclusive nullable ones that a caller could transpose.</para>
     /// </summary>
-    private BoundOperand StrUnstrOperand(Core.StrUnstrOperandContext? op, string role)
+    private BoundOperand StrUnstrOperand(Core.SendingOperandContext? op, string role)
         => op is null ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, role)
         : op.sendingIdentifier() is { } snd ? StrUnstrSender(snd, role)
         : op.literal() is { } lit ? host.Literal.LiteralOperand(lit)
-        : op.figurativeConstant() is { } fig ? host.Literal.FigurativeOperand(fig)
         : BoundFailure.Refused<BoundOperandError>(ctx.Edition, role);
 
     /// <summary>The narrower sender shape, an identifier only, no literal, as §2023:14.9.48.2's `UNSTRING identifier-1` prints it,
@@ -686,7 +685,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBindConte
     /// has lost the word, so the operand's first TOKEN is asked as well (the rule's own words: it "begins with" ALL;
     /// no data-name, function or literal can start with the reserved word). `STRING ALL SPACES …`
     /// must not compile clean.</summary>
-    private static bool BeginsWithAllWord(Core.StrUnstrOperandContext? written, BoundOperand bound) =>
+    private static bool BeginsWithAllWord(Core.SendingOperandContext? written, BoundOperand bound) =>
         bound is BoundAllLiteral { BeginsWithAll: true } || written?.Start?.Type == Core.ALL;
 
     /// <summary>ISO §2023:14.9.43.3 SR3 / §2023:14.9.48.3 SR1, a delimiter literal of zero length (§2023:8.3.3.1: contiguous opening

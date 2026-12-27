@@ -437,7 +437,6 @@ internal sealed class ValidationClauseScreen(BinderContext ctx, StatementBindCon
             var parts = new List<Antlr4.Runtime.ParserRuleContext>();
             if (suffix.subscriptPart() is { } subscripts) parts.Add(subscripts);
             if (suffix.refModPart() is { } refMod) parts.Add(refMod);
-            if (suffix.qualification() is { } q) { parts.AddRange(q.subscriptPart()); parts.AddRange(q.refModPart()); }
             foreach (var part in parts)
             {
                 var tokens = ParseTreeWalk.SelfAndDescendants(part).OfType<Antlr4.Runtime.Tree.ITerminalNode>().Select(t => t.Symbol).ToList();

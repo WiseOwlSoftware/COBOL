@@ -67,7 +67,7 @@ internal sealed class OoConstructGate(ConformanceWalk walk) : ConstructGate(walk
     /// CALL's twin. The argument's boolean operators are gated at <see cref="ExpressionConstructGate.CheckExpressionArgument"/>.</summary>
     private void CheckInvokeArgument(CobolParserCore.InvokeArgumentContext ctx)
     {
-        if (ctx.OMITTED() is not null)
+        if (ctx.OMITTED() is not null || ctx.callByReference()?.OMITTED() is not null)
             Check(Constructs.OmittedArguments2002, "the OMITTED argument");
     }
 }

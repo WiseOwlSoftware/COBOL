@@ -53,7 +53,8 @@ internal static class ReplaceStatementProcessor
         int nextEnd = 0;
         // Step 2b substituted each constant entry's compilation variable before this step runs (§2002:7.1; §2014:7.2;
         // §2023:7.2.1), so the FROM operands are no text-words for these replacing actions to match.
-        var substituted = ConstantEntryFromPhrase.SubstitutedOperands(text, edition);
+        IReadOnlySet<int>? substituted = null;
+        IReadOnlySet<int> Substituted() => substituted ??= ConstantEntryFromPhrase.SubstitutedOperands(text, edition);
 
         void ApplyActive(int from, int to)
         {
@@ -63,7 +64,7 @@ internal static class ReplaceStatementProcessor
                 {
                     w.AppendMapped(ApplyReplacements(mapped.Slice(from, scopeEnds[nextEnd] - from), states.Active,
                         ReplaceResultRule, edition, TextCarrier.DebugLine.HoldsLineAt(text, from), diagnostics, formats, Shifted(matched, from),
-                        Within(substituted, from)));
+                        Within(Substituted(), from)));
                     from = scopeEnds[nextEnd];
                 }
                 states.EndScope();
@@ -72,7 +73,7 @@ internal static class ReplaceStatementProcessor
             if (to > from)
                 w.AppendMapped(ApplyReplacements(mapped.Slice(from, to - from), states.Active, ReplaceResultRule, edition,
                     TextCarrier.DebugLine.HoldsLineAt(text, from), diagnostics, formats, Shifted(matched, from),
-                    Within(substituted, from)));
+                    Within(Substituted(), from)));
         }
 
         while (pos < text.Length)
@@ -83,6 +84,8 @@ internal static class ReplaceStatementProcessor
                 + "so it forms no REPLACE statement — " + ReplacePrecedingRule(edition), mapped.LocateAt(glued), default));
             if (replaceIdx < 0)
             {
+                // No REPLACE statement in the text and none in force: the text is the resultant text, and no copy of it is made.
+                if (pos == 0 && states.Active.Count == 0 && (inForce is null || scopeEnds.Length == 0)) return mapped;
                 ApplyActive(pos, text.Length);
                 break;
             }

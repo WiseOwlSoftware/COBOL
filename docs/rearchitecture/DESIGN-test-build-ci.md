@@ -651,9 +651,9 @@ scaling probe), never by assuming.
   `q.hasSemanticContext`), so every token that REACHED a predicate recomputed under `lock (dfa.states)`. That is a PRODUCT
   defect (the `cobol` CLI paid it serially, any parallel host paid the lock), fixed in `CobolLexer.g4` by removing the
   predicates from the lexer's hot paths rather than by sharding processes (which would route around the defect):
-  `FNARG_SEPARATOR` and `DEFINED` match the same text as their fallback, so an ACTION picks the outcome (`DEFINED` is a
+  `LIST_SEPARATOR` and `DEFINED` match the same text as their fallback, so an ACTION picks the outcome (`DEFINED` is a
   virtual token that `IDENTIFIER`'s action retypes when the directive expression is primed; DESIGN-frontend-grammar.md
-  §3.3e); the four `FN_SIGNED_*` rules stay unconditional default-mode rules whose action (`OnSignedLiteral`) keeps the
+  §3.3e); the four `LIST_SIGNED_*` rules stay unconditional default-mode rules whose action (`OnSignedLiteral`) keeps the
   signed literal where `SignedLiteralCanStart()` holds, and otherwise cuts the token back to its sign and re-seeks. Actions
   do not suppress DFA edges: after one warm-up pass, no ASCII character of a re-lex leaves the cached DFA, and `s0` is
   non-null for every mode, so a predicate on a common prefix of the lexer's hot paths is a defect wherever in the rule it

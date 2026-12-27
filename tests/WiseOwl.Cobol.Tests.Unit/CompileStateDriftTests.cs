@@ -140,12 +140,12 @@ public sealed class CompileStateDriftTests
             var diags = new DiagnosticBag();
             var frontEnd = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(Level) }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
-            var written = Assert.Single(frontEnd!.compilationGroup().SelectMany(g => g.classDefinition()));
+            var written = Assert.Single(frontEnd!.classDefinition());
             Assert.NotNull(written.environmentDivision());   // the case carries an ENVIRONMENT DIVISION, or it measured nothing
 
             string carried = SkeletonText.Of(written);
             var reParse = FragmentParse.ParseUnit(carried, EditionInfo.Of(Level), CobolWordsMap.Empty);
-            var reRead = Assert.Single(reParse!.compilationGroup().SelectMany(g => g.classDefinition()));
+            var reRead = Assert.Single(reParse!.classDefinition());
 
             Assert.Equal(GroupParseAgreementDriftTests.Shape(written), GroupParseAgreementDriftTests.Shape(reRead));
             Assert.Equal(carried, SkeletonText.Of(reRead));

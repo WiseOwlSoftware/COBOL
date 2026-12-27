@@ -81,7 +81,7 @@ public sealed class StorageClaimScanTests
             var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(85) }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
-            return tree!.compilationGroup().SelectMany(g => g.programUnit()).Single();
+            return tree!.programUnit().Single();
         }
         finally { FileHarness.TryDelete(path); }
     }

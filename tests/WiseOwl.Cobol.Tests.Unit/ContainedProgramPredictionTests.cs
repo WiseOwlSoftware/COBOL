@@ -27,7 +27,7 @@ public sealed class ContainedProgramPredictionTests
             string msg, RecognitionException e) => Errors++;
     }
 
-    private static (CobolParserCore.CompilationUnitContext Tree, int Consumed) Parse(string text)
+    private static (CobolParserCore.CompilationGroupContext Tree, int Consumed) Parse(string text)
     {
         var lexer = new CobolLexer(new AntlrInputStream(text));
         lexer.RemoveErrorListeners();
@@ -42,9 +42,9 @@ public sealed class ContainedProgramPredictionTests
     private static string Unit(string name, string body = "") =>
         $"IDENTIFICATION DIVISION. PROGRAM-ID. {name}. PROCEDURE DIVISION. {name}-P. DISPLAY \"{name}\". {body}";
 
-    private static string Shape(CobolParserCore.CompilationUnitContext tree)
+    private static string Shape(CobolParserCore.CompilationGroupContext tree)
     {
-        return string.Join(" ", tree.compilationGroup().SelectMany(g => g.programUnit())
+        return string.Join(" ", tree.programUnit()
             .Select(u => Name(u.identificationDivision()) + Inner(u.nestedProgram())));
 
         static string Name(CobolParserCore.IdentificationDivisionContext d) => d.identificationBody().programIdParagraph().programName().GetText();

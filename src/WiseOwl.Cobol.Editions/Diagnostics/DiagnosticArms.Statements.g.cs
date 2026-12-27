@@ -1483,12 +1483,12 @@ public static partial class DiagnosticArms
             "SET {0}'{1}' TO {2}: {3} ({4})");
     }
 
-    /// <summary>The messages of <see cref="DiagnosticCatalog.PerformInlineHeadMultipleControlPhrases"/>.</summary>
-    public static class PerformInlineHeadMultipleControlPhrases
+    /// <summary>The messages of <see cref="DiagnosticCatalog.PerformMultipleControlPhrases"/>.</summary>
+    public static class PerformMultipleControlPhrases
     {
-        public static readonly DiagnosticArm InlinePerformCarriesLoopControlPhrases = new(DiagnosticCatalog.PerformInlineHeadMultipleControlPhrases,
-            "an inline PERFORM carries {0} loop-control phrases ({1}), and {cite0}",
-            new ArmCitation("§1985:VI.6.21.2 prints the TIMES, UNTIL and VARYING phrases in three formats of their own (Formats 2, 3 and 4), so at most one may be specified. A VARYING phrase already carries its own UNTIL", "ISO §2023:14.9.28.2 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL", "ISO §2002:14.8.27.1 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL", "ISO §2014:14.9.27.1 Format 2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL"));
+        public static readonly DiagnosticArm PerformCarriesLoopControlPhrases = new(DiagnosticCatalog.PerformMultipleControlPhrases,
+            "this PERFORM carries {0} loop-control phrases ({1}), and {cite0}",
+            new ArmCitation("§1985:VI.6.21.2 prints the TIMES, UNTIL and VARYING phrases in three formats of their own (Formats 2, 3 and 4), so at most one may be specified. A VARYING phrase already carries its own UNTIL", "ISO §2023:14.9.28.2 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL", "ISO §2002:14.8.27.1 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL", "ISO §2014:14.9.27.1 prints ONE bracket over the three stacked alternatives times-phrase / until-phrase / varying-phrase, so at most one may be specified. A VARYING phrase already carries its own UNTIL"));
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.PerformFormat3LoopControlPhrase"/>.</summary>

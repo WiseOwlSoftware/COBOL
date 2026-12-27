@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// <remarks>
 /// This is the WiseOwl COBOL front-end (assembly <c>WiseOwl.Cobol.Frontend</c>): the source preprocessor
 /// (reference-format normalization, conditional compilation, COPY expansion, NIST placeholder substitution) and
-/// the ANTLR lexer/parser. The parse tree it returns (<see cref="CobolParserCore.CompilationUnitContext"/>) is a
+/// the ANTLR lexer/parser. The parse tree it returns (<see cref="CobolParserCore.CompilationGroupContext"/>) is a
 /// pure syntactic artifact, no semantic analysis, storage layout, or emission is involved. It is consumed,
 /// unchanged, by the WiseOwl COBOL pipeline.
 /// <para>

@@ -589,7 +589,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
 
     /// <summary>A clean bind of a planted program, kept live: the finished snapshot, the parse tree, the bound units and the binder
     /// whose session holds each element's <see cref="SymbolTable"/> and the group's entries.</summary>
-    private sealed record LiveBind(string[] Source, SymbolTableSnapshot Snapshot, Core.CompilationUnitContext Tree,
+    private sealed record LiveBind(string[] Source, SymbolTableSnapshot Snapshot, Core.CompilationGroupContext Tree,
         BoundCompilation Compilation, CompilationGroupBinder Binder)
     {
         /// <summary>The compilation group's entries (one store, <c>SourceElementScopes.Entries</c>).</summary>

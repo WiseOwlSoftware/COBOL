@@ -296,7 +296,7 @@ Key decisions, each expanded below:
 
 The two generated units stay: `Grammar/Core/CobolLexer.g4` (lexer) and `Grammar/CobolParserCore.g4`
 (parser). The parser grammar is the compilation-group skeleton ("A structured compilation group consists of zero, one, or
-more compilation units", §2023:10.1: `compilationUnit`, `compilationGroup`, `programUnit`, `nestedProgram`,
+more compilation units", §2023:10.1: `compilationGroup`, `programUnit`, `nestedProgram`,
 `endProgramHeader`) and the import list, and nothing else; every other rule lives
 in the fragment of the clause or statement whose general format defines it (DESIGN-architecture-review §8.4, the
 regroup of the grammar), and no rule name is defined in two files:
@@ -482,7 +482,7 @@ its `ParseToFixpoint` is THE gate loop, and EVERY whole-group parse calls it —
 Every round of the loop is the ONE whole-group pass, `CobolTokenStream.ParsePass`:
 which words a round frees depends on the offenders its error recovery reports, and when the skeleton's
 re-parse wrote its own pass under ANTLR's default strategy it could read the defining group's text another way.
-No source file but `CobolTokenStream.cs` calls `compilationUnit()`,
+No source file but `CobolTokenStream.cs` calls `compilationGroup()`,
 and nothing but the loop calls the pass. A parse pass that meets a gated word the compile edition leaves free
 (`userWordHere`) either in a `reservedGatedWord` user-word slot (or the computer-name system-name slot, which offers it only where the word is free), or as the offending token of a syntax error
 (the keyword reading failed, and the only other reading §2023:8.9 leaves is a user-defined word — this is how a name
@@ -993,9 +993,9 @@ decides what the match is:
   ⚠ A literal rule `'DEFINED' {retype}` would lex the same tokens but publish the literal name `'DEFINED'`, and the
   vocabulary's literal names MEAN "the lexer makes this word a keyword token" to `CobolKeywordTokens` (the
   `>>COBOL-WORDS` word → token map) — a token-context keyword must never publish one;
-- `FNARG_SEPARATOR` matches the §2023:8.3.5 SR2 comma/semicolon-space separator everywhere and `Skip()`s it outside a
+- `LIST_SEPARATOR` matches the §2023:8.3.5 SR2 comma/semicolon-space separator everywhere and `Skip()`s it outside a
   list region (§9.4) (the unpredicated `COMMA_SEP` twin it needed is deleted);
-- the `FN_SIGNED_*` twins match `[+-]` + a numeric body, one twin per body (integer, decimal, comma decimal, float,
+- the `LIST_SIGNED_*` twins match `[+-]` + a numeric body, one twin per body (integer, decimal, comma decimal, float,
   comma float; the comma-decimal body exists only for its twin, because the UNSIGNED comma decimal assembles in
   `numericLiteralCore` from contiguous tokens ), and `OnSignedLiteral` keeps the signed literal where
   `SignedLiteralCanStart` holds (§2023:8.3.3.3.2 SR2 / §2023:8.7.1); elsewhere it cuts the token back to its one-character
@@ -2135,7 +2135,7 @@ join the table the same way, which is the table doing its job: a tenth format is
   never begins at a reserved word, and must not: a run that could open with a reserved word would compete with every named alternative
   of its list (a malformed `SD SF RECORD.` would be read as a foreign word) and, in the paragraph lists, with the
   headers that follow them. So `SD SF GLOBAL.` never entered the production and drew a bare `COBOL0307`, reported
-  wherever the parse finally failed (`SPECIAL-NAMES. GLOBAL.` failed in `compilationUnit`). `CobolErrorStrategy`
+  wherever the parse finally failed (`SPECIAL-NAMES. GLOBAL.` failed in `compilationGroup`). `CobolErrorStrategy`
   closes it without touching the grammar. Its `Sync` override, at an ATN state whose closure reaches a call of
   `unrecognizedClause` (a per-state flag computed once), refuses a reserved word that is outside the full-context
   LL(1) set — so the parse fails at that token whatever follows, and no legal program is affected — instead of
@@ -3056,7 +3056,7 @@ its own generated accessors.
 | Rule | Shape | Positions | Bound by |
 |---|---|---|---|
 | `sendingIdentifier` | `addressIdentifier \| functionCall \| inlineMethodInvocation \| dataReference \| objectView \| selfAndSuper`: a SENDING `identifier-n`, which is "any of the formats for an identifier" (§2023:8.4.3.1.3 SR1) | PERFORM TIMES, GO TO DEPENDING, WRITE ADVANCING, STRING and UNSTRING senders, INSPECT's identifier-1, INVOKE's identifier-2, SET LOCALE, SEND, identifier-1 of ADD, SUBTRACT and MOVE CORRESPONDING, the operand of ADDRESS OF PROGRAM and ADDRESS OF FUNCTION, and `sendingOperand` | `SendingIdentifierBinder` |
-| `sendingOperand` | `literal \| sendingIdentifier`: a SENDING `{identifier-n \| literal-n}` | the operands of ADD, SUBTRACT, MULTIPLY, DIVIDE ahead of TO / FROM / BY / INTO, MOVE, the WRITE / REWRITE / RELEASE FROM phrases, INITIALIZE REPLACING, every INSPECT operand after identifier-1, the CALL and CANCEL target, the STOP / GOBACK status, the report CODE clause, DEFAULT, VALIDATE-STATUS, ENABLE / DISABLE KEY | `SendingIdentifierBinder` (INITIALIZE first admits NULL on the literal slot, §2023:8.4.3.10.3 SR1; INSPECT applies its own §2023:14.9.22.3 SR3 screens); the arithmetic verbs bind it through the expression spine |
+| `sendingOperand` | `literal \| sendingIdentifier`: a SENDING `{identifier-n \| literal-n}` | the operands of ADD, SUBTRACT, MULTIPLY, DIVIDE ahead of TO / FROM / BY / INTO, MOVE, the WRITE / REWRITE / RELEASE FROM phrases, INITIALIZE REPLACING, every INSPECT operand after identifier-1, the CALL and CANCEL target, the STOP / GOBACK status, the report CODE clause, STRING's operands, the STRING and UNSTRING delimiters, DEFAULT, VALIDATE-STATUS, ENABLE / DISABLE KEY | `SendingIdentifierBinder` (INITIALIZE first admits NULL on the literal slot, §2023:8.4.3.10.3 SR1; INSPECT applies its own §2023:14.9.22.3 SR3 screens); the arithmetic verbs bind it through the expression spine |
 | `arithmeticPhraseOperand` (written `+` at every position) | Format 1's receivers `{identifier [rounded-phrase]} …` or a GIVING form's one sending operand, every shape with an optional ROUNDED | ADD TO, SUBTRACT FROM, MULTIPLY BY, DIVIDE INTO, DIVIDE BY | `ArithmeticBinder.Format1Receivers` / `GivingSendingOperand`, through `ArithmeticOperandRole` |
 | `arithmeticGivingPhrase` | `GIVING {identifier [rounded-phrase]} …` | ADD, SUBTRACT, MULTIPLY, DIVIDE | `ArithmeticBinder` |
 
@@ -3068,11 +3068,12 @@ a parse error (COBOL2269) at the other three, and DIVIDE's REMAINDER formats bou
 B C` compiled clean; DIVIDE's BY phrase, which prints the same sending operand in Formats 3–5, wrote
 `sendingOperand` and parse-errored on both shapes. The fold only widens what parses; the four verbs' refusal goldens show it. A position whose printed shape differs is not a copy, but its identifier is still the one rule: an identifier only
 (INSPECT's identifier-1, GO TO DEPENDING, STRING / UNSTRING's sender) is `sendingIdentifier`, an identifier or an integer
-(PERFORM TIMES, WRITE ADVANCING) is `integerLiteral | sendingIdentifier`, and the argument forms of CALL and INVOKE have
-their own shapes. DISPLAY's `{identifier-1 | literal-1} …` IS this shape but still writes the set
-inline: naming the rule parses every legal DISPLAY identically and moves the error-recovery boundary, so `DISPLAY
-COLUMN.` (a data item named by a reserved word) counts more syntax errors on its way to the §2023:8.9 funnel's named
-diagnostic.  It stays inline until that recovery is settled.
+(PERFORM TIMES, WRITE ADVANCING) is `integerLiteral | sendingIdentifier`. The argument forms of CALL and INVOKE have their own
+shapes, `callByReference`, `callByValue`, `callByContent` and `expressionArgument`, which both statements name. DISPLAY's
+`{identifier-1 | literal-1} …` is this shape and writes the set inline. Two readers need its operands as the statement's own
+children: `ConditionalPhraseAssociation` tells Format 1 from Format 2 by the kind of each operand at every phrase keyword,
+through selectors that look one level below the statement, and the error recovery of `DISPLAY COLUMN.` (a data item named by a
+reserved word) reaches the §2023:8.9 funnel's named diagnostic without further syntax errors.
 
 **A sending identifier is parsed by format and judged by its position.** `sendingIdentifier` lists the formats of
 §2023:8.4.3.1.2 once, and no position lists formats of its own, so a format is never a parse error at one statement
@@ -3443,7 +3444,7 @@ Two problems a naive DEFAULT-mode rule would reintroduce shape the lexer assist:
   (`PreviousTokenCouldBeDataName` over the generated `CobolLexerWordSet.DataNameTokens` set; the same ambiguity the
   `{is2023()}? inlineMethodInvocationStatement` predicate fights).
 - **⚠ Separator loss.** DEFAULT mode `-> skip`s `WS`, and outside a function-argument region
-  `FNARG_SEPARATOR`'s action skips the comma/semicolon-space separator. But ISO/IEC 1989:2023 §2023:8.3.5
+  `LIST_SEPARATOR`'s action skips the comma/semicolon-space separator. But ISO/IEC 1989:2023 §2023:8.3.5
   admits a **space** as a subscript / argument separator: `X (I J)` and `MAX (A B)` are legal, alongside the comma
   forms `X (I, J)`. Once WS is skipped, `X(I J)` (two subscripts) is indistinguishable from a
   malformed single expression, and there is no token boundary to split on. A pure comma-only grammar
@@ -3466,7 +3467,7 @@ argument list already had) records which open parens are LIST REGIONS — an arg
 function-name`, and after the literal-1 of an inline method invocation, `O :: "M" (A, B)`, written as a literal, a
 concatenation or a constant-name) or a
 reference's parenthesized tail (`REF_LPAREN`, typed by the `PreviousTokenCouldBeDataName` trigger).
-Inside a list region the §2023:8.3.5 SR2 separator survives as `FNARG_SEPARATOR` where it is a BOUNDARY between
+Inside a list region the §2023:8.3.5 SR2 separator survives as `LIST_SEPARATOR` where it is a BOUNDARY between
 two items — the token before it ends an item and the character after it begins one (`CobolLexer.ListItemBoundary`);
 after an opening parenthesis, an operator, a qualifier connective or another separator, and before a
 closing parenthesis or a spaced operator, it stands where only a space can and is skipped as the space is, so
@@ -3505,7 +3506,7 @@ the smallest lexer assist the spec compels.
   superset `functionArgument`, the operand a subscript item takes, so a position that is not an arithmetic expression
   (`X ("A" : 1)`) reaches its named refusal too (COBOL2363) instead of a raw parse error. One
   carrier, one `RefModBinder.ReadRefMod`.
-- **D10.3** — `subscriptPart : REF_LPAREN subscriptList? REF_RPAREN`, `subscriptList : subscriptItem ((FNARG_SEPARATOR |
+- **D10.3** — `subscriptPart : REF_LPAREN subscriptList? REF_RPAREN`, `subscriptList : subscriptItem ((LIST_SEPARATOR |
   COMMA)? subscriptItem)*`, `subscriptItem : ALL | functionArgument` (the superset: the same paren carries a keyword-omitted
   argument list; a bare COMMA parses so SeparatorRule names it, COBOL2631). An ALL directly before a literal or a
   figurative-constant word is the figurative constant's (`allFigurativeAhead`), never the subscript. `WrittenListReader.SegmentsOf` takes one

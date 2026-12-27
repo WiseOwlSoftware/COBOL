@@ -405,7 +405,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2107](cobol2107/) | error | An EVALUATE range-expression (`WHEN a THROUGH b`) has an inadmissible operand. |
 | [COBOL2112](cobol2112/) | error | No general format of the SET statement admits this list of receiving operands. |
 | [COBOL2113](cobol2113/) | error | A SET amount written as a literal is outside the range its general format's syntax rule allows. |
-| [COBOL2117](cobol2117/) | error | An inline PERFORM statement specifies more than one loop-control phrase. |
+| [COBOL2117](cobol2117/) | error | A PERFORM statement specifies more than one loop-control phrase. |
 | [COBOL2118](cobol2118/) | error | An exception-checking PERFORM statement (one with a WHEN, WHEN OTHER, WHEN COMMON or FINALLY phrase, or a [WITH]… |
 | [COBOL2119](cobol2119/) | error | A PERFORM VARYING FROM or BY operand is not one of the alternatives the ISO §2023:14.9.28.2 varying-phrase prints in… |
 | [COBOL2120](cobol2120/) | error | A PERFORM VARYING operand violates one of the ISO §2023:14.9.28.3 operand syntax rules. |

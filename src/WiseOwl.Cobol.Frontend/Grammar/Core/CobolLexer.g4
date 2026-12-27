@@ -20,7 +20,7 @@ options {
 // (ISO §2023:8.3.5 SR4 names all three), never an arithmetic group. The lexer publishes that decision as the paren's type, the
 // parser's subscriptPart / refModPart read it, and the tokens between the two parens are the ordinary DEFAULT-mode
 // vocabulary.
-// SIGNED_INTEGERLIT / SIGNED_DECIMALLIT are virtual: the FN_SIGNED_* rules retype a sign-adjacent literal to them inside
+// SIGNED_INTEGERLIT / SIGNED_DECIMALLIT are virtual: the LIST_SIGNED_* rules retype a sign-adjacent literal to them inside
 // an operand list (a parenthesized argument list or reference tail, the argument list of a USING phrase), where §2023:8.3.5 SR1
 // makes the space a separator.
 // DEFINED is virtual for the same reason in another region: it is a keyword only inside a primed compiler-directive
@@ -822,7 +822,7 @@ fragment DEC_BODY  : [0-9]+ '.' [0-9]+ | '.' [0-9]+ ;                           
 // The signed form cannot be assembled there: inside a list region the sign and the digits before the comma are already
 // one SIGNED_INTEGERLIT, so `MIN(-1,5 2)` would read as MIN(-1, 0.5, 2) and `ABS(-1,5)` as two arguments. It is a
 // body so that its sign-adjacent twin exists.
-fragment DEC_COMMA_BODY : [0-9]+ ',' [0-9]+ | ',' [0-9]+ ;                           // FN_SIGNED_COMMA_DECIMALLIT
+fragment DEC_COMMA_BODY : [0-9]+ ',' [0-9]+ | ',' [0-9]+ ;                           // LIST_SIGNED_COMMA_DECIMALLIT
 // The underscore is a COBOL word character from COBOL-2002. §2023:8.3.2.1: "Each
 // character of a COBOL word … shall be selected from the set of basic letters, basic digits, extended letters,
 // and the basic special characters HYPHEN AND UNDERSCORE. The hyphen or underscore shall not appear as the first
@@ -887,11 +887,11 @@ fragment NAME_BODY                                                              
 // (§2023:8.3.3.3.3 SR2 makes the sign part of the literal; §2023:15.3 type 10 admits the literal). The
 // sign travels in the TOKEN TEXT and the type is plain FLOATLIT: one vocabulary, zero parser changes, and
 // the emitter's E-form arm renders the signed text as a C# double literal directly.
-FN_SIGNED_FLOATLIT   : [+-] FLOAT_BODY { OnSignedLiteral(FLOATLIT); } ;
-FN_SIGNED_COMMA_FLOATLIT : [+-] FLOAT_COMMA_BODY { OnSignedLiteral(COMMA_FLOATLIT); } ;
-FN_SIGNED_DECIMALLIT : [+-] DEC_BODY { OnSignedLiteral(SIGNED_DECIMALLIT); } ;
-FN_SIGNED_COMMA_DECIMALLIT : [+-] DEC_COMMA_BODY { OnSignedLiteral(SIGNED_DECIMALLIT); } ;
-FN_SIGNED_INTEGERLIT : [+-] INT_BODY { OnSignedLiteral(SIGNED_INTEGERLIT); } ;
+LIST_SIGNED_FLOATLIT   : [+-] FLOAT_BODY { OnSignedLiteral(FLOATLIT); } ;
+LIST_SIGNED_COMMA_FLOATLIT : [+-] FLOAT_COMMA_BODY { OnSignedLiteral(COMMA_FLOATLIT); } ;
+LIST_SIGNED_DECIMALLIT : [+-] DEC_BODY { OnSignedLiteral(SIGNED_DECIMALLIT); } ;
+LIST_SIGNED_COMMA_DECIMALLIT : [+-] DEC_COMMA_BODY { OnSignedLiteral(SIGNED_DECIMALLIT); } ;
+LIST_SIGNED_INTEGERLIT : [+-] INT_BODY { OnSignedLiteral(SIGNED_INTEGERLIT); } ;
 
 DECIMALLIT  : DEC_BODY ;
 
@@ -957,7 +957,7 @@ DOT         : '.' ;
 // before a closing one (SR8, SR9 of 1985), and around an arithmetic operator, which a space must surround (§2023:8.7.1).
 // There it separates no two items, and keeping it would make `W-E (, I)`, `W-E (I, )` and `W-E (I +, 1)` parse errors
 // (COBOL0001). ListItemBoundary decides, from the token before it and the character after it.
-FNARG_SEPARATOR : [,;] [ \n]+ { OnListSeparator(); } ;
+LIST_SEPARATOR : [,;] [ \n]+ { OnListSeparator(); } ;
 // A comma NOT followed by whitespace is preserved for DECIMAL-POINT IS COMMA, where it is a numeric literal's
 // decimal point; anywhere else it is no separator (§2023:8.3.5 SR2) and SeparatorRule reports it (COBOL2631).
 // OnNonSeparatorComma sends one that cannot be a decimal point and stands outside a list region to the hidden channel,
@@ -990,7 +990,7 @@ COLON       : ':' ;
 // requirement that it be "immediately preceded and followed by a separator space" is decided post-lex by
 // SeparatorRule (COBOL2993), exactly as '::''s §2023:8.7.4 twin is.
 AMPERSAND   : '&' ;
-// A ';' with no space after it (the §2023:8.3.5 separator `; ` is FNARG_SEPARATOR above). It is no separator (§2023:8.3.5 rule
+// A ';' with no space after it (the §2023:8.3.5 separator `; ` is LIST_SEPARATOR above). It is no separator (§2023:8.3.5 rule
 // 2), and SeparatorRule reports it (COBOL2631), so it rides the hidden channel, where that post-lex rule sees it and
 // the parser does not, rather than being skipped out of existence.
 SEMICOLON   : ';' -> channel(HIDDEN) ;

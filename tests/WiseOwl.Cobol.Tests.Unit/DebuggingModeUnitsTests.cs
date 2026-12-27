@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class DebuggingModeUnitsTests
 {
-    private static CobolParserCore.CompilationUnitContext Parse(string source, int level)
+    private static CobolParserCore.CompilationGroupContext Parse(string source, int level)
     {
         string path = Path.Combine(Path.GetTempPath(), "dbgmode_" + Guid.NewGuid().ToString("N")[..8] + ".cob");
         File.WriteAllText(path, source);

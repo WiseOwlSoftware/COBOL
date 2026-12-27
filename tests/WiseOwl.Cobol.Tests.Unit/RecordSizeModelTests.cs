@@ -134,7 +134,7 @@ public sealed class RecordSizeModelTests
             var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(85) }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
-            var program = tree!.compilationGroup().SelectMany(g => g.programUnit()).First();
+            var program = tree!.programUnit().First();
             var data = new DataBinder();
             data.Bind(program);
             Assert.False(data.Edition.HasErrors, string.Join("\n", data.Edition.Diagnostics));

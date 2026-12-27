@@ -134,7 +134,7 @@ public sealed class DiagnosticRegionTests
         stream.Fill();
         IList<IToken> tokens = [.. stream.GetTokens().Select(t => (IToken)new ExpansionToken(t, region))];
         return Assert.IsAssignableFrom<ParserRuleContext>(
-            FragmentParse.ParseTokens(tokens, edition, CobolWordsMap.Empty, p => p.compilationUnit()));
+            FragmentParse.ParseTokens(tokens, edition, CobolWordsMap.Empty, p => p.compilationGroup()));
     }
 
     /// <summary>⛔ ISO §2023:8.3.2.1 + Annex B.3 (the word) and §2023:8.3.3.1 (the literal): the two frontend token screens position a

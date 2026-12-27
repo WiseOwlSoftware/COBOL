@@ -147,7 +147,7 @@ public sealed class NumericEditedValueEditionGateDriftTests
             var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(85) }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
-            var program = tree!.compilationGroup().SelectMany(g => g.programUnit()).First();
+            var program = tree!.programUnit().First();
             var binder = new DataBinder(new EditionContext(EditionInfo.Of(edition)));
             binder.Bind(program);
             return binder.Edition.Diagnostics.ToList();

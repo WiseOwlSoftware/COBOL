@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <param name="Texts">Every text this compilation screens: <paramref name="Tree"/> first, then each expansion of a skeleton read from
 /// the repository whose recorded state binds as the group's (<c>SourceUnitForest.Collect</c>).</param>
 internal sealed record GroupBindContext(
-    CobolParserCore.CompilationUnitContext Tree,
+    CobolParserCore.CompilationGroupContext Tree,
     IReadOnlyList<Antlr4.Runtime.ParserRuleContext> Texts,
     IReadOnlyList<BoundUnit> Units,
     IReadOnlyList<OoClassUnit> Classes,

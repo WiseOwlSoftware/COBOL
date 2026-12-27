@@ -67,7 +67,7 @@ internal sealed class CompilationGroupBinder
     /// null/empty means the GR1 default, EC-ALL CHECKING OFF.</summary>
     /// <param name="repository">The external repository the group's specifiers resolve against when the group cannot
     /// answer them (ISO §2023:12.3.8.4 GR10c / GR11 c)); none when null.</param>
-    public BoundCompilation Bind(CobolParserCore.CompilationUnitContext tree, EditionContext edition,
+    public BoundCompilation Bind(CobolParserCore.CompilationGroupContext tree, EditionContext edition,
         DirectiveResults? directives = null, RepositorySearchSpace? repository = null, ExpansionIdentity? publishAs = null)
     {
         // The frontend's directive outputs travel as one record; absent ⇒ every directive's default.
@@ -180,7 +180,7 @@ internal sealed class CompilationGroupBinder
     }
 
     /// <summary>Collect the group's source units and make the session every binder of the bind is seeded from.</summary>
-    private static (BindSession Session, SourceUnitForest Forest, CompileInputs Inputs) OpenSession(CobolParserCore.CompilationUnitContext tree,
+    private static (BindSession Session, SourceUnitForest Forest, CompileInputs Inputs) OpenSession(CobolParserCore.CompilationGroupContext tree,
         EditionContext edition, DirectiveResults directives, WhenPhraseNames whenNames, RepositorySearchSpace searchSpace, bool expansionAssembly)
     {
         // The group's compile-time TurnState (ISO §2023:7.3.25), built BEFORE binding so every unit's

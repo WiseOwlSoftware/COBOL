@@ -1,6 +1,6 @@
 ---
 title: "COBOL2117"
-description: "An inline PERFORM statement specifies more than one loop-control phrase."
+description: "A PERFORM statement specifies more than one loop-control phrase."
 sidebar:
   order: 396
 ---
@@ -11,14 +11,14 @@ sidebar:
 ## What it reports
 
 <!-- generated:summary -->
-### `perform-inline-head-multiple-control-phrases`
+### `perform-multiple-control-phrases`
 
 - **Severity:** error
-- **Reported by:** the descriptor `perform-inline-head-multiple-control-phrases`
-- **Rule:** ISO [§2023:14.9.28.2 Format 2](../../../standard/2023/clause-14-9-28/#14-9-28-2) / [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2)
+- **Reported by:** the descriptor `perform-multiple-control-phrases`
+- **Rule:** ISO [§2023:14.9.28.2](../../../standard/2023/clause-14-9-28/#14-9-28-2) / [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2)
 - **At `--std 85`:** [§1985:VI.6.21.2](../../../standard/1985/section-vi-6/#vi-6-21-2)
 
-An inline PERFORM statement specifies more than one loop-control phrase. The ISO [§2023:14.9.28.2 Format 2](../../../standard/2023/clause-14-9-28/#14-9-28-2) general format is PERFORM [ times-phrase \| until-phrase \| varying-phrase ] imperative-statement-1 END-PERFORM: one bracket over three stacked alternatives, which admits at most one of them. A varying-phrase already carries its own UNTIL condition; to iterate a fixed count under a further condition, nest one inline PERFORM inside another.
+A PERFORM statement specifies more than one loop-control phrase. The ISO [§2023:14.9.28.2 Format 1](../../../standard/2023/clause-14-9-28/#14-9-28-2) and Format 2 general formats print [ times-phrase \| until-phrase \| varying-phrase ]: one bracket over three stacked alternatives, which admits at most one of them. A varying-phrase already carries its own UNTIL condition; to iterate a fixed count under a further condition, nest one PERFORM inside another.
 <!-- /generated:summary -->
 
 ## Cause and fix

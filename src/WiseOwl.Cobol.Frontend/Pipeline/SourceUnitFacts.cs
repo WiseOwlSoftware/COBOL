@@ -58,7 +58,7 @@ public sealed class SourceUnitFacts
     public required bool Recovered { get; init; }
 
     /// <summary>Read the facts off <paramref name="tree"/>, which the parse built with recovery when <paramref name="recovered"/>.</summary>
-    public static SourceUnitFacts Read(CobolParserCore.CompilationUnitContext tree, bool recovered)
+    public static SourceUnitFacts Read(CobolParserCore.CompilationGroupContext tree, bool recovered)
     {
         var units = new List<SourceUnit>();
         var dateCompiled = new List<ResultantPoint>();

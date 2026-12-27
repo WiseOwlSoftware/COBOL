@@ -782,7 +782,10 @@ occursStepPhrase
     ;
 
 occursDynamicPhrase
-    : CAPACITY IN? defDataReference1=dataReference   // CAPACITY IN data-name-3 (the current-capacity register, §2023:13.18.38.4 GR15)
+    // CAPACITY IN data-name-3 (the current-capacity register, §2023:13.18.38.4 GR15). The operand is a dataReference, as every
+    // data-name-n of a data division clause is, so the one screen of those operands names a qualifier or a subscript
+    // (ClauseOperandNotADataName); an index-name of the INDEXED BY phrase is no data-name, and its slot is a word (indexNameList).
+    : CAPACITY IN? defDataReference1=dataReference
     | FROM refIntegerOperand1=integerOperand         // integer-4: the minimum / initial capacity (GR16)
     | TO refIntegerOperand2=integerOperand           // integer-5: the expected capacity (GR17)
     | INITIALIZED                 // seed new occurrences per §2023:8.5.1.9.5

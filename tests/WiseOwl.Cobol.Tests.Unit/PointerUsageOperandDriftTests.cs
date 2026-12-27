@@ -41,7 +41,7 @@ public sealed class PointerUsageOperandDriftTests
 {
     private const string NL = "\n";
 
-    private static (CobolParserCore.CompilationUnitContext? Tree, DiagnosticBag Diags) Parse(string src, int edition)
+    private static (CobolParserCore.CompilationGroupContext? Tree, DiagnosticBag Diags) Parse(string src, int edition)
     {
         string path = Path.Combine(Path.GetTempPath(), "cn_ptr_" + Guid.NewGuid().ToString("N")[..8] + ".cob");
         File.WriteAllText(path, src);

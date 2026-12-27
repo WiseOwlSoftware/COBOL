@@ -459,7 +459,7 @@ internal static class OoClassTableBuilder
             // read from the repository is (OoExpansion), it is bound at the line of the INHERITS clause that asks for the copy, the line
             // every directive fold of the group reads it at, and every diagnostic about it is reported there, naming the copy.
             var region = new DiagnosticRegion($"copy of {imported.DisplayName}", new DiagnosticCursor(clause.Start.Line, clause.Start.Column));
-            var ctx = recorded?.compilationGroup().SelectMany(g => g.classDefinition()).FirstOrDefault() is { } written
+            var ctx = recorded?.classDefinition().FirstOrDefault() is { } written
                 ? FragmentParse.ParseTokens([.. OoExpansion.Terminals(written).Select(t => new ExpansionToken(t, region) { Line = clause.Start.Line })],
                     edition.Edition, inputs.Words, p => p.classDefinition())
                 : null;

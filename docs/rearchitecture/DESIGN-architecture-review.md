@@ -1849,7 +1849,7 @@ concerns that share no member: the statements that end or transfer control, one 
 status), whose rules are two statements' ("If literal-1 is numeric, it shall be an integer", §2023:14.9.42.3 SR3; "Identifier-2
 shall reference an integer data item or a data item with usage display or usage national", §2023:14.9.18.3 SR6) and whose second
 asker is `GobackBinder`; and the PERFORM statement (`BindPerform`, `PerformNameRule`,
-`CheckUntilExitPlacement`, `BindPerformControl`, `CountOperand`, and `CheckInlineHeadCardinality` with `PhraseName`), with the
+`CheckUntilExitPlacement`, `BindPerformControl`, `CountOperand`, and `CheckLoopControlPhrases` with `PhraseName`), with the
 VARYING phrase as the partial: the induction levels, the operand positions (`VaryingSlot`) with the brace group and the
 evaluation window of each ("Item identification for identifier-3, identifier-4, identifier-6, identifier-7, index-name-2, and
 index-name-4 is done each time", §2023:14.9.28.4 GR12) and the operand rules ("If an index-name is specified in the VARYING or

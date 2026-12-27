@@ -269,7 +269,7 @@ public sealed class DataClausePlacementDriftTests
             var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(85) }).Parse(path, diags).Tree;
             Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
             Assert.NotNull(tree);
-            var program = tree!.compilationGroup().SelectMany(g => g.programUnit()).First();
+            var program = tree!.programUnit().First();
             var binder = new DataBinder();
             binder.Bind(program);
             binderDiagnostics = binder.Edition.Diagnostics.ToList();

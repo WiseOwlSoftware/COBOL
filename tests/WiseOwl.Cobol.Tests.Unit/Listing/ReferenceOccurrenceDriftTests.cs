@@ -126,7 +126,7 @@ public sealed class ReferenceOccurrenceDriftTests
 
     /// <summary>Parse and bind <paramref name="options"/>'s source as the driver does, its references recorded: the tree, the occurrences
     /// (each with its entry's class and name), the entries' positions, the unpaired store positions, and the bind's errors.</summary>
-    internal static (CobolParserCore.CompilationUnitContext Tree, List<(SymbolOccurrence Occurrence, NameClass Class, string Name)> Occurrences,
+    internal static (CobolParserCore.CompilationGroupContext Tree, List<(SymbolOccurrence Occurrence, NameClass Class, string Name)> Occurrences,
         HashSet<string> EntryLines, IReadOnlyList<(SymbolPosition Statement, string Verb, string Operand)> Unpaired, IReadOnlyList<string> Errors)
         Bind(CompilerDriver.Options options)
     {
