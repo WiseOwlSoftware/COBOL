@@ -188,7 +188,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
                 BoundCondition condition;
                 var occurrence = new EnclosingOccurrenceReading(table);
                 int errors = ctx.Edition.ErrorCount;
-                using (ctx.Resolving(nested ? ctx.Refs.Naming(occurrence) : ctx.Refs)) 
+                using (ctx.Resolving(nested ? ctx.Refs.Naming(occurrence) : ctx.Refs))
                     condition = host.Cond.BindCondition(w.Cond, new AbbrevCarry { RefusedOperands = refused });
                 inError |= ctx.Edition.ErrorCount != errors;
                 whenEnclosing ??= occurrence.Named;   // the first WHEN phrase that references the table names the occurrence
