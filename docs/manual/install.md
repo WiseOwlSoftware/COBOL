@@ -1,10 +1,11 @@
 ---
 title: Install
-description: What you need to run the cobol command and the programs it compiles. The WiseOwl.COBOL package is not released yet.
+description: What you need to run the cobol command and the programs it compiles, and how to check the installation.
 sidebar:
   order: 1
 ---
 
+<!-- before the first release -->
 ## Not released yet
 
 WiseOwl COBOL is not released yet. It will ship on NuGet as the .NET global tool `WiseOwl.COBOL`, which installs the
@@ -16,6 +17,38 @@ To compile and run COBOL programs you need the .NET 11 runtime on the machine, o
 and every program it produces run on .NET 11, and `cobol --run` starts the program through the `dotnet` command, so
 `dotnet` has to be on your `PATH`. The .NET 11 SDK includes the runtime.
 
+<!-- end -->
+<!-- from the first release
+## What you need
+
+Install the [.NET 11 SDK](https://dotnet.microsoft.com/download), on Windows or Linux. It installs the compiler, and it includes the
+.NET 11 runtime, on which the compiler and every program it produces run. A machine that only runs compiled programs needs
+the runtime alone.
+
+The compiler is tested on Windows x64 and Linux x64, and is precompiled for them. On any other platform `dotnet`
+installs a portable compiler, which starts more slowly and is not tested there.
+
+## Install the compiler
+
+WiseOwl COBOL is the .NET tool `WiseOwl.COBOL` on NuGet. The releases so far are previews, so ask for one:
+
+```bash
+dotnet tool install --global WiseOwl.COBOL --prerelease
+```
+
+This puts the command `cobol` on your `PATH`. If the shell does not find it, open a new one.
+
+To install a newer version later, or to remove the compiler:
+
+```bash
+dotnet tool update --global WiseOwl.COBOL --prerelease
+dotnet tool uninstall --global WiseOwl.COBOL
+```
+
+To give one project its own version of the compiler, install it as a local tool, without `--global`, in a folder with a
+[tool manifest](https://learn.microsoft.com/dotnet/core/tools/local-tools-how-to-use), and run it as `dotnet cobol`.
+
+-->
 ## Check the install
 
 Once the `cobol` command is installed, run:

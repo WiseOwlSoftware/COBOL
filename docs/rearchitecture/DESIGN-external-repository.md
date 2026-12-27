@@ -216,9 +216,8 @@ Each quotation was run through `cite.py --check`. **(group)** marks a row the in
 ### 3.1 Facts verified (source in parentheses; unverified items marked)
 - **Toolchain** (`dotnet --list-sdks/--list-runtimes`): SDKs 10.0.303, **10.0.401**, 11.0.100-preview.7; runtimes 10.0.11,
   10.0.12, 11.0.0-preview.7. The repo targets `net10.0`, `LangVersion 14`, `Nullable enable`, `TreatWarningsAsErrors`
-  (`Directory.Build.props`), whose `<Version>` carries the runtime major (raised whenever a shipped runtime member is
-  removed or changed; DESIGN-runtime-library.md) — §15.4 sets it from the package version and keys the ABI guard on its
-  major. The emitted assembly's simple name is the output file's base name
+  (`Directory.Build.props`). The runtime project's `AssemblyVersion` carries the runtime major and minor (§15.4; the major is raised whenever a shipped runtime
+  member is removed or changed; DESIGN-runtime-library.md), on which §15.4 keys the ABI guard. The emitted assembly's simple name is the output file's base name
   (`CompilerDriver.Compile`); `BackendOptions.AssemblyName`'s remark "(the COBOL PROGRAM-ID)" is wrong and is
   corrected (§12).
 - **Support policy** (dotnet.microsoft.com): .NET 10 is LTS; .NET 9 is STS; .NET 8 is LTS; "LTS releases get free support and patches for three years. STS releases
@@ -797,7 +796,7 @@ a definition publish the same record shape from one `RepositoryRecord.Of(BoundUn
 
 ### 5.4 "Any other information that the implementor requires" (A.1 item 67)
 1. `SchemaVersion`, the runtime ABI version (`RuntimeVersion`, the `AssemblyVersion` of `WiseOwl.Cobol.Runtime` the
-   entry was compiled against; its MAJOR is compared) and the call-ABI version (`CallAbi`, the version of the
+   entry was compiled against; its MAJOR and MINOR are compared, §15.4) and the call-ABI version (`CallAbi`, the version of the
    compiler's boundary layout — each boundary item's crossing form, carrier type and width — that the entry was
    emitted with; compared exactly) — all three compared: REPO-7, §11.3, §15.4. `SignEncoding`, the convention the module stores a
    shared sign position by, stated only by a module that stores one: compared with the run unit's, REPO-14, §15.4.
@@ -1249,7 +1248,7 @@ version: at compile time REPO-7 (REPO-12 for the previous build of this output);
 the schema version with the rest of the header and does not take a module of another version as the answer of either
 step (the named file or the directory index), recording "schema v1; recompile" as the probe's failure reason, which the
 EC-PROGRAM-NOT-FOUND message carries. A module a host or the emitted `Main` registers through `EnsureRegistered()`
-needs no record and is unaffected (`RegisterModule` compares the runtime major and the call ABI, not the schema).
+needs no record and is unaffected (`RegisterModule` compares the runtime version and the call ABI, not the schema).
 **Version 2 → 3.** A class's unit records every superclass in INHERITS order (`Superclasses`, which
 replaced the one `BaseIdentity`) and whether a class of its compilation carries it as a copy (`Carried`), so an
 importer sees a multi-superclass class's whole lineage and types a reference to a carried class by its class
@@ -1362,7 +1361,7 @@ is split once, by what each half needs:
   Windows `*.dll` pattern also matches `x.dllx`). A schema other than the runtime's is no entry: a named file of one is
   the reason "it carries repository schema 1 and this build reads schema 2; recompile it". **Whether an entry is usable by this
   build is judged in one place:** `RepositoryCompatibility.SchemaSkew` (the schema) and `RepositoryCompatibility.Skew`
-  (the schema, then `RuntimeAbi.Skew`: the runtime major and the call ABI), whose sentence the locator, `RepositoryReader`,
+  (the schema, then `RuntimeAbi.Skew`: the runtime version and the call ABI), whose sentence the locator, `RepositoryReader`,
   `RepositoryCheck` and `RepositoryIndexCache` all give. The locator asks only the schema half: a runtime-skewed file is an
   entry, located and counted for a collision, whose reader reports it unusable (REPO-7), never a silent miss.
 - **Compiler:** `RepositoryReader`, which reads through the same prefetched `RepositoryIndex` and decodes the unit, description, type-declaration, structure, prototype, class, method,
@@ -1731,7 +1730,7 @@ formal is a nullable `ref` parameter, and `null` passes OMITTED (§2023:14.9.4.4
 repository.
 
 **DOC-A.1-66:** the determination above with the four options and defaults; the repository is the compiled assembly's
-metadata; witnesses: §17.1. **DOC-A.1-67:** §5.4; schema version and runtime ABI major compared (REPO-7); nothing else.
+metadata; witnesses: §17.1. **DOC-A.1-67:** §5.4; schema version and runtime version and call ABI compared (REPO-7); nothing else.
 **DOC-A.1-138** gains: "An expansion is published with its (definition, actuals) identity and a key that hashes what
 it means — the skeleton's post-text-manipulation source, its compile state and specifier resolutions, and the published
 form of every class it names — and a skeleton with its source and specifier resolutions. A compilation group that
@@ -1872,7 +1871,7 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
   search space that references the stale entry (read from each `AssemblyRef` table, nothing loaded). Those groups were
   compiled against the earlier class and are its stale callers, recompiled as any stale caller is (§15.4). A
   placement-(a) target file of the same name with another key is overwritten (this compilation is the update) under
-  the same REPO-9; one whose schema, runtime major or call ABI differs is overwritten under REPO-12. Nothing compares
+  the same REPO-9; one whose schema, runtime version (another major, or a newer minor) or call ABI does not fit is overwritten under REPO-12. Nothing compares
   MVIDs, so a legitimate rebuild — a later compiler, an unchanged key — reuses the file, and REPO-4 has no role here.
 - **The sequence that crosses groups.** G1 publishes the skeleton P, whose source names G1's class NODE. G2 writes
   `CLASS PA EXPANDS P USING A3` (A3 in G3): PA's code references NODE and A3, no class of G2, so (4a) writes `PA.dll`
@@ -1930,7 +1929,7 @@ that meaning; a group compiled against a superseded meaning is a stale caller th
   search space plus each expansion written before it; `CompilerDriver.Options.PublishAs` (internal; the one member that changes no
   meaning) tells that compilation the identity and key its one class or interface publishes under, since the text cannot
   state the specifier that asked for it. The file is `<externalized name>.dll` beside the output and is written BEFORE the group's module,
-  which references it. A file of that name that is an expansion (stale: REPO-9) or of another schema, runtime major or call ABI (REPO-12)
+  which references it. A file of that name that is an expansion (stale: REPO-9) or of another schema, an incompatible runtime version or another call ABI (REPO-12)
   is replaced; anything else is COBOL2240, never overwritten. Placement (b) is the group's module, with the identity and key published
   on the class (`[CobolUnit(Kind = Expansion, …)]`).
 - *Stale expansions* (`ExpansionPlacementPass.ReportStale`): REPO-9 names the stale entry, the first component of its key that changed and
@@ -2032,7 +2031,7 @@ composing a run unit (§11.4) and the probe all reach a module through that memb
 `RegisterModule`:
 1. returns at once when the registrar's full name is already in the run unit's set (a module a host registered is
    never registered again by a probe, and vice versa — a second `Register` would duplicate every node);
-2. refuses a module whose runtime major differs from the running runtime's or whose call ABI differs from the
+2. refuses a module whose runtime major differs from the running runtime's, whose runtime minor is newer, or whose call ABI differs from the
    runtime's, or whose code names a type of such a module (§11.3, §15.4);
 3. runs `Register` into a STAGING list and commits it only when none of the module's outermost names is already
    registered by another module, as a program or as a function: "Within a run unit, all instances of a given name that
@@ -2162,7 +2161,7 @@ unit** — its name matches a node a module's committed registration created. So
 
 ### 11.3 Collision and version skew at run time
 Step 2 finding two different assemblies carrying one `kind:name` → EC-PROGRAM-NOT-FOUND naming both; an assembly whose
-`RuntimeVersion` major differs from the running runtime's, or whose `CallAbi` differs from the runtime's
+`RuntimeVersion` has another major than the running runtime's or a newer minor, or whose `CallAbi` differs from the runtime's
 `RuntimeAbi.CallAbi`, → EC-PROGRAM-NOT-FOUND naming both versions (loading it would fail later, inside the callee, as
 a `MissingMethodException`, or read argument images the two sides lay out differently, §15.4). `RegisterModule`
 applies the same refusal to every module however it is reached — the emitted `Main`, a host entry, a composing host —
@@ -2228,7 +2227,7 @@ work edits the same member.
 | `OoNameResolution.Resolve` message | "no … is defined in this compilation group" adds "and no information exists for it in the external repository" | — |
 | `RoslynBackend.Compile(csharp, path, name, OutputKind)` | A library for a group with no main unit; `RepositoryReferences` appended to the framework set; CS0435/CS0436/CS0437 escalated to errors (§10.2); GUID temp + retrying rename (§7.5), `Backend.CSharp/OutputFileProtocol.Replace`, which `AssemblyPackager`'s runtime copy and runtimeconfig write take too; a failed Emit leaves the previous build in place | `RoslynBackend.Emit`, `CompilerDriver`, `AssemblyPackager` |
 | `BackendOptions`; `CompilerDriver.Options` | `BackendOptions.RepositoryReferences`; `Options.RepositoryPaths`, `ReferencePaths`, `RepositoryCheck = true`, `RepositoryUpdate = true` and the options `--repository`, `--reference`, `--repository-check on|off`, `--repository-update on|off` (`CliOptions`; the one on/off parser `Program.TryParseOnOff`); the driver builds the bind's `RepositorySearchSpace`; `--repository-update` reaches the binder through `EditionContext.RepositoryUpdate` and is stated as `BoundCompilation.PublishesSignatures`; `BackendOptions.AssemblyName` is the output file's base name. `OutputKind` is `Compile`'s parameter, not an option (§10.2) | `WiseOwl.Cobol.Cli BuildParser`, test harnesses |
-| `Directory.Build.props` | `<Version>` from the package version; `RuntimeAbi.Version` reads the runtime's `AssemblyVersion`; `RuntimeAbi.CallAbi`, the call-ABI integer (§15.4); `Microsoft.CodeAnalysis.PublicApiAnalyzers` on `WiseOwl.Cobol.Runtime` with `PublicAPI.Shipped.txt` | `CobolRepositoryAttribute`, `ProgramTable.RegisterModule`, `EmitModuleRegistrar` (emits both versions) |
+| `WiseOwl.Cobol.Runtime.csproj` | `<AssemblyVersion>`, whose major and minor are the runtime interface's and are apart from the package version; `RuntimeAbi.Version` reads it; `RuntimeAbi.CallAbi`, the call-ABI integer (§15.4); `Microsoft.CodeAnalysis.PublicApiAnalyzers` on `WiseOwl.Cobol.Runtime` with `PublicAPI.Shipped.txt` | `CobolRepositoryAttribute`, `ProgramTable.RegisterModule`, `EmitModuleRegistrar` (emits both versions) |
 | `WiseOwl.Cobol.Runtime.csproj` | `IsTrimmable`, `EnableTrimAnalyzer`; `RuntimeFeatures.DynamicProbe` (`[FeatureSwitchDefinition("WiseOwl.Cobol.Runtime.DynamicProbe")]`; no `FeatureGuard`, see §15.5) guarding `ProbeSiblingModule` (§15.5) | — |
 | 14 characterization snapshots (`tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/char_*.g.cs.txt`) | They record the namespace line, `global::`, the registrar attribute and `EnsureRegistered`, the host-entry class of each program, and the record attributes (`HasSignatures`, the `[CobolUnit]` signature properties, the description attributes) | — |
 | `NonCobolActivatorReturnTests`, `FunctionLocateResourceWitnessTests`, `InterProgramFileDifferentialTests` | Reach the module through `EnsureRegistered` named by `[CobolRepository(Registrar)]` (the witness fixture carries the record and a throwing `EnsureRegistered`); the activator test is a host of the generated entries (`Cobol.L1HSTGB.L1HSTGB.Call()` inside `RunUnit.Run`) | — |
@@ -2254,7 +2253,7 @@ Which slice reports each: **slice 7** allocates and reports REPO-1, -2, -3, -4, 
 function record whose description names a class or interface identity nothing in the group answers, §6.4) and -12 — the
 first compilations that READ an entry are the resolver's and §9.2's. Slice 4's reader produces REPO-3/-4/-5's
 conditions (an unreadable PE, a malformed or oversized record or index under §15.2's caps, a description the codec
-cannot rebuild) and REPO-7's (another schema, runtime major or call ABI) as typed outcomes of `RepositoryReader` /
+cannot rebuild) and REPO-7's (another schema, an incompatible runtime version or another call ABI) as typed outcomes of `RepositoryReader` /
 `RepositoryIndex.Read` that its tests check; slice 7 maps each outcome to its code, so no code exists before a compilation
 can report it. REPO-6 is **COBOL5976**, and REPO-11 covers imported bases, implemented interfaces and skeleton
 resolutions (the class arms: an imported class's superclass, its methods' object references and RAISING elements). REPO-13 is COBOL2969. REPO-1 COBOL5962, REPO-2
@@ -2272,12 +2271,12 @@ when the provider is built (an existence probe per named place, no listing).
 | REPO-4 | Error | a malformed or oversized record / index | §2023:8.13 |
 | REPO-5 | Error | a description the codec cannot rebuild | §2023:8.13 |
 | REPO-6 | Error | two needed class/interface/expansion assemblies with one assembly simple name, or whose one-segment namespaces coincide (§4.5) | §8.6 |
-| REPO-7 | Error | schema version ≠ the reader's, runtime ABI major ≠ this compiler's runtime, or call ABI ≠ this compiler's | §2023:8.13; §5.4 |
+| REPO-7 | Error | schema version ≠ the reader's, runtime version of another major or a newer minor than this compiler's runtime, or call ABI ≠ this compiler's | §2023:8.13; §5.4 |
 | REPO-8 | Error | a specifier resolves to a `HasSignatures = false` entry | §2023:8.13 ¶3 |
 | REPO-9 | Warning | `--repository-check`: a unit differs from the previous build's record, or from a prototype/definition of its name in the search space; an expansion of the same name and identities with another `ExpansionKey` is stale (naming it, the first differing key component and every assembly that references it, §10.5) | §2023:8.13 ¶4 |
 | REPO-10 | Error | `--repository DIR` does not exist / cannot be enumerated | — |
 | REPO-11 | Error | an imported symbol's base, implemented interface or referenced identity is in no entry | §2023:12.3.8.4 GR6 |
-| REPO-12 | Info | the previous build of this output, or an own-assembly expansion target of the same name, carries another schema, runtime major or call ABI; not compared / overwritten (§10.5) | §2023:8.13 ¶4 |
+| REPO-12 | Info | the previous build of this output, or an own-assembly expansion target of the same name, carries another schema, an incompatible runtime version or another call ABI; not compared / overwritten (§10.5) | §2023:8.13 ¶4 |
 | REPO-14 | Error | the module of a definition an entry names (program, function, class, interface, expansion; never a prototype), or of an expansion compiled under its definition's state, stores signs by another `--sign-encoding` and the group's data descriptions hold such an item (§15.4) | §2023:13.18.52.4 GR4 |
 | REPO-13 (COBOL2969, slice 6) | Warning | a specifier (`FUNCTION F`, `PROGRAM P`, `CLASS C`, `INTERFACE I`) whose externalized name selects one unit while a different unit of the kind declares the word, in the compilation group or in the repository; the externalized name is used (D-R3) | §2023:12.3.8.4 GR6/GR9/GR10/GR11; §2023:12.3.8.3 SR6/SR9/SR10/SR14 |
 | REPO-15 (COBOL1508) | Error | a specifier without a literal whose word units of different externalized names declare, in the compilation group, in the repository or one in each, when none is externalized as the word (D-R3 step 2) | §2023:12.3.8.3 SR6/SR9/SR10/SR14; §2023:8.4.2.1 |
@@ -2311,9 +2310,12 @@ Every decode failure is a diagnostic naming the file; a stray unreadable DLL the
 The record describes its own assembly; a CALLER goes stale: (1) `--repository-check` warned at the callee's compile;
 (2) GR3 d) at run time when checking is enabled in both (otherwise the lenient adoption, §4.2). **Version skew is
 guarded on both sides of the boundary, each by a recorded version.**
-- **The runtime side — the .NET rule.** `WiseOwl.Cobol.Runtime` carries a real `AssemblyVersion` (from the package version;
-  `Directory.Build.props`); its MAJOR changes exactly when its public surface or a codec's image layout changes
-  incompatibly. The recorded major is `RuntimeAbi.Version.Major`.
+- **The runtime side — the .NET rule.** `WiseOwl.Cobol.Runtime` carries an `AssemblyVersion` of its own (its project file; the
+  package version is another number); its MAJOR changes exactly when its public surface or a codec's image layout changes
+  incompatibly, and its MINOR with each public member added. A module records the version it was compiled against
+  (`RuntimeAbi.Version`), and a run unit refuses one of another major, and one of a newer minor, which can use a member this
+  runtime lacks and would meet a `MissingMethodException` at it (`RuntimeAbi.Skew`). `RuntimeAbi.pin` holds both numbers beside the
+  hashes of the shipped and the added surface, and `scripts/abi_pin.py bump --runtime-major` or `--runtime-minor` raises them.
 - **The compiler side — the call ABI.** The crossing of each boundary item is a COMPILER decision: its crossing arm
   and carrier type (`ActivationCrossing.Of`, `ActivatedFormalEmitter.FormalCarrierType`), the
   `NumProfile`/width it registers (`BoundaryItemNodes.RegisterFormal`, `RegisteredReturning`) and the BY VALUE landing
@@ -2650,7 +2652,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   fixture is in that renderer's form.
 - **One registration set:** `__CobolModule.EnsureRegistered` is every module's only public registration member,
   `RegisterModule` is the only writer of the registration set, and a module carrying an already-registered outermost
-  name, or another runtime major or call ABI, registers nothing.
+  name, or an incompatible runtime version (another major, or a newer minor) or another call ABI, registers nothing.
 - **The warning policy is mechanical:** a fixture provoking CS0435, CS0436 and CS0437 asserts each is reported as an
   error; a fixture provoking CS1718 (`IF B = B`, legal source) asserts a clean compile (§10.2).
 
@@ -2853,7 +2855,7 @@ piece that finds this list incomplete makes the restructuring and corrects the l
    module's one public registration member, `Register` private; `ProgramTable.RegisterModule(registrar, runtimeVersion,
    callAbi, register)` with the version refusal and the staged duplicate-name refusal; `ProbeSiblingModule` reading
    `Registrar` from the loaded assembly's attribute and invoking `EnsureRegistered` (a sibling CALL never meets a
-   registrar it cannot find), its catch including `FileNotFoundException`; `Directory.Build.props` `<Version>`,
+   registrar it cannot find), its catch including `FileNotFoundException`; the runtime project's `AssemblyVersion`,
    `RuntimeAbi.Version`, `RuntimeAbi.CallAbi`. No prerequisite.
 2. **The one name allocator.** `CsNames.Allocate` with seeded scopes is the allocator at every caller (the class-level
    roots through `CsNameScope.ProgramClass()`, a group's members through `DataItem.AddMember`); the collision fixture

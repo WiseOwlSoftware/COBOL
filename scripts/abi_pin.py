@@ -3,17 +3,19 @@
 section 15.4; tests/WiseOwl.Cobol.Tests.Unit/RuntimeAbiPinDriftTests.cs).
 
     python scripts/abi_pin.py bump --runtime-major     # an incompatible change to PublicAPI.Shipped.txt or a codec's image
+    python scripts/abi_pin.py bump --runtime-minor     # an added public member (PublicAPI.Unshipped.txt)
     python scripts/abi_pin.py bump --call-abi          # a compiler-side change to what crosses a CALL (RuntimeAbi.CallAbi)
     python scripts/abi_pin.py repin                    # no bump: the hashes moved and nothing incompatible did (a rename)
     python scripts/abi_pin.py settle [--stage]         # after resolving a conflict in the pin: agree the tree with its counters
     python scripts/abi_pin.py --self-test
 
 THE PIN (`src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin`): the runtime major and the hash of what it guards (the shipped public
-surface and the codecs' images), the call ABI and the hash of the boundary-layout fixture's compiler-side decisions.
-`RuntimeAbiPinDriftTests` re-measures all four and is red when the tree's measurement is not the pin.
+surface and the codecs' images), the runtime minor and the hash of what it guards (the members added since), the call ABI and the
+hash of the boundary-layout fixture's compiler-side decisions. `RuntimeAbiPinDriftTests` re-measures all six and is red when the
+tree's measurement is not the pin. A raised major starts the minor at 0 again.
 
 ⛔ WHY A FILE, AND WHY A TOOL. The pins are not constants in that test, and the numbers are not hand-edited in
-`Directory.Build.props` and `RuntimeAbi.CallAbi`: a branch that touches the runtime's surface re-derives the hashes
+`WiseOwl.Cobol.Runtime.csproj` and `RuntimeAbi.CallAbi`: a branch that touches the runtime's surface re-derives the hashes
 by hand and bumps the major, so two such branches always conflict, and the resolution is never a line edit: the merged tree
 has its OWN hash, which no branch measured, and its own major (main at major 17 plus a branch that adds an overload to
 AnnuityDec(CobolRounding, CobolDec, long) merge to an incompatible change against 17: major 18).
@@ -24,7 +26,7 @@ So an author runs `bump` or `repin`, which edits the three places a number lives
 conflict in plain git, here and in the merge queue alike, and the finisher regenerates: take main's pin, re-apply this branch's
 own bump (`bump`, or `repin`), and the measuring test writes the hashes of the merged tree. A wrong resolution is red at
 `RuntimeAbiPinDriftTests` and at the public-API analyzers (RS0016, RS0017). `settle --stage` is the same step for a merge in
-progress: it writes the pin's counters into `Directory.Build.props` and `RuntimeAbi.cs`, measures the tree and stages the three.
+progress: it writes the pin's counters into `WiseOwl.Cobol.Runtime.csproj` and `RuntimeAbi.cs`, measures the tree and stages the three.
 
 ⛔ A SETTLE THAT FAILS SAYS WHOSE FAILURE IT IS. `settle` returns a `Failure(cause, why)`, the cause one of
 two classes, by who can fix it: MERGE_BLOCKED
@@ -47,19 +49,19 @@ from test_population import scrubbed_env  # noqa: E402  (scripts/: the gate-envi
 from standard_streams import ensure_utf8  # noqa: E402
 
 PIN_PATH = "src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin"
-PROPS_PATH = "Directory.Build.props"
+RUNTIME_PROJECT_PATH = "src/WiseOwl.Cobol.Runtime/WiseOwl.Cobol.Runtime.csproj"
 CALL_ABI_PATH = "src/WiseOwl.Cobol.Runtime/Control/RuntimeAbi.cs"
 #: The files `settle` writes and stages.
-OWNED = (PIN_PATH, PROPS_PATH, CALL_ABI_PATH)
+OWNED = (PIN_PATH, RUNTIME_PROJECT_PATH, CALL_ABI_PATH)
 UNMEASURED = "UNMEASURED"
-COUNTERS = ("runtime-major", "call-abi")
-HASHES = ("runtime-hash", "boundary-hash")
-KEYS = ("runtime-major", "runtime-hash", "call-abi", "boundary-hash")
+COUNTERS = ("runtime-major", "runtime-minor", "call-abi")
+HASHES = ("runtime-hash", "added-hash", "boundary-hash")
+KEYS = ("runtime-major", "runtime-hash", "runtime-minor", "added-hash", "call-abi", "boundary-hash")
 WRITE_VARIABLE = "WISEOWL_COBOL_WRITE_ABI_PIN"
 TEST_PROJECT = "tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj"
 TEST_FILTER = "FullyQualifiedName~RuntimeAbiPinDriftTests"
 NL = chr(10)
-_VERSION = re.compile(r"(<Version>)(\d+)(\.0\.0</Version>)")
+_VERSION = re.compile(r"(<AssemblyVersion>)(\d+\.\d+)(\.0\.0</AssemblyVersion>)")
 _CALL_ABI = re.compile(r"(public static int CallAbi \{ get; \} = )(\d+)(;)")
 #: THE TWO CLASSES OF A SETTLE THAT COULD NOT BE COMPLETED, by who can fix it. BLOCKED is a cause outside the tree, which no
 #: finisher fixes and a retry may clear; FAILED is the merged tree's own. The settle's Failure carries them.
@@ -104,7 +106,7 @@ def failure(why: str, output: str = "") -> Failure:
 
 
 def parse(text: str) -> dict[str, str] | None:
-    """{key: value} of the pin's four lines (comment and blank lines aside), or None when it does not hold exactly them."""
+    """{key: value} of the pin's six lines (comment and blank lines aside), or None when it does not hold exactly them."""
     out: dict[str, str] = {}
     for ln in text.split(NL):
         if not ln.strip() or ln.lstrip().startswith("#"):
@@ -152,7 +154,7 @@ def run_measurement(repo: pathlib.Path) -> Failure | None:
 
 def settle(repo: pathlib.Path, *, stage: bool = True, measure: Runner = run_measurement) -> Failure | None:
     """Make the tree agree with the pin's counters and measure its hashes: the counters are written into
-    Directory.Build.props (the major) and RuntimeAbi.cs (the call ABI), `measure` builds the tree and has the test write
+    WiseOwl.Cobol.Runtime.csproj (the major and the minor) and RuntimeAbi.cs (the call ABI), `measure` builds the tree and has the test write
     the hashes, and the owned files are staged (`stage`, for a merge in progress). None, or the Failure: MERGE_FAILED
     for the tree's own (the pin or an owned file is malformed, the measurement wrote no pin), MERGE_BLOCKED for a
     host that refused a write (the measurement classifies its own, run_measurement)."""
@@ -163,7 +165,7 @@ def settle(repo: pathlib.Path, *, stage: bool = True, measure: Runner = run_meas
     if pin is None:
         return Failure(MERGE_FAILED, f"{PIN_PATH} does not hold exactly {', '.join(KEYS)}")
     try:
-        _sub(repo / PROPS_PATH, _VERSION, pin["runtime-major"])
+        _sub(repo / RUNTIME_PROJECT_PATH, _VERSION, f"{pin['runtime-major']}.{pin['runtime-minor']}")
         _sub(repo / CALL_ABI_PATH, _CALL_ABI, pin["call-abi"])
     except ValueError as e:
         return Failure(MERGE_FAILED, str(e))
@@ -181,8 +183,9 @@ def settle(repo: pathlib.Path, *, stage: bool = True, measure: Runner = run_meas
     return None
 
 
-def bump(repo: pathlib.Path, *, runtime_major: bool, call_abi: bool, measure: Runner = run_measurement) -> Failure | None:
-    """An author's bump: raise the named counters, mark the hashes UNMEASURED and settle (nothing staged), so the tree's
+def bump(repo: pathlib.Path, *, runtime_major: bool = False, runtime_minor: bool = False, call_abi: bool = False,
+         measure: Runner = run_measurement) -> Failure | None:
+    """An author's bump: raise the named counters (a new major starts at minor 0), mark the hashes UNMEASURED and settle (nothing staged), so the tree's
     measurement replaces them."""
     path = repo / PIN_PATH
     text = path.read_text(encoding="utf-8")
@@ -191,7 +194,9 @@ def bump(repo: pathlib.Path, *, runtime_major: bool, call_abi: bool, measure: Ru
         return Failure(MERGE_FAILED, f"{PIN_PATH} does not hold exactly {', '.join(KEYS)}")
     values = {**pin, **{k: UNMEASURED for k in HASHES}}
     if runtime_major:
-        values["runtime-major"] = str(int(pin["runtime-major"]) + 1)
+        values["runtime-major"], values["runtime-minor"] = str(int(pin["runtime-major"]) + 1), "0"
+    elif runtime_minor:
+        values["runtime-minor"] = str(int(pin["runtime-minor"]) + 1)
     if call_abi:
         values["call-abi"] = str(int(pin["call-abi"]) + 1)
     path.write_bytes(with_values(text, values).encode("utf-8"))
@@ -207,18 +212,20 @@ def self_test() -> int:
         if not ok:
             failures.append(label)
 
-    pin = lambda major, rh, abi, bh: (f"# header{NL}runtime-major {major}{NL}runtime-hash {rh}{NL}call-abi {abi}{NL}"   # noqa: E731
-                                      f"boundary-hash {bh}{NL}")
+    def pin(major: int, rh: str, abi: int, bh: str, minor: int = 4, ah: str = "CCCC") -> str:
+        return (f"# header{NL}runtime-major {major}{NL}runtime-hash {rh}{NL}runtime-minor {minor}{NL}added-hash {ah}{NL}call-abi {abi}{NL}"
+                f"boundary-hash {bh}{NL}")
     base = pin(17, "AAAA", 2, "BBBB")
-    expect("parse: the four keys, comments aside; anything else is not a pin",
-           parse(base) == {"runtime-major": "17", "runtime-hash": "AAAA", "call-abi": "2", "boundary-hash": "BBBB"}
+    expect("parse: the six keys, comments aside; anything else is not a pin",
+           parse(base) == {"runtime-major": "17", "runtime-hash": "AAAA", "runtime-minor": "4", "added-hash": "CCCC",
+                            "call-abi": "2", "boundary-hash": "BBBB"}
            and parse("runtime-major 17") is None and parse(base + "extra 1" + NL) is None
            and parse(base + "call-abi 3" + NL) is None)
     root = scratch_dir("abi-pin-selftest-")
     try:
         repo = ScratchRepo.init(root / "repo").path
-        for rel, text in ((PIN_PATH, pin(18, UNMEASURED, 3, UNMEASURED)),
-                          (PROPS_PATH, "<Project><Version>17.0.0</Version></Project>" + NL),
+        for rel, text in ((PIN_PATH, pin(18, UNMEASURED, 3, UNMEASURED, ah=UNMEASURED)),
+                          (RUNTIME_PROJECT_PATH, "<Project><AssemblyVersion>17.0.0.0</AssemblyVersion></Project>" + NL),
                           (CALL_ABI_PATH, "    public static int CallAbi { get; } = 2;" + NL)):
             (repo / rel).parent.mkdir(parents=True, exist_ok=True)
             (repo / rel).write_bytes(text.encode("utf-8"))
@@ -228,16 +235,17 @@ def self_test() -> int:
         seen: list[str] = []
 
         def writes(r: pathlib.Path) -> Failure | None:     # the test's write mode: the tree's live numbers and hashes
-            seen.append((r / PROPS_PATH).read_text(encoding="utf-8") + (r / CALL_ABI_PATH).read_text(encoding="utf-8"))
+            seen.append((r / RUNTIME_PROJECT_PATH).read_text(encoding="utf-8") + (r / CALL_ABI_PATH).read_text(encoding="utf-8"))
             (r / PIN_PATH).write_bytes(with_values((r / PIN_PATH).read_text(encoding="utf-8"),
-                                                   {"runtime-hash": "1111", "boundary-hash": "2222"}).encode("utf-8"))
+                                                   {"runtime-hash": "1111", "added-hash": "3333", "boundary-hash": "2222"}).encode("utf-8"))
             return None
         why = settle(repo, measure=writes)
-        expect("settle: the pin's counters are written into the props and RuntimeAbi.cs BEFORE the measurement, the "
+        expect("settle: the pin's counters are written into the runtime's project and RuntimeAbi.cs BEFORE the measurement, the "
                "test's hashes land in the pin, and the owned files are staged",
-               why is None and "<Version>18.0.0</Version>" in seen[0] and "CallAbi { get; } = 3;" in seen[0]
+               why is None and "<AssemblyVersion>18.4.0.0</AssemblyVersion>" in seen[0] and "CallAbi { get; } = 3;" in seen[0]
                and parse((repo / PIN_PATH).read_text(encoding="utf-8")) == {
-                   "runtime-major": "18", "runtime-hash": "1111", "call-abi": "3", "boundary-hash": "2222"}
+                   "runtime-major": "18", "runtime-hash": "1111", "runtime-minor": "4", "added-hash": "3333", "call-abi": "3",
+                   "boundary-hash": "2222"}
                and UNMEASURED not in parse((repo / PIN_PATH).read_text(encoding="utf-8")).values()
                and set(s.git("diff", "--cached", "--name-only").split()) == set(OWNED),
                f"{why} {seen}")
@@ -274,26 +282,32 @@ def self_test() -> int:
                            + NL + compiled).cause == MERGE_BLOCKED
                and failure("x", "System.IO.IOException: The process cannot access the file 'a.dll' because it is being "
                            "used by another process.").cause == MERGE_BLOCKED)
-        (repo / PROPS_PATH).write_bytes(b"<Project />")
+        (repo / RUNTIME_PROJECT_PATH).write_bytes(b"<Project />")
         malformed = settle(repo, measure=writes)
         expect("settle: an owned file that lacks the line the settle rewrites is the tree's own (MERGE_FAILED), and "
                "the measurement never runs",
                malformed is not None and malformed.cause == MERGE_FAILED and "not there exactly once" in malformed.why
                and len(seen) == 1, f"{malformed}")
-        (repo / PROPS_PATH).write_bytes(("<Project><Version>17.0.0</Version></Project>" + NL).encode("utf-8"))
+        (repo / RUNTIME_PROJECT_PATH).write_bytes(("<Project><AssemblyVersion>17.0.0.0</AssemblyVersion></Project>" + NL).encode("utf-8"))
         (repo / PIN_PATH).write_bytes(pin(18, "1111", 3, "2222").encode("utf-8"))
         fresh = bump(repo, runtime_major=True, call_abi=False, measure=writes)
-        expect("bump: the named counter rises by one, the other stays, and the tree is measured (nothing staged by it)",
+        expect("bump: the named counter rises by one, the call ABI stays, a new major starts at minor 0, and the tree is measured "
+               "(nothing staged by it)",
                fresh is None and parse((repo / PIN_PATH).read_text(encoding="utf-8"))["runtime-major"] == "19"
                and parse((repo / PIN_PATH).read_text(encoding="utf-8"))["call-abi"] == "3"
-               and "<Version>19.0.0</Version>" in (repo / PROPS_PATH).read_text(encoding="utf-8"), f"{fresh}")
+               and "<AssemblyVersion>19.0.0.0</AssemblyVersion>" in (repo / RUNTIME_PROJECT_PATH).read_text(encoding="utf-8"), f"{fresh}")
+        added = bump(repo, runtime_minor=True, measure=writes)
+        after = parse((repo / PIN_PATH).read_text(encoding="utf-8"))
+        expect("bump: an added member raises the minor and leaves the major",
+               added is None and (after["runtime-major"], after["runtime-minor"], after["call-abi"]) == ("19", "1", "3")
+               and "<AssemblyVersion>19.1.0.0</AssemblyVersion>" in (repo / RUNTIME_PROJECT_PATH).read_text(encoding="utf-8"), f"{added} {after}")
     finally:
         remove_tree(root)
-    # THE REAL TREE: the pin is a measured file nobody hand-edits; it holds exactly the four lines the measuring test
+    # THE REAL TREE: the pin is a measured file nobody hand-edits; it holds exactly the six lines the measuring test
     # reads, in its order, and never UNMEASURED on a committed tree.
     real = (HERE.parent / PIN_PATH).read_text(encoding="utf-8")
     keys = [ln.split()[0] for ln in real.split(NL) if ln.strip() and not ln.lstrip().startswith("#")]
-    expect("real tree: the pin holds the four measured lines in order, none of them UNMEASURED",
+    expect("real tree: the pin holds the six measured lines in order, none of them UNMEASURED",
            keys == list(KEYS) and parse(real) is not None and UNMEASURED not in parse(real).values(), f"{keys}")
     print(f"abi_pin self-test: {'FAIL' if failures else 'PASS'}")
     return 1 if failures else 0
@@ -305,6 +319,7 @@ def main() -> int:
     sub = ap.add_subparsers(dest="cmd")
     b = sub.add_parser("bump")
     b.add_argument("--runtime-major", action="store_true")
+    b.add_argument("--runtime-minor", action="store_true")
     b.add_argument("--call-abi", action="store_true")
     sub.add_parser("repin")
     st = sub.add_parser("settle")
@@ -313,10 +328,10 @@ def main() -> int:
     if a.self_test:
         return self_test()
     repo = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip())
-    if a.cmd == "bump" and (a.runtime_major or a.call_abi):
-        err = bump(repo, runtime_major=a.runtime_major, call_abi=a.call_abi)
+    if a.cmd == "bump" and (a.runtime_major or a.runtime_minor or a.call_abi):
+        err = bump(repo, runtime_major=a.runtime_major, runtime_minor=a.runtime_minor, call_abi=a.call_abi)
     elif a.cmd == "repin":
-        err = bump(repo, runtime_major=False, call_abi=False)
+        err = bump(repo)
     elif a.cmd == "settle":
         err = settle(repo, stage=a.stage)
     else:
@@ -325,7 +340,7 @@ def main() -> int:
     if err:
         print(f"abi_pin: [{err.cause}] {err.why}", file=sys.stderr)
         return 1
-    print("abi_pin: the pin, Directory.Build.props and RuntimeAbi.cs agree and the tree is measured")
+    print("abi_pin: the pin, WiseOwl.Cobol.Runtime.csproj and RuntimeAbi.cs agree and the tree is measured")
     return 0
 
 

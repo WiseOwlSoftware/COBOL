@@ -10,7 +10,7 @@ processes the test assemblies and `conformance-suite/harness/run.py` start, size
 processors at 100% CPU, because every partition sized its own parallelism and nothing bounded the sum.
 
 THE PROTOCOL (one statement, shared with tests/_shared/ChildSlotPool.cs): slot `k` is the file
-`<git common dir>/cobol-child-slots/<k>.lock`, held by an exclusive OS lock on the single byte at offset 2**30 (LockFile on
+`<git common dir>/cobol-child-slots/<k>.lock` (in a tree that is no checkout, `<its root>/cobol-child-slots/`), held by an exclusive OS lock on the single byte at offset 2**30 (LockFile on
 Windows, fcntl byte-range locks on Linux: the primitive .NET's `FileStream.Lock` uses on both, so a C# test host and a
 Python process exclude each other). The OS drops a lock when its holder dies, so a crashed holder frees its slot and
 nothing is cleaned up by guessing whether a pid is alive. There is no queue and no ticket: a waiter polls the slots in
@@ -192,7 +192,10 @@ class ChildSlots:
 
     @classmethod
     def for_repo(cls, repo: Path = REPO) -> "ChildSlots":
-        return cls(git_common_dir(repo) / DIR_NAME)
+        """The pool of the checkout `repo`, which every worktree of its repository shares. A tree that is no checkout (an unpacked
+        release archive of the conformance suite) has nothing to share it with, and its pool is a directory of its own."""
+        root = Path(repo)
+        return cls((git_common_dir(root) if (root / ".git").exists() else root) / DIR_NAME)
 
     @classmethod
     def from_environment(cls, repo: Path = REPO) -> "ChildSlots":
@@ -346,8 +349,8 @@ def self_test() -> int:
     def pointer_files() -> None:
         # a Windows drive path in a worktree's `.git` file is the WSL mount on Linux and itself on Windows; the
         # common dir comes from the pointer files alone, so a git that cannot read that path is never asked
-        win = host_path("E:/COBOL/.git/worktrees/w1")
-        assert win == (Path("E:/COBOL/.git/worktrees/w1") if IS_WINDOWS else Path("/mnt/e/COBOL/.git/worktrees/w1")), win
+        win = host_path("C:/repo/.git/worktrees/w1")
+        assert win == (Path("C:/repo/.git/worktrees/w1") if IS_WINDOWS else Path("/mnt/c/repo/.git/worktrees/w1")), win
         assert host_path("/srv/x/.git") == Path("/srv/x/.git") and host_path("rel/dir") == Path("rel/dir")
         common = root / "pointer-common"
         (common / "worktrees" / "w1").mkdir(parents=True)
@@ -364,6 +367,10 @@ def self_test() -> int:
             pass
         else:
             raise AssertionError("a .git file that is no gitdir pointer was read as one")
+        unpacked = root / "unpacked"
+        unpacked.mkdir()
+        with ChildSlots.for_repo(unpacked).acquire("a run of an unpacked archive"):
+            assert (unpacked / DIR_NAME).is_dir(), "the slot of a tree that is no checkout is held in that tree"
 
     def child_budget() -> None:
         # a counting semaphore. Cap 2: two holders (threads of THIS process included: POSIX locks do not exclude them,

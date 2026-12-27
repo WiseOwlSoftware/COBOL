@@ -1,6 +1,6 @@
 ---
 title: "COBOL5967"
-description: "A repository entry was written for another repository schema, compiled against another major version of the WiseOwl COBOL runtime, or for another call ABI (the…"
+description: "A repository entry was written for another repository schema, compiled against another major or a newer minor version of the WiseOwl COBOL runtime, or for…"
 sidebar:
   order: 697
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13); Annex A.1 item 67
 - **At `--std 85`:** The REPOSITORY paragraph, its specifiers and the external repository are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-A repository entry was written for another repository schema, compiled against another major version of the WiseOwl COBOL runtime, or for another call ABI (the crossing form of every item passed by a CALL) than this compiler's. Its signature cannot be read, or its program could not be activated by programs this compiler produces; recompile it. The schema version and the two versions are what the repository records beside the signature (Annex A.1 item 67, ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) "any other information that the implementor requires").
+A repository entry was written for another repository schema, compiled against another major or a newer minor version of the WiseOwl COBOL runtime, or for another call ABI (the crossing form of every item passed by a CALL) than this compiler's. Its signature cannot be read, or its program could not be activated by programs this compiler produces; recompile it. The schema version and the two versions are what the repository records beside the signature (Annex A.1 item 67, ISO [§2023:8.13](../../../standard/2023/clause-8-13/#8-13) "any other information that the implementor requires").
 <!-- /generated:summary -->
 
 ## Cause and fix
