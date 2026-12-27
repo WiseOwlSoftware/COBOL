@@ -26,8 +26,8 @@ D-FATAL-UNCHECKED, for each fatal condition.
 A phrase of the statement itself, such as ON SIZE ERROR, AT END or ON EXCEPTION, comes before a declarative. It also works
 with checking off.
 
-**In every handler,** `FUNCTION EXCEPTION-STATUS` gives the name of the condition, `FUNCTION EXCEPTION-STATEMENT` the statement and
-`FUNCTION EXCEPTION-LOCATION` its place. A .NET program that called the COBOL program receives an unhandled fatal condition as an exception:
+**In every handler,** `FUNCTION EXCEPTION-STATUS` gives the name of the condition. Where the TURN directive has the phrase `WITH LOCATION`,
+`FUNCTION EXCEPTION-STATEMENT` gives the statement and `FUNCTION EXCEPTION-LOCATION` its place; without it both are spaces. A .NET program that called the COBOL program receives an unhandled fatal condition as an exception:
 see [.NET interoperability](../../dotnet-interop/).
 
 **The tables.** *Raised when* is the standard's description (ISO/IEC 1989:2023 section 14.6.13.1.6, Table 13). *From* is the first

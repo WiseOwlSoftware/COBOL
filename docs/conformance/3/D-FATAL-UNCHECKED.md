@@ -59,7 +59,7 @@
   | EC-OO-NULL | all | **ends** | There is no object. |
   | EC-OO-RESOURCE | all | goes on | The object reference holds NULL. |
   | EC-OO-UNIVERSAL | all | **ends** | The method is not executed: an argument or a receiver that does not conform has no form in which it can cross. |
-  | EC-ORDER-NOT-SUPPORTED | all | goes on | `FUNCTION STANDARD-COMPARE` compares at the table and level of A.1 item 42 (§7). |
+  | EC-ORDER-NOT-SUPPORTED | all | goes on | `FUNCTION STANDARD-COMPARE` returns `=`, whatever its operands are (section 4, LOCALE). The tables and levels it has are at A.1 item 42 (§7). |
   | EC-PROGRAM-ARG-MISMATCH | all | goes on | The call proceeds (section 4, the determination on a RETURNING result that does not conform). |
   | EC-PROGRAM-ARG-OMITTED | all | goes on | The parameter reads as spaces, zero or NULL by its class. A store into it reaches no argument, and `IS OMITTED` stays true. `ADDRESS OF` it and its use in an intrinsic function: D-OMITTED-ADDRESS and D-OMITTED-INTRINSIC. |
   | EC-PROGRAM-CANCEL-ACTIVE | all | **ends** | The program is not canceled (A.1 item 18, §7). |
