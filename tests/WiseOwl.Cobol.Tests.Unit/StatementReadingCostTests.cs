@@ -28,7 +28,7 @@ public sealed class StatementReadingCostTests
         public void SyntaxError(TextWriter output, IRecognizer recognizer, IToken offendingSymbol, int line, int charPositionInLine, string msg, RecognitionException e) => Messages.Add(msg);
     }
 
-    private static (int Consumed, int Tokens, List<string> Messages) Parse(string statement)
+    private static (int Consumed, int Tokens, List<string> Messages, int NameReadings) Parse(string statement)
     {
         var lexer = new CobolLexer(new AntlrInputStream($"IDENTIFICATION DIVISION. PROGRAM-ID. P. PROCEDURE DIVISION. P-1. {statement}. STOP RUN."));
         lexer.RemoveErrorListeners();
@@ -36,7 +36,7 @@ public sealed class StatementReadingCostTests
         var parser = CobolTokenStream.Parser(tokens, EditionInfo.Of(2023), CobolWordsMap.Empty);
         var witness = new Witness();
         DeepStack.Run(() => CobolTokenStream.ParseWithinLimits(parser, tokens, null, witness));
-        return (tokens.Consumed, tokens.Size, witness.Messages);
+        return (tokens.Consumed, tokens.Size, witness.Messages, parser.ProcedureNames.ProcedureNameReadsMade);
     }
 
     private static string Sum(int terms) => "COMPUTE R = A " + string.Concat(Enumerable.Range(1, terms - 1).Select(i => i % 2 == 0 ? "+ A " : "- 3 "));
@@ -131,10 +131,12 @@ public sealed class StatementReadingCostTests
     [InlineData("E (", "1", ")")]
     [InlineData("FUNCTION ABS (", "1", ")")]
     [InlineData("FUNCTION MAX (A E (", "1", "))")]
+    [InlineData("(", "A = 1", "AND A = 2)")]
+    [InlineData("(NOT", "A > 1", "OR B)")]
     public void ANest_IsReadOnce_NotOncePerLevel(string open, string inner, string close)
     {
-        string start = close.StartsWith(')') ? "COMPUTE R = " : "";
-        var (few, many) = (Parse(start + Nest(50, open, inner, close)), Parse(start + Nest(400, open, inner, close)));
+        (string start, string end) = close.StartsWith(')') ? ("COMPUTE R = ", "") : close.EndsWith(')') ? ("IF ", " CONTINUE") : ("", "");
+        var (few, many) = (Parse(start + Nest(50, open, inner, close) + end), Parse(start + Nest(400, open, inner, close) + end));
         Assert.Empty(few.Messages);
         Assert.Empty(many.Messages);
         Assert.True(many.Consumed < 4 * many.Tokens, $"{many.Tokens} tokens of a nest of 400 were read as {many.Consumed}, {few.Tokens} of one of 50 as {few.Consumed}");
@@ -153,7 +155,7 @@ public sealed class StatementReadingCostTests
             ("IF A < 7", "END-IF"),
             ("PERFORM 1 TIMES", "END-PERFORM"),
         ];
-        (int Consumed, int Tokens, List<string> Messages) Mixed(int depth)
+        (int Consumed, int Tokens, List<string> Messages, int NameReadings) Mixed(int depth)
         {
             var order = new Random(4);
             var levels = Enumerable.Range(0, depth).Select(_ => kinds[order.Next(kinds.Length)]).ToList();
@@ -163,5 +165,24 @@ public sealed class StatementReadingCostTests
         Assert.Empty(few.Messages);
         Assert.Empty(many.Messages);
         Assert.True(many.Consumed < 4 * many.Tokens, $"{many.Tokens} tokens of a nest of 400 were read as {many.Consumed}, {few.Tokens} of one of 50 as {few.Consumed}");
+    }
+
+    private const string Phrases = "ADD 1 TO A ON SIZE ERROR PERFORM 2 TIMES CALL \"Q\" ON EXCEPTION IF A = 1", PhrasesEnd = "END-IF END-CALL END-PERFORM END-ADD";
+
+    /// <summary>A nest with a typing error in its innermost statement: the phrases and the statements around the fault are decided without each of them reading to it, and the sentence is not read again for each
+    /// open statement to ask whether its verb is meant as a procedure-name.</summary>
+    [Theory]
+    [InlineData(Phrases, "MOVE TO A", PhrasesEnd)]                       // set aside, a statement without a scope terminator
+    [InlineData(Phrases, "COMPUTE A = A +", PhrasesEnd)]                 // not set aside
+    [InlineData(Phrases, "ADD 1 TO A ON SIZE ERROR ELSE", PhrasesEnd)]
+    [InlineData("IF A = 1", "MOVE A TO", "ELSE CONTINUE END-IF")]
+    [InlineData("IF A = 1", "COMPUTE A = A +", "ELSE CONTINUE END-IF")]
+    public void ANestWithAFault_IsReadOnce_NotOncePerLevel(string open, string fault, string close)
+    {
+        var (few, many) = (Parse(Nest(10, open, fault, close)), Parse(Nest(80, open, fault, close)));
+        Assert.NotEmpty(few.Messages);
+        Assert.Equal(few.Messages, many.Messages);
+        Assert.True(many.Consumed < 6 * many.Tokens, $"{many.Tokens} tokens of a nest of 80 were read as {many.Consumed}, {few.Tokens} of one of 10 as {few.Consumed}");
+        Assert.Equal(few.NameReadings, many.NameReadings);
     }
 }
