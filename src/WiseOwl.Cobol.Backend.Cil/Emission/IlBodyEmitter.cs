@@ -638,7 +638,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>
         _resume = false;
         // A nested statement's point at the instruction its enclosing statement's took replaces it (the builder keeps one point per instruction): that statement has written none.
         if (_scopes.TryPeek(out var enclosing) && enclosing.Instruction == _il.Count) enclosing.Written = false;
-        var scope = new Scope(n.Span);
+        var scope = new Scope(n.Span) { Written = n.Resumed };
         _scopes.Push(scope);
         Mark(scope);
         bool completes;

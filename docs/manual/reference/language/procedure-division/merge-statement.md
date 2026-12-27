@@ -180,6 +180,7 @@ is closed. After the statement, the DEPENDING ON item of the merge file's RECORD
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
 
+- **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
 - **D-KWV** (determination): the byte positions of a key that follows a variable-length member of its record
 - **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
 - **D-MCS-SORTKEY** (determination): a message tag is no sort key in any SORT or MERGE form
@@ -363,5 +364,5 @@ TOTAL 0900
 ## Proven by
 
 <!-- generated:proven-by -->
-241 tests of the compiler's conformance suite name a rule of this entry.
+242 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

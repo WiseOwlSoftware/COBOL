@@ -450,7 +450,7 @@ file static class DirectiveWriterScopes
 
     public static IDisposable Map(this CSharpDirectiveWriter w, WiseOwl.Cobol.Compiler.Binding.Bound.StatementSpan span)
     {
-        w.BeginStatement(span);
+        w.BeginStatement(span, resumed: false);
         return new Closing(w.EndStatement);
     }
 

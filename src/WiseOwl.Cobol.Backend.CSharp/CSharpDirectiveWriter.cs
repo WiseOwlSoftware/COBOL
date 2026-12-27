@@ -82,8 +82,9 @@ internal sealed class CSharpDirectiveWriter
     /// begins with a constant store the build kept and the writer cannot show it kept, <see cref="Settle"/>). A statement nested in it
     /// maps its own first line; the enclosing statement's next line of code after it (a PERFORM's step and test after its body) takes one
     /// more sequence point at the same position, spanning only the verb, so that code is the enclosing statement's and not the nested
-    /// one's. A nested node at the same span (a wrapper's inner node) is the same statement and maps nothing of its own.</summary>
-    public void BeginStatement(StatementSpan span) => _mappings.Add(new StatementMapping(span));
+    /// one's. A nested node at the same span (a wrapper's inner node) is the same statement and maps nothing of its own. Where the lines are the
+    /// rest of a statement begun in another method (<paramref name="resumed"/>), they are mapped as code after a nested statement is.</summary>
+    public void BeginStatement(StatementSpan span, bool resumed) => _mappings.Add(new StatementMapping(span) { Written = resumed, Resumed = resumed });
 
     /// <summary>End the innermost statement's mapping, settling its droppable points (<see cref="Settle"/>). The statement enclosing it, if
     /// any, maps the code it writes next (a PERFORM's step and test after its body) to its verb, once more.</summary>

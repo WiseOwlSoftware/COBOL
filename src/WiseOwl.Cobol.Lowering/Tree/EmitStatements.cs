@@ -126,5 +126,9 @@ public sealed record LocalFunctionDecl(LocalFunction Function, ImmutableArray<Pa
 /// The COBOL statement boundary: code inside it belongs to the statement whose <paramref name="Span"/> it carries (the span holds the verb's
 /// end column). Both printers derive their sequence points from this one structure. Code outside every scope is the dispatcher scaffolding and the prologues.
 /// </summary>
-public sealed record StatementScope(StatementSpan Span, Block Body) : EmitStmt;
+public sealed record StatementScope(StatementSpan Span, Block Body) : EmitStmt
+{
+    /// <summary>Does the statement begin elsewhere, and this scope hold code moved out of it (<see cref="DividedBody"/>)? Its points are those of a statement gone on with after a statement nested in it.</summary>
+    public bool Resumed { get; init; }
+}
 

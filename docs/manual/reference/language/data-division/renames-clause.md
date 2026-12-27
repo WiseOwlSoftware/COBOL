@@ -136,5 +136,5 @@ PROCEDURE DIVISION.
 ## Proven by
 
 <!-- generated:proven-by -->
-122 tests of the compiler's conformance suite name a rule of this entry.
+124 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

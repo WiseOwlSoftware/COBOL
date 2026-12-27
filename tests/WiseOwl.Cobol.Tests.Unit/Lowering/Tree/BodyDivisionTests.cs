@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Diagnostics;
+using System.Globalization;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Text.RegularExpressions;
@@ -430,6 +431,37 @@ public sealed class BodyDivisionTests
             Assert.Equal(t.Displays, observed.Stdout.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n').Select(line => line.TrimEnd()));
             Assert.Equal(0, observed.ExitCode);
         });
+    }
+
+    // ── the statement of moved code ──────────────────────────────────────────────────────────────────────────
+
+    /// <summary>A failure in code that a part holds is one of the statement it was moved out of: the statement in the body that fails, and the PERFORM or the EVALUATE itself where its test, its step or its
+    /// selection fails after the statements inside it.</summary>
+    [Theory]
+    [InlineData("PERFORM WITH TEST AFTER UNTIL A(I:1) = \"z\"", "", "END-PERFORM", 10)]
+    [InlineData("PERFORM UNTIL A(I:1) = \"z\"", "", "END-PERFORM", 10)]
+    [InlineData("PERFORM VARYING N FROM 1 BY 1 UNTIL A(I:1) = \"z\"", "", "END-PERFORM", 10)]
+    [InlineData("PERFORM VARYING N FROM 1 BY FUNCTION LENGTH(A(I:1)) UNTIL N = 9999", "", "END-PERFORM", 10)]
+    [InlineData("PERFORM 9 TIMES", "MOVE A(I:1) TO B", "END-PERFORM", 18)]
+    [InlineData("PERFORM 9 TIMES", "IF A(I:1) = \"z\" MOVE 3 TO N END-IF", "END-PERFORM", 18)]
+    [InlineData("PERFORM 9 TIMES EVALUATE TRUE WHEN N = 99999", "WHEN A(I:1) = \"z\"", "CONTINUE END-EVALUATE ADD 1 TO I END-PERFORM", 10)]
+    public void AFailure_InAPart_NamesTheStatementItsCodeIsOf(string open, string last, string close, int line)
+    {
+        string body = string.Concat(Enumerable.Range(1, 3).Select(i => $"ADD {i} TO N\nIF N > 9 MOVE A TO B ELSE STRING A \"x\" DELIMITED BY SIZE INTO B END-IF\n"));
+        string source = "IDENTIFICATION DIVISION.\nPROGRAM-ID. FAILS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 N PIC 9(5) VALUE 0.\n01 I PIC 9(3) VALUE 1.\n"
+            + $"01 A PIC X(5) VALUE \"abcde\". 01 B PIC X(9).\nPROCEDURE DIVISION.\nP-1.\n{open}\nADD 1 TO I\n{body}{last}\nMOVE 3 TO N\n{close}.\nSTOP RUN.\n";
+        foreach (int bound in (int[])[1, 40, 100, int.MaxValue])
+            foreach (CodeGenBackend back in (CodeGenBackend[])[new RoslynBackend { BodyBound = bound }, new SrmBackend { BodyBound = bound }, new CecilBackend { BodyBound = bound }])
+                WithCompiled(source, 2023, InitialReferenceFormat.Free, back, dll =>
+                {
+                    string directory = Path.GetDirectoryName(dll)!;
+                    var run = new ProcessStartInfo("dotnet") { WorkingDirectory = directory };
+                    run.ArgumentList.Add(dll);
+                    ProcessObservation observed = ProcessObserver.ObserveOrThrow(run, runDirectory: directory);
+                    Assert.NotEqual(0, observed.ExitCode);
+                    Match named = Regex.Match(observed.Stderr, @"divided\.cob\((\d+),");
+                    Assert.True(named.Success && named.Groups[1].Value == line.ToString(CultureInfo.InvariantCulture), $"{back.GetType().Name}, bound {bound}: line {line} is not named in {observed.Stderr}");
+                });
     }
 
     // ── the size ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

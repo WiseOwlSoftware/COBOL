@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime.Values.Text;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -28,7 +29,7 @@ internal static class CollationEmit
     {
         if (table is { } t)
             return b.New(national ? RuntimeRefs.NationalCollation.New : RuntimeRefs.AlphanumericCollation.New,
-                UShorts(b, t.Codes), UShorts(b, t.Positions), UShorts(b, t.RepByPos), b.Constant(Int, t.NextFree),
+                Values(b, t.Codes), Values(b, t.Positions), Values(b, t.RepByPos), b.Constant(Int, t.NextFree),
                 b.Constant(Char, t.HighValue), b.Constant(Char, t.LowValue));
         // The LOCALE arm: the shared current-locale instance (§2023:12.3.7.4 GR7e, resolved at each use) or a carrier bound to one named locale, the
         // locale-name's L1-normalized tag, resolved (and EC-LOCALE-MISSING) at use. A carrier of an edition whose rules for the exception
@@ -40,9 +41,20 @@ internal static class CollationEmit
         throw new InvalidOperationException("an identity alphabet has no carrier — the native fast path emits nothing");
     }
 
-    private static ArrayInit UShorts(EmitBuilder b, ushort[] values) => b.ArrayInit(UShort, [.. values.Select(v => (EmitExpr)b.Constant(UShort, v))]);
+    /// <summary>One table of the carrier, as the runs of evenly spaced values it consists of (<see cref="LiteralPhraseCollation.Values"/>).</summary>
+    private static Call Values(EmitBuilder b, ushort[] values)
+    {
+        var runs = ImmutableArray.CreateBuilder<EmitExpr>();
+        for (int first = 0, next; first < values.Length; first = next)
+        {
+            next = first + 1;
+            int step = next < values.Length ? values[next] - values[first] : 0;
+            while (next < values.Length && values[next] - values[next - 1] == step) next++;
+            runs.AddRange(b.Constant(Int, (int)values[first]), b.Constant(Int, step), b.Constant(Int, next - first));
+        }
+        return b.Call(RuntimeRefs.LiteralPhraseCollation.Values, null, b.ArrayInit(Int, runs.ToImmutable()));
+    }
 
-    private static readonly PrimitiveType UShort = new(Primitive.UInt16);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Char = new(Primitive.Char);
     private static readonly PrimitiveType Str = new(Primitive.String);

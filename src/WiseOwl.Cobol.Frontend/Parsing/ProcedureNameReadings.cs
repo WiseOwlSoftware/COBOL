@@ -190,8 +190,8 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
 
     /// <summary>What a reading of a sentence depends on is the types and channels of its tokens (every predicate reads as true,
     /// <see cref="SpeculativeReadings.Reading"/>), so the references <see cref="ProcedureReferencesToTheWord"/> found in a token stream stay true until
-    /// a token's type or channel changes. Each parse pass resets the parser (<see cref="CobolParserCoreBase.Reset"/>), and the SLL pass and
-    /// the LL pass after it, and every round of the reservation gate that leaves the stream as it was, would each rescan the whole
+    /// a token's type or channel changes. Each parse pass resets the parser (<see cref="CobolParserCoreBase.Reset"/>), and both
+    /// stages of a parse, and every round of the reservation gate that leaves the stream as it was, would each rescan the whole
     /// program; the memo is therefore kept across <see cref="CobolParserCoreBase.Reset"/> and checked once per pass against the stream's shape.</summary>
     private sealed class ReferencesMemo(ITokenStream stream, long[] shape)
     {

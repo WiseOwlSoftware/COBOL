@@ -207,6 +207,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
 - **D-RELINDEXEXPR** (determination): an index-name inside a relation's arithmetic expression is refused
 - **D-RW-ABSENT-OCCURRENCE-STEP** (determination): the column of a later occurrence when an earlier one is wholly absent ([§2023:13.18.38.4 GR12](../../../../standard/2023/clause-13-18-38/#13-18-38-4-gr12))
+- **D-SCREEN-OCCURS-NAME** (determination): the name of a screen item inside an entry with the OCCURS clause in a DISPLAY, ACCEPT or SET statement ([§2023:13.18.38.4 GR5](../../../../standard/2023/clause-13-18-38/#13-18-38-4-gr5))
 - **D-VALIDATE-CAPACITY** (determination): identifier-1 of VALIDATE may be the item the CAPACITY phrase of an OCCURS clause names
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-128** (Annex A.1, implementor-defined): OCCURS clause — range of values allowed in the index
@@ -388,5 +389,5 @@ lines 01
 ## Proven by
 
 <!-- generated:proven-by -->
-437 tests of the compiler's conformance suite name a rule of this entry.
+438 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->
