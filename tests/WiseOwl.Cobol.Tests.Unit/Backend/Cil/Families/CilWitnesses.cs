@@ -1595,11 +1595,11 @@ internal static class CilWitnesses
         END CLASS PC.
         """), "§2023:14.9.49.4 GR14a, §2023:14.6.13.1.5", "C\nA-OF-B\nA-OF-A\nEND\n");
 
-    /// <summary>The fatal size error's message reads the statement's name back through a property pattern, <c>LastStatement is { } __szs</c> (ConditionRaiseEmitter), here null, so the
-    /// test is false and no name follows. ADD 5 TO N forms 13, further from zero than N's one digit permits: EC-SIZE-TRUNCATION (§2023:14.7.5), whose checking is on, with no
+    /// <summary>A fatal size error that nothing resumes. The line enables no location, so the statement has no name in the message.
+    /// ADD 5 TO N forms 13, further from zero than N's one digit permits: EC-SIZE-TRUNCATION (§2023:14.7.5), whose checking is on, with no
     /// SIZE ERROR phrase and no declarative; it is fatal (§2023:14.6.13.1.6, Table 13), so the run unit terminates abnormally (§2023:14.6.13.1.3 GR7) after <c>BEFORE</c>,
     /// with DOC-A.1-70's message and exit status 1.</summary>
-    public static readonly CilWitnessProgram PropertyPatternFatal = new("szfatal", 2023, Fixed(">>TURN EC-SIZE CHECKING ON\n") + Fixed("""
+    public static readonly CilWitnessProgram UnresumedSizeError = new("szfatal", 2023, Fixed(">>TURN EC-SIZE CHECKING ON\n") + Fixed("""
         IDENTIFICATION DIVISION.
         PROGRAM-ID. SZFATAL.
         DATA DIVISION.
@@ -3026,5 +3026,5 @@ internal static class CilWitnesses
          SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, NamesTimesAndTableSorts, NamesCallAndTableSort, NamesValidateVarying, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
          OoForms, OoImport, OoMulti, OoLater, GroupsOfASecondSuperclass, PerformFormat3InAMethod, MethodUseDeclarative, ReferenceModifiedArgumentInAMethod, DynamicTableGroupArgument,
          ExternalDataMismatch, OoUniversalBase, OoFinalAndProperty, DynamicTableGroupMove,
-         SwitchExpressions, TypePatterns, PropertyPatternFatal, CapturedIncrement, FormatGuardedStep, UnsignedWideSeed, StatementsWithNoCode];
+         SwitchExpressions, TypePatterns, UnresumedSizeError, CapturedIncrement, FormatGuardedStep, UnsignedWideSeed, StatementsWithNoCode];
 }
