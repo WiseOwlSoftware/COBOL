@@ -121,7 +121,7 @@ def case_05b_a_bounded_inventory_is_never_zero(expect):
 
 def case_05c_the_zero_cases_say_so_plainly(expect):
     expect.equal("an edition no reader reads says what the check reads",
-                 C.holes_part(1974).why,
+                 C.status(1974, (*F.planted(0, 0)[:2], C.holes_part))[2].why,
                  "this check reads only the 1985, 2002, 2014 and 2023 texts")
     none = C.inventory_count([{"state": "OK"}], {})
     expect.equal("no GAP states none, not a zero count", none.lines, ("none of the 1 rule rows is in state GAP",))

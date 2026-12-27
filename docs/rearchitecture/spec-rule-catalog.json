@@ -1,6 +1,6 @@
 {
  "generated_from": "specs/ISO_COBOL_2023.md",
- "rule_count": 6042,
+ "rule_count": 6044,
  "blocks": 702,
  "parse_gaps": [],
  "rules": [
@@ -45200,6 +45200,17 @@
    "status": "normal"
   },
   {
+   "id": "SR-8.8.4.2.13-p1",
+   "section": "8.8.4.2.13",
+   "kind": "SR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Simple relation conditions",
+   "shape": "paragraph",
+   "text": "Relation tests may be made only between",
+   "status": "normal"
+  },
+  {
    "id": "GR-8.8.4.2.14-p2",
    "section": "8.8.4.2.14",
    "kind": "GR",
@@ -49652,6 +49663,17 @@
    "subject": "Exception conditions",
    "shape": "paragraph",
    "text": "An exception object is a nonfatal exception condition; other exception conditions are either fatal or nonfatal as indicated in Table 13, Exception-names and exception conditions.",
+   "status": "normal"
+  },
+  {
+   "id": "GR-14.6.13.1.3-p1",
+   "section": "14.6.13.1.3",
+   "kind": "GR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Exception conditions",
+   "shape": "paragraph",
+   "text": "If a fatal exception condition exists, processing of the statement is interrupted and one of the following occurs in the order specified:",
    "status": "normal"
   },
   {

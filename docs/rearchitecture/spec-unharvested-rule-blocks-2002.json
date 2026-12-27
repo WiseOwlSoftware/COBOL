@@ -4168,13 +4168,8 @@
      "unit": "p3",
      "digest": "2d6d79fa1e51",
      "order": 0,
-     "disposition": "restates",
-     "rules": [
-      "2002-GR-12.2.6.3-2",
-      "2002-GR-8.8.4.1.5.2-p1",
-      "2002-GR-14.8.35.3-4"
-     ],
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-08-refute.jsonl"
+     "disposition": "GR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-01-refute.jsonl"
     }
    ]
   },
@@ -6110,9 +6105,8 @@
      "unit": "p1",
      "digest": "b12418a6223c",
      "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-14-refute.jsonl"
+     "disposition": "SR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-01-refute.jsonl"
     }
    ]
   },
@@ -11420,9 +11414,8 @@
      "unit": "p1",
      "digest": "f6078558b3b0",
      "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-27-refute.jsonl"
+     "disposition": "GR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-01-refute.jsonl"
     },
     {
      "unit": "p2",

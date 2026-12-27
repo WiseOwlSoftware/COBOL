@@ -1,6 +1,6 @@
 {
  "generated_from": "specs/ISO_COBOL_2002.md",
- "rule_count": 4872,
+ "rule_count": 4875,
  "blocks": 638,
  "parse_gaps": [],
  "rules": [
@@ -44412,6 +44412,19 @@
    "status": "normal"
   },
   {
+   "id": "2002-GR-8.4.3-p3",
+   "citation": "§2002:8.4.3 p3",
+   "section": "8.4.3",
+   "kind": "GR",
+   "ordinal": 3,
+   "sublist": 1,
+   "subject": "References",
+   "shape": "paragraph",
+   "text": "Within the SPECIAL-NAMES paragraph, a condition-name identifies the on status or off status of an implementor-defined switch. Referencing this condition-name, as described in 8.8.4.1.5, Switch-status condition, in a condition posits that the associated switch has the 'on' or 'off' status that is associated with the condition-name. This condition-name can also be used in a SET statement to set the associated switch to the 'on' or 'off' status.",
+   "page": 123,
+   "status": "normal"
+  },
+  {
    "id": "2002-GR-8.4.4-p1",
    "citation": "§2002:8.4.4 p1",
    "section": "8.4.4",
@@ -46696,6 +46709,19 @@
    "subject": "Relation conditions",
    "shape": "paragraph",
    "text": "This comparison proceeds until a pair of elementary items is unequal or the final pair of elementary items is compared. The operand that contains the elementary item that is greater than the corresponding elementary item is determined to be the greater operand. Two strongly-typed group operands are determined to be equal if all pairs of corresponding elementary items are equal.",
+   "page": 153,
+   "status": "normal"
+  },
+  {
+   "id": "2002-SR-8.8.4.1.1.10-p1",
+   "citation": "§2002:8.8.4.1.1.10 p1",
+   "section": "8.8.4.1.1.10",
+   "kind": "SR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Relation conditions",
+   "shape": "paragraph",
+   "text": "Relation tests may be made only between",
    "page": 153,
    "status": "normal"
   },
@@ -50882,6 +50908,19 @@
    "subject": "Condition handling",
    "shape": "paragraph",
    "text": "An exception object is a non-fatal exception condition; other exception conditions are either fatal or non-fatal as indicated in table 14, Exception-names and exception conditions.",
+   "page": 414,
+   "status": "normal"
+  },
+  {
+   "id": "2002-GR-14.5.12.1.2-p1",
+   "citation": "§2002:14.5.12.1.2 p1",
+   "section": "14.5.12.1.2",
+   "kind": "GR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Exception conditions",
+   "shape": "paragraph",
+   "text": "If a fatal exception condition exists, processing of the statement is interrupted and one of the following occurs in the order specified:",
    "page": 414,
    "status": "normal"
   },
