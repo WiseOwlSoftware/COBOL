@@ -103,7 +103,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
         {
             // A concatenation is "equivalent to a literal" (§2023:8.8.3.3 GR3), never one written literal token.
             var folded = ConcatFolder.Fold(ce, owner.Edition, owner.LiteralEnv);
-            return new ConstantDef(name, folded.Category, folded.Value, null, isGlobal, folded.RawText, spec, WrittenLiteral: null);
+            return new ConstantDef(name, folded.Category, folded.Value, null, isGlobal, folded.RawText, spec, WrittenLiteral: null) { NoValue = folded.NoValue };
         }
         if (nn.figurativeConstant() is not null)
         {
@@ -121,7 +121,7 @@ internal sealed class ConstantOperandEvaluator(DataBinder owner, Func<Antlr4.Run
             return null;
         }
         var token = LiteralTokenValue(nn, where);
-        return new ConstantDef(name, token.Category, token.Value, null, isGlobal, token.RawText, spec, nn.GetText());
+        return new ConstantDef(name, token.Category, token.Value, null, isGlobal, token.RawText, spec, nn.GetText()) { NoValue = token.NoValue };
     }
 
     /// <summary>The class, category and value of a nonnumeric literal written as one literal token: an alphanumeric,

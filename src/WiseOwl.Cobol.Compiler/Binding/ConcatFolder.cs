@@ -191,8 +191,8 @@ internal static class ConcatFolder
                 + $"({report?.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})", report);
             return new Folded(PicCategory.Alphanumeric, k.Text);
         }
-        if (CobolLiteral.IsZeroLength(k.RawText)) ReportZeroLength(WrittenSource.Of(fig), report);
-        return new Folded(k.Category, k.Text);
+        if (k.IsZeroLength) ReportZeroLength(WrittenSource.Of(fig), report);
+        return k.Literal;
     }
 
     private static void ReportNumeric(string what, EditionContext? report) =>
@@ -206,7 +206,7 @@ internal static class ConcatFolder
     /// to nothing too, and is LiteralScreen's COBOL1635, not SR2. A constant-name is its literal (§2023:13.10.4
     /// GR1); a figurative constant is one character (§2023:8.3.3.6.4 GR3a).</summary>
     private static bool IsZeroLengthOperand(Core.ConcatOperandContext op, LiteralEnvironment env) =>
-        op.cobolWord() is { } word ? env.Constant(word) is { } k && CobolLiteral.IsZeroLength(k.RawText)
+        op.cobolWord() is { } word ? env.Constant(word) is { IsZeroLength: true }
         : op.figurativeConstant() is null && CobolLiteral.IsZeroLength(op.GetText());
 
     /// <summary>§2023:8.3.3.6.3 SR2's second sentence: literal-1 "shall be neither a figurative constant nor a zero-length
@@ -316,7 +316,8 @@ internal static class ConcatFolder
             leftAllFigurative &= right.Class is null;
         }
         return new Folded(left ?? PicCategory.Alphanumeric, sb.ToString())
-            { NoValue = ops.Any(op => op.quotedLiteral() is { } q && CobolLiteral.HasNoValue(q.GetText())) };
+            { NoValue = ops.Any(op => op.quotedLiteral() is { } q ? CobolLiteral.HasNoValue(q.GetText())
+                : op.cobolWord() is { } word && env.Constant(word) is { NoValue: true }) };
     }
 
     /// <summary>Classify one operand, reporting the rules that belong to the operand alone (an ALL figurative, a word

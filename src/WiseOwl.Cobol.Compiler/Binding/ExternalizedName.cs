@@ -82,7 +82,7 @@ internal static class ExternalizedName
             : null;
 
     /// <summary>Screen one AS phrase's operand against its clause's syntax rule and return the externalized name it
-    /// forms (see <see cref="Form"/>), or null (having reported) on violation.</summary>
+    /// forms (see <see cref="Form"/>), or null (the violation is reported here, or by <c>LiteralScreen</c> for a literal that breaks its own format).</summary>
     /// <param name="phrase">The <c>externalizedNamePhrase</c>.</param>
     /// <param name="constants">What a constant-name operand stands for in the caller's phase.</param>
     /// <param name="edition">The diagnostic sink; the caller has already positioned it.</param>
@@ -100,6 +100,8 @@ internal static class ExternalizedName
         string? zeroLengthRule = null)
     {
         bool rejectZeroLength = !AdmitsZeroLength(phrase);
+        // The phrase a client wrote into an expansion with its specifier or an actual is screened at the client's own entry.
+        if (edition.ClientWritten.Contains(phrase.Stop)) edition = new EditionContext(edition.DialectLevel);
 
         ConcatFolder.Folded? operand;
         if (phrase.cobolWord() is { } word)
@@ -123,7 +125,7 @@ internal static class ExternalizedName
             operand = reading.Value;
         }
         else operand = LiteralOperand(phrase.literal(), edition, code, where, tag, rule, env);
-        if (operand is not { } value) return null;
+        if (operand is not { NoValue: false } value) return null;   // a literal that breaks its own format is LiteralScreen's report
         if (rejectZeroLength && value.Value.Length == 0)
         {
             edition.Error(DiagnosticArms.ExternalizedNameLiteral.NotZeroLengthLiteral.For(code), where, tag, zeroLengthRule ?? rule);

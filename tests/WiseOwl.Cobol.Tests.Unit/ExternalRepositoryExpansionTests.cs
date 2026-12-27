@@ -1246,17 +1246,19 @@ public sealed class ExternalRepositoryExpansionTests
         });
     }
 
-    [Fact]   // the AS literal of the actual's own specifier (§2023:12.3.8.4 GR2) goes into the expansion with the actual, and is screened where it is written.
-    public void AnIllegalExternalizedNameOfAnActual_IsReportedWhereItIsWritten_NotInTheExpansion()
+    [Theory]   // the AS literal of the actual's own specifier (§2023:12.3.8.4 GR2) goes into the expansion with the actual, and is screened where it is written.
+    [InlineData("X\"ABC\"", "COBOL1635")]   // §2023:8.3.3.2.3 SR6
+    [InlineData("\"\"", "COBOL1761")]         // §2023:12.3.8.3 SR2: "neither a figurative constant nor a zero-length literal"
+    public void AnIllegalExternalizedNameOfAnActual_IsReportedWhereItIsWritten_NotInTheExpansion(string literal, string code)
     {
         WithDirectory("expansion-client-actual-as", dir =>
         {
             Assert.True(Compile(dir, "LIBX", Box + "\n" + Hold(), level: 2023).Success);
-            string source = GroupClient("HOLD-BOX").Replace("    CLASS LBOX\n", "    CLASS LBOX AS X\"ABC\"\n", StringComparison.Ordinal);
+            string source = GroupClient("HOLD-BOX").Replace("    CLASS LBOX\n", $"    CLASS LBOX AS {literal}\n", StringComparison.Ordinal);
             Assert.Contains("CLASS LBOX AS", source, StringComparison.Ordinal);
             var r = Compile(dir, "CLIENTG", source, level: 2023);
             Assert.False(r.Success);
-            Assert.True(r.Diagnostics.Errors().Count(e => e.Code == "COBOL1635") == 1, Codes(r));
+            Assert.True(r.Diagnostics.Errors().Select(e => e.Code).Distinct().SequenceEqual([code]) && r.Diagnostics.Errors().Count(e => e.Code == code) == 1, Codes(r));
             Assert.DoesNotContain(r.Diagnostics.Errors(), e => e.Message.Contains("[in the expansion", StringComparison.Ordinal));
         });
     }
