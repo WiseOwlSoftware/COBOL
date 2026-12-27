@@ -56,6 +56,11 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             binder.State.StorageTier.AddBasedBridge(cls, addr);
         }
 
+        // An ANY LENGTH RETURNING item is a record the activation makes when its length is known (ISO §2023:13.18.2.4 GR1 b)), so no cell of a declared width can hold it.
+        // Decided here, where a SAME AS or TYPE subject has its description.
+        foreach (var returning in binder.Oo.BoundMethods.Select(m => m.Binding?.Returning).Append(binder.Linkage.Returning))
+            if (returning is { IsAnyLength: true }) returning.ResidentCarrier = new FormalCarrier.Own();
+
         // A formal whose storage is an AREA is laid over its argument's cell. ISO §2023:14.2.3 GR8: "If the
         // argument is passed by reference, the activated runtime element operates as if the formal parameter occupies the
         // same storage area as the argument." A non-resident formal, a group, a formal another LINKAGE entry REDEFINES,

@@ -154,6 +154,21 @@ public static class TextViews
         return ManagedPointer<string>.OverView(() => Slice(item, start, size, true), v => StoreSlice(item, start, size, v, ' ', true, repeat: false), null);
     }
 
+    /// <summary>The storage area a formal or RETURNING item of varying length occupies (ISO §2023:14.2.3 GR8), which a part of it that is passed on is a part of:
+    /// <paramref name="area"/>, the argument's, or the area of the detached record <paramref name="item"/> carries (§2023:14.2.3 GR9, <see cref="TextRecord.Area"/>). Null when
+    /// the item is a view of storage that is no cell.</summary>
+    /// <param name="area">The area of the argument, or null when it came without one.</param>
+    /// <param name="bits">The number of bits one position of the item takes in its area.</param>
+    /// <param name="component">Whether the item is a dynamic-length one, whose content is a component of the cell.</param>
+    /// <param name="item">The carrier of the item.</param>
+    [GeneratedCodeCallable]
+    public static CellPointer? RecordArea(CellPointer? area, int bits, bool component, ManagedPointer<string> item) => area ?? item.ViewTag switch
+    {
+        AnyLengthView view => RecordArea(null, bits, component, view.Base),
+        DynamicView view => RecordArea(null, bits, component, view.Base),
+        _ => item.Record?.Area(bits, component),
+    };
+
     /// <summary>The storage area of the argument <see cref="SliceCarrier"/> makes, which a formal of the activated element held as an area is laid over (ISO §2023:14.2.3 GR8:
     /// "the same storage area as the argument"), or null when <paramref name="item"/> occupies no area.</summary>
     /// <param name="area">The area <paramref name="item"/> occupies.</param>

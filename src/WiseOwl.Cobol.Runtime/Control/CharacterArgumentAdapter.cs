@@ -81,6 +81,8 @@ internal static class CharacterArgumentAdapter
                 // ANY LENGTH (width -1): the view width is the argument's own image width, n follows the
                 // argument's description (§2023:13.18.2.4 GR1), never the formal's one-symbol picture.
                 int viewWidth = width < 0 ? image.Length : width;
+                // A record of the activating element's (GR9, GR10) is no storage a store shall reach: the formal is the image itself.
+                if (args[i].Mode is not CobolPassMode.Reference) return ManagedPointer<string>.Cell(CobolString.Store(image, viewWidth));
                 // The cell's image is the underlying character storage; the formal is the same width window over it as the
                 // character arm above builds, so a formal passed on composes over this base. A store touches only
                 // the formal's character positions (GR8): spliced into the CURRENT image.

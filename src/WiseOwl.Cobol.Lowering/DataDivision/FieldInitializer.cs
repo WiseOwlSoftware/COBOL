@@ -32,6 +32,7 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
     public EmitExpr FieldInit(DataItem item, Subscripts outer = default, SeedRecipe recipe = SeedRecipe.InitialState)
     {
         if (item.ResidentCarrier is FormalCarrier.Result) return vals.ResultCarrier(item);
+        if (item.ResidentCarrier is FormalCarrier.Own) return ValueInitializer.OwnRecord(ElementInit(item, outer, recipe));
         recipe = ValueInitializer.RecipeFor(item, recipe);
         // A DYNAMIC-capacity table (§2023:13.18.38 Format 4): an out-of-line CobolDynTable seeded per occurrence with
         // the same one-occurrence initializer the fixed path repeats. Opens
