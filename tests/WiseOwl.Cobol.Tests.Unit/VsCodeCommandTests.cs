@@ -94,8 +94,14 @@ public sealed class VsCodeCommandTests : WiseOwlCobolTestBase
     }
 
     /// <summary>A path is one argument whatever it holds: on Windows the editor's command is a .cmd file, whose interpreter would take
-    /// <c>&amp;</c> for the end of a command and put a variable's value for <c>%OS%</c>.</summary>
+    /// <c>&amp;</c> for the end of a command and put a variable's value for <c>%OS%</c>. The names without a space are the ones .NET itself
+    /// leaves without quotation marks.</summary>
     [Theory]
+    [InlineData("R&D")]
+    [InlineData("car^et")]
+    [InlineData("a&b^c!OS!")]
+    [InlineData("100%OS%x")]
+    [InlineData("paren(x86)")]
     [InlineData("R&D x")]
     [InlineData("RandD&echo planted")]
     [InlineData("100%OS%x %cd%")]
@@ -135,6 +141,20 @@ public sealed class VsCodeCommandTests : WiseOwlCobolTestBase
         usual["PATH"] = second;
         Assert.Equal(0, Cobol(usual, null, "install").Exit);
         Assert.Equal((2, 2, 0, 4), (Calls(second).Length, Calls(user).Length, Calls(machine).Length, Calls(codium).Length));
+    }
+
+    /// <summary>On Windows an entry may stand in quotation marks, and must when its name holds the divider; elsewhere they are part of the name.</summary>
+    [Fact]
+    public void AQuotedPathEntry_IsTheFolderItNames()
+    {
+        string code = Editor(OperatingSystem.IsWindows() ? "a;b c" : "\"a b\""), other = Editor("other");
+        string entry = OperatingSystem.IsWindows() ? $"\"{code}\"" : code;
+        Assert.Equal(0, Cobol(string.Join(Path.PathSeparator, Path.Combine(TempDir, "none"), entry, other), "install").Exit);
+        Assert.Equal([List, InstallCall], Calls(code));
+        Assert.Empty(Calls(other));
+        if (!OperatingSystem.IsWindows()) return;
+        Assert.Equal(0, Cobol($"\"{other}\"", "install").Exit);
+        Assert.Equal([List, InstallCall], Calls(other));
     }
 
     [Fact]
@@ -226,6 +246,19 @@ public sealed class VsCodeCommandTests : WiseOwlCobolTestBase
         File.WriteAllText(Path.Combine(TempDir, "Microsoft VS Code", "Code.exe"), "");
         string error = Cobol(bin, "install").Error;
         Assert.Contains("ms-vscode-remote.remote-wsl", error, StringComparison.Ordinal);
+
+        // An installation whose folder may be passed through and not listed.
+        bin = Refusing("closed/bin");
+        string closed = Path.Combine(TempDir, "closed");
+        File.SetUnixFileMode(closed, UnixFileMode.UserExecute);
+        try
+        {
+            Assert.Contains("ended with status 3: refused", Cobol(bin, "install").Error, StringComparison.Ordinal);
+        }
+        finally
+        {
+            File.SetUnixFileMode(closed, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
     }
 
     /// <summary>A question finds the end of the input, and the user reads it.</summary>
@@ -239,13 +272,59 @@ public sealed class VsCodeCommandTests : WiseOwlCobolTestBase
         Assert.Contains("Continue anyway? [y/N]", error, StringComparison.Ordinal);
     }
 
+    /// <summary>The editor holds a file open (on Windows) or has written down its process (elsewhere), so the test sees whether it is gone. A minute
+    /// ends it in any case.</summary>
     [Fact]
     public void AnEditorThatDoesNotEnd_IsStopped()
     {
-        string code = Editor("a", windows: ":again\r\nping -n 2 127.0.0.1 >nul\r\ngoto again", unix: "while :; do sleep 1; done");
-        var (exit, output, error) = Cobol(new() { ["PATH"] = code }, TimeSpan.FromSeconds(3), "install");
+        string code = Editor("a", windows: "(for /l %%i in (1,1,60) do ping -n 2 127.0.0.1 >nul) 9>\"%~dp0held\"",
+            unix: "echo $$ > \"$(dirname \"$0\")/held\"\ni=0; while [ $i -lt 60 ]; do sleep 1; i=$((i+1)); done");
+        var (exit, output, error) = Cobol(new() { ["PATH"] = code }, TimeSpan.FromSeconds(10), "install");
         Assert.Equal(VsCodeCommand.NotDoneExitCode, exit);
         Assert.Contains($"Asking {CommandIn(code)} (--install-extension)", output, StringComparison.Ordinal);
         Assert.Contains("did not end within", error, StringComparison.Ordinal);
+        string held = Path.Combine(code, "held");
+        Assert.True(File.Exists(held), "the editor ran");
+        Assert.True(SpinWait.SpinUntil(() => IsGone(held), TimeSpan.FromSeconds(20)), "the editor still runs");
+
+        static bool IsGone(string held)
+        {
+            try
+            {
+                if (OperatingSystem.IsWindows()) File.Open(held, FileMode.Open, FileAccess.ReadWrite, FileShare.None).Dispose();
+                else Process.GetProcessById(int.Parse(File.ReadAllText(held), System.Globalization.CultureInfo.InvariantCulture)).Dispose();
+                return OperatingSystem.IsWindows();
+            }
+            catch (IOException) { return false; }
+            catch (ArgumentException) { return true; }
+        }
+    }
+
+    /// <summary>An editor that has ended is judged by its status and what it printed, though a helper it started holds its output open.</summary>
+    [Fact]
+    public void AHelperThatOutlivesTheEditor_DoesNotMakeItFail()
+    {
+        string code = Editor("a");
+        string helper = Path.Combine(code, "helper.cmd"), stop = Path.Combine(code, "stop"), ended = Path.Combine(code, "ended");
+        string command = CommandIn(code);
+        if (OperatingSystem.IsWindows())
+        {
+            File.WriteAllText(helper, "@echo off\r\nfor /l %%i in (1,1,120) do if not exist \"%~dp0stop\" ping -n 2 127.0.0.1 >nul\r\necho x>\"%~dp0ended\"\r\nexit\r\n");
+            File.WriteAllText(command, "@echo off\r\nstart \"\" /b cmd /c \"%~dp0helper.cmd\"\r\necho someone.cobol\r\nexit /b 0\r\n");
+        }
+        else
+            File.WriteAllText(command, "#!/bin/sh\nd=$(dirname \"$0\")\n(i=0; while [ $i -lt 120 ] && [ ! -e \"$d/stop\" ]; do sleep 1; i=$((i+1)); done; echo x > \"$d/ended\") &\necho someone.cobol\nexit 0\n");
+        try
+        {
+            using StringWriter output = new(), error = new();
+            string? printed = new EditorSession(output, error, TimeSpan.FromSeconds(60)).Run(command, List);
+            Assert.False(File.Exists(ended), "the helper outlives the editor");
+            Assert.Equal(("someone.cobol", ""), (printed?.Trim(), error.ToString()));
+        }
+        finally
+        {
+            File.WriteAllText(stop, "");
+            SpinWait.SpinUntil(() => File.Exists(ended), TimeSpan.FromSeconds(30));
+        }
     }
 }

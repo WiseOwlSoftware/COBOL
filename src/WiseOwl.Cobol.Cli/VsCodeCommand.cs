@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.CommandLine;
+using System.Text.RegularExpressions;
 
 namespace WiseOwl.Cobol.Cli;
 
@@ -10,7 +11,7 @@ namespace WiseOwl.Cobol.Cli;
 /// runs no step of the package, so the user asks for it here; nothing else of the compiler starts this. The editor's own
 /// command does the work and its settings are not touched.
 /// </summary>
-internal static class VsCodeCommand
+internal static partial class VsCodeCommand
 {
     /// <summary>The verb, chosen by the first word (<see cref="Program.Parse"/>).</summary>
     internal const string Name = "vscode";
@@ -133,16 +134,24 @@ internal static class VsCodeCommand
 
     /// <summary>Whether <paramref name="command"/> is an editor installed in Windows and asked from the Windows Subsystem for Linux, whose PATH
     /// holds the folders of Windows too: its installation, the folder above the command's, has a program of Windows.</summary>
-    private static bool IsWindowsEditorOnLinux(string command) =>
-        !OperatingSystem.IsWindows() && Path.GetDirectoryName(Path.GetDirectoryName(command)) is { } installation
-        && Directory.EnumerateFiles(installation, "*.exe").Any();
+    private static bool IsWindowsEditorOnLinux(string command)
+    {
+        if (OperatingSystem.IsWindows() || Path.GetDirectoryName(Path.GetDirectoryName(command)) is not { } installation) return false;
+        try
+        {
+            return Directory.EnumerateFiles(installation, "*.exe").Any();
+        }
+        catch (Exception e) when (e is UnauthorizedAccessException or IOException)
+        {
+            return false;   // a folder that cannot be listed: the editor's own complaint is what there is to say
+        }
+    }
 
     /// <summary>The editors to ask, each with the full path of its command: the one <paramref name="named"/>, or every one that is found.</summary>
     private static List<Editor> Found(string? named, Func<string, string?> environment)
     {
         // Full paths alone: with an entry such as "." a file of the folder the user stands in would be the editor.
-        var path = (environment("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(f => f.Trim('"')).Where(Path.IsPathFullyQualified).ToList();
+        var path = PathFolders(environment("PATH") ?? "").Where(Path.IsPathFullyQualified).ToList();
         if (named is not null)
             return (IsBareName(named) ? First(path, named) : Runnable(Path.GetFullPath(named))) is { } only ? [new(only, only)] : [];
 
@@ -155,6 +164,14 @@ internal static class VsCodeCommand
             if (First(path.Concat(usual.Select(i => Path.Combine(i, folder, "bin"))), command) is { } at) found.Add(new(name, at));
         return found;
     }
+
+    /// <summary>The entries of a PATH. On Windows quotation marks around an entry, or a part of it, are no part of its name, and a <c>;</c> between them
+    /// divides nothing; elsewhere an entry is what stands between two colons.</summary>
+    private static IEnumerable<string> PathFolders(string path) => !OperatingSystem.IsWindows() ? path.Split(':')
+        : PathEntry.Matches(path).Select(m => m.Value.Replace("\"", "", StringComparison.Ordinal).Trim());
+
+    [GeneratedRegex("(?:\"[^\"]*\"?|[^;\"])+")]
+    private static partial Regex PathEntry { get; }
 
     private static bool IsBareName(string named) => Path.GetFileName(named) == named;
 

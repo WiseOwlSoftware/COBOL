@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Text;
 
 namespace WiseOwl.Cobol.Cli;
 
@@ -9,6 +10,9 @@ namespace WiseOwl.Cobol.Cli;
 /// how long a run may take.</summary>
 internal sealed class EditorSession(TextWriter output, TextWriter error, TimeSpan limit)
 {
+    /// <summary>How long the rest of the output may take once the command has ended. A helper it leaves running can hold the pipes open for good.</summary>
+    private static readonly TimeSpan Rest = TimeSpan.FromSeconds(5);
+
     internal TextWriter Output => output;
 
     internal TextWriter Error => error;
@@ -22,24 +26,40 @@ internal sealed class EditorSession(TextWriter output, TextWriter error, TimeSpa
         output.Flush();
         try
         {
-            using var process = Process.Start(Call(command, arguments))!;
+            StringBuilder printed = new(), complaint = new();
+            using var process = new Process { StartInfo = Call(command, arguments) };
+            process.OutputDataReceived += (_, line) => Add(printed, line.Data);
+            process.ErrorDataReceived += (_, line) => Add(complaint, line.Data);
+            process.Start();
             process.StandardInput.Close();
-            var printed = process.StandardOutput.ReadToEndAsync();
-            var complaint = process.StandardError.ReadToEndAsync();
-            if (!Task.WaitAll([printed, complaint, process.WaitForExitAsync()], limit))
+            process.BeginOutputReadLine();
+            process.BeginErrorReadLine();
+            if (!process.WaitForExit(limit))
             {
                 process.Kill(entireProcessTree: true);
+                process.WaitForExit(Rest);
                 error.WriteLine($"cobol: {command} {arguments[0]} did not end within {limit.TotalMinutes:0.##} minutes and was stopped.");
                 return null;
             }
-            if (process.ExitCode == 0) return printed.Result;
-            error.WriteLine($"cobol: {command} {arguments[0]} ended with status {process.ExitCode}: {(complaint.Result + printed.Result).Trim()}");
+            process.WaitForExitAsync().Wait(Rest);   // the command has ended: this waits for the end of its output
+            if (process.ExitCode == 0) return Text(printed);
+            error.WriteLine($"cobol: {command} {arguments[0]} ended with status {process.ExitCode}: {(Text(complaint) + Text(printed)).Trim()}");
         }
         catch (Win32Exception refused)
         {
             error.WriteLine($"cobol: {command} did not start: {refused.Message}");
         }
         return null;
+
+        static void Add(StringBuilder text, string? line)
+        {
+            if (line is not null) lock (text) text.AppendLine(line);
+        }
+
+        static string Text(StringBuilder text)
+        {
+            lock (text) return text.ToString();
+        }
     }
 
     /// <summary>The start of <paramref name="command"/> that hands it each of <paramref name="arguments"/> as it is. A .cmd file is run by cmd.exe,
