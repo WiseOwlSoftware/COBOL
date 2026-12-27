@@ -289,8 +289,9 @@ def case_09_a_restates_names_existing_rules_and_a_block_its_record(expect):
                [{"unit": "§2023:15.1", "digest": "abc", "outcome": "OVERTURNED"}]), required=False)))
     carried = {"15.1": {"disposition": "not-rules", "digest": "abc", U.SAME_AS: {"edition": 2002, "clause": "14.1", "digest": "abc"}}}
     for refuted, stands in (({"refuted": RECORDS}, True), ({}, False)):
-        source = U.Source(entries={}, blocks={"14.1": {"disposition": "not-rules", "digest": "abc", **refuted}}, words={})
-        found = U.block_refusals(carried, dataclasses.replace(_context([]), source=lambda edition, src=source: src), required=True)
+        source = U.Source(entries={}, blocks={"14.1": {"disposition": "not-rules", "digest": "abc", **refuted}}, words={}, sections={})
+        ctx = dataclasses.replace(_context([]), source=lambda edition, src=source: src, clause_refusal=lambda *_: None)
+        found = U.block_refusals(carried, ctx, required=True)
         expect(f"a not-rules block of the same words {'stands on' if stands else 'is refused without'} its source's record",
                (found == []) == stands, str(found))
 
@@ -657,10 +658,13 @@ def case_23_a_same_as_entry_stands_on_the_other_editions_own(expect):
     dg = units["9.9"][0].digest
     records = _upheld({"8.8": units["9.9"]}, disposition=U.RESTATES, rules=["2002-GR-8.8.4-1"])
 
-    def run(entry=None, theirs=None, words="w1", recs=records):
+    def run(entry=None, theirs=None, words="w1", recs=records, other=()):
         ctx = _context(recs)
         named = {"unit": "p1", "digest": dg, "order": 0, "disposition": U.RESTATES, "rules": ["2002-GR-8.8.4-1"], "refuted": RECORDS}
-        ctx.source = lambda y: U.Source({"8.8": {(dg, 0): {**named, **(theirs or {})}}}, {}, {"2002-GR-8.8.4-1": words}) if y == 2002 else None
+        ctx.source = lambda y: U.Source({"8.8": {(dg, 0): {**named, **(theirs or {})}}}, {}, {"2002-GR-8.8.4-1": words},
+                                        {"2002-GR-8.8.4-1": "8.8.4"}) if y == 2002 else None
+        ctx.sections = {"GR-9.9.4-1": "9.9.4", "GR-9.9.4-2": "9.9.4"}
+        ctx.clause_refusal = lambda clause, edition, theirs: f"{theirs} is not {clause}" if clause in other else None
         ctx.words = {"GR-9.9.4-1": "w1", "GR-9.9.4-2": "w2"}
         e = {"rules": ["GR-9.9.4-1"], "same-as": {"edition": 2002, "clause": "8.8", "digest": dg, "order": 0}, **(entry or {})}
         return U.audit(units, _decided(units, U.RESTATES, **e), label, kinds, ctx)
@@ -670,6 +674,8 @@ def case_23_a_same_as_entry_stands_on_the_other_editions_own(expect):
             ("an edition that cannot be read", run(entry={"same-as": {"edition": 2023, "clause": "8.8", "digest": dg, "order": 0}})),
             ("another disposition", run(theirs={"disposition": "GR"})),
             ("a rule of other words", run(entry={"rules": ["GR-9.9.4-2"]})),
+            ("a clause of its title alone", run(other=["9.9"])),
+            ("a rule of a clause of its title alone", run(other=["9.9.4"])),
             ("no record of its own", run(recs=[]))):
         expect(f"and is refused on {what}", len(found) == 1, found)
 

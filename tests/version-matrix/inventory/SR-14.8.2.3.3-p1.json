@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-14.8.2.3.3-p1",
+ "rule-digest": "e91ab25f17b3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ActiveClassFormalMismatch; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ObjectReferenceContentMismatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ContentConformanceReason",
+ "test-ref": "conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/s14-active-class-invoked; conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/s14-active-class-ok",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.8.2.3.3: \"one of the following conditions shall be true\": an INVOKE through a reference of the class without ONLY, whose formal parameter is an ACTIVE-CLASS reference, meets neither condition and is refused for an argument passed by content (COBOL0828). The invocation through SELF (condition 1) is accepted.",
+ "restricts": "yes",
+ "restricts-by": "one of the following conditions shall be true",
+ "identified-as": "syntax-rule"
+}
