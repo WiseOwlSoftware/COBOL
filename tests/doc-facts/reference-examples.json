@@ -8911,6 +8911,15 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol7345_1",
+      "page": "docs/manual/reference/diagnostics/cobol7345.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LINEITEM.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT TOWNS ASSIGN TO \"LINEITEM.TXT\"\n               ORGANIZATION IS LINE SEQUENTIAL.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  TOWNS.\n       01  TOWN.\n           05  CITY-NAME    PIC X(20).\n           05  POSTAL-CODE  PIC X(5).\n           05  COUNTRY-NAME PIC X DYNAMIC LENGTH LIMIT 20.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT TOWNS\n           MOVE \"BONN\" TO CITY-NAME\n           MOVE \"53113\" TO POSTAL-CODE\n           MOVE \"GERMANY\" TO COUNTRY-NAME\n           WRITE TOWN\n           CLOSE TOWNS\n           OPEN INPUT TOWNS\n           READ TOWNS\n               AT END DISPLAY \"NO RECORD\"\n           END-READ\n           DISPLAY POSTAL-CODE \" \" COUNTRY-NAME\n           CLOSE TOWNS\n           STOP RUN.\n",
+      "expected": "53113 GERMANY\n",
+      "clean": true
+    },
+    {
       "name": "reference_diagnostics_cobol7351_1",
       "page": "docs/manual/reference/diagnostics/cobol7351.md",
       "edition": 2023,
@@ -20389,6 +20398,19 @@
         {
           "code": "COBOL7344",
           "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol7345_0",
+      "page": "docs/manual/reference/diagnostics/cobol7345.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LINEITEM.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT TOWNS ASSIGN TO \"LINEITEM.TXT\"\n               ORGANIZATION IS LINE SEQUENTIAL.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  TOWNS.\n       01  TOWN.\n           05  CITY-NAME    PIC X DYNAMIC LENGTH LIMIT 20.\n           05  POSTAL-CODE  PIC X(5).\n           05  COUNTRY-NAME PIC X DYNAMIC LENGTH LIMIT 20.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT TOWNS\n           MOVE \"BONN\" TO CITY-NAME\n           MOVE \"53113\" TO POSTAL-CODE\n           MOVE \"GERMANY\" TO COUNTRY-NAME\n           WRITE TOWN\n           CLOSE TOWNS\n           OPEN INPUT TOWNS\n           READ TOWNS\n               AT END DISPLAY \"NO RECORD\"\n           END-READ\n           DISPLAY POSTAL-CODE \" \" COUNTRY-NAME\n           CLOSE TOWNS\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL7345",
+          "severity": "warning"
         }
       ]
     },

@@ -1038,6 +1038,14 @@ public static partial class DiagnosticArms
             new ArmCitation("§1985:VI.6.12.3 SR1", "§1985:VI.6.12.3 SR1", null, null));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.LineRecordItemsNotSeparable"/>.</summary>
+    public static class LineRecordItemsNotSeparable
+    {
+        public static readonly DiagnosticArm LineDoesNotSayWhereItemsEnd = new(DiagnosticCatalog.LineRecordItemsNotSeparable,
+            "record '{0}' of the line sequential file '{1}' has {2} items whose size varies, and a line does not say where one ends and the "
+            + "next begins: a READ can give them other characters than were written");
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.ClauseOperandSubscriptNotLiteral"/>.</summary>
     public static class ClauseOperandSubscriptNotLiteral
     {

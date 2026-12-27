@@ -268,12 +268,12 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
         for (int k = 0; k < FixedAt.Length; k++)
         {
             int lead = FixedAt[k] - fixedDone;
-            sb.Append(image, at, lead + lengths[k]);
+            sb.Append(Slice(image, at, lead + lengths[k]));   // the record may end before the component (RecordExtents.Of)
             at += lead + lengths[k];
             fixedDone = FixedAt[k];
             sb.Append(NationalImage.SpacesFor(Math.Max(0, MaxExtent(k) - lengths[k]), _spaceUnit?[k] ?? 1));
         }
-        sb.Append(image, at, image.Length - at);
+        sb.Append(Slice(image, at, image.Length - at));
         return sb.ToString();
     }
 
@@ -354,10 +354,11 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// <item><paramref name="recorded"/>, the record's own extent table's lengths (<see cref="RecordExtents"/>,
     /// D-FRA (v)), which the caller passes only after <see cref="RecordExtents.Describes"/> accepted it for this
     /// record and layout: component k takes exactly the characters it had when the record was sent, so the split is
-    /// the exact inverse of the composer for every layout, however many components it has;</item>
+    /// the exact inverse of the composer for every layout, however many components it has. A record sent at a size of its own
+    /// keeps them too: cut, its last items are short or empty, and the characters that fill a longer one are past the fixed run and belong to no item;</item>
     /// <item>otherwise the one take step (<see cref="ContiguousTake"/>): walking the components left to right, each
     /// takes as many whole units (one character of a dynamic-length item, one element of a dynamic-capacity table)
-    /// as the record holds beyond the fixed material still to come, up to its maximum, exact for a record with one
+    /// as the record holds beyond the fixed material still to come, up to its maximum, and an OCCURS DEPENDING table at the end what is left, exact for a record with one
     /// variable-length member, wherever it sits; with several, the earlier component takes the excess (the
     /// determination's reading for a record that carries no extent table).</item>
     /// </list>
@@ -400,7 +401,9 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
             // blank elements are data; `fixedForm` is passed for a file record and nothing else. A structured
             // component (§2023:12.3.7.4 GR18/GR19) is never trimmed: its length field or delimiter says where its data ends,
             // so a trailing space is data, not padding (`data` is non-null for it).
-            dyn[k] = fixedForm && data is null ? NationalImage.TrimTrailingSpaces(content, _spaceUnit?[k] ?? 1) : content;
+            int position = _spaceUnit?[k] ?? 1;
+            if (recorded is not null) content = content[..^(content.Length % position)];   // a record that ends inside a national position holds none of it
+            dyn[k] = fixedForm && data is null ? NationalImage.TrimTrailingSpaces(content, position) : content;
         }
         fixedRun.Append(Slice(record, pos, FixedTotal - fpos));
         return new CobolVarGroup(fixedRun.ToString(), dyn);
@@ -448,7 +451,8 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
             if (_structure is not null)
                 for (int j = k + 1; j < _structure.Length; j++) later += _structure[j]?.Overhead ?? 0;
             long available = Math.Max(0, excess - later);
-            take = ContiguousTake(ref available, unit, maxUnits);
+            // The OCCURS DEPENDING table ends the record (§2023:13.18.38.3 SR22), so what is left is its own to the last character, a part of an occurrence included.
+            take = TableIsLastComponent && k == FixedAt.Length - 1 ? (int)Math.Min(available, maxUnits * unit) : ContiguousTake(ref available, unit, maxUnits);
             excess -= take;
         }
         return take;
@@ -473,5 +477,5 @@ public sealed class CobolContiguousLayout(int FixedTotal, int[] FixedAt, int[] U
     /// <summary>The recorded component lengths, when <paramref name="extents"/> is this record's table under this
     /// layout; null otherwise: the one place the §2023:8.5.1.12.2 correspondence test is asked.</summary>
     private IReadOnlyList<int>? Recorded(string? record, RecordExtents? extents) =>
-        extents is not null && extents.Describes(record?.Length ?? 0, FixedTotal, FixedAt, Unit) ? extents.Lengths : null;
+        extents is not null && extents.Describes(record?.Length ?? 0, FixedAt, Unit) ? extents.Lengths : null;
 }

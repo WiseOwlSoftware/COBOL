@@ -126,7 +126,7 @@ internal sealed class RecordArea
         // DEPENDING ON item indicates (§1985:VII.3.8.4 GR11) is the delivered record's, never above the maximum.
         bool truncated = IsVarying && record.Length > VaryMax;
         CurrentRecord = truncated ? record[..VaryMax] : record;
-        CurrentRecordExtents = truncated ? null : extents;   // the table describes the record it was sent with (Framed)
+        CurrentRecordExtents = extents?.Of(CurrentRecord.Length);
     }
 
     // ── Record-area shaping ──────────────────────────────────────────────────────────────────────────────────────────
@@ -254,11 +254,9 @@ internal sealed class RecordArea
         return image.Length == len ? image : image.Length > len ? image[..len] : FitRecord(image, len, National);   // the one pad
     }
 
-    /// <summary>A record about to be stored, with the extent table it was sent with (determination D-FRA (v))
-    /// when <paramref name="stored"/> is still the image that table describes. A record
-    /// <see cref="Stored"/> truncated or padded (a RECORD VARYING DEPENDING length, a fixed-length record width)
-    /// is not the image the variable-length group composed, so it is stored without one: a table that
-    /// misdescribed it would place a key, or split the record, at characters that are not there.</summary>
+    /// <summary>A record about to be stored, with the extent table it was sent with (determination D-FRA (v)), which describes <paramref name="image"/>. A record
+    /// <see cref="Stored"/> truncated (a RECORD VARYING DEPENDING length) has the table of the characters it still holds, and one it padded
+    /// has the padding past the last item of the description, where no component is (<see cref="RecordExtents.Of"/>).</summary>
     public static StoredFrame Framed(string stored, string image, RecordExtents? extents) =>
-        new(stored, stored.Length == image.Length ? extents : null);
+        new(stored, extents?.Of(stored.Length < image.Length ? stored.Length : int.MaxValue));
 }

@@ -231,8 +231,8 @@ internal sealed class FileRegistration(FileRegistry registry)
     }
 
     /// <summary>Declare the SELECT WHEN selector of the file's record format (§2023:13.18.51.4 GR3): the compiled evaluation of the
-    /// clauses' conditions over an internal image, in the order the record description entries are written.</summary>
-    public void RegisterRecordSelector(string name, Func<string, int> selector)
+    /// clause of one record description entry over an internal image (<see cref="RecordFormat.Select"/>).</summary>
+    public void RegisterRecordSelector(string name, Func<string?, int, bool> selector)
     {
         if (registry.Connectors.TryGetValue(name, out var c) && c is SequentialConnector { Format: { } format }) format.Select = selector;
     }

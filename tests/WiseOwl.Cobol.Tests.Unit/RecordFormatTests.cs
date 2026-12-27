@@ -110,6 +110,13 @@ public sealed class RecordFormatTests
         Assert.Equal(image, restored);
     }
 
+    /// <summary>The selector whose condition is true of the entry <paramref name="entryOf"/> gives an image.</summary>
+    private static Func<string?, int, bool> Selector(Func<string, int> entryOf)
+    {
+        string held = "";
+        return (image, entry) => entryOf(held = image ?? held) == entry;
+    }
+
     private static RecordFormat TwoRecords(RecordFormatKinds kinds, char[]? codeSet = null)
     {
         // 01 R-A. 05 TAG PIC X. 88 IS-A VALUE "A". 05 N PIC S9(3).   01 R-B. 05 TAG PIC X. 05 TEXT PIC X(4).
@@ -119,7 +126,7 @@ public sealed class RecordFormatTests
         _ = n;
         return new RecordFormat(kinds, [a, b], selectorOffset: 0, codeSet)
         {
-            Select = image => image[0] == 'A' ? 0 : image[0] == 'B' ? 1 : -1,
+            Select = Selector(image => image[0] == 'A' ? 0 : image[0] == 'B' ? 1 : -1),
         };
     }
 
@@ -153,7 +160,7 @@ public sealed class RecordFormatTests
         // 01 R. 05 TAG PIC X. 88 IS-A VALUE "A". 05 TEXT PIC X(4). The number of entries does not matter: §2023:13.18.51.4 GR3 selects the entry whose condition is
         // true, and GR4 gives a record without one I-O status 45. GR2: a WRITE of the record-name does not evaluate the condition.
         var plan = new RecordPlan(5, new RecordStep(RecordStepKind.Display, 0, 1), new RecordStep(RecordStepKind.Display, 1, 4));
-        var format = new RecordFormat(RecordFormatKinds.Character, [plan], selectorOffset: 0) { Select = image => image[0] == 'A' ? 0 : -1 };
+        var format = new RecordFormat(RecordFormatKinds.Character, [plan], selectorOffset: 0) { Select = Selector(image => image[0] == 'A' ? 0 : -1) };
 
         Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AHEY!", out string written));
         Assert.Equal("AHEY!", written);
@@ -351,6 +358,52 @@ public sealed class RecordFormatTests
         Assert.Equal(image, restored);
     }
 
+    /// <summary>§2023:13.18.43.4 GR13a: the record of <see cref="AnItemOfVaryingSize_StandsWhereTheRecordsExtentTableSays"/> cut to a size, or made longer. The text holds what the record
+    /// holds, and the table of those characters restores it.</summary>
+    [Theory]
+    [InlineData(11, "-12abcKdeZ  ")]
+    [InlineData(8, "-12abcKde")]
+    [InlineData(7, "-12abcKd")]
+    [InlineData(6, "-12abcK")]
+    [InlineData(4, "-12ab")]
+    [InlineData(2, "-12")]
+    public void ARecordOfAnotherSize_IsRestoredByTheTableOfTheCharactersItHolds(int size, string text)
+    {
+        var format = new RecordFormat(RecordFormatKinds.Character, [TwoVaryingItems()], -1);
+        string image = Image(-12, Zoned(2, true)) + "abc" + "K" + "de" + "Z";
+        var extents = new RecordExtents([2, 3], [3, 2]);
+        string sent = image.PadRight(11)[..size];
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(format.EntryToWrite(image, extents: extents)!, sent, out string external));
+        Assert.Equal(text, external);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored, extents: extents.Of(size)));
+        Assert.Equal(sent, restored);
+    }
+
+    [Fact]
+    public void ASelectWhenCondition_IsAskedOfTheRecordAsItsOwnEntryDividesIt()
+    {
+        // §2023:13.18.51.4 GR3. 01 A. D X dynamic (2). K X. T X(3).   01 B. D X dynamic (5). K X. E X dynamic (5). The variable K is the byte after D in both (SR4).
+        var a = new RecordPlan(4, new RecordStep(RecordStepKind.Display, 0, 1), new RecordStep(RecordStepKind.Display, 1, 3)) { Parts = [new RecordPart(0, RecordStepKind.Display, 0, 2)] };
+        var b = new RecordPlan(1, new RecordStep(RecordStepKind.Display, 0, 1)) { Parts = [new RecordPart(0, RecordStepKind.Display, 0, 5), new RecordPart(1, RecordStepKind.Display, 0, 5)] };
+        var asked = new List<string?>();
+        string held = "";
+        var format = new RecordFormat(RecordFormatKinds.None, [a, b], selectorOffset: 0)
+        {
+            Select = (image, entry) => { asked.Add(image); held = image ?? held; return held[0] == "AB"[entry]; },
+        };
+        // The extent table says where D ends whichever entry wrote the record, so both conditions are asked of K, the image the second time that of the first.
+        var extents = new RecordExtents([0, 1], [3, 2]);
+        Assert.Equal(b.Width + 5, format.EntryToWrite("AxxBAA", extents: extents)!.Width);
+        Assert.Equal(["B", null], asked);
+        Assert.Equal(RecordFormat.Failure.None, format.EntryRead("AxxBAA", null, extents, fixedForm: false, out var read));
+        Assert.Equal(b.Width + 5, read.Width);
+        // Without a table each entry divides the record by its own items: six characters are D of two and K "x" for the first, D of five and K "B" for the second.
+        asked.Clear();
+        Assert.Equal(RecordFormat.Failure.None, format.EntryRead("AAxxxB", null, null, fixedForm: false, out read));
+        Assert.Equal(["x", "B"], asked);
+        Assert.Equal(b.Width + 5, read.Width);
+    }
+
     [Fact]
     public void ARecordWithNoExtentTable_GivesItsExcessToTheFirstItemOfVaryingSize()
     {
@@ -417,7 +470,7 @@ public sealed class RecordFormatTests
         var plain = new RecordPlan(4, new RecordStep(RecordStepKind.Raw, 0, 4));
         var format = new RecordFormat(RecordFormatKinds.None, [national, plain], selectorOffset: 0)
         {
-            Select = image => image[0] == 'N' ? 0 : image[0] == 'P' ? 1 : -1,
+            Select = Selector(image => image[0] == 'N' ? 0 : image[0] == 'P' ? 1 : -1),
         };
         Assert.True(format.SelectedIsNational("N..."));
         Assert.False(format.SelectedIsNational("P..."));

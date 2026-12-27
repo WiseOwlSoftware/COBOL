@@ -274,7 +274,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// 1989:2002 §2002:13.16.22, §2002:13.16.49): the FORMAT clause's kinds, one <c>RecordPlan</c> per record description entry in the order written (the
     /// order SELECT WHEN GR3 evaluates), the byte offset of the conditional variable all the clauses share (SR4), and the CODE-SET alphabet,
     /// which a file translated item by item carries here and not in <see cref="CodeSetRegistration"/>'s whole-record conversion. A file
-    /// with SELECT WHEN clauses (<see cref="FileModel.SelectsRecordEntry"/>) then registers the selector: the entries' conditions compiled, in order, over the
+    /// with SELECT WHEN clauses (<see cref="FileModel.SelectsRecordEntry"/>) then registers the selector: each entry's condition compiled over the
     /// internal image the runtime hands it, stored into the file's record area, which every record description of the file overlays
     /// (§2023:13.18.33.4 GR3) and which the READ or WRITE that follows replaces or sends anyway. Registered ONLY for such a file.</summary>
     private ImmutableArray<EmitStmt> RecordFormatRegistration(EmitBuilder b, FileModel file)
@@ -301,21 +301,24 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         list.Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRecordFormat, null, Key(b, file), format)));
         if (!file.SelectsRecordEntry) return list.ToImmutable();
         var image = b.Stamp(new ParameterDecl("__sw", Str, Nullability.Oblivious, null));
+        var entry = b.Stamp(new ParameterDecl("__e", Int, Nullability.Oblivious, null));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         // The whole area, every record description of which a condition may name: a record whose size varies has storage of its own (determination D-FRA).
         EmitExpr Image() => b.Load(b.ParamAt(0, "__sw", Str));
-        body.AddRange(io.EmitRecordAreaStore(file, places.RecordArea(file), Image(), Image(), b.Constant(RuntimeRefs.Types.RecordExtents, null)));
+        body.Add(b.If(b.IsNull(Image(), negated: true),
+            b.Block(io.EmitRecordAreaStore(file, places.RecordArea(file), Image(), Image(), b.Constant(RuntimeRefs.Types.RecordExtents, null)))));
         for (int i = 0; i < records.Count; i++)
         {
             if (selecting[i] is not { } sw) continue;
-            if (sw.IsOther) { body.Add(b.Commented(b.Return(b.Constant(Int, i)), "SELECT WHEN OTHER (§2023:13.18.51.4 GR3: always true)")); break; }
+            var asked = b.Binary(BinaryOp.Equal, b.Load(b.ParamAt(1, "__e", Int)), b.Constant(Int, i));
+            if (sw.IsOther) { body.Add(b.Commented(b.If(asked, b.Block(b.Return(b.Constant(Flag, true)))), "SELECT WHEN OTHER (§2023:13.18.51.4 GR3: always true)")); break; }
             if (sw.Condition is not { } cond || places.OccurrenceOf(cond.Parent, sw.Subscripts) is not { } parent) continue;
             // the READ, WRITE or REWRITE that evaluates the condition decides at run time whether EC-RANGE-INVALID is checked (§2023:7.3.25.4 GR6): one selector serves them all
-            body.Add(b.Commented(b.If(conditions.Node(new BoundCondition88(parent, cond, CheckRangeInvalid: ecState.Active)), b.Block(b.Return(b.Constant(Int, i)))),
+            body.Add(b.Commented(b.If(asked, b.Block(b.Return(conditions.Node(new BoundCondition88(parent, cond, CheckRangeInvalid: ecState.Active))))),
                 $"SELECT WHEN {sw.Written} of '{records[i].CobolName}'"));
         }
-        body.Add(b.Commented(b.Return(b.Constant(Int, RecordFormat.NoSelection)), "no record description entry selected: I-O status 45 (§2023:13.18.51.4 GR4)"));
-        var selectorLambda = b.Lambda(null, [image], b.Block(body.ToImmutable()), new GenericInstance(RuntimeRefs.Types.Func_2, [Str, Int]), isStatic: false);
+        body.Add(b.Commented(b.Return(b.Constant(Flag, false)), "an entry with no condition is not selected (§2023:13.18.51.4 GR4)"));
+        var selectorLambda = b.Lambda(null, [image, entry], b.Block(body.ToImmutable()), new GenericInstance(RuntimeRefs.Types.Func_3, [Str, Int, Flag]), isStatic: false);
         list.Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRecordSelector, null, Key(b, file), selectorLambda)));
         return list.ToImmutable();
     }

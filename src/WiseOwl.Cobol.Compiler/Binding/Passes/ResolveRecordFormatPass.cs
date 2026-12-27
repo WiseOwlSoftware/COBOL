@@ -18,6 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// <para><b>What it settles for the emitter.</b> <see cref="SelectWhenSpec.Condition"/> of each clause, so the emitter compiles the
 /// selector from the bound level-88 entries and never reads a name; and the refusals (<c>COBOL7342</c>, <c>COBOL7343</c>) of the clauses' rules.
 /// Every record description entry these rules admit has a plan (<see cref="RecordPlans"/>).</para>
+/// <para><b>What it warns of.</b> A record of a line sequential file, with or without a FORMAT clause, whose items of varying size a READ cannot tell apart (<c>COBOL7345</c>).</para>
 /// <para><b>Edition axis.</b> The rules are the same text at 2002, 2014 and 2023, cited by the edition's own numbers
 /// (<see cref="RecordFormatCitations"/>); the clauses' introduction gate is <c>VersionConformancePass</c>'s.</para>
 /// </summary>
@@ -47,6 +48,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             if (!file.HasFd || file.IsSortMerge) continue;
             foreach (var record in file.WrittenRecords) inFiles.Add(record);
             Screen(binder, file);
+            WarnOfLineRecords(binder, file);
         }
         // §2023:13.18.51.4 GR2: a SELECT WHEN clause in the working-storage, local-storage or linkage section has no effect, but its
         // condition-name is a name, and a name that names nothing is refused wherever it is written. A type declaration's clause has none
@@ -57,6 +59,21 @@ internal sealed class ResolveRecordFormatPass : IBindPass
                 using var _ = binder.Edition.At(sw.At);
                 Identify(binder, root, sw);
             }
+    }
+
+    /// <summary>COBOL7345 for each record of a line sequential file whose items of varying size a READ cannot tell apart: a line is its record's characters alone
+    /// (§2023:9.1.7.2), so the READ divides them by one rule (determination D-FRA (x)), which is exact when at most one item varies.</summary>
+    private static void WarnOfLineRecords(DataBinder binder, FileModel file)
+    {
+        if (file.Organization is not FileOrganization.LineSequential) return;
+        foreach (var record in file.WrittenRecords)
+        {
+            if (record.IsElementary || !RecordTree.HasVariableLengthSubordinate(record)) continue;
+            var plan = RecordPlans.Of(record);
+            if (!plan.PartsNeedStatedSizes) continue;
+            using var _ = binder.Edition.At(record);
+            binder.Edition.Warning(DiagnosticArms.LineRecordItemsNotSeparable.LineDoesNotSayWhereItemsEnd, record.DisplayName, file.DisplayName, plan.VaryingItems);
+        }
     }
 
     /// <summary>The level-88 entry the condition-name of <paramref name="record"/>'s SELECT WHEN clause identifies, or null, reported:

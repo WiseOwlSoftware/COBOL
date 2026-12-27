@@ -16,8 +16,10 @@ namespace WiseOwl.Cobol.Runtime.Values;
 /// §2023:8.5.1.12.3 zero-length accounting, and <see cref="Lengths"/>[k], its current length in characters.
 /// <see cref="CobolContiguousLayout.Decompose"/> honours the table only for a receiving
 /// record whose components correspond to it (§2023:8.5.1.12.2, "Two dynamic-length elementary items correspond if they
-/// start at the same relative byte positions within their groups"), and only when it describes the very
-/// characters received; any other record is split by the D-FRA take step.</para>
+/// start at the same relative byte positions within their groups"); any other record is split by the D-FRA take step.</para>
+/// <para>A record sent at another size than its description's (§2023:13.18.43.4 GR13a) has the table of the characters it holds:
+/// <see cref="Of"/> cuts the components with a record cut on the right, and the characters that fill a longer one follow the
+/// last item of the description and belong to no component.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public sealed class RecordExtents
@@ -75,26 +77,52 @@ public sealed class RecordExtents
     /// <summary>How many variable-length components the table describes.</summary>
     public int Count => FixedAt.Count;
 
-    /// <summary>Does this table describe <paramref name="recordLength"/> characters of a record whose fixed run is
-    /// <paramref name="fixedTotal"/> wide and whose components sit at <paramref name="fixedAt"/> in
-    /// <paramref name="unit"/>-character units: the §2023:8.5.1.12.2 correspondence (same components at the same
-    /// fixed-run positions, whole units of each) and the record actually received (its length is the fixed run plus
-    /// every component). A record truncated or padded on its way, or sent through another description, fails it and
-    /// is not described by this table.</summary>
+    /// <summary>The characters component <paramref name="k"/> occupies in the record: its length, or, for a table whose occurrences hold components
+    /// (<see cref="Elements"/>), the sizes of its occurrences.</summary>
+    /// <param name="k">The 0-based index of the component.</param>
+    internal int SizeOf(int k) => SizeOf(Lengths[k], Elements?.Invoke(k));
+
+    /// <summary>The characters of a component whose own content has <paramref name="content"/> of them, or whose content is that of <paramref name="occurrences"/>.</summary>
+    internal static int SizeOf(int content, CobolVarGroup[]? occurrences) =>
+        occurrences is null ? content : occurrences.Sum(o => o.Fixed.Length + o.Components.Sum(c => SizeOf(c.Content.Length, c.Elements)));
+
+    /// <summary>The table of the first <paramref name="size"/> characters of the record this table describes: a component the cut falls in ends there, and one
+    /// that starts past it is empty. This table itself when the record ends no component sooner.</summary>
+    /// <param name="size">The number of characters the record is cut to; a record longer than the description has no more in any component.</param>
+    internal RecordExtents Of(int size)
+    {
+        var lengths = new int[Count];
+        bool same = true;
+        long at = 0;   // the characters of the components before this one
+        for (int k = 0; k < lengths.Length; k++)
+        {
+            lengths[k] = (int)Math.Clamp(size - (FixedAt[k] + at), 0, SizeOf(k));
+            same &= lengths[k] == Lengths[k];
+            at += lengths[k];
+        }
+        return same ? this : new RecordExtents([.. FixedAt], lengths, Layout);
+    }
+
+    /// <summary>Does this table describe a record of <paramref name="recordLength"/> characters whose components sit at <paramref name="fixedAt"/> of its fixed
+    /// run in <paramref name="unit"/>-character units: the §2023:8.5.1.12.2 correspondence (the same components at the same positions of the fixed run, whole units
+    /// of each), and every component within the record? The record may end before the last item of the description, and then inside a unit of the component it ends in,
+    /// or after it (<see cref="Of"/>).</summary>
     /// <param name="recordLength">The length of the record in characters.</param>
-    /// <param name="fixedTotal">The width of the record's fixed run in characters.</param>
     /// <param name="fixedAt">The 0-based position of each component in the fixed run.</param>
     /// <param name="unit">The number of characters the length of each component is a multiple of.</param>
-    public bool Describes(int recordLength, int fixedTotal, IReadOnlyList<int> fixedAt, IReadOnlyList<int> unit)
+    public bool Describes(int recordLength, IReadOnlyList<int> fixedAt, IReadOnlyList<int> unit)
     {
         if (fixedAt.Count != Count) return false;
-        long total = fixedTotal;
+        long before = 0;
         for (int k = 0; k < Count; k++)
         {
             if (FixedAt[k] != fixedAt[k]) return false;
-            if (unit[k] <= 0 ? Lengths[k] != 0 : Lengths[k] % unit[k] != 0) return false;
-            total += Lengths[k];
+            if (Lengths[k] == 0) continue;
+            before += Lengths[k];
+            long end = FixedAt[k] + before;
+            if (end > recordLength) return false;
+            if (unit[k] <= 0 || Lengths[k] % unit[k] != 0 && end != recordLength) return false;
         }
-        return total == recordLength;
+        return true;
     }
 }

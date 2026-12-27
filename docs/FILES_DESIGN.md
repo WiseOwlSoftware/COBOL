@@ -143,9 +143,11 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   indexed — `StoredFrame`); the sort store holds it beside the record and an indexed record's frame in the prime tree carries it; a READ / RETURN hands it back
   as `RecordArea.CurrentRecordExtents` / `CobolSort.LastReturnedExtents`, written only through `NoteRecordRead`.
   `CobolContiguousLayout` honours it only when `RecordExtents.Describes` accepts it — the receiving group's
-  components at the same fixed-run offsets (§2023:8.5.1.12.2) and the record exactly the characters it describes — so a
-  record written through another description, cut to another length, or held where no frame exists (a LINE
-  SEQUENTIAL line, a fixed-length block) is split by the take step. `Position` reads the SAME two sources, so
+  components at the same fixed-run offsets (§2023:8.5.1.12.2) and each within the record — so a
+  record written through another description, or held where no frame exists (a LINE
+  SEQUENTIAL line, a fixed-length block) is split by the take step. A record sent at another size than its composed
+  one goes with `RecordExtents.Of` that size (`RecordArea.Framed`, `CobolSort`, a READ's truncation in `NoteRecordRead`): the component the
+  cut falls in ends there, those after it are empty, and the fill of a longer record is past the fixed run. `Position` reads the SAME two sources, so
   `IndexedConnector.KeyOf` / `AreaKey` and `CobolSort.Key.At` find a key where the decomposition puts it. A
   sequential in-place REWRITE keeps the frame's size (§2023:14.9.35.4 GR16): it replaces a table of the same component
   count and otherwise writes `RecordFraming.VoidExtents` (offsets -1, corresponding to no layout).
@@ -3428,11 +3430,12 @@ another entry, the FILE phrase's implicit record (§2023:14.9.51.4 GR8: the leng
 clause's maximum is cut at it, an item of another form that the cut falls in restored from its whole text, and the '04' and the size a SORT tests are those of the whole record (`SequentialConnector.ReadRecord`). A line that lost the spaces at its end is the characters it holds, as in a file
 without FORMAT; only an item of another form that it ends in (a number whose text ends in spaces) has them again. The emitter registers one `RecordPlan` per entry, in the order written, with the FORMAT kinds, the CODE-SET
 alphabet and the selector's offset (`RecordFormat`, `FileRegistrationEmitter.EmitRecordFormatRegistration`); a file with several entries also registers the SELECT WHEN selector, the clauses' level-88
-conditions compiled in order over the internal image the runtime hands it (stored into the file's record area, which every record of the file overlays).
+conditions compiled over the internal image the runtime hands it (stored into the file's record area, which every record of the file overlays). It is asked entry by entry, in the order written
+(`RecordFormat.FirstTrue`), each time of the record as that entry divides it (§2023:13.18.51.4 GR3); an image equal to the one before is not stored again.
 
 **Items of varying size.** The steps of a plan are the FIXED layout: each at the offset it has when every item of varying size is empty. `RecordPlan.Parts` names those items where they stand between the steps (`RecordPart`: a dynamic-length item with its largest size; a
 dynamic-capacity table, or an OCCURS DEPENDING ON table whose occurrences hold an item of varying size, `RecordPlan.TableAt` and `TableParts`, with the plan of one occurrence in `Element`). `RecordFormat.Placed` answers the plan of ONE record: the parts at the lengths of
-the record's `RecordExtents` when that table describes it (determination D-FRA (v)), at their largest in a file of fixed-length records (vi), else by the take step (ii) over the text of the medium. A table of occurrences of varying size is placed by the occurrences themselves
+the record's `RecordExtents` when that table describes it (determination D-FRA (v); `RecordExtents.Of` is the table of a record cut to another size), at their largest in a file of fixed-length records (vi), else by the take step (ii) over the text of the medium. A table of occurrences of varying size is placed by the occurrences themselves
 (`RecordExtents.Elements`). The lengths travel beside the medium text as they do beside any record. A SELECT WHEN condition whose variable such an item precedes is asked of the record without those items (`RecordFormat.WithoutParts`): the variable is then where every
 entry has it (§2023:13.18.51.3 SR4).
 

@@ -794,6 +794,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL7342](cobol7342/) | error | A FORMAT clause breaks one of its syntax rules: more than one record description entry, not all of which carry a SELECT… |
 | [COBOL7343](cobol7343/) | error | A SELECT WHEN clause breaks one of its syntax rules: it is not at the 01 level of a record description entry (SR1)… |
 | [COBOL7344](cobol7344/) | error | The USING or GIVING phrase of a SORT or MERGE names a file with a FORMAT clause and no record description entry. |
+| [COBOL7345](cobol7345/) | warning | A record of a line sequential file has two or more items whose size varies: dynamic-length items, or one and an OCCURS… |
 | [COBOL7351](cobol7351/) | error | `WRITE FILE file-name-1` and `REWRITE FILE file-name-1` name no record, so what is released is the operand of the FROM… |
 | [COBOL7352](cobol7352/) | error | With the FILE phrase the FROM operand becomes the record, so it is restricted: literal-1 "shall be an alphanumeric… |
 | [COBOL7353](cobol7353/) | error | A bit data item that is the FROM operand of a WRITE or REWRITE statement with the FILE phrase shall be aligned on a… |
