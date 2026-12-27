@@ -119,10 +119,7 @@ internal sealed class FileRegistration(FileRegistry registry)
     /// escape from it (docs/conformance row <c>DOC-A.1-129</c>).
     /// With it off, the key table leaves §2023:14.9.27.4 GR10's validated set for the run and the organization,
     /// record type and record sizes stay in it.
-    /// <para><c>WISEOWL_COBOL_</c>, never <c>COBOL_</c>: <see cref="SwitchStore.Prefix"/> is <c>COBOL_</c>, so a
-    /// <c>COBOL_KEYCHECK</c> would fall inside the §2023:12.3.7 external-switch family that
-    /// <see cref="RuntimeConfig"/> registers as a pattern. It belongs with <see cref="SystemClock.PinVariable"/>
-    /// in the <c>WISEOWL_COBOL_</c> family, and <see cref="RuntimeConfig"/> lists it like every other variable the
+    /// <para><see cref="RuntimeConfig"/> lists it like every other variable the
     /// runtime reads (<c>RuntimeConfigTests</c> refuses an unregistered one).</para></summary>
     public const string KeyCheckVariable = "WISEOWL_COBOL_KEYCHECK";
 

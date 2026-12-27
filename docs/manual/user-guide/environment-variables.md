@@ -74,7 +74,7 @@ it checks the tables that an ORDER TABLE clause names.
 |---|---|---|
 | `WISEOWL_COBOL_CLOCK` | the date and time of the run unit, for a test that must give the same output each time: ACCEPT FROM DATE, DAY, DAY-OF-WEEK and TIME, and `FUNCTION CURRENT-DATE` use it | a date and time, such as `2026-06-10T14:30:45.67` or `2026-06-10T14:30:45.67+02:30`; the default is the clock of the host |
 | `WISEOWL_COBOL_DEBUG` | the object-time debug switch of COBOL-85, for a program compiled at `--std 85` with the WITH DEBUGGING MODE clause | `ON` (default) or `OFF`, which keeps every USE FOR DEBUGGING section from running |
-| `COBOL_<SWITCH-NAME>` | the state an external switch of the SPECIAL-NAMES paragraph has when the run unit starts: `SWITCH-1` is `COBOL_SWITCH_1`, and `UPSI-0` is `COBOL_UPSI_0` | `ON`, `1` or `TRUE`; the switch is off for any other value and when the variable is unset |
+| `WISEOWL_COBOL_<SWITCH-NAME>` | the state an external switch of the SPECIAL-NAMES paragraph has when the run unit starts: `SWITCH-1` is `WISEOWL_COBOL_SWITCH_1`, and `UPSI-0` is `WISEOWL_COBOL_UPSI_0` | `ON`, `1` or `TRUE`; the switch is off for any other value and when the variable is unset |
 
 ## Screens
 

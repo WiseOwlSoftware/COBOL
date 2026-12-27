@@ -53,7 +53,7 @@ mkdir -p "$CMP"
 trap 'rm -rf "$RUNS" "$CMP"' EXIT
 
 # THE RUN ENVIRONMENT is data, written once in tests/nist/run-environment.tsv, which NistRunner reads
-# too (NistRunEnvironment). This runner exports every variable the C# leg pins (COBOL_SWITCH_1, the default
+# too (NistRunEnvironment). This runner exports every variable the C# leg pins (WISEOWL_COBOL_SWITCH_1, the default
 # locales and the MCS directory), so a program that depends on the host's locale gets a verdict on both legs.
 #   guard_run_environment FILE RUN_DIR — export every NAME<TAB>VALUE line of FILE, {run-directory} in a VALUE taken as
 #   RUN_DIR; returns 1, saying why, when FILE is missing, a line is malformed or a name comes twice

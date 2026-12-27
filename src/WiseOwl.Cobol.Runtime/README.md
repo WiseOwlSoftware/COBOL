@@ -134,7 +134,7 @@ than two cache lookups (measured in `tests/WiseOwl.Cobol.Benchmarks`).
   (`RuntimeConfig.All`, `Describe()`, `Find(name)`): `WISEOWL_COBOL_USER_LOCALE` / `WISEOWL_COBOL_SYSTEM_LOCALE` (the run unit's
   locale defaults), `WISEOWL_COBOL_COLLATION_DIR` / `WISEOWL_COBOL_CLDR_DIR` (site data), `WISEOWL_COBOL_COLLATION_CACHE` /
   `WISEOWL_COBOL_COLLATION_CACHE_EVICTION` / `WISEOWL_COBOL_COLLATION_WARMUP`, `WISEOWL_COBOL_CLOCK` (the clock pin), and the external
-  switches' family `COBOL_<SWITCH-NAME>`. It is a DIAGNOSTIC registry, not a configuration system — each subsystem
+  switches' family `WISEOWL_COBOL_<SWITCH-NAME>`. It is a DIAGNOSTIC registry, not a configuration system — each subsystem
   reads its own constant as before; the registry references those constants and `RuntimeConfigTests` scans the
   runtime sources in both directions (a new read or name literal that is not registered fails; a registered entry
   whose read disappeared fails). There is no appsettings file and no configuration framework: the runtime is

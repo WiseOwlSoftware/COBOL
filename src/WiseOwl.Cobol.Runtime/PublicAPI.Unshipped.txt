@@ -3654,6 +3654,7 @@ static WiseOwl.Cobol.Runtime.TextFunctions.UpperCase(string! s) -> string!
 static WiseOwl.Cobol.Runtime.TextViews.Positions(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! formal) -> int
 static WiseOwl.Cobol.Runtime.TextViews.Slice(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! formal, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, bool allowZeroLength) -> string!
 static WiseOwl.Cobol.Runtime.TextViews.SliceAt(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! formal, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, bool allowZeroLength, out int size) -> int
+static WiseOwl.Cobol.Runtime.TextViews.SliceCarrier(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! item, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, bool allowZeroLength) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
 static WiseOwl.Cobol.Runtime.TextViews.StoreSlice(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! formal, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) -> void
 static WiseOwl.Cobol.Runtime.TextViews.StringTransfer(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! formal, int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow) -> void
 static WiseOwl.Cobol.Runtime.TextViews.UnstringFrom(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! formal) -> WiseOwl.Cobol.Runtime.UnstringSender

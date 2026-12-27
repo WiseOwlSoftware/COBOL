@@ -2145,7 +2145,7 @@ const WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue = '\0' -> char
 const WiseOwl.Cobol.Runtime.PointerImage.NullImage = "\0\0\0\0\0\0\0\0" -> string!
 const WiseOwl.Cobol.Runtime.PointerImage.Width = 8 -> int
 const WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion = 1 -> int
-const WiseOwl.Cobol.Runtime.SwitchStore.Prefix = "COBOL_" -> string!
+const WiseOwl.Cobol.Runtime.SwitchStore.Prefix = "WISEOWL_COBOL_" -> string!
 const WiseOwl.Cobol.Runtime.Unicode.Segmentation.GraphemeBreaker.ResourceName = "Unicode/Segmentation/Data/grapheme-break.bin" -> string!
 override WiseOwl.Cobol.Runtime.ActivationDescription.Equals(object? obj) -> bool
 override WiseOwl.Cobol.Runtime.ActivationDescription.GetHashCode() -> int
@@ -2708,6 +2708,7 @@ static WiseOwl.Cobol.Runtime.CobolNum.PositionOf(WiseOwl.Cobol.Runtime.CobolDec 
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOf(System.Int128 unscaled, int scale) -> long
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOf(System.UInt128 unscaled, int scale) -> long
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOf(double value) -> long
+static WiseOwl.Cobol.Runtime.CobolNum.Pow(System.Int128 value, int n) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.Rescale(System.Int128 value, int fromScale, int toScale, WiseOwl.Cobol.Runtime.CobolRounding mode) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.RescaleChecked(System.Int128 value, int fromScale, int toScale, WiseOwl.Cobol.Runtime.CobolRounding mode) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.RescaleCheckedU(System.UInt128 value, int fromScale, int toScale, WiseOwl.Cobol.Runtime.CobolRounding mode) -> System.Int128

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// SET governs for the rest of the run unit". So the first interrogation latches the status whatever the environment
 /// held — an ABSENT variable latches OFF exactly as an empty one does — and the environment changing afterwards never
 /// changes a switch-status condition (§2023:8.8.4.6). The facility's variable family is the closed switch-name set, not
-/// every <c>COBOL_</c>-prefixed word.
+/// every <c>WISEOWL_COBOL_</c>-prefixed word.
 /// </summary>
 [Collection("process-globals")]   // the tests set and restore PROCESS-global environment variables
 public sealed class SwitchStoreTests
@@ -40,7 +40,7 @@ public sealed class SwitchStoreTests
             var store = new SwitchStore();
             Assert.False(store.Get("SWITCH-30"));
             setEnvironment("ON");
-            Assert.False(store.Get("SWITCH-30"));   // the host gained COBOL_SWITCH_30; no SET executed: still OFF
+            Assert.False(store.Get("SWITCH-30"));   // the host gained WISEOWL_COBOL_SWITCH_30; no SET executed: still OFF
             setEnvironment("OFF");
             Assert.False(store.Get("SWITCH-30"));
         });
@@ -113,9 +113,9 @@ public sealed class SwitchStoreTests
             Assert.True(SwitchStore.IsVariableName(SwitchStore.VariableNameFor(name)), name);
             Assert.NotNull(RuntimeConfig.Find(SwitchStore.VariableNameFor(name)));
         }
-        Assert.True(SwitchStore.IsVariableName("COBOL_SWITCH_1"));
-        Assert.True(SwitchStore.IsVariableName("COBOL_UPSI_7"));
-        foreach (string notAVariable in new[] { "COBOL_TYPO", "COBOL_", "COBOL_SWITCH_37", "COBOL_UPSI_8", "SWITCH_1", "cobol_switch_1" })
+        Assert.True(SwitchStore.IsVariableName("WISEOWL_COBOL_SWITCH_1"));
+        Assert.True(SwitchStore.IsVariableName("WISEOWL_COBOL_UPSI_7"));
+        foreach (string notAVariable in new[] { "WISEOWL_COBOL_TYPO", "WISEOWL_COBOL_", "WISEOWL_COBOL_SWITCH_37", "WISEOWL_COBOL_UPSI_8", "SWITCH_1", "cobol_switch_1" })
         {
             Assert.False(SwitchStore.IsVariableName(notAVariable), notAVariable);
             Assert.Null(RuntimeConfig.Find(notAVariable));   // a variable the runtime never reads is not reported as one

@@ -367,8 +367,8 @@ internal static partial class NumericLanes
                 var lane = Power(baseLane, lowered, integer, decimalEngine: false);
                 if (lane == NumericLane.Exact)
                 {
-                    // The literal arm: a positive literal exponent over an Int128-lane or wide base with a stated bound is wide (the base
-                    // itself for 1); every other integer power is the run-time exact power.
+                    // The literal arm: a positive literal exponent over an Int128-lane or wide base with a stated bound has the lane its
+                    // digit bound fits (the base itself for 1); every other integer power is the run-time exact power.
                     if (n is { } k && b.Known && LiteralPower(new ExactFacts(baseLane, b.Scale, b.Digits, b.Precision), k) is { } literal)
                         lanes.Add(literal.Lane);
                     else if (n is { } k1 && k1 >= 1 && !b.Known && baseLane is NumericLane.Scaled or NumericLane.Wide)
@@ -379,8 +379,7 @@ internal static partial class NumericLanes
                 // A non-integer power over a run-time exact operand is formed in that carrier; any other is the engine's binary64.
                 lanes.Add(bl == NumericLane.Exact || elane == NumericLane.Exact ? NumericLane.Exact : lane);
             }
-        if (lanes.Count == 1 && lanes.Single() == NumericLane.Wide && n is { } m && b.Known && m > 1
-            && LiteralPower(Facts(b), m) is { } power)
+        if (lanes.Count == 1 && n is { } m && b.Known && m > 1 && LiteralPower(Facts(b), m) is { } power && power.Lane == lanes.Single())
             return Lane(power);
         if (lanes.Count == 1 && n == 1 && b.Known && lanes.Single() == b.Single) return b;
         return lanes.Count == 1 && lanes.Single() is not (NumericLane.Scaled or NumericLane.Wide)

@@ -198,7 +198,7 @@ SHIM
     else
         echo "  WITNESS FAILED: the program did not see (in ${erun:-no run directory}):$emiss"; rc=1
     fi
-    printf 'COBOL_SWITCH_1 ON\n' > "$FR/tests/nist/run-environment.tsv"
+    printf 'WISEOWL_COBOL_SWITCH_1 ON\n' > "$FR/tests/nist/run-environment.tsv"
     out="$(run_case correct 0 '' '')"
     if [ -z "$out" ] && grep -q "is not NAME<TAB>VALUE" "$d/stderr.txt"; then
         echo "  ok: a malformed run environment stops the runner, saying why, and scores nothing"

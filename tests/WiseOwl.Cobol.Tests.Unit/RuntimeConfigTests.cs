@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>COBOL…_</c> name is registered (the complement of the source scan: a constant the regex could not see in
 /// source is still seen in metadata).</item>
 /// </list>
-/// ⛔ A literal grep for <c>GetEnvironmentVariable("COBOL_</c> finds ZERO sites — every call passes a constant or a
+/// ⛔ A literal grep for <c>GetEnvironmentVariable("WISEOWL_COBOL_</c> finds ZERO sites — every call passes a constant or a
 /// computed name — and would be vacuously green; hence the file-level pairing and the literal scan.
 /// </summary>
 [Collection("process-globals")]   // the reads-only assertion snapshots WISEOWL_COBOL_COLLATION_CACHE,
@@ -36,10 +36,10 @@ public sealed class RuntimeConfigTests
 {
     private static readonly string RuntimeRoot = TestRepo.Src("WiseOwl.Cobol.Runtime");
 
-    /// <summary>An identifier-shaped environment name: COBOL_… or WISEOWL_COBOL_… in a string literal. Also matches the
-    /// switch family's bare prefix <c>"COBOL_"</c>.</summary>
+    /// <summary>An identifier-shaped environment name in a string literal, with the product prefix or without it. Also matches the
+    /// switch family's bare prefix <c>"WISEOWL_COBOL_"</c>.</summary>
     private static readonly Regex NameLiteral = new("\"((?:WISEOWL_)?COBOL_[A-Z0-9_]*)\"", RegexOptions.Compiled);
-    /// <summary>Whether a registered name is one of the runtime's own knobs (spelled <c>COBOL_*</c>) and not an operating-system variable it reads.</summary>
+    /// <summary>Whether a registered name is one of the runtime's own knobs (spelled <c>WISEOWL_COBOL_*</c>) and not an operating-system variable it reads.</summary>
     private static bool IsCobolKnobName(string name) => NameLiteral.IsMatch($"\"{name}\"");
 
     private static readonly Regex EnvRead = new(@"Environment\.GetEnvironmentVariable\(", RegexOptions.Compiled);
@@ -73,8 +73,8 @@ public sealed class RuntimeConfigTests
         Assert.Equal(SystemClock.PinVariable, byName["WISEOWL_COBOL_CLOCK"].Name);
         var family = Assert.Single(RuntimeConfig.All, e => e.IsPattern);
         Assert.StartsWith(SwitchStore.Prefix, family.Name, StringComparison.Ordinal);
-        Assert.Equal("COBOL_SWITCH_1", SwitchStore.VariableNameFor("SWITCH-1"));
-        Assert.Same(family, RuntimeConfig.Find("COBOL_SWITCH_1"));
+        Assert.Equal("WISEOWL_COBOL_SWITCH_1", SwitchStore.VariableNameFor("SWITCH-1"));
+        Assert.Same(family, RuntimeConfig.Find("WISEOWL_COBOL_SWITCH_1"));
         Assert.Same(byName["WISEOWL_COBOL_USER_LOCALE"], RuntimeConfig.Find("WISEOWL_COBOL_USER_LOCALE"));   // exact before family
         Assert.Null(RuntimeConfig.Find("PATH"));
         Assert.Equal(RuntimeConfig.All.Count, RuntimeConfig.All.Select(e => e.Name).Distinct(StringComparer.Ordinal).Count());

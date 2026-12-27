@@ -627,11 +627,19 @@ internal sealed partial class PlaceTree
         ViewInPlace(from) is { } v ? AreaCall(v.View, AccessDir.Sending, v.Kernels.UnstringFrom, [v.At, v.Size])
             : from is MemberPlace m && FormalInPlace(m) ? _b.Call(RuntimeRefs.TextViews.UnstringFrom, null, FormalCarrier(m)) : null;
 
-    /// <summary>The carrier of a BY REFERENCE argument that is a view of characters of a cell (<c>StorageCell.Carrier</c>), which knows the characters it is; null when
+    /// <summary>The carrier of a BY REFERENCE argument that is a view of characters of a cell (<c>StorageCell.Carrier</c>), which knows the characters it is, or a
+    /// reference-modified part of such a view or of a formal (<c>TextViews.SliceCarrier</c>); null when
     /// <paramref name="p"/> is another place, or one whose stores the activation records (<see cref="Received"/>).</summary>
-    public EmitExpr? CharactersCarrier(Place p) =>
-        ViewInPlace(p) is { View: { Cell: { } cell } view } v && !PlaceFacts.RecordsReceipt(view)
-            ? _b.Call(v.Kernels.Carrier, Value(Walk(cell, AccessDir.Sending)), v.At, v.Size) : null;
+    public EmitExpr? CharactersCarrier(Place p) => p switch
+    {
+        RefModPlace { Inner: MemberPlace formal } slice when FormalInPlace(formal) => SliceCarrier(FormalCarrier(formal), slice),
+        RefModPlace slice => CharactersCarrier(slice.Inner) is { } whole ? SliceCarrier(whole, slice) : null,
+        _ => ViewInPlace(p) is { View: { Cell: { } cell } view } v && !PlaceFacts.RecordsReceipt(view)
+            ? _b.Call(v.Kernels.Carrier, Value(Walk(cell, AccessDir.Sending)), v.At, v.Size) : null,
+    };
+
+    private EmitExpr SliceCarrier(EmitExpr whole, RefModPlace slice) =>
+        _b.Call(RuntimeRefs.TextViews.SliceCarrier, null, whole, SliceStart(slice), SliceLength(slice), _b.Constant(Bool, slice.AllowZeroLength));
 
     /// <summary>The characters a receiving slice is spliced into: a group's image as a receiving operand presents it (§2023:13.18.38.4 GR8), a
     /// depending-inside occurs-depending group its maximum length and a depending-outside one its current extent, which the store then splices back (<see cref="WriteGroupImage"/>);
