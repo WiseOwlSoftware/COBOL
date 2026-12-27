@@ -1933,10 +1933,10 @@ WiseOwl.Cobol.Runtime.IO.RecordGuard.Occurrence.init -> void
 WiseOwl.Cobol.Runtime.IO.RecordGuard.Outside.get -> bool
 WiseOwl.Cobol.Runtime.IO.RecordGuard.RecordGuard(int CountOffset, int CountLength, WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile CountProfile, int Min, int Max, int Occurrence) -> void
 WiseOwl.Cobol.Runtime.IO.RecordPlan
-WiseOwl.Cobol.Runtime.IO.RecordPlan.National.get -> bool
-WiseOwl.Cobol.Runtime.IO.RecordPlan.National.init -> void
 WiseOwl.Cobol.Runtime.IO.RecordPlan.CountDisplacement.get -> System.Func<int>?
 WiseOwl.Cobol.Runtime.IO.RecordPlan.CountDisplacement.init -> void
+WiseOwl.Cobol.Runtime.IO.RecordPlan.National.get -> bool
+WiseOwl.Cobol.Runtime.IO.RecordPlan.National.init -> void
 WiseOwl.Cobol.Runtime.IO.RecordPlan.OutsideCount.get -> System.Func<int>?
 WiseOwl.Cobol.Runtime.IO.RecordPlan.OutsideCount.init -> void
 WiseOwl.Cobol.Runtime.IO.RecordPlan.RecordPlan(int width, params WiseOwl.Cobol.Runtime.IO.RecordStep[]! steps) -> void
