@@ -83,7 +83,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 4 rule(s), ISO/IEC 1989:2023 keeps 1 as they are, changes 1 and removes 0; 2 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -138,18 +138,5 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/8.4.2.2-Qualification/pb466_procedure_name_uniqueness`
-- `conformance-suite/cases/8.4.2.2-Qualification/pb567_condition_name_qualification`
-- `conformance-suite/cases/8.4.2.2-Qualification/qualified_unique_match`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb7028_subscript_forms_85`
-- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/table-element-named-without-a-subscript`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb5209_all_subscript_reference_modified_85`
-- `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/1985-FMT-IV_4_3_8_5_2`
-- `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/1985-GR-IV_4_3_8_5_1-p1`
-- `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/pb5924-identifier-qual-subscript-85`
-- `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/pb5924-identifier-subscript-unqualified-85`
-- `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/pb5924-identifier-subscript-unqualified-85-control`
-- `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/pb7028_identifier_forms_85`
+12 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

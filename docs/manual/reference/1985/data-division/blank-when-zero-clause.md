@@ -57,7 +57,7 @@ ZERO does at `--std 85`.
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 2 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -106,25 +106,5 @@ leaves both items all spaces ([§1985:VI.5.4.4 GR1](../../../../standard/1985/se
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/blank-when-zero-in-a-computational-group`
-- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/c13r-blank-when-zero-alphanumeric-item-flagged`
-- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/c13r-blank-when-zero-binary-usage-flagged`
-- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/c13r-blank-when-zero-clause-legal`
-- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/c13r-blank-when-zero-group-item-flagged`
-- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/c13r-blank-when-zero-packed-usage-flagged`
-- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/pb510_figurative_keyword_spellings`
-- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/pb566_blank_when_zero_stored_value`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/pb5790-sign-separate-blank-when-zero-85`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/1985-SR-VI_5_4_3-1`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/1985-SR-VI_5_4_3-2`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/blank-when-zero-item-as-an-addend-85`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/blank-when-zero-item-as-an-addend-85-control`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/g85_y92`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/pb5191-signed-numeric-blank-when-zero-85`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/pb5771_blank_when_zero_relation_compares_characters_85`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/pb5850-report-element-blank-when-zero`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/pb5850-report-group-blank-when-zero`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/pb7029-blank-when-zero-display-items-85`
+19 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

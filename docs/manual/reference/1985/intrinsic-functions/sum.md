@@ -51,7 +51,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 5 as they are, changes 0 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -98,14 +98,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15@2014-Intrinsic-functions/2014-RV-15_81-T1_2`
-- `conformance-suite/cases/15@2014-Intrinsic-functions/2014-RV-15_81-T1_2-control`
-- `conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/1989-RV-A_2_42_4-3`
-- `conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/g85_bf05_09`
-- `conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/g85_bf40_08`
-- `conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/g85_f33_08`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-classes-ok`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-sum-of-an-alphanumeric-item`
+8 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

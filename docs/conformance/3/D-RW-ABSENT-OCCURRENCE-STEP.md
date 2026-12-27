@@ -6,5 +6,5 @@
   `COLUMN PLUS 2 PLUS 2` after a 5-column item, the second occurrence prints at columns 17 and 19 whether or not the
   first one printed. Measuring from the horizontal counter instead would put every operand of the absent occurrence on
   one column and the present occurrence's operands on top of each other. GnuCOBOL 3.2.0 cannot express the case (it
-  implements neither the VARYING clause nor a multiple COLUMN operand), so it gives no precedent. Witnessed by
-  `conformance:cases/13.18.64-VARYING/pb6178-absent-field-anchor-layout`.
+  implements neither the VARYING clause nor a multiple COLUMN operand), so it gives no precedent. <!-- maintainers: Witnessed by
+  `conformance:cases/13.18.64-VARYING/pb6178-absent-field-anchor-layout`. -->

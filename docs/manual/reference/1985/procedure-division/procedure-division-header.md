@@ -68,7 +68,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-ADDRNF** (determination): a fatal address-resolution condition with checking OFF continues ([§2023:14.6.13.1.3 GR8](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr8); [§2023:8.4.3.13.4 GR4](../../../../standard/2023/clause-8-4/#8-4-3-13-4-gr4); [§2023:8.4.3.12.4 GR4](../../../../standard/2023/clause-8-4/#8-4-3-12-4-gr4))
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
-- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5); owner decision)
+- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5))
 - **D-FLOAT-TO-SDIDI** (determination): Floating-point data item → standard-decimal intermediate data item: the conversion mechanism ([§2023:8.8.1.5.1](../../../../standard/2023/clause-8-8/#8-8-1-5-1))
 - **D-FUNCTION-NOT-ACTIVATED** (determination): a function or a method in line that a condition in one of its arguments keeps from being activated ends the statement it is written in (COBOL-2002 and later)
 - **D-GROUP-ELEMENTARY-MATCH** (determination): an alphanumeric group and an elementary alphanumeric item of the same length, argument and parameter of a method, BY REFERENCE
@@ -104,7 +104,7 @@ describes it.
 
 <!-- generated:editions -->
 Of this entry's 6 rule(s), ISO/IEC 1989:2023 keeps 1 as they are, changes 2 and removes 0; 3 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -177,39 +177,5 @@ change SHOWN-DATE in the calling program.
 ## Proven by
 
 <!-- generated:proven-by -->
-33 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.7-Linkage-section/pb1249-linkage-item-not-referenceable`
-- `conformance-suite/cases/13.7-Linkage-section/pb1249-linkage-item-not-referenceable-ok`
-- `conformance-suite/cases/13.7-Linkage-section/pb5846-sr4-linkage-subscript-not-referenceable`
-- `conformance-suite/cases/13.7-Linkage-section/pb5846-sr4-linkage-using-operand-position`
-- `conformance-suite/cases/13.7-Linkage-section/pb7006-file-status-linkage-not-referenceable`
-- `conformance-suite/cases/14.2-Procedure-division-structure/pb873_signed_argument_image_carried_formal`
-- `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/pb5924-proc-div-using-ok-85`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/1985-GR-X_5_1-1`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/1985-GR-X_5_1-2`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/1985-GR-X_5_1-4`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/1985-GR-X_5_1-4-control`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/1985-SR-X_5_1-p6`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/g85_f21_06`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/linkage-condition-name-of-a-non-operand-85`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/linkage-condition-name-of-a-non-operand-85-ok`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/linkage-index-name-of-a-non-operand-85`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/linkage-index-name-of-a-non-operand-85-ok`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/linkage-redefines-of-a-non-operand-85`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/linkage-redefines-of-a-non-operand-85-ok`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/linkage-renames-of-a-non-operand-85`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/linkage-renames-of-a-non-operand-85-ok`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb5846-linkage-refmod-not-referenceable`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb5846-linkage-subscript-not-referenceable`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb5846-linkage-using-operand-position`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb5876-linkage-odo-object-not-referenceable`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb5876-linkage-odo-object-using-operand`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb5924-proc-div-using-duplicate-85`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb5924-proc-div-using-level-05-85`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb5924-proc-div-using-redefines-85`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb5924-proc-div-using-working-storage-85`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb6842_linkage_description_governs_reference_85`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb7006-debugging-linkage-not-referenceable`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb7006-file-status-linkage-using-operand`
+33 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -1,5 +1,5 @@
 - **D-MCS-TRANSPORT — the transport between run units is a peer AF_UNIX stream socket, in a per-user socket directory**
-  (DESIGN-message-control.md §5, §6). §2023:3.118 defines the message control system as an "implementor-defined
+  (§6). §2023:3.118 defines the message control system as an "implementor-defined
   system that sends and receives messages exchanged between run units", so the transport is the implementor's. The runtime
   has no broker and keeps no message on disk: each run unit holds its own messages in memory and exchanges them with the
   run units of the same user on the same machine over `AF_UNIX` stream sockets (`SocketTransport`, one `PeerLink` per
@@ -14,5 +14,5 @@
   as `RunUnit.Clock` does); the run unit that starts a server passes `WISEOWL_COBOL_MCS_NOTIFY`, which the server connects
   to once its listener is published. A socket directory this user cannot create with mode 0700 (Unix), or one too long for
   an `AF_UNIX` path, is EC-MCS-IMP at the run unit's first messaging statement, with the reason. Two users never share an
-  MCS's sockets. Witnesses `unit:SocketTransportTests`, `unit:MessagingPeerTests`, and the platform facts in
-  `unit:PlatformAssumptionTests`.
+  MCS's sockets. <!-- maintainers: Witnesses `unit:SocketTransportTests`, `unit:MessagingPeerTests`, and the platform facts in
+  `unit:PlatformAssumptionTests`. -->

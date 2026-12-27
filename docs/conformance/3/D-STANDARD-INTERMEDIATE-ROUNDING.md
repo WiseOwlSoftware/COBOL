@@ -26,7 +26,7 @@
   would contradict both the 2002 result and the note.
 
   With DEFAULT ROUNDED MODE IS NEAREST-EVEN, IS TRUNCATION, IS PROHIBITED or no such clause, the 32-digit value 1000000000000000000000000000002.5 is moved
-  and compared as 1000000000000000000000000000003; `COMPUTE R ROUNDED` of it takes the clause. Implemented in
+  and compared as 1000000000000000000000000000003; `COMPUTE R ROUNDED` of it takes the clause. <!-- maintainers: Implemented in
   `OptionsModel.IntermediateRounding` and `NumericRenderer.SidiRoundingOf`; pinned by
   `conformance:wiseowl/cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/pb9104_standard_implied_truncation` (implied) and
-  `conformance:wiseowl/cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/pb7714_truncation_is_not_the_default_rounded_mode` (written).
+  `conformance:wiseowl/cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/pb7714_truncation_is_not_the_default_rounded_mode` (written). -->

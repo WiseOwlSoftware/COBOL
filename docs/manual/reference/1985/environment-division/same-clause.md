@@ -123,7 +123,7 @@ clause are refused ([COBOL1757](../../../../reference/diagnostics/cobol1757/)).
 
 <!-- generated:editions -->
 Of this entry's 16 rule(s), ISO/IEC 1989:2023 keeps 15 as they are, changes 1 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -187,78 +187,5 @@ COPIED: SHARED AREA
 ## Proven by
 
 <!-- generated:proven-by -->
-72 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
-- `conformance-suite/cases/12.4.6.4-SAME/pb1087_same_clauses_legal`
-- `conformance-suite/cases/12.4.6.4-SAME/same-area-global-file-of-the-container`
-- `conformance-suite/cases/12.4.6.4-SAME/same-area-global-file-of-the-container-control`
-- `conformance-suite/cases/12.4.6.4-SAME/same-file-name-1-not-in-file-control`
-- `conformance-suite/cases/12.4.6.4-SAME/same-file-name-1-not-in-file-control-control`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf07_09`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/1985-FMT-VII_2_13_2`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/1985-SR-VII_2_13_3-3`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/1985-SR-VII_2_13_3-3-control`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/2014-SR-12_4_6_2-3-85`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/2014-SR-12_4_6_2-3-85-control`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/g85_bf07_05`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/pb1087-same-file-not-in-file-control-85`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/pb1087-same-file-not-in-file-control-85-control`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/pb7031_same_clause_forms_85`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-file-in-two-same-record-areas`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-file-in-two-same-record-areas-control`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-same-record-area-external-file-name-1`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-same-record-area-external-file-name-1-control`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-same-record-area-omits-a-file`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/r85-same-record-area-omits-a-file-control`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/same-area-external-file-85`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/same-area-external-file-85-control`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/same-area-third-file-external-85`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/same-area-third-file-external-85-control`
-- `conformance-suite/cases/XI.2.4@1985-I-O-CONTROL-PARAGRAPH/g85_bf07_10`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/1985-GR-XI_2_5_4-1`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/1985-GR-XI_2_5_4-2`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/1985-SR-XI_2_5_3-5`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/2014-SR-12_4_6_2-3-2-at-85`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/2014-SR-12_4_6_2-3-2-control-at-85`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/e85-same-record-area-sort-and-input`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/e85-same-sort-area-no-sort-file`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/e85-same-sort-area-no-sort-file-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/g85-same-area-partly-in-same-sort-area`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/g85-same-area-partly-in-same-sort-area-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/g85-sort-file-in-two-same-sort-areas`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/g85-sort-file-in-two-same-sort-areas-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/g85_f26_03`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb1087-same-sort-file-file-area-85`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb1087-same-sort-file-file-area-85-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb1087-same-sort-file-two-record-areas-85`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb1087-same-sort-file-two-record-areas-85-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb5389-report-file-same-area-in-sort-area-85`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/pb5389-report-file-same-area-omitted-from-sort-area-85`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-area-partly-in-same-sort-merge-area`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-area-partly-in-same-sort-merge-area-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-record-area-names-no-file`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-record-area-names-no-file-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-record-area-of-two-inputs-two-outputs`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-area-external-file-name-1`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-area-external-file-name-1-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-area-names-no-file`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-area-names-no-file-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-areas-of-unlike-files`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-merge-area-names-no-file`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-merge-area-names-no-file-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-merge-area-no-sort-file`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-merge-area-no-sort-file-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-sort-file-in-two-same-sort-merge-areas`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-sort-file-in-two-same-sort-merge-areas-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-area-partly-in-a-second-same-sort-area-85`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-area-partly-in-a-second-same-sort-area-85-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-sort-area-global-file-of-the-container-85`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-sort-area-global-file-of-the-container-85-ok`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-sort-merge-area-external-file-85`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-sort-merge-area-external-file-85-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/sort-file-in-sort-and-sort-merge-areas-85`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/sort-file-in-sort-and-sort-merge-areas-85-control`
-- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/w85_l1c28_same_sort_merge_area`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
+72 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

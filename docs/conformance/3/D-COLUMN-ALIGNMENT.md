@@ -4,5 +4,5 @@
   right edge). Determination: the compiler REFUSES the clause (COBOL2712) instead of clamping, because a clamped
   placement would make GR9's horizontal counter — the item's rightmost column — disagree with where the item was
   printed. Both operands are compile-time integers over a compile-time width, so the verdict is a compile-time one.
-  The standard being silent, the choice is the implementor's (CLAUDE.md rule 1 precedence); no GnuCOBOL behavior
+  The standard being silent, the choice is the implementor's; no GnuCOBOL behavior
   was measured for it.

@@ -94,7 +94,7 @@ WiseOwl COBOL implements the IF statement as the standard defines it, with no im
 
 <!-- generated:editions -->
 Of this entry's 7 rule(s), ISO/IEC 1989:2023 keeps 6 as they are, changes 1 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -161,20 +161,5 @@ NEXT SENTENCE REACHED
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1_if_nested_else_endif_match`
-- `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
-- `conformance-suite/cases/14.9.13-EVALUATE/pb396_required_imperative_85`
-- `conformance-suite/cases/14.9.19-IF/pb6119-if-no-condition-operand`
-- `conformance-suite/cases/14.9.19-IF/pb6207-if-and-no-operand`
-- `conformance-suite/cases/14.9.19-IF/suite14_if_statement_2_forms`
-- `conformance-suite/cases/VI.6.16@1985-IF-STATEMENT/1985-FMT-VI_6_16_2`
-- `conformance-suite/cases/VI.6.16@1985-IF-STATEMENT/pb5798-if-next-sentence-with-end-if-85`
-- `conformance-suite/cases/VI.6.16@1985-IF-STATEMENT/pb5798-if-next-sentence-with-end-if-85-control`
-- `conformance-suite/cases/VI.6.16@1985-IF-STATEMENT/pb7030_if_next_sentence_forms_85`
-- `conformance-suite/cases/VI.6.16@1985-IF-STATEMENT/pb7773-if-is-operand-due-85`
-- `conformance-suite/cases/VI.6.16@1985-IF-STATEMENT/r85-if-else-next-sentence-with-end-if`
-- `conformance-suite/cases/VI.6.16@1985-IF-STATEMENT/r85-if-else-next-sentence-with-end-if-control`
-- `conformance-suite/cases/VI.6.16@1985-IF-STATEMENT/r85-if-next-sentence-inside-a-sentence`
+14 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

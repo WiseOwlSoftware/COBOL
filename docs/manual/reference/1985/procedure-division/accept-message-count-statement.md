@@ -57,7 +57,7 @@ message partly received by a run unit that has ended is no longer counted.
 
 <!-- generated:editions -->
 Of this entry's 4 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 4.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -136,16 +136,5 @@ STATUS 20
 ## Proven by
 
 <!-- generated:proven-by -->
-10 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/A.2.1@2002-ACCEPT-MESSAGE-COUNT-STATEMENT/2002-FMT-A_2_1_1-forms`
-- `conformance-suite/cases/A.2.1@2002-ACCEPT-MESSAGE-COUNT-STATEMENT/comm-accept-count-io-cd`
-- `conformance-suite/cases/A.2.1@2002-ACCEPT-MESSAGE-COUNT-STATEMENT/comm-accept-count-output-cd`
-- `conformance-suite/cases/A.2.1@2002-ACCEPT-MESSAGE-COUNT-STATEMENT/comm-accept-count-refusal-control`
-- `conformance-suite/cases/XIV.3.1@1985-ACCEPT-MESSAGE-COUNT-STATEMENT/1985-FMT-XIV_3_1_2`
-- `conformance-suite/cases/XIV.3.1@1985-ACCEPT-MESSAGE-COUNT-STATEMENT/1985-GR-XIV_3_1_4-1`
-- `conformance-suite/cases/XIV.3.1@1985-ACCEPT-MESSAGE-COUNT-STATEMENT/1985-GR-XIV_3_1_4-1-partly-received`
-- `conformance-suite/cases/XIV.3.1@1985-ACCEPT-MESSAGE-COUNT-STATEMENT/1985-GR-XIV_3_1_4-2`
-- `conformance-suite/cases/XIV.3.1@1985-ACCEPT-MESSAGE-COUNT-STATEMENT/1985-SR-XIV_3_1_3-1`
-- `conformance-suite/cases/XIV.3.1@1985-ACCEPT-MESSAGE-COUNT-STATEMENT/w85_pb7175_accept_message_count_forms`
+10 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -22,11 +22,11 @@
   §2023:8.4.3.2.3 SR13), and an INVOKE locates no method, with EC-OO-METHOD (§2023:9.3.6, §2023:14.9.23.4 GR7b). When the two
   elements do not both check EC-PROGRAM-ARG-MISMATCH, the activation goes on to the SET that fills the parameter's record, and
   GR14 decides: EC-FUNCTION-PTR-INVALID, or, unchecked, a record that keeps its NULL.
-  Code sites: `PtrEmitter.EmitSetEntry` and `PtrEmitter.EmitSetFunctionAddress` (the `_ = nf` lines),
+  <!-- maintainers: Code sites: `PtrEmitter.EmitSetEntry` and `PtrEmitter.EmitSetFunctionAddress` (the `_ = nf` lines),
   `PtrEmitter.ScreenedStores` and `ProgramAddresses.SentFunctionPointer`, `FunctionLanding.Land` and
   `ActivationMatch.RequireFunction`; pinned by
   `conformance-test:FatalRaiseSelectionTests` (the checking-off case) and
   `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-unchecked-function`,
   `conformance:wiseowl/cases/14.9.39-SET/set_function_pointer_that_addresses_no_function`,
   `conformance:wiseowl/cases/14.9.4-CALL/located_function_of_another_signature_as_argument` and
-  `conformance:wiseowl/cases/9.3.6-Method-invocation/invoke_with_a_located_function_address`.
+  `conformance:wiseowl/cases/9.3.6-Method-invocation/invoke_with_a_located_function_address`. -->

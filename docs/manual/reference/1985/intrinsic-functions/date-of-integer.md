@@ -56,7 +56,7 @@ At `--std 85` an argument value that breaks the argument rule ends the run unit 
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 1 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -104,14 +104,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.22.4-Returned-value-rules/l1_date_of_integer_standard_form`
-- `conformance-suite/cases/A.2.12@1985-DATE-OF-INTEGER-FUNCTION/1989-AR-A_2_12_3-1`
-- `conformance-suite/cases/A.2.12@1985-DATE-OF-INTEGER-FUNCTION/1989-GR-A_2_12_1-p1`
-- `conformance-suite/cases/A.2.12@1985-DATE-OF-INTEGER-FUNCTION/g85_f35_02`
-- `conformance-suite/cases/A.2.12@1985-DATE-OF-INTEGER-FUNCTION/w85_l1_date_of_integer_standard_form`
-- `conformance-suite/cases/A.2.16@1985-INTEGER-OF-DATE-FUNCTION/pb5130_integer_date_year_10000_85`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-date-of-integer-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
+8 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

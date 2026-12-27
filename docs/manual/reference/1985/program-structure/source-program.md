@@ -87,7 +87,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 <!-- generated:editions -->
 Of this entry's 11 rule(s), ISO/IEC 1989:2023 keeps 2 as they are, changes 3 and removes 0; 6 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -134,26 +134,5 @@ FOUR DIVISIONS
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/1985-GR-IV_4_4_2-p1`
-- `conformance-suite/cases/IV.5.3@1985-STRUCTURE/1985-FMT-IV_5_3_1`
-- `conformance-suite/cases/IV.5@1985-A-COBOL-SOURCE-PROGRAM/1985-GR-IV_5_2-p2`
-- `conformance-suite/cases/IV.5@1985-A-COBOL-SOURCE-PROGRAM/1985-SR-IV_5_2-p1`
-- `conformance-suite/cases/IV.5@1985-A-COBOL-SOURCE-PROGRAM/e85-copy-and-replace-outside-the-divisions`
-- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-FMT-VI_2_3_1`
-- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-1`
-- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2`
-- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2-control-85`
-- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2-middle-program-85`
-- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2-middle-program-control-85`
-- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2-no-end-header-85`
-- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-SR-VI_2_3_2-1`
-- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/g85_f05_01`
-- `conformance-suite/cases/VI.2@1985-A-COBOL-SOURCE-PROGRAM/1985-GR-VI_2_2-p2`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1-division-85`
-- `conformance-suite/cases/VI.6@1985-PROCEDURE-DIVISION-IN-THE-NUCLEUS-MODULE/1985-SR-VI_6_1-p1`
-- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1`
-- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1-control`
-- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/data-division-after-procedure-division-85`
+20 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -134,7 +134,7 @@ mean, and what WiseOwl COBOL does after a critical status, is on the [files](../
 
 <!-- generated:editions -->
 Of this entry's 32 rule(s), ISO/IEC 1989:2023 keeps 27 as they are, changes 5 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -230,81 +230,5 @@ NO REGION D OR LATER, STATUS 23
 ## Proven by
 
 <!-- generated:proven-by -->
-75 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-3`
-- `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-3-control`
-- `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5`
-- `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5-control`
-- `conformance-suite/cases/14.9.27-OPEN/pb325-start-random-access`
-- `conformance-suite/cases/14.9.27-OPEN/pb325-start-random-access-control`
-- `conformance-suite/cases/14.9.30-READ/pb5076_keyed_statements_without_phrases_covered_by_use_io`
-- `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
-- `conformance-suite/cases/14.9.41-START/pb354-start-operand-class-mismatch`
-- `conformance-suite/cases/14.9.41-START/pb354-start-operand-class-mismatch-control`
-- `conformance-suite/cases/14.9.41-START/pb354-start-operand-outside-record`
-- `conformance-suite/cases/14.9.41-START/pb354-start-operand-outside-record-control`
-- `conformance-suite/cases/14.9.41-START/pb354-start-operand-too-long`
-- `conformance-suite/cases/14.9.41-START/pb354-start-operand-too-long-control`
-- `conformance-suite/cases/14.9.41-START/pb358_start_no_key_phrase`
-- `conformance-suite/cases/14.9.41-START/pb370_start_forward_operators`
-- `conformance-suite/cases/14.9.41-START/pb602_start_key_identity`
-- `conformance-suite/cases/14.9.41-START/start-operand-alphanumeric-edited`
-- `conformance-suite/cases/14.9.41-START/start-operand-alphanumeric-edited-control`
-- `conformance-suite/cases/14.9.41-START/start-operand-not-leftmost`
-- `conformance-suite/cases/14.9.41-START/start-operand-not-leftmost-control`
-- `conformance-suite/cases/14.9.41-START/start-operand-numeric-display`
-- `conformance-suite/cases/14.9.41-START/start-operand-numeric-display-control`
-- `conformance-suite/cases/14.9.41-START/start-random-access-relative`
-- `conformance-suite/cases/14.9.41-START/start-random-access-relative-control`
-- `conformance-suite/cases/8.7.5-Relational-operators/pb333_start_general_relation_operators`
-- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
-- `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/e85-idx-keys-in-native-order`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-statement-not-permitted-in-mode`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf24_09`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-order-of-each-alternate-key`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-FMT-IX_4_7_2`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-SR-IX_4_7_3-2`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-SR-IX_4_7_3-3`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/e85-start-no-key-after-alternate`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/e85-start-on-part-of-alternate-key`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_bf10_11`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_f15_04`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_f20_08`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_f20_08-use-85`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/pb5979-start-key-qualified-operand-printed-as-written-85`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-indexed-key-less-than-85`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-indexed-only-not-invalid-key-85`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-item-longer-than-its-alternate-key-85`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-item-longer-than-its-alternate-key-85-control`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-item-longer-than-the-prime-key-85`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-of-absent-optional-file-leaves-no-position`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-with-use-of-another-file-indexed-85`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-with-use-of-another-file-indexed-85-control`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-without-invalid-key-indexed-85`
-- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-without-invalid-key-indexed-85-control`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
-- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/e85-rel-statement-not-permitted-in-mode`
-- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/g85_f20_04-use-85`
-- `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/relative-rewrite-and-start-under-use-on-i-o-85`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/1985-FMT-VIII_4_7_2`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/1985-GR-VIII_4_7_4-4`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/1985-SR-VIII_4_7_3-2`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/1985-SR-VIII_4_7_3-3`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/e85-rel-start-without-invalid-key`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_bf10_09`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_bf26_04`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_bf26_04-use-85`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_bf31_03`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_f20_06`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_f24_04`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/start-relative-only-not-invalid-key-85`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/start-with-use-of-another-file-relative-85`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/start-with-use-of-another-file-relative-85-control`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/start-without-invalid-key-relative-85`
-- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/start-without-invalid-key-relative-85-control`
-- `conformance-suite/wiseowl/cases/IX.4.5@1985-READ-STATEMENT/pb5591_indexed_output_use_excuses_phrases_85`
-- `conformance-suite/wiseowl/cases/IX.4.7@1985-START-STATEMENT/pb6712-start-not-equal`
-- `conformance-suite/wiseowl/cases/VIII.4.5@1985-READ-STATEMENT/pb5591_relative_output_use_excuses_phrases_85`
+75 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -109,7 +109,7 @@ and identifies no equipment configuration.
 
 <!-- generated:editions -->
 Of this entry's 16 rule(s), ISO/IEC 1989:2023 keeps 10 as they are, changes 3 and removes 2; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -171,56 +171,5 @@ Z COLLATES BEFORE 1
 ## Proven by
 
 <!-- generated:proven-by -->
-50 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb3428_memory_size_modules_85`
-- `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb4919_memory_without_size_85`
-- `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb5920-object-computer-literal-name`
-- `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb5985-object-computer-reserved-word-name`
-- `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb78-object-computer-clause-without-name-85`
-- `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb78-object-computer-clause-without-name-85-control`
-- `conformance-suite/cases/14.9.11-DISPLAY/ca3_figurative_display_pcs`
-- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/high-value-low-value-of-the-program-sequence-85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_1-p1`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5795-computer-name-is-implementor-name-85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5884-computer-name-is-assign-or-delimiter-name-85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/1985-FMT-VI_4_4_2`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/1985-GR-VI_4_4_4-1`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/1985-GR-VI_4_4_4-8`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/1985-GR-VI_4_4_4-8-merge-85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/1985-SR-VI_4_4_3-1`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/collating-sequence-ends-with-its-program-85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/comparisons-without-a-collating-clause-85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_bf07_01`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_bf07_02`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f04_02`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_01`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_02`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/obsolete-85-memory-size`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/obsolete-85-memory-size-control`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb5804_interface_id_repository_as_computer_names_85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb5804_later_reserved_words_as_computer_names_85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb6714-hyphen-ended-computer-name-85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb7029-computer-paragraph-forms-85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/program-sequence-applies-to-the-second-key-85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/r85_collating_sequence_applies_to_contained_programs`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/r85_collating_sequence_of_a_contained_sort`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/sequence_of_the_alphabet_the_clause_names_85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/suite02-memory-size-removed-flagged`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7024_collating_relations_sort`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7024_native_sequence_figuratives`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7024_program_collating_sequence`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7151_computer_name_placeholder`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_ca3_figurative_display_pcs`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/g85_bf07_03`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/1985-FMT-XVI_2_2_2`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/1985-GR-XVI_2_2_4-2`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/1985-GR-XVI_2_2_4-3`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/1985-SR-XVI_2_2_3-1`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_03`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/object-computer-memory-size-and-empty-85`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/pb5298_collating_then_segment_limit`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/pb5298_collating_then_segment_limit_is`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7024_segment_limit_collating`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7151_segment_limit_placeholder`
+50 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

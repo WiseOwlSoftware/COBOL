@@ -45,7 +45,7 @@ from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
 #: The modules of scripts/docchecks/, in the order the audit reports them.
-MODULES = ("register", "design", "facts", "vcr", "manual", "inventory", "tree", "reference", "citations", "testrefs", "gates")
+MODULES = ("register", "design", "facts", "vcr", "manual", "customer", "inventory", "tree", "reference", "citations", "testrefs", "gates")
 #: The processes the `apart` checks share, beside this one.
 PROCESSES = 2
 #: Fewer checks than this and a module lost its own.

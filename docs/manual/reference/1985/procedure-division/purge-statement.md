@@ -61,7 +61,7 @@ message.
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 5.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -156,18 +156,5 @@ PURGE 70 4
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/A.2.4@2002-PURGE-statement/comm-purge-input-cd`
-- `conformance-suite/cases/A.2.4@2002-PURGE-statement/comm-purge-refusal-control`
-- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/status-key-of-purge-enable-and-disable-85`
-- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7175_destination_count_invalid`
-- `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-FMT-XIV_3_4_2`
-- `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-GR-XIV_3_4_4-1`
-- `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-GR-XIV_3_4_4-1-repeated-destination`
-- `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-GR-XIV_3_4_4-2`
-- `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-GR-XIV_3_4_4-3`
-- `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/1985-SR-XIV_3_4_3-1`
-- `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/purge-updates-the-error-key-85`
-- `conformance-suite/cases/XIV.3.4@1985-PURGE-STATEMENT/w85_pb7175_purge_forms`
+12 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

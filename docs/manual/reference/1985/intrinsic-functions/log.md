@@ -56,7 +56,7 @@ and the value (determination D-85-ARGUMENT-BREACH); the program never receives a
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 0 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -97,12 +97,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.55-LOG-function/log-alphanumeric-argument`
-- `conformance-suite/cases/A.2.20@1985-LOG-FUNCTION/1989-GR-A_2_20_1-p1`
-- `conformance-suite/cases/A.2.20@1985-LOG-FUNCTION/g85_bf39_01`
-- `conformance-suite/cases/A.2.20@1985-LOG-FUNCTION/g85_f36_04`
-- `conformance-suite/cases/A.2.5@1985-ACOS-FUNCTION/trig_log_arc_and_annuity_to_five_decimals`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-log-as-an-integer`
+6 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -62,7 +62,7 @@ segmentation at COBOL-85.
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 5.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -115,22 +115,5 @@ SEGMENT 20 IS FIXED OVERLAYABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/1985-GR-XVI_1_1-p1`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/object-computer-memory-size-and-empty-85`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/pb5298_collating_then_segment_limit`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/pb5298_collating_then_segment_limit_is`
-- `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/1985-FMT-XVI_2_3_2`
-- `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/1985-GR-XVI_2_3_4-1`
-- `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/1985-GR-XVI_2_3_4-2`
-- `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/1985-GR-XVI_2_3_4-3`
-- `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/1985-SR-XVI_2_3_3-1`
-- `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/pb5379-segment-limit-three-digits`
-- `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/segment-number-equal-to-the-segment-limit`
-- `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/suite02-segment-limit-removed-flagged`
-- `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/suite85-segment-limit-not-an-integer`
-- `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/suite85-segment-limit-zero`
-- `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/w85_pb7035_segment_limit_1`
-- `conformance-suite/cases/XVI.2.3@1985-SEGMENT-LIMIT-CLAUSE/w85_pb7035_segment_limit_49`
+16 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

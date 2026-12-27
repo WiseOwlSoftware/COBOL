@@ -85,9 +85,9 @@
   The names EC-*-IMP are fatal (A.1 item 100, §7). A RAISE statement that names a fatal exception-name whose checking is not
   enabled ends the run unit: the statement has no other effect to go on with. A GOBACK or EXIT with a RAISING phrase returns,
   and the condition is raised in the activating element only if checking is enabled there.
-  Pinned by `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-other-fatal` and the cases `2014-DOC-A_1-63-unchecked-*`
+  <!-- maintainers: Pinned by `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-other-fatal` and the cases `2014-DOC-A_1-63-unchecked-*`
   and `2014-DOC-A_1-63-end-*` beside it, for an intermediate value by
   `conformance:wiseowl/cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/pb9105_prohibited_standard_ends` and
   `conformance:wiseowl/cases/11.9.11-INTERMEDIATE-ROUNDING/pb9105_prohibited_standard_decimal_ends`, for the names new at 2023 by
   `conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/doc_a1_70_unchecked_2023_names`, by
-  `conformance:cases/8.4.3.5-Object-view/pb1425_object_view_unchecked`, and by the tests of the entries the table names.
+  `conformance:cases/8.4.3.5-Object-view/pb1425_object_view_unchecked`, and by the tests of the entries the table names. -->

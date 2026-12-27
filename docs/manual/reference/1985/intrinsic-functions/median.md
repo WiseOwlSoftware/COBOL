@@ -55,7 +55,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- generated:editions -->
 Of this entry's 6 rule(s), ISO/IEC 1989:2023 keeps 5 as they are, changes 0 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -94,13 +94,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.61-MEDIAN-function/median-alphanumeric-argument`
-- `conformance-suite/cases/15.61-MEDIAN-function/median-alphanumeric-later-argument`
-- `conformance-suite/cases/A.2.25@1985-MEDIAN-FUNCTION/1989-GR-A_2_25_1-p1`
-- `conformance-suite/cases/A.2.25@1985-MEDIAN-FUNCTION/g85_bf05_06`
-- `conformance-suite/cases/A.2.25@1985-MEDIAN-FUNCTION/g85_bf40_03`
-- `conformance-suite/cases/A.2.25@1985-MEDIAN-FUNCTION/g85_f37_03`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-median-of-integers-as-an-integer`
+7 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

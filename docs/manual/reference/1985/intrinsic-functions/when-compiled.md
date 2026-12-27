@@ -64,7 +64,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-UTC-OFFSET** (determination): CURRENT-DATE / WHEN-COMPILED UTC-offset positions 17–21 — the TRUE offset is reported, out of the rule's stated range when the host is ([§2023:15.21.3 RV1](../../../../standard/2023/clause-15/#15-21-3-rv1) / [§2023:15.99.3 RV1](../../../../standard/2023/clause-15/#15-99-3-rv1); documented per…
 
-These rules of the entry are documented as not supported (the traceability inventory records why):
+WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§1989:A.2.46.3 RV1](../../../../standard/1985/amendment-1/#a-2-46-3-rv1)
 <!-- /generated:specifics -->
@@ -81,7 +81,7 @@ host. The CURRENT-DATE function reports its offset the same way.
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 0 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -128,12 +128,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/1989-RV-A_2_46_1-p1`
-- `conformance-suite/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/1989-RV-A_2_46_3-1`
-- `conformance-suite/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/g85_f39_06`
-- `conformance-suite/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/g85_f40_01`
-- `conformance-suite/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/w85_pb7035_when_compiled_contained_program`
-- `conformance-suite/wiseowl/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/pb5926_when_compiled_listing_heading_85`
+6 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

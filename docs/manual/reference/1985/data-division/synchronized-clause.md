@@ -114,7 +114,7 @@ The compiler still records which form of the clause each item carries.
 
 <!-- generated:editions -->
 Of this entry's 13 rule(s), ISO/IEC 1989:2023 keeps 12 as they are, changes 1 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -165,21 +165,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-15 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.55-SYNCHRONIZED/sync-side-against-sign-side`
-- `conformance-suite/cases/13.18.55@2014-SYNCHRONIZED-clause/c13r-synchronized-elementary-legal`
-- `conformance-suite/cases/13.18.55@2014-SYNCHRONIZED-clause/c13r-synchronized-group-item-flagged`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/g85_bf04_01`
-- `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/1985-SR-VI_5_13_3-1`
-- `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf04_02`
-- `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf11_07`
-- `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_01`
-- `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_f09_02`
-- `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/pb6842_synchronized_items_keep_their_values_85`
-- `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/pb7029-synchronized-elementary-85`
-- `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/r85_sync_abbreviates_synchronized`
-- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_dd_forms_85`
-- `conformance-suite/wiseowl/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf04_02_layout`
-- `conformance-suite/wiseowl/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_02`
+15 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

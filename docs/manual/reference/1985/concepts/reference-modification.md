@@ -87,18 +87,18 @@ otherwise, that happens once, as the first operation of the statement
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
-- **D-INIT85** (determination): when INITIALIZE identifies identifier-1's subscripts and reference modifier
 - **DOC-A.1-70** (Annex A.1, implementor-defined): Fatal exception condition — whether execution continues, and how a numeric receiving operand is affected, when checking for the condition is NOT enabled: the arithmetic size error condition without a…
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-INIT85** (determination): when INITIALIZE identifies identifier-1's subscripts and reference modifier
 - **D-INTEGER-CARRIERS** (determination): Integer operands and host carriers ([§2023:4.5](../../../../standard/2023/clause-4/#4-5) / [§2023:4.6](../../../../standard/2023/clause-4/#4-6) — the limits of an implementation)
 - **D-PROP1** (determination): an object property that a statement stores only IN PART: the GET supplies the kept positions, and a class WITH NO GET still compiles
 - **D-RD-CODE-REFMOD** (determination): RD CODE reference modification ([§2023:13.18.12.3 SR2](../../../../standard/2023/clause-13-18-12/#13-18-12-3-sr2), [§2023:13.18.12.4 GR2](../../../../standard/2023/clause-13-18-12/#13-18-12-4-gr2))
 - **D-RM1** (determination): the description of a reference-modified item opposite a formal parameter or a returning item
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
-- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
-- **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
+- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins
+- **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified
 - **REFMOD-UNCHECKED** (documented non-support): an unchecked out-of-range reference modification ends the run unit
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **A.4.8** (Annex A.4, optional module): FORMAT and SELECT WHEN file handling
@@ -117,7 +117,7 @@ unit with a run-time error that names the reference and the item's size. It neve
 
 <!-- generated:editions -->
 Of this entry's 11 rule(s), ISO/IEC 1989:2023 keeps 6 as they are, changes 5 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -210,44 +210,5 @@ JIH
 ## Proven by
 
 <!-- generated:proven-by -->
-38 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.43-STRING/pb88-string-into-refmod`
-- `conformance-suite/cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-4`
-- `conformance-suite/cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-4-control`
-- `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
-- `conformance-suite/cases/8.4.3.3-Reference-modification/reference-modifier-leftmost-position-alphanumeric`
-- `conformance-suite/cases/8.4.3.3-Reference-modification/reference-modifier-leftmost-position-alphanumeric-control`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/reference-modifier-on-a-numeric-function`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/reference-modifier-on-a-numeric-function-control`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/w85_pb7024_function_reference`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-FMT-IV_4_3_8_4_2`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-GR-IV_4_3_8_4_4-4`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-SR-IV_4_3_8_4_3-1`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-SR-IV_4_3_8_4_3-3`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-SR-IV_4_3_8_4_3-5`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/alphabetic_reference_modified_alphabetic_test_85`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/edited_item_in_reference_modification`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/function-evaluated-before-its-reference-modifier-85`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_bf04_04`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_bf05_01`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_f04_09`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb5209_all_subscript_reference_modified_85`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb5780_refmod_numeric_compares_as_characters_85`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb5881-refmod-alphabetic-numeric-test-85`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb7028_reference_modifier_forms_85`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modification-of-a-computational-item`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modification-of-a-computational-item-control`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modified-item-as-a-numeric-operand`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modified-item-as-a-numeric-operand-control`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-a-numeric-function-that-is-moved`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-a-numeric-function-that-is-moved-control`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-max-of-numeric-arguments`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-max-of-numeric-arguments-control`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference_modified_function_of_an_alphabetic_item_85`
-- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference_modified_item_is_elementary_alphanumeric_85`
-- `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_01`
-- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb6230_initialize_receiver_identified_at_store_85`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7952_content_slice_of_numeric`
-- `conformance-suite/wiseowl/cases/IV.4.3.8.4@1985-Reference-Modification/linage-counter-reference-modified-1985`
+38 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

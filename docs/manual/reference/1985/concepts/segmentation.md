@@ -125,7 +125,7 @@ module is obsolete at COBOL-85, so a segment-number draws warning COBOL0903.
 
 <!-- generated:editions -->
 Of this entry's 36 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 20; 16 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -222,99 +222,5 @@ INDEPENDENT: ALTERED PATH
 ## Proven by
 
 <!-- generated:proven-by -->
-93 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.2-Procedure-division-structure/pb5084_independent_segment_initial_state_85`
-- `conformance-suite/cases/14.2-Procedure-division-structure/pb5380_perform_iteration_last_used_85`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-16`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-over-a-fixed-and-its-own-segment`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-proc-other-independent-segment`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-other-independent-segment`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-partly-independent`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-proc-other-independent-segment`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-procs-two-independent-segments`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-in-independent-segment-input-proc-partly-85`
-- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/1985-GR-XVI_1_4_3-1`
-- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/1985-GR-XVI_1_4_3-2`
-- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/1985-GR-XVI_1_4_3-3`
-- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/1985-GR-XVI_1_4_3-L2_1`
-- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/1985-GR-XVI_1_4_3-L2_2`
-- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/1985-SR-XVI_1_4_1-p1`
-- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/1985-SR-XVI_1_4_1-p1-control`
-- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/pb5924-seg-all-sections-85`
-- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/pb5924-seg-all-sections-85-control`
-- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/pb5924-seg-classification-85`
-- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/sort-merge-output-procedures-in-independent-segments-85`
-- `conformance-suite/cases/XVI.1.4@1985-ORGANIZATION/transfers-within-one-independent-segment-85`
-- `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/1985-GR-XVI_1_1-p1`
-- `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/1985-GR-XVI_1_3-p1`
-- `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/pb5924-seg-control-transfers-85`
-- `conformance-suite/cases/XVI.1@1985-INTRODUCTION-TO-THE-SEGMENTATION-MODULE/pb5924-seg-controls-operate-85`
-- `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/1985-GR-XVI_2_2_4-3`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/1985-FMT-XVI_3_2_2`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/1985-GR-XVI_3_2_4-1`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/1985-GR-XVI_3_2_4-2`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/1985-GR-XVI_3_2_4-3`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/1985-SR-XVI_3_2_3-1`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/1985-SR-XVI_3_2_3-1-control`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/1985-SR-XVI_3_2_3-2`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/1985-SR-XVI_3_2_3-3`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/pb5379-section-segment-number-three-digits`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/pb5379-segment-number-two-digit-form`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/pb5555-declarative-segment-number-three-digits`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/section_without_a_number_behind_a_numbered_one`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/segment-50-in-the-second-declarative-section`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/segment-50-in-the-second-declarative-section-control`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/suite02-segment-number-removed-flagged`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/suite85-section-number-not-an-integer`
-- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/w85_pb7035_segment_number_range_and_declaratives`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-GR-XVI_3_3_1-p2`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_1-p1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_1-p1-at-50`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_1-p1-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-1-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-2`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-2-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-L2_1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-L2_1-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-L2_2`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-L2_2-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-p1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-p1-use-85`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-p2`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-p2-use-85`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-1-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-2`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-2-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-L2_1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-L2_1-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-L2_2`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-L2_2-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-p1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-p2`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_4-1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_4-1-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_4-2`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_4-L2_1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_4-L2_1-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_4-L2_2`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/alter-from-another-independent-segment`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/alter-from-another-independent-segment-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-reached-section-refused-85`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-reached-section-refused-85-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-unreached-section-s1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-unreached-section-s2`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-unreached-section-s3`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-unreached-section-s4`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-unreached-section-s5`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb6007-detour-out-of-the-named-procedures-s1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb6007-merge-output-reach-out-and-back-85`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb6007-merge-output-reach-out-and-back-85-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb6007-perform-reach-out-and-back-85`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb6007-perform-reach-out-and-back-85-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/w85_pb7035_alter_within_independent_segment`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/w85_pb7035_merge_output_procedure_segments`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/w85_pb7035_sort_procedure_segments`
+93 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

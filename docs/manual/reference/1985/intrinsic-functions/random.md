@@ -69,7 +69,7 @@ WiseOwl COBOL makes these choices, recorded in the conformance statement:
 
 <!-- generated:editions -->
 Of this entry's 9 rule(s), ISO/IEC 1989:2023 keeps 7 as they are, changes 1 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -124,17 +124,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.75.3-Argument-rules/l1_random_unseeded_first_reference`
-- `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/1989-FMT-A_2_35_2`
-- `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/1989-GR-A_2_35_1-p1`
-- `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/fn85-random-is-spread-over-the-interval`
-- `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/g85_bf38_03`
-- `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/g85_bf42_04`
-- `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/g85_f38_07`
-- `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/g85_f39_01`
-- `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/w85_pb7035_random_both_forms_first_reference`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-random-argument-with-a-fraction`
+11 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -749,6 +749,37 @@ def read_sources(root: pathlib.Path = REPO, computed: bool = True) -> tuple[str,
             parts.append(rendered)
     return "\n\n".join(parts) + "\n", findings
 
+# ── the statement as a customer reads it ────────────────────────────────────────────────────────────────────────────
+
+#: What a source says to the maintainers alone stands in a comment (`<!-- maintainers: ... -->`): the tests that hold an
+#: entry, the code sites, the notes. GitHub does not show it, and the shipped statement does not carry it.
+_COMMENT = re.compile(r"[ \t]*<!--.*?-->", re.DOTALL)
+#: The table columns that only the registers' checks read: the tests of a row, and a derivation's argument and signatures.
+MAINTAINER_COLUMNS = frozenset({"Pinned by", "The derivation", "Signed", "Refuted"})
+
+
+def customer_text(text: str) -> str:
+    """The rendered statement without what is written for the maintainers: the comments and `MAINTAINER_COLUMNS`. Every
+    entry, row and heading stays, so a citation of a key or a section holds in both readings."""
+    text = re.sub(r"\n{3,}", "\n\n", _COMMENT.sub("", text))
+    out: list[str] = []
+    dropped: set[int] | None = None   # inside a table: the columns its header names for the maintainers
+    for line in text.split("\n"):
+        if not line.startswith("|"):
+            dropped = None
+            out.append(line)
+            continue
+        row = cells(line)
+        if dropped is None:
+            dropped = {i for i, name in enumerate(row) if name in MAINTAINER_COLUMNS}
+        if not dropped:
+            out.append(line)
+        elif set("".join(row)) <= _SEPARATOR:
+            out.append("|" + "---|" * (len(row) - len(dropped)))
+        else:
+            out.append(row_line([c for i, c in enumerate(row) if i not in dropped]))
+    return "\n".join(out)
+
 
 def problems(root: pathlib.Path = REPO) -> list[str]:
     """Every way the document's sources at `root` are out of shape: the source files' own, then the rendered whole's

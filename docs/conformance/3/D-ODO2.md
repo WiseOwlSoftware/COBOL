@@ -1,5 +1,5 @@
 - **D-ODO2 — a READ of a record made variable by OCCURS DEPENDING ON is judged AFTER the record lands, against the
-  file's maximum record size** (row `GR-9.1.13.6-4`). §2023:9.1.13.6 GR4b: *"A READ
+  file's maximum record size**. §2023:9.1.13.6 GR4b: *"A READ
   statement is unsuccessfully executed because the records are variable in length because of an OCCURS DEPENDING ON
   clause in the record in the associated record description entry and the associated DEPENDING ON item contains a
   value that makes the number of bytes in the record exceed the value specified or implied by the file description
@@ -22,14 +22,14 @@
   (ignores an integer-1 / integer-3 larger than the largest description — `RECORD CONTAINS 20` over a 12-byte record
   admits counts up to 18); judging every description of a multi-record file; an emit-time snapshot of the count taken
   before the record lands (a count carried in the record would be the previous record's).
-  Witnessed by `conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb1513_read_odo_record_exceeds_maximum`
+  <!-- maintainers: Witnessed by `conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb1513_read_odo_record_exceeds_maximum`
   (the implied value), `…/pb1880_odo_read_explicit_record_clause` (the SPECIFIED value: RECORD CONTAINS 14 and 16, and
   RECORD IS VARYING IN SIZE FROM 2 TO 16, so counts past the table's own maximum are judged by the clause's bytes),
   `…/pb1880_odo_read_bit_table` (the unit is the byte and a last item that ends inside a byte takes the whole byte,
   §2023:13.18.43.4 GR4: a count of 24 over a 1 TO 20 bit table is still five bytes and succeeds, 25 is six and is '34'),
   `…/pb1880_odo_read_depending_item_outside_record` (a WORKING-STORAGE DEPENDING ON item) and
   `…/pb1880_odo_read_34_exception_paths` (the '34' with a USE procedure only, with FILE STATUS and a USE procedure, on
-  the relative arm, and uncovered, where the run unit terminates, Annex A.1 item 103).
-  **Edition:** the condition is in the 2023 text only (`cite.py --find` over 1985, 2002 and 2014 finds none), so the predicate
+  the relative arm, and uncovered, where the run unit terminates, Annex A.1 item 103). -->
+  **Edition:** the condition is in the 2023 text only (2002 and 2014 finds none), so the predicate
   yields no test below `--std 2023`: an older edition's READ of such a record is successful (`§1985:IX.4.5.4 GR18`), the count only
-  making later references to the table undefined. Witnessed by `…/pb5811_read_odo_past_maximum_by_edition` (00 at 85, 2002 and 2014; 34 at 2023).
+  making later references to the table undefined. <!-- maintainers: Witnessed by `…/pb5811_read_odo_past_maximum_by_edition` (00 at 85, 2002 and 2014; 34 at 2023). -->

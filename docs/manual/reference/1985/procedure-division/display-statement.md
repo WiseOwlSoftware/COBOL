@@ -81,7 +81,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **DOC-A.3-24** (Annex A.3, processor-dependent): Positioning of the DISPLAY statement
-- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5); owner decision)
+- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5))
 - **DOC-A.1-189** (Annex A.1, implementor-defined): SPECIAL-NAMES paragraph, device-name (names available, restrictions on use)
 - **DOC-A.1-56** (Annex A.1, implementor-defined): DISPLAY statement — conversion of data
 - **DOC-A.1-58** (Annex A.1, implementor-defined): DISPLAY statement — size of data transfer
@@ -111,7 +111,7 @@ Where the 1985 rules leave the choice to the implementor, WiseOwl COBOL decides 
 
 <!-- generated:editions -->
 Of this entry's 13 rule(s), ISO/IEC 1989:2023 keeps 10 as they are, changes 2 and removes 1.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -178,25 +178,5 @@ SENT UPON SYSOUT
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.11-DISPLAY/display_begins_at_the_left`
-- `conformance-suite/cases/14.9.11-DISPLAY/pb243_display_all_literal`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/1985-FMT-VI_6_10_2`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/1985-SR-VI_6_10_3-1`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/1985-SR-VI_6_10_3-2`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/1985-SR-VI_6_10_3-2-control`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/display-later-literal-signed-85`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/display-later-literal-signed-85-control`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/g85_bf13_03`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/g85_f13_01`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/r85-display-signed-literal`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/r85-display-signed-literal-control`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/r85-display-upon-mnemonic-name`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_ca3_figurative_display_pcs`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_l1_display_no_advancing`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_l1_display_transfer_size`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_pb7024_display_figurative_once`
-- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_pb7024_display_numeric_literal`
-- `conformance-suite/wiseowl/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_pb7024_pin_display_upon`
+19 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

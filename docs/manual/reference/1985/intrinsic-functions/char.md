@@ -76,7 +76,7 @@ the collating sequence ends the run unit with a message that names the function 
 
 <!-- generated:editions -->
 Of this entry's 6 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 1 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -129,18 +129,5 @@ q
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/1989-GR-A_2_9_1-p1`
-- `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/1989-RV-A_2_9_4-1`
-- `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/1989-RV-A_2_9_4-2`
-- `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/g85_f06_09`
-- `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/g85_f34_02`
-- `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/pb6019_argument_breach_text_85`
-- `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/w85_pb7024_char_native`
-- `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/w85_pb7024_char_ord`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-char-argument-with-a-fraction`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-an-integer`
-- `conformance-suite/wiseowl/cases/III@1985-section-preamble/w85_pb7024_pin_native_character_set`
+12 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

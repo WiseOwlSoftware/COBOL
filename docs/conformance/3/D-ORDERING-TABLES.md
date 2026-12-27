@@ -19,5 +19,5 @@
   code point order, the CJK ideographs before the rest (UTS #10, "Implicit Weights"). **A table by name:** `ORDER TABLE
   ordering-name-1 IS literal-9` selects any of the three at any edition from 2002 (A.1 item 42). A locale tag there, and every
   locale-based collation (`ALPHABET ... IS LOCALE`, LOCALE-COMPARE), uses the CLDR release 48 collation (UCA 17.0.0) at every
-  edition: no edition names a table for those. Pinned by `pb7768_standard_compare_table_of_2002`, `_2014` and `_2023`,
-  `pb7768_order_table_names_an_edition_table`, and over every entry of the three DUCETs by `DefaultOrderingTableTests`.
+  edition: no edition names a table for those. <!-- maintainers: Pinned by `pb7768_standard_compare_table_of_2002`, `_2014` and `_2023`,
+  `pb7768_order_table_names_an_edition_table`, and over every entry of the three DUCETs by `DefaultOrderingTableTests`. -->

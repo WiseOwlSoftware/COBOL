@@ -113,7 +113,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-INTEGER-CARRIERS** (determination): Integer operands and host carriers ([§2023:4.5](../../../../standard/2023/clause-4/#4-5) / [§2023:4.6](../../../../standard/2023/clause-4/#4-6) — the limits of an implementation)
 - **D-PROP1** (determination): an object property that a statement stores only IN PART: the GET supplies the kept positions, and a class WITH NO GET still compiles
 - **D-TERMINATION-STATUS** (determination): STOP RUN / GOBACK termination status ([§2023:14.9.42.4 GR5](../../../../standard/2023/clause-14-9-42/#14-9-42-4-gr5) / [§2023:14.9.18.4 GR10](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr10) — Annex A required items 192/193)
-- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
+- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins
 - **DOC-A.1-214** (Annex A.1, implementor-defined): USAGE OBJECT REFERENCE clause — amount of storage allocated
 - **DOC-A.1-74** (Annex A.1, implementor-defined): Figurative constant values — representation of ZERO, SPACE and QUOTE
 <!-- /generated:specifics -->
@@ -127,7 +127,7 @@ no guarantee for such a statement.
 
 <!-- generated:editions -->
 Of this entry's 19 rule(s), ISO/IEC 1989:2023 keeps 16 as they are, changes 3 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -195,68 +195,5 @@ ABCD
 ## Proven by
 
 <!-- generated:proven-by -->
-62 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`
-- `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-6`
-- `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str02-usage-packed`
-- `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str02-usage-packed-control`
-- `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str03-numeric-literal`
-- `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str03-numeric-literal-control`
-- `conformance-suite/cases/14.9.39@2014-STRING-statement/2014-SR-14_9_39_2-5-2`
-- `conformance-suite/cases/14.9.39@2014-STRING-statement/2014-SR-14_9_39_2-5-2-control`
-- `conformance-suite/cases/14.9.43-STRING/GR-14_9_43_4-4`
-- `conformance-suite/cases/14.9.43-STRING/da7-string-into-binary`
-- `conformance-suite/cases/14.9.43-STRING/da7-string-into-binary-control`
-- `conformance-suite/cases/14.9.43-STRING/pb1029-string-all-literal`
-- `conformance-suite/cases/14.9.43-STRING/pb1029-string-all-literal-control`
-- `conformance-suite/cases/14.9.43-STRING/pb1180-string-all-figurative-sender`
-- `conformance-suite/cases/14.9.43-STRING/pb1180-string-all-figurative-sender-control`
-- `conformance-suite/cases/14.9.43-STRING/pb1182-string-non-integer-sender`
-- `conformance-suite/cases/14.9.43-STRING/pb1182-string-non-integer-sender-control`
-- `conformance-suite/cases/14.9.43-STRING/pb5607-string-pointer-too-small`
-- `conformance-suite/cases/14.9.43-STRING/pb5607-string-pointer-too-small-control`
-- `conformance-suite/cases/14.9.43-STRING/pb5607-string-unstring-pointer-fits`
-- `conformance-suite/cases/14.9.43-STRING/pb664-string-numeric-literal`
-- `conformance-suite/cases/14.9.43-STRING/pb664-string-numeric-literal-control`
-- `conformance-suite/cases/14.9.43-STRING/pb664_string_operand_screen`
-- `conformance-suite/cases/14.9.43-STRING/pb88-string-into-edited`
-- `conformance-suite/cases/14.9.43-STRING/pb88-string-into-edited-control`
-- `conformance-suite/cases/14.9.43-STRING/pb88-string-into-refmod`
-- `conformance-suite/cases/14.9.43-STRING/pb88-string-into-refmod-control`
-- `conformance-suite/cases/14.9.43-STRING/pb88-string-pointer-not-integer`
-- `conformance-suite/cases/14.9.43-STRING/pb88-string-pointer-not-integer-control`
-- `conformance-suite/cases/14.9.43-STRING/string-delimiter-all-literal`
-- `conformance-suite/cases/14.9.43-STRING/string-delimiter-all-literal-control`
-- `conformance-suite/cases/14.9.43-STRING/string-delimiter-with-p-symbol`
-- `conformance-suite/cases/14.9.43-STRING/string-non-integer-delimiter`
-- `conformance-suite/cases/14.9.43-STRING/string-non-integer-delimiter-control`
-- `conformance-suite/cases/14.9.43-STRING/string-pointer-a-group`
-- `conformance-suite/cases/14.9.43-STRING/string-pointer-alphanumeric`
-- `conformance-suite/cases/14.9.43-STRING/string-pointer-with-p-symbol`
-- `conformance-suite/cases/14.9.43-STRING/string-pointer-with-p-symbol-control`
-- `conformance-suite/cases/14.9.43-STRING/string-sender-with-p-symbol`
-- `conformance-suite/cases/14.9.43-STRING/string-sender-with-p-symbol-control`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_8-p4`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-FMT-VI_6_25_2`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-GR-VI_6_25_4-11`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-GR-VI_6_25_4-3`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-GR-VI_6_25_4-4`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-GR-VI_6_25_4-9`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-SR-VI_6_25_3-2`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/1985-SR-VI_6_25_3-2-control`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/e85-string-pointer-past-the-receiver`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_03`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/g85_bf02_04`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/g85_f14_01`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/pb7030_string_forms_85`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/r85-string-into-justified`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/r85-string-of-a-not-integer-item`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-delimited-by-a-computational-item`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-delimited-by-a-computational-item-control`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-delimiter-in-each-sender-85`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-into-an-alphanumeric-edited-item`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-into-an-alphanumeric-edited-item-control`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-of-an-item-of-a-computational-group`
-- `conformance-suite/cases/VI.6.25@1985-STRING-STATEMENT/string-of-an-item-of-a-computational-group-control`
+62 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

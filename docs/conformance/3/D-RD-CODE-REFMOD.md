@@ -5,5 +5,5 @@
   reason. Determination: a reference-modified CODE identifier whose leftmost-position and length are not both integer
   literals (the length may be omitted) is refused under SR2's "dynamic-length elementary item" (COBOL2713), the same
   literal-position rule the CONTROL operand's reference modification takes (§2023:13.18.16.3 SR4); the standard states no
-  outcome for a code whose length varies. The choice is the implementor's (CLAUDE.md rule 1); no GnuCOBOL behavior was
+  outcome for a code whose length varies. The choice is the implementor's; no GnuCOBOL behavior was
   measured for it.

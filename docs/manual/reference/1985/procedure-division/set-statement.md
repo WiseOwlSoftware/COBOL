@@ -142,7 +142,7 @@ run unit.
 
 <!-- generated:editions -->
 Of this entry's 15 rule(s), ISO/IEC 1989:2023 keeps 7 as they are, changes 7 and removes 1.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -225,74 +225,5 @@ TRACE OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-68 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.8.35@2002-SET-STATEMENT/g2set05-set-receiver-alphanumeric`
-- `conformance-suite/cases/14.8.35@2002-SET-STATEMENT/g2set05-set-receiver-alphanumeric-control`
-- `conformance-suite/cases/14.9.39-SET/GR-14_9_39_4-5`
-- `conformance-suite/cases/14.9.39-SET/pb155-set-to-edited`
-- `conformance-suite/cases/14.9.39-SET/pb155-set-to-edited-control`
-- `conformance-suite/cases/14.9.39-SET/pb212-set-receiver-noninteger`
-- `conformance-suite/cases/14.9.39-SET/pb212-set-receiver-noninteger-control`
-- `conformance-suite/cases/14.9.39-SET/pb390-set-switch-status-condition-name`
-- `conformance-suite/cases/14.9.39-SET/pb390-set-switch-status-condition-name-control`
-- `conformance-suite/cases/14.9.39-SET/pb6119-set-index-no-sending-operand`
-- `conformance-suite/cases/14.9.39-SET/pb8120_set_condition_name_order`
-- `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/1985-GR-VI_5_5_4-2`
-- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-FMT-VI_5_8_2`
-- `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/1985-GR-VI_6_22_4-10`
-- `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/g85_bf15_07`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-FMT-VI_6_23_2`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-GR-VI_6_23_4-2`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-GR-VI_6_23_4-3`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-GR-VI_6_23_4-4`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-GR-VI_6_23_4-5`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-GR-VI_6_23_4-7`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-SR-VI_6_23_3-1`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-SR-VI_6_23_3-2`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-SR-VI_6_23_3-2-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-SR-VI_6_23_3-3`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-SR-VI_6_23_3-4`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/g85_bf11_03`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/g85_bf17_04`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb4316_locale_is_a_user_word_85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb4939-set-no-format-names-1985-clause-at-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb4939-set-not-admitted-cites-1985-rules-at-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb5978-set-index-data-item-cites-gr3b-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb5978-set-index-data-item-cites-gr3b-85-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb5978-set-integer-item-cites-gr3c-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb5978-set-integer-item-cites-gr3c-85-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb7030_set_operand_kinds_85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/pb7773-set-to-operand-due-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-external-switch`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-index-data-item-to-integer-item`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-index-data-item-to-integer-item-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-integer-item-to-index-data-item`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-integer-item-to-index-data-item-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-integer-item-to-integer-item`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-integer-item-to-integer-item-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-of-a-switch-by-its-implementor-name`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-several-receivers-from-one-item`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-to-true-of-a-data-item`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/r85-set-to-true-of-a-switch-condition`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-device-mnemonic-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-device-mnemonic-85-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-index-to-negative-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-index-to-negative-85-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-index-to-zero-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-index-to-zero-85-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-later-mnemonic-name-of-a-device-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-later-mnemonic-name-of-a-device-85-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-second-identifier-1-not-an-integer-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-second-index-name-3-a-data-item-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-second-receivers-85-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-true-later-switch-condition-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-true-later-switch-condition-85-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-alphanumeric-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-alphanumeric-85-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-index-data-item-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-index-data-item-85-control`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-non-integer-85`
-- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-non-integer-85-control`
-- `conformance-suite/wiseowl/cases/VI.6.3.1.4@1985-Switch-status-condition/w85_pb7151_pin_switch_status`
+68 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -8,7 +8,7 @@
   range" (so their USE procedures, and a containing program's GLOBAL one, §2023:14.9.49.4 GR4b). The rejected narrower
   reading — only the USE procedures of the program instance executing the SORT — has no text behind it. §2023:14.9.33.4
   GR2 a) 1. alone would put a RESUME AT NEXT STATEMENT after the raising statement, inside the procedure (or inside the
-  CALLed program). **Pinned choice: the SORT ends where it is terminated, and its whole range with it** — nothing more
+  CALLed program). **Choice: the SORT ends where it is terminated, and its whole range with it** — nothing more
   of the procedure, of an element the range activated, of the sequence phase or of the output procedure runs, and a
   RESUME AT NEXT STATEMENT (or a not-normal fall-off) lands after the SORT statement, as it does for the implicit
   transfers: GR2 a) yields "unless general rules associated with the applicable statement specify otherwise", and the
@@ -27,7 +27,5 @@
   own USE procedure for it runs inside the range before the SORT ends. A USE procedure invoked by another while the SORT is active is itself one GR17 reaches, so its
   own RESUME terminates the SORT there. **MERGE has no such rule** (§2023:14.9.24.4): a statement of a MERGE output
   procedure is its own applicable statement, and its USE procedure's RESUME AT NEXT STATEMENT continues the procedure
-  and the MERGE. The ISO text controls; no GnuCOBOL latitude is taken. (goldens
-  `conformance:cases/14.9.40-SORT/pb1177_sort_procedure_use_not_normal`, `conformance:cases/14.9.40-SORT/pb1177_sort_called_use_not_normal`,
-  `conformance:cases/14.9.40-SORT/pb1177_invoke_sort_use_not_normal`, `conformance:cases/14.9.40-SORT/pb1177_sort_called_goback_ec_free`,
-  `conformance:cases/14.9.18-GOBACK/pb1177_invoke_self_new_raising`, `conformance:cases/14.9.40-SORT/pb3246_sort_terminated_after_raising_pickup`.)
+  and the MERGE. The ISO text controls; no GnuCOBOL latitude is taken. <!-- maintainers: goldens
+  `conformance:cases/14.9.40-SORT/pb1177_sort_procedure_use_not_normal`, `conformance:cases/14.9.40-SORT/pb1177_sort_called_use_not_normal`, `conformance:cases/14.9.40-SORT/pb1177_invoke_sort_use_not_normal`, `conformance:cases/14.9.40-SORT/pb1177_sort_called_goback_ec_free`, `conformance:cases/14.9.18-GOBACK/pb1177_invoke_self_new_raising`, `conformance:cases/14.9.40-SORT/pb3246_sort_terminated_after_raising_pickup`. -->

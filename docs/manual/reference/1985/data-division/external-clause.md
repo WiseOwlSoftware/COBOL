@@ -85,7 +85,7 @@ External items belong to one run unit. A .NET host shares no external item with 
 
 <!-- generated:editions -->
 Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 5 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -159,35 +159,5 @@ BACK 026
 ## Proven by
 
 <!-- generated:proven-by -->
-29 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.22-EXTERNAL/c13d-external-name-twice`
-- `conformance-suite/cases/13.18.22-EXTERNAL/c13d-external-name-twice-control`
-- `conformance-suite/cases/13.18.22-EXTERNAL/external-in-a-linkage-record`
-- `conformance-suite/cases/13.18.22-EXTERNAL/external-in-a-linkage-record-control`
-- `conformance-suite/cases/13.18.22-EXTERNAL/external-in-a-record-of-a-file`
-- `conformance-suite/cases/13.18.22-EXTERNAL/external-in-a-record-of-a-file-control`
-- `conformance-suite/cases/13.18.22-EXTERNAL/suite14-external-level-5`
-- `conformance-suite/cases/13.18.22-EXTERNAL/suite14-external-level-77`
-- `conformance-suite/cases/13.18.22-EXTERNAL/suite14_external_level_1`
-- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/file-connectors-of-one-name-are-internal-85`
-- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/g85_bf31_04`
-- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_2_1-p1`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-FMT-X_4_5_2`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-GR-X_4_5_4-2`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-SR-X_4_5_3-1`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-SR-X_4_5_3-1-control`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-SR-X_4_5_3-2`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-SR-X_4_5_3-3`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/1985-SR-X_4_5_3-3-control`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/external-names-are-not-global-85`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/g85_bf24_05`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/g85_bf31_05`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/g85_bf31_07`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/pb5996-external-record-size-disagrees`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/pb7033_external_record_rules_85`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/r85-external-in-file-section-record`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/r85-external-in-file-section-record-control`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/r85-value-in-external-entry`
-- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/r85-value-in-external-entry-control`
+29 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

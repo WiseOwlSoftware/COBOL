@@ -19,5 +19,5 @@
     and COBOL-2023 speak of it for any method (§2014:9.3.6 GRL3.6, §2023:9.3.6 GRL3.6: "If the invocation specifies a
     returning item and the returning item is usage OBJECT REFERENCE, POINTER or INDEX"). **WiseOwl COBOL admits it.**
 
-  Witnesses: `conformance:cases/13.18.60-USAGE/usage-index-allocated` (a refused place) and
-  `unit:NonCobolActivatorLinkageTests` (the omitted-argument condition of a pointer parameter).
+  <!-- maintainers: Witnesses: `conformance:cases/13.18.60-USAGE/usage-index-allocated` (a refused place) and
+  `unit:NonCobolActivatorLinkageTests` (the omitted-argument condition of a pointer parameter). -->

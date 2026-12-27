@@ -94,7 +94,7 @@ Where the rules leave the result to the implementor, WiseOwl COBOL decides as fo
 
 <!-- generated:editions -->
 Of this entry's 13 rule(s), ISO/IEC 1989:2023 keeps 7 as they are, changes 6 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -157,33 +157,5 @@ COUNTER 1
 ## Proven by
 
 <!-- generated:proven-by -->
-27 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.8.5@2002-CANCEL-STATEMENT/2002-SR-14_8_5_2-1`
-- `conformance-suite/cases/14.9.5-CANCEL/cancel-second-identifier-numeric`
-- `conformance-suite/cases/14.9.5-CANCEL/strong14-cancel-identifier-legal`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb5847_cancel_implicit_close_status-use-85`
-- `conformance-suite/cases/X.2.4@1985-INITIAL-STATE-OF-A-PROGRAM/e85-cancel-of-indirect-container`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/external-file-and-data-after-the-exit-of-an-initial-program-85`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-FMT-X_5_3_2`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-GR-X_5_3_4-1`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-GR-X_5_3_4-5`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-GR-X_5_3_4-7`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-SR-X_5_3_3-1`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-SR-X_5_3_3-1-ok`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-SR-X_5_3_3-2`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/cancel-executes-no-use-procedure-of-a-file-85`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/cancel-leaves-a-file-of-an-external-connector-open-85`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf06_03`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf31_09`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf32_04`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_f02_07`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_f02_08`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_f02_10`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/pb5241_cancel_main_program_85`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/pb5847_cancel_implicit_close_status_85`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/pb7033_cancel_forms_85`
-- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/r85-cancel-over-a-never-called-contained-program`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/g85_f02_09`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/pb5847_initial_exit_implicit_close_status_85`
+27 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

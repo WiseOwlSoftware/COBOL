@@ -10,5 +10,5 @@
   trailing spaces of a line sequential record on write, and a variable-length file keeps each record at its own size,
   so the connector's own fit-and-trim owns their shape and the rule's fill is applied to fixed-length files only. The
   test of arm a) is one function of the file's own record descriptions (`FileModel.ShortRecordFillNational`, emitted by `SortTransferEmitter.ShortRecordFillNational`), never
-  the connector's per-record-area national flag, which is §2023:14.9.30.4 GR15's READ fill. (golden
-  `conformance:cases/14.9.24-MERGE/pb1140_sort_merge_short_record_fill`.)
+  the connector's per-record-area national flag, which is §2023:14.9.30.4 GR15's READ fill. <!-- maintainers: golden
+  `conformance:cases/14.9.24-MERGE/pb1140_sort_merge_short_record_fill`. -->

@@ -38,7 +38,7 @@
   recorded by their subscript path, and across an INVOKE, the universal lane included
   (`VarGroupConversion.Reshape` / `Overlay`'s `OverlaidTable` / `GrownCount` / `OverlaidOccurrences`, shared by the CALL and
   INVOKE boundaries). A fixed-length ARGUMENT cannot grow (it has no more occurrences). The ISO text decides the arm that
-  matters, so no vendor behavior was consulted (CLAUDE.md rule 1). Witnesses:
+  matters, so no vendor behavior was consulted. <!-- maintainers: Witnesses:
   `conformance:cases/_unassigned/pb2690_fixed_table_formal_grows_dynamic_argument_call`,
   `conformance:cases/_unassigned/pb2690_fixed_table_formal_grows_vlg_element_table_call`,
   `conformance:cases/_unassigned/pb2690_fixed_table_formal_grows_dynamic_argument_invoke`, `conformance:cases/14.2-Procedure-division-structure/pb965_vlg_into_fixed_invoke`,
@@ -47,4 +47,4 @@
   `conformance:cases/_unassigned/pb2690_store_of_shown_image_grows_capacity_invoke`,
   `conformance:cases/_unassigned/pb2690-fixed-table-formal-grows-dynamic-argument-below-2014`,
   `conformance:cases/_unassigned/pb2690-initialized-created-occurrences-below-2014`,
-  `conformance:cases/_unassigned/pb2690-store-of-shown-image-grows-capacity-below-2014`.
+  `conformance:cases/_unassigned/pb2690-store-of-shown-image-grows-capacity-below-2014`. -->

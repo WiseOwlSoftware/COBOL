@@ -74,7 +74,7 @@ debugging line is debugging lines too.
 
 <!-- generated:editions -->
 Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 1 and removes 2; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -122,46 +122,5 @@ ALWAYS SHOWN
 ## Proven by
 
 <!-- generated:proven-by -->
-40 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/12.3.5-SOURCE-COMPUTER/pb1088_dbg_contained`
-- `conformance-suite/cases/12.3.5-SOURCE-COMPUTER/pb5920-source-computer-literal-name`
-- `conformance-suite/cases/12.3.5-SOURCE-COMPUTER/pb6011-source-computer-reserved-word-name`
-- `conformance-suite/cases/IV.6.2.3@1985-Structure/1985-FMT-IV_6_2_3_1`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-FMT-VI_4_3_2`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_1-p1`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_4-4`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_4-5`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-SR-VI_4_3_3-1`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/contained-without-debugging-mode-anywhere-85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/debugging-line-in-the-data-division-no-mode-85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/g85_f05_03`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/g85_f05_04`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb1705_debugging_lines_compiled`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb1705_debugging_lines_per_unit`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5212-debugging-line-before-object-computer`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5212-debugging-line-syntax-both-ways`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-mode`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-no-mode`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5453-blank-debugging-line-before-object-computer`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5466-debugging-line-no-mode-parses-both-ways`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5466-debugging-line-syntax-no-mode`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5588-floating-on-source-debugging-line-85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5609-debugging-mode-without-name-at-85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5609-debugging-mode-without-name-at-85-control`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5795-computer-name-is-implementor-name-85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5884-computer-name-is-assign-or-delimiter-name-85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5990-debugging-line-arithmetic-operator-as-source`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5990-debugging-line-separator-as-source`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5990-debugging-line-unterminated-literal-as-source`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5990-misplaced-debugging-line-reported-once`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5990-valid-debugging-line-not-blamed-for-a-plain-line-error`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb6714-enter-as-computer-name-85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb6714-length-as-computer-name-85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb6714-length-as-computer-name-85-control`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb5804_interface_id_repository_as_computer_names_85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb5804_later_reserved_words_as_computer_names_85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb7029-computer-paragraph-forms-85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7151_computer_name_placeholder`
-- `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/pb5588_floating_text_in_debugging_comment_85`
+40 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

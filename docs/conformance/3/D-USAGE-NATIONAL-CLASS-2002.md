@@ -1,5 +1,5 @@
 - **D-USAGE-NATIONAL-CLASS-2002 — at `--std 2002` a numeric or boolean item of USAGE NATIONAL is class and category numeric
-  or boolean, never national** (kb/Work PB5625 reading B, §2002:8.5.2.7 GR3 is a defect in
+  or boolean, never national** (§2002:8.5.2.7 GR3 is a defect in
   the 2002 text, recorded here). §2002:8.5.2: "Each data item and each literal has a class and a category" (one of
   each). §2002:8.5.2.9 GR1 puts in category numeric "An elementary data item described as numeric by its PICTURE
   character-string and not described with a BLANK WHEN ZERO clause", and §2002:8.5.2.4 GR1 does the same for boolean
@@ -15,6 +15,6 @@
   covering only an item whose PICTURE leaves it national, where it adds nothing to item 1. Where a rule asks for class
   or category national, such an item does not qualify; where a rule speaks of usage national as a representation
   ("class numeric with usage national"), it does. The refusals of such an item where class national is required
-  (COBOL1546, COBOL1627) follow this reading. Each 2002 inventory row it decides closes only on its own witness.
-  Pinned by `g2dof02-argument-numeric-national`, `g2ldt03-argument-numeric-national`, `g2min01-argument-same-class`,
-  `g2st02-start-numeric-national-at-national-key` and `g2str01-operand-usage-class`, each at `--std 2002`.
+  (COBOL1546, COBOL1627) follow this reading.
+  <!-- maintainers: Pinned by `g2dof02-argument-numeric-national`, `g2ldt03-argument-numeric-national`, `g2min01-argument-same-class`,
+  `g2st02-start-numeric-national-at-national-key` and `g2str01-operand-usage-class`, each at `--std 2002`. -->

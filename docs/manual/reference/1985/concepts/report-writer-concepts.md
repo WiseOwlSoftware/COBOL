@@ -91,7 +91,7 @@ not blank, so they show the report's lines the same way on every host.
 
 <!-- generated:editions -->
 Of this entry's 7 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 0 and removes 0; 4 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -204,28 +204,5 @@ GRAND  750
 ## Proven by
 
 <!-- generated:proven-by -->
-22 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
-- `conformance-suite/cases/II.3.2.4@1985-REPORT-SUBDIVISIONS/g85_f01_01`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/1985-GR-XIII_1_2_2-p1`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/1985-GR-XIII_1_2_3-p1`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/1985-SR-XIII_1_2_4-p1`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/pb5924-line-counter-range-85`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/pb5924-page-counter-range-85`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/report-counters-as-subscripts-in-the-procedure-division-85`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-as-a-control`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-as-a-subscript`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-as-an-addend`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-changed`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-changed-by-add`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-page-counter-as-a-control`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-page-counter-as-a-subscript`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-page-counter-as-an-addend`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-special-registers-ok`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-sum-counter-as-a-subscript`
-- `conformance-suite/cases/XIII.1@1985-INTRODUCTION-TO-THE-REPORT-WRITER-MODULE/1985-GR-XIII_1_1-p1`
-- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/pb7034_io_control_and_select_forms_85`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`
-- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/1985-FMT-XIII_4_8_2`
+22 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

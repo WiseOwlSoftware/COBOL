@@ -1,7 +1,6 @@
 - **D-FNUSE — a numeric, integer, index or boolean function-identifier is not "described … as usage display or
   national", so it is no STRING character operand, no INSPECT identifier-n and no numeric integer operand opposite a
-  character operand of a relation** (owner decision,
-  rules `SR-14.9.43.3-1`, `SR-14.9.22.3-2`, `GR-8.8.4.2.1-6`). §2023:14.9.43.3 SR1 requires every identifier of STRING but the POINTER to be
+  character operand of a relation** (rules `SR-14.9.43.3-1`, `SR-14.9.22.3-2`, `GR-8.8.4.2.1-6`). §2023:14.9.43.3 SR1 requires every identifier of STRING but the POINTER to be
   *"described implicitly or explicitly as usage display or national"*, and §2023:14.9.22.3 SR2 requires *"an elementary item
   described implicitly or explicitly as usage display or national"* of INSPECT's identifier-3 … identifier-n. A
   function-identifier references *"the unique data item that results from the evaluation of a function"* (§2023:8.4.3.2.1),
@@ -10,7 +9,7 @@
   numeric (4)), integer (5)) and index (6)) functions are given a class, a category and (for the first two) an
   operational sign, and **no usage**. §2023:15.2's opening sentence (a function *"may be used anywhere a sending data item
   of that class and category may be specified"*) and §2023:15.4.1 (the returned value's characteristics are the
-  implementor's) leave the usage of a numeric value open, and the choice is the owner's: **WiseOwl COBOL reads the
+  implementor's) leave the usage of a numeric value open, and the choice is the implementor's: **WiseOwl COBOL reads the
   silence as "not described as usage display or national", so only the alphanumeric and national functions are
   admitted** — `STRING FUNCTION UPPER-CASE(S) …`, `INSPECT … FOR ALL FUNCTION LOWER-CASE(P)` — and `STRING FUNCTION
   INTEGER(N) …`, `STRING … DELIMITED BY FUNCTION ORD(C)`, `STRING FUNCTION BOOLEAN-OF-INTEGER(N 4) …` and the INSPECT
@@ -21,14 +20,13 @@
   category numeric. **GnuCOBOL 3.2 is no precedent**: `cb_emit_string` checks usage only for a data item (a literal
   carries a `TODO`, a function call falls to `default: break;`), and stores the raw four bytes of
   `cob_intr_integer`'s binary field (`FUNCTION INTEGER(N)` with N = 7 gives `\a\0\0\0`), so the precedence stops at the
-  standard. Implemented once: `IntrinsicSig.ImplicitUsageOf` (the §2023:15.2 usage by type) behind
+  standard. Implemented once: <!-- maintainers: `IntrinsicSig.ImplicitUsageOf` (the §2023:15.2 usage by type) behind
   `OperandUsage.FunctionIsNotDisplayOrNational`, asked by `StringUnstringBinder.Sr1Offence` and
   `InspectRules.CheckInspectFunctionUsage`; witnessed by
   `conformance:cases/14.9.43-STRING/pb3665_string_function_usage_controls` and
   `conformance:cases/14.9.22-INSPECT/pb3665_inspect_function_usage_controls` (the admitted functions) and the
-  `pb3665-*` refusals.
-  **The relation condition (owner decision, "Refuse it per the spec").** §2023:8.8.4.2.5 (`cite.py
-  --check` OK) reads *"The numeric integer operand shall be an integer literal or an integer numeric data item of usage
+  `pb3665-*` refusals. -->
+  **The relation condition ("Refuse it per the spec").** §2023:8.8.4.2.5 reads *"The numeric integer operand shall be an integer literal or an integer numeric data item of usage
   display or national."* A numeric, integer or index function-identifier is neither: it is not a literal (§2023:8.4.3.2.1:
   it references a data item, and the folded `FUNCTION LENGTH(item)` is that function, never "an integer literal"), and
   §2023:15.2 4), 5) and 6) describe the item it returns without a usage. So `IF FUNCTION INTEGER(N) = "0007"`, `IF "0007" =
@@ -51,5 +49,5 @@
   returned value are defined by the implementor"*) that gives the nominal item its digit capacity for IN-ARITHMETIC-RANGE
   (A.1 item 92; `FUNCTION LENGTH` measures the temporary DISPLAY shows); the question "described … as usage display or national" is asked of the operand as written, through
   `IntrinsicSig.ImplicitUsageOf` (§2023:15.2), which `RelationComparability`
-  asks; it never reads a returned-value `PicInfo`. Witnessed by `conformance:cases/8.8.4.2-Simple-relation-conditions/pb3691_relation_function_operands`
-  (the admitted pairs) and the `pb3691-*` refusals.
+  asks; it never reads a returned-value `PicInfo`. <!-- maintainers: Witnessed by `conformance:cases/8.8.4.2-Simple-relation-conditions/pb3691_relation_function_operands`
+  (the admitted pairs) and the `pb3691-*` refusals. -->

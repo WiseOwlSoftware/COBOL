@@ -9,4 +9,4 @@
   *Consequence for nested PERFORMs:* the checking an outer phrase enables is in effect in the inner imperative-statement-1, as that of an exception-name is, so an inner WHEN OTHER processes
   a condition of the outer phrase's file or mode.
   Implemented by `TurnState.WithImplicitEnable` and `TurnState.EnabledInModes`; the open mode is read where the condition is detected, before any procedure runs (`CobolFile.CheckedInModes`).
-  Witnesses: `conformance:cases/14.9.28-PERFORM/pb9242_when_open_mode_enables_no_other_mode` and `conformance:cases/14.9.28-PERFORM/pb9242_when_open_mode_enables_its_own_mode` (2023).
+  <!-- maintainers: Witnesses: `conformance:cases/14.9.28-PERFORM/pb9242_when_open_mode_enables_no_other_mode` and `conformance:cases/14.9.28-PERFORM/pb9242_when_open_mode_enables_its_own_mode` (2023). -->

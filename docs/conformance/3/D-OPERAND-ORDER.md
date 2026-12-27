@@ -26,6 +26,6 @@
   **The mechanism.** The lowering names each operand and each operator to the unit it builds (`OperandUnit`, `NumericRenderer.OpenUnit`). Where the unit's tree
   would evaluate an operand after an operator that can fail, the operands up to that one are held in locals first. Nothing is evaluated twice, and a statement that
   checks no condition of an operand is compiled as if the rule did not exist, FUNCTION RANDOM apart. An operand before a user-defined function's activation is held by the binder (`OperandOrder`).
-  Witnesses: `conformance:cases/14.6.4-Item-identification/operand_order_operands_before_operators`, `operand_order_functions_before_operators`,
+  <!-- maintainers: Witnesses: `conformance:cases/14.6.4-Item-identification/operand_order_operands_before_operators`, `operand_order_functions_before_operators`,
   `operand_order_invoke_arguments`, `pb8290_function_before_a_tested_bound` (same directory), and for the choice
-  `conformance:wiseowl/cases/14.6.4-Item-identification/operand_order_content_before_operators`.
+  `conformance:wiseowl/cases/14.6.4-Item-identification/operand_order_content_before_operators`. -->

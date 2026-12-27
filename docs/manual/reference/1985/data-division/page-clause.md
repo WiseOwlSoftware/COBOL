@@ -110,7 +110,7 @@ printed line (**DOC-A.1-159**).
 
 <!-- generated:editions -->
 Of this entry's 14 rule(s), ISO/IEC 1989:2023 keeps 9 as they are, changes 5 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -247,78 +247,5 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 ## Proven by
 
 <!-- generated:proven-by -->
-72 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-heading-region-legal`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-paged-legal`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-regions-legal`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-control-footing-region-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-above-upper-limit-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-below-lower-limit-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-page-footing-region-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-page-heading-region-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-relative-line-past-lower-limit-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-report-footing-region-flagged`
-- `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-report-heading-region-flagged`
-- `conformance-suite/cases/13.18.35-LINE/pb1270_report_page_region_boundaries`
-- `conformance-suite/cases/13.18.39-PAGE/c13r-page-clause-legal`
-- `conformance-suite/cases/13.18.39-PAGE/c13r-page-first-detail-before-heading-flagged`
-- `conformance-suite/cases/13.18.39-PAGE/c13r-page-footing-before-last-detail-flagged`
-- `conformance-suite/cases/13.18.39-PAGE/c13r-page-footing-over-limit-flagged`
-- `conformance-suite/cases/13.18.39-PAGE/c13r-page-heading-zero-flagged`
-- `conformance-suite/cases/13.18.39-PAGE/c13r-page-last-detail-before-first-detail-flagged`
-- `conformance-suite/cases/13.18.39-PAGE/c13r-page-no-integer-flagged`
-- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_rd_forms_85`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/1985-GR-XIII_3_10_2-p8`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/1985-GR-XIII_3_10_8-3`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb7034_page_advance_and_fit_test_85`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb9112_saved_next_group_line_counter_85`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/r85-report-footing-own-page-above-the-heading`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/r85-report-footing-own-page-above-the-heading-control`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-heading-on-first-detail`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-after-the-footing-line-ok`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-on-the-footing-line`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-past-the-page`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-before-first-detail-ok`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-on-first-detail`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-on-its-own-page-ok`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-past-the-page`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-second-lines-of-heading-and-footing-ok`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/suite85-page-footing-below-the-page`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/suite85-report-heading-above-the-heading-line`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/suite85_page_footing_on_the_last_line`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-FMT-XIII_3_8_2`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-GR-XIII_3_8_4-1`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-SR-XIII_3_8_3-2`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-SR-XIII_3_8_3-8`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-SR-XIII_3_8_3-9`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-SR-XIII_3_8_3-9-control`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/c13r-page-limit-over-999-flagged`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/control_footing_on_the_footing_line_85`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/g85_bf37_01`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/heading-omitted-places-the-page-heading-85`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981-report-heading-past-first-detail-85`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981_report_heading_lower_limit_first_detail_85`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb7034_page_clause_forms_and_single_page_85`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-footing-above-the-first-detail`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-footing-above-the-first-detail-control`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-footing-on-the-footing-line`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-heading-above-the-first-detail`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-heading-above-the-first-detail-control`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-heading-below-the-last-detail`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-heading-below-the-last-detail-control`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-page-clause-integers-equal`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-page-heading-above-the-heading-line`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-page-heading-above-the-heading-line-control`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-report-footing-own-page-past-the-page`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-report-footing-own-page-past-the-page-control`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-report-heading-own-page-above-the-heading`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-report-heading-own-page-above-the-heading-control`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85_report_without_page_clause_is_one_page`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/rw85-first-detail-omitted-after-heading`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/rw85-page-footing-on-the-footing-line`
-- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/w85_l1c20_page_clause_defaults`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_clause_forms_85`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_line_sum_forms_85`
+72 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -108,7 +108,7 @@ A page has eight sections:
 | Editions | generated | what ISO/IEC 1989:2023 keeps, changes and removes of the page's rules, from the 1985 traceability inventory's change records |
 | Examples | writer | programs in a `cobol edition=85 format=fixed` fenced block, each followed by the `text title="Output"` block of what it displays |
 | Diagnostics | generated | the codes whose descriptors cite a rule of the page |
-| Proven by | generated | the conformance-suite tests whose header names a rule of the page |
+| Proven by | generated | how many conformance-suite tests name a rule of the page in their header |
 
 The 2002, 2014 and 2023 editions are added as annotations of the same entries (decision 5), each from its own rule
 catalog and transcription. `docs/manual/reference/CONTRIBUTING.md` is the writers' brief.
@@ -152,7 +152,9 @@ it.
 ### §4.4 Conformance, editions and the runtime reference
 
 - *Conformance statement* (§2023:4.2.5, §2023:4.2.6, §2023:4.2.10) is one document, `docs/CONFORMANCE.md`, rendered
-  from `docs/conformance/` and carried by every package. The manual points to it and holds no second copy.
+  from `docs/conformance/` and carried by every package in the customer's reading, which leaves out what the sources say to
+  the maintainers (`docs/rearchitecture/DESIGN-orchestrator-loop.md` §16.8). The manual points to it and holds no second copy.
+  Neither names a work note, a repository path or a test (`scripts/docchecks/customer.py`).
 - *Edition matrix* (§2023:4.2.12, §2023:4.2.13), `reference/editions.md`: per construct, the introducing edition, the
   removing edition, archaic or obsolete status and the diagnostic, written by `scripts/docs/ref_compiler.py` from
   `tests/version-matrix/constructs/`. The elements the catalogue lists and the compiler does not provide are named in the

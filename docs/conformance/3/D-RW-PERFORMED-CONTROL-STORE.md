@@ -9,5 +9,5 @@
   the range of a PERFORM for GENERATE, INITIATE and TERMINATE and this one does not. The text does not settle whether a
   performed statement counts, so WiseOwl claims neither: the program compiles, with a warning that says so and that the
   next GENERATE statement tests the changed value for a control break, and no conformance-suite test expects it to be
-  accepted or refused. A store written in a paragraph of the procedure's own section is refused (COBOL2378). Pinned by
-  `unit:DeclarativesStructuralRulesTests`.
+  accepted or refused. A store written in a paragraph of the procedure's own section is refused (COBOL2378). <!-- maintainers: Pinned by
+  `unit:DeclarativesStructuralRulesTests`. -->

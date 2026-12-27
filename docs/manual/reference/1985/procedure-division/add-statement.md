@@ -126,7 +126,7 @@ Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
 
 <!-- generated:editions -->
 Of this entry's 10 rule(s), ISO/IEC 1989:2023 keeps 7 as they are, changes 3 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -187,62 +187,5 @@ TOTAL= 47
 ## Proven by
 
 <!-- generated:proven-by -->
-56 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
-- `conformance-suite/cases/14.9.2-ADD/add-giving-later-literal-nonnumeric`
-- `conformance-suite/cases/14.9.2-ADD/add-later-literal-nonnumeric`
-- `conformance-suite/cases/14.9.2-ADD/pb6096-add-corr-two-receivers`
-- `conformance-suite/cases/14.9.2-ADD/pb6113-add-no-receiver`
-- `conformance-suite/cases/14.9.2-ADD/pb8105-add-operand-literal`
-- `conformance-suite/cases/14.9.2-ADD/pb8105-add-operand-literal-ok`
-- `conformance-suite/cases/14.9.2@2014-ADD-statement/2014-SR-14_9_2_2-3`
-- `conformance-suite/cases/14.9.2@2014-ADD-statement/2014-SR-14_9_2_2-3-ok`
-- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/w85_pb7024_scope_terminators`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/blank-when-zero-item-as-an-addend-85`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/blank-when-zero-item-as-an-addend-85-control`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/1985-FMT-VI_6_6_2`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/1985-GR-VI_6_6_4-5`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/1985-SR-VI_6_6_3-3`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/1985-SR-VI_6_6_3-3-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-1-lists-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-1-second-receiver`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-1-second-sender`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-2`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-2-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-2-operand-after-to`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-2-operand-after-to-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-3`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-3-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-3-second-pair`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-3-second-pair-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-receiving-edited`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-receiving-edited-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-second-receiving-edited`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-second-sending-edited`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-sending-edited`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-sending-edited-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-sending-group`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-sending-group-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-2-giving-alphanumeric`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-2-giving-alphanumeric-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-2-operand-after-to-edited`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-2-second-giving-alphanumeric`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-2-sending-edited`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-2-sending-edited-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-3-not-a-group`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-3-not-a-group-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-3-receiver-not-a-group`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-3-receiver-not-a-group-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-operand-lists-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-second-literal-nonnumeric`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-second-literal-nonnumeric-ok`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-composite-with-a-literal-85`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-composite-with-a-literal-85-control`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/g85_bf04_06`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/g85_bf14_03`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb5814_add_corresponding_subscript_once_85`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb7030_add_operand_kinds_85`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb7030_add_size_error_forms_85`
-- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/pb8105-add-operand-literal-85`
+56 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

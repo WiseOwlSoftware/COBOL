@@ -9,6 +9,6 @@
   with the boolean character '0' — the only boolean character the standard attaches to a fill (§2023:14.6.8.6 aligns
   a boolean receiver "with zero fill or truncation to the right"; §2023:8.3.3.6.4 GR4 gives the ZERO format "one or
   more of the boolean character '0'"), and the same answer GR3 gives a boolean zero-length literal, so the two
-  GR arms agree. Written once, in `FigurativeConstants.FillChar` — the compiler's one fill-character
-  computation; witnessed by `conformance:cases/8.3.3.2-Alphanumeric-literals/pb425_zero_length_literal_move` (`A-BOOL=[0000]`).
-  *(Unrelated to the superseded D-B1 boolean-representation determination in `DATA_MODEL_DESIGN.md`.)*
+  GR arms agree. <!-- maintainers: Written once, in `FigurativeConstants.FillChar` — the compiler's one fill-character
+  computation; witnessed by `conformance:cases/8.3.3.2-Alphanumeric-literals/pb425_zero_length_literal_move` (`A-BOOL=[0000]`). -->
+  <!-- maintainers: *(Unrelated to the superseded D-B1 boolean-representation determination in `DATA_MODEL_DESIGN.md`.)* -->

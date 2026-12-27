@@ -55,7 +55,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 4 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 0 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -98,12 +98,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.82-SIN/sin-alphanumeric-argument`
-- `conformance-suite/cases/15.82.3-Argument-rule/l1_sin_format_value`
-- `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/w85_pb1041_trig_log_arc_exact_argument`
-- `conformance-suite/cases/A.2.39@1985-SIN-FUNCTION/1989-RV-A_2_39_1-p1`
-- `conformance-suite/cases/A.2.39@1985-SIN-FUNCTION/w85_l1_sin_format_value`
-- `conformance-suite/cases/A.2.5@1985-ACOS-FUNCTION/trig_log_arc_and_annuity_to_five_decimals`
+6 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -10,6 +10,6 @@
   the empty value every other reference reads. The texts of COBOL-2002 (§2002:8.4.2.2.3 GR7, §2002:14.8.4.3 GR12, §2002:14.8.22.3
   GR10, all three with EC-PROGRAM-ARG-OMITTED) and COBOL-2014 (§2014:8.4.2.2.3 GR8) have the same words, and the determination is the same.
   Rejected: to pass the empty value without a raise, which gives a defined-looking result to a program error.
-  Code site: `OmittedFormal.Raise`; pinned by
+  <!-- maintainers: Code site: `OmittedFormal.Raise`; pinned by
   `conformance:wiseowl/cases/8.4.3.2-Function-identifier/pb7802_omitted_formal_to_intrinsic`, beside
-  `conformance:cases/8.4.3.2-Function-identifier/pb7802_omitted_formal_forwarded_to_function` for the forwarded parameter.
+  `conformance:cases/8.4.3.2-Function-identifier/pb7802_omitted_formal_forwarded_to_function` for the forwarded parameter. -->

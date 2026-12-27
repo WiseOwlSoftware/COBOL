@@ -13,9 +13,9 @@
   the method ABI receives n as the trailing `__retLen` parameter that `OoSignatureNodes` appends for exactly the
   methods whose RETURNING item is ANY LENGTH. A universal-receiver INVOKE of such a method sets EC-OO-UNIVERSAL
   (§2023:14.9.23.4 GR7c), an inline invocation of it is refused (§2023:8.4.3.4.3 SR4, COBOL2140), and a PROPERTY method may
-  not carry it (§2023:13.18.2.3 SR2). Witnesses: `conformance:cases/13.18.2-ANY-LENGTH/pb1167_any_length_returning`,
+  not carry it (§2023:13.18.2.3 SR2). <!-- maintainers: Witnesses: `conformance:cases/13.18.2-ANY-LENGTH/pb1167_any_length_returning`,
   `unit:ReturningSeedTests.No_Receiver_Gives_The_Declared_Picture_Length`,
   `unit:ReturningSeedTests.Zero_Length_Receiver_Gives_A_Zero_Length_Item`,
   `conformance:cases/_unassigned/pb1167-inline-invocation-returning-any-length`,
   `conformance:cases/13.18.2-ANY-LENGTH/pb1167-any-length-returning-property-method`,
-  `conformance:cases/14.8.3.3-Elementary-items/pb1167-returning-fixed-sender-any-length-receiver`.
+  `conformance:cases/14.8.3.3-Elementary-items/pb1167-returning-fixed-sender-any-length-receiver`. -->

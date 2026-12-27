@@ -1,6 +1,5 @@
 - **D-R3 — which unit a REPOSITORY specifier `{PROGRAM | FUNCTION | CLASS | INTERFACE} U` names, by its externalized name
-  and by its word** (owner decision for a function, applied as the one rule of every specifier;
-  `docs/rearchitecture/DESIGN-external-repository.md` §8.3). §2023:12.3.8.4 GR10 and GR11 take the details of a program and
+  and by its word** (applied as the one rule of every specifier). §2023:12.3.8.4 GR10 and GR11 take the details of a program and
   of a function by EXTERNALIZED name: a) "if the externalized name of the function prototype is the externalized name of a
   function definition specified previously in the same compilation group" (11) a)), b) a prototype definition of that
   externalized name, c) the external repository; their NOTEs make the externalized name the literal, or the word itself
@@ -39,7 +38,7 @@
   zero-length name (§2023:11.3.3 SR1 omits the exclusion every other clause states) and is compared by it as any other; a specifier cannot
   write that literal (SR2), so step 2 is its one way, and COBOL1508 and COBOL2969 say so. A property has one name only (its accessors have no AS phrase),
   so SR16 has step 1 alone (D-R5). A specifier therefore reads the repository's word index for step 3 even when the group
-  answers step 1. Witnesses:
+  answers step 1. <!-- maintainers: Witnesses:
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_program_named_by_its_word`,
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_program_word_in_repository`,
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_program_externalized_name_first`,
@@ -65,4 +64,4 @@
   `conformance-test:RepositoryDetailsOrderTests.ExternalizedNameWins_AndTheFunctionThatOnlyTheWordNamesIsReported`,
   `conformance-test:RepositoryDetailsOrderTests.ExternalizedNameWins_ForEveryKindOfSpecifier`,
   `conformance-test:RepositoryDetailsOrderTests.AnAsLiteralThatNamesTheOtherFunction_SelectsItWithoutAWarning`,
-  `conformance-test:RepositoryDetailsOrderTests.APrototypeAndItsDefinition_AreOneFunction_AndDrawNoWarning`.
+  `conformance-test:RepositoryDetailsOrderTests.APrototypeAndItsDefinition_AreOneFunction_AndDrawNoWarning`. -->

@@ -3,4 +3,4 @@
   (§2023:15.5.5), so it can carry more fraction digits than the seconds subfield of the format has positions for. The standard says nothing about the digits
   that do not fit. **WiseOwl COBOL drops them: the value is truncated, never rounded**, so `18867.812479168304` shows as `27` with the format `hhmmss` and as
   `27.8124` with `hhmmss.ssss`. Truncating keeps the text no later than the instant it names, and never carries into the seconds, minutes, hours or date.
-  Witness: `conformance:wiseowl/cases/15.3.3-Common-time-formats/formatted_seconds_excess_precision`.
+  <!-- maintainers: Witness: `conformance:wiseowl/cases/15.3.3-Common-time-formats/formatted_seconds_excess_precision`. -->

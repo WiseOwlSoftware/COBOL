@@ -77,7 +77,7 @@ ALL PROCEDURES written twice or beside a procedure-name.
 
 <!-- generated:editions -->
 Of this entry's 3 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 3.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -160,20 +160,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/IV.6.2.3@1985-Structure/1985-FMT-IV_6_2_3_1`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5609-debugging-mode-without-name-at-85`
-- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5609-debugging-mode-without-name-at-85-control`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb7029-computer-paragraph-forms-85`
-- `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7151_computer_name_placeholder`
-- `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/1985-FMT-XV_2_1_2`
-- `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/1985-GR-XV_2_1_3-1`
-- `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/1985-GR-XV_2_1_3-2`
-- `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/debugging-mode-of-one-program-alone-85`
-- `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/pb4919_use_debugging_without_for_85`
-- `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/pb5291_debug_section_is_comment_without_mode_85`
-- `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/pb5588_floating_text_in_debugging_comment_85`
-- `conformance-suite/cases/XV.2.1@1985-WITH-DEBUGGING-MODE-CLAUSE/without-debugging-mode-other-declaratives-work-85`
-- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-GR-XV_3_2_4-2-use-85`
+14 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

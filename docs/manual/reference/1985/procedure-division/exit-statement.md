@@ -61,7 +61,7 @@ COBOL-85 rule applies: EXIT must be the only sentence of its paragraph.
 
 <!-- generated:editions -->
 Of this entry's 3 rule(s), ISO/IEC 1989:2023 keeps 2 as they are, changes 1 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -114,16 +114,5 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-10 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.8.13@2002-EXIT-STATEMENT/2002-SR-14_8_13_2-1`
-- `conformance-suite/cases/14.8.13@2002-EXIT-STATEMENT/2002-SR-14_8_13_2-1-ok`
-- `conformance-suite/cases/14.9.14-EXIT/exit-before-a-statement-of-its-sentence`
-- `conformance-suite/cases/14.9.14-EXIT/exit-first-of-two-sentences`
-- `conformance-suite/cases/14.9.14-EXIT/exit-second-of-two-sentences`
-- `conformance-suite/cases/14.9.14-EXIT/pb397-exit-not-alone`
-- `conformance-suite/cases/14.9.14-EXIT/pb397-exit-not-alone-ok`
-- `conformance-suite/cases/VI.6.14@1985-EXIT-STATEMENT/1985-SR-VI_6_14_3-1`
-- `conformance-suite/cases/VI.6.14@1985-EXIT-STATEMENT/g85_f13_02`
-- `conformance-suite/cases/VI.6.14@1985-EXIT-STATEMENT/pb7030_exit_only_sentence_85`
+10 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

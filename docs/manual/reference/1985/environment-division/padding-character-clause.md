@@ -86,7 +86,7 @@ as [§1985:VII.2.7.4 GR6](../../../../standard/1985/section-vii/#vii-2-7-4-gr6) 
 
 <!-- generated:editions -->
 Of this entry's 10 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 10.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -156,39 +156,5 @@ AT END
 ## Proven by
 
 <!-- generated:proven-by -->
-33 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/2002-SR-12_3_4_10_2-3`
-- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/2002-SR-12_3_4_10_2-3-control`
-- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2002-padding-item-in-cd-record`
-- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2002-padding-item-in-cd-record-control`
-- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2002-padding-item-in-file-section`
-- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2002-padding-item-in-file-section-control`
-- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2002-padding-item-numeric`
-- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2002-padding-item-numeric-control`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb7031_select_optional_words_omitted_85`
-- `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/pb7031_external_file_same_clauses_85`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-FMT-VII_2_7_2`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-GR-VII_2_7_4-1`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-GR-VII_2_7_4-2`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-GR-VII_2_7_4-3`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-GR-VII_2_7_4-4`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-GR-VII_2_7_4-5`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-GR-VII_2_7_4-6`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-GR-VII_2_7_4-6-control`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-SR-VII_2_7_3-1`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-SR-VII_2_7_3-1-control`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-SR-VII_2_7_3-2`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-SR-VII_2_7_3-3`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/g85-padding-item-in-report-section`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/g85-padding-item-in-report-section-control`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/padding-item-in-the-linkage-section-85`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb3212-external-fd-item-padding-refused`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb5420-padding-symbolic-character`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb5499-padding-table-element`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb7031_padding_character_data_name_85`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/r85-padding-numeric-literal`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/r85-padding-numeric-literal-control`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XIII_2_3_4-1`
-- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/pb7034_io_control_and_select_forms_85`
+33 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

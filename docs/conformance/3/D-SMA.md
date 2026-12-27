@@ -6,7 +6,7 @@
   during the execution of a statement, the one that is set to exist is undefined". WiseOwl COBOL raises
   **EC-SORT-MERGE-ACTIVE** when it is enabled — the rule written for exactly that range — and the EC-FLOW-* name only
   when it is not; a RELEASE's record-range test (EC-SORT-MERGE-RELEASE) comes last. **The survey behind (a)**
-  (CLAUDE.md rule 1: ISO, then GnuCOBOL, then IBM / Micro Focus; measured on `cobc` 3.2.0 and read
+  (then GnuCOBOL, then IBM / Micro Focus; measured on `cobc` 3.2.0 and read
   from the pinned 3.2 source, `libcob/fileio.c` and `libcob/exception.def`): **GnuCOBOL** lists all seven EC-SORT-MERGE
   names but raises exactly one, EC-SORT-MERGE-FILE-OPEN (a USING/GIVING file that fails its implicit OPEN with a '4x'
   status); it raises no -ACTIVE, -RELEASE, -RETURN or -SEQUENCE (its source marks the MERGE sequence test a FIXME) and
@@ -23,15 +23,15 @@
   determination stands: -ACTIVE first. The same survey leaves (c) as it is: the answer with checking off is
   the implementor's, and GnuCOBOL's depends on the state of its store and loses a record or adds one, where
   this compiler's answer (a RETURN in an input procedure answers at end, a RELEASE in an output procedure is not
-  kept) is deterministic. Golden
+  kept) is deterministic. <!-- maintainers: Golden
   `conformance:wiseowl/cases/14.9.40-SORT/pb1571_sort_merge_active_vs_flow` pins (a) at source level, with the EC-FLOW names
-  raised where -ACTIVE is not enabled and EC-SORT-MERGE-RETURN (GR3) unpre-empted. The dispositions with no USE procedure (abnormal termination for a written RETURN/RELEASE, the inner SORT ended and the run unit continuing for a nested SORT) are pinned by `SortMergeActiveUndeclaredDispositionTests`.
+  raised where -ACTIVE is not enabled and EC-SORT-MERGE-RETURN (GR3) unpre-empted. --> The dispositions with no USE procedure (abnormal termination for a written RETURN/RELEASE, the inner SORT ended and the run unit continuing for a nested SORT) are. <!-- maintainers: pinned by `SortMergeActiveUndeclaredDispositionTests` -->
   **(b) The disposition when the SORT or MERGE itself raises a condition** (EC-SORT-MERGE-FILE-OPEN,
   -SEQUENCE, -RELEASE of the implicit USING release, -ACTIVE at a nested SORT/MERGE — and any other fatal condition
   its own execution raises, such as an EC-LOCALE-* from a locale-collated key): §2023:14.6.13.1.3 GR2 hands it to the verb, and
   each verb rule says the statement terminates (MERGE GR6/GR7/GR12, SORT GR12 b)) or its results are undefined (SORT
   GR9, GR10, GR13). The applicable declarative runs, the statement is terminated, and the run unit continues — the
-  reading the implicit-transfer determination above applies to I-O statuses. **⛔ ONLY AT `--std 2023`** (VCR row 7.133, `DialectBehavior.SortMergeStatementDisposesItsFatalConditions`): §2023:14.6.13.1.3 GR2 is new in 2023.
+  reading the implicit-transfer determination above applies to I-O statuses. **⛔ ONLY AT `--std 2023`**: §2023:14.6.13.1.3 GR2 is new in 2023.
   §2014:14.6.12.1.2 and §2002:14.5.12.1.2 have no item for a MERGE or SORT statement: a fatal exception condition with
   checking enabled and an applicable declarative runs it and, "If execution of the declarative completes normally the
   execution of the run unit is terminated abnormally" (item 2); with no declarative a `>>PROPAGATE ON` directive
@@ -39,15 +39,15 @@
   therefore the SORT/MERGE guard and the implicit-transfer hooks (`__IoCheckEc` without `__verbRule`) dispose of a
   checked fatal condition as they do for every other statement; the verbs' own sentences (the statement terminates, the
   results are undefined) say what the statement does, and the fatal exception procedure decides the run unit. With
-  checking off the edition-independent rules of this entry apply unchanged. Goldens `pb5612_*_by_edition`,
-  `pb5612_sort_file_open_fatal_2002`, `pb5612_sort_fatal_io_propagates_2002`. A terminated statement performs none of
+  checking off the edition-independent rules of this entry apply unchanged. <!-- maintainers: Goldens `pb5612_*_by_edition`,
+  `pb5612_sort_file_open_fatal_2002`, `pb5612_sort_fatal_io_propagates_2002`. --> A terminated statement performs none of
   its remaining implicit functions (that determination's (d)), with one rule that names its own closing: §2023:14.9.24.4 GR6 sets
   EC-SORT-MERGE-SEQUENCE to exist and says "all files associated with the MERGE statement are closed". With an OUTPUT
   PROCEDURE the USING files' as-if CLOSE is GR7c's, after the procedure, so the emitted MERGE closes each USING file still open
   when the -SEQUENCE raise unwinds (no USE procedure for that CLOSE, the I-O status stored): the program's own
-  CLOSE of a USING file afterwards is a CLOSE of a file not open, status '42' (golden `pb1036_sort_merge_statement_ec` leg G, at 2023;
-  `g2mrgs6-merge-sequence-closes` at 2002 and its 2023 twin, both legs). Any other termination leaves the USING file as the
-  paragraph above says. **The size an implicit USING release tests** (decision PB8111): "If the size of the record read
+  CLOSE of a USING file afterwards is a CLOSE of a file not open, status '42' (at 2023;
+  `g2mrgs6-merge-sequence-closes` at 2002 and its 2023 twin, both legs) <!-- maintainers: golden `pb1036_sort_merge_statement_ec` leg G -->. Any other termination leaves the USING file as the
+  paragraph above says. **The size an implicit USING release tests**: "If the size of the record read
   from the file referenced by file-name-2 is larger than the largest record allowed in the file description entry for file-name-1", the
   condition is set to exist and the statement is terminated (§2023:14.9.40.4 GR12 b), §2023:14.9.24.4 GR7 b), §2014:14.9.36.3 GR12 b), §2014:14.9.23.3 GR7,
   §2002:14.8.36.3 GR11 b), §2002:14.8.23.3 GR7, in the same words). The size of the record read is the number of bytes of the record in the
@@ -57,9 +57,9 @@
   §2023:14.9.40.3 SR5 and §2023:14.9.24.3 SR3 refuse, at compile time, a USING file whose largest described record is larger than the sort-merge
   file's. The record released is the record as the implicit READ obtained it: "Each record is obtained as if a READ
   statement … had been executed", so a record longer than the USING file's maximum that the sort-merge file allows is released truncated to that
-  maximum, as a READ statement delivers it. Goldens `conformance:cases/14.9.40-SORT/pb8111_sort_using_record_size`,
+  maximum, as a READ statement delivers it. <!-- maintainers: Goldens `conformance:cases/14.9.40-SORT/pb8111_sort_using_record_size`,
   `conformance:cases/14.9.24-MERGE/pb8111_merge_using_record_size`, `conformance:wiseowl/cases/14.9.40-SORT/pb8111_using_record_truncated_by_read` and
-  `conformance:wiseowl/cases/14.9.40-SORT/pb8111_using_line_longer_than_sort_record`. The same names raised by a RELEASE or RETURN statement keep the general fatal
+  `conformance:wiseowl/cases/14.9.40-SORT/pb8111_using_line_longer_than_sort_record`. --> The same names raised by a RELEASE or RETURN statement keep the general fatal
   disposition (§2023:14.6.13.1.3 GR5/7)), since the executed statement is not a SORT or MERGE. **(c) With checking off**
   nothing is raised (§2023:14.6.13.1.1) and the statement proceeds: an open USING/GIVING file meets its implicit OPEN's
   '41', an out-of-range record is released as shaped (a DEPENDING ON size slices or space-extends the record area as
@@ -71,5 +71,5 @@
   continue, and how any receiving operands are affected" (§2002:14.5.12.1.2 GR5, §2014:14.6.12.1.2 GR5, §2023:14.6.13.1.3 GR8).
   The statements' own rules agree where they call the results undefined (SORT GR9, GR10 and GR13, MERGE GR6 and GR8).
   They do not all do so: an out-of-range RELEASE "is unsuccessful" (§2023:13.18.43.4 GR14b and GR19b) and a MERGE that meets
-  an open file "terminates" (GR7, GR12), so for those two the general rule is the only ground. (golden
-  `conformance:cases/13.18.43-RECORD/pb1036_sort_merge_statement_ec`.)
+  an open file "terminates" (GR7, GR12), so for those two the general rule is the only ground. <!-- maintainers: golden
+  `conformance:cases/13.18.43-RECORD/pb1036_sort_merge_statement_ec`. -->

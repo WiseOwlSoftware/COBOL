@@ -48,7 +48,7 @@ The conformance statement records no implementor choice for this paragraph.
 
 <!-- generated:editions -->
 Of this entry's 2 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 1 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -120,9 +120,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-3 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VII_1_3_1-p1`
-- `conformance-suite/cases/VII.2.2@1985-FILE-CONTROL-PARAGRAPH/1985-FMT-VII_2_2_2`
-- `conformance-suite/cases/VII.2.2@1985-FILE-CONTROL-PARAGRAPH/pb5167-file-control-without-entry`
+3 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

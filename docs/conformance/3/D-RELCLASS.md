@@ -6,7 +6,7 @@
   expression or a numeric, integer or index intrinsic function-identifier against an operand of class alphanumeric,
   alphabetic or national is an **ERROR, COBOL2532**, and `--permissive` keeps it as a warning evaluated as the
   character comparison of the value's text — the DA6 disposition every §2023:8.8.1.1 / §2023:15.3 class screen follows. **An
-  INTEGER function-identifier is not admitted as the integer operand (owner decision): see D-FNUSE's relation-condition paragraph.**
+  INTEGER function-identifier is not admitted as the integer operand: see D-FNUSE's relation-condition paragraph.**
   **§2023:8.8.4.2.13** ("Relation tests
   may be made only between" two index-names; an index-name and a numeric data item or numeric literal; an index data
   item and an index-name or another index data item) is an **unconditional ERROR, COBOL2533** — the pairs outside
@@ -16,12 +16,9 @@
   refused. **A numeric or integer FUNCTION-IDENTIFIER is row 2's numeric data item, folded or not:**
   §2023:8.4.3.2.1 — "A function-identifier references the unique data item that results from the evaluation of a function"
   — and §2023:15.2 items 4 and 5 (class and category numeric) make it one, so `IF I1 = FUNCTION LENGTH(X)` (a value the
-  binder folds), `IF I1 = FUNCTION INTEGER(3.7)` and `IF FUNCTION SQRT(9) = I1` are all defined; the first wave of this
-  determination refused the unfolded function and admitted the folded one, so one rule drew two answers by what the
-  optimizer could compute (the fold now keeps its origin, `BoundNumericLiteral.FunctionValue`, and BOTH are the item the
-  function references). A COUNTER REGISTER is a numeric data item likewise: LINAGE-COUNTER "references a temporary unsigned integer data item
+  binder folds), `IF I1 = FUNCTION INTEGER(3.7)` and `IF FUNCTION SQRT(9) = I1` are all defined: each is the item the function references, whether or not the compiler can compute its value. A COUNTER REGISTER is a numeric data item likewise: LINAGE-COUNTER "references a temporary unsigned integer data item
   of class and category numeric" (§2023:8.4.3.14.4 GR1), and PAGE-COUNTER and LINE-COUNTER "reference temporary unsigned
-  integer data items of class and category numeric" (§2023:8.4.3.15.4 GR1). Implemented in `RelationComparability` at the one relation checkpoint; pinned by
+  integer data items of class and category numeric" (§2023:8.4.3.15.4 GR1). <!-- maintainers: Implemented in `RelationComparability` at the one relation checkpoint; pinned by
   `conformance:RelationComparabilityTests`, `conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1468_relation_defined_pairs`,
   `conformance:cases/_unassigned/pb1662_index_name_against_function`,
-  `conformance:cases/8.8.4.2-Simple-relation-conditions/pb1468-relation-numeric-not-integer` and `conformance:cases/8.8.4.2-Simple-relation-conditions/pb1468-relation-index-pair`.
+  `conformance:cases/8.8.4.2-Simple-relation-conditions/pb1468-relation-numeric-not-integer` and `conformance:cases/8.8.4.2-Simple-relation-conditions/pb1468-relation-index-pair`. -->

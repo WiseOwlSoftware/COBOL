@@ -14,5 +14,5 @@ Annex A.3 of ISO/IEC 1989:2023 lists the language elements that depend on a spec
   executable code when unsupported processor-dependent language elements are used").
 * **N/A**: the element is a property of a facility that is not supported.
 
-`python scripts/doc_audits.py --check` (`scripts/docchecks/register.py`) holds the section to the list: one row for each of the
-46 items and no other.
+<!-- maintainers: `python scripts/doc_audits.py --check` holds the section to the list: one row for each of the
+46 items and no other. -->

@@ -82,7 +82,7 @@ TERMINATE produces in its fit test (**D-RW-85**, item b).
 
 <!-- generated:editions -->
 Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 6 as they are, changes 2 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -183,21 +183,5 @@ DAY REPORT.
 ## Proven by
 
 <!-- generated:proven-by -->
-15 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/pb957_next_group_control_85`
-- `conformance-suite/cases/14.8.42@2002-TERMINATE-STATEMENT/g2-terminate-operand-not-a-report`
-- `conformance-suite/cases/14.9.46-TERMINATE/terminate-operand-refusal-control`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f01_02`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb7034_report_group_types_85`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`
-- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/1985-GR-XIII_4_7_4-4`
-- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/1985-GR-XIII_4_7_4-6`
-- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_bf35_03`
-- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_f01_03`
-- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_f31_04`
-- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/terminate-85-names-no-report`
-- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/terminate-85-names-no-report-ok`
-- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/terminate-85-second-name-no-report`
-- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/w85_l1c33_terminate_multi_order_no_close`
+15 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

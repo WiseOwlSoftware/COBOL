@@ -151,7 +151,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-KWV** (determination): the byte positions of a key that follows a variable-length member of its record
 - **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
 - **D-MCS-SORTKEY** (determination): a message tag is no sort key in any SORT or MERGE form
-- **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached (rows GR-14.6.3-3, GR-14.9.28.4-5)
+- **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached
 - **D-SMA** (determination): the sort-merge STATEMENT exception conditions ([§2023:14.9.40.4 GR9](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr9), GR10, GR12 b), GR13; [§2023:14.9.24.4 GR6](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr6), GR7, GR8, GR12; [§2023:13.18.43.4 GR14b](../../../../standard/2023/clause-13-18-43/#13-18-43-4-gr14), GR19 b); [§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-SMF** (determination): the short-record fill of a SORT/MERGE transfer ([§2023:14.9.40.4 GR7](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr7), GR16; [§2023:14.9.24.4 GR2](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr2), GR13)
 - **D-SORT-KEY-CONTENT** (determination): a SORT or MERGE that compares a key whose content is not valid ([§2023:14.9.40.4 GR8](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr8), GR19; [§2023:14.9.24.4 GR3](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr3); [§2023:14.6.13.2 GR2](../../../../standard/2023/clause-14-6/#14-6-13-2-gr2), GR3; [§2002:14.5.12.2 GR1](../../../../standard/2002/clause-14-5/#14-5-12-2-gr1); [§2014:14.6.12.2 GR2](../../../../standard/2014/clause-14-6/#14-6-12-2-gr2), GR3)
@@ -197,7 +197,7 @@ host's temporary directory. The temporary files never outlive the MERGE statemen
 
 <!-- generated:editions -->
 Of this entry's 25 rule(s), ISO/IEC 1989:2023 keeps 15 as they are, changes 8 and removes 2.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -304,125 +304,5 @@ ends, so the program opens it to read the result.
 ## Proven by
 
 <!-- generated:proven-by -->
-119 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10`
-- `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10-control`
-- `conformance-suite/cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9`
-- `conformance-suite/cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9-2`
-- `conformance-suite/cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9-control`
-- `conformance-suite/cases/14.9.23@2014-MERGE-statement/merge-using-sort-file-second`
-- `conformance-suite/cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge`
-- `conformance-suite/cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge-control`
-- `conformance-suite/cases/14.9.24-MERGE/l1c18_merge_key_order_ties`
-- `conformance-suite/cases/14.9.24-MERGE/merge-giving-indexed-key-other-size`
-- `conformance-suite/cases/14.9.24-MERGE/merge-giving-indexed-key-other-size-control`
-- `conformance-suite/cases/14.9.24-MERGE/merge-giving-indexed-prime-key-second`
-- `conformance-suite/cases/14.9.24-MERGE/merge-giving-indexed-prime-key-second-control`
-- `conformance-suite/cases/14.9.24-MERGE/merge-giving-second-file-of-shorter-records`
-- `conformance-suite/cases/14.9.24-MERGE/merge-giving-second-file-of-shorter-records-control`
-- `conformance-suite/cases/14.9.24-MERGE/merge-using-later-larger-description`
-- `conformance-suite/cases/14.9.24-MERGE/merge-using-later-larger-description-control`
-- `conformance-suite/cases/14.9.24-MERGE/merge_keys_not_in_the_order_of_the_record`
-- `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-file-in-using-and-giving`
-- `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-file-in-using-and-giving-control`
-- `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-file-repeated`
-- `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-file-repeated-control`
-- `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-in-declarative`
-- `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-in-declarative-control`
-- `conformance-suite/cases/14.9.24-MERGE/pb1173_sort_key_second_record`
-- `conformance-suite/cases/14.9.24-MERGE/pb994-merge-giving-indexed-first-key-descending`
-- `conformance-suite/cases/14.9.24-MERGE/pb994-merge-giving-indexed-first-key-descending-control`
-- `conformance-suite/cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges`
-- `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-FMT-XI_4_1_2`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-GR-XI_4_1_4-11`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-GR-XI_4_1_4-13`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-GR-XI_4_1_4-5`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-GR-XI_4_1_4-6`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-GR-XI_4_1_4-7`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-GR-XI_4_1_4-8`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-SR-XI_4_1_3-1`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-SR-XI_4_1_3-5`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-SR-XI_4_1_3-6`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-alphabetic-key-collating-order`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-collating-order`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-giving-open-fails-use`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-proc-other-independent-segment`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-proc-other-independent-segment-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-procs-two-independent-segments`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-procs-two-independent-segments-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/e85-merge-using-absent-file-use`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/g2mrg01-merge-anywhere-but-declaratives-at-85`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/g85_bf33_02`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/g85_f27_01`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-file-and-using-file-in-one-same-record-area-85`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-file-and-using-file-in-one-same-record-area-85-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-files-in-same-sort-area`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-files-in-same-sort-area-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-files-in-same-sort-merge-area`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-files-in-same-sort-merge-area-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-below-a-later-larger-record-85`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-below-a-later-larger-record-85-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-files-in-same-area`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-one-file-twice-85`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-one-file-twice-85-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-below-smallest`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-below-smallest-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-larger-fixed`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-larger-fixed-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-larger-variable`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-larger-variable-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-in-declaratives`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-in-declaratives-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-beyond-minimum-record`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-beyond-minimum-record-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-described-with-occurs`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-described-with-occurs-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-holding-occurs-depending`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-holding-occurs-depending-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-outside-sort-record`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-outside-sort-record-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-subordinate-to-occurs`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-subordinate-to-occurs-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-multiple-file-reel`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-multiple-file-reel-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-numeric-key-and-collating-sequence-85`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-and-giving-file-on-one-reel`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-and-giving-in-same-record-area`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-files-in-same-area`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-files-in-same-area-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-files-in-same-record-area`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-files-in-same-record-area-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-files-in-same-sort-area`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-below-smallest`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-below-smallest-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-larger-fixed`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-larger-fixed-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-larger-variable`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-larger-variable-control`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge_giving_file_range_of_its_descriptions_85`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge_using_files_closed_after_the_output_procedure_85`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb6755-merge-giving-failed-write-closes-85`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb6755-merge-giving-failed-write-use-85`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb7033_merge_forms_85`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/r85-merge-key-qualified-in-the-second-record`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/r85-merge-second-using-file-is-a-sort-file`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/sort-merge-using-below-a-later-larger-record-85`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_1985-GR-XI_4_1_4-5a`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_1985-GR-XI_4_1_4-5b`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_l1c18_merge_key_order_ties`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_pb3511_sort_merge_procedure_ends_at_last_paragraph`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_pb7175_sort_merge_record_ranges`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-merge-keep-record-sizes`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-merge-range-has-declaratives`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5274_sort_written_in_sort_merge_procedures`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6767-critical-using-open-terminates-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-keep-sizes-occurs-depending`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-range-by-call-and-exit`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-1-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-L2_1`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-L2_1-control`
-- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb6007-merge-output-reach-out-and-back-85-control`
+119 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

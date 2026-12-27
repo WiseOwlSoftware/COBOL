@@ -135,7 +135,7 @@ effect on statements that use the containing group
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-FILE-STATUS-SIZE** (determination): "two-character" for the FILE STATUS item is measured in character positions of its storage at COBOL-85
-- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5); owner decision)
+- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5))
 - **DOC-A.1-1** (Annex A.1, implementor-defined): ACCEPT statement — conversion of data
 - **DOC-A.1-92b** (Annex A.1, implementor-defined): Evaluation of an exact-family intrinsic whose ARGUMENT is floating-point
 - **DRV-1985-GR-IV.4.3.7-p2** (signed derivation): informative
@@ -148,7 +148,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **DOC-A.1-82** (Annex A.1, implementor-defined): Floating-point numeric literals — the maximum and minimum permitted value of the exponent
 
-These rules of the entry are documented as not supported (the traceability inventory records why):
+WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§1985:IV.4.3.7 p5](../../../../standard/1985/section-iv/#iv-4-3-7-p5)
 <!-- /generated:specifics -->
@@ -163,7 +163,7 @@ FILLER or statement semantics to specify, and the conformance statement lists it
 
 <!-- generated:editions -->
 Of this entry's 36 rule(s), ISO/IEC 1989:2023 keeps 6 as they are, changes 1 and removes 0; 29 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -233,49 +233,5 @@ into PIC X(5) are placed from the left, with space fill and with truncation on t
 ## Proven by
 
 <!-- generated:proven-by -->
-43 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
-- `conformance-suite/cases/13.18.33-Level-number/pb1246_level_hierarchy_legal`
-- `conformance-suite/cases/8.5.1.2@2002-Levels/2002-SR-8_5_1_2_1-p2`
-- `conformance-suite/cases/8.5.1.2@2002-Levels/2002-SR-8_5_1_2_1-p2-control`
-- `conformance-suite/cases/8.5.1.3-Levels/level_number_49_of_an_elementary_item`
-- `conformance-suite/cases/8.5.1.3.2-Level-numbers/pb485_level_number_legal_forms`
-- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-a-sending-item`
-- `conformance-suite/cases/IV.4.3.1@1985-Logical-Record-Concept/1985-GR-IV_4_3_1_2-p5`
-- `conformance-suite/cases/IV.4.3.1@1985-Logical-Record-Concept/1985-GR-IV_4_3_1_2-p6`
-- `conformance-suite/cases/IV.4.3.1@1985-Logical-Record-Concept/pb5924-logical-records-in-blocks-85`
-- `conformance-suite/cases/IV.4.3.1@1985-Logical-Record-Concept/w85_pb7024_code_set_round_trip`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-GR-IV_4_3_2_1-1-renames`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-GR-IV_4_3_2_1-2`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-GR-IV_4_3_2_1-p5`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-GR-IV_4_3_2_1-p5-control`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-SR-IV_4_3_2_1-p1`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-SR-IV_4_3_2_1-p1-control`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/g85_f03_04`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/pb5924-level-numbers-non-successive-85`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/pb5924-level-numbers-not-identical-85`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/pb5924-level-numbers-not-identical-85-control`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/pb7028_level_numbers_85`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/record-that-starts-at-level-05-85`
-- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/record-that-starts-at-level-05-85-control`
-- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/pb7028_function_identifier_85`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_3-p1`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_3-p2`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_4-p3`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_4-p3-control`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_4-p4`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_5-p1`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_6-3`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_6-p1`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/g85_bf04_01`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/g85_f04_01`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/pb5924-standard-data-format-default-85`
-- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/pb7028_storage_boundaries_85`
-- `conformance-suite/cases/IV.4@1985-LANGUAGE-CONCEPTS/1985-GR-IV_4_3-p1`
-- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-GR-IV_6_3_2_1-p4`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/pb5771_blank_when_zero_relation_compares_characters_85`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/g85_f14_02`
-- `conformance-suite/wiseowl/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/g85_bf04_01_layout`
-- `conformance-suite/wiseowl/cases/VI.6.19@1985-MOVE-STATEMENT/float_amounts_come_back_whole_85`
+43 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -90,13 +90,13 @@ an alternate key must end within both. A key that reaches past it is refused
 
 <!-- generated:editions -->
 Of this entry's 11 rule(s), ISO/IEC 1989:2023 keeps 7 as they are, changes 4 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
 - [§1985:IX.2.5.2](../../../../standard/1985/section-ix/#ix-2-5-2): 1985: ALTERNATE RECORD KEY IS data-name-1 [ WITH DUPLICATES ]. [§2023:12.4.5.6.2](../../../../standard/2023/clause-12/#12-4-5-6-2) keeps that form and adds the alternative record-key-name-1 SOURCE IS {data-name-2} … and an optional SUPPRESS WHEN literal-1; [§2023:12.4.5.1](../../../../standard/2023/clause-12/#12-4-5-1) restates the clause inside the indexed SELECT format. 1985 programs keep their meaning; SOURCE keys and suppression are new compile-time syntax, not exceptions. Now [§2023:12.4.5.6.2](../../../../standard/2023/clause-12/#12-4-5-6-2), [§2023:12.4.5.1](../../../../standard/2023/clause-12/#12-4-5-1).
 - [§1985:IX.2.5.3 SR2](../../../../standard/1985/section-ix/#ix-2-5-3-sr2): 1985: "Data-name-1 must be defined as a data item of the category alphanumeric"; 2023: "shall be defined as a data item of category alphanumeric or national". Same subject and placement rule, but 2023 adds category national as an allowed key category. It also extends the rule to data-name-2 occurrences, which must all share one category. Now [§2023:12.4.5.6.3 SR2](../../../../standard/2023/clause-12/#12-4-5-6-3-sr2).
-- [§1985:IX.2.5.3 SR3](../../../../standard/1985/section-ix/#ix-2-5-3-sr3): [§1985:IX.2.5.3 SR3](../../../../standard/1985/section-ix/#ix-2-5-3-sr3): 'Data-name-1 must not reference a group item that contains a variable occurrence data item.' [§2023:12.4.5.6.3 SR3](../../../../standard/2023/clause-12/#12-4-5-6-3-sr3): 'Data-name-1 and data-name-2 shall not reference a variable-length data item', and [§2023:8.5.1.11.1](../../../../standard/2023/clause-8-5/#8-5-1-11-1): 'The term variable-length data item refers to either a dynamic-capacity table or a dynamic-length elementary item.' The words that differ: 1985 refuses 'a group item that contains a variable occurrence data item' (OCCURS DEPENDING ON); 2023 refuses 'a variable-length data item', which is not that group: such a group is an alphanumeric group item ([§2023:8.5.2.1](../../../../standard/2023/clause-8-5/#8-5-2-1) 'an alphanumeric group item has class and category alphanumeric'), not even a variable-length group ([§2023:8.5.1.12.1](../../../../standard/2023/clause-8-5/#8-5-1-12-1): one with 'at least one dynamic-length elementary item or dynamic-capacity table as a subordinate item'). A refusal 1985 makes of a program its own formats admit, which 2023 lifts; what 2023 refuses instead no 1985 program can write (band-85 adjudication 2026-11-10; was KEPT by audit-1985/state-route). Now [§2023:12.4.5.6.3 SR3](../../../../standard/2023/clause-12/#12-4-5-6-3-sr3).
+- [§1985:IX.2.5.3 SR3](../../../../standard/1985/section-ix/#ix-2-5-3-sr3): [§1985:IX.2.5.3 SR3](../../../../standard/1985/section-ix/#ix-2-5-3-sr3): 'Data-name-1 must not reference a group item that contains a variable occurrence data item.' [§2023:12.4.5.6.3 SR3](../../../../standard/2023/clause-12/#12-4-5-6-3-sr3): 'Data-name-1 and data-name-2 shall not reference a variable-length data item', and [§2023:8.5.1.11.1](../../../../standard/2023/clause-8-5/#8-5-1-11-1): 'The term variable-length data item refers to either a dynamic-capacity table or a dynamic-length elementary item.' The words that differ: 1985 refuses 'a group item that contains a variable occurrence data item' (OCCURS DEPENDING ON); 2023 refuses 'a variable-length data item', which is not that group: such a group is an alphanumeric group item ([§2023:8.5.2.1](../../../../standard/2023/clause-8-5/#8-5-2-1) 'an alphanumeric group item has class and category alphanumeric'), not even a variable-length group ([§2023:8.5.1.12.1](../../../../standard/2023/clause-8-5/#8-5-1-12-1): one with 'at least one dynamic-length elementary item or dynamic-capacity table as a subordinate item'). A refusal 1985 makes of a program its own formats admit, which 2023 lifts; what 2023 refuses instead no 1985 program can write. Now [§2023:12.4.5.6.3 SR3](../../../../standard/2023/clause-12/#12-4-5-6-3-sr3).
 - [§1985:IX.2.5.4 GR3](../../../../standard/1985/section-ix/#ix-2-5-4-gr3): 1985: "the value of the associated alternate record key must not be duplicated among any of the records in the file"; 2023: "The equality or inequality is based on the collating sequence used for the file according to the rules for a relation condition.". Same DUPLICATES rule, but 2023 judges equality by the file's collating sequence. Under that sequence, byte-different keys that collate equal count as duplicates; 1985 states no such rule. Now [§2023:12.4.5.6.4 GR4](../../../../standard/2023/clause-12/#12-4-5-6-4-gr4).
 <!-- /generated:editions -->
 
@@ -183,40 +183,5 @@ NEXT: 003 SMITH    00
 ## Proven by
 
 <!-- generated:proven-by -->
-34 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_external_file_85`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-FMT-IX_2_5_2`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-GR-IX_2_5_4-3`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-SR-IX_2_5_3-1`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-SR-IX_2_5_3-2`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-SR-IX_2_5_3-2-control`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-SR-IX_2_5_3-3`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-SR-IX_2_5_3-4`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-SR-IX_2_5_3-4-control`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/alternate-key-alphanumeric-edited-85`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/alternate-key-alphanumeric-edited-85-control`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/alternate-keys-end-at-the-minimum-record-size`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_bf21_08`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_bf25_06`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_bf25_06-use-85`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_bf29_04`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_f17_07`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/keys-past-a-short-description-of-fixed-length-records-85`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb1025-alternate-key-beyond-minimum-85`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb1025-alternate-key-beyond-minimum-85-control`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb1073-alternate-key-variable-table-2002-85`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb1073-alternate-key-variable-table-2002-85-control`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb5361-alternate-key-sum-counter-85`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb5566-alternate-key-ambiguous`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb6770_alternate_key_past_smallest_record_under_record_contains`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/r85-alternate-key-in-another-files-record`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/r85-alternate-key-on-another-alternate-key`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/r85-alternate-key-on-another-alternate-key-control`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/r85-alternate-key-outside-the-record`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/r85-alternate-key-outside-the-record-control`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/third-alternate-key-on-the-first-alternate-key`
-- `conformance-suite/wiseowl/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb6827_alternate_key_past_odo_record_minimum_written_at_x`
+34 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

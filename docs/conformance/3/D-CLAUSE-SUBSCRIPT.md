@@ -1,7 +1,7 @@
 
 - **D-CLAUSE-SUBSCRIPT — a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at
   COBOL-2002, COBOL-2014 and COBOL-2023; a subscript on an operand a statement references is evaluated at that statement, a
-  record key's is an integer literal (§2002:5.1.3, §2023:5.2.4, kb/Work PB6984)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and subscription if
+  record key's is an integer literal (§2002:5.1.3, §2023:5.2.4)**: §2002:5.1.3 lists, as an operand, "a) User-defined word, including qualification and subscription if
   needed", §2023:5.2.4 reads "User-defined word, including qualification and subscripting if needed", and §2014:E.2 item 25 states
   the default outright: "wherever data-name-n appears in a general format, it may be subscripted, qualified, or both", restricted
   only where "Syntax rules have been added to specific syntactic structures". A table element reference shall be subscripted
@@ -9,7 +9,7 @@
   `ASSIGN USING F-NAME(2)` (2002, 2014, 2023) is the way a table element is named, and §2023:8.4.2.3.3 SR2/SR3/SR5 and
   §2023:8.4.2.3.4 GR2 (their 2002 and 2014 counterparts §2002:8.4.1.2.2, §2014:8.4.1.2.2 and §2002:8.4.1.2.3, §2014:8.4.1.2.3) judge the subscripts (COBOL2096, COBOL2097,
   COBOL2270, COBOL7355).
-  **Edition scope, clause by clause** (the determination with its citations: `kb/Work/PB6984`):
+  **Edition scope, clause by clause**:
   - COBOL-2002: FILE STATUS (§2002:12.3.4.7.2 SR1), RECORD KEY (§2002:12.3.4.12.2 SR1), ALTERNATE RECORD KEY (§2002:12.3.4.5.2
     SR1), RELATIVE KEY (§2002:12.3.4.13.2 SR1), key-level COLLATING SEQUENCE (§2002:12.3.4.6.2 SR4), CONTROL and its TYPE CH/CF and
     RESET ON twins (§2002:13.16.15.2 SR3), the READ and START KEY phrase (§2002:14.8.29.2 SR11), ASSIGN USING (§2002:12.3.4.2 SR8)
@@ -119,7 +119,7 @@
     occurs-depending table (`ReferenceResolver`, `DataNameOccurrences.EvaluatedOdoItems`). An exception condition the evaluation raises is raised
     in that statement. A contained program's reference to a GLOBAL file or table evaluates the subscript in the member of the program that
     declares the clause, called on that program's instance (`GlobalClauseOccurrences`).
-  Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataNameOperands.ScreenDataNameShape`,
+  <!-- maintainers: Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataNameOperands.ScreenDataNameShape`,
   `DataNameOperands.ClauseDataNameSubscripted`, `DataNameOccurrences.ResolveClauseOccurrence` (the positions of a subscript of any form,
   `ClauseOccurrence`; `FileModel.AssignUsingOccurrence`, `VaryingDependingOccurrence`, `PaddingCharacterSpec.Occurrence`,
   `LinageOperand.Occurrence`), `DataNameOccurrences.ScreenOperandOccurrence`, `DataNameOccurrences.ScreenClauseOperandOccurrence`,
@@ -186,4 +186,4 @@
   `conformance:cases/14.8.29@2002-READ-STATEMENT/pb5658_read_record_key_name_subscripted` and
   `conformance:cases/14.8.37@2002-START-STATEMENT/pb7510-start-key-other-relative-subscript`,
   `conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/pb7522-same-as-varying-subscript-refused` (2014, 2023) and
-  `conformance:cases/13.18.43-RECORD/pb7522-record-depending-subscript-refused-85` (85).
+  `conformance:cases/13.18.43-RECORD/pb7522-record-depending-subscript-refused-85` (85). -->

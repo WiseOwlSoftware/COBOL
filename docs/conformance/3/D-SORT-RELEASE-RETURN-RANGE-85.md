@@ -11,7 +11,7 @@
   statements in the range"). Whether one does is a run-time fact, but whether one CAN is decidable (`VersionConformancePass.DeclarativeExecutableFromRange`): a USE AFTER STANDARD ERROR procedure runs only after an input-output statement on a file
   its USE names (any file, for an open-mode USE), so its RELEASE or RETURN is exempted only where the range holds such a statement or a CALL, and
   refused otherwise; where the program has no input (output) procedure for the file the range is empty and the statement is refused like any
-  other. A USE BEFORE REPORTING or USE FOR DEBUGGING procedure keeps the run-time latitude. The range crosses a CALL: a RELEASE in a program a CALL of the range activates is in the range (`VersionConformancePass.CalledFromRange`). At COBOL-2002 and later the same misuse is the run-time exception. Witnesses: `conformance:cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104_release_return_in_performed_range_85`,
+  other. A USE BEFORE REPORTING or USE FOR DEBUGGING procedure keeps the run-time latitude. The range crosses a CALL: a RELEASE in a program a CALL of the range activates is in the range (`VersionConformancePass.CalledFromRange`). At COBOL-2002 and later the same misuse is the run-time exception. <!-- maintainers: Witnesses: `conformance:cases/XI.4.2@1985-RELEASE-STATEMENT/pb5104_release_return_in_performed_range_85`,
   `conformance:wiseowl/diagnostics/pb5104-release-of-file-no-sort-names-85`, `conformance:wiseowl/diagnostics/pb5104-return-of-file-no-sort-names-85`,
   `conformance:cases/XI.4.2@1985-RELEASE-STATEMENT/pb5572_release_in_declarative_of_input_procedure_85`,
   `conformance:wiseowl/diagnostics/pb5572-release-in-declarative-no-input-procedure-85`,
@@ -19,4 +19,4 @@
   `conformance:wiseowl/diagnostics/pb5768-release-in-declarative-not-executable-from-range-85`,
   `conformance:wiseowl/diagnostics/pb5768-return-in-declarative-not-executable-from-range-85`,
   `conformance:wiseowl/diagnostics/pb6008-return-in-unreached-section-after-85`, `conformance:wiseowl/diagnostics/pb6008-release-in-unreached-section-after-85`,
-  `conformance:cases/XI.4.3@1985-RETURN-STATEMENT/pb6008_return_through_fall_through_85`.
+  `conformance:cases/XI.4.3@1985-RETURN-STATEMENT/pb6008_return_through_fall_through_85`. -->

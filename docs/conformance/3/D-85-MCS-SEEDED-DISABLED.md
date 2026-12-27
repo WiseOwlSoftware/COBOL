@@ -8,6 +8,6 @@
   and the MCS is not affected by the DISABLE statement" (`§1985:XIV.3.2.4 GR1`). The enabled-queue condition of `§1985:II.7.5.1`
   ("enqueues the message in the proper input queue (provided that input queue is enabled)") governs device input arriving while
   the run unit executes; seeding is this implementation's means of placing messages, which the standard does not describe, and the
-  seeded message is already held. `DESIGN-communication-facility.md` "Logical paths" is the design. GnuCOBOL has
-  no communication module, so the precedence of CLAUDE.md rule 1 offers no other reading. The test is
-  `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5363-mcs-seeded-message-disabled-terminal-85`.
+  seeded message is already held. <!-- maintainers: `DESIGN-communication-facility.md` "Logical paths" is the design. --> GnuCOBOL has
+  no communication module, so the order of precedence offers no other reading. <!-- maintainers: The test is
+  `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5363-mcs-seeded-message-disabled-terminal-85`. -->

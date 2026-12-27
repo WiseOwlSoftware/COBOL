@@ -70,7 +70,7 @@ STANDARD or OMITTED.
 
 <!-- generated:editions -->
 Of this entry's 6 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 5; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -126,19 +126,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-FMT-VII_3_6_2`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1-use-85`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_3-1`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_3-2`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_3-3`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_3-4`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/obsolete-85-label-records`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/obsolete-85-label-records-control`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/pb5300-external-fd-clauses-agree`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/pb5300-external-label-records-differ`
-- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/suite02-label-records-flagged`
+13 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->
