@@ -96,8 +96,24 @@ internal closed record PlaceCursor(DataItem Item)
         // slots and a variable-length component its slot.
         RedefViewPlace rv => ViewCursor.Over(rv),
         DynTablePlace dp => new DynElementCursor(dp.Path, dp.Item) { WrittenAt = dp.WrittenAt },
+        CapacityRegisterPlace register => new CapacityRegisterCursor(register) { WrittenAt = register.WrittenAt },
         _ => null,
     };
+}
+
+/// <summary>A cursor over the CAPACITY data item of a dynamic-capacity table: "Data-name-3 defines a numeric data item that contains the current capacity of
+/// the associated table" (ISO §2023:13.18.38.4 GR15). It is one elementary item, so there is nothing beneath it and no table level at it.</summary>
+internal sealed record CapacityRegisterCursor(CapacityRegisterPlace Register) : PlaceCursor(Register.Item)
+{
+    /// <inheritdoc/>
+    protected override PlaceCursor? Step(DataItem child) => null;
+
+    /// <inheritdoc/>
+    public override PlaceCursor Indexed(Position oneBasedIndex) =>
+        throw new System.InvalidOperationException($"'{Item.DisplayName}' is the capacity of a table, which is no table itself (§2023:13.18.38.3 SR31)");
+
+    /// <inheritdoc/>
+    protected override Place Reached() => Register;
 }
 
 /// <summary>A plain member-access cursor, mirroring <c>PlaceBuilder.BuildTablePath</c>: <c>ClrName</c> segments

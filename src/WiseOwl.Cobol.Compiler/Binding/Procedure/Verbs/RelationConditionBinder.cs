@@ -173,8 +173,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBindCo
         {
             if (_strongGroups.Lower(lp, rp, op, out string? unbuilt) is { } elementOrder) return elementOrder;
             // A member the walk does not reach is one the data division's rules already refused (a REDEFINES in a strong type, §2023:13.18.44.3 SR14):
-            // that is the program's one mistake, and the relation adds none.
-            if (!ctx.Edition.HasErrors)
+            // that is the program's one mistake, reported at the entry, and the relation adds none.
+            if (!ctx.Edition.NoteCauseReportedAtEntry(RecordTree.SelfAndDescendantsOf(lp.Item).Concat(RecordTree.SelfAndDescendantsOf(rp.Item))))
                 ctx.Edition.Error(DiagnosticArms.StrongGroupComparisonMember.ComparisonStronglyTypedGroupsReachesImplementation,
                     lp.Item.DisplayName, rp.Item.DisplayName, unbuilt);
             return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"strongly-typed group comparison over {unbuilt}");

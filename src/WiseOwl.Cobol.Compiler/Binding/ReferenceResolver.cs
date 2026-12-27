@@ -625,7 +625,12 @@ public sealed class ReferenceResolver
     internal TableOperand? ResolveTableOperand(WrittenReference reference)
     {
         if (reference.Head is null) return null;
-        if (Names.FindReportedItem(reference, reference.Name) is not { } item) return null;
+        // The CAPACITY data item of a dynamic-capacity table is a data item of the record (§2023:13.18.38.3 SR30); the name table holds it apart from the
+        // described ones. A reference its qualifiers make fail is reported as any other name's is, below.
+        var register = CapacityRegisterFor(reference, report: true);
+        var item = register is { Fault: not (CapacityRefFault.Qualifiers or CapacityRefFault.Ambiguous) } named ? named.Register
+            : Names.FindReportedItem(reference, reference.Name);
+        if (item is null) return null;
         // The subscripts as written, split by the one declaration-informed splitter, the same
         // reading SR8/SR9 already demand of a Format-2 key subscript, for the same reason: the rendered index
         // expression has erased how many operands the programmer wrote.
