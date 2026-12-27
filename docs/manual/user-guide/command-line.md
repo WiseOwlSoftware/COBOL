@@ -33,15 +33,15 @@ runtime library and produces the same output for a program it compiles.
 
 | `--backend` | How the assembly is made |
 |---|---|
-| `auto` (default) | the compiler picks per program: while no construct family is lowered to IL it is exactly `csharp`; later it writes IL for a program every construct of which the IL emitter owns, else C#. Which IL writer `auto` uses is decided by measurement; today it is Cecil. The `--timings` line and the `--backend` row of the listing's options section name the back end it chose and, when that is not the IL writer, why (this is never an error) |
+| `auto` (default) | the same as `csharp`. The `--timings` line and the `--backend` row of the listing's options section name the back end it chose and why |
 | `csharp` | the compiler writes C# (`hello.g.cs`) and Roslyn compiles it; it compiles every program |
 | `srm` | the compiler writes the intermediate language directly with System.Reflection.Metadata; no C# and no `.g.cs` |
 | `cecil` | the same with Mono.Cecil |
 
-`srm` and `cecil` compile the constructs they have been built for. A program that uses any other construct is refused:
-no file is written, each construct is reported once as `CIL0001`, naming the back end and the construct, and the exit
-status is 69. Nothing is compiled another way; recompile with `--backend csharp`. A value other than the four names is
-a usage error that lists them.
+Every back end compiles every program. A program that `srm` or `cecil` could not compile would be refused: no file is
+written, each construct is reported once as `CIL0001`, naming the back end and the construct, and the exit status is 69.
+Nothing is compiled another way; recompile with `--backend csharp`. A value other than the four names is a usage error
+that lists them.
 
 ### The representation options
 
@@ -98,7 +98,7 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | 64 | `--run` was given for a library, which has no main program to run; or `--explain` was given a code that has no page; or a `serve` worker refused the request |
 | 65 | the source is wrong: a parse error or a conformance or binding diagnostic |
 | 66 | the source file was not found; or `cobol mcs` was given a directory that does not exist |
-| 69 | the selected back end does not compile a construct the program uses yet (`--backend srm` or `--backend cecil`; diagnostic `CIL0001`, which names the construct): the source is correct, and `--backend csharp` compiles it |
+| 69 | the selected back end does not compile a construct the program uses (`--backend srm` or `--backend cecil`; diagnostic `CIL0001`, which names the construct): the source is correct, and `--backend csharp` compiles it |
 | 70 | an internal error, a fault of the compiler and not of the source: the C# the compiler generated was refused by Roslyn, or a compiler pass threw an exception (the output begins `internal compiler error:`, names the pass and prints the exception with its stack) |
 | 72 | the compiler's own files are not whole: its runtime library or a reference assembly is missing or damaged. The message names the file; install the compiler again |
 | 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or the file system refuses a file the compile writes |

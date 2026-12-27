@@ -224,7 +224,7 @@ internal static class Program
         var backendOption = new Option<string?>("--backend")
         {
             Description = $"The back end that generates the assembly, one of {string.Join(", ", BackendNames.All)} (default: "
-                + $"{BackendNames.Of(Backends.Default)}: chooses per program, and prints C# for Roslyn while no construct family is lowered to IL; csharp is C# compiled by Roslyn; "
+                + $"{BackendNames.Of(Backends.Default)}: the same as csharp; csharp is C# compiled by Roslyn; "
                 + $"srm and cecil write CIL directly). Without the option the environment variable {BackendSelection.EnvironmentVariable} selects it. An explicit srm or cecil refuses, "
                 + "by name, a program it does not compile yet (exit "
                 + $"{ExitCode(CompilerDriver.Outcome.BackendRefused)}).",

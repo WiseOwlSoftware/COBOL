@@ -8,8 +8,8 @@ the same backend-neutral input; the type every back end derives from; how every 
 lowering (`WiseOwl.Cobol.Lowering`) turns the bound tree into the one emit tree (DESIGN-emit-tree.md, kb/Work PB6838);
 the C# printer prints the tree as source; the IL emitter translates it to an IL module, which the Cecil or SRM writer
 writes as an assembly. Every construct family is `Converted`, so an explicit `--backend srm|cecil` compiles every
-program the C# back end compiles, a class another assembly declares included (§3.6); no family
-is `Lowered` yet, so `auto`, the default, compiles every program as C#.
+program the C# back end compiles, a class another assembly declares included (§3.6). `auto`, the default, compiles every
+program as C#: no family is `Lowered`. IL as the default is a new decision that needs a measured benefit for users.
 
 **Related designs.**
 - `DESIGN-emit-tree.md`: the tree every back end prints or emits, the families and their admission.
@@ -323,8 +323,8 @@ backend's `LocalNames.Of` spells each `MethodLocal`) and the access text a rende
 ## 3. The three back ends
 
 The owner's decision: three back ends, each in a DLL of its own, separate from each other
-and from the compiler. All three are built. `auto`, the default, is the C# back end while no family is `Lowered`; the C#
-back end compiles every program; each CIL back end compiles every `Converted` family §3.6 lists and REFUSES the rest by name.
+and from the compiler. All three are built and each compiles every program; CI runs the whole Conformance population under
+each. `auto`, the default, is the C# back end.
 
 ### 3.1 The assemblies
 
@@ -499,12 +499,13 @@ expressions). The table is the one place that says what is lowered; the refusal 
 admission of the tree and the cache key's fingerprint (`EmitFamilyStatuses.Fingerprint`) all come from it. The CIL back
 ends read it and keep no table of their own (kb/Work PB6855).
 
-**`auto`, the default back end (kb/Work PB6838 plan section 3, kb/Work PB6855).** `AutoBackend` (`WiseOwl.Cobol.Lowering`)
-composes the C# printer and the IL emitter over the one emit tree:
+**`auto`, the default back end (kb/Work PB6838, kb/Work PB6855).** `AutoBackend` (`WiseOwl.Cobol.Lowering`) is the C# back
+end: a user reads and debugs the C#, and a measured benefit of IL for users is what a change of the default needs. It can
+compose the C# printer and the IL emitter over the one emit tree:
 
-- With no family `Lowered` it is the C# back end exactly: no tree is walked for admission and no IL emitter is
+- With no family `Lowered`, the state of the table, it is the C# back end exactly: no tree is walked for admission and no IL emitter is
   constructed, so a default compile loads no `Backend.Cil*` assembly and no Mono.Cecil. `BackendArtifact.Chosen` names `csharp` and `ChosenReason` says no family is lowered yet.
-- Otherwise it lowers once, asks `Admission.Decide` of the tree (a walk of the emit tree by the generated shape sink: every
+- With a family `Lowered` it lowers once, asks `Admission.Decide` of the tree (a walk of the emit tree by the generated shape sink: every
   node is judged by its `Origin`, and a node of a family that is not `Lowered` or a node of no origin each declines with a
   reason), and translates that SAME module with the one IL emitter. A decline is
   a reason, not a diagnostic: the program compiles by C#. An explicit `--backend srm|cecil` takes every family, and its own
@@ -519,8 +520,7 @@ composes the C# printer and the IL emitter over the one emit tree:
   the loader finds the inherited override (`IlReferences.BaseMethod`, ECMA-334 12.8.15). A class's base type is set in a
   pass after every type is defined, and a MethodImpl row (an explicit implementation, a covariant override) after every
   member is, so a class may derive from, and override, a class or copy declared after it.
-- Which IL writer `auto` uses is a measurement of the IL emitter (plan amendment 12, PB6838 P3). The current default is
-  Cecil, `Backends.Create(BackendId.Auto)`.
+- The host names Cecil as the IL writer `auto` would use (`Backends.Create(BackendId.Auto)`).
 - `CodeGenBackend.Composition` and `.ClosureAssemblies` feed the compiled-program cache key (`CompiledProgramCache`
   format 8): auto's composition names its writer, the status it admits (`lowered`) and the fingerprint of the family statuses, so
   promoting or demoting one family is a different key; its closure is the C# part's, plus the IL part's once a family
@@ -559,8 +559,8 @@ Every concrete bound statement type belongs to exactly one family (`EmitFamilies
 that compiles under both writers, runs, and gives the C# back end's output (`CilWitnesses`); the frontier witnesses
 (`CilRefusalWitnesses`) each name the families a program waits on, and the test holds the refusal to exactly that set;
 none waits on one today, so each compiles under both writers and runs as its C# image runs.
-The node set has no text node, so no family can write C# text (DESIGN-emit-tree.md section 9). Promoting a family to
-`auto` is: change its status to `Lowered` in `EmitFamilies.All` on the evidence of its witnesses.
+The node set has no text node, so no family can write C# text (DESIGN-emit-tree.md section 9). A family
+`auto` would print as IL is one whose status is `Lowered` in `EmitFamilies.All`.
 
 ---
 
@@ -637,7 +637,7 @@ same tree, the same number of nodes), and twice that as the pessimistic case.
 | N warm | 754 ms | 754 - 419 + 6.8 + 22 to 44 = 364 to 386 ms | -49 to -52 % |
 | N cold, process CPU | 4,594 ms | 4,594 - about 3,300 (Roslyn's CPU, the Roslyn row of the writer table less the baseline) + 60 + 124 to 248 = about 1.5 to 1.6 s | about -66 % |
 
-These are projections; promoting a family to `Lowered` (§3.6) is the point at which they are measured on the product.
+These are projections. A measurement of the product comes before a decision to make IL the default (kb/Work PB6838).
 
 ---
 

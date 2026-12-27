@@ -93,8 +93,7 @@ source.cob
        ├─ srm    (Backend.Cil.Srm)   ┐ ONE IL emitter for both writers (Backend.Cil: `IlEmitter` → the `IlModule` IL model,
        ├─ cecil  (Backend.Cil.Cecil) ┘ structured control lowered to branches privately) → the System.Reflection.Metadata
        │                               or Mono.Cecil writer → assembly + portable PDB
-       └─ auto   (`AutoBackend`): csharp while no construct family is Lowered (`EmitFamilies`); then the IL emitter for
-                 a program `Admission` takes, csharp for the rest
+       └─ auto   (`AutoBackend`): csharp
 ```
 
 **Edition conformance is a single dedicated pass** (`docs/rearchitecture/DESIGN-version-conformance-pipeline.md`).
@@ -131,13 +130,13 @@ end and no Roslyn, Cecil or writer package. The host composes the one a compilat
 `CompilerDriver.Compile(Options, CodeGenBackend)`, with `WiseOwl.Cobol.Cli.Backends.Create(BackendId)` the host's one factory
 (a direct `switch`, no reflection). `BackendId` is `Auto`, `CSharp`, `CilSrm`, `CilCecil`, and the command line selects one with
 `--backend auto|csharp|srm|cecil`, else the variable `WISEOWL_COBOL_BACKEND`, else `auto` (`BackendSelection`; kb/Work PB6855). `auto`
-(`AutoBackend`, `WiseOwl.Cobol.Lowering`) prints IL with Cecil for a program whose every emit-tree node belongs to a `Lowered` family and C#
-otherwise; while no family is `Lowered` it is `csharp` exactly and loads no CIL assembly (`DESIGN-backend-abstraction.md` §3.6). Each back end
+(`AutoBackend`, `WiseOwl.Cobol.Lowering`) is `csharp` and loads no CIL assembly; `srm` and `cecil` are supported choices that compile every
+program (`DESIGN-backend-abstraction.md` §3.6). Each back end
 is a DLL of its own, separate from the compiler and from the others:
 - **RoslynBackend (built, primary; `WiseOwl.Cobol.Backend.CSharp`, over the emitters of `WiseOwl.Cobol.Lowering`, kb/Work PB6839):** lowers the bound tree once (`Lowerer.Lower`), prints the emit tree as idiomatic, readable **C# source** (`CSharpPrinter`), the bound tree's COBOL structure mapped ~1:1
   (`IF`→`if/else`, `EVALUATE`→if-chain, inline `PERFORM`→loops, the PC-dispatcher→`while(true)switch`), then compiles
   it with Roslyn. This is the "best native .NET implementation" output and the v1 deliverable.
-- **The CIL back ends (built; each refuses by name the construct families it does not lower yet, CIL0001, exit 69):** emit **typed-native CIL** directly — for callers who want no C#-compile step / no
+- **The CIL back ends (built; each compiles every program the C# back end compiles):** emit **typed-native CIL** directly — for callers who want no C#-compile step / no
   Roslyn dependency / direct IL (AOT, faster compile). Two writers share one IL emitter: `WiseOwl.Cobol.Backend.Cil` translates
   the emit tree to a writer-neutral IL vocabulary, lowering the structured constructs to branches once, and `WiseOwl.Cobol.Backend.Cil.Srm`
   (System.Reflection.Metadata) and `WiseOwl.Cobol.Backend.Cil.Cecil` (Mono.Cecil) are the two writers, each a `CodeGenBackend`.

@@ -7,16 +7,15 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering;
 
 /// <summary>
-/// The default back end (<see cref="BackendId.Auto"/>): it chooses, per program, between the C# printer and the IL emitter
-/// from the tree that would be printed.
+/// The default back end (<see cref="BackendId.Auto"/>): the C# back end, for no family is <see cref="EmitFamilyStatus.Lowered"/>. With one, it chooses per program between the C#
+/// printer and the IL emitter from the tree that would be printed.
 /// <list type="bullet">
 /// <item><b>While no family is Lowered</b> (a static fact of <see cref="EmitFamilies"/>, <see cref="EmitFamilyStatuses.AnyLowered"/>) auto is the C# back end: it walks nothing, constructs no
 /// IL candidate and loads no <c>Backend.Cil*</c> assembly. The artifact says why: <see cref="BackendArtifact.ChosenReason"/>.</item>
 /// <item><b>Once a family is Lowered</b> it lowers once, asks <see cref="Admission.Decide"/> with <see cref="AdmissionPolicy.Auto"/>, and hands the same module to one printer. A decline is
 /// not a diagnostic: the program compiles by C#, and the reason is reported. A tree-checker finding or a printer crash on an admitted module is not a fall-back; it fails loudly.</item>
 /// </list>
-/// The host composes it (<c>Cli/Backends.Create</c>), naming the IL writer auto prefers (<paramref name="ilWriter"/>: the host names Cecil; which writer auto should prefer
-/// is to be settled by measurement) and, once an IL emitter exists, how to construct it. A table with a Lowered family and no IL emitter is refused at construction.
+/// The host composes it (<c>Cli/Backends.Create</c>), naming the IL writer auto prefers (<paramref name="ilWriter"/>: the host names Cecil) and how to construct it. A table with a Lowered family and no IL emitter is refused at construction.
 /// </summary>
 public sealed class AutoBackend : CodeGenBackend
 {
