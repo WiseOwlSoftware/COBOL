@@ -11,7 +11,7 @@ Defined in [§2023:15.30](../../../../standard/2023/clause-15/#15-30).
 ## Purpose
 
 <!-- hand:purpose -->
-The EXCEPTION-LOCATION function reports where the last exception occurred: the program, the procedure and the source line, as an alphanumeric string. A program uses it in a declarative or a WHEN phrase to write an error message or a log record. [EXCEPTION-LOCATION-N](../../../../standard/2023/clause-15/#15-31) is the national form.
+The EXCEPTION-LOCATION function reports where the last exception occurred: the program, the procedure and the source line, as an alphanumeric string. A program uses it in a declarative or a WHEN phrase to write an error message or a log record. [EXCEPTION-LOCATION-N](../exception-location-n/) is the national form.
 <!-- /hand:purpose -->
 
 ## Syntax

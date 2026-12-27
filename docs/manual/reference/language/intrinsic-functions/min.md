@@ -46,7 +46,7 @@ alphanumeric arguments can be mixed ([§2023:15.63.3 AR2](../../../../standard/2
 ([§2023:15.63.3 AR3](../../../../standard/2023/clause-15/#15-63-3-ar3)).
 
 **Returned value.** The value is the content of the argument-1 that has the least value, compared by the rules of
-[relation conditions](../../../../standard/2023/clause-8-8/#8-8-4-2) ([§2023:15.63.4 RV1](../../../../standard/2023/clause-15/#15-63-4-rv1)): numbers by algebraic value,
+[relation conditions](../../procedure-division/conditional-expressions/) ([§2023:15.63.4 RV1](../../../../standard/2023/clause-15/#15-63-4-rv1)): numbers by algebraic value,
 character strings in the collating sequence, the shorter one extended with spaces. When several arguments have the
 least value, the function returns the leftmost of them ([§2023:15.63.4 RV2](../../../../standard/2023/clause-15/#15-63-4-rv2)). An alphanumeric or national result has the
 size of the argument selected ([§2023:15.63.4 RV3](../../../../standard/2023/clause-15/#15-63-4-rv3)).

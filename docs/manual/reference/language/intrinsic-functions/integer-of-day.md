@@ -12,7 +12,7 @@ Defined in [§2023:15.47](../../../../standard/2023/clause-15/#15-47).
 
 <!-- hand:purpose -->
 The INTEGER-OF-DAY function converts a date from Julian date form, YYYYDDD, to
-[integer date form](../../../../standard/2023/clause-15/#15-5-2), a count of days. A program uses it to do date
+[integer date form](../intrinsic-function-concepts/), a count of days. A program uses it to do date
 arithmetic on dates kept as a year and a day number. Day 1 of the integer date form is January 1, 1601. The
 [DAY-OF-INTEGER function](../day-of-integer/) is its inverse.
 <!-- /hand:purpose -->

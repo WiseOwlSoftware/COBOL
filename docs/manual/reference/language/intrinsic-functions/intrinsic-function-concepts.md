@@ -15,7 +15,7 @@ An intrinsic function is a value that the run time computes when a statement ref
 the length of an item, today's date, the largest element of a table. A program refers to a function with a
 [function-identifier](../../../../standard/2023/clause-8-4/#8-4-3-2-2): the word FUNCTION, the function's name and, for most
 functions, a list of arguments in parentheses. You can omit the word FUNCTION for a function that the
-[REPOSITORY paragraph](../../../../standard/2023/clause-12/#12-3-8-2) names ([§2023:8.4.3.2.3 SR2](../../../../standard/2023/clause-8-4/#8-4-3-2-3-sr2)).
+[REPOSITORY paragraph](../../environment-division/repository-paragraph/) names ([§2023:8.4.3.2.3 SR2](../../../../standard/2023/clause-8-4/#8-4-3-2-3-sr2)).
 
 This page gives the rules every function shares: the types of function, what an argument can be, how the subscript ALL
 passes a whole table, how a returned value is defined, and the forms of dates and times. Each function's own page gives

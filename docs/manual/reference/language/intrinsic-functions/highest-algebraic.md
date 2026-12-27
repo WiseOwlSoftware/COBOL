@@ -11,7 +11,7 @@ Defined in [§2023:15.43](../../../../standard/2023/clause-15/#15-43).
 ## Purpose
 
 <!-- hand:purpose -->
-The HIGHEST-ALGEBRAIC function returns the largest value that a numeric or numeric-edited item can hold. A program uses it to set a starting minimum, or to test a value before it stores it, without writing the limit as a literal. [LOWEST-ALGEBRAIC](../../../../standard/2023/clause-15/#15-58) gives the other limit.
+The HIGHEST-ALGEBRAIC function returns the largest value that a numeric or numeric-edited item can hold. A program uses it to set a starting minimum, or to test a value before it stores it, without writing the limit as a literal. [LOWEST-ALGEBRAIC](../lowest-algebraic/) gives the other limit.
 <!-- /hand:purpose -->
 
 ## Syntax

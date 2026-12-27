@@ -13,7 +13,7 @@ Defined in [§2023:15.87](../../../../standard/2023/clause-15/#15-87).
 <!-- hand:purpose -->
 The SUBSTITUTE function returns a copy of a string in which occurrences of one substring are replaced by another. The
 replacement can be shorter or longer than the text it replaces. A program uses it where
-[INSPECT](../../../../standard/2023/clause-14-9-22/#14-9-22) cannot help, because INSPECT keeps the length of the data.
+[INSPECT](../../procedure-division/inspect-statement/) cannot help, because INSPECT keeps the length of the data.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -54,7 +54,7 @@ argument-1: alphanumeric for an alphabetic argument ([§2023:15.87.1 Table 1 row
 - For each further pair, execution starts from the first character position after the previous substitution
   ([§2023:15.87.4 RV4](../../../../standard/2023/clause-15/#15-87-4-rv4)).
 - With ANYCASE, the match is made as if the uppercase letters of argument-1 and argument-2 were replaced by their
-  lowercase letters, as the [LOWER-CASE function](../../../../standard/2023/clause-15/#15-57) does it without the
+  lowercase letters, as the [LOWER-CASE function](../lower-case/) does it without the
   LOCALE argument ([§2023:15.87.4 RV5](../../../../standard/2023/clause-15/#15-87-4-rv5)). The replacement text is copied as written.
 <!-- /hand:rules -->
 

@@ -11,7 +11,7 @@ Defined in [§2023:15.38](../../../../standard/2023/clause-15/#15-38).
 ## Purpose
 
 <!-- hand:purpose -->
-The FORMATTED-CURRENT-DATE function returns the current date and time in an ISO 8601 layout that you choose. A program uses it for time stamps in reports, logs and interfaces, without building the string from [CURRENT-DATE](../../../../standard/2023/clause-15/#15-21).
+The FORMATTED-CURRENT-DATE function returns the current date and time in an ISO 8601 layout that you choose. A program uses it for time stamps in reports, logs and interfaces, without building the string from [CURRENT-DATE](../current-date/).
 <!-- /hand:purpose -->
 
 ## Syntax

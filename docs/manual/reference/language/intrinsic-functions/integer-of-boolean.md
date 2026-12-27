@@ -11,7 +11,7 @@ Defined in [§2023:15.45](../../../../standard/2023/clause-15/#15-45).
 ## Purpose
 
 <!-- hand:purpose -->
-The INTEGER-OF-BOOLEAN function returns the number that a string of bits stands for. A program uses it to work with a set of flags as one number. [BOOLEAN-OF-INTEGER](../../../../standard/2023/clause-15/#15-13) converts in the other direction.
+The INTEGER-OF-BOOLEAN function returns the number that a string of bits stands for. A program uses it to work with a set of flags as one number. [BOOLEAN-OF-INTEGER](../boolean-of-integer/) converts in the other direction.
 <!-- /hand:purpose -->
 
 ## Syntax

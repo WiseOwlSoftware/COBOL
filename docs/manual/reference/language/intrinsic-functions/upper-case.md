@@ -46,7 +46,7 @@ The correspondence between the letters comes from one of three places:
 
 - With LOCALE locale-name-1, from category LC_CTYPE of that locale ([§2023:15.97.4 RV2](../../../../standard/2023/clause-15/#15-97-4-rv2)).
 - Without the phrase, when a locale is in effect for character classification, as the
-  [OBJECT-COMPUTER paragraph](../../../../standard/2023/clause-12/#12-3-6) describes, from category LC_CTYPE
+  [OBJECT-COMPUTER paragraph](../../environment-division/object-computer-paragraph/) describes, from category LC_CTYPE
   ([§2023:15.97.4 RV3](../../../../standard/2023/clause-15/#15-97-4-rv3)).
 - When no locale is in effect, the implementor defines it ([§2023:15.97.4 RV4](../../../../standard/2023/clause-15/#15-97-4-rv4)).
 

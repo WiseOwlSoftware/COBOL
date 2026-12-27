@@ -11,7 +11,7 @@ Defined in [§2023:15.28](../../../../standard/2023/clause-15/#15-28).
 ## Purpose
 
 <!-- hand:purpose -->
-The EXCEPTION-FILE function returns the I-O status value and the file-name that belong to the last exception status, as an alphanumeric string. A program uses it in a declarative or a WHEN phrase to report which file failed and how, without a FILE STATUS item for each file. With a file-name as argument, it reports on that file. [EXCEPTION-FILE-N](../../../../standard/2023/clause-15/#15-29) is the national form.
+The EXCEPTION-FILE function returns the I-O status value and the file-name that belong to the last exception status, as an alphanumeric string. A program uses it in a declarative or a WHEN phrase to report which file failed and how, without a FILE STATUS item for each file. With a file-name as argument, it reports on that file. [EXCEPTION-FILE-N](../exception-file-n/) is the national form.
 <!-- /hand:purpose -->
 
 ## Syntax

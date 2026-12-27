@@ -32,7 +32,7 @@ MEDIAN is a numeric function ([§2023:15.61.1 p2](../../../../standard/2023/clau
 **Arguments.** Each argument-1 must be of class numeric ([§2023:15.61.3 AR1](../../../../standard/2023/clause-15/#15-61-3-ar1)).
 
 **Returned value.** The function sorts the argument values, comparing them by the rules of
-[relation conditions](../../../../standard/2023/clause-8-8/#8-8-4-2), that is, by algebraic value
+[relation conditions](../../procedure-division/conditional-expressions/), that is, by algebraic value
 ([§2023:15.61.4 RV3](../../../../standard/2023/clause-15/#15-61-4-rv3)). With an odd number of arguments, the result is the middle value: at least half of the arguments are
 greater than or equal to it and at least half are less than or equal to it ([§2023:15.61.4 RV1](../../../../standard/2023/clause-15/#15-61-4-rv1)). With an even number,
 the result is the arithmetic mean of the two middle values ([§2023:15.61.4 RV2](../../../../standard/2023/clause-15/#15-61-4-rv2)).

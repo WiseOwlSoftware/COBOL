@@ -11,7 +11,7 @@ Defined in [§2023:15.34](../../../../standard/2023/clause-15/#15-34).
 ## Purpose
 
 <!-- hand:purpose -->
-The EXP function returns an approximation of *e* raised to the power of its argument. A program uses it for continuous growth and decay, such as compound interest, and to reverse a natural logarithm. [EXP10](../../../../standard/2023/clause-15/#15-35) does the same for base 10.
+The EXP function returns an approximation of *e* raised to the power of its argument. A program uses it for continuous growth and decay, such as compound interest, and to reverse a natural logarithm. [EXP10](../exp10/) does the same for base 10.
 <!-- /hand:purpose -->
 
 ## Syntax

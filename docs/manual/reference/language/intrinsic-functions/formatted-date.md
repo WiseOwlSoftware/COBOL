@@ -11,7 +11,7 @@ Defined in [§2023:15.39](../../../../standard/2023/clause-15/#15-39).
 ## Purpose
 
 <!-- hand:purpose -->
-The FORMATTED-DATE function converts a date in integer date form to a string in an ISO 8601 layout. A program uses it to print or exchange a date that it has calculated, for example with [INTEGER-OF-DATE](../../../../standard/2023/clause-15/#15-47).
+The FORMATTED-DATE function converts a date in integer date form to a string in an ISO 8601 layout. A program uses it to print or exchange a date that it has calculated, for example with [INTEGER-OF-DATE](../integer-of-day/).
 <!-- /hand:purpose -->
 
 ## Syntax

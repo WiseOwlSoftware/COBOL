@@ -11,7 +11,7 @@ Defined in [§2023:15.42](../../../../standard/2023/clause-15/#15-42).
 ## Purpose
 
 <!-- hand:purpose -->
-The FRACTION-PART function returns the digits of a number after the decimal point, with the sign of the number. A program uses it to separate an amount into its whole and fractional parts, together with [INTEGER-PART](../../../../standard/2023/clause-15/#15-49).
+The FRACTION-PART function returns the digits of a number after the decimal point, with the sign of the number. A program uses it to separate an amount into its whole and fractional parts, together with [INTEGER-PART](../integer-part/).
 <!-- /hand:purpose -->
 
 ## Syntax

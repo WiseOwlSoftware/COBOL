@@ -33,7 +33,7 @@ The format above ([§2023:15.33.2](../../../../standard/2023/clause-15/#15-33-2)
 - `EXCEPTION-OBJECT` when the last exception status is an exception object, or
 - all spaces when the last exception status indicates no exception.
 
-The [SET statement](../../../../standard/2023/clause-14-9-39/#14-9-39) with `SET LAST EXCEPTION TO OFF` sets the status to no exception.
+The [SET statement](../../procedure-division/set-statement/) with `SET LAST EXCEPTION TO OFF` sets the status to no exception.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics

@@ -11,7 +11,7 @@ Defined in [§2023:15.26](../../../../standard/2023/clause-15/#15-26).
 ## Purpose
 
 <!-- hand:purpose -->
-The DISPLAY-OF function converts national characters to alphanumeric characters. A program uses it to place the value of a national item in an alphanumeric item, a record or an interface that takes alphanumeric data. A MOVE statement cannot move national data to an alphanumeric item. [NATIONAL-OF](../../../../standard/2023/clause-15/#15-66) converts in the other direction.
+The DISPLAY-OF function converts national characters to alphanumeric characters. A program uses it to place the value of a national item in an alphanumeric item, a record or an interface that takes alphanumeric data. A MOVE statement cannot move national data to an alphanumeric item. [NATIONAL-OF](../national-of/) converts in the other direction.
 <!-- /hand:purpose -->
 
 ## Syntax

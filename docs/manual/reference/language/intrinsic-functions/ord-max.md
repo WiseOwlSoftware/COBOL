@@ -39,7 +39,7 @@ ORD-MAX is an integer function ([§2023:15.71.1 p2](../../../../standard/2023/cl
 
 **Returned value.** The value is the position of the argument that has the greatest value in the list
 ([§2023:15.71.4 RV1](../../../../standard/2023/clause-15/#15-71-4-rv1)). The arguments are compared by the rules of
-[relation conditions](../../../../standard/2023/clause-8-8/#8-8-4-2) ([§2023:15.71.4 RV2](../../../../standard/2023/clause-15/#15-71-4-rv2)). When several arguments have the
+[relation conditions](../../procedure-division/conditional-expressions/) ([§2023:15.71.4 RV2](../../../../standard/2023/clause-15/#15-71-4-rv2)). When several arguments have the
 greatest value, the function returns the position of the leftmost ([§2023:15.71.4 RV3](../../../../standard/2023/clause-15/#15-71-4-rv3)). Each element that ALL selects takes
 one position.
 <!-- /hand:rules -->

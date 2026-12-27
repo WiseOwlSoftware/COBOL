@@ -11,7 +11,7 @@ Defined in [§2023:15.51](../../../../standard/2023/clause-15/#15-51).
 ## Purpose
 
 <!-- hand:purpose -->
-The LOCALE-COMPARE function compares two strings in the order that a [locale](../../../../standard/2023/clause-12/#12-3-7-1)
+The LOCALE-COMPARE function compares two strings in the order that a [locale](../../environment-division/special-names-paragraph/)
 defines, and returns `<`, `=` or `>`. A program uses it where the order of the character codes is not the order a
 reader expects, for example to sort names so that upper and lower case do not separate them.
 <!-- /hand:purpose -->

@@ -31,7 +31,7 @@ The function takes a format and a time ([§2023:15.79.2](../../../../standard/20
 **Arguments.**
 
 - Argument-1 is an alphanumeric or national literal ([§2023:15.79.3 AR1](../../../../standard/2023/clause-15/#15-79-3-ar1)). It holds a
-  [time format](../../../../standard/2023/clause-15/#15-3-2) or a combined date and time format
+  [time format](../intrinsic-function-concepts/) or a combined date and time format
   ([§2023:15.79.3 AR2](../../../../standard/2023/clause-15/#15-79-3-ar2)).
 - Argument-2 has the same type as argument-1 ([§2023:15.79.3 AR3](../../../../standard/2023/clause-15/#15-79-3-ar3)).
 - With a time format, argument-2 holds a time in that format ([§2023:15.79.3 AR4](../../../../standard/2023/clause-15/#15-79-3-ar4)). With a combined format, it holds a valid

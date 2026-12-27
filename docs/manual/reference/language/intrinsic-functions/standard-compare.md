@@ -35,7 +35,7 @@ function ([§2023:15.85.1 p2](../../../../standard/2023/clause-15/#15-85-1-p2)).
 - Argument-1 ([§2023:15.85.3 AR1](../../../../standard/2023/clause-15/#15-85-3-ar1)) and argument-2 ([§2023:15.85.3 AR2](../../../../standard/2023/clause-15/#15-85-3-ar2)) are of class alphabetic, alphanumeric or national. The two
   may differ in class ([§2023:15.85.3 AR3](../../../../standard/2023/clause-15/#15-85-3-ar3)). Neither is a zero-length literal ([§2023:15.85.3 AR4](../../../../standard/2023/clause-15/#15-85-3-ar4)).
 - Ordering-name-1 is a name that the ORDER TABLE clause of the
-  [SPECIAL-NAMES paragraph](../../../../standard/2023/clause-12/#12-3-7) associates with an ordering table. Without it,
+  [SPECIAL-NAMES paragraph](../../environment-division/special-names-paragraph/) associates with an ordering table. Without it,
   the table is `ISO 14651_2020_TABLE1` of ISO/IEC 14651:2020 ([§2023:15.85.3 AR5](../../../../standard/2023/clause-15/#15-85-3-ar5)).
 - Argument-4 is a positive nonzero integer ([§2023:15.85.3 AR6](../../../../standard/2023/clause-15/#15-85-3-ar6)). It is the level of the comparison.
 

@@ -11,7 +11,7 @@ Defined in [§2023:15.46](../../../../standard/2023/clause-15/#15-46).
 ## Purpose
 
 <!-- hand:purpose -->
-The INTEGER-OF-DATE function converts a date from standard date form, YYYYMMDD, to integer date form, a count of days. A program uses it for date arithmetic: the difference of two converted dates is the number of days between them, and adding days to a converted date and passing the sum to the [DATE-OF-INTEGER function](../../../../standard/2023/clause-15/#15-23) gives a later date. Day 1 is January 1, 1601, the day after December 31, 1600, in the Gregorian calendar.
+The INTEGER-OF-DATE function converts a date from standard date form, YYYYMMDD, to integer date form, a count of days. A program uses it for date arithmetic: the difference of two converted dates is the number of days between them, and adding days to a converted date and passing the sum to the [DATE-OF-INTEGER function](../date-to-yyyymmdd/) gives a later date. Day 1 is January 1, 1601, the day after December 31, 1600, in the Gregorian calendar.
 <!-- /hand:purpose -->
 
 ## Syntax

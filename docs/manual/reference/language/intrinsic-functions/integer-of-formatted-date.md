@@ -12,7 +12,7 @@ Defined in [§2023:15.48](../../../../standard/2023/clause-15/#15-48).
 
 <!-- hand:purpose -->
 The INTEGER-OF-FORMATTED-DATE function converts a date written in a format you name to
-[integer date form](../../../../standard/2023/clause-15/#15-5-2). A program uses it to do date arithmetic on a date it
+[integer date form](../intrinsic-function-concepts/). A program uses it to do date arithmetic on a date it
 holds as text, such as `2024-02-29`, without taking the text apart. The
 [FORMATTED-DATE function](../formatted-date/) converts in the other direction.
 <!-- /hand:purpose -->

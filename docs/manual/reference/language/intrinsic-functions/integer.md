@@ -11,7 +11,7 @@ Defined in [§2023:15.44](../../../../standard/2023/clause-15/#15-44).
 ## Purpose
 
 <!-- hand:purpose -->
-The INTEGER function returns the greatest integer that is less than or equal to its argument: it rounds down, toward negative infinity. A program uses it to take the whole part of a positive value, or to round a negative value down to the next lower integer. The [INTEGER-PART function](../../../../standard/2023/clause-15/#15-49) truncates toward zero instead, and the two differ only for negative values that are not integers.
+The INTEGER function returns the greatest integer that is less than or equal to its argument: it rounds down, toward negative infinity. A program uses it to take the whole part of a positive value, or to round a negative value down to the next lower integer. The [INTEGER-PART function](../integer-part/) truncates toward zero instead, and the two differ only for negative values that are not integers.
 <!-- /hand:purpose -->
 
 ## Syntax

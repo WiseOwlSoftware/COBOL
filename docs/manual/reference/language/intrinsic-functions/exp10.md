@@ -11,7 +11,7 @@ Defined in [§2023:15.35](../../../../standard/2023/clause-15/#15-35).
 ## Purpose
 
 <!-- hand:purpose -->
-The EXP10 function returns an approximation of 10 raised to the power of its argument. A program uses it for calculations on a base-10 scale, and to reverse a base-10 logarithm. [EXP](../../../../standard/2023/clause-15/#15-34) does the same for base *e*.
+The EXP10 function returns an approximation of 10 raised to the power of its argument. A program uses it for calculations on a base-10 scale, and to reverse a base-10 logarithm. [EXP](../exp/) does the same for base *e*.
 <!-- /hand:purpose -->
 
 ## Syntax
