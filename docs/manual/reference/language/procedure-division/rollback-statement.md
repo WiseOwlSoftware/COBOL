@@ -73,8 +73,8 @@ The conformance statement records these entries for this entry's rules:
 - Commit and rollback work for sequential, line sequential, relative and indexed files and the print stream
   (**A.4.3**).
 - ROLLBACK in a method is refused at compile time, because a method is recursive (**A.4.3**).
-- A fatal I-O condition on a file under commit control causes a ROLLBACK. If checking for the condition is not enabled,
-  the run unit writes a line to standard error that names the file and the status (**D-LOST-RECORDS**).
+- When checking for it is not enabled, a fatal I-O condition on a file under commit control causes a ROLLBACK, and the
+  run unit writes a line to standard error that names the file and the status (**D-LOST-RECORDS**).
 <!-- /hand:specifics -->
 
 ## Editions

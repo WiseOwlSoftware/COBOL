@@ -170,7 +170,12 @@ For COBOL-85, see [INITIALIZE statement](../../../../reference/1985/procedure-di
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-The 2014 and 2002 editions state the same rules for the elements they have.
+- With `--std 2002`, the rule for TO VALUE counts every occurrence of an item with a table-format VALUE clause as a
+  receiver, even one that the clause gives no value
+  ([§2002:14.8.19.3 GR5](../../../../standard/2002/clause-14-8-19/#14-8-19-3-gr5)). From COBOL 2014, only the occurrences
+  that the clause gives a value are receivers
+  ([§2014:14.9.19.3 GR5](../../../../standard/2014/clause-14-9-19/#14-9-19-3-gr5)). WiseOwl COBOL leaves the other
+  occurrences to the REPLACING and DEFAULT phrases in every edition.
 <!-- /hand:editions -->
 
 ## Examples

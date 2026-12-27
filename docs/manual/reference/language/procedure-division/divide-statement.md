@@ -161,6 +161,8 @@ The conformance statement records these entries for this entry's rules:
 - **A result that does not fit, with no ON SIZE ERROR phrase** (DOC-A.1-70). When checking for the size error condition is
   not enabled, execution continues. The receiving item gets the low-order digits of the result, but it keeps its value
   when the statement has a NOT ON SIZE ERROR phrase.
+- **A zero divisor, with neither phrase** (D-FATAL-UNCHECKED). The run unit ends, even when checking for the condition is
+  not enabled.
 - **Intermediate results** (DOC-A.1-123, DOC-A.1-179). Those entries describe native arithmetic and where the range of an
   intermediate value is checked.
 <!-- /hand:specifics -->

@@ -66,7 +66,8 @@ The conformance statement records these entries for this entry's rules:
 <!-- hand:specifics -->
 - **Counters.** PAGE-COUNTER and LINE-COUNTER are unsigned 32-bit binary integers, so DISPLAY shows each as 10 digits
   (D-COUNTER-REGISTERS). See [report counters](../../special-registers/report-counters/).
-- **Report file.** Each printed line is one record, written as text followed by the host's line ending (DOC-A.1-159).
+- **Report file.** Each printed line is one record, written as text followed by the host's line
+  ending, or by a form feed when the next line begins a new page (DOC-A.1-159).
 <!-- /hand:specifics -->
 
 ## Editions

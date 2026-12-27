@@ -32,7 +32,7 @@ declaratives or the exception-checking PERFORM that handles them.
 The general format is shown under Syntax ([§2023:14.9.29.2](../../../../standard/2023/clause-14-9-29/#14-9-29-2)).
 
 **Where the statement may appear.** Within an exception-checking PERFORM, RAISE may be written only in
-imperative-statement-1, not in a WHEN, WHEN OTHER, WHEN COMMON or FINALLY phrase
+imperative-statement-1, not in a WHEN, WHEN OTHER, WHEN COMMON or FINALLY phrase (since COBOL 2023)
 ([§2023:14.9.29.3 SR4](../../../../standard/2023/clause-14-9-29/#14-9-29-3-sr4)).
 
 **A named exception condition.** Exception-name-1 is a level-3 exception-name
@@ -42,8 +42,9 @@ follows the rules for exception condition handling ([§2023:14.9.29.4 GR1](../..
 to handle it, RAISE acts as CONTINUE.
 
 A condition is raised only when checking for it is enabled, by a TURN directive or by a WHEN phrase of an
-exception-checking PERFORM ([§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1)). Checking starts disabled, so a RAISE of a condition that is not
-being checked does nothing.
+exception-checking PERFORM ([§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1)). Checking starts disabled. A RAISE of a nonfatal condition
+that is not being checked does nothing. For a fatal one, the implementor defines whether execution continues
+([§2023:14.6.13.1.3 GR8](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr8)); see WiseOwl COBOL specifics.
 
 **An exception object.** Identifier-1 is an object reference, other than the predefined NULL or SUPER
 ([§2023:14.9.29.3 SR2](../../../../standard/2023/clause-14-9-29/#14-9-29-3-sr2)), and it is a sending operand ([§2023:14.9.29.3 SR3](../../../../standard/2023/clause-14-9-29/#14-9-29-3-sr3)). The statement sets
@@ -62,6 +63,8 @@ The conformance statement records these entries for this entry's rules:
 <!-- hand:specifics -->
 **D-PROP**: a nonfatal exception condition that nothing handles is not propagated to the calling program, with
 PROPAGATE ON or OFF. The RAISE statement acts as CONTINUE.
+
+**D-FATAL-UNCHECKED**: a RAISE of a fatal condition that is not being checked ends the run unit.
 
 A RAISE of a nonfatal condition that is not being checked draws the warning
 [COBOL3803](../../../../reference/diagnostics/cobol3803/).

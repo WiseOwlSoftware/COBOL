@@ -275,10 +275,12 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
   read has no KEY phrase (**D-READ-KEY-ACCESS**). INVALID KEY on a sequential read is also an error.
 - Status 04 compares the record with the minimum and maximum record size of the file, not with the sizes of one record
   description. WiseOwl COBOL applies it to relative and indexed files too (**D-IO-STATUS-04**).
-- A record whose OCCURS DEPENDING ON item makes it larger than the file's maximum record size makes the READ
-  unsuccessful with status 34, at `--std 2023` (**D-ODO2**).
+- In a file with one record description, a record whose OCCURS DEPENDING ON item makes it larger than the file's maximum
+  record size makes the READ unsuccessful with status 34, at `--std 2023` (**D-ODO2**).
 - A READ with INTO that succeeds with a status other than 00 still moves the record (**D-READ-INTO-WARNING**).
-- A sequential READ that gets status 46 executes neither the AT END nor the NOT AT END phrase (**READ-STATUS-46**).
+- A sequential READ that gets status 46 executes neither the AT END nor the NOT AT END phrase. After a READ that
+  met another connector's record lock, the next sequential READ tries the record again and does not get status 46
+  (**READ-STATUS-46**).
 - READ PREVIOUS is supported, except on a record sequential file that RECORD DELIMITER IS LINE-SEQUENTIAL makes a line
   delimited file (**DOC-A.3-39**).
 - Files are on disk, with no reels or units, so the reel or unit swap never happens.
@@ -299,6 +301,9 @@ The 2014 and 2002 editions state the same rules for the elements they have, with
   ([COBOL0900](../../../../reference/diagnostics/cobol0900/)).
 - With `--std 2002`, identifier-1 must not be the record area of the file ([§2002:14.8.29.2 SR2](../../../../standard/2002/clause-14-8-29/#14-8-29-2-sr2)). WiseOwl COBOL reports
   an error. `--std 2014` and `--std 2023` allow it.
+- With `--std 2014` and `--std 2002`, READ PREVIOUS after an OPEN looks for a record at or before position 1. In a
+  relative file without a record 1 it meets the at end condition ([§2014:14.9.29.3 GR19](../../../../standard/2014/clause-14-9-29/#14-9-29-3-gr19),
+  [§2002:14.8.29.3 GR18](../../../../standard/2002/clause-14-8-29/#14-8-29-3-gr18)). With `--std 2023` it delivers the first existing record.
 - The status 34 for an over-long OCCURS DEPENDING ON record is new in COBOL 2023.
 <!-- /hand:editions -->
 

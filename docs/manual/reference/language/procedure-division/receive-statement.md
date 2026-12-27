@@ -82,7 +82,8 @@ wrote one, and then to the end of the statement ([§2023:14.9.31.4 GR4](../../..
 **Unsuccessful** ([§2023:14.9.31.4 GR5](../../../../standard/2023/clause-14-9-31/#14-9-31-4-gr5)):
 
 1. With ON EXCEPTION, imperative-statement-1 executes.
-2. Otherwise, inside an exception-checking PERFORM, a WHEN phrase that names the condition gets control.
+2. Otherwise, inside imperative-statement-1 of an exception-checking PERFORM, a WHEN phrase that names the condition gets
+   control.
 3. Otherwise, an applicable USE declarative executes.
 4. Control then goes to the end of the statement.
 <!-- /hand:rules -->
