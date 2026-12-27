@@ -263,6 +263,12 @@
    "identified-as": "syntax-rule",
    "why": "stated under 'Elementary items passed by reference', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
   },
+  "SR-14.8.2.3.3-p1": {
+   "identified-as": "syntax-rule",
+   "restricts": "yes",
+   "restricts-by": "one of the following conditions shall be true",
+   "why": "stated under 'Elementary items passed by content or by value', not a Syntax rules heading; it makes an invocation that meets neither condition illegal, which the declarations and the INVOKE statement show without running the program, so it is a rule of syntax"
+  },
   "SR-14.8.2.3.3-p2": {
    "identified-as": "syntax-rule",
    "why": "stated under 'Elementary items passed by content or by value', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
@@ -1370,6 +1376,12 @@
   "SR-8.8.4.12.1-2": {
    "identified-as": "other",
    "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.8.4.12.1-p1": {
+   "identified-as": "syntax-rule",
+   "restricts": "yes",
+   "restricts-by": "no parentheses are used within such a consecutive sequence",
+   "why": "stated in the General clause, not under a Syntax rules heading; it limits which relation conditions of a sequence a program may abbreviate, which a processor checks without running the program, so it is a rule of syntax"
   },
   "SR-8.8.4.12.1-p2": {
    "identified-as": "other",

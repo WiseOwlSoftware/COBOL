@@ -1471,7 +1471,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-01-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -1669,7 +1669,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-01-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -2021,7 +2021,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-03-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -2990,7 +2990,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-05-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -3036,7 +3036,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-06-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "p7",
@@ -3068,7 +3068,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-06-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "p12",
@@ -3902,7 +3902,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-08-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -4341,7 +4341,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-09-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -5474,7 +5474,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-13-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -5645,7 +5645,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-13-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -5697,7 +5697,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-13-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -5833,7 +5833,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-14-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -5892,7 +5892,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-14-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "p4",
@@ -6348,9 +6348,8 @@
      "unit": "p1",
      "digest": "37a7e28fba1e",
      "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-15-refute.jsonl"
+     "disposition": "SR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -6968,7 +6967,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-17-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -7291,7 +7290,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-18-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "p7",
@@ -7316,7 +7315,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-18-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -8233,7 +8232,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-21-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -9067,7 +9066,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-22-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "p3",
@@ -10950,7 +10949,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-26-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -11272,7 +11271,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-27-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -11302,7 +11301,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-27-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -11402,7 +11401,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-27-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -11444,7 +11443,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-27-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -11458,7 +11457,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-27-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -12362,7 +12361,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-29-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "p5",
@@ -12567,9 +12566,8 @@
      "unit": "p1",
      "digest": "20e4473359d9",
      "order": 0,
-     "disposition": "not-a-rule",
-     "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-29-refute.jsonl"
+     "disposition": "SR",
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -13510,7 +13508,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-31-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "p2",
@@ -13531,7 +13529,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-31-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     }
    ]
   },
@@ -15072,7 +15070,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-35-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -15115,7 +15113,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-35-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -15163,7 +15161,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-35-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -15291,7 +15289,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-35-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "T1.1",
@@ -17476,7 +17474,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02u-40-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
     },
     {
      "unit": "1",

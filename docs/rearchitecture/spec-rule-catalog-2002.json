@@ -1,6 +1,6 @@
 {
  "generated_from": "specs/ISO_COBOL_2002.md",
- "rule_count": 4876,
+ "rule_count": 4878,
  "blocks": 638,
  "parse_gaps": [],
  "rules": [
@@ -46960,6 +46960,19 @@
    "status": "normal"
   },
   {
+   "id": "2002-SR-8.8.4.2.4-p1",
+   "citation": "§2002:8.8.4.2.4 p1",
+   "section": "8.8.4.2.4",
+   "kind": "SR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Complex conditions",
+   "shape": "paragraph",
+   "text": "When simple or negated simple relation conditions are combined with logical connectives in a consecutive sequence such that a succeeding relation condition contains a subject or subject and relational operator that is common with the preceding relation condition, and no parentheses are used within such a consecutive sequence, any relation condition except the first may be abbreviated by:",
+   "page": 158,
+   "status": "normal"
+  },
+  {
    "id": "2002-SR-8.8.4.2.4-p2",
    "citation": "§2002:8.8.4.2.4 p2",
    "section": "8.8.4.2.4",
@@ -53002,6 +53015,19 @@
    "shape": "paragraph",
    "text": "If either the argument or the formal parameter is of class pointer, the corresponding formal parameter or argument shall be of class pointer and the corresponding items shall be of the same category. If either is a restricted pointer, both shall be restricted and of the same type.",
    "page": 427,
+   "status": "normal"
+  },
+  {
+   "id": "2002-SR-14.7.1.2.2-p1",
+   "citation": "§2002:14.7.1.2.2 p1",
+   "section": "14.7.1.2.2",
+   "kind": "SR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Elementary items",
+   "shape": "paragraph",
+   "text": "If the formal parameter is an object reference described with the ACTIVE-CLASS phrase, one of the following conditions shall be true:",
+   "page": 428,
    "status": "normal"
   },
   {

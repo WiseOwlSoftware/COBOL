@@ -1,6 +1,6 @@
 {
  "generated_from": "specs/ISO_COBOL_2023.md",
- "rule_count": 6044,
+ "rule_count": 6046,
  "blocks": 702,
  "parse_gaps": [],
  "rules": [
@@ -45431,6 +45431,17 @@
    "status": "normal"
   },
   {
+   "id": "SR-8.8.4.12.1-p1",
+   "section": "8.8.4.12.1",
+   "kind": "SR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Abbreviated combined relation conditions",
+   "shape": "paragraph",
+   "text": "When simple or negated simple relation conditions are combined with logical connectives in a consecutive sequence such that a succeeding relation condition contains a subject or subject and relational operator that is common with the preceding relation condition, and no parentheses are used within such a consecutive sequence, any relation condition except the first may be abbreviated by:",
+   "status": "normal"
+  },
+  {
    "id": "SR-8.8.4.12.1-p2",
    "section": "8.8.4.12.1",
    "kind": "SR",
@@ -51874,6 +51885,17 @@
    "subject": "Elementary items",
    "shape": "paragraph",
    "text": "If the formal parameter or the corresponding argument is of class object-reference, both shall be of class object-reference.",
+   "status": "normal"
+  },
+  {
+   "id": "SR-14.8.2.3.3-p1",
+   "section": "14.8.2.3.3",
+   "kind": "SR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Elementary items",
+   "shape": "paragraph",
+   "text": "If the formal parameter is an object reference described with the ACTIVE-CLASS phrase, one of the following conditions shall be true:",
    "status": "normal"
   },
   {

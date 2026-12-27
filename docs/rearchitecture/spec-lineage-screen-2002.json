@@ -98,19 +98,19 @@
   }
  ],
  "counts": {
-  "pairs": 2577,
-  "marked": 1549,
+  "pairs": 2578,
+  "marked": 1550,
   "ambiguous": 2,
   "normalized": 60,
   "absent-from-2014": 50,
   "definition-changed": 448,
-  "definition-dropped": 485,
+  "definition-dropped": 486,
   "cross-reference": 32,
   "pending-clause": 0,
-  "behaviour-switch": 793,
+  "behaviour-switch": 794,
   "held": 6,
   "band-formats": 85,
-  "clause-identity": 2527,
+  "clause-identity": 2528,
   "communication-reach": 200,
   "removed-element": 20,
   "deferral": 37,
@@ -4863,6 +4863,10 @@
   "2002-SR-14.7.1.2.1-p2": {
    "definition-changed": "class | of a data item",
    "definition-dropped": "restricted pointer (newer: undefined); type | for type declaration (newer: 8.5.3)",
+   "behaviour-switch": "method-resolution-by-signature-match"
+  },
+  "2002-SR-14.7.1.2.2-p1": {
+   "definition-dropped": "object reference (newer: 9.3.2)",
    "behaviour-switch": "method-resolution-by-signature-match"
   },
   "2002-SR-14.7.1.2.2-p2": {
@@ -11957,13 +11961,16 @@
    "clause-identity": "clause 14.7.1: 2 of its 5 rows pair with no single newer rule (first 2002-GR-14.7.1.1-p3)"
   },
   "2002-SR-14.7.1.2.1-p1": {
-   "clause-identity": "clause 14.7.1.2: 10 of its 13 rows pair with no single newer rule (first 2002-SR-14.7.1.2.1-1)"
+   "clause-identity": "clause 14.7.1.2: 10 of its 14 rows pair with no single newer rule (first 2002-SR-14.7.1.2.1-1)"
   },
   "2002-SR-14.7.1.2.1-p2": {
-   "clause-identity": "clause 14.7.1.2: 10 of its 13 rows pair with no single newer rule (first 2002-SR-14.7.1.2.1-1)"
+   "clause-identity": "clause 14.7.1.2: 10 of its 14 rows pair with no single newer rule (first 2002-SR-14.7.1.2.1-1)"
+  },
+  "2002-SR-14.7.1.2.2-p1": {
+   "clause-identity": "clause 14.7.1.2: 10 of its 14 rows pair with no single newer rule (first 2002-SR-14.7.1.2.1-1)"
   },
   "2002-SR-14.7.1.2.2-p2": {
-   "clause-identity": "clause 14.7.1.2: 10 of its 13 rows pair with no single newer rule (first 2002-SR-14.7.1.2.1-1)"
+   "clause-identity": "clause 14.7.1.2: 10 of its 14 rows pair with no single newer rule (first 2002-SR-14.7.1.2.1-1)"
   },
   "2002-SR-14.7.2.1-p2": {
    "clause-identity": "clause 14.7.2: 12 of its 15 rows pair with no single newer rule (first 2002-SR-14.7.2.1-p1)"
