@@ -27,7 +27,14 @@ internal sealed class ArgumentFacts(EmitContext ctx)
     /// (<see cref="ElementEmissionScope.WholeFormalArea"/>, §2023:14.2.3 GR8), a carrier-resident program formal its kept argument area, a carrier-resident BY REFERENCE method
     /// formal its area parameter (<see cref="PlaceTree.MethodParameter"/>), an area formal its own data-address pointer when that is a <c>CellPointer</c> (<c>as</c>: a pointer
     /// to no cell is no area), and any other operand its own cell area (<see cref="AreaNode"/>); null when it has none.</summary>
-    public EmitExpr? ArgumentAreaNode(Place p) => ctx.Element.WholeFormalArea(p) switch
+    public EmitExpr? ArgumentAreaNode(Place p)
+    {
+        var stated = StatedArea(p);
+        // a formal of varying length that came without an area, and an ANY LENGTH RETURNING item, occupy the area of their own record (§2023:14.2.3 GR9)
+        return Tree.Places.VaryingArea(p, stated) ?? stated;
+    }
+
+    private EmitExpr? StatedArea(Place p) => ctx.Element.WholeFormalArea(p) switch
     {
         null => AreaNode(p),
         FormalArea.None => null,
@@ -67,8 +74,7 @@ internal sealed class ArgumentFacts(EmitContext ctx)
         if (p is RefModPlace rm)
         {
             if (rm.Inner.Item is { IsDynamicLength: true }) return ArgumentAreaNode(rm.Inner) is { } content ? places.DynamicSliceArea(rm, content) : null;
-            if (rm.Inner is not RedefViewPlace)
-                return ctx.Element.WholeFormalArea(rm.Inner) is not null && ArgumentAreaNode(rm.Inner) is { } formalArea ? places.FormalSliceArea(rm, formalArea) : null;
+            if (rm.Inner is not RedefViewPlace) return ArgumentAreaNode(rm.Inner) is { } formalArea ? places.FormalSliceArea(rm, formalArea) : null;
             if (rm.StaticLength(rm.StaticInnerPositions) is null) extent = places.SlicePositions(rm);
             start = b.Binary(BinaryOp.Subtract, places.LongPositionOf(rm.Start), LongOf(1));
             p = rm.Inner;

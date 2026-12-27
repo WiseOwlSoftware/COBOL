@@ -830,7 +830,7 @@ public sealed class DataItem
     public OmittedFormalGuard? OmittedGuard { get; set; }
 
     /// <summary>The <c>ManagedPointer&lt;T&gt;</c> carrier through which a carrier-resident formal parameter's storage, or a function result's
-    /// (<see cref="FormalCarrier.Result"/>), is reached on every access, the program class's carrier member (<see cref="FormalCarrier.Member"/>,
+    /// (<see cref="FormalCarrier.Result"/>) or an ANY LENGTH RETURNING item's (<see cref="FormalCarrier.Own"/>), is reached on every access, the program class's carrier member (<see cref="FormalCarrier.Member"/>,
     /// <c>LinkageFormal.CarrierField</c>) or the method's carrier local (<see cref="FormalCarrier.Local"/>,
     /// <c>OoFormal.Carrier</c>), and null for every other item. ISO §2023:14.2.3 GR8: "the activated runtime element operates
     /// as if the formal parameter occupies the same storage area as the argument", so the item has no storage member of

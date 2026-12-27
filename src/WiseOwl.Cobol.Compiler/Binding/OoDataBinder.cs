@@ -396,6 +396,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             m.Binding!.Formals.Add(formal);
         }
         m.Binding!.Returning = header.Returning;
+        if (header.Returning is { IsAnyLength: true } returning) returning.ResidentCarrier = new FormalCarrier.Own();
         int usingCount = pd?.usingClause()?.usingParameter().Length ?? 0;
         m.Binding!.HeaderItemRefused = header.Formals.Count != usingCount || m.HasReturning && header.Returning is null;
         ScreenPropertyMethodHeader(m, definition, usingCount,
