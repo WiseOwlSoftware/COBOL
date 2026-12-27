@@ -125,7 +125,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The [communication guide](../../../user-guide/communication/) shows a server and a requestor working together.
+The [communication guide](../../../../user-guide/communication/) shows a server and a requestor working together.
 
 - **Where messages go** (**D-MCS-TRANSPORT**). Run units of the same user on the same machine that share one MCS
   directory exchange messages.

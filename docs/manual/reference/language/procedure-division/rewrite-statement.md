@@ -39,7 +39,7 @@ You can name a record of the file, or write `FILE file-name-1` and give the data
 [ <u>END-REWRITE</u> ]
 </pre>
 
-Retry-phrase is described in [§2023:14.7.9](../../../../standard/2023/clause-14-7-9/#14-7-9). The bars inside the
+Retry-phrase is described in [§2023:14.7.9](../../../../standard/2023/clause-14-7/#14-7-9). The bars inside the
 brackets mean that you may write neither phrase, either one, or both, in any order.
 <!-- /hand:syntax -->
 

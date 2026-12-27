@@ -80,7 +80,7 @@ if you wrote one. A RAISING phrase is ignored ([§2023:14.9.18.4 GR3](../../../.
 
 **Out of a global declarative.** If GOBACK executes within the range of a declarative procedure whose USE statement has
 the GLOBAL phrase, and that USE statement is in the same program as the GOBACK, the EC-FLOW-GLOBAL-GOBACK
-[exception condition](../../execution/exception-conditions/) exists ([§2023:14.9.18.4 GR6](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr6)).
+[exception condition](../../../../standard/2023/clause-14-6/#14-6-13-1-1) exists ([§2023:14.9.18.4 GR6](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr6)).
 
 ### Raising a condition: the RAISING phrase
 

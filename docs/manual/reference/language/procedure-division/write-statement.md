@@ -124,7 +124,7 @@ of every file of the clause ([§2023:14.9.51.4 GR4](../../../../standard/2023/cl
 of them ([§2023:14.9.51.4 GR34](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr34)).
 
 An unsuccessful WRITE writes nothing and leaves the record area unchanged. The I-O status tells the cause, and the
-[I-O status](../../concepts/io-status/) and invalid key rules decide where control goes ([§2023:14.9.51.4 GR15](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr15)).
+[I-O status](../../../../standard/2023/clause-9/#9-1-12) and invalid key rules decide where control goes ([§2023:14.9.51.4 GR15](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr15)).
 
 A record whose length is outside the sizes the RECORD IS VARYING clause allows gives I-O status 44. The length is that
 after any change by the FORMAT clause ([§2023:14.9.51.4 GR14](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr14)). If more bytes are written than record-name-1 holds, the extra bytes are
