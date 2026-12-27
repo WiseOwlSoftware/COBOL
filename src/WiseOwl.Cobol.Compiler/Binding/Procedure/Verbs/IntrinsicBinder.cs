@@ -291,7 +291,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
             BoundIntrinsicCall c => c with { RefMod = rm },
             // The one view builder a data reference takes (RefModBinder.RefModView): a group RETURNING item is sliced
             // through its character, national or bit image exactly as `GRP (1:3)` is.
-            BoundNumRef r when ctx.Refs.RefMods.RefModView(r.Place.Item, r.Place, rm) is { } view => new BoundNumRef(view),
+            BoundNumRef r => new BoundNumRef(ctx.Refs.RefMods.RefModView(r.Place.Item, r.Place, rm)),
             _ => BoundFailure.Refused<BoundExprError>(ctx.Edition, $"reference modification of {display}"),
         };
     }

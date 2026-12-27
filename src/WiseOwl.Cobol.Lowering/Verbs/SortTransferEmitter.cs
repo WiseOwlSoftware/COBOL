@@ -111,7 +111,6 @@ internal sealed class SortTransferEmitter(EmitContext ctx, PlaceTable places, Se
             // A SD record that holds pointer or message-tag leaves: the file record carried each leaf as its
             // 8-position token, so the transfer decodes the record into the SD record area (undefined during a USING transfer,
             // the SD record being the sort's own) and releases the managed slots beside the image, as RELEASE does.
-            // A fixed record only: SortMergePhraseBinder.SortRecordCarriesSlots refuses a variable-length SD.
             EmitExpr slots = b.Omitted(release, 6);
             if (places.RecordArea(sdFile) is { } sdArea && ReleaseReturnEmitter.HoldsSlots(sdArea.Item))
             {

@@ -47,8 +47,10 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
     }
 
     /// <summary>The identifier of a LINE or COLUMN clause (§2023:13.18.35.3 SR12, §2023:13.18.14.3 SR12: an elementary unsigned
-    /// integer data item) or of a color clause (§2023:13.18.23.3 SR1, §2023:13.18.4.3 SR1: an unsigned integer data item).</summary>
-    private BoundOperand PositionOrColorOperand(Core.DataReferenceContext reference, ParserRuleContext clause, string where)
+    /// integer data item) or of a color clause (§2023:13.18.23.3 SR1, §2023:13.18.4.3 SR1: an unsigned integer data item), with
+    /// the steps that evaluate its subscripts: the rules ask the description of the item and nothing of how the reference is subscripted (§2023:8.4.2.3.2).
+    /// The value of a function or of an object property is a temporary of no section, so the sections of the rule exclude it.</summary>
+    private ScreenOperandRead PositionOrColorOperand(Core.DataReferenceContext reference, ParserRuleContext clause, string where)
     {
         using var at = Edition.At(reference);
         bool position = clause is Core.ScreenLineClauseContext or Core.ScreenColumnClauseContext;
@@ -60,7 +62,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
         if (!screenName) (operand, steps) = host.Window.Capture(() => host.Operand.FieldOperand(reference));
         var item = (operand as BoundFieldOperand)?.Place.DescribedItem;
         bool integer = item is not null && InOneOfTheFourSections(((BoundFieldOperand)operand!).Place.Item)
-            && item.Pic is { Category: PicCategory.Numeric, Scale: 0, Signed: false, IsRecovery: false } && steps is not { Count: > 0 };
+            && item.Pic is { Category: PicCategory.Numeric, Scale: 0, Signed: false, IsRecovery: false };
         if (screenName || operand is BoundFieldOperand && !integer || operand is not (BoundFieldOperand or BoundOperandError or null))
         {
             string name = clause switch
@@ -81,7 +83,8 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBindConte
                 screenName ? "; it names a screen item" : "", rule);
         }
         // The record's operand list keeps one operand for each index the entries hold.
-        return operand ?? BoundFailure.Refused<BoundOperandError>(Edition, $"the operand '{WrittenSource.Of(reference)}' of a screen description entry");
+        return new ScreenOperandRead(steps ?? [],
+            operand ?? BoundFailure.Refused<BoundOperandError>(Edition, $"the operand '{WrittenSource.Of(reference)}' of a screen description entry"));
     }
 
     /// <summary>Make the item's conceptual item and bind its transfers.</summary>

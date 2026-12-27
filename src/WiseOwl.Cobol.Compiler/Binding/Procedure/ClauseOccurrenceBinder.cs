@@ -53,7 +53,7 @@ internal sealed class ClauseOccurrenceBinder(BinderContext ctx, StatementBindCon
             }
             else
             {
-                if (failure.Outcome == RefOutcome.Deferred) data.DataNameOccurrences.ReportClauseSubscriptNeedsTemporary(pending.Face, pending.Written);
+                _ = failure.PlaceOrReported(data.Edition);
                 pending.Occurrence.Recover();
             }
             if (pending.Occurrence is not { IsPending: false, Evaluates: true }) continue;

@@ -303,21 +303,31 @@ public sealed class ReferenceResolver
         : deferred ? RefResolution.Deferred(DeferredShape.DeferredSegmentOperand, written)
         : RefResolution.Refused(written);
 
-    /// <summary>The non-place answer when <see cref="PlaceBuilder.PlaceForItem(DataItem, IReadOnlyList{Position}, out PlaceGap)"/> built no place: its deferred shape, or
-    /// (when it names none) the entry whose declaration was refused (a rejected REDEFINES view, Tier D
+    /// <summary>The non-place answer when <see cref="PlaceBuilder.PlaceForItem(DataItem, IReadOnlyList{Position}, out DataItem)"/> built no place: the entry whose
+    /// declaration was refused (a rejected REDEFINES view, Tier D
     /// <see cref="RedefinesTier.Rejected"/>, or a subordinate of one; a level-66 RENAMES entry whose operands did not
     /// resolve). One mistake, one diagnostic: the refusal was reported at the declaration, and the
     /// reference is its consequence, so it reports nothing more. It answers for the statement through the refusal
     /// ledger (<see cref="EditionContext.NoteCauseReportedAtEntry(IEnumerable{object})"/>), which holds the entries
     /// whose screens reported; a refusal no entry of the declaration reported is left to the statement funnel's
     /// COBOL2362 net.</summary>
-    private RefResolution ItemFailure(WrittenReference reference, PlaceGap gap)
+    private RefResolution ItemFailure(WrittenReference reference, DataItem refused)
     {
-        string written = reference.Text;
-        if (gap.Deferred is { } shape) return RefResolution.Deferred(shape, written);
-        if (ReportOnce(reference)) _data.Edition.NoteCauseReportedAtEntry(RefusalEntriesOf(gap.Refused));
-        return RefResolution.Refused(written);
+        if (ReportOnce(reference)) NoteRefusedItem(refused);
+        return RefResolution.Refused(reference.Text);
     }
+
+    /// <summary>The statement's answer where a data item it names by its description, and not through a written reference, has no place: the item's (or its REDEFINES
+    /// area's) entry was refused where it is written, and <see cref="NoteRefusedItem"/> answers for that report.</summary>
+    internal Bound.BoundStatement RefusedItem(params ReadOnlySpan<DataItem> items)
+    {
+        foreach (var item in items) NoteRefusedItem(item);
+        return Bound.BoundRejected.Reported(_data.Edition);
+    }
+
+    /// <summary>Answer for a reference to <paramref name="item"/>, which has no place, with the report its entry drew (<see cref="RefusalEntriesOf"/>); an item no entry of
+    /// which was reported is a compiler defect and is left to the statement funnel's COBOL2362 net.</summary>
+    internal void NoteRefusedItem(DataItem item) => _data.Edition.NoteCauseReportedAtEntry(RefusalEntriesOf(item));
 
     /// <summary>No statement ever holds an operand whose description is a placeholder.
     /// Every rule a statement has is about the class, category, usage or size of its operands, and an entry whose PICTURE, TYPE
@@ -363,9 +373,9 @@ public sealed class ReferenceResolver
         // EC-BOUND-REF-MOD (§2023:7.3.23.3 GR1, directive omitted). That holds for the THROUGH form's RenamesPlace and the
         // no-THROUGH form's place of data-name-2.
         // An implicitly-defined name that is no storage item (DEBUG-CONTENTS) brings its own place; every other item's is built.
-        PlaceGap gap = default;
-        var inner = WrittenPlace(reference, id.ImplicitPlace ?? Places.PlaceForItem(item, id.IndexExprs!, out gap), report);
-        if (inner is null) return ItemFailure(reference, gap);
+        DataItem refused = item;
+        var inner = WrittenPlace(reference, id.ImplicitPlace ?? Places.PlaceForItem(item, id.IndexExprs!, out refused), report);
+        if (inner is null) return ItemFailure(reference, refused);
 
         if (!reference.IsReferenceModified) return RefResolution.Resolved(inner, "");
         // identifier-1's description is the item its place stands for, not the name as written: for a no-THROUGH
@@ -382,9 +392,7 @@ public sealed class ReferenceResolver
         if (_data.Procedure.PendingPreOps.AnyAfter(preOpMark) && Site is { } site
             && OdoDependence.ReadsDependingObject(inner))
             inner = site.FreezeOdoExtent(inner, preOpMark, reference.Node.Start.Line);
-        return RefMods.RefModView(described, inner, spec) is { } view
-            ? RefResolution.Resolved(view, "")
-            : RefResolution.Deferred(DeferredShape.NumericRefModSubstrate, reference.Text);
+        return RefResolution.Resolved(RefMods.RefModView(described, inner, spec), "");
     }
 
     /// <summary>The one identification step of a written data reference, which every entry that
@@ -625,7 +633,12 @@ public sealed class ReferenceResolver
     internal TableOperand? ResolveTableOperand(WrittenReference reference)
     {
         if (reference.Head is null) return null;
-        if (Names.FindReportedItem(reference, reference.Name) is not { } item) return null;
+        // The CAPACITY data item of a dynamic-capacity table is a data item of the record (§2023:13.18.38.3 SR30); the name table holds it apart from the
+        // described ones. A reference its qualifiers make fail is reported as any other name's is, below.
+        var register = CapacityRegisterFor(reference, report: true);
+        var item = register is { Fault: not (CapacityRefFault.Qualifiers or CapacityRefFault.Ambiguous) } named ? named.Register
+            : Names.FindReportedItem(reference, reference.Name);
+        if (item is null) return null;
         // The subscripts as written, split by the one declaration-informed splitter, the same
         // reading SR8/SR9 already demand of a Format-2 key subscript, for the same reason: the rendered index
         // expression has erased how many operands the programmer wrote.

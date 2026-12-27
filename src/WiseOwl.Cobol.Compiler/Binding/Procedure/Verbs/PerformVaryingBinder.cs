@@ -53,7 +53,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBindConte
     }
 
     /// <summary>The refusal node of an induction level that does not bind.</summary>
-    private BoundPerformControl Unsupported(string feature) => new PerformTimes(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, feature));
+    private BoundPerformControl Unsupported(string feature) => new PerformTimes(BoundFailure.Refused<BoundOperandError>(ctx.Edition, feature));
 
     /// <summary>A varying-phrase operand POSITION. It is an enum and not a bool because the position is the rule:
     /// the §2023:14.9.28.3 operand rules and the §2023:14.9.28.4 GR12 evaluation window are both functions of it, so a new

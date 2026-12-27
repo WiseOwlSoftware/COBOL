@@ -325,9 +325,9 @@ public sealed class RecordFormatTests
             new RecordStep(RecordStepKind.Display, 2, 2) { Guard = Guard(2) }, new RecordStep(RecordStepKind.Display, 4, 2) { Guard = Guard(3) });
         var format = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["table"], [table]);
 
-        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AABBCC", out string two, operandEntry: "table", operandOutsideCount: 2));
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AABBCC", out string two, operandEntry: "table", fromProgram: 2));
         Assert.Equal("AABB", two);
-        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AABBCC", out string three, operandEntry: "table", operandOutsideCount: 3));
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AABBCC", out string three, operandEntry: "table", fromProgram: 3));
         Assert.Equal("AABBCC", three);
         Assert.Equal(RecordFormat.Failure.None, format.ToInternal("AABB", out string read, "table"));
         Assert.Equal("AABB", read);
@@ -613,16 +613,47 @@ public sealed class RecordFormatTests
         Assert.Equal(image[..4], restored);
         Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToInternal("1122334455", out _));   // more occurrences than the table's maximum
     }
+
+    [Fact]
+    public void OccursDependingOn_AnOccurrenceNamedAtRunTime_IsReadAtTheDisplacementTheProgramGives()
+    {
+        // §2002:13.16.36.2 SR2: data-name-1 may be written with subscripts. Two counts before the table, the program naming the second, then the first.
+        var count = Zoned(1);
+        var item = Zoned(2);
+        RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 2 + 2 * (k - 1), 2, item) { Guard = new RecordGuard(0, 1, count, 1, 3, k) };
+        int displacement = 1;
+        var plan = new RecordPlan(8, new RecordStep(RecordStepKind.Zoned, 0, 1, count), new RecordStep(RecordStepKind.Zoned, 1, 1, count),
+            Occurrence(1), Occurrence(2), Occurrence(3)) { CountDisplacement = () => displacement };
+        var format = new RecordFormat(RecordFormatKinds.Character, [plan], -1);
+        string image = Image(3, count) + Image(1, count) + Image(11, item) + Image(22, item) + Image(33, item);
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string one));
+        Assert.Equal(2 + 2, one.Length);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(one, out string restored));
+        Assert.Equal(image[..4], restored);
+
+        displacement = 0;
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string three));
+        Assert.Equal(2 + 6, three.Length);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(three, out restored));
+        Assert.Equal(image, restored);
+    }
 }
 
-/// <summary>The three steps of a WRITE's translation as <c>SequentialConnector.ExternalRecord</c> takes them.</summary>
-file static class WrittenRecord
+/// <summary>The three steps of a record's translation as <c>SequentialConnector.ExternalRecord</c> and <c>InternalRecord</c> take them.</summary>
+file static class TranslatedRecord
 {
     public static RecordFormat.Failure ToExternal(this RecordFormat format, string image, out string external, int namedEntry = RecordFormat.BySelectWhen,
-        string? operandEntry = null, int operandOutsideCount = 0)
+        string? operandEntry = null, int fromProgram = 0)
     {
         external = "";
         return format.EntryToWrite(image, namedEntry, operandEntry) is not { } entry ? RecordFormat.Failure.NoRecordSelected
-            : format.ToExternal(entry, image, RecordFormat.OutsideOccurrences(entry, operandOutsideCount), out external);
+            : format.ToExternal(entry, image, entry.FromProgram(fromProgram), out external);
+    }
+
+    public static RecordFormat.Failure ToInternal(this RecordFormat format, string external, out string image, string? operandEntry = null)
+    {
+        image = "";
+        return format.EntryRead(external, operandEntry, out var entry) is not RecordFormat.Failure.None and var refused ? refused
+            : format.ToInternal(entry, external, entry.CountDisplacement?.Invoke() ?? 0, out image);
     }
 }

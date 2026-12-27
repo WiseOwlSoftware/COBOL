@@ -34,7 +34,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBindContext hos
             using var atReceiver = ctx.Edition.At(dref);
             if (host.Operand.SetTargetOf(dref) is not { } t)
             {
-                unresolved ??= new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");   // the other receivers and the sender report their own faults
+                unresolved ??= BoundRejected.Reported(ctx.Edition);   // the other receivers and the sender report their own faults
                 continue;
             }
             admitted &= ScreenIndexAssignmentReceiver(t, WrittenSource.Of(dref), alternative, sender.Text);
@@ -215,7 +215,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBindContext hos
         foreach (var dref in recvs)
         {
             if (host.Operand.SetTargetOf(dref) is { } t) targets.Add(t);
-            else unresolved ??= new BoundUnsupported($"SET receiver '{WrittenSource.Of(dref)}'");
+            else unresolved ??= BoundRejected.Reported(ctx.Edition);
         }
         var by = host.Expr.BindExpr(amount);
         if (unresolved is not null) return unresolved;

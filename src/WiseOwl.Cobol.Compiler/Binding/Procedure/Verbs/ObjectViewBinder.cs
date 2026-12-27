@@ -72,6 +72,8 @@ internal sealed class ObjectViewBinder(BinderContext ctx, StatementBindContext h
         else
         {
             var resolved = host.Operand.ResolveSending(term.dataReference()!);
+            if (resolved.IsSpecialRegister)
+                return RefuseViewSubject(written, "identifier-1 is not of class object (it is not an object reference)");
             if (resolved.PlaceOrReported(ctx.Edition) is not { } place)
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "object-view of an unresolved identifier-1");
             if (place.Item.Pic is not { Category: PicCategory.ObjectReference })
@@ -98,7 +100,7 @@ internal sealed class ObjectViewBinder(BinderContext ctx, StatementBindContext h
                     $"the object-view '{written} {phraseText}'", "ISO §2023:8.4.3.5.2",
                     DiagnosticCatalog.ObjectViewInterfacePhrase, "ISO §2023:8.4.3.5.2; §2023:8.4.3.5.4 GR6");
             if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForObjectView(view, $"{written} {phraseText}")) is not { } temp)
-                return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, "the object-view's temporary");
+                return BoundFailure.Refused<BoundExprError>(ctx.Edition, "the object-view's temporary");
             ctx.Data.Procedure.PendingPreOps.Add(new BoundObjectView(temp, source, view, $"{written} {phraseText}"));
             source = temp;
             written += " " + phraseText;

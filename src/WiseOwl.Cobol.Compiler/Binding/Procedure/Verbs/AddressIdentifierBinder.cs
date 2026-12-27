@@ -70,7 +70,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
         if (BindAddressIdentifier(ai, site) is not { } address)
             return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"address-identifier '{WrittenSource.Of(ai)}'");
         if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForAddress(address, WrittenSource.Of(ai))) is not { } item)
-            return BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, $"the data item of '{WrittenSource.Of(ai)}'");
+            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"the data item of '{WrittenSource.Of(ai)}'");
         ctx.Data.Procedure.PendingPreOps.Add(address switch
         {
             { Program: { } program } => new BoundSetEntry([item], program.NameLiteral, program.NamePlace),
@@ -344,7 +344,13 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
     private string? ProgramAddressLiteral(ProgramNameOperand literal1, string site)
     {
         var (name, fault) = literal1.Form(ctx.Edition.Edition.Year);
-        if (fault == ProgramNameFault.RefusedLiteral) return null;   // the literal's gate reported it
+        if (fault == ProgramNameFault.RefusedLiteral)
+        {
+            // The literal's own report is the one diagnostic, and its edition gate makes it after the statement is bound: the operand
+            // binds as a program address of no name, so the statement is not refused for a reason of its own.
+            ctx.Edition.NoteRestsOnRefusedClause();
+            return "";
+        }
         if (fault != ProgramNameFault.None)
         {
             ctx.Edition.Error(DiagnosticArms.ProgramAddressOperand.Literal1AlphanumericNationalLiteralWhose, site, literal1.Spelling,

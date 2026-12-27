@@ -60,13 +60,6 @@ public static partial class DiagnosticArms
     /// <summary>The messages of <see cref="DiagnosticCatalog.ReferenceShapeNotImplemented"/>.</summary>
     public static class ReferenceShapeNotImplemented
     {
-        public static readonly DiagnosticArm WiseOwlCobolEvaluatesSubscriptFormOne = new(DiagnosticCatalog.ReferenceShapeNotImplemented,
-            "{0} '{1}': WiseOwl COBOL evaluates a subscript of this form (one that activates a function, divides, raises to a "
-            + "power, reads a floating-point item, combines a fractional item with an operator, or can exceed 18 digits, or reads an "
-            + "item of a record held in a storage cell) into a temporary that only a statement holds, and not yet on a clause's "
-            + "operand; the clause admits it ({rule0}). Compute the subscript into a data item and subscript the operand with it.",
-            new ArmCitation("§1985:III.2 p69", "§2023:5.2.4", "§2002:5.1.3", "§2014:5.2.3"));
-
         public static readonly DiagnosticArm WiseOwlCobolDoesNotYetImplement = new(DiagnosticCatalog.ReferenceShapeNotImplemented,
             "{0}: WiseOwl COBOL does not yet implement this reference shape in this position");
     }
@@ -446,7 +439,7 @@ public static partial class DiagnosticArms
             + "breaks; this is a WiseOwl COBOL internal error — please report it with the source that produced it");
 
         public static readonly DiagnosticArm StatementRefusedWithoutDiagnosticNamingRule = new(DiagnosticCatalog.UnreportedRefusal,
-            "a {0} statement was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL internal error — "
+            "the {0} statement was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL internal error — "
             + "please report it with the source that produced it");
 
         public static readonly DiagnosticArm DataDescriptionRefusedWithoutDiagnosticNaming = new(DiagnosticCatalog.UnreportedRefusal,

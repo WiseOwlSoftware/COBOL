@@ -137,6 +137,17 @@ public sealed class RecordPlan
     [GeneratedCodeCallable]
     public Func<int>? OutsideCount { get; init; }
 
+    /// <summary>For an OCCURS DEPENDING ON table of the entry whose data item is an occurrence of a table of the entry, named by subscripts that are evaluated at run
+    /// time (COBOL-2002, §2002:13.16.36.2 SR2): the bytes from that item's first occurrence, which <see cref="RecordGuard.CountOffset"/> locates, to the one
+    /// they name as a record is translated.</summary>
+    [GeneratedCodeCallable]
+    public Func<int>? CountDisplacement { get; init; }
+
+    /// <summary>What the translation of a record asks the program for (<see cref="OutsideCount"/>, <see cref="CountDisplacement"/>), which is read here.</summary>
+    /// <param name="operandValue">The value the statement read (<see cref="FileRegistry.NameOperandFromProgram"/>), for a plan registered without its own reader: an
+    /// operand's entry, or one that asks for nothing (zero).</param>
+    internal int FromProgram(int operandValue) => (OutsideCount ?? CountDisplacement)?.Invoke() ?? operandValue;
+
     /// <summary>Whether a step of the plan is in an occurrence of an OCCURS DEPENDING ON table whose data item is outside the entry (<see cref="RecordGuard.Outside"/>):
     /// a record read from the medium then holds as many occurrences as its length shows.</summary>
     internal bool ReadsOutsideCount => OutsideCount is not null || Steps.Any(s => s.Guard is { Outside: true });
@@ -388,8 +399,8 @@ public sealed class RecordFormat
     // ── Internal → external (WRITE, REWRITE) ─────────────────────────────────────────────────────────────────────────
 
     // A WRITE evaluates program text at two points, and an exception condition either one sets to exist ends the statement with its own I-O status
-    // (docs/conformance/3/D-IO-EVALUATED-CONDITION.md): the SELECT WHEN conditions (EntryToWrite) and the DEPENDING ON data item outside the entry
-    // (OutsideOccurrences). They are the connector's to call, so that it knows which one ended; ToExternal evaluates none.
+    // (docs/conformance/3/D-IO-EVALUATED-CONDITION.md): the SELECT WHEN conditions (EntryToWrite) and the DEPENDING ON data item outside the entry, or its
+    // subscripts (RecordPlan.FromProgram). They are the connector's to call, so that it knows which one ended; ToExternal evaluates none.
 
     /// <summary>The plan of the record description entry a record about to be written is translated by (ISO §2023:13.18.24.4 GR2), or null when the SELECT WHEN
     /// clauses select none (§2023:13.18.51.4 GR3, GR4). It evaluates their conditions.</summary>
@@ -408,21 +419,14 @@ public sealed class RecordFormat
         return namedEntry == SelectedElseFirst ? _plans[0] : null;
     }
 
-    /// <summary>The occurrences a record about to be written has in the OCCURS DEPENDING ON table of <paramref name="plan"/> whose data item is outside the entry: "the
-    /// value of the data item referenced by data-name-1" (§2023:13.18.38.4 GR7), which is read here.</summary>
-    /// <param name="plan">The plan of the entry the record is translated by.</param>
-    /// <param name="operandOutsideCount">The value of the data item outside the operand's entry that an OCCURS DEPENDING ON table of it depends on, which the statement
-    /// read (<see cref="FileRegistry.NameOperandOutsideCount"/>); a plan registered with its own <see cref="RecordPlan.OutsideCount"/> reads that instead.</param>
-    internal static int OutsideOccurrences(RecordPlan plan, int operandOutsideCount = 0) => plan.OutsideCount?.Invoke() ?? operandOutsideCount;
-
     /// <summary>Translate a record about to be written by <paramref name="plan"/> (<see cref="EntryToWrite"/>): format its selected items and
     /// convert its display items (ISO §2023:13.18.24.4 GR8; §2023:13.18.13.4 GR4, GR5, formatting first on output).</summary>
     /// <param name="plan">The plan of the record's entry.</param>
     /// <param name="internalImage">The record as the program holds it.</param>
-    /// <param name="outside">The occurrences of a table whose DEPENDING ON data item is outside the entry (<see cref="OutsideOccurrences"/>).</param>
+    /// <param name="fromProgram">What the plan asks the program for (<see cref="RecordPlan.FromProgram"/>).</param>
     /// <param name="external">The record as the medium holds it; empty when the translation fails.</param>
     /// <returns><see cref="Failure.None"/> and the external image, or the reason there is none.</returns>
-    internal Failure ToExternal(RecordPlan plan, string internalImage, int outside, out string external)
+    internal Failure ToExternal(RecordPlan plan, string internalImage, int fromProgram, out string external)
     {
         external = "";
         if (plan.WholeItem)
@@ -435,7 +439,7 @@ public sealed class RecordFormat
         var text = new StringBuilder(plan.Width + 16);
         foreach (var step in plan.Steps)
         {
-            if (!IsActive(step, internalImage, outside)) continue;   // an occurrence the DEPENDING ON item's value does not reach is not on the medium
+            if (!IsActive(step, internalImage, fromProgram)) continue;   // an occurrence the DEPENDING ON item's value does not reach is not on the medium
             if (!TryEncodeStep(step, internalImage, out string piece)) return Failure.CharacterWithoutImage;
             text.Append(piece);
         }
@@ -447,16 +451,16 @@ public sealed class RecordFormat
     /// table's occurrence when the table's data item reaches it. The table has as many occurrences as that item's value (§2023:13.18.38.4 GR7;
     /// §2002:13.16.36.3 GR7), at most its maximum and at least its minimum.</summary>
     /// <exception cref="FormatException">The data item holds no value (a record this implementation did not write).</exception>
-    private static bool IsActive(in RecordStep step, ReadOnlySpan<char> image, int outside) =>
-        step.Guard is not { } guard || guard.Occurrence <= CountOf(guard, image, outside);
+    private static bool IsActive(in RecordStep step, ReadOnlySpan<char> image, int fromProgram) =>
+        step.Guard is not { } guard || guard.Occurrence <= CountOf(guard, image, fromProgram);
 
-    /// <summary>The number of occurrences the guard's data item holds, in <paramref name="image"/> or, for a data item outside the record, as
-    /// <paramref name="outside"/>, held within the table's bounds (a value outside them is undefined, §2002:13.16.36.3 GR7, and the table has
+    /// <summary>The number of occurrences the guard's data item holds, in <paramref name="image"/>, <paramref name="fromProgram"/> bytes past its place there, or, for a data item outside the record, as
+    /// <paramref name="fromProgram"/>, held within the table's bounds (a value outside them is undefined, §2002:13.16.36.3 GR7, and the table has
     /// the bound it exceeds).</summary>
-    private static int CountOf(RecordGuard guard, ReadOnlySpan<char> image, int outside)
+    private static int CountOf(RecordGuard guard, ReadOnlySpan<char> image, int fromProgram)
     {
-        Int128 value = guard.Outside ? outside
-            : NumericImage.ParseImage(NationalImage.Characters(new string(image.Slice(guard.CountOffset, guard.CountLength)), 0, guard.CountLength, guard.CountUnit),
+        Int128 value = guard.Outside ? fromProgram
+            : NumericImage.ParseImage(NationalImage.Characters(new string(image.Slice(guard.CountOffset + fromProgram, guard.CountLength)), 0, guard.CountLength, guard.CountUnit),
                 guard.CountProfile);
         return value < guard.Min ? guard.Min : value > guard.Max ? guard.Max : (int)value;
     }
@@ -531,29 +535,43 @@ public sealed class RecordFormat
 
     // ── External → internal (READ) ───────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Translate a record just read: select its record description entry by the conditional variable of the SELECT WHEN
-    /// clauses, restore its selected items and convert its display items (§2023:13.18.24.4 GR9; §2023:13.18.13.4 GR4, GR5,
-    /// code-set conversion first on input).</summary>
-    /// <returns><see cref="Failure.None"/> and the internal image, or the reason there is none.</returns>
+    /// <summary>The plan of the record description entry a record just read is translated by (§2023:13.18.24.4 GR2), selected by the conditional variable of the SELECT
+    /// WHEN clauses, whose conditions it evaluates.</summary>
+    /// <returns><see cref="Failure.None"/> and the plan, or the reason there is none.</returns>
     /// <param name="external">The record as the medium holds it.</param>
-    /// <param name="internalImage">The record as the program holds it; empty when no entry is selected.</param>
     /// <param name="operandEntry">The key of the INTO operand's entry the READ names, for a file with no record description entry
     /// (<see cref="ByStatementOperand"/>).</param>
-    internal Failure ToInternal(string external, out string internalImage, string? operandEntry = null)
+    /// <param name="plan">The plan selected; the first one when none is.</param>
+    internal Failure EntryRead(string external, string? operandEntry, out RecordPlan plan)
+    {
+        plan = _plans[0];
+        if (ByStatement) plan = OperandPlan(operandEntry);
+        else if (Selects)
+        {
+            string selector;
+            try { selector = SelectorImage(external); }
+            catch (FormatException) { return Failure.NotRepresentable; }
+            int index = Select!(selector);
+            if (index < 0 || index >= _plans.Length) return Failure.NoRecordSelected;
+            plan = _plans[index];
+        }
+        return Failure.None;
+    }
+
+    /// <summary>Translate a record just read by <paramref name="plan"/> (<see cref="EntryRead"/>): restore its selected items and convert its display items
+    /// (§2023:13.18.24.4 GR9; §2023:13.18.13.4 GR4, GR5, code-set conversion first on input).</summary>
+    /// <param name="plan">The plan of the record's entry.</param>
+    /// <param name="external">The record as the medium holds it.</param>
+    /// <param name="fromProgram">What the plan asks the program for (<see cref="RecordPlan.FromProgram"/>): the displacement of the table's data item. The occurrences of a
+    /// table whose data item is outside the entry are those the length of the record shows.</param>
+    /// <param name="internalImage">The record as the program holds it; empty when the translation fails.</param>
+    /// <returns><see cref="Failure.None"/> and the internal image, or the reason there is none.</returns>
+    internal Failure ToInternal(RecordPlan plan, string external, int fromProgram, out string internalImage)
     {
         internalImage = "";
         try
         {
-            RecordPlan plan;
-            if (ByStatement) plan = OperandPlan(operandEntry);
-            else if (Selects)
-            {
-                int index = Select!(SelectorImage(external));
-                if (index < 0 || index >= _plans.Length) return Failure.NoRecordSelected;
-                plan = _plans[index];
-            }
-            else plan = _plans[0];
-            var failure = Decode(plan, external, stopAfterOffset: -1, out internalImage);
+            var failure = Decode(plan, external, stopAfterOffset: -1, fromProgram, out internalImage);
             // A translation that keeps sizes delivers the record at the size it has, the bytes past the selected entry included (AtSize's inverse).
             if (failure is Failure.None && KeepsSizes)
                 internalImage = internalImage.Length >= external.Length ? internalImage[..external.Length]
@@ -573,14 +591,14 @@ public sealed class RecordFormat
     private string SelectorImage(string external)
     {
         var plan = _plans[0];
-        Decode(plan, external, stopAfterOffset: _selectorOffset, out string prefix);
+        Decode(plan, external, stopAfterOffset: _selectorOffset, fromProgram: 0, out string prefix);
         return prefix;
     }
 
     private static InvalidOperationException StatementEntryRequired() =>
         new("a file with no record description entry formats a record by the entry of its statement's operand: the statement named none");
 
-    private Failure Decode(RecordPlan plan, string external, int stopAfterOffset, out string internalImage)
+    private Failure Decode(RecordPlan plan, string external, int stopAfterOffset, int fromProgram, out string internalImage)
     {
         if (plan.WholeItem)
         {
@@ -590,11 +608,11 @@ public sealed class RecordFormat
         var image = new char[plan.Width];
         Array.Fill(image, StorageByte.ToChar(0));
         int at = 0;   // the position in the external image
-        int outside = plan.ReadsOutsideCount ? OutsideCountOf(plan, external) : 0;
+        if (plan.ReadsOutsideCount) fromProgram = OutsideCountOf(plan, external);
         int end = 0;  // the end of the last step the record holds: the occurrences of a table the record does not have are not in the record area's record
         foreach (var step in plan.Steps)
         {
-            if (!IsActive(step, image, outside)) continue;
+            if (!IsActive(step, image, fromProgram)) continue;
             end = step.Offset + step.Length;
             int width = ExternalWidth(step);
             string text = at >= external.Length ? "" : external.Substring(at, Math.Min(width, external.Length - at));

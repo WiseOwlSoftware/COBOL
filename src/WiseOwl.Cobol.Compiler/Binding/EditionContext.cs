@@ -444,9 +444,11 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// (<see cref="NoteEntryRefusalReported"/>), and the marker a refused declaration itself carries: a refused description on the item, which
     /// the end of the group bind holds to a report (<c>CompilationGroupBinder.Bind</c>), a class or interface name of its USAGE clause that names
     /// nothing, a file whose kind is undecided (<see cref="Model.FileModel.KindUndecided"/>), a report described twice (<see cref="ReportModel.DescribedTwice"/>), and a refused INHERITS clause on a class or interface. Both records are read here, or a REDEFINES class that a refused description leaves
-    /// without an area would answer each reference to its members with the internal-error net COBOL2362.</summary>
+    /// without an area would answer each reference to its members with the internal-error net COBOL2362. A member a TYPE or SAME AS clause copies
+    /// answers with the entry it is a copy of (<see cref="Model.DataItem.ClonedFrom"/>), where a fault of its description is reported once.</summary>
     internal bool IsEntryRefusalReported(object entry) =>
         _entryRefusalsReported.Contains(entry)
+        || entry is Model.DataItem { ClonedFrom: { } written } && IsEntryRefusalReported(written)
         || entry is Model.DataItem { Pic.IsRecovery: true } or Model.DataItem { Pic.ObjectRef.NameRefused: true }
             or Model.DataItem { DescriptionRefused: true } or Model.DataItem { OccursRefused: true } or Model.DataItem { LevelRefused: true }
             or Model.FileModel { KindUndecided: true } or ReportModel { DescribedTwice: true }

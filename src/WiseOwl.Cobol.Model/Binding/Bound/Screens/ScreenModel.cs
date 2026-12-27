@@ -24,5 +24,5 @@ public sealed class ScreenModel
 
     /// <summary>The identifier operands of LINE, COLUMN and the color clauses, by the index that <see cref="ScreenOperand.Operand"/>
     /// holds. Each is an unsigned integer item, read when the engine asks.</summary>
-    public List<BoundOperand> Operands { get; } = [];
+    public List<ScreenOperandRead> Operands { get; } = [];
 }

@@ -1227,13 +1227,13 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         try { entry = format.EntryToWrite(image, NamedRecordEntry, NamedOperandEntry); }
         catch { Status = FileStatusCode.RecordIdentificationFailure; throw; }   // a condition of the program's text: see SelectedRecordIsNational
         if (entry is null) return RefusalStatus(RecordFormat.Failure.NoRecordSelected);
-        // The DEPENDING ON data item outside the entry is program text too. An entry is selected, so the status is not '45' (§2023:9.1.13.7 GR5: "because no
+        // The DEPENDING ON data item outside the entry is program text too, and so are the subscripts of one in a table of the entry. An entry is selected, so the status is not '45' (§2023:9.1.13.7 GR5: "because no
         // record description entry was selected"): it is that of any other operand. It is set here and not left to the statement's guard, because the as-if
         // WRITE of a SORT or MERGE follows the as-if OPEN, which has set a status.
-        int occurrences;
-        try { occurrences = RecordFormat.OutsideOccurrences(entry, NamedOperandOutsideCount); }
+        int fromProgram;
+        try { fromProgram = entry.FromProgram(NamedOperandFromProgram); }
         catch { Status = FileStatusCode.OperandCondition; throw; }
-        var failure = format.ToExternal(entry, image, occurrences, out string external);
+        var failure = format.ToExternal(entry, image, fromProgram, out string external);
         if (failure is not RecordFormat.Failure.None) return RefusalStatus(failure);
         if (format.KeepsSizes)
         {
@@ -1268,7 +1268,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// selected, and §2023:13.18.51.4 GR4 (§2002:13.16.49.3 GR4; §2014:13.18.51.3 GR4) makes the operation unsuccessful with the record
     /// identification failure, which is set before the condition is processed (§2023:9.1.13.1). Each operation that evaluates the
     /// clauses sets it as the condition passes: this one, the WRITE and REWRITE in <see cref="ExternalRecord"/>, and the READ in
-    /// <see cref="Read"/>, whose unsuccessful end also leaves no valid record position.</para></summary>
+    /// <see cref="InternalRecord"/>, whose unsuccessful end also leaves no valid record position.</para></summary>
     internal bool SelectedRecordIsNational(string internalImage)
     {
         if (Format is not { } format) return false;
@@ -1283,7 +1283,18 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     {
         if (Format is not { } format) return external;
         _lastExternalLength = external.Length;
-        var failure = format.ToInternal(external, out string image, NamedOperandEntry);
+        RecordFormat.Failure failure;
+        RecordPlan plan;
+        try { failure = format.EntryRead(external, NamedOperandEntry, out plan); }
+        catch { ReadUnsuccessful(FileStatusCode.RecordIdentificationFailure); throw; }   // a condition of the program's SELECT WHEN text: see SelectedRecordIsNational
+        if (failure is not RecordFormat.Failure.None) throw new RecordFormatRefusal(RefusalStatus(failure));
+        int fromProgram = NamedOperandFromProgram;
+        if (plan.CountDisplacement is not null)
+        {
+            try { fromProgram = plan.FromProgram(fromProgram); }
+            catch { ReadUnsuccessful(FileStatusCode.OperandCondition); throw; }   // the subscripts of the DEPENDING ON data item: an operand, as in ExternalRecord
+        }
+        failure = format.ToInternal(plan, external, fromProgram, out string image);
         return failure is RecordFormat.Failure.None ? image : throw new RecordFormatRefusal(RefusalStatus(failure));
     }
 
@@ -1753,7 +1764,6 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         try { return ReadRecord(previous, out image); }
         catch (IOException) { image = Area.BlankRecordArea(); return ReadFailed(); }   // '30' - see ReadFailed
         catch (RecordFormatRefusal refused) { image = Area.BlankRecordArea(); return ReadUnsuccessful(refused.Status); }   // '45' / '30': see InternalRecord
-        catch { ReadUnsuccessful(FileStatusCode.RecordIdentificationFailure); throw; }   // a condition of the program's SELECT WHEN text: see SelectedRecordIsNational
     }
 
     /// <summary>The READ-SIDE medium boundary's one catch shape, the twin of the write side's
