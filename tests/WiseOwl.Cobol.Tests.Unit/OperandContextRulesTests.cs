@@ -53,12 +53,10 @@ public sealed class OperandContextRulesTests
     }
 
     /// <summary>⛔ THE ROWS ARE PINNED TO THEIR CLAUSES, not merely present. A total table whose values are wrong
-    /// is exactly as harmful as a missing row — and the two exempt contexts are exempt for a REASON that is
-    /// citable: CALL … BY VALUE is governed by §2023:14.9.4.3 SR22 and an intrinsic argument by the function's own
-    /// §15.x argument rule, both NARROWER than §2023:8.8.1.1, so quoting §2023:8.8.1.1 at their programmer names a rule
-    /// that was not broken (the COBOL1628 lesson). ArithmeticIndexWindow and ArithmeticIndexNameWindow are
-    /// the r7 windows, so the index-name screen must NOT fire there — and CallByValue is likewise exempt because
-    /// SR22 screens the operand itself.
+    /// is exactly as harmful as a missing row — and the exempt context is exempt for a REASON that is
+    /// citable: an intrinsic argument is governed by the function's own §15.x argument rule, so quoting §2023:8.8.1.1 at its
+    /// programmer names a rule that was not broken. ArithmeticIndexWindow and ArithmeticIndexNameWindow are
+    /// the r7 windows, so the index-name screen must NOT fire there.
     /// </summary>
     /// <para>⛔ AXIS 3 IS A CLASS QUESTION: which screened positions take a class-index operand beside a numeric one. The
     /// list of places a statement may name an index data item (§2023:13.18.60.3 SR10) is no axis here: it is asked at the
@@ -75,7 +73,6 @@ public sealed class OperandContextRulesTests
         {
             ["Arithmetic"] = (true, true, false, false),
             ["FunctionArgument"] = (false, true, false, false),   // no class screen: the function's own argument rules
-            ["CallByValue"] = (false, false, false, false),       // no class screen: §2023:14.9.4.3 SR22
             // The sender of an index-assignment SET: r7's index-name and a class-index data item.
             ["ArithmeticIndexWindow"] = (true, false, true, false),
             // A subscript segment / PERFORM VARYING: on r7's list ("as a subscript; in the VARYING phrase of a

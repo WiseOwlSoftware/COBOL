@@ -308,33 +308,15 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
             screens.ValueClassScreen(new BoundFieldOperand(vp), WrittenSource.Of(vdref));
             _args.Add(new BoundCallArg(CobolPassMode.Value, vp, null));
         }
-        else if (vArith is { } vsole && IsSoleIdentifierExpression(vsole))
-        {
-            // identifier-4 that is a function-identifier or an inline method invocation (§2023:14.9.4.4 GR8):
-            // a sending temporary of its own class, which SR22 screens as it screens any identifier-4
-            // (a function returning an object reference or a pointer crosses BY VALUE).
-            var soleOperand = ExpressionOperand(vsole);
-            screens.ValueClassScreen(soleOperand, WrittenSource.Of(vsole));
-            _args.Add(OperandArg(soleOperand, CobolPassMode.Value));
-        }
-        else if (vArith is { } vomit && SoleOperand.DataRef(vomit) is { } vomitRef
-                 && host.Intrinsic.KeywordOmittedFunction(vomitRef) is { } vomitFn)
-        {
-            // the same identifier with the word FUNCTION omitted (§2023:8.4.3.2.3 SR2): it parses as a data reference
-            var omittedOperand = IntrinsicBinder.OperandOf(vomitFn, functionValue: true);
-            screens.ValueClassScreen(omittedOperand, WrittenSource.Of(vomit));
-            _args.Add(OperandArg(omittedOperand, CobolPassMode.Value));
-        }
         else if (vArith is { } vax)
         {
-            // arithmetic-expression-1: the genuine residue.
-            // BindByValueExpr, not BindExpr: §2023:14.9.4.3 SR22 governs a BY VALUE operand, not
-            // §2023:8.8.1.1. The production is named arithmeticExpression, but binding it as arithmetic would apply
-            // the §2023:8.8.1.1 screen and refuse an alphanumeric operand with a message about arithmetic
-            // expressions: the right verdict quoting the wrong rule.
-            var byValueOperand = new BoundComputedOperand(host.Expr.BindByValueExpr(vax));
+            // identifier-4 that is a function-identifier, written with the word FUNCTION or without it, or an inline method invocation (§2023:14.9.4.4 GR8): a sending
+            // temporary of its own class (a function returning an object reference or a pointer crosses BY VALUE). Or arithmetic-expression-1, whose operands
+            // are §2023:8.8.1.1's, numeric. ExpressionOperand tells them apart as it does for BY CONTENT and the argument without a keyword, and SR22 screens the class of
+            // what is passed.
+            var byValueOperand = ExpressionOperand(vax);
             screens.ValueClassScreen(byValueOperand, WrittenSource.Of(vax));
-            _args.Add(new BoundCallArg(CobolPassMode.Value, null, byValueOperand));
+            _args.Add(OperandArg(byValueOperand, CobolPassMode.Value));
         }
         else
             return new BoundUnsupported($"CALL USING BY VALUE argument '{WrittenSource.Of(byValue)}'");

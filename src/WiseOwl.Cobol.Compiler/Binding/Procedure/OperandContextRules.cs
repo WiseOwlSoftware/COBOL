@@ -15,8 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 ///   <item><b>IndexNameScreen</b>, is the §2023:13.18.38.3 SR7 index-name screen applied here? SR7's closed context
 ///         list is "as a subscript · PERFORM VARYING · SEARCH VARYING · SET · an operand in a relation
 ///         condition", which is exactly <see cref="OperandContext.ArithmeticIndexWindow"/> plus
-///         <see cref="OperandContext.ArithmeticIndexNameWindow"/>; CALL BY VALUE is exempt because SR22 screens
-///         the operand itself.</item>
+///         <see cref="OperandContext.ArithmeticIndexNameWindow"/>.</item>
 ///   <item><b>IndexOperandAdmitted</b>, does the position's class screen admit a class-INDEX operand beside the numeric
 ///         ones? The sender of an index-assignment SET does (§2023:14.9.39), and nothing else that screens. This is a
 ///         class question. The places a statement may name an index data item at all (§2023:13.18.60.3 SR10, a list of
@@ -42,7 +41,6 @@ internal static class OperandContextRules
         //                                       §2023:8.8.1.1   §2023:13.18.38.3 SR7   class index too          §2023:8.8.2
         OperandContext.Arithmetic            => (true,      true,            false,              false),
         OperandContext.FunctionArgument      => (false,     true,            false,              false),   // no class screen: each function's argument rules judge
-        OperandContext.CallByValue           => (false,     false,           false,              false),   // no class screen: §2023:14.9.4.3 SR22 judges
         // A parenthesized sole argument: Arithmetic's row, plus the boolean expression the same written shape can be.
         OperandContext.GroupedFunctionArgument => (true,    true,            false,              true),
         // Two rows for the index windows. §2023:13.18.38.3 SR7 (index-name) lists "as a subscript; in the VARYING phrase of a PERFORM

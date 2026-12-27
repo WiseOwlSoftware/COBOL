@@ -30,7 +30,6 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
     /// name index-names among arithmetic operands. Computing the occurrence number there is a vendor extension
     /// (GnuCOBOL does it), so the disposition is: strict rejects with the rule 7 citation,
     /// <c>--permissive</c> gives the documented coercion (the occurrence number computes, with a warning).
-    /// CallByValue keeps its own §2023:14.9.4.3 SR22 screen and is deliberately not intercepted here.
     /// <para>The STOP RUN / GOBACK status operand is not one of this method's callers, and is not
     /// a true arithmetic position. §2023:14.9.42.2 writes
     /// the slot <c>{identifier-1 | literal-1}</c>, not <c>arithmetic-expression-1</c>, so §2023:8.8.1.1 does not govern
