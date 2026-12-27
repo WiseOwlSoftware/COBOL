@@ -250,7 +250,7 @@ public sealed class RunUnit
     /// terminates with no condition raised (<see cref="ExceptionEngine.Violation"/>). Returns the stop to throw.</summary>
     private CobolImplementorFatalException InitializationFailure(Type factory, TypeInitializationException failure) =>
         Exceptions.Violation(CheckedCondition.OoMethod,
-            $"INVOKE: the class '{factory.Name}' could not be initialized, so its method cannot be executed "
+            $"INVOKE: the class '{CobolObject.ClassNameOf(factory)}' could not be initialized, so its method cannot be executed "
             + $"({CodeLoadFaults.FaultText(failure.InnerException ?? failure)}; ISO §2023:14.9.23.4 GR7b)");
 
     /// <summary>Normal and abnormal run-unit termination's runtime epilogue: one method for every boundary

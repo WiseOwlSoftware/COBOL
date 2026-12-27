@@ -82,21 +82,35 @@ public abstract class CobolObject
         : value is __FACTORY_BASE ? $"the factory object of class '{nameof(BASE)}'"
         : $"class '{DeclaredName(value.GetType())}'";
 
-    /// <summary>The class or interface a type stands for, by its declared word; a factory type states its class in its own name.</summary>
-    private static string DeclaredName(Type type) =>
-        type.GetCustomAttribute<CobolUnitAttribute>()?.Name
-        ?? (type.Name.StartsWith(FactoryPrefix, StringComparison.Ordinal) ? $"{type.Name[FactoryPrefix.Length..]} FACTORY" : type.Name);
+    /// <summary>The class or interface a type stands for as a description names it: its declared word, after FACTORY OF for a factory type.</summary>
+    internal static string DeclaredName(Type type) =>
+        (type.Name.StartsWith(FactoryPrefix, StringComparison.Ordinal) || type.Name.StartsWith(FactoryInterfacePrefix, StringComparison.Ordinal) ? "FACTORY OF " : "")
+        + ClassNameOf(type);
 
-    /// <summary>The class-name that the class whose object or factory type is <paramref name="type"/> declares, or null for a type that records none
+    /// <summary>The class or interface that <paramref name="type"/> belongs to as a message names it: the word its source declares, else the name it was generated under.</summary>
+    internal static string ClassNameOf(Type type) => ClassWordOf(type) ?? ClassPartOf(type.Name);
+
+    /// <summary>The generated name of the class that the type of the simple name <paramref name="name"/> belongs to: the factory class, the class interface and the
+    /// factory interface of a class have its name after a tag, and every other type is the class or the interface itself.</summary>
+    private static string ClassPartOf(string name)
+    {
+        foreach (string prefix in (ReadOnlySpan<string>)[FactoryInterfacePrefix, ClassInterfacePrefix, FactoryPrefix])
+            if (name.StartsWith(prefix, StringComparison.Ordinal)) return name[prefix.Length..];
+        return name;
+    }
+
+    /// <summary>The class-name that the class whose object type, factory type or interface is <paramref name="type"/> declares, or null for a type that records none
     /// (a copy of a superclass's definitions).</summary>
     [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "A class the trimmer removed is not found, and the caller names it by the word it has.")]
     internal static string? ClassWordOf(Type type) =>
         type.GetCustomAttribute<CobolUnitAttribute>()?.Name
-        ?? (type.Name.StartsWith(FactoryPrefix, StringComparison.Ordinal)
-            ? type.Assembly.GetType($"{type.Namespace}.{type.Name[FactoryPrefix.Length..]}")?.GetCustomAttribute<CobolUnitAttribute>()?.Name
+        ?? (ClassPartOf(type.Name) is var of && of != type.Name
+            ? type.Assembly.GetType($"{type.Namespace}.{of}")?.GetCustomAttribute<CobolUnitAttribute>()?.Name
             : null);
 
     private const string FactoryPrefix = "__FACTORY_";
+    private const string ClassInterfacePrefix = "__CLASSIF_";
+    private const string FactoryInterfacePrefix = "__FACTORYIF_";
 
     /// <summary>The FACTORY type of the class this instance object belongs to: overridden by every emitted instance class,
     /// so the most-derived override is the object's run-time class's. Null for a factory object (whose own type is
@@ -145,16 +159,8 @@ public abstract class CobolObject
         reference is null ? null! : reference as T ?? throw NotConforming(reference.GetType(), typeof(T));
 
     private static CobolImplementorFatalException NotConforming(Type type, Type to) => new(
-        $"the class '{type.Name}' of the deployed module '{type.Assembly.GetName().Name}' does not inherit from or implement '{ClassOf(to.Name)}' of the module '{to.Assembly.GetName().Name}', "
+        $"the class '{DeclaredName(type)}' of the deployed module '{type.Assembly.GetName().Name}' does not inherit from or implement '{DeclaredName(to)}' of the module '{to.Assembly.GetName().Name}', "
         + "as it did when this program was compiled: one of the modules was compiled again");
-
-    /// <summary>The class whose interface the generated type <paramref name="name"/> is, or the class or interface it is itself.</summary>
-    private static string ClassOf(string name)
-    {
-        foreach (string prefix in (ReadOnlySpan<string>)["__FACTORYIF_", "__CLASSIF_", "__FACTORY_"])
-            if (name.StartsWith(prefix, StringComparison.Ordinal)) return name[prefix.Length..];
-        return name;
-    }
 
     /// <summary>Deliver an object reference that crossed a UNIVERSAL invocation into a receiving item of type
     /// <typeparamref name="T"/>. The delivery follows the SET rules (§2023:14.8.3.3), and through a universal receiver the
