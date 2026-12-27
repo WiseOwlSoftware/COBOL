@@ -66,7 +66,7 @@ The conformance statement records no implementor-defined determination for this 
 ## Editions
 
 <!-- generated:editions -->
-
+This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

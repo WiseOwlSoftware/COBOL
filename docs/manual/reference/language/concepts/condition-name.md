@@ -76,7 +76,7 @@ The switch-names are `SWITCH-0` to `SWITCH-36` and `UPSI-0` to `UPSI-7` (**DOC-A
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [Uniqueness of reference and qualification](../../../../reference/1985/concepts/uniqueness-of-reference/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

@@ -163,7 +163,24 @@ COUNTERPARTS = {
     "concepts/language-structure": ("concepts/language-structure", "concepts/character-strings"),
     "concepts/literals": ("concepts/literals", "concepts/nonnumeric-literals"),
     "concepts/io-status": ("concepts/files",),
+    "concepts/class-and-category": ("concepts/data-description-concepts",),
+    "concepts/condition-name": ("concepts/uniqueness-of-reference",),
+    "concepts/conformance": ("concepts/modules-and-levels",),
+    "concepts/scope-and-life-cycle-of-data": ("program-structure/inter-program-communication",),
+    "concepts/scope-of-names": ("program-structure/nested-programs",),
+    "concepts/variable-length-data": ("concepts/tables",),
+    "data-division/record-description-entry": ("data-division/data-description-entry",),
+    "environment-division/relative-key-clause": ("environment-division/access-mode-clause",),
+    "execution/item-identification-and-transfer": ("concepts/data-description-concepts",),
+    "execution/parameters-and-returning-items": ("program-structure/inter-program-communication",),
+    "execution/run-units": ("program-structure/inter-program-communication",),
+    "compiler-directing/text-manipulation": ("compiler-directing/copy-statement", "compiler-directing/replace-statement"),
 }
+# Elements COBOL-85 lacks although the inventory band of one of their rules names it: the rule is stated there for another element.
+NEW_IN_2002 = frozenset({
+    "compiler-directing/leap-second-directive", "data-division/group-usage-clause", "objects/inline-method-invocation",
+    "objects/object-references", "procedure-division/boolean-expressions", "procedure-division/concatenation-expressions",
+    "procedure-division/goback-statement", "procedure-division/resume-statement"})
 
 ELEMENT_TITLE = re.compile(r"^(?P<name>.+?) (?P<cat>statement|clause|paragraph|entry|directive|function)$")
 #: The clauses whose subclauses are elements: chapter -> group (`element_group` places the USE and COPY family).
@@ -372,7 +389,7 @@ def specifics_text(page: Page, root: Path) -> str:
 
 
 def editions_text(page: Page, root: Path) -> str:
-    first = min(r["since"] for r in page.rules)
+    first = 2002 if page.key in NEW_IN_2002 else min(r["since"] for r in page.rules)
     old = counterparts(page, root)
     out: list[str] = []
     if old:
@@ -593,6 +610,7 @@ def self_test() -> list[str]:
         ("every rule is on one page", sum(len(p.rules) for p in m.pages.values()), len(m.catalog)),
         ("the layout is the 1985 reference's: a counterpart named here is a page of it",
          [k for k, v in COUNTERPARTS.items() if k not in m.pages or not set(v) <= set(r85.model().pages)], []),
+        ("every page says when its element began or where COBOL-85's is", [p.key for p in m.pages.values() if not editions_text(p, REPO)], []),
     ]
     return [f"{name}: got {got!r}, wanted {want!r}" for name, got, want in arms if got != want]
 

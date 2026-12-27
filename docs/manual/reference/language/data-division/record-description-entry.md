@@ -47,7 +47,7 @@ The conformance statement records no implementor-defined determination for this 
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [Data description entry](../../../../reference/1985/data-division/data-description-entry/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

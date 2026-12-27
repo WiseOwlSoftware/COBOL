@@ -154,7 +154,7 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [COPY statement](../../../../reference/1985/compiler-directing/copy-statement/), [REPLACE statement](../../../../reference/1985/compiler-directing/replace-statement/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

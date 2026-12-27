@@ -121,7 +121,7 @@ Where the rules leave a point open, WiseOwl COBOL decides as follows.
 ## Editions
 
 <!-- generated:editions -->
-
+This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->

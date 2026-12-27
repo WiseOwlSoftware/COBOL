@@ -66,7 +66,7 @@ The parentheses, when written, hold at least one argument. An empty pair is erro
 ## Editions
 
 <!-- generated:editions -->
-
+This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
