@@ -224,7 +224,7 @@ Any locale related exception.
 
 <!-- hand:ec-locale -->
 Use the name of a locale the computer has: a culture name such as `de-DE`. The language support of the system, or the ICU libraries on Linux,
-must be installed. With checking off, the root locale stands in for a locale that is missing. [Locales and collating sequences](../../user-guide/locale-and-collation/) says where the locale of a program comes from.
+must be installed. With checking off, the root locale stands in for a missing locale that the program names. A missing locale in an [environment variable](../../user-guide/environment-variables/) ends the run unit. [Locales and collating sequences](../../user-guide/locale-and-collation/) says where the locale of a program comes from.
 <!-- /hand:ec-locale -->
 
 ## EC-MCS

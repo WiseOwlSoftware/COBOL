@@ -36,15 +36,21 @@ _MEMBER = re.compile(r"(?<=[\w>?\])] )(?<!new )(?<!return )\b([A-Z]\w*)(?:<[^<>(
 _NODES = ("Concat", "Constant", "Conditional", "Coalesce")
 _KEYWORDS = {"If", "For", "While", "Switch", "Using", "Lock", "Catch"}
 #: Names a reader cannot take from the code, by the name the code has.
-READS_AS = {"what": "statement", "detail": "statement", "st": "status", "file": "file name", "stmt": "statement", "e": "reason", "x": "reason",
-            "s": "text", "why": "reason", "skew": "reason", "conflict": "reason", "unserved": "reason", "retwhy": "reason", "problem": "reason", "refusal": "reason",
-            "violation": "reason", "describe": "description", "info": "exception name", "n": "number", "v": "value", "k": "number", "i": "number", "o": "value",
-            "ec": "exception name", "name": "name", "call": "statement", "param": "statement", "shown": "value", "form": "name", "ch": "character", "fn": "function",
-            "argname": "argument", "cap": "number", "r": "report", "c": "item", "h": "number", "yy": "year", "b": "value", "exp": "capacity", "expected": "capacity",
-            "repl": "number", "pat": "number", "fromset": "number", "toset": "number", "collate": "locale", "external": "locale", "localetag": "locale",
-            "other": "program", "describer": "program", "declaredname": "class", "written": "method", "asbinary64": "exponent", "cobolname": "name",
-            "openmodeifopen": "open mode", "canonical": "picture", "image": "content", "args": "number", "formalcount": "number", "requiredcount": "number",
-            "clausedifference": "difference", "selectfingerprint": "clauses", "notavailable": "module", "nameof": "class", "false": "item", "join": "clauses", "byreferenceclauses": "required", "arole": "item", "brole": "item", "itemrole": "item", "otherrole": "item", "CobolString.what": "item", "supply": "reason", "f": "fault", "errpos": "position", "sig": "digits", "exp10": "exponent"}
+READS_AS = {
+    "ArgumentConformance.First": "size", "first": "reason", "SortRunFile.what": "created or used", "ExceptionEngine.detail": "text of the condition", "ArgumentExceptions.detail": "text of the condition",
+    "what": "statement", "detail": "statement", "st": "status", "file": "file name", "stmt": "statement", "e": "reason", "x": "reason", "s": "text",
+    "why": "reason", "skew": "reason", "conflict": "reason", "unserved": "reason", "retwhy": "reason", "problem": "reason", "refusal": "reason",
+    "violation": "reason", "describe": "description", "info": "exception name", "n": "number", "v": "value", "k": "number", "i": "number",
+    "o": "value", "ec": "exception name", "name": "name", "call": "statement", "param": "statement", "shown": "value", "form": "name",
+    "ch": "character", "fn": "function", "argname": "argument", "cap": "number", "r": "report", "c": "item", "h": "number", "yy": "year",
+    "b": "value", "exp": "capacity", "expected": "capacity", "repl": "number", "pat": "number", "fromset": "number", "toset": "number",
+    "collate": "locale", "external": "locale", "localetag": "locale", "other": "program", "describer": "program", "declaredname": "class",
+    "written": "method", "asbinary64": "exponent", "cobolname": "name", "openmodeifopen": "open mode", "canonical": "picture", "image": "content",
+    "args": "number", "formalcount": "number", "requiredcount": "number", "clausedifference": "difference", "selectfingerprint": "clauses",
+    "notavailable": "module", "nameof": "class", "false": "item", "join": "clauses", "byreferenceclauses": "required", "arole": "item",
+    "brole": "item", "itemrole": "item", "otherrole": "item", "CobolString.what": "item", "supply": "reason", "f": "fault", "errpos": "position",
+    "sig": "digits", "exp10": "exponent", "variablelengthmatching": "the standard", "ArgumentConformance.Second": "size", "a": "description"
+}
 
 
 def words_of(identifier: str) -> list[str]:

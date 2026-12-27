@@ -28,7 +28,7 @@ REPORTS = ("RunUnitReport.Write", "Error.WriteLine")
 SETTING = "Unreadable"
 #: The reader of an on/off setting, whose message (`<variable>='<value>' is not ...`) is EnvironmentSetting's own.
 SWITCH = "EnvironmentSetting.Switch"
-#: A message the lowering makes a constant of the program.
+#: A message the lowering makes a constant of the program, or one the runtime writes for the condition its caller names.
 PROGRAM = "program"
 #: The member that reports the message of another program part's exception, whose texts `_settings` reads where they are written.
 _READ_ELSEWHERE = ("CollationRuntime.CacheConfigurationFromEnvironment",)
@@ -42,6 +42,8 @@ _SIZE = re.compile(r"\bExceptionCatalog\.Size([A-Z]\w+)")
 _NAME = re.compile(r'"(EC-[A-Z0-9-]+)"')
 _EMITTED = re.compile(r"\bb\.(?:Concat|Constant)\(")
 _EMITTED_CONDITION = re.compile(r"\bRaiseIfEnabled\(b, CheckedCondition\.(\w+),\s*\Z")
+#: What stands before `new(`: the member that makes the exception it returns.
+_RETURNS = re.compile(r"\b(Cobol\w+Exception) \w+\([^()]*\) =>\s*\Z")
 #: What stands before the name of a member that is declared, not called.
 _DECLARES = re.compile(r"\b(?!return\b|throw\b|else\b|await\b)(?:void|string|bool|int|long|[A-Z][\w.]*)(?:<[^<>()]*>)?\??\s+\Z")
 #: The rule a message ends with, in parentheses or after a dash.
@@ -103,7 +105,7 @@ def condition_name(member: str) -> str:
 
 def is_sentence(text: str) -> bool:
     """Whether `text` says something of its own beside the values in it."""
-    return " " in text and len(re.findall(r"[A-Za-z]+", re.sub(r"<[a-z][a-z0-9 ]*>", "", without_rule(text)))) >= 3
+    return " " in text and len(re.findall(r"[A-Za-z]+", re.sub(r"<[a-z][a-z0-9, ]*>", "", without_rule(text)))) >= 3
 
 
 def sources(root: Path, project: str) -> list[Source]:
@@ -112,10 +114,9 @@ def sources(root: Path, project: str) -> list[Source]:
             if not {"bin", "obj"} & set(p.relative_to(root / project).parts)]
 
 
-def _primary(m: re.Match[str], arguments: list[Span]) -> _Report | None:
-    """The report the call `m` is by itself, when it is one."""
-    name = m["name"]
-    call = f"{m['owner']}.{name}" if m["owner"] else name
+def _primary(name: str, owner: str | None, arguments: list[Span]) -> _Report | None:
+    """The report the call of `name` is by itself, when it is one."""
+    call = f"{owner}.{name}" if owner else name
     if call in REPORTS:
         return _Report(name, None, 0, None, call)
     if name == f"new {STOP}":
@@ -127,7 +128,7 @@ def _primary(m: re.Match[str], arguments: list[Span]) -> _Report | None:
     if name in ("new CobolCallException", "new CobolFatalException"):
         named = next((n.group(1) for a in arguments if (n := _NAME.fullmatch(a.written.strip().rpartition("?? ")[2]))), None)
         if name == "new CobolFatalException":
-            return _Report(name, None, 1, named, "CobolFatalException") if named else None
+            return _Report(name, None, 1, named, "CobolFatalException" if named else PROGRAM)
         return _Report(name, None, 0, named or ("EC-PROGRAM-NOT-FOUND" if len(arguments) > 1 else "EC-PROGRAM-IMP"), "CobolCallException")
     return None
 
@@ -138,6 +139,8 @@ def _calls(source: Source, handed_on: dict[str, list[_Report]]) -> Iterator[tupl
         if not source.is_code(m.start()):
             continue
         name = m["name"]
+        if name == "new" and (made := _RETURNS.search(source.text, max(0, m.start() - 300), m.start())) is not None:
+            name = f"new {made.group(1)}"
         if not name.startswith("new") and m["owner"] is None and _DECLARES.search(source.text, max(0, m.start() - 60), m.start()):
             continue
         known = [r for r in handed_on.get(name, []) if r.file in (None, m["owner"]) or m["owner"] is None and (r.file == source.stem or source.text[m.start() - 1] == ".")
@@ -146,7 +149,7 @@ def _calls(source: Source, handed_on: dict[str, list[_Report]]) -> Iterator[tupl
                 and f"{m['owner']}.{name}" not in REPORTS:
             continue
         arguments = source.split(m.end(), source.close(m.end()), ",")
-        for r in [found] if (found := _primary(m, arguments)) else known:
+        for r in [found] if (found := _primary(name, m["owner"], arguments)) else known:
             named = next((a for a in arguments if re.match(r"\s*(?:message|detail): ", a.written)), None)
             message = Span(source, named.start + named.written.index(":") + 1, named.end) if named else arguments[r.message] if r.message < len(arguments) else None
             if message is not None and message.written.strip():
@@ -184,7 +187,7 @@ def runtime_texts(files: list[Source]) -> Reading:
     for s in files:
         out.texts += _settings(s)
         for r, message, at in _calls(s, handed_on):
-            if _hands_on(s, r, message, at, exceptions) is not None or s.stem == "RunUnitReport":   # the writer itself
+            if _hands_on(s, r, message, at, exceptions) is not None or s.stem in ("RunUnitReport", "EnvironmentSetting"):   # the writer itself, and the pattern `_settings` reads
                 continue
             member = s.member_at(at)[0]
             if message.written.startswith("AbnormalTerminationReport("):   # the ending's own message, or what is said of a fault of .NET

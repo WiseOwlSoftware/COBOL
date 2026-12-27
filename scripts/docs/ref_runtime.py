@@ -138,7 +138,7 @@ def conditions_parts(conditions: list[dict], described: dict[str, str]) -> list:
 def words(text: str) -> str:
     """One message as the page prints it: the runtime's words, and each value it puts in as an italic name."""
     text = runtime_texts.without_rule(text)
-    pieces = re.split(r"(<[a-z][a-z0-9 ]*>)", text)
+    pieces = re.split(r"(<[a-z][a-z0-9, ]*>)", text)
     return "".join(f"*{p[1:-1]}*" if i % 2 else _escaped(p) for i, p in enumerate(pieces))
 
 

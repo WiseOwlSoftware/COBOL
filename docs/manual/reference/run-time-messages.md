@@ -364,6 +364,8 @@ A condition that is not fatal writes no message.
   - FUNCTION '*name*': the user-defined function could not be located in the run unit
   - CALL '*name*': program not found in the run unit; the sibling module was not usable: *reason*
   - CALL '*name*': program not found in the run unit
+  - FUNCTION '*name*': the code of the user-defined function could not be loaded: *fault text*
+  - CALL '*name*': the code of the program could not be loaded: *fault text*
 - `EC-PROGRAM-PTR-NULL`
   - CALL through a NULL program-pointer: the pointer contains the predefined address NULL
 - `EC-PROGRAM-RECURSIVE-CALL`
@@ -480,8 +482,8 @@ The *reason below* in a message of `EC-PROGRAM-ARG-MISMATCH`, `EC-OO-METHOD` and
 - the formal parameter (*formal*) and the argument (*argument*) are restricted alike but are not of the same type: they are not described with TYPE clauses that reference equivalent type declarations
 - the formal parameter (*formal*) and the argument (*argument*) are not of the same type — two type declarations of one type-name are the same type only when equivalent
 - the formal parameter (*formal*) and the argument (*argument*) are not of the same type — a strongly-typed group item conforms only to a group item of its type
-- the *item* (*a*) and the *item* (*value*) are not compatible: *reason*
-- the formal parameter (*second* character positions, as *variable length matching* measures the pair) is larger than the argument (*first*)
+- the *item* (*description*) and the *item* (*value*) are not compatible: *reason*
+- the formal parameter (*size* character positions, as *the standard* measures the pair) is larger than the argument (*size*)
 - the formal parameter (*formal*) and the argument (*argument*): opposite an alphanumeric group the other item shall be an alphanumeric group item or an elementary item of category alphanumeric
 - the formal parameter (*formal positions* character positions) is larger than the argument (*argument positions*)
 - the argument (*argument*) is described with the ANY LENGTH clause and the formal parameter is not
@@ -497,7 +499,6 @@ The *reason below* in a message of `EC-PROGRAM-ARG-MISMATCH`, `EC-OO-METHOD` and
 - the argument (*argument*) is not a valid sending operand of a SET into the formal parameter (*formal*)
 - NULL is a sending operand only of a SET into a data item of class pointer or object reference, and the formal parameter (*formal*) is neither
 - an arithmetic expression has no character image for the group move into the formal parameter (*formal*) to copy
-- the argument (*argument*) is not a valid sending operand of a MOVE to the formal parameter (*formal*): *first*
 - the argument (*argument*) is not a valid sending operand of a MOVE to the formal parameter (*formal*): *reason*
 - the argument (*argument*) is not a data item of class index, which a SET into an index data item formal parameter requires
 - the argument (*argument*) is not a numeric sending operand of the COMPUTE into the numeric formal parameter (*formal*)
@@ -577,6 +578,7 @@ A size error is reported with the name of its condition and `(fatal)`, with chec
 
 <!-- generated:stops -->
 - a range of procedures cannot be performed: the active PERFORM statements, those whose range control has left without reaching its end included, have used the stack the implementation provides
+- the class '*class*' of the deployed module '*name*' does not inherit from or implement '*class*' of the module '*name*', as it did when this program was compiled: one of the modules was compiled again
 - *statement*: the object delivered is the factory object of class '*class*', which does not conform to the receiving item's class '*class*'
 - *statement*: the object delivered is class '*class*', which does not conform to the receiving item's class '*class*'
 - *statement*: the object referenced is the factory object of class '*class*', which does not conform to the object-view's description ('*class*' ONLY)
@@ -587,8 +589,10 @@ A size error is reported with the name of its condition and `(fatal)`, with chec
 - a module that is deployed is not the one another module of the run unit was compiled with, so the code that names it cannot be executed (*fault text*)
 - *statement*: a formal parameter or the returning item is described with the ANY LENGTH clause, which a method invoked through a universal object reference shall not have
 - *statement*: a formal parameter is specified BY VALUE and a universal invocation passes every argument by reference
-- *statement*; at COBOL-85 the result of such a reference is undefined (§1989:A.2.2 p3) and the run unit is terminated, as §1993:p.B-46 allows
+- *text of the condition*; at COBOL-85 the result of such a reference is undefined (§1989:A.2.2 p3) and the run unit is terminated, as §1993:p.B-46 allows
+- *text of the condition*; checking for *exception name* is not enabled, so no exception condition is raised and the run unit is terminated (implementor-defined, ISO §2023:14.6.13.1.1)
 - WISEOWL_COBOL_IO_TRACE='*path*': the I-O status trace cannot be written: *reason*
+- SORT/MERGE: a temporary sort work file in '*directory*' could not be *created or used*: *reason* (set WISEOWL_COBOL_SORT_TMPDIR to a writable directory with room for the sort; WiseOwl COBOL's conformance statement, D-SWK)
 - a subclass carries a copy of the class '*copied*', and *problem*
 - the class '*copied*' in '*name*' no longer carries the definition a subclass's copy of it was made from: recompile the subclass's module against the module now deployed
 - reference-modification position *value* is not an integer
