@@ -580,6 +580,16 @@ because GR3's same-usage exemption names a MOVE statement only. On CALL and a fu
 `NumericRenderer`, and `FloatContent` takes the `SendingRef`. A BY REFERENCE argument sends nothing (GR8) and is not checked. Cases:
 `conformance-suite/cases/14.6.13.2-Incompatible-data/pb7941_invalid_numeric_argument` and `pb7942_not_finite_argument`.
 
+**IT TAKES THE COMPUTE'S OPERAND CONVERSION.** The argument has the value the statement `COMPUTE formal = argument` sends under the
+activating element's ARITHMETIC clause: a STANDARD mode converts its operand into the intermediate data item (§2023:8.8.1.5.2 GR1), which
+rounds a fixed-point value of more than 34 digits and takes a floating-point item by its exact value, where a MOVE does neither.
+`NumericRenderer.ComputeSent` is that conversion, for the statement itself and for every transfer the standard states as a COMPUTE;
+`ParameterRecord.ComputeSending` asks it for an argument of CALL, INVOKE and a function activation. `ParameterRecord.ComputeConverts` answers from the
+item's description whether the conversion can change the value: where it cannot (native arithmetic, or a fixed-point item whose storage holds at
+most 34 digits), the item's own carrier crosses. Under ARITHMETIC IS STANDARD the COMPUTE is native when the argument or the formal has a usage native
+arithmetic applies to (§2014:8.8.1.3). Case:
+`conformance-suite/wiseowl/cases/14.2-Procedure-division-structure/argument_past_34_digits_is_sent_as_a_compute_sends_it`.
+
 **The runtime half of the boundary: one adapter per class of formal.** `CobolArgAdapt` holds the entries compiled code
 calls, and each hands the crossing to the type that owns its class: `NumericArgumentAdapter` (a native numeric cell: `Num`,
 `NumValue`), `CharacterArgumentAdapter` (a character carrier: `Text`, `TextValue`, `DynText`), `GroupArgumentAdapter` (a

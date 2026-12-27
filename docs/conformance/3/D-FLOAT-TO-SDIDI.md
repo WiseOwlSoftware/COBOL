@@ -11,7 +11,8 @@
   unchanged, and under INTERMEDIATE ROUNDING IS PROHIBITED an inexact one is EC-SIZE-TRUNCATION (§2023:11.9.11.2 GR3d).
   The same ONE conversion serves every position: an operand beside an operator, a **float item that is the whole
   expression** (`COMPUTE R = F`, `ADD F GIVING R`: `COMPUTE D = F` and `COMPUTE D = F + 0` both store
-  `.1000000000000000055` into PIC V9(19)), a relation operand (§2023:8.8.4.2.4)
+  `.1000000000000000055` into PIC V9(19)), an argument passed by content or by value to a numeric formal parameter (§2023:14.2.3 GR9 and GR10
+  make it the sending operand of a COMPUTE), a relation operand (§2023:8.8.4.2.4)
   and an intrinsic function's argument. `IF S = L` is true after `MOVE S TO L`. A MOVE is no arithmetic: a FLOAT-SHORT or FLOAT-LONG item moves by D-FLOAT-TO-FIXED,
   the shortest decimal unless the value is a whole number, so `MOVE F TO D` stores `.1000000000000000000`; a FLOAT-BINARY item moves by its exact value, as it enters here. The choice follows the order of precedence:
   the standard leaves the mechanism open, GnuCOBOL 3.2.0 has no standard-decimal mode and no precedent to follow

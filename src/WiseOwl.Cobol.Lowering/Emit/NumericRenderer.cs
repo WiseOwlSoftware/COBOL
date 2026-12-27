@@ -246,25 +246,33 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// which the ROUNDED phrase has not been specified"). The receiver's form plays no part: a floating-point numeric-edited one keeps
     /// fewer digits than the 31, and 1.9999…95 of 32 digits is 2 there too. A binary floating-point one makes the statement's arithmetic
     /// native (§2002:8.8.1.3), so its value is no standard intermediate data item.</para></summary>
-    private NumX SidiAtTransfer(NumX x, in ReceiverContext rcv, bool outermost)
+    private NumX SidiAtTransfer(NumX x, in ReceiverContext rcv, bool outermost) =>
+        !outermost || rcv.Receiverless ? x : ComputeSent(x, rcv.Rounded);
+
+    /// <summary>The sending operand <paramref name="x"/> of a COMPUTE as that statement transfers it: converted into the intermediate of the STANDARD mode in force where the
+    /// conversion can change its value (<see cref="ComputeConverts"/>), and rounded to 31 digits when a standard intermediate data item is moved without the ROUNDED
+    /// phrase. It is one rule for the statement itself (<see cref="SidiAtTransfer"/>) and for every transfer the standard states as a COMPUTE whose own emitter owns the
+    /// landing: an argument passed by content or by value to a numeric formal parameter (§2023:14.2.3 GR9, GR10) and the SOURCE clause of a report item
+    /// (§2023:13.18.53.4 GR2). Under native arithmetic it is the operand as it is.</summary>
+    internal NumX ComputeSent(NumX x, bool rounded)
     {
-        if (!outermost || rcv.Receiverless) return x;
-        if (StandardConversionRounds(x.Carrier)) x = new NumX(DecOperandNode(x), new SdidiCarrier());
-        return rcv.Rounded ? x : SidiMovedUnrounded(x);
+        if (ComputeConverts(x.Carrier)) x = new NumX(DecOperandNode(x), new SdidiCarrier());
+        return rounded || x.Carrier is not SdidiCarrier ? x : x with { Node = SidiRoundedNode(x) };
     }
+
+    /// <summary>Whether <see cref="ComputeSent"/> converts an operand on the carrier <paramref name="x"/>: a fixed-point one whose value the conversion may change
+    /// (<see cref="StandardConversionRounds"/>), or a floating-point one (<see cref="ConvertsIntoSdidi"/>), which a MOVE reads by another rule than the arithmetic does.
+    /// False under native arithmetic.</summary>
+    internal bool ComputeConverts(NumCarrier x) => StandardConversionRounds(x) || ConvertsIntoSdidi(x);
 
     /// <summary>May the conversion of this operand into the STANDARD mode's INTERMEDIATE change its VALUE? A fixed-point value (a data item, a literal, a
     /// function's value) whose digit bound is past what the intermediate keeps, or not known: the SDIDI's 34 digits (§2023:8.8.1.5.2 GR1), or the 31 a
-    /// standard intermediate data item is compared and moved with (§2002:8.8.1.3.1.3). An expression of one operand (<see cref="SidiAtTransfer"/>) and a
+    /// standard intermediate data item is compared and moved with (§2002:8.8.1.3.1.3). An expression of one operand (<see cref="ComputeSent"/>) and a
     /// relation (<c>ConditionRenderer.NumericRelationalNode</c>) convert it; a value within the bound is the same either way and stays on its own
     /// lane. False under native arithmetic.</summary>
     internal bool StandardConversionRounds(NumCarrier x) =>
         StandardDecimal && x is ScaledCarrier or UnsignedWideCarrier
         && !(x.Digits >= 1 && x.Digits <= (StandardIntermediate ? CobolDec.SidiDigits - 1 : SdidiDigits));
-
-    /// <summary>The value of a standard intermediate data item as it is moved to a resultant without the ROUNDED phrase (<see cref="SidiAtTransfer"/>), for a
-    /// transfer whose own emitter owns the landing: the REPORT SECTION's implicit COMPUTE (§2002:13.16.51.3 GR2).</summary>
-    internal NumX SidiMovedUnrounded(NumX x) => x.Carrier is SdidiCarrier ? x with { Node = SidiRoundedNode(x) } : x;
 
     /// <summary>The transfer of an exact wide VALUE into one FIXED-POINT receiver: the value moved to the
     /// receiver's <paramref name="toScale"/> and rounded once with <paramref name="mode"/> (<c>CobolWide.ToUnscaled</c>), with the
