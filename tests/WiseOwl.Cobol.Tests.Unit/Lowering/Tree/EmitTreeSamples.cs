@@ -3,6 +3,7 @@
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering;
@@ -169,11 +170,14 @@ internal static class EmitTreeSamples
         CSharpPrinter.Print(new EmitModule([new EmitUnit("types", new Block([]) { Origin = EmitFamily.ProgramShell }, null,
             [.. module.Declaration.Types.Select(t => t.Name)])], module.Declaration));
 
+    /// <summary>The using directives of the runtime namespaces every emitted module imports, so the printer names their types simply (<c>CSharpTypeText</c>).</summary>
+    public static string CoreUsings { get; } = string.Concat(CsNames.CoreRuntimeNamespaces.Select(n => $"using {n};\n"));
+
     /// <summary>The ids of the errors Roslyn reports for <paramref name="text"/>, printed C# of a module, compiled as a library against the runtime and the core library: how a
     /// rule test holds the checker to C# (a module the checker passes compiles clean, and each planted defect is the error the rule table names).</summary>
     public static List<string> CSharpErrors(string text)
     {
-        string source = "using WiseOwl.Cobol.Runtime;\nusing System;\nnamespace Cobol.T;\n" + text.Replace("[Expected]", "");
+        string source = CoreUsings + "using System;\nnamespace Cobol.T;\n" + text.Replace("[Expected]", "");
         var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator).Select(p => MetadataReference.CreateFromFile(p)).ToList();
         var compilation = CSharpCompilation.Create("Shell", [CSharpSyntaxTree.ParseText(source)], references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Disable));

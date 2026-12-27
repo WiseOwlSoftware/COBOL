@@ -5,7 +5,8 @@ using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Verbs;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 

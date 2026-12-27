@@ -5,12 +5,12 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using WiseOwl.Cobol.Runtime.Collation;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 using WiseOwl.Cobol.Runtime.Unicode;
 using WiseOwl.Cobol.Runtime.Unicode.Segmentation;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using Xunit.Abstractions;
-using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Unicode;
 

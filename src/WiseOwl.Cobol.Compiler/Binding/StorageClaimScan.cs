@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 

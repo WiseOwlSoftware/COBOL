@@ -3,6 +3,7 @@
 using System.Text;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
@@ -13,8 +14,9 @@ using WiseOwl.Cobol.Backend.CSharp.Printing;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Repository;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
 
@@ -469,7 +471,7 @@ public sealed class RepositoryReaderTests : WiseOwlCobolTestBase
     internal static IReadOnlyList<RepositoryRecord> ReadLibrary(IReadOnlyList<RepositoryRecord> records)
     {
         var source = new StringBuilder();
-        source.AppendLine("using WiseOwl.Cobol.Runtime;");   // as every emitted module imports it, so the printer names its types simply (CSharpTypeText)
+        source.Append(EmitTreeSamples.CoreUsings);
         source.AppendLine(RepositoryAttributeText.ModuleRecord("R",
             [.. records.Select(r => new RepositoryUnitRow(r.Kind, r.ExternalizedName, r.Name))], 2023, hasSignatures: true));
         for (int n = 0; n < records.Count; n++)

@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
-using WiseOwl.Cobol.Runtime.Messaging;
+using WiseOwl.Cobol.Runtime.Values;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>How a RECEIVE waits (ISO §2023:14.9.31.4 GR2).</summary>
 [GeneratedCodeCallable]
@@ -144,7 +145,7 @@ public static class AsyncMessaging
         Resolve(MessageTagImage.TagOf(image.Length >= PointerImage.Width ? image[..PointerImage.Width] : image.PadRight(PointerImage.Width)), slots);
 
     private static string? LastExceptionName() =>
-        ExceptionState.LastName is { } name && name != ExceptionState.ObjectSentinel ? name : null;   // an exception object has no name to send (GR8: none raised sends none)
+        RunUnit.Current.Exceptions.Last.Name is { } name && name != LastExceptionStatus.ObjectSentinel ? name : null;   // an exception object has no name to send (GR8: none raised sends none)
 
     private const string ContinueLessThanZero = "EC-CONTINUE-LESS-THAN-ZERO";
 
@@ -159,7 +160,7 @@ public static class AsyncMessaging
             && EcCheckingProfile.Of(checking).Enabled(info.Name))
         {
             fatal = info.IsFatal;
-            ExceptionState.Set(info.Name, fatal);
+            RunUnit.Current.Exceptions.Set(info.Name, fatal);
             raised = info.Name;
         }
         return new MessageOutcome(result.Successful, result.Tag, result.Image, result.Extents, result.Slots, result.Length, raised, fatal, result.Detail);

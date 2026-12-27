@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The CONTINUE AFTER timed-pause facility (ISO/IEC 1989:2023 §2023:14.9.9, a COBOL-2023 addition).
@@ -126,7 +127,7 @@ public static class CobolTiming
     {
         if (interval < 0)
         {
-            if (checkLessThanZero) { ExceptionState.Set("EC-CONTINUE-LESS-THAN-ZERO", fatal: false); return true; }
+            if (checkLessThanZero) { RunUnit.Current.Exceptions.Set("EC-CONTINUE-LESS-THAN-ZERO", fatal: false); return true; }
             return false;                                           // GR1a - value set to 0 → no suspension
         }
         if (interval == 0) return false;                            // GR1 - no suspension for a zero interval

@@ -3,7 +3,8 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values;
 
 namespace WiseOwl.Cobol.Lowering;
 

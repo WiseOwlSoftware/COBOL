@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Text;
 using Xunit;
+using WiseOwl.Cobol.Tests.Unit.Backend;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 

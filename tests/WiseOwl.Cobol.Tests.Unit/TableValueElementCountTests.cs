@@ -120,7 +120,7 @@ public sealed class TableValueElementCountTests
         TableValueDim[] one = [Expected(4)];
         Assert.Equal(6, TableValueOdometer.ElementCount(one, S(1), S(6)));
         Assert.Equal(2, TableValueOdometer.ElementCount(one, S(6), S(7)));
-        const int highest = WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences;
+        const int highest = WiseOwl.Cobol.Runtime.Values.Tables.CobolDynTable<byte>.MaxOccurrences;
         Assert.Equal(highest, TableValueOdometer.ElementCount(one, S(1), S(highest)));
         Assert.Null(TableValueOdometer.ElementCount(one, S(1), S(highest + 1)));
 

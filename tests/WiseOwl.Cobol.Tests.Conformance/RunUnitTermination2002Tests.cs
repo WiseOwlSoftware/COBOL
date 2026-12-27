@@ -85,7 +85,7 @@ public sealed class RunUnitTermination2002Tests
     /// nothing but their termination can close their files: no end of a process releases a handle here.</summary>
     private const string Host = """
         using System;
-        using WiseOwl.Cobol.Runtime;
+        using WiseOwl.Cobol.Runtime.Control;
 
         public static class TmHost
         {

@@ -3,7 +3,7 @@
 using System.Globalization;
 using BenchmarkDotNet.Attributes;
 using WiseOwl.Cobol.Benchmarks.Collation;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Benchmarks.Numeric;
 

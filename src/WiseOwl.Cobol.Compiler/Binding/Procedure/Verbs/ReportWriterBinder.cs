@@ -13,7 +13,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Frontend.Cst;
 
 /// <summary>

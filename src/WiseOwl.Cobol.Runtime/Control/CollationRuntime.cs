@@ -6,10 +6,11 @@ using WiseOwl.Cobol.Runtime.Collation.Cache;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Globalization;
 using WiseOwl.Cobol.Runtime.Unicode;
 using WiseOwl.Cobol.Runtime.Unicode.Segmentation;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>What <see cref="CollationRuntime.Status"/> / <see cref="CollationRuntime.Warmup"/> report.</summary>
 /// <param name="Initialized">Whether <see cref="CollationRuntime.Initialize"/> has run.</param>

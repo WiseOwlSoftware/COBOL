@@ -93,8 +93,8 @@ public sealed class EditionComparisonAnalyzerTests
         const string member = "static bool M(int editionYear) => editionYear >= 2002;";
         Assert.Empty(Analyze(member, assembly: EditionComparisonAnalyzer.RegisterAssembly));
         Assert.Empty(Analyze(member, path: "/repo/obj/Site.g.cs"));
-        Assert.Empty(Analyze(member, "WiseOwl.Cobol.Runtime", "public static class DialectBehaviors", "WiseOwl.Cobol.Runtime"));
-        Assert.Empty(Analyze($"static class Inner {{ {member} }}", "WiseOwl.Cobol.Runtime", "public static class DialectBehaviors", "WiseOwl.Cobol.Runtime"));
+        Assert.Empty(Analyze(member, "WiseOwl.Cobol.Runtime", "public static class DialectBehaviors", "WiseOwl.Cobol.Runtime.Control"));
+        Assert.Empty(Analyze($"static class Inner {{ {member} }}", "WiseOwl.Cobol.Runtime", "public static class DialectBehaviors", "WiseOwl.Cobol.Runtime.Control"));
         Assert.Empty(Analyze(member, "WiseOwl.Cobol.Runtime", "public static class IsoCitations", "WiseOwl.Cobol.Runtime.Exceptions"));
         Assert.Equal(["1 operator"], Analyze(member, "WiseOwl.Cobol.Runtime", "public static class CobolNames", "WiseOwl.Cobol.Runtime"));
         Assert.Equal(["1 operator"], Analyze(member, "WiseOwl.Cobol.Compiler", "public static class DialectBehaviors", "WiseOwl.Cobol.Compiler"));
@@ -103,7 +103,7 @@ public sealed class EditionComparisonAnalyzerTests
     /// <summary>The two deciders are types of the run time: a rename would leave the exemption naming nothing.</summary>
     [Fact]
     public void TheRunTimeDeciders_Exist() =>
-        Assert.All(EditionComparisonAnalyzer.RunTimeDeciders, name => Assert.NotNull(typeof(WiseOwl.Cobol.Runtime.DialectBehaviors).Assembly.GetType(name)));
+        Assert.All(EditionComparisonAnalyzer.RunTimeDeciders, name => Assert.NotNull(typeof(WiseOwl.Cobol.Runtime.Control.DialectBehaviors).Assembly.GetType(name)));
 
     /// <summary>The rule is an error that no configuration lowers.</summary>
     [Fact]

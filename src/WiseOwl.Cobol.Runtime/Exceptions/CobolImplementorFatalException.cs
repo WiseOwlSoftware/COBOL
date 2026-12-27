@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
@@ -21,4 +22,4 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// </summary>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
-public sealed class CobolImplementorFatalException(string detail) : Exception(ExceptionState.CitingInForce(detail));
+public sealed class CobolImplementorFatalException(string detail) : Exception(ExceptionEngine.CitingInRunUnit(detail));

@@ -10,9 +10,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
-
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The bind-phase rules of the RD entry's own clauses: PAGE with the §2023:13.18.39.4

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 
 /// <summary>The synthesized run-unit backing of one EXTERNAL record (ISO §2023:13.18.22 / §2023:8.6.7): the emitter
-/// renders <c>private StorageCell {CellClrName} =&gt; ExternalStore.Cell({ExternalName}, «factory of the seeded cell»);</c>
+/// renders <c>private StorageCell {CellClrName} =&gt; ExternalTable.Cell({ExternalName}, «factory of the seeded cell»);</c>
 /// and every reference windows it through the Tier-B view machinery. <see cref="Record"/> carries the record's own
 /// DataItem, which is all the emitter needs: the seed is composed by the one Tier-B seeder
 /// (<c>ImageInitializer.ImageInitOf</c>), with VALUEs suppressed for a plain external item, whose VALUE takes

@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>Gives "deployed" one meaning, both for a module that a CALL names and for a module whose classes the code names: the module is part of
 /// the application, or it is in <see cref="AppContext.BaseDirectory"/>, where <see cref="SiblingModuleProbe"/> looks. The CLR's own meaning is

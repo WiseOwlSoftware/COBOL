@@ -5,6 +5,8 @@ using System.Globalization;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
@@ -322,7 +324,7 @@ internal static class ConstantHoles
     /// <summary>The member names of the runtime enum constant <paramref name="value"/> (a union of a <c>[Flags]</c> enum's members, in value order), or null when the type is no enum of the runtime.</summary>
     private static string[]? Enumerator(RuntimeType type, object value)
     {
-        var enumType = typeof(Runtime.CobolRounding).Assembly.GetType((type.Type.Namespace.Length == 0 ? "" : type.Type.Namespace + ".") + type.Type.Name, throwOnError: false);
+        var enumType = typeof(Runtime.Values.Numeric.CobolRounding).Assembly.GetType((type.Type.Namespace.Length == 0 ? "" : type.Type.Namespace + ".") + type.Type.Name, throwOnError: false);
         if (enumType is not { IsEnum: true }) return null;
         string name = Enum.ToObject(enumType, Convert.ToInt64(value, CultureInfo.InvariantCulture)).ToString()!;
         return char.IsDigit(name[0]) ? null : name.Split(", ");

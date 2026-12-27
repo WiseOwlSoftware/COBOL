@@ -3,7 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 
@@ -198,7 +198,7 @@ internal static class EmitText
     /// condition sizes the same figurative at runtime (the associated operand may be a reference-modified or
     /// function-result item whose character-position count is not a compile-time property), and the constant fold
     /// must not be a second copy of GR2 that can drift from it: the fold calls it at compile time.</para></summary>
-    public static string RepeatToWidth(string literal, int width) => WiseOwl.Cobol.Runtime.CobolString.FigToWidth(literal, width);
+    public static string RepeatToWidth(string literal, int width) => WiseOwl.Cobol.Runtime.Values.Text.CobolString.FigToWidth(literal, width);
 
     // The ALL literal-1 form (ISO §2023:8.3.3.6.2 Format 6 / §2023:8.3.3.6.4 GR9) is not forwarded from here: every
     // reader of a VALUE / level-88 operand asks FigurativeConstants.Classify, which parts Formats 1-5

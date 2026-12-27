@@ -77,7 +77,7 @@ public sealed class SetNodesTests
             "CobolIndex.TryAmount(__amt0, 0, SetAmountRule.IndexTo, \"SET index-name TO\", out __set0)",
             "SetIndexTableRange.AugmentWithinTable(",
             "(Int128)(__set1), false, 5L, \"SET index-name UP BY\")",
-            "ExternalSwitches.Set(\"SWITCH-1\", true);",
+            "RunUnit.Current.Switches.Set(\"SWITCH-1\", true);",
             "P = ManagedPointer.Null;",
             "Q = P;",
             "Int128 __ptrBy0 = (Int128)(2L);",
@@ -397,12 +397,12 @@ public sealed class SetNodesTests
         string[] expected =
         [
             "string __ppNm0 = \"SLOCATE\";",
-            "ProgramRegistry.EntryOf(__ppNm0, out __ppNf0);",
+            "RunUnit.Current.Programs.Addresses.EntryOf(__ppNm0, out __ppNf0);",
             "PP1 = __ppE0;",
             "PP2 = __ppE0;",
             "string __ppNm1 = ExternalizedNames.FormInEdition(W_NAME, ",
-            "ProgramRegistry.FunctionAddressOf(__fpNm2, out __fpNf2);",
-            "bool __fpBad2 = !ProgramRegistry.FunctionSignatureMatches(__fpA2, \"SIG ",
+            "RunUnit.Current.Programs.Addresses.FunctionAddressOf(__fpNm2, out __fpNf2);",
+            "bool __fpBad2 = !RunUnit.Current.Programs.Addresses.FunctionSignatureMatches(__fpA2, \"SIG ",
             "if (!__fpBad2)",
         ];
         foreach (string line in expected)

@@ -63,7 +63,7 @@ internal static class OptionsSectionBuilder
             $"{o.Edition.Year} ({o.Edition.StandardName})")),
         new(EditionPermissive, "--permissive", o => OnOff(o.Edition.Permissive)),
         new(nameof(CompilerDriver.Options.CopyPaths), "--copy", o => List(o.CopyPaths)),
-        new(nameof(CompilerDriver.Options.SignEncoding), "--sign-encoding", o => ClosedSetOption<Runtime.SignEncoding>.SpellingOf(o.SignEncoding)),
+        new(nameof(CompilerDriver.Options.SignEncoding), "--sign-encoding", o => ClosedSetOption<Runtime.Values.Numeric.SignEncoding>.SpellingOf(o.SignEncoding)),
         new(nameof(CompilerDriver.Options.NumericDisplay), "--numeric-display",
             o => ClosedSetOption<Binding.Model.NumericDisplayForm>.SpellingOf(o.NumericDisplay)),
         new(nameof(CompilerDriver.Options.SourceFormat), "--source-format",
@@ -116,7 +116,7 @@ internal static class OptionsSectionBuilder
         rows.Add(new ListingOption("--backend", BackendNames.Of(backend),
             backend == BackendNames.Default ? ListingOptionOrigin.Default : ListingOptionOrigin.Specified));
         rows.Add(new ListingOption("compiler", Listing.ListingBuilder.CompilerVersion, ListingOptionOrigin.Host));
-        rows.Add(new ListingOption("runtime", Listing.ListingBuilder.VersionOf(typeof(Runtime.SignEncoding).Assembly), ListingOptionOrigin.Host));
+        rows.Add(new ListingOption("runtime", Listing.ListingBuilder.VersionOf(typeof(Runtime.Values.Numeric.SignEncoding).Assembly), ListingOptionOrigin.Host));
         rows.Add(new ListingOption(".NET", RuntimeInformation.FrameworkDescription, ListingOptionOrigin.Host));
         rows.Add(new ListingOption("operating system",
             $"{RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})", ListingOptionOrigin.Host));

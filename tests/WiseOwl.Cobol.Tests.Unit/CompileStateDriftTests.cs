@@ -11,8 +11,9 @@ using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Repository;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -82,7 +83,7 @@ public sealed class CompileStateDriftTests
         foreach (string option in stored)
         {
             var type = typeof(CompilerDriver.Options).GetProperty(option)!.PropertyType;
-            Assert.Contains(typeof(ProgramRegistry).GetMethods().Where(m => m.Name == nameof(ProgramRegistry.RegisterModule)), m => m.GetParameters().Any(p => p.ParameterType == type));
+            Assert.Contains(typeof(ProgramTable).GetMethods().Where(m => m.Name == nameof(ProgramTable.RegisterModule)), m => m.GetParameters().Any(p => p.ParameterType == type));
             Assert.Contains(typeof(ModuleRepresentation).GetMethod(nameof(ModuleRepresentation.Conflict))!.GetParameters(), p => p.ParameterType == type);
         }
     }

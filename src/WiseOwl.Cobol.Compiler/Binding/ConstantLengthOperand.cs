@@ -13,6 +13,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Compiler.Symbols;
 /// <summary>The LENGTH OF / BYTE-LENGTH OF operand of a constant entry (ISO §2023:13.10.4 GR5/GR6, §2023:13.10.3 SR3/SR4/SR10/SR11/SR12;
 /// one job of the constant-entry binder): the operand read, its subscripts screened, the item found wherever it

@@ -191,8 +191,8 @@ public sealed class CilCalleeTests
         ("Program", "Main") => true,
         ("METHODS", "Call" or "Cancel") => true,                                  // the host entry
         (_, ".ctor" or ".cctor" or "Call" or "__Activate" or "__Dispatch" or "CloseFiles") => true,
-        (_, "WiseOwl.Cobol.Runtime.ICobolProgram.Activate") => true,
-        (_, "WiseOwl.Cobol.Runtime.ICobolProgram.get_Edition") => edition < 2023,
+        (_, "WiseOwl.Cobol.Runtime.Control.ICobolProgram.Activate") => true,
+        (_, "WiseOwl.Cobol.Runtime.Control.ICobolProgram.get_Edition") => edition < 2023,
         _ => false,
     };
 

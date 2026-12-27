@@ -364,7 +364,7 @@ rejected at 85.
 This pass gates a CONSTRUCT an edition lacks (a `tests/version-matrix/constructs/` row, COBOL0900). A rule that every
 edition has but words differently (a syntax screen of the 1985 Report Writer, a comparison's arithmetic, a size rule
 that 2002 made a general rule) is asked where the binder or emitter applies it. Where the edge is one of what a valid program DOES
-it lives in the BEHAVIOUR register: a member of `WiseOwl.Cobol.Runtime.DialectBehavior` (its row in `DialectBehaviors`: the edition it changed in,
+it lives in the BEHAVIOUR register: a member of `WiseOwl.Cobol.Runtime.Control.DialectBehavior` (its row in `DialectBehaviors`: the edition it changed in,
 the new and old edges' citations, a title) asked through the one predicate `DialectBehaviors.IsActive`, with its
 `docs/VERSION_CHANGE_REFERENCE.md` row (Table 1 for 2014 to 2023, Table 7 for earlier windows; both edges quoted,
 `cite.py --check`; the `<!-- behavior:id -->` anchor). Any other rule (what a syntax rule requires of the program, a size, the place of

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// COBOL-2023 on GOBACK): <c>WITH {ERROR | NORMAL} STATUS [value]</c>. <paramref name="Error"/> selects the OS
 /// error-vs-normal termination indication (§2023:14.9.42.4 GR2/GR3 · §2023:14.9.18.4 GR7/GR8); <paramref name="Value"/> is
 /// the status VALUE passed to the operating system (§2023:14.9.42.4 GR5 · §2023:14.9.18.4 GR10), null when no <c>STATUS</c>
-/// operand is given. On .NET the single observable is the process exit code (<see cref="Runtime.RunUnit.ExitStatus"/>
+/// operand is given. On .NET the single observable is the process exit code (<see cref="Runtime.Control.RunUnit.ExitStatus"/>
 /// → <c>Environment.ExitCode</c>): the value wins when present, else ERROR ⇒ 1 / NORMAL ⇒ 0 (the documented
 /// implementor mapping, <c>docs/conformance</c> §4.2.16).</summary>
 /// <remarks><paramref name="Value"/> is a <see cref="BoundOperand"/>, not a <see cref="BoundExpr"/>. §2023:14.9.42.2 writes the operand as <c>{identifier-1 | literal-1}</c>, it is not an

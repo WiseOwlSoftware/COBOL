@@ -62,9 +62,9 @@ public sealed record OoMethodSymbol
     /// <summary>The key a UNIVERSAL dispatch selects this method by: §2023:8.3.2.2 1) treats a universal
     /// INVOKE's method-name "as a COBOL word that maps to the externalized name of the method to be invoked", so the
     /// key is <see cref="ExternalizedName"/>, the same roster key the typed path resolves by, under the one
-    /// case-insensitive word mapping the invocation side applies (<see cref="WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName"/>,
+    /// case-insensitive word mapping the invocation side applies (<see cref="WiseOwl.Cobol.Runtime.Control.CobolObject.NormalizeMethodName"/>,
     /// the Annex C fold, <see cref="WiseOwl.Cobol.Runtime.CobolNames"/>). Never <see cref="Name"/>: an AS phrase replaces it.</summary>
-    public string DispatchKey => WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(ExternalizedName);
+    public string DispatchKey => WiseOwl.Cobol.Runtime.Control.CobolObject.NormalizeMethodName(ExternalizedName);
 
     /// <summary>The emitted CLR method name: the module's ABI, the same for every backend and the one the
     /// repository records (<c>MethodRecord.ClrName</c>). Starts as the sanitized-uppercase COBOL name; an OVERRIDE adopts
@@ -145,7 +145,7 @@ public sealed record OoMethodSymbol
     /// <summary>Which method of the standard class BASE this is (ISO §2023:16.2, its factory interface's New, its
     /// object interface's FactoryObject), or <see cref="StandardMethod.None"/> for every method written in the
     /// compilation group. Set exactly when <see cref="Origin"/> is <see cref="OoSymbolOrigin.Standard"/>: such a method has no METHOD-ID in
-    /// source and no COBOL body: the runtime class <c>WiseOwl.Cobol.Runtime.BASE</c> is its
+    /// source and no COBOL body: the runtime class <c>WiseOwl.Cobol.Runtime.Control.BASE</c> is its
     /// implementation, so an invocation site binds it through its own form rather than the user-method tail.</summary>
     public StandardMethod Standard { get; init; }
 
@@ -202,7 +202,7 @@ public sealed record OoMethodSymbol
     /// name can differ. The answer other than its kind is the same for every method that shares this one's CLR member. A parameter passed by value is
     /// of class numeric, message-tag, object or pointer (§2023:14.2.2 SR2).</summary>
     public string ParameterKinds => string.Concat(Binding!.Formals.Select(f =>
-        f.ByValue ? WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind : ItemDescriptions.KindOf(f.Item)));
+        f.ByValue ? WiseOwl.Cobol.Runtime.Control.MethodInvocation.OnlyKind : ItemDescriptions.KindOf(f.Item)));
 
     /// <summary>Whether the method's returning item is an object reference, which another method of the name can describe by a subclass, an
     /// implementing class or an inheriting interface (§2023:9.3.8.2.3 rule 5).</summary>
@@ -211,7 +211,7 @@ public sealed record OoMethodSymbol
     /// <summary>Whether another method of the name can describe the returning item otherwise, which gives it another signature (§2023:9.3.5.3 6)): an object reference
     /// (<see cref="ReturnsVaryingObject"/>), or an alphanumeric group or the elementary item equivalent to one, as for a parameter.</summary>
     public bool ReturningVaries => ReturnsVaryingObject
-        || Binding!.Returning is { } returning && ItemDescriptions.KindOf(returning) is not WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind;
+        || Binding!.Returning is { } returning && ItemDescriptions.KindOf(returning) is not WiseOwl.Cobol.Runtime.Control.MethodInvocation.OnlyKind;
 
     /// <summary>The method at the root of this one's override chain: the one reached through every <see cref="OverrideOf"/> that overrides
     /// nothing (this method itself when it overrides nothing). It declares the CLR member all of them share.</summary>
@@ -222,10 +222,10 @@ public sealed record OoMethodSymbol
     /// returns the universal class.</summary>
     public bool HasRuntimeMember => OverriddenRoot is { Origin: OoSymbolOrigin.Standard } || OoStandardClasses.HasRuntimeMemberShape(OverriddenRoot);
 
-    /// <summary>Whether the method's CLR member takes the invocation (<see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>), its last parameter: exactly
+    /// <summary>Whether the method's CLR member takes the invocation (<see cref="WiseOwl.Cobol.Runtime.Control.MethodInvocation"/>), its last parameter: exactly
     /// when a class can have a second method of the name with another signature, so that the class of the object has a choice to
     /// make (§2023:9.3.6). It is part of the method ABI, alike at every edition and for every method that shares the member. The runtime's member
     /// (<see cref="HasRuntimeMember"/>) takes none: every method that conforms to one of the standard class BASE has its signature.</summary>
     public bool TakesInvocation => !HasRuntimeMember && Binding is not null
-        && (ReturningVaries || ParameterKinds.Any(k => k is not WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind));
+        && (ReturningVaries || ParameterKinds.Any(k => k is not WiseOwl.Cobol.Runtime.Control.MethodInvocation.OnlyKind));
 }

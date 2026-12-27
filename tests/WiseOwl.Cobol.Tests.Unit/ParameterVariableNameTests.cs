@@ -4,8 +4,8 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using WiseOwl.Cobol.Runtime;
 using Xunit;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 

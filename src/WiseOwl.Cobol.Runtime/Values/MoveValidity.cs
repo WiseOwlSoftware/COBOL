@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+
+namespace WiseOwl.Cobol.Runtime.Values;
 
 /// <summary>An operand's heading in ISO §2023:14.9.25.3 <b>Table 16, Validity of types of MOVE statements</b>, as the table
 /// prints its rows: the numeric row split into Integer and Noninteger, the edited forms separate from their plain

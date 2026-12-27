@@ -2,7 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Lowering.Tree;
 using System.Collections.Immutable;
@@ -51,7 +53,7 @@ internal static class ModuleRegistrarEmitter
 
     /// <summary>The module's <c>__CobolModule</c>, the one public, well-known registration surface of a compiled module (the generated program classes are internal).
     /// Its one public member,
-    /// <c>EnsureRegistered()</c>, is <c>ProgramRegistry.RegisterModule(registrar, runtimeVersion, callAbi, Register)</c>:
+    /// <c>EnsureRegistered()</c>, is <c>ProgramTable.RegisterModule(registrar, runtimeVersion, callAbi, Register)</c>:
     /// it registers the module into the current run unit once, refusing it when the runtime major or call ABI it was
     /// compiled against differs from the running runtime's, or when the module stores signs by another <c>--sign-encoding</c> than the run unit's
     /// modules do (<paramref name="signEncoding"/>, <see cref="ModuleSignEncoding"/>), or when another module already registered one of its
@@ -69,11 +71,11 @@ internal static class ModuleRegistrarEmitter
             [.. references.Select(r => b.Lambda(null, [], b.Block(b.Do(b.Call(new MethodRef(r, "EnsureRegistered", [], Void, true, 0), null))), RuntimeRefs.Types.Action, isStatic: true))]);
         // a module that stores a sign by its --sign-encoding states the encoding too (ModuleRepresentation); one that stores none states none
         var registration = signEncoding is { } encoding
-            ? b.Call(RuntimeRefs.ProgramRegistry.RegisterModule_String_String_Int32_Action_ActionArray_SignEncoding, null,
+            ? b.Call(RuntimeRefs.ProgramTable.RegisterModule_String_String_Int32_Action_ActionArray_SignEncoding, RunUnitNodes.Programs(b),
                 [.. module, Named(), b.Constant(RuntimeRefs.Types.SignEncoding, (int)encoding)])
             : references.Count == 0
-            ? b.Call(RuntimeRefs.ProgramRegistry.RegisterModule_String_String_Int32_Action, null, module)
-            : b.Call(RuntimeRefs.ProgramRegistry.RegisterModule_String_String_Int32_Action_ActionArray, null, module.Add(Named()));
+            ? b.Call(RuntimeRefs.ProgramTable.RegisterModule_String_String_Int32_Action, RunUnitNodes.Programs(b), module)
+            : b.Call(RuntimeRefs.ProgramTable.RegisterModule_String_String_Int32_Action_ActionArray, RunUnitNodes.Programs(b), module.Add(Named()));
         var ensure = b.Stamp(new MethodDecl("EnsureRegistered", [], Void, Nullability.Oblivious, true, Visibility.Public, b.Block(b.Do(registration)), []));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         for (int i = 0; i < units.Count; i++)
@@ -86,7 +88,7 @@ internal static class ModuleRegistrarEmitter
         return b.Stamp(new TypeDecl(ModuleNamespace.RegistrarClass, TypeDeclKind.StaticClass, Visibility.Public, [], [ensure, registerDecl], []));
     }
 
-    /// <summary>The registration of one unit, the module's <paramref name="ordinal"/>-th: its <c>ProgramRegistry.Register(…)</c>, after the creation of the static storage of a
+    /// <summary>The registration of one unit, the module's <paramref name="ordinal"/>-th: its <c>ProgramTable.Register(…)</c>, after the creation of the static storage of a
     /// unit that has one.</summary>
     private static IEnumerable<EmitStmt> RegisterUnit(EmitBuilder b, BoundUnit u, int ordinal, BoundaryItemNodes? items)
     {
@@ -141,7 +143,7 @@ internal static class ModuleRegistrarEmitter
             factory = b.Lambda(null, [o], b.Block(b.Return(b.Convert(made, program, ConversionKind.Reference))), factoryType, isStatic: true);
             reset = b.Constant(RuntimeRefs.Types.Action, null);
         }
-        yield return b.Do(b.Call(RuntimeRefs.ProgramRegistry.Register, null,
+        yield return b.Do(b.Call(RuntimeRefs.ProgramTable.Register, RunUnitNodes.Programs(b),
             b.Constant(Str, u.RegistryKey), b.Constant(Str, u.Name), b.Constant(Str, u.Parent?.RegistryKey),
             b.Constant(Bool, u.Initial), b.Constant(Bool, u.Common), b.Constant(Bool, u.Recursive), factory, reset,
             b.Constant(Int, fc), b.Constant(Int, rq), b.Constant(Bool, describe), b.Constant(Bool, u.IsFunction), b.Constant(Str, extName),
@@ -164,7 +166,7 @@ internal static class ModuleRegistrarEmitter
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         if (mainUnit is not null)
         {
-            body.Add(b.Do(b.Call(RuntimeRefs.ProgramRegistry.Reset, null)));
+            body.Add(b.Do(b.Call(RuntimeRefs.RunUnit.Begin, null)));
             if (anyFiles) body.Add(b.Do(b.Call(RuntimeRefs.CobolFile.Init, null)));
             // The run-unit termination surface is owned by the runtime's RunModule boundary
             // (ProgramTable.RunModule): the module's own registration (EnsureRegistered, which the run unit may refuse, and which
@@ -178,7 +180,7 @@ internal static class ModuleRegistrarEmitter
             // saw) not just this group, and the wrapper stays free of scaffolding. The entry wrapper only
             // catches StopRun, the normal STOP RUN / main-program-GOBACK unwind boundary.
             var ensure = b.MethodGroup(new MethodRef(Registrar, "EnsureRegistered", [], Void, true, 0), RuntimeRefs.Types.Action);
-            body.Add(b.Try(b.Block(b.Do(b.Call(RuntimeRefs.ProgramRegistry.RunModule, null, ensure, b.Constant(Str, mainUnit.RegistryKey)))),
+            body.Add(b.Try(b.Block(b.Do(b.Call(RuntimeRefs.ProgramTable.RunModule, RunUnitNodes.Programs(b), ensure, b.Constant(Str, mainUnit.RegistryKey)))),
                 [b.Catch(RuntimeRefs.Types.StopRun, null, null, b.Block())]));
         }
         var main = b.Stamp(new MethodDecl("Main", [], Void, Nullability.Oblivious, true, Visibility.Private, b.Block(body.ToImmutable()), []));

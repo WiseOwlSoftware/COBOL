@@ -4,7 +4,7 @@ using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
-using OdoTail = WiseOwl.Cobol.Runtime.OdoTail;
+using OdoTail = WiseOwl.Cobol.Runtime.Values.OdoTail;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// <c>FromVarImage</c>, the record layout (<c>__contiguous</c>, <c>__Contiguous</c>, <c>CurrentExtents</c>, <c>FromContiguousImage</c>), each a member declaration built
 /// from the one classification of the group's members (<see cref="VarParts"/>).
 /// <para>No lambda captures a parameter. <c>AsVarImage</c>'s <c>__agree</c> and <c>__byReference</c> and <c>FromVarImage</c>'s <c>__storage</c> reach the occurrences of a
-/// table of variable-length elements as the state the mapping is handed (<see cref="Runtime.VarImageMode"/>; the runtime's state-taking <c>CurrentOccurrencesAs</c>,
+/// table of variable-length elements as the state the mapping is handed (<see cref="Runtime.Values.VarImageMode"/>; the runtime's state-taking <c>CurrentOccurrencesAs</c>,
 /// <c>CreatedAs</c> and <c>StoreGroupTableComponent</c>), so every lambda is static, a table of fixed OCCURS is walked by a loop, and a back end that prints no closure
 /// prints every member.</para>
 /// </summary>

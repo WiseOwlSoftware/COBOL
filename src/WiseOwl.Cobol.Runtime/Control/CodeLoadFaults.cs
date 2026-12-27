@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>What a fault of loading a program's code is, and how it reads: the one classification the
 /// activation (<c>ProgramTable.Create</c>), the entry's own registration (<c>ProgramTable.RegisterEntryModule</c>), a

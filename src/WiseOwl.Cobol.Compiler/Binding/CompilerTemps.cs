@@ -181,7 +181,7 @@ internal sealed class CompilerTemps(DataBinder data)
     {
         var temp = Create(CharacterCarrier("__CONCEPT", "__concept", category, CharacterUsage(category)), "__CONCEPT-", "__concept", tag);
         temp.IsDynamicLength = true;
-        temp.DynMaxSize = WiseOwl.Cobol.Runtime.CobolDynString.MaxLength;
+        temp.DynMaxSize = WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.MaxLength;
         return temp;
     }
 

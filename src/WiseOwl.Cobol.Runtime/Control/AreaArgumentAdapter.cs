@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values;
+using WiseOwl.Cobol.Runtime.Values.Text;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The argument adapter of a formal whose description is laid over an AREA of storage: the area it shares with its argument
 /// (ISO §2023:14.2.3 GR8), or the fresh one it holds.</summary>
@@ -121,5 +123,5 @@ internal static class AreaArgumentAdapter
     internal static ManagedPointer<string> Selected(long position, ManagedPointer<string> view, int width) =>
         OwnArea(position) ? ManagedPointer<string>.Cell(CobolString.Store(view.Value, width)) : view;
 
-    private static bool OwnArea(long position) => position < 0 && !ExceptionState.IsChecked(CheckedCondition.BoundSubscript);
+    private static bool OwnArea(long position) => position < 0 && !RunUnit.Current.Exceptions.IsChecked(CheckedCondition.BoundSubscript);
 }

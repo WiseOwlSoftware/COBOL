@@ -424,7 +424,7 @@ protect one block share one `.try`. Blocks nest, and each level indents two colu
                  ...
                  IL_008B  leave.s      IL_0094
                } // end .try
-               catch WiseOwl.Cobol.Runtime.CobolSizeError {
+               catch WiseOwl.Cobol.Runtime.Values.Numeric.CobolSizeError {
                  IL_008D  pop
                  IL_008E  leave.s      IL_0094
                } // end handler

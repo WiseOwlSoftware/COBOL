@@ -451,7 +451,7 @@ public sealed class CorpusManifestTests
 
     /// <summary>The per-edition report goldens (<c>tests/nist/valid-editions/&lt;E&gt;/&lt;name&gt;.txt</c>,
     /// <see cref="CorpusManifest.GoldenPath"/>) are EXACTLY the declared ones, in both directions: a
-    /// row's <c>BEHAVIOR</c> ids are <see cref="WiseOwl.Cobol.Runtime.DialectBehaviors"/> ids, each id's
+    /// row's <c>BEHAVIOR</c> ids are <see cref="WiseOwl.Cobol.Runtime.Control.DialectBehaviors"/> ids, each id's
     /// <c>ChangedIn</c> E has the file <c>valid-editions/E/&lt;name&gt;.txt</c>, no file exists that no declaration
     /// asks for, and each file differs from the golden it supersedes (an identical one declares a behaviour change
     /// the program does not show). The other direction, a program whose output a behaviour change reaches with no
@@ -469,7 +469,7 @@ public sealed class CorpusManifestTests
             foreach (string id in row.Behaviors)
             {
                 bool known = false;
-                foreach (WiseOwl.Cobol.Runtime.DialectBehaviors.Row b in WiseOwl.Cobol.Runtime.DialectBehaviors.All)
+                foreach (WiseOwl.Cobol.Runtime.Control.DialectBehaviors.Row b in WiseOwl.Cobol.Runtime.Control.DialectBehaviors.All)
                     known |= b.Id == id;
                 if (!known) unknown.Add($"{row.Name}: {id}");
             }

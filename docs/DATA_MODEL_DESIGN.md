@@ -1334,7 +1334,7 @@ BY); `ExceptionCatalog` registers EC-BOUND-OVERFLOW(nonfatal)/-TABLE-LIMIT(fatal
 
 **Storage (decided).** A dynamic table is NOT an inline record run (the spec permits non-contiguous occurrences and
 adjacent fixed record fields keep their positions, §2023:8.5.1.9.1 :8197). A new runtime class
-**`WiseOwl.Cobol.Runtime.CobolDynTable<T>`** (out-of-line, referenced by a field on the owning `record struct`): a growable
+**`WiseOwl.Cobol.Runtime.Values.Tables.CobolDynTable<T>`** (out-of-line, referenced by a field on the owning `record struct`): a growable
 `T[] _store`, `int _count` (= current capacity, §2023:8.5.1.9.1 :8189), a `Func<T> _seed`, immutable `_min`/`_expected`
 limits; it exposes `ref T` element access (rejected `List<T>` — its value-copy indexer breaks the `ref T` write
 contract; rejected `Array.Resize`+a loose counter — no home for the grow/EC/register/seed policy). `T` stays a value
@@ -1790,7 +1790,7 @@ an external FILE may be strongly typed, since no rule of those editions reaches 
 (`TypeExpansion.AcquireExternalFromType`, §2023:13.18.57.4 GR1): a type declaration becomes an external one (`IsExternalTypedef`), a record
 is marked `ExternalFromType` (GR3), and both are asked the EXTERNAL rows of `ClausePlacementRules` (section, data-name, REDEFINES and BASED: **2404**)
 and the CONSTANT RECORD rule (§2023:13.16.3 SR13: **1549**), as an entry that writes the clause is. `DataItem.IsDescribedExternal` is the one question "is this record external"; `CallBindExternalAndGlobal` re-bases those
-roots onto the run-unit `ExternalStore` cell exactly like explicitly-EXTERNAL records (GR6 matching by externalized
+roots onto the run-unit `ExternalTable` cell exactly like explicitly-EXTERNAL records (GR6 matching by externalized
 name rides the existing mechanism). Cross-source-unit §2023:8.5.3.1 same-type equivalence is LIVE: `SameType` decides it
 from the two DECLARATIONS, so two source elements declaring the same type-name are equivalent only when their
 STRONG/EXTERNAL presence and their elementary items' positions, lengths and clauses agree.
@@ -1870,7 +1870,7 @@ relation (golden `strong_group_element_order`). An INDEXED-BY type referenced �
 INDEXED BY names are re-declared with their own cells (`DataBinder.RegisterIndexes`), referenced
 as `IX OF A` / `IX OF B` (§2023:8.4.2.2.3 SR6). Goldens `typedef_indexed` (a single INDEXED-type reference works),
 `typedef_same_as` (elementary+VALUE / group+qualified / nested renumbered / OCCURS composition / strong-copy
-relations), `typedef_external` (two programs, one ExternalStore cell) + `TypedefResidueTests`/`SameAsTests`.
+relations), `typedef_external` (two programs, one ExternalTable cell) + `TypedefResidueTests`/`SameAsTests`.
 **Matrix note:** the STRONG phrase rides the SAME `typedefClause` gate as `typedef-def-2002` (introduction gating
 already covered); SAME AS carries its own row `same-as-clause-2002`; an EXTERNAL-typedef row is NOT warranted
 (TYPEDEF is unreachable below 2002, so the composition needs no second 0900); 1531–1535/1555–1558 are

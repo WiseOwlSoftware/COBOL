@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.CompilerServices;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Verbs;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Tables;
 
 /// <summary>Which SET-family INDEX rule an amount is being landed for. The integrality test is the same test in
 /// all three, and the standard states it once per amount-taking format with a different exception-condition name
@@ -61,7 +64,7 @@ public enum SetAmountRule
 /// statement-level raise outside this layer, which the emitter reaches only where
 /// <see cref="DialectBehavior.SetIndexOutsideTableStored"/> is not active.</para>
 ///
-/// <para><b>Checking off.</b> Every raise routes through an <c>ExceptionState</c> helper that returns when
+/// <para><b>Checking off.</b> Every raise routes through an <c>ExceptionEngine</c> helper that returns when
 /// checking for the condition is not enabled at this statement (§2023:14.6.13.1.1). The callers here then still apply
 /// the standard's own named outcome (unsuccessful, receiving operand unchanged), which is this implementation's
 /// rule for checking-off leniency: lenient with the outcome the standard states, never a fabricated one.</para>
@@ -116,7 +119,7 @@ public static class CobolIndex
         switch (landing)
         {
             case SetAmountLanding.NotAnInteger:
-                ExceptionState.RaiseIfEnabled(CheckedCondition.BoundSubscript, NonIntegerDetail(rule, detail));
+                RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.BoundSubscript, NonIntegerDetail(rule, detail));
                 value = 0;
                 return false;
             case SetAmountLanding.BeyondCarrier:
@@ -138,7 +141,7 @@ public static class CobolIndex
             // §2023:14.9.39.4 GR29: "does not evaluate to a NONNEGATIVE integer". GR30's minimum-capacity clamp
             // cannot stand in for this: the clamp is the rule for a legal new capacity below the OCCURS
             // minimum, and GR29 rejects the operand before any new capacity is computed.
-            ExceptionState.RaiseIfEnabled(CheckedCondition.BoundSubscript,
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.BoundSubscript,
                 $"{detail} — a negative amount (ISO §2023:14.9.39.4 GR29 requires a nonnegative integer)");
             value = 0;
             return false;
@@ -173,7 +176,7 @@ public static class CobolIndex
         Int128 r = down ? (Int128)index - amount : (Int128)index + amount;
         if (r < MinIndex || r > MaxIndex)
         {
-            ExceptionState.RaiseIfEnabled(CheckedCondition.RangeIndex,
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.RangeIndex,
                 $"{detail} — the resulting occurrence number is outside the implementor index range "
                 + "(ISO §2023:14.9.39.4 GR4a / §2023:13.18.38.4 GR2)");
             return index;   // GR4 a) verbatim: the content of the receiving operand is unchanged
@@ -187,10 +190,10 @@ public static class CobolIndex
             // §2023:14.9.39.4 GR30: "If the new capacity of the table exceeds the implementor's maximum capacity for
             // this dynamic-capacity table, the EC-BOUND-TABLE-LIMIT exception condition is set to exist and the
             // capacity of the table is unchanged." An amount past the 64-bit carrier is past every table's max.
-            ExceptionState.RaiseIfEnabled(CheckedCondition.BoundTableLimit,
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.BoundTableLimit,
                 $"{detail} — the requested capacity exceeds the implementor maximum (ISO §2023:14.9.39.4 GR30)");
         else
-            ExceptionState.RaiseIfEnabled(CheckedCondition.RangeIndex,
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.RangeIndex,
                 $"{detail} — outside the implementor index range (ISO §2023:14.9.39.4 GR2a.1.b / §2023:13.18.38.4 GR2)");
     }
 

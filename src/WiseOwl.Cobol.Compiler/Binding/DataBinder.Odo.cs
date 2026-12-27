@@ -230,11 +230,11 @@ public sealed partial class DataBinder
     /// (<c>IntegerOperandPass</c>, COBOL2427), so it is not reported again here.</summary>
     private int? DynamicBoundWithinMaximum(Core.OccursDynamicPhraseContext phrase, string which, Core.IntegerOperandContext operand, int v)
     {
-        if (v <= WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences) return v;
+        if (v <= WiseOwl.Cobol.Runtime.Values.Tables.CobolDynTable<byte>.MaxOccurrences) return v;
         if (operand.integerLiteral() is { } literal && IntegerOperandRules.BeyondHostLimit(literal)) return null;
         using var _ = Edition.At(phrase);
         Edition.Error(DiagnosticArms.OccursDynamicBoundAboveMaximum.ValueExceedsImplementationMaximumInteger4, which, v,
-            $"{WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences:N0}");
+            $"{WiseOwl.Cobol.Runtime.Values.Tables.CobolDynTable<byte>.MaxOccurrences:N0}");
         return null;
     }
 

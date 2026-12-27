@@ -195,7 +195,7 @@ internal static class SeedNodes
     }
 
     /// <summary>The slot-carried leaf's NULL pointer image (<c>PointerImage.NullImage</c>: eight NUL positions; ISO §2023:14.9.3.4 GR9, §2023:13.18.63.4).</summary>
-    public static EmitExpr PointerNullImage(EmitBuilder b) => Text(b, WiseOwl.Cobol.Runtime.PointerImage.NullImage);
+    public static EmitExpr PointerNullImage(EmitBuilder b) => Text(b, WiseOwl.Cobol.Runtime.Control.PointerImage.NullImage);
 
     /// <summary>The object's placeholder in a freshly seeded byte-addressed area: <paramref name="width"/> spaces.</summary>
     public static EmitExpr SlotPlaceholder(EmitBuilder b, int width) => FillRun(b, ' ', width);

@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control.Signals;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The run unit a .NET host activated a program in has ended: a STOP RUN, or a fatal exception condition that terminates

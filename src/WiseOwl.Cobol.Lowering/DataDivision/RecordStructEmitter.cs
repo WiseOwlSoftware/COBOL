@@ -102,7 +102,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
     /// <c>__filesRegistered</c> to false so the next activation re-registers fresh connectors in no open mode
     /// (action 3). The runtime runs it after a CANCEL (case 3 / §2023:14.9.5.4 GR3) and in an INITIAL container's implicit cancel
     /// cascade (case 2); case 1, the first activation in a run unit, is the new object each run unit has. EXTERNAL records never enter the static channel (they are run-unit
-    /// ExternalStore cells, untouched per §2023:14.9.5.4 GR8).</summary>
+    /// ExternalTable cells, untouched per §2023:14.9.5.4 GR8).</summary>
     public MethodDecl StaticReset(ModuleType unit)
     {
         var b = new EmitBuilder();

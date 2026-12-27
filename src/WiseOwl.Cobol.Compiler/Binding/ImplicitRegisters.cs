@@ -41,7 +41,7 @@ public sealed class ImplicitRegisters
         // SR2's "as an external data item" is not carried as an EXTERNAL clause of a written entry: that clause drives the
         // §2023:13.18.22 EXTERNAL-store re-basing of a declared record, and this item is never declared, laid out or
         // emitted. What the phrase asserts, one instance shared by the whole run unit (§2023:8.4.3.6.4 GR2), is
-        // already realized by the runtime's single ExceptionState, which is what the place reads.
+        // already realized by the runtime's single ExceptionEngine, which is what the place reads.
     };
 
     /// <summary>Register the X3.23-1985 DEBUG-ITEM special-register family, called by the procedure table builder when it
@@ -55,7 +55,7 @@ public sealed class ImplicitRegisters
     /// that walks a group by its children (INITIALIZE's receiver walk, MOVE CORRESPONDING's pair matcher, the group image width)
     /// sees the description the standard gives, instead of one alphanumeric item that INITIALIZE would fill with spaces. Each
     /// member is a synthesized elementary view over the program-instance <c>__dbgItem</c>
-    /// (<see cref="WiseOwl.Cobol.Runtime.DebugItem"/>), carried as a structural <see cref="DebugRegisterMember"/> selector
+    /// (<see cref="WiseOwl.Cobol.Runtime.Control.DebugItem"/>), carried as a structural <see cref="DebugRegisterMember"/> selector
     /// (the C# read text lives in the renderer); the whole-group DEBUG-ITEM reads the concatenated image.</para>
     /// DEBUG-SUB-n is a numeric
     /// item: general rule 10 describes it as <c>PICTURE S9999 SIGN IS LEADING SEPARATE</c>, so its profile is that PICTURE's and it is
@@ -66,7 +66,7 @@ public sealed class ImplicitRegisters
     /// (<c>DataBinder.TakeUid</c>).</summary>
     internal void ActivateDebugRegisters(Func<int> takeUid, int contentsWidth)
     {
-        contentsWidth = Math.Max(contentsWidth, Runtime.DebugItem.MinContentsWidth);
+        contentsWidth = Math.Max(contentsWidth, Runtime.Control.DebugItem.MinContentsWidth);
         if (_debugRegisters.Count > 0 && contentsWidth <= DebugContentsWidth) return;
         DebugContentsWidth = contentsWidth;
         DataItem NewItem(string? name, PicInfo pic) => new()
@@ -103,8 +103,8 @@ public sealed class ImplicitRegisters
         // The implicit description, in order (general rule 10): each member, then the single-space FILLER that follows it.
         (DataItem Item, DebugRegisterMember Member)[] members =
         [
-            (Member("DEBUG-LINE", DebugRegisterMember.Line, Alnum(Runtime.DebugItem.LineWidth)), DebugRegisterMember.Line),
-            (Member("DEBUG-NAME", DebugRegisterMember.Name, Alnum(Runtime.DebugItem.NameWidth)), DebugRegisterMember.Name),
+            (Member("DEBUG-LINE", DebugRegisterMember.Line, Alnum(Runtime.Control.DebugItem.LineWidth)), DebugRegisterMember.Line),
+            (Member("DEBUG-NAME", DebugRegisterMember.Name, Alnum(Runtime.Control.DebugItem.NameWidth)), DebugRegisterMember.Name),
             (SubMember("DEBUG-SUB-1", DebugRegisterMember.Sub1), DebugRegisterMember.Sub1),
             (SubMember("DEBUG-SUB-2", DebugRegisterMember.Sub2), DebugRegisterMember.Sub2),
             (SubMember("DEBUG-SUB-3", DebugRegisterMember.Sub3), DebugRegisterMember.Sub3),
@@ -148,5 +148,5 @@ public sealed class ImplicitRegisters
 
     /// <summary>The declared DEBUG-CONTENTS width of the DEBUG-ITEM register: the width the emitted <c>__dbgItem</c> is
     /// constructed with; 30 until <see cref="ActivateDebugRegisters"/> widens it.</summary>
-    public int DebugContentsWidth { get; private set; } = Runtime.DebugItem.MinContentsWidth;
+    public int DebugContentsWidth { get; private set; } = Runtime.Control.DebugItem.MinContentsWidth;
 }

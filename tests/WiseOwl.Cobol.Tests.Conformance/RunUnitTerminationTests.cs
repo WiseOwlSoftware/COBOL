@@ -227,7 +227,7 @@ public sealed class RunUnitTerminationTests
     /// ISO §2023:14.9.4.4 GR3 "If the program cannot be located", cite.py OK). When that module is the
     /// run unit's own MAIN, the refusal reaches the §2023:14.6.12 abnormal-termination surface (a stderr diagnostic naming the
     /// condition and the skew, exit 1), never an unhandled .NET exception: the emitted <c>Main</c> hands its
-    /// registration to the runtime boundary (<c>ProgramRegistry.RunModule</c>), so no statement of the entry runs
+    /// registration to the runtime boundary (<c>ProgramTable.RunModule</c>), so no statement of the entry runs
     /// outside the boundary that owns the termination surface. The skew is made real by rewriting the runtime version the
     /// module recorded, in the compiled assembly's user-string heap.</summary>
     [Fact]

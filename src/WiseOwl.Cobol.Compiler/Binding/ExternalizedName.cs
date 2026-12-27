@@ -185,8 +185,8 @@ internal static class ExternalizedName
     {
         // The edition's spelling too: the name registered is the one a CALL literal of the same
         // edition forms, so the two meet whichever Annex C the edition is under.
-        string formed = WiseOwl.Cobol.Runtime.ExternalizedNames.FormInEdition(written, edition.Edition.Year);
-        if (!WiseOwl.Cobol.Runtime.ExternalizedNames.HasFormationSpaces(written)) return formed;
+        string formed = WiseOwl.Cobol.Runtime.Control.ExternalizedNames.FormInEdition(written, edition.Edition.Year);
+        if (!WiseOwl.Cobol.Runtime.Control.ExternalizedNames.HasFormationSpaces(written)) return formed;
         if (formed.Length == 0 && zeroLengthRefused)
         {
             edition.Error(DiagnosticArms.ExternalizedNameAllSpaces.AllSpacesExternalizedNameFormedWithout, where, tag);

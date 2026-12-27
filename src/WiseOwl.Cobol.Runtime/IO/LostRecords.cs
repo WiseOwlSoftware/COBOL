@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime.Exceptions;
+
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -22,13 +23,13 @@ internal static class LostRecords
     public static void ReportGiving(string sortFile, string fileName, long records, string status) =>
         RunUnitReport.Write($"WiseOwl COBOL: the SORT or MERGE of {sortFile} did not write {records} of its records to the GIVING file {fileName}: an implicit WRITE had "
             + $"I-O status {status}, and no USE procedure applies "
-            + $"({ExceptionState.EditionRule("§1985:XI.4.4.4 GR12, §1985:XI.4.1.4 GR11", "ISO §2023:14.9.40.4 GR15, §2023:14.9.24.4 GR12")})");
+            + $"({RunUnit.Current.Exceptions.EditionRule("§1985:XI.4.4.4 GR12, §1985:XI.4.1.4 GR11", "ISO §2023:14.9.40.4 GR15, §2023:14.9.24.4 GR12")})");
 
     /// <summary>The as-if READs of a SORT or MERGE met the at end condition of <paramref name="status"/> before the end of the USING file.</summary>
     public static void ReportUsing(string sortFile, string fileName, string status) =>
         RunUnitReport.Write($"WiseOwl COBOL: the SORT or MERGE of {sortFile} did not take the last records of the USING file {fileName}: an implicit READ had I-O status {status}, "
             + "a relative record number with more digits than the RELATIVE KEY item holds "
-            + $"({ExceptionState.EditionRule("§1985:VIII.1.3.4 GRL2.2b", "ISO §2023:9.1.13.4 GR2")})");
+            + $"({RunUnit.Current.Exceptions.EditionRule("§1985:VIII.1.3.4 GRL2.2b", "ISO §2023:9.1.13.4 GR2")})");
 
     /// <summary>A RELEASE released nothing: <paramref name="why"/>, with the rule.</summary>
     public static void ReportRelease(string sortFile, string why) =>
@@ -43,7 +44,7 @@ internal static class LostRecords
     /// <summary>The implicit CLOSE of the file at <paramref name="hostPath"/> answered <paramref name="status"/>.</summary>
     public static void ReportClose(string fileName, string hostPath, string status) =>
         RunUnitReport.Write($"WiseOwl COBOL: the implicit CLOSE of file {fileName} ('{hostPath}') failed with I-O status "
-            + $"{status}: records the program wrote may be missing from the file ({ExceptionState.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2")})");
+            + $"{status}: records the program wrote may be missing from the file ({RunUnit.Current.Exceptions.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2")})");
 
     /// <summary>The implicit commit was refused with <paramref name="status"/> and the changes were rolled back.</summary>
     public static void ReportCommit(string status) =>

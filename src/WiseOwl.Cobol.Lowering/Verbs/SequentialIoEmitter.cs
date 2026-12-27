@@ -69,7 +69,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <para>A raised-and-handled nonfatal condition on a successful statement (EC-I-O-WARNING on a '0x' status) runs the
     /// WHEN / USE and then "the imperative-statement in [the NOT] phrase is not executed" (§2023:14.6.13.1.4 2)/3);
     /// §2023:9.1.14 item 2 gives the NOT INVALID KEY phrase to a successful completion that nothing interrupted): the check counts
-    /// it (<c>ExceptionState.HandledWarning</c>) and <see cref="ConditionalPhrase"/> reads the count.
+    /// it (<c>ExceptionEngine.HandledWarning</c>) and <see cref="ConditionalPhrase"/> reads the count.
     /// <paramref name="successArm"/> is a call from a statement's success branch (a sequential READ, whose failure
     /// branch owns the plain hook): only the EC bridge can raise there, so nothing is emitted without an EC-I-O
     /// mask.</para>

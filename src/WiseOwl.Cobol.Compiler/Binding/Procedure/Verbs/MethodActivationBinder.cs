@@ -254,7 +254,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
     /// the invocation's <paramref name="receiving"/> as the receiver. Two object references take the SET relation the conformance asks
     /// (<see cref="OoConformance.ObjectRefAssignmentMismatch(OoClassTable, ObjectRefDescriptor, ObjectRefDescriptor, string, bool)"/>) with an ACTIVE-CLASS sender described by the invocation
     /// (<see cref="OoConformance.ReturningSender"/>, §2023:14.8.3.3 rule 2), which a static description cannot carry; every other pair
-    /// takes the descriptions the universal switch compares at run time (<see cref="WiseOwl.Cobol.Runtime.ActivationMatch.ReturningMatches"/>).
+    /// takes the descriptions the universal switch compares at run time (<see cref="WiseOwl.Cobol.Runtime.Control.ActivationMatch.ReturningMatches"/>).
     /// Null when the returning items match, else the reason.</summary>
     private string? ReturningMatchViolation(DataItem sending, Place receiving, ObjectRefDescriptor invokedWith)
     {
@@ -271,7 +271,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
                 : null;
         return ActivationDescriptions.OfPlace(receiving, host.OoClasses) is { } r
                && ActivationDescriptions.Of(sending, host.OoClasses) is { } d
-               && !WiseOwl.Cobol.Runtime.ActivationMatch.ReturningMatches(r, d)
+               && !WiseOwl.Cobol.Runtime.Control.ActivationMatch.ReturningMatches(r, d)
             ? $"the method's returning item ({d}) may not be the sending item of the SET or MOVE statement with the invocation's "
               + $"returning item ({r}) as the receiving item {Rule}"
             : null;

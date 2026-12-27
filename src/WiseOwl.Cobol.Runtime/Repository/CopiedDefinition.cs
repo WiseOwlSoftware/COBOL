@@ -3,7 +3,9 @@
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Runtime.Repository;
 

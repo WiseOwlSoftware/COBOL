@@ -52,7 +52,7 @@ public sealed class EmitTreeLoweringTests
         // every unit's body is a block: the module header is the declaration's Namespace and Imports, and each unit's code the types it declares
         Assert.All(module.Units, unit => Assert.IsType<Block>(unit.Body));
         Assert.Equal("Cobol.TREEPROBE", module.Declaration.Namespace);
-        Assert.Contains(module.Declaration.Imports, i => i.Namespace == CsNames.RuntimeNamespace);
+        Assert.All(CsNames.CoreRuntimeNamespaces, core => Assert.Contains(module.Declaration.Imports, i => i.Namespace == core));
         // the program class is a declaration (kb/Work PB6902): its unit prints it, and its members are nodes
         var program = Assert.Single(module.Units, u => u.Name.StartsWith("program ", StringComparison.Ordinal));
         var type = Assert.Single(module.Declaration.Types, t => t.Name == Assert.Single(program.Types));

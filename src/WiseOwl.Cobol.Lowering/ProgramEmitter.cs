@@ -4,7 +4,9 @@ using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Intrinsics;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -130,7 +132,7 @@ internal sealed class ProgramEmitter
         var imports = ImmutableArray.CreateBuilder<ImportDecl>();
         ImportDecl Import(string name) => b.Stamp(new ImportDecl(name));
         imports.Add(Import(CsNames.SystemNamespace));            // Int128, the wide arithmetic carrier
-        imports.Add(Import(CsNames.RuntimeNamespace));           // CobolNum / CobolString substrates and the inter-program ABI (ManagedPointer / ICobolProgram / ProgramRegistry)
+        foreach (string core in CsNames.CoreRuntimeNamespaces) imports.Add(Import(core));   // the value library, the functions and the inter-program ABI
         if (anyFiles) imports.Add(Import(CsNames.RuntimeIoNamespace));   // CobolFile, the sequential file-I/O facade
         // The EC model, or any class: every class's generated __CobolInvoke switch raises CobolFatalException (EC-OO-UNIVERSAL, §2023:14.9.23.4 GR7c). A
         // class-less EC-free program keeps the zero-scaffolding invariant (it imports no exceptions namespace).

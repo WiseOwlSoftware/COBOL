@@ -12,9 +12,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// is the .NET counterpart of a CALL statement, never a second activation boundary: its body is exactly the parts §2023:4.3
 /// lists — <c>__CobolModule.EnsureRegistered()</c> (a definition's entry), one <c>HostLanding</c> landing per formal
 /// whose host value needs one (the door rules written once, no inline range test), one <c>CobolArg</c> per formal,
-/// exactly one <c>ProgramRegistry.CallProgram</c>, a <c>finally</c> of <c>HostLanding</c> decodes, and the RETURNING
+/// exactly one <c>ProgramTable.CallProgram</c>, a <c>finally</c> of <c>HostLanding</c> decodes, and the RETURNING
 /// decode — with no catch clause, no program instance, no <c>ICobolProgram</c> or <c>ProgramTable</c> member and no test
-/// of an exception-name; and <c>Cancel</c> is one <c>ProgramRegistry.Cancel</c>. This class compiles and runs fixtures and
+/// of an exception-name; and <c>Cancel</c> is one <c>ProgramTable.Cancel</c>. This class compiles and runs fixtures and
 /// holds what a host sees: the entry a cell-area group publishes, one entry per externalized name (a prototype beside its
 /// definition), one entry and record per outermost unit of the corpus, and published names allocated so that a colliding
 /// fixture compiles and two compiles agree.
@@ -84,7 +84,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
         var initializer = seed.Declaration.Variables.Single().Initializer!.Value;
         string factory = (initializer is ParenthesizedExpressionSyntax parenthesized ? parenthesized.Expression : initializer).ToString();
         Assert.StartsWith("static () => new StorageCell(", factory);
-        Assert.Contains(WiseOwl.Cobol.Runtime.PointerImage.NullImage.Replace("\0", "\\0"), factory);   // the const prints as its literal: eight NUL positions
+        Assert.Contains(WiseOwl.Cobol.Runtime.Control.PointerImage.NullImage.Replace("\0", "\\0"), factory);   // the const prints as its literal: eight NUL positions
         Assert.Contains(both.Members.OfType<FieldDeclarationSyntax>(), f => f.Declaration.Variables.Any(v => factory.Contains(v.Identifier.Text) && v.Identifier.Text.StartsWith("_P_", StringComparison.Ordinal)));
 
         // (2) the area: fresh cell, the carrier distributed into it, then the references

@@ -553,7 +553,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     private readonly List<BoundDebugTarget> _debugTargets = [];
 
     /// <summary>The widest DEBUG-CONTENTS the debug targets need, as <see cref="DebugDeclarativeResolver.FinalizeDebug"/> returns it.</summary>
-    private int _debugContentsWidth = WiseOwl.Cobol.Runtime.DebugItem.MinContentsWidth;
+    private int _debugContentsWidth = WiseOwl.Cobol.Runtime.Control.DebugItem.MinContentsWidth;
 
     /// <summary>The data-name, ALL REFERENCES OF and cd-name USE FOR DEBUGGING targets, resolved by <see cref="DebugDeclarativeResolver.FinalizeDebug"/> before any
     /// statement binds (X3.23-1985 USE FOR DEBUGGING general rules 5, 6 and 8). The statement

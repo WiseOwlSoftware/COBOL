@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Lowering.Verbs;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Lowering;
@@ -25,7 +25,7 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
     private EmitBuilder B => ctx.NodeBuilder;
 
     /// <summary>The conditions a statement guard is emitted for, in the order of Table 13: the rows of the one catalog that a runtime raise site raises
-    /// while the statement runs. A guard sets <c>ExceptionState.SetChecking</c> for each enabled condition whose raise site asks the run time
+    /// while the statement runs. A guard sets <c>ExceptionEngine.SetChecking</c> for each enabled condition whose raise site asks the run time
     /// (<see cref="EcInfo.Gate"/>) and sets nothing for one its operands throw because the compiler told them to (<see cref="EcInfo.ThrownByOperand"/>). A fatal condition's guard also catches what is thrown,
     /// for the USE F3 dispatch (<see cref="EmitArgOrPlain"/>); a nonfatal one's needs no catch, for the raise site itself runs the selection
     /// (<see cref="EmitGatesOrInner"/>).</summary>
@@ -57,7 +57,7 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
 
     /// <summary>The checking of one statement (§2023:7.3.25.4 GR6): when any condition enabled at it carries WITH LOCATION, the (Table-12 statement name, §2023:15.30.3 RV2 location) pair enters the
     /// runtime's ambient slot together with the names it covers (§2023:15.32.3 RV1 is per-condition, so a raise of an uncovered name still answers spaces), and every raise site then
-    /// reaches the pair through the 2-argument <c>ExceptionState.Set</c>. Save/restore, not set/clear, so a CALL inside the statement restores this statement's context when the callee returns.
+    /// reaches the pair through the 2-argument <c>ExceptionEngine.Set</c>. Save/restore, not set/clear, so a CALL inside the statement restores this statement's context when the callee returns.
     /// File-scoped entries are excluded: WITH LOCATION on <c>EC-I-O-… FILE F1</c> is per-(name, FILE), which a name set cannot express; the I-O path keeps its per-file <c>__locMask</c> channel
     /// through <c>__IoCheckEc</c>, and its SetIo passes the pair positionally, which always wins over the ambient fallback.</summary>
     public Lowered EmitChecked(BoundEcChecked ec)
@@ -71,8 +71,8 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
             var b = B;
             using var family = b.Family(EmitFamily.ExceptionStatements);
             int id = ctx.Names.Ordinal(NameSequence.Exception);
-            var entered = b.NewLocal(NameStems.EnteredStatement.At(id), RuntimeRefs.ExceptionState.EnterStatement.ReturnType);
-            var enter = b.LocalDecl(entered, b.Call(RuntimeRefs.ExceptionState.EnterStatement, null, b.Constant(Str, ec.Info.StatementName), b.Constant(Str, ec.Info.Location),
+            var entered = b.NewLocal(NameStems.EnteredStatement.At(id), RuntimeRefs.ExceptionEngine.EnterStatement.ReturnType);
+            var enter = b.LocalDecl(entered, b.Call(RuntimeRefs.ExceptionEngine.EnterStatement, RunUnitNodes.Exceptions(b), b.Constant(Str, ec.Info.StatementName), b.Constant(Str, ec.Info.Location),
                 b.ArrayInit(Str, [.. locNames.Select(name => (EmitExpr)b.Constant(Str, name))])));
             // The context is part of the run-time checking state (CheckingFlags.Statement), so while it stands the checking state is not the baseline: other source text reached from inside
             // this statement (a PERFORMed range, a nested statement list) opens one, whether or not a gate flag is set.
@@ -82,7 +82,7 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
             ecState.FlagsStanding = standing;
             lowered = inner with
             {
-                Statements = [enter, b.Try(b.Block(inner.Statements), [], b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.ExitStatement, null, b.Load(b.LocalAt(entered))))))],
+                Statements = [enter, b.Try(b.Block(inner.Statements), [], b.Block(b.Do(b.Call(RuntimeRefs.ExceptionEngine.ExitStatement, RunUnitNodes.Exceptions(b), b.Load(b.LocalAt(entered))))))],
             };
         }
         else
@@ -100,14 +100,14 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
     private Lowered EmitGatesOrInner(BoundEcChecked ec) => WithStatusStores(ec.Inner, () => EmitGatesWithin(ec));
 
     /// <summary>§2023:14.6.13.1.4 3)'s last sentence, the test <see cref="ConditionalPhrase"/> puts before every NOT phrase: no nonfatal condition of this activation's statement was
-    /// handled since the statement began, so <c>ExceptionState.HandledNonfatals</c> has the value the statement's frame read first (<see cref="StatusStores.HandledBefore"/>). Null where
+    /// handled since the statement began, so <c>ExceptionEngine.HandledNonfatals</c> has the value the statement's frame read first (<see cref="StatusStores.HandledBefore"/>). Null where
     /// nothing can be handled: outside such a frame, or in a unit with no procedure to select.</summary>
     public EmitExpr? NothingHandled()
     {
         if (ecState.StatusStores is not { } frame || !raises.UnitHasDispatchFunnel) return null;
         var b = B;
         var before = frame.HandledBefore ??= b.NewLocal(ctx.Names.Next(NameStems.HandledBefore), Int);
-        return b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.ExceptionState.get_HandledNonfatals, null), b.Load(b.LocalAt(before)));
+        return b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.ExceptionEngine.get_HandledNonfatals, RunUnitNodes.Exceptions(b)), b.Load(b.LocalAt(before)));
     }
 
     /// <summary>The statement <paramref name="body"/> emits, inside its frame of I-O statuses (<see cref="EcState.StatusStores"/>), with the counts the selections in it compare with
@@ -125,7 +125,7 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
         ecState.StatusStores = enclosing;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
         if (stores.HandledBefore is { } handled)
-            lowered = lowered with { Statements = [b.Commented(b.LocalDecl(handled, b.Call(RuntimeRefs.ExceptionState.get_HandledNonfatals, null)), "for the NOT phrase (§2023:14.6.13.1.4 3))"), .. lowered.Statements] };
+            lowered = lowered with { Statements = [b.Commented(b.LocalDecl(handled, b.Call(RuntimeRefs.ExceptionEngine.get_HandledNonfatals, RunUnitNodes.Exceptions(b))), "for the NOT phrase (§2023:14.6.13.1.4 3))"), .. lowered.Statements] };
         if (!stores.Read && !(stores.Operation is { BeginsAfterMove: true })) return lowered;
         return lowered with
         {
@@ -134,7 +134,7 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
         };
     }
 
-    /// <summary>Is the statement one whose own rule goes on inside it after a nonfatal condition (<c>ExceptionState.NonfatalGoesOnChecking</c>): GENERATE and TERMINATE
+    /// <summary>Is the statement one whose own rule goes on inside it after a nonfatal condition (<c>ExceptionEngine.NonfatalGoesOnChecking</c>): GENERATE and TERMINATE
     /// (§2023:14.9.16.4 GR8, §2023:14.9.46.4 GR5) and VALIDATE (§2023:14.9.50.4 GR6)?</summary>
     private static bool GoesOnAfterNonfatal(EcStatementInfo statement) => statement.StatementName.TrimEnd() is "GENERATE" or "TERMINATE" or "VALIDATE";
 
@@ -215,7 +215,7 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
                 // §2023:14.6.13.1.1: "If checking for an exception condition is enabled and an exception status indicator is set … the last exception status is set to indicate that exception
                 // condition." The guard only exists where checking is enabled, so the status is set here unconditionally. The §2023:15.32.3 RV2 / §2023:15.30.3 RV2 operands come from the ambient
                 // statement context (EmitChecked entered it with exactly the WITH-LOCATION names, so an uncovered name answers r1's spaces): one channel for every raise site.
-                var set = b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, ecExpr(), b.Constant(Bool, true), b.Constant(Str, null), b.Constant(Str, null)));
+                var set = b.Do(b.Call(RuntimeRefs.ExceptionEngine.Set, RunUnitNodes.Exceptions(b), ecExpr(), b.Constant(Bool, true), b.Constant(Str, null), b.Constant(Str, null)));
                 // Terminate by rethrowing the caught condition (its runtime subtype and message intact), marked dispatched so the enclosing guards let it pass. §2023:14.6.13.1.3 GR2: a condition
                 // the SORT/MERGE statement raised itself is the verb's to dispose of, the statement is terminated and execution continues after it (VerbDisposes), so on that guard the fatal
                 // default applies only to an unmarked condition.

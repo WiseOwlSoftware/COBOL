@@ -129,7 +129,7 @@ is a lower bound and says so.
 | Question | Where it is decided | Shared or per statement |
 |---|---|---|
 | Is a guard emitted at all | `EcNameSetBinder.EcWrap` wraps the statement in `BoundEcChecked` when a condition is enabled at it; `EcCheckingEmitter.EmitChecked`, `EmitGatesOrInner`, `EmitGatesWithin`, `EmitArgOrPlain` (`Lowering/EcCheckingEmitter.cs`) emit the gates and catches | shared; one creation site, every statement |
-| A fatal condition the run time detects | `ExceptionEngine.FatalIfEnabled` (48 callers in `Runtime/Exceptions/ExceptionState.cs`) throws `CobolFatalException`; the guard's catch selects and applies the default | shared |
+| A fatal condition the run time detects | `ExceptionEngine.FatalIfEnabled` (48 callers in `Runtime/Exceptions/ExceptionEngine.cs`) throws `CobolFatalException`; the guard's catch selects and applies the default | shared |
 | A nonfatal condition the run time detects | `ExceptionEngine.RaiseIfEnabled` (10 callers) selects in place and returns, or throws `RaiseResumeSignal` | shared |
 | A condition an emitted site raises (a propagated condition, CALL, SEARCH, CONTINUE, messaging) | `ConditionRaiseEmitter.Select` (5 call sites found in `Lowering/Verbs`, lower bound) | shared function, per-statement call |
 | Where control goes after a nonfatal procedure | `ExceptionEngine.NonfatalOutcome`, with three inputs that arrive by three routes: the enum `AfterProcedure` (4 members, a column of the catalog, `EcInfo.After`), the run-time flag `NonfatalGoesOnChecking`, set by the guard when `EcStatementInfo.StatementName` is `"GENERATE"`, `"TERMINATE"` or `"VALIDATE"` (`EcCheckingEmitter.GoesOnAfterNonfatal`), and `DialectBehavior.NonfatalProcedureLeavesTheStatement` | one function; the statement's part is a list of names |
@@ -602,7 +602,7 @@ as the matrix's oracle. Generated identification (S5, S6) stands only on evidenc
 - `DESIGN-emit-tree.md` section 9 (the raise sites as emit-tree nodes): extended. `StatementFrame` is a lowering
   component above the same nodes; the three back ends still consume one emit tree and none of them learns of the
   profile.
-- `DESIGN-runtime-library.md`: `ExceptionState.cs` (2,909 lines) is not split by this design. `ConditionCompletion`
+- `DESIGN-runtime-library.md`: `ExceptionEngine` and its parts are not changed by this design. `ConditionCompletion`
   joins `ExceptionCatalog`; the two flags leave `CheckingFlags`.
 - `DESIGN-edition-framework.md`: unchanged. `DialectBehavior` members stay the edition's voice; fewer places read them.
 - `DESIGN-architecture-review.md`: nothing replaced.
@@ -623,7 +623,7 @@ as the matrix's oracle. Generated identification (S5, S6) stands only on evidenc
   fatal procedure for A (§2023:14.7.7 rule 4 b against §2023:14.6.13.1.3); a WRITE whose FROM identifier raises leaves
   the FILE STATUS item untouched.
 - The counts of section 3 are text searches. The number of emitted `Select` call sites is a lower bound. No call graph
-  was built, and `ExceptionState.cs` was read in parts.
+  was built, and the exception engine was read in parts.
 - The step lists of section 8 were written from the text and the probes; none was compiled. The count of opaque
   statements in section 8.9 is an estimate.
 - The probed compiler is the `followup-2023` Release build, not a build of this tree.

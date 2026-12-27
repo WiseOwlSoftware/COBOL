@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>Who holds the record lock a statement has run into (ISO §2023:9.1.16): the answer the RETRY discipline
 /// needs as well as the conflict itself, because only a holder outside the run unit can give the lock back while a

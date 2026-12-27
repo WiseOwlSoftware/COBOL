@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -76,7 +77,7 @@ public sealed class CobolDecInfinityTests
     [Fact]
     public void Checked_AnInvalidOperation_RaisesTheFatalCondition_WhichIsNoSizeError()
     {
-        ExceptionState.SetChecking(CheckedCondition.DataIncompatible, true);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataIncompatible, true);
         try
         {
             foreach (Func<CobolDec> operation in Invalid(Infinity))
@@ -87,7 +88,7 @@ public sealed class CobolDecInfinityTests
             // native arithmetic's infinity has the result and no condition
             Assert.All(Invalid(Native), operation => Assert.True(double.IsNaN(operation().ToDouble())));
         }
-        finally { ExceptionState.SetChecking(CheckedCondition.DataIncompatible, false); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataIncompatible, false); }
     }
 
     [Fact]

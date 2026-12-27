@@ -28,7 +28,7 @@ public sealed class EditionComparisonAnalyzer : DiagnosticAnalyzer
 
     /// <summary>The run time's two deciders, by metadata name.</summary>
     public static IReadOnlyList<string> RunTimeDeciders { get; } =
-        ["WiseOwl.Cobol.Runtime.DialectBehaviors", EditionCiteAnalyzer.RunTimeDeciderName];
+        ["WiseOwl.Cobol.Runtime.Control.DialectBehaviors", EditionCiteAnalyzer.RunTimeDeciderName];
 
     private static readonly DiagnosticDescriptor Comparison = new(Id,
         "An edition's year is compared outside the edition registers",

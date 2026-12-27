@@ -86,12 +86,12 @@ public sealed class TerminationNodesTests
         string printed = Lower(Source, 2023).Printed;
         string[] expected =
         [
-            "RunUnit.SetExitStatus(1L);",
+            "RunUnit.Current.ExitStatus = 1L;",
             "throw new StopRun();",
             "if (__asCalled)",
-            "ExceptionState.SetPropagating(\"EC-SIZE-OVERFLOW\", true);",
+            "RunUnit.Current.Exceptions.Propagation.SetPropagating(\"EC-SIZE-OVERFLOW\", true);",
             "if (!__asCalled)",
-            "RunUnit.SetExitStatus(0L);",
+            "RunUnit.Current.ExitStatus = 0L;",
             "if (__direct)",
             "return -2147483648;",
             "throw new ProgramReturn();",
@@ -105,7 +105,7 @@ public sealed class TerminationNodesTests
     public void AGobackWithAStatusValue_PassesTheValuesInteger()
     {
         string printed = Lower(Source, 2023).Printed;
-        Assert.Contains("RunUnit.SetExitStatus(CobolNum.Position((Int128)(S)));", printed, StringComparison.Ordinal);
+        Assert.Contains("RunUnit.Current.ExitStatus = CobolNum.Position((Int128)(S));", printed, StringComparison.Ordinal);
     }
 
     /// <summary>X3.23-1985 STOP literal is one line on the standard error stream, a node of the termination family, and execution continues to the STOP RUN after it.</summary>

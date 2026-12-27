@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// The termination statements as emit-tree nodes: STOP RUN, STOP literal, GOBACK, EXIT PROGRAM, EXIT METHOD and a method's GOBACK,
 /// with the return to the activator they share (<see cref="DispatchState.ReturnToActivatorNodes"/>), built from <c>RuntimeRefs</c> for every runtime member and from the program shell's
 /// own fields and parameter.
-/// <para>STOP RUN with its status phrase (§2023:14.9.42.4 GR2, GR3, GR5: the status is passed by <c>RunUnit.SetExitStatus</c> before <c>throw new StopRun()</c>, and
+/// <para>STOP RUN with its status phrase (§2023:14.9.42.4 GR2, GR3, GR5: the status is assigned to <c>RunUnit.ExitStatus</c> before <c>throw new StopRun()</c>, and
 /// <see cref="NumericRenderer.ExitStatusNode"/> builds a status value's integer); STOP literal (the X3.23-1985 operator message, a line on the standard error stream, and execution continues); GOBACK
 /// (§2023:14.9.18.4: GR6's EC-FLOW-GLOBAL-GOBACK raise, the EC-FLOW-GLOBAL-EXIT raise of §2002:14.8.17.3 GR1 and GR3, the RAISING phrase staged for the activator under
 /// <c>__asCalled</c> (GR1b, GR3; <see cref="RaisingStage"/>), the main program's status (GR3, GR10) and the return); EXIT PROGRAM (§2023:14.9.14.4 GR2 and GR3: under
@@ -142,20 +142,20 @@ internal static class TerminationNodes
         using var family = b.Family(EmitFamily.Termination);
         EmitExpr Name(string? text) => b.Constant(Text, text);
         if (r.ObjectSource is { } source)
-            return b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.SetPropagatingObject, null, b.Convert(tree.Places.Read(source), RuntimeRefs.Types.CobolObject, ConversionKind.Reference))),
+            return b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionPropagation.SetPropagatingObject, RunUnitNodes.Propagation(b), b.Convert(tree.Places.Read(source), RuntimeRefs.Types.CobolObject, ConversionKind.Reference))),
                 "RAISING identifier-1 — staged for the activator (§2023:14.9.18.4 GR1b.2)");
         if (r.IsLast)
         {
             EmitExpr names = r.PdRaising is { Count: > 0 } pdr ? b.ArrayInit(Text, [.. pdr.Select(name => Name(name))]) : b.Constant(new ArrayType(Text), null);
-            var applicable = raises.ObjectApplicable(b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null));
+            var applicable = raises.ObjectApplicable(b.Call(RuntimeRefs.LastExceptionStatus.get_ExceptionObject, RunUnitNodes.LastException(b)));
             var last = r.WithLocation
-                ? b.Call(RuntimeRefs.ExceptionState.SetPropagatingLast, null, applicable, names, Name(r.StatementName), Name(r.Location))
-                : b.Call(RuntimeRefs.ExceptionState.SetPropagatingLast, null, applicable, names, Name(null), Name(null));
+                ? b.Call(RuntimeRefs.ExceptionPropagation.SetPropagatingLast, RunUnitNodes.Propagation(b), applicable, names, Name(r.StatementName), Name(r.Location))
+                : b.Call(RuntimeRefs.ExceptionPropagation.SetPropagatingLast, RunUnitNodes.Propagation(b), applicable, names, Name(null), Name(null));
             return b.Commented(b.Do(last), "RAISING LAST EXCEPTION (§2023:14.9.18.4 GR1b.3.a; §2023:14.6.13.1.5 item 1 for an object)");
         }
         var call = r.WithLocation
-            ? b.Call(RuntimeRefs.ExceptionState.SetPropagating, null, Name(r.EcName), b.Constant(Bool, r.Fatal), Name(r.StatementName), Name(r.Location))
-            : b.Call(RuntimeRefs.ExceptionState.SetPropagating, null, Name(r.EcName), b.Constant(Bool, r.Fatal), Name(null), Name(null));
+            ? b.Call(RuntimeRefs.ExceptionPropagation.SetPropagating, RunUnitNodes.Propagation(b), Name(r.EcName), b.Constant(Bool, r.Fatal), Name(r.StatementName), Name(r.Location))
+            : b.Call(RuntimeRefs.ExceptionPropagation.SetPropagating, RunUnitNodes.Propagation(b), Name(r.EcName), b.Constant(Bool, r.Fatal), Name(null), Name(null));
         return b.Commented(b.Do(call), "staged for the activator (§2023:14.9.18.4 GR1b)");
     }
 
@@ -198,5 +198,5 @@ internal static class TerminationNodes
 
     /// <summary>The status passed to the operating system (§2023:14.9.42.4 GR2, GR3, GR5): the implementor's error or normal indication, 1 or 0, or a value's integer.</summary>
     private static EmitStmt SetExitStatus(EmitBuilder b, NumericRenderer num, TerminationStatus status) =>
-        b.Do(b.Call(RuntimeRefs.RunUnit.SetExitStatus, null, num.ExitStatusNode(status)));
+        b.Do(b.Call(RuntimeRefs.RunUnit.ExitStatus.Setter!, RunUnitNodes.Current(b), num.ExitStatusNode(status)));
 }

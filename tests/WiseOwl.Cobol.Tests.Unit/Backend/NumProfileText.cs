@@ -3,9 +3,9 @@
 using WiseOwl.Cobol.Backend.CSharp.Printing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
-namespace WiseOwl.Cobol.Tests.Unit;
+namespace WiseOwl.Cobol.Tests.Unit.Backend;
 
 /// <summary>The C# the printer writes for an item's <c>NumProfile</c> node (<see cref="NumProfileTree"/>), which a test reads in place of a text form of the profile.</summary>
 internal static class NumProfileText

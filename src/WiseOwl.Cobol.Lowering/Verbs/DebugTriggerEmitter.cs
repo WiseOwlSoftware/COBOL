@@ -412,7 +412,7 @@ internal sealed class DebugTriggerEmitter(EmitContext ctx, PlaceTable places, Nu
             };
             if (index is null) continue;
             if (place is TableAllPlace whole && index is PositionLocalElement e && e.Vector == whole.Indices) break;
-            if (numbers.Count >= WiseOwl.Cobol.Runtime.DebugItem.MaxSubscriptLevels) break;
+            if (numbers.Count >= WiseOwl.Cobol.Runtime.Control.DebugItem.MaxSubscriptLevels) break;
             numbers.Add(Tree.Places.PositionAsLong(index));
         }
         return numbers.ToImmutable();

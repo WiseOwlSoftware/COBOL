@@ -64,15 +64,15 @@ only through a facade or supertype, that path is marked *(transitive)*. See [[kb
 ## Interprogram & pointers
 | Runtime class | Purpose | IR nodes that call it | ISO area |
 |---|---|---|---|
-| `ProgramRegistry` | CALL/CANCEL activation + pointer call | `BoundCallProgram`, `BoundCallArg`, `BoundCancel`, `BoundSetProgramPointer` | §2023:14.9.4/.5 |
-| `CobolModule` | FUNCTION MODULE-NAME / module identity | `BoundIntrinsicCall` (MODULE-NAME) | §2023:15.65 |
+| `ProgramTable` | CALL/CANCEL activation + pointer call | `BoundCallProgram`, `BoundCallArg`, `BoundCancel`, `BoundSetProgramPointer` | §2023:14.9.4/.5 |
+| `ModuleStack` | FUNCTION MODULE-NAME / module identity | `BoundIntrinsicCall` (MODULE-NAME) | §2023:15.65 |
 | `RunUnit` | run-unit lifetime, exit status, files, clock | `BoundProgram`, `BoundStop`, `BoundGoback` (exit status), `BoundAccept` (clock) | §2023:14.4, §2023:14.9.18/.42 |
 | `ManagedPointer` | single managed-ref pointer carrier | `BoundAddressOf`, `BoundSetPointer`, `BoundSetAddressOfBased`, `BoundAllocate`/`BoundFree` (result) | §2023:8.4.3.11, §2023:14.9.39 |
 | `CellPointer` | ManagedPointer subclass (cell+offset) *(transitive)* | `BoundAddressOf` (via `ManagedPointer.At`) | §2023:8.4.3.11 |
 | `StorageCell` | backing cell for ADDRESS-OF / ALLOCATE | `BoundAllocate`, `BoundFree`, `BoundAddressOf` (emitted cell field) | §2023:14.9.3/.15, §2023:8.4.3.11 |
 | `CobolPtr` | ALLOCATE/FREE heap operations | `BoundAllocate`, `BoundFree` | §2023:14.9.3/.15 |
-| `ExternalStore` | EXTERNAL data/file cell storage | EXTERNAL items (`BoundProgram` data), EXTERNAL `BoundFieldOperand` address | §2023:13.18.24 |
-| `ExternalSwitches` / `SwitchStore` | SPECIAL-NAMES switch get/set | `BoundSwitchCondition` (read), SET-switch statement | §2023:8.8.4.6, §2023:12.3.7 |
+| `ExternalTable` | EXTERNAL data/file cell storage | EXTERNAL items (`BoundProgram` data), EXTERNAL `BoundFieldOperand` address | §2023:13.18.24 |
+| `SwitchStore` | SPECIAL-NAMES switch get/set | `BoundSwitchCondition` (read), SET-switch statement | §2023:8.8.4.6, §2023:12.3.7 |
 
 ## OO
 | Runtime class | Purpose | IR nodes that call it | ISO area |
@@ -83,7 +83,7 @@ only through a facade or supertype, that path is marked *(transitive)*. See [[kb
 ## Exceptions & EC engine
 | Runtime class | Purpose | IR nodes that call it | ISO area |
 |---|---|---|---|
-| `ExceptionState` | last-exception register set/clear | `BoundRaise`, `BoundRaiseObject`, `BoundSetLastException`, `BoundSearch` (range EC), file-I/O EC, arithmetic EC | §2023:14.6.13, §2023:14.9.29/.33/.39 |
+| `ExceptionEngine` | last-exception register set/clear | `BoundRaise`, `BoundRaiseObject`, `BoundSetLastException`, `BoundSearch` (range EC), file-I/O EC, arithmetic EC | §2023:14.6.13, §2023:14.9.29/.33/.39 |
 | `ExceptionCatalog` | EC-name catalog + Table-13 hierarchy | `BoundRaise`, `BoundExceptionMatch`, `__EcDispatch` | §2023:14.6.13.1 |
 | `EcFunctions` | EXCEPTION-* interrogation intrinsics | `BoundIntrinsicCall` | §2023:15.28–15.33 |
 | `CobolFatalException` | throw for fatal EC / statement guard | `BoundEcChecked`, `BoundRaise` (fatal), `BoundCallProgram` (fatal), `BoundInvoke` | §2023:14.6.13.1.6 |
@@ -115,7 +115,7 @@ only through a facade or supertype, that path is marked *(transitive)*. See [[kb
 - `FileRegistry` and the three connectors + `RecordFraming` have **no direct emitter reference** — every I-O node emits a call on the static `CobolFile` facade (per `RuntimeApi.cs`), which delegates to `RunUnit.Current.Files` and dispatches polymorphically to the connectors. Reached transitively by the same node set as `CobolFile`.
 - `CellPointer` has zero emitter references; it is a `ManagedPointer` subclass produced inside the runtime, reached transitively from `BoundAddressOf`.
 - The runtime file is `IO/ReportWriter.cs` but the callable engine class is `CobolReport`.
-- All FUNCTION-library classes (the function families, `EcFunctions`, `CobolModule`, `NationalCollation`) share the single `BoundIntrinsicCall` node, dispatched by catalog name.
+- All FUNCTION-library classes (the function families, `EcFunctions`, `ModuleStack`, `NationalCollation`) share the single `BoundIntrinsicCall` node, dispatched by catalog name.
 - `CobolRounding` has the widest fan-out (~44 emitter refs) — it is the rounding-mode argument threaded into `CobolNum` stores across MOVE/arithmetic/INSPECT/SET/I-O/sort, not a standalone verb.
 
 ## See also

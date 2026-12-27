@@ -12,6 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The binder of one source element's FILE SECTION (ISO §2023:13.4.5 FD, §2023:13.4.6 SD):

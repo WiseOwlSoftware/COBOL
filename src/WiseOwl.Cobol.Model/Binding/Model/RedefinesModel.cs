@@ -172,7 +172,7 @@ public enum RedefinesTier
     Alias,
     /// <summary>B, the shared area as one <see cref="string"/> backing of class-max BYTE width under the
     /// Latin-1 char==byte convention; each view a typed (offset, StorageWidth) window whose bytes are the
-    /// leaf's pinned <see cref="WiseOwl.Cobol.Runtime.NumericByteForm"/> representation (zoned, radix-2, BCD, IEEE,
+    /// leaf's pinned <see cref="WiseOwl.Cobol.Runtime.Values.Numeric.NumericByteForm"/> representation (zoned, radix-2, BCD, IEEE,
     /// index bytes; every numeric leaf kind has one). The dominant real case.</summary>
     StringCanonical,
     /// <summary>D: spec-forbidden / unmodelable: a loud diagnostic, which is conformant since these are already
@@ -220,7 +220,7 @@ public sealed class RedefinesClass
     public string BackingClrName => "_redef_" + Canonical.ClrName;
 
     /// <summary>The C# name of the <c>StorageCell</c> that is the storage of a cell-backed class:
-    /// EXTERNAL (the run-unit <c>ExternalStore</c> cell), ADDRESS OF and the other claims of
+    /// EXTERNAL (the run-unit <c>ExternalTable</c> cell), ADDRESS OF and the other claims of
     /// <c>PtrBindBasedAndAddressablesPass</c> (the per-instance cell) and BASED (the
     /// pointer-deref bridge). Every view reads and stores through the cell, which holds the byte image and the
     /// managed slots (the pointer third) of the one storage area. It is

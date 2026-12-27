@@ -126,7 +126,7 @@ public sealed class FunctionLocateResourceWitnessTests
     public void ThrowingRegistrarSiblingModule_IsNotFound_NeverProgramResources()
     {
         string library = $$"""
-            [assembly: WiseOwl.Cobol.Runtime.Repository.CobolRepository({{WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion}}, "{{WiseOwl.Cobol.Runtime.RuntimeAbi.Version}}", {{WiseOwl.Cobol.Runtime.RuntimeAbi.CallAbi}}, Registrar = "Cobol.L1FRSX.__CobolModule", Units = new string[] { "{{WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.EncodeUnit(WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind.Function, "L1FRSX", "L1FRSX")}}" })]
+            [assembly: WiseOwl.Cobol.Runtime.Repository.CobolRepository({{WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion}}, "{{WiseOwl.Cobol.Runtime.Control.RuntimeAbi.Version}}", {{WiseOwl.Cobol.Runtime.Control.RuntimeAbi.CallAbi}}, Registrar = "Cobol.L1FRSX.__CobolModule", Units = new string[] { "{{WiseOwl.Cobol.Runtime.Repository.RepositoryIndex.EncodeUnit(WiseOwl.Cobol.Runtime.Repository.RepositoryUnitKind.Function, "L1FRSX", "L1FRSX")}}" })]
             namespace Cobol.L1FRSX
             {
                 public static class __CobolModule

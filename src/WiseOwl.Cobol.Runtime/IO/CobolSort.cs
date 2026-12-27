@@ -1,6 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Control.Signals;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Text;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -145,8 +150,8 @@ public static class CobolSort
 
     private static void InitCore(string name, Key[] keys, CobolCollation? collation, CobolCollation? national)
     {
-        if (ExceptionState.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Input, ProcedurePhase.Output]))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"SORT/MERGE on {CobolFile.SelectNameOf(name)}: executed within the range of an input or "
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Input, ProcedurePhase.Output]))
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"SORT/MERGE on {CobolFile.SelectNameOf(name)}: executed within the range of an input or "
                 + "output procedure of an executing SORT/MERGE statement (ISO §2023:14.9.40.4 GR10 / GR13, §2023:14.9.24.4 GR8)");
         var f = Get(name);
         f.Begin(new SortWork(Stores.Memory, keys, collation?.Snapshot(), national?.Snapshot(), SortKeyCheck.ForStatement(keys)));
@@ -274,18 +279,18 @@ public static class CobolSort
     public static bool ReleaseStatement(string name, string image, int min, int max, int? size = null,
         RecordExtents? extents = null, object?[]? slots = null, bool rangeFailsStatement = false)
     {
-        if (ExceptionState.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Output]))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"RELEASE for sort file {CobolFile.SelectNameOf(name)}: executed within the range of an "
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Output]))
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"RELEASE for sort file {CobolFile.SelectNameOf(name)}: executed within the range of an "
                 + "output procedure of an executing SORT/MERGE statement (ISO §2023:14.9.40.4 GR13, §2023:14.9.24.4 GR8)");
         var f = Stores.Find(name);
         if (f is null || f.Phase != ProcedurePhase.Input)
-            ExceptionState.RaiseIfEnabled(CheckedCondition.FlowRelease, $"RELEASE for sort file {CobolFile.SelectNameOf(name)}: not within the range of an input "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.FlowRelease, $"RELEASE for sort file {CobolFile.SelectNameOf(name)}: not within the range of an input "
                 + "procedure being executed by a SORT statement that references it (ISO §2023:14.9.32.4 GR1)");
         image ??= "";
         int bytes = size ?? image.Length;
         if (bytes < min || bytes > max)
         {
-            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeRelease, $"RELEASE for sort file {CobolFile.SelectNameOf(name)}: a {bytes}-byte record is outside "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeRelease, $"RELEASE for sort file {CobolFile.SelectNameOf(name)}: a {bytes}-byte record is outside "
                 + $"the record range {min} to {max} (ISO §2023:13.18.43.4 GR14b / GR19b)");
             if (rangeFailsStatement)   // §1985:VII.3.8.4 GR10: unsuccessful, nothing released
             {
@@ -310,7 +315,7 @@ public static class CobolSort
     /// <summary>A RELEASE outside the range of an input procedure of an executing SORT released its record to nothing, with checking for
     /// EC-FLOW-RELEASE not enabled: the record is lost, and the statement has no I-O status (<see cref="LostRecords"/>).</summary>
     private static void ReleasedToNothing(string name) => Stores.ReleaseLost(name, "it is not within the range of an input procedure being executed by a SORT of that file",
-        ExceptionState.EditionRule("§1985:XI.4.2.3 SR2", "ISO §2023:14.9.32.4 GR1"));
+        RunUnit.Current.Exceptions.EditionRule("§1985:XI.4.2.3 SR2", "ISO §2023:14.9.32.4 GR1"));
 
     /// <summary>The record area image at the §2023:13.18.43.4 GR13a length <paramref name="size"/>, the lenient
     /// reference modification <c>(1:size)</c> used when checking is off: a
@@ -335,15 +340,15 @@ public static class CobolSort
     [GeneratedCodeCallable]
     public static bool ReturnStatement(string name, out string image)
     {
-        if (ExceptionState.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Input]))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"RETURN for sort-merge file {CobolFile.SelectNameOf(name)}: executed within the range of "
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.SortMergeActive) && Stores.AnyInPhase([ProcedurePhase.Input]))
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeActive, $"RETURN for sort-merge file {CobolFile.SelectNameOf(name)}: executed within the range of "
                 + "an input procedure of an executing SORT statement (ISO §2023:14.9.40.4 GR10)");
         var f = Stores.Find(name);
         if (f is null || f.Phase != ProcedurePhase.Output)
-            ExceptionState.RaiseIfEnabled(CheckedCondition.FlowReturn, $"RETURN for sort-merge file {CobolFile.SelectNameOf(name)}: not within the range of an output "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.FlowReturn, $"RETURN for sort-merge file {CobolFile.SelectNameOf(name)}: not within the range of an output "
                 + "procedure being executed by a MERGE or SORT statement that references it (ISO §2023:14.9.34.4 GR1)");
         else if (f.AtEndReached)
-            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeReturn, $"RETURN for sort-merge file {CobolFile.SelectNameOf(name)}: executed after the at end "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeReturn, $"RETURN for sort-merge file {CobolFile.SelectNameOf(name)}: executed after the at end "
                 + "condition in the current output procedure (ISO §2023:14.9.34.4 GR3)");
         if (f is null)
         {
@@ -396,7 +401,7 @@ public static class CobolSort
         object?[]? slots)
     {
         if (readSize < min || readSize > max)
-            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeRelease, $"implicit release to sort-merge file {CobolFile.SelectNameOf(name)}: a {readSize}-byte "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeRelease, $"implicit release to sort-merge file {CobolFile.SelectNameOf(name)}: a {readSize}-byte "
                 + $"record is outside the record range {min} to {max} (ISO §2023:14.9.40.4 GR12 b), §2023:14.9.24.4 GR7 b))");
         var work = Get(name).Work;
         work.Add(new StoredFrame(image ?? "", extents, Carried: slots is null ? StoredFrame.NotCarried : work.Carry(slots)));
@@ -433,7 +438,7 @@ public static class CobolSort
     private static void FileNotOpenCore(string name, string file)
     {
         if (CobolFile.OpenModeIfOpen(file) is { } mode)
-            ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeFileOpen, $"SORT/MERGE on {CobolFile.SelectNameOf(name)}: the USING/GIVING file {CobolFile.SelectNameOf(file)} is open "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeFileOpen, $"SORT/MERGE on {CobolFile.SelectNameOf(name)}: the USING/GIVING file {CobolFile.SelectNameOf(file)} is open "
                 + $"({mode}) (ISO §2023:14.9.40.4 GR9, §2023:14.9.24.4 GR7 / GR12)");
     }
 
@@ -483,9 +488,9 @@ public static class CobolSort
     private static void MergeCore(string name)
     {
         var f = Get(name);
-        if (ExceptionState.IsChecked(CheckedCondition.SortMergeSequence))
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.SortMergeSequence))
             foreach (var (stream, record) in f.Work.OrderViolations())
-                ExceptionState.RaiseIfEnabled(CheckedCondition.SortMergeSequence, $"MERGE on {CobolFile.SelectNameOf(name)}: record {record} of USING file {stream} is out "
+                RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SortMergeSequence, $"MERGE on {CobolFile.SelectNameOf(name)}: record {record} of USING file {stream} is out "
                     + "of KEY order (ISO §2023:14.9.24.4 GR6)");
         f.Work.Sequence(name);
     }

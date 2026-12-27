@@ -4,10 +4,10 @@ using System.Reflection;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Runtime;
 using Xunit;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime.Values;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 

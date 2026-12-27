@@ -5,8 +5,9 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -226,12 +227,12 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, Condition
             || (ecState.Checks("EC-BOUND-SUBSCRIPT") || ecState.Checks("EC-BOUND-REF-MOD")) && ItemIdentification.IdentifiesAtRunTime(r.Place));
 
     /// <summary>The last exception status of a statement with an ON SIZE ERROR phrase (§2023:14.6.13.1.1): when the flag is set and the latched condition is one of
-    /// <paramref name="names"/> (the conditions of Table 13 the phrase enables, §2023:14.7.5), <c>ExceptionState.Set(name, true)</c>.</summary>
+    /// <paramref name="names"/> (the conditions of Table 13 the phrase enables, §2023:14.7.5), <c>ExceptionEngine.Set(name, true)</c>.</summary>
     private EmitStmt SizeStatus(Local flag, Local ecn, IReadOnlyList<string> names)
     {
         var named = B.Chain(LogicalOp.OrElse, [.. names.Select(n => (EmitExpr)B.Call(RuntimeRefs.String.op_Equality, null, Load(ecn), Str(n)))]);
         return B.If(B.Logical(LogicalOp.AndAlso, Load(flag), named),
-            B.Block(B.Commented(B.Do(B.Call(RuntimeRefs.ExceptionState.Set, null, Load(ecn), Flag(true), B.Default(Text), B.Default(Text))), "§2023:14.6.13.1.1 — the last exception status")));
+            B.Block(B.Commented(B.Do(B.Call(RuntimeRefs.ExceptionEngine.Set, RunUnitNodes.Exceptions(B), Load(ecn), Flag(true), B.Default(Text), B.Default(Text))), "§2023:14.6.13.1.1 — the last exception status")));
     }
 
     /// <summary>

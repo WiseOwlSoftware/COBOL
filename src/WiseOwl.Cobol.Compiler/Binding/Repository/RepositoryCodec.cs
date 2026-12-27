@@ -5,7 +5,9 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Repository;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using static WiseOwl.Cobol.Compiler.Binding.Repository.RepositoryVocabulary;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;

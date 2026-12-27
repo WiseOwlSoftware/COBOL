@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.InteropServices;
-using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Globalization;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>
 /// NUMVAL-C / TEST-NUMVAL-C, the LOCALE arm (ISO/IEC 1989:2023 §2023:15.68.3 AR5, imported whole into
@@ -63,7 +64,7 @@ internal static class NumvalCLocaleScan
 
         // Degenerate locale content makes the model ambiguous: §2023:8.2.1 "invalid or incomplete".
         if (f.ThousandsSep.Length > 0 && f.ThousandsSep == f.DecimalPoint)
-            Exceptions.ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleInvalid,
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.LocaleInvalid,
                 $"FUNCTION {fn}: the locale '{lf.Collate}' defines mon_thousands_sep and mon_decimal_point as "
                 + "the same string, which makes the monetary format ambiguous (ISO §2023:8.2.1)");
 
