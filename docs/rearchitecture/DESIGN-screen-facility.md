@@ -106,8 +106,13 @@ Derived from §2023:13.18.14.4 GR13 to GR19, §2023:13.18.35.4 GR10 to GR14, §2
 1. The statement's `AT LINE … COLUMN …` phrase places the screen record: "Each subordinate elementary screen item is located relative to
    the start of the containing screen record" (§2023:14.9.11.4 GR14); line 1 and column 1 when a phrase is absent. The operands "are evaluated
    once at the start of execution of the statement" (§2023:14.9.1.4 GR15). The record's place is the same whether the statement names the
-   whole record or one item of it (§2023:13.18.35.4 GR10), so a statement on a subordinate item still places the whole record and then
-   uses the fields of the item it names.
+   whole record or one item of it (§2023:13.18.35.4 GR10), so for a statement on a subordinate item the walk still begins at the
+   start of the record. It ends at the last field of the named item, in every occurrence of the entries above it with OCCURS (a
+   screen-name takes no subscript). The entries before the named item give the running position and nothing else: the statement does
+   not reference them (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22), so their own positions set no condition, and an identifier operand
+   is read only when the position of a field of the statement counts from it, that is, up to the last absolute clause before the
+   field (rules 2 and 3). An item with TO alone is an item of ACCEPT, so its position sets no condition in a DISPLAY, unless its
+   BLANK, ERASE or BELL clause acts there.
 2. A running position walks the record's elementary items in declaration order. An absolute clause is "relative to the start of the screen
    record" (§2023:13.18.35.4 GR11) or
    "relative to the first column of the screen record" (§2023:13.18.14.4 GR14). A PLUS or MINUS clause is
@@ -316,8 +321,8 @@ These are new diagnostics of the facility, each a warning because the program is
 - **Overlap known at compile time.** The condition belongs to a statement: "If two or more of these elementary screen items overlap, the
   EC-SCREEN-FIELD-OVERLAP exception condition is set to exist" speaks of the items the DISPLAY or ACCEPT references, those subordinate to
   its screen-name-1 (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). Two messages at one position, each shown by a statement that names it, are
-  legal and common, so the record alone draws no warning. When every LINE and COLUMN operand of a screen record is an integer the layout
-  is constant, and a DISPLAY that names an entry holding two overlapping output items, or an ACCEPT that names one holding two
+  legal and common, so the record alone draws no warning. When every LINE and COLUMN operand the positions of an entry count from is an
+  integer they are constant, and a DISPLAY that names an entry holding two overlapping output items, or an ACCEPT that names one holding two
   overlapping input items, sets the condition each time it runs: the warning (COBOL9795) is given at that statement.
   A record with a refused entry draws none, since the refusal leaves positions the program did not write.
 - **A numeric item whose field cannot show all its values.** The device form of a numeric item (row I4) writes the decimal separator and a
@@ -620,9 +625,9 @@ screen is the one the session has, and the whole of it is shown again. Each iden
 once in a statement.
 
 `Display(item, line, column)`:
-1. `ScreenPlacement.Place(layout, line, column, operand, terminalSize, ref log)`: a pure function that walks the record by section 2.4 and
-   returns, for every field, its line, column, visible length, participation, and the placement conditions. It places the whole record;
-   the engine takes the fields of `item`.
+1. `ScreenPlacement.Place(layout, item, line, column, operand, terminalSize)`: a pure function that walks the record by section 2.4 and
+   returns, for every field of `item`, its line, column, visible length, participation, and the conditions of its placement. The engine
+   records those of the fields the statement references.
 2. Bell once if a participating field of the statement has BELL.
 3. For each participating field of the statement in order: BLANK, ERASE, then for an output field `Load`, fit the device form to the
    field's positions (row I4: drop leading integer zeros, else asterisks) and put the characters on the virtual screen with the field's
