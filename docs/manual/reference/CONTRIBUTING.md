@@ -7,8 +7,8 @@ sidebar:
 ---
 <!-- This page is the writers' brief. It is a draft page: the site does not publish it. -->
 
-This brief is for the writers who fill the pages of the language reference (`reference/1985/`) and the diagnostics
-reference (`reference/diagnostics/`). The design is `docs/rearchitecture/DESIGN-USER-DOCUMENTATION.md`, section 4.
+This brief is for the writers who fill the pages of the language reference (`reference/language/` for current COBOL,
+`reference/1985/` for COBOL-85) and the diagnostics reference (`reference/diagnostics/`). The design is `docs/rearchitecture/DESIGN-USER-DOCUMENTATION.md`, section 4.
 
 ## What you write and what you leave alone
 
@@ -49,6 +49,34 @@ A language reference page has these hand regions:
 A diagnostics page has two hand regions: **Cause and fix** (what the programmer wrote that draws the diagnostic, and
 how to correct it) and **Example** (a short program that draws it, and its corrected form). See "Diagnostics pages"
 below.
+
+## Pages of current COBOL
+
+A page of `reference/language/` describes its element as ISO/IEC 1989:2023 defines it and has the sections of the 1985
+page of the same name, in the same order. When that page exists, read it first and keep its organization: its order of
+topics, its paragraph leads and, where the rule is unchanged, its wording. A reader who knows one finds everything in the
+other. Then work from the dossier:
+
+```text
+python scripts/docs/ref_language.py --list                                         # the pages and their rules
+python scripts/docs/ref_language.py --write procedure-division/move-statement      # begin a page
+python scripts/docs/ref_language.py --dossier procedure-division/move-statement    # each rule beside its 2014 and 2002 text
+```
+
+- **Rules** state the 2023 rule. Every rule keeps its citation (`§2023:14.9.25.4 GR6`), linked. The seed marks a rule
+  that is newer than COBOL 2002; say so in the prose, "(since COBOL 2014)", where the reader meets it.
+- **Editions** has a hand region under the generated list. Say what a program sees with `--std 2014` and `--std 2002`
+  that differs from the rules above, one bullet for each difference, with the older edition's citation
+  (`§2014:14.9.24.2 SR10`). The dossier finds the candidates: a rule in other words, and an older rule that no 2023 rule
+  matches. Read each pair, because the match is mechanical and most rewordings change nothing. Leave out a rewording that
+  changes nothing. Never infer a difference from a rule's absence: search the older transcription first (the rule may be
+  in another clause), and confirm with a program at both editions where a program can show it. If nothing differs, write
+  "The 2014 and 2002 editions state the same rules."
+- **Examples** are `edition=2023 format=free` unless the point is another edition or the reference format.
+- **WiseOwl COBOL specifics**: explain only the entries a programmer who uses this element needs. The generated list
+  names the rest.
+- **Length**: as long as the rules need. State a rule once. Do not restate a table in prose.
+- The text is for a customer. It names no test, register note, source path or compiler class.
 
 ## Voice
 
@@ -163,7 +191,8 @@ Checklist for each diagnostics page:
 Run these before you hand a batch in:
 
 ```text
-python scripts/docs/ref_language_85.py --write      # refresh the generated regions (your regions are kept)
+python scripts/docs/ref_language.py --write         # refresh the generated regions (your regions are kept)
+python scripts/docs/ref_language_85.py --write
 python scripts/docs/ref_diagnostics.py --write
 python scripts/docs/ref_compiler.py --write     # the command-line reference and the edition matrix
 python scripts/docs/ref_runtime.py --write      # the exception conditions and the run-time messages

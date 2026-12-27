@@ -166,7 +166,8 @@ UNCHECKED = (":::caution[Transcription, not yet checked against the printed page
 
 
 def _token(rule_id: str) -> int:
-    return 1989 if rule_id.startswith("1989-") else 1985
+    """The edition a catalog id belongs to: `1989-AR-...`, `1985-GR-...`; a 2023 id carries no year (`GR-14.9.25.4-6`)."""
+    return int(rule_id[:4]) if rule_id[:4].isdigit() else 2023
 
 
 def clean(title: str) -> str:
@@ -194,6 +195,7 @@ class Page:
     rules: list[dict] = dataclasses.field(default_factory=list)
     description: str = ""
     order: int = 0
+    root: str = URL_ROOT               # the reference it is a page of: `reference/1985`, or ref_language.py's
 
     @property
     def key(self) -> str:
@@ -201,11 +203,11 @@ class Page:
 
     @property
     def path(self) -> str:
-        return f"{OUT}/{self.group}/{self.slug}.md"
+        return f"docs/manual/{self.root}/{self.group}/{self.slug}.md"
 
     @property
     def url(self) -> str:
-        return f"{URL_ROOT}/{self.group}/{self.slug}/"
+        return f"{self.root}/{self.group}/{self.slug}/"
 
 
 # ── the model ─────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -635,7 +637,8 @@ def rules_seed(page: Page, root: Path) -> str:
                 if lead and not prev.endswith(lead):
                     out.append(f"- {ref_pages.md_escape(lead.replace('║', ''))}")
             shown = ("the general format (see Syntax)" if r["kind"] == "FMT" else _rule_text(r))
-            out.append(f"- `{r['id']}` {ref_standard.link(r['citation'], page.url, root)}: {shown}")
+            mark = f" *({r['mark']})*" if r.get("mark") else ""
+            out.append(f"- `{r['id']}` {ref_standard.link(r['citation'], page.url, root)}{mark}: {shown}")
             prev = r["text"]
         out.append("")
     return "\n".join(out)
