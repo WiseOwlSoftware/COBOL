@@ -120,6 +120,23 @@ public sealed class FileControlKeyRuleDriftTests
         Assert.True(checkedRows >= 15, $"only {checkedRows} rows carry an ordinal — the guard is measuring almost nothing.");
     }
 
+    /// <summary>Every numbered syntax rule the standard prints under the three key clauses is a row of the table, except the two that
+    /// describe the key and ask nothing of the source: "Record-key-name-1 has the class and category of data-name-2". The other tests
+    /// of this class read the rows there are, so a rule with no row would pass them all.</summary>
+    [Theory]
+    [InlineData("12.4.5.6.3", 7)]
+    [InlineData("12.4.5.12.3", 5)]
+    [InlineData("12.4.5.13.3", 3)]
+    public void EveryPrintedRuleOfAKeyClause_IsARow(string clause, int printedRules)
+    {
+        var printed = NumberedRules(ClauseRegion(SpecLines(), clause));
+        Assert.Equal(Enumerable.Range(1, printedRules), printed.Keys.Order());
+        var rows = FileControlKeyRules.Rules.Select(r => r.RuleId).ToHashSet(StringComparer.Ordinal);
+        foreach (var (ordinal, text) in printed)
+            Assert.True(rows.Contains($"SR-{clause}-{ordinal}") != Norm(text).StartsWith("record key name 1 has the class and category of", StringComparison.Ordinal),
+                $"§{clause} rule {ordinal} is an obligation without a row, or a description with one: \"{text}\"");
+    }
+
     /// <summary>⛔ THE "READ THE WHOLE PRINTED RULE" CLAMP. Three of this table's rules
     /// state TWO obligations in one numbered sentence, and in each case the compiler once screened one arm and
     /// shipped the other: §2023:12.4.5.2 SR8 and SR9 each add "The associated file description entry shall not be a
