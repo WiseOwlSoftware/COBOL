@@ -230,7 +230,8 @@ internal static class ParseErrorDiagnoses
     {
         var recognizer = fault.Recognizer;
         var at = fault.At;
-        if (at.EmptyBlockOwner() is { } stmtName)
+        // The block of a WHEN OTHER phrase stands inside the phrase's bracket, which 0b says.
+        if (at.EmptyBlockOwner() is { } stmtName && TheOtherWhoseStatementIsDue(at, fault.Stream, fault.Token) < 0)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2072, HintRank.Structural, [EmptyBlockMessage(stmtName, FaultTokenFacts.EditionOf(recognizer))]));
     }
 
@@ -241,8 +242,9 @@ internal static class ParseErrorDiagnoses
     // the phrase is written. A syntax error at the phrase can only be one of those two rules, and which one
     // is decided by what follows OTHER: a token that can START a statement means the body is there and the
     // phrase is misplaced or repeated; anything else means the phrase is where it belongs and its
-    // imperative-statement is missing. The parser reports at WHEN (the clause-repetition decision) or at
-    // OTHER (a WHEN group cannot spell it), so both spellings are recognised here.
+    // imperative-statement is missing. The parser reports at WHEN (the clause-repetition decision), at
+    // OTHER (a WHEN group cannot spell it) or, the phrase taken, at the token where its statement is due, so all three are
+    // recognised here.
     // Neither rule is about the word OTHER: it opens the WHEN OTHER phrase only after WHEN, in a construct whose format
     // prints the phrase or where a statement of the procedure division could end (the construct closed, or the recovery left it).
     // Elsewhere (`SELECT WHEN C1 OTHER`, `PRESENT WHEN OTHER`, `SHARING WITH OTHER`, SEARCH's WHEN) the format of the clause
@@ -257,7 +259,7 @@ internal static class ParseErrorDiagnoses
         int otherIndex = token.Type == CobolLexer.OTHER ? token.TokenIndex
             : token.Type == CobolLexer.WHEN && GetToken(stream, token.TokenIndex + 1)?.Type == CobolLexer.OTHER
                 ? token.TokenIndex + 1
-                : -1;
+                : TheOtherWhoseStatementIsDue(at, stream, token);
         var when = otherIndex >= 0 ? TokenSpan.PreviousDefault(stream, otherIndex) : null;
         var placement = WhenOtherPlacement(recognizer, when, out var owner);
         if (!FollowsAPeriodInTheProcedureDivision(fault, token)   // after a period, 0l's
@@ -300,6 +302,15 @@ internal static class ParseErrorDiagnoses
                             "§2023:5.2.6.2, with §2023:14.9.13.2 / §2023:14.9.28.2 Format 3",
                             y2002: "§2002:5.1.5.1, with §2002:14.8.12.1", y2014: "§2014:5.2.5.1, with §2014:14.9.12.1") + ")."]));
         }
+    }
+
+    /// <summary>The index of the OTHER (of WHEN OTHER, or WHEN OTHER EXCEPTION) directly before <paramref name="token"/>, where the block
+    /// that begins at the token is empty; -1 elsewhere.</summary>
+    private static int TheOtherWhoseStatementIsDue(OffendingPosition at, ITokenStream stream, IToken token)
+    {
+        var before = TokenSpan.PreviousDefault(stream, token.TokenIndex);
+        if (before?.Type == CobolLexer.EXCEPTION) before = TokenSpan.PreviousDefault(stream, before.TokenIndex);
+        return before?.Type == CobolLexer.OTHER && at.EmptyBlockOwner() is not null ? before.TokenIndex : -1;
     }
 
     // 0c. A written shape no general format of its clause prints. The grammar

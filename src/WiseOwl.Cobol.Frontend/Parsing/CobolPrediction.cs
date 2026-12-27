@@ -50,7 +50,9 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
             catch (NoViableAltException died)
             {
                 _watched = null;
-                if (!strategy.SetsAsideTheStatementOf(cobol, died)) return base.AdaptivePredict(input, decision, outerContext);
+                if (strategy.SetsAsideTheStatementOf(cobol, died)) continue;
+                return !strategy.InErrorRecoveryMode(cobol) && AsksWhichStatementGoesOn(input, died) && died.DeadEndConfigs is { Count: > 0 } alive
+                    ? alive.Elements.Min(c => c.alt) : base.AdaptivePredict(input, decision, outerContext);
             }
             finally { _watched = null; }
         }
@@ -89,6 +91,22 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
 
     private const int Contained = 1;       // the loop's alternatives: go round, leave
     private const int NotContained = 2;
+
+    /// <summary>Did the prediction die beyond the start of a statement that the rule deciding is not the rule of, or does it decide on a
+    /// phrase word that the open statement prints after a statement it holds? The decision (whether a list has another statement, whether
+    /// the ELSE, the WHEN or the phrase is this statement's) is then one the fault says nothing of, and it takes the first alternative
+    /// alive when the prediction died, the one ANTLR takes where a program without a fault leaves several: a statement or a phrase
+    /// belongs to the innermost statement that may take it. The parse goes on and meets the fault where it stands, with the statements
+    /// around it open.</summary>
+    private bool AsksWhichStatementGoesOn(ITokenStream input, NoViableAltException died)
+    {
+        if (ParserGrammarFacts.IsStatementRule(cobol.Context.RuleIndex)
+            && ParserGrammarFacts.TokensAfterANestedStatement(cobol.Context.RuleIndex).Contains(died.StartToken.Type)) return true;
+        for (var at = died.StartToken; at is not null && at.TokenIndex < died.OffendingToken.TokenIndex; at = TokenSpan.NextDefault(input, at.TokenIndex))
+            if (at.Type == CobolLexer.DOT) return false;
+            else if (ParserGrammarFacts.StatementOpeners.Contains(at.Type) && !FaultedStatement.IsTheParsersOwn(cobol, at)) return true;
+        return false;
+    }
 
     /// <summary>The decision of <c>nestedProgram*</c>, in a program and in a contained one.</summary>
     private static bool IsTheContainedProgramLoop(DecisionState state) =>
