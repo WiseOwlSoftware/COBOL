@@ -105,9 +105,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 - [COBOL1546](../../../../reference/diagnostics/cobol1546/) (error): An argument of FUNCTION NATIONAL-OF or DISPLAY-OF breaks its argument rules.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-24 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

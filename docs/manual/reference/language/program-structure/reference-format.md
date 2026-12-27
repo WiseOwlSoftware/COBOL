@@ -85,11 +85,11 @@ The fixed indicators are characters of the implementor's coded character set, no
 
 #### Fixed form
 
-**Margins and areas.** Margin L is immediately left of the leftmost character position ([§2023:6.3.1 p1](../../../../standard/2023/clause-6/#6-3-1-p1)). Margin C is
-between positions 6 and 7 ([§2023:6.3.1 p2](../../../../standard/2023/clause-6/#6-3-1-p2)) and margin A between positions 7 and 8 ([§2023:6.3.1 p3](../../../../standard/2023/clause-6/#6-3-1-p3)). Margin R is immediately
-right of the rightmost position of the program-text area, which the implementor fixes ([§2023:6.3.1 p4](../../../../standard/2023/clause-6/#6-3-1-p4)). The sequence
-number is positions 1 to 6 ([§2023:6.3.1 p5](../../../../standard/2023/clause-6/#6-3-1-p5)), the indicator area is position 7 ([§2023:6.3.1 p6](../../../../standard/2023/clause-6/#6-3-1-p6)), and the program-text area
-runs from position 8 to margin R ([§2023:6.3.1 p7](../../../../standard/2023/clause-6/#6-3-1-p7), [§2023:6.3.1 p8](../../../../standard/2023/clause-6/#6-3-1-p8)).
+**Margins and areas.** The figure under Purpose shows the line ([§2023:6.3.1 p1](../../../../standard/2023/clause-6/#6-3-1-p1)). Margin L is immediately left of the leftmost character position ([§2023:6.3.1 p2](../../../../standard/2023/clause-6/#6-3-1-p2)). Margin C is
+between positions 6 and 7 ([§2023:6.3.1 p3](../../../../standard/2023/clause-6/#6-3-1-p3)) and margin A between positions 7 and 8 ([§2023:6.3.1 p4](../../../../standard/2023/clause-6/#6-3-1-p4)). Margin R is immediately
+right of the rightmost position of the program-text area, which the implementor fixes ([§2023:6.3.1 p5](../../../../standard/2023/clause-6/#6-3-1-p5)). The sequence
+number is positions 1 to 6 ([§2023:6.3.1 p6](../../../../standard/2023/clause-6/#6-3-1-p6)), the indicator area is position 7 ([§2023:6.3.1 p7](../../../../standard/2023/clause-6/#6-3-1-p7)), and the program-text area
+runs from position 8 to margin R ([§2023:6.3.1 p8](../../../../standard/2023/clause-6/#6-3-1-p8)).
 
 **The sequence number area** may label a line. Its content is yours, from any characters of the character set, and need
 be neither in sequence nor unique ([§2023:6.3.2 p1](../../../../standard/2023/clause-6/#6-3-2-p1)).
@@ -214,8 +214,10 @@ For COBOL-85, see [Reference format](../../../../reference/1985/program-structur
 
 <!-- hand:editions -->
 - The 2002 edition has debugging lines, marked `D` in the indicator area or `>>D` in either form
-  ([§2002:6.2.7 p1](../../../../standard/2002/clause-6/#6-2-7-p1)). The 2014 and 2023 editions have none. WiseOwl COBOL
-  warns at 2002 and refuses a `D` line at 2014 and 2023.
+  ([§2002:6.2.7 p1](../../../../standard/2002/clause-6/#6-2-7-p1)). They may stand anywhere
+  after the SOURCE-COMPUTER paragraph ([§2002:6.2.7 p2](../../../../standard/2002/clause-6/#6-2-7-p2)), and are comments unless that
+  paragraph has WITH DEBUGGING MODE ([§2002:6.2.7 p3](../../../../standard/2002/clause-6/#6-2-7-p3)). The 2014 and 2023
+  editions have none. WiseOwl COBOL warns at 2002 and refuses a debugging line at 2014 and 2023.
 - The 2014 and 2002 editions let the fixed continuation indicator break a COBOL word or a PICTURE character-string, not
   only a literal ([§2014:6.3.4 p2](../../../../standard/2014/clause-6/#6-3-4-p2),
   [§2002:6.2.4 p2](../../../../standard/2002/clause-6/#6-2-4-p2)). COBOL 2023 removed the continuation of COBOL words;
@@ -314,9 +316,3 @@ A
 - [COBOL5788](../../../../reference/diagnostics/cobol5788/) (warning): The program-text area of a fixed-form line ends at margin R, and a syntax error stands where the text of this line was…
 - [COBOL6688](../../../../reference/diagnostics/cobol6688/) (warning): A token on a fixed-form line ends at position 72, margin R, and text follows it at position 73 with no space between…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-196 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

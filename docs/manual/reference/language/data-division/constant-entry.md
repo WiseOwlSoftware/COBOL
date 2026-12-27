@@ -106,7 +106,9 @@ This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-The 2014 and 2002 editions state the same rules for the elements they have.
+- With `--std 2014` the rules are the same.
+- With `--std 2002` the subscripts of data-name-1 and data-name-2 need not be literals. The 2002 rule says only that the
+  names may be qualified ([§2002:13.9.2 SR3](../../../../standard/2002/clause-13-9/#13-9-2-sr3)).
 <!-- /hand:editions -->
 
 ## Examples
@@ -162,9 +164,3 @@ TEST 8
 - [COBOL3146](../../../../reference/diagnostics/cobol3146/) (warning): Both operands of a relation condition are literals.
 - [COBOL5987](../../../../reference/diagnostics/cobol5987/) (error): An operand of a SPECIAL-NAMES clause that takes literal-4 or literal-9 is not an alphanumeric or national literal.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-184 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

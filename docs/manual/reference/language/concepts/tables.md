@@ -101,9 +101,3 @@ FEB
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-1 test of the compiler's conformance suite names a rule of this entry.
-<!-- /generated:proven-by -->

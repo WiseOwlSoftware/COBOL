@@ -134,9 +134,3 @@ N(10):    20
 <!-- generated:diagnostics -->
 - [COBOL1547](../../../../reference/diagnostics/cobol1547/) (error): A constant entry violates a §2023:13.10.3 syntax rule (figurative operand SR6; duplicate constant-name SR9; ANY-LENGTH…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-31 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

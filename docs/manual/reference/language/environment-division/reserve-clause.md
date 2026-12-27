@@ -116,9 +116,3 @@ TWO
 <!-- generated:diagnostics -->
 - [COBOL2897](../../../../reference/diagnostics/cobol2897/) (error): The RESERVE clause asks for more input-output areas than this implementation can allocate: a file connector's areas are…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-10 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

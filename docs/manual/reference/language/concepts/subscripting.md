@@ -60,8 +60,8 @@ to a table element is subscripted, except when it appears ([§2023:8.4.2.3.3 SR5
 - as the subject of a SEARCH statement;
 - in a REDEFINES clause;
 - in the KEY IS phrase of an OCCURS clause, or in the KEY phrase of a SORT statement that references a table;
-- as the subject of a SORT statement that references a table, when its rightmost subscript is not ALL (with ALL, you
-  write one subscript fewer than there are OCCURS clauses);
+- as the subject of a SORT statement that references a table. You leave out the rightmost subscript, `SORT E (2)`, or
+  write ALL for it, `SORT E (2, ALL)`, and write the others;
 - in the FROM, TO or USING clause of a screen description entry whose subject has an OCCURS clause;
 - as a data-name addend in the SUM clause of a report description entry.
 
@@ -107,8 +107,9 @@ The conformance statement records these entries for this entry's rules:
   occurs-depending table selects no storage. A store is lost, and a sending operand has no content: a MOVE of it gives
   spaces and a numeric item counts as zero. A non-integer subscript loses its fraction. With checking on, the condition is
   raised; see [exceptions](../../../../user-guide/exceptions/) in the user guide.
-- In a function's argument list, a table written with ALL stands only for the argument that the function lets you repeat
-  (**D-ALL-SUBSCRIPT-ARGUMENTS**).
+- A table written with ALL may stand for any argument of a function whose general format repeats an argument, such as
+  MAX or SUBSTITUTE. In the argument list of any other function it is an error
+  ([COBOL1645](../../../../reference/diagnostics/cobol1645/)) (**D-ALL-SUBSCRIPT-ARGUMENTS**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -122,6 +123,8 @@ With `--std 2002`:
 
 - There are no dynamic-capacity tables, so every table's highest occurrence number is the one in its OCCURS clause
   ([§2002:8.4.1.2.3 GR2](../../../../standard/2002/clause-8/#8-4-1-2-3-gr2)).
+- A SORT of a table in more than one dimension writes a subscript for every level, the rightmost as ALL. `SORT E (2)` is
+  an error ([§2002:14.8.36.2 SR13](../../../../standard/2002/clause-14-8-36/#14-8-36-2-sr13)).
 
 With `--std 2014`, the rules are the same.
 <!-- /hand:editions -->
@@ -193,9 +196,3 @@ flag 3 on, flag 2 off
 - [COBOL2972](../../../../reference/diagnostics/cobol2972/) (error): A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special register.
 - [COBOL7355](../../../../reference/diagnostics/cobol7355/) (error): An integer-literal subscript on a clause's data-name-n operand selects no occurrence of the table.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-140 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

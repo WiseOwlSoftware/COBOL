@@ -153,9 +153,3 @@ COUNTER 1
 - [COBOL1696](../../../../reference/diagnostics/cobol1696/) (error): ISO §2023:14.9.5.3 syntax rule 1: "Identifier-1 shall be defined as an alphanumeric or national data item." CANCEL's…
 - [COBOL7736](../../../../reference/diagnostics/cobol7736/) (error): The literal that names the program of a CALL or CANCEL statement is not a literal that can name one.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-27 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

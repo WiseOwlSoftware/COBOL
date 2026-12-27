@@ -40,8 +40,12 @@ integer data item may appear
 operand ([§2023:8.4.3.15.3 SR3](../../../../standard/2023/clause-8-4/#8-4-3-15-3-sr3)). PAGE-COUNTER may be.
 
 **Qualification.** Qualify either name with a report-name by the rules of
-[qualification](../../concepts/uniqueness-of-reference/). Because each report has its own counters, you are responsible
-for giving page numbers their correct values and for keeping report groups within the limits of the page
+[qualification](../../concepts/uniqueness-of-reference/). In the procedure division
+a qualifier is required when the source element has more than one report. In the report section an unqualified name
+means the report being described
+([§2023:8.4.2.2.3 SR9](../../../../standard/2023/clause-8-4/#8-4-2-2-3-sr9), [§2023:8.4.2.2.3 SR10](../../../../standard/2023/clause-8-4/#8-4-2-2-3-sr10)).
+Because each report has its own counters, you are responsible for giving page numbers their correct values and for keeping
+report groups within the limits of the page
 ([§2023:8.4.3.15.3 SR2](../../../../standard/2023/clause-8-4/#8-4-3-15-3-sr2)).
 
 **PAGE-COUNTER.** INITIATE sets it to 1, and each page advance adds 1. It is reset to 1 when a report group with a NEXT
@@ -70,9 +74,9 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 Both counters are described as unsigned 32-bit binary integers, like `BINARY-LONG UNSIGNED`, so their character image is
-10 digits, and a value too large for them wraps. They are not usage display, so STRING, INSPECT and reference
-modification reject them. Move a counter to a numeric or numeric-edited item of your own to display it or to work on its
-digits (**D-COUNTER-REGISTERS**).
+10 digits, and a value too large for them wraps. They are not usage display, so STRING, INSPECT, reference
+modification and a comparison with a character operand reject them. Move a counter to a numeric or numeric-edited item
+of your own to display it or to work on its digits (**D-COUNTER-REGISTERS**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -156,9 +160,3 @@ page 11 line  1
 - [COBOL2197](../../../../reference/diagnostics/cobol2197/) (error): LINE-COUNTER shall not be referenced as a receiving operand.
 - [COBOL2729](../../../../reference/diagnostics/cobol2729/) (error): A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of ISO §2023:8.4.2.2.3 SR9/SR10 — the qualifier…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-79 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

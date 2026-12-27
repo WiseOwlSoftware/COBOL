@@ -96,9 +96,3 @@ PROCEDURE DIVISION.
 - [COBOL9787](../../../../reference/diagnostics/cobol9787/) (error): The identifier of the FROM, TO or USING clause of a screen description entry is an item the clause does not admit.
 - [COBOL9791](../../../../reference/diagnostics/cobol9791/) (error): The operand of the FROM, TO or USING clause of a screen item in a table is not an element of a table of the same shape…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-42 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

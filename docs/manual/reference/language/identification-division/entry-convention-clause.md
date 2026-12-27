@@ -71,7 +71,8 @@ This entry's rules began with COBOL 2002.
 <!-- hand:editions -->
 - COBOL 2002 prints only entry-convention-name-1 in the format ([§2002:11.8.5.1](../../../../standard/2002/clause-11/#11-8-5-1)).
   With `--std 2002`, COBOL is the one entry-convention-name that WiseOwl COBOL defines.
-- In COBOL 2002 the implementor also defines the convention that applies without the clause
+- In COBOL 2002 the implementor also defines the convention that applies without the clause, except that method-names
+  and program-names are named and mapped as the rules for user-defined words say
   ([§2002:11.8.5.3 GR2](../../../../standard/2002/clause-11/#11-8-5-3-gr2)).
 <!-- /hand:editions -->
 
@@ -108,9 +109,3 @@ CALLED
 <!-- generated:diagnostics -->
 - [COBOL2385](../../../../reference/diagnostics/cobol2385/) (error): An ENTRY-CONVENTION clause is specified in a source element that may not carry it, or names an entry-convention-name…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-13 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

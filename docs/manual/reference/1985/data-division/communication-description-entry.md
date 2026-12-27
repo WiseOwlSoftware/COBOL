@@ -513,9 +513,3 @@ LENGTH 0005 END KEY 2 STATUS 00
 <!-- generated:diagnostics -->
 - [COBOL6169](../../../../reference/diagnostics/cobol6169/) (error): A communication section or communication description entry breaks a syntax rule of the communication facility: ISO…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-135 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

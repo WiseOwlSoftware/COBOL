@@ -120,9 +120,3 @@ END PROGRAM ANYDEMO.
 - [COBOL5977](../../../../reference/diagnostics/cobol5977/) (error): The subject of an ANY LENGTH clause has no PICTURE clause, or its PICTURE is not exactly one instance of N, X or 1.
 - [COBOL5979](../../../../reference/diagnostics/cobol5979/) (error): The subject of an ANY LENGTH clause is not referenced in the procedure division header as the rule requires.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-64 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

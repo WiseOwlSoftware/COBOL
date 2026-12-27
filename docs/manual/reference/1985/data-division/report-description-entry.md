@@ -271,9 +271,3 @@ PAGE  2
 - [COBOL2714](../../../../reference/diagnostics/cobol2714/) (error): A REPORT clause and the report description entries disagree: each report-name-1 of a REPORT clause shall be the subject…
 - [COBOL2729](../../../../reference/diagnostics/cobol2729/) (error): A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of ISO §2023:8.4.2.2.3 SR9/SR10 — the qualifier…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-55 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

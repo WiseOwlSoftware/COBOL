@@ -11,7 +11,7 @@ Defined in [§2023:15.39](../../../../standard/2023/clause-15/#15-39).
 ## Purpose
 
 <!-- hand:purpose -->
-The FORMATTED-DATE function converts a date in integer date form to a string in an ISO 8601 layout. A program uses it to print or exchange a date that it has calculated, for example with [INTEGER-OF-DATE](../integer-of-day/).
+The FORMATTED-DATE function converts a date in integer date form to a string in an ISO 8601 layout. A program uses it to print or exchange a date that it has calculated, for example with [INTEGER-OF-DATE](../integer-of-date/).
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -43,7 +43,7 @@ The format above ([§2023:15.39.2](../../../../standard/2023/clause-15/#15-39-2)
   | ordinal (day of year) | `YYYYDDD` | `YYYY-DDD` |
   | week | `YYYYWwwD` | `YYYY-Www-D` |
 
-- Argument-2 is a date in integer date form ([§2023:15.39.3 AR3](../../../../standard/2023/clause-15/#15-39-3-ar3)): the number of days after December 31, 1600.
+- Argument-2 is a date in integer date form ([§2023:15.39.3 AR3](../../../../standard/2023/clause-15/#15-39-3-ar3)): the number of days after December 31, 1600, from 1 through 3,067,671 ([§2023:15.5.2](../../../../standard/2023/clause-15/#15-5-2)).
 
 **Returned value.** The result is the date in argument-2, laid out as argument-1 says ([§2023:15.39.4 RV1](../../../../standard/2023/clause-15/#15-39-4-rv1)).
 <!-- /hand:rules -->
@@ -105,9 +105,3 @@ MAIN-PARA.
 - [COBOL1517](../../../../reference/diagnostics/cobol1517/) (error): The format argument of a formatted date or time function (FORMATTED-*, INTEGER-OF-FORMATTED-DATE…
 - [COBOL1631](../../../../reference/diagnostics/cobol1631/) (error): A date/time FORMAT argument is not a format the standard defines, or is the wrong KIND for the function.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-19 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

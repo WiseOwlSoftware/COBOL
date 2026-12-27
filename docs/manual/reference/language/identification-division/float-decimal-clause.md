@@ -108,9 +108,3 @@ There is no example: no program can declare an item that the clause affects.
 <!-- generated:diagnostics -->
 - [COBOL2424](../../../../reference/diagnostics/cobol2424/) (warning): The FLOAT-DECIMAL clause of the OPTIONS paragraph (ISO §2023:11.9.9) is a processor-dependent element (§2023:4.2.6…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-5 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

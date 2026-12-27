@@ -175,9 +175,3 @@ TOTAL     35
 - [COBOL1699](../../../../reference/diagnostics/cobol1699/) (error): ISO §2023:13.18.16.3 syntax rule 2: "Data-name-1 shall not be defined in the report section."; syntax rule 3…
 - [COBOL2421](../../../../reference/diagnostics/cobol2421/) (error): FINAL is written more than once in a CONTROL clause, or after a data-name-1.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-76 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

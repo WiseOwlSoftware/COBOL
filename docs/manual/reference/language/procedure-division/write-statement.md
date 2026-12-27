@@ -175,10 +175,11 @@ ADVANCING and END-OF-PAGE. Otherwise ([§2023:14.9.51.4 GR25](../../../../standa
 END-OF-PAGE and NOT END-OF-PAGE require a LINAGE clause in the file description ([§2023:14.9.51.3 SR19](../../../../standard/2023/clause-14-9-51/#14-9-51-3-sr19)), and END-OF-PAGE may not be
 written with ADVANCING PAGE ([§2023:14.9.51.3 SR18](../../../../standard/2023/clause-14-9-51/#14-9-51-3-sr18)). END-OF-PAGE and EOP are the same ([§2023:14.9.51.3 SR20](../../../../standard/2023/clause-14-9-51/#14-9-51-3-sr20)).
 
-With LINAGE, an end-of-page condition occurs when the lines of a WRITE do not fit in the current page body. Either the
-LINAGE-COUNTER reaches or exceeds the page size, and the record goes on the first line of the next logical page (after,
-or before, the reposition, according to AFTER or BEFORE), or the WRITE prints or spaces in the footing area, where
-LINAGE-COUNTER is at or past the footing start and below the page size ([§2023:14.9.51.4 GR26](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr26)).
+With LINAGE, an end-of-page condition occurs when the lines of a WRITE do not fit in the current page body. In the first
+case, LINAGE-COUNTER reaches or exceeds the page size. With AFTER, the device moves to the first line of the next
+logical page and the record is written there; with BEFORE, the record is written first and the device then moves to that
+line. In the second case, the WRITE prints or spaces in the footing area, where LINAGE-COUNTER is at or past the footing
+start and below the page size ([§2023:14.9.51.4 GR26](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr26)).
 
 At an end-of-page condition the WRITE succeeds. Then ([§2023:14.9.51.4 GR27](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr27)):
 
@@ -279,7 +280,14 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
   content of the record area, or spaces where no record description reaches.
 - **Line sequential characters** (DOC-A.1-115): without a CODE-SET clause the file is UTF-8 text, and the characters below
   U+0020, such as tab and line feed, are not members of its set.
-- **Boundaries** (DOC-A.1-107, DOC-A.1-108): the limit of a file is that of the host file system and medium.
+- **The last line of a page** (**LINAGE-PAGE-BOUNDARY**): a record written on the last line of the page body fits. The
+  page overflows only when LINAGE-COUNTER would exceed the page size; at the page size exactly, only a FOOTING phrase
+  causes an end-of-page condition.
+- **ADVANCING PAGE with LINAGE** (**ADVANCING-PAGE-OVERFLOW**): the WRITE is a page overflow. It sets
+  EC-I-O-EOP-OVERFLOW and does not run a NOT END-OF-PAGE phrase.
+- **Boundaries** (DOC-A.1-107, DOC-A.1-108): the limit of a sequential file is the capacity of the host medium, so a full
+  medium gives status 34. The limit of a relative or indexed file is the largest file the host file system allows, at
+  most 16 TiB; a full medium gives status 30 there, not 24.
 - **Reel or unit swap**: every file is a single host file, so the swap of [§2023:14.9.51.4 GR24](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr24) never happens and is not supported.
 <!-- /hand:specifics -->
 
@@ -293,6 +301,9 @@ For COBOL-85, see [WRITE statement](../../../../reference/1985/procedure-divisio
 - BEFORE and AFTER together are new in COBOL 2023. `--std 2014` and `--std 2002` reject them
   ([COBOL0900](../../../../reference/diagnostics/cobol0900/);
   [§2014:14.9.47.1](../../../../standard/2014/clause-14-9-47/#14-9-47-1)).
+- Line sequential files and alternate record keys with SUPPRESS are new in COBOL 2023
+  ([§2023:14.9.51.4 GR21](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr21),
+  [§2023:14.9.51.4 GR41](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr41)).
 - At `--std 2002`, record-name-1 and identifier-1 must not refer to the same storage, so `WRITE R FROM R` is rejected
   ([§2002:14.8.47.2 SR4](../../../../standard/2002/clause-14-8-47/#14-8-47-2-sr4),
   [COBOL6827](../../../../reference/diagnostics/cobol6827/)).
@@ -471,9 +482,3 @@ WRITE-ITEM.
 - [COBOL7352](../../../../reference/diagnostics/cobol7352/) (error): With the FILE phrase the FROM operand becomes the record, so it is restricted: literal-1 "shall be an alphanumeric…
 - [COBOL7353](../../../../reference/diagnostics/cobol7353/) (error): A bit data item that is the FROM operand of a WRITE or REWRITE statement with the FILE phrase shall be aligned on a…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-286 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

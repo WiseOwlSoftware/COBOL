@@ -361,9 +361,3 @@ END PROGRAM ADD-ONE.
 - [COBOL5971](../../../../reference/diagnostics/cobol5971/) (error): A repository entry describes an object reference to a class or an interface, by its externalized name, that no class or…
 - [COBOL5976](../../../../reference/diagnostics/cobol5976/) (error): A class of the external repository is published in an assembly whose module namespace is another needed assembly's, or…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-256 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

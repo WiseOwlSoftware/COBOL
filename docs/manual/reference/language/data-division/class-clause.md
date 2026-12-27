@@ -119,9 +119,3 @@ PROCEDURE DIVISION.
 <!-- generated:diagnostics -->
 - [COBOL9446](../../../../reference/diagnostics/cobol9446/) (error): A CLASS clause or a content-validation entry breaks a rule of its own: §2002:13.16.11.2 SR1 — the subject of the entry…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-21 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

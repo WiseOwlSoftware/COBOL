@@ -307,9 +307,3 @@ DONE
 - [COBOL2376](../../../../reference/diagnostics/cobol2376/) (error): A GO TO, ALTER, or SORT/MERGE INPUT or OUTPUT PROCEDURE phrase names a procedure of a declarative section from outside…
 - [COBOL2377](../../../../reference/diagnostics/cobol2377/) (error): A USE statement appears somewhere other than immediately after a section header in the declaratives portion.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-139 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

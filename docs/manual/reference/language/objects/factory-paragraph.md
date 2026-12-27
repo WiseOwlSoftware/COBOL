@@ -118,9 +118,3 @@ END CLASS TICKET.
 <!-- generated:diagnostics -->
 - [COBOL0840](../../../../reference/diagnostics/cobol0840/) (error): An INHERITS clause of an INTERFACE-ID paragraph, or an IMPLEMENTS clause of a FACTORY or OBJECT paragraph, names no…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-30 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

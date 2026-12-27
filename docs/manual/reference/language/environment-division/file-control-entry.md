@@ -351,9 +351,3 @@ at end, status 10
 - [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 - [COBOL9770](../../../../reference/diagnostics/cobol9770/) (error): The ASSIGN clause names a feature-name or a switch-name of this implementation where the format has device-name-1 (ISO…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-206 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

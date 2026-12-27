@@ -125,9 +125,9 @@ to the end of the statement ([§2023:14.9.48.4 GR17](../../../../standard/2023/c
 
 ### Overlapping operands
 
-The result is undefined if a sending or delimiter item shares storage with a receiving item, the pointer or the tally;
-if a receiving item, delimiter receiver or count shares storage with the pointer or the tally; or if the pointer and the
-tally share storage. This holds even when the items are defined by the same data description entry ([§2023:14.9.48.4 GR18](../../../../standard/2023/clause-14-9-48/#14-9-48-4-gr18)).
+The result is undefined if a sending or delimiter item shares storage with a receiving item, a delimiter
+receiver, a count, the pointer or the tally; if a receiving item, delimiter receiver or count shares storage with the
+pointer or the tally; or if the pointer and the tally share storage. This holds even when the items are defined by the same data description entry ([§2023:14.9.48.4 GR18](../../../../standard/2023/clause-14-9-48/#14-9-48-4-gr18)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -266,9 +266,3 @@ POINTER PAST THE END
 - [COBOL1651](../../../../reference/diagnostics/cobol1651/) (error): A STRING or UNSTRING operand violates one of the statement's syntax rules: STRING's INTO receiver shall not be…
 - [COBOL2306](../../../../reference/diagnostics/cobol2306/) (error): A STRING, UNSTRING or INSPECT statement mixes operands of class national (or, for INSPECT, class boolean) with operands…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-160 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

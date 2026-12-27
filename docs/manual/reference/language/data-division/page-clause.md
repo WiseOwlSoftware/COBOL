@@ -192,9 +192,3 @@ PROCEDURE DIVISION.
 - [COBOL2710](../../../../reference/diagnostics/cobol2710/) (error): A COLUMN clause operand exceeds the page width.
 - [COBOL2744](../../../../reference/diagnostics/cobol2744/) (error): A PAGE clause violates a syntax rule on its integers.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-88 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

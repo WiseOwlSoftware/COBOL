@@ -173,9 +173,3 @@ HELLO
 - [COBOL1999](../../../../reference/diagnostics/cobol1999/) (error): ISO §2023:14.9.13.3 syntax rule 3: "If literal-3 or identifier-3 is of class national, alphabet-name-1 shall reference…
 - [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-21 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

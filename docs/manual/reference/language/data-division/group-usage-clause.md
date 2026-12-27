@@ -75,7 +75,7 @@ The conformance statement records these entries for this entry's rules:
 ## Editions
 
 <!-- generated:editions -->
-
+This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
@@ -120,9 +120,3 @@ PROCEDURE DIVISION.
 <!-- generated:diagnostics -->
 - [COBOL1653](../../../../reference/diagnostics/cobol1653/) (error): A GROUP-USAGE clause violates one of its syntax rules: it is specified on an entry that is not a group item, on a…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-60 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

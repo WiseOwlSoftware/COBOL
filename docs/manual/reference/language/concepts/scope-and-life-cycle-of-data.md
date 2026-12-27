@@ -69,9 +69,9 @@ holds one copy of each static item of its factory definition, and each instance 
 instance definition, inherited ones included ([§2023:8.6.4 p8](../../../../standard/2023/clause-8-6/#8-6-4-p8)). The clauses on objects and classes give the details
 ([§2023:8.6.4 p9](../../../../standard/2023/clause-8-6/#8-6-4-p9)).
 
-Static data is in the initial state the first time its program is activated in a run unit, and again after a CANCEL
-of the program or of a program that contains it. It is also initialized again when a containing program with the
-INITIAL attribute is called ([§2023:14.6.2.3.2](../../../../standard/2023/clause-14-6/#14-6-2-3-2)).
+Static data is in the initial state the first time its function, method or program is activated in a run unit. The
+static data of a program is in that state again after a CANCEL of the program or of a program that contains it. It is
+also initialized again when a containing program with the INITIAL attribute is called ([§2023:14.6.2.3.2](../../../../standard/2023/clause-14-6/#14-6-2-3-2)).
 
 **Other items.**
 
@@ -130,7 +130,7 @@ The conformance statement records these entries for this entry's rules:
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [Inter-program communication](../../../../reference/1985/program-structure/inter-program-communication/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
@@ -138,6 +138,10 @@ With `--std 2002`:
 
 - There are no dynamic-capacity tables, dynamic-length items or structured constants, so the two rules for them do not
   apply.
+- There is also a communication section, which is obsolete. Its data is always internal
+  ([§2002:8.6.2 p5](../../../../standard/2002/clause-8/#8-6-2-p5)). It is initial in an initial program and static in any other
+  source element ([§2002:8.6.3 p5](../../../../standard/2002/clause-8/#8-6-3-p5),
+  [§2002:8.6.3 p6](../../../../standard/2002/clause-8/#8-6-3-p6)).
 
 With `--std 2014`, the rules are the same.
 <!-- /hand:editions -->
@@ -217,9 +221,3 @@ total 006
 <!-- generated:diagnostics -->
 - [COBOL1690](../../../../reference/diagnostics/cobol1690/) (error): A COMMIT or ROLLBACK statement in a context its syntax rules ban: "This statement shall not be specified in a recursive…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-103 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

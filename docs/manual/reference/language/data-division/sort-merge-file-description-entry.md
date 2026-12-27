@@ -144,9 +144,3 @@ APPLE015
 - [COBOL2636](../../../../reference/diagnostics/cobol2636/) (error): A file description entry (FD) or sort-merge file description entry (SD) names a file that no file control entry…
 - [COBOL2973](../../../../reference/diagnostics/cobol2973/) (error): An input-output statement (CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE — the statements whose execution…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-42 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

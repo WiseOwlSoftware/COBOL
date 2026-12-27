@@ -278,6 +278,10 @@ For COBOL-85, see [SORT statement](../../../../reference/1985/procedure-division
 - With `--std 2002` a table SORT of a table in more than one dimension needs a subscript for every level, and the
   rightmost one is the word ALL ([§2002:14.8.36.2 SR13](../../../../standard/2002/clause-14-8-36/#14-8-36-2-sr13)). `SORT E(2, ALL)` is accepted and `SORT E(2)` is rejected
   ([COBOL7369](../../../../reference/diagnostics/cobol7369/)). COBOL 2014 and later accept both.
+- A fatal exception condition that the SORT raises with checking on, such as EC-SORT-MERGE-ACTIVE, ends the run unit
+  with `--std 2014` or `--std 2002`, even after a declarative completes normally
+  ([§2014:14.6.12.1.2](../../../../standard/2014/clause-14-6/#14-6-12-1-2), [§2002:14.5.12.1.2](../../../../standard/2002/clause-14-5/#14-5-12-1-2)).
+  With `--std 2023` it ends only the SORT statement ([§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2)).
 <!-- /hand:editions -->
 
 ## Examples
@@ -406,9 +410,3 @@ ABCDEF
 - [COBOL5989](../../../../reference/diagnostics/cobol5989/) (error): The alphabet-name of a PROGRAM COLLATING SEQUENCE clause, or of the COLLATING SEQUENCE phrase of a SORT or MERGE…
 - [COBOL7344](../../../../reference/diagnostics/cobol7344/) (error): The USING or GIVING phrase of a SORT or MERGE names a file with a FORMAT clause and no record description entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-322 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

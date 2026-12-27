@@ -120,9 +120,3 @@ read  23
 <!-- generated:diagnostics -->
 - [COBOL2455](../../../../reference/diagnostics/cobol2455/) (error): The FILE STATUS clause's data-name-1 breaks one of the clause's syntax rules (ISO §2023:12.4.5.8.3): SR1 — it shall not…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-40 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

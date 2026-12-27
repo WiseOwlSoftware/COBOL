@@ -45,8 +45,8 @@ group and replaces the whole COPY statement, from the word COPY through its clos
 ([§2023:7.2.3.4 GR6](../../../../standard/2023/clause-7/#7-2-3-4-gr6)). Without REPLACING, the text is copied unchanged
 ([§2023:7.2.3.4 GR7](../../../../standard/2023/clause-7/#7-2-3-4-gr7)).
 
-**Where COPY may appear.** You can write COPY in source text or library text wherever a character-string or a separator
-may appear, except after the closing delimiter of a literal and inside another COPY statement
+**Where COPY may appear.** You can write COPY in source text or library text wherever a character-string, or a separator
+other than the closing delimiter of a literal, may appear, but not inside another COPY statement
 ([§2023:7.2.3.3 SR1](../../../../standard/2023/clause-7/#7-2-3-3-sr1)). A space comes before it, unless it is the first
 statement of the compilation group ([§2023:7.2.3.3 SR2](../../../../standard/2023/clause-7/#7-2-3-3-sr2)).
 
@@ -142,7 +142,8 @@ WiseOwl COBOL finds library text as follows (**DOC-A.1-40**).
 - The default library is a list of places, searched in order: the current directory of the compiler process, then each
   `--copy` directory in command-line order.
 - In each place the compiler tries the name as written, then with the suffixes `.CPY`, `.CBL`, `.COB`, `.cpy`, `.cbl`
-  and `.cob`. The first file that exists is the library text.
+  and `.cob`. A file name that already contains a period is tried only as written. The first file that exists is the
+  library text.
 - `OF` or `IN` names a subdirectory. The first place that holds a subdirectory of that name is the library, and the text
   is looked for there alone.
 - Literal-1 and literal-2 are host paths.
@@ -164,15 +165,20 @@ With `--std 2014` and `--std 2002` a program sees these differences:
 
 - REPLACING also accepts an identifier, a literal or a single word on either side of BY, such as
   `REPLACING TPL-COUNT BY A-COUNT`
-  ([§2014:7.2.2.2 SR10](../../../../standard/2014/clause-7/#7-2-2-2-sr10),
-  [§2002:7.1.2.2 SR10](../../../../standard/2002/clause-7/#7-1-2-2-sr10)). Each is compared as pseudo-text holding that
+  ([§2014:7.2.2.2 SR9](../../../../standard/2014/clause-7/#7-2-2-2-sr9),
+  [§2014:7.2.2.2 SR10](../../../../standard/2014/clause-7/#7-2-2-2-sr10),
+  [§2002:7.1.2.2 SR9](../../../../standard/2002/clause-7/#7-1-2-2-sr9),
+  [§2002:7.1.2.2 SR10](../../../../standard/2002/clause-7/#7-1-2-2-sr10)). In an identifier, a subscript is a
+  literal, an identifier, or an identifier plus or minus an integer, and a function is an intrinsic function. Each is compared as pseudo-text holding that
   one operand ([§2014:7.2.2.3 GR9](../../../../standard/2014/clause-7/#7-2-2-3-gr9),
   [§2002:7.1.2.3 GR9](../../../../standard/2002/clause-7/#7-1-2-3-gr9)). COBOL 2023 removed these operands, and
   `--std 2023` reports an error ([COBOL0902](../../../../reference/diagnostics/cobol0902/)).
 - With `--std 2002` a text-word is at most 322 character positions long
   ([§2002:7.1.2.2 SR11](../../../../standard/2002/clause-7/#7-1-2-2-sr11)).
-- COBOL 2002 has debugging lines. They may appear in pseudo-text, and COPY can place text-words on them
+- COBOL 2002 has debugging lines. They may appear in pseudo-text, matching reads them as if they had no debugging
+  indicator, and COPY can place text-words on them
   ([§2002:7.1.2.2 SR12](../../../../standard/2002/clause-7/#7-1-2-2-sr12),
+  [§2002:7.1.2.3 GR10](../../../../standard/2002/clause-7/#7-1-2-3-gr10),
   [§2002:7.1.2.3 GR13](../../../../standard/2002/clause-7/#7-1-2-3-gr13)).
 
 The [COBOL-85 page](../../../../reference/1985/compiler-directing/copy-statement/) lists the changes from 1985.
@@ -255,9 +261,3 @@ PROCEDURE DIVISION.
 - [COBOL2697](../../../../reference/diagnostics/cobol2697/) (error): A compiler directive is specified within a COPY or REPLACE statement.
 - [COBOL9680](../../../../reference/diagnostics/cobol9680/) (error): The operand after BY of a LEADING or TRAILING phrase of a COPY statement is not written between == delimiters.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-105 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -185,9 +185,3 @@ REMAINS C03CLARK
 - [COBOL1720](../../../../reference/diagnostics/cobol1720/) (error): An input-output statement specifies a phrase its syntax rules exclude for that file's organization or access mode.
 - [COBOL6826](../../../../reference/diagnostics/cobol6826/) (error): §1985:IX.4.5.3 SR7: "The INVALID KEY phrase or the AT END phrase must be specified if no applicable USE AFTER STANDARD…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-59 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

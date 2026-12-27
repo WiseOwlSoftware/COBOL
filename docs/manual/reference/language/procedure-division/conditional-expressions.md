@@ -614,7 +614,7 @@ is error COBOL2533.
 `A = 1 OR (2)`. Parentheses around conditions are not: `A = 1 OR (2 OR 3)` is refused.
 
 **D-CONDITION-NAME-VALUE-SIZE.** From `--std 2002` on, a condition-name may have a VALUE literal longer than its
-conditional variable. A single such value never matches; a longer literal is useful as an end of a range.
+conditional variable. A single such value matches only if its extra characters are spaces; a longer literal is useful as an end of a range.
 
 **DOC-A.1-178.** For a signed item without SIGN IS SEPARATE, the NUMERIC test accepts a plain digit in the sign position,
 meaning positive, and the sign characters of the program's sign encoding (`--sign-encoding`). Any other character there
@@ -823,9 +823,3 @@ LETTER(IDX) WAS NOT TESTED
 - [COBOL6000](../../../../reference/diagnostics/cobol6000/) (error): A class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 is written over a boolean…
 - [COBOL6003](../../../../reference/diagnostics/cobol6003/) (error): A NUMERIC class condition is written over a data item whose usage is neither display nor national and whose category is…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-539 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

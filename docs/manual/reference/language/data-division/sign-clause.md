@@ -173,9 +173,3 @@ PROCEDURE DIVISION.
 - [COBOL2422](../../../../reference/diagnostics/cobol2422/) (error): A SIGN clause is written on an entry it may not be written on.
 - [COBOL9742](../../../../reference/diagnostics/cobol9742/) (error): A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-67 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -139,9 +139,3 @@ PROCEDURE DIVISION.
 - [COBOL2403](../../../../reference/diagnostics/cobol2403/) (error): A JUSTIFIED or BLANK WHEN ZERO clause was specified on an entry that has subordinate entries.
 - [COBOL2405](../../../../reference/diagnostics/cobol2405/) (error): A BLANK WHEN ZERO, JUSTIFIED or (COBOL-85) SYNCHRONIZED clause was specified for an item whose category or usage the…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-27 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

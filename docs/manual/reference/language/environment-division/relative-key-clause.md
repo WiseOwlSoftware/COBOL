@@ -47,13 +47,13 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**DOC-A.1-107**: the limit of a relative file is the host file system's largest file, at most 16 TiB. A WRITE that would pass it fails with I-O status 24.
+**DOC-A.1-107**: the limit of a relative file is the host file system's largest file, at most 16 TiB. A WRITE or REWRITE that would pass it fails with I-O status 24. The highest relative record number is 2,147,483,647: with random or dynamic access, a WRITE whose key is less than 1 or greater than that number fails with I-O status 34, or 24 with `--std 2002`.
 <!-- /hand:specifics -->
 
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [ACCESS MODE clause](../../../../reference/1985/environment-division/access-mode-clause/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
@@ -112,9 +112,3 @@ PROCEDURE DIVISION.
 <!-- generated:diagnostics -->
 - [COBOL0863](../../../../reference/diagnostics/cobol0863/) (error): A file control entry's key clause — RECORD KEY (ISO §2023:12.4.5.12.3), ALTERNATE RECORD KEY (§2023:12.4.5.6.3) or…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-34 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

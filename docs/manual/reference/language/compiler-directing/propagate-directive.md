@@ -63,9 +63,13 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- Only fatal conditions are propagated, and only when checking for them is enabled (see the
-  [TURN directive](../turn-directive/)). A nonfatal condition that nothing handles lets the statement continue, as with
-  PROPAGATE OFF. EC-FLOW-GLOBAL-EXIT and EC-FLOW-GLOBAL-GOBACK are not propagated (**D-PROP**).
+- Of the conditions that have an exception-name, only fatal ones are propagated, and only when checking for them is
+  enabled (see the [TURN directive](../turn-directive/)). A nonfatal one that nothing handles lets the statement
+  continue, as with PROPAGATE OFF. EC-FLOW-GLOBAL-EXIT and EC-FLOW-GLOBAL-GOBACK are not propagated (**D-PROP**).
+- An exception object that an activated element raises with EXIT or GOBACK, and that no declarative of the activating
+  element handles, is propagated further when PROPAGATE ON is in effect for the activating element. If the RAISING phrase
+  of that element's procedure division header names no applicable class or interface, EC-OO-EXCEPTION is propagated in its
+  place ([§2023:14.6.13.1.5 GRL2.3](../../../../standard/2023/clause-14-6/#14-6-13-1-5-grl2-3), **D-PROP**).
 - A main program has no activating element, so it propagates nothing: a fatal condition ends the run abnormally
   (**D-PROP**).
 - The setting in effect at the first line of an element applies to the whole element (**D-PROP**).
@@ -135,9 +139,3 @@ after CALL
 <!-- generated:diagnostics -->
 - [COBOL2652](../../../../reference/diagnostics/cobol2652/) (error): A compiler directive is written where its syntax rules forbid it: LEAP-SECOND (§2023:7.3.17.3 SR1) and PROPAGATE…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-26 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

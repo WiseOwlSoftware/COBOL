@@ -72,7 +72,10 @@ This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-The 2014 and 2002 editions state the same rules for the elements they have.
+With `--std 2014` and `--std 2002` a program sees this difference:
+
+- There is no INITIALIZE clause in the OPTIONS paragraph. `--std 2014` and `--std 2002` report an error for the clause
+  ([COBOL0900](../../../../reference/diagnostics/cobol0900/)).
 <!-- /hand:editions -->
 
 ## Examples
@@ -95,9 +98,3 @@ SCREEN SECTION.
 <!-- generated:diagnostics -->
 - [COBOL1519](../../../../reference/diagnostics/cobol1519/) (error): The data division of a method, factory or instance definition carries a section that kind of definition may not: within…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-14 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -55,6 +55,14 @@ An implementation that adds reserved words for its extensions still conforms, ev
 program from compiling. Its documentation names the extensions and the added words, and it offers a warning, which you
 can turn on, for the extensions that syntax can tell apart ([§2023:4.2.10](../../../../standard/2023/clause-4/#4-2-10)).
 
+### Archaic and obsolete elements
+
+An implementation supports the archaic and obsolete elements of the facilities it claims, names them in its
+documentation, and offers a warning, which you can turn on, for their use. New programs should not use an archaic
+element; no date is set for its removal ([§2023:4.2.12](../../../../standard/2023/clause-4/#4-2-12)). An obsolete
+element will be removed from the next edition unless the standard says otherwise
+([§2023:4.2.13](../../../../standard/2023/clause-4/#4-2-13)).
+
 ### A conforming program
 
 A conforming compilation group breaks none of the syntax rules of standard COBOL and uses no element outside it. Using an
@@ -124,21 +132,24 @@ The conformance statement records these entries for this entry's rules:
 - [`--conformance-checking`](../../../command-line/#--conformance-checking) turns the parameter, returning-item and
   interface checks on or off.
 - WiseOwl COBOL reserves these words at every edition for extensions: `COMP-1` to `COMP-5`, `COMPUTATIONAL-1` to
-  `COMPUTATIONAL-5`, `END-JSON`, `END-XML`, `ENTRY`, `JSON` and `XML` (**D-RW1**). The `>>COBOL-WORDS` directive can free
-  them.
+  `COMPUTATIONAL-5`, `END-JSON`, `END-XML`, `ENTRY`, `JSON` and `XML` (**D-RW1**). With `--std 2023`, the
+  `>>COBOL-WORDS` directive can free them; the earlier editions do not have the directive.
+- The use of an archaic or obsolete element draws the warning
+  [COBOL0903](../../../../reference/diagnostics/cobol0903/).
 <!-- /hand:specifics -->
 
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [Modules and levels](../../../../reference/1985/concepts/modules-and-levels/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
 With `--std 2014` and `--std 2002`, the definitions of a nonstandard extension and of a conforming run unit are the same
 ([§2014:3.2.9](../../../../standard/2014/clause-3/#3-2-9), [§2014:3.4](../../../../standard/2014/clause-3/#3-4),
 [§2002:3.1.8](../../../../standard/2002/clause-3/#3-1-8), [§2002:3.3](../../../../standard/2002/clause-3/#3-3)). COBOL
-2002 has no category of optional language elements.
+2002 has no list of optional language elements; the one facility it makes optional is communication
+([§2002:3.1](../../../../standard/2002/clause-3/#3-1)).
 <!-- /hand:editions -->
 
 ## Examples
@@ -199,9 +210,3 @@ my data
 - [COBOL9740](../../../../reference/diagnostics/cobol9740/) (error): IMPLEMENTOR-DEFINED LIMIT.
 - [COBOL9741](../../../../reference/diagnostics/cobol9741/) (error): IMPLEMENTOR-DEFINED LIMIT.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-10 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

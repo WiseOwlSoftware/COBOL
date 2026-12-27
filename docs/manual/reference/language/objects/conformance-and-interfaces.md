@@ -71,7 +71,8 @@ conditions ([§2023:9.3.8.2.3 p2](../../../../standard/2023/clause-9/#9-3-8-2-3-
   ([§2023:9.3.8.2.3 GR7](../../../../standard/2023/clause-9/#9-3-8-2-3-gr7)).
 - Corresponding parameters are both OPTIONAL or both not ([§2023:9.3.8.2.3 GR8](../../../../standard/2023/clause-9/#9-3-8-2-3-gr8)).
 - When the method of interface-1 has a RAISING phrase, the method of interface-2 names each exception-name too. For a
-  class it names that class, a superclass, or an interface that the class implements; for an interface it names that
+  class it names that class or a superclass, with FACTORY exactly when interface-1 has it, or an interface that the
+  class's factory object (with FACTORY) or instance object (without) implements. For an interface it names that
   interface or one that it inherits ([§2023:9.3.8.2.3 GR9](../../../../standard/2023/clause-9/#9-3-8-2-3-gr9)).
 
 **Groups.** An alphanumeric group that is not strongly typed counts as an elementary alphanumeric item of the same
@@ -95,8 +96,8 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-A group and an elementary item of the same length that conform at compile time do not match when an INVOKE runs, from
-COBOL 2014 on; the compiler warns with [COBOL9508](../../../../reference/diagnostics/cobol9508/).
+A group and an elementary item of the same length that conform at compile time do not match when an INVOKE passes one
+to the other by reference, from COBOL 2014 on; the compiler warns with [COBOL9508](../../../../reference/diagnostics/cobol9508/).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -173,9 +174,3 @@ CIRCLE
 - [COBOL0841](../../../../reference/diagnostics/cobol0841/) (error): A class does not implement an interface it names in an IMPLEMENTS clause: the implementing class shall implement all…
 - [COBOL4211](../../../../reference/diagnostics/cobol4211/) (error): The identifier-1 of a GOBACK or EXIT statement's RAISING phrase breaks a syntax rule: identifier-1 shall be an object…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-271 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

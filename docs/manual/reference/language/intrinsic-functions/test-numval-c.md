@@ -114,9 +114,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 - [COBOL1644](../../../../reference/diagnostics/cobol1644/) (error): FUNCTION NUMVAL-C or TEST-NUMVAL-C is written without argument-2 (and without LOCALE) in a compilation unit whose…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-33 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

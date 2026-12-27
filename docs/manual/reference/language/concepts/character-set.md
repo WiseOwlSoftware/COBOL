@@ -67,10 +67,10 @@ The implementor specifies:
 - which characters outside the repertoire, if any, may not be used as a currency symbol
   ([§2023:8.1.2 p18](../../../../standard/2023/clause-8-1/#8-1-2-p18), since COBOL 2014).
 
-**Fixed values.** Each of the two sets has one value for each of these: the figurative constants SPACE, QUOTE and ZERO,
-the space-filling character, the editing characters and space used in character data, and the default currency sign
+**Fixed values** (since COBOL 2014)**.** Each of the two sets has one value for each of these: the figurative constants SPACE, QUOTE and ZERO,
+the space-filling character, the editing characters, the digits in character data, and the default currency sign
 (alphanumeric: [§2023:8.1.2 p10](../../../../standard/2023/clause-8-1/#8-1-2-p10); national:
-[§2023:8.1.2 p13](../../../../standard/2023/clause-8-1/#8-1-2-p13), both since COBOL 2014). SPACE, space filling and
+[§2023:8.1.2 p13](../../../../standard/2023/clause-8-1/#8-1-2-p13)). SPACE, space filling and
 the `B` editing symbol use one value
 ([§2023:8.1.2 p11](../../../../standard/2023/clause-8-1/#8-1-2-p11),
 [§2023:8.1.2 p14](../../../../standard/2023/clause-8-1/#8-1-2-p14)). ZERO, the `0` editing symbol and the digit `0` use
@@ -108,8 +108,11 @@ The rules for mapping and matching them are these.
   character in the national set. Uppercase and lowercase are matched by folding to lowercase
   ([§2023:8.1.3.2 GR3](../../../../standard/2023/clause-8-1/#8-1-3-2-gr3)).
 - Extended letters are the characters of Annex B of the standard that the compile-time character set holds, apart from
-  the basic characters. They fold to lowercase as basic letters do, and a combining character counts as a separate
-  character of a word's length ([§2023:8.1.3.2 GR4](../../../../standard/2023/clause-8-1/#8-1-3-2-gr4)).
+  the basic characters. They fold to lowercase as basic letters do, unless a rule keeps the two cases distinct, and a
+  combining character counts as a separate character of a word's length
+  ([§2023:8.1.3.2 GR4](../../../../standard/2023/clause-8-1/#8-1-3-2-gr4)). Some characters of Annex B, the combining
+  characters among them, may not start a word, and the katakana middle dot (U+30FB) may neither start nor end one
+  ([§2023:B.3](../../../../standard/2023/annex-b/#b-3)).
 - An implementation that lacks a graphic for a character may specify a substitute
   ([§2023:8.1.3.2 GR5](../../../../standard/2023/clause-8-1/#8-1-3-2-gr5)).
 
@@ -169,14 +172,17 @@ The conformance statement records these entries for this entry's rules:
   class, one code unit for each character position (**DOC-A.1-31**, **DOC-A.1-36**). A character outside that plane takes
   two positions. The two classes correspond one to one, so there is no mixed data and no conversion of literals
   (**DOC-A.1-33**, **DOC-A.1-34**, **DOC-A.1-38**).
+- As bytes, a usage display character is one byte of ISO/IEC 8859-1 and a usage national character is two bytes, most
+  significant first. A character above U+00FF, except U+FFFF (HIGH-VALUE), has no usage display byte (**DOC-A.1-31**).
 - SPACE and the fill character are U+0020, QUOTE is U+0022, ZERO is U+0030 (**DOC-A.1-32**).
 - The default collating order is the order of the UTF-16 code units (**DOC-A.1-8**).
 - Each source or library file may have its own encoding. A byte-order mark selects it. Without one the file is read as
   UTF-8, or as ISO/IEC 8859-1 if it is not well-formed UTF-8, which draws a warning
   ([COBOL5435](../../../../reference/diagnostics/cobol5435/)). There are no control functions that switch encodings
   (**DOC-A.1-25**, **DOC-A.1-26**).
-- Every Annex B character is available as an extended letter from COBOL 2002 (**A.4.6**, **DOC-A.1-219**). Case folding
-  uses Annex C of the edition you compile (**DOC-A.1-20**).
+- Every character of the edition's own annex is available as an extended letter from COBOL 2002 (**A.4.6**,
+  **DOC-A.1-219**). Case folding uses the case mapping annex of the edition you compile, but never matches an extended
+  letter with a basic one: `İD` (with U+0130) and `ID` are two words (**DOC-A.1-20**).
 - No character is prohibited as a currency symbol beyond those that the edition's own rules exclude (**DOC-A.1-44**).
 <!-- /hand:specifics -->
 
@@ -194,8 +200,9 @@ With `--std 2014` and `--std 2002`:
   [§2002:8.1.2.1 GR4](../../../../standard/2002/clause-8/#8-1-2-1-gr4)). The middle dot (U+00B7) is one. COBOL 2023
   accepts it at the end of a word, and the older editions report
   [COBOL2773](../../../../reference/diagnostics/cobol2773/).
-- COBOL 2002 takes its repertoire of extended letters from its own Annex C, so the set of characters differs from the
-  later editions.
+- The set of extended letters is that of the edition's own annex, smaller than that of COBOL 2023. COBOL 2014 has
+  U+037A, which COBOL 2023 deleted, and lets U+30FB start or end a word
+  ([§2023:E.2](../../../../standard/2023/annex-e/#e-2) item 4). COBOL 2002 has its own list, in its Annex C.
 <!-- /hand:editions -->
 
 ## Examples
@@ -235,9 +242,3 @@ literal case matters
 - [COBOL5434](../../../../reference/diagnostics/cobol5434/) (error): A source or library text file begins with a byte-order mark but its content is not well-formed in the encoding the mark…
 - [COBOL5435](../../../../reference/diagnostics/cobol5435/) (warning): A source or library text file has no byte-order mark and is not well-formed UTF-8, so it is read as ISO/IEC 8859-1…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-127 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

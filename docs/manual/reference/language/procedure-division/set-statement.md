@@ -303,6 +303,9 @@ attributes of screen-name-1 on or off. A later ACCEPT or DISPLAY of the screen u
 
 ### Pointers (formats 7 to 10)
 
+Several receiving items are set in the order written, and each one is identified just before it changes ([§2023:14.9.39.4 GR12](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr12),
+[§2023:14.9.39.4 GR14](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr14), [§2023:14.9.39.4 GR16](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr16), [§2023:14.9.39.4 GR20](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr20)).
+
 **Data pointers and based items (format 7).** Identifier-5 and identifier-6 are data pointers ([§2023:14.9.39.3 SR17](../../../../standard/2023/clause-14-9-39/#14-9-39-3-sr17)). Data-name-1 is a
 based item ([§2023:14.9.39.3 SR18](../../../../standard/2023/clause-14-9-39/#14-9-39-3-sr18)). The address in identifier-6 is stored in each identifier-5 ([§2023:14.9.39.4 GR12](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr12)) or assigned to each based item
 data-name-1 ([§2023:14.9.39.4 GR13](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr13)).
@@ -341,7 +344,7 @@ Identifier-10 refers to saved locale information. Otherwise EC-LOCALE-INVALID-PT
 - `SET LOCALE USER-DEFAULT TO` sets the user default locale ([§2023:14.9.39.4 GR22](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr22)).
 - A locale category takes that category from the locale named by locale-name-1 or identifier-10, or from the user or
   system default ([§2023:14.9.39.4 GR23](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr23)).
-- A locale that is not available sets EC-LOCALE-MISSING ([§2023:14.9.39.4 GR24](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr24)).
+- A locale-name-1 whose locale is not available sets EC-LOCALE-MISSING ([§2023:14.9.39.4 GR24](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr24)).
 - Each category stays in effect until the run unit ends or another SET changes it ([§2023:14.9.39.4 GR25](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr25)).
 - `SET identifier-11 TO LOCALE LC_ALL` saves the current locale and stores a reference to it ([§2023:14.9.39.4 GR26](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr26)). With
   USER-DEFAULT it saves the user default locale ([§2023:14.9.39.4 GR27](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr27)).
@@ -360,7 +363,9 @@ the table's minimum capacity through its expected capacity, if one is stated ([�
   unsuccessful ([§2023:14.9.39.4 GR29](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr29)).
 - TO sets the capacity; UP BY adds to it and DOWN BY subtracts from it ([§2023:14.9.39.4 GR30](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr30)). A result above the implementor's maximum
   sets EC-BOUND-TABLE-LIMIT and leaves the capacity unchanged. A result above the expected capacity sets EC-BOUND-SET. A
-  result below the minimum gives the minimum. New occurrences are initialized implicitly.
+  result below the minimum gives the minimum. A smaller capacity deletes the highest
+  occurrences ([§2023:8.5.1.9.4](../../../../standard/2023/clause-8-5/#8-5-1-9-4)). New occurrences are initialized if the OCCURS clause has the INITIALIZED phrase;
+  otherwise their content is undefined ([§2023:8.5.1.9.5](../../../../standard/2023/clause-8-5/#8-5-1-9-5)).
 - Do not execute this SET during a SEARCH of the same table. EC-FLOW-SEARCH is set and the SET is not executed
   ([§2023:14.9.39.4 GR31](../../../../standard/2023/clause-14-9-39/#14-9-39-4-gr31)).
 
@@ -428,7 +433,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- hand:specifics -->
 - **Indexes** (**DOC-A.1-128**). An index holds an occurrence number as a signed 64-bit integer, so it can hold a number
   outside the table.
-- **Switches** (**DOC-A.1-189**). SET may change the switches `SWITCH-0` through `SWITCH-36` and `UPSI-0` through
+- **Switches** (**DOC-A.1-191**). SET may change the switches `SWITCH-0` through `SWITCH-36` and `UPSI-0` through
   `UPSI-7`. A switch starts from the environment variable named after it (`WISEOWL_COBOL_SWITCH_1` for `SWITCH-1`); a SET
   then governs for the rest of the run unit.
 - **Screen groups** (**D-SCREEN-SET-ATTRIBUTE-GROUP**). On a group, SET changes the group's setting, which its items
@@ -595,9 +600,3 @@ BOB
 - [COBOL9815](../../../../reference/diagnostics/cobol9815/) (error): The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET ATTRIBUTE statement is not the name of…
 - [COBOL9819](../../../../reference/diagnostics/cobol9819/) (error): A SET statement of the attribute format names both HIGHLIGHT and LOWLIGHT.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-541 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

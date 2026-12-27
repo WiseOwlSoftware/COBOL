@@ -112,8 +112,9 @@ With `--std 2014` and `--std 2002` a program sees these differences:
   may appear twice for one condition ([§2014:7.3.20.2 SR4](../../../../standard/2014/clause-7/#7-3-20-2-sr4)). Write
   several files after one exception-name. The compiler reports a repeat
   ([COBOL0718](../../../../reference/diagnostics/cobol0718/)).
-- EC-ALL and the level-2 names include every exception-name under them, with no exception for EC-I-O-WARNING
-  ([§2014:7.3.20.3 GR2](../../../../standard/2014/clause-7/#7-3-20-3-gr2),
+- There is no exception-name EC-I-O-WARNING, and naming it is an error
+  ([COBOL0878](../../../../reference/diagnostics/cobol0878/)). EC-ALL and the level-2 names include every exception-name
+  under them ([§2014:7.3.20.3 GR2](../../../../standard/2014/clause-7/#7-3-20-3-gr2),
   [§2014:7.3.20.3 GR3](../../../../standard/2014/clause-7/#7-3-20-3-gr3)).
 - There is no exception-checking PERFORM statement, so no rule about one.
 <!-- /hand:editions -->
@@ -167,9 +168,3 @@ end
 - [COBOL0719](../../../../reference/diagnostics/cobol0719/) (error): A &gt;&gt;TURN file-name may follow only an exception-name beginning 'EC-I-O' (ISO §2023:7.3.25.3 SR4).
 - [COBOL2187](../../../../reference/diagnostics/cobol2187/) (warning): A TURN, PUSH or POP directive is written inside an exception-checking PERFORM statement.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-65 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

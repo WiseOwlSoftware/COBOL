@@ -12,7 +12,7 @@ Defined in [§2023:15.60](../../../../standard/2023/clause-15/#15-60).
 
 <!-- hand:purpose -->
 The MEAN function returns the arithmetic mean (the average) of its numeric arguments. A program uses it to average a
-list of values or the elements of a table. MEAN is a numeric function, so it appears in an arithmetic expression.
+list of values or the elements of a table.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -91,9 +91,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-23 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

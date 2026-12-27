@@ -204,10 +204,12 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**After a fatal I-O status.** WiseOwl COBOL continues the run unit after the USE procedure (**DOC-A.1-218**).
+**After a fatal I-O status.** WiseOwl COBOL continues the run unit after the USE procedure. When a TURN directive has
+checking on for the `EC-I-O` condition, the run unit ends abnormally instead, unless the procedure executes a RESUME
+statement (**DOC-A.1-218**).
 
 **After a nonfatal condition.** When the procedure ends normally, COBOL 2023 leaves the interrupted statement where the
-condition arose, and its NOT phrase does not run. At `--std 2014` and `--std 2002` the statement finishes. Some
+condition arose. At `--std 2014` and `--std 2002` the statement finishes. Its NOT phrase does not run in any edition. Some
 conditions and statements have rules of their own for what follows (**D-NONFATAL-PROCEDURE-COMPLETION**).
 
 **Other choices:**
@@ -238,7 +240,8 @@ The 2014 and 2002 editions have the same four formats. A program sees these diff
   ([§2014:14.9.45.3 GR6](../../../../standard/2014/clause-14-9-45/#14-9-45-3-gr6),
   [§2002:14.8.45.3 GR6](../../../../standard/2002/clause-14-8-45/#14-8-45-3-gr6)).
 - After a nonfatal exception condition, the interrupted statement continues as for normal execution and finishes, where
-  COBOL 2023 goes on after it. The second example shows the difference.
+  COBOL 2023 goes on after it ([§2014:14.6.12.1.3](../../../../standard/2014/clause-14-6/#14-6-12-1-3),
+  [§2002:14.5.12.1.3](../../../../standard/2002/clause-14-5/#14-5-12-1-3)). The second example shows the difference.
 <!-- /hand:editions -->
 
 ## Examples
@@ -362,9 +365,3 @@ capacity 0
 - [COBOL2378](../../../../reference/diagnostics/cobol2378/) (error): A USE BEFORE REPORTING procedure contains a statement its syntax rules forbid.
 - [COBOL9760](../../../../reference/diagnostics/cobol9760/) (warning): The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-202 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -25,7 +25,7 @@ The FACTORIAL function returns the factorial of a nonnegative integer: the produ
 ## Rules
 
 <!-- hand:rules -->
-The format above ([§2023:15.36.2](../../../../standard/2023/clause-15/#15-36-2)) takes one argument. FACTORIAL is an integer function ([§2023:15.36.1 p2](../../../../standard/2023/clause-15/#15-36-1-p2)), so a program uses it only in an arithmetic expression.
+The format above ([§2023:15.36.2](../../../../standard/2023/clause-15/#15-36-2)) takes one argument. FACTORIAL is an integer function ([§2023:15.36.1 p2](../../../../standard/2023/clause-15/#15-36-1-p2)).
 
 **Argument.** Argument-1 is an integer greater than or equal to zero ([§2023:15.36.3 AR1](../../../../standard/2023/clause-15/#15-36-3-ar1)).
 
@@ -88,9 +88,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-15 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

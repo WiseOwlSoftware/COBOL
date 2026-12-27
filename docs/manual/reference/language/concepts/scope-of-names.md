@@ -134,14 +134,14 @@ The conformance statement records these entries for this entry's rules:
   (**D-USE-OWN-CLASS**).
 - When units with different externalized names carry the word of a REPOSITORY specifier, **D-R3** says which one it
   names.
-- WiseOwl COBOL does not support method overloading, an optional element. A method-name is defined once in a class or
-  interface definition ([COBOL0822](../../../../reference/diagnostics/cobol0822/)).
+- WiseOwl COBOL does not support method overloading, an optional element. A method-name is defined once in a
+  factory, instance or interface definition ([COBOL0822](../../../../reference/diagnostics/cobol0822/)).
 <!-- /hand:specifics -->
 
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [Nested source programs](../../../../reference/1985/program-structure/nested-programs/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
@@ -260,9 +260,3 @@ PRINT-LINE running
 - [COBOL2729](../../../../reference/diagnostics/cobol2729/) (error): A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of ISO §2023:8.4.2.2.3 SR9/SR10 — the qualifier…
 - [COBOL5997](../../../../reference/diagnostics/cobol5997/) (error): LINAGE-COUNTER is referenced although no file description entry that the program can reference contains a LINAGE clause…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-288 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

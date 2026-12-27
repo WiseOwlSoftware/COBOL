@@ -176,7 +176,7 @@ The conformance statement records these entries for this entry's rules:
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [Inter-program communication](../../../../reference/1985/program-structure/inter-program-communication/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
@@ -260,9 +260,3 @@ in last
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-138 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

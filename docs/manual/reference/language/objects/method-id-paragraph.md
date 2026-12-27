@@ -87,7 +87,7 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 A GET PROPERTY method is named `__GET_` and a SET PROPERTY method `__SET_`, followed by the property-name in upper
-case with each hyphen as an underscore (DOC-A.1-121).
+case with each hyphen as an underscore and each underscore as `_u005F_` (DOC-A.1-121).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -175,9 +175,3 @@ REX
 - [COBOL2790](../../../../reference/diagnostics/cobol2790/) (error): A GET or SET PROPERTY method breaks a syntax rule of the METHOD-ID paragraph: SR5 — a property-name that is a data-name…
 - [COBOL4212](../../../../reference/diagnostics/cobol4212/) (error): A method prototype breaks a syntax rule of the METHOD-ID paragraph: SR2 — the OVERRIDE phrase shall not be specified in…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-130 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

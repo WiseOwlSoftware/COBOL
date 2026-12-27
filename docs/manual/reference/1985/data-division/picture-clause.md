@@ -326,9 +326,3 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - [COBOL7078](../../../../reference/diagnostics/cobol7078/) (error): §1985:VI.5.9.4 GR7: "An unsigned nonzero integer which is enclosed in parentheses following the symbols 'A', ',', 'X'…
 - [COBOL9742](../../../../reference/diagnostics/cobol9742/) (error): A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-150 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

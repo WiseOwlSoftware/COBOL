@@ -193,19 +193,21 @@ The conformance statement records these entries for this entry's rules:
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [Inter-program communication](../../../../reference/1985/program-structure/inter-program-communication/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
 With `--std 2014`:
 
 - There are no rules for external items. Checking them is new in COBOL 2023, with the EC-EXTERNAL conditions.
+- The clauses that two elementary items must share do not include ALIGN
+  ([§2014:14.8.1.2.1](../../../../standard/2014/clause-14-8/#14-8-1-2-1)).
 
 With `--std 2002`, also:
 
 - There are no variable-length groups and no dynamic-length items, so no compatibility rule for them
   ([§2002:14.7.1.1](../../../../standard/2002/clause-14-7/#14-7-1-1)).
-- The clauses that two elementary items must share do not include ALIGN or DYNAMIC LENGTH
+- The clauses that two elementary items must share do not include DYNAMIC LENGTH either
   ([§2002:14.7.1.2.1](../../../../standard/2002/clause-14-7/#14-7-1-2-1)).
 <!-- /hand:editions -->
 
@@ -292,9 +294,3 @@ ZZ99SMITHS
 - [COBOL2139](../../../../reference/diagnostics/cobol2139/) (error): The method of an inline method invocation declares no RETURNING item.
 - [COBOL2470](../../../../reference/diagnostics/cobol2470/) (error): An argument of a function-identifier that names a function prototype or a function pointer does not conform to its…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-490 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

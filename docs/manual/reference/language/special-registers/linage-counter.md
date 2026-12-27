@@ -43,6 +43,8 @@ describe what it does
 - WRITE with ADVANCING PAGE resets it to one.
 - WRITE with ADVANCING a number of lines adds that number. WRITE with no ADVANCING phrase adds one.
 - It is reset to one each time the device moves to the first line of a new logical page.
+- When a data item gives a page size or footing start that is out of range, EC-I-O-LINAGE exists. If execution
+  continues, the counter is 0 until the file is closed ([§2023:13.18.34.4 GR6](../../../../standard/2023/clause-13-18-34/#13-18-34-4-gr6)).
 
 **Who may use it.** Only procedure division statements refer to it
 ([§2023:8.4.3.14.3 SR1](../../../../standard/2023/clause-8-4/#8-4-3-14-3-sr1)), and never as a receiving operand
@@ -65,7 +67,8 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 LINAGE-COUNTER is described as `PIC 9(d) USAGE DISPLAY`, where d is the number of digits of the page size. After
-`LINAGE IS 20 LINES` it is `PIC 9(2)` (**D-COUNTER-REGISTERS**).
+`LINAGE IS 20 LINES` it is `PIC 9(2)`. When a data item gives the page size, d is the number of digits in its picture
+(**D-COUNTER-REGISTERS**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -132,9 +135,3 @@ line 1
 - [COBOL2904](../../../../reference/diagnostics/cobol2904/) (error): LINAGE-COUNTER is referenced in a data division entry.
 - [COBOL5997](../../../../reference/diagnostics/cobol5997/) (error): LINAGE-COUNTER is referenced although no file description entry that the program can reference contains a LINAGE clause…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-55 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

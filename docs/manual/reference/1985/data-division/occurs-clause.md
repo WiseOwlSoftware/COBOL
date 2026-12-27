@@ -261,9 +261,3 @@ a receiver it takes only `XXYY` of the six characters sent.
 - [COBOL2789](../../../../reference/diagnostics/cobol2789/) (error): An OCCURS clause in a data description entry is in none of ISO §2023:13.18.38.2's formats for one: Format 1 `OCCURS…
 - [COBOL6863](../../../../reference/diagnostics/cobol6863/) (error): §1985:VI.5.8.3 SR14: "Index-name-1 must be a unique word within the program." Two INDEXED BY phrases (or one phrase…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-131 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

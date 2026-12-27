@@ -131,9 +131,3 @@ x=03 y=04
 - [COBOL1529](../../../../reference/diagnostics/cobol1529/) (error): A TYPEDEF entry or a TYPE reference is malformed (ISO §2023:13.18.58 TYPEDEF, §2023:13.18.57.3 TYPE, §2023:8.5.3.1 /…
 - [COBOL1533](../../../../reference/diagnostics/cobol1533/) (error): A strongly-typed group item may not appear in a class condition.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-88 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

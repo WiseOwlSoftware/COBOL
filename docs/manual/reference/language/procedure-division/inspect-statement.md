@@ -135,8 +135,8 @@ item of usage national, is inspected as if it were redefined as national. A sign
 were moved to an unsigned item of the same length, without any separate sign position; a signed identifier-1 keeps its
 sign.
 
-A zero-length identifier-1 ends the statement successfully: identifier-1 and identifier-2 do not change (since COBOL
-2014) ([§2023:14.9.22.4 GR2](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr2)).
+A zero-length identifier-1 ends the statement successfully: identifier-1 and identifier-2 do not change
+([§2023:14.9.22.4 GR2](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr2)).
 
 ### The comparison cycle
 
@@ -339,9 +339,3 @@ PROCEDURE DIVISION.
 - [COBOL2269](../../../../reference/diagnostics/cobol2269/) (error): A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for…
 - [COBOL2306](../../../../reference/diagnostics/cobol2306/) (error): A STRING, UNSTRING or INSPECT statement mixes operands of class national (or, for INSPECT, class boolean) with operands…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-222 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

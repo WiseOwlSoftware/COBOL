@@ -167,9 +167,3 @@ Z COLLATES BEFORE 1
 - [COBOL7624](../../../../reference/diagnostics/cobol7624/) (error): A computer-name is spelled as one of this implementation's implementor-names.
 - [COBOL7654](../../../../reference/diagnostics/cobol7654/) (error): A literal or a number is written where the computer-name of the SOURCE-COMPUTER or OBJECT-COMPUTER paragraph stands.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-50 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

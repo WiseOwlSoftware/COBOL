@@ -87,9 +87,3 @@ The approximation's precision is the implementor's, so the program rounds each r
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-7 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

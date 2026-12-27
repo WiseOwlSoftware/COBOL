@@ -117,9 +117,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 - [COBOL1502](../../../../reference/diagnostics/cobol1502/) (error): An intrinsic function, or a form of one, is used, or listed in a REPOSITORY FUNCTION … INTRINSIC specifier, below the…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-40 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

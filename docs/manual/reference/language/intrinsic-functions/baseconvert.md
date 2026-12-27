@@ -111,9 +111,3 @@ FF
 <!-- generated:diagnostics -->
 - [COBOL1642](../../../../reference/diagnostics/cobol1642/) (error): An argument of FUNCTION BASECONVERT breaks §2023:15.12.3 rule 1 or 2: argument-1 "shall be a usage display or national…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-35 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -149,7 +149,7 @@ The runtime element that executes the CALL is the activating runtime element ([�
 ([§2023:14.9.4.4 GR3](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3)):
 
 1. The statement first evaluates its operands and identifies identifier-3. An exception condition at this point stops the
-   call. The values passed are those the operands have when control reaches the called program.
+   call. The values are made available to the called program when control is transferred to it.
 2. The program is identified. With literal-1, or an alphanumeric or national identifier-1, the value is the program-name,
    found by the scope rules for program-names. A program-pointer holds the location. With neither, the prototype gives the
    name. A null pointer sets EC-PROGRAM-PTR-NULL; a program that cannot be found, or a zero-length identifier-1, sets
@@ -163,7 +163,8 @@ The runtime element that executes the CALL is the activating runtime element ([�
 
 **When the call is not successful.** If an EC-PROGRAM or EC-EXTERNAL condition exists and ON EXCEPTION is written, control
 goes to imperative-statement-1 and then to the end of the CALL statement. Otherwise, with checking on for the condition,
-the exception processing statements that apply are executed. With checking off, the rules for exception conditions decide.
+the exception processing statements that apply are executed; if control returns from them, it goes to the end of the CALL
+statement. With checking off, the rules for exception conditions decide.
 
 **When the call is successful.** After the return, ON EXCEPTION is ignored. If the called program propagated an exception
 condition, the rules for exception conditions apply. Otherwise control goes to the end of the CALL statement, or to
@@ -232,6 +233,9 @@ For COBOL-85, see [CALL statement](../../../../reference/1985/procedure-division
   execution steps have none ([§2014:14.9.4.3 GR3](../../../../standard/2014/clause-14-9-4/#14-9-4-3-gr3),
   [§2002:14.8.4.3 GR3](../../../../standard/2002/clause-14-8-4/#14-8-4-3-gr3)).
 - COBOL 2002 has no variable-length groups, so it has no rule about them as arguments.
+- With `--std 2002`, identifier-2 and identifier-3 can also be items of the communication section
+  ([§2002:14.8.4.2 SR3](../../../../standard/2002/clause-14-8-4/#14-8-4-2-sr3),
+  [§2002:14.8.4.2 SR7](../../../../standard/2002/clause-14-8-4/#14-8-4-2-sr7)).
 <!-- /hand:editions -->
 
 ## Examples
@@ -355,9 +359,3 @@ NO NOTE
 - [COBOL9500](../../../../reference/diagnostics/cobol9500/) (error): This CALL argument belongs to the program-prototype CALL format.
 - [COBOL9511](../../../../reference/diagnostics/cobol9511/) (error): ISO §2023:14.9.4.3 syntax rule 20 (the program-prototype CALL): "BY CONTENT shall not be omitted when identifier-4 is…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-409 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

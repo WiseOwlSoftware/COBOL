@@ -36,8 +36,8 @@ The format above ([§2023:15.40.2](../../../../standard/2023/clause-15/#15-40-2)
 
 - Argument-1 is a national or alphanumeric literal ([§2023:15.40.3 AR1](../../../../standard/2023/clause-15/#15-40-3-ar1)).
 - Its content is a combined date and time format ([§2023:15.40.3 AR2](../../../../standard/2023/clause-15/#15-40-3-ar2)): a date format, the letter `T` and a time format, both basic or both extended ([§2023:15.3.3.7](../../../../standard/2023/clause-15/#15-3-3-7)).
-- Argument-2 is a date in integer date form ([§2023:15.40.3 AR3](../../../../standard/2023/clause-15/#15-40-3-ar3)).
-- Argument-3 is a time in standard numeric time form, the number of seconds past midnight ([§2023:15.40.3 AR4](../../../../standard/2023/clause-15/#15-40-3-ar4)).
+- Argument-2 is a date in integer date form ([§2023:15.40.3 AR3](../../../../standard/2023/clause-15/#15-40-3-ar3)), from 1 through 3,067,671 ([§2023:15.5.2](../../../../standard/2023/clause-15/#15-5-2)).
+- Argument-3 is a time in standard numeric time form, the number of seconds past midnight ([§2023:15.40.3 AR4](../../../../standard/2023/clause-15/#15-40-3-ar4)): zero or more and less than 86,400, or 86,401 under `>>LEAP-SECOND ON` ([§2023:15.5.5](../../../../standard/2023/clause-15/#15-5-5)).
 - Argument-4 is the offset from UTC in minutes, an integer from -1439 to 1439 ([§2023:15.40.3 AR5](../../../../standard/2023/clause-15/#15-40-3-ar5)). Write it only when the time format is a UTC or offset format ([§2023:15.40.3 AR6](../../../../standard/2023/clause-15/#15-40-3-ar6)). When you omit it for such a format, the offset is 0 ([§2023:15.40.3 AR7](../../../../standard/2023/clause-15/#15-40-3-ar7)).
 
 **Returned value.**
@@ -54,7 +54,7 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns a zero-length value, which a receiving item pads with spaces (entry **DOC-A.1-90**).
+If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns a zero-length value, which a receiving item pads with spaces (entry **DOC-A.1-90**). When the value of the time has more fraction digits than the format, WiseOwl COBOL drops the extra digits and does not round (entry **D-FORMATTED-SECONDS**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -102,9 +102,3 @@ MAIN-PARA.
 - [COBOL1631](../../../../reference/diagnostics/cobol1631/) (error): A date/time FORMAT argument is not a format the standard defines, or is the wrong KIND for the function.
 - [COBOL1633](../../../../reference/diagnostics/cobol1633/) (error): An offset-from-UTC argument is supplied for a format whose time portion is a LOCAL time — it carries no place to put an…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-30 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

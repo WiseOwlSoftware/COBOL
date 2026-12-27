@@ -56,7 +56,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- hand:specifics -->
 `d_fmt` is the short date pattern of the .NET culture of the locale, and the date is always the Gregorian date that
 argument-1 names (entry **LOCALE**). If argument-1 is not a valid date and checking for EC-ARGUMENT-FUNCTION is off,
-the result is the zero value of an alphanumeric function (entry **DOC-A.1-90**).
+the result is one space (entry **DOC-A.1-90**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -104,9 +104,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-21 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

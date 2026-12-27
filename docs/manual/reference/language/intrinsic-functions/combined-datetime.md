@@ -32,8 +32,9 @@ The function is numeric ([§2023:15.17.1 p2](../../../../standard/2023/clause-15
 
 - Argument-1 is a date in integer date form ([§2023:15.17.3 AR1](../../../../standard/2023/clause-15/#15-17-3-ar1)): a count of days after December 31, 1600, from 1
   through 3,067,671 ([§2023:15.5.2](../../../../standard/2023/clause-15/#15-5-2)). [INTEGER-OF-DATE](../integer-of-date/) produces this form.
-- Argument-2 is a time in standard numeric time form ([§2023:15.17.3 AR2](../../../../standard/2023/clause-15/#15-17-3-ar2)): seconds past midnight
-  ([§2023:15.5.5](../../../../standard/2023/clause-15/#15-5-5)).
+- Argument-2 is a time in standard numeric time form ([§2023:15.17.3 AR2](../../../../standard/2023/clause-15/#15-17-3-ar2)): seconds past midnight,
+  from zero up to but not including 86,400, or 86,401 under `>>LEAP-SECOND ON`
+  ([§2023:15.5.5](../../../../standard/2023/clause-15/#15-5-5)). The value can have a fraction.
 
 If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns zero (entry **DOC-A.1-90**).
 
@@ -96,9 +97,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-23 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

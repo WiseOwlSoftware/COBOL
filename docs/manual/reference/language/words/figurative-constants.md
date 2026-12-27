@@ -259,9 +259,3 @@ MAIN-PARAGRAPH.
 - [COBOL2491](../../../../reference/diagnostics/cobol2491/) (error): The literal-1 of the figurative constant ALL literal-1 is a numeric literal, a constant-name that stands for one, or…
 - [COBOL3146](../../../../reference/diagnostics/cobol3146/) (warning): Both operands of a relation condition are literals.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-116 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

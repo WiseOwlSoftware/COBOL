@@ -88,7 +88,9 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 - `PARAMETER` reads the environment variable of the compiler process whose name is the compilation-variable-name in
-  upper case. The form of the value decides how it is read, as GnuCOBOL does (**DOC-A.1-49**).
+  upper case. A value in the form of a fixed-point numeric literal, such as `-2.5`, is numeric. A value in quotation
+  marks is that literal, and any other text is alphanumeric. If the variable is absent or empty, or its value begins with
+  a space, the name is not defined (**DOC-A.1-49**).
 - Compile-time arithmetic is described on the [compiler directives](../compiler-directives/) page (**DOC-A.1-29**).
 <!-- /hand:specifics -->
 
@@ -152,9 +154,3 @@ no longer defined
 - [COBOL2650](../../../../reference/diagnostics/cobol2650/) (error): A compilation-variable-name is the same as a compiler-directive word.
 - [COBOL2651](../../../../reference/diagnostics/cobol2651/) (error): A &gt;&gt;DEFINE directive does not match its general format (ISO §2023:7.3.11.2): &gt;&gt;DEFINE compilation-variable-name-1 [AS]…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-74 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -235,9 +235,3 @@ TOTAL  400  AVG 133
 - [COBOL7234](../../../../reference/diagnostics/cobol7234/) (error): A PERFORM in a USE BEFORE REPORTING procedure has a GENERATE, INITIATE or TERMINATE statement in its range.
 - [COBOL9760](../../../../reference/diagnostics/cobol9760/) (warning): The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-68 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

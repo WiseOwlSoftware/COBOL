@@ -141,9 +141,3 @@ ORDER RULER
 - [COBOL2371](../../../../reference/diagnostics/cobol2371/) (error): An OPEN statement opens a REPORT FILE (an FD carrying a REPORT clause) in the INPUT or I-O mode: "The OPEN statement…
 - [COBOL2714](../../../../reference/diagnostics/cobol2714/) (error): A REPORT clause and the report description entries disagree: each report-name-1 of a REPORT clause shall be the subject…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-48 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

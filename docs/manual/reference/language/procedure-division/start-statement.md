@@ -268,9 +268,3 @@ SHOW-NEXT.
 <!-- generated:diagnostics -->
 - [COBOL0862](../../../../reference/diagnostics/cobol0862/) (error): A START or WRITE statement writes an operand or a phrase its own syntax rules do not admit — START's access mode…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-125 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

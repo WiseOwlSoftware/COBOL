@@ -188,7 +188,8 @@ saves chosen data items with them. After an error it rolls back to the last comm
 APPLY COMMIT, COMMIT and ROLLBACK are not allowed in factory and object classes, their methods or anything they invoke,
 and APPLY COMMIT cannot name data items that hold object references
 ([§2023:9.1.18.6 p1](../../../../standard/2023/clause-9/#9-1-18-6-p1)). Activating an APPLY COMMIT clause in an element that a recursive element invoked, or
-under SORT or MERGE, raises EC-FLOW-APPLY ([§2023:9.1.18.7 p1](../../../../standard/2023/clause-9/#9-1-18-7-p1)). COMMIT or ROLLBACK under an active sort or
+under SORT or MERGE, raises EC-FLOW-APPLY-COMMIT, printed in this
+rule without its last word ([§2023:9.1.18.7 p1](../../../../standard/2023/clause-9/#9-1-18-7-p1)). COMMIT or ROLLBACK under an active sort or
 merge, or under a recursive element, raises EC-FLOW-COMMIT or EC-FLOW-ROLLBACK
 ([§2023:9.1.18.7 p2](../../../../standard/2023/clause-9/#9-1-18-7-p2)).
 
@@ -270,6 +271,9 @@ With `--std 2014` or `--std 2002`:
   control, and CLOSE releases every record lock of a file
   ([§2014:9.1.15 p5](../../../../standard/2014/clause-9/#9-1-15), [§2002:9.1.15 p5](../../../../standard/2002/clause-9/#9-1-15)).
 - A key has no SUPPRESS WHEN attribute.
+
+With `--std 2002`, the padding character is also a fixed attribute of the file
+([§2002:9.1.6 p1](../../../../standard/2002/clause-9/#9-1-6-p1)).
 <!-- /hand:editions -->
 
 ## Examples
@@ -381,9 +385,3 @@ writer alone: 00
 - [COBOL7598](../../../../reference/diagnostics/cobol7598/) (error): The RECORD DELIMITER clause names a word that is not one of this implementation's implementor-names for the clause, or…
 - [COBOL7681](../../../../reference/diagnostics/cobol7681/) (error): A RELEASE statement names a record of a merge file: a sort-merge file that a MERGE statement names and no SORT…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-252 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -160,7 +160,7 @@ The conformance statement records these entries for this entry's rules:
 ## Editions
 
 <!-- generated:editions -->
-
+This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
@@ -262,9 +262,3 @@ NO OBJECT
 - [COBOL8990](../../../../reference/diagnostics/cobol8990/) (error): SUPER in a method of a class that inherits from more than one class shall be qualified: object-class-name-1 OF SUPER…
 - [COBOL9771](../../../../reference/diagnostics/cobol9771/) (warning): A method, or an object property, is named through object-class-name-1 OF SUPER, and only another superclass has it.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-199 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

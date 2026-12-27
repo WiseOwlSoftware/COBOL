@@ -13,7 +13,7 @@ Defined in [§2023:14.6.13](../../../../standard/2023/clause-14-6/#14-6-13).
 <!-- hand:purpose -->
 An exception condition is a run-time event that the standard names, such as a subscript outside its table, a
 division by zero or a failed CALL. Each condition has an exception-name that starts `EC-`. An object raised by a
-RAISE, EXIT, GOBACK or STOP statement is also an exception condition. A program uses exception conditions to detect
+RAISE, EXIT or GOBACK statement is also an exception condition. A program uses exception conditions to detect
 such events and to decide what happens next, instead of testing for each one before every statement. COBOL-85 has no
 exception conditions.
 
@@ -34,8 +34,8 @@ This entry has no general format of its own.
 ### Kinds of condition
 
 An exception condition is a condition tied to an exception status indicator, or an exception object. An exception
-object is an object that a RAISE statement, or the RAISING phrase of EXIT, GOBACK or STOP, raises
-([§2023:14.6.13.1.1 p1](../../../../standard/2023/clause-14-6/#14-6-13-1-1-p1)).
+object is an object that a RAISE statement, or the RAISING phrase of EXIT or GOBACK, raises. The rule also names STOP,
+but the STOP statement has no RAISING phrase ([§2023:14.6.13.1.1 p1](../../../../standard/2023/clause-14-6/#14-6-13-1-1-p1)).
 
 **Indicators.** Each function, method or program has one indicator for each condition, set or cleared, and all start
 cleared. An indicator is set when checking is enabled for the condition, by a TURN directive or a WHEN phrase of a
@@ -111,8 +111,9 @@ A fatal condition interrupts the statement, and the first of these that applies 
    EC-FLOW-GLOBAL-GOBACK: the condition goes to the activating element, as with GOBACK RAISING LAST EXCEPTION
    ([§2023:14.6.13.1.3 GR6](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr6)).
 7. Checking is on: the run unit ends abnormally ([§2023:14.6.13.1.3 GR7](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr7)).
-8. Checking is off: the implementor defines whether execution goes on, how, and what happens to receiving operands. A
-   file under an active APPLY COMMIT clause is rolled back ([§2023:14.6.13.1.3 GR8](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr8)).
+8. Checking is off: the implementor defines whether execution goes on, how, and what happens to receiving operands. If
+   the condition is for a file under an active APPLY COMMIT clause, a ROLLBACK statement is executed
+   ([§2023:14.6.13.1.3 GR8](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr8)).
 
 A compiler that detects a fatal condition whose checking is off need not produce executable code. Which conditions it
 detects at compile time is implementor-defined ([§2023:14.6.13.1.3 p2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-p2)).
@@ -161,8 +162,8 @@ Content that is not valid for its item is detected only in the cases below ([§2
   ([§2023:14.6.13.2 GR3](../../../../standard/2023/clause-14-6/#14-6-13-2-gr3)).
 - A de-editing MOVE from a numeric-edited item whose content no editing could produce sets EC-DATA-INCOMPATIBLE, and
   the result is undefined ([§2023:14.6.13.2 GR4](../../../../standard/2023/clause-14-6/#14-6-13-2-gr4)).
-- A badly formed dynamic-length item sets EC-DATA-INCOMPATIBLE ([§2023:14.6.13.2 GR5](../../../../standard/2023/clause-14-6/#14-6-13-2-gr5)), and so does a badly formed
-  dynamic-capacity table ([§2023:14.6.13.2 GR6](../../../../standard/2023/clause-14-6/#14-6-13-2-gr6)).
+- A dynamic-length item that is badly formed, or does not agree with its DYNAMIC LENGTH clause, sets EC-DATA-INCOMPATIBLE ([§2023:14.6.13.2 GR5](../../../../standard/2023/clause-14-6/#14-6-13-2-gr5)), and so does a
+  dynamic-capacity table that is badly formed or does not agree with its OCCURS clause ([§2023:14.6.13.2 GR6](../../../../standard/2023/clause-14-6/#14-6-13-2-gr6)).
 
 A statement that does not reference an operand's content detects nothing in it. If it references part of the content,
 whether bad data elsewhere is detected is undefined. A receiving item is not referenced unless it also sends
@@ -432,7 +433,7 @@ With `--std 2014`:
 
 - There is no exception-checking PERFORM, so no WHEN phrase turns checking on or handles a condition
   ([§2014:14.6.12.1 p4](../../../../standard/2014/clause-14-6/#14-6-12-1-p4)). Only TURN turns checking on.
-- A fatal condition inside a declarative is not on the list of things that stop normal completion
+- EXIT FUNCTION and EXIT METHOD also stop a declarative from completing normally, and a fatal condition inside it does not
   ([§2014:14.6.12.1.1 GR1](../../../../standard/2014/clause-14-6/#14-6-12-1-1-gr1)).
 - The names added in COBOL 2023 do not exist: the EC-CONTINUE, EC-EXTERNAL and EC-MCS families,
   EC-BOUND-FUNC-RET-VALUE, EC-FLOW-APPLY-COMMIT, EC-FLOW-COMMIT, EC-FLOW-ROLLBACK, EC-FUNCTION-IMP,
@@ -519,9 +520,3 @@ after
 - [COBOL2671](../../../../reference/diagnostics/cobol2671/) (warning): A reference modification of an item of fixed size has a leftmost-position or length known at compile time that lies…
 - [COBOL3803](../../../../reference/diagnostics/cobol3803/) (warning): A RAISE EXCEPTION statement names a nonfatal exception condition whose checking is not enabled at that statement, so it…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-411 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -242,9 +242,3 @@ AFTER END: 13
 - [COBOL2922](../../../../reference/diagnostics/cobol2922/) (error): The data item named by the DEPENDING phrase of a RECORD IS VARYING clause is not one the rule admits.
 - [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-67 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -249,9 +249,3 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - [COBOL4733](../../../../reference/diagnostics/cobol4733/) (error): ISO §2023:13.18.60.2 general format: the SIGNED / UNSIGNED choice is printed only on the BINARY-CHAR, BINARY-SHORT…
 - [COBOL6979](../../../../reference/diagnostics/cobol6979/) (error): A statement or a procedure division header references an index data item where its edition does not allow one.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-81 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

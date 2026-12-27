@@ -149,8 +149,8 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-`ADDRESS OF FUNCTION` is an identifier that you may write wherever an operand of class pointer is allowed
-(**D-FUNCTION-ADDRESS-POSITION**).
+From `--std 2014`, `ADDRESS OF FUNCTION` is an identifier that you may write wherever a sending operand of class
+pointer is allowed. It is refused as a receiving operand (**D-FUNCTION-ADDRESS-POSITION**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -202,9 +202,3 @@ PROCEDURE DIVISION.
 - [COBOL2576](../../../../reference/diagnostics/cobol2576/) (error): NULL is written where ISO §2023:8.4.3.10.3 syntax rule 1 does not admit it.
 - [COBOL2776](../../../../reference/diagnostics/cobol2776/) (error): A subscript or a reference modifier is written before a qualifier of the same identifier.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-69 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

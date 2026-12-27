@@ -226,9 +226,3 @@ PROCEDURE DIVISION.
 - [COBOL2972](../../../../reference/diagnostics/cobol2972/) (error): A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special register.
 - [COBOL3317](../../../../reference/diagnostics/cobol3317/) (error): A condition-name is written with a reference modifier.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-131 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

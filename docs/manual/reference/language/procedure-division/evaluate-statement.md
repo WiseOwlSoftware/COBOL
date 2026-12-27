@@ -296,9 +296,3 @@ SECOND, DOUBLE TOTAL IN RANGE
 - [COBOL2318](../../../../reference/diagnostics/cobol2318/) (error): An operand that is not a condition is written where a conditional expression is required (IF, EVALUATE, PERFORM UNTIL…
 - [COBOL3710](../../../../reference/diagnostics/cobol3710/) (error): NOT is written before ANY, TRUE or FALSE in an EVALUATE selection object.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-201 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

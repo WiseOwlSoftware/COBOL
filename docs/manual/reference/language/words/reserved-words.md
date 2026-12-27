@@ -64,7 +64,7 @@ words relate to the other kinds of word.
 
 These are the reserved words of COBOL 2023 ([§2023:8.9 p1](../../../../standard/2023/clause-8-9/#8-9-p1)). The [COBOL-WORDS
 directive](../../compiler-directing/cobol-words-directive/) can add words to it or delete words from it for one
-compilation group.
+compilation group. It can do the same to the context-sensitive words ([§2023:8.10 p2](../../../../standard/2023/clause-8-10/#8-10-p2)).
 
 - **A**: ACCEPT, ACCESS, ACTIVE-CLASS, ADD, ADDRESS, ADVANCING, AFTER, ALIGNED, ALL, ALLOCATE, ALPHABET, ALPHABETIC,
   ALPHABETIC-LOWER, ALPHABETIC-UPPER, ALPHANUMERIC, ALPHANUMERIC-EDITED, ALSO, ALTERNATE, AND, ANY, ANYCASE, ARE,
@@ -268,8 +268,8 @@ WiseOwl COBOL takes each edition's reserved words from that edition's own list (
 edition, a few further words that spell the nonstandard constructs it recognizes: COMP-1 to COMP-5,
 COMPUTATIONAL-1 to COMPUTATIONAL-5, END-JSON, END-XML, ENTRY, JSON and XML (**D-RW1**). A program that uses one of them
 as a user-defined word is refused. The [COBOL-WORDS directive](../../compiler-directing/cobol-words-directive/) can free
-one. METHOD is not on the printed COBOL 2023 list, so it is a data-name at 2023 and reserved at 2002 and 2014
-(**D-RW2**).
+one at COBOL 2023. METHOD is not on the printed COBOL 2023 list, so it is a data-name at 2023 and reserved at 2002 and
+2014 (**D-RW2**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -299,6 +299,11 @@ For COBOL-85, see [Reserved words](../../../../reference/1985/words/reserved-wor
   STANDARD-DECIMAL, STRUCTURE, TOWARD-GREATER, TOWARD-LESSER, TRUNCATION.
   It reserves INITIALIZED only in the ALLOCATE statement and SIGNED only in the USAGE clause
   ([§2002:8.10 p1](../../../../standard/2002/clause-8/#8-10-p1)).
+- In COBOL 2014 and 2002 an exception-name is also a keyword after RAISING in EXIT FUNCTION and EXIT METHOD. Their
+  PERFORM statement has no WHEN phrase ([§2014:8.10 p2](../../../../standard/2014/clause-8-10/#8-10-p2),
+  [§2002:8.10 p2](../../../../standard/2002/clause-8/#8-10-p2)).
+- COBOL 2002 has no special character word `<>` ([§2002:8.3.1.1.3.1 SR2](../../../../standard/2002/clause-8/#8-3-1-1-3-1-sr2)). Write
+  `NOT =`.
 - The compiler-directive words differ. The older lists have FLAG-85 and FLAG-NATIVE-ARITHMETIC, and they lack words
   of later directives such as PUSH, POP and COBOL-WORDS
   ([§2014:8.12 p1](../../../../standard/2014/clause-8-12/#8-12-p1),
@@ -402,9 +407,3 @@ MAIN-PARAGRAPH.
 - [COBOL5506](../../../../reference/diagnostics/cobol5506/) (error): The element written is not of a kind expected at its position.
 - [COBOL9600](../../../../reference/diagnostics/cobol9600/) (error): A context-sensitive word is used as a user-defined word where the general format permits the word as a keyword.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-206 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

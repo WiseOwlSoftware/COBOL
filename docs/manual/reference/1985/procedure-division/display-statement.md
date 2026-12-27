@@ -174,9 +174,3 @@ SENT UPON SYSOUT
 - [COBOL0817](../../../../reference/diagnostics/cobol0817/) (error): The mnemonic-name of an ACCEPT or DISPLAY statement is not declared in SPECIAL-NAMES, names something other than a…
 - [COBOL2269](../../../../reference/diagnostics/cobol2269/) (error): A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-19 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

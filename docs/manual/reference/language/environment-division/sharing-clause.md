@@ -45,7 +45,12 @@ overrides it for that opening. The clause also decides whether record locks have
 | ALL OTHER | open it in input, I-O or extend mode, subject to other restrictions | in effect |
 
 An OPEN succeeds only if every other connector that has the physical file open allows its sharing mode and open mode.
-The [LOCK MODE clause](../lock-mode-clause/) says how records are locked.
+The [LOCK MODE clause](../lock-mode-clause/) says how records are locked. A file that is opened with the mode ALL OTHER
+needs that clause in its file control entry, unless the file is subject to an [APPLY COMMIT clause](../apply-commit-clause/)
+([§2023:14.9.27.3 SR8](../../../../standard/2023/clause-14-9-27/#14-9-27-3-sr8)).
+
+For an external file connector, every file control entry in the run unit for that connector must give the same sharing
+mode ([§2023:12.4.5.3 GR1](../../../../standard/2023/clause-12/#12-4-5-3-gr1)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -128,9 +133,3 @@ ALL OTHER: 00 then 00
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-8 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

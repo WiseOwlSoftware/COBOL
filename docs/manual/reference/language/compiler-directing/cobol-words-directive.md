@@ -155,9 +155,3 @@ PROCEDURE DIVISION.
 - [COBOL5926](../../../../reference/diagnostics/cobol5926/) (warning): A syntax error stands at, or right after, a word that a &gt;&gt;COBOL-WORDS directive of the compilation group withdrew.
 - [COBOL6085](../../../../reference/diagnostics/cobol6085/) (warning): A syntax error stands at, or right after, a word that a &gt;&gt;COBOL-WORDS directive of the compilation group made a synonym…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-102 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

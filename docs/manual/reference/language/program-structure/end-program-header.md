@@ -48,7 +48,9 @@ name of the unit it ends, so the compiler can check that units are closed in the
 may omit the method name.
 
 **When it is required.** Every source unit that contains, is contained in, or precedes another source unit has an end
-marker ([§2023:10.7.3 SR1](../../../../standard/2023/clause-10/#10-7-3-sr1)). An end marker indicates the end of the source unit it names ([§2023:10.7.4 GR1](../../../../standard/2023/clause-10/#10-7-4-gr1)).
+marker ([§2023:10.7.3 SR1](../../../../standard/2023/clause-10/#10-7-3-sr1)). In the [general formats](../source-program/) only a program
+definition may leave its end marker out. A function, class, factory, object, method, interface or prototype always has
+one ([§2023:10.6.1](../../../../standard/2023/clause-10/#10-6-1)). An end marker indicates the end of the source unit it names ([§2023:10.7.4 GR1](../../../../standard/2023/clause-10/#10-7-4-gr1)).
 
 **The names.** Each name in an end marker is identical to the one its identification paragraph declares:
 
@@ -140,9 +142,3 @@ TWICE 042
 <!-- generated:diagnostics -->
 - [COBOL2793](../../../../reference/diagnostics/cobol2793/) (error): An end marker breaks a syntax rule: SR1 — an end marker shall be present in every source unit that contains, is…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-54 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

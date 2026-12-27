@@ -278,9 +278,3 @@ conditional variable holds one of the values, or a value within one of the range
 - [COBOL5984](../../../../reference/diagnostics/cobol5984/) (error): The VALUE literal of a numeric-edited item is of the wrong class.
 - [COBOL9700](../../../../reference/diagnostics/cobol9700/) (error): The VALUE clause of a report group description entry is written in a format of another entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-134 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -158,9 +158,3 @@ NEXT STATEMENT
 <!-- generated:diagnostics -->
 - [COBOL9540](../../../../reference/diagnostics/cobol9540/) (warning): The interval of CONTINUE AFTER is a numeric literal with a nonzero digit after the third decimal place.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-14 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

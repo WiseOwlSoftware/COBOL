@@ -176,6 +176,9 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
+**NEXT PAGE without an integer** (**LINE-NEXT-PAGE**). A body group starts on the FIRST DETAIL line of the new page, and a
+report footing on the HEADING line. WiseOwl COBOL refuses the phrase in a report that is not divided into pages.
+
 **PLUS 0 in a report** (**ADVANCING-ZERO**). WiseOwl COBOL writes the overprint by ending the previous line with a
 carriage return alone, with no line feed.
 
@@ -291,9 +294,3 @@ SCREEN SECTION.
 - [COBOL9781](../../../../reference/diagnostics/cobol9781/) (error): The identifier of the LINE or COLUMN clause of a screen description entry is no elementary unsigned integer data item…
 - [COBOL9782](../../../../reference/diagnostics/cobol9782/) (error): The LINE or COLUMN clause of the first elementary item of a screen record writes PLUS or MINUS.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-237 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

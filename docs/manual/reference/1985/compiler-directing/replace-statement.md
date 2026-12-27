@@ -187,9 +187,3 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 - [COBOL2574](../../../../reference/diagnostics/cobol2574/) (error): The replacing action of a COPY or REPLACE statement produces a COPY statement, a REPLACE statement (REPLACE only), a…
 - [COBOL7039](../../../../reference/diagnostics/cobol7039/) (error): A COPY REPLACING or REPLACE replacement places on a debugging line a literal too long for one line, so the literal…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-68 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

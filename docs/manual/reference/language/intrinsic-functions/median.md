@@ -12,8 +12,7 @@ Defined in [§2023:15.61](../../../../standard/2023/clause-15/#15-61).
 
 <!-- hand:purpose -->
 The MEDIAN function returns the middle value of its numeric arguments when they are arranged in order. A program uses
-it as an average that a few extreme values do not distort, such as a typical price or response time. MEDIAN is a
-numeric function, so it appears in an arithmetic expression.
+it as an average that a few extreme values do not distort, such as a typical price or response time.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -92,9 +91,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-38 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

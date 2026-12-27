@@ -84,7 +84,8 @@ The 2014 and 2002 editions state the same rules for the elements they have.
 
 <!-- hand:examples -->
 The compile time differs from one compilation to the next, so the program displays only what the layout guarantees
-([§2023:15.99.3 RV1](../../../../standard/2023/clause-15/#15-99-3-rv1)): the length, digits in positions 1 through 16, and a sign in position 17.
+([§2023:15.99.3 RV1](../../../../standard/2023/clause-15/#15-99-3-rv1)): the length, digits in
+positions 1 through 16, and a sign in position 17, because the compiling system provides its offset.
 
 ```cobol edition=2023 format=free
 IDENTIFICATION DIVISION.
@@ -116,9 +117,3 @@ stamp as expected
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-9 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

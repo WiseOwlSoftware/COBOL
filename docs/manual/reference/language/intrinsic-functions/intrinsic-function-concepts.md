@@ -15,7 +15,8 @@ An intrinsic function is a value that the run time computes when a statement ref
 the length of an item, today's date, the largest element of a table. A program refers to a function with a
 [function-identifier](../../concepts/function-identifier/): the word FUNCTION, the function's name and, for most
 functions, a list of arguments in parentheses. You can omit the word FUNCTION for a function that the
-[REPOSITORY paragraph](../../environment-division/repository-paragraph/) names ([§2023:8.4.3.2.3 SR2](../../../../standard/2023/clause-8-4/#8-4-3-2-3-sr2)).
+[REPOSITORY paragraph](../../environment-division/repository-paragraph/) names, or for all of them when it has FUNCTION
+ALL INTRINSIC ([§2023:8.4.3.2.3 SR2](../../../../standard/2023/clause-8-4/#8-4-3-2-3-sr2)).
 
 This page gives the rules every function shares: the types of function, what an argument can be, how the subscript ALL
 passes a whole table, how a returned value is defined, and the forms of dates and times. Each function's own page gives
@@ -235,14 +236,14 @@ for its full rules.
 | [DAY-OF-INTEGER](../day-of-integer/) | Int1 | Int | Julian date equivalent (YYYYDDD) of integer date in argument-1 |  | [§2023:15.6 Table 21 row 18](../../../../standard/2023/clause-15/#15-6-table-21-row-18) |
 | [DAY-TO-YYYYDDD](../day-to-yyyyddd/) | Int1, Int2, Int3 | Int | Argument-1 converted from YYDDD to YYYYDDD based on the values of argument-2 and argument-3 |  | [§2023:15.6 Table 21 row 19](../../../../standard/2023/clause-15/#15-6-table-21-row-19) |
 | [DISPLAY-OF](../display-of/) | Nat1, Alph2 or Anum2 | Anum | Usage display representation of argument argument-1. Argument-2, if specified, is an alphanumeric character to be used when no alphanumeric character corresponds to a national character in argument-1 |  | [§2023:15.6 Table 21 row 20](../../../../standard/2023/clause-15/#15-6-table-21-row-20) |
-| [E](../e/) |  | Num | The value of \*e\*, the natural base |  | [§2023:15.6 Table 21 row 21](../../../../standard/2023/clause-15/#15-6-table-21-row-21) |
+| [E](../e/) |  | Num | The value of *e*, the natural base |  | [§2023:15.6 Table 21 row 21](../../../../standard/2023/clause-15/#15-6-table-21-row-21) |
 | [EXCEPTION-FILE](../exception-file/) | File1 | Anum | Information about the file exception that raised an exception. If optional argument-1 is specified, the file connector name specified by argument-1 is used. |  | [§2023:15.6 Table 21 row 22](../../../../standard/2023/clause-15/#15-6-table-21-row-22) |
 | [EXCEPTION-FILE-N](../exception-file-n/) | File1 | Nat | Information about the file exception that raised an exception. If optional argument-1 is specified, the file connector name specified by argument-1 is used. |  | [§2023:15.6 Table 21 row 23](../../../../standard/2023/clause-15/#15-6-table-21-row-23) |
 | [EXCEPTION-LOCATION](../exception-location/) |  | Anum | Implementor-defined location of statement causing an exception |  | [§2023:15.6 Table 21 row 24](../../../../standard/2023/clause-15/#15-6-table-21-row-24) |
 | [EXCEPTION-LOCATION-N](../exception-location-n/) |  | Nat | Implementor-defined location of statement causing an exception |  | [§2023:15.6 Table 21 row 25](../../../../standard/2023/clause-15/#15-6-table-21-row-25) |
 | [EXCEPTION-STATEMENT](../exception-statement/) |  | Anum | Name of statement causing an exception |  | [§2023:15.6 Table 21 row 26](../../../../standard/2023/clause-15/#15-6-table-21-row-26) |
 | [EXCEPTION-STATUS](../exception-status/) |  | Anum | Exception-name identifying last exception |  | [§2023:15.6 Table 21 row 27](../../../../standard/2023/clause-15/#15-6-table-21-row-27) |
-| [EXP](../exp/) | Num1 | Num | \*e\* raised to the power argument-1 |  | [§2023:15.6 Table 21 row 28](../../../../standard/2023/clause-15/#15-6-table-21-row-28) |
+| [EXP](../exp/) | Num1 | Num | *e* raised to the power argument-1 |  | [§2023:15.6 Table 21 row 28](../../../../standard/2023/clause-15/#15-6-table-21-row-28) |
 | [EXP10](../exp10/) | Num1 | Num | 10 raised to the power argument-1 |  | [§2023:15.6 Table 21 row 29](../../../../standard/2023/clause-15/#15-6-table-21-row-29) |
 | [FACTORIAL](../factorial/) | Int1 | Int | Factorial of argument-1 |  | [§2023:15.6 Table 21 row 30](../../../../standard/2023/clause-15/#15-6-table-21-row-30) |
 | [FIND-STRING](../find-string/) | Alph1 or Anum1 or Nat1, Alph2 or Anum2 or Nat2, Key3, Key4 and Int4, Key5 | Int | An integer that is the character position of argument-2 within argument-1 | 2023 | [§2023:15.6 Table 21 row 31](../../../../standard/2023/clause-15/#15-6-table-21-row-31) |
@@ -357,17 +358,20 @@ floating-point item, the functions whose values are otherwise exact decimal are 
 **DOC-A.1-92b**). The longest returned value is 1,073,741,791 character positions (entry **DOC-A.1-93**).
 
 **Argument values.** When checking for EC-ARGUMENT-FUNCTION is off, an incorrect argument gives the zero value of the
-function's type: 0 for a numeric function and spaces for an alphanumeric or national one (entry **DOC-A.1-90**). Turn
+function's type: 0 for a numeric function and spaces for an alphanumeric or national one. When the incorrect argument
+decides the length of the value, as in FORMATTED-DATE, the value has zero length (entry **DOC-A.1-90**). Turn
 checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. At `--std 85` there are no exception conditions, and an
 incorrect argument ends the run unit (entry **D-85-ARGUMENT-BREACH**).
 
 **Integer arguments.** The compiler refuses an arithmetic expression that it can show takes a value that is not an
-integer. It accepts one it can prove always gives an integer, and checks any other at run time (entry
+integer. It accepts one it can prove always gives an integer, and checks any other at run time. When
+checking for EC-ARGUMENT-FUNCTION is off, the function uses the integer part of such a value (entry
 **D-INTEGER-ARGUMENT-SCREEN**).
 
 **The subscript ALL.** You can put a table in any argument position of a function whose format repeats an argument
-(entry **D-ALL-SUBSCRIPT-ARGUMENTS**). If the subscript ALL produces no argument, the reference raises
-EC-ARGUMENT-FUNCTION and ends the run unit, whether or not checking is on (entry **ALL-SUBSCRIPT-NO-OCCURRENCE**).
+(entry **D-ALL-SUBSCRIPT-ARGUMENTS**). If the subscript ALL produces no argument, the run unit ends
+with EC-ARGUMENT-FUNCTION, whether or not checking is on. When it is on, a USE procedure can handle the condition and
+resume (entry **ALL-SUBSCRIPT-NO-OCCURRENCE**).
 
 **Where a function can be an operand.** A numeric, integer, index or boolean function is not an item of usage display or
 national. STRING, INSPECT and a comparison with a character operand therefore refuse it (entry **D-FNUSE**).
@@ -397,6 +401,12 @@ For COBOL-85, see [Intrinsic function concepts](../../../../reference/1985/intri
   form serve those functions.
 - The file-name argument is new in COBOL 2023. With an earlier edition, EXCEPTION-FILE and EXCEPTION-FILE-N take no
   argument ([COBOL0900](../../../../reference/diagnostics/cobol0900/)).
+- COBOL 2014 and 2002 also have standard arithmetic (ARITHMETIC IS STANDARD). The rules above for standard-decimal and
+  standard-binary arithmetic hold for it ([§2014:15.4.1 p3](../../../../standard/2014/clause-15/#15-4-1-p3),
+  [§2014:15.4.1 RV1](../../../../standard/2014/clause-15/#15-4-1-rv1), [§2002:15.3.1 p3](../../../../standard/2002/clause-15/#15-3-1-p3),
+  [§2002:15.3.1 RV1](../../../../standard/2002/clause-15/#15-3-1-rv1)).
+- COBOL 2014 and 2002 set EC-ARGUMENT-FUNCTION for an incorrect argument only, not for an incorrect returned value
+  ([§2014:15.3 p5](../../../../standard/2014/clause-15/#15-3-p5), [§2002:15.2 p3](../../../../standard/2002/clause-15/#15-2-p3)).
 - COBOL 2014 and 2002 do not state that a returned value longer than the implementor's maximum sets
   EC-ARGUMENT-FUNCTION.
 <!-- /hand:editions -->
@@ -513,9 +523,3 @@ result is still 7
 - [COBOL1646](../../../../reference/diagnostics/cobol1646/) (error): The PERFORM … TIMES count is not an integer.
 - [COBOL1664](../../../../reference/diagnostics/cobol1664/) (error): A locale-name is referenced that no SPECIAL-NAMES LOCALE clause in scope declares — the ONE diagnostic for every…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-666 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

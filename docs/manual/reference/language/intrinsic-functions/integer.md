@@ -25,7 +25,7 @@ The INTEGER function returns the greatest integer that is less than or equal to 
 ## Rules
 
 <!-- hand:rules -->
-The format above ([§2023:15.44.2](../../../../standard/2023/clause-15/#15-44-2)) takes exactly one argument. INTEGER is an integer function ([§2023:15.44.1 p2](../../../../standard/2023/clause-15/#15-44-1-p2)), so a program uses it only in an arithmetic expression.
+The format above ([§2023:15.44.2](../../../../standard/2023/clause-15/#15-44-2)) takes exactly one argument. INTEGER is an integer function ([§2023:15.44.1 p2](../../../../standard/2023/clause-15/#15-44-1-p2)).
 
 **Argument.** Argument-1 is of class numeric ([§2023:15.44.3 AR1](../../../../standard/2023/clause-15/#15-44-3-ar1)).
 
@@ -90,9 +90,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-18 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

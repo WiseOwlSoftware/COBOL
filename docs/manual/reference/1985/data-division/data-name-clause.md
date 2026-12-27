@@ -97,9 +97,3 @@ fragment shows the Report Section only.
 - [COBOL2145](../../../../reference/diagnostics/cobol2145/) (error): A reference to a sum counter does not identify exactly one counter.
 - [COBOL5092](../../../../reference/diagnostics/cobol5092/) (error): A reference names a report group description entry where the standard admits none.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-6 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

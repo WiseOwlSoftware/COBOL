@@ -154,7 +154,7 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [COPY statement](../../../../reference/1985/compiler-directing/copy-statement/), [REPLACE statement](../../../../reference/1985/compiler-directing/replace-statement/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
@@ -162,11 +162,14 @@ With `--std 2014`:
 
 - There is no step 4: the COBOL-WORDS directive is new in COBOL 2023.
 - The COBOL-WORDS, DISPLAY, FLAG-14, POP, PUSH and REF-MOD-ZERO-LENGTH directives are not in the edition's list of
-  directives ([§2014:7.1](../../../../standard/2014/clause-7/#7-1)).
+  directives. FLAG-85 and FLAG-NATIVE-ARITHMETIC are, and both act in the compilation stage
+  ([§2014:7.1](../../../../standard/2014/clause-7/#7-1)).
 
 With `--std 2002`, in addition:
 
-- The list of directives has FLAG-85 and no FLAG-02 ([§2002:7](../../../../standard/2002/clause-7/#7)).
+- There is no FLAG-02 directive ([§2002:7](../../../../standard/2002/clause-7/#7)).
+- Debugging lines are included or left out in the compilation stage, after COPY and REPLACE
+  ([§2002:7 p7](../../../../standard/2002/clause-7/#7-p7)).
 - A text-word other than a separator or a literal consists of COBOL characters only
   ([§2002:7.1.1.4](../../../../standard/2002/clause-7/#7-1-1-4)). WiseOwl COBOL reports an operand that holds another
   character ([COBOL2572](../../../../reference/diagnostics/cobol2572/)).
@@ -207,9 +210,3 @@ small table of 3
 <!-- generated:diagnostics -->
 - [COBOL6085](../../../../reference/diagnostics/cobol6085/) (warning): A syntax error stands at, or right after, a word that a &gt;&gt;COBOL-WORDS directive of the compilation group made a synonym…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-139 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

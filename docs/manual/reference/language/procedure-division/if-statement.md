@@ -77,7 +77,8 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL implements the IF statement as the standard defines it, with no implementor choices.
+WiseOwl COBOL implements the IF statement as the standard defines it, with no implementor choices. NEXT SENTENCE draws the
+warning [COBOL0903](../../../../reference/diagnostics/cobol0903/), because it is archaic.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -144,9 +145,3 @@ NEXT SENTENCE REACHED
 - [COBOL2796](../../../../reference/diagnostics/cobol2796/) (error): A conditional statement is written where the general format requires an imperative-statement.
 - [COBOL7486](../../../../reference/diagnostics/cobol7486/) (error): An IF statement with the END-IF phrase also has the NEXT SENTENCE phrase.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-21 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -93,9 +93,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 - [COBOL1636](../../../../reference/diagnostics/cobol1636/) (warning): A level-3 exception-name is longer than the 31-character value FUNCTION EXCEPTION-STATUS returns (§2023:15.33.3 r1…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-6 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -166,9 +166,3 @@ read: 45
 - [COBOL7343](../../../../reference/diagnostics/cobol7343/) (error): A SELECT WHEN clause breaks one of its syntax rules: it is not at the 01 level of a record description entry (SR1)…
 - [COBOL7354](../../../../reference/diagnostics/cobol7354/) (error): A subscript written on a clause's data-name-n operand is not an integer literal, where the clause needs one.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-84 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

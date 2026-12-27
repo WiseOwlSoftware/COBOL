@@ -164,7 +164,7 @@ PICTURE ([§2023:13.18.60.3 SR3](../../../../standard/2023/clause-13-18-60/#13-1
   ([§2023:13.18.60.4 GR6](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr6)).
 - **PACKED-DECIMAL** uses radix 10, with each digit in the smallest possible space. The implementor defines alignment
   and representation and must allocate enough storage for the PICTURE's values. With WITH NO SIGN (since COBOL 2023) the
-  item reserves nothing for a sign and always has a zero or positive value ([§2023:13.18.60.4 GR11](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr11)).
+  item reserves nothing for a sign and always has a zero or positive value, and its PICTURE has no `S` ([§2023:13.18.60.4 GR11](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr11)).
 - **BINARY-CHAR, BINARY-SHORT, BINARY-LONG and BINARY-DOUBLE** are integers in a binary format suited to the machine.
   Each must hold at least the values n in the ranges below, and the implementor may allow a wider one. Every value of a
   narrower signed usage also fits the wider ones ([§2023:13.18.60.4 GR12](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr12)).
@@ -213,11 +213,12 @@ item of class index, message-tag, object or pointer cannot be a conditional vari
   supports. For a COBOL program it is an outermost program ([§2023:13.18.60.4 GR24](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr24)). With TO program-prototype-name-1 it holds only NULL
   or the address of a program with the same signature ([§2023:13.18.60.4 GR25](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr25)).
 - **FUNCTION-POINTER** (since COBOL 2014) holds only NULL or the address of a function with the same signature as the
-  prototype it names ([§2023:13.18.60.4 GR26](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr26)).
+  prototype it names. The function is written in COBOL or in another language the implementor supports ([§2023:13.18.60.4 GR26](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr26)).
 - **OBJECT REFERENCE** holds NULL or a reference to an object; the implementor defines the storage it takes. With no
   phrase it may refer to any object. With an interface-name, the object implements that interface. With a class-name,
   it is an instance of that class or a subclass; FACTORY makes it the factory object instead, and ONLY excludes
-  subclasses. With ACTIVE-CLASS, it is of the class of the object on which the method was invoked ([§2023:13.18.60.4 GR22](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr22)).
+  subclasses. With ACTIVE-CLASS, it is of the class of the object on which the method was invoked, and FACTORY makes it the
+  factory object of that class ([§2023:13.18.60.4 GR22](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr22)).
 - **MESSAGE-TAG** holds an implementor-defined value that identifies a message and a server or requestor. Its class and
   category are message-tag ([§2023:13.18.60.4 GR9](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr9)).
 
@@ -276,7 +277,7 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL fixes each representation the rules leave to the implementor. None of them pads for alignment.
+WiseOwl COBOL fixes each representation the rules leave to the implementor. Only BIT needs filler for alignment.
 
 - **DISPLAY** (**DOC-A.1-209**): one byte per character position. **NATIONAL** (**DOC-A.1-213**): two bytes per
   position, one UTF-16 code unit, most significant byte first.
@@ -294,9 +295,10 @@ WiseOwl COBOL fixes each representation the rules leave to the implementor. None
   ([COBOL1564](../../../../reference/diagnostics/cobol1564/)): .NET has no type for them, and the standard lists them
   as processor-dependent.
 - **INDEX** (**DOC-A.1-211**) holds an occurrence number in 8 bytes. **POINTER**, **PROGRAM-POINTER**,
-  **OBJECT REFERENCE** and **MESSAGE-TAG** items take 8 bytes too (**DOC-A.1-216**, **DOC-A.1-217**, **DOC-A.1-214**,
-  **DOC-A.1-212**).
-- **BIT** (**D-USAGE-BIT**): 8 bits to a byte.
+  **FUNCTION-POINTER**, **OBJECT REFERENCE** and **MESSAGE-TAG** items take 8 bytes too (**DOC-A.1-216**,
+  **DOC-A.1-217**, **DOC-A.1-210**, **DOC-A.1-214**, **DOC-A.1-212**).
+- **BIT** (**D-USAGE-BIT**): 8 bits to a byte. A bit item right after an elementary bit item of the same level takes the
+  next bit; any other bit item starts a new byte, and filler bits complete a partial byte.
 
 WiseOwl COBOL also accepts COMP-1, COMP-2, COMP-3, COMP-4 and COMP-5, which the standard does not define. With
 `--flag-extensions` each one draws [COBOL2894](../../../../reference/diagnostics/cobol2894/). COMP-1 and COMP-2 are single and double floating point, COMP-3 is packed decimal, COMP-4 is BINARY, and COMP-5 is
@@ -448,9 +450,3 @@ size error 255
 - [COBOL9590](../../../../reference/diagnostics/cobol9590/) (error): An address-identifier (ADDRESS OF identifier, ADDRESS OF PROGRAM, ADDRESS OF FUNCTION) is written where no operand of…
 - [COBOL9779](../../../../reference/diagnostics/cobol9779/) (error): The USAGE clause of a screen description entry names a usage other than DISPLAY or NATIONAL.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-457 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

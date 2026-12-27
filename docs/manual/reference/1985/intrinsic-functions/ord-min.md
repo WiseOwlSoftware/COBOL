@@ -94,9 +94,3 @@ In the series 3, 9, 2, 9, 2 the least value, 2, is in positions 3 and 5, and the
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-11 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

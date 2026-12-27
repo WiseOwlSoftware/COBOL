@@ -114,9 +114,3 @@ PROCEDURE DIVISION.
 - [COBOL0807](../../../../reference/diagnostics/cobol0807/) (error): ARITHMETIC IS STANDARD
 - [COBOL0903](../../../../reference/diagnostics/cobol0903/) (warning): An obsolete/archaic element is used (still conforming; flagged).
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-29 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -90,9 +90,3 @@ is 3 / 2 = 1.5 ([§1989:A.2.24.4 RV2](../../../../standard/1985/amendment-1/#a-2
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-7 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

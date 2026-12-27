@@ -83,6 +83,8 @@ This entry's rules began with COBOL 2002.
 
 <!-- hand:editions -->
 - The 2014 edition states the same rules.
+- At `--std 2023` the clause outside a report is obsolete: it draws the warning
+  [COBOL0903](../../../../reference/diagnostics/cobol0903/). At `--std 2014` and `--std 2002` it does not.
 - In the 2002 text, a noninteger value in a report entry names only the GENERATE statement as unsuccessful
   ([§2002:13.16.62.3 GR5](../../../../standard/2002/clause-13-16-62/#13-16-62-3-gr5)).
 <!-- /hand:editions -->
@@ -154,9 +156,3 @@ PROCEDURE DIVISION.
 - [COBOL1559](../../../../reference/diagnostics/cobol1559/) (error): A report group description entry violates a PRESENT WHEN, VARYING or SUM syntax rule: a PRESENT WHEN condition shall…
 - [COBOL9097](../../../../reference/diagnostics/cobol9097/) (error): A DEFAULT or DESTINATION clause breaks a syntax rule of its own: §2002:13.16.16.2 SR1 — the subject of the entry shall…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-86 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

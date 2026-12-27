@@ -192,9 +192,3 @@ COPIED: SHARED AREA
 - [COBOL2738](../../../../reference/diagnostics/cobol2738/) (error): A SAME clause of the I-O-CONTROL paragraph violates one of its syntax rules.
 - [COBOL2974](../../../../reference/diagnostics/cobol2974/) (error): A clause or statement that a syntax rule forbids for a file subject to an I-O-CONTROL APPLY COMMIT clause is written…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-80 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

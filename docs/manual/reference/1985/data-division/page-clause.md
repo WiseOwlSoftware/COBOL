@@ -243,9 +243,3 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 - [COBOL2709](../../../../reference/diagnostics/cobol2709/) (error): A PAGE clause writes a HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL or FOOTING phrase but not integer-1.
 - [COBOL2744](../../../../reference/diagnostics/cobol2744/) (error): A PAGE clause violates a syntax rule on its integers.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-72 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

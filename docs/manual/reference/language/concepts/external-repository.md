@@ -149,9 +149,3 @@ The second command finds `twice` in the assembly of the first and displays `0004
 - [COBOL9437](../../../../reference/diagnostics/cobol9437/) (warning): The compilation was asked to publish the definition of each class that is not FINAL (--repository-definitions on), so…
 - [COBOL9742](../../../../reference/diagnostics/cobol9742/) (error): A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-34 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

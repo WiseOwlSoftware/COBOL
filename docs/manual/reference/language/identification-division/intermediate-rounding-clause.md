@@ -38,7 +38,7 @@ The general format is in [§2023:11.9.11.1](../../../../standard/2023/clause-11/
 **Native arithmetic.** The implementor defines the rounding of intermediate data items ([§2023:11.9.11.2 GR1](../../../../standard/2023/clause-11/#11-9-11-2-gr1)).
 
 **Standard-binary arithmetic** ([§2023:11.9.11.2 GR2](../../../../standard/2023/clause-11/#11-9-11-2-gr2)). Without the clause, NEAREST-EVEN is implied, and you cannot write
-NEAREST-AWAY-FROM-ZERO. PROHIBITED sets EC-SIZE-TRUNCATION to exist when a value cannot be held exactly, and the
+NEAREST-AWAY-FROM-ZERO. NEAREST-EVEN takes the nearest value whose rightmost bit is zero. PROHIBITED sets EC-SIZE-TRUNCATION to exist when a value cannot be held exactly, and the
 results of the operation are then undefined. TRUNCATION takes the nearest value that is nearer to zero.
 
 **Standard-decimal arithmetic** ([§2023:11.9.11.2 GR3](../../../../standard/2023/clause-11/#11-9-11-2-gr3)). Without the clause, NEAREST-AWAY-FROM-ZERO is implied. When the
@@ -128,9 +128,3 @@ END PROGRAM ROUNDINT.
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-15 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

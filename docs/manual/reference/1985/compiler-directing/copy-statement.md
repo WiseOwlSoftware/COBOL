@@ -235,9 +235,3 @@ receiving item is aligned by its decimal point and truncated on the left
 - [COBOL7006](../../../../reference/diagnostics/cobol7006/) (error): A word that the edition bars is written as word-1 or word-2 of a COPY statement's REPLACING phrase.
 - [COBOL7039](../../../../reference/diagnostics/cobol7039/) (error): A COPY REPLACING or REPLACE replacement places on a debugging line a literal too long for one line, so the literal…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-90 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

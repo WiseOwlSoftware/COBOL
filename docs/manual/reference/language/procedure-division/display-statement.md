@@ -141,7 +141,8 @@ The conformance statement records these entries for this entry's rules:
   redirected to a file or a pipe is UTF-8.
 - **Size of a transfer** (DOC-A.1-58). No device limits it, so a long line is never split.
 - **Numeric items** (DOC-A.1-56). A fixed-point numeric item shows its digit positions, padded with zeros, with a decimal
-  point where the assumed decimal point is (`PIC 9(3)V99` holding 12.5 shows `012.50`). A signed item shows a leading `+`
+  point where the assumed decimal point is (`PIC 9(3)V99` holding 12.5 shows `012.50`). A COMP-5 or BINARY-CHAR, -SHORT,
+  -LONG or -DOUBLE item shows as many digits as its storage can hold (`PIC 9(3) COMP-5` holding 7 shows `00007`). A signed item shows a leading `+`
   or `-`, or a trailing sign with SIGN TRAILING SEPARATE. The compiler option `--numeric-display digits` shows the digit
   image instead.
 - **Variable-length groups** (DOC-A.1-57). The group shows its members one after another, each dynamic member at its
@@ -212,9 +213,3 @@ For a screen example, see the [screens](../../../../user-guide/screens/) page of
 - [COBOL9813](../../../../reference/diagnostics/cobol9813/) (error): The LINE or COLUMN phrase of a DISPLAY screen statement names an identifier that is not an unsigned integer data item.
 - [COBOL9815](../../../../reference/diagnostics/cobol9815/) (error): The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET ATTRIBUTE statement is not the name of…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-118 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

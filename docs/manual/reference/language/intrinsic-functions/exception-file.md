@@ -115,9 +115,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 - [COBOL1574](../../../../reference/diagnostics/cobol1574/) (error): The argument of FUNCTION EXCEPTION-FILE / EXCEPTION-FILE-N shall be the name of a file connector specified in an FD…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-15 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

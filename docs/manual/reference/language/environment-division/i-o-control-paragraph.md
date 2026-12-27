@@ -102,9 +102,3 @@ in the output record: payload
 - [COBOL1970](../../../../reference/diagnostics/cobol1970/) (error): A word in this entry is not a clause of the ISO general format named in the message, whose printed syntax diagram is a…
 - [COBOL4709](../../../../reference/diagnostics/cobol4709/) (error): An I-O-CONTROL APPLY COMMIT clause breaks one of its syntax rules (ISO §2023:12.4.6.3.3): a file-name-1 not specified…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-28 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

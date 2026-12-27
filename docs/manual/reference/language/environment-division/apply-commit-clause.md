@@ -15,6 +15,7 @@ The APPLY COMMIT clause (since COBOL 2023) names the files and data items that t
 [COMMIT](../../procedure-division/commit-statement/) and [ROLLBACK](../../procedure-division/rollback-statement/)
 statements work on. A program uses it when several changes must take effect together: COMMIT keeps the changes made to
 the named files, and ROLLBACK returns the files and the data items to their state at the previous COMMIT
+or, if there was none, at the start of the run unit
 ([§2023:9.1.18.3](../../../../standard/2023/clause-9/#9-1-18-3), [§2023:9.1.18.4](../../../../standard/2023/clause-9/#9-1-18-4)).
 <!-- /hand:purpose -->
 
@@ -40,7 +41,7 @@ Syntax ([§2023:12.4.6.3.2](../../../../standard/2023/clause-12/#12-4-6-3-2)). T
 - Each identifier-1 is a level 01 or 77 item of the working-storage, local-storage or linkage section, without reference
   modification. Two of them must not be the same item or overlap ([§2023:12.4.6.3.3 SR3](../../../../standard/2023/clause-12/#12-4-6-3-3-sr3)).
 - No item listed may contain an object reference ([§2023:12.4.6.3.3 SR7](../../../../standard/2023/clause-12/#12-4-6-3-3-sr7)).
-- Where one item depends on another, list the level 01 or 77 items that contain them both or neither, unless another
+- Where one item depends on another, list the level 01 or 77 items that contain or refer to them both or neither, unless another
   APPLY COMMIT clause already covers them ([§2023:12.4.6.3.3 SR8](../../../../standard/2023/clause-12/#12-4-6-3-3-sr8)).
 - A GLOBAL file or record area may be named only in a clause of the source element that declares it
   ([§2023:12.4.6.3.3 SR11](../../../../standard/2023/clause-12/#12-4-6-3-3-sr11)).
@@ -51,6 +52,13 @@ The FILE STATUS item of a listed file, and the data items of its LINAGE and RECO
 without being listed. They must be in the working-storage, local-storage or linkage section; an item of the RECORD
 clause may also be in the file section ([§2023:12.4.6.3.3 SR9](../../../../standard/2023/clause-12/#12-4-6-3-3-sr9)). Neither these items nor the listed ones may be subject to a
 BASED clause ([§2023:12.4.6.3.3 SR10](../../../../standard/2023/clause-12/#12-4-6-3-3-sr10)).
+
+**What a listed file may not have**
+
+- A LOCK MODE clause. The file has the implicit lock mode AUTOMATIC WITH LOCK ON MULTIPLE RECORDS
+  ([§2023:12.4.5.9.3 SR1](../../../../standard/2023/clause-12/#12-4-5-9-3-sr1)).
+- A SHARING phrase in its OPEN statements ([§2023:14.9.27.3 SR7](../../../../standard/2023/clause-14-9-27/#14-9-27-3-sr7)).
+- An UNLOCK statement ([§2023:14.9.47.3 SR2](../../../../standard/2023/clause-14-9-47/#14-9-47-3-sr2)).
 
 **Where the clause may not appear**
 
@@ -67,8 +75,8 @@ Not in a recursive source element ([§2023:12.4.6.3.3 SR5](../../../../standard/
   condition ([§2023:12.4.6.3.4 GR3](../../../../standard/2023/clause-12/#12-4-6-3-4-gr3)). So does invoking it under the control of a file SORT or MERGE ([§2023:12.4.6.3.4 GR4](../../../../standard/2023/clause-12/#12-4-6-3-4-gr4)).
 - An attempt to change the address of a data item that contains an item of the clause sets the EC-FLOW-APPLY-COMMIT
   exception condition. Whether this is detected depends on the processor ([§2023:12.4.6.3.4 GR6](../../../../standard/2023/clause-12/#12-4-6-3-4-gr6)).
-- A run unit that ends normally commits all file changes. A run unit that ends abnormally rolls back the file changes
-  made since the previous COMMIT ([§2023:9.1.18.5](../../../../standard/2023/clause-9/#9-1-18-5)).
+- A run unit that ends normally commits all file changes. A run unit that ends abnormally rolls back the changes
+  made since the previous COMMIT to the files of the active clauses ([§2023:9.1.18.5](../../../../standard/2023/clause-9/#9-1-18-5)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -161,9 +169,3 @@ ORDER A
 <!-- generated:diagnostics -->
 - [COBOL4709](../../../../reference/diagnostics/cobol4709/) (error): An I-O-CONTROL APPLY COMMIT clause breaks one of its syntax rules (ISO §2023:12.4.6.3.3): a file-name-1 not specified…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-124 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -92,9 +92,3 @@ PRICE IS  $4.50
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-13 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

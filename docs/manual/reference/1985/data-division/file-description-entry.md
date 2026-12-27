@@ -457,9 +457,3 @@ WRITTEN BY ADDLINE
 - [COBOL3983](../../../../reference/diagnostics/cobol3983/) (error): ISO §2023:13.4.5.3 syntax rule 3 c): "When no record description entries are specified: … c) an INTO phrase shall be…
 - [COBOL5997](../../../../reference/diagnostics/cobol5997/) (error): LINAGE-COUNTER is referenced although no file description entry that the program can reference contains a LINAGE clause…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-114 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

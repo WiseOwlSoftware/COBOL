@@ -175,7 +175,7 @@ For COBOL-85, see [Uniqueness of reference and qualification](../../../../refere
 <!-- hand:editions -->
 With `--std 2002`:
 
-- A qualified data-name or condition-name may also end with a cd-name of the
+- A qualified data-name, condition-name or index-name may also end with a cd-name of the
   [communication section](../../../../user-guide/communication/) ([§2002:8.4.1.1.1](../../../../standard/2002/clause-8/#8-4-1-1-1)).
 - LINAGE-COUNTER needs qualification only when more than one file description entry with a LINAGE clause is specified in
   the source element itself ([§2002:8.4.1.1.2 SR6](../../../../standard/2002/clause-8/#8-4-1-1-2-sr6)). A contained
@@ -297,9 +297,3 @@ return 5
 - [COBOL9502](../../../../reference/diagnostics/cobol9502/) (error): A CONTROL operand does not resolve to a data item.
 - [COBOL9815](../../../../reference/diagnostics/cobol9815/) (error): The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET ATTRIBUTE statement is not the name of…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-169 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

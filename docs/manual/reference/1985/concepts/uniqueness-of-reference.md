@@ -277,9 +277,3 @@ SECOND
 - [COBOL7282](../../../../reference/diagnostics/cobol7282/) (error): A data-name is the name of an external record and also the name of another external data item.
 - [COBOL9502](../../../../reference/diagnostics/cobol9502/) (error): A CONTROL operand does not resolve to a data item.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-125 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

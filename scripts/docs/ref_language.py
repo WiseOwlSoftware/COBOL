@@ -9,7 +9,7 @@ one page per language element, every rule of clauses 4 to 16 of the 2023 catalog
     python scripts/docs/ref_language.py --self-test
 
 THE LAYOUT IS THE 1985 REFERENCE'S (ref_language_85.py; DESIGN-USER-DOCUMENTATION section 4.2): its groups, its page
-names, its eight sections in their order. A page both references have is at the same group and name in each, and the
+names, its seven sections in their order. A page both references have is at the same group and name in each, and the
 two link each other. A group is added only for what COBOL-85 has none of (`NEW_GROUPS`: objects, screens and
 validation). The page format, the model's types, the seeds of the hand regions and the reading of the conformance
 statement are that module's; this one states what differs by edition: the clause structure and the editions of a rule.
@@ -163,7 +163,24 @@ COUNTERPARTS = {
     "concepts/language-structure": ("concepts/language-structure", "concepts/character-strings"),
     "concepts/literals": ("concepts/literals", "concepts/nonnumeric-literals"),
     "concepts/io-status": ("concepts/files",),
+    "concepts/class-and-category": ("concepts/data-description-concepts",),
+    "concepts/condition-name": ("concepts/uniqueness-of-reference",),
+    "concepts/conformance": ("concepts/modules-and-levels",),
+    "concepts/scope-and-life-cycle-of-data": ("program-structure/inter-program-communication",),
+    "concepts/scope-of-names": ("program-structure/nested-programs",),
+    "concepts/variable-length-data": ("concepts/tables",),
+    "data-division/record-description-entry": ("data-division/data-description-entry",),
+    "environment-division/relative-key-clause": ("environment-division/access-mode-clause",),
+    "execution/item-identification-and-transfer": ("concepts/data-description-concepts",),
+    "execution/parameters-and-returning-items": ("program-structure/inter-program-communication",),
+    "execution/run-units": ("program-structure/inter-program-communication",),
+    "compiler-directing/text-manipulation": ("compiler-directing/copy-statement", "compiler-directing/replace-statement"),
 }
+# Elements COBOL-85 lacks although the inventory band of one of their rules names it: the rule is stated there for another element.
+NEW_IN_2002 = frozenset({
+    "compiler-directing/leap-second-directive", "data-division/group-usage-clause", "objects/inline-method-invocation",
+    "objects/object-references", "procedure-division/boolean-expressions", "procedure-division/concatenation-expressions",
+    "procedure-division/goback-statement", "procedure-division/resume-statement"})
 
 ELEMENT_TITLE = re.compile(r"^(?P<name>.+?) (?P<cat>statement|clause|paragraph|entry|directive|function)$")
 #: The clauses whose subclauses are elements: chapter -> group (`element_group` places the USE and COPY family).
@@ -343,19 +360,6 @@ def diagnostic_codes(root: Path = REPO) -> dict[str, list[tuple[str, str, str]]]
     return out
 
 
-@functools.lru_cache(maxsize=None)
-def proving_tests(root: Path = REPO) -> dict[str, int]:
-    """Page key -> how many conformance-suite tests name a rule of the page in their header."""
-    m = model(root)
-    out: dict[str, set] = defaultdict(set)
-    for tree in r85.SUITE_TREES:
-        for path in (root / tree).rglob("*.cob"):
-            for rid in r85.suite_header_rules(path.read_text(encoding="utf-8", errors="replace")):
-                if rid in m.by_rule:
-                    out[m.by_rule[rid]].add(path)
-    return {k: len(v) for k, v in out.items()}
-
-
 # ── the page ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 def specifics_text(page: Page, root: Path) -> str:
@@ -372,7 +376,7 @@ def specifics_text(page: Page, root: Path) -> str:
 
 
 def editions_text(page: Page, root: Path) -> str:
-    first = min(r["since"] for r in page.rules)
+    first = 2002 if page.key in NEW_IN_2002 else min(r["since"] for r in page.rules)
     old = counterparts(page, root)
     out: list[str] = []
     if old:
@@ -389,13 +393,6 @@ def diagnostics_text(page: Page, root: Path) -> str:
         return "No diagnostic's descriptor cites a rule of this entry."
     return "\n".join(f"- [{code}]({ref_standard.relative(page.url, f'reference/diagnostics/{code.lower()}/')}) ({sev}): "
                      f"{ref_pages.md_escape(what)}" for code, sev, what in codes)
-
-
-def proven_text(page: Page, root: Path) -> str:
-    n = proving_tests(root).get(page.key, 0)
-    if not n:
-        return "No test of the compiler's conformance suite names a rule of this entry yet."
-    return f"{n} test{'s' if n > 1 else ''} of the compiler's conformance suite name{'' if n > 1 else 's'} a rule of this entry."
 
 
 def page_parts(page: Page, root: Path) -> list:
@@ -422,8 +419,6 @@ def page_parts(page: Page, root: Path) -> list:
         Hand("examples", f"{todo('examples')}\n*No example yet.*"),
         Generated("", "\n## Diagnostics\n\n"),
         Generated("diagnostics", diagnostics_text(page, root)),
-        Generated("", "\n## Proven by\n\n"),
-        Generated("proven-by", proven_text(page, root)),
     ]
 
 
@@ -593,6 +588,7 @@ def self_test() -> list[str]:
         ("every rule is on one page", sum(len(p.rules) for p in m.pages.values()), len(m.catalog)),
         ("the layout is the 1985 reference's: a counterpart named here is a page of it",
          [k for k, v in COUNTERPARTS.items() if k not in m.pages or not set(v) <= set(r85.model().pages)], []),
+        ("every page says when its element began or where COBOL-85's is", [p.key for p in m.pages.values() if not editions_text(p, REPO)], []),
     ]
     return [f"{name}: got {got!r}, wanted {want!r}" for name, got, want in arms if got != want]
 

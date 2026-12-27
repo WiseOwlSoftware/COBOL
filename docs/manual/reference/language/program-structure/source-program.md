@@ -257,6 +257,8 @@ For COBOL-85, see [Source program structure](../../../../reference/1985/program-
   2002 editions. COBOL 2023 adds ALPHABET and SYMBOLIC CHARACTERS
   ([§2014:10.6.2 SR4](../../../../standard/2014/clause-10/#10-6-2-sr4),
   [§2002:10.5.2 SR5](../../../../standard/2002/clause-10/#10-5-2-sr5)).
+- COBOL 2002 has a communication section, and a method in a class definition may not have one
+  ([§2002:10.5.2 SR4](../../../../standard/2002/clause-10/#10-5-2-sr4)).
 <!-- /hand:editions -->
 
 ## Examples
@@ -264,7 +266,7 @@ For COBOL-85, see [Source program structure](../../../../reference/1985/program-
 <!-- hand:examples -->
 This group has two compilation units. GROUPDEMO contains BUMP, which uses the GLOBAL item TOTAL of the program around
 it ([§2023:10.4 p4](../../../../standard/2023/clause-10/#10-4-p4)). ADDTEN is a separate unit that receives TOTAL as a parameter. Its identification division has no
-header, so PROGRAM-ID begins the division ([§2023:10.3 p3](../../../../standard/2023/clause-10/#10-3-p3)). Each unit ends at its end marker ([§2023:10.3 p4](../../../../standard/2023/clause-10/#10-3-p4)).
+header, so PROGRAM-ID begins the division ([§2023:10.3 p3](../../../../standard/2023/clause-10/#10-3-p3)). Each unit ends at its end marker ([§2023:10.3 p1](../../../../standard/2023/clause-10/#10-3-p1)).
 
 ```cobol edition=2023 format=free
 IDENTIFICATION DIVISION.
@@ -312,9 +314,3 @@ MAIN 016
 - [COBOL2273](../../../../reference/diagnostics/cobol2273/) (error): A program prototype or function prototype is written after a program, function, class or interface definition.
 - [COBOL2274](../../../../reference/diagnostics/cobol2274/) (error): A source unit does not follow its §2023:10.6.1 format.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-116 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

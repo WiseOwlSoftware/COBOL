@@ -151,7 +151,7 @@ The conformance statement records these entries for this entry's rules:
 ## Editions
 
 <!-- generated:editions -->
-
+This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
@@ -159,6 +159,11 @@ The conformance statement records these entries for this entry's rules:
   ([§2014:14.9.17.1](../../../../standard/2014/clause-14-9-17/#14-9-17-1), [§2002:14.8.17.1](../../../../standard/2002/clause-14-8-17/#14-8-17-1)), and a status phrase is an error
   ([COBOL0900](../../../diagnostics/cobol0900/)). A main program's GOBACK then behaves as STOP without optional
   phrases ([§2014:14.9.17.3 GR2](../../../../standard/2014/clause-14-9-17/#14-9-17-3-gr2), [§2002:14.8.17.3 GR2](../../../../standard/2002/clause-14-8-17/#14-8-17-3-gr2)).
+- With `--std 2014` or `--std 2002`, a GOBACK in a function or a method acts as EXIT FUNCTION or EXIT METHOD
+  ([§2014:14.9.17.3 GR3](../../../../standard/2014/clause-14-9-17/#14-9-17-3-gr3), [§2014:14.9.17.3 GR4](../../../../standard/2014/clause-14-9-17/#14-9-17-3-gr4),
+  [§2002:14.8.17.3 GR3](../../../../standard/2002/clause-14-8-17/#14-8-17-3-gr3), [§2002:14.8.17.3 GR4](../../../../standard/2002/clause-14-8-17/#14-8-17-3-gr4)). In the range of a declarative
+  procedure whose USE statement has the GLOBAL phrase, it therefore sets the EC-FLOW-GLOBAL-EXIT exception condition
+  ([§2014:14.9.13.3 GR2](../../../../standard/2014/clause-14-9-13/#14-9-13-3-gr2), [§2002:14.8.13.3 GR2](../../../../standard/2002/clause-14-8-13/#14-8-13-3-gr2)). COBOL 2023 has no such rule (D-GLOBAL-EXIT).
 <!-- /hand:editions -->
 
 ## Examples
@@ -246,9 +251,3 @@ CALLER CONTINUES
 - [COBOL2103](../../../../reference/diagnostics/cobol2103/) (error): A RAISING LAST EXCEPTION phrase is written outside the two positions its syntax rule admits.
 - [COBOL4211](../../../../reference/diagnostics/cobol4211/) (error): The identifier-1 of a GOBACK or EXIT statement's RAISING phrase breaks a syntax rule: identifier-1 shall be an object…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-107 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

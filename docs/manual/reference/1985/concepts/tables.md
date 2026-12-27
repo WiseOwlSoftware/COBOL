@@ -121,9 +121,3 @@ DC
 - [COBOL1944](../../../../reference/diagnostics/cobol1944/) (error): ISO §2023:13.18.63.3 syntax rule 18: "A data description entry that contains the VALUE clause shall contain an OCCURS…
 - [COBOL2406](../../../../reference/diagnostics/cobol2406/) (error): A VALUE clause is written in an entry where the standard forbids it.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-11 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

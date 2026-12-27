@@ -42,7 +42,7 @@ national ([§2023:14.9.42.3 SR2](../../../../standard/2023/clause-14-9-42/#14-9-
 which no exception procedure runs. The run unit then ends and control goes to the operating system ([§2023:14.9.42.4 GR6](../../../../standard/2023/clause-14-9-42/#14-9-42-4-gr6)).
 
 **What the operating system is told.** With ERROR, it indicates an error termination, if it can ([§2023:14.9.42.4 GR2](../../../../standard/2023/clause-14-9-42/#14-9-42-4-gr2)). With NORMAL, it
-indicates a normal termination ([§2023:14.9.42.4 GR3](../../../../standard/2023/clause-14-9-42/#14-9-42-4-gr3)). With neither, it indicates a normal termination unless the implementor's
+indicates a normal termination, if it can ([§2023:14.9.42.4 GR3](../../../../standard/2023/clause-14-9-42/#14-9-42-4-gr3)). With neither, it does as with NORMAL unless the implementor's
 mechanism has indicated an error ([§2023:14.9.42.4 GR4](../../../../standard/2023/clause-14-9-42/#14-9-42-4-gr4)). Literal-1 or the contents of identifier-1 are passed to the operating system,
 and the implementor defines any limits on them ([§2023:14.9.42.4 GR5](../../../../standard/2023/clause-14-9-42/#14-9-42-4-gr5)).
 <!-- /hand:rules -->
@@ -59,7 +59,8 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**D-SEQ**: a statement after STOP RUN in the same run of imperative statements is an error. A conditional statement ends
+**D-SEQ**: a statement after STOP RUN in the same run of imperative statements, within one sentence or one phrase of
+another statement, is an error. A conditional statement ends
 the run, so `STOP RUN IF A DISPLAY "Y".` is accepted.
 
 **D-TERMINATION-STATUS** and **DOC-A.1-192**: the STATUS operand becomes the process exit code, and it wins over ERROR
@@ -79,7 +80,10 @@ For COBOL-85, see [STOP statement](../../../../reference/1985/procedure-division
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-The 2014 and 2002 editions state the same rules for the elements they have.
+The 2014 and 2002 editions say where STOP may appear in other words: in a consecutive sequence of imperative
+statements within a sentence, STOP is the last one ([§2014:14.9.38.2 SR1](../../../../standard/2014/clause-14-9-38/#14-9-38-2-sr1),
+[§2002:14.8.38.2 SR1](../../../../standard/2002/clause-14-8-38/#14-8-38-2-sr1)). WiseOwl COBOL reads the 2023 rule the same way, so a program
+sees no difference.
 <!-- /hand:editions -->
 
 ## Examples
@@ -117,9 +121,3 @@ STOP RUN WITH ERROR STATUS 4
 - [COBOL1704](../../../../reference/diagnostics/cobol1704/) (error): ISO §2023:14.9.42.3 syntax rule 2: "Identifier-1 shall reference an integer data item or a data item with usage display…
 - [COBOL2968](../../../../reference/diagnostics/cobol2968/) (error): A STOP statement is followed by an imperative statement in the same block of code, so that statement can never execute.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-43 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

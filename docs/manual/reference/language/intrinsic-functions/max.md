@@ -43,7 +43,7 @@ types of the arguments:
 **Arguments.** An argument-1 cannot be of class boolean, message-tag, object or pointer, and it cannot be a
 strongly-typed group item ([§2023:15.59.3 AR1](../../../../standard/2023/clause-15/#15-59-3-ar1)). All arguments must be of the same class, except that alphabetic and
 alphanumeric arguments can be mixed ([§2023:15.59.3 AR2](../../../../standard/2023/clause-15/#15-59-3-ar2)). An argument cannot be a zero-length literal
-([§2023:15.59.3 AR3](../../../../standard/2023/clause-15/#15-59-3-ar3)).
+([§2023:15.59.3 AR3](../../../../standard/2023/clause-15/#15-59-3-ar3)) (since COBOL 2014).
 
 **Returned value.** The value is the content of the argument-1 that has the greatest value, compared by the rules of
 [relation conditions](../../procedure-division/conditional-expressions/) ([§2023:15.59.4 RV1](../../../../standard/2023/clause-15/#15-59-4-rv1)): numbers by algebraic value,
@@ -113,9 +113,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-71 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

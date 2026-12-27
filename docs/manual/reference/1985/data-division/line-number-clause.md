@@ -217,9 +217,3 @@ new page for it and prints it on line 4, below the new page heading ([§1985:XII
 - [COBOL2199](../../../../reference/diagnostics/cobol2199/) (error): A LINE clause in a report group description violates one of its syntax rules.
 - [COBOL2247](../../../../reference/diagnostics/cobol2247/) (error): A report group description entry violates a clause-presence syntax rule: the TYPE clause may be specified only in a…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-61 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

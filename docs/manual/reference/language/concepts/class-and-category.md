@@ -152,11 +152,16 @@ The conformance statement records these entries for this entry's rules:
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [Data description concepts](../../../../reference/1985/concepts/data-description-concepts/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-The 2014 and 2002 editions state the same rules for the elements they have.
+With `--std 2002`, an alphabetic data item may stand wherever an elementary alphanumeric item is permitted, and is then
+treated as alphanumeric ([§2002:8.5.2.1 p3](../../../../standard/2002/clause-8/#8-5-2-1-p3)). From COBOL 2014 an
+alphabetic item may be used only where a rule allows it. For example, a CALL statement that names its program in a
+`PIC A(8)` item compiles only with `--std 2002`.
+
+The 2014 and 2002 editions state the other rules alike for the elements they have.
 <!-- /hand:editions -->
 
 ## Examples
@@ -201,9 +206,3 @@ procedure division.
 - [COBOL2741](../../../../reference/diagnostics/cobol2741/) (error): An INVOKE … USING BY VALUE operand is not of a class the standard permits to be passed by value.
 - [COBOL5984](../../../../reference/diagnostics/cobol5984/) (error): The VALUE literal of a numeric-edited item is of the wrong class.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-103 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

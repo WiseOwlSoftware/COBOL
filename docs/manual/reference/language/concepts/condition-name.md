@@ -76,7 +76,7 @@ The switch-names are `SWITCH-0` to `SWITCH-36` and `UPSI-0` to `UPSI-7` (**DOC-A
 ## Editions
 
 <!-- generated:editions -->
-
+For COBOL-85, see [Uniqueness of reference and qualification](../../../../reference/1985/concepts/uniqueness-of-reference/) in the COBOL-85 reference, which also says what later editions changed.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
@@ -153,9 +153,3 @@ debugging is off
 - [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 - [COBOL3317](../../../../reference/diagnostics/cobol3317/) (error): A condition-name is written with a reference modifier.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-18 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

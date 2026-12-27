@@ -13,7 +13,7 @@ Defined in [§2023:15.62](../../../../standard/2023/clause-15/#15-62).
 <!-- hand:purpose -->
 The MIDRANGE (middle range) function returns the value halfway between the least and the greatest of its numeric
 arguments. A program uses it for a quick central value of a range, such as the midpoint of a day's high and low
-readings. MIDRANGE is a numeric function, so it appears in an arithmetic expression.
+readings.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -88,9 +88,3 @@ MAIN-PARA.
 <!-- generated:diagnostics -->
 No diagnostic's descriptor cites a rule of this entry.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-19 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

@@ -106,9 +106,3 @@ END PROGRAM FUNDEMO.
 - [COBOL1505](../../../../reference/diagnostics/cobol1505/) (error): A user-defined function is declared in the REPOSITORY paragraph but the compilation group holds neither a FUNCTION-ID…
 - [COBOL1794](../../../../reference/diagnostics/cobol1794/) (error): The literal of an identification-division AS phrase.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-23 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

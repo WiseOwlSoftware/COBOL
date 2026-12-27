@@ -184,9 +184,3 @@ PROCEDURE DIVISION.
 - [COBOL5980](../../../../reference/diagnostics/cobol5980/) (error): The item a REDEFINES clause redefines is described with the ANY LENGTH clause.
 - [COBOL7342](../../../../reference/diagnostics/cobol7342/) (error): A FORMAT clause breaks one of its syntax rules: more than one record description entry, not all of which carry a SELECT…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-160 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

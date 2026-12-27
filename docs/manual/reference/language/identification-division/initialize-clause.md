@@ -76,7 +76,9 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The SCREEN phrase is accepted and stores nothing.
+- The SCREEN phrase is accepted and stores nothing (D-SCREEN-ITEM-CONTENT).
+- The fill reaches numeric items too. After TO SPACES, a `PIC 9(3)` item without a VALUE clause holds three spaces and is
+  not numeric until the program stores a number in it (OPTIONS-INITIALIZE-NUMERIC).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -92,8 +94,8 @@ This entry's rules began with COBOL 2023.
 ## Examples
 
 <!-- hand:examples -->
-The item without a VALUE clause starts with the fill character `*`. The VALUE clause of the other item still applies
-([§2023:11.9.10.4 GR6](../../../../standard/2023/clause-11/#11-9-10-4-gr6)).
+The item without a VALUE clause starts with the fill character `*`. The VALUE clause of the other item is
+applied after the fill ([§2023:14.6.2.3.2](../../../../standard/2023/clause-14-6/#14-6-2-3-2)).
 
 ```cobol edition=2023 format=free
 IDENTIFICATION DIVISION.
@@ -122,9 +124,3 @@ PROCEDURE DIVISION.
 - [COBOL1727](../../../../reference/diagnostics/cobol1727/) (error): ISO §2023:11.9.10.3 syntax rule 1: "Literal-1 shall specify a one-byte hexadecimal-alphanumeric literal." (A…
 - [COBOL2418](../../../../reference/diagnostics/cobol2418/) (error): A figurative-constant spelling was written where the general format names a different spelling as its keyword.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-37 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

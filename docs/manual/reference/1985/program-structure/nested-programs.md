@@ -172,9 +172,3 @@ COUNTER CALL 1
 - [COBOL2168](../../../../reference/diagnostics/cobol2168/) (error): §2023:13.16.3 SR10: "The VALUE clause shall not be specified for data items of class index, message-tag, object, or…
 - [COBOL2793](../../../../reference/diagnostics/cobol2793/) (error): An end marker breaks a syntax rule: SR1 — an end marker shall be present in every source unit that contains, is…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-39 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

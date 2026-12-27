@@ -152,9 +152,3 @@ PROCEDURE DIVISION.
 - [COBOL2713](../../../../reference/diagnostics/cobol2713/) (error): A CODE clause breaks a syntax rule of ISO §2023:13.18.12.3: literal-1 shall be an alphanumeric literal (SR1)…
 - [COBOL7441](../../../../reference/diagnostics/cobol7441/) (error): The RECORD clause of a report file gives a record shorter than the CODE clause's characters of one of its reports: the…
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-59 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->

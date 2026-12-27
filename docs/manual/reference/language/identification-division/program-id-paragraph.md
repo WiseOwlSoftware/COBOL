@@ -169,9 +169,3 @@ LOGGED
 - [COBOL1795](../../../../reference/diagnostics/cobol1795/) (error): ISO §2023:11.10.3 syntax rule 2 (PROGRAM-ID, FORMAT 1): "Literal-1 shall not be specified in a program that is…
 - [COBOL2755](../../../../reference/diagnostics/cobol2755/) (error): A program's INITIAL or RECURSIVE clause conflicts with a program that contains it.
 <!-- /generated:diagnostics -->
-
-## Proven by
-
-<!-- generated:proven-by -->
-63 tests of the compiler's conformance suite name a rule of this entry.
-<!-- /generated:proven-by -->
