@@ -88,6 +88,11 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// report it repeats could not.</summary>
     private void Report(Parser recognizer, IToken token, RecognitionException? e, ErrorKind kind)
     {
+        if (recognizer is CobolParserCoreBase { ErrorsAreNoLongerShown: true } full)
+        {
+            full.CountUnreportedParseError();
+            return;
+        }
         if (recognizer is CobolParserCoreBase { Prediction: { } prediction })
         {
             // Only a fault of the text is reported. What the parse guessed before it is settled with it.

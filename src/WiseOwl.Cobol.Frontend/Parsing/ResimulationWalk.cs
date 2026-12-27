@@ -127,13 +127,35 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     {
         var stream = (ITokenStream)recognizer.InputStream;
         var walk = new ResimulationWalk(recognizer, start, context, evaluateBefore: first, blindAt: whateverTheWordIs ? token : null);
-        for (var at = first; at.TokenIndex != token.TokenIndex; )
+        if (first.TokenIndex != token.TokenIndex)
         {
-            if (at.TokenIndex > token.TokenIndex || at.Type == TokenConstants.EOF) return null;
-            if (TokenSpan.NextDefault(stream, at.TokenIndex) is not { Type: not TokenConstants.EOF } next) return null;
-            walk.startIndex = next.TokenIndex;   // the closure after `at` precedes `next`: its predicates are next's
-            if (!walk.Consume(at.Type)) return null;
-            at = next;
+            // The closure after a token precedes the next one, so its predicates are asked at that one. All but the last token is read without the runtime's simulation.
+            int before = first.TokenIndex;
+            var reading = new ReadingWalk(start, context, HoldsThere);
+            for (var at = first; ; )
+            {
+                if (at.TokenIndex > token.TokenIndex || at.Type == TokenConstants.EOF) return null;
+                if (TokenSpan.NextDefault(stream, at.TokenIndex) is not { Type: not TokenConstants.EOF } next) return null;
+                before = next.TokenIndex;
+                if (before == token.TokenIndex)
+                {
+                    walk._configs = reading.Configurations();
+                    walk.startIndex = before;
+                    if (!walk.Consume(at.Type)) return null;
+                    break;
+                }
+                if (!reading.Over(at.Type)) return null;
+                at = next;
+            }
+
+            bool HoldsThere(int rule, int predicate)
+            {
+                int stands = stream.Index;
+                stream.Seek(before);
+                bool holds = recognizer.Sempred(null, rule, predicate);
+                stream.Seek(stands);
+                return holds;
+            }
         }
         var configs = walk._configs;
         var tokens = TokensOf(configs);

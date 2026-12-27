@@ -135,6 +135,7 @@ public closed class CobolParserCoreBase : Parser
     internal void NotifyParseError(IToken offending, ParseError error, RecognitionException? e)
     {
         _diagnosedErrors++;
+        if (!MissingPeriodStream.IsVirtual(offending)) _reportedAt.Add(offending.TokenIndex);
         if (_held is not null) _held.Add((offending, error, e));
         else Tell(offending, error, e);
     }
@@ -142,7 +143,17 @@ public closed class CobolParserCoreBase : Parser
     private List<(IToken Offending, ParseError Error, RecognitionException? Exception)>? _held;
 
     /// <summary>Keep the reports of a parse that may have to be made again (<see cref="GuessingPrediction.WasMisled"/>) until <see cref="TellHeldReports"/>.</summary>
-    internal void HoldReports() => _held = [];
+    internal void HoldReports()
+    {
+        _held = [];
+        _reportedAt.Clear();
+    }
+
+    /// <summary>The tokens that syntax errors were reported at.</summary>
+    private readonly HashSet<int> _reportedAt = [];
+
+    /// <summary>Do the errors of this parse go past those that are shown (<see cref="CobolErrorListener.MaxErrors"/>)? Nothing is said of a further one, so none is diagnosed.</summary>
+    internal bool ErrorsAreNoLongerShown => _reportedAt.Count > CobolErrorListener.MaxErrors;
 
     /// <summary>Hand the reports of the parse to the listeners, the text read as written again.</summary>
     internal void TellHeldReports()
