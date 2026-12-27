@@ -333,29 +333,10 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
             // the activation runs the method's statements through its local function __MDispatch, as a direct call (its __direct argument true)
             EmitStmt Run() => b.Do(b.CallLocal(mdispatch, b.Constant(Int, m.Binding!.EntryPc), b.Constant(Int, m.Binding!.EndPc), b.Constant(Bool, true)));
             const string returnsHere = "GOBACK / falling off the last paragraph returns HERE (§2023:14.9.18.4 GR4; deep-dive D8)";
-            if (copyOut.Count == 0)
-                activation.Add(b.Commented(b.Try(b.Block(Run()), [b.Catch(RuntimeRefs.Types.MethodReturn, null, null, b.Block())], b.Block(Restore())), returnsHere,
-                    CommentPlacement.OwnLine));
-            else
-            {
-                // The activation ends two ways that owe the copy-out (the CALL twin is
-                // ProgramEmitter's): it returns, or a USE procedure that did not complete normally terminated the
-                // format 1 SORT whose range invoked it (§2023:14.9.40.4 GR17), whose signal unwinds it to the statement's
-                // landing, after which the invoker resumes, and the method's stores through a copied BY REFERENCE
-                // formal must reach it (§2023:14.2.3 GR8). A condition that terminates the run unit owes nothing.
-                var ended = b.NewLocal("__ended", Bool);
-                EmitStmt Ended() => b.Do(b.Store(b.LocalAt(ended), b.Constant(Bool, true)));
-                activation.Add(b.Commented(b.LocalDecl(ended, b.Constant(Bool, false)), "returned, or ended with a terminated SORT's range (§2023:14.9.40.4 GR17)"));
-                activation.Add(b.Commented(b.Try(b.Block(Run(), Ended()),
-                    [
-                        b.Catch(RuntimeRefs.Types.MethodReturn, null, null, b.Block(Ended())),
-                        // the filter declines (never runs): the signal goes on
-                        b.Catch(RuntimeRefs.Types.SortTerminationSignal, null,
-                            b.Call(RuntimeRefs.SortTerminationSignal.EndsActivation, null, b.AddressOf(b.LocalAt(ended))), b.Block(b.Rethrow())),
-                    ],
-                    b.Block(Restore(), b.If(b.Load(b.LocalAt(ended)), b.Block([.. copyOut])))), returnsHere, CommentPlacement.OwnLine));
-                copyOut.Clear();   // stored back above, whichever way the activation ended
-            }
+            // The copied BY REFERENCE formals are stored back however the activation ends, as the CALL twin does (ActivatedFormalEmitter.EmitCallMethod; §2023:14.2.3 GR8).
+            activation.Add(b.Commented(b.Try(b.Block(Run()), [b.Catch(RuntimeRefs.Types.MethodReturn, null, null, b.Block())], b.Block([Restore(), .. copyOut])), returnsHere,
+                CommentPlacement.OwnLine));
+            copyOut.Clear();   // stored back above
         }
         // The method's own OPTIONS govern its whole body, not only its LOCAL-STORAGE initializers (ISO §2023:11.9.4 GR1: the
         // clauses of a method's OPTIONS paragraph apply to that source element): the renderers read the

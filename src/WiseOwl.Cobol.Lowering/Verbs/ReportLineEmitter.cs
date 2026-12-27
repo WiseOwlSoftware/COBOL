@@ -345,7 +345,8 @@ internal sealed class ReportLineEmitter(EmitContext ctx, ElementaryMoveConverter
                 var counter = new BoundFieldOperand(new ReportSumCounterPlace(r.CsIndex, s.CounterId, sum.Family.Register));
                 // Only the ROUNDED face is a COMPUTE; without the phrase GR4's transfer is a MOVE, which cannot raise.
                 bool sumCompute = sum.Rounding != CobolRounding.Truncation;
-                var moved = converter.Convert(counter, f.PrintItem, rounding: sum.Rounding, raiseOnSizeError: raiseOnSizeError && sumCompute);
+                var moved = converter.Convert(counter, f.PrintItem, rounding: sum.Rounding, raiseOnSizeError: raiseOnSizeError && sumCompute,
+                    compute: sumCompute ? ImplicitCompute.Rounded : ImplicitCompute.None);
                 // …but only while the counter's size error indicator is unset (GR4: "If the associated size error
                 // indicator is set, an EC-REPORT-SUM-SIZE exception condition is set to exist and the printable item
                 // is filled with spaces"). The engine answers the indicator and raises the
@@ -359,7 +360,7 @@ internal sealed class ReportLineEmitter(EmitContext ctx, ElementaryMoveConverter
                 // The COMPUTE's receiving operand is the printable item, so the transfer is the one conversion
                 // every other operand takes, with the clause's rounding mode.
                 return (converter.Convert(new BoundComputedOperand(expr), f.PrintItem, rounding: cs.Rounding, raiseOnSizeError: raiseOnSizeError,
-                    unroundedCompute: !cs.HasRoundedPhrase), cs.Rounding, true);
+                    compute: cs.HasRoundedPhrase ? ImplicitCompute.Rounded : ImplicitCompute.Unrounded), cs.Rounding, true);
             case FieldComputeSource bad:
                 return (K.Loud(Str, $"report {r.Name}: SOURCE '{bad.Written}' was rejected at bind (ISO §2023:13.18.53.3 SR4)"), rounding, false);
             default:

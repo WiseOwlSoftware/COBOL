@@ -617,7 +617,7 @@ ARITHMETIC expression is involved,
 so §2023:15.4.1's native latitude over the representation of the returned value never reaches the VALUE. A MIXED
 argument list — a float beside a fixed-point item, conforming under §2023:8.5.2.1 Table 2 (both class numeric) — would
 route the WHOLE call through binary64 (`AnyRealArgument` → `RenderFloat` → `MaxReal(params ReadOnlySpan<double>)` →
-`FromDouble`): `MAX(F1 N1)` with N1 = 999999999999999999 returned **13** (1e18 → FromDouble at scale 9 → the
+a store at a working scale): `MAX(F1 N1)` with N1 = 999999999999999999 returned **13** (1e18 at scale 9 → the
 modular store), `MAX(D9 F1)` corrupted the last digit of a 9(9)V9(9), `MEDIAN(F1 N1 N2)` returned 0. **The rule
 now:** a mixed selection list evaluates on the SDIDI carrier under NATIVE arithmetic too (`RenderNum` routes it to
 the `RenderDec` bodies `MaxDec` / `MinDec` / `OrdMaxDec` / `OrdMinDec` / `MedianDec`) — a 38-digit fixed argument
@@ -730,7 +730,7 @@ at a numeric position and digit-decodes it, so `REM(<PIC X item> <COMP-2>)` (typ
 operand would have reopened PB2's CS1503. The lane's TRIGGER is a binary64 operand at a type-10 position only: a
 §2023:15.3 type-6 operand is taken as its INTEGER before any lane is chosen (`FunctionNumericArguments.RawArg`,
 docs/CONFORMANCE.md DOC-A.1-124's truncation, on every lane), so an integer-only function such as FACTORIAL, whose
-value no `FromDouble` tail can carry, needs no by-name exemption: it never reaches the lane. Were the arms to decide this each for themselves, three would decide wrong under `--permissive`: MOD's scaled arm aligned a
+value no binary64 can carry, needs no by-name exemption: it never reaches the lane. Were the arms to decide this each for themselves, three would decide wrong under `--permissive`: MOD's scaled arm aligned a
 fraction (MOD(7.5, 3) = 1.5 where the integer 7 gives 1), a float argument-1 moved COMBINED-DATETIME to binary64,
 and ANNUITY's binary64 body took 3.5 periods.
 

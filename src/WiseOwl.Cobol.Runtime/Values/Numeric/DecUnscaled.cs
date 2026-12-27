@@ -115,42 +115,6 @@ internal static class DecUnscaled
         return Int128Landing.Land(negative, hi, lo, mode, checkedTransfer, "the product");
     }
 
-    /// <summary>The exact quotient <c>a × 10^exp / b</c> rounded once: the radix alignment of <see cref="CobolNum.Divide"/>
-    /// when the aligned dividend would leave <c>Int128</c> although the quotient need not (the DIVIDE sibling of
-    /// <see cref="CobolDec.MulAtScale"/>). The dividend scales into the exact 256-bit numerator
-    /// (<paramref name="exp"/> ≤ 38), the 256÷128 division yields quotient and true remainder, and the receiver's mode
-    /// rounds by that remainder, so a 38-digit quotient reaches a 16-byte COMP-5 receiver whole, where the SDIDI's 34
-    /// digits (<see cref="CobolDec.DivToOdd"/>) would have lost the last four. A quotient past the carrier is the §2023:14.7.5 case-5
-    /// size error (EC-SIZE-OVERFLOW), never a wrapped digit string.</summary>
-    public static Int128 QuotientAtScale(Int128 a, Int128 b, int exp, CobolRounding mode)
-    {
-        bool negative = (a < 0) ^ (b < 0);
-        UInt128 den = UAbs(b);
-        var (hi, lo) = CobolWide.Mul128(UAbs(a), (UInt128)Pow10.AsWide(exp));
-        if (hi >= den) throw CobolSizeError.QuotientOverflow();             // the quotient would be 2^128 or more
-        var (q, rem) = CobolWide.DivRem(hi, lo, den);
-        // The rounding and the landing in Int128 are CobolNum.LandQuotient's: on magnitudes, so a divisor of exactly
-        // Int128.MinValue (magnitude 2^127) is a divisor like any other, and PROHIBITED with a
-        // nonzero remainder raises from its one rounding decision (§2023:14.7.4.3 GR7).
-        return CobolNum.LandQuotient(q, rem, den, negative, mode);
-    }
-
-    /// <summary>Does <c>a × 10^exp / b</c> leave a remainder: the exact test <see cref="CobolNum.Divide"/>'s PROHIBITED
-    /// check needs when the aligned dividend does not fit <c>Int128</c> and the quotient is formed on the SDIDI.</summary>
-    public static bool QuotientHasRemainder(Int128 a, Int128 b, int exp)
-    {
-        // a × 10^exp mod |b|, one decimal digit at a time: the running remainder stays below |b| ≤ 2^127, so each step's
-        // product is below 2^131 and its quotient below 10 (inside CobolWide.DivRem's bound) for ANY exp, with no
-        // numerator wider than 256 bits to form.
-        UInt128 den = UAbs(b), r = UAbs(a) % den;
-        for (int i = 0; i < exp && r != 0; i++)
-        {
-            var (hi, lo) = CobolWide.Mul128(r, 10);
-            r = CobolWide.DivRem(hi, lo, den).Remainder;
-        }
-        return r != 0;
-    }
-
     /// <summary>The one exact-result reduction: the exact magnitude <paramref name="mag"/> ×
     /// 10^<paramref name="exp"/> moves toward ISO/IEC 60559:2020 5.4.1's <paramref name="preferred"/> exponent by dropping
     /// trailing zero digits (exact, so the value is unchanged) and stops at the preferred exponent or at its last

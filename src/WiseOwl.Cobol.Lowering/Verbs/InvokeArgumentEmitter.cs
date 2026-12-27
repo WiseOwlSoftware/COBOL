@@ -82,8 +82,8 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         if (IsFloatLanding(a))
         {
             var fpF = a.Formal.Pic!;
-            NumX fv = a.Source is { } lsrc ? num.AsNum(new BoundFieldOperand(lsrc), ReceiverContext.None)
-                : a.ContentExpr is { } fex ? ComputedFor(fex, fpF)
+            NumX fv = a.Source is { } lsrc ? parameterRecord.ComputeSending(lsrc, fpF)
+                : a.ContentExpr is { } fex ? parameterRecord.ComputeSending(fex, fpF)
                 : a.StringLiteral is { } text ? num.AsNum(text, ReceiverContext.None)   // no COMPUTE takes one, so it is met only when the conformance rules are not checked
                 : UnscaledLit(a.NumericLiteral!);
             var landed = new NumNodes(b).FloatResultantStore(fv, CobolRounding.Truncation, fpF.IsSingle, ecState.SizeTruncationChecking,
@@ -125,12 +125,13 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         // ROUNDED phrase", rescaled and truncated into the formal's description through the owner's profile, by the one store (NumericRenderer.StoreNode).
         if (a.ContentExpr is not null && MethodNumericContent(a, profile) is { } exprValue) return NumValue.OnCarrier(b, exprValue, a.Formal);
         if (a.ByContent && a.Source is { } cp
-            && num.AsNum(new BoundFieldOperand(cp), ReceiverContext.None) is var cx
-            && (cp.Item.Pic?.Digits != a.Formal.Pic!.Digits || cp.Item.Pic?.Scale != a.Formal.Pic.Scale
+            && parameterRecord.ComputeSending(cp, a.Formal.Pic!) is var cx
+            && (cx.Carrier is SdidiCarrier   // the COMPUTE converted it (NumericRenderer.ComputeSent), so its value may not be the item's
+                || cp.Item.Pic?.Digits != a.Formal.Pic!.Digits || cp.Item.Pic?.Scale != a.Formal.Pic.Scale
                 // …and the sign rule, which the digit/scale pair does not imply. §2023:14.9.25.4 GR6d.2.b: "When an unsigned numeric item is the receiving item, the ABSOLUTE
                 // VALUE of the sending value is used". The reverse (unsigned → signed) needs no conversion: GR6d2a makes the sign positive and the value is unchanged.
                 || (cp.Item.Pic is { Signed: true } && !a.Formal.Pic!.Signed)))
-            return NumValue.OnCarrier(b, NumericRenderer.StoreNode(cx, a.Formal.Pic!.Scale, Required(profile, a), raiseOnSizeError: ecState.SizeTruncationChecking), a.Formal);
+            return NumValue.OnCarrier(b, NumericRenderer.StoreNode(cx, Required(profile, a), raiseOnSizeError: ecState.SizeTruncationChecking), a.Formal);
         if (a.Source is { } np) return NativeAs(b, num.AsNum(new BoundFieldOperand(np), ReceiverContext.None).Node, element);
         // A numeric literal argument: its exact value as the (unscaled, scale) pair, stored through the formal's own profile (§2023:14.8.2.3.3 rule 2a's COMPUTE regime), through
         // the same store as the identifier and expression arms (the unsigned-wide lane and the raising kernel included), the third arm of one rule.
@@ -181,7 +182,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         if (!a.ByContent || a.Formal.Pic is not { } fp) return read;
         if (a.Formal.IsAnyLength) return images.WholeContent(sp, read);
         if (fp.IsClassNumericFixedPoint && sp.DescribedItem is { Pic.IsClassNumeric: true })
-            return NumValue.ImageOfNarrowed(b, NumericRenderer.StoreNode(num.AsNum(new BoundFieldOperand(sp), ReceiverContext.None), fp.Scale, Required(profile, a),
+            return NumValue.ImageOfNarrowed(b, NumericRenderer.StoreNode(parameterRecord.ComputeSending(sp, fp), Required(profile, a),
                 raiseOnSizeError: ecState.SizeTruncationChecking), Required(profile, a));
         return converter.Convert(new BoundFieldOperand(sp), a.Formal, receiverProfile: profile);
     }
@@ -306,24 +307,21 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
     }
 
     /// <summary>True when a BY CONTENT argument lands in a floating-point method formal by the §2023:14.2.3 GR9 COMPUTE: the formal is floating-point, and the argument is a
-    /// literal-2, an arithmetic expression or an identifier that is not a same-usage float, a same-usage float identifier crosses verbatim, which is §2023:14.9.25.4 GR6 c)'s
-    /// "without change". One predicate, for the arm that lands and the arms that must leave the same-usage crossing alone.</summary>
-    private static bool IsFloatLanding(BoundInvokeArg a) =>
+    /// literal-2, an arithmetic expression or an identifier that is not a same-usage float, or one whose value that COMPUTE converts (<see cref="ParameterRecord.ComputeConverts"/>);
+    /// any other same-usage float identifier crosses verbatim, the value the COMPUTE stores. One predicate, for the arm that lands and the arms that must leave the same-usage crossing alone.</summary>
+    private bool IsFloatLanding(BoundInvokeArg a) =>
         a.ByContent && !a.Formal.IsGroup && a.Formal.Pic is { Category: PicCategory.Numeric, IsFloat: true } fp
-        && !(a.Source?.Item.Pic is { IsFloat: true } sp && sp.Usage == fp.Usage);
-
-    /// <summary>An arithmetic-expression-1 argument evaluated as the final transfer into the resultant of GR9's COMPUTE (<see cref="ParameterRecord.ComputeResultant"/>).</summary>
-    private NumX ComputedFor(BoundExpr expr, PicInfo formalPic) => num.Render(expr, parameterRecord.ComputeResultant(formalPic), outermost: true);
+        && !(a.Source?.Item.Pic is { IsFloat: true } sp && sp.Usage == fp.Usage && !parameterRecord.ComputeConverts(a.Source, fp));
 
     /// <summary>The stored unscaled value a literal-2 or arithmetic-expression-1 argument takes in a fixed-point numeric method formal: §2023:14.2.3 GR9's "COMPUTE statement without
     /// the ROUNDED phrase", the one numeric store (<see cref="NumericRenderer.StoreNode"/>, its SDIDI lane and raising kernel) into the formal's scale through the owner's profile,
     /// the literal the exact scaled integer of both notations. Null when the argument is neither.</summary>
     private EmitExpr? MethodNumericContent(BoundInvokeArg a, EmitExpr? profile)
     {
-        NumX? value = a.ContentExpr is { } cex ? ComputedFor(cex, a.Formal.Pic!)
+        NumX? value = a.ContentExpr is { } cex ? parameterRecord.ComputeSending(cex, a.Formal.Pic!)
             : a.NumericLiteral is { } lit ? UnscaledLit(lit)
             : null;
-        return value is not { } v ? null : NumericRenderer.StoreNode(v, a.Formal.Pic!.Scale, Required(profile, a), raiseOnSizeError: ecState.SizeTruncationChecking);
+        return value is not { } v ? null : NumericRenderer.StoreNode(v, Required(profile, a), raiseOnSizeError: ecState.SizeTruncationChecking);
     }
 
     /// <summary>The two §2023:8.5.1.12 shapes of a FIXED-length group argument and the variable-length group formal it meets:

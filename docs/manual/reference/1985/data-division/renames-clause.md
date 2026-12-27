@@ -67,7 +67,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-CORR66** (determination): which data items are "in" a level-66 THROUGH alias for the CORRESPONDING phrase, and how they are qualified ([§2023:14.7.6 GR1](../../../../standard/2023/clause-14-7/#14-7-6-gr1) over [§2023:13.18.45.4 GR2](../../../../standard/2023/clause-13-18-45/#13-18-45-4-gr2))
-- **RENAMES-THRU-ALIAS** (documented non-support): a level-66 RENAMES THRU alias whose data-name-2 / data-name-3 is (or lies under) a &gt; REDEFINES entry ([§2023:13.18.45.4 GR2](../../../../standard/2023/clause-13-18-45/#13-18-45-4-gr2))
+- **RENAMES-THRU-ALIAS** (determination): a level-66 RENAMES THRU alias whose data-name-2 / data-name-3 is (or lies under) a REDEFINES entry ([§2023:13.18.45.4 GR2](../../../../standard/2023/clause-13-18-45/#13-18-45-4-gr2))
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

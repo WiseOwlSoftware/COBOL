@@ -83,7 +83,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-RW-GROUP-INDICATE** (determination): Report Writer: which GENERATE is the first occasion of a GROUP INDICATE clause (2002, 2014 and 2023)
 - **D-RW-OR-PAGE-REPEATED-HEADING** (determination): Report Writer: what the repeated printing of an OR PAGE control heading does besides printing its lines, and where the next group goes when the heading's NEXT GROUP clause leaves it no room (2002…
 - **D-RW-PAGE-ADVANCE-CONTROLS** (determination): Report Writer — which control values a page group sees during a control footing's page advance ([§2023:13.18.16.4 GR4](../../../../standard/2023/clause-13-18-16/#13-18-16-4-gr4) a) from 2002; [§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13) at --std 85)
-- **NEXT-GROUP** (documented non-support): S — three points [§2023:13.18.37.4](../../../../standard/2023/clause-13-18-37/#13-18-37-4) (the NEXT GROUP clause) leaves open
+- **NEXT-GROUP** (determination): S — three points [§2023:13.18.37.4](../../../../standard/2023/clause-13-18-37/#13-18-37-4) (the NEXT GROUP clause) leaves open
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure
 <!-- /generated:specifics -->

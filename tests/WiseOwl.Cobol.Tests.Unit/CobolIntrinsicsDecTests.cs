@@ -161,8 +161,8 @@ public sealed class CobolIntrinsicsDecTests
         const CobolRounding m = CobolRounding.NearestAwayFromZero;
 
         var scales = System.Array.ConvertAll(xs, _ => 2);
-        Assert.Equal(SelectionFunctions.MaxAt(2, store: false, exact, scales), SelectionFunctions.MaxDec(dec).ToUnscaled(2, CobolRounding.Truncation));
-        Assert.Equal(SelectionFunctions.MinAt(2, store: false, exact, scales), SelectionFunctions.MinDec(dec).ToUnscaled(2, CobolRounding.Truncation));
+        Assert.Equal(SelectionFunctions.MaxAt(2, exact, scales), SelectionFunctions.MaxDec(dec).ToUnscaled(2, CobolRounding.Truncation));
+        Assert.Equal(SelectionFunctions.MinAt(2, exact, scales), SelectionFunctions.MinDec(dec).ToUnscaled(2, CobolRounding.Truncation));
         Assert.Equal(StatisticalFunctions.SumScaled(exact), StatisticalFunctions.SumDec(DecArithmetic.Sdidi(m), dec).ToUnscaled(2, CobolRounding.Truncation));
         Assert.Equal(StatisticalFunctions.RangeScaled(exact), StatisticalFunctions.RangeDec(DecArithmetic.Sdidi(m), dec).ToUnscaled(2, CobolRounding.Truncation));
         // Median/Midrange: the exact bodies return at scale s+1 (the ×10/2 discipline) — compare there.

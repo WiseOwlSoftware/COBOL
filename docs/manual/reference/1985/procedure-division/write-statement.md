@@ -225,8 +225,8 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 - **D-85-ADVANCING-ZERO** (determination): the figurative constant ZERO as the integer of an ADVANCING phrase at COBOL-85
 - **D-PRINT-CLOSE-ENDS-THE-LINE** (determination): the CLOSE of a record sequential print file ends the line a WRITE AFTER ADVANCING left open
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
-- **NOT-EOP-FOOTING-1985** (documented non-support): 1985: a WRITE carrying only NOT END-OF-PAGE that prints into the footing area does not transfer
-- **WRITE-WITHOUT-ADVANCING** (documented non-support): a WRITE without the ADVANCING phrase is an explicit AFTER ADVANCING 1 LINE in every state &gt; of the device, and a file supports vertical positioning when its description carries a LINAGE clause or the…
+- **NOT-EOP-FOOTING-1985** (determination): 1985: a WRITE carrying only NOT END-OF-PAGE that prints into the footing area does not transfer
+- **WRITE-WITHOUT-ADVANCING** (determination): a WRITE without the ADVANCING phrase is an explicit AFTER ADVANCING 1 LINE in every state of the device, and a file supports vertical positioning when its description carries a LINAGE clause or the…
 - **A.4.13** (Annex A.4, optional module): REWRITE FILE and WRITE FILE
 - **DOC-A.1-150** (Annex A.1, implementor-defined): RECORD DELIMITER clause — feature-name-1 and the method associated with it
 - **1985-GR-VII.4.7.4-15** (a COBOL-85 rule not supported): [§1985:VII.4.7.4 GR15](../../../../standard/1985/section-vii/#vii-4-7-4-gr15)
@@ -247,9 +247,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-OVL1** (Annex A.2, undefined): operands that overlap: a MOVE (and an arithmetic statement) reads its sender in full, then writes its receiver
 - **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins
 - **D-UNS1** (Annex A.2, undefined): UNSTRING runs in place: the SENDING item is read live
-- **ADVANCING-PAGE-OVERFLOW** (documented non-support): WRITE ADVANCING PAGE on a logical page is a page overflow
-- **ADVANCING-ZERO** (documented non-support): ADVANCING 0 is an overprint, represented by a bare carriage return
-- **LINAGE-PAGE-BOUNDARY** (documented non-support): the [§2023:14.9.51.4 GR26](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr26) a)/b) boundary at LINAGE-COUNTER = page size
+- **ADVANCING-PAGE-OVERFLOW** (determination): WRITE ADVANCING PAGE on a logical page is a page overflow
+- **ADVANCING-ZERO** (determination): ADVANCING 0 is an overprint, represented by a bare carriage return
+- **LINAGE-PAGE-BOUNDARY** (determination): the [§2023:14.9.51.4 GR26](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr26) a)/b) boundary at LINAGE-COUNTER = page size
 - **DOC-A.1-104** (Annex A.1, implementor-defined): I-O status — the value placed when more than one value applies
 - **DOC-A.1-105** (Annex A.1, implementor-defined): I-O status, permanent error — the technique for correcting it
 - **DOC-A.1-107** (Annex A.1, implementor-defined): I-O status 24 — the manner in which the boundaries of a relative or indexed file are defined

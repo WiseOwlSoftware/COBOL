@@ -3,6 +3,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
@@ -86,10 +87,26 @@ public static class CobolFloat
     /// <summary>The correctly-rounded binary64 of an UNSIGNED magnitude <c>magnitude × 10^(−scale)</c> past the signed
     /// carrier (<c>FloatResultant</c>'s exact magnitude reaches 2^128 − 1): the same decimal parse as
     /// <see cref="ScaledToDouble"/>'s slow path, for the one value range <see cref="Int128"/> cannot hold.</summary>
-    internal static double ScaledMagnitudeToDouble(UInt128 magnitude, int scale)
+    /// <param name="magnitude">The value without its decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
+    [GeneratedCodeCallable, CorrectlyRounded]
+    public static double ScaledMagnitudeToDouble(UInt128 magnitude, int scale)
     {
+        if (magnitude <= (UInt128)Int128.MaxValue) return ScaledToDouble((Int128)magnitude, scale);
         Span<char> text = stackalloc char[ScientificTextCapacity];
         return double.Parse(ScientificText(magnitude, scale, text), NumberStyles.Float, CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The correctly-rounded binary32 of an UNSIGNED magnitude <c>magnitude × 10^(−scale)</c>: <see cref="ScaledToSingle"/> of the content of an
+    /// unsigned 16-byte item, which reaches 2^128 − 1.</summary>
+    /// <param name="magnitude">The value without its decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
+    [GeneratedCodeCallable]
+    public static float ScaledMagnitudeToSingle(UInt128 magnitude, int scale)
+    {
+        if (magnitude <= (UInt128)Int128.MaxValue) return ScaledToSingle((Int128)magnitude, scale);
+        Span<char> text = stackalloc char[ScientificTextCapacity];
+        return float.Parse(ScientificText(magnitude, scale, text), NumberStyles.Float, CultureInfo.InvariantCulture);
     }
 
     /// <summary>The longest <see cref="ScientificText{T}"/>: a signed <see cref="Int128"/> (39 digits and a sign,
@@ -393,7 +410,7 @@ public static class CobolFloat
             {
                 // p·2^e2 is an INTEGER: every rounding mode agrees on it; it either fits the carrier or the
                 // caller's landing form answers.
-                if (e2 > 126 || p > Int128.MaxValue >> e2) return false;
+                if (e2 > 126 || p > Int128.MaxValue >> e2) return neg && IsCarrierMinimum(p, e2, out landed);
                 p <<= e2;
                 landed = neg ? -p : p;
                 return true;
@@ -407,10 +424,26 @@ public static class CobolFloat
         return CobolBig.TryLandBinary64(v, scale, mode, out landed);
     }
 
+    /// <summary>The one value past the positive range that the carrier holds: whether -(<paramref name="p"/> × 2^<paramref name="e2"/>) is -2^127.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool IsCarrierMinimum(Int128 p, int e2, out Int128 landed)
+    {
+        bool minimum = e2 <= 127 && (UInt128)p == UInt128.One << (127 - e2);
+        landed = minimum ? Int128.MinValue : Int128.Zero;
+        return minimum;
+    }
+
     /// <summary>The widest scale <see cref="TryExactScaled"/>'s carrier fast path is proven exact for: 5^31 &lt;
     /// 2^72 and a significand below 2^53 put man·5^scale below 2^125. Raising it needs the proof re-run, not a
     /// bigger number.</summary>
     private const uint FastScaleMax = 31;
+
+    /// <summary>A binary64 landed at <paramref name="scale"/> in the <see cref="Int128"/> carrier, by the value its <paramref name="kind"/> gives it: the step every
+    /// landing below and <see cref="FixedPointStore"/> take first. False where the shortest decimal needs its digits (<see cref="ShortestDecimal"/> then lands
+    /// itself), where the exact expansion is past the carrier, and for a value that is not finite.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal static bool TryLand(double v, FloatKind kind, int scale, CobolRounding mode, out Int128 landed) =>
+        ConvertsExactly(v, kind) || !double.IsFinite(v) ? TryExactScaled(v, scale, mode, out landed) : TryLandShortest(ShortestSource(v, kind), scale, mode, out landed);
 
     /// <summary>The checked landing of a binary64 into a fixed-point receiver: the final transfer of an
     /// arithmetic statement under ON SIZE ERROR / EC-SIZE checking. The value is rounded per
@@ -445,9 +478,8 @@ public static class CobolFloat
     public static Int128 ToScaled(double v, FloatKind kind, int scale, CobolRounding mode)
     {
         if (double.IsNaN(v)) return Int128.Zero;
-        if (double.IsFinite(v) && !ConvertsExactly(v, kind))
-            return TryLandShortest(ShortestSource(v, kind), scale, mode, out Int128 shortest) ? shortest : ShortestDecimal(v, kind).ToUnscaledChecked(scale, mode);
-        if (TryExactScaled(v, scale, mode, out Int128 landed)) return landed;
+        if (TryLand(v, kind, scale, mode, out Int128 landed)) return landed;
+        if (double.IsFinite(v) && !ConvertsExactly(v, kind)) return ShortestDecimal(v, kind).ToUnscaledChecked(scale, mode);
         // §2023:14.7.5 case 3 for a float→fixed final transfer no fixed-point receiver can hold because the carrier
         // cannot: the SDIDI lane's CobolDec.ToUnscaledChecked raises the same condition for the same fact.
         throw CobolSizeError.BeyondCarrier("a float result", mode);
@@ -477,9 +509,8 @@ public static class CobolFloat
     public static Int128 ToScaledIntermediate(double v, FloatKind kind, int scale, CobolRounding mode)
     {
         if (double.IsNaN(v)) return Int128.Zero;
-        if (double.IsFinite(v) && !ConvertsExactly(v, kind))
-            return TryLandShortest(ShortestSource(v, kind), scale, mode, out Int128 shortest) ? shortest : ShortestDecimal(v, kind).ToUnscaledIntermediate(scale, mode);
-        if (TryExactScaled(v, scale, mode, out Int128 landed)) return landed;
+        if (TryLand(v, kind, scale, mode, out Int128 landed)) return landed;
+        if (double.IsFinite(v) && !ConvertsExactly(v, kind)) return ShortestDecimal(v, kind).ToUnscaledIntermediate(scale, mode);
         throw CobolSizeError.IntermediateOverflow("a float intermediate is further from zero than the native Int128 carrier holds at this scale");
     }
 
@@ -502,9 +533,8 @@ public static class CobolFloat
     {
         if (mode == CobolRounding.Prohibited) return ToScaled(v, kind, scale, mode);
         if (!double.IsFinite(v)) return Int128.Zero;
-        if (!ConvertsExactly(v, kind))
-            return TryLandShortest(ShortestSource(v, kind), scale, mode, out Int128 shortest) ? shortest : ShortestDecimal(v, kind).ToUnscaled(scale, mode);
-        return TryExactScaled(v, scale, mode, out Int128 landed) ? landed : CobolBig.LowOrderDigitsOfBinary64(v, scale, mode);
+        if (TryLand(v, kind, scale, mode, out Int128 landed)) return landed;
+        return ConvertsExactly(v, kind) ? CobolBig.LowOrderDigitsOfBinary64(v, scale, mode) : ShortestDecimal(v, kind).ToUnscaled(scale, mode);
     }
 
     /// <summary><see cref="ToScaledUnchecked"/> into a native binary container of <paramref name="bits"/> bits, which keeps the low-order bits of a value past the
@@ -519,9 +549,8 @@ public static class CobolFloat
     public static Int128 ToScaledBits(double v, FloatKind kind, int scale, CobolRounding mode, int bits)
     {
         if (!double.IsFinite(v)) return Int128.Zero;
-        if (!ConvertsExactly(v, kind))
-            return TryLandShortest(ShortestSource(v, kind), scale, mode, out Int128 shortest) ? shortest : ShortestDecimal(v, kind).ToUnscaledBits(scale, mode, bits);
-        return TryExactScaled(v, scale, mode, out Int128 landed) ? landed : CobolBig.LowOrderBitsOfBinary64(v, scale, mode, bits);
+        if (TryLand(v, kind, scale, mode, out Int128 landed)) return landed;
+        return ConvertsExactly(v, kind) ? CobolBig.LowOrderBitsOfBinary64(v, scale, mode, bits) : ShortestDecimal(v, kind).ToUnscaledBits(scale, mode, bits);
     }
 
     // ── The binary64 INTERMEDIATE'S RANGE ───────────────────────────────────

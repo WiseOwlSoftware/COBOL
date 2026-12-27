@@ -136,8 +136,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
 - **D-RANGE-KNOWN** (determination): when "the runtime collating sequence is known" for a level-88 THROUGH range
 - **D-USAGE-BIT** (determination): USAGE BIT — alignment and representation of data ([§2023:13.18.60.4 GR5](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr5) · [§2023:8.5.1.6.3](../../../../standard/2023/clause-8-5/#8-5-1-6-3))
-- **MCS** (documented non-support): Message Control System (MCS) asynchronous messaging
-- **VALIDATE** (documented non-support): facility
+- **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
+- **VALIDATE** (optional facility): facility
 - **DOC-A.1-116** (Annex A.1, implementor-defined): Linkage section — whether access to linkage items is guaranteed, and their initial value, when a non-COBOL runtime element activates the program
 - **DOC-A.1-125** (Annex A.1, implementor-defined): NULL — the value of NULL
 - **DOC-A.1-206** (Annex A.1, implementor-defined): USAGE BINARY-CHAR / -SHORT / -LONG / -DOUBLE — wider range than the minimum

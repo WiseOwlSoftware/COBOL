@@ -279,6 +279,10 @@ public static class ReservationGateRewriter
                     if (waiting.Contains(tokens.Get(i).StartIndex)) refused.Add(tokens.Get(i).StartIndex);
                 continue;
             }
+            // The first word of a switch, feature or device entry (§2023:12.3.7.3 SR8) is a system-name of the implementor's, never a name of the
+            // program's: `CURSOR IS S` is the clause whatever the program names CURSOR.
+            if (ctx is CobolParserCore.ImplementorSwitchEntryContext { Start: { } systemName } && waiting.Contains(systemName.StartIndex))
+                refused.Add(systemName.StartIndex);
             for (int i = 0; i < ctx.ChildCount; i++) work.Push(ctx.GetChild(i));
         }
         return [.. refused];

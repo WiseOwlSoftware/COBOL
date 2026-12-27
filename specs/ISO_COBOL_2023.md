@@ -17669,7 +17669,7 @@ The PAGE clause defines the maximum length and width of a page of a report and t
 └      ╰ <u>DE</u>     ╯              ┘
 </pre>
 
-> **Figure notes (PAGE clause general format).** `PAGE`, `LIMIT`, `LIMITS`, `LINE`, `LINES`, `COLS`, `COLUMNS`, `HEADING`, `FIRST`, `DETAIL`, `DE`, `LAST`, `CONTROL`, `HEADING` (in `CONTROL HEADING`), `CH`, and `FOOTING` are underlined in the printed standard (required words / required minimum abbreviations); `IS`, `ARE`, and the plain `IS integer-n` connectives are not underlined. `PAGE` is printed level with the `LIMIT` / `LIMITS` bracket.
+> **Figure notes (PAGE clause general format).** `PAGE`, `LINE`, `LINES`, `COLS`, `COLUMNS`, `HEADING`, `FIRST`, `DETAIL`, `DE`, `LAST`, `CONTROL`, `HEADING` (in `CONTROL HEADING`), `CH`, and `FOOTING` are underlined in the printed standard (required words / required minimum abbreviations); `LIMIT`, `LIMITS`, `IS`, `ARE`, and the plain `IS integer-n` connectives are not underlined. `PAGE` is printed level with the `LIMIT` / `LIMITS` bracket.
 > The five trailing phrases are five **separate optional brackets** with **no choice indicators** — verified at 600 dpi. Their free ordering is granted by syntax rule 4 ("The HEADING, FIRST DETAIL, LAST CONTROL HEADING, LAST DETAIL, and FOOTING phrases may be written in any order") rather than by choice-indicator bars.
 
 <a id="section-13-18-39-3"></a>

@@ -704,6 +704,9 @@ internal readonly struct CobolBig
     /// <summary>A binary64 at <paramref name="scale"/>, rounded once, into a native binary container of <paramref name="bits"/> bits.</summary>
     internal static Int128 LowOrderBitsOfBinary64(double v, int scale, CobolRounding mode, int bits) => LowOrderBits(Binary64AtScale(v, scale, mode), bits);
 
+    /// <summary>The magnitude of a binary64 at <paramref name="scale"/>, rounded once, below 2^128 (<see cref="LandMagnitude"/>).</summary>
+    internal static UInt128 MagnitudeOfBinary64(double v, int scale, CobolRounding mode, bool checkedTransfer) => LandMagnitude(Binary64AtScale(v, scale, mode), mode, checkedTransfer);
+
     /// <summary><see cref="ToUnscaled"/> for the unsigned 16-byte binary container, whose values reach 2^128 - 1 (DOC-A.1-208): the
     /// magnitude below 2^128 is itself (<see cref="LandMagnitude"/>).</summary>
     internal UInt128 ToUnscaledMagnitude(int toScale, CobolRounding mode, bool checkedTransfer) => LandMagnitude(RoundedAt(toScale, mode), mode, checkedTransfer);

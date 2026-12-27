@@ -95,7 +95,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-ARGEXPR** (determination): a keyword-less N + 1 in a CALL, INVOKE or inline-invocation argument list is ONE argument
 - **D-CLAUSE-SUBSCRIPT** (determination): a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at COBOL-2002, COBOL-2014 and COBOL-2023; a subscript on an operand a statement references is…
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
-- **MCS** (documented non-support): Message Control System (MCS) asynchronous messaging
+- **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
 - **DOC-A.1-125** (Annex A.1, implementor-defined): NULL — the value of NULL
 - **DOC-A.1-128** (Annex A.1, implementor-defined): OCCURS clause — range of values allowed in the index
 - **DOC-A.1-194** (Annex A.1, implementor-defined): Subscripts — mapping of an index value to an occurrence number
