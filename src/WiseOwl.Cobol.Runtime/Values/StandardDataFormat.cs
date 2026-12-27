@@ -49,6 +49,9 @@ public static class CobolStandardData
     /// <summary>The standard data format characters of the group whose storage image is <paramref name="storage"/>. An OCCURS
     /// DEPENDING table past the storage the image holds (the image of such a group ends at the table's current count)
     /// contributes nothing.</summary>
+    /// <param name="storage">The storage of the group, one character for each byte.</param>
+    /// <param name="parts">The parts of the group whose storage is not their standard data format, in the order of the
+    /// group.</param>
     [GeneratedCodeCallable]
     public static string Image(string storage, StandardDataPart[] parts)
     {
@@ -59,6 +62,9 @@ public static class CobolStandardData
 
     /// <summary>The standard data format characters of an elementary binary or packed item whose DISPLAY image (a leading minus when
     /// negative) is <paramref name="displayImage"/>: the characters <see cref="Image"/> gives the same item inside a group.</summary>
+    /// <param name="displayImage">The characters DISPLAY gives for the item, with a leading minus sign when it is
+    /// negative.</param>
+    /// <param name="profile">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string Characters(string displayImage, in NumProfile profile) =>
         ZonedImage.FormatStandardData(ZonedImage.ParseDisplay(displayImage, profile), profile);

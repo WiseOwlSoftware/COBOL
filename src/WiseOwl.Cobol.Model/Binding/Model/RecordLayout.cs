@@ -298,7 +298,7 @@ internal static class RecordLayout
 
     /// <summary>One occurrence of <paramref name="item"/> on the physical (codec, byte) basis, the per-child
     /// contribution <see cref="PhysicalWidth"/> multiplies by the child's OCCURS count, written once because three
-    /// walks need it: <see cref="PhysicalWidth"/>'s sum, <see cref="OffsetOf"/>'s advance, and the §2023:13.18.38.4 GR8
+    /// walks need it: <see cref="PhysicalWidth"/>'s sum, <see cref="OffsetOf(DataItem)"/>'s advance, and the §2023:13.18.38.4 GR8
     /// occurs-depending extent (<c>OdoModel.WrapGroup</c>), whose per-occurrence stride has to be in the same unit
     /// as the group image it slices. That third reader must not take <c>table.ImageWidth</c>, character
     /// positions, which a national leaf counts once where this basis counts it twice (§2023:13.18.60.4 GR8; D-N1),
@@ -318,7 +318,7 @@ internal static class RecordLayout
     /// §2023:14.9.40.3 SR6b ban OCCURS subjects).</summary>
     public static int? OffsetOf(DataItem item) => item.Occurs is null ? FirstOccurrenceOffsetOf(item) : null;
 
-    /// <summary>The offset of <paramref name="item"/>'s first occurrence within its record area: <see cref="OffsetOf"/>
+    /// <summary>The offset of <paramref name="item"/>'s first occurrence within its record area: <see cref="OffsetOf(DataItem)"/>
     /// for an item that may itself carry the OCCURS clause, whose first byte position §2023:13.18.38.3 SR20 measures from
     /// ("the first byte position defined by the data description entry containing the OCCURS clause"). Null when an
     /// ancestor carries OCCURS.</summary>
@@ -454,7 +454,7 @@ internal static class RecordLayout
     /// §2023:13.18.44.4 GR1; covers keys under a redefining group and keys in a secondary 01 of a multi-01 SD/FD, whose
     /// synthesized class anchors at the first record). Null when the target does not live in
     /// <paramref name="root"/>'s area, or sits under an OCCURS (not a legal key, §2023:14.9.40.3 SR6b/SR6f).
-    /// It rides the one <see cref="OffsetOf"/> walk.</summary>
+    /// It rides the one <see cref="OffsetOf(DataItem)"/> walk.</summary>
     public static int? OffsetInRecord(DataItem root, DataItem target) => OffsetInRecordOfFirstOccurrence(root, target, tableElementAllowed: false);
 
     /// <summary>The walk of <see cref="OffsetInRecord(DataItem, DataItem)"/>, optionally for a table element's first occurrence: the
@@ -672,7 +672,7 @@ internal static class RecordLayout
     }
 
     /// <summary>The offset of <paramref name="item"/> in its 01 record when it is written with the integer-literal
-    /// <paramref name="occurrence"/> subscripts (COBOL-2002, §2002:5.1.3): <see cref="OffsetOf"/> for no subscripts,
+    /// <paramref name="occurrence"/> subscripts (COBOL-2002, §2002:5.1.3): <see cref="OffsetOf(DataItem)"/> for no subscripts,
     /// else the offset of the item's first occurrence (the same walk as <see cref="OffsetInRecord(DataItem, DataItem)"/>, REDEFINES
     /// classes included) plus <see cref="OccurrenceDisplacement"/>. Null for an item that is not a table element.</summary>
     public static int? OffsetOf(DataItem item, IReadOnlyList<int> occurrence)
@@ -696,7 +696,7 @@ internal static class RecordLayout
     /// <summary>True when the item is <i>subject to an OCCURS clause</i>: it or any ancestor carries one. The
     /// one predicate for that phrase (ISO §2023:14.9.41.3 SR4 <i>"Data-name-1 or record-key-name-1 shall not be
     /// subject to any OCCURS clauses"</i>; §2023:12.4.5.13.3 SR1, the RELATIVE KEY twin). Kept apart from
-    /// <see cref="OffsetOf"/>'s own OCCURS bail, which answers a different question ("this item has no single
+    /// <see cref="OffsetOf(DataItem)"/>'s own OCCURS bail, which answers a different question ("this item has no single
     /// fixed position"): folding the two would report an SR4 violation as an SR6 failure under a sentence that
     /// is false of the operand.</summary>
     public static bool IsSubjectToOccurs(DataItem item) => OccursSubjectOf(item) is not null;

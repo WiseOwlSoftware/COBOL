@@ -58,7 +58,7 @@ internal sealed record SkeletonSource(string Name, string Identity, bool IsInter
 /// while the group binds the text is attributed to, where it is printed and who answers for it, the group withdraws the ones of a
 /// repository text that the expansion's own compilation, or the one that made an imported expansion, reports
 /// (<c>EditionContext.WithdrawWarningsOf</c>).</param>
-/// <param name="ClientWritten">The texts of the tokens of <paramref name="Text"/> the client wrote (<see cref="ExpansionToken.ClientWritten"/>): the
+/// <param name="ClientWritten">The texts of the tokens of <paramref name="Text"/> the client wrote (<see cref="WiseOwl.Cobol.Frontend.Common.ExpansionToken.ClientWritten"/>): the
 /// compilation of the expansion's own assembly lexes the text again, so its tokens carry no flag, and is handed these instead so it does not
 /// report a fault of the client's a second time, at the EXPANDS entry (<c>ClientWrittenTokens</c>).</param>
 internal sealed record ExpansionOrigin(SkeletonSource Skeleton, Core.RepositoryEntryContext Entry, string GroupName, IReadOnlyList<string> ActualWords, string Text,

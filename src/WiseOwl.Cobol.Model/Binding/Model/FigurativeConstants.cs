@@ -35,6 +35,8 @@ internal static class FigurativeConstants
     /// receiver's size by that same GR2. The parse tree's <c>GetText()</c> glues the two words, so the operand
     /// arrives spelled <c>ALLSPACES</c> / <c>ALL"*"</c>, both spellings are accepted here, once, because a
     /// strip that admits only one of them is a rule that fires for half its inputs.</para></summary>
+    /// <param name="raw">The operand as the parse tree gives it: a figurative word or a literal with its quotes, <c>ALL</c>
+    /// glued on when written.</param>
     /// <param name="includeNull">Whether the pointer figurative NULL/NULLS is admitted as a character fill,
     /// see <see cref="KindOf"/>. The VALUE/level-88 value producers pass true; the
     /// §2023:13.18.63.3 class validator and the SR9 implied-picture reader pass false, because NULL names no

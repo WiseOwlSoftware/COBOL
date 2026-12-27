@@ -95,6 +95,13 @@ public static class NumvalFunctions
     /// the COBOL-85 rule (<c>DialectBehavior.NumvalCCurrencyContentRules</c> inactive): the 1989 module
     /// puts no rule on argument-2's characters (§1989:A.2.30.3 AR1, AR4), so §2023:15.68.3 AR2's content screen is not
     /// applied and the scan looks for the currency string as written.</summary>
+    /// <param name="text">Argument-1.</param>
+    /// <param name="currency">Argument-2, the currency string, or the program's own when it is not written.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
+    /// <param name="anycase">Whether the ANYCASE phrase is written, so the currency string matches in either case.</param>
+    /// <param name="digitCap">The largest number of digits the arithmetic in effect admits.</param>
+    /// <param name="classification">The locale in effect for character classification, or null when there is none.</param>
+    /// <param name="contentUnrestricted">Whether any character is admitted in the currency string, as in COBOL-85.</param>
     [GeneratedCodeCallable]
     public static CobolDec NumvalCDec(string text, string currency, bool commaMode = false, bool anycase = false,
                                       int digitCap = 31, LocaleFacts? classification = null, bool contentUnrestricted = false)
@@ -114,6 +121,13 @@ public static class NumvalFunctions
     /// disposition every SDIDI operation result gets). <paramref name="mode"/> is the INTERMEDIATE ROUNDING
     /// mode (§2023:11.9.11) the range check's subnormal re-round uses. <paramref name="exponentDigits"/> and
     /// <paramref name="embeddedSpacesIgnored"/> are the edition's argument rules (<see cref="NvfScan"/>).</summary>
+    /// <param name="mode">The rounding of the intermediate result.</param>
+    /// <param name="text">Argument-1.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
+    /// <param name="digitCap">The largest number of digits the arithmetic in effect admits.</param>
+    /// <param name="exponentDigits">The largest number of digits the exponent may have in the edition: 3 or 4.</param>
+    /// <param name="embeddedSpacesIgnored">Whether the edition ignores a space that stands outside the digits of the
+    /// significand.</param>
     [GeneratedCodeCallable]
     public static CobolDec NumvalFDec(CobolRounding mode, string text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4,
                                       bool embeddedSpacesIgnored = true)
@@ -131,6 +145,12 @@ public static class NumvalFunctions
     /// binary32 exactly, so the caller's <c>(float)</c> cast is exact (the <see cref="FloatResultant"/>
     /// convention). Same scan and reject projection as <see cref="NumvalFDouble"/>; <paramref name="exponentDigits"/> and
     /// <paramref name="embeddedSpacesIgnored"/> are the edition's argument rules (<see cref="NvfScan"/>).</summary>
+    /// <param name="text">Argument-1.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
+    /// <param name="digitCap">The largest number of digits the arithmetic in effect admits.</param>
+    /// <param name="exponentDigits">The largest number of digits the exponent may have in the edition: 3 or 4.</param>
+    /// <param name="embeddedSpacesIgnored">Whether the edition ignores a space that stands outside the digits of the
+    /// significand.</param>
     [CorrectlyRounded]
     public static double NumvalFSingle(string text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4,
                                        bool embeddedSpacesIgnored = true)
@@ -153,6 +173,12 @@ public static class NumvalFunctions
     /// multiply chain of two roundings; a magnitude past binary64 is ±Infinity. Same scan, same reject projection as the
     /// twins; <paramref name="exponentDigits"/> and <paramref name="embeddedSpacesIgnored"/> are the edition's argument rules
     /// (<see cref="NvfScan"/>).</summary>
+    /// <param name="text">Argument-1.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
+    /// <param name="digitCap">The largest number of digits the arithmetic in effect admits.</param>
+    /// <param name="exponentDigits">The largest number of digits the exponent may have in the edition: 3 or 4.</param>
+    /// <param name="embeddedSpacesIgnored">Whether the edition ignores a space that stands outside the digits of the
+    /// significand.</param>
     [CorrectlyRounded]
     public static double NumvalFDouble(string text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4,
                                        bool embeddedSpacesIgnored = true)
@@ -178,6 +204,8 @@ public static class NumvalFunctions
     /// a standard-decimal magnitude past the SDIDI's ±6144 range ⇒ the exponent's first digit, r b.6);
     /// else (all spaces, empty, or a valid-but-incomplete string like <c>" +."</c>) LENGTH+1
     /// (r c). A projection of the one <see cref="NvfScan"/> the NUMVAL-F value path also rides.</summary>
+    /// <param name="text">Argument-1.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
     /// <param name="digitCap">The §2023:15.95.4 RV1b sub-note cap, 31 native, 34 standard-decimal; the emitter's
     /// <c>DigitCapFlag</c>, exactly as TEST-NUMVAL/TEST-NUMVAL-C already receive it (a hardcoded 31 would not
     /// follow the mode's cap).</param>
@@ -220,6 +248,7 @@ public static class NumvalFunctions
     /// (<c>NumvalCBinder.BindNumvalCFamily</c>, COBOL1627) and NUMVAL-C and TEST-NUMVAL-C of a data item's content at run time
     /// (§2023:15.94.3 AR1 mirrors the argument rules), each only where the edition has the rule (from 2002,
     /// <c>DialectBehavior.NumvalCCurrencyContentRules</c>; TEST-NUMVAL-C is itself a 2002 function).</summary>
+    /// <param name="currency">The currency string to check.</param>
     public static bool CurrencyStringViolatesContentRules(string currency)
     {
         string cur = currency.Trim();
@@ -241,6 +270,11 @@ public static class NumvalFunctions
     /// <c>" +."</c>, LENGTH+1 (r1c). A pure projection of the one <see cref="NvScan"/> the NUMVAL value path also rides:
     /// positions are ordinal in the original string, which is exactly why the scan never
     /// pre-normalizes.</summary>
+    /// <param name="text">Argument-1.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
+    /// <param name="digitCap">The largest number of digits the arithmetic in effect admits.</param>
+    /// <param name="spacesBeforeFirstDigitIgnored">Whether the edition ignores a space before the first digit, as from
+    /// 2014.</param>
     [GeneratedCodeCallable]
     public static long TestNumval(string text, bool commaMode = false, int digitCap = 31, bool spacesBeforeFirstDigitIgnored = true) =>
         NvScan(text, commaMode, "", false, digitCap, allowGroup: false, spacesBeforeFirstDigitIgnored: spacesBeforeFirstDigitIgnored).ErrPos;
@@ -256,6 +290,13 @@ public static class NumvalFunctions
     /// first-error position (r1b, same sub-notes as TEST-NUMVAL) / LENGTH+1 (r1c). <paramref name="contentUnrestricted"/> is the
     /// COBOL-2002 rule (<c>DialectBehavior.TestNumvalCImportsNumvalCArgumentRules</c> inactive): §2002:15.76.2 AR2 asks
     /// argument-2 only the class of argument-1, so the content screen is not applied and the scan looks for the currency string as written.</summary>
+    /// <param name="text">Argument-1.</param>
+    /// <param name="currency">Argument-2, the currency string, or the program's own when it is not written.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
+    /// <param name="anycase">Whether the ANYCASE phrase is written, so the currency string matches in either case.</param>
+    /// <param name="digitCap">The largest number of digits the arithmetic in effect admits.</param>
+    /// <param name="classification">The locale in effect for character classification, or null when there is none.</param>
+    /// <param name="contentUnrestricted">Whether any character is admitted in the currency string, as in COBOL-85.</param>
     [GeneratedCodeCallable]
     public static long TestNumvalC(string text, string currency, bool commaMode = false, bool anycase = false,
         int digitCap = 31, LocaleFacts? classification = null, bool contentUnrestricted = false)
@@ -279,6 +320,11 @@ public static class NumvalFunctions
     /// <summary>NUMVAL-C LOCALE's §2023:15.68.4 RV1 value as an SDIDI, exact at the parsed scale (the same lift as
     /// <see cref="NumvalCDec"/>): the projection every arithmetic mode uses; the omitted
     /// <paramref name="digitCap"/> is the family's one convention, the NATIVE §2023:15.67.3 AR3 cap.</summary>
+    /// <param name="text">Argument-1.</param>
+    /// <param name="localeTag">The locale-name of the LOCALE phrase as a language tag, or null for the current
+    /// locale.</param>
+    /// <param name="anycase">Whether the ANYCASE phrase is written, so the currency string matches in either case.</param>
+    /// <param name="digitCap">The largest number of digits the arithmetic in effect admits.</param>
     [GeneratedCodeCallable]
     public static CobolDec NumvalCLocaleDec(string text, string? localeTag, bool anycase = false, int digitCap = 31)
     {
@@ -293,6 +339,11 @@ public static class NumvalFunctions
     /// example verbatim), or LENGTH+1 (r1 c, every character admissible but the scan ran off the end).
     /// Never raises EC-ARGUMENT-FUNCTION for content (reporting it is the function's purpose); the locale
     /// conditions still gate.</summary>
+    /// <param name="text">Argument-1.</param>
+    /// <param name="localeTag">The locale-name of the LOCALE phrase as a language tag, or null for the current
+    /// locale.</param>
+    /// <param name="anycase">Whether the ANYCASE phrase is written, so the currency string matches in either case.</param>
+    /// <param name="digitCap">The largest number of digits the arithmetic in effect admits.</param>
     [GeneratedCodeCallable]
     public static long TestNumvalCLocale(string text, string? localeTag, bool anycase = false, int digitCap = 31)
         => NumvalCLocaleScan.NvScanLocale(text, localeTag, anycase, digitCap, "TEST-NUMVAL-C").ErrPos;
@@ -322,6 +373,13 @@ public static class NumvalFunctions
     /// meaningful only when <c>ErrPos</c> is 0.</summary>
     internal readonly record struct NvParse(long ErrPos, bool CapHit, bool Neg, Int128 Unscaled, int Frac);
 
+    /// <param name="text">Argument-1.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
+    /// <param name="currency">The currency string, or an empty string for NUMVAL, which has none.</param>
+    /// <param name="anycase">Whether the currency string matches in either case.</param>
+    /// <param name="digitCap">The largest number of digits the arithmetic in effect admits.</param>
+    /// <param name="allowGroup">Whether grouping separators may stand between the digits.</param>
+    /// <param name="classification">The locale in effect for character classification, or null when there is none.</param>
     /// <param name="spacesBeforeFirstDigitIgnored">NUMVAL's §2014:15.62.2 AR2 (§2023:15.67.3 AR2): "Embedded spaces in argument-1
     /// are ignored only if they appear before the first digit" - from 2014, for NUMVAL alone (NUMVAL-C has no such rule,
     /// §2023:15.68.3 AR4e). The figure already admits every space before the first digit but one after a lone decimal
@@ -426,6 +484,12 @@ public static class NumvalFunctions
     /// first digit, and around the exponent parts. A space may not split the significand (§2023:15.69.3 AR5's
     /// except-clause; §2023:15.95.4 RV1b 1 reports the first non-space character following it); from 2014 a space
     /// inside the exponent's <c>n</c> is ignored (AR5), at 2002 it ends <c>n</c> (the exponent loop below).</summary>
+    /// <param name="ErrPos">0 when the text conforms, else the 1-based position of the first character in error.</param>
+    /// <param name="CapHit">Whether the error is a digit too many.</param>
+    /// <param name="Neg">Whether the significand is negative.</param>
+    /// <param name="Unscaled">The digits of the significand without the decimal point.</param>
+    /// <param name="Frac">The number of fraction digits of the significand.</param>
+    /// <param name="Exp">The exponent with its sign, 0 when none is written.</param>
     /// <param name="CapPos">§2023:15.95.4 RV1b sub-note 6: when the scan conforms but the magnitude
     /// exceeds the standard intermediate data item's capacity for the mode in effect (the scan's
     /// <c>capacityExponent</c>: the SDIDI's 6144 adjusted exponent under standard-decimal, §2023:8.8.1.5.2 NOTE 2; 999 under

@@ -27,7 +27,7 @@ internal readonly record struct IntroducedLiteral(string Value, int Positions, b
 /// <summary>The rule on the text a replacing action produces: §2023:7.2.3.4 GR13 for COPY, §2023:7.2.4.4
 /// GR9 for REPLACE, which differ only in that a COPY replacing action may produce a REPLACE statement (REPLACE
 /// statements "shall be syntactically correct after the action of the replacing phrase of the COPY statement",
-/// §2023:7.2.1). <see cref="ReplacingResultScreen"/> asks it. Which lines of the produced text are debugging lines is the same for both (<see cref="IntroducedText"/>).</summary>
+/// §2023:7.2.1). <see cref="ReplacingResultScreen"/> asks it. Which lines of the produced text are debugging lines is the same for both (<see cref="TextCarrier.DebugLine"/>).</summary>
 internal sealed record ResultRule(string Statement, bool ForbidsReplaceStatement, string Rule, string Rule2002,
     string Rule2014, string Quoted, string Rule1985, string Quoted1985)
 {

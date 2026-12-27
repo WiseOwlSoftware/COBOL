@@ -32,7 +32,7 @@ public sealed class CrossReferenceKindDriftTests
         Assert.All(Enum.GetValues<SymbolUse>(), u => Assert.Equal(u.ToString(), CrossReferenceBuilder.UseOf(u).ToString()));
     }
 
-    /// <summary>The text listing and the page name every kind and mark a use with one switch each (<see cref="Listing.Text.CrossReferenceText"/>),
+    /// <summary>The text listing and the page name every kind and mark a use with one switch each (<see cref="WiseOwl.Cobol.Listing.Text.CrossReferenceText"/>),
     /// which throws on a member it does not know.</summary>
     [Fact]
     public void EveryKindAndUse_HasItsWord()

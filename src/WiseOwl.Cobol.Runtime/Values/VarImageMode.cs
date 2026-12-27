@@ -19,6 +19,8 @@ public readonly struct VarImageMode
     public readonly bool ByReference;
 
     /// <summary>The mode of a read.</summary>
+    /// <param name="agree">The value of <see cref="Agree"/>.</param>
+    /// <param name="byReference">The value of <see cref="ByReference"/>.</param>
     [GeneratedCodeCallable]
     public VarImageMode(bool agree, bool byReference)
     {

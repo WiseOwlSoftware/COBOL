@@ -172,6 +172,7 @@ public static class PointerImage
     internal sealed record Identity(ManagedPointer Pointer) : ImagedEntry;
 
     /// <summary>The storage image of a data-pointer VALUE (null or NULL → <see cref="NullImage"/>).</summary>
+    /// <param name="p">The pointer's content.</param>
     [GeneratedCodeCallable]
     public static string Of(ManagedPointer? p) => p switch
     {
@@ -183,12 +184,14 @@ public static class PointerImage
     };
 
     /// <summary>The storage image of a program-pointer VALUE.</summary>
+    /// <param name="p">The pointer's content.</param>
     [GeneratedCodeCallable]
     public static string Of(ProgramPointer p) => p.IsNull ? NullImage
         : p.Name!.StartsWith(ForeignName, StringComparison.Ordinal) ? p.Name[ForeignName.Length..]
         : Render(NameBase('P', p.Name));
 
     /// <summary>The storage image of a function-pointer VALUE.</summary>
+    /// <param name="p">The pointer's content.</param>
     [GeneratedCodeCallable]
     public static string Of(FunctionPointer p) => p.IsNull ? NullImage
         : p.Name!.StartsWith(ForeignName, StringComparison.Ordinal) ? p.Name[ForeignName.Length..]
@@ -197,6 +200,7 @@ public static class PointerImage
     /// <summary>The data-pointer VALUE an image stands for: the inverse of <see cref="Of(ManagedPointer?)"/>.
     /// The zero address is NULL; a token this run unit imaged is the same address again (the same cell life and displacement,
     /// or the same identity); any other eight positions are a <see cref="ForeignAddress"/> that keeps them.</summary>
+    /// <param name="image">The item's 8 character positions.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer DataPointerOf(string image)
     {
@@ -219,12 +223,14 @@ public static class PointerImage
     }
 
     /// <summary>The program-pointer VALUE an image stands for: the inverse of <see cref="Of(ProgramPointer)"/>.</summary>
+    /// <param name="image">The item's 8 character positions.</param>
     [GeneratedCodeCallable]
     public static ProgramPointer ProgramPointerOf(string image) =>
         image == NullImage ? ProgramPointer.Null
         : new ProgramPointer(NamedOf('P', image) ?? ForeignName + image);
 
     /// <summary>The function-pointer VALUE an image stands for: the inverse of <see cref="Of(FunctionPointer)"/>.</summary>
+    /// <param name="image">The item's 8 character positions.</param>
     [GeneratedCodeCallable]
     public static FunctionPointer FunctionPointerOf(string image) =>
         image == NullImage ? FunctionPointer.Null
@@ -249,6 +255,7 @@ public static class PointerImage
 
     /// <summary>The storage image of a class-pointer carrier (the slot a pointer item's value rides) or null
     /// when <paramref name="carrier"/> is not a class-pointer slot (an object reference has no image here).</summary>
+    /// <param name="carrier">The carrier of a pointer item or an object reference.</param>
     public static string? OfCarrier(ManagedPointer carrier) => carrier switch
     {
         ManagedPointer<ManagedPointer> d => Of(d.Value),
@@ -261,6 +268,7 @@ public static class PointerImage
     /// or null when the member has none: a class-object member (an object reference has no image
     /// here, <see cref="OfCarrier"/>). <typeparamref name="T"/> is the member's own carrier type, because a null
     /// data-pointer and a null object reference are both a null reference and only the type says which.</summary>
+    /// <param name="value">The content of the member's slot.</param>
     public static string? OfSlot<T>(T value) => value switch
     {
         ProgramPointer pp => Of(pp),

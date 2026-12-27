@@ -233,7 +233,7 @@ into PIC X(5) are placed from the left, with space fill and with truncation on t
 ## Proven by
 
 <!-- generated:proven-by -->
-42 conformance-suite test(s) name a rule of this entry in their header:
+43 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
 - `conformance-suite/cases/13.18.33-Level-number/pb1246_level_hierarchy_legal`
@@ -277,4 +277,5 @@ into PIC X(5) are placed from the left, with space fill and with truncation on t
 - `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/pb5771_blank_when_zero_relation_compares_characters_85`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/g85_f14_02`
 - `conformance-suite/wiseowl/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/g85_bf04_01_layout`
+- `conformance-suite/wiseowl/cases/VI.6.19@1985-MOVE-STATEMENT/float_amounts_come_back_whole_85`
 <!-- /generated:proven-by -->

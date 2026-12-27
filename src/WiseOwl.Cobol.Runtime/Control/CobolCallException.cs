@@ -20,6 +20,8 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// an in-execution raise and not an activation failure: an enclosing CALL site must not read it as its own GR3h
 /// failure. <see cref="ControlTransferred"/> is the general form of that distinction.</para>
 /// </summary>
+/// <param name="message">What failed, and the rule that names the failure.</param>
+/// <param name="ecName">The exception-name of the condition the failure sets.</param>
 [GeneratedCodeCallable]
 public sealed class CobolCallException(string message, string ecName = "EC-PROGRAM-IMP")
     : Exception(Exceptions.ExceptionEngine.CitingInRunUnit(message))
@@ -55,6 +57,7 @@ public sealed class CobolCallException(string message, string ecName = "EC-PROGR
     /// EC-FUNCTION-PTR-NULL, §2023:8.4.3.2.4 GR6b/GR6c)
     /// takes GR3h item 2's second disjunct instead: the applicable exception processing statements, never
     /// imperative-statement-1.</summary>
+    /// <param name="ec">The exception-name, in upper case.</param>
     [GeneratedCodeCallable]
     public static bool IsProgramOrExternal(string ec) =>
         ec.StartsWith("EC-PROGRAM-", StringComparison.Ordinal)
@@ -85,5 +88,6 @@ public sealed class CobolCallException(string message, string ecName = "EC-PROGR
     ];
 
     /// <summary>Is <paramref name="ec"/> a name this carrier can raise (<see cref="CarriedNames"/>)?</summary>
+    /// <param name="ec">The exception-name, in upper case.</param>
     public static bool CanCarry(string ec) => Array.IndexOf(CarriedNames, ec) >= 0;
 }

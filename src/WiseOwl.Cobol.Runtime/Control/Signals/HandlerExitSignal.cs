@@ -30,6 +30,8 @@ public enum HandlerExit
 /// <see cref="ResumeSignal"/>/<c>StopRun</c>/<c>ProgramReturn</c> (the exception-as-control family) not a second
 /// dispatch mechanism. In imperative-statement-1 the same statements are plain transfers, never this signal.
 /// </summary>
+/// <param name="id">The number of the PERFORM statement in its element, by which its landing knows the signal.</param>
+/// <param name="exit">Which EXIT statement ended the phrase.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed class HandlerExitSignal(int id, HandlerExit exit) : Exception

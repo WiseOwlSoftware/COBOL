@@ -195,6 +195,15 @@ public static class CobolLocaleEdit
     /// capacity, EC-SIZE-TRUNCATION under EC checking) is distinct from EC-LOCALE-SIZE (§2023:13.18.40.5 GR14 b's
     /// character truncation in the layout's move into the SIZE-declared item): both can arise on one store, and a
     /// capacity-clean value can still lose a currency character to a small SIZE, Format raises that one.</summary>
+    /// <param name="unscaled">The value to edit, unscaled: the digits without the decimal point.</param>
+    /// <param name="valueScale">The number of fraction digits of the value; below zero for the positions of a trailing
+    /// P.</param>
+    /// <param name="picture">The PICTURE character-string of the item.</param>
+    /// <param name="localeTag">The locale the PICTURE clause names, as a language tag, or null for the current
+    /// locale.</param>
+    /// <param name="size">The number of character positions of the item, from the SIZE phrase.</param>
+    /// <param name="edited">The characters of the edited item; empty when the value does not fit.</param>
+    /// <param name="blankWhenZero">Whether the item has the BLANK WHEN ZERO clause.</param>
     [GeneratedCodeCallable]
     public static bool TryFormat(Int128 unscaled, int valueScale, string picture, string? localeTag, int size,
         out string edited, bool blankWhenZero = false)
@@ -239,6 +248,11 @@ public static class CobolLocaleEdit
     /// would silently swallow the r4 condition. The returned value is unscaled at the PICTURE's scale
     /// (digits right of '.'), which the caller knows statically; "which may be signed" (GR6 d 1): negative only
     /// when the picture has a '+', since <see cref="Format"/> can never have written a negative layout otherwise.</summary>
+    /// <param name="content">The characters of the item.</param>
+    /// <param name="picture">The PICTURE character-string of the item.</param>
+    /// <param name="localeTag">The locale the PICTURE clause names, as a language tag, or null for the current
+    /// locale.</param>
+    /// <param name="blankWhenZero">Whether the item has the BLANK WHEN ZERO clause.</param>
     [GeneratedCodeCallable]
     public static Int128 DeEdit(string content, string picture, string? localeTag, bool blankWhenZero = false)
     {
@@ -250,6 +264,11 @@ public static class CobolLocaleEdit
     /// <summary>Whether a format-2 item's content is one its PICTURE admits under the locale current now (ISO §2023:13.18.40.4 GR19: "The
     /// validation is carried out in accordance with the character classification and monetary specification in the locale"): a possible result of
     /// <see cref="Format"/>, the test <see cref="DeEdit"/> makes (§2023:14.6.13.2 GR4), raising nothing.</summary>
+    /// <param name="content">The characters of the item.</param>
+    /// <param name="picture">The PICTURE character-string of the item.</param>
+    /// <param name="localeTag">The locale the PICTURE clause names, as a language tag, or null for the current
+    /// locale.</param>
+    /// <param name="blankWhenZero">Whether the item has the BLANK WHEN ZERO clause.</param>
     [GeneratedCodeCallable]
     public static bool ConformsToPicture(string content, string picture, string? localeTag, bool blankWhenZero = false)
     {

@@ -34,7 +34,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
 
     /// <summary>Post-build OCCURS KEY pass: resolve every data-name-2 of every table's KEY phrase
     /// once, into <see cref="OccursSpec.ResolvedKeys"/>, which SEARCH ALL and the table SORT then read.
-    /// <para>From 2002 the candidates are the table's own subtree (<see cref="SymbolTable.IdentifyRegionOperand"/>);
+    /// <para>From 2002 the candidates are the table's own subtree (<see cref="NameTables.SymbolTable.IdentifyRegionOperand"/>);
     /// below 2002 they are the whole scope's, and the survivor is then required to lie in the table (ISO
     /// §2023:13.18.38.3 SR3, "The first specification of
     /// data-name-2 shall be the name of either the entry containing the OCCURS clause or an entry subordinate to

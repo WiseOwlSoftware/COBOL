@@ -23,6 +23,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// §2023:14.2.3 GR4 transitivity resolved at bind). The activated element then operates on a VALUE COPY, a detached
 /// cell conformed to the formal's description (§2023:14.2.3 GR10: the argument is the sending operand of a COMPUTE
 /// without ROUNDED into the allocated record); the callee's stores never reach the caller's storage.</param>
+/// <param name="Optional">True when the header writes the OPTIONAL phrase for this formal, so an activation may omit its
+/// argument.</param>
 public sealed record LinkageFormal(DataItem Item, int Position, string CarrierField, bool CarrierResident,
     bool ByValue = false, bool Optional = false)
 {

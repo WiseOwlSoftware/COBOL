@@ -260,7 +260,7 @@ internal sealed partial class SequentialConnector : IJournalData
     /// the committed length (<see cref="BeginAppending"/>); one whose transaction stands writes <c>L</c> at its first append and
     /// nothing after. A connector whose file lock admits another
     /// run unit's writer (<c>SHARING WITH ALL OTHER</c>) meets every other live transaction's END holding: '51'. Every lock test
-    /// is <see cref="JournalLockTest"/>'s, the statement's RETRY phrase applying. Returns the failing status, or null; throws on
+    /// is <see cref="JournalLockTest(int?, Func{FileJournal.Holding, bool}, bool, Func{string})"/>'s, the statement's RETRY phrase applying. Returns the failing status, or null; throws on
     /// a refusal of the journal write (the statement answers '30'). <paramref name="release"/> is what the caller holds until its record is released to the operating
     /// environment (<see cref="UncoveredChangeGuard"/>), null when nothing is.</summary>
     private string? JournalAppend(out IDisposable? release)
@@ -312,7 +312,7 @@ internal sealed partial class SequentialConnector : IJournalData
     /// writes the record at <paramref name="anchor"/>: a covered connector whose run unit has no
     /// transaction begins one under the entry mutex (another live transaction holding the record: '51'). A
     /// connector whose file lock admits another run unit's writer meets every other live transaction's holding of the record:
-    /// '51'. Every lock test is <see cref="JournalLockTest"/>'s, the statement's RETRY phrase applying. Returns the failing
+    /// '51'. Every lock test is <see cref="JournalLockTest(int?, Func{FileJournal.Holding, bool}, bool, Func{string})"/>'s, the statement's RETRY phrase applying. Returns the failing
     /// status, or null; throws on a refusal of the journal write (the statement answers '30'). <paramref name="release"/> is <see cref="JournalAppend"/>'s.</summary>
     private string? JournalTestOfRecord(long anchor, out IDisposable? release)
     {
@@ -352,7 +352,7 @@ internal sealed partial class SequentialConnector : IJournalData
     /// meets every other live transaction's holding of the record it would make available (the whole file once replaced, a
     /// record it rewrote, one it appended) with '51' (§2023:9.1.13.8 GR1), and a dead one's is settled before the READ. The record
     /// a forward READ makes available starts at the file position indicator's offset; a backward one's is told by its ordinal.
-    /// The lock test is <see cref="JournalLockTest"/>'s, the statement's RETRY phrase applying. Null when the READ may proceed.
+    /// The lock test is <see cref="JournalLockTest(int?, Func{FileJournal.Holding, bool}, bool, Func{string})"/>'s, the statement's RETRY phrase applying. Null when the READ may proceed.
     /// The caller asks it after the record-lock conflict check (DOC-A.1-104's point).
     /// <para>A READ that tests no lock (<paramref name="testsLocks"/> false: IGNORING LOCK, §2023:14.9.30.4 GR12, <i>"the requested
     /// record is made available, even if it is locked"</i>; ADVANCING ON LOCK, GR22) takes this entry step alone, with no holding

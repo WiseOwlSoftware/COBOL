@@ -6,13 +6,13 @@ namespace WiseOwl.Cobol.Tests.Shared;
 
 /// <summary>
 /// A listing format's bytes as text, for a test that reads what the compiler would write (DESIGN-listing.md section 10). The product
-/// streams each format to its file or to standard output (<see cref="ListingOutput.Write"/>) and holds no format as a
+/// streams each format to its file or to standard output (<see cref="ListingOutput.Write(ListingFormats, ListingDocument, ListingRequest, Stream)"/>) and holds no format as a
 /// string, so a test takes the same bytes through the same one call and decodes them as the listing's own encoding,
 /// <see cref="ListingOutput.Utf8"/>.
 /// </summary>
 public static class ListingRendering
 {
-    /// <summary>What <see cref="ListingOutput.Write"/> writes of <paramref name="document"/> in <paramref name="format"/> for
+    /// <summary>What <see cref="ListingOutput.Write(ListingFormats, ListingDocument, ListingRequest, Stream)"/> writes of <paramref name="document"/> in <paramref name="format"/> for
     /// <paramref name="request"/>.</summary>
     public static string Of(ListingFormats format, ListingDocument document, ListingRequest request) =>
         Decoded(bytes => ListingOutput.Write(format, document, request, bytes));

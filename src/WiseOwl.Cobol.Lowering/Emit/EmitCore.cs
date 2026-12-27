@@ -66,7 +66,7 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
     /// <summary>The METHOD OPTIONS override of the code now emitted (ISO §2023:11.9.4 GR1): a method's own OPTIONS model,
     /// which <c>MethodEmitter.EmitMethod</c> pushes over the unit's (<see cref="ConfigurationFacts.Options"/>) around the
     /// method's LOCAL-STORAGE initializers and its whole body (the arithmetic mode and the
-    /// intermediate rounding the renderers read), the emitter's own scope, as <see cref="ProcedureBindState.Options"/>
+    /// intermediate rounding the renderers read), the emitter's own scope, as <c>ProcedureBindState.Options</c>
     /// is the statement binder's. <see cref="CurrentOptions"/> reads it.</summary>
     public Scoped<OptionsModel> Options { get; } = new();
 
@@ -140,6 +140,7 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
 /// A rendered numeric expression: the node that holds the value and what carries it (<see cref="NumCarrier"/>). A carrier with a scale holds the unscaled value, so the pair
 /// lets the backend align scales (ISO §2023:8.8.1).
 /// </summary>
+/// <param name="Node">The expression that holds the value, unscaled when the carrier has a scale.</param>
 /// <param name="Carrier">The carrier <see cref="Node"/> is typed as.</param>
 /// <param name="WithPrecision">Only with <see cref="RuntimePrecision"/>: the same value as a C# expression of type
 /// <c>CobolDecWithPrecision</c>, the SDIDI value paired with the precision its operands carry, built for a nested

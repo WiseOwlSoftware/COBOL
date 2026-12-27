@@ -38,6 +38,9 @@ public static class FragmentParse
     /// <param name="rewriteZero">Apply <see cref="ZeroTokenRewriter"/> to the token stream, required wherever
     /// the fragment's grammar can contain an arithmetic expression, since §2023:8.8.1.1 admits the figurative ZERO as
     /// an operand and only the rewrite makes it matchable.</param>
+    /// <param name="rule">The entry rule of the grammar, called on the parser of the fragment.</param>
+    /// <param name="text">The fragment alone, in the logical free form the parser reads.</param>
+    /// <param name="edition">The edition the fragment is lexed and parsed at.</param>
     /// <param name="retypes">The post-lex token decisions of the tree this text came from
     /// (<c>CompilationGroupContext.TokenRetypes</c>), so the fragment reads every word exactly as the tree does: a
     /// §2023:8.9 word the program declared where the edition frees it and a <c>&gt;&gt;COBOL-WORDS</c>

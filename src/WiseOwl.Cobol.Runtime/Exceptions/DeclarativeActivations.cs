@@ -28,6 +28,7 @@ public sealed class DeclarativeActivations(IActivationIdentity activations)
     /// the invoking element's guard array (the emitted <c>__useActive</c>, per program instance), which is how "a
     /// RESUME … specified in this program" is told from one in another program of the call chain. Returns the token
     /// <see cref="LeaveDeclarative"/> and <see cref="DeclarativeNotNormal"/> take.</summary>
+    /// <param name="owner">The guard array of the program instance or method invocation.</param>
     [GeneratedCodeCallable]
     public int EnterDeclarative(object owner)
     {
@@ -40,6 +41,7 @@ public sealed class DeclarativeActivations(IActivationIdentity activations)
     /// <summary>The declarative whose record <paramref name="token"/> names stops executing (the emitted finally, so
     /// it runs on every unwind): close it and any record a nested unwind left above it. A token of −1 (the
     /// invoker was running something that is not a declarative) is a no-op.</summary>
+    /// <param name="token">The answer of <see cref="EnterDeclarative"/>.</param>
     [GeneratedCodeCallable]
     public void LeaveDeclarative(int token)
     {
@@ -60,6 +62,7 @@ public sealed class DeclarativeActivations(IActivationIdentity activations)
     /// <summary>Did the declarative <paramref name="token"/> names fail to complete normally (§2023:14.6.13.1.2 GR1;
     /// §2014:14.6.12.1.1 GR1; §2002:14.5.12.1.1 GR1)?
     /// False for the −1 token of a non-declarative.</summary>
+    /// <param name="token">The answer of <see cref="EnterDeclarative"/>.</param>
     [GeneratedCodeCallable]
     public bool DeclarativeNotNormal(int token) =>
         token >= 0 && token < _declaratives.Count && _declaratives[token].NotNormal;
@@ -70,6 +73,7 @@ public sealed class DeclarativeActivations(IActivationIdentity activations)
     /// (§2002:14.5.12.1.1 GR1, §2014:14.6.12.1.1 GR1, §2023:14.6.13.1.2 GR1). Both arms of a RESUME ask it: the one
     /// §2023:14.9.33.4 GR1 made a CONTINUE, where it stands, and the one that ends its declarative, in <c>__RunUse</c>'s
     /// landing, for the declaratives of the same program that were running when that one was selected.</summary>
+    /// <param name="owner">The guard array of the program instance or method invocation.</param>
     [GeneratedCodeCallable]
     public void MarkDeclarativesNotNormal(object owner)
     {

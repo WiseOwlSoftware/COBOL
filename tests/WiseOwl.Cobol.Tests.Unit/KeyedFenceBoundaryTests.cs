@@ -39,7 +39,7 @@ public sealed class KeyedFenceBoundaryTests : WiseOwlCobolTestBase
             relativeKeyDigits: 4, varyMin: -1, varyMax: -1);
 
     /// <summary>OPEN OUTPUT under SHARING WITH ALL OTHER, so that the host handle admits a reader beside it
-    /// (<see cref="FileConnector.HostShare"/>) and <see cref="ReadWhileOpen"/> sees the file as it is while open.</summary>
+    /// (<see cref="FileConnector.HostShare"/>) and <see cref="CompilationInputs.ReadShared"/> sees the file as it is while open.</summary>
     private static void OpenSharedOutput(FileRegistry reg, string name)
     {
         reg.OpenShared(name, FileOpenMode.Output, hasSharingOverride: true, FileSharing.AllOther, FileRetryKind.None, 0,

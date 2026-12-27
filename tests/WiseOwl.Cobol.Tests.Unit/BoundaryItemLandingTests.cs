@@ -104,12 +104,12 @@ public sealed class BoundaryItemLandingTests
         // A binary64 is a floating-point DATA ITEM's exact binary value, unless the activating element states it an engine
         // APPROXIMATION (a function's value), whose value is its shortest round-trip decimal: 0.3.
         Assert.Equal(CobolDec.FromBinary64ToOdd(0.3), new MoveSending("0.3", Numeric: true, Real: 0.3).ExactValue);
-        Assert.Equal(CobolDec.From(3, 1), new MoveSending("0.3", Numeric: true, Real: 0.3, Approximate: true).ExactValue);
+        Assert.Equal(CobolDec.From(3, 1), new MoveSending("0.3", Numeric: true, Real: 0.3, Kind: FloatKind.Approximation).ExactValue);
         Assert.NotEqual(CobolDec.From(3, 1), new MoveSending("0.3", Numeric: true, Real: 0.3).ExactValue);
         // The evaluated cell is read as an approximation only where the activating element says so.
         var cell = new CobolArg(CobolPassMode.Content, ManagedPointer<double>.Cell(0.3), null);
-        Assert.False(Assert.IsType<MoveSending>(CobolArgAdapt.WithValueSending(cell).Sending).Approximate);
-        var approx = Assert.IsType<MoveSending>(CobolArgAdapt.WithValueSending(cell, approximate: true).Sending);
+        Assert.Equal(FloatKind.Long, Assert.IsType<MoveSending>(CobolArgAdapt.WithValueSending(cell).Sending).Kind);
+        var approx = Assert.IsType<MoveSending>(CobolArgAdapt.WithValueSending(cell with { ExpressionKind = FloatKind.Approximation }).Sending);
         Assert.Equal(CobolDec.From(3, 1), approx.ExactValue);
     }
 

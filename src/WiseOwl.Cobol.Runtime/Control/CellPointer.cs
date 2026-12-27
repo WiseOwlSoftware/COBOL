@@ -12,11 +12,17 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// storage has ended (FREE, the end of the activation that owned it, a CANCEL) the address is not a valid
 /// address of storage (§2023:13.18.5.4 GR4), which <c>CobolPtr.Deref</c> tests.
 /// </summary>
+/// <param name="cell">The storage area the address is in; the pointer does not own it.</param>
+/// <param name="offset">The 0-based character position in the area; it can lie outside, which only a dereference
+/// refuses.</param>
+/// <param name="generation">The life of the cell the address belongs to.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed class CellPointer(StorageCell cell, long offset, int generation) : ManagedPointer
 {
     /// <summary>A pointer into the cell's current life.</summary>
+    /// <param name="cell">The storage area the address is in.</param>
+    /// <param name="offset">The 0-based character position in the area.</param>
     [GeneratedCodeCallable]
     public CellPointer(StorageCell cell, long offset) : this(cell, offset, cell.Generation) { }
 
@@ -31,7 +37,7 @@ public sealed class CellPointer(StorageCell cell, long offset, int generation) :
     public long Offset { get; } = offset;
 
     /// <summary>True for the storage of a formal whose argument was OMITTED (ISO §2023:14.9.4.4 GR11;
-    /// <see cref="CobolArgAdapt.Area"/>): the formal's carrier answers <see cref="IsNull"/>, which is the
+    /// <see cref="CobolArgAdapt.Area(CobolArg[], int, int, bool, GroupAtom[], Func{StorageCell})"/>): the formal's carrier answers <see cref="IsNull"/>, which is the
     /// omitted-argument condition every formal's presence test reads (§2023:8.8.4.8.4 GR1), while its description still
     /// windows a real cell, so an unchecked reference reads blank storage, the documented GR12 leniency, instead of
     /// a null dereference.</summary>
@@ -51,7 +57,7 @@ public sealed class CellPointer(StorageCell cell, long offset, int generation) :
 
     /// <summary>The §2023:8.5.1.12 atoms of the variable-length group whose storage this area is, or null for
     /// any other area. A description of another shape cannot be laid over the area (its components would name other
-    /// slots) so <see cref="CobolArgAdapt.Area(CellPointer?, bool, int, GroupAtom[]?, Func{StorageCell}?)"/> lays a
+    /// slots) so <see cref="CobolArgAdapt.Area(CellPointer, bool, int, GroupAtom[], Func{StorageCell})"/> lays a
     /// formal over it only when the formal describes that storage or a prefix of it (<see cref="GroupCompatibility.LaysOver"/>).</summary>
     [GeneratedCodeCallable]
     public GroupAtom[]? Shape { get; init; }
@@ -60,7 +66,7 @@ public sealed class CellPointer(StorageCell cell, long offset, int generation) :
     /// cell's identifier does: a reference-modified argument whose length is a run-time
     /// value (ISO §2023:8.4.3.3.4 GR5: "a subset of the data item referenced by identifier-1") states its evaluated length
     /// here. Such a slice's compile-time conformance was proved on its maximum extent (docs/conformance D-RM1 a)), so
-    /// at run time it can be shorter than a group formal. <see cref="CobolArgAdapt.Area(CellPointer?, bool, int, GroupAtom[]?, Func{StorageCell}?)"/>
+    /// at run time it can be shorter than a group formal. <see cref="CobolArgAdapt.Area(CellPointer, bool, int, GroupAtom[], Func{StorageCell})"/>
     /// therefore lays a formal over the area only when the formal's positions fit within this extent: every slice at
     /// least as long as the formal is shared storage (§2023:14.2.3 GR8), and a shorter one gets a fresh copy instead of a
     /// formal that reads and writes past the slice. Null for every other area (the extent then runs to the end of the

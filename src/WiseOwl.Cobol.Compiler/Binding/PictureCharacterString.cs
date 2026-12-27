@@ -27,7 +27,7 @@ internal static class PictureCharacterString
     /// <para>The count is stated as an exclusion of those three, not as a list of the symbols a category expects, so that
     /// every other symbol is counted, as GR14 says. A list would drop a symbol it did not name and leave an item
     /// shorter than its picture (<c>PIC XX,XX</c> is 5 positions and <c>PIC XXCR</c> is 4), which would shift every
-    /// following member of a group image. <see cref="PictureCategoryDriftTests"/> checks this size over every accepted
+    /// following member of a group image. <c>PictureCategoryDriftTests</c> checks this size over every accepted
     /// character-string of up to three symbols and a set of longer shapes.</para>
     /// </summary>
     /// <param name="expanded">The repeat-expanded character-string.</param>

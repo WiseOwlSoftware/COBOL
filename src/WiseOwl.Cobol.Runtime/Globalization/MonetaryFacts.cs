@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 /// and cannot drift. Built from <see cref="LocaleFacts"/> (the one place a <see cref="CultureInfo"/> is read),
 /// cached per <see cref="LocaleFacts"/> instance.
 /// <para>Every field is a string, not a char (currency symbols, separators and sign strings are routinely
-/// multi-character in CLDR data) and every string is normalized by <see cref="LocaleFacts.NormalizeLocaleText"/>
+/// multi-character in CLDR data) and every string is normalized by <see cref="LocaleFacts.NormalizeLocaleText(string)"/>
 /// (determination L12: strip Unicode Cf, map U+00A0/U+202F/U+2009 to the plain space). Unlike LC_TIME patterns
 /// these strings consume character positions of a fixed-width integer-1 item, so a host-varying byte changes the
 /// §2023:13.18.40.5 GR14b truncation arithmetic and EC-LOCALE-SIZE itself, the same host-varying-byte failure, in monetary data
@@ -87,6 +87,7 @@ public sealed class MonetaryFacts
     /// ungrouped. The one reading of the size list: format-2 editing's separator placement
     /// (<c>CobolLocaleEdit</c>, §2023:13.18.40.5 GR12), its de-edit (§2023:14.6.13.2 GR4) and the NUMVAL-C LOCALE scan
     /// (§2023:15.68.3 AR5b.6) all walk it through here.</summary>
+    /// <param name="g">The 0-based index of the group, counted from the decimal delimiter to the left.</param>
     public int GroupSize(int g)
     {
         if (ThousandsSep.Length == 0 || GroupSizes.Length == 0) return 0;
@@ -105,6 +106,8 @@ public sealed class MonetaryFacts
     /// once a separator appears, every mon_grouping position carries one, a partially grouped run ("1234 567"
     /// under fr-FR) is not in accordance with the size list; the reading "each separator at SOME legal boundary"
     /// is rejected.</summary>
+    /// <param name="groups">The digit counts of the runs, from left to right.</param>
+    /// <param name="complete">Whether the runs are the whole integer part.</param>
     public bool GroupingAdmits(ReadOnlySpan<int> groups, bool complete)
     {
         int k = groups.Length - 1;                                          // separators
@@ -119,6 +122,7 @@ public sealed class MonetaryFacts
     /// what format-2 editing writes: every mon_grouping position carries a separator, so a run of more digits
     /// than the first group's size with no separator is not a possible result either (the §2023:14.6.13.2 GR4 de-edit;
     /// §2023:13.18.40.5 GR12 always inserts them).</summary>
+    /// <param name="groups">The digit counts of the runs, from left to right.</param>
     public bool GroupingIsExact(ReadOnlySpan<int> groups)
     {
         int k = groups.Length - 1;
@@ -167,6 +171,7 @@ public sealed class MonetaryFacts
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<LocaleFacts, MonetaryFacts> s_cache = new();
 
     /// <summary>The monetary snapshot of one locale's facts (cached per <see cref="LocaleFacts"/> instance).</summary>
+    /// <param name="facts">The locale's facts.</param>
     public static MonetaryFacts Of(LocaleFacts facts) => s_cache.GetValue(facts, static f => new MonetaryFacts(f));
 
     /// <summary>Resolve the named-else-current LC_MONETARY locale at the time of use (§2023:13.18.40.5 GR11 / §2023:14.6.6 GR6 for the
@@ -174,6 +179,9 @@ public sealed class MonetaryFacts
     /// locale is used") through the one §2023:8.2.1 gate (<see cref="LocaleFacts.Require"/>): an unavailable locale is
     /// EC-LOCALE-MISSING (checking-gated; the root's monetary content stands when checking is off), incomplete
     /// content EC-LOCALE-INVALID (the invariant stand-in stands).</summary>
+    /// <param name="localeTag">The locale the statement names, or null for the current one of LC_MONETARY.</param>
+    /// <param name="operation">The name of the operation, for the message.</param>
+    /// <param name="rule">The citation that requires the locale, for the message.</param>
     public static MonetaryFacts Require(string? localeTag, string operation, string rule)
     {
         string tag = localeTag ?? RunUnit.Current.Locale.Current(LocaleCategory.Monetary);

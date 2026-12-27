@@ -51,7 +51,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
             skipsErrorProductions: skipsErrorProductions);
 
     /// <summary>A walk positioned just after an imperative block of the statement of <paramref name="rule"/>, at every
-    /// place its format has one (<see cref="BlockFollows"/>): the walk of the phrases a statement may be followed by,
+    /// place its format has one (<see cref="ParserGrammarFacts.BlockFollows"/>): the walk of the phrases a statement may be followed by,
     /// with no token of the statement itself taken. The statement's own rule is the root of every stack, so the walk
     /// never leaves it for what follows the statement.</summary>
     public static ResimulationWalk AfterABlockOf(Parser recognizer, int rule)

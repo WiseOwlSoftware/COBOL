@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 /// The one translation between a bound unit and its repository record (ISO §2023:8.13). <see cref="Of(BoundUnit, DataBinder)"/> writes a program's, a
 /// function's or a prototype's record from the bound unit, its formals and returning item as description trees, every type
 /// declaration, dynamic-length structure and referenced prototype those descriptions name as rows of the record's own tables,
-/// and <see cref="Of(OoClassUnit, DataBinder, ExpansionIdentity?)"/> / <see cref="Of(OoInterfaceSymbol, DataBinder)"/> a class's or an
+/// and <see cref="Of(OoClassUnit, DataBinder, ExpansionIdentity?, CarriedDefinition?)"/> / <see cref="Of(OoInterfaceSymbol, DataBinder, ExpansionIdentity?)"/> a class's or an
 /// interface's, whose methods are described the same way and share the record's tables (ISO §2023:8.13 "the methods contained in
 /// the source unit, if any, and details about the method's externalized name, parameters, returning item, and entry
 /// convention"). <see cref="Decode"/> binds a record back into a throw-away forest of <see cref="DataItem"/>s, so every
@@ -151,7 +151,7 @@ internal static class RepositoryCodec
     /// <summary>The names the importing group gives the class and interface identities <paramref name="record"/> names in its
     /// object-reference descriptions, the one derivation the resolver's provider (REPO-11) and
     /// <c>--repository-check</c>'s comparison both read: each identity's class of the group, else the standard class BASE, else the class
-    /// the external repository publishes under it (<see cref="ObjectClassNames.ImportClass"/>, which imports it), by identity, because the
+    /// the external repository publishes under it (<see cref="NameTables.ObjectClassNames.ImportClass"/>, which imports it), by identity, because the
     /// record keeps the publishing element's words and a word is per source element. <paramref name="unanswered"/> lists the
     /// identities no class or interface answers (an identity's name is then the written one, the difference a comparison reports).
     /// <paramref name="import"/> false asks only what the group has already imported or defines: a comparison of records

@@ -179,7 +179,7 @@ internal sealed class WeightedKeyOrder(CodeSetConversion? codeSet, CobolCollatio
 
     /// <summary>The channel bytes decoded into the start of <paramref name="into"/> through the one-byte decoding
     /// (<see cref="CharsOf"/>), a national key's in pairs: what <see cref="FileCharacterSet.FromChannel"/>, and
-    /// <see cref="NationalImage.ReadWindow"/> over it, make of the whole key, with no string.
+    /// <see cref="NationalImage.ReadWindow(string?, int, int)"/> over it, make of the whole key, with no string.
     /// The per-comparison asks decode into a stack buffer.</summary>
     private ReadOnlySpan<char> Decode(ReadOnlySpan<byte> channel, Span<char> into)
     {

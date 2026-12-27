@@ -208,7 +208,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
     /// <summary>§2023:14.9.13.3 SR5's "class condition without the identifier" written as a bare user-defined word
     /// (<c>EVALUATE WS-X WHEN MY-CLASS</c>): the spelling the grammar cannot tell from identifier-2, because
     /// <c>evaluateWhenItem</c>'s <c>valueOperand</c> and <c>partialComparison</c>'s <c>classConditionName</c> both match
-    /// one word. <see cref="AnalyzeBareOperand"/> has already resolved the word to a class-name or alphabet-name
+    /// one word. <see cref="ConditionBinder.AnalyzeBareOperand"/> has already resolved the word to a class-name or alphabet-name
     /// (<see cref="BareOperandForm.ClassName"/>); SR8 then splices the selection subject in, exactly as for the
     /// <c>IS</c>-led spelling, and the one user-word class body binds it.</summary>
     public BoundCondition BindPartialClassName(Core.CobolWordContext word, AbbreviatedConditionBinder.PartialSubjectOperand subject) =>

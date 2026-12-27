@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// permissive). The driver surfaces it on every <see cref="CompilerDriver.Result"/>, success or not.</item>
 /// <item><see cref="Removed"/> is the one severity decision for removed-construct gating: error when strict,
 /// warning when permissive, one policy, several emit sites. The layer-neutral twin
-/// is <see cref="Editions.EditionSeverityPolicy"/>, which <see cref="Report"/> bridges back onto these channels.</item>
+/// is <see cref="Editions.EditionSeverityPolicy"/>, which <see cref="Report(in EditionDiagnostic)"/> bridges back onto these channels.</item>
 /// </list>
 /// </remarks>
 public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefusalLedger
@@ -47,7 +47,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
 
     /// <summary>This context AS the structured report channel handed to
     /// <see cref="Editions.ConstructRegistry.Check"/> (it bridges to this context's diagnostic channels via
-    /// <see cref="Report"/>).</summary>
+    /// <see cref="Report(in EditionDiagnostic)"/>).</summary>
     public IDiagnosticSink Sink => this;
 
     /// <summary>The targeted ISO edition year (85 / 2002 / 2014 / 2023): delegated to <see cref="Edition"/>.</summary>
@@ -192,7 +192,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// <summary>The compilation's §2023:4.2.10 warning mechanism is on, the CLI's <c>--flag-extensions</c>: "An implementation shall provide a warning mechanism that optionally may be invoked by the user at
     /// compile time to indicate use of a nonstandard extension in a compilation group". Orthogonal to
     /// <see cref="Edition"/> and to <see cref="Permissive"/> (a user can flag extensions at any edition, strict or
-    /// permissive), and read by <see cref="Extension"/> alone. Off by default, so an unflagged compile emits nothing
+    /// permissive), and read by <see cref="Extension(NonstandardExtension, string)"/> alone. Off by default, so an unflagged compile emits nothing
     /// new.</summary>
     public bool FlagExtensions { get; set; }
 
@@ -244,7 +244,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     public int SourceLineOf(int resultantLine) => OriginOf(resultantLine).Line;
 
     /// <summary>The one record of a diagnostic, for the current cursor: at the location the cursor
-    /// names (<see cref="LocationOf"/>, which keeps its resultant line), or at the start of the text
+    /// names (<see cref="LocationOf(DiagnosticCursor)"/>, which keeps its resultant line), or at the start of the text
     /// (<see cref="DiagnosticCursor.StartOfText"/>) when no cursor is set, so every record this context makes has a location and a new
     /// producer cannot print one without a file and a line. A diagnostic about the text of a skeleton read from the repository
     /// (<see cref="DiagnosticRegion.IsRepositoryText"/>) is located at the EXPANDS entry and names the expansion after the message,
@@ -341,7 +341,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// reports, so a caller that screens several operands of one clause of a general format can report the clause's findings
     /// rather than one per operand it walked: a level-88 <c>literal-2 THROUGH literal-3</c> is one value specification of the
     /// format (§2023:13.18.63.2 Format 3, §1985:VI.5.15.2 Format 2; its connective is §2023:13.18.63.3 SR28 and
-    /// §1985:VI.5.15.3 SR1), so the same rule broken by both of its endpoints is one diagnostic that names both. Every held record reaches the log only through <see cref="Report"/>.
+    /// §1985:VI.5.15.3 SR1), so the same rule broken by both of its endpoints is one diagnostic that names both. Every held record reaches the log only through <see cref="Report(Diagnostic)"/>.
     /// <see cref="ErrorsRecorded"/> still counts each call, as it does under <see cref="Muted"/>.</summary>
     internal IReadOnlyList<Diagnostic> Gather(Action screen)
     {
@@ -666,7 +666,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
         AddWarningOnce(Record(DiagnosticSeverity.Warning, code, message, flag));
 
     /// <summary>The <see cref="Error(DiagnosticArm, ReadOnlySpan{object?})"/> twin for a warning: Warning and Error offer the same shape, so a site
-    /// that wants a warning never passes a descriptor's id where a code stands (<see cref="DiagnosticEmitFormDriftTests"/>).</summary>
+    /// that wants a warning never passes a descriptor's id where a code stands.</summary>
     public void Warning(DiagnosticArm arm, params ReadOnlySpan<object?> values) => Warning(arm.With(values));
 
     /// <summary>The <see cref="Error(DiagnosticMessage)"/> twin for a warning.</summary>

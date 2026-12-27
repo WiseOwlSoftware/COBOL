@@ -331,7 +331,7 @@ internal readonly struct GovernedStatement : IDisposable
     }
 
     /// <summary>What a WRITE, REWRITE or DELETE hands its organization beside the record, cleared when the operation ends:
-    /// <para>its <paramref name="hold"/> on the record (<see cref="FileConnector.RecordHold"/>), and the ceiling of the lock it sets
+    /// <para>its hold on the record (<see cref="FileConnector.RecordHold"/>), and the ceiling of the lock it sets
     /// (<see cref="FileConnector.CommitGate"/>).
     /// §2023:12.4.5.9.4 GR7's ceiling ('54' / '53') is the last check of such a statement, and the statement still fails before
     /// the file changes (§2023:14.9.51.4 GR15, §2023:14.9.35.4 GR14): the organization asks the gate once its own rules have passed,

@@ -15,6 +15,7 @@ public readonly struct GraphemeEnumerator : IEnumerable<GraphemeCluster>
     private readonly string _text;
 
     /// <summary>The clusters of <paramref name="text"/> (null = empty).</summary>
+    /// <param name="text">The text to segment; null counts as empty.</param>
     public GraphemeEnumerator(string? text)
     {
         _text = text ?? "";

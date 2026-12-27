@@ -44,6 +44,12 @@ public sealed class CobolDynTable<T>
     /// <summary>The Format 2 (table) VALUE overload (ISO §2023:13.18.63.2/GR12-GR16): a per-occurrence seed (1-based)
     /// and an explicit initial current capacity (<paramref name="initialCapacity"/>, the GR16 value, ≥ the FROM
     /// minimum). Every occurrence takes its keyed VALUE literal; one outside the VALUE's range yields the element default.</summary>
+    /// <param name="seedAt">Gives the initial content of the occurrence with the given number, from 1.</param>
+    /// <param name="min">The minimum capacity, the integer of the FROM phrase; below zero counts as 0.</param>
+    /// <param name="expected">The expected capacity, the integer of the TO phrase, or null without the phrase.</param>
+    /// <param name="initialized">Whether the INITIALIZED phrase is written.</param>
+    /// <param name="initialCapacity">The number of occurrences the table starts with; the minimum capacity when that is
+    /// greater.</param>
     [GeneratedCodeCallable]
     public CobolDynTable(Func<int, T> seedAt, int min, int? expected, bool initialized, int initialCapacity)
     {
@@ -73,10 +79,11 @@ public sealed class CobolDynTable<T>
     /// <summary>A sending element reference (§2023:8.5.1.9.2): a 1-based occurrence in 1..current-capacity, "the result
     /// of the operation is the same as for a fixed-capacity table whose number of occurrences is the current
     /// capacity of the table", so an occurrence outside it is §2023:8.4.2.3.4 GR2's out-of-range subscript and sets
-    /// EC-BOUND-SUBSCRIPT exactly as <see cref="CobolTable.At{T}"/> does. With checking off the reference continues
+    /// EC-BOUND-SUBSCRIPT exactly as <see cref="CobolTable.At{T}(T[], Occurrence)"/> does. With checking off the reference continues
     /// benignly through a fresh scratch slot, the same policy. The subscript is an <see cref="Occurrence"/>,
-    /// as <see cref="CobolTable.At{T}"/>'s is: the detail names the value the program holds even when it
+    /// as <see cref="CobolTable.At{T}(T[], Occurrence)"/>'s is: the detail names the value the program holds even when it
     /// left <c>long</c>'s range.</summary>
+    /// <param name="occurrence">The occurrence number, from 1.</param>
     [GeneratedCodeCallable]
     public ref T RefSending(Occurrence occurrence)
     {
@@ -103,6 +110,7 @@ public sealed class CobolDynTable<T>
     /// <see cref="RaiseImplicitOverflow"/> (the one §2023:8.5.1.9.6 GR1 raise every implicit capacity change shares) and
     /// the growth proceeds regardless, a declarative's RESUME AT NEXT STATEMENT included. Every
     /// detail text names the subscript's value as the program holds it, even past <c>long</c> (<see cref="Occurrence"/>).</summary>
+    /// <param name="occurrence">The occurrence number, from 1.</param>
     [GeneratedCodeCallable]
     public ref T RefReceiving(Occurrence occurrence)
     {
@@ -217,6 +225,7 @@ public sealed class CobolDynTable<T>
     /// <summary>SET Format 14 <c>… TO n</c> (§2023:14.9.39.4 GR29): set the current capacity to n (raise OR lower), clamped
     /// to ≥ the minimum. Lowering frees the highest occurrences. Illegal during a SEARCH of this same table
     /// (EC-FLOW-SEARCH, GR31). Growth beyond the implementor max raises EC-BOUND-TABLE-LIMIT (capacity unchanged).</summary>
+    /// <param name="n">The capacity to set, zero or more.</param>
     [GeneratedCodeCallable]
     public void SetCapacity(Int128 n)
     {
@@ -268,10 +277,12 @@ public sealed class CobolDynTable<T>
     }
 
     /// <summary>SET Format 14 <c>… UP BY n</c> (§2023:14.9.39.4 GR30b): raise the current capacity by n.</summary>
+    /// <param name="n">The number of occurrences to add or to take away.</param>
     [GeneratedCodeCallable]
     public void CapacityUpBy(long n) => SetCapacity((Int128)_count + n);
 
     /// <summary>SET Format 14 <c>… DOWN BY n</c> (§2023:14.9.39.4 GR30c): lower the current capacity by n.</summary>
+    /// <param name="n">The number of occurrences to add or to take away.</param>
     [GeneratedCodeCallable]
     public void CapacityDownBy(long n) => SetCapacity((Int128)_count - n);
 
@@ -290,6 +301,7 @@ public sealed class CobolDynTable<T>
     /// component of a detached area (<see cref="StorageCell.CopyArea(long, int, int, int)"/>: ISO §2023:14.2.3 GR9's record "as if
     /// this record does not occupy the same storage area as the argument") and of a RETURNING delivery into the receiver's
     /// area. No SEARCH of the copy is in progress.</summary>
+    /// <param name="copyElement">Gives a copy of an element that shares no storage with it.</param>
     public CobolDynTable<T> CopyOf(Func<T, T> copyElement)
     {
         var copy = (CobolDynTable<T>)MemberwiseClone();
@@ -304,6 +316,9 @@ public sealed class CobolDynTable<T>
     /// ISO §2023:14.6.9.2), leaving this one unchanged: the dynamic-capacity table member of a strongly-typed group's leaf
     /// vector stored into a record struct, whose store builds a new value rather than mutating the
     /// storage it was read from.</summary>
+    /// <param name="parts">The content of each occurrence, the first one first.</param>
+    /// <param name="blank">The content that fills an occurrence with spaces.</param>
+    /// <param name="store">Stores one content into an element and gives the element back.</param>
     [GeneratedCodeCallable]
     public CobolDynTable<T> Recreated<TPart>(IReadOnlyList<TPart> parts, TPart blank, Func<T, TPart, T> store)
     {
@@ -316,6 +331,7 @@ public sealed class CobolDynTable<T>
     /// rendered by <paramref name="imageOf"/> and concatenated in occurrence order (the
     /// §2023:14.9.11.4 GR7 documented DISPLAY format for a variable-length group renders each dynamic-capacity
     /// table "at its current capacity", the same extent §2023:15.50.4 RV7c counts for FUNCTION LENGTH).</summary>
+    /// <param name="imageOf">Gives the characters of an element.</param>
     [GeneratedCodeCallable]
     public string CurrentImage(Func<T, string> imageOf)
     {
@@ -328,6 +344,7 @@ public sealed class CobolDynTable<T>
     /// occurrence carriers of a table whose elements are variable-length groups (ISO §2023:14.6.9.2 moves it
     /// "Correspondingly numbered elements … according to the rules of the MOVE statement", so each occurrence travels as
     /// its own §2023:8.5.1.12 carrier).</summary>
+    /// <param name="map">Gives what an element becomes in the result.</param>
     [GeneratedCodeCallable]
     public TOut[] CurrentOccurrencesAs<TOut>(Func<T, TOut> map)
     {
@@ -338,6 +355,8 @@ public sealed class CobolDynTable<T>
 
     /// <summary><see cref="CurrentOccurrencesAs{TOut}"/> with the state the mapping needs handed to it, so the emitted mapping is a static lambda that captures nothing (a record
     /// struct's <c>AsVarImage</c> passes its <see cref="VarImageMode"/>).</summary>
+    /// <param name="state">The value given to every call of <paramref name="map"/>.</param>
+    /// <param name="map">Gives what an element becomes in the result.</param>
     [GeneratedCodeCallable]
     public TOut[] CurrentOccurrencesAs<TState, TOut>(TState state, Func<T, TState, TOut> map)
     {
@@ -356,17 +375,21 @@ public sealed class CobolDynTable<T>
     /// as the MOVE's space fill, and the write-back recognises a store there by any image but spaces, so a store of the
     /// element's value (a numeric zero) still raises the capacity to its subscript, which a view of the initial state
     /// could not tell from no store at all (<c>VarGroupConversion.OverlaidTable</c>'s determination). A table whose elements are variable-length groups maps each to its own carrier.</summary>
+    /// <param name="carrierOf">Gives the content of an element.</param>
     [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs(Func<T, CobolVarGroup> carrierOf) =>
         _initialized ? occurrence => carrierOf(_seedAt(occurrence)) : null;
 
     /// <summary><see cref="CreatedAs(Func{T, CobolVarGroup})"/> with the state the carrier needs handed to it (a static lambda that captures nothing).</summary>
+    /// <param name="state">The value given to every call of <paramref name="carrierOf"/>.</param>
+    /// <param name="carrierOf">Gives the content of an element.</param>
     [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs<TState>(TState state, Func<T, TState, CobolVarGroup> carrierOf) =>
         _initialized ? occurrence => carrierOf(_seedAt(occurrence), state) : null;
 
     /// <summary><see cref="CreatedAs(Func{T, CobolVarGroup})"/> for a table of fixed-length elements, each rendered by
     /// <paramref name="imageOf"/> (the lambda <see cref="CurrentImage"/> concatenates) and carried as its image.</summary>
+    /// <param name="imageOf">Gives the characters of an element.</param>
     [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs(Func<T, string> imageOf) =>
         _initialized ? occurrence => CobolVarGroup.OfImage(imageOf(_seedAt(occurrence))) : null;
@@ -403,6 +426,9 @@ public sealed class CobolDynTable<T>
     /// elements are variable-length groups recreates from each occurrence's own §2023:8.5.1.12 carrier, because "Correspondingly
     /// numbered elements are moved according to the rules of the MOVE statement": a group MOVE per element. See
     /// <see cref="FromCurrentImage(string, int, string, Func{T, string, T})"/>'s remarks for why this is a recreation and not a SET.</summary>
+    /// <param name="parts">The content of each occurrence, the first one first.</param>
+    /// <param name="blank">The content that fills an occurrence with spaces.</param>
+    /// <param name="store">Stores one content into an element and gives the element back.</param>
     [GeneratedCodeCallable]
     public void Recreate<TPart>(IReadOnlyList<TPart> parts, TPart blank, Func<T, TPart, T> store)
     {
@@ -439,6 +465,8 @@ public sealed class CobolDynTable<T>
     /// image of spaces, or, for a table whose elements are variable-length groups, the empty carrier,
     /// which §2023:14.9.25.4 GR9b's own steps space-fill (a dynamic-length item at length zero, a nested table §2023:14.6.9.4 again,
     /// everything else spaces).</para></summary>
+    /// <param name="blank">The content that fills an occurrence with spaces.</param>
+    /// <param name="store">Stores one content into an element and gives the element back.</param>
     public void SpaceFillElements<TPart>(TPart blank, Func<T, TPart, T> store)
     {
         for (int i = 0; i < _count; i++) _store[i] = store(_seedAt(i + 1), blank);

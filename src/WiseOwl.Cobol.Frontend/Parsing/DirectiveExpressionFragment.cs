@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// conditional-compilation stage isolates a directive's operand / constant-conditional-expression TEXT (a
 /// <c>&gt;&gt;DEFINE</c> value, a <c>&gt;&gt;EVALUATE</c> subject / <c>&gt;&gt;WHEN</c> object, a <c>&gt;&gt;IF</c>
 /// cce) and re-lexes it here with the lexer primed as a directive-expression region
-/// (<see cref="CobolLexer.PrimeDirectiveExpr"/>: DEFINED is a token and every '(' groups), then parses it through
+/// (<see cref="CobolLexerBase.PrimeDirectiveExpr"/>: DEFINED is a token and every '(' groups), then parses it through
 /// the isolated fragment entry rules, the same expression grammar the main parse uses, so there is no hand-rolled
 /// tokenizer / condition parser. The tree is evaluated by the one
 /// shared <see cref="T:WiseOwl.Cobol.Frontend.Expressions.CompileTimeExpressionEvaluator"/>.

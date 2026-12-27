@@ -25,11 +25,19 @@ public static class TextManipulationDriver
     /// POP ALL program a PREVIOUS run's parse placed (<see cref="ConditionalCompilationResult.KeyImplicitOps"/>),
     /// each applied immediately before the state encounter it is keyed to (a directive, or a library text's start or end);
     /// empty on the first run.</summary>
+    /// <param name="text">The source text after the logical conversion, with the origin of each line.</param>
+    /// <param name="copyProcessor">What finds and reads library texts; it keeps the inclusions of this run.</param>
     /// <param name="leaveDirectives">The ISO §2023:7.3 directive keywords whose emitting-branch lines are LEFT IN the
     /// text for a downstream dedicated stage (the WiseOwl COBOL pipeline passes <c>TextStages.LeftDirectives</c>: TURN,
     /// PUSH, POP, PROPAGATE, REF-MOD-ZERO-LENGTH, the FLAG directives, COBOL-WORDS, LEAP-SECOND); an omitted-branch line still
     /// drops with its branch. Null/empty consumes every recognized directive here. One set,
     /// not one bool per directive (a flag per directive does not scale).</param>
+    /// <param name="diagnostics">Receives what the directives, COPY and REPLACE statements break.</param>
+    /// <param name="sourcePath">The main source file's path, null for a text that has none.</param>
+    /// <param name="edition">The edition in force, which decides the directives there are and their rules.</param>
+    /// <param name="inputs">The gateway the run reads the environment through, which records what it read; null to record
+    /// nothing.</param>
+    /// <param name="implicitOps">The keyed operations, in the order of the encounters they precede.</param>
     public static ConditionalCompilationResult Manipulate(MappedText text, CopyProcessor copyProcessor,
         IReadOnlySet<string>? leaveDirectives, DiagnosticBag diagnostics, string? sourcePath, EditionInfo edition,
         CompilationInputs? inputs, IReadOnlyList<KeyedDirectiveOp> implicitOps)

@@ -22,6 +22,9 @@ internal enum IntegerSlotKind
 }
 
 /// <summary>One operand position's classification, and the rule (or reason) that decides it.</summary>
+/// <param name="Kind">What the standard admits at the position.</param>
+/// <param name="Basis">The rule that decides it, or for an ungoverned position the reason and the owner of its
+/// range.</param>
 /// <param name="Since">For a <see cref="IntegerSlotKind.ZeroPermitted"/> slot, the first edition (a year,
 /// <see cref="EditionContext.DialectLevel"/>) whose text carries the rule that permits zero; below it the slot is the
 /// default, nonzero (§1985:III.2: an integer is "neither signed nor zero unless explicitly allowed by the rules for that

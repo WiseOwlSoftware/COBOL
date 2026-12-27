@@ -65,6 +65,9 @@ public sealed class EcCheckingProfile
 
     /// <summary>Build a profile from its ordered events in the edition <paramref name="dialectLevel"/> (the compiler side,
     /// <c>TurnState.ProfileAt</c>).</summary>
+    /// <param name="events">The exception-names of the TURN directives in source order, each with whether it turns checking
+    /// on.</param>
+    /// <param name="dialectLevel">The edition as its year.</param>
     public static EcCheckingProfile FromEvents(IEnumerable<(string Ec, bool On)> events, int dialectLevel)
     {
         var list = events.Select(e => (Ec: CobolNames.UpperFold(e.Ec), e.On)).ToArray();
@@ -79,6 +82,7 @@ public sealed class EcCheckingProfile
     /// <c>+</c> = CHECKING ON, <c>-</c> = CHECKING OFF; the empty string = <see cref="None"/>. Cached because the literal is
     /// interned and the same site is reached many times. A literal with no edition is no profile this compiler writes, and
     /// it fails loudly rather than being read against an edition it does not name.</summary>
+    /// <param name="encoded">The literal; null or empty is <see cref="None"/>.</param>
     public static EcCheckingProfile Of(string? encoded)
     {
         if (string.IsNullOrEmpty(encoded)) return None;
@@ -99,6 +103,7 @@ public sealed class EcCheckingProfile
     /// <summary>Is checking for level-3 <paramref name="level3"/> enabled at the statement this profile
     /// describes? The last directive covering the name wins (§2023:7.3.25.4 GR6/GR8, enabled/disabled "until" the
     /// next toggle); no covering directive is the GR1 default, disabled.</summary>
+    /// <param name="level3">The exception-name; null or empty is not checked.</param>
     public bool Enabled(string? level3)
     {
         if (string.IsNullOrEmpty(level3)) return false;

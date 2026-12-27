@@ -37,7 +37,8 @@ internal interface ISuiteProgram
 /// <param name="Expect"><c>accept</c> or <c>flag</c>.</param>
 /// <param name="ImplementorDefined">An accepted test's Annex A.1 items whose value its output depends on.</param>
 /// <param name="ExpectedOutput">An accepted test's expected output per A.1 value key (<c>""</c> when it has none).</param>
-/// <param name="Line">The line the test marks: a flagged test's, and that of the control of a <c>directive</c> test; 0 for a test that marks none.</param>
+/// <param name="Lines">The lines of the program the test marks: a flagged test's, and those of the control of a
+/// <c>directive</c> test; empty for a test that marks none.</param>
 /// <param name="Control">A flagged test's control, the accepted twin without what is flagged; an accepted test has one when it is flagged
 /// too (the kinds <c>directive</c>, <c>repository</c>, <c>obsolete</c> and <c>archaic</c>, design §3.2), and null otherwise.</param>
 /// <param name="InSuite">Whether the per-edition suites carry it (the rest are WiseOwl's own tests).</param>

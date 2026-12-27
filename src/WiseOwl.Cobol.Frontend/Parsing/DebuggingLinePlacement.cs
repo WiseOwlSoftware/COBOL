@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </list>
 /// COBOL 2014 removed debugging lines (§2014:E.2 item 19) and COBOL 2023 has none: there the line itself is the removed
 /// construct (COBOL0902, an error, or under <c>--permissive</c> a warning), and no placement rule is asked, so
-/// <see cref="At"/> answers null. A unit that has no such paragraph has nowhere "after" it in its Environment Division, and its
+/// <see cref="DebuggingLinePlacements.At"/> answers null. A unit that has no such paragraph has nowhere "after" it in its Environment Division, and its
 /// first place left is its Data or Procedure Division (<see cref="DebuggingLineRewriter"/> reads the same for both paragraphs).
 /// </summary>
 public enum DebuggingLinePlacement

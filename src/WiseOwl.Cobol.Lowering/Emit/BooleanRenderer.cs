@@ -23,6 +23,8 @@ internal static partial class BooleanRenderer
     /// (§2023:8.8.2 GR9 and GR10), whoever takes the value. The COMPUTE rule's "number of boolean positions in the largest boolean item referenced in the
     /// expression" (§2023:14.9.8.4 GR3) states that same length. It is the length of the value each operand produced at run time, so a
     /// reference-modified slice or a function's value counts with the positions it has.</summary>
+    /// <param name="e">The bound boolean expression.</param>
+    /// <param name="num">The numeric renderer, which builds the operands that are positions, lengths or arithmetic.</param>
     /// <param name="sending">The §2023:14.6.13.2 exempt context of the reads in this expression
     /// (<see cref="SendingRef"/>). Rule 1's checked boolean read is emitted unless the context is one of that
     /// rule's two exemptions: a class condition or VALIDATE.</param>

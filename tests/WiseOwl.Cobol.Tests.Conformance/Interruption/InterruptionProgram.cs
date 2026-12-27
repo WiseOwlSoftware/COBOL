@@ -323,7 +323,7 @@ internal static class InterruptionProgram
     /// <summary>The cells of one program unit whose cells end the run unit: small, because each of its cells is a run that compiles the unit's method again.</summary>
     private const int EndingCellsInUnit = 12;
 
-    /// <summary>The source for <paramref name="edition"/>. A cell is announced as <c>## n</c>, its number in its list, from 1. The cells of <paramref name="cells"/> all run when the
+    /// <summary>The source of the program, the same at every edition. A cell is announced as <c>## n</c>, its number in its list, from 1. The cells of <paramref name="cells"/> all run when the
     /// program reads 0, and the n-th of <paramref name="ending"/> runs alone when it reads n.</summary>
     public static string Write(IReadOnlyList<Cell> cells, IReadOnlyList<Cell> ending)
     {

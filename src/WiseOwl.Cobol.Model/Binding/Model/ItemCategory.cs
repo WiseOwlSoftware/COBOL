@@ -107,7 +107,7 @@ public static class ItemCategory
     /// §2023:13.18.58.3 stops a type declaration from containing a dynamic-length elementary item. A scalar enum
     /// would have to pick one of the two and would then answer a rule that admits only the other incorrectly, so
     /// the model is the set of kinds the item is and a rule is <c>(kinds &amp; admitted) != 0</c>.</para>
-    /// <para><c>Admits</c>, <see cref="IsAlphanumericGroup"/> and <see cref="Face"/> all read this one
+    /// <para><c>Admits</c>, <see cref="IsAlphanumericGroup"/> and <see cref="Face(DataItem, EditionInfo)"/> all read this one
     /// classification. <c>GroupKindDriftTests</c> pins the §2023:3.11 complement and the
     /// §2023:13.18.29.3 SR1 disjointness.</para>
     /// </summary>
@@ -320,7 +320,7 @@ public static class ItemCategory
 
     /// <summary>The Table 2 category of a PLACE: the item's own, or for a reference-modified view §2023:8.4.3.3.4 GR6's
     /// (an edited or numeric item's view is alphanumeric or national; <see cref="Table16Operand.Of(Place)"/>).
-    /// Null for a group item, whose words are <see cref="Face"/>'s.</summary>
+    /// Null for a group item, whose words are <see cref="Face(Place, EditionInfo)"/>'s.</summary>
     public static string? CategoryName(Place place) =>
         place is RefModPlace ? CategoryName(Table16Operand.Of(place))
         : place.Item.Pic is { } pic ? CategoryName(pic)

@@ -32,6 +32,10 @@ public sealed class CobolDynStructure
 {
     /// <summary>The structure of an item whose clause wrote <paramref name="prefixBytes"/> (0, 2 or 4) and
     /// <paramref name="delimited"/>, over data of <paramref name="unit"/> image characters per position.</summary>
+    /// <param name="prefixBytes">The size of the length field in bytes: 0 without the PREFIXED phrase, 2 for SHORT PREFIXED,
+    /// 4 for PREFIXED.</param>
+    /// <param name="delimited">Whether the DELIMITED phrase is written.</param>
+    /// <param name="unit">The number of image characters one character position takes: 1, or 2 for a national item.</param>
     /// <exception cref="ArgumentOutOfRangeException">A length-field width GR18 does not name, a non-positive unit, or a
     /// structure that is neither prefixed nor delimited (§2023:12.3.7.4 requires one or more of the two).</exception>
     public CobolDynStructure(int prefixBytes, bool delimited, int unit = 1)
@@ -67,10 +71,12 @@ public sealed class CobolDynStructure
     /// (<see cref="UnitOf"/>). A cell-backed group's component table (<c>VarGroupWindow.DynStructure</c>) carries one
     /// code per component, and the unit of a dynamic-length item's data (two image characters a national position, one
     /// an alphanumeric one) is a fact of its layout whether or not a structure frames it. Unit one is the bare 0.</summary>
+    /// <param name="unit">The number of image characters one character position takes: 1, or 2 for a national item.</param>
     public static int PlainCode(int unit) => unit <= 1 ? 0 : unit << 4;
 
     /// <summary>The image characters one character position of the data occupies, from a component's layout code
     /// (<see cref="Code"/> or <see cref="PlainCode"/>): 1 for the bare 0.</summary>
+    /// <param name="code">The layout code of the component.</param>
     public static int UnitOf(int code) => code == 0 ? 1 : code >> 4;
 
     /// <summary>Does <paramref name="code"/> name a structure (a length field or a delimiter around the data) and not
@@ -83,6 +89,7 @@ public sealed class CobolDynStructure
     /// <summary>The structure <paramref name="code"/> encodes (<see cref="Code"/>), or null for a code that names none
     /// (0, or a bare unit, <see cref="PlainCode"/>). Interned: a WRITE or READ of a structured elementary record asks
     /// for it every time.</summary>
+    /// <param name="code">The layout code of the component.</param>
     public static CobolDynStructure? FromCode(int code)
     {
         if (!NamesStructure(code)) return null;
@@ -102,6 +109,8 @@ public sealed class CobolDynStructure
 
     /// <summary><see cref="Frame"/> through the structure <paramref name="code"/> encodes: what the WRITE of a
     /// dynamic-length elementary record that names a structure sends (its image is the one component).</summary>
+    /// <param name="code">The layout code of the component.</param>
+    /// <param name="content">The data of the record.</param>
     [GeneratedCodeCallable]
     public static string FrameWith(int code, string content) =>
         (FromCode(code) ?? throw new ArgumentOutOfRangeException(nameof(code), "no structure")).Frame(content);
@@ -109,6 +118,8 @@ public sealed class CobolDynStructure
     /// <summary>The data of a dynamic-length elementary record that names a structure, from the record the file
     /// holds (<see cref="TakeAt"/> at its start, the record has no extent table, so the structure itself says where
     /// the data ends).</summary>
+    /// <param name="code">The layout code of the component.</param>
+    /// <param name="record">The characters of the record as the file holds them.</param>
     [GeneratedCodeCallable]
     public static string UnframeWith(int code, string record)
     {
@@ -121,6 +132,7 @@ public sealed class CobolDynStructure
     /// <summary>The item's image in a record: its length field (GR18), the <paramref name="content"/> and its
     /// delimiter (GR19). <paramref name="content"/> is the item's data in the image's characters, so its length is a
     /// whole number of <see cref="Unit"/>s.</summary>
+    /// <param name="content">The data of the item, <see cref="Unit"/> image characters for each position.</param>
     public string Frame(string content)
     {
         var sb = new System.Text.StringBuilder(content.Length + Overhead);
@@ -143,6 +155,7 @@ public sealed class CobolDynStructure
     /// character survives the round trip (§2023:12.3.7.4 GR19 puts a delimiter after the data and says nothing of data that
     /// holds one; a reader with no table cannot tell, see <see cref="TakeAt"/>). Otherwise (the fixed form's padded
     /// extent) the first delimiter ends it, and an extent with none is all data.</summary>
+    /// <param name="extent">All characters the item takes in the record, length field and delimiter included.</param>
     public string ContentOf(string extent)
     {
         int at = PrefixBytes;
@@ -161,6 +174,9 @@ public sealed class CobolDynStructure
     /// it ends, the structure itself must: the length field gives the data's length, otherwise the delimiter ends it.
     /// A DELIMITED item also consumes its delimiter when it is there. Returns the characters consumed (length field +
     /// data + delimiter) and the data in <paramref name="content"/>; a record that ends early gives what is left.</summary>
+    /// <param name="record">The characters of the record as the file holds them.</param>
+    /// <param name="at">The 0-based position where the item starts.</param>
+    /// <param name="content">The data of the item, without its length field and delimiter.</param>
     public int TakeAt(string record, int at, out string content)
     {
         int remaining = Math.Max(0, record.Length - at);

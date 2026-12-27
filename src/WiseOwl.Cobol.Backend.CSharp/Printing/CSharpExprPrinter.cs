@@ -222,7 +222,7 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
     /// <summary>The C# symbol of an arithmetic operator method of <c>Int128</c>, or null.</summary>
     private static string? ArithmeticSymbol(string name) => name switch { "op_Addition" => "+", "op_Subtraction" => "-", "op_Multiply" => "*", _ => null };
 
-    /// <summary>The argument texts of a call whose options are named (<see cref="CallStyle.NamedArguments"/>): every argument of a parameter not named there by position, then each
+    /// <summary>The argument texts of a call whose options are named (<see cref="CallStyle.NamedArguments(MethodRef)"/>): every argument of a parameter not named there by position, then each
     /// named one in the order given, <c>name: value</c>, left out when it is a constant equal to its default.</summary>
     private IEnumerable<string> NamedArguments(ImmutableArray<EmitExpr> args, MethodRef method, ImmutableArray<string> names) =>
         NamedArguments(args, method.ParameterTypes, method.Defaults, method.Name, names);

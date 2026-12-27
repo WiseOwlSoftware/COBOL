@@ -72,5 +72,12 @@ public sealed record BoundMove(BoundOperand Source, IReadOnlyList<Place> Targets
 /// <param name="Target">The index of the receiving operand in <see cref="BoundMove.Targets"/>.</param>
 /// <param name="Var">The element loop counter, by its identity (<see cref="MethodLocal"/>): the backend
 /// names it.</param>
+/// <param name="SendingCount">The current capacity of the sending table. Null only beside an <paramref name="Unsupported"/>
+/// text, when the table's elements could not be reached.</param>
+/// <param name="ReceivingCount">The current capacity of the receiving table, null in the same case as
+/// <paramref name="SendingCount"/>.</param>
+/// <param name="Move">The move of one element, null when <paramref name="Unsupported"/> is not.</param>
+/// <param name="Unsupported">What could not be built, for the run-time guard and the diagnostic; null when
+/// <paramref name="Move"/> is set.</param>
 public sealed record TableElementMove(
     int Target, MethodLocal Var, AllCount? SendingCount, AllCount? ReceivingCount, BoundMove? Move, string? Unsupported);

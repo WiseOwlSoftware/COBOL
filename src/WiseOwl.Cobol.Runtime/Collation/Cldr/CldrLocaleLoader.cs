@@ -51,6 +51,7 @@ public static class CldrLocaleLoader
     /// every <c>&lt;type name=…&gt;</c> and its <c>alias</c>: standard, phonebk/phonebook, trad/traditional, pinyin, stroke,
     /// zhuyin, unihan, dict/dictionary, search, eor, emoji, …), lower-case. Used by <c>LocaleIdentification.Normalize</c>
     /// to decide whether a POSIX <c>@modifier</c> is a collation type.</summary>
+    /// <param name="type">The type or an alias of it, in any case; null is no type.</param>
     public static bool IsCollationType(string type) => type is not null && s_collationTypes.Value.Contains(type.ToLowerInvariant());
 
     private static HashSet<string> ReadCollationTypes()
@@ -75,6 +76,7 @@ public static class CldrLocaleLoader
     }
 
     /// <summary>The data of exactly this locale (no parent fallback), or null when no file exists for it.</summary>
+    /// <param name="localeName">A locale tag in any spelling; its <c>-u-</c> extension takes no part.</param>
     /// <exception cref="LocaleCollationException">The file exists and cannot be read or parsed.</exception>
     public static CldrLocaleData? LoadExact(string localeName)
     {
@@ -85,6 +87,7 @@ public static class CldrLocaleLoader
 
     /// <summary>The parent chain of a tag, most specific first, ending in "root": "sr-Latn-RS" → sr_Latn_RS, sr_Latn,
     /// sr, root; "nb" → nb, no, root (its explicit parent). Any <c>-u-</c> extension is dropped first.</summary>
+    /// <param name="localeName">A locale tag in any spelling; null or empty gives the root alone.</param>
     public static IEnumerable<string> Chain(string? localeName)
     {
         string current = CldrLocaleTag.FileName(localeName);
@@ -100,6 +103,7 @@ public static class CldrLocaleLoader
     /// <summary>The CLDR parent of a locale (CLDR spelling): the explicit <c>&lt;parentLocales&gt;</c> parent when one
     /// is declared (the collations component's table first, then the general one), else the tag with its last
     /// subtag removed, else "root".</summary>
+    /// <param name="localeFileName">The locale in CLDR's file spelling, its subtags joined by '_' ("sr_Latn_RS").</param>
     public static string ParentOf(string localeFileName)
     {
         var parents = s_pack.Value.ParentLocales;
@@ -112,6 +116,8 @@ public static class CldrLocaleLoader
     /// the parent chain, with the tag's other <c>-u-</c> settings keys applied over the collation's own settings.
     /// A locale no file covers resolves to the root order; a file of the chain that cannot be read or parsed raises
     /// <see cref="LocaleCollationException"/>.</summary>
+    /// <param name="localeName">A locale tag in any spelling, with its <c>-u-</c> extension; null or empty is the
+    /// root.</param>
     public static CldrCollationSelection ResolveCollation(string? localeName)
     {
         var tag = CldrLocaleTag.Parse(localeName);
@@ -140,6 +146,8 @@ public static class CldrLocaleLoader
     /// type. This is what an <c>[import locale-u-co-type]</c> names (UTS #35 Part 5 <c>[import]</c>; ICU's importer
     /// loads exactly that type and fails on a missing one): a type the chain lacks imports nothing and is reported
     /// by the builder, where a locale tag's unknown type falls back (<see cref="ResolveCollation"/>).</summary>
+    /// <param name="localeName">The locale tag the parent chain starts at.</param>
+    /// <param name="type">The LDML type name or its BCP 47 value.</param>
     public static (CldrLocaleData Found, CldrCollation Collation)? FindCollation(string localeName, string type) =>
         FindAlong(LoadChain(localeName), type);
 
@@ -334,6 +342,7 @@ public static class CldrLocaleLoader
     }
 
     /// <summary>The raw bytes of an entry of the embedded pack ("bcp47/collation.xml"), or null, for tests and diagnostics.</summary>
+    /// <param name="entryName">The path of the entry inside the pack, with '/'.</param>
     public static byte[]? ReadPackEntry(string entryName) => s_pack.Value.ReadRaw(entryName);
 }
 
@@ -393,11 +402,14 @@ public sealed class CldrLocaleTag
     public IReadOnlyList<string> Unsupported { get; }
 
     /// <summary>The CLDR file name stem of any tag ("de_AT", "root"): its canonical base (<see cref="LocaleTag"/>), '_'-joined.</summary>
+    /// <param name="localeName">A locale tag in any spelling; null or empty is the root.</param>
     public static string FileName(string? localeName) => FileNameOf(LocaleTag.Parse(localeName).Base);
 
     private static string FileNameOf(string baseTag) => baseTag.Length == 0 ? "root" : baseTag.Replace('-', '_');
 
     /// <summary>Parse a tag. Never throws: an unparsable extension is recorded as unsupported.</summary>
+    /// <param name="localeName">A locale tag in any spelling, with its <c>-u-</c> extension; null or empty is the
+    /// root.</param>
     public static CldrLocaleTag Parse(string? localeName)
     {
         var tag = LocaleTag.Parse(localeName);

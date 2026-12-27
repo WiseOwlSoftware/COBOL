@@ -295,8 +295,13 @@ internal static class VariableLengthCompatibility
     /// not a fall-through, because the rule is stated in terms of the other operand. The MOVE (§2023:14.9.25.3 SR9, via
     /// <c>MoveTable16</c>) and the relation condition (<c>RelationConditionRules.CheckRelationalOperands</c>) both ask it,
     /// so the two operations cannot read the one sentence differently.</summary>
-    /// <param name="aRole">/<paramref name="bRole"/> name each operand in the reason ("sending", "receiving",
-    /// "first", …); <paramref name="operation"/> completes "a variable-length group …" for this operation.</param>
+    /// <param name="a">The first operand's data item, or null when the operand is not a plain data item.</param>
+    /// <param name="b">The second operand's data item, or null in the same case.</param>
+    /// <param name="aRole">What the reason calls <paramref name="a"/>: "sending" or "first".</param>
+    /// <param name="bRole">What the reason calls <paramref name="b"/>: "receiving" or "second".</param>
+    /// <param name="operation">Completes "a variable-length group …" for this operation, "may move only to or from a
+    /// compatible GROUP" for example.</param>
+    /// <param name="edition">The edition in force, whose own rule the reason cites.</param>
     public static string? PairRefusal(DataItem? a, DataItem? b, string aRole, string bRole, string operation, EditionInfo edition)
     {
         bool engaged = (a is not null && IsVariableLength(a)) || (b is not null && IsVariableLength(b));

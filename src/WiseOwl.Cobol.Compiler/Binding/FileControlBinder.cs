@@ -37,7 +37,7 @@ public sealed class FileControlBinder
     /// <summary>The operands as the parser read them, captured in <see cref="BindFileControl"/> and read by <see cref="FileResolver"/> once
     /// the data division is built: the model names no parse context. A SUPPRESS WHEN operand may be a constant-name, which the data
     /// division declares. The subscripts of a FILE STATUS, RELATIVE KEY or ASSIGN USING operand, which any subscript form may write
-    /// (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), are bound by <see cref="DataNameOccurrences.ResolveClauseOccurrence"/> once
+    /// (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), are bound by <see cref="DataDescription.DataNameOccurrences.ResolveClauseOccurrence"/> once
     /// the operand resolves.</summary>
     private readonly Dictionary<AlternateKeyClause, Core.ValueClauseOperandContext> _suppressWhenWritten = [];
 
@@ -398,7 +398,7 @@ public sealed class FileControlBinder
 
     /// <summary>Capture the SOURCE phrase of a RECORD KEY (ISO §2023:12.4.5.12.2) or ALTERNATE RECORD KEY (§2023:12.4.5.6.2)
     /// clause as written: record-key-name-1 and its data-name-2 operands in the order specified, each operand
-    /// through the one file-clause capture (<see cref="DataNameOperands.ClauseDataName"/>, which refuses the shapes a data-name-n
+    /// through the one file-clause capture (<see cref="DataDescription.DataNameOperands.ClauseDataName"/>, which refuses the shapes a data-name-n
     /// position does not admit) with the cursor its post-build rules report at. The key is resolved in
     /// <see cref="FileResolver.ResolveFiles"/>, as data-name-1's is: "Record-key-name-1 defines a record key consisting of the
     /// concatenation of all occurrences of data-name-2 in the order specified" (§2023:12.4.5.12.4 GR2 / §2023:12.4.5.6.4

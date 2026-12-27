@@ -181,6 +181,9 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     /// which a <c>long</c> narrowing would wrap before the guard could see it.</para>
     /// <para>The numeric-data-item arm is deliberately not guarded: §2023:14.9.28.4 GR13's induction variable is a
     /// PICTURE store with its own §2023:14.7 size rules, and no index exists to be out of range.</para></summary>
+    /// <param name="t">The index-name or data item to augment.</param>
+    /// <param name="down">True for DOWN BY, which subtracts the amount.</param>
+    /// <param name="amount">The value written after BY.</param>
     /// <param name="detail">The statement this augment belongs to, for the EC-RANGE-INDEX detail, every caller
     /// names its own verb so the diagnostic reads as the user's statement, not as "SET".</param>
     public ImmutableArray<EmitStmt> AugmentSetTarget(BoundSetTarget t, bool down, NumX amount, string detail)

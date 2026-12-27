@@ -332,7 +332,7 @@ public sealed class CompileTimeExpressionEvaluator
     /// <para>The literal is returned as written: its '+' is not dropped, so <c>CONSTANT AS +5</c> substitutes
     /// <c>+5</c> and the constant DISPLAYs '+5', as §2023:13.10.4 GR1's "as if literal-1 … were written" requires.
     /// Equal values are <see cref="CtNumber.Value"/>'s question, never the text's.</para>
-    /// <para>The descent is <see cref="SoleOperand.NumericLiteral"/>, not a local copy. It applies
+    /// <para>The descent is <see cref="SoleOperand.NumericLiteral(Core.ArithmeticExpressionContext?)"/>, not a local copy. It applies
     /// §2023:8.3.3.3.2 SR2's contiguity test, so exactly one adjacent sign is part of the literal
     /// and everything else (<c>- -5</c>, which does not consist of a single literal) is an arithmetic-expression operand
     /// and is therefore §2023:7.3.6.3 GR3-truncated.</para></summary>

@@ -18,6 +18,10 @@ public static class ReturningConformance
     /// the activating element's. §2023:14.8.3 does not split on the program-specifier as §2023:14.8.2 does, so every lane asks the
     /// one rule, <see cref="PairViolation"/>, with §2023:14.8.3.3 "Additionally" 4) and 5) for ANY LENGTH. Null when
     /// the pair conforms, else the reason.</summary>
+    /// <param name="receiving">The returning item of the activating element.</param>
+    /// <param name="sending">The returning item of the activated element.</param>
+    /// <param name="clauses">The edition's clause numbers, which the reason cites; null for those of the running element's
+    /// edition.</param>
     public static string? CallReturningViolation(ActivationDescription receiving, ActivationDescription sending,
         ConformanceClauses? clauses = null)
     {
@@ -47,6 +51,10 @@ public static class ReturningConformance
     /// <summary>ISO §2023:14.8.3 for the returning item of a method §2023:9.3.6 has bound (§2023:14.9.23.4 GR7c):
     /// <paramref name="sending"/> is the method's returning item, <paramref name="receiving"/> the invocation's. Null when
     /// the pair conforms, else the reason.</summary>
+    /// <param name="receiving">The returning item of the activating element.</param>
+    /// <param name="sending">The returning item of the activated element.</param>
+    /// <param name="clauses">The edition's clause numbers, which the reason cites; null for those of the running element's
+    /// edition.</param>
     [GeneratedCodeCallable]
     public static string? ReturningViolation(ActivationDescription receiving, ActivationDescription sending,
         ConformanceClauses? clauses = null)
@@ -77,6 +85,8 @@ public static class ReturningConformance
     /// to the receiving item's class (<see cref="CobolObject.NarrowUniversal{T}"/>), the floor that never lets a
     /// non-conforming object into a typed field. Null when the item is not ACTIVE-CLASS, the receiving item is not an
     /// object reference (<see cref="ReturningViolation"/> reports that pair), or the pair conforms.</para></summary>
+    /// <param name="receiving">The returning item of the invocation.</param>
+    /// <param name="sending">The returning item of the method.</param>
     public static string? ActiveClassReturningViolation(ActivationDescription receiving, ActivationDescription sending)
     {
         if (sending is not { Shape: ActivationShape.ObjectReference, ObjectKind: ObjectReferenceKind.ActiveClass }

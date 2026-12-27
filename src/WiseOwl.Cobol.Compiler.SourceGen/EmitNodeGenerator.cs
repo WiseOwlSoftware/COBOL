@@ -86,13 +86,13 @@ public sealed class EmitNodeGenerator : IIncrementalGenerator
         sb.Append("    void BeginList(string name, int count);\n    void EndList();\n    void Item(object? node);\n    void ScalarItem(object? value);\n}\n\n");
         sb.Append("/// <summary>The generated per-kind description of the emit tree's state.</summary>\n");
         sb.Append("public static class EmitShape\n{\n");
-        sb.Append("    /// <summary>Describe <paramref name=\"node\"/> (a node, type or reference of the tree) to <paramref name=\"sink\"/>.</summary>\n");
         // The dispatch is by the node's exact type, looked up once (every concrete kind is listed), never a chain of type tests: the walks describe every
         // node of a module, and a test per kind before the match cost more than the description.
         sb.Append("    private static readonly global::System.Collections.Frozen.FrozenDictionary<global::System.Type, int> Kinds =\n");
         sb.Append("        global::System.Collections.Frozen.FrozenDictionary.ToFrozenDictionary(new global::System.Collections.Generic.KeyValuePair<global::System.Type, int>[]\n        {\n");
         for (int i = 0; i < leaves.Count; i++) sb.Append("            new(typeof(").Append(leaves[i].Name).Append("), ").Append(i).Append("),\n");
         sb.Append("        });\n\n");
+        sb.Append("    /// <summary>Describe <paramref name=\"node\"/> (a node, type or reference of the tree) to <paramref name=\"sink\"/>.</summary>\n");
         sb.Append("    public static void Describe(object node, ").Append(SinkName).Append(" sink)\n    {\n        switch (Kinds.TryGetValue(node.GetType(), out int kind) ? kind : -1)\n        {\n");
         for (int i = 0; i < leaves.Count; i++) sb.Append("            case ").Append(i).Append(": D_").Append(leaves[i].Name).Append("((").Append(leaves[i].Name).Append(")node, sink); break;\n");
         sb.Append("            default: throw new global::System.InvalidOperationException($\"{node.GetType().Name} is no kind of the emit tree\");\n        }\n    }\n\n");

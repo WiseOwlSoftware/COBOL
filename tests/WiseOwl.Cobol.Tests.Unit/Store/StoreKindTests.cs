@@ -206,7 +206,7 @@ public sealed class StoreKindTests
         }
     }
 
-    /// <summary>The write number <c>nth</c> (1-based, counted from <see cref="Arm"/>) is performed and THEN refused: the page
+    /// <summary>The write number <c>nth</c> (1-based, counted while <see cref="Armed"/>) is performed and THEN refused: the page
     /// is on the medium and the statement is told the host refused — the one refusal that lands.</summary>
     private sealed class ApplyThenRefuse(IPageMedium inner, int nth) : IPageMedium
     {

@@ -211,6 +211,8 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
     /// admit a restricted argument to an unrestricted formal. Both are asked of
     /// <see cref="PrototypeSignatures.ProgramPointerStore"/>, in the regime <paramref name="mode"/> selects. (The data-pointer arm
     /// is one relation in both: SR19's third sentence makes the SET symmetric too.) Null when conformant.</summary>
+    /// <param name="formal">The formal parameter's description.</param>
+    /// <param name="address">The address-identifier, whose category and restriction are the argument's.</param>
     /// <param name="mode">How the argument is passed: <see cref="CobolPassMode.Reference"/> or a sending mode.</param>
     internal string? AddressConformanceReason(DataItem formal, BoundAddressOperand address, CobolPassMode mode)
     {
@@ -519,7 +521,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
     /// declaration in this method. The declaration in the containing object definition is inaccessible to this
     /// method"). It is <see cref="NameResolution.DeclarationOf"/>, so every scope the resolver learns
     /// reaches this screen for free; a special-case "also look in <c>scope.Method.ByName</c>" written here would
-    /// have been the symbol table's precedence (<see cref="SymbolTable.IdentifyDataName"/>) copied into a second place.</para>
+    /// have been the symbol table's precedence (<see cref="NameTables.SymbolTable.IdentifyDataName(NameTables.WrittenQualifiedName, bool)"/>) copied into a second place.</para>
     /// <para>The bare-name guard stays, and it is SR18's rule rather than the resolver's: a based entry is
     /// level 01 or 77 (§2023:13.16.3 SR16), so no qualified, subscripted or reference-modified spelling of
     /// data-name-1 is legal here and none is turned away by refusing them.</para></summary>

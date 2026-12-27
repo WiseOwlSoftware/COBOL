@@ -36,12 +36,14 @@ public static class EcFunctions
 
     /// <summary>The length of FUNCTION EXCEPTION-STATEMENT at an edition: 63 from 2023 (§2023:15.32.3 RV1/RV2), 31 at 2002
     /// and 2014 (§2002:15.27.2 RV1/RV2; §2014:15.29.2 RV1/RV2), <see cref="DialectBehavior.ExceptionStatementIs63Characters"/>.</summary>
+    /// <param name="editionYear">The edition of the standard, as its year.</param>
     public static int StatementLength(int editionYear) =>
         DialectBehaviors.IsActive(DialectBehavior.ExceptionStatementIs63Characters, editionYear) ? 63 : 31;
 
     /// <summary>FUNCTION EXCEPTION-STATEMENT (§2023:15.32.3; §2002:15.27.2; §2014:15.29.2): <paramref name="length"/> spaces when
     /// no location information was saved (RV1); else the uppercase statement name, left-justified and space-filled to
     /// <paramref name="length"/> (RV2). The compiler passes <see cref="StatementLength"/> of the compiled edition.</summary>
+    /// <param name="length">The length of the result in characters.</param>
     [GeneratedCodeCallable]
     public static string Statement(int length) =>
         RunUnit.Current.Exceptions.Last.Name is null || RunUnit.Current.Exceptions.Last.Statement is null
@@ -69,7 +71,7 @@ public static class EcFunctions
     }
 
     /// <summary>FUNCTION EXCEPTION-FILE-N with no argument (§2023:15.29.4 RV1), the national twin of
-    /// <see cref="File"/>: two national zeros when the last exception is not an EC-I-O condition (r1a),
+    /// <see cref="File()"/>: two national zeros when the last exception is not an EC-I-O condition (r1a),
     /// two national spaces for a RAISE / EXIT RAISING / GOBACK RAISING origin (r1b), else the two-character
     /// I-O status "in national characters" followed by the SELECT-spelled file-name "converted at runtime to
     /// the runtime national character set" (r1c). That conversion is the one alphanumeric→national repertoire
@@ -82,11 +84,13 @@ public static class EcFunctions
     /// <summary>FUNCTION EXCEPTION-FILE(file-connector-name) (§2023:15.28.4 RV2, COBOL-2023): the named connector's I-O
     /// status + SELECT-spelled name (r2b), or two alphanumeric spaces when it was never opened/attempted/accessed
     /// (r2a). Unlike the no-argument form this reads the connector directly, not the last-exception register.</summary>
+    /// <param name="connectorKey">The key the run unit knows the file connector by.</param>
     [GeneratedCodeCallable]
     public static string File(string connectorKey) => IO.CobolFile.ExceptionFile(connectorKey);
 
     /// <summary>FUNCTION EXCEPTION-FILE-N(file-connector-name) (§2023:15.29.4 RV2), the national twin: the same
     /// <see cref="File(string)"/> rendering through the one alphanumeric→national repertoire translation.</summary>
+    /// <param name="connectorKey">The key the run unit knows the file connector by.</param>
     [GeneratedCodeCallable]
     public static string FileN(string connectorKey) => ConversionFunctions.NationalOf(File(connectorKey));
 

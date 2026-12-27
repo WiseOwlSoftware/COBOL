@@ -64,6 +64,7 @@ public sealed class CldrLocaleData
     /// "phonebk" is accepted too), preferring the non-<c>alt</c>, non-draft entry when several share the type; null
     /// when the file has none. An absent "standard" means "the parent's / the root order": see
     /// <see cref="CldrLocaleLoader.ResolveCollation"/>.</summary>
+    /// <param name="type">The LDML type name or its BCP 47 value, in any case.</param>
     public CldrCollation? Find(string type)
     {
         string t = CldrCollation.CanonicalType(type);
@@ -146,6 +147,7 @@ public sealed class CldrCollation
     /// LDML type name ("phonebook", "traditional", "dictionary", "gb2312han", …), from CLDR's
     /// <c>bcp47/collation.xml</c> aliases (pinned under <c>data/unicode/cldr/bcp47/</c>; the alias list is small and
     /// stable, so it is spelled here). Any other value is its own type.</summary>
+    /// <param name="type">The type name or its BCP 47 value, in any case.</param>
     public static string CanonicalType(string type) => type.ToLowerInvariant() switch
     {
         "phonebk" => "phonebook",
@@ -277,6 +279,7 @@ public sealed record CldrSettings
     }
 
     /// <summary>The engine settings these declare over <paramref name="defaults"/> (unstated ones keep the default).</summary>
+    /// <param name="defaults">The settings that hold where these state nothing.</param>
     public CollationOptions ToOptions(CollationOptions defaults) => defaults with
     {
         Strength = Strength ?? defaults.Strength,
@@ -290,6 +293,7 @@ public sealed record CldrSettings
 
     /// <summary>These settings with <paramref name="over"/>'s stated values applied on top (an import's settings are
     /// overridden by the importing collation's own).</summary>
+    /// <param name="over">The settings that win where both state one.</param>
     public CldrSettings Merge(CldrSettings over) => new()
     {
         Strength = over.Strength ?? Strength,
@@ -345,6 +349,7 @@ public sealed record CldrRelation(CldrRelationStrength Strength, string Text, st
 }
 
 /// <summary>The place of an <c>[import …]</c> in the rule sequence (the imported collation's rules go here).</summary>
+/// <param name="Import">Which locale's collation, of which type, is imported.</param>
 public sealed record CldrImportRule(CldrImport Import) : CldrRule
 {
     public override string ToString() => Import.ToString();

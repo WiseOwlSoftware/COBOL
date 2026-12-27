@@ -299,7 +299,7 @@ internal sealed partial class PlaceTree
 
     /// <summary>The statement that stores <paramref name="rhs"/> into <paramref name="p"/>. A member stores through the sending
     /// accessor, a dynamic-table element through the receiving one (§2023:8.5.1.9.3); a byte-window view splices into its backing
-    /// (<see cref="WindowWrite"/>). A bit or national group receiving as an elementary item takes its value through <see cref="WriteGroupValue"/>.</summary>
+    /// (<see cref="WindowWrite(RedefViewPlace, EmitExpr, bool)"/>). A bit or national group receiving as an elementary item takes its value through <see cref="WriteGroupValue"/>.</summary>
     public EmitStmt Write(Place p, EmitExpr rhs)
     {
         if (p is RefModPlace slice) return SliceWrite(slice, rhs, repeat: false);
@@ -342,7 +342,7 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>The store of <paramref name="rhs"/> through the window of the REDEFINES view <paramref name="v"/>: the byte window
-    /// (<see cref="WindowWrite"/>) or the window's own coding (<see cref="CodedWindowWrite"/>), which is the value alphabet a bit or national group view is written in too
+    /// (<see cref="WindowWrite(RedefViewPlace, EmitExpr, bool)"/>) or the window's own coding (<see cref="CodedWindowWrite"/>), which is the value alphabet a bit or national group view is written in too
     /// (§2023:13.18.29.4 GR1b, GR2b).</summary>
     private EmitStmt WriteView(RedefViewPlace v, EmitExpr rhs, bool recordReceipt = true) => AfterValue(v, rhs, value => WriteWindow(v, value, recordReceipt));
 
@@ -417,7 +417,7 @@ internal sealed partial class PlaceTree
     private EmitStmt AreaWrite(RedefViewPlace v, bool recordReceipt, MethodRef ofCell, MethodRef ofArea, params ImmutableArray<EmitExpr> window) =>
         Received(v, recordReceipt, _b.Do(AreaCall(v, AccessDir.Receiving, new(ofCell, ofArea), window)));
 
-    /// <summary>The store of <paramref name="image"/> through the byte window of the view <paramref name="v"/> (<see cref="AreaWrite"/>).</summary>
+    /// <summary>The store of <paramref name="image"/> through the byte window of the view <paramref name="v"/> (<see cref="AreaWrite(RedefViewPlace, bool, MethodRef, MethodRef, ImmutableArray{EmitExpr})"/>).</summary>
     private EmitStmt WindowWrite(RedefViewPlace v, EmitExpr image, bool recordReceipt = true) => WindowWrite(v, _b.Constant(Int, v.Width), image, recordReceipt);
 
     /// <summary><see cref="WindowWrite(RedefViewPlace, EmitExpr, bool)"/> over the first <paramref name="length"/> positions of the window.</summary>
@@ -708,7 +708,7 @@ internal sealed partial class PlaceTree
     }
 
     /// <summary>The test of <paramref name="p"/>'s own bounds with no read of its content, an <c>int</c> nothing uses
-    /// (<see cref="Bound.IdentifiedFragment.Bounds"/>): a slice's <c>CobolString.RefModStartOffset</c> against identifier-1's positions (§2023:8.4.3.3.4 GR5c), an
+    /// (<see cref="IdentifiedFragment.Bounds"/>): a slice's <c>CobolString.RefModStartOffset</c> against identifier-1's positions (§2023:8.4.3.3.4 GR5c), an
     /// occurs-depending group's current extent, whose computation tests data-name-1 (§2023:13.18.38.4 GR7).</summary>
     public EmitExpr BoundsTest(Place p) => p switch
     {
@@ -1468,7 +1468,7 @@ internal sealed partial class PlaceTree
         ? _b.FieldAt(null, new FieldRef(owner == _self.QualifiedName ? _self : new ModuleType(owner), item.ProfileName, NumProfileType, true))
         : throw Unbuilt($"the profile of {item.CobolName}, which no program class of the unit's containment chain declares");
 
-    /// <summary><see cref="Profile"/> of <paramref name="item"/>, or false for a profile the class does not declare (<see cref="TryRead"/>).</summary>
+    /// <summary><see cref="Profile(DataItem)"/> of <paramref name="item"/>, or false for a profile the class does not declare (<see cref="TryRead"/>).</summary>
     public bool TryProfile(DataItem item, [NotNullWhen(true)] out EmitExpr? profile)
     {
         try { profile = Profile(item); return true; }

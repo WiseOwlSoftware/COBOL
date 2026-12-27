@@ -33,7 +33,7 @@ internal sealed class CapacityRegisterNames(ElementEntries entries, MethodTiers 
     /// container's GLOBAL one (from <see cref="SymbolTable.InheritGlobalItem"/>, nearest container first), into <paramref name="method"/>'s own
     /// table when the dynamic table is a method's. The list is kept in nearest-declaring-element order by the insert, not by the
     /// order of the calls: the containers' names are inherited before this element's registers
-    /// are minted, so a register goes after the last one at its own depth or nearer, the order <see cref="CapacityRegisterNamed"/>'s
+    /// are minted, so a register goes after the last one at its own depth or nearer, the order <see cref="CapacityRegisterNamed(CobolName, Scope)"/>'s
     /// funnel reads (its first table is the nearest).</summary>
     internal void DeclareCapacityRegister(OoMethodDataScope? method, string name, DataItem table)
     {

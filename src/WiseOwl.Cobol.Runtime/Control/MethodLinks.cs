@@ -22,6 +22,9 @@ public static class MethodLinks
     /// <summary>Whether <paramref name="report"/>, which the call of link <paramref name="link"/> of the generated type <paramref name="owner"/> ended with, is the CLR's report that it does not resolve
     /// the method the link names. Then nothing of the invocation has been executed. The question is the CLR's own resolution of the metadata tokens in the link's code: a report from inside the method
     /// that was called is of other code, and the link resolves.</summary>
+    /// <param name="owner">The generated type that has the link.</param>
+    /// <param name="link">The number of the link in that type.</param>
+    /// <param name="report">The exception the call ended with.</param>
     [GeneratedCodeCallable]
     [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "Behind RuntimeFeatures.DynamicProbe; the code read is the module's own, whose methods the annotation keeps.")]
     public static bool Lacks([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.NonPublicMethods)] Type owner, int link, Exception report) =>

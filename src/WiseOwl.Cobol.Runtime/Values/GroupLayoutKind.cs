@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.Values;
 /// derives from the group's atoms (REDEFINES subtrees dropped, scalar subordinate groups flattened, a table kept whole,
 /// consecutive fixed material merged). It answers the storage question (<see cref="GroupCompatibility.LaysOver"/>: can
 /// this description be laid over that area) and words a message (<see cref="GroupCompatibility.Describe"/>); the
-/// correspondence of a pair is the atoms' (<see cref="GroupCompatibility.Walk"/>, <see cref="VarGroupConversion"/>), which
+/// correspondence of a pair is the atoms' (<see cref="GroupCompatibility.Walk(GroupAtom[], GroupAtom[], GroupCharTally)"/>, <see cref="VarGroupConversion"/>), which
 /// carry every table's element layout.
 /// </summary>
 internal enum GroupLayoutKind

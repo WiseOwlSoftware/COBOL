@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 /// <summary>
 /// The OCCURS DEPENDING ON half of the data binder (ISO/IEC 1989:2023 §2023:13.18.38): Format-2 clause capture
 /// (<see cref="OdoBindOccursSpec"/>) and the post-build resolution + structural-validation pass
-/// (<see cref="OdoResolvePass.Run"/>). Partial-class extension over <c>DataBinder</c>: the entry binder stores the array
+/// (<see cref="Passes.OdoResolvePass.Run"/>). Partial-class extension over <c>DataBinder</c>: the entry binder stores the array
 /// capacity (the maximum, §2023:8.5.1.8) in <see cref="DataItem.Occurs"/> and the bounds/DEPENDING/KEY surface here.
 /// </summary>
 public sealed partial class DataBinder
@@ -278,7 +278,7 @@ public sealed partial class DataBinder
 /// table's whole extent when a subscript is read at run time, since any occurrence may then be the one read.</para></summary>
 internal readonly record struct DependingAdmission(bool NotInteger, bool UnselectedTableElement, bool InTableRange)
 {
-    /// <summary>The three facts of <paramref name="dep"/>, written with <paramref name="subscripts"/>, as the object of
+    /// <summary>The three facts of <paramref name="dep"/>, written with the subscripts of <paramref name="occurrence"/>, as the object of
     /// <paramref name="table"/>'s DEPENDING phrase. <see cref="UnselectedTableElement"/>: data-name-1 lies in a table and its
     /// subscripts do not select one occurrence of it (none written, or not one per OCCURS level).</summary>
     public static DependingAdmission Of(DataItem table, DataItem dep, ClauseOccurrence occurrence) =>

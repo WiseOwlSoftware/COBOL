@@ -51,6 +51,16 @@ internal sealed partial class NumericRenderer
             return steps;
         }
 
+        /// <summary>The steps that evaluate the held operands of a unit whose <paramref name="values"/> the statements after them read, in their order
+        /// (<see cref="OperandUnit.Steps"/>).</summary>
+        public ImmutableArray<EmitStmt> Steps(NumX[] values)
+        {
+            EmitExpr[] spellings = Array.ConvertAll(values, Spelling);
+            var steps = Steps(spellings);
+            for (int i = 0; i < values.Length; i++) values[i] = With(values[i], spellings[i]);
+            return steps;
+        }
+
         /// <summary><inheritdoc cref="OperandUnit.Steps"/></summary>
         public ImmutableArray<EmitStmt> Steps(Span<EmitExpr> values) =>
             (_opened ?? throw new InvalidOperationException("the operands of a statement are evaluated by steps inside another unit")).Steps(values);

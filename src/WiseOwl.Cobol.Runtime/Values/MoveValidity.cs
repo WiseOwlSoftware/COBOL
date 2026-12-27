@@ -143,6 +143,8 @@ public static class MoveValidity
     /// <para>The arms are the table read as printed (§2023:14.9.25.3, Table 16); with them every cell over the
     /// nine headings is decided here (<c>Table16PrintedTableDriftTests</c> compares all 81). The classic '85 rows carry
     /// the same "No" cells, so the table is version-invariant.</para></summary>
+    /// <param name="sender">The category of the sending operand.</param>
+    /// <param name="receiver">The category of the receiving operand.</param>
     /// <param name="cites">The citations of the edition in force (<c>MoveTable16.CitationsOf</c> in the compiler); the run time
     /// passes the running element's (<c>ConformanceClauses.InForce</c>).</param>
     public static string? Table16Refusal(Table16Category sender, Table16Category receiver, MoveCitations cites)

@@ -34,6 +34,8 @@ public static class ProgramNameScope
     /// <summary>The first program arms 1 to 3 reach from <paramref name="caller"/> that <paramref name="accept"/> takes, in the arms'
     /// order, or null. <paramref name="accept"/> sees each candidate with the arm that reached it, so a reader that asks only some arms
     /// (AS NESTED asks 1 and 3) filters by arm, and an enumerating reader (one that collects every candidate) returns false throughout.</summary>
+    /// <param name="caller">The program that refers to the name.</param>
+    /// <param name="accept">Whether a candidate is the program looked for.</param>
     /// <param name="childrenOf">The programs directly contained in a program.</param>
     /// <param name="containerOf">A program's directly containing program, or null for an outermost program.</param>
     /// <param name="isRecursive">Whether a program has the recursive attribute.</param>
@@ -56,6 +58,9 @@ public static class ProgramNameScope
     /// caller's containment chain already reaches through a container of <paramref name="common"/>) under §2023:8.4.6.3
     /// 2)? True unless the caller is the common program or is contained (directly or indirectly) within it, in which
     /// case only a RECURSIVE common program is referable.</summary>
+    /// <param name="common">The COMMON program.</param>
+    /// <param name="commonIsRecursive">Whether it has the recursive attribute.</param>
+    /// <param name="caller">The program that refers to its name.</param>
     /// <param name="containerOf">The caller side's own containment edge: a program's directly containing program,
     /// or null for an outermost program.</param>
     public static bool CommonProgramReferable<T>(T common, bool commonIsRecursive, T caller, Func<T, T?> containerOf)

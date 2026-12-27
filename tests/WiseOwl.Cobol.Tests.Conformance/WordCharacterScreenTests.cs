@@ -577,7 +577,7 @@ public sealed class WordCharacterScreenTests
     /// a space"), reported by the separator rule as COBOL2993 and never also as a word; a sign touching its digits is a
     /// numeric literal's leftmost character (§2023:8.3.3.3.2 SR2), and a list region's <c>A -1</c> is two arguments: none of them
     /// is a word's edge. COBOL2993 is a FRONTEND error, so the binder never runs and this is the LEXER-STREAM word source
-    /// (<see cref="WordCharacterScreen.RunOnTokens"/>, its operators named by the partial tree's facts): the undefined
+    /// (<see cref="WiseOwl.Cobol.Frontend.Parsing.WordCharacterScreen.RunOnTokens"/>, its operators named by the partial tree's facts): the undefined
     /// <c>QQQ</c> draws no binder diagnostic, which proves it. A parse that also fails elsewhere reads the same stream.</summary>
     [Theory]
     [InlineData(false)]
@@ -610,7 +610,7 @@ public sealed class WordCharacterScreenTests
         Assert.DoesNotContain("COBOL2773", all);
     }
 
-    /// <summary>The PARSED word source (<see cref="WordCharacterScreen.RunOnTree"/>) asks the same operator question of the
+    /// <summary>The PARSED word source (<see cref="WiseOwl.Cobol.Frontend.Parsing.WordCharacterScreen.RunOnTree"/>) asks the same operator question of the
     /// tree's own terminals. Every operator that touches a word draws COBOL2993, a frontend error that stops the compile before
     /// the binder, so the one hyphen the tree makes an <c>addOp</c> while the binder still runs is a VALUE literal slot's sign:
     /// <c>VALUE -A</c> parses as a unary expression, which §2023:8.7.1 does not judge in a literal slot, and the VALUE rule refuses

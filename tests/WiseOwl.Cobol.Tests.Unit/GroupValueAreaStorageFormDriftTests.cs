@@ -37,7 +37,16 @@ public sealed class GroupValueAreaStorageFormDriftTests : WiseOwlCobolTestBase
     /// <summary>The storage unit of the VALUE group's area.</summary>
     public enum AreaUnit { Character, National, Bit }
 
+    /// <param name="Id">The case's name in the test report.</param>
+    /// <param name="Edition">The edition compiled at.</param>
+    /// <param name="Unit">The unit the group's area is counted in.</param>
+    /// <param name="Root">Where the REDEFINES class is rooted relative to the VALUE group.</param>
     /// <param name="ClassMember">The canonical of the REDEFINES class the case plants (null for the control).</param>
+    /// <param name="Tier">The storage tier the binder gives that class, null for the control.</param>
+    /// <param name="WorkingStorage">The entries of the working-storage section.</param>
+    /// <param name="LocalStorage">The entries of the local-storage section, or empty.</param>
+    /// <param name="Displays">The statements that show every member.</param>
+    /// <param name="Expected">The output, worked by hand from the area's positions.</param>
     public sealed record Case(string Id, int Edition, AreaUnit Unit, ClassRoot Root, string? ClassMember, RedefinesTier? Tier,
         string WorkingStorage, string LocalStorage, string Displays, string Expected);
 

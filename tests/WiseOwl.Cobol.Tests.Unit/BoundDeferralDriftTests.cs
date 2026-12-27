@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// COBOL1756 warning and aborted the run unit, where ISO §2023:4.2.2 ¶2 owes a compile-time indication of
 /// "violations of the general formats and the explicit syntax rules of standard COBOL".
 /// <para>The split: <see cref="BoundRejected"/> is a REFUSAL, obtainable only through
-/// <see cref="BoundRejected.Report"/>, which records an error first — so a refusal can be neither silent nor
+/// <see cref="BoundRejected.Report(IRefusalLedger, WiseOwl.Cobol.Editions.Diagnostics.DiagnosticMessage)"/>, which records an error first — so a refusal can be neither silent nor
 /// compiled; <see cref="BoundUnsupported"/> is a DEFERRAL and nothing else. These tests pin that the measured members
 /// refuse, while a genuine deferral still compiles and still announces itself.</para>
 /// </summary>

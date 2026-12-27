@@ -44,6 +44,7 @@ public readonly record struct VarComponent(string Content, CobolVarGroup[]? Elem
     internal bool Absent { get; init; }
 
     /// <summary>A plain component (a dynamic-length item or a table of fixed-length elements) is its content.</summary>
+    /// <param name="content">The characters of the component.</param>
     [GeneratedCodeCallable]
     public static implicit operator VarComponent(string content) => new(content);
 }

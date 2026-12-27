@@ -301,7 +301,7 @@ public abstract class KeyedStoreLoadWitnessTests(KeyedStorePerformanceWitnessTes
     /// asserting every statement against its row. A statement writes more than the row's no-split bound only by the new
     /// pages its splits add — at most one per level of each tree it changes — so the excess summed over the phase is at
     /// most the pages the trees gained. The ledger never lists more than R2's checkpoint (1 024 pages) and one statement's
-    /// own, whatever the file's size, and its tree never holds more than <see cref="LedgerPagesAtCheckpoint"/> pages (the
+    /// own, whatever the file's size, and its tree never holds more than <see cref="KeyedStorePerformanceWitnessTests.LedgerPagesAtCheckpoint"/> pages (the
     /// most this workload measured): the checkpoint is what bounds the ledger's share of every statement.</summary>
     private Phase Load(FileRegistry reg, string name, Cell cell, int from, int to, int window, out int promoted)
     {

@@ -46,6 +46,7 @@ public sealed record LiteralCapacity(int Positions, bool AlphanumericGroup, int 
     public const int Unlimited = -1;
 
     /// <summary>Whether storing the literal truncates it.</summary>
+    /// <param name="literal">The positions the literal is written with.</param>
     public bool Truncates(LiteralShape literal)
     {
         ArgumentNullException.ThrowIfNull(literal);

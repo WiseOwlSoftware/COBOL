@@ -56,8 +56,14 @@ public sealed class StringUnstringOperandScreenTests
 
     /// <summary>Refused at every edition from <paramref name="fromEdition"/>, citing <paramref name="rule"/> (2023's) or, where given,
     /// the rule of the edition compiled at: <paramref name="rule1985"/>, <paramref name="rule2002"/>, <paramref name="rule2014"/>.</summary>
-    /// <param name="rule1985">The citation asked at COBOL-85, where the statement's rule is numbered by §1985:VI.6.25.3 or VI.6.27.3
-    /// (kb/Work PB4950: a diagnostic cites the rule of the edition in force); null where <paramref name="rule"/> serves.</param>
+    /// <param name="pid">The stem of the PROGRAM-ID, which the edition is added to.</param>
+    /// <param name="extraData">Data description entries added to the program's own, or empty.</param>
+    /// <param name="statement">The statement to refuse.</param>
+    /// <param name="code">The diagnostic expected.</param>
+    /// <param name="rule">The citation expected in its message.</param>
+    /// <param name="fromEdition">The first edition that refuses the statement, 85 to 2023.</param>
+    /// <param name="rule1985">The citation asked at COBOL-85, where the statement's rule is numbered by §1985:VI.6.25.3 or VI.6.27.3;
+    /// null where <paramref name="rule"/> serves.</param>
     /// <param name="rule2002">The citation asked at COBOL-2002 (each edition stands on its own text); null where <paramref name="rule"/> serves.</param>
     /// <param name="rule2014">The citation asked at COBOL-2014; null where <paramref name="rule"/> serves.</param>
     private static void Refuses(string pid, string extraData, string statement, string code, string rule, int fromEdition,

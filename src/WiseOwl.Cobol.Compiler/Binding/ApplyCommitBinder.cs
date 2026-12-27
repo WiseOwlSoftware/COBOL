@@ -99,7 +99,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     /// <summary>Post-build (the data division is bound and indexed), resolve the APPLY COMMIT clause's identifier-1
     /// operands and collect what §2023:12.4.6.3.3 SR9 makes subject to it, asking the syntax rules that need a resolved
     /// item: SR3 (an unreferenced-modified, distinct, non-overlapping 01 or 77 item of the LINKAGE, WORKING-STORAGE or
-    /// LOCAL-STORAGE SECTION; the reference-modified shape is already refused by <see cref="DataNameOperands.ClauseDataName"/>), SR7 (no
+    /// LOCAL-STORAGE SECTION; the reference-modified shape is already refused by <see cref="DataDescription.DataNameOperands.ClauseDataName"/>), SR7 (no
     /// object reference), SR8 (both or neither of two 01/77 items one of which depends on the other), SR9 (the
     /// implicit items' sections) and SR10 (no BASED item). Called after <see cref="FileResolver.ResolveFiles"/>, whose FILE
     /// STATUS, LINAGE and RECORD DEPENDING resolutions SR9 reads.</summary>
@@ -231,7 +231,7 @@ internal sealed class ApplyCommitBinder(DataBinder host, EditionContext edition)
     /// shall be specified in the FILE-CONTROL paragraph of the source element that contains this clause"</i>.</item>
     /// </list>
     /// Anything else (a container's GLOBAL working-storage item, an ambiguous or undefined reference) resolves as written
-    /// (<see cref="DataNameOperands.ResolveClauseOperand"/>).</summary>
+    /// (<see cref="DataDescription.DataNameOperands.ResolveClauseOperand"/>).</summary>
     /// <returns>true after reporting, the operand is refused and goes no further.</returns>
     private bool ScreenEnclosingFileOperand(WrittenDataName operand, Editions.DiagnosticCursor at)
     {

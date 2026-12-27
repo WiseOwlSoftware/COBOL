@@ -260,7 +260,7 @@ internal sealed class OffendingPosition
     /// parse, having taken an <c>IDENTIFIER</c> at the token, take the token after it? <c>PERFORM UNTIL RECEIVE = 1</c>
     /// does (the condition goes on with '='); <c>MOVE W-X TO SEND TO W-X.</c>, the receiver list of a MOVE the next
     /// statement's verb was taken for, does not, and its recovery is the resynchronization that consumes the word
-    /// (<see cref="IsReportedReservedOperand"/>): reading the word as the name there would only move the fault to the
+    /// (<c>CobolErrorStrategy.IsReportedReservedOperand</c>): reading the word as the name there would only move the fault to the
     /// token after it. Asked of a walk to the token of its own (the one of <see cref="Walk"/> is shared by the hints
     /// and this one moves), wherever the parser stands, so a prediction that failed at the token while the parser
     /// stands at the decision's first (<c>PERFORM VARYING RECEIVE FROM 1 BY 1 UNTIL …</c>) is answered like a
@@ -607,7 +607,7 @@ internal sealed class OffendingPosition
     /// closed early by an SLL prediction that did not know what may follow (<see cref="CarryForward"/>): the phrase
     /// is the format's, and the fault lies further on.
     /// <para><b>Which statement is named.</b> The innermost of the statement that ended and the statements still open
-    /// around it whose format prints the token AFTER a statement it holds (<see cref="TokensAfterANestedStatement"/>):
+    /// around it whose format prints the token AFTER a statement it holds (<see cref="ParserGrammarFacts.TokensAfterANestedStatement"/>):
     /// a second ELSE after <c>IF c DISPLAY "A" ELSE DISPLAY "B"</c> follows a complete DISPLAY, but the format that
     /// prints ELSE, once, is the IF's, and naming DISPLAY would send the reader to the wrong statement. A token no
     /// enclosing statement prints there (a misspelled word, an unprinted phrase) is the innermost statement's,

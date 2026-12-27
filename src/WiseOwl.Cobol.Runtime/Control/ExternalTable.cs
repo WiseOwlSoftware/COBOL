@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// run unit, represented as the record's character image (the same character-string form the data model
 /// uses for shared storage, never a persisted byte substrate). Every program describing the same external name
 /// windows the same cell; CANCEL does not reset it (§2023:14.9.5.4 GR8). The §2023:13.18.22.4 GR6 / §2023:14.8.4 conformance checks
-/// run through <see cref="Describe"/>, each describing runtime element registers its compile-time
+/// run through <see cref="Describe(string, string, ExternalDescriptor, ExternalChecks)"/>, each describing runtime element registers its compile-time
 /// <see cref="ExternalDescriptor"/> at activation entry and is compared against every other describer already
 /// registered (the run-unit-wide rules of §2023:14.8.4.2 and §2023:14.8.4.4), raising the paired EC-EXTERNAL condition when the
 /// CALL-site/activated-element enablement gate passes (§2023:14.8.4.1 / §2023:14.9.4.4 GR3e).
@@ -45,6 +45,9 @@ public sealed class ExternalTable(IActivationIdentity activations, ExceptionEngi
     /// when checking for EC-EXTERNAL-FORMAT-CONFLICT is not enabled (§2023:14.8.4.3); each then sees the one area through its own description of
     /// <paramref name="width"/> positions. The first reference through a wider description adds the positions the area lacks, with the content
     /// <paramref name="create"/> gives them; the positions it has keep theirs.</para></summary>
+    /// <param name="name">The external name, as externalized.</param>
+    /// <param name="width">The size of the record in this element's description, in character positions.</param>
+    /// <param name="create">Makes the area in its initial state; called again when the area has to grow.</param>
     [GeneratedCodeCallable]
     public StorageCell Cell(string name, int width, Func<StorageCell> create)
     {
@@ -61,6 +64,10 @@ public sealed class ExternalTable(IActivationIdentity activations, ExceptionEngi
     /// A detected violation whose bit is in the gate throws <see cref="CobolCallException"/> carrying the Table 13
     /// level-3 name: the activation unwinds to the CALL site ("the program call is not successful", §2023:14.9.4.4 GR3e), where
     /// the ON EXCEPTION phrase or the §2023:14.6.13.1.3 sequence takes it (§2023:14.9.4.4 GR3h).</summary>
+    /// <param name="describer">The run-unit identity of the element that describes the item.</param>
+    /// <param name="name">The external name, as externalized.</param>
+    /// <param name="desc">What the element's description says.</param>
+    /// <param name="gate">The conditions to check for.</param>
     public void Describe(string describer, string name, ExternalDescriptor desc, ExternalChecks gate)
     {
         // An external file connector and an external RECORD are different external object classes that may share
@@ -95,6 +102,11 @@ public sealed class ExternalTable(IActivationIdentity activations, ExceptionEngi
     /// boundary into the running activation's <see cref="ActivationContext.ActivatorExternalMask"/>)
     /// ANDed with <paramref name="selfMask"/>, the activated element's own before-Environment-division TURN mask, each
     /// EC-EXTERNAL condition pairs independently, bitwise.</summary>
+    /// <param name="describer">The run-unit identity of the element that describes the item.</param>
+    /// <param name="name">The external name, as externalized.</param>
+    /// <param name="desc">What the element's description says.</param>
+    /// <param name="selfMask">The conditions the activated element has checking on for, as <see cref="ExternalChecks"/>
+    /// bits.</param>
     [GeneratedCodeCallable]
     public void Describe(string describer, string name, ExternalDescriptor desc, int selfMask)
         => Describe(describer, name, desc, (ExternalChecks)(activations.Running.ActivatorExternalMask & selfMask));
@@ -117,6 +129,10 @@ public sealed class ExternalTable(IActivationIdentity activations, ExceptionEngi
     /// <para>The one activation fact set without a frame of its own: GR7d precedes GR7e, so the check runs
     /// before the method's frame is pushed (no module-stack frame exists for an activation that is not successful), and the
     /// activating half rides on the running context for the registrations alone and is handed back after them.</para></summary>
+    /// <param name="describer">The run-unit identity of the factory or instance definition the method is in.</param>
+    /// <param name="describe">Registers the definition's external items; it receives the mask to pass on.</param>
+    /// <param name="selfMask">The conditions the definition has checking on for, as <see cref="ExternalChecks"/>
+    /// bits.</param>
     [GeneratedCodeCallable]
     public void DescribeAtMethodActivation(string describer, Action<int> describe, int selfMask)
     {

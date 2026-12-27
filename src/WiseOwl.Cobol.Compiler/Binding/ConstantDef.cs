@@ -35,7 +35,7 @@ public sealed record ConstantDef(
     string Name, PicCategory Category, string Text, string? IntegerText, bool IsGlobal, string RawText,
     string Specification, string? WrittenLiteral)
 {
-    /// <summary>Literal-1, or a literal its concatenation expression writes, breaks its own format (<see cref="CobolLiteral.HasNoValue"/>), so the
+    /// <summary>Literal-1, or a literal its concatenation expression writes, breaks its own format (<see cref="WiseOwl.Cobol.Frontend.Common.CobolLiteral.HasNoValue"/>), so the
     /// constant has no value: <c>LiteralScreen</c> reports it at the entry, and no reference judges its length.</summary>
     public bool NoValue { get; init; }
 

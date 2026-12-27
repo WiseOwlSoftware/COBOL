@@ -87,7 +87,7 @@ internal sealed class CheckAlignedClausesPass : IBindPass
     }
 
     /// <summary>What the offending subject actually is, so the diagnostic names the mismatch rather than
-    /// restating the rule. The words are <see cref="ItemCategory.Face(DataItem)"/>'s, the one reading of a
+    /// restating the rule. The words are <see cref="ItemCategory.Face(DataItem, EditionInfo)"/>'s, the one reading of a
     /// group's kind (<see cref="ItemCategory.GroupKindsOf"/>: national, strongly-typed, variable-length,
     /// alphanumeric) and of an elementary item's Table 2 category, so this pass keeps no classification of its
     /// own. Three hints ride on top because they exist only for this rule: what a plain group

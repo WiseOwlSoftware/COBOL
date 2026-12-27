@@ -100,7 +100,7 @@ public static class DataDescriptionCst
     }
 
     /// <summary>The OCCURS INDEXED BY index-names as the programmer wrote them, one per <see cref="IndexNames"/> name in the same order
-    /// (<see cref="Common.CobolWordRule.WrittenSpelling"/>): the spelling a listing prints.</summary>
+    /// (<see cref="Common.CobolWordRule.WrittenSpelling(Antlr4.Runtime.ParserRuleContext?, string)"/>): the spelling a listing prints.</summary>
     public static IReadOnlyList<string> IndexNamesWritten(this Core.DataDescriptionClauseContext ctx)
     {
         var words = ctx.occursClause()?.indexNameList()?.cobolWord();

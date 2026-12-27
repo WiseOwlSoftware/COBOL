@@ -13,7 +13,7 @@ internal static class EditingPhraseAnalyzer
 {
     /// <summary>ISO §2023:13.18.40.4 GR14's 'es' entry: the PICTURE EDITING character-1's contribution to the
     /// item's SIZE, which is the literal's width and not the one character position the symbol occupies in
-    /// character-string-1. <see cref="PictureCharacterString.CharacterPositions"/> has already counted each occurrence once, so this is
+    /// character-string-1. <see cref="PictureCharacterString.CharacterPositions(string, int, int)"/> has already counted each occurrence once, so this is
     /// the REMAINDER, exactly as <c>currencyExtra</c> is for the currency string:
     /// <list type="bullet">
     ///   <item>"If character-1 is a simple insertion symbol or a fixed insertion symbol, the size of literal-1 is

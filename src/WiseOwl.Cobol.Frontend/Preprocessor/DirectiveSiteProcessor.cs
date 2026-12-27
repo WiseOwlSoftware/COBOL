@@ -75,6 +75,10 @@ public static class DirectiveSiteProcessor
     /// <c>&gt;&gt;COBOL-WORDS</c> synonyms spell it; this stage cannot, so it never judges the rule on the raw text.</summary>
     /// <param name="sites">The sites <see cref="Process"/> recorded.</param>
     /// <param name="firstUnitLine">The 1-based line the first compilation unit begins on, or <see cref="int.MaxValue"/>.</param>
+    /// <param name="diagnostics">Receives a COBOL2652 for each violation.</param>
+    /// <param name="sourcePath">The file a report names where <paramref name="lineMap"/> does not place the line.</param>
+    /// <param name="lineMap">The map from a line of the processed text to its file and physical line, or null when the two
+    /// are the same.</param>
     public static void JudgeFirstUnitPlacement(IReadOnlyList<DirectiveSite> sites, int firstUnitLine,
         DiagnosticBag diagnostics, string sourcePath = "<source>", SourceLineMap? lineMap = null)
     {

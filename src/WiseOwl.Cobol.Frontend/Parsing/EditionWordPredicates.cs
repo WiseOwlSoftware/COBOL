@@ -379,7 +379,7 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     /// and 2002 for the communication facility, user words at 2014 and reserved again at 2023 for asynchronous
     /// messaging, so this predicate would recognize the 2023 formats at --std 85; and VALIDATE, whose reservation is
     /// monotonic, would turn <c>VALIDATE WS-A.</c> at --std 85 into a bare parse error where the edition gate should
-    /// name its 2002 introduction. Their arms are the union grammar (<see cref="WordPredicates.wordAhead"/>) and the edition pass
+    /// name its 2002 introduction. Their arms are the union grammar (<see cref="WordPredicates.wordAhead(string)"/>) and the edition pass
     /// gates their introduction (COBOL0900).</para>
     /// <para>The arms this gates are keyword-token-led, never IDENTIFIER-led: an IDENTIFIER-led <c>statement</c>
     /// alternative poisons ANTLR's ALL(*) boolean-factor prediction DFA and regresses <c>COMPUTE R = B-NOT A.</c> at

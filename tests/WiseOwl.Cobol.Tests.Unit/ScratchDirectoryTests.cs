@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>tests/_shared/ScratchDirectory.cs</c> does what its summary says: a directory goes
 /// whole, read-only entries included; one it cannot remove is REPORTED and the call returns; a test host's directory is
 /// reaped only once its host has ended (its lock is free, or gone), never while the host runs; and a program loaded
-/// through <see cref="ScratchDirectory.LoadAssembly"/> leaves its file deletable.
+/// through <see cref="ScratchDirectory.LoadAssembly(string)"/> leaves its file deletable.
 /// </summary>
 public sealed class ScratchDirectoryTests
 {

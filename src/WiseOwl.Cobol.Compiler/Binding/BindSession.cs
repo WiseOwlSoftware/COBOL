@@ -45,9 +45,9 @@ internal sealed class BindSession
     public OnOffDirectiveState Propagate { get; init; } = OnOffDirectiveState.Empty;
 
     /// <summary>The group's <c>&gt;&gt;COBOL-WORDS</c> override (ISO §2023:7.3.10): the per-compilation-group
-    /// reserved/context/intrinsic word-table modification. <see cref="VersionConformancePass"/> composes the
+    /// reserved/context/intrinsic word-table modification. <see cref="Validation.VersionConformancePass"/> composes the
     /// effective <c>ReservedWordSet</c> from it (RESERVE/UNDEFINE/SUBSTITUTE), and the intrinsic binder resolves
-    /// function-name synonyms through it. Defaults to <see cref="CobolWordsMap.Empty"/> (no directive).</summary>
+    /// function-name synonyms through it. Defaults to <see cref="Editions.CobolWordsMap.Empty"/> (no directive).</summary>
     public Editions.CobolWordsMap CobolWords { get; init; } = Editions.CobolWordsMap.Empty;
 
     /// <summary>The post-lex token decisions the tree was parsed under (the §2023:8.9 words the token-level

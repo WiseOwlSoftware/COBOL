@@ -39,6 +39,7 @@ public static class BooleanExpressionResolver
 
     /// <summary>Resolve <paramref name="ctx"/> to a single value of type <typeparamref name="T"/>, combining its
     /// operands per §2023:8.8.2 rule 7.</summary>
+    /// <param name="ctx">The whole boolean expression, parenthesized ones within it included.</param>
     /// <param name="leaf">Resolve a leaf boolean operand: a <c>valueOperand</c> (boolean literal / figurative /
     /// category-boolean item). B-NOT and parentheses are handled by the resolver, not this callback.</param>
     /// <param name="not">Apply the unary <c>B-NOT</c> (§2023:8.8.2 rule 7b, 1st precedence).</param>

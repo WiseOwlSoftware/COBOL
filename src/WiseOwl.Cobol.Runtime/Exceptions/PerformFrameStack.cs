@@ -32,6 +32,7 @@ public sealed class PerformFrameStack(IActivationIdentity activations)
     /// <summary>Push the interceptor frame the emitted Format-3 PERFORM installs around imperative-statement-1
     /// (paired with <see cref="PopPerformFrame"/> in a generated <c>finally</c>, so any unwind still balances),
     /// stamping it with the running activation (<see cref="PerformFrame.Activation"/>).</summary>
+    /// <param name="f">The frame of the statement.</param>
     [GeneratedCodeCallable]
     public void PushPerformFrame(PerformFrame f)
     {
@@ -57,6 +58,8 @@ public sealed class PerformFrameStack(IActivationIdentity activations)
     /// suspended. When no frame matches, returns <see cref="DispatchResult.NoHandler"/> (the protocol's one "nothing
     /// selected" value) and the caller falls to the USE dispatch (<c>__EcDispatch</c>), GR17's
     /// "otherwise" tail.</summary>
+    /// <param name="ec">The exception-name that is raised.</param>
+    /// <param name="file">The file-name of an EC-I-O condition, or null.</param>
     [GeneratedCodeCallable]
     public int RunTopFrame(string ec, string? file)
     {

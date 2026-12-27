@@ -38,7 +38,7 @@ internal enum McsFrameKind : byte
 /// The one frame codec of the two messaging facilities: <c>u32 length | u8 kind |
 /// payload</c>, little-endian, where <c>length</c> is the payload's byte count (the kind byte is not counted) and a payload of
 /// 2^31 bytes or more is refused on both sides (the guard). A reader that meets a kind it does not expect closes the link:
-/// <see cref="Read"/> answers the kind and the caller compares it, and a byte that names no <see cref="McsFrameKind"/>, a truncated
+/// <see cref="Read(System.IO.Stream)"/> answers the kind and the caller compares it, and a byte that names no <see cref="McsFrameKind"/>, a truncated
 /// frame and an oversize length are all <see cref="InvalidDataException"/>, which the caller answers by closing the link.
 /// </summary>
 internal static class McsFrame

@@ -161,6 +161,9 @@ public sealed class CollationTable
 
     /// <summary>The group named by a CLDR reorder code, a script code (case-insensitive; <c>Hrkt</c> = the Kana group,
     /// <c>Zyyy</c>/<c>Zinh</c> name no group) or one of the special codes, or false.</summary>
+    /// <param name="code">A script code, or <c>space</c>, <c>punct</c>, <c>symbol</c>, <c>currency</c> or
+    /// <c>digit</c>.</param>
+    /// <param name="group">The group, when the code names one.</param>
     public bool TryGetReorderGroup(string code, out ReorderGroup group)
     {
         if (string.Equals(code, "Hrkt", StringComparison.OrdinalIgnoreCase)) code = "Kana";
@@ -183,6 +186,8 @@ public sealed class CollationTable
     /// <summary>The value 0-9 of <paramref name="codePoint"/> when it is a decimal digit (General_Category Nd) in the
     /// Unicode data the table was generated from (the host's <see cref="System.Globalization.CharUnicodeInfo"/> may
     /// know an older Unicode), else false. What <see cref="CollationOptions.NumericOrdering"/> reads a number from.</summary>
+    /// <param name="codePoint">The Unicode code point, a supplementary character as one value.</param>
+    /// <param name="value">The digit's value, 0 when it is no digit.</param>
     public bool TryGetDecimalDigit(int codePoint, out int value)
     {
         int i = Array.BinarySearch(_digitRuns, codePoint);
@@ -194,6 +199,7 @@ public sealed class CollationTable
 
     /// <summary>True when some contraction starts with <paramref name="codePoint"/>: its element sequence then
     /// depends on what follows it.</summary>
+    /// <param name="codePoint">The Unicode code point, a supplementary character as one value.</param>
     public bool StartsContraction(int codePoint) => _contractions.Count != 0 && _contractions.ContainsKey(codePoint);
 
     /// <summary>The primary weight the highest possible explicit or implicit primary cannot exceed: the level-4
@@ -204,6 +210,7 @@ public sealed class CollationTable
     /// tertiary) triple that decides its coarse position. Sufficient for the single-element majority (letters, digits,
     /// punctuation, precomposed letters' base weight); use <see cref="GetElements"/> when the whole sequence matters
     /// (expansions such as æ or ß, Hangul syllables, implicit-weight ideographs).</summary>
+    /// <param name="codePoint">The Unicode code point, a supplementary character as one value.</param>
     public CollationElement Lookup(int codePoint)
     {
         if (_singles.TryGetValue(codePoint, out int packed))
@@ -226,6 +233,7 @@ public sealed class CollationTable
     /// <summary>The complete collation element sequence of one code point: its explicit mapping, else (Hangul
     /// syllable) the concatenated elements of its conjoining jamo, else the two-element UTS #10 Table 16 implicit
     /// weight. Never empty; a completely ignorable code point yields one all-zero element.</summary>
+    /// <param name="codePoint">The Unicode code point, a supplementary character as one value.</param>
     public ReadOnlyMemory<CollationElement> GetElements(int codePoint)
     {
         if (TryGetSingle(codePoint, out int offset, out int count))
@@ -247,18 +255,23 @@ public sealed class CollationTable
 
     /// <summary>True when the table carries an explicit mapping for <paramref name="codePoint"/> (as opposed to a
     /// computed Hangul or implicit weight).</summary>
+    /// <param name="codePoint">The Unicode code point, a supplementary character as one value.</param>
     public bool HasExplicitMapping(int codePoint) => _singles.ContainsKey(codePoint);
 
     /// <summary>True when the code point is a non-starter, canonical combining class ≠ 0 (combining marks): the
     /// presence of one is what makes canonical reordering (NFD) and discontiguous contraction matching necessary.</summary>
+    /// <param name="codePoint">The Unicode code point, a supplementary character as one value.</param>
     public bool IsNonStarter(int codePoint) => codePoint >= 0x300 && _ccc.ContainsKey(codePoint);
 
     /// <summary>The canonical combining class of <paramref name="codePoint"/> (0 for every starter).</summary>
+    /// <param name="codePoint">The Unicode code point, a supplementary character as one value.</param>
     public int CombiningClass(int codePoint) => codePoint >= 0x300 && _ccc.TryGetValue(codePoint, out byte c) ? c : 0;
 
     /// <summary>The full canonical decomposition of a code point (recursively expanded and canonically ordered,
     /// what NFD maps the character to), or false for a code point that is its own NFD. Hangul syllables are
     /// algorithmic (<see cref="DecomposeHangul"/>) and answer false here.</summary>
+    /// <param name="codePoint">The Unicode code point, a supplementary character as one value.</param>
+    /// <param name="decomposition">The code points it decomposes to; empty when it is its own NFD.</param>
     public bool TryGetCanonicalDecomposition(int codePoint, out ReadOnlySpan<int> decomposition)
     {
         if (codePoint >= 0xC0 && _nfd.TryGetValue(codePoint, out var d)) { decomposition = d; return true; }
@@ -390,6 +403,7 @@ public sealed class CollationTable
     /// same as for a CLDR collation (<see cref="Rebuild"/>): a tailored key's decomposed spelling maps like the key,
     /// and every precomposed character containing a tailored code point is re-derived from its components, so
     /// tailoring c moves ç with it, and the precomposed and decomposed spellings keep collating identically.</summary>
+    /// <param name="rules">The overrides, in the root scale.</param>
     public CollationTable WithTailoring(TailoringRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
@@ -702,6 +716,8 @@ public sealed class CollationTable
     /// <summary>Decode a table blob written by <c>generate-collation-table.py</c> ("CNCT", u32 raw length, raw-deflate
     /// payload; format 4 - the elements with their case bits, the mappings, the Unicode data, the reordering groups and
     /// the decimal-digit runs). Public so a test can round-trip a regenerated file without touching the resource.</summary>
+    /// <param name="blob">The whole blob, its magic included.</param>
+    /// <param name="name">The name the table reports in messages.</param>
     public static CollationTable Decode(ReadOnlySpan<byte> blob, string name)
     {
         if (blob.Length < 8 || blob[0] != (byte)'C' || blob[1] != (byte)'N' || blob[2] != (byte)'C' || blob[3] != (byte)'T')
@@ -848,6 +864,8 @@ public sealed class WeightMap
 
     /// <summary>Build from parallel arrays: <paramref name="from"/> strictly increasing root-scale weights,
     /// <paramref name="to"/> their images.</summary>
+    /// <param name="from">The root-scale weights, strictly increasing and not empty.</param>
+    /// <param name="to">The renumbered weight of each, as many as <paramref name="from"/> has.</param>
     public WeightMap(int[] from, int[] to)
     {
         ArgumentNullException.ThrowIfNull(from);
@@ -860,6 +878,8 @@ public sealed class WeightMap
     }
 
     /// <summary>The image of a root-scale weight.</summary>
+    /// <param name="weight">A weight in the root scale; between or beyond the mapped ones it is placed relative to its
+    /// neighbours.</param>
     public int Map(int weight)
     {
         int i = Array.BinarySearch(_from, weight);

@@ -215,7 +215,7 @@ internal sealed class LookaheadPredicates(CobolParserCoreBase parser)
     /// The DISPLAY directive's <c>PARAMETER compilation-variable-name-1</c> operand (ISO §2023:7.3.12.2): the
     /// word PARAMETER followed by a word. PARAMETER is a word of the lexer (a compiler-directive word, §2023:8.12, so never a
     /// compilation-variable-name, §2023:7.3.11.3 SR1), told apart here by its text. Read-only over the token stream
-    /// (<see cref="Antlr4.Runtime.ITokenStream.LA"/>).
+    /// (<see cref="Antlr4.Runtime.IIntStream.LA"/>).
     /// </summary>
     internal bool parameterPhraseAhead()
         => TokenStream.LT(1) is { Type: CobolLexer.IDENTIFIER } word

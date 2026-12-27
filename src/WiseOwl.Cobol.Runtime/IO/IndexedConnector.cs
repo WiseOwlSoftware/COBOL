@@ -110,9 +110,15 @@ internal sealed class IndexedConnector : KeyedConnector
     // record persists at its written length (§2023:13.18.43.4 GR13) and reports it on READ (GR15). Out-of-bounds
     // WRITE/REWRITE is the GR14/§2023:14.9.35.4 GR20 '44'.
 
+    /// <param name="hostPath">The path of the physical file.</param>
+    /// <param name="recordWidth">The size of the record area, in bytes.</param>
+    /// <param name="access">The ACCESS MODE of the file.</param>
     /// <param name="primeKey">The prime record key's byte windows in order (§2023:12.4.5.12): one for data-name-1, one per
     /// data-name-2 of the SOURCE phrase (GR2), each with its record type's layout when a variable-length member
     /// precedes it.</param>
+    /// <param name="varyMin">The fewest bytes of a record, or -1 for a file of fixed-length records.</param>
+    /// <param name="varyMax">The most bytes of a record, or -1 for a file of fixed-length records.</param>
+    /// <param name="primeCollation">The collating sequence of the prime key, or null for the native one.</param>
     /// <param name="primeNational">Whether <paramref name="primeCollation"/> is a national sequence, declared for a key of
     /// class national (§2023:12.4.5.7.4 GR3 and GR6).</param>
     public IndexedConnector(string hostPath, int recordWidth, FileAccessMode access, KeySegment[] primeKey,
@@ -721,6 +727,8 @@ internal sealed class IndexedConnector : KeyedConnector
     /// (GR40). A record whose pages would take the store past the boundary of the physical file → '24' (GR42 d));
     /// a medium that refuses the statement's pages → '30' (§2023:9.1.13.6 GR1), the file as the previous statement
     /// left it. Open-mode legality per §2023:9.1.13.7 GR8.</summary>
+    /// <param name="image">The image of the record area.</param>
+    /// <param name="length">The record's length in bytes, or -1 for the image's own.</param>
     /// <param name="extents">The record's extent table when a variable-length group record is written
     /// (determination D-FRA (v)): stored with it, and what locates a key the record's
     /// variable-length members precede.</param>
@@ -799,6 +807,8 @@ internal sealed class IndexedConnector : KeyedConnector
     /// duplicate key value created under a permitted-duplicates alternate → '02' (§2023:9.1.13.2 2) c). A replacing record whose
     /// pages would take the store past the boundary of the physical file → '24' (§2023:9.1.13.5 GR4); a medium that refuses
     /// them → '30'.</summary>
+    /// <param name="image">The image of the record area.</param>
+    /// <param name="length">The record's length in bytes, or -1 for the image's own.</param>
     /// <param name="extents">The replacing record's extent table (D-FRA (v)), replaced with it.</param>
     public string Rewrite(string image, int length = -1, RecordExtents? extents = null)
     {
@@ -910,6 +920,8 @@ internal sealed class IndexedConnector : KeyedConnector
     /// value, release ordinal) order satisfying the comparison; reverse (&lt;, &lt;=) the last: the file searched in
     /// reverse order (GR17 d)). Success establishes <paramref name="keyIndex"/> as the key of reference for subsequent
     /// sequential READs (GR16); failure invalidates the FPI and leaves the key of reference undefined (GR7).</summary>
+    /// <param name="keyIndex">The 0-based index of the alternate key, or -1 for the prime key.</param>
+    /// <param name="op">The relation, one of <c>==</c>, <c>&gt;</c>, <c>&gt;=</c>, <c>&lt;</c> and <c>&lt;=</c>.</param>
     /// <param name="keyedRecordImage">the record area, not data-name-1's own content.
     /// §2023:14.9.41.4 GR17a ("The specified key is set up by moving the relevant parts of the record area into a
     /// temporary data area") names the record area as the SOURCE and GR16's key of reference as the key, so the
@@ -921,6 +933,7 @@ internal sealed class IndexedConnector : KeyedConnector
     /// <param name="length">The GR17 b) length exactly as arithmetic-expression-1 produced it:
     /// GR14's positive-nonzero-integer-within-the-key predicate is asked of it here, once, and never of a value an
     /// emit-time narrowing has already forced into range.</param>
+    /// <param name="areaExtents">The extent table of the record area when it is a variable-length group's, or null.</param>
     public string Start(int keyIndex, string op, string keyedRecordImage, StartKeyLength length,
         RecordExtents? areaExtents = null)
     {

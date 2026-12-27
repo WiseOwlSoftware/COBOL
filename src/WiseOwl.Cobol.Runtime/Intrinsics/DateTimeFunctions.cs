@@ -21,6 +21,7 @@ public static class DateTimeFunctions
     /// systems without an offset facility, which .NET always has); 18-19 offset hours; 20-21 offset minutes.
     /// The one formatter: CURRENT-DATE renders the runtime clock through it and the compiler bakes
     /// WHEN-COMPILED's compile-time constant through it (singular-pattern rule).</summary>
+    /// <param name="t">The date and time, with its difference from UTC.</param>
     public static string Format21(DateTimeOffset t) =>
         t.ToString("yyyyMMddHHmmssff", CultureInfo.InvariantCulture)
         + (t.Offset >= TimeSpan.Zero ? "+" : "-")
@@ -51,6 +52,9 @@ public static class DateTimeFunctions
     /// <summary>DATE-OF-INTEGER (§2023:15.22.4; §1989:A.2.12): integer date form → standard date form YYYYMMDD. An argument
     /// outside the edition's integer date form, or a date whose YYYYMMDD the result cannot hold → 0 (EC default,
     /// §2023:15.3). <paramref name="unbounded"/> is the 1989 module's form (see the family comment above).</summary>
+    /// <param name="integerDate">The date in integer date form: 1 is 1 January 1601.</param>
+    /// <param name="unbounded">Whether the COBOL-85 form applies, which has no last year; from COBOL-2002 the last year is
+    /// 9999.</param>
     [GeneratedCodeCallable]
     public static long DateOfInteger(long integerDate, bool unbounded = false)
     {
@@ -68,6 +72,9 @@ public static class DateTimeFunctions
     }
 
     /// <summary>DAY-OF-INTEGER (§2023:15.24.4; §1989:A.2.13): integer date form → Julian date form YYYYDDD (§2023:15.5.4).</summary>
+    /// <param name="integerDate">The date in integer date form: 1 is 1 January 1601.</param>
+    /// <param name="unbounded">Whether the COBOL-85 form applies, which has no last year; from COBOL-2002 the last year is
+    /// 9999.</param>
     [GeneratedCodeCallable]
     public static long DayOfInteger(long integerDate, bool unbounded = false)
     {
@@ -84,6 +91,9 @@ public static class DateTimeFunctions
 
     /// <summary>INTEGER-OF-DATE (§2023:15.46.4; §1989:A.2.16): standard date form YYYYMMDD → integer date form. An invalid
     /// calendar date, a year before 1601, or (from 2002) a year after 9999 → 0 (EC default, §2023:15.3).</summary>
+    /// <param name="yyyymmdd">Argument-1: the date as the number YYYYMMDD.</param>
+    /// <param name="unbounded">Whether the COBOL-85 form applies, which has no last year; from COBOL-2002 the last year is
+    /// 9999.</param>
     [GeneratedCodeCallable]
     public static long IntegerOfDate(long yyyymmdd, bool unbounded = false)
     {
@@ -98,6 +108,9 @@ public static class DateTimeFunctions
 
     /// <summary>INTEGER-OF-DAY (§2023:15.47.4; §1989:A.2.17): Julian date form YYYYDDD → integer date form. An invalid ordinal
     /// day (0, or past the year's length), a year before 1601, or (from 2002) a year after 9999 → 0 (EC default, §2023:15.3).</summary>
+    /// <param name="yyyyddd">Argument-1: the date as the number YYYYDDD.</param>
+    /// <param name="unbounded">Whether the COBOL-85 form applies, which has no last year; from COBOL-2002 the last year is
+    /// 9999.</param>
     [GeneratedCodeCallable]
     public static long IntegerOfDay(long yyyyddd, bool unbounded = false)
     {
@@ -123,6 +136,7 @@ public static class DateTimeFunctions
     /// legal); argument-3 in 1601..9999 (r4); argument-2+argument-3 in 1700..9999 (r6). Violations →
     /// EC-ARGUMENT-FUNCTION (§2023:15.3, default 0). maximum-year ≥ 1700, so truncating division ≡ the rule's
     /// FUNCTION INTEGER (floor).</summary>
+    /// <param name="yy">Argument-1: the last two digits of the year.</param>
     // Whether an argument is omitted is told by the arity, never by a value. A single signature carrying a
     // `baseYear == 0` sentinel would resolve it to the clock year before the r4 range test, so a program that
     // wrote 0 (an r4 violation that must set EC-ARGUMENT-FUNCTION) would be silently windowed against the
@@ -133,10 +147,19 @@ public static class DateTimeFunctions
     [GeneratedCodeCallable]
     public static long YearToYyyy(long yy) => YearToYyyy(yy, DefaultWindowOffset);
 
+    /// <summary>YEAR-TO-YYYY with argument-2 written: the window is counted from the current year.</summary>
+    /// <param name="yy">Argument-1: the last two digits of the year.</param>
+    /// <param name="off">Argument-2: the years the last year of the window lies after the base year; may be
+    /// negative.</param>
     [GeneratedCodeCallable]
     public static long YearToYyyy(long yy, long off) =>
         YearToYyyyAt(yy, off, RunUnit.Current.Clock.Now().Year);
 
+    /// <summary>YEAR-TO-YYYY with all three arguments written.</summary>
+    /// <param name="yy">Argument-1: the last two digits of the year.</param>
+    /// <param name="off">Argument-2: the years the last year of the window lies after the base year; may be
+    /// negative.</param>
+    /// <param name="baseYear">Argument-3: the year the window is counted from.</param>
     [GeneratedCodeCallable]
     public static long YearToYyyy(long yy, long off, long baseYear) => YearToYyyyAt(yy, off, baseYear);
 
@@ -174,13 +197,23 @@ public static class DateTimeFunctions
     /// machine clock is not consulted for r6 when argument-3 is written: a written argument-3 far from the
     /// clock year (8299, 1700) is legal and (7000, 3000) is not; pb311_date_day_windowing_r6_bounds pins both
     /// bounds end to end and CobolDateWindowingTests pins them under a fixed clock.</summary>
+    /// <param name="date">Argument-1: the date as the number YYMMDD.</param>
     [GeneratedCodeCallable]
     public static long DateToYyyymmdd(long date) => DateToYyyymmdd(date, DefaultWindowOffset);
 
+    /// <summary>DATE-TO-YYYYMMDD with argument-2 written: the window is counted from the current year.</summary>
+    /// <param name="date">Argument-1: the date as the number YYMMDD.</param>
+    /// <param name="off">Argument-2: the years the last year of the window lies after the base year; may be
+    /// negative.</param>
     [GeneratedCodeCallable]
     public static long DateToYyyymmdd(long date, long off) =>
         DateToYyyymmddAt(date, off, RunUnit.Current.Clock.Now().Year);
 
+    /// <summary>DATE-TO-YYYYMMDD with all three arguments written.</summary>
+    /// <param name="date">Argument-1: the date as the number YYMMDD.</param>
+    /// <param name="off">Argument-2: the years the last year of the window lies after the base year; may be
+    /// negative.</param>
+    /// <param name="baseYear">Argument-3: the year the window is counted from.</param>
     [GeneratedCodeCallable]
     public static long DateToYyyymmdd(long date, long off, long baseYear) => DateToYyyymmddAt(date, off, baseYear);
 
@@ -199,13 +232,23 @@ public static class DateTimeFunctions
     /// where <c>YY = argument-1 / 1000</c> and <c>nnn = MOD(argument-1, 1000)</c>. §2023:15.25.3 AR1: argument-1 a
     /// POSITIVE integer &lt; 100,000; ordinal-day validity is not checked (the NOTE points at
     /// TEST-DAY-YYYYDDD).</summary>
+    /// <param name="day">Argument-1: the date as the number YYDDD.</param>
     [GeneratedCodeCallable]
     public static long DayToYyyyddd(long day) => DayToYyyyddd(day, DefaultWindowOffset);
 
+    /// <summary>DAY-TO-YYYYDDD with argument-2 written: the window is counted from the current year.</summary>
+    /// <param name="day">Argument-1: the date as the number YYDDD.</param>
+    /// <param name="off">Argument-2: the years the last year of the window lies after the base year; may be
+    /// negative.</param>
     [GeneratedCodeCallable]
     public static long DayToYyyyddd(long day, long off) =>
         DayToYyyydddAt(day, off, RunUnit.Current.Clock.Now().Year);
 
+    /// <summary>DAY-TO-YYYYDDD with all three arguments written.</summary>
+    /// <param name="day">Argument-1: the date as the number YYDDD.</param>
+    /// <param name="off">Argument-2: the years the last year of the window lies after the base year; may be
+    /// negative.</param>
+    /// <param name="baseYear">Argument-3: the year the window is counted from.</param>
     [GeneratedCodeCallable]
     public static long DayToYyyyddd(long day, long off, long baseYear) => DayToYyyydddAt(day, off, baseYear);
 
@@ -224,6 +267,7 @@ public static class DateTimeFunctions
     /// 1601..9999 (r1a); (2) else MOD(argument-1, 10000) outside 100..1299, the month is not 1..12 (r1b);
     /// (3) else the day subfield is not valid for the month of the year, Gregorian leap rules (r1c);
     /// (0) else valid (r1d). Codes confirmed by the informative D.31.3.8.</summary>
+    /// <param name="date">Argument-1: the number to test as YYYYMMDD.</param>
     /// <remarks>
     /// <b>The parameter is <c>Int128</c> because this function is total over the integers.</b>
     /// §2023:15.90.3 AR1 is the whole argument rule, "Argument-1 shall be an integer", and it places no
@@ -259,6 +303,7 @@ public static class DateTimeFunctions
     /// (1) argument-1 outside 1 601 000..9 999 999, the year is not 1601..9999 (r1a); (2) else the ordinal
     /// day is not 1..365/366 for the year, Gregorian leap rules (r1b); (0) else valid (r1c). Codes confirmed
     /// by the informative D.31.3.9.</summary>
+    /// <param name="day">Argument-1: the number to test as YYYYDDD.</param>
     /// <remarks><c>Int128</c> for the same reason as <see cref="TestDateYyyymmdd"/>: §2023:15.91.3 AR1 constrains
     /// nothing but integer-ness and §2023:15.91.4 RV1a is the catch-all, so the function is total and a narrowing
     /// intake in front of it is a defect. Past r1a the value is seven digits.</remarks>
@@ -288,10 +333,13 @@ public static class DateTimeFunctions
 
     /// <summary>The fractional-second digit count of a format (0 if none): the SECONDS-FROM-FORMATTED-TIME /
     /// FORMATTED-TIME result scale.</summary>
+    /// <param name="format">Argument-1: the date or time format.</param>
     public static int FormatFractionDigits(string format) => DateTimeFormat.Of(format)?.FractionDigits ?? 0;
 
     /// <summary>FORMATTED-DATE (§2023:15.39): the integer date a2 rendered per the date format a1. An integer date
     /// outside 1..3,067,671 → the §2023:15.3 default ("").</summary>
+    /// <param name="format">Argument-1: the date or time format.</param>
+    /// <param name="integerDate">The date in integer date form: 1 is 1 January 1601.</param>
     [GeneratedCodeCallable]
     public static string FormattedDate(string format, long integerDate)
     {
@@ -304,6 +352,12 @@ public static class DateTimeFunctions
     /// <summary>FORMATTED-TIME (§2023:15.41): seconds past midnight (a2, unscaled/scale) per the time format a1; a UTC
     /// format displays a2 adjusted by the offset a3 (r2), an offset format shows a2 direct + a3 in the offset field
     /// (r3). a3 omitted with a UTC/offset format arrives as 0 (r6).</summary>
+    /// <param name="format">Argument-1: the date or time format.</param>
+    /// <param name="secUnscaled">The seconds past midnight, unscaled: the digits without the decimal point.</param>
+    /// <param name="secScale">The number of fraction digits of <paramref name="secUnscaled"/>.</param>
+    /// <param name="offsetMinutes">The difference of local time from UTC in minutes; 0 when the argument is not
+    /// written.</param>
+    /// <param name="leapSecond">Whether the LEAP-SECOND directive is on, which admits a time in second 86,400.</param>
     [GeneratedCodeCallable]
     public static string FormattedTime(string format, Int128 secUnscaled, int secScale, long offsetMinutes,
                                        bool leapSecond = false)
@@ -330,16 +384,19 @@ public static class DateTimeFunctions
     /// time form" and the caller asks for that membership answer (the function's argument error, §2023:15.3), so a
     /// sentinel is the right result here; <see cref="CobolFloat.ToScaledIntermediate"/>, the landing every other
     /// intermediate consumer takes, raises past the carrier because it has no such question to answer.</summary>
+    /// <param name="seconds">The seconds past midnight.</param>
+    /// <param name="kind">The floating-point format the value comes from, which decides the decimal it stands for.</param>
     [GeneratedCodeCallable]
-    public static Int128 SecondsOfReal(double seconds) =>
+    public static Int128 SecondsOfReal(double seconds, FloatKind kind) =>
         double.IsNaN(seconds) ? Int128.MinValue
         : Math.Abs(seconds) >= 1.0E19 ? (seconds > 0 ? Int128.MaxValue : Int128.MinValue)
-        : CobolFloat.ToScaledIntermediate(seconds, 9, CobolRounding.TowardLesser);
+        : CobolFloat.ToScaledIntermediate(seconds, kind, 9, CobolRounding.TowardLesser);
 
     /// <summary>The SDIDI sibling of <see cref="SecondsOfReal"/>, scale 18: the documented §2023:15.3.3.2 maximum
     /// fraction width (docs/conformance item 202). A magnitude the Int128 carrier cannot hold at scale 18 is past both
     /// bounds and saturates by sign (an intermediate landing would raise EC-SIZE-OVERFLOW, a size error
     /// where §2023:15.3 names EC-ARGUMENT-FUNCTION); below it, rounding toward negative infinity keeps the sign.</summary>
+    /// <param name="seconds">The seconds past midnight.</param>
     [GeneratedCodeCallable]
     public static Int128 SecondsOfDec(CobolDec seconds) =>
         CobolDec.Compare(seconds, SaturatingSeconds) >= 0 ? Int128.MaxValue
@@ -367,6 +424,13 @@ public static class DateTimeFunctions
 
     /// <summary>FORMATTED-DATETIME (§2023:15.40): integer date a2 + seconds a3 per the combined format a1; UTC ⇒ adjust
     /// by a4; offset ⇒ a3 direct in time and a4 direct in the offset field.</summary>
+    /// <param name="format">Argument-1: the date or time format.</param>
+    /// <param name="integerDate">The date in integer date form: 1 is 1 January 1601.</param>
+    /// <param name="secUnscaled">The seconds past midnight, unscaled: the digits without the decimal point.</param>
+    /// <param name="secScale">The number of fraction digits of <paramref name="secUnscaled"/>.</param>
+    /// <param name="offsetMinutes">The difference of local time from UTC in minutes; 0 when the argument is not
+    /// written.</param>
+    /// <param name="leapSecond">Whether the LEAP-SECOND directive is on, which admits a time in second 86,400.</param>
     [GeneratedCodeCallable]
     public static string FormattedDatetime(string format, long integerDate, Int128 secUnscaled, int secScale,
                                            long offsetMinutes, bool leapSecond = false)
@@ -388,6 +452,7 @@ public static class DateTimeFunctions
     /// 100 ns = 7 fraction digits, exactly SECONDS-PAST-MIDNIGHT's precision (item 171); the value is carried at 9
     /// fraction digits (ticks × 100, integer arithmetic, no binary64 on the way), so a format's
     /// fraction field beyond the 7th digit renders zeros (§2023:15.3.3.2 admits up to 18).</summary>
+    /// <param name="format">Argument-1: the combined date and time format.</param>
     [GeneratedCodeCallable]
     public static string FormattedCurrentDate(string format)
     {
@@ -400,6 +465,9 @@ public static class DateTimeFunctions
 
     /// <summary>INTEGER-OF-FORMATTED-DATE (§2023:15.48): a2 analyzed per a1 → integer date form (a combined format's
     /// time is validated but does not affect the result, r1 NOTE). Invalid content → the §2023:15.3 default 0.</summary>
+    /// <param name="format">Argument-1: the date or time format.</param>
+    /// <param name="data">Argument-2: the formatted date or time to read.</param>
+    /// <param name="leapSecond">Whether the LEAP-SECOND directive is on, which admits a time in second 86,400.</param>
     [GeneratedCodeCallable]
     public static long IntegerOfFormattedDate(string format, string data, bool leapSecond = false)
     {
@@ -420,6 +488,10 @@ public static class DateTimeFunctions
     /// the format's fractional-second count (the renderer supplies the matching result scale). Invalid → default 0.
     /// Int128, not long: a format may carry up to 18 fraction digits (docs/conformance item 202), and
     /// 86 400 seconds scaled by 10^18 is 8.6E+22, past the 9.2E+18 a long holds - the product would wrap silently.</summary>
+    /// <param name="format">Argument-1: the date or time format.</param>
+    /// <param name="data">Argument-2: the formatted date or time to read.</param>
+    /// <param name="scale">The number of fraction digits the result is stated with.</param>
+    /// <param name="leapSecond">Whether the LEAP-SECOND directive is on, which admits a time in second 86,400.</param>
     [GeneratedCodeCallable]
     public static Int128 SecondsFromFormattedTime(string format, string data, int scale, bool leapSecond = false)
     {
@@ -434,6 +506,9 @@ public static class DateTimeFunctions
 
     /// <summary>TEST-FORMATTED-DATETIME (§2023:15.92): 0 when a2 is valid per a1, else the 1-based position of the first
     /// character at which an error can be determined.</summary>
+    /// <param name="format">Argument-1: the date or time format.</param>
+    /// <param name="data">Argument-2: the formatted date or time to read.</param>
+    /// <param name="leapSecond">Whether the LEAP-SECOND directive is on, which admits a time in second 86,400.</param>
     /// <para>`dateRepresentable` is deliberately ignored. §2023:15.92.1 tests validity "according to the specified
     /// format", §2023:15.3.1.7's subfield rules are all satisfied by e.g. "9999W526", and §2023:15.92.4 requires any non-zero
     /// answer to be "the ordinal character position at which the first error … was detected", no character of that
@@ -448,6 +523,10 @@ public static class DateTimeFunctions
     /// <see cref="CombinedDatetimeDec"/> instead, and an argument-2 whose fraction digits leave no room for the date in the carrier
     /// <see cref="CombinedDatetimeWhole"/>. The §2023:15.17.3 argument screen is shared by every
     /// carrier, see <see cref="CombinedDatetimeOutOfRange"/>.</summary>
+    /// <param name="integerDate">The date in integer date form: 1 is 1 January 1601.</param>
+    /// <param name="secUnscaled">The seconds past midnight, unscaled: the digits without the decimal point.</param>
+    /// <param name="secScale">The number of fraction digits of <paramref name="secUnscaled"/>.</param>
+    /// <param name="leapSecond">Whether the LEAP-SECOND directive is on, which admits a time in second 86,400.</param>
     [GeneratedCodeCallable]
     public static Int128 CombinedDatetime(long integerDate, Int128 secUnscaled, int secScale, bool leapSecond = false)
     {
@@ -464,6 +543,10 @@ public static class DateTimeFunctions
     /// <summary>COMBINED-DATETIME (§2023:15.17.4 RV1) under native arithmetic at a run-time scale: the exact <c>a1 + a2/100000</c> of
     /// seconds whose fraction digits, five more, stand past the Int128 carrier beside the date (<see cref="CombinedDatetime"/>), for the
     /// receiver to round once.</summary>
+    /// <param name="integerDate">The date in integer date form: 1 is 1 January 1601.</param>
+    /// <param name="secUnscaled">The seconds past midnight, unscaled: the digits without the decimal point.</param>
+    /// <param name="secScale">The number of fraction digits of <paramref name="secUnscaled"/>.</param>
+    /// <param name="leapSecond">Whether the LEAP-SECOND directive is on, which admits a time in second 86,400.</param>
     [GeneratedCodeCallable]
     public static CobolExact CombinedDatetimeWhole(long integerDate, Int128 secUnscaled, int secScale, bool leapSecond = false)
         => CombinedDatetimeOutOfRange(integerDate, CobolDec.From(secUnscaled, secScale), leapSecond)
@@ -475,6 +558,10 @@ public static class DateTimeFunctions
     /// <c>argument-1 + (argument-2 / 100000)</c>, in the arithmetic in effect (<see cref="DecArithmetic"/>: 34 digits, or the 32 of
     /// ARITHMETIC IS STANDARD at 2014), where §2023:15.4.1 r1 requires the returned value to EQUAL it.
     /// </summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="integerDate">The date in integer date form: 1 is 1 January 1601.</param>
+    /// <param name="seconds">Argument-2: the seconds past midnight.</param>
+    /// <param name="leapSecond">Whether the LEAP-SECOND directive is on, which admits a time in second 86,400.</param>
     /// <remarks>
     /// <para>The argument is not bounded in its fraction digits, so no compile-time working scale may stand in
     /// front of it. §2023:15.17.3 AR2 requires only that argument-2 "shall be in standard numeric time
@@ -499,6 +586,9 @@ public static class DateTimeFunctions
     /// <summary>
     /// §2023:15.17 COMBINED-DATETIME: <c>argument-1 + (argument-2 / 100000)</c> exactly as §2023:15.17.4 RV1 writes it.
     /// </summary>
+    /// <param name="integerDate">Argument-1: the date in integer date form.</param>
+    /// <param name="seconds">Argument-2: the seconds past midnight.</param>
+    /// <param name="leapSecond">Whether the LEAP-SECOND directive is on, which admits a time in second 86,400.</param>
     /// <remarks>
     /// Argument-2 is "in standard numeric time form" (§2023:15.17.3 AR2) and §2023:15.6 types it <c>Num2</c>, so it may
     /// legitimately be a floating-point item, which is why this body is needed even though argument-1 is an

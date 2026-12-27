@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// the model
 /// object each written operand of a source element's procedure division resolved to, in the name scope it stands in
 /// (§2023:8.4.2.2.1; a method's own names first, §2023:11.7.4 GR5), and each source element's effective procedure state.
-/// Recorded at the binder's identification steps while the procedure division binds (<see cref="PassPhase"/>
+/// Recorded at the binder's identification steps while the procedure division binds (<see cref="Passes.PassPhase"/>
 /// ProcedureBound, <see cref="FactSetContract"/>), and read whole after binding by the post-bind pass that needs a
 /// resolved fact of a parse node (<c>Validation.FlagConformancePass</c>), which therefore resolves nothing a second time
 /// and enters no binder scope: a scope rule the binder learns is the reader's the day it lands.

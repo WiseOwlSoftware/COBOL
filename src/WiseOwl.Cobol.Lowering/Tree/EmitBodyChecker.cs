@@ -146,6 +146,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         (_family, _span) = (family, span);
     }
 
+    /// <param name="block">The block whose statements are checked in order.</param>
     /// <param name="declarationSpace">Whether the block is a declaration space of its own (B22): false for a block the C# printer writes among the enclosing block's statements.</param>
     private void BlockBody(Block block, bool declarationSpace = true)
     {
