@@ -191,12 +191,8 @@ internal sealed class DecimalFunctionRenderer(EmitContext ctx, NumericRenderer n
         int one = xs[0].Scale;
         EmitExpr Aligned(int i) => NumericRenderer.WideAlignedNode(numbers.RawWideArg(ic, i), s);
         // A written argument is the one RawWideArg kept; an element of a table(ALL) argument is a data item, never wide.
-        EmitExpr Element(BoundOperand a)
-        {
-            for (int i = 0; i < ic.Args.Count; i++)
-                if (ReferenceEquals(ic.Args[i], a)) return Aligned(i);
-            return NumericRenderer.WideAlignedNode(num.AsNum(a, numbers.NumericArgument), s);
-        }
+        EmitExpr Element(BoundOperand a) =>
+            FunctionArgumentLists.PositionOf(ic, a) is { } i ? Aligned(i) : NumericRenderer.WideAlignedNode(num.AsNum(a, numbers.NumericArgument), s);
         EmitExpr[] List() => lists.ArgArray(ic, 0, WideType, Element) is { } array ? [array] : [.. xs.Select((_, i) => Aligned(i))];
 
 #pragma warning disable CS8524 // every member is named

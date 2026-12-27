@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
 
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -15,6 +16,17 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// (ISO §2023:15.3), whose elements a caller's own intake renders.</summary>
 internal sealed class FunctionArgumentLists(EmitContext ctx)
 {
+    private static readonly ConditionalWeakTable<BoundIntrinsicCall, Dictionary<BoundOperand, int>> Written = new();
+
+    /// <summary>The 0-based position of the written argument <paramref name="operand"/> of <paramref name="ic"/>, or null for an operand that is none: an element of a table(ALL) argument. A list has no limit of
+    /// length and a renderer asks for each of its arguments, so a call's arguments are numbered once.</summary>
+    internal static int? PositionOf(BoundIntrinsicCall ic, BoundOperand operand) => Written.GetValue(ic, static call =>
+    {
+        var positions = new Dictionary<BoundOperand, int>(ReferenceEqualityComparer.Instance);
+        for (int i = 0; i < call.Args.Count; i++) positions.TryAdd(call.Args[i], i);
+        return positions;
+    }).TryGetValue(operand, out int position) ? position : null;
+
     /// <summary>The C# expression enumerating a table(ALL) argument's elements as a <c>T[]</c>:
     /// <c>IntrinsicArguments.AllArgs</c> over the place's ranges, each a lambda over the index vector, so a nested
     /// dynamic-capacity table's capacity reads the outer occurrence's, with the element rendered by
