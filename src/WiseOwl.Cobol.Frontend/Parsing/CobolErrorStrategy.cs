@@ -545,7 +545,10 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     private void SetAside(CobolParserCoreBase parser, FaultedStatement statement)
     {
         parser.SetAside(statement);
-        _fault = new() { Covered = (statement.Verb.TokenIndex, statement.End - 1) };
+        // The token after the statement is covered where the report named it (the END-ADD of STOP END-ADD RUN), except a separator period:
+        // it ends the statements around this one too, and one it leaves unclosed is a fault of its own (PERFORM 2 TIMES MOVE .).
+        bool named = _fault.Covered.Through == statement.End && ((ITokenStream)parser.InputStream).Get(statement.End).Type != CobolLexer.DOT;
+        _fault = new() { Covered = (statement.Verb.TokenIndex, named ? statement.End : statement.End - 1) };
         ReportMatch(parser);
     }
 
