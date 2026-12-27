@@ -2214,6 +2214,15 @@ def self_test() -> int:
               extract(ed, annex.splitlines(), {}, annexed, set(), standing, cite=False).rules if r["section"] == "A"]
         ok(a1 == [("2002-GR-A-p1", "§2002:A p1", 640)],
            f"an annex's own unit is a row on its page, though the annex's title is no numbered heading (kb/Work PB5456: {a1})")
+        # A general format's row holds its whole text, counts a bold label, and ends before the next clause's link target.
+        long_tail = "word " * 1000 + "last-word"
+        shown = (typed + "\n###### 14.8.91.1 General format\n\n**Format 1 (first):**\n\n<pre>\nFIRST " + long_tail
+                 + "\n</pre>\n\nFormat 2 (second):\n\n<pre>\nSECOND\n</pre>\n\n<a id=\"section-14-8-91-2\"></a>\n"
+                 "\n###### 14.8.91.2 Syntax rules\n\n1\\) A rule shall stand here.\n")
+        fmt = next(r for r in extract(ed, shown.splitlines(), {}, admitted_unit, set(), standing, cite=False).rules
+                   if r["id"] == "2002-FMT-14.8.91.1")
+        ok(fmt["formats"] == 2 and "last-word" in fmt["text"] and fmt["text"].endswith("SECOND </pre>"),
+           f"a general format's row is whole, with both labels and no link target ({fmt['formats']}, {fmt['text'][-40:]!r})")
         # The units are the text no row holds. A typed block's LEAD-IN is a unit and its numbered rules
         # are not; a unit with no disposition entry is refused (fatal under --check) until a regeneration enters it
         # pending, and a pending unit makes no row.
