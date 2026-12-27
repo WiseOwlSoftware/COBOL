@@ -345,7 +345,7 @@ public static class DateTimeFunctions
     {
         if (!IntegerDateForm.Contains(integerDate))
             return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
-                $"FORMATTED-DATE argument {integerDate} outside 1..3,067,671 (§2023:15.5.2; docs/conformance row DOC-A.1-90)");
+                $"FORMATTED-DATE argument {integerDate} outside 1..3,067,671 (§2023:15.5.2; WiseOwl COBOL's conformance statement, DOC-A.1-90)");
         return DateTimeFormatter.EmitFormatted(format, integerDate, 0, 0, 0);
     }
 
@@ -437,7 +437,7 @@ public static class DateTimeFunctions
     {
         if (!IntegerDateForm.Contains(integerDate))
             return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
-                $"FORMATTED-DATETIME argument {integerDate} outside 1..3,067,671 (§2023:15.5.2; docs/conformance row DOC-A.1-90)");
+                $"FORMATTED-DATETIME argument {integerDate} outside 1..3,067,671 (§2023:15.5.2; WiseOwl COBOL's conformance statement, DOC-A.1-90)");
         // Both predicates have already raised; these arms owe only the substituted result, and they read row
         // DOC-A.1-90's zero-length class rather than spelling a literal.
         if (NumericTimeForm.SecondsOutOfStandardForm("FORMATTED-DATETIME", "argument-3", secUnscaled, secScale, leapSecond)) return Exceptions.ArgumentSubstitute.ZeroLength;

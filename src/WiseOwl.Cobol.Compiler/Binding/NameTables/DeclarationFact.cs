@@ -187,7 +187,7 @@ internal readonly record struct DeclarationFact(
 
     /// <summary>The declaration as the subject of a hiding: <see cref="ClassPhrase"/>, the line of its entry when
     /// known, and the program that declares it, "this program" (depth 0) or a containing one.</summary>
-    public string Placed(EditionInfo edition) =>
-        ClassPhrase(edition) + (Line > 0 ? $" declared at line {Line}" : " declared")
+    public string Placed(EditionContext context) =>
+        ClassPhrase(context.Edition) + (Line > 0 ? $" declared at {context.LineWords(Line)}" : " declared")
         + (Depth == 0 ? " in this program" : " in a containing program");
 }

@@ -137,7 +137,18 @@ internal static class IoStatusTrace
 
     private static int Depth() => RunUnit.Current.Exceptions.Declaratives.Depth;
 
-    private static void Write(string line) => Trace!.Write(line);
+    /// <summary>Writes one event. The first that cannot be written ends the run unit (<see cref="Sink"/>); the events of its end, an implicit CLOSE's status among them, are
+    /// then not written, so that every file is closed and the one failure is reported.</summary>
+    private static void Write(string line)
+    {
+        if (RunUnit.TryCurrent is { TraceLost: true }) return;
+        try { Trace!.Write(line); }
+        catch (CobolImplementorFatalException)
+        {
+            if (RunUnit.TryCurrent is { } run) run.TraceLost = true;
+            throw;
+        }
+    }
 
     /// <summary>One trace file, and what its failure is. The trace is an implementor diagnostic, no COBOL file connector, so it
     /// is written through the runtime's multi-writer log (<see cref="SharedAppendLog"/>: opened once, at the first event, shared

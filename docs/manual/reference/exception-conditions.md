@@ -13,15 +13,22 @@ exception conditions.
 
 **Checking.** A condition is raised only where checking for it is on: after `>>TURN EC-BOUND-SUBSCRIPT CHECKING ON`, or in a PERFORM
 statement whose WHEN phrase names it (COBOL 2023). The name of a family turns on every condition of the family, and `EC-ALL` turns
-on all of them. Checking is off until the program turns it on. What happens then is in the conformance statement, section 3,
-D-FATAL-UNCHECKED, for each fatal condition.
+on all of them. Checking is off until the program turns it on.
+
+With checking off no condition is raised, and most statements go on with a value the implementation defines: a subscript outside its table gives spaces
+or zero, for example. Where there is no value to go on with, the run unit ends abnormally with exit status 1 all the same: a division by zero, `0 ** 0`, a reference
+modification outside its item, a based item whose pointer is `NULL`, a CALL of a program that is not found. The conformance statement, section 3, D-FATAL-UNCHECKED,
+gives the outcome for each fatal condition.
 
 **Fatal or not.**
 
 | The condition is | A declarative or a WHEN phrase handles it | Nothing handles it |
 |---|---|---|
 | fatal | RESUME goes on at the place it names. Without RESUME the run unit ends abnormally afterwards. | The run unit ends abnormally. It writes a [message](../run-time-messages/) to standard error, and the exit status is 1. |
+| fatal, raised by a SORT or MERGE statement at COBOL 2023 | The statement ends, and the program goes on after it. | The same. No message is written. |
 | not fatal | The program goes on as the rules of the statement say, or where RESUME says. | The program goes on as the rules of the statement say. No message is written. |
+
+At COBOL 2002 and 2014 a fatal condition of a SORT or MERGE statement ends the run unit as every other fatal condition does.
 
 A phrase of the statement itself, such as ON SIZE ERROR, AT END or ON EXCEPTION, comes before a declarative. It also works
 with checking off.
@@ -417,8 +424,9 @@ Size error exception.
 
 <!-- hand:ec-size -->
 Write the ON SIZE ERROR phrase of the arithmetic statement: it takes the condition, with checking on or off, and the receiving item keeps its
-value. Without the phrase and with checking off, the item receives the low-order digits of the result (section 7, DOC-A.1-70). In an
-expression that is not in an arithmetic statement, test the divisor first.
+value. Without the phrase and with checking off, a result with too many digits loses its high-order digits (section 7, DOC-A.1-70), but a division by
+zero, `0 ** 0` and an intermediate result past the range of the arithmetic end the run unit with exit status 1. In an expression that is not in an
+arithmetic statement, such as a condition, test the divisor first: no phrase takes the condition there.
 <!-- /hand:ec-size -->
 
 ## EC-SORT-MERGE
@@ -439,6 +447,11 @@ SORT or MERGE exception.
 <!-- hand:ec-sort-merge -->
 Close the USING and GIVING files before the statement, and execute RELEASE only in the input procedure and RETURN only in the output
 procedure, up to AT END. For a sequence error, sort the input of the MERGE in the order of its keys.
+
+What an unhandled condition does depends on the statement and the edition. At COBOL 2023 a condition that the SORT or MERGE statement itself raises (a nested SORT or MERGE, an
+open USING or GIVING file, a record out of order, a record of a USING file that is too long) ends that statement only: the program goes on after it, and no message
+is written. Turn checking on and test `FUNCTION EXCEPTION-STATUS` after the statement, or write a declarative. At COBOL 2002 and 2014 the run unit ends abnormally. A
+condition that a RELEASE or RETURN statement raises ends it in every edition.
 <!-- /hand:ec-sort-merge -->
 
 ## EC-STORAGE

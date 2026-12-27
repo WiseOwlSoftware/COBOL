@@ -250,7 +250,7 @@ public sealed class RunUnit
     /// terminates with no condition raised (<see cref="ExceptionEngine.Violation"/>). Returns the stop to throw.</summary>
     private CobolImplementorFatalException InitializationFailure(Type factory, TypeInitializationException failure) =>
         Exceptions.Violation(CheckedCondition.OoMethod,
-            $"INVOKE: the class '{factory.Name}' could not be initialized, so its method cannot be executed "
+            $"INVOKE: the class '{CobolObject.ClassNameOf(factory)}' could not be initialized, so its method cannot be executed "
             + $"({CodeLoadFaults.FaultText(failure.InnerException ?? failure)}; ISO §2023:14.9.23.4 GR7b)");
 
     /// <summary>Normal and abnormal run-unit termination's runtime epilogue: one method for every boundary
@@ -263,7 +263,8 @@ public sealed class RunUnit
     /// (a program's instance or static storage through <see cref="Programs"/>, a factory, the external store); no generated class has a static field that holds one.
     /// <para>The closes of item 2 run "even when an error occurs", and
     /// <see cref="IO.FileRegistry.CloseAll"/> rethrows a failure no I-O status describes only after every file is
-    /// closed, so the rest of the epilogue must not hang on it.</para>
+    /// closed, so the rest of the epilogue must not hang on it. No step hangs on another: each is in the <c>finally</c> of the one before it, and the failure reaches the
+    /// boundary, which reports it (<see cref="ProgramTable"/>'s for the run unit of a process; the host's caller for its own).</para>
     /// <para>First of all the run unit leaves its terminal's screen,
     /// which takes the terminal out of screen mode unless another run unit still uses that screen, so a failed close is reported
     /// on the terminal as the run unit found it. The report of an abnormal termination is written before this method runs, and
@@ -283,15 +284,26 @@ public sealed class RunUnit
     private void EndFilesAndStorage()
     {
         lock (_openRunUnits) _openRunUnits.Remove(this);
-        IoStatusTrace.End(Exceptions);   // the I-O status trace's last event
+        try
+        {
+            IoStatusTrace.End(Exceptions);   // the I-O status trace's last event
+        }
+        finally
+        {
+            EndFiles();
+        }
+    }
+
+    private void EndFiles()
+    {
         try
         {
             // §2023:14.6.12: "If commit and rollback is in effect, a rollback is executed. This rollback differs from user
             // specified rollbacks in that only files and not any of the data items" are restored, the file-only
             // ROLLBACK of an abnormal ending, before the implicit CLOSE, whose own first step commits a NORMAL ending's
             // transactions (§2023:9.1.18.5).
-            if (EndedAbnormally) Files.Transactions.EndTransactions(abnormal: true);
-            Files.CloseAll();
+            try { if (EndedAbnormally) Files.Transactions.EndTransactions(abnormal: true); }
+            finally { Files.CloseAll(); }
         }
         finally
         {
@@ -316,6 +328,10 @@ public sealed class RunUnit
     /// outermost boundary, a fatal exception condition, a CALL/CANCEL fatal, or a runtime failure no condition names.
     /// <see cref="Terminate"/> reads it to choose §2023:9.1.18.5's rollback over its commit.</summary>
     internal bool EndedAbnormally { get; private set; }
+
+    /// <summary>Whether an event of the I-O status trace could not be written in this run unit (<see cref="IO.IoStatusTrace"/>): the failure ends the run unit,
+    /// and what its end does writes no more events.</summary>
+    internal bool TraceLost { get; set; }
 
     /// <summary>The exception filter every run-unit boundary runs over the exception leaving it (it never catches: false):
     /// records an abnormal ending before the boundary's <c>finally</c> runs <see cref="Terminate"/>.</summary>
@@ -405,10 +421,13 @@ public sealed class RunUnit
         catch (Exception ending) when (ru.NoteEnding(ending)) { throw; }   // never taken: the filter records the ending
         finally
         {
-            ru.Terminate();
-            // A run unit the body's activations ended was replaced by a new ambient one (EndForHost), which ends here too.
-            if (_current.Value is { } replacement && !ReferenceEquals(replacement, ru)) replacement.Terminate();
-            _current.Value = prior;
+            try { ru.Terminate(); }
+            finally
+            {
+                // A run unit the body's activations ended was replaced by a new ambient one (EndForHost), which ends here too.
+                try { if (_current.Value is { } replacement && !ReferenceEquals(replacement, ru)) replacement.Terminate(); }
+                finally { _current.Value = prior; }
+            }
         }
     }
 
@@ -421,8 +440,8 @@ public sealed class RunUnit
     /// <see cref="ExitStatus"/> starts at 0; neither touches the host process's exit code.</summary>
     internal void EndForHost()
     {
-        Terminate();
-        if (ReferenceEquals(_current.Value, this)) _current.Value = StartAfter(this, serve: false);
+        try { Terminate(); }
+        finally { if (ReferenceEquals(_current.Value, this)) _current.Value = StartAfter(this, serve: false); }
     }
 
     /// <summary>Begin a new run unit and make it the ambient one: the emitted run-unit driver's first statement. Every member of the new run unit is fresh (program table, EXTERNAL store,

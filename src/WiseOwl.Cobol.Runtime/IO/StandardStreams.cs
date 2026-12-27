@@ -169,7 +169,7 @@ public static class StandardStreams
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Console.Error.WriteLine($"cannot open the message server log: {e.Message}");
+            RunUnitReport.WriteAsIs($"cannot open the message server log: {e.Message}");
         }
     }
 

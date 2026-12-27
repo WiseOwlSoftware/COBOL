@@ -44,7 +44,7 @@ internal static class ArgumentAdoption
     /// supplied argument would read as zero, silently, indistinguishable from an omitted one.</para></summary>
     internal static ManagedPointer<T> Unreadable<T>(CobolArg[] args, int position, string formal) =>
         throw new CobolCallException(
-            $"CALL argument #{position + 1}: its carrier ({args[position].Carrier.GetType().Name}) cannot be read "
+            $"CALL argument #{position + 1}: {args[position].Carrier.ItemKind} cannot be read "
             + $"through {formal} — the argument and the formal parameter do not conform (ISO §2023:14.8.2 via "
             + "§2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH)",
             "EC-PROGRAM-ARG-MISMATCH") { RaisedAtAdoption = true };

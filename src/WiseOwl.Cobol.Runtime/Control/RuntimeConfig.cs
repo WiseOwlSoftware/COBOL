@@ -72,7 +72,7 @@ public static class RuntimeConfig
         // ── locale (Control/LocaleState.cs, the default locales a run unit determines once at activation) ──
         new(LocaleState.UserDefaultVariable, "locale",
             "the run unit's USER-DEFAULT locale (LC_ALL USER-DEFAULT; the ambient locale of every locale-based collation, the IS LOCALE phrase)",
-            "a BCP 47 / CLDR locale tag (\"es-ES\", \"de_AT\", \"zh-Hant\"; a -u- extension such as \"de-u-co-phonebk\" is honored); blank = the root order; unset = the process culture",
+            "a BCP 47 / CLDR locale tag (\"es-ES\", \"de_AT\", \"zh-Hant\"; a -u- extension such as \"de-u-co-phonebk\" is honored); blank = the root order; unset = the process culture; a locale that is not available stops the run",
             typeof(LocaleState), "Control/LocaleState.cs"),
         new(LocaleState.SystemDefaultVariable, "locale",
             "the run unit's SYSTEM-DEFAULT locale (LC_ALL SYSTEM-DEFAULT)",
@@ -109,13 +109,13 @@ public static class RuntimeConfig
 
         // ── the COBOL-85 debug facility (Control/RunUnit.cs, the object-time switch, §1985:XV.1.3.4) ──
         new(RunUnit.DebugSwitchVariable, "debug",
-            "the object-time debug switch of a program compiled WITH DEBUGGING MODE at --std 85 (docs/conformance D-DEBUG-SWITCH-85): off inhibits every effect of its USE FOR DEBUGGING sections with no recompilation",
+            "the object-time debug switch of a program compiled WITH DEBUGGING MODE at --std 85 (WiseOwl COBOL's conformance statement, D-DEBUG-SWITCH-85): off inhibits every effect of its USE FOR DEBUGGING sections with no recompilation",
             "ON | OFF (case-insensitive); unset or empty = on; any other value stops the run; read at the switch's first use in the run unit, unless a host has set RunUnit.DebugMode",
             typeof(RunUnit), "Control/RunUnit.cs"),
 
         // ── the communication facility (Mcs/ and Communication/MessageStore.cs, ISO/IEC 1989:2002 Annex A) ──
         new(Mcs.McsDirectory.Variable, "communication",
-            "the message control system's directory, which holds the user's definitions (mcs.json) and the MCS's state (docs/conformance section 3.3)",
+            "the message control system's directory, which holds the user's definitions (mcs.json) and the MCS's state (WiseOwl COBOL's conformance statement, section 3.3)",
             "a directory path; unset = the current directory",
             typeof(Mcs.McsDirectory), "Mcs/McsDirectory.cs"),
         new(Communication.MessageStore.ScheduledVariable, "communication",
@@ -171,7 +171,7 @@ public static class RuntimeConfig
 
         // ── file I-O (IO/FileRegistration.cs, the §2023:14.9.27.4 GR10 / A.1 item 129 key-check opt-out) ──
         new(FileRegistration.KeyCheckVariable, "files",
-            "whether an INDEXED file's KEY TABLE is part of the §2023:14.9.27.4 GR10 fixed-file-attribute set the OPEN statement validates (docs/conformance DOC-A.1-129; GnuCOBOL's COB_KEYCHECK) — off means an OPEN whose declared keys disagree with the store header's succeeds instead of answering '39', and the organization, record type and record sizes are still validated",
+            "whether an INDEXED file's KEY TABLE is part of the §2023:14.9.27.4 GR10 fixed-file-attribute set the OPEN statement validates (WiseOwl COBOL's conformance statement, DOC-A.1-129; GnuCOBOL's COB_KEYCHECK) — off means an OPEN whose declared keys disagree with the store header's succeeds instead of answering '39', and the organization, record type and record sizes are still validated",
             "OFF | 0 | FALSE | NO (case-insensitive) = the key table is not validated; ON | 1 | TRUE | YES, unset or blank = it is; any other value stops the run; read once per run unit, at the first keyed file's registration",
             typeof(FileRegistration), "IO/FileRegistration.cs"),
 
@@ -183,11 +183,11 @@ public static class RuntimeConfig
 
         // ── sort-merge store (IO/SortMemory.cs, the bounded memory and temporary runs) ──
         new(SortMemory.MemoryVariable, "files",
-            "the most memory one SORT or MERGE statement keeps its records in (docs/conformance/3 D-SWK; GnuCOBOL's COB_SORT_MEMORY) — what exceeds it is written as sorted runs to temporary files and merged",
+            "the most memory one SORT or MERGE statement keeps its records in (WiseOwl COBOL's conformance statement, D-SWK; GnuCOBOL's COB_SORT_MEMORY) — what exceeds it is written as sorted runs to temporary files and merged",
             "a byte count with an optional K | M | G suffix (powers of 1024, case-insensitive), at least 64K; unset or blank = 128M; any other value stops the run; read once per run unit, at its first SORT or MERGE",
             typeof(SortMemory), "IO/SortMemory.cs"),
         new(SortMemory.DirectoryVariable, "files",
-            "the directory a SORT or MERGE statement creates its temporary run files in (docs/conformance/3 D-SWK); each file deletes itself when its handle closes",
+            "the directory a SORT or MERGE statement creates its temporary run files in (WiseOwl COBOL's conformance statement, D-SWK); each file deletes itself when its handle closes",
             "a directory path; unset or blank = the host's temporary directory (TMPDIR on Linux and macOS, TMP / TEMP on Windows); read once per run unit",
             typeof(SortMemory), "IO/SortMemory.cs"),
 

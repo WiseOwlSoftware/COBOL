@@ -357,7 +357,7 @@ internal static class ReturningDelivery
     /// EC-PROGRAM-ARG-MISMATCH mechanism and no result is silently discarded.</summary>
     private static void Undeliverable(ManagedPointer ret, string what) =>
         throw new CobolCallException(
-            $"RETURNING delivery: {what} has no conforming store into the activating element's RETURNING item "
-            + $"(carrier {ret.GetType().Name}) — ISO §2023:14.8.3 conformance; §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",
+            $"RETURNING delivery: {what} has no conforming store into the activating element's RETURNING item, "
+            + $"{ret.ItemKind} — ISO §2023:14.8.3 conformance; §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",
             "EC-PROGRAM-ARG-MISMATCH");
 }

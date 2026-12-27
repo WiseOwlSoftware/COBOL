@@ -114,6 +114,27 @@ public sealed class LocaleState
         _current = UserDefault;   // §2023:14.6.6 GR1: the user default becomes the current locale for all categories
     }
 
+    /// <summary>A default locale the environment names has to be one that is available (<see cref="LocaleIdentification.IsAvailable"/>, the rule of §2023:14.9.39.4 GR24): one that is not
+    /// stops the run, as every setting the runtime cannot use does (<see cref="EnvironmentSetting"/>), and never becomes the root's order under another name. §2023:8.2.1 has the implementor specify how the
+    /// defaults are defined, and no statement names the locale, so EC-LOCALE-MISSING is not the answer. Called at the activation boundary of a run unit, and not from the
+    /// constructor, which no boundary encloses; the variable is judged as it was read there.</summary>
+    internal void RefuseAnUnavailableDefault()
+    {
+        if (_defaultsJudged) return;
+        Judge(UserDefaultVariable, UserDefault, "the culture of the process");
+        Judge(SystemDefaultVariable, SystemDefault, "the installed culture of the host");
+        _defaultsJudged = true;   // after the work: every activation of the run unit is refused until then
+
+        static void Judge(string variable, LocaleValue used, string unset)
+        {
+            if (Environment.GetEnvironmentVariable(variable) is not { } named || used.Collate.Length == 0) return;
+            if (LocaleIdentification.Normalize(named) == used.Collate && !LocaleIdentification.IsAvailable(used.Collate))
+                throw EnvironmentSetting.Unreadable(variable, named.Trim(), "the name of a locale that is available here (such as es-ES, or C for the root)", $"use {unset}");
+        }
+    }
+
+    private bool _defaultsJudged;
+
     /// <summary>The user default locale (L2), fixed at run-unit activation unless a SET LOCALE USER-DEFAULT TO …
     /// changes it (§2023:14.9.39.4 GR22).</summary>
     public LocaleValue UserDefault { get; private set; }

@@ -56,14 +56,18 @@ internal static class SeedNodes
     /// <summary>A fill run that is the empty string when it is zero wide (no <c>new string(c, 0)</c> allocation).</summary>
     public static EmitExpr FillRunOrEmpty(EmitBuilder b, char fill, int length) => length <= 0 ? Text(b, "") : FillRun(b, fill, length);
 
-    /// <summary>A number's literal in the item's carrier, the conversion stated: an unsigned <c>BinaryCapacity</c> item carries <c>ulong</c> or <c>UInt128</c>, and its non-negative source literal of
-    /// at most 31 digits (ISO §2023:8.3.3.3.2) converts exactly; a signed item of more than 18 digits carries <c>Int128</c>, which a <c>long</c> literal converts to through <c>Int128</c>'s operator (the
-    /// conversion C# applies where the carrier is the target, stated so the value is of its carrier's type wherever it stands: a lambda's returned element).</summary>
-    public static EmitExpr AsCarrier(EmitBuilder b, EmitExpr literal, PicInfo pic) =>
-        pic.IsUnsignedWideBinary ? ToUInt128(b, literal)
-        : pic.IsUnsignedLongBinary ? (EmitTypeText.Is(literal.Type, Primitive.Int128) ? FromInt128(b, literal, ULongType) : b.Convert(literal, ULongType, ConversionKind.NumericNarrowUnchecked))
-        : pic.Digits > 18 ? ToInt128(b, literal)
-        : literal;
+    /// <summary>A number's literal in the item's carrier (<see cref="PicInfo.Carrier"/>), the conversion stated so that the value is of the carrier's type wherever it stands. The literal is a
+    /// <c>long</c> or an <c>Int128</c> by its own digits (<see cref="NumNodes.IntLiteral"/>) and the carrier is the item's, so neither tells the other: a native binary item of few digits takes every
+    /// value of its container (DOC-A.1-208), 19 digits among them. The value is in the item's range (§2023:13.18.63.3 SR2), so each conversion is exact.</summary>
+    public static EmitExpr AsCarrier(EmitBuilder b, EmitExpr literal, PicInfo pic) => pic.Carrier.Kind switch
+    {
+        CarrierKind.UInt128 => ToUInt128(b, literal),
+        CarrierKind.UInt64 => EmitTypeText.Is(literal.Type, Primitive.Int128) ? FromInt128(b, literal, ULongType) : b.Convert(literal, ULongType, ConversionKind.NumericNarrowUnchecked),
+        CarrierKind.Int128 => ToInt128(b, literal),
+        CarrierKind.Int64 => EmitTypeText.Is(literal.Type, Primitive.Int128) ? FromInt128(b, literal, LongType) : literal,
+        // a partial function: the carriers of a fixed-point number
+        _ => throw new InvalidOperationException($"a {pic.Carrier.Kind} carrier takes no integer literal"),
+    };
 
     /// <summary><c>(UInt128)(literal)</c>: a <c>long</c> through <c>UInt128</c>'s explicit operator; an <c>Int128</c> through <c>Int128</c>'s (<see cref="FromInt128"/>), the type that
     /// declares the conversion between the two (<c>UInt128</c> declares none from <c>Int128</c>).</summary>

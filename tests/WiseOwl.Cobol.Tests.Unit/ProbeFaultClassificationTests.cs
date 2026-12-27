@@ -33,6 +33,21 @@ public sealed class ProbeFaultClassificationTests
         Assert.NotNull(SiblingModuleProbe.ProbeFaultReason("/app/X.dll", new BadImageFormatException("not an assembly")));
     }
 
+    /// <summary>What a trimmed application meets that did not root the assemblies of the .NET library a compiled program names (DESIGN-external-repository §15.5): the reason lists them.</summary>
+    [Fact]
+    public void APartOfTheNetLibraryThatWasTrimmed_IsToldWithTheAssembliesToRoot()
+    {
+        Exception[] absent = [Assert.Throws<TypeLoadException>(() => typeof(object).Assembly.GetType("System.NoSuchType", throwOnError: true)),
+            Assert.Throws<FileNotFoundException>(() => System.Reflection.Assembly.Load("System.NoSuchLibrary, Version=1.0.0.0"))];
+        Assert.All(absent, e =>
+        {
+            string? why = SiblingModuleProbe.ProbeFaultReason("/app/X.dll", e);
+            Assert.NotNull(why);
+            Assert.Contains("TrimmerRootAssembly", why, StringComparison.Ordinal);
+            Assert.All(RuntimeFeatures.TrimmerRoots, root => Assert.Contains(root, why, StringComparison.Ordinal));
+        });
+    }
+
     [Fact]
     public void AFaultTheProbeDoesNotClassify_IsNotSwallowed()
     {

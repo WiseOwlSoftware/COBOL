@@ -1,0 +1,11 @@
+- **D-CONDITION-NAME-VALUE-SIZE — a condition-name whose VALUE literal is longer than its conditional variable (`01 A PIC X. 88 C VALUE "ab".`).** From COBOL-2002 on it is accepted, for a literal of class alphanumeric, national or boolean alike: the
+  condition is false for every content of the item, and SET C TO TRUE stores the literal's first positions, after which C is still false. At COBOL-85 the alphanumeric literal is refused (COBOL1740; the other two classes do not exist).
+  *The text.* Three rules bound a literal's size in the same words: "Alphanumeric literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause" (§2023:13.18.63.3 SR4; SR5 for national and SR10 for
+  boolean literals; §2014:13.18.63.2 and §2002:13.16.61.2 have the same three sentences). SR4 and SR5 stand under ALL FORMATS, and SR24 brings SR10 to Format 3 whole, so the three classes have one answer. Each rule names two subjects, an
+  elementary item with an explicit PICTURE clause and a group item. The clause of a condition-name is of neither: its entry takes no PICTURE clause (§2023:13.16.2), and it has the characteristics of its conditional variable "implicitly"
+  (§2023:13.18.63.4 GR19). The first sentence of each rule, on the class of the literal, says "the item" or "the subject of the entry" and does reach a condition-name. COBOL-85 says "an item" and not "an elementary item" (§1985:VI.5.15.3 SR3), and binds it.
+  The other reading, that a condition-name is an elementary item with its variable's PICTURE because it has its variable's characteristics, is possible. The narrow one is taken because it refuses nothing the text permits, and because a literal longer
+  than the item has a use: in `88 C VALUE "aa" THRU "zz"` over PIC X the item "c" is compared as "c " and is inside the range (§2023:8.8.4.5.3 GR2).
+  A figurative constant has the size of the item and is never longer. A hexadecimal literal has the size of the characters it stands for: `X"4142"` is two positions, as `"AB"` is.
+  Pinned by `conformance:cases/13.18.63-VALUE/pb598_condition_name_value_size`, `conformance:cases/13.18.63-VALUE/pb598_condition_name_value_size_national_bit`, `conformance:cases/VI.5.15@1985-VALUE-CLAUSE/pb5190-condition-name-value-oversize-1985` and
+  `unit:ConditionNameValueSizeTests`.

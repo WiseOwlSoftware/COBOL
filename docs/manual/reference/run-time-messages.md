@@ -32,6 +32,9 @@ parentheses, for the edition the program was compiled for. The lists leave that 
 The message is the name of the condition, the word `(fatal)`, a colon and one of the texts below. The exit status is 1.
 [Exception conditions](../exception-conditions/) says what a program can do about each.
 
+At COBOL 2023 an unhandled condition of a SORT or MERGE statement ends that statement, not the run unit, and writes no message. The messages of the EC-SORT-MERGE family that begin with
+`SORT/MERGE on`, `MERGE on` and `implicit release` are therefore written at COBOL 2002 and 2014 only.
+
 A condition that is not fatal writes no message.
 <!-- /hand:fatal -->
 
@@ -99,10 +102,10 @@ A condition that is not fatal writes no message.
   - floating-point intrinsic argument out of domain (NaN result)
   - *function* *argument* is not in standard numeric time form: the value shall be &gt;= 0 and &lt; *bound*
   - *function*: argument-1 has more than *number* digits (*digits* so far), the most it may have (*clause*)
-  - NUMVAL argument-1 "*text*" does not conform to the §2023:15.67.3 formats
-  - NUMVAL-F argument-1 "*text*" does not conform to the §2023:15.69.3 format
+  - NUMVAL argument-1 "*text*" does not conform to the §2023:15.67.3 formats (first character in error at position *err pos*; §2023:15.93 TEST-NUMVAL reports the same position)
+  - NUMVAL-F argument-1 "*text*" does not conform to the §2023:15.69.3 format (first character in error at position *err pos*; §2023:15.95 TEST-NUMVAL-F reports the same position)
   - NUMVAL-C argument-2 "*currency*" shall contain at least one non-space character and none of the digits 0-9, the characters '*' '+' '-' ',' '.', or the letter pair CR/DB in any case
-  - NUMVAL-C argument-1 "*text*" does not conform to either §2023:15.68.3 AR4a format
+  - NUMVAL-C argument-1 "*text*" does not conform to either §2023:15.68.3 AR4a format (first character in error at position *err pos*; §2023:15.94 TEST-NUMVAL-C reports the same position)
   - TEST-NUMVAL-C argument-2 "*currency*" shall contain at least one non-space character and none of the digits 0-9, the characters '*' '+' '-' ',' '.', or the letter pair CR/DB in any case
   - NUMVAL-C argument-1 "*text*" is not in a format consistent with locale category LC_MONETARY in the locale in use
   - FUNCTION *function*'s returned value reaches *length* character positions, past the documented maximum of *returned value maximum*
@@ -162,23 +165,23 @@ A condition that is not fatal writes no message.
   - SORT/MERGE on *select name*: the key at byte position *number* of a record it compared is not valid for its data description
   - an invalid operation over an infinite operand (infinity - infinity, infinity * 0 or infinity / infinity) in standard-decimal arithmetic
   - a NaN operand of an ordering relation in standard-decimal arithmetic
-  - the content '*content*' is not a possible result of editing into *picture*
+  - the content '*content*' is not a possible result of editing into *picture* (a de-editing MOVE, ISO §2023:14.6.13.2 GR4)
   - PICTURE LOCALE de-editing: the item is all spaces, which is not a possible result for any editing operation in that data item
   - PICTURE LOCALE de-editing: the item's content "*content*" is not a possible result for any editing operation in that data item under the locale in effect
   - a NaN floating-point operand where an exact numeric value is needed
   - a signaling NaN operand in standard-decimal arithmetic
   - the content of a numeric sending item is not valid for its data description
-  - the content of an alphanumeric or national sending operand is not numeric (ISO §2023:14.9.25.4 GR6 d) 1 — it would result in a false value in a numeric class condition)
+  - the content of an alphanumeric or national sending operand is not numeric
   - the content of a boolean sending item is not valid for its data description
-  - the content of the sending operand of a MOVE to a boolean item is not boolean (ISO §2002:14.8.24.3 GR4 d) — it would result in a false value in a boolean class condition)
+  - the content of the sending operand of a MOVE to a boolean item is not boolean
   - a dynamic-length item holds *value* characters and its DYNAMIC LENGTH clause allows at most *max size*
 - `EC-DATA-NOT-FINITE`
   - SORT/MERGE on *select name*: the key at byte position *number* of a record it compared is a NaN or infinite standard-float item
   - a NaN or infinite standard-float sending operand was referenced
 - `EC-DATA-OVERFLOW`
   - a MOVE algebraic value overflows the single-precision float receiver
-  - a MOVE algebraic value is farther from zero than the single-precision float receiver's usage permits (ISO §2023:14.9.25.4 GR6 d)4.a)
-  - a MOVE algebraic value is farther from zero than the double-precision float receiver's usage permits (ISO §2023:14.9.25.4 GR6 d)4.a)
+  - a MOVE algebraic value is farther from zero than the single-precision float receiver's usage permits
+  - a MOVE algebraic value is farther from zero than the double-precision float receiver's usage permits
   - the value *sig*E*exp10* is farther from zero than the picture *picture* permits
 - `EC-DATA-PTR-NULL`
   - reference to a based item whose data-address pointer is NULL
@@ -278,23 +281,28 @@ A condition that is not fatal writes no message.
 - `EC-OO-ARG-OMITTED`
   - reference to formal parameter *formal*, for which the omitted-argument condition is true
 - `EC-OO-CONFORMANCE`
-  - *statement*: the object referenced is *class*, which does not conform to the object-view's description ('*class*' ONLY)
-  - *statement*: the object referenced is *class*, which does not conform to the object-view's description ('*class*')
+  - *statement*: the object referenced is the factory object of class '*class*', which does not conform to the object-view's description ('*class*' ONLY)
+  - *statement*: the object referenced is the factory object of class '*class*', which does not conform to the object-view's description ('*class*')
+  - *statement*: the object referenced is class '*class*', which does not conform to the object-view's description ('*class*' ONLY)
+  - *statement*: the object referenced is class '*class*', which does not conform to the object-view's description ('*class*')
 - `EC-OO-METHOD`
   - INVOKE "*method*": no method of that name matches the invocation: *reason*
   - INVOKE '*method*' of class '*class name*': the stack the method needs is not available — the run unit's activations have used the stack the implementation provides
-  - INVOKE: *class* implements no method named '*method*' that matches the invocation
-  - INVOKE: *class* implements no method named '*method*'
-  - the deployed module of '*owner*' has no method '*method*' of the description this program was compiled with
+  - INVOKE: the factory object of class '*class*' implements no method named '*method*' that matches the invocation
+  - INVOKE: class '*class*' implements no method named '*method*' that matches the invocation
+  - INVOKE: the factory object of class '*class*' implements no method named '*method*'
+  - INVOKE: class '*class*' implements no method named '*method*'
+  - the deployed module of '*owner*' has no method '*method*' of the description this program was compiled with (*fault*; ISO §2023:14.9.23.4 GR7b)
   - the class of the object has no method '*method*' of the description that '*owner*' states
   - *module*, so no method and no object of its classes is available
-  - INVOKE: the class '*name*' could not be initialized, so its method cannot be executed
+  - INVOKE: the class '*class name*' could not be initialized, so its method cannot be executed (*fault text*; ISO §2023:14.9.23.4 GR7b)
 - `EC-OO-NULL`
   - INVOKE: the object reference used as the receiver is null
 - `EC-OO-RESOURCE`
   - New: the resources needed to create an object by *class* are not available
 - `EC-OO-UNIVERSAL`
-  - *statement*: the object delivered is *class*, which does not conform to the receiving item's class '*class*'
+  - *statement*: the object delivered is the factory object of class '*class*', which does not conform to the receiving item's class '*class*'
+  - *statement*: the object delivered is class '*class*', which does not conform to the receiving item's class '*class*'
   - *statement*: the returning item (*sending*) is described ACTIVE-CLASS and the method is invoked through a UNIVERSAL object reference, so the sending operand is a universal object reference, which is not a valid sending operand of a SET into the receiving item (*receiving*): *reason*
   - *statement*: the formal parameter (*formal*) is described ACTIVE-CLASS and the method is invoked through a UNIVERSAL object reference, which is neither SELF, SUPER, an ACTIVE-CLASS reference nor an object-class-name or ONLY reference, so the argument (*argument*) cannot conform
   - *statement*: the formal parameter (*formal*) is described ACTIVE-CLASS and the method is invoked through a UNIVERSAL object reference, which is neither SELF, SUPER, an ACTIVE-CLASS reference nor a class-name or ONLY reference, so the argument (*argument*) cannot conform
@@ -329,9 +337,9 @@ A condition that is not fatal writes no message.
   - FUNCTION '*name*': the RETURNING item of the activated program (*description*) and the receiving item (*description*) do not conform: *reason below*
   - CALL '*name*': the RETURNING item of the activated function (*description*) and the receiving item (*description*) do not conform: *reason below*
   - CALL '*name*': the RETURNING item of the activated program (*description*) and the receiving item (*description*) do not conform: *reason below*
-  - CALL argument #*number*: its carrier (*name*) cannot be read through *formal* — the argument and the formal parameter do not conform
+  - CALL argument #*number*: *item kind* cannot be read through *formal* — the argument and the formal parameter do not conform
   - RETURNING delivery: the receiver of a strongly-typed group with an object-reference or pointer leaf states no storage area to hold its references
-  - RETURNING delivery: *statement* has no conforming store into the activating element's RETURNING item (carrier *name*)
+  - RETURNING delivery: *statement* has no conforming store into the activating element's RETURNING item, *item kind*
 - `EC-PROGRAM-ARG-OMITTED`
   - reference to formal parameter *formal*, for which the omitted-argument condition is true
 - `EC-PROGRAM-CANCEL-ACTIVE`
@@ -409,7 +417,7 @@ A condition that is not fatal writes no message.
   - exponentiation: no real number is the result of the negative base (*value*) raised to *exponent*
 - `EC-SIZE-OVERFLOW`
   - FUNCTION *function*: an arithmetic operation took the intermediate outside the Int128 carrier's range
-  - a native intermediate exceeds the exact range
+  - a native intermediate exceeds the exact range ( or value or &gt;= 10^6145; ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, WiseOwl COBOL's conformance statement, DOC-A.1-179: EC-SIZE-OVERFLOW)
   - standard intermediate data item exceeds its magnitude range
   - standard intermediate data item exceeds its magnitude range after rounding
   - an intermediate value exceeds the native Int128 carrier at this scale
@@ -418,7 +426,7 @@ A condition that is not fatal writes no message.
   - an infinite floating-point operand where an exact numeric value is needed
   - a float intermediate is further from zero than the native Int128 carrier holds at this scale
   - *statement*: the result is farther from zero than the binary64 intermediate allows
-  - operand *value* exceeds the native arithmetic intermediate range
+  - operand *value* exceeds the native arithmetic intermediate range (Int128 — the documented native technique, ISO §2023:8.8.1.3; WiseOwl COBOL's conformance statement, DOC-A.1-123)
   - scale alignment to *to scale* fraction digits exceeds the Int128 intermediate
   - the rounded value is further from zero than a standard-decimal intermediate data item permits
   - the quotient exceeds the native Int128 carrier at the result scale
@@ -456,7 +464,7 @@ A condition that is not fatal writes no message.
   - SORT/MERGE on *select name*: the USING/GIVING file *select name* is open (*open mode*)
 - `EC-SORT-MERGE-RELEASE`
   - RELEASE for sort file *select name*: a *bytes*-byte record is outside the record range *min* to *max*
-  - implicit release to sort-merge file *select name*: a *read size*-byte record is outside the record range *min* to *max* (ISO §2023:14.9.40.4 GR12 b), §2023:14.9.24.4 GR7 b))
+  - implicit release to sort-merge file *select name*: a *read size*-byte record is outside the record range *min* to *max*
 - `EC-SORT-MERGE-RETURN`
   - RETURN for sort-merge file *select name*: executed after the at end condition in the current output procedure
 - `EC-SORT-MERGE-SEQUENCE`
@@ -526,16 +534,26 @@ These conditions have one of the messages of the table and none of their own: `E
 
 <!-- hand:stops -->
 These end the run unit abnormally with exit status 1 where no exception condition is raised: at COBOL-85, which has none, and
-where the program cannot go on although checking for the condition is off. In the second case the message is the text of the
-condition above, followed by `checking for` *name* `is not enabled, so no exception condition is raised and the run unit is terminated`.
-A declarative does not run. Turn checking on to handle the condition.
+where the program cannot go on although checking for the condition is off. A declarative does not run. Turn checking on to handle the condition.
+
+With checking off the message is the text of the condition in the lists above, without its name and `(fatal)`:
+
+- For a reference through a bad address, a reference modification, an INVOKE or a RAISE it is followed by `checking for` *name* `is not enabled, so no exception condition is raised and the
+  run unit is terminated`.
+- For a CALL (the program is not found, the program-pointer is `NULL`, the program is active and not RECURSIVE) and for a CANCEL of an active program, the rule in the
+  parentheses is followed by the name of the condition. Nothing about checking is added.
+
+A size error is reported with the name of its condition and `(fatal)`, with checking on or off.
 <!-- /hand:stops -->
 
 <!-- generated:stops -->
 - a range of procedures cannot be performed: the active PERFORM statements, those whose range control has left without reaching its end included, have used the stack the implementation provides
-- *statement*: the object delivered is *class*, which does not conform to the receiving item's class '*class*'
-- *statement*: the object referenced is *class*, which does not conform to the object-view's description ('*class*' ONLY)
-- *statement*: the object referenced is *class*, which does not conform to the object-view's description ('*class*')
+- *statement*: the object delivered is the factory object of class '*class*', which does not conform to the receiving item's class '*class*'
+- *statement*: the object delivered is class '*class*', which does not conform to the receiving item's class '*class*'
+- *statement*: the object referenced is the factory object of class '*class*', which does not conform to the object-view's description ('*class*' ONLY)
+- *statement*: the object referenced is the factory object of class '*class*', which does not conform to the object-view's description ('*class*')
+- *statement*: the object referenced is class '*class*', which does not conform to the object-view's description ('*class*' ONLY)
+- *statement*: the object referenced is class '*class*', which does not conform to the object-view's description ('*class*')
 - the file of a module that is deployed is damaged, so its code cannot be executed (*fault text*)
 - a module that is deployed is not the one another module of the run unit was compiled with, so the code that names it cannot be executed (*fault text*)
 - *statement*: a formal parameter or the returning item is described with the ANY LENGTH clause, which a method invoked through a universal object reference shall not have
@@ -554,7 +572,7 @@ A declarative does not run. Turn checking on to handle the condition.
 
 <!-- hand:settings -->
 An [environment variable](../../user-guide/environment-variables/) of the runtime that holds a value it cannot read ends the run unit abnormally, with exit
-status 1, at the first statement that needs the setting. Correct the value or remove the variable.
+status 1, at the first statement that needs the setting. A default locale that is not available ends it before the first statement. Correct the value or remove the variable.
 <!-- /hand:settings -->
 
 <!-- generated:settings -->
@@ -562,6 +580,7 @@ status 1, at the first statement that needs the setting. Correct the value or re
 - WISEOWL_COBOL_COLLATION_CACHE_EVICTION='*value*' is not lru or fifo; unset it to keep the default (lru)
 - WISEOWL_COBOL_MCS_BACKSTOP='*value*' is not a number of seconds from 1 to 86400, or infinite; unset it to wait 30 seconds
 - WISEOWL_COBOL_COLLATION_WARMUP='*value*' is not ON, 1, TRUE or YES (on) or OFF, 0, FALSE or NO (off); unset it to leave it off
+- *variable*='*value*' is not the name of a locale that is available here (such as es-ES, or C for the root); unset it to use *unset*
 - WISEOWL_COBOL_DEBUG='*value*' is not ON or OFF (the object-time debug switch, §1985:XV.1.3.4); unset it to leave the switch on
 - WISEOWL_COBOL_CLOCK='*value*' is not a date-time this runtime can read (an invariant-culture date-time such as 2026-06-10T14:30:45.67, optionally with a UTC offset such as +02:30); unset it to read the system clock
 - WISEOWL_COBOL_KEYCHECK='*value*' is not ON, 1, TRUE or YES (on) or OFF, 0, FALSE or NO (off); unset it to leave it on
@@ -580,6 +599,8 @@ These reports say that records may be missing, where no I-O status can say it. T
 <!-- generated:reports -->
 | Report | What follows |
 |---|---|
+| abnormal run-unit termination: *ending text* | Exit status 1. The program itself had ended. |
+| abnormal run-unit termination: the end of the run unit failed: *f* | Exit status 1. The program itself had ended. |
 | WiseOwl COBOL: the run unit's implicit CLOSE at process exit failed: *reason* | The process is already ending, and its exit status is unchanged. |
 | WiseOwl COBOL: the SORT or MERGE of *sort file* did not write *records* of its records to the GIVING file *file name*: an implicit WRITE had I-O status *status*, and no USE procedure applies | The program goes on and its exit status is unchanged. |
 | WiseOwl COBOL: the SORT or MERGE of *sort file* did not take the last records of the USING file *file name*: an implicit READ had I-O status *status*, a relative record number with more digits than the RELATIVE KEY item holds | The program goes on and its exit status is unchanged. |
@@ -589,7 +610,7 @@ These reports say that records may be missing, where no I-O status can say it. T
 | WiseOwl COBOL: the implicit COMMIT at the end of the run unit failed with I-O status *status*: the changes since the last COMMIT to the files of the APPLY COMMIT clauses are rolled back | Exit status 1, unless the program ended with a status of its own. |
 | WiseOwl COBOL: the file '*host path*' could not be written at the end of the process: records the program wrote may be missing from it | The process is already ending, and its exit status is the one the system gives it. |
 | WiseOwl COBOL notice: the file '*host path*' was not closed by the program that last changed it, and what its last statements wrote is not whole on the disk (a power failure, or damage): it is opened as it was at its last COMMIT, CLOSE or checkpoint, and later changes are lost | The OPEN succeeds, the program goes on and its exit status is unchanged. |
-| WiseOwl COBOL notice: file '*host path*' is *byte length* bytes, which is not a whole multiple of the *record length*-byte record described for it (*whole* whole records + *record length* trailing bytes). The record description and the file's layout disagree; reads after the first record will be misaligned. If this file was written by an earlier build, note that a BINARY or PACKED field now occupies its true bytes (COMP 1-2-4-8-16, COMP-3 packed BCD) rather than one byte per digit. | The OPEN has the I-O status it would have without the report, the program goes on and its exit status is unchanged. |
+| WiseOwl COBOL notice: file '*host path*' is *byte length* bytes, which is not a whole multiple of the *record length*-byte record described for it (*whole* whole records + *record length* trailing bytes). The file was written with records of another length, or its last record is incomplete. In the first case the program reads each record after the first from the wrong position. In a record a BINARY or COMP item takes 1, 2, 4, 8 or 16 bytes and a PACKED-DECIMAL or COMP-3 item two digits a byte. | The OPEN has the I-O status it would have without the report, the program goes on and its exit status is unchanged. |
 | cannot open the message server log: *reason* | The message server goes on and writes to the console it was started with. |
 | WiseOwl COBOL: messaging fault in *where*: *fault* | The message control system goes on with the other links, and the exit status is unchanged. |
 <!-- /generated:reports -->

@@ -44,7 +44,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     // per-pc line of the paragraph-name (parallel to _paras; 0 for a paragraph-name-omitted paragraph), the line a
     // diagnostic that names a declaration points the user to. _paraLine cannot serve: it is the first sentence's line,
     // kept for DEBUG-LINE, and a paragraph of no sentences has none.
-    private readonly List<int> _paraHeaderLine = [];
+    private readonly List<string?> _paraHeaderPlace = [];
 
     // ── Procedure table (paragraphs + sections, ISO §2023:14.4.3 / §2023:8.4.2.2) ─────────────────────────────────────
 
@@ -68,7 +68,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         _paraSection.Add(section);
         _paraMethod.Add(ctx.CurrentMethodScope);
         _paraLine.Add(sentences.Length > 0 ? ctx.SourceLine(sentences[0]) : 0);   // DEBUG-LINE source line
-        _paraHeaderLine.Add(ctx.SourceLine(header));
+        _paraHeaderPlace.Add(ctx.Edition.LineWords(header.Start.Line));
         _paras.Add((name, method, sentences));
     }
 
@@ -107,7 +107,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         _paraSection.Add(section);
         _paraMethod.Add(ctx.CurrentMethodScope);
         _paraLine.Add(sentences.Length > 0 ? ctx.SourceLine(sentences[0]) : 0);
-        _paraHeaderLine.Add(0);   // no paragraph-name, so no declaration to point at
+        _paraHeaderPlace.Add(null);   // no paragraph-name, so no declaration to point at
         // The paragraph-name-omitted paragraph (§2023:14.4.3) has no name: the empty string, never a display
         // placeholder (EXCEPTION-LOCATION's r2b2 field carries an empty procedure field or the bare section-name,
         // as the standard defines, not a placeholder).
@@ -193,7 +193,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     {
         string name = HeaderName(header, "section");
         ctx.Data.Words.DeclareUserWord(name, UserWordKind.SectionName);
-        return new SectionInfo(name, _paras.Count, ctx.SourceLine(at), isDeclarative, Segmentation.ValueOf(segment));
+        return new SectionInfo(name, _paras.Count, ctx.SourceLine(at), ctx.Edition.LineWords(at.Start.Line), isDeclarative, Segmentation.ValueOf(segment));
     }
 
     /// <summary>The one body of a SECTION, declarative or not. A section's paragraphs are contiguous in the pc
@@ -395,11 +395,11 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         return described;
     }
 
-    private static string DescribeSection(SectionInfo sec) => $"section '{sec.Name}' at line {sec.HeaderLine}";
+    private static string DescribeSection(SectionInfo sec) => $"section '{sec.Name}' at {sec.HeaderPlace}";
 
     /// <summary>Where paragraph <paramref name="pc"/> is declared: the line of its paragraph-name, or
     /// nothing for a pc that has none (a paragraph-name-omitted paragraph, an appended handler range).</summary>
-    private string AtLine(int pc) => pc < _paraHeaderLine.Count && _paraHeaderLine[pc] > 0 ? $" at line {_paraHeaderLine[pc]}" : "";
+    private string AtLine(int pc) => pc < _paraHeaderPlace.Count && _paraHeaderPlace[pc] is { } place ? $" at {place}" : "";
 
     /// <summary>The pc space (name + uniquified method key + sentences): the bind loops walk it; parallel
     /// in LOCKSTEP to <see cref="ParaSections"/> (owning section) and <see cref="ParaMethods"/> (owning

@@ -49,7 +49,7 @@ internal readonly struct CloseStatement(FileRegistry registry, string name)
         if ((cell & Table14.UnitStructuredOnly) != 0)
             throw new InvalidOperationException(
                 $"CLOSE {format} on a {c.Category} file needs Table 14 symbols {cell & Table14.UnitStructuredOnly}, "
-                + "which require a reel/unit-structured medium — WiseOwl COBOL supports none (docs/conformance "
+                + "which require a reel/unit-structured medium — WiseOwl COBOL supports none (its conformance statement, "
                 + "§7, A.1 item 24); a new medium must implement them here");
         bool absent = c.OptionalNotPresent;   // read before the close (the file position indicator state survives it)
         // e) Close unit, non-unit-media branch: "Execution of this statement is considered successful. The file

@@ -44,7 +44,7 @@ READS_AS = {"what": "statement", "detail": "statement", "st": "status", "file": 
             "repl": "number", "pat": "number", "fromset": "number", "toset": "number", "collate": "locale", "external": "locale", "localetag": "locale",
             "other": "program", "describer": "program", "declaredname": "class", "written": "method", "asbinary64": "exponent", "cobolname": "name",
             "openmodeifopen": "open mode", "canonical": "picture", "image": "content", "args": "number", "formalcount": "number", "requiredcount": "number",
-            "clausedifference": "difference", "selectfingerprint": "clauses", "notavailable": "module"}
+            "clausedifference": "difference", "selectfingerprint": "clauses", "notavailable": "module", "nameof": "class"}
 
 
 def words_of(identifier: str) -> list[str]:
@@ -275,12 +275,14 @@ class Source:
         `name = value;` give it, what a pattern names, `value is { } name`, or what the member it is handed to as `out` assigns."""
         out = []
         sets = (rf"\b(?P<declared>string\??|var) {re.escape(name)} =\s|(?<![\w.] )\b{re.escape(name)} =\s|\bis (?:\{{ \}}|string) {re.escape(name)}\b"
-                rf"|\bout string\?? {re.escape(name)}\b")
+                rf"|\bout string\?? {re.escape(name)}\b|\bforeach \(string {re.escape(name)} in \w+\.Select\(\w+ => ")
         for m in reversed(list(re.finditer(sets, self.text[:before]))):
             if not self.is_code(m.start()) or "\n    }" in self.text[m.end():before]:   # the end of a member
                 continue
             if m.group().startswith("is "):
                 return [Span(self, self._operand(m.start()), m.start())]
+            if m.group().startswith("foreach "):
+                return [Span(self, m.end(), self.close(m.end()))]
             if m.group().startswith("out "):
                 return [Span(s, a.end(), s.until(a.end(), ";")) for s in self.shared.sources if re.search(rf"\bout string\?? {re.escape(name)}\)\s*\{{", s.text)
                         for a in re.finditer(rf"(?<![\w.] )\b{re.escape(name)} =\s", s.text) if s.is_code(a.start())]

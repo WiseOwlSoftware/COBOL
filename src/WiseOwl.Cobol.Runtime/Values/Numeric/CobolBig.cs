@@ -82,7 +82,7 @@ internal readonly struct CobolBig
 
     private static CobolSizeError Overflow() => CobolSizeError.Overflow("a native intermediate exceeds the exact range "
         + "(|value| >= 10^6145; ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, "
-        + "docs/conformance DOC-A.1-179: EC-SIZE-OVERFLOW)");
+        + "WiseOwl COBOL's conformance statement, DOC-A.1-179: EC-SIZE-OVERFLOW)");
 
     /// <summary>The one place a value this form computed is held: <c>value × 10^-scale</c>, exact while its integer fits <see cref="MaxBits"/> bits,
     /// else its first <see cref="HeldDigits"/> digits by round-to-odd (an inexact value keeps an odd last digit, so whatever rounds it next, two

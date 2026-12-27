@@ -33,7 +33,7 @@ internal static class CarriedDefinitions
         {
             using var _ = edition.At(other);
             string name = definition.classIdParagraph().className(0).GetText();
-            edition.Warning(DiagnosticArms.RepositoryDefinitionWithheld.CompilerDirectiveWrittenInsideBeforeLine, name, other.Line);
+            edition.Warning(DiagnosticArms.RepositoryDefinitionWithheld.CompilerDirectiveWrittenInsideBeforeLine, name, edition.LineWords(other.Line));
             return null;
         }
         return new CarriedDefinition(SkeletonText.Of(definition),
