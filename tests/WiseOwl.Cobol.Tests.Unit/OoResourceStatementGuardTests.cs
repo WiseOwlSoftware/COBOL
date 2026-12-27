@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Tests.Shared;
@@ -71,13 +72,14 @@ public sealed class OoResourceStatementGuardTests
     public void InvokeNew_WithTheNameEnabled_SetsTheCheckingFlagAroundTheStatement()
     {
         string cs = EmitCSharp("       >>TURN EC-OO-RESOURCE CHECKING ON");
-        Assert.Contains(".SetChecking(global::WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.OoResource, true);", cs, StringComparison.Ordinal);
+        var (low, high) = CheckingFlags.Encode([CheckedCondition.OoResource]);
+        Assert.Contains($".BeginChecking({low}UL, {high}UL);", cs, StringComparison.Ordinal);
     }
 
     [Fact]
     public void InvokeNew_WithCheckingOff_EmitsNoGuard()
     {
         string cs = EmitCSharp("");
-        Assert.DoesNotContain("CheckedCondition.OoResource", cs, StringComparison.Ordinal);
+        Assert.DoesNotContain(".BeginChecking(", cs, StringComparison.Ordinal);
     }
 }

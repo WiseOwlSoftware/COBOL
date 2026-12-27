@@ -25,9 +25,9 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
     private EmitBuilder B => ctx.NodeBuilder;
 
     /// <summary>The conditions a statement guard is emitted for, in the order of Table 13: the rows of the one catalog that a runtime raise site raises
-    /// while the statement runs. A guard sets <c>ExceptionEngine.SetChecking</c> for each enabled condition whose raise site asks the run time
+    /// while the statement runs. A guard sets the flag (<c>ExceptionEngine.BeginChecking</c>) of each enabled condition whose raise site asks the run time
     /// (<see cref="EcInfo.Gate"/>) and sets nothing for one its operands throw because the compiler told them to (<see cref="EcInfo.ThrownByOperand"/>). A fatal condition's guard also catches what is thrown,
-    /// for the USE F3 dispatch (<see cref="EmitArgOrPlain"/>); a nonfatal one's needs no catch, for the raise site itself runs the selection
+    /// for the USE F3 dispatch (<see cref="Caught"/>); a nonfatal one's needs no catch, for the raise site itself runs the selection
     /// (<see cref="EmitGatesOrInner"/>).</summary>
     internal static readonly ImmutableArray<EcInfo> Gates = [.. ExceptionCatalog.Level3Rows.Where(row => row.Gate is not null || row.ThrownByOperand)];
 
@@ -91,12 +91,12 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
         return lowered;
     }
 
-    /// <summary>The nonfatal ambient gates enabled at this statement ride a save/set/restore scope around whichever inner dispatch (the fatal-gated or the plain) the statement needs, plus the
-    /// RESUME landing for the selection those gates' raise sites now run.
+    /// <summary>The ambient gates enabled at this statement ride one save/set/restore scope around the statement, with the catch of the fatal ones (<see cref="Caught"/>) and the
+    /// RESUME landing for the selection the nonfatal ones' raise sites run.
     /// <para>A nonfatal condition raised inside the runtime selects its declarative there (§2023:14.6.13.1.4 #3, through <c>INonfatalSelector.NonfatalDispatch</c>), because the raise has no
     /// statement-level node an emitter could hang a dispatch on. A declarative that completes normally returns to the raise point and the statement finishes; a RESUME does not: §2023:14.9.33.4
     /// GR2/GR3 transfer control out of the interrupted statement, and the runtime expresses that as a <c>RaiseResumeSignal</c> it cannot itself land. This catch is that landing, and it is
-    /// emitted with the gates because those gates are exactly the statements whose runtime raise sites are armed.</para></summary>
+    /// emitted with the nonfatal gates because those gates are exactly the statements whose runtime raise sites are armed.</para></summary>
     private Lowered EmitGatesOrInner(BoundEcChecked ec) => WithStatusStores(ec.Inner, () => EmitGatesWithin(ec));
 
     /// <summary>§2023:14.6.13.1.4 3)'s last sentence, the test <see cref="ConditionalPhrase"/> puts before every NOT phrase: no nonfatal condition of this activation's statement was
@@ -150,24 +150,31 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
     /// <summary>The body of <see cref="EmitGatesOrInner"/>.</summary>
     private Lowered EmitGatesWithin(BoundEcChecked ec)
     {
-        ImmutableArray<CheckedCondition> conditions = [.. Gates.Where(g => !g.IsFatal && g.Gate is not null && ec.Info.Enabled.Any(p => p.Ec == g.Name)).Select(g => g.Gate!.Value)];
+        ImmutableArray<CheckedCondition> nonfatal = [.. Gates.Where(g => !g.IsFatal && g.Gate is not null && ec.Info.Enabled.Any(p => p.Ec == g.Name)).Select(g => g.Gate!.Value)];
+        // The fatal ambient gates: intrinsic calls / ref-mod render inline inside arbitrary expressions, so the guard wraps the STATEMENT and the runtime error sites
+        // consult the flag(s). An ARITHMETIC statement owns its EC-SIZE family (EmitArith), so those gates skip it.
+        bool arithmetic = ec.Inner is IArithmeticStatement;
+        ImmutableArray<EcInfo> fatal = [.. Gates.Where(g => g.IsFatal && ec.Info.Enabled.Any(p => p.Ec == g.Name) && !(arithmetic && g.Name.StartsWith("EC-SIZE-", StringComparison.Ordinal)))];
         // A statement with that rule of its own ends where a condition of its operands' identification was processed (EcStatementInfo.Identification): the same scope and landing.
         // A group with no EC feature raises nothing: its activations have no pickup either.
         bool ends = ecState.Active && ec.Info.IdentificationEndsStatement;
-        bool raisesCondition = conditions.Length > 0 || ends;
+        bool raisesCondition = nonfatal.Length > 0 || ends;
         bool goesOn = raises.UnitHasDispatchFunnel && GoesOnAfterNonfatal(ec.Info);
-        var checking = new StatementChecking(conditions, EndsAtIdentification: ends, GoesOnAfterNonfatal: goesOn);
-        if (checking.IsEmpty) return EmitArgOrPlain(ec);
-        var b = B;
-        int id = ctx.Names.Ordinal(NameSequence.Exception);
+        bool lands = raisesCondition || goesOn;
+        if (!lands && fatal.IsEmpty) return statements.EmitStatement(ec.Inner);
+        // a condition the operands throw sets no flag
+        var checking = new StatementChecking([.. nonfatal, .. fatal.Where(g => !g.ThrownByOperand).Select(g => g.Gate!.Value)], EndsAtIdentification: ends, GoesOnAfterNonfatal: goesOn);
         // save / set / restore, never reset. Through, conservatively: the inner dispatch may itself resume past a transfer.
         return Lowered.Through(scopes.GateScope(checking, () =>
         {
+            if (!lands) return Caught(ec, fatal);
+            var b = B;
             using var family = b.Family(EmitFamily.ExceptionStatements);
+            int id = ctx.Names.Ordinal(NameSequence.Exception);
             bool enclosing = ecState.GoesOnStanding;
             ecState.GoesOnStanding = goesOn;
             int evaluated = ecState.ArgumentEvaluations;
-            var inner = EmitArgOrPlain(ec).Statements;
+            var inner = Caught(ec, fatal);
             ecState.GoesOnStanding = enclosing;
             // A condition the run time raises in an argument leaves the statement without a procedure too (ArgumentConditions).
             bool leaves = ends || ecState.ArgumentEvaluations > evaluated;
@@ -182,50 +189,31 @@ internal sealed class EcCheckingEmitter(EmitContext ctx, EcState ecState, Dispat
         }));
     }
 
-    /// <summary>The inner EC dispatch of a checked statement: the fatal ambient gates enabled at it (with USE F3 dispatch on the raise) or, when none is enabled, a plain statement emission. Wrapped
-    /// by <see cref="EmitGatesOrInner"/> with the nonfatal gates when needed.</summary>
-    private Lowered EmitArgOrPlain(BoundEcChecked ec)
+    /// <summary>The statement of a guard, in the <c>try</c> whose one catch takes the fatal conditions <paramref name="gates"/> enabled at it, with the USE F3 dispatch on the raise; the bare
+    /// statement when none is. The catch asks for all of them at once, however many the line enables (<c>CobolFatalException.IsProcessedBy</c>).</summary>
+    private ImmutableArray<EmitStmt> Caught(BoundEcChecked ec, ImmutableArray<EcInfo> gates)
     {
-        // The fatal ambient gates enabled at this statement: intrinsic calls / ref-mod render inline inside arbitrary expressions, so the guard wraps the STATEMENT and the runtime error sites
-        // consult the flag(s). An ARITHMETIC statement owns its EC-SIZE family (EmitArith), so those gates skip it.
-        bool arithmetic = ec.Inner is IArithmeticStatement;
-        var gates = Gates
-            .Where(g => g.IsFatal && ec.Info.Enabled.Any(p => p.Ec == g.Name) && !(arithmetic && g.Name.StartsWith("EC-SIZE-", StringComparison.Ordinal)))
-            .ToList();
-        if (gates.Count == 0)
-            return statements.EmitStatement(ec.Inner);
-
+        var inner = statements.EmitStatement(ec.Inner).Statements;
+        if (gates.IsEmpty) return inner;
         var b = B;
-        int id = ctx.Names.Ordinal(NameSequence.Exception);
-        // save / set / restore, never reset; a condition the operands throw sets nothing, so it opens no scope. Through, conservatively: the catch can resume past an inner transfer.
-        return Lowered.Through(scopes.GateScope(new StatementChecking([.. gates.Where(g => !g.ThrownByOperand).Select(g => g.Gate!.Value)]), () =>
-        {
-            using var family = b.Family(EmitFamily.ExceptionStatements);
-            var inner = statements.EmitStatement(ec.Inner).Statements;
-            var raised = b.NewLocal(NameStems.ActivationFatal.At(id), RuntimeRefs.Types.CobolFatalException);
-            EmitExpr Raised() => b.Load(b.LocalAt(raised));
-            EmitExpr RaisedName() => b.Call(RuntimeRefs.CobolFatalException.get_EcName, Raised());
-            // One gate: the raised name is the literal; two or more: the actual __af.EcName drives the status/dispatch.
-            Func<EmitExpr> ecExpr = gates.Count == 1 ? () => b.Constant(Str, gates[0].Name) : RaisedName;
-            // `!Dispatched`: a condition an inner statement's guard already processed passes through to the boundary (§2023:14.6.13.1.3 #7): one dispatch per raise, not one per nesting level.
-            var filter = b.Logical(LogicalOp.AndAlso, b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolFatalException.get_Dispatched, Raised())),
-                b.Chain(LogicalOp.OrElse, [.. gates.Select(g => UseTierEmitter.Equal(b, RaisedName(), b.Constant(Str, g.Name)))]));
-            ImmutableArray<EmitStmt> Handler()
-            {
-                // §2023:14.6.13.1.1: "If checking for an exception condition is enabled and an exception status indicator is set … the last exception status is set to indicate that exception
-                // condition." The guard only exists where checking is enabled, so the status is set here unconditionally. The §2023:15.32.3 RV2 / §2023:15.30.3 RV2 operands come from the ambient
-                // statement context (EmitChecked entered it with exactly the WITH-LOCATION names, so an uncovered name answers r1's spaces): one channel for every raise site.
-                var set = b.Do(b.Call(RuntimeRefs.ExceptionEngine.Set, RunUnitNodes.Exceptions(b), ecExpr(), b.Constant(Bool, true), b.Constant(Str, null), b.Constant(Str, null)));
-                // Terminate by rethrowing the caught condition (its runtime subtype and message intact), marked dispatched so the enclosing guards let it pass. §2023:14.6.13.1.3 GR2: a condition
-                // the SORT/MERGE statement raised itself is the verb's to dispose of, the statement is terminated and execution continues after it (VerbDisposes), so on that guard the fatal
-                // default applies only to an unmarked condition.
-                return [set, .. raises.Select(ecExpr,
-                    () => b.Block(b.Do(b.Call(RuntimeRefs.CobolFatalException.set_Dispatched, Raised(), b.Constant(Bool, true))), b.Rethrow()), out _,
-                    terminatesWhen: VerbDisposes(ec.Inner, ctx.Data.DialectLevel) ? () => b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolFatalException.get_RaisedBySortMerge, Raised())) : null)];
-            }
-            var handler = Handler();
-            return [b.Try(b.Block(inner), [b.Catch(RuntimeRefs.Types.CobolFatalException, raised, filter, b.Block(handler))])];
-        }));
+        using var family = b.Family(EmitFamily.ExceptionStatements);
+        var raised = b.NewLocal(NameStems.ActivationFatal.At(ctx.Names.Ordinal(NameSequence.Exception)), RuntimeRefs.Types.CobolFatalException);
+        EmitExpr Raised() => b.Load(b.LocalAt(raised));
+        // One gate: the raised name is the literal; two or more: the actual __af.EcName drives the status/dispatch.
+        Func<EmitExpr> ecExpr = gates.Length == 1 ? () => b.Constant(Str, gates[0].Name) : () => b.Call(RuntimeRefs.CobolFatalException.get_EcName, Raised());
+        // A condition an inner statement's guard already processed passes through to the boundary (§2023:14.6.13.1.3 #7): one dispatch per raise, not one per nesting level.
+        var filter = b.Call(RuntimeRefs.CobolFatalException.IsProcessedBy, Raised(), b.Constant(Str, ExceptionNameList.Of(gates.Select(g => g.Name))));
+        // §2023:14.6.13.1.1: "If checking for an exception condition is enabled and an exception status indicator is set … the last exception status is set to indicate that exception
+        // condition." The guard only exists where checking is enabled, so the status is set here unconditionally. The §2023:15.32.3 RV2 / §2023:15.30.3 RV2 operands come from the ambient
+        // statement context (EmitChecked entered it with exactly the WITH-LOCATION names, so an uncovered name answers r1's spaces): one channel for every raise site.
+        var set = b.Do(b.Call(RuntimeRefs.ExceptionEngine.Set, RunUnitNodes.Exceptions(b), ecExpr(), b.Constant(Bool, true), b.Constant(Str, null), b.Constant(Str, null)));
+        // Terminate by rethrowing the caught condition (its runtime subtype and message intact), marked dispatched so the enclosing guards let it pass. §2023:14.6.13.1.3 GR2: a condition
+        // the SORT/MERGE statement raised itself is the verb's to dispose of, the statement is terminated and execution continues after it (VerbDisposes), so on that guard the fatal
+        // default applies only to an unmarked condition.
+        ImmutableArray<EmitStmt> handler = [set, .. raises.Select(ecExpr,
+            () => b.Block(b.Do(b.Call(RuntimeRefs.CobolFatalException.set_Dispatched, Raised(), b.Constant(Bool, true))), b.Rethrow()), out _,
+            terminatesWhen: VerbDisposes(ec.Inner, ctx.Data.DialectLevel) ? () => b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolFatalException.get_RaisedBySortMerge, Raised())) : null)];
+        return [b.Try(b.Block(inner), [b.Catch(RuntimeRefs.Types.CobolFatalException, raised, filter, b.Block(handler))])];
     }
 
     /// <summary>The statement an operand-evaluation step was specified in: the landing <see cref="DispatchState.ResumeLandingNode"/> unwinds to from inside such a step. ISO §2023:14.9.33.4 GR2a.2

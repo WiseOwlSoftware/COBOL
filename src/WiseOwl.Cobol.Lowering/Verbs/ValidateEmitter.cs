@@ -412,7 +412,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
             var selecting = ImmutableArray.CreateBuilder<EmitStmt>();
             if (selected is not null) selecting.Add(b.Do(b.Store(b.LocalAt(selected), b.Constant(Bool, true))));
             selecting.AddRange(raises.SelectCondition(name, out var r));
-            if (!raises.UnitHasDispatchFunnel) return selecting.ToImmutable();   // no declarative and no WHEN phrase: nothing can RESUME
+            if (!raises.UnitHasDispatchFunnel || r is null) return selecting.ToImmutable();   // no declarative and no WHEN phrase: nothing can RESUME
             _endReached = true;
             selecting.Add(b.Commented(b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(r)), I(DispatchResult.ResumeNext)), b.Block(b.Goto(end))),
                 "RESUME NEXT STATEMENT (ISO §2023:14.9.33.4 GR2; §2023:14.9.50.4 GR3)"));

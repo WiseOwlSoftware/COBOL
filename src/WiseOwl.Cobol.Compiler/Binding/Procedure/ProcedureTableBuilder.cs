@@ -53,13 +53,12 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// method-locally (ISO §2023:8.4.6.1 over the method's own source element, §2023:3.164: sibling methods may reuse
     /// names and cross-method resolution must fail), so it registers in the method's own map, never the
     /// program-wide one.</summary>
-    public void AddParagraph(Core.ProcedureNameContext header, Core.SentenceContext[] sentences, SectionInfo? section, HashSet<string> used)
+    public void AddParagraph(Core.ProcedureNameContext header, Core.SentenceContext[] sentences, SectionInfo? section, CsNameScope used)
     {
         string name = HeaderName(header, "paragraph");
         ctx.Data.Words.DeclareUserWord(name, UserWordKind.ParagraphName);   // §2023:8.3.2.2: the one declaration funnel
         string baseName = "P_" + CsNames.IdentifierCharacters(name);   // extended letters too
-        string method = baseName;
-        for (int n = 2; !used.Add(method); n++) method = $"{baseName}_{n}";
+        string method = CsNames.Allocate(baseName, used);
         // Every declaration is kept, including a repeated spelling, so §2023:8.4.2.2.1's "No other name
         // has the identical spelling" stays answerable at the reference.
         // Method-local inside a method body (§2023:8.4.6.1 / §2023:3.164), else program-wide; and in its section's own map, for a
@@ -78,7 +77,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// can never be the target of PERFORM / GO TO (§2023:8.4.2.2 resolves procedure-names only), and inventing a
     /// synthetic name would make it referenceable and collide with a user word. Its COBOL name is the empty string;
     /// the C# method name (<c>P__Anon</c>, uniquified) is generated independently.</summary>
-    public void AddAnonymousParagraph(Core.SentenceContext[] sentences, SectionInfo? section, HashSet<string> used)
+    public void AddAnonymousParagraph(Core.SentenceContext[] sentences, SectionInfo? section, CsNameScope used)
     {
         if (sentences.Length == 0) return;
         AddUnnamedParagraph(sentences, section, used);
@@ -94,16 +93,15 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// its source never wrote, and <c>PERFORM</c> of the section would be ambiguous with it). Its DEBUG-LINE is the section header's
     /// line where §1985:XV.3.2.4 GR16a asks for "the first statement of that procedure" (an empty first section's START
     /// PROGRAM): the section has none, and GR12 leaves the identification to the implementor.</summary>
-    public void AddEmptyAnonymousParagraph(SectionInfo section, HashSet<string> used)
+    public void AddEmptyAnonymousParagraph(SectionInfo section, CsNameScope used)
     {
         AddUnnamedParagraph([], section, used);
         _paraLine[^1] = section.HeaderLine;
     }
 
-    private void AddUnnamedParagraph(Core.SentenceContext[] sentences, SectionInfo? section, HashSet<string> used)
+    private void AddUnnamedParagraph(Core.SentenceContext[] sentences, SectionInfo? section, CsNameScope used)
     {
-        string method = "P__Anon";
-        for (int n = 2; !used.Add(method); n++) method = $"P__Anon_{n}";
+        string method = CsNames.Allocate("P__Anon", used);
         _paraSection.Add(section);
         _paraMethod.Add(ctx.CurrentMethodScope);
         _paraLine.Add(sentences.Length > 0 ? ctx.SourceLine(sentences[0]) : 0);
@@ -155,7 +153,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// and a method's (<c>ProcedureDivisionBinder.BindMethodRoster</c>, with <see cref="BinderContext.CurrentMethodScope"/> set, so
     /// every name registers method-locally): the unnamed lead sentences at the next pc, then each paragraph and section
     /// at its header's position, every procedure-name declared through the one funnel.</summary>
-    public void CollectNondeclaratives(Core.ProcedureDivisionContext pd, HashSet<string> used)
+    public void CollectNondeclaratives(Core.ProcedureDivisionContext pd, CsNameScope used)
     {
         // §2023:14.4.3: sentences written directly after the PROCEDURE DIVISION header, with no paragraph-name.
         // They form the first nondeclarative paragraph, so they must take the ENTRY pc (execution begins with
@@ -207,7 +205,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// §2023:8.3.2.2.28).</summary>
     private void CollectSectionBody(SectionInfo info, Core.ProcedureNameContext header, Core.SentenceContext[] lead,
         IEnumerable<(Core.ProcedureNameContext Name, Core.SentenceContext[] Sentences)> paragraphs, bool emptySectionOwnsPc,
-        HashSet<string> used)
+        CsNameScope used)
     {
         AddAnonymousParagraph(lead, info, used);
         foreach (var (paragraph, sentences) in paragraphs)
@@ -231,7 +229,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
 
     /// <summary>The one walk of a DECLARATIVES portion, a program's (<see cref="CollectParagraphs"/>) and a
     /// method's (<see cref="CollectMethodDeclaratives"/>) alike: each declarative section at its own position.</summary>
-    private void CollectDeclaratives(Core.ProcedureDivisionContext pd, HashSet<string> used)
+    private void CollectDeclaratives(Core.ProcedureDivisionContext pd, CsNameScope used)
     {
         foreach (var dp in pd.declarativePart())
             foreach (var sec in dp.declarativeSection())
@@ -263,7 +261,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
 
     public void CollectParagraphs(Core.ProcedureDivisionContext pd)
     {
-        var used = new HashSet<string>(StringComparer.Ordinal);
+        var used = CsNameScope.Unreserved();
 
         // DECLARATIVES first (ISO §2023:14.2.3 GR1, execution begins with the first nondeclarative procedure; the
         // declarative sections share the one pc space, entered only via the USE dispatch or an explicit PERFORM,
@@ -443,7 +441,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// program's declaratives take. Returns the method's own <see cref="BoundDeclarative"/>s in source order:
     /// §2023:14.9.49.4 GR3 analyzes "the USE statements in the source element", and a method is the source element
     /// that contains its statements (GR4 a)), so the emitter selects over exactly this list for them.</summary>
-    public IReadOnlyList<BoundDeclarative> CollectMethodDeclaratives(Core.ProcedureDivisionContext pd, HashSet<string> used)
+    public IReadOnlyList<BoundDeclarative> CollectMethodDeclaratives(Core.ProcedureDivisionContext pd, CsNameScope used)
     {
         _use = new UseStatementBinder(ctx);
         int first = _declaratives.Count;
@@ -455,7 +453,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// <summary>Collect one declarative section into the pc space: the USE sentence (SR1, the section's first
     /// sentence), an anonymous paragraph for any further leading sentences (the CCVS handler-before-the-first-
     /// paragraph shape, e.g. SQ103A), then the named paragraphs.</summary>
-    private void DeclCollectSection(Core.DeclarativeSectionContext sec, HashSet<string> used)
+    private void DeclCollectSection(Core.DeclarativeSectionContext sec, CsNameScope used)
     {
         var info = OpenSection(sec.sectionName().procedureName(), sec.integerLiteral(), sec, isDeclarative: true);
         string name = info.Name;

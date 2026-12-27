@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 using System.Text.RegularExpressions;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using WiseOwl.Cobol.Backend.Cil.Cecil;
 using WiseOwl.Cobol.Backend.Cil.Srm;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -509,6 +511,67 @@ public sealed class BodyDivisionTests
             return node is not LocalFunctionDecl;
         });
         return clauses;
+    }
+
+    /// <summary>The C# compiler walks the scopes from each local and label out to the method, so a nest is divided by its depth, though its nodes are within the bound.</summary>
+    [Theory]
+    [InlineData("PERFORM 1 TIMES", "END-PERFORM")]
+    [InlineData("IF I NOT = J", "END-IF")]
+    public void ADeepNest_IsDividedByItsDepth(string open, string close)
+    {
+        const int depth = 600;
+        string source = AsProgram($"P-0.\n{string.Concat(Enumerable.Repeat(open + "\n", depth))}ADD 1 TO I\n{string.Concat(Enumerable.Repeat(close + "\n", depth))}.\n").Replace(Turn, "", StringComparison.Ordinal);
+        Assert.True(Deepest(int.MaxValue) >= depth, "the undivided nest is not deep: the test shows nothing");
+        int divided = Deepest(BodyDivision.DefaultBound);
+        Assert.True(divided < 300, $"a body nests {divided} levels");
+
+        int Deepest(int bound) => DeepStack.Run(() => Bodies(Module(source, bound)).Max(body => Levels(body.Body)));
+
+        static int Levels(Block body)
+        {
+            int inner = 0;
+            EmitWalk.Walk(body, node =>
+            {
+                if (node is not Block block || ReferenceEquals(block, body)) return true;
+                inner = Math.Max(inner, Levels(block));
+                return false;
+            });
+            return inner + 1;
+        }
+    }
+
+    private static string Paragraphs(int count) => string.Concat(Enumerable.Range(0, count).Select(i => $"P-{i}.\nADD 1 TO I.\n"));
+
+    /// <summary>A dispatch switch with more sections than the bound has nodes: each part takes as many sections as the bound holds, not one for each.</summary>
+    [Fact]
+    public void ASwitch_OfMoreSectionsThanTheBound_IsDivided()
+    {
+        const int bound = 300;
+        EmitModule module = Module(AsProgram(Paragraphs(4 * bound)).Replace(Turn, "", StringComparison.Ordinal), bound);
+        Assert.All(Bodies(module).Where(body => body.Name.StartsWith("__Dispatch", StringComparison.Ordinal)),
+            body => Assert.True(BodyDivision.WeightOf(body.Body) <= bound, $"{body.Name} weighs {BodyDivision.WeightOf(body.Body)}"));
+        Assert.True(Parts(module).Count < bound, $"{Parts(module).Count} parts for {4 * bound} paragraphs");
+    }
+
+    /// <summary>Roslyn's time and memory for a switch grow with the square of its labels, so a divided dispatcher names the paragraphs of a part by their range (DESIGN D1): no switch of the C#
+    /// has a label for each of the program's paragraphs, and each paragraph is the case of exactly one label of the dispatcher.</summary>
+    [Fact]
+    public void TheCSharpOfADividedDispatcher_HasALabelForEachPart_NotForEachParagraph()
+    {
+        const int paragraphs = 1_000;
+        string text = "";
+        WithCompiled(AsProgram(Paragraphs(paragraphs)).Replace(Turn, "", StringComparison.Ordinal), 2023, InitialReferenceFormat.Free, new RoslynBackend { BodyBound = 300 },
+            dll => text = File.ReadAllText(Path.ChangeExtension(dll, ".g.cs")));
+        var switches = CSharpSyntaxTree.ParseText(text).GetRoot().DescendantNodes().OfType<SwitchStatementSyntax>().ToList();
+        Assert.All(switches, s => Assert.True(s.Sections.Sum(section => section.Labels.Count) < 100, $"a switch has {s.Sections.Sum(section => section.Labels.Count)} labels"));
+        var dispatcher = switches.First(s => s.Expression.ToString() == "__pc");
+        var named = new List<int>();
+        foreach (var label in dispatcher.Sections.SelectMany(section => section.Labels))
+            if (Regex.Match(label.ToString(), @"^case >= (\d+) and <= (\d+):$") is { Success: true } range)
+                named.AddRange(Enumerable.Range(int.Parse(range.Groups[1].Value), int.Parse(range.Groups[2].Value) - int.Parse(range.Groups[1].Value) + 1));
+            else if (Regex.Match(label.ToString(), @"^case (\d+):$") is { Success: true } one) named.Add(int.Parse(one.Groups[1].Value));
+        Assert.Equal(Enumerable.Range(0, paragraphs), named.Order().Take(paragraphs));
+        Assert.Equal(named.Count, named.Distinct().Count());
     }
 
     [Fact]

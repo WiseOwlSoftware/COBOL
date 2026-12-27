@@ -35,11 +35,17 @@ public class CobolFatalException(string ecName, string detail)
     /// <summary>Set by the statement guard that processed this condition, the §2023:14.9.49 F3 selection ran (a USE
     /// declarative / the enclosing PERFORM's WHEN, §2023:14.6.13.1.3 #4/#5) and did not RESUME, before it rethrows for
     /// the abnormal termination (#7). Every enclosing statement's guard lets a dispatched condition pass
-    /// (<c>when (!Dispatched &amp;&amp; …)</c>): the same raise must not be dispatched once per nesting level. Without the
+    /// (<see cref="IsProcessedBy"/>): the same raise must not be dispatched once per nesting level. Without the
     /// mark a fatal raise inside a PERFORM would run the USE declarative twice (once from the raising
     /// statement's guard, once from the PERFORM's) before terminating.</summary>
     [GeneratedCodeCallable]
     public bool Dispatched { get; set; }
+
+    /// <summary>Does the guard of a statement whose enabled conditions are <paramref name="names"/> process this one: it is one of them, and no guard has processed it
+    /// (<see cref="Dispatched"/>; §2023:14.6.13.1.3 #7)? The filter of the guard's one catch.</summary>
+    /// <param name="names">The exception-names (<see cref="ExceptionNameList"/>).</param>
+    [GeneratedCodeCallable]
+    public bool IsProcessedBy(string names) => !Dispatched && ExceptionNameList.Contains(names, EcName);
 
     /// <summary>Set by <c>CobolSort</c> when the SORT or MERGE statement's own execution raised this condition: its
     /// statement start, a USING/GIVING open-mode test, the implicit USING release, the sequence phase or the merge.

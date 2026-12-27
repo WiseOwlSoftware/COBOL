@@ -16,6 +16,10 @@ namespace WiseOwl.Cobol.Backend.CSharp;
 /// </summary>
 internal sealed class CSharpDirectiveWriter
 {
+    /// <summary>The deepest indentation written, in levels. Below it lines stand at this one: the text of a body nested a thousand deep would be mostly spaces, and C# limits the
+    /// character offset of a <c>#line</c> directive to 65,536.</summary>
+    private const int DeepestIndentation = 64;
+
     private readonly StringBuilder _sb = new();
     private int _indent;
     private bool _atLineStart = true;
@@ -25,6 +29,9 @@ internal sealed class CSharpDirectiveWriter
     private bool _mapsStatements;   // HideUnmappedLines was called: every line is hidden but a statement's sequence point
     private string? _documentRoot;   // the directory a directive names its file relative to; null: the full path
     private bool _hidden;      // the last line directive written is `#line hidden`
+
+    /// <summary>The column a line starts at, 4 for each level.</summary>
+    private int Column => Math.Min(_indent, DeepestIndentation) * 4;
 
     /// <summary>Increase the indentation level by one (4 spaces).</summary>
     public void Indent() => _indent++;
@@ -111,7 +118,7 @@ internal sealed class CSharpDirectiveWriter
             if ((closing is { } brace ? new LinePoint(brace.Start, brace.End, null) : PointOf(text)) is { } at)
             {
                 int directive = _sb.Length;
-                _sb.Append($"#line ({span.Line}, {span.Column}) - ({endLine}, {endColumn}) {_indent * 4 + at.Start + 1} \"{DirectiveFile(span.File)}\"\n");
+                _sb.Append($"#line ({span.Line}, {span.Column}) - ({endLine}, {endColumn}) {Column + at.Start + 1} \"{DirectiveFile(span.File)}\"\n");
                 _hidden = false;
                 var stretch = mapping.Droppable is [.., { Confirmation: null } open] ? open : null;
                 if (at.Droppable is { } locals)
@@ -335,7 +342,7 @@ internal sealed class CSharpDirectiveWriter
     private void WriteIndentIfNeeded()
     {
         if (!_atLineStart) return;
-        _sb.Append(' ', _indent * 4);
+        _sb.Append(' ', Column);
         _atLineStart = false;
     }
 
@@ -382,7 +389,16 @@ internal sealed class CSharpDirectiveWriter
     /// (<see cref="LexicalLine.MayBeRead"/>).
     /// <c>CSharpDirectiveWriterTests</c> holds this to Roslyn's own PDB.</summary>
     internal static bool Kept(string text, List<string> locals) =>
-        LexicalLine.MayBeRead(text, locals) && KeptByParse(text, locals);
+        LexicalLine.MayBeRead(text, locals) && KeptByParse(ToLastUse(text, locals), locals);
+
+    /// <summary><paramref name="text"/> up to the end of the last line that names one of <paramref name="locals"/>: C# is read from left to right, so what follows says nothing of the
+    /// constructs their uses stand in. The statement of an inline PERFORM holds its whole body, so reading it to its end at every level would read a nest of them once per level.</summary>
+    private static string ToLastUse(string text, List<string> locals)
+    {
+        int last = locals.Max(local => LexicalLine.LastWord(text, local));
+        int end = last < 0 ? -1 : text.IndexOf('\n', last);
+        return end < 0 ? text : text[..end];
+    }
 
     /// <summary><see cref="Kept"/> read by Roslyn's parser alone.</summary>
     internal static bool KeptByParse(string text, List<string> locals)

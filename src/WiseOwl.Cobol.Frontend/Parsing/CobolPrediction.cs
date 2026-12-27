@@ -16,6 +16,10 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// the end-marker rule then reports). The two readings differ in nothing before that marker, so full-context prediction walks the
 /// text to its end to tell them apart, once for each contained program: a compilation group of 200 contained programs and one
 /// misspelled word would be read 200 times. Here the end markers of the whole stream are matched with their programs once.</para>
+/// <para>The fast pass answers one decision without looking ahead: a sign after a term of a sum joins another term to it. The other
+/// reading ends the sum before the sign and takes the sign as the start of what follows, an argument written without a comma. The two
+/// read the same tokens to the end of the statement, where ANTLR takes the first, so a sum of n terms was read n times over. Where only
+/// the other reading is a program, the fast pass fails, and the full-context pass predicts this decision as any other.</para>
 /// </summary>
 internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimulator generated)
     : ParserATNSimulator(cobol, generated.atn, generated.decisionToDFA, generated.getSharedContextCache())
@@ -27,8 +31,9 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
 
     public override int AdaptivePredict(ITokenStream input, int decision, ParserRuleContext outerContext)
     {
-        if (PredictionMode != PredictionMode.LL || !IsTheContainedProgramLoop(atn.GetDecisionState(decision)))
-            return Predict(input, decision, outerContext);
+        if (PredictionMode != PredictionMode.LL)
+            return decision == _sumLoop && input.LA(1) is CobolLexer.PLUS or CobolLexer.MINUS ? AnotherTerm : Predict(input, decision, outerContext);
+        if (!IsTheContainedProgramLoop(atn.GetDecisionState(decision))) return Predict(input, decision, outerContext);
         if (_ended is null || !ReferenceEquals(_of, input)) (_ended, _of) = (EndedPrograms(input), input);
         return _ended.TryGetValue(input.Index, out bool ended) ? ended ? Contained : NotContained
             : Predict(input, decision, outerContext);
@@ -88,6 +93,12 @@ internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimula
         Lives(reach is not null || !fullCtx, closure);
         return reach!;
     }
+
+    private const int AnotherTerm = 1;     // the loop's alternatives: go round, leave
+
+    /// <summary>The decision of <c>( addOp multiplicativeExpression )*</c>.</summary>
+    private readonly int _sumLoop = generated.atn.decisionToState
+        .Single(state => state is StarLoopEntryState && state.ruleIndex == CobolParserCore.RULE_additiveExpression).decision;
 
     private const int Contained = 1;       // the loop's alternatives: go round, leave
     private const int NotContained = 2;

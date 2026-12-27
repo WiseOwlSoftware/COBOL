@@ -389,8 +389,7 @@ internal static class LexicalLine
             for (int at = text.IndexOf(local, StringComparison.Ordinal); at >= 0; at = text.IndexOf(local, at + local.Length, StringComparison.Ordinal))
             {
                 int end = at + local.Length;
-                if (at > 0 && (IsIdentifierStart(text[at - 1]) || char.IsAsciiDigit(text[at - 1]))) continue;   // the end of another name
-                if (end < text.Length && (IsIdentifierStart(text[end]) || char.IsAsciiDigit(text[end]))) continue;   // a longer name
+                if (!IsWord(text, at, end)) continue;
                 // The reading answers only a name that stands where a statement or an argument begins. Elsewhere it may be a member of
                 // another object (after `.`, `->` or `::`, a name Roslyn also reads) or an operand (after a cast or an operator), so answer
                 // true and let the parser decide.
@@ -403,6 +402,18 @@ internal static class LexicalLine
         }
         return false;
     }
+
+    /// <summary>Where <paramref name="name"/> stands last in <paramref name="text"/> as a whole word (not as a part of a longer name); -1 when it does not.</summary>
+    internal static int LastWord(string text, string name)
+    {
+        for (int at = text.LastIndexOf(name, StringComparison.Ordinal); at >= 0; at = at == 0 ? -1 : text.LastIndexOf(name, at + name.Length - 2, StringComparison.Ordinal))
+            if (IsWord(text, at, at + name.Length)) return at;
+        return -1;
+    }
+
+    // Whether the text from `at` to `end` is no part of a longer name.
+    private static bool IsWord(string text, int at, int end) =>
+        (at == 0 || !IsIdentifierStart(text[at - 1]) && !char.IsAsciiDigit(text[at - 1])) && (end >= text.Length || !IsIdentifierStart(text[end]) && !char.IsAsciiDigit(text[end]));
 
     // Whether the code before `at` (spaces aside) ends where an expression statement, an argument or a declared variable begins: the
     // start of the text, a line break, a semicolon, a brace, an opening parenthesis, a comma, `else`, `do`, a declaration's type name, or

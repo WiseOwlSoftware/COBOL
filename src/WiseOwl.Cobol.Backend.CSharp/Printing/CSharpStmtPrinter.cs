@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Backend.CSharp.Printing;
@@ -32,10 +33,13 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
     internal static string JoinOneLines(IEnumerable<string> lines)
     {
         var text = new System.Text.StringBuilder();
+        bool slashes = false;   // the last line of the text holds `//`
         foreach (string line in lines)
         {
-            if (text.Length > 0) text.Append(text.ToString().Contains("//") && text.ToString().LastIndexOf("//", StringComparison.Ordinal) > text.ToString().LastIndexOf('\n') ? '\n' : ' ');
+            if (text.Length > 0) text.Append(slashes ? '\n' : ' ');
             text.Append(line);
+            int last = line.LastIndexOf('\n') + 1;
+            slashes = line.AsSpan(last).Contains("//", StringComparison.Ordinal) || last == 0 && slashes && text.Length > line.Length && text[^(line.Length + 1)] != '\n';
         }
         return text.ToString();
     }
@@ -162,7 +166,7 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         writer.Indent();
         foreach (var section in n.Sections)
         {
-            foreach (int value in section.Values) writer.Line($"case {value}:");
+            foreach (string label in CaseLabels(section.Values)) writer.Line(label);
             Section(section.Body);
         }
         if (n.Default is { } otherwise)
@@ -173,6 +177,19 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         writer.Outdent();
         writer.Line("}");
         return true;
+    }
+
+    /// <summary>The labels of a section: a run of more than two consecutive values is one range (<c>case &gt;= 3 and &lt;= 90:</c>), as the section of a dispatch switch that runs a part of a
+    /// divided body has (<c>DividedBody</c>), and any other value a label of its own. The C# compiler's time and memory for a switch grow with the square of its labels.</summary>
+    private static IEnumerable<string> CaseLabels(ImmutableArray<int> values)
+    {
+        for (int i = 0, end; i < values.Length; i = end)
+        {
+            for (end = i + 1; end < values.Length && values[end] == values[end - 1] + 1; end++) { }
+            if (end - i > 2) yield return $"case >= {values[i]} and <= {values[end - 1]}:";
+            else
+                for (int k = i; k < end; k++) yield return $"case {values[k]}:";
+        }
     }
 
     private void Section(Block body)
