@@ -268,8 +268,8 @@ WiseOwl COBOL takes each edition's reserved words from that edition's own list (
 edition, a few further words that spell the nonstandard constructs it recognizes: COMP-1 to COMP-5,
 COMPUTATIONAL-1 to COMPUTATIONAL-5, END-JSON, END-XML, ENTRY, JSON and XML (**D-RW1**). A program that uses one of them
 as a user-defined word is refused. The [COBOL-WORDS directive](../../compiler-directing/cobol-words-directive/) can free
-one at COBOL 2023. METHOD is not on the printed COBOL 2023 list, so it is a data-name at 2023 and reserved at 2002 and 2014
-(**D-RW2**).
+one at COBOL 2023. METHOD is not on the printed COBOL 2023 list, so it is a data-name at 2023 and reserved at 2002 and
+2014 (**D-RW2**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -299,8 +299,8 @@ For COBOL-85, see [Reserved words](../../../../reference/1985/words/reserved-wor
   STANDARD-DECIMAL, STRUCTURE, TOWARD-GREATER, TOWARD-LESSER, TRUNCATION.
   It reserves INITIALIZED only in the ALLOCATE statement and SIGNED only in the USAGE clause
   ([§2002:8.10 p1](../../../../standard/2002/clause-8/#8-10-p1)).
-- An exception-name is a keyword after RAISING in EXIT FUNCTION and EXIT METHOD too, which both older editions have. The
-  PERFORM statement has no WHEN phrase there ([§2014:8.10 p2](../../../../standard/2014/clause-8-10/#8-10-p2),
+- In COBOL 2014 and 2002 an exception-name is also a keyword after RAISING in EXIT FUNCTION and EXIT METHOD. Their
+  PERFORM statement has no WHEN phrase ([§2014:8.10 p2](../../../../standard/2014/clause-8-10/#8-10-p2),
   [§2002:8.10 p2](../../../../standard/2002/clause-8/#8-10-p2)).
 - COBOL 2002 has no special character word `<>` ([§2002:8.3.1.1.3.1 SR2](../../../../standard/2002/clause-8/#8-3-1-1-3-1-sr2)). Write
   `NOT =`.

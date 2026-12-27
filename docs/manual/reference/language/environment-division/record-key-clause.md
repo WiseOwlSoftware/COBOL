@@ -11,7 +11,7 @@ Defined in [§2023:12.4.5.12](../../../../standard/2023/clause-12/#12-4-5-12).
 ## Purpose
 
 <!-- hand:purpose -->
-The RECORD KEY clause names the prime record key of an indexed file, the field or fields whose value identifies each record. Random reads, writes, rewrites and deletes find a record by this key, and sequential access returns records in its order unless the program chooses an alternate key.
+The RECORD KEY clause names the prime record key of an indexed file, the field or fields whose value identifies each record. Random writes, rewrites and deletes find a record by this key. So do random reads, and sequential access returns records in its order, unless the program chooses an alternate key.
 <!-- /hand:purpose -->
 
 ## Syntax

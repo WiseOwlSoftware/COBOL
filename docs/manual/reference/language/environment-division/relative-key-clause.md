@@ -47,7 +47,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**DOC-A.1-107**: the limit of a relative file is the host file system's largest file, at most 16 TiB. A WRITE that would pass it fails with I-O status 24.
+**DOC-A.1-107**: the limit of a relative file is the host file system's largest file, at most 16 TiB. A WRITE or REWRITE that would pass it fails with I-O status 24. The highest relative record number is 2,147,483,647: with random or dynamic access, a WRITE whose key is less than 1 or greater than that number fails with I-O status 34, or 24 with `--std 2002`.
 <!-- /hand:specifics -->
 
 ## Editions

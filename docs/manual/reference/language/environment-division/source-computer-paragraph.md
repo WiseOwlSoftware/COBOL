@@ -50,8 +50,7 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 - A computer-name is any COBOL word of up to 63 characters that is not all digits (**DOC-A.1-198**). It identifies
-  nothing: WiseOwl COBOL compiles on whatever computer runs the compiler. A computer-name cannot be spelled like one of
-  WiseOwl COBOL's implementor-names ([COBOL7624](../../../../reference/diagnostics/cobol7624/)).
+  nothing: WiseOwl COBOL compiles on whatever computer runs the compiler.
 - Debugging lines and WITH DEBUGGING MODE belong to earlier editions (**D-DEBUG**); see Editions.
 <!-- /hand:specifics -->
 

@@ -87,7 +87,7 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 A GET PROPERTY method is named `__GET_` and a SET PROPERTY method `__SET_`, followed by the property-name in upper
-case with each hyphen as an underscore (DOC-A.1-121).
+case with each hyphen as an underscore and each underscore as `_u005F_` (DOC-A.1-121).
 <!-- /hand:specifics -->
 
 ## Editions

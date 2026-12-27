@@ -91,7 +91,7 @@ Without the clause, here or in a containing unit, both classifications are those
 
 Alphabet-name-1 gives the alphanumeric program collating sequence and alphabet-name-2 the national one. A class for which no alphabet is named uses the native sequence ([§2023:12.3.6.4 GR9](../../../../standard/2023/clause-12/#12-3-6-4-gr9)), as both do when the clause appears neither here nor in a containing unit ([§2023:12.3.6.4 GR10](../../../../standard/2023/clause-12/#12-3-6-4-gr10)).
 
-The program collating sequences decide the result of alphanumeric and national comparisons in relation conditions, in condition-name conditions and in the control breaks of a report ([§2023:12.3.6.4 GR11](../../../../standard/2023/clause-12/#12-3-6-4-gr11)). A sequence taken from a locale uses the locale's LC_COLLATE category; an alphabet for a locale with no particular locale named follows the locale current at the time of the comparison ([§2023:12.3.6.4 GR12](../../../../standard/2023/clause-12/#12-3-6-4-gr12)). The same sequences order the keys of SORT and MERGE statements unless a SET statement has changed them or the statement has its own COLLATING SEQUENCE phrase ([§2023:12.3.6.4 GR13](../../../../standard/2023/clause-12/#12-3-6-4-gr13)).
+The program collating sequences decide the result of alphanumeric and national comparisons in relation conditions, in condition-name conditions and in the control breaks of a report ([§2023:12.3.6.4 GR11](../../../../standard/2023/clause-12/#12-3-6-4-gr11)). A sequence taken from a locale uses the locale's LC_COLLATE category; an alphabet for a locale with no particular locale named follows the locale current at the time of the comparison ([§2023:12.3.6.4 GR12](../../../../standard/2023/clause-12/#12-3-6-4-gr12)). The same sequences order the keys of SORT and MERGE statements unless a SET statement has changed the sort or merge collating sequence or the statement has its own COLLATING SEQUENCE phrase ([§2023:12.3.6.4 GR13](../../../../standard/2023/clause-12/#12-3-6-4-gr13)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics
@@ -119,7 +119,7 @@ For COBOL-85, see [OBJECT-COMPUTER paragraph](../../../../reference/1985/environ
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-CHARACTER CLASSIFICATION and the FOR ALPHANUMERIC and FOR NATIONAL phrases are part of COBOL 2002 and later. The paragraph has the same general format in the 2014 edition. See the COBOL-85 page for the MEMORY SIZE and SEGMENT-LIMIT clauses of that edition.
+CHARACTER CLASSIFICATION and the FOR ALPHANUMERIC and FOR NATIONAL phrases are part of COBOL 2002 and later. The 2014 and 2002 editions state the same general format and the same rules. See the COBOL-85 page for the MEMORY SIZE and SEGMENT-LIMIT clauses of that edition.
 <!-- /hand:editions -->
 
 ## Examples

@@ -40,12 +40,12 @@ integer data item may appear
 operand ([§2023:8.4.3.15.3 SR3](../../../../standard/2023/clause-8-4/#8-4-3-15-3-sr3)). PAGE-COUNTER may be.
 
 **Qualification.** Qualify either name with a report-name by the rules of
-[qualification](../../concepts/uniqueness-of-reference/). In the procedure
-division a qualifier is required when the source element has more than one report. In the report section an unqualified
-name means the report being described
+[qualification](../../concepts/uniqueness-of-reference/). In the procedure division
+a qualifier is required when the source element has more than one report. In the report section an unqualified name
+means the report being described
 ([§2023:8.4.2.2.3 SR9](../../../../standard/2023/clause-8-4/#8-4-2-2-3-sr9), [§2023:8.4.2.2.3 SR10](../../../../standard/2023/clause-8-4/#8-4-2-2-3-sr10)).
-Because each report has its own counters, you are responsible
-for giving page numbers their correct values and for keeping report groups within the limits of the page
+Because each report has its own counters, you are responsible for giving page numbers their correct values and for keeping
+report groups within the limits of the page
 ([§2023:8.4.3.15.3 SR2](../../../../standard/2023/clause-8-4/#8-4-3-15-3-sr2)).
 
 **PAGE-COUNTER.** INITIATE sets it to 1, and each page advance adds 1. It is reset to 1 when a report group with a NEXT
@@ -75,8 +75,8 @@ The conformance statement records these entries for this entry's rules:
 <!-- hand:specifics -->
 Both counters are described as unsigned 32-bit binary integers, like `BINARY-LONG UNSIGNED`, so their character image is
 10 digits, and a value too large for them wraps. They are not usage display, so STRING, INSPECT, reference
-modification and a comparison with a character operand reject them. Move a counter to a numeric or numeric-edited item of your own to display it or to work on its
-digits (**D-COUNTER-REGISTERS**).
+modification and a comparison with a character operand reject them. Move a counter to a numeric or numeric-edited item
+of your own to display it or to work on its digits (**D-COUNTER-REGISTERS**).
 <!-- /hand:specifics -->
 
 ## Editions

@@ -81,7 +81,8 @@ The conformance statement records these entries for this entry's rules:
 - Without a LOCK MODE clause, a SHARING clause or a SHARING phrase on OPEN, no record locks are set. The connector still
   respects the locks of others (**DOC-A.1-153**).
 - A file connector may hold 15 record locks and a run unit 255 (**DOC-A.1-155**, **DOC-A.1-154**). A statement that
-  would exceed the run unit's maximum has I-O status 53 (**DOC-A.1-154**).
+  would exceed the connector's maximum has I-O status 54, and one that would exceed the run unit's has 53. The locks of a
+  connector under an APPLY COMMIT clause are not limited and not counted.
 <!-- /hand:specifics -->
 
 ## Editions

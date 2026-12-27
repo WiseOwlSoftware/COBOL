@@ -84,6 +84,8 @@ This entry's rules began with COBOL 2002.
 <!-- hand:editions -->
 - COBOL 2002 also requires a class that inherits conflicting methods of one name to declare its own method of that
   name ([§2002:11.2.2 SR7](../../../../standard/2002/clause-11/#11-2-2-sr7)).
+- COBOL 2002 also forbids inheriting a parameterized class that expands the class being defined, directly or
+  indirectly ([§2002:11.2.2 SR4](../../../../standard/2002/clause-11/#11-2-2-sr4)). It has no rule against a repeated parameter-name.
 - Otherwise the 2014 and 2002 editions state the same rules.
 <!-- /hand:editions -->
 
