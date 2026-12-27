@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 /// the resolved snapshot of one locale's date and time formatting, and the renderer of
 /// <c>d_fmt</c> and <c>t_fmt</c>, so that every LC_TIME string a COBOL result carries, the patterns, the date and time
 /// separators, the AM/PM designators, the era, the day and month names, the decimal separator of a seconds fraction,
-/// has passed through <see cref="LocaleFacts.NormalizeLocaleText"/> exactly once, here, before it is concatenated
+/// has passed through <see cref="LocaleFacts.NormalizeLocaleText(string)"/> exactly once, here, before it is concatenated
 /// (determination L12: Unicode Cf removed, U+00A0/U+202F/U+2009 mapped to the plain space). It is the LC_TIME twin of
 /// <see cref="MonetaryFacts"/>; <c>CobolLocale</c> (LOCALE-DATE, LOCALE-TIME, LOCALE-TIME-FROM-SECONDS) formats only
 /// through it and never reads a <see cref="DateTimeFormatInfo"/> or <see cref="NumberFormatInfo"/> itself

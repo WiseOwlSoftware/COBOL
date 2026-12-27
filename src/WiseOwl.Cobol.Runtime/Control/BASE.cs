@@ -84,6 +84,10 @@ public class BASE : CobolObject, IBaseInterface
 
     /// <summary>The universal-receiver dispatch (§2023:14.9.23.3 SR6/SR7) for BaseInterface: an emitted class's
     /// switch falls through <c>default:</c> to here for a method no COBOL class of the hierarchy declares.</summary>
+    /// <param name="name">The method-name folded to its one spelling, which the dispatch compares.</param>
+    /// <param name="written">The method-name as the statement gives it, for the messages.</param>
+    /// <param name="args">The arguments in the order of the USING phrase; empty when there is none.</param>
+    /// <param name="returning">The RETURNING item, or null when the phrase is absent.</param>
     [GeneratedCodeCallable]
     public override void __CobolInvoke(string name, string written, CobolInvokeArg[] args, CobolInvokeArg? returning)
     {
@@ -169,6 +173,10 @@ public class __FACTORY_BASE : CobolObject, IBaseFactoryInterface
 
     /// <summary>The universal-receiver dispatch for BaseFactoryInterface: a factory object held in a
     /// universal reference, <c>INVOKE u "New" RETURNING r</c>.</summary>
+    /// <param name="name">The method-name folded to its one spelling, which the dispatch compares.</param>
+    /// <param name="written">The method-name as the statement gives it, for the messages.</param>
+    /// <param name="args">The arguments in the order of the USING phrase; empty when there is none.</param>
+    /// <param name="returning">The RETURNING item, or null when the phrase is absent.</param>
     [GeneratedCodeCallable]
     public override void __CobolInvoke(string name, string written, CobolInvokeArg[] args, CobolInvokeArg? returning)
     {

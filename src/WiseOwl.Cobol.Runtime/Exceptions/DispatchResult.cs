@@ -64,18 +64,21 @@ public static class DispatchResult
     public const int NoValue = -6;
 
     /// <summary>A RESUME AT procedure-name transfer: the result is the target pc (§2023:14.9.33.4 GR3).</summary>
+    /// <param name="result">A value of the protocol: a constant of this class, or a pc.</param>
     [GeneratedCodeCallable]
     public static bool IsTransfer(int result) => result >= 0;
 
     /// <summary>Does this result let execution continue past a fatal condition's raising statement? Only RESUME does
     /// (§2023:14.6.13.1.3 GR5 NOTE 2): RESUME AT NEXT STATEMENT, or a RESUME AT procedure-name transfer the landing
     /// already took. <see cref="NoValue"/>, which no fatal condition has, leaves the operand's evaluation in the same way.</summary>
+    /// <param name="result">A value of the protocol: a constant of this class, or a pc.</param>
     [GeneratedCodeCallable]
     public static bool SuppressesFatal(int result) => result is ResumeNext or NoValue or >= 0;
 
     /// <summary>Does this result terminate a SORT or MERGE whose implicit I-O statement selected the procedure:
     /// §2023:14.9.40.4 GR17 "a USE procedure … does not complete normally" (RESUME NEXT, or a declarative that
     /// <see cref="NotNormal"/>ly fell off its end).</summary>
+    /// <param name="result">A value of the protocol: a constant of this class, or a pc.</param>
     [GeneratedCodeCallable]
     public static bool TerminatesSortMerge(int result) => result == ResumeNext || result == NotNormal;
 
@@ -84,12 +87,14 @@ public static class DispatchResult
     /// fall-off? The question §2023:14.9.40.4 GR17 asks of a USE procedure invoked while a format 1 SORT is active
     /// (<c>CobolSort.AfterUseProcedure</c>). Unlike <see cref="TerminatesSortMerge"/> it counts the
     /// transfer: it is asked inside <c>__RunUse</c>, before any raise site's landing has left the statement.</summary>
+    /// <param name="result">A value of the protocol: a constant of this class, or a pc.</param>
     public static bool CompletedNotNormally(int result) => result == ResumeNext || result == NotNormal || result >= 0;
 
     /// <summary>Does a raise site that selected a procedure let the interrupted statement finish? Asked of
     /// <see cref="ExceptionEngine.NonfatalOutcomeOf"/>'s result: true when the procedure fell off its end and the statement goes on
     /// (<see cref="Normal"/>, or <see cref="NotNormal"/>: how it completed does not matter to it, §2023:14.6.13.1.4 GR3) or none
     /// qualified (<see cref="NoHandler"/>, #4).</summary>
+    /// <param name="result">A value of the protocol: a constant of this class, or a pc.</param>
     public static bool FinishesStatement(int result) => result is Normal or NoHandler or NotNormal;
 
     /// <summary>The result an I-O hook's successful arm hands the verb site after selecting over a nonfatal warning
@@ -97,10 +102,12 @@ public static class DispatchResult
     /// handler that fell off its end (<see cref="Normal"/> or <see cref="NotNormal"/>) is <see cref="HandledNonfatal"/>,
     /// the statement's NOT phrase is skipped, and a RESUME action passes through unchanged. Asked through
     /// <see cref="ExceptionEngine.HandledWarning"/>, which counts it.</summary>
+    /// <param name="selected">What the selection answered.</param>
     public static int ForHandledWarning(int selected) =>
         selected == NoHandler ? Normal : selected is Normal or NotNormal ? HandledNonfatal : selected;
 
     /// <summary>Did a USE procedure or WHEN handler actually RUN (as opposed to <see cref="NoHandler"/>)?</summary>
+    /// <param name="result">A value of the protocol: a constant of this class, or a pc.</param>
     [GeneratedCodeCallable]
     public static bool RanAHandler(int result) => result != NoHandler;
 }

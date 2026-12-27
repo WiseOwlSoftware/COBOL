@@ -18,6 +18,7 @@ public static class McsOperator
 {
     /// <summary>What the MCS of <paramref name="directory"/> holds (null: the directory <c>WISEOWL_COBOL_MCS</c> names, else the current one). It reads the store in one hold of its
     /// mutex, waiting for a run unit's statement, changes nothing and rings no bell.</summary>
+    /// <param name="directory">The MCS directory.</param>
     public static McsStatus Status(string? directory)
     {
         string root = McsDirectory.Resolve(directory).Path;
@@ -49,6 +50,7 @@ public static class McsOperator
     /// the byte every open session holds shared, both exclusively and without waiting, so it refuses while a run unit has the MCS open, and a run unit that starts meanwhile waits
     /// for it. The store is recreated by the engine's creation, in the file it has, so an interrupted reset leaves the old store or the empty one. The devices' files are output already
     /// delivered and are left as they are.</summary>
+    /// <param name="directory">The MCS directory.</param>
     public static McsResetResult Reset(string? directory)
     {
         var mcs = McsDirectory.Resolve(directory);

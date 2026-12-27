@@ -51,6 +51,9 @@ public sealed class ModuleStack : IActivationIdentity
     /// <summary>Push the run-unit main program (TOP-LEVEL, §2023:15.65.4 RV10; ACTIVATING → single space, r5).
     /// <paramref name="recursive"/>: it carries the RECURSIVE attribute (§2023:8.6.6). <paramref name="context"/>: the
     /// activation's own facts; null inherits the running context.</summary>
+    /// <param name="name">The element's own name.</param>
+    /// <param name="recursive">Whether the element can be activated while it is active.</param>
+    /// <param name="context">The facts of the activation.</param>
     public void PushMain(string name, bool recursive, ActivationContext? context = null)
     {
         var running = context ?? Running;
@@ -65,12 +68,20 @@ public sealed class ModuleStack : IActivationIdentity
     /// whether it is a contained/nested program). <paramref name="recursive"/>: the element is a RECURSIVE runtime
     /// element, a program with the RECURSIVE attribute or a function (§2023:8.6.6; a method's frame is <see cref="PushMethod"/>'s). <paramref name="context"/>:
     /// the activation's own facts; null inherits the running context.</summary>
+    /// <param name="name">The element's own name.</param>
+    /// <param name="outermost">The program-id of the outermost element of its compilation unit.</param>
+    /// <param name="isNested">Whether it is contained in another program.</param>
+    /// <param name="recursive">Whether the element can be activated while it is active.</param>
+    /// <param name="context">The facts of the activation.</param>
     public void Push(string name, string outermost, bool isNested, bool recursive, ActivationContext? context = null)
         => Add(new(name, outermost, isNested, IsMain: false, recursive, ++_lastActivation, context ?? Running));
 
     /// <summary>Push the frame of an activated METHOD: the method's name, its class (the compilation unit's outermost element) and the edition the
     /// method's text was compiled for, so that a run-time answer inside it is its own edition's and not its invoker's. A method is always recursive (§2023:8.6.6).
     /// The rest of the running context is inherited: the prologue installs the method's selector (<see cref="InstallSelector"/>) where its selection is in scope.</summary>
+    /// <param name="name">The method's name.</param>
+    /// <param name="className">The name of its class.</param>
+    /// <param name="edition">The edition the method was compiled for, as its year.</param>
     [GeneratedCodeCallable]
     public void PushMethod(string name, string className, int edition) =>
         Add(new(name, className, IsNested: false, IsMain: false, Recursive: true, ++_lastActivation, Running with { Edition = edition }));
@@ -129,6 +140,7 @@ public sealed class ModuleStack : IActivationIdentity
     /// <summary>Install <paramref name="selector"/> as the running activation's nonfatal selector (§2023:14.6.13.1.4 #3,
     /// §2023:14.9.49.4 GR4a): a method's prologue, where its own USE selection is in scope. The method's
     /// frame pop restores its invoker's.</summary>
+    /// <param name="selector">Finds the USE declarative for a nonfatal exception condition.</param>
     [GeneratedCodeCallable]
     public void InstallSelector(INonfatalSelector selector) => Running = Running with { Selector = selector };
 
@@ -144,6 +156,7 @@ public sealed class ModuleStack : IActivationIdentity
 
     /// <summary>Resolve MODULE-NAME for its keyword argument (<see cref="ModuleNameKeyword"/>). Returns the
     /// §2023:15.65.4-defined value, trimmed (a dynamic-length result, r1, no trailing spaces).</summary>
+    /// <param name="keyword">Which module the argument asks for.</param>
     [GeneratedCodeCallable]
     public string Name(ModuleNameKeyword keyword)
     {

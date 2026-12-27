@@ -249,11 +249,16 @@ public sealed class RepositoryIndex : IDisposable
     /// <summary>Write one <see cref="CobolRepositoryAttribute.Units"/> row: <c>&lt;kind&gt;:&lt;externalized name&gt;:&lt;word&gt;</c>,
     /// the kind in decimal and every <c>:</c> and <c>\</c> inside either name written <c>\:</c> and <c>\\</c>, so the three
     /// fields split unambiguously.</summary>
+    /// <param name="kind">What the unit is.</param>
+    /// <param name="externalizedName">The unit's externalized name as formed.</param>
+    /// <param name="word">The unit's user-defined word as declared.</param>
     public static string EncodeUnit(RepositoryUnitKind kind, string externalizedName, string word) =>
         $"{(int)kind}:{Escape(externalizedName)}:{Escape(word)}";
 
     /// <summary>Read one row written by <see cref="EncodeUnit"/>; false for any other text, including a kind this schema does
     /// not define and a name with a dangling escape.</summary>
+    /// <param name="row">The row's text.</param>
+    /// <param name="unit">What the row says; the default when the answer is false.</param>
     public static bool TryDecodeUnit(string row, out RepositoryUnitRow unit)
     {
         unit = default;

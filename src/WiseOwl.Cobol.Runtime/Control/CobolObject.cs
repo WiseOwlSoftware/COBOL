@@ -42,6 +42,10 @@ public abstract class CobolObject
     /// <para>COBOL-2002 resolves by the method-name alone (<see cref="DialectBehavior.MethodResolutionBySignatureMatch"/>), so
     /// there reaching this root means no class of the hierarchy defines a method of that name at all (§2002:9.3.5 GRL2.2;
     /// §2002:14.8.22.3 GR7b). The edition of the element that contains the INVOKE says which (<see cref="UniversalInvocation"/>).</para></summary>
+    /// <param name="name">The method-name folded to its one spelling (<see cref="NormalizeMethodName"/>).</param>
+    /// <param name="written">The method-name as the statement gives it, for the messages.</param>
+    /// <param name="args">The arguments in the order of the USING phrase; empty when there is none.</param>
+    /// <param name="returning">The RETURNING item, or null when the phrase is absent.</param>
     [GeneratedCodeCallable]
     public virtual void __CobolInvoke(string name, string written, CobolInvokeArg[] args, CobolInvokeArg? returning) => throw NoMethod(written);
 
@@ -60,11 +64,14 @@ public abstract class CobolObject
     /// in resolving a method invocation to a particular method implementation": such a class answers true here, and the invocation goes by the name, to <see cref="__CobolInvoke"/>.
     /// The class can be compiled after the invocation, which knows nothing of it. <paramref name="name"/> is the key <see cref="__CobolInvoke"/> goes by, or that of an unqualified
     /// SUPER's search.</summary>
+    /// <param name="name">The method-name folded to its one spelling.</param>
     [GeneratedCodeCallable]
     public virtual bool __ResolvesApart(string name) => false;
 
     /// <summary><see cref="__ResolvesApart"/> of the object <paramref name="receiver"/> references; false for the null reference, whose invocation raises EC-OO-NULL
     /// where it is made (§2023:14.9.23.4 GR5).</summary>
+    /// <param name="receiver">The object the reference holds, or null.</param>
+    /// <param name="name">The method-name folded to its one spelling.</param>
     [GeneratedCodeCallable]
     public static bool ResolvesApart(object? receiver, string name) => receiver is CobolObject o && o.__ResolvesApart(name);
 
@@ -115,6 +122,7 @@ public abstract class CobolObject
     /// identifier-2 value reaches it already written in the compiled program's edition spelling
     /// (<see cref="ExternalizedNames.FormInEdition"/>), as the
     /// literal does through <c>InvokeOperandRules.OoMethodNameOf</c>.</summary>
+    /// <param name="raw">The content of the data item, its padding included.</param>
     [GeneratedCodeCallable]
     public static string NormalizeMethodName(string raw) => CobolNames.Fold(ExternalizedNames.Form(raw));
 
@@ -122,6 +130,7 @@ public abstract class CobolObject
     /// (<c>CobolObject.RequireNonNull(recv).M(args)</c>) so a null object reference raises EC-OO-NULL (fatal,
     /// Table 13) through the EC engine when checking for it is enabled at the INVOKE, and otherwise terminates the run unit
     /// with no condition raised (<see cref="ExceptionEngine.Violation"/>).</summary>
+    /// <param name="receiver">The object reference the method is invoked on.</param>
     [GeneratedCodeCallable]
     public static T RequireNonNull<T>(T? receiver) where T : class =>
         receiver ?? throw RunUnit.Current.Exceptions.Violation(CheckedCondition.OoNull,
@@ -130,6 +139,7 @@ public abstract class CobolObject
     /// <summary>The object <paramref name="reference"/> of another module's class as the class or interface <typeparamref name="T"/> that its class conformed to when the module executing this was compiled
     /// (ISO §2023:9.3.10, §2023:9.3.11). The class deployed may have been compiled again without it. No statement that converts a reference has an exception condition for that, so the run unit ends
     /// with the reason, before the object is used as what it is not.</summary>
+    /// <param name="reference">The object reference; null stays null.</param>
     [GeneratedCodeCallable]
     public static T Conforming<T>(object? reference) where T : class =>
         reference is null ? null! : reference as T ?? throw NotConforming(reference.GetType(), typeof(T));
@@ -163,6 +173,9 @@ public abstract class CobolObject
     /// SR2), narrows through here too: its run-time type check is Table 13's EC-OO-UNIVERSAL ("A
     /// runtime type check failed"), raised only when the SET enables it, as every condition is (§2023:14.6.13.1.1).
     /// <paramref name="rule"/> names the rule the delivery is checked under, for the message.</para></summary>
+    /// <param name="value">The object the method returned, or null.</param>
+    /// <param name="what">The statement and item, as the message begins.</param>
+    /// <param name="rule">The citation the message gives.</param>
     [GeneratedCodeCallable]
     public static T? NarrowUniversal<T>(object? value, string what, string rule) where T : class
     {
@@ -184,6 +197,9 @@ public abstract class CobolObject
     /// unrelated class cannot be held by typed code at all, so the run unit stops with an implementor-defined fatal
     /// error, the <see cref="NarrowUniversal{T}"/> posture, never an unchecked cast's InvalidCastException.</para>
     /// </summary>
+    /// <param name="value">The object the reference holds, or null.</param>
+    /// <param name="exactClass">Whether the AS phrase has ONLY.</param>
+    /// <param name="what">The statement and item, as the message begins.</param>
     [GeneratedCodeCallable]
     public static T? ObjectView<T>(object? value, bool exactClass, string what) where T : class
     {
@@ -226,6 +242,7 @@ public abstract class CobolObject
     /// <summary>Record a per-object instance-file connector key for the deletion-time implicit CLOSE (§2023:9.1.4).
     /// Called from the emitted object constructor after the file registers; the FIRST tracked file re-arms the
     /// finalizer this object suppressed at construction.</summary>
+    /// <param name="key">The connector's name in the run unit's file registry.</param>
     [GeneratedCodeCallable]
     protected void __TrackInstanceFile(string key)
     {

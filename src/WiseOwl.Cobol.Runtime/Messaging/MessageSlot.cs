@@ -15,6 +15,8 @@ namespace WiseOwl.Cobol.Runtime.Messaging;
 public readonly struct MessageSlot
 {
     /// <summary>A slot: <paramref name="tag"/>, which the image holds as <paramref name="token"/>.</summary>
+    /// <param name="token">The 8 character positions that stand for the tag in the image.</param>
+    /// <param name="tag">The tag; never NULL, which needs no slot.</param>
     public MessageSlot(string token, MessageTag tag)
     {
         Token = token;

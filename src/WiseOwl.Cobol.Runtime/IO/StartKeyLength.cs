@@ -40,29 +40,39 @@ public readonly record struct StartKeyLength
 
     /// <summary>arithmetic-expression-1 on the exact fixed-point lane: <paramref name="scaled"/> is the value times
     /// 10^<paramref name="scale"/>, so any fraction is still present for the integrality test.</summary>
+    /// <param name="scaled">The value's digits as an integer.</param>
+    /// <param name="scale">How many of those digits are fraction digits.</param>
+    /// <param name="unitWidth">The storage width of one character position of the key: 1, or 2 for a national key.</param>
     [GeneratedCodeCallable]
     public static StartKeyLength OfScaled(Int128 scaled, int scale, int unitWidth) =>
         new(SetAmount.Land(scaled, scale, out Int128 whole), whole, unitWidth);
 
     /// <summary>arithmetic-expression-1 on the native-float lane; the integrality test runs on the double itself
     /// (a NaN or an infinity is not an integer).</summary>
+    /// <param name="value">The value of the expression.</param>
+    /// <param name="unitWidth">The storage width of one character position of the key: 1, or 2 for a national key.</param>
     [GeneratedCodeCallable]
     public static StartKeyLength OfReal(double value, int unitWidth) =>
         new(SetAmount.Land(value, out Int128 whole), whole, unitWidth);
 
     /// <summary>arithmetic-expression-1 on the STANDARD-DECIMAL lane: the SDIDI value, integrality tested on
     /// its own exponent.</summary>
+    /// <param name="value">The value of the expression.</param>
+    /// <param name="unitWidth">The storage width of one character position of the key: 1, or 2 for a national key.</param>
     [GeneratedCodeCallable]
     public static StartKeyLength OfDec(CobolDec value, int unitWidth) =>
         new(SetAmount.Land(value, out Int128 whole), whole, unitWidth);
 
     /// <summary>No LENGTH phrase: GR17 b)'s "or else the length of data-name-1", already a storage width.</summary>
+    /// <param name="storageWidth">The length of data-name-1, in bytes.</param>
     [GeneratedCodeCallable]
     public static StartKeyLength OfWidth(int storageWidth) => new(SetAmountLanding.Integer, storageWidth, 1);
 
     /// <summary>§2023:14.9.41.4 GR14: true, with the storage width of the temporary area, when the length is a positive
     /// nonzero integer no greater than the associated key's length (<paramref name="keyWidth"/>, a storage width);
     /// false is GR14's '23' leg.</summary>
+    /// <param name="keyWidth">The length of the associated key, in bytes.</param>
+    /// <param name="compareLength">The number of bytes to compare, 0 when the answer is false.</param>
     public bool TryCompareLength(int keyWidth, out int compareLength)
     {
         compareLength = 0;

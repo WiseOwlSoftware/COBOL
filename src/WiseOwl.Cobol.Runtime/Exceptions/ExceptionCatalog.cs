@@ -26,6 +26,11 @@ public enum EcFatality
 /// <summary>One exception-name row (ISO §2023:14.6.13.1.6 Table 13): the canonical name, its level (1/2/3), its
 /// level-2 parent (level-3 rows only), its fatality, and the ISO edition that introduced it (the binder's
 /// edition gate; 2002 is the edition that introduced exception conditions, 2014 and 2023 added further names).</summary>
+/// <param name="Name">The exception-name, in capital letters.</param>
+/// <param name="Level">1 for EC-ALL, 2 for a family such as EC-I-O, 3 for a condition.</param>
+/// <param name="Level2Parent">The family of a level-3 name; null for the others.</param>
+/// <param name="Fatality">Whether Table 13 calls the condition fatal, nonfatal or implementor-defined.</param>
+/// <param name="IntroducedIn">The first edition that has the name, as its year.</param>
 public readonly record struct EcInfo(string Name, int Level, string? Level2Parent, EcFatality Fatality, int IntroducedIn)
 {
     /// <summary>Is a raise of this condition processed as fatal (ISO §2023:14.6.13.1.3) rather than nonfatal
@@ -128,6 +133,7 @@ public static class ExceptionCatalog
 
     /// <summary>Is <paramref name="ecName"/> one of GR27 a)'s end-of-page conditions: the conditions a WRITE's
     /// own END-OF-PAGE phrase takes precedence over (§2023:14.9.51.4 GR27 b)-d))?</summary>
+    /// <param name="ecName">The exception-name, or null for none.</param>
     [GeneratedCodeCallable]
     public static bool IsEndOfPage(string? ecName) =>
         CobolNames.Same(ecName, IoEop)
@@ -320,10 +326,12 @@ public static class ExceptionCatalog
     }
 
     /// <summary>The exception-name, fatality and rules of <paramref name="condition"/>.</summary>
+    /// <param name="condition">The condition.</param>
     public static EcInfo Of(CheckedCondition condition) => Gated[(int)condition];
 
     /// <summary>Is a raise of <paramref name="name"/> processed as fatal (<see cref="EcInfo.IsFatal"/>)? A name that is no exception-name is: the
     /// loud-failure doctrine.</summary>
+    /// <param name="name">The exception-name, in any case.</param>
     public static bool IsFatal(string name) => !TryGet(name, out var info) || info.IsFatal;
 
     /// <summary>Look up a name's catalog row. Handles the Table 13 fixed names AND the one open family: an
@@ -332,6 +340,8 @@ public static class ExceptionCatalog
     /// hyphen or underscore) resolves to a synthesized level-3 row. An <c>EC-IMP-suffix</c> does NOT: it is
     /// defined by the implementor, this implementation defines none (DOC-A.1-99), so it names no exception condition
     /// and returns false like any other unknown name. Unknown names return false.</summary>
+    /// <param name="name">The exception-name, in any case.</param>
+    /// <param name="info">The row; its default when the answer is false.</param>
     public static bool TryGet(string name, out EcInfo info)
     {
         if (Table.TryGetValue(name, out info)) return true;
@@ -349,6 +359,7 @@ public static class ExceptionCatalog
     /// catalogued (<see cref="TryGet"/> refuses it), but the standard still reserves the family in compiler
     /// directives (§2023:8.12, "all of the exception-names specified in 14.6.13.1", which lists EC-IMP-<i>suffix</i>), so
     /// <c>CompilerDirectiveWords.IsReserved</c> asks this.</summary>
+    /// <param name="name">The word to test, in any case.</param>
     public static bool IsImplementorSuffixForm(string name) =>
         CobolNames.StartsWith(name, "EC-IMP-") && ValidOpenSuffix(name["EC-IMP-".Length..]);
 
@@ -363,6 +374,7 @@ public static class ExceptionCatalog
     /// names, so <c>EC-I-O-AT-END</c> → <c>EC-I-O</c>, not <c>EC-IMP</c>; <c>EC-SORT-MERGE-ACTIVE</c> →
     /// <c>EC-SORT-MERGE</c>). Null when the name is not under any family. Used by the generated
     /// <c>__EcDispatch</c> selector's level-2 tiers (ISO §2023:14.9.49.4 GR3d/GR3f).</summary>
+    /// <param name="level3Name">The level-3 exception-name.</param>
     public static string? Level2OfName(string level3Name)
     {
         string? best = null;
@@ -375,12 +387,15 @@ public static class ExceptionCatalog
 
     /// <summary>True when <paramref name="level3Name"/> falls under <paramref name="level2Name"/>
     /// (§2023:14.9.49.4 GR3d/f selection; case-insensitive, longest-family-prefix discipline).</summary>
+    /// <param name="level3Name">The level-3 exception-name.</param>
+    /// <param name="level2Name">The name of the family.</param>
     [GeneratedCodeCallable]
     public static bool UnderLevel2(string level3Name, string level2Name) =>
         CobolNames.Same(Level2OfName(level3Name), level2Name);
 
     /// <summary>True when <paramref name="name"/> begins with the COBOL characters <c>EC-I-O</c>
     /// (the §2023:14.9.49.3 SR13 / §2023:7.3.25.3 SR4 file-association test).</summary>
+    /// <param name="name">The exception-name, in any case.</param>
     [GeneratedCodeCallable]
     public static bool IsIoName(string name) => CobolNames.StartsWith(name, "EC-I-O");
 
@@ -400,6 +415,9 @@ public static class ExceptionCatalog
     /// the compile-time one (a statement whose raised name is known at bind) and the run-time one
     /// (<see cref="EcCheckingProfile"/>, which §2023:14.9.18.4 GR1b needs to ask the activating element about a name a
     /// callee chooses at run time). Two copies of an expansion rule is how the two answers would come to disagree.</para></summary>
+    /// <param name="directiveName">The exception-name the directive gives, of any level.</param>
+    /// <param name="level3">The level-3 exception-name that is raised.</param>
+    /// <param name="dialectLevel">The edition as its year.</param>
     public static bool DirectiveCovers(string directiveName, string level3, int dialectLevel)
     {
         if (CobolNames.Same(directiveName, level3)) return true;
@@ -426,6 +444,7 @@ public static class ExceptionCatalog
     /// specified"). The connector carries the named one on <c>FileConnector.IoConditionName</c> and
     /// <c>CobolFile.IoConditionName</c> is the one place the two are combined; never call this directly from a
     /// generated hook.</para></summary>
+    /// <param name="status">The two characters of the I-O status.</param>
     public static string? IoEcOfStatus(string status)
     {
         if (status.Length < 2) return null;
@@ -451,6 +470,7 @@ public static class ExceptionCatalog
     /// condition only 2023 lists, are fatal exactly when that condition is (§1985:VII.1.3.5's "any that
     /// begin with the digit 9 that the implementor defines as critical"; <c>IO.IoStatus1985.IsCritical</c>),
     /// so a '5x' or '6x' reported as '93' to '98' stays continuable.</summary>
+    /// <param name="status">The two characters of the I-O status.</param>
     [GeneratedCodeCallable]
     public static bool IsFatalIoStatus(string status) =>
         status.Length > 0 && (status[0] is '3' or '4' or '7' || status[0] == '9' && IO.IoStatus1985.IsCritical(status));
@@ -490,6 +510,7 @@ public static class ExceptionCatalog
 
     /// <summary>The mask bit of a name a file connector can report (<see cref="IoMaskNames"/> or
     /// <see cref="KeySequenceMaskNames"/>); 0 for any other.</summary>
+    /// <param name="ecName">The exception-name.</param>
     [GeneratedCodeCallable]
     public static int IoBit(string ecName)
     {

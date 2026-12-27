@@ -86,7 +86,7 @@ internal static class GroupArgumentAdapter
         a.Atoms is { } atoms ? atoms : GroupCompatibility.FixedRun(sp.Value?.Length ?? 0);
 
     /// <summary>The fixed-length argument's shape when it meets the variable-length group formal of
-    /// <paramref name="formalAtoms"/> and the pair is compatible (<see cref="GroupCompatibility.Walk"/>, ISO §2023:8.5.1.12);
+    /// <paramref name="formalAtoms"/> and the pair is compatible (<see cref="GroupCompatibility.Walk(GroupAtom[], GroupAtom[], GroupCharTally)"/>, ISO §2023:8.5.1.12);
     /// null otherwise: the pair does not conform (§2023:14.8.2.2 via §2023:14.9.4.4 GR3d) and the caller takes the loud arm.</summary>
     private static GroupAtom[]? FixedToVariableShape(in CobolArg a, ManagedPointer<string> sp, GroupAtom[] formalAtoms) =>
         FixedShapeOf(a, sp) is var shape && GroupCompatibility.Walk(shape, formalAtoms) is null ? shape : null;
@@ -106,7 +106,7 @@ internal static class GroupArgumentAdapter
     /// <summary>The pair's two shapes when a variable-length group argument <paramref name="a"/> meets a fixed-length
     /// group formal of <paramref name="width"/> characters whose atoms are <paramref name="groupAtoms"/> (the empty array
     /// = a table-less group, <see cref="GroupCompatibility.FixedRun"/>) and the two are compatible
-    /// (<see cref="GroupCompatibility.Walk"/>); null for a non-group formal, an argument that carries no atoms, or an
+    /// (<see cref="GroupCompatibility.Walk(GroupAtom[], GroupAtom[], GroupCharTally)"/>); null for a non-group formal, an argument that carries no atoms, or an
     /// incompatible pair.</summary>
     internal static (GroupAtom[] Argument, GroupAtom[] Formal)? VariableToFixedPair(in CobolArg a, GroupAtom[]? groupAtoms,
         int width)

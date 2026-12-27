@@ -30,6 +30,8 @@ public sealed class ProgramAddresses
     /// site raises EC-PROGRAM-NOT-FOUND per its checking state) and the result is the NULL program address.
     /// The returned pointer carries the canonical registered name, so pointer equality (§2023:8.8.4.2.16) holds
     /// across differently-cased ENTRY spellings.</summary>
+    /// <param name="name">The name the ADDRESS OF phrase gives, by literal, identifier or word.</param>
+    /// <param name="notFound">Whether no such element can be located.</param>
     [GeneratedCodeCallable]
     public ProgramPointer EntryOf(string name, out bool notFound)
     {
@@ -57,6 +59,8 @@ public sealed class ProgramAddresses
     /// not see a program. Function definitions are not nested (§2023:9.4 / §2023:10.6), so the <c>ParentPath is null</c>
     /// screen the program twin needs is not written here: a FUNCTION-ID unit is always a source element.</para>
     /// </summary>
+    /// <param name="name">The name the ADDRESS OF phrase gives, by literal, identifier or word.</param>
+    /// <param name="notFound">Whether no such element can be located.</param>
     [GeneratedCodeCallable]
     public FunctionPointer FunctionAddressOf(string name, out bool notFound)
     {
@@ -77,6 +81,8 @@ public sealed class ProgramAddresses
     /// (<see cref="ActivationDescription.ContentRestriction"/>), compared as every activation relation compares them, so a function
     /// located by the content of a data item (§2023:8.4.3.12.4 GR1a) and a pointer whose positions a program wrote as storage meet the
     /// rule that §2023:14.9.39.3 SR20 states of two prototypes.</para></summary>
+    /// <param name="p">The function-pointer's content.</param>
+    /// <param name="signature">The signature of the prototype the pointer is described with.</param>
     [GeneratedCodeCallable]
     public bool FunctionSignatureMatches(FunctionPointer p, string? signature)
     {
@@ -96,6 +102,8 @@ public sealed class ProgramAddresses
     /// argument array is built, before the registry is entered, so the CALL site's GR3h arms take it exactly as
     /// they take its locate failure. Unchecked, the condition is not raised (§2023:14.6.13.1.4) and the argument is
     /// GR4's predefined address NULL.</summary>
+    /// <param name="name">The name the ADDRESS OF phrase gives, by literal, identifier or word.</param>
+    /// <param name="checkNotFound">Whether checking for the not-found condition is on at the statement.</param>
     [GeneratedCodeCallable]
     public ProgramPointer EntryOfArgument(string name, bool checkNotFound)
     {
@@ -116,6 +124,8 @@ public sealed class ProgramAddresses
     /// last-exception status set, then the fatal throw the statement guard selects a USE declarative for. Unchecked,
     /// the condition is not raised (§2023:14.6.13.1.4) and the value is GR4's NULL. The CALL argument has its own
     /// <see cref="EntryOfArgument"/>, because §2023:14.9.4.4 GR3a/GR3h make the miss the CALL's pre-transfer failure.</summary>
+    /// <param name="name">The name the ADDRESS OF phrase gives, by literal, identifier or word.</param>
+    /// <param name="checkNotFound">Whether checking for the not-found condition is on at the statement.</param>
     [GeneratedCodeCallable]
     public ProgramPointer EntryOfOperand(string name, bool checkNotFound)
     {
@@ -132,6 +142,8 @@ public sealed class ProgramAddresses
     /// <summary>The one wording of a miss on an address-identifier, probe reason included: the emitted
     /// <c>SET … TO ENTRY</c> / <c>ADDRESS OF FUNCTION</c> raise sites build their fatal reason from it, exactly as the
     /// CALL-argument and operand arms above do.</summary>
+    /// <param name="name">The name the ADDRESS OF phrase gives, by literal, identifier or word.</param>
+    /// <param name="function">Whether the address asked for is a function's and not a program's.</param>
     [GeneratedCodeCallable]
     public string AddressNotLocated(string name, bool function)
         => _probe.AddressNotLocated(name, function);
@@ -139,6 +151,8 @@ public sealed class ProgramAddresses
     /// <summary>A §2023:8.4.3.12 function-address-identifier evaluated as a CALL argument, the twin of <see cref="EntryOfArgument"/>:
     /// §2023:8.4.3.12.4 GR4's miss, with EC-FUNCTION-NOT-FOUND checking enabled (<paramref name="checkNotFound"/>), is the CALL's own
     /// pre-transfer failure (§2023:14.9.4.4 GR3a), and the predefined address NULL when it is not.</summary>
+    /// <param name="name">The name the ADDRESS OF phrase gives, by literal, identifier or word.</param>
+    /// <param name="checkNotFound">Whether checking for the not-found condition is on at the statement.</param>
     [GeneratedCodeCallable]
     public FunctionPointer FunctionAddressOfArgument(string name, bool checkNotFound)
     {
@@ -153,6 +167,8 @@ public sealed class ProgramAddresses
     /// <summary>A §2023:8.4.3.12 function-address-identifier evaluated as an ordinary operand, the twin of <see cref="EntryOfOperand"/>:
     /// §2023:8.4.3.12.4 GR4's EC-FUNCTION-NOT-FOUND is fatal (Table 13), raised where its checking is enabled
     /// (<paramref name="checkNotFound"/>); unchecked, the value is GR4's NULL.</summary>
+    /// <param name="name">The name the ADDRESS OF phrase gives, by literal, identifier or word.</param>
+    /// <param name="checkNotFound">Whether checking for the not-found condition is on at the statement.</param>
     [GeneratedCodeCallable]
     public FunctionPointer FunctionAddressOfOperand(string name, bool checkNotFound)
     {
@@ -172,6 +188,9 @@ public sealed class ProgramAddresses
     /// (<see cref="FunctionSignatureMatches"/>) sets the fatal EC-FUNCTION-PTR-INVALID where its checking is enabled
     /// (<paramref name="check"/>, the statement's compile-time TURN state), before anything is activated. Unchecked, the SET changes nothing and
     /// the record keeps the NULL it was allocated with.</summary>
+    /// <param name="p">The argument's content.</param>
+    /// <param name="signature">The signature of the prototype the formal is described with, or null for none.</param>
+    /// <param name="check">Whether checking for EC-FUNCTION-PTR-INVALID is on at the statement.</param>
     [GeneratedCodeCallable]
     public FunctionPointer SentFunctionPointer(FunctionPointer p, string? signature, bool check)
     {

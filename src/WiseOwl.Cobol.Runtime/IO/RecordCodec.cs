@@ -72,6 +72,8 @@ internal abstract class RecordCodec
     /// character set (neither padded nor truncated), reporting the record's byte anchor in <paramref name="frameStart"/>;
     /// <see langword="null"/> at end-of-data. No I-O status, no record-area fill, no remainder: those are §2023:14.9.30's
     /// rules and the connector's.</summary>
+    /// <param name="reader">The connector's reader, at the start of a record.</param>
+    /// <param name="frameStart">The 0-based byte of the file where the record's data begins.</param>
     /// <param name="extents">The extent table a RECORD VARYING frame carried (D-FRA (v)); null for every
     /// other frame.</param>
     internal abstract string? ReadPhysicalRecord(StreamReader reader, out long frameStart, out RecordExtents? extents);

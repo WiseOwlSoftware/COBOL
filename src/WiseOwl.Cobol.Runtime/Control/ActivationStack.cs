@@ -109,6 +109,8 @@ public static class ActivationStack
     /// pushed: "If the method is not found or the resources necessary to execute the method are not available, the
     /// EC-OO-METHOD exception condition is set to exist, the method invocation is not successful". The CALL and function
     /// arm is <see cref="ProgramTable.CallProgram"/>'s, which raises EC-PROGRAM-RESOURCES through the CALL carrier.</summary>
+    /// <param name="method">The name of the method, for the message.</param>
+    /// <param name="className">The name of the class that has it, for the message.</param>
     [GeneratedCodeCallable]
     public static void RequireForMethod(string method, string className)
     {

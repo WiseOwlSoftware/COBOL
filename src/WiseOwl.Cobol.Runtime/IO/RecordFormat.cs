@@ -65,6 +65,12 @@ public enum RecordStepKind : byte
 /// <paramref name="Offset"/> and <paramref name="Length"/> are in bytes of the internal image; <paramref name="Profile"/>
 /// is the numeric item's own profile (the step kinds that carry a value); <paramref name="Bits"/> lists, for a
 /// <see cref="RecordStepKind.BitRun"/>, the absolute start bit and the bit count of each item in the run, two integers per item.</summary>
+/// <param name="Kind">What the window is and how it is translated.</param>
+/// <param name="Offset">The first byte of the window, 0-based.</param>
+/// <param name="Length">The size of the window, in bytes.</param>
+/// <param name="Profile">The description of a numeric item; the default for another step.</param>
+/// <param name="Bits">The start bit and the bit count of each item of a run, two numbers per item; null for another
+/// step.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct RecordStep(RecordStepKind Kind, int Offset, int Length, NumProfile Profile = default,
@@ -83,6 +89,12 @@ public readonly record struct RecordStep(RecordStepKind Kind, int Offset, int Le
 /// image, and holds a value within <paramref name="Min"/> and <paramref name="Max"/>, the table's bounds. A data item outside the record
 /// description entry has <paramref name="CountOffset"/> −1 (<see cref="RecordGuard.Outside"/>): a WRITE takes its value from
 /// <see cref="RecordPlan.OutsideCount"/>, and a READ has the occurrences the length of the record on the medium holds.</summary>
+/// <param name="CountOffset">The first byte of the data item, 0-based, or -1 when it is outside the entry.</param>
+/// <param name="CountLength">The size of the data item, in bytes.</param>
+/// <param name="CountProfile">The description of the data item.</param>
+/// <param name="Min">The fewest occurrences of the table.</param>
+/// <param name="Max">The most occurrences of the table.</param>
+/// <param name="Occurrence">The 1-based occurrence the step lies in.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed record RecordGuard(int CountOffset, int CountLength, NumProfile CountProfile, int Min, int Max, int Occurrence)
@@ -130,6 +142,8 @@ public sealed class RecordPlan
     internal bool ReadsOutsideCount => OutsideCount is not null || Steps.Any(s => s.Guard is { Outside: true });
 
     /// <summary>The plan of a record description whose image is <paramref name="width"/> bytes.</summary>
+    /// <param name="width">The size of the image, in bytes.</param>
+    /// <param name="steps">The steps, in the order of the image.</param>
     [GeneratedCodeCallable]
     public RecordPlan(int width, params RecordStep[] steps)
     {
@@ -217,9 +231,11 @@ public sealed class RecordFormat
     /// its place in one program's list: an EXTERNAL file's connector is one object for the run unit (§2023:13.18.22.4 GR4a), every program that describes the file
     /// registers the plans of its own statements' operands (§2002:13.16.22.3 GR12 lets each of those descriptions have no record description entry), and the
     /// connector holds them all (<see cref="AdoptOperandPlans"/>).</summary>
+    /// <param name="kinds">The FORMAT clause's kinds, <see cref="RecordFormatKinds.None"/> without the clause.</param>
     /// <param name="entryKeys">The key of each plan: the same for two operand entries whose items are formatted alike, so one key names one plan whichever
     /// program registered it.</param>
     /// <param name="plans">One plan for each distinct operand entry of the program's statements that reference the file, in the order of <paramref name="entryKeys"/>.</param>
+    /// <param name="codeSetToNative">The CODE-SET correspondence (<see cref="CodeSetConversion"/>), or null.</param>
     [GeneratedCodeCallable]
     public static RecordFormat ByStatementOperand(RecordFormatKinds kinds, string[] entryKeys, RecordPlan[] plans, char[]? codeSetToNative = null)
     {
@@ -377,6 +393,7 @@ public sealed class RecordFormat
 
     /// <summary>The plan of the record description entry a record about to be written is translated by (ISO §2023:13.18.24.4 GR2), or null when the SELECT WHEN
     /// clauses select none (§2023:13.18.51.4 GR3, GR4). It evaluates their conditions.</summary>
+    /// <param name="internalImage">The record as the program holds it.</param>
     /// <param name="namedEntry">The index of the record description entry the statement names (a record-name-1 WRITE or REWRITE of 2014 and after,
     /// whose SELECT WHEN clauses "have no effect", §2023:13.18.51.4 GR2), <see cref="BySelectWhen"/> or <see cref="SelectedElseFirst"/>.</param>
     /// <param name="operandEntry">The key of the FROM operand's entry the statement names, for a file with no record description entry
@@ -393,13 +410,17 @@ public sealed class RecordFormat
 
     /// <summary>The occurrences a record about to be written has in the OCCURS DEPENDING ON table of <paramref name="plan"/> whose data item is outside the entry: "the
     /// value of the data item referenced by data-name-1" (§2023:13.18.38.4 GR7), which is read here.</summary>
+    /// <param name="plan">The plan of the entry the record is translated by.</param>
     /// <param name="operandOutsideCount">The value of the data item outside the operand's entry that an OCCURS DEPENDING ON table of it depends on, which the statement
     /// read (<see cref="FileRegistry.NameOperandOutsideCount"/>); a plan registered with its own <see cref="RecordPlan.OutsideCount"/> reads that instead.</param>
     internal static int OutsideOccurrences(RecordPlan plan, int operandOutsideCount = 0) => plan.OutsideCount?.Invoke() ?? operandOutsideCount;
 
     /// <summary>Translate a record about to be written by <paramref name="plan"/> (<see cref="EntryToWrite"/>): format its selected items and
     /// convert its display items (ISO §2023:13.18.24.4 GR8; §2023:13.18.13.4 GR4, GR5, formatting first on output).</summary>
+    /// <param name="plan">The plan of the record's entry.</param>
+    /// <param name="internalImage">The record as the program holds it.</param>
     /// <param name="outside">The occurrences of a table whose DEPENDING ON data item is outside the entry (<see cref="OutsideOccurrences"/>).</param>
+    /// <param name="external">The record as the medium holds it; empty when the translation fails.</param>
     /// <returns><see cref="Failure.None"/> and the external image, or the reason there is none.</returns>
     internal Failure ToExternal(RecordPlan plan, string internalImage, int outside, out string external)
     {
@@ -514,6 +535,8 @@ public sealed class RecordFormat
     /// clauses, restore its selected items and convert its display items (§2023:13.18.24.4 GR9; §2023:13.18.13.4 GR4, GR5,
     /// code-set conversion first on input).</summary>
     /// <returns><see cref="Failure.None"/> and the internal image, or the reason there is none.</returns>
+    /// <param name="external">The record as the medium holds it.</param>
+    /// <param name="internalImage">The record as the program holds it; empty when no entry is selected.</param>
     /// <param name="operandEntry">The key of the INTO operand's entry the READ names, for a file with no record description entry
     /// (<see cref="ByStatementOperand"/>).</param>
     internal Failure ToInternal(string external, out string internalImage, string? operandEntry = null)

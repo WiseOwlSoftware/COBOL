@@ -1803,14 +1803,14 @@ internal abstract class FileConnector
         : MediumEncoding is MediumEncoding.Utf8 ? LineSequentialEncoding.FromChannel(mediumImage, Area.National)
         : FileCharacterSet.FromChannel(mediumImage, CodeSet);
 
-    /// <summary><see cref="ToMedium(string, bool)"/>, where <paramref name="fill"/> gives a record of a <see cref="NationalCodeSet"/> file its size on the medium; it is false for the text of a
+    /// <summary>The form a record image or the text of a print line has on the medium, the inverse of <see cref="FromMedium"/>. <paramref name="fill"/> gives a record of a <see cref="NationalCodeSet"/> file its size on the medium; it is false for the text of a
     /// print line.</summary>
     private protected string ToMedium(string nativeImage, bool national, bool fill) =>
         NationalCodeSet is { } converts ? converts.ToMedium(nativeImage, fill)
         : MediumEncoding is MediumEncoding.Utf8 ? LineSequentialEncoding.ToChannel(nativeImage, national)
         : FileCharacterSet.ToChannel(nativeImage, CodeSet);
 
-    /// <summary>The bytes a RECORD image occupies on the medium: <see cref="ToMedium(string, bool)"/>'s length, but TOTAL, so a
+    /// <summary>The bytes a RECORD image occupies on the medium: <see cref="ToMedium"/>'s length, but TOTAL, so a
     /// size rule that is stated before a character-set rule can be tested before it (§2023:14.9.35.4 GR17b before d).
     /// A UTF-8 file counts through <see cref="LineSequentialEncoding.ChannelLength"/> and a file with a national alphabet
     /// through <see cref="NationalCodeSetConversion.MediumLength"/>; every other

@@ -37,6 +37,7 @@ public readonly record struct CollationElement(int Primary, int Secondary, int T
     /// upper), 000B (font upper), 000C (circled upper). The generator (<c>generate-collation-table.py</c>,
     /// <c>UPPER_TERTIARIES</c>) sets the case bit of every root element by this rule; a numeric <c>.tailor</c> element
     /// gets it by the same rule unless the file says otherwise (<see cref="TailoringRules"/>).</summary>
+    /// <param name="tertiary">The tertiary weight in the DUCET scale.</param>
     public static bool IsUpperTertiary(int tertiary) => tertiary is >= 0x08 and <= 0x0C;
 
     /// <summary>True when every level is zero: the element contributes nothing at any level.</summary>

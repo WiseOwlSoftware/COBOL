@@ -49,6 +49,9 @@ public static partial class IsoCitations
     /// <summary><paramref name="message"/> with every §2023 citation restated as <paramref name="rules"/> and <paramref name="clauses"/>
     /// give it, when every one of them has a counterpart (the rule there, the clause there) and the message numbers nothing else in
     /// 2023's terms; otherwise the message unchanged, for its site to choose its words by edition.</summary>
+    /// <param name="message">The message as its site writes it.</param>
+    /// <param name="rules">The counterpart of each 2023 rule, by citation.</param>
+    /// <param name="clauses">The counterpart of each 2023 clause, by number.</param>
     public static string Restate(string message, IReadOnlyDictionary<string, string> rules, IReadOnlyDictionary<string, string> clauses)
     {
         if (!message.Contains("§2023:", StringComparison.Ordinal)) return message;

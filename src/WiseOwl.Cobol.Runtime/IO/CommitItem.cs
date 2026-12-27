@@ -36,6 +36,13 @@ public readonly record struct CommitItem
     /// <summary>The item at <paramref name="offset"/> positions, and <paramref name="component"/> components, into the area <paramref name="at"/>: a
     /// record of the element or of a containing program, an area formal, or an item subordinate to one. An omitted argument's formal, and an item whose
     /// storage has ended, occupies nothing.</summary>
+    /// <param name="at">The area, or null for an omitted argument.</param>
+    /// <param name="offset">The 0-based position of the item in the area.</param>
+    /// <param name="width">The size of the item, in characters.</param>
+    /// <param name="component">The 0-based ordinal of the item's first component in the area.</param>
+    /// <param name="components">How many components the item has, 0 for an item of fixed length.</param>
+    /// <param name="ofContainer">Whether the item belongs to a containing program.</param>
+    /// <param name="ofArgument">Whether the item is described in the linkage section.</param>
     [GeneratedCodeCallable]
     public static CommitItem Area(CellPointer? at, int offset, int width, int component, int components, bool ofContainer, bool ofArgument)
     {
@@ -53,6 +60,10 @@ public readonly record struct CommitItem
 
     /// <summary>A formal parameter reached through <paramref name="carrier"/>: the area <paramref name="at"/> of its argument when there is one and the
     /// formal is a whole number of its characters (<paramref name="width"/> or <paramref name="components"/> is not zero), else the carrier's value.</summary>
+    /// <param name="carrier">The carrier of the formal.</param>
+    /// <param name="at">The area of its argument, or null.</param>
+    /// <param name="width">The size of the formal, in characters.</param>
+    /// <param name="components">How many components the formal has.</param>
     [GeneratedCodeCallable]
     public static CommitItem Formal(ManagedPointer carrier, CellPointer? at, int width, int components)
     {
@@ -63,6 +74,9 @@ public readonly record struct CommitItem
     }
 
     /// <summary>A formal parameter described with the ANY LENGTH clause (§2023:13.18.2): its length is its argument's.</summary>
+    /// <param name="carrier">The carrier of the formal.</param>
+    /// <param name="at">The area of its argument, or null.</param>
+    /// <param name="bytesPerPosition">The characters of the area one position takes: 1, or 2 for a national item.</param>
     [GeneratedCodeCallable]
     public static CommitItem AnyLengthFormal(ManagedPointer<string> carrier, CellPointer? at, int bytesPerPosition) =>
         carrier.IsNull ? default : Formal(carrier, at, carrier.Value.Length * bytesPerPosition, 0);

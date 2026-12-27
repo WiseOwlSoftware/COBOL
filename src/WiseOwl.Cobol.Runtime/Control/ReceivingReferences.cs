@@ -34,7 +34,7 @@ public sealed class ReceivingReferences
     private readonly int _base;
 
     /// <summary>The component ordinal of this record's first component in its scope, or <see cref="NoComponents"/> for a
-    /// record narrowed to fixed material (<see cref="From"/>), which holds no component of its own.</summary>
+    /// record narrowed to fixed material (<see cref="From(int)"/>), which holds no component of its own.</summary>
     private readonly int _dynBase;
 
     private const int NoComponents = -1;
@@ -52,6 +52,8 @@ public sealed class ReceivingReferences
 
     /// <summary>True when any position in [<paramref name="from"/>, <paramref name="to"/>) of the formal's storage, counted
     /// from where this record starts, was referenced as a receiving item.</summary>
+    /// <param name="from">The 0-based first position.</param>
+    /// <param name="to">The 0-based position after the last one.</param>
     public bool Within(int from, int to) => _scope.Within(_base + from, _base + to);
 
     /// <summary><see cref="Within"/> for the bits [<paramref name="from"/>, <paramref name="to"/>), of an item that shares its bytes.</summary>
@@ -59,6 +61,7 @@ public sealed class ReceivingReferences
 
     /// <summary>This record from storage position <paramref name="offset"/> of the formal on: the positions of one of its
     /// fixed-length tables or table elements, whose own storage starts there (fixed material: no component of its own).</summary>
+    /// <param name="offset">The 0-based position the new record starts at.</param>
     public ReceivingReferences From(int offset) => offset == 0 ? this : new(_scope, _base + offset, NoComponents);
 
     /// <summary>This record from storage position <paramref name="offset"/> and component <paramref name="component"/> of the
@@ -74,6 +77,8 @@ public sealed class ReceivingReferences
     /// <summary>The record of occurrence <paramref name="occurrence"/> (one-based) of the formal's dynamic-capacity table
     /// that is its component <paramref name="component"/>: that element's own scope, or null when the activated element
     /// referenced nothing in it.</summary>
+    /// <param name="component">The 0-based ordinal of the table among the components of the formal's description.</param>
+    /// <param name="occurrence">The 1-based occurrence number.</param>
     public ReceivingReferences? Element(int component, int occurrence) =>
         _dynBase != NoComponents && _scope.ElementOf(_dynBase + component, occurrence) is { } element
             ? new(element, 0, 0)

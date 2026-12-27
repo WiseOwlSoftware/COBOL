@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// <summary>
 /// The run-unit program registry (one instance per run unit, owned by <see cref="RunUnit"/>): every compiled program unit registers at run-unit start
 /// (name, containment, COMMON / INITIAL / RECURSIVE attributes, instance factory), each module whole through its
-/// <c>__CobolModule.EnsureRegistered()</c> and <see cref="RegisterModule"/>; CALL resolves names per the
+/// <c>__CobolModule.EnsureRegistered()</c> and <see cref="RegisterModule(string, string, int, Action, Action[])"/>; CALL resolves names per the
 /// §2023:8.4.6.3 scope rules and drives the §2023:14.6.2.3 state model; CANCEL implements §2023:14.9.5. Instances ARE the
 /// state: a plain program's cached singleton realizes last-used persistence (§2023:8.6.4 / §2023:14.6.2.3.3); dropping the
 /// instance realizes initial-state-on-next-CALL (§2023:14.9.5.4 GR3); a fresh instance per activation realizes INITIAL
@@ -35,7 +35,7 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// implementation-defined §2023:14.9.4.4 GR3b "locate the program" mechanism (a host-composed run unit
 /// registers every module itself for AOT/trimming, where the probe never fires).
 /// <para>Its collaborators: the registered units, the outermost names and
-/// the registered modules are the <see cref="ProgramCatalog"/>'s (<see cref="Register"/> and <see cref="RegisterModule"/> are
+/// the registered modules are the <see cref="ProgramCatalog"/>'s (<see cref="Register"/> and <see cref="RegisterModule(string, string, int, Action, Action[])"/> are
 /// its public entries); the sibling-module locate step and the reason a probe failed are the <see cref="SiblingModuleProbe"/>'s;
 /// GR3d's admission of an activation's arguments and their landing are <see cref="ActivationConformance"/>'s; what a code-load
 /// fault is, <see cref="CodeLoadFaults"/>'. This type keeps the activation boundary, CANCEL, the run-unit entries and the
@@ -53,6 +53,8 @@ public sealed class ProgramTable
     private readonly RunUnit _owner;
     private readonly ProgramCatalog _catalog;
 
+    /// <summary>The registry of <paramref name="owner"/>, with nothing registered.</summary>
+    /// <param name="owner">The run unit the programs run in.</param>
     public ProgramTable(RunUnit owner)
     {
         _owner = owner;
@@ -74,13 +76,14 @@ public sealed class ProgramTable
     /// rooted at the unit's externalized name, never its declared one: §2023:8.3.2.2 GRL2.2 makes the externalized name the one
     /// that identifies an outermost program within a run unit ("Within a run unit, all instances of a given name that
     /// is externalized to the operating environment shall identify the same kind of entity or item"), and
-    /// <see cref="RegisterModule"/> refuses a second module carrying one, so the root is unique run-unit-wide. Two
+    /// <see cref="RegisterModule(string, string, int, Action, Action[])"/> refuses a second module carrying one, so the root is unique run-unit-wide. Two
     /// modules may each declare <c>PROGRAM-ID. WORKER</c> (one of them <c>AS "X"</c>); a declared-name root would give both
     /// the key <c>WORKER</c>, and the second module's node would replace the first's, so the first's contained programs
     /// would not be contained in its caller (EC-PROGRAM-NOT-FOUND). The root is escaped (<c>\</c> → <c>\\</c>,
     /// <c>/</c> → <c>\/</c>) because an AS literal may hold the separator: <c>AS "A/B"</c> must never meet the
     /// containee <c>B</c> of an outermost <c>A</c>. A containee's segment is a COBOL word, which holds neither
     /// character, so the whole path is injective.</summary>
+    /// <param name="externalizedName">The name the unit is externalized by.</param>
     public static string OutermostPath(string externalizedName) =>
         ExternalizedNames.Form(externalizedName).Replace("\\", "\\\\", StringComparison.Ordinal)
             .Replace("/", "\\/", StringComparison.Ordinal);
@@ -88,6 +91,8 @@ public sealed class ProgramTable
     /// <summary>The path of a contained unit: its container's path and its program-name. §2023:8.4.6.3: "The names
     /// assigned to programs that are contained directly or indirectly within the same outermost program shall be
     /// unique within that outermost program", so the path is unique under its unique root (<see cref="OutermostPath"/>).</summary>
+    /// <param name="containerPath">The path of the unit that directly contains it.</param>
+    /// <param name="name">Its program-name.</param>
     public static string ContainedPath(string containerPath, string name) => containerPath + "/" + name;
 
     /// <summary>The run-unit root of a CLASS's keys (the root of its factory and object file connectors, of its
@@ -98,11 +103,14 @@ public sealed class ProgramTable
     /// not share a file connector or an EXTERNAL describer, and two that SHARE an externalized name are one class. The
     /// leading <c>/</c> is the namespace: <see cref="OutermostPath"/> escapes every <c>/</c> it holds, so no program's
     /// path, contained or not, can begin with one, and a class's keys never meet a program's.</summary>
+    /// <param name="externalizedName">The name the class is externalized by.</param>
     public static string ClassPath(string externalizedName) => "/" + OutermostPath(externalizedName);
 
     /// <summary>The run-unit identity of one half of a class (the OBJECT or the FACTORY paragraph, two source
     /// elements that each describe their own external items, §2023:14.8.4.3): its class's <see cref="ClassPath"/> and the
     /// half's keyword. The <c>/</c> separator cannot occur unescaped in the root, so the identity is injective.</summary>
+    /// <param name="externalizedName">The name the class is externalized by.</param>
+    /// <param name="factory">Whether the half is the FACTORY paragraph and not the OBJECT paragraph.</param>
     public static string ClassHalfPath(string externalizedName, bool factory) =>
         ClassPath(externalizedName) + (factory ? "/FACTORY" : "/OBJECT");
 
@@ -112,6 +120,20 @@ public sealed class ProgramTable
     /// object, <paramref name="factory"/> gives it to the instance of every activation, and <paramref name="staticReset"/> returns it to the initial
     /// state, which <see cref="CancelNode"/> asks (§2023:14.9.5.4 GR3 /
     /// §2023:14.6.2.3.2 cases 2 and 3). Case 1, the first activation in a run unit, is the new object. Any other unit's static items are its one instance's.</para></summary>
+    /// <param name="path">The unit's run-unit key, from <see cref="OutermostPath"/> or <see cref="ContainedPath"/>.</param>
+    /// <param name="name">Its PROGRAM-ID or FUNCTION-ID name as declared.</param>
+    /// <param name="parentPath">The key of the unit that directly contains it, or null for an outermost one.</param>
+    /// <param name="initial">Whether it has the INITIAL attribute.</param>
+    /// <param name="common">Whether it has the COMMON attribute.</param>
+    /// <param name="recursive">Whether it has the RECURSIVE attribute.</param>
+    /// <param name="factory">Creates an instance of its class; it receives the instance of the unit that contains it, or
+    /// null for an outermost one.</param>
+    /// <param name="staticReset">Returns its static items to their initial state; null for a unit without any.</param>
+    /// <param name="formalCount">How many formal parameters it has; -1 when that is not stated, and the number of arguments
+    /// is then not checked.</param>
+    /// <param name="requiredCount">How many of them, from the first, must have an argument.</param>
+    /// <param name="argMismatchChecking">Whether checking for EC-PROGRAM-ARG-MISMATCH is on in the unit.</param>
+    /// <param name="isFunction">Whether it is a function and not a program.</param>
     /// <param name="externalizedName">The PROGRAM-ID / FUNCTION-ID <c>AS literal-1</c> value (§2023:11.10.4 GR1 /
     /// §2023:11.5.4 GR1), the name CALL, CANCEL and the program-address-identifier resolve. OMITTED (null) when the
     /// unit wrote no AS phrase, which §2023:8.3.2.2 GRL2.2 makes the declared name itself.</param>
@@ -201,6 +223,7 @@ public sealed class ProgramTable
 
     /// <summary>What every member of the assembly that stands in for a module that is not deployed throws, by the stand-in's number in the process: the
     /// statement's EC-OO-METHOD (ISO §2023:14.9.23.4 GR7b). Only a stand-in calls it, from a body with no run unit in hand.</summary>
+    /// <param name="standIn">The number the stand-in was given when it was made.</param>
     [GeneratedCodeCallable]
     public static Exception StandInReached(int standIn) => RunUnit.Current.Programs.ModuleNotAvailable(standIn);
 
@@ -288,7 +311,7 @@ public sealed class ProgramTable
     }
 
     /// <summary>The entry's own registration (<see cref="RunModule"/>). Every fault of the registrar is already a
-    /// <see cref="CobolCallException"/> (<see cref="RegisterModule"/>); the one it cannot make is a registration member that cannot
+    /// <see cref="CobolCallException"/> (<see cref="RegisterModule(string, string, int, Action, Action[])"/>); the one it cannot make is a registration member that cannot
     /// be run at all, a module whose own code or dependency the CLR cannot load (the member is compiled on its first call), which
     /// is the same condition: a program whose code cannot be loaded is not located (<see cref="Create"/>).</summary>
     private static void RegisterEntryModule(Action? ensureRegistered)
@@ -403,11 +426,17 @@ public sealed class ProgramTable
     /// activated program's formals it did not know: §2023:14.2.3 GR9/GR10's COMPUTE is the ACTIVATING element's,
     /// so its checking decides whether an argument that overflows its formal raises (§2023:14.7.5) when the landing happens
     /// here (<see cref="ActivationConformance.Admit"/>).</param>
+    /// <param name="asFunction">Whether the name is a function's and not a program's.</param>
+    /// <param name="name">The program-name or function-name as the statement gives it.</param>
     /// <param name="callerPath">The activating program's path (<see cref="OutermostPath"/>, <see cref="ContainedPath"/>),
     /// whose §2023:8.4.6.3 scope locates <paramref name="name"/>; <c>""</c> for a CALL written in a METHOD, which is contained in
     /// no program. A CALL that names its program by a program-prototype-name passes the path of the program that directly contains
     /// that one, <c>""</c> for an outermost program (§2023:12.3.8.4 GR10, §2023:8.4.6.8); <c>null</c> for an activator outside every program, a .NET host: the run unit's outermost activation
     /// boundary (<see cref="CallFromHost"/>).</param>
+    /// <param name="args">The arguments in the order of the USING phrase.</param>
+    /// <param name="returning">Receives the RETURNING value; null when the caller wants none.</param>
+    /// <param name="notFoundEc">The exception-name for an element that cannot be located.</param>
+    /// <param name="siteArgMismatchChecking">Whether checking for the argument-mismatch condition is on at the CALL.</param>
     /// <param name="notFoundRule">The citation the CALL site's edition gives a program that cannot be located, or null for
     /// COBOL-2023's (<see cref="CallSiteRules"/>).</param>
     /// <param name="resourcesRule">The citation the CALL site's edition gives a program whose resources are not available, or null
@@ -475,11 +504,23 @@ public sealed class ProgramTable
 
     /// <summary>The §2023:14.9.4.4 GR3 activation boundary every CALL, function activation and host activation crosses
     /// (<see cref="CallProgram"/>, whose parameters it takes).</summary>
+    /// <param name="name">The program-name or function-name as the statement gives it.</param>
     /// <param name="scopePath">The path whose §2023:8.4.6.3 scope locates <paramref name="name"/>: the activating program's
     /// (<see cref="CallProgram"/>'s <c>callerPath</c>), or null to locate an outermost unit alone (§2023:8.4.6.3 SR3): for a .NET host,
     /// whose activator is in no program, and for a call through a program-pointer or a function-pointer, whose content is
     /// the address of an outermost program (§2023:13.18.60.4 GR24) or of a function, never a name the
     /// activator's own scope re-resolves.</param>
+    /// <param name="args">The arguments in the order of the USING phrase.</param>
+    /// <param name="returning">Receives the RETURNING value; null when the caller wants none.</param>
+    /// <param name="notFoundEc">The exception-name for an element that cannot be located.</param>
+    /// <param name="siteArgMismatchChecking">Whether checking for the argument-mismatch condition is on at the CALL.</param>
+    /// <param name="programSpecifiers">The externalized names of the activating element's program-specifiers; null for a
+    /// site that checked its arguments when it was compiled.</param>
+    /// <param name="siteSizeTruncationChecking">Whether checking for EC-SIZE-TRUNCATION is on at the CALL.</param>
+    /// <param name="asFunction">Whether the name is a function's and not a program's.</param>
+    /// <param name="rules">The citations the messages give, those of the CALL site's edition.</param>
+    /// <remarks>The other parameters are <see cref="CallProgram"/>'s; <paramref name="rules"/> holds its three
+    /// citations.</remarks>
     private void Activate(string name, string? scopePath, CobolArg[] args, CobolArg? returning,
         string notFoundEc, bool siteArgMismatchChecking, string[]? programSpecifiers, bool siteSizeTruncationChecking, bool asFunction,
         CallSiteRules rules = default)
@@ -712,6 +753,12 @@ public sealed class ProgramTable
     /// the outermost table alone (§2023:8.4.6.3 SR3, <see cref="Activate"/> with no scope path). Asked through the activator's scope, a program
     /// it contains, the activator itself or a COMMON program of the same name would shadow the outermost program the pointer
     /// addresses, and a different program would run.</summary>
+    /// <param name="target">The pointer's content.</param>
+    /// <param name="args">The arguments in the order of the USING phrase.</param>
+    /// <param name="returning">Receives the RETURNING value; null when the caller wants none.</param>
+    /// <param name="siteArgMismatchChecking">Whether checking for the argument-mismatch condition is on at the CALL.</param>
+    /// <param name="programSpecifiers">As <see cref="CallProgram"/>'s.</param>
+    /// <param name="siteSizeTruncationChecking">As <see cref="CallProgram"/>'s.</param>
     /// <param name="notFoundRule">The citation the CALL site's edition gives a program that cannot be located, or null for
     /// COBOL-2023's (<see cref="CallSiteRules"/>).</param>
     /// <param name="resourcesRule">The citation the CALL site's edition gives a program whose resources are not available, or null
@@ -753,6 +800,11 @@ public sealed class ProgramTable
     /// locate-miss name) never a second lookup path, located as the program-pointer twin <see cref="CallPointer"/> locates
     /// its program: by the outermost table alone, since the pointer holds an address, not a name the activator's scope
     /// re-resolves.</summary>
+    /// <param name="target">The pointer's content.</param>
+    /// <param name="args">The arguments, in order.</param>
+    /// <param name="returning">Receives the function's value.</param>
+    /// <param name="siteArgMismatchChecking">Whether checking for the argument-mismatch condition is on at the
+    /// reference.</param>
     [GeneratedCodeCallable]
     public void CallFunctionPointer(FunctionPointer target, CobolArg[] args,
         CobolArg? returning, bool siteArgMismatchChecking = false)
@@ -776,6 +828,7 @@ public sealed class ProgramTable
     /// next CALL finds the program in its initial state (GR3). EXTERNAL data is untouched (GR8). A never-called
     /// or already-canceled program is a no-op (GR7).
     /// </summary>
+    /// <param name="name">The program-name as the statement gives it.</param>
     /// <param name="callerPath">As <see cref="CallProgram"/>'s: <c>null</c> for a .NET host, whose CANCEL locates only an
     /// outermost program (§2023:8.4.6.3).</param>
     /// <param name="refusesEveryActiveProgram">Which edition's GR5 the CANCEL statement obeys

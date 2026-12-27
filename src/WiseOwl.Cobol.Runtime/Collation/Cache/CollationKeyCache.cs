@@ -48,6 +48,9 @@ public sealed class CollationKeyCache
     private int _evicting;
 
     /// <summary>A cache for <paramref name="collator"/> with <paramref name="config"/> (null = <see cref="DefaultConfig"/>).</summary>
+    /// <param name="collator">The collator whose keys the cache holds; a key of another collator is not comparable with
+    /// them.</param>
+    /// <param name="config">Whether and how much to keep; null for <see cref="DefaultConfig"/>.</param>
     public CollationKeyCache(Collator collator, CacheConfig? config = null)
     {
         ArgumentNullException.ThrowIfNull(collator);
@@ -65,6 +68,7 @@ public sealed class CollationKeyCache
     } = CacheConfig.Default;
 
     /// <summary>The cache of <paramref name="collator"/>: one per collator, created on first use.</summary>
+    /// <param name="collator">The collator; its cache lives as long as it does.</param>
     public static CollationKeyCache For(Collator collator)
     {
         ArgumentNullException.ThrowIfNull(collator);
@@ -95,6 +99,8 @@ public sealed class CollationKeyCache
     /// <summary>The key of <paramref name="text"/> under this cache's collator: cached when present, else built (by
     /// <see cref="Collator.GetKey"/>) and, when the configuration allows, stored. The text is found by its characters, so a hit
     /// allocates nothing; a miss makes the string the entry keeps.</summary>
+    /// <param name="text">The text, any length; one longer than <see cref="CacheConfig.MaxTextLength"/> is keyed and not
+    /// kept.</param>
     public CollationKey GetKey(ReadOnlySpan<char> text)
     {
         if (!Config.Enabled || text.Length > Config.MaxTextLength)

@@ -73,6 +73,7 @@ public enum DebugCause
 ///                                    *> (X3.23-1985 USE FOR DEBUGGING general rule 15).
 /// </code>
 /// </summary>
+/// <param name="contentsWidth">The width of DEBUG-CONTENTS in characters.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
@@ -93,6 +94,7 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
     /// <summary>The whole DEBUG-ITEM group image width for a register whose DEBUG-CONTENTS is
     /// <paramref name="contentsWidth"/> wide: the members plus the single-space FILLER between each
     /// (6 + 1 + 30 + 1 + 5 + 1 + 5 + 1 + 5 + 1 + n).</summary>
+    /// <param name="contentsWidth">The width of DEBUG-CONTENTS in characters.</param>
     public static int GroupWidthFor(int contentsWidth) =>
         LineWidth + 1 + NameWidth + 1 + SubWidth + 1 + SubWidth + 1 + SubWidth + 1 + contentsWidth;
 
@@ -172,14 +174,21 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
     /// <summary>A program store into DEBUG-LINE (<c>MOVE ... TO DEBUG-LINE</c>): the image is fitted to the member's PICTURE X(6), left-justified.
     /// The standard names only the facility's updates (X3.23-1985 USE FOR DEBUGGING general rule 11) and states no rule against a program's own
     /// store, whose effect lasts until the facility updates the register again (the GnuCOBOL 3.2 behavior).</summary>
+    /// <param name="image">The characters to store; a shorter image is padded with spaces and a longer one cut on the
+    /// right.</param>
     [GeneratedCodeCallable]
     public void StoreLine(string image) => DebugLine = Fit(image, LineWidth, right: false);
 
     /// <summary>A program store into DEBUG-NAME, as <see cref="StoreLine"/>.</summary>
+    /// <param name="image">The characters to store; a shorter image is padded with spaces and a longer one cut on the
+    /// right.</param>
     [GeneratedCodeCallable]
     public void StoreName(string image) => DebugName = Fit(image, NameWidth, right: false);
 
     /// <summary>A program store into DEBUG-SUB-<paramref name="level"/> (1 to 3): the item's five-character image.</summary>
+    /// <param name="level">The number of the member, 1 to 3.</param>
+    /// <param name="image">The characters to store; a shorter image is padded with spaces and a longer one cut on the
+    /// right.</param>
     [GeneratedCodeCallable]
     public void StoreSub(int level, string image)
     {
@@ -193,11 +202,15 @@ public sealed class DebugItem(int contentsWidth = DebugItem.MinContentsWidth)
     }
 
     /// <summary>A program store into DEBUG-CONTENTS, as <see cref="StoreLine"/>.</summary>
+    /// <param name="image">The characters to store; a shorter image is padded with spaces and a longer one cut on the
+    /// right.</param>
     [GeneratedCodeCallable]
     public void StoreContents(string image) => DebugContents = Fit(image, ContentsWidth, right: false);
 
     /// <summary>A program store into the whole DEBUG-ITEM group (a group MOVE, §2023:14.9.25.4 GR4): the group image is distributed over
     /// every entry of the implicit description at its offset, the FILLER entries included.</summary>
+    /// <param name="image">The characters to store; a shorter image is padded with spaces and a longer one cut on the
+    /// right.</param>
     [GeneratedCodeCallable]
     public void StoreImage(string image)
     {

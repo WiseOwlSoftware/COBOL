@@ -21,6 +21,7 @@ public sealed class ExceptionEngine
     /// <summary>The run unit's engine, linked to the run unit's one activation record (<see cref="ModuleStack"/>)
     /// so a staged <c>GOBACK / EXIT … RAISING</c> condition can name the activation it was staged for
     /// (§2023:14.9.18.4 GR1b).</summary>
+    /// <param name="activations">The run unit's activation record.</param>
     public ExceptionEngine(IActivationIdentity activations)
     {
         _activations = activations;
@@ -55,6 +56,7 @@ public sealed class ExceptionEngine
     /// object; the last exception status indicates an exception object, realized as the
     /// <see cref="LastExceptionStatus.ObjectSentinel"/> name). Exception objects are NOT TURN-gated (§2023:7.3.25
     /// takes exception-NAMES only) and a RAISE of an object is never fatal by itself (§2023:14.9.29.4 GR2).</summary>
+    /// <param name="obj">The object the RAISE statement names.</param>
     [GeneratedCodeCallable]
     public void SetObject(CobolObject? obj) => Last.Record(obj);
 
@@ -73,6 +75,9 @@ public sealed class ExceptionEngine
     /// <summary>Enter a checked statement's ambient context; returns the prior context for the emitted
     /// finally's <see cref="ExitStatement"/> (save/restore, so a nested activation, a CALL inside the
     /// statement, restores the caller's context on return).</summary>
+    /// <param name="stmt">The name of the statement, for EXCEPTION-STATEMENT.</param>
+    /// <param name="loc">Its place in the source, for EXCEPTION-LOCATION.</param>
+    /// <param name="locNames">The exception-names a TURN directive covers WITH LOCATION at the statement.</param>
     [GeneratedCodeCallable]
     public (string? Stmt, string? Loc, string[]? Names) EnterStatement(string stmt, string loc, string[] locNames)
     {
@@ -82,6 +87,7 @@ public sealed class ExceptionEngine
     }
 
     /// <summary>Restore the prior ambient statement context (the emitted finally).</summary>
+    /// <param name="prior">The answer of <see cref="EnterStatement"/>.</param>
     [GeneratedCodeCallable]
     public void ExitStatement((string? Stmt, string? Loc, string[]? Names) prior) => _checking.Statement = prior;
 
@@ -89,6 +95,10 @@ public sealed class ExceptionEngine
     /// EXCEPTION-OBJECT is set to null, §2023:14.9.29.4 GR1). With no explicit pair, the §2023:15.32.3 RV2 / §2023:15.30.3 RV2
     /// operands come from the ambient statement context, and only when the raised name is one the enabling
     /// TURN covered WITH LOCATION at this statement (r1 answers spaces for the rest).</summary>
+    /// <param name="name">The exception-name, in any case.</param>
+    /// <param name="fatal">Whether the condition is fatal.</param>
+    /// <param name="statement">The name of the statement; null takes the executing statement's.</param>
+    /// <param name="location">Its place in the source; read only when <paramref name="statement"/> is given.</param>
     [GeneratedCodeCallable]
     public void Set(string name, bool fatal, string? statement = null, string? location = null)
     {
@@ -106,6 +116,12 @@ public sealed class ExceptionEngine
 
     /// <summary>Record a raised EC-I-O exception condition with its file connector and I-O status
     /// (the §2023:15.28 EXCEPTION-FILE information).</summary>
+    /// <param name="name">The EC-I-O exception-name.</param>
+    /// <param name="fatal">Whether the condition is fatal.</param>
+    /// <param name="file">The file-name as the SELECT clause spells it.</param>
+    /// <param name="ioStatus">The two characters of the file's I-O status.</param>
+    /// <param name="statement">As for <see cref="Set"/>.</param>
+    /// <param name="location">As for <see cref="Set"/>.</param>
     [GeneratedCodeCallable]
     public void SetIo(string name, bool fatal, string file, string ioStatus, string? statement = null, string? location = null)
     {
@@ -128,10 +144,13 @@ public sealed class ExceptionEngine
     private CheckingFlags _checking;
 
     /// <summary>Is checking for <paramref name="condition"/> enabled at the executing statement?</summary>
+    /// <param name="condition">The condition.</param>
     [GeneratedCodeCallable]
     public bool IsChecked(CheckedCondition condition) => _checking[condition];
 
     /// <summary>Enable or disable checking for <paramref name="condition"/>, inside a scope that <see cref="SaveChecking"/> opened.</summary>
+    /// <param name="condition">The condition.</param>
+    /// <param name="enabled">Whether checking is on.</param>
     [GeneratedCodeCallable]
     public void SetChecking(CheckedCondition condition, bool enabled) => _checking.Set(condition, enabled);
 
@@ -166,6 +185,7 @@ public sealed class ExceptionEngine
 
     /// <summary>Close a checking scope opened by <see cref="SaveChecking"/> or <see cref="PushAllCheckingOff"/>:
     /// restore the ambient state it returned (GR14's <b>implicit POP ALL</b> is this).</summary>
+    /// <param name="saved">The state the scope began with.</param>
     [GeneratedCodeCallable]
     public void RestoreChecking(CheckingFlags saved) => _checking = saved;
 
@@ -233,6 +253,8 @@ public sealed class ExceptionEngine
     /// checking for it is enabled, and otherwise returns the abort that raises no condition (<see cref="UncheckedAbort"/>) for the
     /// caller to throw. It is for a rule that leaves the statement without an outcome and without anything to go on with: a reference through no storage
     /// (§2023:13.18.5.4 GR3, GR4), an INVOKE with no receiver or no method (§2023:14.9.23.4 GR5, GR7b).</summary>
+    /// <param name="condition">The condition of the rule.</param>
+    /// <param name="detail">What happened, with the rule; the text of the message.</param>
     public CobolImplementorFatalException Violation(CheckedCondition condition, string detail)
     {
         RaiseIfEnabled(condition, detail);
@@ -281,6 +303,8 @@ public sealed class ExceptionEngine
 
     /// <summary><see cref="NonfatalOutcome(int, AfterProcedure)"/> for an emitted raise site. <paramref name="fatal"/>: the condition a returning
     /// element propagated, or a message control statement set, is fatal, which is known at run time only; its result stands.</summary>
+    /// <param name="selected">What the selection of a procedure answered (<see cref="DispatchResult"/>).</param>
+    /// <param name="fatal">Whether the condition is fatal.</param>
     [GeneratedCodeCallable]
     public int NonfatalOutcomeOf(int selected, bool fatal) => fatal ? selected : NonfatalOutcome(selected, AfterProcedure.LeavesTheStatement);
 
@@ -289,10 +313,13 @@ public sealed class ExceptionEngine
     /// whose value is determined when the function is referenced" (GR1), which then has no value, and no statement has a rule for an operand without one: the statement is left, whether
     /// or not a procedure ran (determination D-FUNCTION-NOT-ACTIVATED). The emitted raise site of a condition that an activation propagates into an argument asks it; a condition
     /// the run time raises there is known by <see cref="BeginArguments"/>. <paramref name="fatal"/> as in <see cref="NonfatalOutcomeOf"/>.</summary>
+    /// <param name="selected">What the selection of a procedure answered (<see cref="DispatchResult"/>).</param>
+    /// <param name="fatal">Whether the condition is fatal.</param>
     [GeneratedCodeCallable]
     public int ArgumentOutcomeOf(int selected, bool fatal) => fatal ? selected : NonfatalOutcome(selected, AfterProcedure.LeavesTheStatement, ends: true);
 
     /// <summary><see cref="ArgumentOutcomeOf"/> for an exception object (<see cref="ObjectOutcomeOf"/>).</summary>
+    /// <param name="selected">What the selection of a procedure answered (<see cref="DispatchResult"/>).</param>
     [GeneratedCodeCallable]
     public int ArgumentObjectOutcomeOf(int selected) => DispatchResult.FinishesStatement(selected) && selected != DispatchResult.NoHandler ? WithoutValue() : selected;
 
@@ -317,6 +344,7 @@ public sealed class ExceptionEngine
     }
 
     /// <summary>The arguments are evaluated and the element is activated, or has returned (<see cref="BeginArguments"/>).</summary>
+    /// <param name="outer">The answer of <see cref="BeginArguments"/>.</param>
     [GeneratedCodeCallable]
     public void EndArguments(int outer) => _checking.ArgumentDepth = outer;
 
@@ -324,6 +352,7 @@ public sealed class ExceptionEngine
     /// of <see cref="NonfatalOutcome(int, AfterProcedure)"/>: after its procedure "execution continues as specified in the activating statement for normal execution"
     /// (§2023:14.6.13.1.5), except that a statement which such a condition ends while it identifies its operands is left (<see cref="IdentificationEndsStatement"/>). One no
     /// procedure took is raised as EC-OO-EXCEPTION next, whose selection decides.</summary>
+    /// <param name="selected">What the selection of a procedure answered (<see cref="DispatchResult"/>).</param>
     [GeneratedCodeCallable]
     public int ObjectOutcomeOf(int selected) =>
         IdentificationEndsStatement ? ArgumentObjectOutcomeOf(selected) : selected;
@@ -352,6 +381,7 @@ public sealed class ExceptionEngine
     /// <summary>The result the input-output check hands a successful statement after it selected over a warning
     /// (<see cref="DispatchResult.ForHandledWarning"/>), counted for the statement's NOT phrase. The operation is complete, so there is
     /// nothing of it to leave (§2023:14.9.49.4 GR7 b), GR12 b)).</summary>
+    /// <param name="selected">What the selection of a procedure answered (<see cref="DispatchResult"/>).</param>
     [GeneratedCodeCallable]
     public int HandledWarning(int selected)
     {
@@ -414,6 +444,8 @@ public sealed class ExceptionEngine
     /// test) names its rule through this, so a COBOL-85 run is never sent to a 2023 clause; a rule the compiler supplies to the run
     /// time (a catalog row's domain rule) is chosen by <c>EditionInfo.CiteRule</c> where it is emitted. The drift test
     /// <c>RuntimeMessageEditionDriftTests</c> refuses a breach message of a 1989 function that cites a later clause directly.</summary>
+    /// <param name="rule1985">The rule of the 1985 text, with its section sign.</param>
+    /// <param name="later">The rule of the later editions, with its designation.</param>
     public string EditionRule(string rule1985, string later) => IsoCitations.Choose(Edition, rule1985, later);
 
     /// <summary>The raise of <see cref="CheckedCondition.DataConversion"/> for the value an intrinsic function returns (CONVERT, §2023:15.19.4). The function is activated and its value stands, with the
@@ -444,6 +476,7 @@ public sealed class ExceptionEngine
     /// is a "must" (§1985:IV.4.3.8.4.4 GR4: "The evaluation of length must result in a positive nonzero integer") with no outcome
     /// stated, and the run unit is terminated with the message alone (<see cref="CobolImplementorFatalException"/>, the termination
     /// <see cref="ArgumentExceptions.ArgumentError(string)"/> takes at 85), its rule cited through <see cref="EditionRule"/>.</para></summary>
+    /// <param name="detail">The reference and what is wrong with it; the text of the message.</param>
     [System.Diagnostics.CodeAnalysis.DoesNotReturn]
     public void RefModViolation(string detail)
     {
@@ -494,6 +527,8 @@ public sealed class ExceptionEngine
     /// data-item FROM operand whose value is not positive (&lt;= 0) at the time of initialization (ISO §2023:14.9.28.4 GR3;
     /// Table 13 Fatal). The <paramref name="value"/> is the data item's value (GR3 tests the data item,
     /// not the post-conversion index). Same fatal throw/dispatch contract as <see cref="RefModViolation"/>.</summary>
+    /// <param name="value">The value of the FROM item.</param>
+    /// <param name="detail">The statement and the item; the text of the message.</param>
     [GeneratedCodeCallable]
     public void PerformVaryingIndexError(long value, string detail)
     {
@@ -547,6 +582,8 @@ public sealed class ExceptionEngine
 
     /// <summary>The value of an intrinsic function whose evaluation began at <see cref="BeginArguments"/>, which answered <paramref name="outer"/>. The call reads its arguments
     /// inside one expression, so the two calls stand in that expression round it.</summary>
+    /// <param name="outer">The answer of <see cref="BeginArguments"/>.</param>
+    /// <param name="value">The value of the function.</param>
     [GeneratedCodeCallable]
     public T ArgumentsEvaluated<T>(int outer, T value)
     {
@@ -559,6 +596,7 @@ public sealed class ExceptionEngine
     /// condition is raised", so the stop names no condition an enclosing or activating statement guard could select; whether
     /// execution continues is the implementor's (§2023:14.6.13.1.3 GR8), and this implementation terminates, through the one
     /// unchecked abort (<see cref="UncheckedAbort"/>). The emitter writes <c>throw ExceptionEngine.RaiseNotEnabled(…)</c>.</summary>
+    /// <param name="ec">The exception-name the RAISE statement gives.</param>
     [GeneratedCodeCallable]
     public static CobolImplementorFatalException RaiseNotEnabled(string ec) => UncheckedAbort(ec, "RAISE " + ec);
 }

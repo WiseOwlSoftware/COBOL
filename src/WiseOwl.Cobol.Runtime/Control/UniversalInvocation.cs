@@ -85,8 +85,15 @@ public static class UniversalInvocation
     /// (<see cref="CobolObject.ResolvesApart"/>) the match alone, in the step the search is in (<see cref="ActivationMatch.Meets"/>). The conformance rules of §2023:14.9.23.3 SR5c govern
     /// a typed invocation and the method the compiler sees, and what the bound method's parameter receives is the record §2023:14.2.3 GR9 fills; an argument passed by reference shares
     /// its storage with the parameter, so one the storage cannot hold stops the invocation.</summary>
+    /// <param name="receiver">The object the method is invoked on.</param>
+    /// <param name="what">The INVOKE and method, for a message.</param>
+    /// <param name="enabledInMethod">Checking for EC-OO-UNIVERSAL is enabled in the method.</param>
+    /// <param name="args">The invocation's arguments, each BY REFERENCE for a universal invocation (§2023:14.9.23.3
+    /// SR6).</param>
+    /// <param name="returning">The invocation's receiving item, or null.</param>
+    /// <param name="formals">The method's formal parameters.</param>
+    /// <param name="returned">The method's returning item, or null.</param>
     /// <param name="capacities">What each formal parameter holds of a literal.</param>
-    /// <inheritdoc cref="Binds" path="/param"/>
     [GeneratedCodeCallable]
     public static bool BindsOneOfSeveral(CobolObject receiver, string what, bool enabledInMethod, CobolInvokeArg[] args, CobolInvokeArg? returning,
         ActivationDescription[] formals, ActivationDescription? returned, LiteralCapacity[] capacities)
@@ -114,6 +121,8 @@ public static class UniversalInvocation
 
     /// <summary>A method no universal invocation can match, for the reason <paramref name="detail"/> states in COBOL-2002's terms: an invocation that binds by name
     /// stops, and any other goes on to the next method of the name.</summary>
+    /// <param name="enabledInMethod">Checking for EC-OO-UNIVERSAL is enabled in the method.</param>
+    /// <param name="detail">The reason, for the message.</param>
     [GeneratedCodeCallable]
     public static void MatchesNone(bool enabledInMethod, string detail)
     {

@@ -48,6 +48,8 @@ public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolAr
     /// lanes cannot answer differently; <paramref name="checking"/> is the activating CALL statement's EC-SIZE-TRUNCATION
     /// state, as there. The argument unchanged when this formal states no landing: a formal of class index or object, or of
     /// another category of class pointer than function-pointer, whose SET is the activated element's adapter's.</summary>
+    /// <param name="arg">The argument as the activating element passes it.</param>
+    /// <param name="checking">Whether checking for EC-SIZE-TRUNCATION is on at the CALL.</param>
     public CobolArg Land(in CobolArg arg, bool checking) => Landing is { } landing ? landing.Land(arg, Num, checking) : arg;
 
     /// <summary>The item in the words of an EC-PROGRAM-ARG-MISMATCH message.</summary>
@@ -68,6 +70,7 @@ public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolAr
     /// numeric profile never conforms to one without (category), two profiles conform when they state one PICTURE, SIGN and
     /// USAGE (<see cref="NumProfile.ConformsTo"/>), and two lengths conform when equal. An item that states nothing is not
     /// compared: its conformance is a compile-time fact.</summary>
+    /// <param name="sent">The activated program's RETURNING item.</param>
     public string? ReturningViolation(in BoundaryItem sent)
     {
         if (Description is { } receiving && sent.Description is { } sending)
@@ -87,6 +90,9 @@ public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolAr
     /// corresponding argument"). Both described: <see cref="ArgumentConformance.CallArgumentViolation"/> answers every
     /// rule but rule 1's length, which this item's <see cref="Length"/> answers for a pair of elementary items. A side that
     /// states no description is compared by length alone.</summary>
+    /// <param name="mode">How the argument is passed: by reference, by content or by value.</param>
+    /// <param name="formal">The formal parameter as the activated unit registered it.</param>
+    /// <param name="specifiedProgram">Whether the activating element has a program-specifier for the program.</param>
     public string? ArgumentViolation(CobolPassMode mode, in BoundaryItem formal, bool specifiedProgram)
     {
         if (Description is { } argument && formal.Description is { } formalDescription)

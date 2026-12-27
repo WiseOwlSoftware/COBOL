@@ -29,10 +29,15 @@ public sealed class ResultLength
 
     /// <summary>The activated element ends with <paramref name="count"/> in data-name-1 of its RETURNING item, whose table has <paramref name="minimum"/> to
     /// <paramref name="maximum"/> occurrences of <paramref name="elementBits"/> bits. The value is stated as it is, within the bounds or not.</summary>
+    /// <param name="count">The content of data-name-1 where the element ends.</param>
+    /// <param name="minimum">The fewest occurrences of the table.</param>
+    /// <param name="maximum">The most occurrences of the table.</param>
+    /// <param name="elementBits">The size of one occurrence, in bits.</param>
     [GeneratedCodeCallable]
     public void Answer(Occurrence count, int minimum, int maximum, int elementBits) => _answer = (count.Value, minimum, maximum, elementBits);
 
     /// <summary>The activated element ends with <paramref name="capacity"/> occurrences in the dynamic-capacity table its RETURNING item ends in.</summary>
+    /// <param name="capacity">The current capacity of the table.</param>
     [GeneratedCodeCallable]
     public void AnswerCapacity(long capacity) => _answer = (capacity, 0, null, 0);
 
@@ -40,6 +45,9 @@ public sealed class ResultLength
     /// <paramref name="elementBits"/> bits: all of them when the activated element gave no answer. Where the two elements differ in length, an occurrence of which the
     /// result holds a part is in use. A count within the activated table's bounds is within this one's; a count outside them stays outside, for
     /// EC-BOUND-ODO to find where the result is referenced (§2023:13.18.38.4 GR7).</summary>
+    /// <param name="minimum">The fewest occurrences of the activating element's table.</param>
+    /// <param name="maximum">The most occurrences of it.</param>
+    /// <param name="elementBits">The size of one of its occurrences, in bits.</param>
     [GeneratedCodeCallable]
     public long Occurrences(int minimum, int maximum, int elementBits)
     {

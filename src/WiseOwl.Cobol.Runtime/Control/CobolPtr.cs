@@ -27,6 +27,8 @@ public static class CobolPtr
     /// positions, and the cell judges the positions each reference takes (<see cref="StorageCell.Window"/> and its siblings). A description with
     /// dynamic-length items or dynamic-capacity tables asks for its whole fixed run: those components have no position that could be judged.</para>
     /// Returns the cell the generated bridge property names.</summary>
+    /// <param name="p">The pointer's content; null is the predefined address NULL.</param>
+    /// <param name="positions">How many character positions the reference needs from the address on.</param>
     [GeneratedCodeCallable]
     public static StorageCell Deref(ManagedPointer? p, long positions)
     {
@@ -91,12 +93,14 @@ public static class CobolPtr
 
     /// <summary>The window pointer's character offset (0 for the null carrier, <see cref="Deref"/> trips
     /// first on every generated read/write path, so this never masks a null dereference).</summary>
+    /// <param name="p">The pointer's content; null is the predefined address NULL.</param>
     [GeneratedCodeCallable]
     public static long OffsetOf(ManagedPointer? p) => p is CellPointer w ? w.Offset : 0;
 
     /// <summary>The window pointer's component-ordinal base (<see cref="CellPointer.DynBase"/>): the
     /// ordinal twin of <see cref="OffsetOf"/>, by which a description laid over the area displaces the slots of its
     /// dynamic-length items and dynamic-capacity tables. 0 for the null carrier, for the same reason.</summary>
+    /// <param name="p">The pointer's content; null is the predefined address NULL.</param>
     [GeneratedCodeCallable]
     public static int DynBaseOf(ManagedPointer? p) => p is CellPointer w ? w.DynBase : 0;
 
@@ -126,6 +130,7 @@ public static class CobolPtr
     /// implementation can represent, not the bounds of the addressed storage. An address that leaves its cell
     /// but stays representable is a legal pointer value; §2023:13.18.5.4 GR4 raises EC-BOUND-PTR when it is
     /// dereferenced. A cell-bounds test here would reject conforming programs (DOC-A.1-216).</para></summary>
+    /// <param name="p">The pointer's content; null is the predefined address NULL.</param>
     /// <param name="by">The displacement, as an <see cref="Int128"/>: arithmetic-expression-3 may be a
     /// 31-digit integer item, and narrowing it at the emitter would wrap it before this guard could see it
     /// (<c>SET P UP BY 18446744073709551618</c> would move the pointer by 2).</param>
@@ -163,12 +168,16 @@ public static class CobolPtr
     /// <summary>The address of the item at <paramref name="position"/> of the record <paramref name="cell"/> holds (ISO §2023:8.4.3.11.4 GR1), and
     /// NULL for an occurrence out of range, whose position is below zero (<c>CobolTable.Displacement</c>): it names no storage, so it has no
     /// address (docs/conformance D-FATAL-UNCHECKED). A pointer that SET moved below its area is another matter, and keeps its value.</summary>
+    /// <param name="cell">The storage of the record.</param>
+    /// <param name="position">The item's 0-based character position in it.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer Within(StorageCell cell, long position) => position < 0 ? ManagedPointer.Null : ManagedPointer.At(cell, position);
 
     /// <summary>The address of an item of the based record <paramref name="record"/> addresses, <paramref name="displacement"/> positions
     /// into it (ISO §2023:8.4.3.11.4 GR1), and NULL for an occurrence out of range, a displacement below zero
     /// (<see cref="Within(StorageCell, long)"/>). A NULL record has <see cref="UpBy"/>'s outcome in either case.</summary>
+    /// <param name="record">The address of the based record.</param>
+    /// <param name="displacement">The item's 0-based character position in it.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer Within(ManagedPointer? record, long displacement)
     {
@@ -203,18 +212,28 @@ public static class CobolPtr
     /// </list>
     /// The integrality decision itself is <see cref="SetAmount"/>'s, shared with the three index formats that
     /// state the identical test.</summary>
+    /// <param name="p">The pointer's content; null is the predefined address NULL.</param>
+    /// <param name="scaledBy">The amount times 10 to the power <paramref name="scale"/>.</param>
+    /// <param name="scale">How many of its digits are fraction digits.</param>
+    /// <param name="down">Whether the statement says DOWN BY.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer UpByAmount(ManagedPointer? p, Int128 scaledBy, int scale, bool down) =>
         Displace(p, SetAmount.Land(scaledBy, scale, out Int128 whole), whole, down);
 
     /// <summary>The NATIVE-FLOAT lane of <see cref="UpByAmount"/>: GR19's integrality test runs
     /// on the double, because an emitter-side <c>(long)(double)</c> truncation would bypass the raise entirely.</summary>
+    /// <param name="p">The pointer's content; null is the predefined address NULL.</param>
+    /// <param name="by">The amount in bytes, which is one character position each.</param>
+    /// <param name="down">Whether the statement says DOWN BY.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer UpByAmountReal(ManagedPointer? p, double by, bool down) =>
         Displace(p, SetAmount.Land(by, out Int128 whole), whole, down);
 
     /// <summary>The STANDARD-DECIMAL lane of <see cref="UpByAmount"/>: GR19's integrality test runs on the
     /// SDIDI's own exponent, and an integral amount past the carrier is GR20's.</summary>
+    /// <param name="p">The pointer's content; null is the predefined address NULL.</param>
+    /// <param name="by">The amount in bytes, which is one character position each.</param>
+    /// <param name="down">Whether the statement says DOWN BY.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer UpByAmountDec(ManagedPointer? p, CobolDec by, bool down) =>
         Displace(p, SetAmount.Land(by, out Int128 whole), whole, down);
@@ -250,6 +269,9 @@ public static class CobolPtr
     /// INITIALIZED, else the OPTIONS INITIALIZE clause's specified-fill-character when that
     /// clause is written (GR8), else the space (content undefined; space-filling is the conformant
     /// choice).</summary>
+    /// <param name="size">How many character positions to allocate.</param>
+    /// <param name="fill">The character every position starts with.</param>
+    /// <param name="notAvail">Whether the storage is not available.</param>
     /// <param name="nullImageAt">The positions of the area's class-pointer members, and of its message tags when no clause specifies the fill (a based item's
     /// <c>SlotWindow.TokenImageOffsetsOf</c>), each seeded with <see cref="PointerImage.NullImage"/> rather than
     /// <paramref name="fill"/> - GR9's null initial state as the member's byte view sees it. Empty
@@ -286,6 +308,9 @@ public static class CobolPtr
     /// <summary>ALLOCATE with a NATIVE-FLOAT arithmetic-expression-1: GR1's "rounded up to
     /// the next whole number" happens here, on the double, because a <c>(long)(double)</c> cast would
     /// truncate 2.5 to 2, a silently undersized cell. A NaN request is "not available".</summary>
+    /// <param name="size">How many character positions to allocate; a fraction is rounded up.</param>
+    /// <param name="fill">The character every position starts with.</param>
+    /// <param name="notAvail">Whether the storage is not available.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer AllocateReal(double size, char fill, out bool notAvail)
     {
@@ -299,6 +324,9 @@ public static class CobolPtr
     /// <summary>The SDIDI lane of ALLOCATE: GR1's "rounded up to the next whole number" on the value's own
     /// exponent, so a fraction of 1E-20 still rounds up; GR2's result at or below zero is NULL with no exception; an integral
     /// request past <see cref="Int128"/> (or past what a cell can hold) is GR5's storage-not-available, never a size error.</summary>
+    /// <param name="size">How many character positions to allocate; a fraction is rounded up.</param>
+    /// <param name="fill">The character every position starts with.</param>
+    /// <param name="notAvail">Whether the storage is not available.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer AllocateDec(CobolDec size, char fill, out bool notAvail)
     {
@@ -325,6 +353,8 @@ public static class CobolPtr
     /// license made loud) and the operand becomes NULL; (b) a NULL operand, no operation; (c) anything else,
     /// the operand is unchanged and <paramref name="notAlloc"/> reports the nonfatal
     /// <c>EC-STORAGE-NOT-ALLOC</c> for the emitter's TurnState-gated status block.</summary>
+    /// <param name="p">The pointer's content; null is the predefined address NULL.</param>
+    /// <param name="notAlloc">Whether the pointer names no storage that ALLOCATE obtained.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer Free(ManagedPointer? p, out bool notAlloc)
     {
@@ -350,6 +380,9 @@ public static class CobolPtr
     /// run unit gave to no reference are a value that is not NULL and names nothing (DOC-A.1-212, DOC-A.1-216).
     /// <paramref name="nullState"/> is the item's COBOL NULL state: the value of an object member nothing was stored in, which has no image
     /// (ISO §2023:14.9.3.4 GR9, §2023:13.18.63.4 GR4).</summary>
+    /// <param name="cell">The storage area the member is in.</param>
+    /// <param name="byteOffset">The member's 0-based character position; below 0 for an occurrence out of range.</param>
+    /// <param name="nullState">The value of a member with no storage, and of positions that decode to NULL.</param>
     [GeneratedCodeCallable]
     public static T SlotRead<T>(StorageCell cell, int byteOffset, T nullState) =>
         byteOffset < 0 ? nullState   // no storage (CobolString.Window)
@@ -366,6 +399,9 @@ public static class CobolPtr
     /// (<see cref="PointerImage.OfSlot{T}"/> answers null for it) and its reserved positions are left alone.
     /// <typeparamref name="T"/> is the member's own carrier type: a null reference alone cannot say whether it is
     /// a NULL data-pointer (an image of zeros) or a NULL object reference (none).</summary>
+    /// <param name="cell">The storage area the member is in.</param>
+    /// <param name="byteOffset">The member's 0-based character position; below 0 for an occurrence out of range.</param>
+    /// <param name="value">The reference to store.</param>
     [GeneratedCodeCallable]
     public static void SlotWrite<T>(StorageCell cell, int byteOffset, T value)
     {

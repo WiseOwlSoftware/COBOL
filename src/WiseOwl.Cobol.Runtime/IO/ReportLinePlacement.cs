@@ -2,6 +2,10 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>The vertical regions of a report's page that the line placement reads (ISO §2023:13.18.39.4): whether the
 /// report is divided into pages at all, and the HEADING, FIRST DETAIL and FOOTING integers of its PAGE clause.</summary>
+/// <param name="paged">Whether the report has a PAGE clause.</param>
+/// <param name="heading">The line number of the HEADING phrase.</param>
+/// <param name="firstDetail">The line number of the FIRST DETAIL phrase.</param>
+/// <param name="footing">The line number of the FOOTING phrase.</param>
 public readonly struct ReportPageRegions(bool paged, int heading, int firstDetail, int footing)
 {
     /// <summary>The report has a PAGE clause (§2023:13.18.39.4 GR2a: without one it is one page of indefinite length).</summary>
@@ -40,6 +44,14 @@ public static class ReportLinePlacement
     /// page of a report footing, the previous body group on the page of a body group, the previous group of a report
     /// not divided into pages (zero, INITIATE's setting, before the first); null when there is none. A report heading
     /// and a page footing are placed from their own regions whatever precedes them.</para></summary>
+    /// <param name="group">The type of the report group.</param>
+    /// <param name="kind">The form of the line's LINE clause.</param>
+    /// <param name="value">The integer of the clause: a line number, or a number of lines.</param>
+    /// <param name="relativeBase">The integer-2 of a line that steps from an earlier occurrence; not read for another
+    /// line.</param>
+    /// <param name="nextPage">Whether the LINE clause has the NEXT PAGE phrase.</param>
+    /// <param name="page">The regions of the report's page.</param>
+    /// <param name="preceding">The LINE-COUNTER the group before it ended with, or null when none precedes it.</param>
     public static long FirstLine(ReportGroupKind group, ReportLineKind kind, int value, int relativeBase, bool nextPage,
         ReportPageRegions page, long? preceding)
     {
@@ -68,6 +80,12 @@ public static class ReportLinePlacement
     /// <paramref name="anchor"/> plus its displacement (§2023:13.18.38.4 GR12c/GR12d); relative, or a STEP line whose
     /// anchor was never seeded (0: the preceding occurrence was absent, §2023:13.18.41.4 GR2b), → the previous line +
     /// integer-2 (GR7b).</summary>
+    /// <param name="kind">The form of the line's LINE clause.</param>
+    /// <param name="value">The integer of the clause: a line number, or a number of lines.</param>
+    /// <param name="relativeBase">The integer-2 of a line that steps from an earlier occurrence; not read for another
+    /// line.</param>
+    /// <param name="previous">The line number of the line before.</param>
+    /// <param name="anchor">The line the first occurrence stands on, or 0 when there is none.</param>
     public static long SubsequentLine(ReportLineKind kind, int value, int relativeBase, long previous, long anchor) => kind switch
     {
         ReportLineKind.Absolute => value,                                                // GR7a
@@ -78,6 +96,9 @@ public static class ReportLinePlacement
     /// <summary>The anchor a line seeds when it lands on <paramref name="target"/> (§2023:13.18.38.4 GR12c/GR12d): the
     /// page line the first occurrence of the line stands on, so a STEP line that re-anchors (its own anchor unseeded)
     /// seeds its line less its displacement.</summary>
+    /// <param name="kind">The form of the line's LINE clause.</param>
+    /// <param name="value">The integer of the clause: a line number, or a number of lines.</param>
+    /// <param name="target">The line number the line was placed on.</param>
     public static long AnchorSeed(ReportLineKind kind, int value, long target) =>
         target - (kind == ReportLineKind.Step ? value : 0);
 
@@ -115,6 +136,8 @@ public static class ReportLinePlacement
     /// §1985:XIII.3.10.9 GR5): absolute →
     /// integer-1; relative → the last line + integer-2; no clause → the last line. The NEXT PAGE form is not a line
     /// number: the report heading is then alone on its page (GR3 c)) and the caller handles the page.</summary>
+    /// <param name="nextGroup">The group's NEXT GROUP clause, or null without one.</param>
+    /// <param name="lastLine">The line number of the group's last line.</param>
     public static long AfterHeadingOrFootingNextGroup(ReportNextGroup? nextGroup, long lastLine) => nextGroup switch
     {
         { Kind: ReportNextGroupKind.Absolute, Value: var v } => v,                       // GR3a / GR5a
@@ -125,6 +148,10 @@ public static class ReportLinePlacement
     /// <summary>The relative operand a line places by when it is measured from the line before it: its own integer-2,
     /// or, for a <see cref="ReportLineKind.Step"/> line whose anchor was never seeded, the integer-2 written on the
     /// entry (<see cref="ReportGroupLine.RelativeBase"/>).</summary>
+    /// <param name="kind">The form of the line's LINE clause.</param>
+    /// <param name="value">The integer of the clause: a line number, or a number of lines.</param>
+    /// <param name="relativeBase">The integer-2 of a line that steps from an earlier occurrence; not read for another
+    /// line.</param>
     public static int RelativeOperand(ReportLineKind kind, int value, int relativeBase) =>
         kind == ReportLineKind.Step ? relativeBase : value;
 }

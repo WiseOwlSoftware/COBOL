@@ -1306,9 +1306,13 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <paramref name="length"/> bytes (the DEPENDING item's content, §2023:13.18.43.4 GR13a) or the image's own length
     /// (GR13b/c), failing with '44' outside the declared bounds (GR14). Valid only when open OUTPUT/EXTEND
     /// (else 48).</summary>
+    /// <param name="image">The image of the record area.</param>
+    /// <param name="length">The record's length in bytes, or -1 for the image's own.</param>
+    /// <param name="page">Reads the element's LINAGE operands; null without the clause.</param>
     /// <param name="extents">The record's extent table when a variable-length group record is written
     /// (determination D-FRA (v)): framed beside a RECORD VARYING record-sequential record, and
     /// carried by no other shape (a line has no frame).</param>
+    /// <param name="nationalRecord">Whether the record is of class national.</param>
     public string Write(string image, int length, Func<LinagePage>? page, RecordExtents? extents = null, bool nationalRecord = false)
     {
         _deviceBefore = _device;
@@ -1340,7 +1344,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// public entry points a record reaches the medium through (<see cref="Write"/>, <see cref="WriteAdvancing"/>
     /// and <see cref="Rewrite"/>) and nowhere below them. A host refusal to store the bytes is the file's
     /// externally-defined boundary when the host says the medium is exhausted (§2023:14.9.51.4 GR20 / §2023:9.1.13.6
-    /// item 3's '34', <see cref="HostFaultClassifier.IsMediumBoundary"/>; Annex A.1 item 108, DOC-A.1-108) and §2023:9.1.13.6
+    /// item 3's '34', <see cref="HostFaultClassifier.IsMediumBoundary(IOException)"/>; Annex A.1 item 108, DOC-A.1-108) and §2023:9.1.13.6
     /// item 1's '30' otherwise, so the <see cref="IOException"/> never escapes the statement. The writer buffers (a flush per record is paid only when a sibling connector may read the file,
     /// <see cref="ReleaseRecord"/>), so the refusal surfaces on the WRITE whose record fills the buffer: that
     /// WRITE is the one the boundary is reported on, and a CLOSE whose final flush is refused answers '30'
@@ -1917,6 +1921,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// character this connector ever reads is read below this line (<c>SharedReadCoherenceDriftTests</c>
     /// proves the "only" rather than asserting it).</para>
     /// </summary>
+    /// <param name="frameStart">The 0-based byte of the file where the record's data begins.</param>
     /// <param name="extents">The extent table a RECORD VARYING frame carried (D-FRA (v)); null for
     /// every other frame.</param>
     private string? NextFrame(out long frameStart, out RecordExtents? extents)
@@ -1975,10 +1980,13 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// file; −1 = the image's own length on a variable-length file, the record area's width on a fixed one.
     /// The size rules then split on the ORGANIZATION, never on fixed-versus-varying: see
     /// <see cref="RewriteRecordSequential"/> and <see cref="RewriteLine"/>.</summary>
+    /// <param name="image">The image of the record area.</param>
+    /// <param name="length">The record's length in bytes, or -1 as described above.</param>
     /// <param name="extents">The replacing record's extent table (D-FRA (v)). The frame keeps its
     /// size (GR16), so it replaces the table the replaced frame carried only when it has as many components; a
     /// frame whose table cannot take it has that table VOIDED (it would otherwise describe the replaced record),
     /// and a frame that carried none stays without one: the record then reads back by the take step.</param>
+    /// <param name="nationalRecord">Whether the record is of class national.</param>
     public string Rewrite(string image, int length = -1, RecordExtents? extents = null, bool nationalRecord = false)
     {
         try { return RecordProcessed(RewriteRecord(image, length, extents, nationalRecord)); }

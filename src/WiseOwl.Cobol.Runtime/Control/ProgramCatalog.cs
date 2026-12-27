@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// <summary>The run unit's program catalog: every registered program and
 /// function unit by its path, the outermost ones by their externalized names, and the set of modules registered, filled only
 /// by <see cref="RegisterModule"/> (a module whole, or not at all) and read by <see cref="ProgramTable"/>'s activation, CANCEL
-/// and pointer entries. <see cref="ProgramTable.Register"/> and <see cref="ProgramTable.RegisterModule"/> are the run unit's
+/// and pointer entries. <see cref="ProgramTable.Register"/> and <see cref="ProgramTable.RegisterModule(string, string, int, Action, Action[])"/> are the run unit's
 /// public entries for it.</summary>
 internal sealed class ProgramCatalog(RunUnit owner)
 {
@@ -230,7 +230,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
         return staged;
     }
 
-    /// <summary>Commit a staged module (<see cref="ProgramTable.RegisterModule"/> 3.): refused whole when it carries an
+    /// <summary>Commit a staged module (<see cref="ProgramTable.RegisterModule(string, string, int, Action, Action[])"/> 3.): refused whole when it carries an
     /// externalized name the run unit already holds, else every one of its nodes registered.</summary>
     private void Commit(string registrar, List<ProgramNode> staged)
     {

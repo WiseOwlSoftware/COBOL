@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Runtime.Control;
 ///     so it is its own integer.</item>
 /// </list>
 /// Every module records both, as compiled against, in its <c>[assembly: CobolRepository(…)]</c> and in its
-/// <c>__CobolModule.EnsureRegistered()</c>; <see cref="ProgramTable.RegisterModule"/> refuses a module whose major or
+/// <c>__CobolModule.EnsureRegistered()</c>; <see cref="ProgramTable.RegisterModule(string, string, int, Action, Action[])"/> refuses a module whose major or
 /// call ABI differs (<see cref="Skew"/>), however the module is reached. <c>RuntimeAbiPinDriftTests</c> pins both
 /// beside the hash of the public surface and of the boundary-layout fixture, so neither half changes without its bump.
 /// </summary>
@@ -41,6 +41,8 @@ public static class RuntimeAbi
     /// changed public surface or image layout, met later as a <c>MissingMethodException</c> inside the callee or as
     /// argument images the two sides lay out differently) and the call ABI must equal <see cref="CallAbi"/>. A minor,
     /// build or revision difference is compatible by the .NET versioning rule.</summary>
+    /// <param name="runtimeVersion">The version of the runtime assembly the module was compiled against.</param>
+    /// <param name="callAbi">The value <see cref="CallAbi"/> had there.</param>
     public static string? Skew(string runtimeVersion, int callAbi)
     {
         if (!System.Version.TryParse(runtimeVersion, out var compiled))
