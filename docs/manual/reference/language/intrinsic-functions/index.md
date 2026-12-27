@@ -8,4 +8,98 @@ sidebar:
 
 The intrinsic functions.
 
+- [ABS function](abs/): The ABS function returns the absolute value of its argument: the value without its sign.
+- [ACOS function](acos/): The ACOS function returns the arccosine of its argument: the angle, in radians, whose cosine is the argument.
+- [ANNUITY function](annuity/): The ANNUITY function returns the ratio of a periodic payment to an initial investment of one, for an annuity paid at the end of each period.
+- [ASIN function](asin/): The ASIN function returns the arcsine of its argument: the angle, in radians, whose sine is the argument.
+- [ATAN function](atan/): The ATAN function returns the arctangent of its argument: the angle, in radians, whose tangent is the argument.
+- [BASECONVERT function](baseconvert/): The BASECONVERT function converts an unsigned integer, written as a string of digits in one base, into the string of digits for the same value in another base.
+- [BOOLEAN-OF-INTEGER function](boolean-of-integer/): The BOOLEAN-OF-INTEGER function returns the binary form of an integer as a boolean value of the length you choose.
+- [BYTE-LENGTH function](byte-length/): The BYTE-LENGTH function returns the number of bytes that its argument takes.
+- [CHAR function](char/): The CHAR function returns the character at a given ordinal position in the alphanumeric program collating sequence.
+- [CHAR-NATIONAL function](char-national/): The CHAR-NATIONAL function returns the national character at a given ordinal position in the national program collating sequence.
+- [COMBINED-DATETIME function](combined-datetime/): The COMBINED-DATETIME function puts a date and a time of day into one number.
+- [CONCAT function](concat/): The CONCAT function joins two or more strings and returns the result.
+- [CONVERT function](convert/): The CONVERT function takes a value written in one representation and returns it in another: as alphanumeric or national characters, as hexadecimal digits, or as bytes.
+- [COS function](cos/): The COS function returns the cosine of an angle or arc that is expressed in radians.
+- [CURRENT-DATE function](current-date/): The CURRENT-DATE function returns the date and time at the moment the program evaluates it, as 21 characters: the year, month and day, the time of day to the hundredth of a second, and the difference between local time and Coordinated Universal Time (UTC).
+- [DATE-OF-INTEGER function](date-of-integer/): The DATE-OF-INTEGER function converts a date from integer date form, a count of days, to standard date form, YYYYMMDD.
+- [DATE-TO-YYYYMMDD function](date-to-yyyymmdd/): The DATE-TO-YYYYMMDD function converts a date with a two-digit year, YYmmdd, to a date with a four-digit year, YYYYmmdd.
+- [DAY-OF-INTEGER function](day-of-integer/): The DAY-OF-INTEGER function converts a date from integer date form, a count of days, to Julian date form, YYYYDDD, where DDD is the day of the year.
+- [DAY-TO-YYYYDDD function](day-to-yyyyddd/): The DAY-TO-YYYYDDD function converts a day of the year with a two-digit year, YYnnn, to the form with a four-digit year, YYYYnnn.
+- [DISPLAY-OF function](display-of/): The DISPLAY-OF function converts national characters to alphanumeric characters.
+- [E function](e/): The E function returns an approximation of *e*, the base of natural logarithms.
+- [EXCEPTION-FILE function](exception-file/): The EXCEPTION-FILE function returns the I-O status value and the file-name that belong to the last exception status, as an alphanumeric string.
+- [EXCEPTION-FILE-N function](exception-file-n/): The EXCEPTION-FILE-N function returns the I-O status value and the file-name that belong to the last exception status, as a national string.
+- [EXCEPTION-LOCATION function](exception-location/): The EXCEPTION-LOCATION function reports where the last exception occurred: the program, the procedure and the source line, as an alphanumeric string.
+- [EXCEPTION-LOCATION-N function](exception-location-n/): The EXCEPTION-LOCATION-N function reports where the last exception occurred: the program, the procedure and the source line, as a national string.
+- [EXCEPTION-STATEMENT function](exception-statement/): The EXCEPTION-STATEMENT function returns the name of the statement that caused the last exception condition, such as READ or RAISE.
+- [EXCEPTION-STATUS function](exception-status/): The EXCEPTION-STATUS function returns the name of the last exception condition.
+- [EXP function](exp/): The EXP function returns an approximation of *e* raised to the power of its argument.
+- [EXP10 function](exp10/): The EXP10 function returns an approximation of 10 raised to the power of its argument.
+- [FACTORIAL function](factorial/): The FACTORIAL function returns the factorial of a nonnegative integer: the product of the integers from 1 up to the argument.
 - [FIND-STRING function](find-string/): The FIND-STRING function returns the position at which one character string occurs within another.
+- [FORMATTED-CURRENT-DATE function](formatted-current-date/): The FORMATTED-CURRENT-DATE function returns the current date and time in an ISO 8601 layout that you choose.
+- [FORMATTED-DATE function](formatted-date/): The FORMATTED-DATE function converts a date in integer date form to a string in an ISO 8601 layout.
+- [FORMATTED-DATETIME function](formatted-datetime/): The FORMATTED-DATETIME function converts a date in integer date form and a time in seconds past midnight to one string in an ISO 8601 layout.
+- [FORMATTED-TIME function](formatted-time/): The FORMATTED-TIME function converts a time in seconds past midnight to a string in an ISO 8601 layout.
+- [FRACTION-PART function](fraction-part/): The FRACTION-PART function returns the digits of a number after the decimal point, with the sign of the number.
+- [HIGHEST-ALGEBRAIC function](highest-algebraic/): The HIGHEST-ALGEBRAIC function returns the largest value that a numeric or numeric-edited item can hold.
+- [INTEGER function](integer/): The INTEGER function returns the greatest integer that is less than or equal to its argument: it rounds down, toward negative infinity.
+- [INTEGER-OF-BOOLEAN function](integer-of-boolean/): The INTEGER-OF-BOOLEAN function returns the number that a string of bits stands for.
+- [INTEGER-OF-DATE function](integer-of-date/): The INTEGER-OF-DATE function converts a date from standard date form, YYYYMMDD, to integer date form, a count of days.
+- [INTEGER-OF-DAY function](integer-of-day/): The INTEGER-OF-DAY function converts a date from Julian date form, YYYYDDD, to integer date form, a count of days.
+- [INTEGER-OF-FORMATTED-DATE function](integer-of-formatted-date/): The INTEGER-OF-FORMATTED-DATE function converts a date written in a format you name to integer date form.
+- [INTEGER-PART function](integer-part/): The INTEGER-PART function returns the integer portion of its argument: it drops the fraction and truncates toward zero.
+- [Intrinsic function concepts](intrinsic-function-concepts/): An intrinsic function is a value that the run time computes when a statement refers to it: the square root of a number, the length of an item, today's date, the largest element of a table.
+- [LENGTH function](length/): The LENGTH function returns the length of its argument: the number of character positions, or of boolean positions for a boolean item.
+- [LOCALE-COMPARE function](locale-compare/): The LOCALE-COMPARE function compares two strings in the order that a locale defines, and returns &lt;, = or &gt;. A program uses it where the order of the character codes is not the order a reader expects, for example to sort names so that upper and lower case do not separate them.
+- [LOCALE-DATE function](locale-date/): The LOCALE-DATE function writes a date the way a locale writes it.
+- [LOCALE-TIME function](locale-time/): The LOCALE-TIME function writes a time of day the way a locale writes it.
+- [LOCALE-TIME-FROM-SECONDS function](locale-time-from-seconds/): The LOCALE-TIME-FROM-SECONDS function writes a time of day, given as a number of seconds past midnight, the way a locale writes it.
+- [LOG function](log/): The LOG function returns the natural logarithm, to the base *e*, of a positive number.
+- [LOG10 function](log10/): The LOG10 function returns the logarithm to the base 10 of a positive number.
+- [LOWER-CASE function](lower-case/): The LOWER-CASE function returns a copy of a character string with every uppercase letter replaced by its lowercase letter.
+- [LOWEST-ALGEBRAIC function](lowest-algebraic/): The LOWEST-ALGEBRAIC function returns the lowest value that a numeric or numeric-edited data item can represent.
+- [MAX function](max/): The MAX function returns the greatest of its arguments.
+- [MEAN function](mean/): The MEAN function returns the arithmetic mean (the average) of its numeric arguments.
+- [MEDIAN function](median/): The MEDIAN function returns the middle value of its numeric arguments when they are arranged in order.
+- [MIDRANGE function](midrange/): The MIDRANGE (middle range) function returns the value halfway between the least and the greatest of its numeric arguments.
+- [MIN function](min/): The MIN function returns the least of its arguments.
+- [MOD function](mod/): The MOD function returns argument-1 modulo argument-2.
+- [MODULE-NAME function](module-name/): The MODULE-NAME function returns the name of a program, function or method that is running: the current one, the one that activated it, the one that started the run unit, or the whole chain.
+- [NATIONAL-OF function](national-of/): The NATIONAL-OF function converts alphanumeric text to national characters.
+- [NUMVAL function](numval/): The NUMVAL function converts a character string that shows a number, such as -12.5 or 7.25 CR, to its numeric value.
+- [NUMVAL-C function](numval-c/): The NUMVAL-C function converts a character string that shows an amount of money, such as $1,234.56 or $ 12.00 CR, to its numeric value.
+- [NUMVAL-F function](numval-f/): The NUMVAL-F function converts a character string in scientific notation, such as 1.5E+3, to its numeric value.
+- [ORD function](ord/): The ORD function returns the position of one character in the program collating sequence, counting from 1.
+- [ORD-MAX function](ord-max/): The ORD-MAX function returns the position of the greatest of its arguments, counting the first argument as 1.
+- [ORD-MIN function](ord-min/): The ORD-MIN function returns the position of the least of its arguments, counting the first argument as 1.
+- [PI function](pi/): The PI function returns an approximation of π, the ratio of the circumference of a circle to its diameter.
+- [PRESENT-VALUE function](present-value/): The PRESENT-VALUE function returns the present value of a series of amounts, each due at the end of a period, at a given discount rate per period.
+- [RANDOM function](random/): The RANDOM function returns a pseudo-random number, at least zero and less than one.
+- [RANGE function](range/): The RANGE function returns the difference between the largest and the smallest of its arguments.
+- [REM function](rem/): The REM function returns the remainder of dividing argument-1 by argument-2.
+- [REVERSE function](reverse/): The REVERSE function returns its argument with the order of its characters reversed.
+- [SECONDS-FROM-FORMATTED-TIME function](seconds-from-formatted-time/): The SECONDS-FROM-FORMATTED-TIME function converts a time written in a given format to the number of seconds after midnight.
+- [SECONDS-PAST-MIDNIGHT function](seconds-past-midnight/): The SECONDS-PAST-MIDNIGHT function returns the current local time of day as a number of seconds since midnight.
+- [SIGN function](sign/): The SIGN function returns 1, 0 or -1 according to whether its argument is greater than, equal to or less than zero.
+- [SIN function](sin/): The SIN function returns the sine of an angle given in radians.
+- [SMALLEST-ALGEBRAIC function](smallest-algebraic/): The SMALLEST-ALGEBRAIC function returns the smallest step between two values that a numeric data item can hold.
+- [SQRT function](sqrt/): The SQRT function returns the square root of a number that is zero or positive.
+- [STANDARD-COMPARE function](standard-compare/): The STANDARD-COMPARE function compares two strings by a cultural ordering table and returns one character that gives the result.
+- [STANDARD-DEVIATION function](standard-deviation/): The STANDARD-DEVIATION function returns the standard deviation of its arguments: a measure of how far the values spread from their mean.
+- [SUBSTITUTE function](substitute/): The SUBSTITUTE function returns a copy of a string in which occurrences of one substring are replaced by another.
+- [SUM function](sum/): The SUM function returns the sum of its arguments.
+- [TAN function](tan/): The TAN function returns the tangent of an angle given in radians.
+- [TEST-DATE-YYYYMMDD function](test-date-yyyymmdd/): The TEST-DATE-YYYYMMDD function tests whether an integer in standard date form, YYYYMMDD, is a valid date of the Gregorian calendar.
+- [TEST-DAY-YYYYDDD function](test-day-yyyyddd/): The TEST-DAY-YYYYDDD function tests whether an integer in Julian date form, YYYYDDD, is a valid date of the Gregorian calendar.
+- [TEST-FORMATTED-DATETIME function](test-formatted-datetime/): The TEST-FORMATTED-DATETIME function tests whether a date, a time, or a date and time written as text is valid in a given format.
+- [TEST-NUMVAL function](test-numval/): The TEST-NUMVAL function tests whether a string is a valid argument of the NUMVAL function.
+- [TEST-NUMVAL-C function](test-numval-c/): The TEST-NUMVAL-C function tests whether a string is a valid argument of the NUMVAL-C function, which reads amounts with a currency string and grouping separators.
+- [TEST-NUMVAL-F function](test-numval-f/): The TEST-NUMVAL-F function tests whether a string is a valid argument of the NUMVAL-F function, which reads a number in floating-point notation, such as -1.5E+3.
+- [TRIM function](trim/): The TRIM function returns its argument without its leading characters, its trailing characters, or both.
+- [UPPER-CASE function](upper-case/): The UPPER-CASE function returns a copy of a character string with every lowercase letter replaced by its uppercase letter.
+- [VARIANCE function](variance/): The VARIANCE function returns the variance of its arguments: the mean of the squared differences between each value and the mean of all of them.
+- [WHEN-COMPILED function](when-compiled/): The WHEN-COMPILED function returns the date and time the program was compiled, as a 21-character alphanumeric value.
+- [YEAR-TO-YYYY function](year-to-yyyy/): The YEAR-TO-YYYY function turns a two-digit year into a four-digit year by placing it in a 100-year window.

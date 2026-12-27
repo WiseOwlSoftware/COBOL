@@ -11,6 +11,7 @@ This reference describes COBOL as ISO/IEC 1989:2023 defines it, which WiseOwl CO
 A rule is cited by its block and number: SR3 is syntax rule 3, GR4 general rule 4. Each citation links the standard's own text in the appendix.
 
 - [Language concepts](concepts/): 1 entry. The concepts the rest of the language is defined in: character-strings, data description, references, literals, files, tables, modules and levels.
+- [Environment Division](environment-division/): 21 entries. The Environment Division: its sections, paragraphs, entries and clauses.
 - [Data Division](data-division/): 80 entries. The Data Division: its sections, entries and clauses, the screen and report clauses included.
 - [Procedure Division](procedure-division/): 57 entries. The Procedure Division: expressions, common phrases and every statement.
-- [Intrinsic functions](intrinsic-functions/): 1 entry. The intrinsic functions.
+- [Intrinsic functions](intrinsic-functions/): 95 entries. The intrinsic functions.
