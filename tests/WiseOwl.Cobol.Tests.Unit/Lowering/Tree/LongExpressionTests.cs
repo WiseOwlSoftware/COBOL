@@ -178,4 +178,20 @@ public sealed class LongExpressionTests : WiseOwlCobolTestBase
         Assert.True(error.Code == "COBOL9743", $"{what}: {error}");
         Assert.Contains(limit.ToString(CultureInfo.InvariantCulture), error.ToString(), StringComparison.Ordinal);
     }
+
+    /// <summary>The runtime runs no method of more than 8,192 parameters, so a definition of more formal parameters than its .NET method can have is refused, never compiled into a program that ends when
+    /// the method is called.</summary>
+    [Theory]
+    [InlineData("PROGRAM-ID. SUBP.", "END PROGRAM SUBP.", SourceLimits.Operators)]
+    [InlineData("FUNCTION-ID. SUBP.", "END FUNCTION SUBP.", SourceLimits.Operators)]
+    [InlineData("CLASS-ID. CLS.\nFACTORY.\nPROCEDURE DIVISION.\nMETHOD-ID. M.", "END METHOD M.\nEND FACTORY.\nEND CLASS CLS.", SourceLimits.MethodParameters)]
+    public void MoreFormalParametersThanAMethodHas_AreRefusedWithTheLimit(string head, string end, int limit)
+    {
+        string names = string.Join('\n', Enumerable.Range(1, limit + 1).Select(i => $"L{i}"));
+        string items = string.Join('\n', Enumerable.Range(1, limit + 1).Select(i => $"01 L{i} PIC X."));
+        var result = Compile($"{head}\nDATA DIVISION.\nLINKAGE SECTION.\n{items}\n01 R PIC X.\nPROCEDURE DIVISION USING {names} RETURNING R.\nP1.\nGOBACK.\n{end}\n", "srm", 2023);
+        var error = Assert.Single(result.Diagnostics.Errors());
+        Assert.Equal("COBOL9743", error.Code);
+        Assert.Contains(limit.ToString(CultureInfo.InvariantCulture), error.ToString(), StringComparison.Ordinal);
+    }
 }

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
@@ -41,7 +42,7 @@ internal static class BackendAnswers
                 unit.FormalDescriptions = [.. unit.Data.Linkage.Formals.Select(f => ActivationDescriptions.Of(f.Item, table))];
                 unit.ReturningDescription = unit.Data.Linkage.Returning is { } returning ? ActivationDescriptions.Of(returning, table) : null;
             }
-            if (entry) unit.FormalsOfOneDescription = OneDescriptionPairs(unit.Data.Linkage.Formals, edition);
+            if (entry) unit.FirstOfDescription = FirstOfEachDescription(unit.Data.Linkage.Formals, unit.FormalDescriptions, edition);
         }
         foreach (var cls in classes)
             foreach (var method in cls.Symbol.Methods.Concat(cls.Symbol.FactoryMethods))
@@ -72,21 +73,25 @@ internal static class BackendAnswers
         }
     }
 
-    /// <summary>The pairs of BY REFERENCE formals (earlier position, later position) whose descriptions are the same in both
-    /// directions of the one pair-mode relation (<see cref="OoConformance.SignatureDifference"/>): a host entry gives one variable
-    /// passed to both one storage.</summary>
-    private static HashSet<(int Earlier, int Later)> OneDescriptionPairs(IReadOnlyList<LinkageFormal> formals, EditionInfo edition)
+    /// <summary>For each BY REFERENCE formal, the position of the first one whose description is the same in both directions of the one pair-mode relation
+    /// (<see cref="OoConformance.SignatureDifference"/>): a host entry gives one variable passed to both one storage. The relation is asked only of formals that agree on the category and the positions,
+    /// which one description fixes, so the questions do not grow with the square of the formals.</summary>
+    private static int[] FirstOfEachDescription(IReadOnlyList<LinkageFormal> formals, IReadOnlyList<ActivationDescription?> descriptions, EditionInfo edition)
     {
-        var pairs = new HashSet<(int, int)>();
-        for (int later = 0; later < formals.Count; later++)
+        var first = new int[formals.Count];
+        var firsts = new Dictionary<(string? Category, int? Positions), List<int>>();
+        for (int i = 0; i < formals.Count; i++)
         {
-            if (formals[later].ByValue) continue;
-            for (int earlier = 0; earlier < later; earlier++)
-                if (!formals[earlier].ByValue
-                    && OoConformance.SignatureDifference(formals[earlier].Item, formals[later].Item, "formal", "other formal", edition) is null
-                    && OoConformance.SignatureDifference(formals[later].Item, formals[earlier].Item, "formal", "other formal", edition) is null)
-                    pairs.Add((earlier, later));
+            first[i] = i;
+            if (formals[i].ByValue) continue;
+            var key = (descriptions[i]?.Category, descriptions[i]?.Positions);
+            if (!firsts.TryGetValue(key, out var alike)) firsts.Add(key, alike = []);
+            var item = formals[i].Item;
+            int same = alike.FindIndex(j => OoConformance.SignatureDifference(formals[j].Item, item, "formal", "other formal", edition) is null
+                                            && OoConformance.SignatureDifference(item, formals[j].Item, "formal", "other formal", edition) is null);
+            if (same < 0) alike.Add(i);
+            else first[i] = alike[same];
         }
-        return pairs;
+        return first;
     }
 }

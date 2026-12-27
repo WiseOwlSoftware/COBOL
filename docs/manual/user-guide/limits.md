@@ -5,7 +5,7 @@ sidebar:
   order: 12
 ---
 
-The standard sets no limit on the length of an expression, on the number of arguments or on the depth of nested statements. WiseOwl COBOL sets the
+The standard sets no limit on the length of an expression, on the number of arguments or parameters or on the depth of nested statements. WiseOwl COBOL sets the
 limits below, on every back end and at every edition. They are far above what a person writes; a program that generates
 COBOL can reach them.
 
@@ -14,6 +14,8 @@ COBOL can reach them.
 | Operators in one expression or condition, counting those inside its parentheses, subscripts and function arguments | 8,000 |
 | Operands written in one ADD or SUBTRACT statement | 8,000 |
 | Arguments of one CALL or INVOKE statement | 8,000 |
+| Formal parameters of one program or function, and so the arguments of one reference to a user function | 8,000 |
+| Formal parameters of one method, and so the arguments of one INVOKE of it | 2,500 |
 | Statements, conditions, expressions and signs nested inside each other | 4,000 |
 
 Every operator between two operands counts as one: the arithmetic operators, `AND`, `OR` and `XOR`, and the boolean

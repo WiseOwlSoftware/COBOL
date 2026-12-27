@@ -66,8 +66,26 @@ public sealed class LongListTests : WiseOwlCobolTestBase
         "GO TO" => Program("", $"GO TO {List("MAIN-P", n)} DEPENDING ON R."),
         "88" => Program($"01 K PIC 9(6) VALUE 7.\n   88 KN VALUES {Each(n, i => i.ToString(CultureInfo.InvariantCulture))}.", "IF KN CONTINUE END-IF."),
         "table VALUES" => Program($"01 TV.\n   05 TE PIC 9(6) OCCURS {n} VALUES {Each(n, i => i.ToString(CultureInfo.InvariantCulture))} FROM (1).", "DISPLAY TE (1)."),
+        "USING of a program" => Callee("PROGRAM", "", n / 5),
+        "USING of a function" => Callee("FUNCTION", " RETURNING L0", n / 5),
         _ => throw new ArgumentOutOfRangeException(nameof(list), list, "no such list"),
     };
+
+    /// <summary>A program or function of <paramref name="n"/> formal parameters, whose .NET entry finds the ones that are given one variable. They are fewer than the members of the other lists,
+    /// because the check of the tree, which only a test host makes, takes half a minute for 6,000.</summary>
+    private static string Callee(string unit, string returning, int n) => $"""
+        IDENTIFICATION DIVISION.
+        {unit}-ID. CALLED.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 L0 PIC S9(4).
+        {Each(n, i => $"01 L{i + 1} PIC S9(4).")}
+        PROCEDURE DIVISION USING {Each(n, i => $"L{i + 1}")}{returning}.
+        MAIN-P.
+            GOBACK.
+        END {unit} CALLED.
+
+        """;
 
     private CompilerDriver.Result Compile(string source, CodeGenBackend back)
     {
@@ -95,31 +113,32 @@ public sealed class LongListTests : WiseOwlCobolTestBase
         return GC.GetAllocatedBytesForCurrentThread() - before - 2 * check;   // the lowering's check and this one
     });
 
-    /// <summary>Eight times the members allocate at most <paramref name="most"/> times the bytes; a pass that costs the square of the length makes it 40 and more. CALL has more room, because
-    /// its body is divided into methods from about 2,000 arguments, which 750 do not need: a cost that comes once and does not grow from there to the limit of 8,000.</summary>
+    /// <summary>Eight times the members allocate at most twelve times the bytes; a pass that costs the square of the length makes it 40 and more.</summary>
     [Theory]
-    [InlineData("MAX", 12)]
-    [InlineData("PRESENT-VALUE", 12)]
-    [InlineData("CONCAT", 12)]
-    [InlineData("SUBSTITUTE", 12)]
-    [InlineData("STRING", 12)]
-    [InlineData("UNSTRING", 12)]
-    [InlineData("TALLYING", 12)]
-    [InlineData("TALLYING in the counter's group", 12)]
-    [InlineData("TALLYING by different counters", 12)]
-    [InlineData("DISPLAY", 12)]
-    [InlineData("ADD", 12)]
-    [InlineData("MOVE", 12)]
-    [InlineData("CALL", 16)]
-    [InlineData("WHEN", 12)]
-    [InlineData("GO TO", 12)]
-    [InlineData("88", 12)]
-    [InlineData("table VALUES", 12)]
-    public void TheCostOfAList_GrowsWithItsLength(string list, int most)
+    [InlineData("MAX")]
+    [InlineData("PRESENT-VALUE")]
+    [InlineData("CONCAT")]
+    [InlineData("SUBSTITUTE")]
+    [InlineData("STRING")]
+    [InlineData("UNSTRING")]
+    [InlineData("TALLYING")]
+    [InlineData("TALLYING in the counter's group")]
+    [InlineData("TALLYING by different counters")]
+    [InlineData("DISPLAY")]
+    [InlineData("ADD")]
+    [InlineData("MOVE")]
+    [InlineData("CALL")]
+    [InlineData("WHEN")]
+    [InlineData("GO TO")]
+    [InlineData("88")]
+    [InlineData("table VALUES")]
+    [InlineData("USING of a program")]
+    [InlineData("USING of a function")]
+    public void TheCostOfAList_GrowsWithItsLength(string list)
     {
         Allocated(Source(list, 10));   // what a first compilation sets up once is no cost of a list
         long none = Allocated(Source(list, 10)), few = Allocated(Source(list, 750)) - none, many = Allocated(Source(list, 6_000)) - none;
-        Assert.True(many < most * few, $"{list}: 750 members cost {few:N0} bytes and 6,000 cost {many:N0}");
+        Assert.True(many < 12 * few, $"{list}: 750 members cost {few:N0} bytes and 6,000 cost {many:N0}");
     }
 
     /// <summary>The C# compiler takes time that grows with the square of the cases of one switch, so every switch of the tree is within its bound and none loses a case.</summary>

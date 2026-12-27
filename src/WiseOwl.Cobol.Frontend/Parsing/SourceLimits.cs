@@ -15,8 +15,12 @@ internal sealed class SourceLimits
     public const int Nesting = 4_000;
 
     /// <summary>The operators of one expression or condition, arithmetic, logical and boolean, each shift among them, those within its parentheses, subscripts and arguments too, and the operands of
-    /// one ADD or SUBTRACT, and the arguments of one CALL or INVOKE.</summary>
+    /// one ADD or SUBTRACT, the arguments of one CALL or INVOKE, and the formal parameters of one program or function, which are the parameters of its .NET entry: the runtime runs no method of more
+    /// than 8,192.</summary>
     public const int Operators = 8_000;
+
+    /// <summary>The formal parameters of one method, each of which is three parameters of its .NET method.</summary>
+    public const int MethodParameters = 2_500;
 
     private int _nested;
     private int _expressions;
@@ -70,6 +74,12 @@ internal sealed class SourceLimits
             throw new SourceLimitException(rule.Start, $"this statement has more than {Operators} operands; divide it into several");
         if (rule.exception is null && rule is CobolParserCore.CallUsingPhraseContext or CobolParserCore.InvokeUsingContext && rule.ChildCount - 1 > Operators)
             throw new SourceLimitException(rule.Start, $"this statement has more than {Operators} arguments; pass them as the items of a group");
+        if (rule.exception is null && rule is CobolParserCore.UsingClauseContext { Parent: CobolParserCore.ProcedureDivisionContext header } formals)
+        {
+            var (unit, most) = header.Parent is CobolParserCore.MethodDefinitionContext ? ("method", MethodParameters) : ("program or function", Operators);
+            if (formals.usingParameter().Length > most)
+                throw new SourceLimitException(rule.Start, $"this {unit} has more than {most} formal parameters; make them the items of a group");
+        }
     }
 
     /// <summary>Nothing is open.</summary>

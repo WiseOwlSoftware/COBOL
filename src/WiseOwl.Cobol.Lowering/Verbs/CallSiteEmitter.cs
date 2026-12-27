@@ -135,11 +135,8 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         bool landsAtRunTime = LandsAtRunTime(c);
         using var unit = num.OpenUnit();
         EmitExpr[] values = [.. c.Args.Select(a => arguments.Arg(a, describe || argMismatchChecking && a.Description is not null, landsAtRunTime) is var arg && a.Value is BoundComputedOperand ? num.Operator(arg) : arg)];
-        return values.Length > ArgumentsOfOneBlock ? Filled(unit, values, ahead, identified) : unit.Evaluated(b.ArrayInit(ArgType, [.. values]));
+        return values.Length > LongArray.Block ? Filled(unit, values, ahead, identified) : unit.Evaluated(b.ArrayInit(ArgType, [.. values]));
     }
-
-    /// <summary>The most arguments one expression builds, and one block of a longer list.</summary>
-    private const int ArgumentsOfOneBlock = 32;
 
     /// <summary>The array of a long argument list, filled ahead of the activation block by block. An argument passed by reference has a lambda to read it and one to store it, and the C# compiler takes
     /// time that grows with the square of the lambdas of one method, so the blocks are statements <see cref="BodyDivision"/> can move to further methods. For that a block's lambdas read
@@ -153,7 +150,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         assignedOnce.UnionWith(held.OfType<LocalDecl>().Select(d => d.Local.Id));
         var array = b.NewLocal(ctx.Names.Next(NameStems.HeldOperand), new ArrayType(ArgType));
         ahead.Add(b.LocalDecl(array, b.NewArray(ArgType, b.Constant(new PrimitiveType(Primitive.Int32), values.Length))));
-        for (int first = 0; first < values.Length; first += ArgumentsOfOneBlock)
+        for (int first = 0; first < values.Length; first += LongArray.Block)
         {
             var copies = new Dictionary<int, Local>();
             var block = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -168,7 +165,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
                 return b.LocalAt(copy);
             }
             var stores = new List<EmitStmt>();
-            for (int i = first; i < Math.Min(first + ArgumentsOfOneBlock, values.Length); i++)
+            for (int i = first; i < Math.Min(first + LongArray.Block, values.Length); i++)
                 stores.Add(b.Do(b.Store(b.ElementAt(b.Load(b.LocalAt(array)), b.Constant(new PrimitiveType(Primitive.Int32), i)),
                     EmitRewrite.Rewrite(values[i], node => node is Lambda lambda ? lambda with { Body = EmitRewrite.Rewrite(lambda.Body, InLambda) } : null))));
             block.AddRange(stores);
@@ -208,7 +205,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
             _ => null,
         };
         EmitExpr? name = target is null ? Name(c.LiteralName, c.DynamicName) : null;
-        if (c.Args.Count > ArgumentsOfOneBlock)
+        if (c.Args.Count > LongArray.Block)
         {
             // the program is identified before the arguments are evaluated
             if (target is not null) target = Held(target, ahead);
