@@ -58,9 +58,9 @@ internal static class RecordLayoutNotice
         RunUnitReport.WriteAsIs(
             $"WiseOwl COBOL notice: file '{hostPath}' is {byteLength} bytes, which is not a whole multiple "
             + $"of the {recordLength}-byte record described for it ({whole} whole records + {byteLength % recordLength} "
-            + "trailing bytes). The record description and the file's layout disagree; reads after the first record "
-            + "will be misaligned. If this file was written by an earlier build, note that a BINARY or PACKED field "
-            + "now occupies its true bytes (COMP 1-2-4-8-16, COMP-3 packed BCD) rather than one byte per digit.");
+            + "trailing bytes). The file was written with records of another length, or its last record is incomplete. "
+            + "In the first case the program reads each record after the first from the wrong position. In a record a BINARY or "
+            + "COMP item takes 1, 2, 4, 8 or 16 bytes and a PACKED-DECIMAL or COMP-3 item two digits a byte.");
     }
 
     /// <summary>Test seam: forget which paths have been reported (the set is process-wide). Internal, as the

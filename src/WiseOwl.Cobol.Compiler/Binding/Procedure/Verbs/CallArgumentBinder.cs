@@ -210,7 +210,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
             if (!target.FormatTwo) screens.ScreenNoSection(SectionDataItem.CounterKind(ctx.Edition.Edition, cDref.Register()), cDref);
             _args.Add(OperandArg(cRegister, CobolPassMode.Content));   // a counter's value: no program storage holds it
         }
-        else if (cDref is not null && ctx.Refs.NamedItem(cDref) is not null)
+        else if (cDref is not null && IsDataReference(cDref))
         {
             // Discriminated as identifier-2: the committed answer decides, never a fall-through to the
             // expression arms.
@@ -289,7 +289,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         }
         else if (vDref is not null && host.Operand.SendingRegisterOperand(vDref) is { } vRegister)
             _args.Add(OperandArg(vRegister, CobolPassMode.Value));   // class numeric, so SR22 admits it
-        else if (vDref is { } vdref && ctx.Refs.NamedItem(vdref) is not null)
+        else if (vDref is { } vdref && IsDataReference(vdref))
         {
             if (host.Operand.ResolveSending(vdref) is var vr && vr.Place is not { } vp)
             {
@@ -594,6 +594,12 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         host.AddressId.BindAddressIdentifier(ai, "CALL USING") is { } ao
             ? new BoundCallArg(_mode, null, null) { Address = ao }
             : null;
+
+    /// <summary>Whether a sole data reference names data, which makes it the argument's identifier (§2023:14.9.4.4 GR8), whatever its resolution answers: a name
+    /// that is not declared, and an index-name, which is no identifier, are refused as the operand of that slot. A constant-name stands for its literal and a
+    /// function-name without the word FUNCTION for a function-identifier.</summary>
+    private bool IsDataReference(Core.DataReferenceContext reference) =>
+        host.Literal.LiteralAliasOf(reference) is null && !host.Intrinsic.IsKeywordOmittedFunction(reference);
 
     /// <summary>Whether an operand is nothing but an identifier that references a temporary (§2023:14.9.4.4 GR8): a function-identifier, an
     /// inline method invocation, an object-view, SELF or SUPER.</summary>
