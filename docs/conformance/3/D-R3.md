@@ -34,10 +34,10 @@
   BASE, or whose word is BASE, is the one `CLASS BASE` names, in the group or in the repository, so a unit means one class whether it is
   compiled with that class or apart from it. A specifier of the definition it is written in, or of a containing one, is
   ignored (SR5, SR8, SR11, SR15) and is not asked. A specifier legal only by the word of one unit takes
-  step 2, and one that nothing answers is REPO-1 (COBOL5962). A class declared `AS ""` is externalized as the
+  step 2, and one that nothing answers is refused (COBOL5962). A class declared `AS ""` is externalized as the
   zero-length name (§2023:11.3.3 SR1 omits the exclusion every other clause states) and is compared by it as any other; a specifier cannot
   write that literal (SR2), so step 2 is its one way, and COBOL1508 and COBOL2969 say so. A property has one name only (its accessors have no AS phrase),
-  so SR16 has step 1 alone (D-R5). A specifier therefore reads the repository's word index for step 3 even when the group
+  so SR16 has step 1 alone (D-R5). For step 3 the compiler therefore looks for the word in the external repository even when the group
   answers step 1. <!-- maintainers: Witnesses:
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_program_named_by_its_word`,
   `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_program_word_in_repository`,

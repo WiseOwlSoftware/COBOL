@@ -6,19 +6,18 @@ order: 12
 > that value shall be in SDIDI form. All additions, subtractions, multiplications and divisions performed in the
 > development of the result shall be performed in accordance with the corresponding rules in ISO/IEC 60559:2020."
 > **WiseOwl COBOL's equivalent expression is `exp(operand-2 × ln operand-1)`, developed entirely on SDIDI operands —
-> no binary64 anywhere in it** (`DecPower.PowCore` / `Ln` / `LnReduced` / `Exponential`: the ln decomposition
+> no binary64 anywhere in it** <!-- maintainers: `DecPower.PowCore` / `Ln` / `LnReduced` / `Exponential` --> (the ln decomposition
 > splits the decimal exponent, then takes the atanh series over one of TWO argument reductions — three exact
 > square roots to m^(1/8) away from 1, and ln(1+δ) over δ = m − 1 directly inside |m − 1| ≤ ¼, where the roots
 > would cancel the difference away; the exp reduction takes out `n × ln 10` so the `10^n` factor is an EXACT
 > decimal exponent shift, then runs the Taylor series). **One chosen special case: at operand-2 = ½ the
 > equivalent expression is `FUNCTION SQRT(operand-1)`**, whose standard-decimal value §2023:15.84.4 RV2 fixes EXACTLY —
-> so `b ** 0.5` and `FUNCTION SQRT(b)` agree digit-for-digit by construction rather than by luck. They disagreed
-> before, from the 17th significant digit.
-> ⛔ **r3 IS NOT PART OF THAT LATITUDE AND IS WRITTEN ONCE.** r2's latitude is scoped "When the value of
+> so `b ** 0.5` and `FUNCTION SQRT(b)` agree digit for digit by construction.
+> ⛔ **r3 IS NOT PART OF THAT LATITUDE.** r2's latitude is scoped "When the value of
 > operand-2 is greater than zero"; for a NEGATIVE operand-2 r3 fixes the result as the evaluation of
 > `(1 / (operand-1 ** FUNCTION ABS (operand-2)))`, which under per-operation 34-digit rounding is a different
-> value from `exp(-|p| × ln b)`. `CobolDec.Pow` reciprocates at the top, over the same development at
-> |operand-2|, so every arm below is r3-correct by construction. One visible consequence: an out-of-range
+> value from `exp(-|p| × ln b)`. WiseOwl COBOL takes the reciprocal last, over the same development at
+> |operand-2|, so every negative power follows r3 <!-- maintainers: `CobolDec.Pow` -->. One visible consequence: an out-of-range
 > negative exponent takes its EC name from r3's own expression, because the operation that leaves the range is
 > the INNER power — `2 ** -600000` is EC-SIZE-OVERFLOW and `0.5 ** -600000` EC-SIZE-UNDERFLOW.
 > ⚠ **What is claimed is an r2e-conforming SDIDI development, NOT 34 correct digits.** §2023:8.8.1.5.2 rounds every
@@ -33,13 +32,13 @@ order: 12
 > correct digits, and only the |operand-2 × ln operand-1| driver remains.
 > The range dispositions: the out-of-decimal128 directions carry their own
 > §2023:8.8.1.5.2 GR2 names (too large = EC-SIZE-OVERFLOW, too small = EC-SIZE-UNDERFLOW), and no SDIDI-range operand
-> collapses to a silent zero or raises a spurious range error. The past-loop-bound INTEGER escape enters the
-> SAME development, **with the exponent OPERAND, never the loop-bound probe.** That probe clamps
-> at `long.MaxValue`, so rebuilding the exponent from it would silently replace every exponent past 2⁶³−1 by
+> collapses to a silent zero or raises a spurious range error. An INTEGER exponent of magnitude up to 500 000 is computed by repeated
+> multiplication (r2a–r2d); a larger one, the past-loop-bound integer of the title, enters the SAME development, **with the exponent
+> OPERAND at its full value** <!-- maintainers: never the loop-bound probe, which clamps at `long.MaxValue` -->. An exponent held in a 64-bit integer would silently replace every exponent past 2⁶³−1 by
 > 9223372036854775807: `(1 + 10⁻³³) ** 1.0E+20` is owed 1.0000000000001, not 1.0000000000000, and `0.9999999999999999 ** 1.0E+25` is owed
 > EC-SIZE-UNDERFLOW (the value is below the decimal128 range), not a silent 0. ⚠ The disposition is NOT "a clamped exponent
 > with |base| ≠ 1 is out of range": the closest SDIDI value to one is 1 ± 10⁻³³ and `(1 + 10⁻³³) ** 10²⁰` is in
-> range, so that screen would raise a spurious size error. GR-8.8.1.5.4-2/-3 are CONFORMS. <!-- maintainers: Pinned by `conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/pb167_sdidi_exponentiation`,
+> range, so that screen would raise a spurious size error. <!-- maintainers: GR-8.8.1.5.4-2/-3 are CONFORMS. Pinned by `conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/pb167_sdidi_exponentiation`,
 > `conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/exp_standard_decimal_eae` and `CobolDecPowDevelopmentTests`, whose drift leg fails if any binary64
 > transcendental returns to `CobolDec`. -->
 > ⚠ **Consequence under INTERMEDIATE ROUNDING IS PROHIBITED, and it is the standard's:** §2023:11.9.11.2 GR3 d —

@@ -5,7 +5,7 @@
   code; a **non-numeric** operand — a display/national data item per §2023:14.9.42.3 SR2, **or a non-numeric
   literal-1**, which SR3's conditional ("if literal-1 *is* numeric …") and SR4 (which bars only a zero-length
   literal) together admit — is interpreted numerically: its digit characters decode as an unsigned integer, a
-  non-digit position contributing no digit (`NumericText.FromAlphanumeric`, the same §2023:14.6.13.2 deterministic decode
+  non-digit position contributing no digit (the same deterministic decode, §2023:14.6.13.2, that
   an alphanumeric operand takes in any numeric context). ⚠ **A consequence worth stating: an all-non-digit
   literal maps to 0**, so `STOP RUN WITH ERROR STATUS "ABEND"` exits 0 — indistinguishable at the process level
   from NORMAL termination. That follows from this determination rather than from the ERROR/NORMAL indication,
@@ -27,18 +27,18 @@
   no phrase) is 0. When a STATUS value is present it wins regardless of ERROR/NORMAL. A main-program GOBACK
   (§2023:14.9.18.4 GR3) uses the same mapping; a status phrase on a GOBACK executed in a **called** program is inert
   (GR2). Programs with no status phrase leave the exit code at 0, or at 1 when the end of the run unit lost records (item 193; the
-  abnormal-fatal case still forces item 44's nonzero exit). The status is the run unit's own `RunUnit.ExitStatus`, written by the STOP statement wherever in the
+  abnormal-fatal case still forces item 44's nonzero exit). The status belongs to the run unit (a .NET host reads it as `RunUnit.ExitStatus`): the STOP statement sets it wherever in the
   run unit it executes (so it crosses assembly boundaries — a separately-compiled module's STOP RUN … WITH STATUS
-  reaches the process exit code) and delivered to `Environment.ExitCode` ONCE, when the run unit has ended, by the
-  boundary that IS the process (`ProgramTable.RunModule`, the generated `Main`'s statement). A run unit embedded in a host
+  reaches the process exit code), and it is delivered to `Environment.ExitCode` ONCE, when the run unit has ended, by the
+  `Main` of the compiled executable. A run unit embedded in a host
   (the generated host entry `Cobol.<assembly>.<NAME>.Call`, inside or outside `RunUnit.Run`) never writes the host's exit
   code (A.1 item 167): a run unit that STOP RUN or a fatal condition ended reaches the host as the
   `RunUnitEndedException` carrying the status, and the host reads a run unit's status still in progress from
   `RunUnit.ExitStatus`. Two host limits apply on top of the value mapping: the exit code is an `Int32`, so a
-  status outside [−2,147,483,648, 2,147,483,647] is **clamped** to the nearer end (`CobolNum.Position32`, the one
-  saturating narrowing — see "Integer operands and host carriers" below), never wrapped: a wrap would make
+  status outside [−2,147,483,648, 2,147,483,647] is **clamped** to the nearer end (see D-INTEGER-CARRIERS), never wrapped: a wrap would make
   `STOP RUN WITH ERROR STATUS 4294967296` exit 0, a NORMAL termination reported for an ERROR phrase.
   A POSIX host then reports only the low 8 bits of the exit code — outside COBOL's control — so a STATUS ≥ 256
   is reduced modulo 256 there (2,147,483,647 exits 255; a value that clamps to −2,147,483,648, or any multiple of
-  256, exits 0). The value-wins-over-ERROR/NORMAL precedence above is the rule-1 precedence applied: §2023:14.9.42.4
+  256, exits 0). The value-wins-over-ERROR/NORMAL precedence above follows the order of precedence: §2023:14.9.42.4
   GR5 leaves "any constraints on the value" to the implementor and GnuCOBOL passes the value as given.
+  <!-- maintainers: `NumericText.FromAlphanumeric`, `ProgramTable.RunModule`, `CobolNum.Position32` (the one saturating narrowing). -->

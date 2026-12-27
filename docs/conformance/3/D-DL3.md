@@ -1,5 +1,5 @@
 - **D-DL3 — the DYNAMIC LENGTH STRUCTURE clause: the PREFIXED length field bounds the item, the layout is the
-  item's form in the record a file holds, and no physical-structure-name is supported** (rows `FMT-12.3.7.2`, `GR-12.3.7.4-19`). §2023:12.3.7.4 GR18
+  item's form in the record a file holds, and no physical-structure-name is supported**. §2023:12.3.7.4 GR18
   sizes the PREFIXED length field ("If SIGNED is specified, the length field is a signed binary field"; SHORT the
   shorter one) and GR19 puts a binary-zero delimiter after DELIMITED data. WiseOwl COBOL's length fields are exactly
   those binary fields (32-bit, or 16-bit with SHORT), so §2023:8.5.1.10.1's candidate "the largest integer that can be
@@ -24,17 +24,12 @@
   variable-length item behave "as though it were in fact contiguous with its neighbors whenever a procedural
   operation is applied to a group containing it", so a MOVE, a comparison, DISPLAY or READ … INTO of the record is
   over the data alone. A record has TWO FORMS: the *contiguous* image (the data alone, what the procedural
-  view is) and the *medium* image (what the file holds: each structured member framed). They are produced and
-  consumed in ONE place, `CobolContiguousLayout` (`MediumImage` / `MediumExtents` on a WRITE, REWRITE or RELEASE;
-  `Decompose` on a READ or RETURN), over the per-member layout `CobolDynStructure`, and the frame's extent table
-  (D-FRA (v)) keeps describing the stored image, so a key behind a structured member, the sort store and the fixed
-  form (D-FRA (vi)) need no second rule. **Sizes include the structure**: the record on the medium physically
+  view is) and the *medium* image (what the file holds: each structured member framed). A WRITE, REWRITE or RELEASE makes the medium image from the contiguous one, and a READ or RETURN takes it apart. The extent table stored with a record (D-FRA (v)) describes the medium image, so a key behind a structured member, the sort store and the fixed form (D-FRA (vi)) follow the same rules. <!-- maintainers: `CobolContiguousLayout`: `MediumImage` / `MediumExtents` and `Decompose`, over the per-member layout `CobolDynStructure` --> **Sizes include the structure**: the record on the medium physically
   contains the length field and delimiter, so §2023:13.18.43.4 GR8's size of a record description, GR9 / GR10's
   minimum and maximum, every RECORD clause integer a syntax rule compares against them (§2023:13.18.43.3 SR3 / SR4), the
   bytes a RECORD VARYING … DEPENDING ON item holds (GR13 a), GR15) and the fixed length a Format 1 file's records
   have (GR6 — each member then at its MAXIMUM extent, length field + maximum size + delimiter, blank padded)
-  all count them; `RecordLayout.MaxDynamicExtent` / `RecordLayout.MinExtent` are the one place. **Reading**: the frame's extent table
-  says where each member's extent ends and the structure says what is inside it (length field first, else up to the
+  all count them. <!-- maintainers: `RecordLayout.MaxDynamicExtent` / `RecordLayout.MinExtent` --> **Reading**: the record's extent table says where each member's extent ends and the structure says what is inside it (length field first, else up to the
   delimiter; an extent that ends in its delimiter is exactly the data before it, so data that itself holds a binary
   zero survives); a record that carries NO table (a file another program wrote, a Format 1 file) is taken
   apart by the structures themselves, and a member with no structure takes what is left beyond the fixed material and
@@ -52,10 +47,8 @@
   a native `string` outside the record (§2023:8.5.1.10.3's other option — it makes GR18 and GR19 unobservable, and the
   clause's purpose is the layout a second program reading the file sees); putting the structure in the
   contiguous image (it would break §2023:8.5.1.11.2's procedural view, which is why the two forms are separate);
-  counting the structure bytes against nothing (a record of maximum content then exceeded the RECORD clause's own
-  bound and the WRITE failed '44'). §2023:12.3.7.3 SR32 ("The implementor shall
-  specify the names supported for physical-structure-name-1") is answered with the EMPTY set: every layout the
-  carrier could honour is already expressible with PREFIXED / DELIMITED, so a physical-structure-name is refused by
+  counting the structure bytes against nothing (a record of maximum content would then exceed the RECORD clause's own bound and its WRITE would fail with status '44'). §2023:12.3.7.3 SR32 ("The implementor shall
+  specify the names supported for physical-structure-name-1") is answered with the EMPTY set: every layout WiseOwl COBOL could give the item is already expressible with PREFIXED / DELIMITED, so a physical-structure-name is refused by
   name (COBOL2257) rather than silently mapped to one of them. <!-- maintainers: Witnessed by `conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure`
   (a 70000-character sender stores 65535 / 32767 / 70000 / 70000 / LIMIT 10), `conformance:cases/13.18.19-DYNAMIC-LENGTH/pb829-dynamic-length-structure-limit`
   and, for the layout in the record, `conformance:cases/12.3.7-SPECIAL-NAMES/pb1094_dynamic_length_structure_record_image` (every
@@ -67,7 +60,6 @@
   dynamic-length-structure-name. The rules that ask for "the same …
   DYNAMIC LENGTH … clauses" (§2023:8.5.3.1, §2023:9.3.6 3) e), §2023:14.8.2.3.2 rule 2, §2023:14.8.3.3) compare two descriptions that may
   have been compiled in two source elements, and a structure-name is a word of its own element's SPECIAL-NAMES
-  paragraph: two separately compiled programs name one layout two ways, and the layout is what the clause makes the
-  item. `DynamicLengthStructure.DefinitionKey` is the one key every such relation compares. <!-- maintainers: Witnessed by
+  paragraph: two separately compiled programs name one layout two ways, and the layout is what the clause makes the item. <!-- maintainers: `DynamicLengthStructure.DefinitionKey`. Witnessed by
   `conformance:wiseowl/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb2103_structure_compared_by_definition`
   (one layout under two names conforms; one name over two layouts does not). -->

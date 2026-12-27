@@ -5,6 +5,6 @@
   the last position with an alphanumeric space, which is also the content a fixed national receiver
   gets from the fill: `MOVE G3 TO DN` with
   a three-byte `G3` leaves `DN` two positions long and `FUNCTION LENGTH(DN)` = 4 (§2023:15.50.4 RV6 counts bytes). GnuCOBOL
-  3.2 has no dynamic-length items. Implementing site: `ReceivingStore.ContentCharacters` over `NationalImage.FromStorage`
-  (also the READ of an elementary dynamic-length national record). <!-- maintainers: Witness:
+  3.2 has no dynamic-length items. The READ of an elementary dynamic-length national record completes an odd
+  byte count in the same way. <!-- maintainers: Implementing site: `ReceivingStore.ContentCharacters` over `NationalImage.FromStorage`. Witness:
   `conformance:cases/13.18.60-USAGE/pb546_group_into_national_dynamic`. -->

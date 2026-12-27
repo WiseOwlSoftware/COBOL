@@ -9,7 +9,7 @@
   nonfatal one with NO applicable declarative, where §2023:14.6.13.1.4 GR4 hands back to "the rules for that statement",
   takes GR3 i)'s own first branch again rather than its "otherwise" — the reading that keeps the rule's two outcomes
   exclusive (the rejected reading, which would run imperative-statement-2 for exactly that last case, makes the
-  word "otherwise" do nothing). A condition staged by the callee but NOT enabled in the activator is never raised
+  word "otherwise" do nothing). A condition the called program passes back but whose checking is NOT enabled in the activator is never raised
   (§2023:14.6.13.1.1), so it propagates nothing and NOT ON EXCEPTION runs. An exception OBJECT takes the same
-  disposition. The pickup precedes both phrase bodies, so an activation written inside a phrase body can never
-  consume the CALL's own staging. <!-- maintainers: golden `conformance:cases/14.9.4-CALL/pb606_call_not_on_propagated`. -->
+  disposition. The CALL takes up the propagated condition before either phrase is executed, so an activation written inside a phrase
+  can never take it instead. <!-- maintainers: golden `conformance:cases/14.9.4-CALL/pb606_call_not_on_propagated`. -->

@@ -10,4 +10,5 @@
   The item is an unsigned integer that always holds the capacity, so it is valid on format and has no other check: a VALIDATE-STATUS clause
   WHEN NO ERROR that names it applies, and the capacity is not changed. A VALIDATE of a group that contains
   the table does not process the item, because the item has no storage in the group. SR30 places it in the group all the same, so it is a subordinate item that is not
-  processed: a VALIDATE-STATUS clause that names it takes no effect and its subject is initialized (`§2023:13.18.62.4 GR7`, `§2014:13.18.62.3 GR7`). Pinned by `conformance:wiseowl/cases/14.9.50-VALIDATE/validate_of_a_capacity_item`.
+  processed: a VALIDATE-STATUS clause that names it takes no effect and its subject is initialized (`§2023:13.18.62.4 GR7`, `§2014:13.18.62.3 GR7`).
+  <!-- maintainers: Pinned by `conformance:wiseowl/cases/14.9.50-VALIDATE/validate_of_a_capacity_item`. -->

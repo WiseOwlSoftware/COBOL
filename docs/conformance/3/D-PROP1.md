@@ -9,9 +9,9 @@
   method, so the positions the statement did not reach keep the property's value. The standard does not say whether such
   a position is a SENDING use of the property, which would make §2023:8.4.3.9.3 SR3 demand a get method ("If the object
   property is used as a sending item, a get property method shall exist"); §2023:14.9.43.3 SR10 calls STRING's identifier-3 "the
-  receiving operand", and a STRING into a property WITH NO GET was already accepted. This compiler keeps
-  that: the position is a RECEIVING use (SR4 asks for a set method) <!-- maintainers: `conformance:cases/_unassigned/pb2618-string-into-property-no-set` -->,
-  and when the class has no get method the receiving temporary starts as spaces (an alphanumeric property; zeros for a numeric one) at EVERY execution of the statement, reset before it (measured: STRING "Q" gives "Q     ", the second time too) <!-- maintainers: `conformance:cases/_unassigned/pb2618_no_get_part_store_every_execution` -->, so
+  receiving operand", so WiseOwl COBOL takes the
+  position as a RECEIVING use: SR4 asks for a set method, and a STRING into a property WITH NO GET is accepted <!-- maintainers: `conformance:cases/_unassigned/pb2618-string-into-property-no-set` -->.
+  When the class has no get method the receiving temporary starts as spaces (an alphanumeric property; zeros for a numeric one) at EVERY execution of the statement, reset before it (STRING "Q" into a property of six characters gives "Q     ", the second time too) <!-- maintainers: `conformance:cases/_unassigned/pb2618_no_get_part_store_every_execution` -->, so
   the positions a partial store does not reach are those, not an error and not a stale value. GnuCOBOL has no object
   properties, so no vendor behavior informs the reading. <!-- maintainers: Witnesses:
   `conformance:cases/_unassigned/pb2618_string_into_property_keeps_unreferenced`,

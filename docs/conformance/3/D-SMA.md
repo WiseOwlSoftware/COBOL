@@ -5,9 +5,10 @@
   output procedure fails GR13 / MERGE GR8 and §2023:14.9.32.4 GR1. §2023:14.6.13.1.1: "if more than one exception is detected
   during the execution of a statement, the one that is set to exist is undefined". WiseOwl COBOL raises
   **EC-SORT-MERGE-ACTIVE** when it is enabled — the rule written for exactly that range — and the EC-FLOW-* name only
-  when it is not; a RELEASE's record-range test (EC-SORT-MERGE-RELEASE) comes last. **The survey behind (a)**
-  (then GnuCOBOL, then IBM / Micro Focus; measured on `cobc` 3.2.0 and read
-  from the pinned 3.2 source, `libcob/fileio.c` and `libcob/exception.def`): **GnuCOBOL** lists all seven EC-SORT-MERGE
+  when it is not; a RELEASE's record-range test (EC-SORT-MERGE-RELEASE) comes last. The order does not touch EC-SORT-MERGE-RETURN
+  (§2023:14.9.34.4 GR3), which a RETURN after the at end condition raises. **The survey behind (a)**
+  (GnuCOBOL, then IBM / Micro Focus; GnuCOBOL measured on `cobc` 3.2.0 and read
+  from the 3.2 source, `libcob/fileio.c` and `libcob/exception.def`): **GnuCOBOL** lists all seven EC-SORT-MERGE
   names but raises exactly one, EC-SORT-MERGE-FILE-OPEN (a USING/GIVING file that fails its implicit OPEN with a '4x'
   status); it raises no -ACTIVE, -RELEASE, -RETURN or -SEQUENCE (its source marks the MERGE sequence test a FIXME) and
   no EC-FLOW-RELEASE or EC-FLOW-RETURN, with `-debug` as without. So it has no order to follow. What it does with the
@@ -20,34 +21,37 @@
   SORT/MERGE module", for a RELEASE outside the input procedure and a RETURN outside the output procedure alike. Of
   the three, the one that names the condition (Micro Focus) names a single failure for both rules, and none of the
   three orders two conditions (the ISO exception-checking model of §2023:14.6.13 is WiseOwl COBOL's own to realise), so the
-  determination stands: -ACTIVE first. The same survey leaves (c) as it is: the answer with checking off is
+  determination is: -ACTIVE first. The same survey leaves (c) as it is: the answer with checking off is
   the implementor's, and GnuCOBOL's depends on the state of its store and loses a record or adds one, where
   this compiler's answer (a RETURN in an input procedure answers at end, a RELEASE in an output procedure is not
   kept) is deterministic. <!-- maintainers: Golden
   `conformance:wiseowl/cases/14.9.40-SORT/pb1571_sort_merge_active_vs_flow` pins (a) at source level, with the EC-FLOW names
-  raised where -ACTIVE is not enabled and EC-SORT-MERGE-RETURN (GR3) unpre-empted. --> The dispositions with no USE procedure (abnormal termination for a written RETURN/RELEASE, the inner SORT ended and the run unit continuing for a nested SORT) are. <!-- maintainers: pinned by `SortMergeActiveUndeclaredDispositionTests` -->
+  raised where -ACTIVE is not enabled and EC-SORT-MERGE-RETURN (GR3) unpre-empted. The dispositions with no USE procedure are pinned by `SortMergeActiveUndeclaredDispositionTests`. -->
+  With no USE procedure, a RETURN or RELEASE that raises the condition ends the run unit abnormally; a nested SORT that raises it is itself ended and the
+  run unit continues at COBOL-2023, and below it ends the run unit abnormally too (see (b)).
   **(b) The disposition when the SORT or MERGE itself raises a condition** (EC-SORT-MERGE-FILE-OPEN,
   -SEQUENCE, -RELEASE of the implicit USING release, -ACTIVE at a nested SORT/MERGE — and any other fatal condition
   its own execution raises, such as an EC-LOCALE-* from a locale-collated key): §2023:14.6.13.1.3 GR2 hands it to the verb, and
   each verb rule says the statement terminates (MERGE GR6/GR7/GR12, SORT GR12 b)) or its results are undefined (SORT
   GR9, GR10, GR13). The applicable declarative runs, the statement is terminated, and the run unit continues — the
-  reading the implicit-transfer determination above applies to I-O statuses. **⛔ ONLY AT `--std 2023`**: §2023:14.6.13.1.3 GR2 is new in 2023.
+  reading D-SORT-IMPLICIT-TRANSFERS applies to I-O statuses. **⛔ ONLY AT `--std 2023`**: §2023:14.6.13.1.3 GR2 is new in 2023.
   §2014:14.6.12.1.2 and §2002:14.5.12.1.2 have no item for a MERGE or SORT statement: a fatal exception condition with
   checking enabled and an applicable declarative runs it and, "If execution of the declarative completes normally the
   execution of the run unit is terminated abnormally" (item 2); with no declarative a `>>PROPAGATE ON` directive
   propagates it (item 3) and otherwise the run unit is terminated abnormally (item 4). At `--std 2002` and `2014`
-  therefore the SORT/MERGE guard and the implicit-transfer hooks (`__IoCheckEc` without `__verbRule`) dispose of a
-  checked fatal condition as they do for every other statement; the verbs' own sentences (the statement terminates, the
+  therefore a checked fatal condition of a SORT or MERGE, or of an OPEN, READ, WRITE or CLOSE it implies, is disposed of as that
+  of every other statement is; the verbs' own sentences (the statement terminates, the
   results are undefined) say what the statement does, and the fatal exception procedure decides the run unit. With
-  checking off the edition-independent rules of this entry apply unchanged. <!-- maintainers: Goldens `pb5612_*_by_edition`,
+  checking off the edition-independent rules of this entry apply unchanged. <!-- maintainers: `DialectBehavior.SortMergeStatementDisposesItsFatalConditions`; the implicit-transfer hooks are
+  `__IoCheckEc` without `__verbRule`. Goldens `pb5612_*_by_edition`,
   `pb5612_sort_file_open_fatal_2002`, `pb5612_sort_fatal_io_propagates_2002`. --> A terminated statement performs none of
-  its remaining implicit functions (that determination's (d)), with one rule that names its own closing: §2023:14.9.24.4 GR6 sets
+  its remaining implicit functions (D-SORT-IMPLICIT-TRANSFERS (d)), with one rule that names its own closing: §2023:14.9.24.4 GR6 sets
   EC-SORT-MERGE-SEQUENCE to exist and says "all files associated with the MERGE statement are closed". With an OUTPUT
-  PROCEDURE the USING files' as-if CLOSE is GR7c's, after the procedure, so the emitted MERGE closes each USING file still open
-  when the -SEQUENCE raise unwinds (no USE procedure for that CLOSE, the I-O status stored): the program's own
-  CLOSE of a USING file afterwards is a CLOSE of a file not open, status '42' (at 2023;
-  `g2mrgs6-merge-sequence-closes` at 2002 and its 2023 twin, both legs) <!-- maintainers: golden `pb1036_sort_merge_statement_ec` leg G -->. Any other termination leaves the USING file as the
-  paragraph above says. **The size an implicit USING release tests**: "If the size of the record read
+  PROCEDURE the USING files' as-if CLOSE is GR7c's, after the procedure, so WiseOwl COBOL closes each USING file still open
+  when EC-SORT-MERGE-SEQUENCE ends the MERGE (no USE procedure for that CLOSE, the I-O status stored): the program's own
+  CLOSE of a USING file afterwards is a CLOSE of a file not open, status '42', with GIVING and with an OUTPUT
+  PROCEDURE alike. <!-- maintainers: golden `pb1036_sort_merge_statement_ec` leg G, at 2023; `g2mrgs6-merge-sequence-closes` at 2002 and its 2023 twin, both
+  legs. --> Any other termination leaves the USING file as D-SORT-IMPLICIT-TRANSFERS says. **The size an implicit USING release tests**: "If the size of the record read
   from the file referenced by file-name-2 is larger than the largest record allowed in the file description entry for file-name-1", the
   condition is set to exist and the statement is terminated (§2023:14.9.40.4 GR12 b), §2023:14.9.24.4 GR7 b), §2014:14.9.36.3 GR12 b), §2014:14.9.23.3 GR7,
   §2002:14.8.36.3 GR11 b), §2002:14.8.23.3 GR7, in the same words). The size of the record read is the number of bytes of the record in the

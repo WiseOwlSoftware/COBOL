@@ -8,14 +8,18 @@
   stated usage: §2023:8.3.3.4.4 GR3 gives only its value, "the sequence of occurrences of boolean-character-1". WiseOwl
   COBOL reads it as what it is written with, the characters '0' and '1' "from the computer's coded character set"
   (§2023:8.3.3.4.3 SR2): usage DISPLAY, one byte a position, so `MOVE B"01100110" TO G` deposits the eight characters
-  01100110. That is the answer the compiler's one static-usage reader (`OperandUsage.StaticUsageOf`) already
-  gave every argument screen (a boolean literal passes CONCAT's display-usage screen), and the same usage a boolean
+  01100110. That is also the usage a boolean literal has as the argument of a function
+  (CONCAT accepts one where it requires usage display) <!-- maintainers: `OperandUsage.StaticUsageOf` -->, and the same usage a boolean
   item written without USAGE BIT has (§2023:13.18.60.4 GR7); the alternative, packing the literal as bits, would make one
   literal two usages. A zero-length boolean literal is not affected: GR3 makes it the figurative ZERO before the sender
   is asked. GnuCOBOL 3.2 gives no guidance: it reads `B"..."` as a binary numeric literal, not as a boolean literal (the MOVE above deposits `102`), so the
   choice rests on the standard's description of the literal. CONVERT with the source format ANY reads the same storage (§2023:15.19.3 AR7, §2023:15.19.4 RV2): `FUNCTION CONVERT(B"101" ANY ANUM
   HEX)` is 313031, and so is a boolean expression of several operands (`B1 B-AND B2`), for which §2023:8.8.2 states no usage, while a
-  boolean function's value and a USAGE BIT item give the packed byte A0 <!-- maintainers: `conformance:cases/15.19-CONVERT-function/pb7986_convert_any_function_storage`, `conformance:wiseowl/cases/15.19-CONVERT-function/pb7986_convert_any_value_storage` -->. <!-- maintainers: Written once, in `StorageImage.GroupMoveSender`, which every group-move sender channel (MOVE, an
+  boolean function's value and a USAGE BIT item give the packed byte A0 <!-- maintainers: `conformance:cases/15.19-CONVERT-function/pb7986_convert_any_function_storage`, `conformance:wiseowl/cases/15.19-CONVERT-function/pb7986_convert_any_value_storage` -->.
+  The bytes are the same for every group move: a MOVE, an implicit MOVE such as WRITE FROM, and a BY CONTENT argument of a
+  CALL or INVOKE that fills a group formal parameter, also where the activating element cannot see the formal parameter (a CALL that
+  names no prototype, or one whose program is located at run time). A national literal is of usage national there too.
+  <!-- maintainers: Written once, in `StorageImage.GroupMoveSender`, which every group-move sender channel (MOVE, an
   implicit MOVE such as WRITE FROM, a CALL / INVOKE argument into a group formal) reads - directly where the formal is
   known to the activating element, and through the argument's second alphabet where it is not: a
   Format-1 CALL, or a CALL located at run time, cannot see the formal, so it states a BY CONTENT argument's `Sending`

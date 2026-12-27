@@ -10,10 +10,7 @@
   and GnuCOBOL refuses a reference into DECLARATIVES from outside them. An **SR3** violation is a **WARNING,
   COBOL2375**, as it is in GnuCOBOL. A PERFORM or GO TO of a nondeclarative procedure from a USE procedure runs
   as written, is common in production source, and IBM Enterprise COBOL and Micro Focus accept it without comment.
-  ⚠ GnuCOBOL's behavior here has not been measured. Both rules are asked of SECTION identity in the one
-  procedure-name funnel (`ProcedureTableBuilder.ResolveProcedureOperand` →
-  `ProcedureReferenceRules.CheckDeclarativesBoundary`), so every statement that takes a procedure-name inherits them.
-  Only PERFORM and RESUME claim an exemption. <!-- maintainers: Pinned by `unit:DeclarativesStructuralRulesTests`,
+  ⚠ What is said here of GnuCOBOL has not been confirmed by a run of it. Both rules are asked of the section that holds the procedure named, in every statement that takes a procedure-name; only PERFORM and RESUME are exempt. <!-- maintainers: `ProcedureTableBuilder.ResolveProcedureOperand` → `ProcedureReferenceRules.CheckDeclarativesBoundary`. Pinned by `unit:DeclarativesStructuralRulesTests`,
   `conformance:cases/14.9.49-USE/pb362_declaratives_reference_boundary` and `conformance:cases/14.9.49-USE/pb362-goto-into-declarative`. -->
   **At 85.** SR3's ancestors are five 1985 rules: the USE statement's GR2 in four modules,
   §1985:VII.4.6.4 GR2, §1985:VIII.4.8.4 GR2, §1985:IX.4.8.4 GR2 and §1985:XIII.4.8.4 GR2 ("Within a declarative

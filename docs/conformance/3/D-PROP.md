@@ -24,8 +24,9 @@
   none — the literal GOBACK there is a STOP that ignores RAISING (§2023:14.9.18.4 GR3), which would end a failing run
   unit NORMALLY — so 7)'s abnormal termination stands <!-- maintainers: `conformance:AutomaticPropagationTests.MainProgram_HasNoActivator_Terminates` -->.
   **(c) An activator's re-propagated OBJECT is typed at run time**: "an applicable class or interface … specified in
-  the RAISING phrase of the procedure division header in the activating element" is an `is` test over that header's
-  classes (FACTORY OF: the factory type) and interfaces; no match stages EXCEPTION EC-OO-EXCEPTION<!-- maintainers: `conformance:AutomaticPropagationTests.ExceptionObject_ItemThree_ObjectOrEcOoException` -->; §2014:14.6.12.1.4
-  states the same item. Implemented at the one
-  fatal default, `ConditionRaiseEmitter.Select` (and the EC-I-O arm of `__IoCheckEc`, which §2023:14.6.13.1.3 GR3 sends on to
-  6)), with the element's ON/OFF folded by the `>>PROPAGATE` timeline's `OnOffDirectiveState`.
+  the RAISING phrase of the procedure division header in the activating element" is a test of the object itself against that header's
+  classes (FACTORY OF: the factory object of the class) and interfaces; without a match EC-OO-EXCEPTION is propagated in its place <!-- maintainers: `conformance:AutomaticPropagationTests.ExceptionObject_ItemThree_ObjectOrEcOoException` -->; §2014:14.6.12.1.4
+  states the same item. A fatal EC-I-O condition is propagated as the others are, since §2023:14.6.13.1.3 GR3 sends it on to
+  6). The directive in effect at the first line of an element decides for the whole element. <!-- maintainers: Implemented at the one
+  fatal default, `ConditionRaiseEmitter.Select`, and the EC-I-O arm of `__IoCheckEc`; ON/OFF is folded by the `>>PROPAGATE` timeline's
+  `OnOffDirectiveState`. -->

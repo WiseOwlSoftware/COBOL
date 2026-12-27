@@ -5,10 +5,10 @@
   non-COBOL element cannot be the TARGET of a CALL (see the A.1 item 19 determination in §7); the only non-COBOL
   ACTIVATOR it can have is a .NET host that activates a program through the program's generated host entry,
   `Cobol.<assembly>.<NAME>.Call(...)` (the program classes themselves are internal) — A.1 items 65 and 141 in §7. For
-  that host the activation is a plain method call: the activation catches the `ProgramReturn` the GOBACK throws and
+  that host the activation is a plain method call: the GOBACK ends the activation <!-- maintainers: which catches the `ProgramReturn` it throws --> and `Call`
   returns, the PROCEDURE DIVISION header RETURNING item's value becomes `Call`'s return value exactly as it is delivered
-  to a COBOL activator (GR2), and the host resumes at its own call site. A RAISING phrase stages its condition and nothing consumes it: a non-COBOL element enables
+  to a COBOL activator (GR2), and the host resumes at its own call site. The condition of a RAISING phrase has no effect there: a non-COBOL element enables
   checking for nothing, so GR1 b)'s test — "if checking for that exception condition is enabled in the activating
-  runtime element" — is false, and the host runs no pickup, so the staged condition is never raised, fatal or
-  not (a COBOL pickup takes a staging only in the activation the staging names). No COBOL exception condition, and no .NET exception, crosses into a non-COBOL
+  runtime element" — is false, so the condition is never raised, fatal or
+  not, and no COBOL element activated later receives it. No COBOL exception condition, and no .NET exception, crosses into a non-COBOL
   activator.

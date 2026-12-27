@@ -1,288 +1,251 @@
-"""runtime_texts.py — THE MESSAGES THE RUNTIME WRITES, read from the statements that write them.
+"""runtime_texts.py — EVERY MESSAGE A COMPILED PROGRAM CAN WRITE, read from the statements that write it.
 
-A run-time message stands where the condition is detected (`RaiseIfEnabled(CheckedCondition.RangePtr, $"SET {what}: ...")`), so
-the source of WiseOwl.Cobol.Runtime is the one table of them. `texts` reads it with the build tooling's C# lexer and gives each
-message as a reader of it can know it: its fixed words, with `<name>` where the runtime puts a value. `ref_runtime.py` prints
-them, and its freshness check makes a changed message a stale page.
+A run-time message stands where the condition is detected (`RaiseIfEnabled(CheckedCondition.RangePtr, $"SET {what}: ...")`), in the
+runtime or, as a constant of the compiled program, in the compiler's lowering, so those two sources are the one table of them.
+`read` follows each call that ends in a report: the calls that raise a condition or stop the run unit, the members that only hand
+their caller's text on to one (`RefModViolation(string detail)`), and the exceptions whose message one of them reports. It gives
+each message as a reader of it can know it, its fixed words with `<name>` where a value goes, one for each alternative
+(`csharp_strings`), and it names every report it cannot read. `ref_runtime.py` prints the messages and refuses the others, so a
+message cannot reach a user without standing on the page.
 """
 from __future__ import annotations
 
 import re
-import sys
+from collections import defaultdict
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
-sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for csharp_lexer
-import csharp_lexer  # noqa: E402
+from csharp_strings import LISTED, Shared, Source, Span, words_of
 
-RUNTIME = "src/WiseOwl.Cobol.Runtime"
+RUNTIME, LOWERING = "src/WiseOwl.Cobol.Runtime", "src/WiseOwl.Cobol.Lowering"
 
-#: The calls that take a message and name its condition by what they are, not by an argument.
-NAMED_BY_CALL = {
-    "ArgumentError": "EC-ARGUMENT-FUNCTION", "ArgumentErrorZeroLength": "EC-ARGUMENT-FUNCTION",
-    "ArgumentErrorSpaces": "EC-ARGUMENT-FUNCTION", "ArgumentFunctionViolation": "EC-ARGUMENT-FUNCTION",
-    "ReturnedValueError": "EC-ARGUMENT-FUNCTION", "ReturnedValueConversionError": "EC-DATA-CONVERSION",
-    "RefModViolation": "EC-BOUND-REF-MOD", "PerformVaryingIndexError": "EC-RANGE-PERFORM-VARYING",
-    "OrderNotSupported": "EC-ORDER-NOT-SUPPORTED", "CobolSizeError.Overflow": "EC-SIZE-OVERFLOW", "Overflow": "EC-SIZE-OVERFLOW",
-    "Underflow": "EC-SIZE-UNDERFLOW", "Truncation": "EC-SIZE-TRUNCATION", "Exponentiation": "EC-SIZE-EXPONENTIATION",
-    "ZeroDivide": "EC-SIZE-ZERO-DIVIDE",
-}
-#: The stops of the run unit that name no exception condition.
-STOPS = ("CobolImplementorFatalException",)
-#: The reports that stop nothing.
-REPORTS = ("RunUnitReport.Write",)
+#: The stop of the run unit that names no exception condition.
+STOP = "CobolImplementorFatalException"
+#: The reports that stop nothing: `Console.Error.WriteLine` and the runtime's own writer to it.
+REPORTS = ("RunUnitReport.Write", "Error.WriteLine")
 #: The one shape of a setting that cannot be read (`EnvironmentSetting.Unreadable`): variable, value, what it accepts, what unsetting gives.
-SETTINGS = ("EnvironmentSetting.Unreadable", "Unreadable")
+SETTING = "Unreadable"
 #: The reader of an on/off setting, whose message (`<variable>='<value>' is not ...`) is EnvironmentSetting's own.
 SWITCH = "EnvironmentSetting.Switch"
+#: A message the lowering makes a constant of the program.
+PROGRAM = "program"
+#: The member that reports the message of another program part's exception, whose texts `_settings` reads where they are written.
+_READ_ELSEWHERE = ("CollationRuntime.CacheConfigurationFromEnvironment",)
+#: The calls whose first argument is a condition and that report nothing.
+_ASKS = ("SetChecking", "IsChecked", "Of", "UncheckedAbort")
 
-_CALL = re.compile(r"(?:\b(?P<owner>[A-Z]\w*)\.)?\b(?P<name>[A-Z]\w*|new)\s*\(")
-_CONDITION = re.compile(r"\bCheckedCondition\.(\w+)")
+_CALL = re.compile(r"(?:\b(?P<owner>[A-Z]\w*)\.)?\b(?P<name>new [A-Z]\w*|[A-Z]\w*|new)\s*\(")
+_CONDITION = re.compile(r"\s*CheckedCondition\.(\w+)\s*\Z")
 #: The size error conditions, which the runtime names by the catalog's constants.
 _SIZE = re.compile(r"\bExceptionCatalog\.Size([A-Z]\w+)")
 _NAME = re.compile(r'"(EC-[A-Z0-9-]+)"')
-_CONST = re.compile(r"\bconst string (\w+) =")
-_NUMBER = re.compile(r"\bconst (?:int|long) (\w+) = ([0-9_ *()L]+);")
+_EMITTED = re.compile(r"\bb\.(?:Concat|Constant)\(")
+_EMITTED_CONDITION = re.compile(r"\bRaiseIfEnabled\(b, CheckedCondition\.(\w+),\s*\Z")
+#: What stands before the name of a member that is declared, not called.
+_DECLARES = re.compile(r"\b(?!return\b|throw\b|else\b|await\b)(?:void|string|bool|int|long|[A-Z][\w.]*)(?:<[^<>()]*>)?\??\s+\Z")
 #: The rule a message ends with, in parentheses or after a dash.
-_RULE_TAIL = re.compile(r" — ISO §[^—]*(?: — EC-[A-Z-]+)?$| \(<(?:[a-z ]+ rule|statement)>\)$")
+_RULE_TAIL = re.compile(r" — ISO §[^—]*(?: — EC-[A-Z-]+)?$| \(<(?:[a-z ]+ rule|rule|not found|resources|recursive call|pointer null|by match rule)>\)$")
 _RULE = re.compile(r"\s*(?:\((?:[^()]|\([^()]*\))*(?:§|docs/conformance|<rule>)(?:[^()]|\([^()]*\))*\)|— ISO §\S+(?: GR\S+)?)\s*$")
-_MEMBER = re.compile(r"\b(\w+)\((?:[^()]|\([^()]*\))*\)\s*(?:=>|\{)")
-_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z0-9]+")
+
+
+#: A rule the message takes from a table of the editions' rules: `(ISO <by reference>; <type equivalence>)`.
+_RULE_NAMED = re.compile(r' \(ISO <[^>]*>(?:; <[^>]*>| rule \d+|,? "Additionally" \w\)(?: / \w\))?)*\)')
+
+#: A rule with words after it.
+_RULE_INSIDE = re.compile(r" \(ISO §[^()]*(?<! [a-z])\)")
 
 
 @dataclass(frozen=True)
 class Text:
-    """One message: the exception-name it is for (None for a stop or a report), the member that writes it, and its words."""
+    """One message: the exception-name it is for (None for a stop or a report), the call and the file that write it, its words, and,
+    for a report, the member."""
     condition: str | None
     call: str
-    member: str
+    file: str
     text: str
-    method: str = ""
+    member: str = ""
+
+
+@dataclass
+class Reading:
+    """The messages, the calls that report one the reader cannot work out, and the reasons a message gives where they are too many to
+    stand in it."""
+    texts: list[Text] = field(default_factory=list)
+    unread: list[str] = field(default_factory=list)
+    reasons: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class _Report:
+    """A call that ends in a report: its name (`new T` for an exception), the file its member stands in, which argument is the
+    message, the condition, and the call the report ends in."""
+    name: str
+    file: str | None
+    message: int
+    condition: str | None
+    call: str
 
 
 def without_rule(text: str) -> str:
-    """`text` without the citation it ends with."""
-    text = _RULE_TAIL.sub("", text)
+    """`text` without the citation it ends with, and without the rules it names by a value."""
+    text = _RULE_TAIL.sub("", _RULE_NAMED.sub("", text))
+    text = _RULE_INSIDE.sub("", text)
     while (shorter := _RULE.sub("", text)) != text:
         text = shorter
-    return text
+    return text + ")" * (text.count("(") > text.count(")"))   # a rule inside the last parentheses
 
 
 def condition_name(member: str) -> str:
     """`CheckedCondition.SortMergeActive` is EC-SORT-MERGE-ACTIVE."""
-    return "EC-" + "-".join(w.upper() for w in _WORD.findall(member))
+    return "EC-" + "-".join(w.upper() for w in words_of(member))
 
 
-def _close(text: str, kinds: bytes, start: int, end: int) -> int:
-    """The offset of the bracket that closes the one before `start`, in code outside every string."""
-    depth = 1
-    for i in range(start, end):
-        if kinds[i] == csharp_lexer.CODE:
-            depth += (text[i] in "([{") - (text[i] in ")]}")
-            if depth == 0:
-                return i
-    return end
+def is_sentence(text: str) -> bool:
+    """Whether `text` says something of its own beside the values in it."""
+    return " " in text and len(re.findall(r"[A-Za-z]+", re.sub(r"<[a-z][a-z0-9 ]*>", "", without_rule(text)))) >= 3
 
 
-def _split(text: str, kinds: bytes, start: int, end: int, at: str) -> list[tuple[int, int]]:
-    """The pieces of text[start:end] between the top-level `at` characters."""
-    pieces, depth, begin = [], 0, start
-    for i in range(start, end):
-        if kinds[i] != csharp_lexer.CODE:
+def sources(root: Path, project: str) -> list[Source]:
+    shared = Shared()
+    return [Source(p.stem, p.read_text(encoding="utf-8-sig"), shared) for p in sorted((root / project).rglob("*.cs"))
+            if not {"bin", "obj"} & set(p.relative_to(root / project).parts)]
+
+
+def _primary(m: re.Match[str], arguments: list[Span]) -> _Report | None:
+    """The report the call `m` is by itself, when it is one."""
+    name = m["name"]
+    call = f"{m['owner']}.{name}" if m["owner"] else name
+    if call in REPORTS:
+        return _Report(name, None, 0, None, call)
+    if name == f"new {STOP}":
+        return _Report(name, None, 0, None, STOP)
+    if name not in _ASKS and len(arguments) > 1 and (checked := _CONDITION.match(arguments[0].written)) is not None:
+        return _Report(name, None, 1, condition_name(checked.group(1)), name)
+    if name == "new" and len(arguments) == 2 and (size := _SIZE.search(arguments[1].written)) is not None:
+        return _Report(name, None, 0, condition_name("Size" + size.group(1)), "CobolSizeError")
+    if name in ("new CobolCallException", "new CobolFatalException"):
+        named = next((n.group(1) for a in arguments if (n := _NAME.fullmatch(a.written.strip().rpartition("?? ")[2]))), None)
+        if name == "new CobolFatalException":
+            return _Report(name, None, 1, named, "CobolFatalException") if named else None
+        return _Report(name, None, 0, named or ("EC-PROGRAM-NOT-FOUND" if len(arguments) > 1 else "EC-PROGRAM-IMP"), "CobolCallException")
+    return None
+
+
+def _calls(source: Source, handed_on: dict[str, list[_Report]]) -> Iterator[tuple[_Report, Span, int]]:
+    """Each report of one file, its message, and where it stands."""
+    for m in _CALL.finditer(source.text):
+        if not source.is_code(m.start()):
             continue
-        depth += (text[i] in "([{") - (text[i] in ")]}")
-        if depth == 0 and text[i] == at:
-            pieces.append((begin, i))
-            begin = i + 1
-    return pieces + [(begin, end)]
+        name = m["name"]
+        if not name.startswith("new") and m["owner"] is None and _DECLARES.search(source.text, max(0, m.start() - 60), m.start()):
+            continue
+        known = [r for r in handed_on.get(name, []) if r.file in (None, m["owner"]) or m["owner"] is None and (r.file == source.stem or source.text[m.start() - 1] == ".")
+                 or m["owner"] is not None and m["owner"] not in source.stems]
+        if not known and name not in ("new", f"new {STOP}", "new CobolCallException", "new CobolFatalException") and "CheckedCondition." not in source.text[m.end():m.end() + 24] \
+                and f"{m['owner']}.{name}" not in REPORTS:
+            continue
+        arguments = source.split(m.end(), source.close(m.end()), ",")
+        for r in [found] if (found := _primary(m, arguments)) else known:
+            named = next((a for a in arguments if re.match(r"\s*(?:message|detail): ", a.written)), None)
+            message = Span(source, named.start + named.written.index(":") + 1, named.end) if named else arguments[r.message] if r.message < len(arguments) else None
+            if message is not None and message.written.strip():
+                yield r, message, m.start()
 
 
-def _arms(text: str, kinds: bytes, start: int, end: int) -> list[tuple[int, int]]:
-    """The expressions a conditional expression chooses between (`a ? b : c ? d : e` gives b, d and e), or the expression itself."""
-    condition = _split(text, kinds, start, end, "?")
-    if len(condition) == 1 or text[condition[0][1] + 1] == "?":
-        return [(start, end)]
-    out = []
-    for piece in condition[1:]:
-        out += _split(text, kinds, *piece, ":")
-    return [arm for arm in out if '"' in text[arm[0]:arm[1]]]
+def _hands_on(source: Source, report: _Report, message: Span, at: int, exceptions: set[str]) -> _Report | None:
+    """The member or the exception whose text `message` is, when it is not a text of this call: a parameter of the member that
+    holds the call, or the message of an exception of the runtime."""
+    written = message.written.strip()
+    name, parameters = source.member_at(at)
+    if (only := re.match(r"\$\"\{(\w+)\} \(ISO ", written)) is not None:   # the text with the rule it is reported under
+        written = only.group(1)
+    if written in parameters:
+        return _Report(name, source.stem, parameters.index(written), report.condition, report.call)
+    if (thrown := re.fullmatch(r"(\w+)\.Message", written)) is not None:
+        caught = re.findall(rf"\b(?:catch \(|is )(\w+) {thrown.group(1)}\b", source.text[:at])
+        if caught and caught[-1] in exceptions:
+            return _Report(f"new {caught[-1]}", None, 0, report.condition, report.call)
+    return None
 
 
-def _value(expression: str) -> str:
-    """What a reader calls the value of `expression`: `<lowest line>` for `LowestLine(group)`."""
-    literals = [s for s in re.findall(r'"([^"{}]*)"', expression) if s.strip()]
-    if "EditionRule(" in expression and literals:
-        return literals[-1]   # the rule of the edition in force; the page cites the 2023 one
-    if re.search(r"\?| switch\b", expression) and literals and all("$" not in s for s in literals):
-        return "|".join(dict.fromkeys(literals))
-    bare = re.sub(r"\([^()]*(?:\([^()]*\)[^()]*)*\)|\[[^\]]*\]|\"[^\"]*\"", "", expression.split(" is ")[0])
-    names = [n for n in re.findall(r"[A-Za-z_]\w*", bare) if n not in ("Name", "ToString", "Length", "Value", "FullName", "this", "Message")]
-    if expression.strip().endswith(".Message") or expression.strip() in ("e", "x"):
-        return "<reason>"
-    if expression.strip() in ("detail", "what"):
-        return "<statement>"
-    if not names:
-        return "<name>" if "ame" in expression else "<value>"
-    words = [w.lower() for w in _WORD.findall(names[-1].strip("_"))]
-    if words and words[0] in ("get", "s") and len(words) > 1:
-        words = words[1:]
-    if words[-1:] == ["of"]:
-        words = words[:-1]
-    return "<" + " ".join(words) + ">"
-
-
-def _number(expression: str, constants: dict[str, str]) -> str:
-    """`expression` with the file's numeric constants worked out, when nothing else is in it."""
-    written = re.sub(r"[A-Za-z_]\w*", lambda m: constants.get(m.group(), m.group()), expression)
-    return str(eval(written.replace("/", "//"), {"__builtins__": {}})) if re.fullmatch(r"[0-9 ()*/+-]+", written) else expression  # noqa: S307
-
-
-def _literal(text: str, start: int, end: int, constants: dict[str, str]) -> str:
-    """The words of one string literal, each interpolation as `_value` (or a constant of the file) names it."""
-    opening = csharp_lexer.STRING_START_RE.match(text, start)
-    assert opening is not None
-    body = text[opening.end():end - 1]
-    if "$" not in opening.group():
-        return body.replace('\\"', '"').replace("\\\\", "\\")
-    out, i = [], 0
-    while i < len(body):
-        c = body[i]
-        if c in "{}" and body[i:i + 2] == c * 2:
-            out.append(c)
-            i += 2
-        elif c == "{":
-            depth, j, quoted = 1, i + 1, False
-            while j < len(body) and depth:
-                quoted ^= body[j] == '"'
-                if not quoted:
-                    depth += (body[j] in "{(") - (body[j] in "})")
-                j += 1
-            hole = _number(re.sub(r":[A-Z]\d*$", "", body[i + 1:j - 1].strip()), constants)
-            out.append(hole if hole.isdigit() else constants.get(hole, "") or _value(hole))
-            i = j
-        elif c == "\\" and i + 1 < len(body):
-            out.append({"n": " ", "t": " "}.get(body[i + 1], body[i + 1]))
-            i += 2
-        else:
-            out.append(c)
-            i += 1
-    return "".join(out)
-
-
-def _expression(text: str, kinds: bytes, start: int, end: int, constants: dict[str, str]) -> tuple[str, bool]:
-    """The words of a string expression, a concatenation of literals and values, and whether it holds a literal of its own."""
-    out, literal = [], False
-    for begin, stop in _split(text, kinds, start, end, "+"):
-        term = text[begin:stop]
-        lead = len(term) - len(re.sub(r"\A(?:\s|//[^\n]*\n)+", "", term))
-        begin += lead
-        term = re.sub(r"\s*(?://[^\n]*)?\s*\Z", "", text[begin:stop])
-        if csharp_lexer.STRING_START_RE.match(term) and term.endswith('"') and " ? " not in term.split('"')[0]:
-            out.append(_literal(text, begin, begin + len(term), constants))
-            literal = True
-        elif (value := _local(text, kinds, begin, begin, begin + len(term))) != (begin, begin + len(term)) and value[1] < begin:
-            words, own = _expression(text, kinds, *value, constants)
-            out.append(words)
-            literal |= own
-        else:
-            out.append(constants.get(term.rpartition(".")[2], "") or _value(term))
-    return "".join(out), literal
-
-
-def _constants(text: str, kinds: bytes) -> dict[str, str]:
-    out = {m.group(1): m.group(2).replace("_", "").replace("L", "").strip() for m in _NUMBER.finditer(text)}
-    for m in _CONST.finditer(text):
-        end = text.find(";", m.end())
-        while end != -1 and kinds[end] != csharp_lexer.CODE:
-            end = text.find(";", end + 1)
-        words, literal = _expression(text, kinds, m.end(), end, out)
-        if literal:
-            out[m.group(1)] = words
+def runtime_texts(files: list[Source]) -> Reading:
+    """The messages of the runtime's own statements."""
+    exceptions = {m for s in files for m in re.findall(r"\bclass (\w+Exception)\b", s.text)}
+    handed_on: dict[str, list[_Report]] = defaultdict(list)
+    while True:   # a member that hands a text on makes each of its callers a report
+        found = {h for s in files for r, message, at in _calls(s, handed_on) if (h := _hands_on(s, r, message, at, exceptions)) is not None}
+        new = [h for h in sorted(found, key=str) if h not in handed_on[h.name]]
+        if not new:
+            break
+        for h in new:
+            handed_on[h.name].append(h)
+    out = Reading()
+    for s in files:
+        out.texts += _settings(s)
+        for r, message, at in _calls(s, handed_on):
+            if _hands_on(s, r, message, at, exceptions) is not None or s.stem == "RunUnitReport":   # the writer itself
+                continue
+            member = s.member_at(at)[0]
+            if message.written.startswith("AbnormalTerminationReport("):   # the ending's own message, or what is said of a fault of .NET
+                spans = next(spans for stem, spans in s.shared.members["EndingText"] if stem == s.stem)
+                out.texts += [Text(None, STOP, s.stem, a) for span in spans for a in s.alternatives(span) if is_sentence(a)]
+                continue
+            said = [text for a in s.alternatives(message) if _says_something(text := " ".join(a.split()))]
+            out.texts += [Text(r.condition, r.call, s.stem, a, member if r.call in REPORTS else "") for a in said if not a.startswith("internal:")]
+            if not said and f"{s.stem}.{member}" not in _READ_ELSEWHERE:
+                out.unread.append(f"{s.stem}.{member}: {' '.join(message.written.split())[:120]}")
+    out.reasons = [reason for r in files[0].shared.reasons if is_sentence(reason := " ".join(r.split()))]
     return out
 
 
-def _local(text: str, kinds: bytes, before: int, start: int, end: int) -> tuple[int, int]:
-    """The expression text[start:end], or the value of the local variable it names, set in the member before `before`."""
-    if (name := text[start:end].strip()).isidentifier():
-        for m in reversed(list(re.finditer(rf"\bstring {name} = ", text[:before]))):
-            if "\n    }" not in text[m.end():before]:   # the end of a member
-                stop = m.end()
-                while text[stop] != ";" or kinds[stop] != csharp_lexer.CODE:
-                    stop += 1
-                return m.end(), stop
-    return start, end
+def _says_something(text: str) -> bool:
+    """Whether a user learns something from `text` beside the values in it."""
+    return LISTED in text or re.search(r"[A-Za-z]{3}", re.sub(r"<[^>]*>", "", without_rule(text))) is not None
 
 
-def _endings(member: str, text: str, kinds: bytes, constants: dict[str, str]) -> Iterator[Text]:
-    """What the report of an abnormal termination says of a fault of .NET's own (`ProgramTable.EndingText`)."""
-    if (m := re.search(r"\bstring EndingText\([^)]*\) =>", text)) is not None:
-        for arm in _arms(text, kinds, m.end(), text.index(";", m.end())):
-            yield Text(None, "EndingText", member, _expression(text, kinds, *arm, constants)[0], "EndingText")
-
-
-def file_texts(member: str, text: str) -> Iterator[Text]:
-    """The messages of one source file, in its order."""
-    lexed = csharp_lexer.lex(text)
-    kinds = lexed.kinds
-    constants = _constants(text, kinds)
-    yield from _endings(member, text, kinds, constants)
-    for m in _CALL.finditer(text):
-        if kinds[m.start()] != csharp_lexer.CODE:
+def _settings(source: Source) -> Iterator[Text]:
+    """What the reader of a setting says of a value it cannot read."""
+    for m in _CALL.finditer(source.text):
+        call = f"{m['owner']}.{m['name']}" if m["owner"] else m["name"]
+        if not source.is_code(m.start()) or call != SWITCH and m["name"] != SETTING:
             continue
-        close = _close(text, kinds, m.end(), len(text))
-        arguments = _split(text, kinds, m.end(), close, ",")
-        written = text[m.end():close]
-        name = m["name"]
-        call = f"{m['owner']}.{name}" if m["owner"] else name
-        if call in SETTINGS and len(arguments) == 4 and not written.startswith("string "):
-            condition = None
-        elif call == SWITCH:
-            yield Text(None, call, member, _expression(text, kinds, *arguments[0], constants)[0], arguments_of(written, "whenUnset"))
+        arguments = source.split(m.end(), source.close(m.end()), ",")
+        if arguments[0].written.startswith("string ") or call != SWITCH and len(arguments) != 4:   # its declaration, or another type's member
             continue
-        elif call in REPORTS or name in STOPS:
-            condition = None
-        elif (checked := _CONDITION.match(written.strip())) is not None:
-            condition = condition_name(checked.group(1))
-        elif name == "new" and (size := _SIZE.search(written)) is not None:
-            condition = condition_name("Size" + size.group(1))
-        elif name in ("CobolCallException", "CobolFatalException"):
-            named = [_NAME.fullmatch(text[a:b].strip().rpartition("?? ")[2]) for a, b in arguments]
-            condition = next((n.group(1) for n in named if n), None)
-            if condition is None and name == "CobolCallException":   # the caller's name, or the constructor's own
-                condition = "EC-PROGRAM-NOT-FOUND" if len(arguments) > 1 else "EC-PROGRAM-IMP"
-            if condition is None:
+        variable = source.alternatives(arguments[0])[0]
+        if call == SWITCH:
+            yield Text(None, SWITCH, source.stem, variable, "on" if re.search(r"\bwhenUnset: true\b", " ".join(a.written for a in arguments)) else "off")
+            continue
+        accepted, unset = source.alternatives(arguments[2])[0], source.alternatives(arguments[3])[0]
+        yield Text(None, SETTING, source.stem, f"{variable}='<value>' is not {accepted}; unset it to {unset}")
+
+
+def _switches(texts: list[Text]) -> list[Text]:
+    """`texts` with what EnvironmentSetting.Switch says of each on/off setting in the place of its pattern."""
+    pattern = next((t for t in texts if t.call == SETTING and t.text.startswith("<variable>=")), None)
+    said = pattern.text.split("; unset")[0] if pattern else ""
+    return [Text(None, SETTING, t.file, f"{said}; unset it to leave it {t.member}".replace("<variable>", t.text)) if t.call == SWITCH else t
+            for t in texts if t is not pattern]
+
+
+def program_texts(files: list[Source]) -> list[Text]:
+    """The sentences the compiler writes into a program: the detail of a condition the generated code raises itself."""
+    out = []
+    for s in files:
+        end = 0
+        for m in _EMITTED.finditer(s.text):
+            if m.start() < end or not s.is_code(m.start()):
                 continue
-        elif name in NAMED_BY_CALL and (name not in ("Overflow", "Underflow", "Truncation", "Exponentiation", "ZeroDivide")
-                                        or m["owner"] == "CobolSizeError" or member == "CobolSizeError"):
-            condition = NAMED_BY_CALL[name]
-        else:
-            continue
-        if call in SETTINGS:
-            words = [_expression(text, kinds, *_arms(text, kinds, a, b)[0], constants)[0] for a, b in arguments]
-            yield Text(None, call, member, f"{words[0]}='<value>' is not {words[2]}; unset it to {words[3]}")
-            continue
-        for a, b in arguments:
-            arms = [_expression(text, kinds, *arm, constants) for arm in _arms(text, kinds, a, b)]
-            words = [re.sub(r"\s+", " ", w).strip() for w, literal in arms if literal and " " in w.strip()]
-            if words:
-                method = "" if condition else [g.group(1) for g in _MEMBER.finditer(text, 0, m.start())][-1:]
-                yield from (Text(condition, call, member, w, "".join(method)) for w in words if not w.startswith("internal:"))
-                break
+            end = s.close(m.end())
+            raised = _EMITTED_CONDITION.search(s.text, max(0, m.start() - 120), m.start())
+            out += [Text(condition_name(raised.group(1)) if raised else None, PROGRAM, s.stem, re.sub(r"\s+", " ", a).strip())
+                    for a in s.alternatives(Span(s, m.start() + 2, end + 1)) if is_sentence(a)]
+    return out
 
 
-def arguments_of(written: str, name: str) -> str:
-    """The value of the named argument `name` in the arguments `written`."""
-    return "".join(re.findall(rf"\b{name}: (\w+)", written)[:1])
-
-
-def texts(root: Path) -> list[Text]:
-    out: list[Text] = []
-    for path in sorted((root / RUNTIME).rglob("*.cs")):
-        if not {"bin", "obj"} & set(path.relative_to(root / RUNTIME).parts):
-            out += file_texts(path.stem, path.read_text(encoding="utf-8"))
-    pattern = next(t.text for t in out if t.text.startswith("<variable>="))   # what EnvironmentSetting.Switch says of a value
-    said = pattern.split("; unset")[0]
-    out = [Text(None, SETTINGS[0], t.member, f"{said}; unset it to leave it {'on' if t.method == 'true' else 'off'}".replace("<variable>", t.text))
-           if t.call == SWITCH else t for t in out if t.text != pattern]
-    return list(dict.fromkeys(out))
+def read(root: Path) -> Reading:
+    """Every message of a compiled program, and the reports whose message the reader cannot work out."""
+    out = runtime_texts(sources(root, RUNTIME))
+    out.texts = list(dict.fromkeys([*_switches(out.texts), *program_texts(sources(root, LOWERING))]))
+    return out

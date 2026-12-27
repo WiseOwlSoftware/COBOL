@@ -19,5 +19,5 @@ subject of a B.3 row is `?`, the catalog extractor's mark for an annex clause wh
 `python scripts/doc_audits.py --check` holds every row to the 2002 catalog and to
 section 2: the key is a B.3 item, the Element cell cites it, and a `Shares` cell names only rows section 2 carries. -->
 
-Items 7 and 8 of the list are not rows here (positioning the DISPLAY statement ignores, and the ISO/IEC 14651 elements whose syntax the implementor is required to accept), because each states a requirement rather than a dependence. Section 2's rows 24 and 25 dispose of the same
+Items 7 and 8 of the list are not rows here (the positioning that the DISPLAY statement ignores, and the ISO/IEC 14651 elements whose syntax the implementor is required to accept), because each states a requirement rather than a dependence. Section 2's rows 24 and 25 dispose of the same
 elements in 2023.

@@ -1,5 +1,5 @@
 - **D-MCS-NR — the exception-name is EC-MCS-NO-REQUESTER; the standard's other spelling EC-MCS-NO-REQUESTOR is
-  not a name** (a defect in the printed standard, recorded here and not coded around). The standard prints both spellings. §2023:14.6.13.1.6 Table 13, which "is a list of the
+  not a name** (a defect in the printed standard, recorded here). The standard prints both spellings. §2023:14.6.13.1.6 Table 13, which "is a list of the
   exception-names and their attributes", has the row `| EC-MCS-NO-REQUESTER | NF | RECEIVE statement |`, and the
   alphabetic Index spells it the same way. §2023:E.3.2 3) spells it EC-MCS-NO-REQUESTOR in its list of the Asynchronous
   messaging facility's new exception conditions. Annex E is informative and only summarizes changes; it defines no
@@ -9,6 +9,6 @@
   spelling of the sibling EC-MCS-REQUESTOR-FAILED is consistent between Table 13 and E.3.2, so only NO-REQUESTER
   differs. GnuCOBOL 3.2 agrees: `libcob/exception.def` registers EC-MCS-NO-REQUESTER (1A05) and no -OR alias.
   Accepting EC-MCS-NO-REQUESTOR as well would be a nonstandard extension (section 3.2 below) that nothing asks for. So
-  `ExceptionCatalog` catalogues EC-MCS-NO-REQUESTER only (a COBOL-2023 name, raised by SEND and RECEIVE), and EC-MCS-NO-REQUESTOR is an unknown exception-name: COBOL0711 at every edition that has the TURN
-  directive. <!-- maintainers: Witnessed by `conformance:cases/_unassigned/pb3149_ec_mcs_no_requester_table13` and
+  WiseOwl COBOL has EC-MCS-NO-REQUESTER only (a COBOL-2023 name, raised by SEND and RECEIVE), and EC-MCS-NO-REQUESTOR is an unknown exception-name: COBOL0711 at every edition that has the TURN
+  directive. <!-- maintainers: `ExceptionCatalog`. Witnessed by `conformance:cases/_unassigned/pb3149_ec_mcs_no_requester_table13` and
   `conformance:cases/_unassigned/pb3149-ec-mcs-no-requestor-unknown`. -->

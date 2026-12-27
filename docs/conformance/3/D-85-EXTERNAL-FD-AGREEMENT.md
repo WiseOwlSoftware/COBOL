@@ -10,9 +10,9 @@
   of two separately compiled programs at `--std 85`, at compile time or at run time; a run unit that violates them has
   undefined results, as the text says. Each declaring program's own description must still name external data items where
   the text requires one (the LINAGE data-names; the PADDING CHARACTER data item, `§1985:VII.2.7.4 GR6`).
-  An undefined result is not a crash. Probed: two separately compiled programs at
+  An undefined result is not a crash. Take two separately compiled programs at
   `--std 85`, the first describing an EXTERNAL record and an EXTERNAL file's record at 10 characters, the second describing
-  both at 100, the second writing all 100. The run ended normally. The shared external record keeps the first
+  both at 100, the second writing all 100. The run ends normally. The shared external record keeps the first
   description's 10 characters: the second program's positions 11 to 100 read as spaces, and its stores there do not reach
-  the record. The file's record is likewise written and read at 10 characters. No out-of-range access and no exception.
-  Decided by the Mythos session (the documented limit).
+  the record. The file's record is likewise written and read at 10 characters. There is no out-of-range access and no exception.
+  That the descriptions of separately compiled programs are not compared is a documented limit of WiseOwl COBOL.

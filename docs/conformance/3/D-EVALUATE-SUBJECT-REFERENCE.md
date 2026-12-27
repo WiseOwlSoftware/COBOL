@@ -7,7 +7,7 @@
   the value and class of the data item referenced by the identifier" (GR3 a). But where the selection object is a partial
   expression (`NUMERIC`, `NOT NUMERIC`, `= 5`, `POSITIVE`), "The corresponding selection subject is treated as though it were
   specified by the word TRUE" (`§2023:14.9.13.3 SR8`), and the subject is an operand of the condition formed. The text does not say
-  what a statement with objects of both kinds does. Decided, for each subject:
+  what a statement with objects of both kinds does. WiseOwl COBOL decides for each subject:
   - **Every object paired with it is a partial expression, or some are and the others are ANY:** the statement refers to the
     content only in the conditions. A class condition raises nothing (`§2023:14.6.13.2 GR1`, GR2 and GR3); a relation or a sign
     condition raises when it is evaluated, and one that no pair reaches raises nothing.
@@ -15,7 +15,7 @@
     value at the beginning. That is a reference to the content, and it raises there, before any WHEN phrase is analyzed.
   So with W a PIC 9(3) view of "12A", `EVALUATE W WHEN NOT NUMERIC … WHEN 5 …` raises EC-DATA-INCOMPATIBLE although the first
   phrase tests for just that content. `EVALUATE W WHEN NOT NUMERIC … WHEN = 5 …`, or `IF W NOT NUMERIC` before the EVALUATE, does
-  not. Reading Q, not taken: the reference is deferred to the first pair that compares, which would make `WHEN 5` protected too;
+  not. Another reading, not taken: the reference is deferred to the first pair that compares, which would make `WHEN 5` protected too;
   GR3 places the assignment "At the beginning of the execution", and the rule for a partial expression speaks only of the pair
   that has one. In every case the subject is identified, and a function in it activated, once at the beginning, and every WHEN
   phrase sees the content the subject had there, a class condition included, though a function in an earlier phrase changes the

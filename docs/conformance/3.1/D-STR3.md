@@ -6,7 +6,7 @@
   overwrites whatever the transfers left there (libcob `cob_string_init` reads `cob_get_int(string_ptr)` once and
   `cob_string_finish` stores `string_offset + 1`). The pointer is stored only when characters moved (GR6: it
   changes as they move), where libcob stores it unconditionally; the two cannot differ, because with nothing moved the
-  value stored is the value read and nothing else wrote it. Measured (cobc 3.2.0 and this build agree): `STRING "WXYZ"
+  value stored is the value read and nothing else wrote it. Measured (cobc 3.2.0 and WiseOwl COBOL agree): `STRING "WXYZ"
   INTO G WITH POINTER P` with `P` the first two bytes of `G` gives `05YZcdefghij`; `"ab" "cd"` with `P` (3) at bytes
   3-4 of the receiver gives `..07cd..` (the second transfer continues at 5 although the item now holds `ab`); and the
   pointer item as a sender after a transfer overwrote it gives `05ABefgh`. <!-- maintainers: Pinned by

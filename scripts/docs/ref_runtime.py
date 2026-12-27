@@ -8,7 +8,9 @@
 THE SOURCES. The conditions are `exceptionConditions` of `tests/doc-facts/compiler-facts.json`, which the Unit test
 DocumentedFactsDriftTests holds equal to the runtime's exception catalog and to the compiler's table of the conditions its
 statements raise. What raises each is the description of ISO/IEC 1989:2023 Table 13, read from the transcription. The messages
-are read from the runtime's own statements (`runtime_texts`). What a program can do about a family of conditions is the page's
+are read from the runtime's own statements and from the texts the compiler writes into a program (`runtime_texts`); a report whose
+message cannot be read, and a text of a program or a report without its line in the tables below, is an error, so every message stands on
+the page. What a program can do about a family of conditions is the page's
 hand-written region (ref_pages.py's format).
 """
 from __future__ import annotations
@@ -27,7 +29,7 @@ import ref_compiler  # noqa: E402
 import ref_pages  # noqa: E402
 import runtime_texts  # noqa: E402
 from ref_pages import Generated, Hand  # noqa: E402
-from runtime_texts import Text  # noqa: E402
+from runtime_texts import Reading, Text  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 FACTS = ref_compiler.FACTS
@@ -49,7 +51,36 @@ REPORT_EFFECT = {
     "ReportUnsent": "The process is already ending, and its exit status is the one the system gives it.",
     "ReportOlderState": "The OPEN succeeds, the program goes on and its exit status is unchanged.",
     "EndAtProcessExit": "The process is already ending, and its exit status is unchanged.",
+    "Report": "The OPEN has the I-O status it would have without the report, the program goes on and its exit status is unchanged.",
+    "ReportFault": "The message control system goes on with the other links, and the exit status is unchanged.",
+    "RouteToServerLog": "The message server goes on and writes to the console it was started with.",
 }
+
+#: The messages the compiler writes into a program for more than one condition, or for one the statement names, by their words: the
+#: conditions they are written for, and what the program did.
+PROGRAM_SAYS = {
+    "*name* was set to exist and not resumed": ("every condition a statement sets to exist itself", "No handler took the condition."),
+    "*statement* — *name* was set to exist and not resumed": ("the same conditions, where the statement can say more", "No handler took the condition."),
+    "size error and not resumed": ("`EC-SIZE-`...", "An arithmetic statement without ON SIZE ERROR had a size error, and no handler took it."),
+    "size error and not resumed in *statement*": ("`EC-SIZE-`...", "The same; the message names the statement."),
+    "raised by RAISE and not resumed": ("the condition of the RAISE statement", "A RAISE statement raised it, and no handler took it."),
+    "exception condition propagated by GOBACK/EXIT PROGRAM RAISING and not resumed": (
+        "the condition of the RAISING phrase", "The program called ended with a RAISING phrase, and the calling program has no handler for the condition."),
+    "*name* was set to exist by a message control statement and not resumed": (
+        "`EC-MCS-`...", "A SEND, RECEIVE or other message control statement had the condition, and no handler took it."),
+    "I-O status *status* on *file name*": ("`EC-I-O-`...", "An input-output statement had a fatal I-O status, checking for the condition is on, and no handler took it."),
+    "I-O status *status* on *file name* (*statement*)": ("`EC-I-O-`...", "The same; the message names the statement."),
+    "PERFORM VARYING index-name initialized from a non-positive item": (
+        "`EC-RANGE-PERFORM-VARYING`", "The FROM phrase gives an index-name an occurrence number that is zero or negative."),
+    "report *name*: VARYING *name* *phrase* evaluated to a noninteger value": ("`EC-REPORT-VARYING`", "A FROM or BY phrase of a report's VARYING clause is no integer."),
+    "VALIDATE: VARYING *name* FROM evaluated to a noninteger value": ("`EC-VALIDATE-VARYING`", "The FROM phrase of a VARYING clause that VALIDATE applies is no integer."),
+    "VALIDATE: VARYING *name* BY evaluated to a noninteger value": ("`EC-VALIDATE-VARYING`", "The BY phrase of a VARYING clause that VALIDATE applies is no integer."),
+    "the value cannot be stored in the numeric-edited item *name*: it is further from zero than its picture permits, or ROUNDED MODE IS PROHIBITED and it is inexact": (
+        "`EC-SIZE-TRUNCATION`", "An arithmetic statement could not store its result in a numeric-edited item."),
+}
+#: What the compiler writes as the *statement* of a message of the runtime, which is no message of its own.
+STATEMENTS = ("SET index-name TO", "SET index-name UP BY", "SET index-name DOWN BY", "INVOKE (universal) delivery into '*name*'", "ISO §2023:14.9.23.4 GR7c; §2023:14.8.3.3",
+              "the value cannot be stored in the numeric-edited item FILLER: it is further from zero than its picture permits, or ROUNDED MODE IS PROHIBITED and it is inexact")
 
 
 def families(conditions: list[dict], described: dict[str, str]) -> list[str]:
@@ -120,14 +151,18 @@ def _said(texts: list[Text]) -> list[str]:
     return list(dict.fromkeys(words(t.text) for t in texts if re.search(r"[A-Za-z]{3}", re.sub(r"<[^>]*>", "", runtime_texts.without_rule(t.text)))))
 
 
-def messages_parts(conditions: list[dict], described: dict[str, str], texts: list[Text]) -> list:
+def messages_parts(conditions: list[dict], described: dict[str, str], reading: Reading) -> list:
+    texts = [t for t in reading.texts if t.condition or t.call != runtime_texts.PROGRAM]
+    program = {words(t.text) for t in reading.texts} - {words(t.text) for t in texts} - set(STATEMENTS)
     fatal = {c["name"]: c for c in conditions if c["fatal"]}
     level2 = families(conditions, described)
     unknown = sorted({t.condition for t in texts if t.condition and t.condition not in {c["name"] for c in conditions} | set(level2)})
-    unlisted = sorted({t.method for t in texts if t.call in runtime_texts.REPORTS} ^ set(REPORT_EFFECT))
-    if unknown or unlisted:
+    unlisted = sorted({t.member for t in texts if t.call in runtime_texts.REPORTS} ^ set(REPORT_EFFECT))
+    unsaid = sorted(program ^ set(PROGRAM_SAYS)) if program else []
+    if unknown or unlisted or unsaid or reading.unread:
         raise ref_pages.PageError(f"a message of the runtime names no catalogued condition: {unknown}; a report without its effect on the "
-                                  f"exit status, or an effect without its report (REPORT_EFFECT): {unlisted}")
+                                  f"exit status, or an effect without its report (REPORT_EFFECT): {unlisted}; a text the compiler writes into a program without what it says, or "
+                                  f"the reverse (PROGRAM_SAYS, STATEMENTS): {unsaid}; a report whose message cannot be read, so the page cannot list it: {reading.unread}")
     parts = [
         Generated("", ref_pages.frontmatter("Run-time messages",
                                             "Every message the runtime of a compiled program writes to standard error, and the exit status that follows.", 4)),
@@ -147,23 +182,26 @@ def messages_parts(conditions: list[dict], described: dict[str, str], texts: lis
             lines = [f"- `{n}`\n" + "\n".join(f"  - {w}" for w in ws) for n, ws in listed]
             parts += [Generated("", f"### {family} messages\n\n"), Generated(f"{slug(family)}-messages", "\n".join(lines)), Generated("", "\n")]
     parts += [
-        Generated("", "### Conditions with other words\n\n"),
-        Generated("other-words", "The report of these fatal conditions has the same first words, the name and `(fatal)`, and then says what the "
-                                 f"statement did: {', '.join(f'`{n}`' for n in silent)}."),
+        Generated("", "### Why a pair does not conform\n\n"),
+        Generated("reasons", "The *reason below* in a message of `EC-PROGRAM-ARG-MISMATCH`, `EC-OO-METHOD` and `EC-OO-UNIVERSAL` is one of these:\n\n"
+                  + "\n".join(dict.fromkeys(f"- {words(r)}" for r in reading.reasons))),
+        Generated("", "\n### Conditions a statement raises itself\n\n"),
+        Generated("program", "These messages follow the name of the condition too. The compiled program writes them for more than one condition.\n\n"
+                  + ref_compiler.table(["Text", "Conditions", "What happened"], [[text, *said] for text, said in PROGRAM_SAYS.items()])
+                  + f"\nThese conditions have one of the messages of the table and none of their own: {', '.join(f'`{n}`' for n in silent)}."),
         Generated("", "\n## Endings that name no exception condition\n\n"),
         Hand("stops", ""),
         Generated("", "\n"),
-        Generated("stops", "\n".join(f"- {w}" for w in _said([t for t in texts if t.condition is None and (t.method == "EndingText" or t.call.split(".")[-1]
-                                                                                                           in runtime_texts.STOPS)]))),
+        Generated("stops", "\n".join(f"- {w}" for w in _said([t for t in texts if t.call == runtime_texts.STOP]))),
         Generated("", "\n## Settings that cannot be read\n\n"),
         Hand("settings", ""),
         Generated("", "\n"),
-        Generated("settings", "\n".join(f"- {w}" for w in _said([t for t in texts if t.call in runtime_texts.SETTINGS]))),
+        Generated("settings", "\n".join(f"- {w}" for w in _said([t for t in texts if t.call == runtime_texts.SETTING]))),
         Generated("", "\n## Reports about records and files\n\n"),
         Hand("reports", ""),
         Generated("", "\n"),
         Generated("reports", ref_compiler.table(["Report", "What follows"], [
-            [words(t.text), REPORT_EFFECT[t.method]] for t in texts if t.call in runtime_texts.REPORTS])),
+            [words(t.text), REPORT_EFFECT[t.member]] for t in texts if t.call in runtime_texts.REPORTS])),
         Generated("", "\n"),
     ]
     return parts
@@ -174,7 +212,7 @@ def expected(root: Path = REPO) -> dict[str, str]:
     conditions = json.loads((root / FACTS).read_text(encoding="utf-8"))["exceptionConditions"]
     described = descriptions((root / SPEC).read_text(encoding="utf-8"))
     pages = {CONDITIONS: conditions_parts(conditions, described),
-             MESSAGES: messages_parts(conditions, described, runtime_texts.texts(root))}
+             MESSAGES: messages_parts(conditions, described, runtime_texts.read(root))}
     out: dict[str, str] = {}
     for path, parts in pages.items():
         file = root / path

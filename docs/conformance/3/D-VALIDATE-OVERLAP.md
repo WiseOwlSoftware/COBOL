@@ -8,7 +8,7 @@
   time: the operand contains or overlaps the named item in every execution. It is refused whether or not a stage of the
   statement reads the default value, and whether or not the statement is ever executed. A subscript or another reference whose storage is known only at
   run time is accepted, and so is a record that has the clause and is the operand of no VALIDATE. The results of a program that breaks the rule
-  are undefined, so a compiler that accepts it conforms too: the tests of the refusal are WiseOwl COBOL's own.
-  <!-- maintainers: Pinned by `conformance:wiseowl/cases/14.9.50-VALIDATE/pb9189-validate-default-names-a-later-item`,
+  are undefined, so a compiler that accepts it conforms too.
+  <!-- maintainers: The tests of the refusal are WiseOwl COBOL's own. Pinned by `conformance:wiseowl/cases/14.9.50-VALIDATE/pb9189-validate-default-names-a-later-item`,
   `conformance:wiseowl/cases/14.9.50-VALIDATE/pb5577-validate-default-overlap`, `conformance:wiseowl/cases/14.9.50-VALIDATE/pb5577-validate-destination-overlap`
   and the control `conformance:cases/14.9.50-VALIDATE/pb9189_validate_default_names_an_earlier_item`. -->

@@ -3,17 +3,16 @@ order: 6
 ---
 **The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE**: all thirteen optional
 elements are implemented, so this facility is not a non-support item; the ⚖ determination blocks below are the module's
-§2023:4.2.7 user documentation and stay here as the claimed-module section. The code **COBOL1518** is never
-reallocated.
+§2023:4.2.7 user documentation. The code **COBOL1518** is not in use. <!-- maintainers: never reallocated. -->
 
    > ⚖ **A.4.9 items 8 and 12 — PICTURE format 2 (§2023:13.18.40.2) and the `LOCALE` keyword of `NUMVAL-C` /
    > `TEST-NUMVAL-C` (§2023:15.68.3 AR5 / §2023:15.94.3 AR1) — ARE IMPLEMENTED**. A format-2 item is fixed-point numeric-edited
    > (§2023:13.18.40.4 GR16) of exactly SIZE integer-1 character positions (GR17 — the picture is not the field size);
-   > its editing/de-editing is the named-else-current locale's LC_MONETARY AT EACH operation (§2023:13.18.40.5 GR9–r15;
-   > `CobolLocaleEdit`), EC-LOCALE-SIZE raised per r14 b (character-based — a truncated currency character,
-   > separator or sign raises; a truncated zero or suppressed-zero space does not) <!-- maintainers: golden
+   > its editing/de-editing is the named-else-current locale's LC_MONETARY AT EACH operation (§2023:13.18.40.5 GR9–r15),
+   > EC-LOCALE-SIZE raised per r14 b (character-based — a truncated currency character,
+   > separator or sign raises; a truncated zero or suppressed-zero space does not) <!-- maintainers: `CobolLocaleEdit`, `MonetaryFacts`, `LocaleFacts.TryFoldLocaleChar`, `TimeFacts`; golden
    > `conformance:cases/13.18.40.5-Editing-rules/pb64t6_locale_size_ec` -->; the NUMVAL-C family's LOCALE arm reads argument-1 under the same LC_MONETARY
-   > model (`MonetaryFacts` — ONE snapshot for editing and recognition), §2023:15.94.4's error positions ordinal in the
+   > model (one set of locale data for editing and recognition), §2023:15.94.4's error positions ordinal in the
    > original argument. **Determinations (documented per §2023:4.2.7):**
    > `currency_symbol` = the .NET culture's currency symbol and is what an EDIT emits (recognition also matches the
    > first three characters of `int_curr_symbol` per r5b.3); `int_curr_symbol` = `RegionInfo.ISOCurrencySymbol` +
@@ -23,8 +22,8 @@ reallocated.
    > currency pattern carries no sign slot; never mirrored from `n_sign_posn`, whose invariant value is 0 —
    > parentheses); the placement conventions (`*_cs_precedes`, `*_sep_by_space`, `*_sign_posn` — the latter two
    > reach COBOL only through §2023:8.2.1's ISO/IEC 9945:2009 clause-7 incorporation) are DERIVED AT RUNTIME from
-   > `CurrencyPositivePattern`/`CurrencyNegativePattern` by a probing round-trip that THROWS on an unreproducible
-   > layout; a picture WITHOUT the currency symbol includes no currency string (§2023:13.18.40.4 GR18), and
+   > `CurrencyPositivePattern`/`CurrencyNegativePattern` by formatting a probe value and reading its layout back, and a
+   > layout that cannot be reproduced is an error; a picture WITHOUT the currency symbol includes no currency string (§2023:13.18.40.4 GR18), and
    > because `*_sep_by_space` is defined relative to that string, every space it would write is dropped, the one between the
    > sign and the value included (.NET pattern 16, `$- n`): the edited data is then the
    > digits and the sign alone, right justified; a picture with the currency symbol keeps the locale's spaces even when the
@@ -50,14 +49,14 @@ reallocated.
    > Unicode Cf characters removed, U+00A0/U+202F/U+2009 mapped to the plain space (host-ICU stability: monetary
    > strings occupy character positions of a fixed-width item, so a host-varying byte would move EC-LOCALE-SIZE
    > itself; U+2212 is kept — a real character); recognition matches through the same equivalence — ONE
-   > per-character fold (`LocaleFacts.TryFoldLocaleChar`) normalizes the snapshot strings AND argument-1 of NUMVAL-C /
+   > per-character fold normalizes the locale's strings AND argument-1 of NUMVAL-C /
    > TEST-NUMVAL-C LOCALE before the §2023:15.68.3 AR5 b scan, so a Cf character in the argument is ignorable (an ar-*
    > culture's own formatted currency string, U+200F after the symbol included, is conforming), U+00A0/U+202F/U+2009
    > is a space wherever r5 b 7 or a token adjacency admits one, and §2023:15.94.4's positions stay the original
    > argument's ordinals. **L12 covers
-   > EVERY locale-sourced string a result carries, not only the patterns**: `TimeFacts` (the LC_TIME
-   > snapshot, the twin of `MonetaryFacts`) normalizes the date and time separators, the AM/PM designators, the era, the
-   > day and month names and the seconds fraction's decimal point once and renders `d_fmt` / `t_fmt` itself, so ICU's
+   > EVERY locale-sourced string a result carries, not only the patterns**: the date and time separators,
+   > the AM/PM designators, the era, the day and month names and the seconds fraction's decimal point are normalized as well,
+   > and WiseOwl COBOL renders `d_fmt` / `t_fmt` from them itself, so ICU's
    > U+200F inside every ar-* date separator and U+00A0 inside the `a. m.` / `p. m.` of es-US, es-CO, es-DO, es-PA,
    > es-PH, es-PR, es-VE, yrl-CO and yrl-VE cannot reach a result through a pattern L10 has already cleaned.
    > **DETERMINATION L13:** the date rendered is the GREGORIAN date argument-1 names (§2023:15.52.3 AR2: "a date in the same
@@ -65,20 +64,20 @@ reallocated.
    > `d_fmt` formats it (§2023:15.52.4 RV2) — ISO/IEC 9945's `d_fmt` is a strftime format of a Gregorian broken-down time,
    > its alternative-era rendering being the separate `era_d_fmt` — never the culture's own calendar: .NET defaults fa-*,
    > ps-*, ckb-IR, lrc, mzn and uz-Arab to the Persian calendar, th-* to the Thai Buddhist and ar-SA to Umm al-Qura, so
-   > `LOCALE-DATE("20261008")` read 1405/7/16 under fa-IR and 8/10/2569 under th-TH; it is 2026/10/8 and 8/10/2026.
-   > Day and month names and the era come from a Gregorian clone of the culture's format data. All three hold in every predefined culture: no format character or NBSP/narrow/thin space in any predefined culture's result, every pattern
-   > letter a token the renderer handles, and no product source outside the snapshot classes reading a culture's raw
-   > `DateTimeFormat` / `NumberFormat`.
+   > in the culture's calendar `LOCALE-DATE("20261008")` would read 1405/7/16 under fa-IR and 8/10/2569 under th-TH; it is
+   > 2026/10/8 and 8/10/2026.
+   > Day and month names and the era come from a Gregorian clone of the culture's format data. In every predefined culture no result
+   > holds a format character or a no-break, narrow or thin space, and every pattern letter is one that WiseOwl COBOL renders. <!-- maintainers: no product source outside the snapshot classes reads a culture's raw `DateTimeFormat` / `NumberFormat`. -->
 
    > ⚖ **A.4.9 items 2–5 — `LOCALE-COMPARE` (§2023:15.51), `LOCALE-DATE` (§2023:15.52), `LOCALE-TIME` (§2023:15.53),
-   > `LOCALE-TIME-FROM-SECONDS` (§2023:15.54) — ARE IMPLEMENTED**. `LOCALE-COMPARE` IS the locale-based relation comparison (§2023:8.8.4.2.11 through the ONE `LocaleCollation`
-   > carrier — r2's trailing-space truncation, r4 the cultural ordering, r5/r6 the one-character result); the three
+   > `LOCALE-TIME-FROM-SECONDS` (§2023:15.54) — ARE IMPLEMENTED**. `LOCALE-COMPARE` IS the locale-based relation comparison (§2023:8.8.4.2.11 —
+   > r2's trailing-space truncation, r4 the cultural ordering, r5/r6 the one-character result); the three
    > time functions format per the locale's `d_fmt` / `t_fmt` (§2023:15.52.4 RV2 / §2023:15.53.4 RV2 / §2023:15.54.4 RV2) with
    > §2023:15.53.3 AR3's own ranges (hours 00–24, seconds 00–99) and the §2023:7.3.17 standard-numeric-time-form screen; the
    > optional `locale-name-1` is a SPECIAL-NAMES LOCALE clause's name (§2023:15.3 argument type 8 — COBOL1664
    > otherwise), else the locale CURRENT for LC_COLLATE / LC_TIME (§2023:14.6.6 GR7/r8). **Determinations (documented per
    > §2023:4.2.7; DETERMINATION L10):** `d_fmt` is the .NET culture's SHORT DATE pattern and `t_fmt` its LONG TIME pattern
-   > (the one carrying seconds), read once per locale by `LocaleFacts` — the ONE place a `CultureInfo` is read — from
+   > (the one carrying seconds), read once per locale from
    > the locale tag's nearest predefined .NET culture (the tag, then its ancestors); **the U+202F / U+2009 spacing
    > newer ICU releases put inside those patterns normalizes to the PLAIN SPACE** (host ICU versions
    > differ, and the same program must print the same bytes on every host; ISO 9945's locale data and GnuCOBOL's
@@ -88,13 +87,16 @@ reallocated.
    > **`EC-LOCALE-INVALID` is raised** (§2023:8.2.1 "invalid or incomplete") when an available locale has no culture data
    > for the category an operation needs — no predefined .NET culture backs the tag, or the process runs in .NET
    > invariant globalization mode (detected once) — the invariant culture's content standing when checking is off;
-   > `EC-LOCALE-MISSING` for an unavailable named locale (the root's answer standing). LOCALE-TIME-FROM-SECONDS is accepted from 2014, the other three from 2002.
+   > `EC-LOCALE-MISSING` for an unavailable named locale (the root's answer standing). LOCALE-TIME-FROM-SECONDS is
+   > accepted from 2014 (§2014:E.3 item 35), the other three from 2002 (§2002:F.2 item 78). <!-- maintainers: `LocaleFacts` is
+   > the one place a `CultureInfo` is read; `LocaleCollation`; construct rows `locale-functions-2002`,
+   > `locale-time-from-seconds-2014`. -->
 
    > ⚖ **A.4.9 items 6, 7 and 13 — the OBJECT-COMPUTER `CHARACTER CLASSIFICATION` clause (§2023:12.3.6) and the
    > `LOCALE` phrase of `LOWER-CASE` (§2023:15.57) / `UPPER-CASE` (§2023:15.97) — ARE IMPLEMENTED**. `CHARACTER CLASSIFICATION [IS] locale-phrase-1
    > [locale-phrase-2] | FOR ALPHANUMERIC IS … | FOR NATIONAL IS …`, each phrase `locale-name | LOCALE |
    > SYSTEM-DEFAULT | USER-DEFAULT` (§2023:12.3.6.2; §2023:12.3.6.3 SR3 — COBOL1664 for an undeclared name; at most once —
-   > COBOL2104 `choice-alternative-repeated`, counted by the `ClauseCardinalities` OBJECT-COMPUTER row, §2023:5.2.6.4; inherited by contained units, §2023:12.3.6.4 GR1), is RESOLVED AT EACH ACTIVATION of the module
+   > COBOL2104, §2023:5.2.6.4; inherited by contained units, §2023:12.3.6.4 GR1), is RESOLVED AT EACH ACTIVATION of the module
    > (§2023:12.3.6.4 GR5 a–j; GR8 "effective with the initial state of the runtime modules"; §2023:14.6.6 GR2) into the module's
    > classification — `LOCALE` is the locale current at THAT activation, and a later `SET LOCALE LC_CTYPE` does not
    > move it. Its two consumers (GR7): `UPPER-CASE` / `LOWER-CASE` without a phrase map through the classification
@@ -107,7 +109,7 @@ reallocated.
    > has argument-1's length (§2023:15.97.4 RV5 / §2023:15.57.4 RV5 — the "may be longer or shorter" sentence is a permission a
    > one-to-one correspondence does not exercise; `ß` stays `ß`, never `SS`) and a letter without a correspondence is
    > unchanged (r6). (b) **The classification's LC_CTYPE is the .NET culture of the locale tag** (nearest predefined
-   > culture, as LC_TIME — `LocaleFacts`): `ALPHABETIC` under a classification is "characters identified as alphabetic
+   > culture, as for LC_TIME): `ALPHABETIC` under a classification is "characters identified as alphabetic
    > in LC_CTYPE" = a Unicode LETTER (`Rune.IsLetter`) or a character of either case below (POSIX `alpha`),
    > `ALPHABETIC-UPPER` / `-LOWER` a letter that is uppercase / lowercase or any character `LOWER-CASE` / `UPPER-CASE`
    > changes under the locale, since the functions replace letters of that case only (§2023:15.57.4 RV1, §2023:15.97.4
@@ -116,16 +118,16 @@ reallocated.
    > in effect) names only the characters LC_CTYPE identifies as alphabetic, and POSIX `alpha` excludes space; so
    > `"ab cd" IS ALPHABETIC` is TRUE without a classification and FALSE under one <!-- maintainers: golden
    > `conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification` -->. (c) **A class condition's alphabet-name-1 shall not be a LOCALE
-   > alphabet** (§2023:8.8.4.4.3 SR2 — COBOL1669 `locale-alphabet-not-a-charset`, for an alphabet of either class): a
+   > alphabet** (§2023:8.8.4.4.3 SR2 — COBOL1669, for an alphabet of either class): a
    > LOCALE alphabet defines a collating sequence only (§2023:12.3.7.4 GR7 Table 6), so the "class test specifying an
    > alphabet-name that is associated with a locale" that GR7 b) mentions is a reference the standard's own SR2
    > forbids — WiseOwl COBOL follows SR2. (d) **A DECLARED but UNAVAILABLE classification locale compiles** (L1 —
    > availability is a run-time property) and every operation that requires it — a class test, a case function without
-   > a phrase — raises **`EC-LOCALE-MISSING`** at use through the ONE §2023:8.2.1 gate (`LocaleFacts.Require`; an available
+   > a phrase — raises **`EC-LOCALE-MISSING`** at use (§2023:8.2.1; an available
    > locale without culture data for LC_CTYPE raises `EC-LOCALE-INVALID` the same way), the coded character set's
-   > behavior standing when checking is off <!-- maintainers: §2023:14.6.13.1.3 #8 — golden `conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_classification_unavailable` -->;
-   > `EC-LOCALE-INVALID` checking therefore rides every statement of a module with a classification. The construct
-   > rows `character-classification-2002` / `case-function-locale-phrase-2014` gate the clause at 2002 and the phrase at 2014 (the printed 2002 formats of UPPER-CASE / LOWER-CASE carry no phrase).
+   > behavior standing when checking is off (§2023:14.6.13.1.3 #8) <!-- maintainers: `LocaleFacts.Require`; the clause's cardinality is the `ClauseCardinalities` OBJECT-COMPUTER row; golden `conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_classification_unavailable` -->;
+   > `EC-LOCALE-INVALID` checking therefore applies to every statement of a module with a classification. The
+   > clause is accepted from COBOL-2002 and the phrase from COBOL-2014 (the printed 2002 formats of UPPER-CASE / LOWER-CASE carry no phrase).
 
    > ⚖ **A.4.9 item 9 (`SET LOCALE`, formats 11/12) and item 10's CLAUSE half (the SPECIAL-NAMES `LOCALE` clause) ARE
    > IMPLEMENTED, and so is the ALPHABET clause's NAMED `IS LOCALE locale-name-2` form**. `LOCALE locale-name-1 IS {external-locale-name-1 |
@@ -144,15 +146,16 @@ reallocated.
    > effect on it). **The EC-LOCALE family of exception-names is LEGAL at every naming site** (item 1) and four of the conditions are RAISED: `EC-LOCALE-MISSING` (GR24, a named `IS LOCALE`
    > sequence whose locale is unavailable, and the LOCALE functions' locale-name-1), `EC-LOCALE-INVALID-PTR`
    > (GR21), `EC-LOCALE-INCOMPATIBLE` (§2023:8.8.4.2.11, L6) and `EC-LOCALE-INVALID` (§2023:8.2.1, the LOCALE functions)
-   > — each checking-gated per §2023:14.6.13.1.1, fatal per §2023:14.6.13.1.6's table. `EC-LOCALE-SIZE` is RAISED (§2023:13.18.40.5 GR14 b) <!-- maintainers: > observed by `conformance:cases/13.18.40.5-Editing-rules/pb64t6_locale_size_ec` -->;
-   > `EC-LOCALE-IMP` is reserved. The three are accepted from COBOL-2002.
+   > — each checking-gated per §2023:14.6.13.1.1, fatal per §2023:14.6.13.1.6's table. `EC-LOCALE-SIZE` is RAISED (§2023:13.18.40.5 GR14 b) <!-- maintainers: observed by `conformance:cases/13.18.40.5-Editing-rules/pb64t6_locale_size_ec` -->;
+   > `EC-LOCALE-IMP` is reserved. The LOCALE clause, `SET LOCALE` and `SET … TO LOCALE` are
+   > accepted from COBOL-2002.
 
    > ⚖ **A.4.9 item 10's ALPHABET half IS IMPLEMENTED for the bare form — `ALPHABET name [FOR ALPHANUMERIC|NATIONAL]
    > IS LOCALE`**. Without a locale-name it is
    > the collating sequence of the locale CURRENT at each use (§2023:12.3.7.4 GR7e); as the PROGRAM COLLATING SEQUENCE, a
    > SORT/MERGE or a file COLLATING SEQUENCE it makes the comparisons LOCALE-BASED per §2023:8.8.4.2.11 (trailing spaces
    > truncated, an all-space operand one space, no padding; then the LC_COLLATE algorithm), and MAX/MIN, ORD/CHAR,
-   > HIGH-/LOW-VALUE follow through the one `CobolCollation` carrier. **Determinations (documented per §2023:4.2.7):**
+   > HIGH-/LOW-VALUE follow the same collation. **Determinations (documented per §2023:4.2.7):**
    > the current locale is the run unit's LC_COLLATE locale — the user default from `WISEOWL_COBOL_USER_LOCALE` (else the
    > process culture, else the root) until a SET LOCALE changes it (L2); the LC_COLLATE algorithm
    > is the locale's CLDR collation at its CLDR defaults — its tailoring over the root table at tertiary strength
@@ -181,7 +184,7 @@ reallocated.
    > ordering-name-1 IS literal-9` clause parses and binds (§2023:12.3.7.2; §2023:12.3.7.3 SR9/SR10/SR11; §2023:12.3.7.4 GR17),
    > and **`EC-ORDER-NOT-SUPPORTED` is a legal exception-name** at every naming site — it is an A.3 item 25
    > name, not an A.4.9 locale one, and §2023:15.85.4 RV2's raise site is live, so refusing it would make a condition
-   > this compiler actually raises unobservable.
+   > this compiler raises unobservable.
    >
    > ⚖ **DETERMINATION — the value of `STANDARD-COMPARE` when EC-ORDER-NOT-SUPPORTED checking is OFF.**
    > §2023:14.6.13.1.1 does not raise an unchecked condition and §2023:14.6.13.1.3 #8 leaves to the implementor "whether or

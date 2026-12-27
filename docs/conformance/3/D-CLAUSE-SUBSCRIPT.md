@@ -25,7 +25,7 @@
   - The READ and START KEY phrase's record-key-name-1 takes no subscript at COBOL-2002, although its data-name-1 does: a
     record-key-name is qualified only by its file-name (§2002:8.4.1.1.1 Format 6) and names "a record key consisting of the
     concatenation of all occurrences of data-name-2" (§2002:12.3.4.12.3 GR2), no data description entry, while a subscript
-    needs one that contains an OCCURS clause (§2002:8.4.1.2.2 SR2) (COBOL2024, `KeyedIoBinder.RecordKeyNameOf`).
+    needs one that contains an OCCURS clause (§2002:8.4.1.2.2 SR2) (COBOL2024) <!-- maintainers: `KeyedIoBinder.RecordKeyNameOf` -->.
   - The SEND and RECEIVE statements' data-name operands (§2023:14.9.38.2, §2023:14.9.31.2) exist only in COBOL-2023 (the
     asynchronous messaging facility), so no COBOL-2002 or COBOL-2014 cell applies to them.
   - COBOL-2014 and COBOL-2023: ASSIGN USING (§2014:12.4.4.2 SR7, §2023:12.4.5.2 SR7) and RECORD VARYING DEPENDING ON
@@ -49,10 +49,11 @@
     an input-output statement is the data item referenced by data-name-1" (§2002:12.3.4.13.3 GR2). So each statement stores its
     I-O status into, and reads and sets the relative key in, the element the subscript names when the statement executes, and a
     subscript out of range sets EC-BOUND-SUBSCRIPT there (§2002:8.4.1.2.3 GR2). A START statement's data-name-1 on a relative file
-    "shall be the data item specified in the RELATIVE KEY clause" (§2002:14.8.37.2 SR5): written with the same subscripts, compared
-    structurally (`PlaceIdentity.Same`), or by the same written words where the subscript is evaluated through the expression
-    temporary (`SubscriptBinder.WrittenIdentity`); every subscript form is built (the bullet "Every subscript form" below). A
-    variable subscript of an EXTERNAL file's status or key compares, between programs, by external record and width alone.
+    "shall be the data item specified in the RELATIVE KEY clause" (§2002:14.8.37.2 SR5): written with the same subscripts. Two
+    subscripts are the same when they name the same item or value, or, where the subscript is an expression that has to be evaluated
+    first (a function, a division, a power), when they are written with the same words <!-- maintainers: `PlaceIdentity.Same`,
+    `SubscriptBinder.WrittenIdentity` -->. Every form of subscript is admitted (the bullet "Every subscript form" below). Between
+    programs, a status or key item of an EXTERNAL file that has a variable subscript is compared by its external record and width alone.
   - RECORD KEY, ALTERNATE RECORD KEY, the key-level COLLATING SEQUENCE and a READ or START KEY phrase that names a record key
     (COBOL-2002): **each subscript is an integer literal** (COBOL7354). A record key names one place in the record: its "relative
     location within a record shall be the same as that used when the file was created" (§2002:12.3.4.12.3 GR3,
@@ -79,46 +80,50 @@
     take no padding character (GR2, section 3.6), so the item is never read.
   - SAME AS (COBOL-2002): **any subscript form, never evaluated**: the clause has the effect "as though the data
     description identified by data-name-1 had been coded in place of the SAME AS clause" (§2002:13.16.47.3 GR1), every occurrence of a
-    table element has the one description, so the subscript is screened as a subscript (§2002:8.4.1.2.2) and its value is not read.
+    table element has the one description, so the subscript is checked as a subscript (§2002:8.4.1.2.2) and its value is not read.
   - LINAGE (COBOL-2002): **any subscript form, evaluated only where the operand is read**: "at the completion of an
     OPEN statement with the OUTPUT phrase", during a WRITE ADVANCING PAGE and during a WRITE that causes page overflow (§2002:13.16.32.3
-    GR6b). The statement passes the runtime a delegate that reads the four operands, and the runtime calls it only at those three times
-    (`FileRegistrationEmitter.LinageArg`, `LinageControl`), so an OPEN INPUT or a WRITE that stays on the page identifies no element and
+    GR6b). The four operands are read only at those three times, <!-- maintainers: a delegate
+    the statement passes to the runtime: `FileRegistrationEmitter.LinageArg`, `LinageControl` --> so an OPEN INPUT or a WRITE that stays on the page identifies no element and
     raises no EC-BOUND-SUBSCRIPT.
   - CONTROL and its TYPE and RESET twins (COBOL-2002): **any subscript form, identified once by each GENERATE and TERMINATE, as its
     first act**. "Subsequent executions of any GENERATE statement for that report automatically test the current value
     of each control data item" (§2002:13.16.15.3 GR3), the GR4a swap restores "the control data items" after the footings, and TERMINATE
     restores them to "the values they had at the start of execution of the TERMINATE statement" (§2002:14.8.42.3 GR3d): the save, the
     test, the swap and the restore address one data item, so a declarative that changes the subscript between them does not move the
-    restore. The binder holds each subscript that is not a literal in a variable (`ReportControlModel.Held`, `HeldControlPosition`), the
-    construction registers an identification that assigns them (`CobolReport.SetControlIdentification`), and the engine runs it in
-    `GenerateCore` after the active check and in `TerminateCore` before GR3a. A TYPE CH/CF or RESET ON operand names the control by the
-    same written words (§2002:13.16.55.2 SR10; `ReportControlRef.Subscript`). Across GENERATEs with different subscript values the prior
+    restore. Each subscript that is not a literal is
+    evaluated once, after the statement has found the report active and, in a TERMINATE, before GR3a, and its value holds for the rest of the
+    statement. <!-- maintainers: `ReportControlModel.Held`, `HeldControlPosition`, `CobolReport.SetControlIdentification`, run in
+    `GenerateCore` and `TerminateCore`. --> A TYPE CH/CF or RESET ON operand names the control by the
+    same written words (§2002:13.16.55.2 SR10) <!-- maintainers: `ReportControlRef.Subscript` -->. Across GENERATEs with different subscript values the prior
     control saved from one element is compared with another: that is GR3's literal reading, and no rule says otherwise.
   - OCCURS DEPENDING ON (COBOL-2002, the data division's Format 2 and the report writer's Format 3): **any subscript form, read at
     each reference to the table**: "At the time the subject of entry is referenced or any data item subordinate or
     superordinate to the subject of entry is referenced, the value of the data item referenced by data-name-1 shall fall within the
     bounds" (§2002:13.16.36.3 GR7), and a report entry's count is "evaluated just before the processing for the first LINE clause of
-    the report group" (GR13). The object's place reads the subscript wherever the count is read (`OccursSpec.DependingOccurrence`,
-    `PlaceBuilder.ResolveDepending`); a statement that fixes the count for its own execution still freezes it (`HoldingCounts`,
-    `SendingValueTemp`). SR18's byte range is tested over the counter table's whole extent (`DependingAdmission`), since any
-    occurrence may be the one read. A repository record cannot name the subscript's item, so the table is published with its object
-    outside the record (`RepositoryCodec.Table`, `OccursRecord.OutsideTheRecord`).
-  - Every clause above reads a run-time subscript's item through the item's access path, which a later data-phase pass may still move
-    into a storage cell (a BY REFERENCE argument, an ADDRESS OF target, a BASED record). So the procedure phase reads each run-time
+    the report group" (GR13). The subscript is read wherever the count is read; a statement that fixes the count for its own execution
+    fixes it once. SR18's byte range is tested over the whole extent of the table that holds the count, since any
+    occurrence may be the one read. The description of such a record in the external repository cannot name the subscript's item, so it
+    gives the table as one whose DEPENDING ON item lies outside the record. <!-- maintainers: `OccursSpec.DependingOccurrence`,
+    `PlaceBuilder.ResolveDepending`; `HoldingCounts`, `SendingValueTemp`; `DependingAdmission`; `RepositoryCodec.Table`,
+    `OccursRecord.OutsideTheRecord`. -->
+  - The item of a run-time subscript may itself be a BY REFERENCE argument, the target of an ADDRESS OF or part of a BASED record; every
+    clause above reads it there. <!-- maintainers: A later data-phase pass may still move the item's access path
+    into a storage cell. So the procedure phase reads each run-time
     subscript again over the settled storage, with the statement site as its materializer (`ClauseOccurrenceBinder.BindClauseOccurrences`,
-    `ClauseOccurrence.Rebind`); a form the data phase cannot read at all waits for that read (`ClauseOccurrence.Pending`).
+    `ClauseOccurrence.Rebind`); a form the data phase cannot read at all waits for that read (`ClauseOccurrence.Pending`). -->
   - **Every subscript form, on every clause above and on FILE STATUS and RELATIVE KEY**: a subscript is an arithmetic
     expression (§2002:8.4.1.2.1) and "the subscript is the result of the evaluation of arithmetic-expression-1" (§2002:8.4.1.2.3 GR1b),
-    so a function, a division or a power is evaluated where the clause identifies its operand, each time. Such a subscript binds into
-    the §2023:15.4 temporary through the one expression binder; its steps (the temporary's store and any activation) are kept beside the
-    position that reads the temporary (`PositionEvaluated`) and run in a generated member, `__ClauseSubscript_n()`, or an OO method's
-    local function (`Lowering.Emit.ClauseSubscriptMembers`), as operand evaluations of the statement that reads the position. That
-    statement takes the activation site a RESUME needs (§2023:14.9.33.4 GR2 a)): an input-output statement on the file
-    (`FileOperandResolution.ScreenEvaluatedClauseOccurrences`), a GENERATE or TERMINATE of the report, and a reference under or over the
-    occurs-depending table (`ReferenceResolver`, `DataNameOccurrences.EvaluatedOdoItems`). An exception condition the evaluation raises is raised
-    in that statement. A contained program's reference to a GLOBAL file or table evaluates the subscript in the member of the program that
-    declares the clause, called on that program's instance (`GlobalClauseOccurrences`).
+    so a function, a division or a power is evaluated where the clause identifies its operand, each time. The evaluation is part of the statement
+    that reads the operand: an input-output statement on the file, a GENERATE or TERMINATE of the report, or a statement that refers to
+    the occurs-depending table or to an item subordinate or superordinate to it. An exception condition the evaluation raises is raised
+    in that statement, and a RESUME AT NEXT STATEMENT continues after it (§2023:14.9.33.4 GR2 a)). Where a contained program refers to a
+    GLOBAL file or table, the subscript is evaluated with the items of the program that declares the clause.
+    <!-- maintainers: The subscript binds into the §2023:15.4 temporary through the one expression binder; its steps (the temporary's store and
+    any activation) are kept beside the position that reads the temporary (`PositionEvaluated`) and run in a generated member,
+    `__ClauseSubscript_n()`, or an OO method's local function (`Lowering.Emit.ClauseSubscriptMembers`). The statement takes the activation
+    site a RESUME needs: `FileOperandResolution.ScreenEvaluatedClauseOccurrences`, `ReferenceResolver`,
+    `DataNameOccurrences.EvaluatedOdoItems`; `GlobalClauseOccurrences` for a contained program. -->
   <!-- maintainers: Code sites: `SubscriptedClauseOperand` (one row per operand, one cell per edition, each citing its rule), `DataNameOperands.ScreenDataNameShape`,
   `DataNameOperands.ClauseDataNameSubscripted`, `DataNameOccurrences.ResolveClauseOccurrence` (the positions of a subscript of any form,
   `ClauseOccurrence`; `FileModel.AssignUsingOccurrence`, `VaryingDependingOccurrence`, `PaddingCharacterSpec.Occurrence`,

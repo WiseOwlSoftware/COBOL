@@ -1,6 +1,6 @@
 <!-- maintainers: ⚠ **A warning nothing asserts is a warning that can silently stop firing.** The negative corpus matches ERROR codes only and the
 `.out` goldens capture stdout, while a warning rides the non-failing compile channel, so the accept-inert elements of §2
-(COBOL1778, COBOL2424) are. pinned by `DocumentedNonSupportWitnessTests` on the same sources the positive corpus runs Item 4 is
+(COBOL1778, COBOL2424) are pinned by `DocumentedNonSupportWitnessTests` on the same sources the positive corpus runs. Item 4 is
 not exposed to this: a refusal fails the compile, so its 41 witnesses are ordinary negative-corpus entries, each refusal's expected text naming the construct as well as the code. -->
 
 ⚠ **A.4.10's declined optional items have no item here**, and neither have two modules that are provided: A.4.8 (FORMAT / SELECT WHEN,

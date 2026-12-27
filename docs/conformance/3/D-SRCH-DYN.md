@@ -1,5 +1,5 @@
 - **D-SRCH-DYN — which enclosing occurrence bounds a SEARCH of a dynamic-capacity table nested under other tables**.
- The occurrences a SEARCH or SEARCH ALL searches end at the table's "highest permissible occurrence number"
+  The occurrences a SEARCH or SEARCH ALL searches end at the table's "highest permissible occurrence number"
   (§2023:14.9.37.4 GR4, GR9), which for a dynamic-capacity table is its current capacity (§2023:8.5.1.9.1), and each occurrence of an
   enclosing table holds a capacity of its own (§2023:8.5.1.9.2). The standard names the enclosing occurrence only by §2023:14.9.37.4
   GR1 ("The subscript that is used to determine the occurrence of each superordinate table to search is specified by the
@@ -9,12 +9,13 @@
   nested dynamic-capacity table that neither names is refused (COBOL2075).** The enclosing subscripts are evaluated
   once, when the statement begins; the standard leaves a table referenced at two different enclosing occurrences in its
   WHEN phrases undefined. A fixed or occurs-depending table needs no such choice: its bound is the same for every
-  occurrence of its enclosing tables. **The enclosing tables' subscripts on identifier-1 are a COBOL-2023 permission
-  ("Revert: 2023-only").** §2023:14.9.37.3 SR2 and SR3 permit them; the 2002 and 2014 texts (§2002:14.8.34.2 SR1, §2014:14.9.34.2 SR1) say "Identifier-1 shall not
+  occurrence of its enclosing tables. **The enclosing tables' subscripts on identifier-1 are a COBOL-2023
+  permission.** §2023:14.9.37.3 SR2 and SR3 permit them ("Identifier-1 may be contained within one or more other tables, for which the
+  subscripting is still required"); the 2002 and 2014 texts (§2002:14.8.34.2 SR1, §2014:14.9.34.2 SR1) say "Identifier-1 shall not
   be subscripted or reference modified", so the relaxation is the
-  2023 text's alone. At `--std 85`, `--std 2002` and `--std 2014` a subscripted identifier-1 is COBOL0900
-  (`search-identifier-1-enclosing-subscript-2023`), refused on recognition by the parse arm of
-  `VersionConformancePass` for both SEARCH formats; the bare spelling is legal at every edition, and a subscript beyond the
-  enclosing count is COBOL2075 at every edition (below 2023 it also draws the COBOL0900). <!-- maintainers: Witnesses: `conformance:cases/14.9.37-SEARCH/pb3365_search_nested_dynamic_table`,
+  2023 text's alone. At `--std 85`, `--std 2002` and `--std 2014` a subscripted identifier-1 is refused
+  (COBOL0900) in both SEARCH formats; identifier-1 without subscripts is legal at every edition, and a subscript beyond the
+  enclosing count is COBOL2075 at every edition (below 2023 it also draws the COBOL0900). <!-- maintainers: Construct row
+  `search-identifier-1-enclosing-subscript-2023`, the parse arm of `VersionConformancePass`. Witnesses: `conformance:cases/14.9.37-SEARCH/pb3365_search_nested_dynamic_table`,
   `conformance:cases/14.9.37-SEARCH/pb3365_search_nested_dynamic_property`,
   `conformance:cases/14.9.37-SEARCH/pb3365-search-nested-dynamic-no-occurrence`. -->

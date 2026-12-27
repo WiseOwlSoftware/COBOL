@@ -38,7 +38,7 @@
   heading's own NEXT GROUP clause left LINE-COUNTER. **In the one case where the repeated heading has printed on that line (its last line is past the
   saved integer-1), the group is placed after the heading by the ordinary rule** (§2023:13.18.35.4 GR5 b 3); §2023:13.18.57.4 GR7 d) 3. gives a detail the
   line following the last line of the OR PAGE heading as its upper limit.
-  In code: `ReportGroupPresentation.PresentBody`, `ApplyNextGroup`, `PlaceAfterSavedNextGroup`. <!-- maintainers: Witnesses:
+  <!-- maintainers: In code: `ReportGroupPresentation.PresentBody`, `ApplyNextGroup`, `PlaceAfterSavedNextGroup`. Witnesses:
   `conformance:cases/13.18.37-NEXT-GROUP/pb9110_or_page_heading_next_group` (the rule),
   `conformance:cases/13.18.37-NEXT-GROUP/pb9110_saved_next_group_after_repeated_heading` (what both readings of (c) give),
   `conformance:wiseowl/cases/13.18.37-NEXT-GROUP/pb9110_saved_next_group_heading_not_counted` (c), `conformance:wiseowl/cases/13.18.54-SUM/pb9110_or_page_heading_sum_reset` (a) and

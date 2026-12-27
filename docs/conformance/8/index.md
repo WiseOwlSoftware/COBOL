@@ -5,13 +5,18 @@ columns: ["Rule", "Arm", "Names", "The derivation", "Signed", "Refuted"]
 Some rules of the standard ask for nothing that a conforming program can observe, so no test can show them. This section
 names those rules, for every edition, with the reason:
 
-* `undefined-A.2`: the annex of undefined elements lists the result as undefined.
+* `undefined-A.2`: the annex of undefined elements, *"a list of the COBOL language elements within this Working
+  Draft International Standard that are explicitly undefined"* (§2023:A.2), lists the result as undefined. Of these
+  the standard says: *"A COBOL run unit that allows these situations to happen is a conforming run unit, although the
+  resultant execution is not defined by standard COBOL."* (§2023:4.4 GR2).
 * `undefined-in-rule`: the rule's own text says that the result is undefined or unpredictable.
 * `unpopulatable-antecedent`: no program can bring about the rule's condition.
 * `indistinguishable-consequent`: a program sees the same result whether the rule is applied or not.
 * `unfalsifiable-under-determination`: this statement's own answer to an implementor-defined element decides the rule.
 * `informative`: the text describes the standard itself, such as its appendices and its notation.
 * `definitional`: the rule defines a property of the user's program and asks nothing of the compiler.
+
+Where an item of Annex A.1 is listed here, section 7's determination of it still applies.
 
 <!-- maintainers:
 Some normative rules impose no obligation a conforming program can observe (decision `kb/Work/PB386`;
