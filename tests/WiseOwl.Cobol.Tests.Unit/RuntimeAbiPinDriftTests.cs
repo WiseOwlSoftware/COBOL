@@ -26,7 +26,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// activation boundary that keeps both numbers strands an old module that loads, runs, and reads its arguments wrongly.
 /// So each number is pinned beside a hash of what it guards, and the test is red when the hash moves without the number:
 /// <list type="bullet">
-///   <item><b>The runtime MAJOR</b> (<see cref="RuntimeAbi.Version"/>, <c>Directory.Build.props &lt;Version&gt;</c>)
+///   <item><b>The runtime MAJOR</b> (<see cref="RuntimeAbi.Version"/>, the runtime's <c>AssemblyVersion</c> in its project file)
 ///     beside the shipped public surface, <c>src/WiseOwl.Cobol.Runtime/PublicAPI.Shipped.txt</c>: a new member goes in
 ///     <c>PublicAPI.Unshipped.txt</c> and moves nothing here; a removed or changed member edits the Shipped file, which is
 ///     an incompatible change and raises the major. The runtime codecs' images of sample values per byte form ride the
@@ -42,7 +42,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// four numbers and writes them when <c>WISEOWL_COBOL_WRITE_ABI_PIN=1</c> (as <c>WISEOWL_COBOL_WRITE_DIAGNOSTICS_DOC</c> has its test write the
 /// diagnostics doc), driven by <c>scripts/abi_pin.py</c>. When a hash moves: decide whether the boundary really changed. If
 /// it did, <c>python scripts/abi_pin.py bump --runtime-major</c> (a surface removal or a codec change) or
-/// <c>bump --call-abi</c> (a compiler-side crossing change) raises the number in <c>Directory.Build.props</c> or
+/// <c>bump --call-abi</c> (a compiler-side crossing change) raises the number in the runtime's project file or
 /// <see cref="RuntimeAbi.CallAbi"/> and has this class write the hashes. If the change is a pure rename with no effect on
 /// what crosses (a temporary's name), <c>python scripts/abi_pin.py repin</c> alone, and say why in the commit. Two branches
 /// that each changed the pin conflict in plain git (kb/Work PB5110, no merge driver): take main's pin, re-apply the branch's own

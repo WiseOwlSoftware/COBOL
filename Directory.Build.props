@@ -16,14 +16,22 @@
          parameters) as a file. nuget.org takes a license EXPRESSION only for an OSI- or FSF-approved license, and a
          bare SPDX id would drop the parameters (the Additional Use Grant, the Change Date and the Change License). -->
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
-    <!-- THE PRODUCT VERSION (kb/Work PB2097; docs/rearchitecture/DESIGN-external-repository.md §15.4): the package
-         version, and so every assembly's AssemblyVersion. The runtime's MAJOR is a contract: every compiled COBOL module
-         records the runtime version it was compiled against ([assembly: CobolRepository], __CobolModule.EnsureRegistered),
-         and a run unit refuses a module of another major (RuntimeAbi.Skew). Raise the major exactly when the runtime's
-         public surface (src/WiseOwl.Cobol.Runtime/PublicAPI.Shipped.txt) or a codec's image layout changes incompatibly;
-         RuntimeAbiPinDriftTests pins it beside the surface's hash in src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin, a file
-         scripts/abi_pin.py writes (its bump command raises this number and measures; kb/Work PB3610). -->
-    <Version>66.0.0</Version>
+    <!-- THE PRODUCT VERSION, written here and nowhere else (kb/Work PB1613): the version of the packages WiseOwl.COBOL and
+         WiseOwl.COBOL.Runtime, which are always released together at one version, of the manual's bundle, and what
+         `cobol -version` prints (with two hyphens, which a comment of this file cannot hold). A version once published is never used again: the change that follows a
+         release raises VersionSuffix (preview.2), and 1.0.0 is the prefix with no suffix.
+         It is not the version by which a run unit refuses a compiled module: that is the runtime's AssemblyVersion
+         (src/WiseOwl.Cobol.Runtime/WiseOwl.Cobol.Runtime.csproj), which counts the changes of the runtime's interface. From
+         1.0.0 on a change that raises that number raises VersionPrefix's major too. -->
+    <VersionPrefix>1.0.0</VersionPrefix>
+    <VersionSuffix>preview.1</VersionSuffix>
+    <FileVersion>$(VersionPrefix).0</FileVersion>
+    <!-- What every package says of itself. The repository's commit is the SDK's to add (Release builds alone, below). -->
+    <Company>Wise Owl Software</Company>
+    <PackageProjectUrl>https://www.wiseowlsoftware.com/cobol/docs/next/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/WiseOwlSoftware/COBOL</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>cobol;compiler;iso-1989;cobol-85;cobol-2002;cobol-2014;cobol-2023;dotnet</PackageTags>
     <!-- IDE0005 (an unnecessary using directive) is reported by every build (owner 2026-12-16), and so is an error under
          TreatWarningsAsErrors. The compiler reports it only with the code-style analyzers on in the build and with the
          documentation comments parsed (GenerateDocumentationFile). Parsing them also reports the documentation-comment

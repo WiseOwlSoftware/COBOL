@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A user's project: scripts/release/prove_packages.py copies it out of the repository and builds it there, where no file of the
+       repository's build is above it. RuntimeVersion and CobolAssembly are its arguments. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WiseOwl.COBOL.Runtime" Version="$(RuntimeVersion)" />
+    <Reference Include="$(CobolAssembly)" />
+  </ItemGroup>
+
+</Project>

@@ -13,7 +13,7 @@ surface and the codecs' images), the call ABI and the hash of the boundary-layou
 `RuntimeAbiPinDriftTests` re-measures all four and is red when the tree's measurement is not the pin.
 
 ⛔ WHY A FILE, AND WHY A TOOL. The pins are not constants in that test, and the numbers are not hand-edited in
-`Directory.Build.props` and `RuntimeAbi.CallAbi`: a branch that touches the runtime's surface re-derives the hashes
+`WiseOwl.Cobol.Runtime.csproj` and `RuntimeAbi.CallAbi`: a branch that touches the runtime's surface re-derives the hashes
 by hand and bumps the major, so two such branches always conflict, and the resolution is never a line edit: the merged tree
 has its OWN hash, which no branch measured, and its own major (main at major 17 plus a branch that adds an overload to
 AnnuityDec(CobolRounding, CobolDec, long) merge to an incompatible change against 17: major 18).
@@ -24,7 +24,7 @@ So an author runs `bump` or `repin`, which edits the three places a number lives
 conflict in plain git, here and in the merge queue alike, and the finisher regenerates: take main's pin, re-apply this branch's
 own bump (`bump`, or `repin`), and the measuring test writes the hashes of the merged tree. A wrong resolution is red at
 `RuntimeAbiPinDriftTests` and at the public-API analyzers (RS0016, RS0017). `settle --stage` is the same step for a merge in
-progress: it writes the pin's counters into `Directory.Build.props` and `RuntimeAbi.cs`, measures the tree and stages the three.
+progress: it writes the pin's counters into `WiseOwl.Cobol.Runtime.csproj` and `RuntimeAbi.cs`, measures the tree and stages the three.
 
 ⛔ A SETTLE THAT FAILS SAYS WHOSE FAILURE IT IS. `settle` returns a `Failure(cause, why)`, the cause one of
 two classes, by who can fix it: MERGE_BLOCKED
@@ -47,10 +47,10 @@ from test_population import scrubbed_env  # noqa: E402  (scripts/: the gate-envi
 from standard_streams import ensure_utf8  # noqa: E402
 
 PIN_PATH = "src/WiseOwl.Cobol.Runtime/RuntimeAbi.pin"
-PROPS_PATH = "Directory.Build.props"
+RUNTIME_PROJECT_PATH = "src/WiseOwl.Cobol.Runtime/WiseOwl.Cobol.Runtime.csproj"
 CALL_ABI_PATH = "src/WiseOwl.Cobol.Runtime/Control/RuntimeAbi.cs"
 #: The files `settle` writes and stages.
-OWNED = (PIN_PATH, PROPS_PATH, CALL_ABI_PATH)
+OWNED = (PIN_PATH, RUNTIME_PROJECT_PATH, CALL_ABI_PATH)
 UNMEASURED = "UNMEASURED"
 COUNTERS = ("runtime-major", "call-abi")
 HASHES = ("runtime-hash", "boundary-hash")
@@ -59,7 +59,7 @@ WRITE_VARIABLE = "WISEOWL_COBOL_WRITE_ABI_PIN"
 TEST_PROJECT = "tests/WiseOwl.Cobol.Tests.Unit/WiseOwl.Cobol.Tests.Unit.csproj"
 TEST_FILTER = "FullyQualifiedName~RuntimeAbiPinDriftTests"
 NL = chr(10)
-_VERSION = re.compile(r"(<Version>)(\d+)(\.0\.0</Version>)")
+_VERSION = re.compile(r"(<AssemblyVersion>)(\d+)(\.0\.0\.0</AssemblyVersion>)")
 _CALL_ABI = re.compile(r"(public static int CallAbi \{ get; \} = )(\d+)(;)")
 #: THE TWO CLASSES OF A SETTLE THAT COULD NOT BE COMPLETED, by who can fix it. BLOCKED is a cause outside the tree, which no
 #: finisher fixes and a retry may clear; FAILED is the merged tree's own. The settle's Failure carries them.
@@ -152,7 +152,7 @@ def run_measurement(repo: pathlib.Path) -> Failure | None:
 
 def settle(repo: pathlib.Path, *, stage: bool = True, measure: Runner = run_measurement) -> Failure | None:
     """Make the tree agree with the pin's counters and measure its hashes: the counters are written into
-    Directory.Build.props (the major) and RuntimeAbi.cs (the call ABI), `measure` builds the tree and has the test write
+    WiseOwl.Cobol.Runtime.csproj (the major) and RuntimeAbi.cs (the call ABI), `measure` builds the tree and has the test write
     the hashes, and the owned files are staged (`stage`, for a merge in progress). None, or the Failure: MERGE_FAILED
     for the tree's own (the pin or an owned file is malformed, the measurement wrote no pin), MERGE_BLOCKED for a
     host that refused a write (the measurement classifies its own, run_measurement)."""
@@ -163,7 +163,7 @@ def settle(repo: pathlib.Path, *, stage: bool = True, measure: Runner = run_meas
     if pin is None:
         return Failure(MERGE_FAILED, f"{PIN_PATH} does not hold exactly {', '.join(KEYS)}")
     try:
-        _sub(repo / PROPS_PATH, _VERSION, pin["runtime-major"])
+        _sub(repo / RUNTIME_PROJECT_PATH, _VERSION, pin["runtime-major"])
         _sub(repo / CALL_ABI_PATH, _CALL_ABI, pin["call-abi"])
     except ValueError as e:
         return Failure(MERGE_FAILED, str(e))
@@ -218,7 +218,7 @@ def self_test() -> int:
     try:
         repo = ScratchRepo.init(root / "repo").path
         for rel, text in ((PIN_PATH, pin(18, UNMEASURED, 3, UNMEASURED)),
-                          (PROPS_PATH, "<Project><Version>17.0.0</Version></Project>" + NL),
+                          (RUNTIME_PROJECT_PATH, "<Project><AssemblyVersion>17.0.0.0</AssemblyVersion></Project>" + NL),
                           (CALL_ABI_PATH, "    public static int CallAbi { get; } = 2;" + NL)):
             (repo / rel).parent.mkdir(parents=True, exist_ok=True)
             (repo / rel).write_bytes(text.encode("utf-8"))
@@ -228,14 +228,14 @@ def self_test() -> int:
         seen: list[str] = []
 
         def writes(r: pathlib.Path) -> Failure | None:     # the test's write mode: the tree's live numbers and hashes
-            seen.append((r / PROPS_PATH).read_text(encoding="utf-8") + (r / CALL_ABI_PATH).read_text(encoding="utf-8"))
+            seen.append((r / RUNTIME_PROJECT_PATH).read_text(encoding="utf-8") + (r / CALL_ABI_PATH).read_text(encoding="utf-8"))
             (r / PIN_PATH).write_bytes(with_values((r / PIN_PATH).read_text(encoding="utf-8"),
                                                    {"runtime-hash": "1111", "boundary-hash": "2222"}).encode("utf-8"))
             return None
         why = settle(repo, measure=writes)
-        expect("settle: the pin's counters are written into the props and RuntimeAbi.cs BEFORE the measurement, the "
+        expect("settle: the pin's counters are written into the runtime's project and RuntimeAbi.cs BEFORE the measurement, the "
                "test's hashes land in the pin, and the owned files are staged",
-               why is None and "<Version>18.0.0</Version>" in seen[0] and "CallAbi { get; } = 3;" in seen[0]
+               why is None and "<AssemblyVersion>18.0.0.0</AssemblyVersion>" in seen[0] and "CallAbi { get; } = 3;" in seen[0]
                and parse((repo / PIN_PATH).read_text(encoding="utf-8")) == {
                    "runtime-major": "18", "runtime-hash": "1111", "call-abi": "3", "boundary-hash": "2222"}
                and UNMEASURED not in parse((repo / PIN_PATH).read_text(encoding="utf-8")).values()
@@ -274,19 +274,19 @@ def self_test() -> int:
                            + NL + compiled).cause == MERGE_BLOCKED
                and failure("x", "System.IO.IOException: The process cannot access the file 'a.dll' because it is being "
                            "used by another process.").cause == MERGE_BLOCKED)
-        (repo / PROPS_PATH).write_bytes(b"<Project />")
+        (repo / RUNTIME_PROJECT_PATH).write_bytes(b"<Project />")
         malformed = settle(repo, measure=writes)
         expect("settle: an owned file that lacks the line the settle rewrites is the tree's own (MERGE_FAILED), and "
                "the measurement never runs",
                malformed is not None and malformed.cause == MERGE_FAILED and "not there exactly once" in malformed.why
                and len(seen) == 1, f"{malformed}")
-        (repo / PROPS_PATH).write_bytes(("<Project><Version>17.0.0</Version></Project>" + NL).encode("utf-8"))
+        (repo / RUNTIME_PROJECT_PATH).write_bytes(("<Project><AssemblyVersion>17.0.0.0</AssemblyVersion></Project>" + NL).encode("utf-8"))
         (repo / PIN_PATH).write_bytes(pin(18, "1111", 3, "2222").encode("utf-8"))
         fresh = bump(repo, runtime_major=True, call_abi=False, measure=writes)
         expect("bump: the named counter rises by one, the other stays, and the tree is measured (nothing staged by it)",
                fresh is None and parse((repo / PIN_PATH).read_text(encoding="utf-8"))["runtime-major"] == "19"
                and parse((repo / PIN_PATH).read_text(encoding="utf-8"))["call-abi"] == "3"
-               and "<Version>19.0.0</Version>" in (repo / PROPS_PATH).read_text(encoding="utf-8"), f"{fresh}")
+               and "<AssemblyVersion>19.0.0.0</AssemblyVersion>" in (repo / RUNTIME_PROJECT_PATH).read_text(encoding="utf-8"), f"{fresh}")
     finally:
         remove_tree(root)
     # THE REAL TREE: the pin is a measured file nobody hand-edits; it holds exactly the four lines the measuring test
@@ -325,7 +325,7 @@ def main() -> int:
     if err:
         print(f"abi_pin: [{err.cause}] {err.why}", file=sys.stderr)
         return 1
-    print("abi_pin: the pin, Directory.Build.props and RuntimeAbi.cs agree and the tree is measured")
+    print("abi_pin: the pin, WiseOwl.Cobol.Runtime.csproj and RuntimeAbi.cs agree and the tree is measured")
     return 0
 
 

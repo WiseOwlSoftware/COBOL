@@ -7,8 +7,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// Each side of the activation boundary is
 /// guarded by its own recorded version:
 /// <list type="bullet">
-///   <item><see cref="Version"/>, the runtime side: this assembly's <c>AssemblyVersion</c> (the package version,
-///     <c>Directory.Build.props</c>). Its major changes exactly when the public surface (<c>PublicAPI.Shipped.txt</c>)
+///   <item><see cref="Version"/>, the runtime side: this assembly's <c>AssemblyVersion</c> (its project file), a
+///     count of the interface's changes and not the version of the package. Its major changes exactly when the public surface (<c>PublicAPI.Shipped.txt</c>)
 ///     or a codec's image layout changes incompatibly.</item>
 ///   <item><see cref="CallAbi"/>, the compiler side (the boundary layout the runtime adopts): each boundary item's
 ///     crossing arm and carrier type, the profile and width a unit registers for it, and the BY VALUE landing. A
@@ -45,7 +45,7 @@ public static class RuntimeAbi
         if (!System.Version.TryParse(runtimeVersion, out var compiled))
             return $"it records the runtime version '{runtimeVersion}', which is not a version";
         if (compiled.Major != Version.Major)
-            return $"it was compiled against WiseOwl COBOL runtime {compiled}, and this run unit runs runtime {Version} (a different major version)";
+            return $"it was compiled against interface {compiled.Major} of the WiseOwl COBOL runtime, and this run unit's runtime has interface {Version.Major} (a different major version): compile it again with this runtime's compiler";
         if (callAbi != CallAbi)
             return $"it was compiled for call ABI {callAbi}, and this runtime adopts call ABI {CallAbi}";
         return null;

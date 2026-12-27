@@ -17,6 +17,22 @@
     <RootNamespace>WiseOwl.Cobol.Runtime</RootNamespace>
   </PropertyGroup>
 
+  <!-- THE LIBRARY PACKAGE WiseOwl.COBOL.Runtime (docs/rearchitecture/DESIGN-USER-DOCUMENTATION.md section 6; kb/Work PB1613): what a .NET project
+       that calls compiled COBOL references. It holds the portable assembly alone; a project that wants it precompiled
+       publishes with PublishReadyToRun. Its symbols are a package of their own (.snupkg). -->
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>WiseOwl.COBOL.Runtime</PackageId>
+    <Title>WiseOwl COBOL runtime</Title>
+    <Description>The runtime library of programs compiled by WiseOwl COBOL. A .NET project that calls a compiled COBOL program references this package, at the version of the compiler that compiled the program.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="PACKAGE.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
@@ -47,9 +63,16 @@
     compiled against; a run unit refuses a module of another MAJOR (RuntimeAbi.Skew). PublicAPI.Shipped.txt lists the
     surface the current major ships; a new public member goes in PublicAPI.Unshipped.txt (RS0016), and a removed or
     changed one is an RS0017 until the files say so, so no surface change is accidental. A removal or an incompatible
-    change raises the major (Directory.Build.props <Version>), and RuntimeAbiPinDriftTests pins the Shipped file's hash
-    beside the major.
+    change raises the major, and RuntimeAbiPinDriftTests pins the Shipped file's hash beside the major.
+
+    THE MAJOR IS THIS ASSEMBLY'S AssemblyVersion, a count of the interface's changes and no product version: the package's
+    version is Directory.Build.props' and says which release this is. Raise the major exactly when the public surface
+    (PublicAPI.Shipped.txt) or a codec's image layout changes incompatibly; RuntimeAbiPinDriftTests pins it beside the surface's hash in
+    RuntimeAbi.pin, a file scripts/abi_pin.py writes (its bump command raises this number and measures; kb/Work PB3610).
   -->
+  <PropertyGroup>
+    <AssemblyVersion>66.0.0.0</AssemblyVersion>
+  </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
     <AdditionalFiles Include="PublicAPI.Shipped.txt" />

@@ -6,6 +6,13 @@
   -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
+  <!-- TWO PROJECTS ARE PACKAGES (docs/rearchitecture/DESIGN-USER-DOCUMENTATION.md section 6): the command, WiseOwl.Cobol.Cli, as the
+       tool WiseOwl.COBOL, and the runtime, WiseOwl.Cobol.Runtime, as the library WiseOwl.COBOL.Runtime. Each says so itself;
+       every other project is a part of the command and no package. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
   <!--
     ⛔ THE REPOSITORY'S ANALYZERS RUN OVER EVERY src PROJECT'S REAL COMPILATION (kb/Work PB4950 rounds 7 and 11). Every src project
     but the analyzer project itself loads src/WiseOwl.Cobol.Analyzers as an analyzer, so a rule over the product's C# (WOCA0001, one
