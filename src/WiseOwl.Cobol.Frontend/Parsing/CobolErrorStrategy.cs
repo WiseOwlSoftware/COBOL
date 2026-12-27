@@ -267,7 +267,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// words or system-names") is what keeps <c>DISPLAY CONSTANT.</c> at --std 2002 from degrading to "unexpected
     /// 'CONSTANT'", and <c>MOVE CONTINUE TO W-X.</c> from a COBOL0001 and a COBOL2269 at TO.
     /// <para>But where §2023:8.9 reserves the word the token is its keyword, and the rule is broken only by a use of it as a
-    /// user-defined word. Three readings of the source say it is not used so:
+    /// user-defined word. Four readings of the source say it is not used so:
     /// <list type="bullet">
     /// <item>the token is an explicit scope terminator no open statement owns (<see cref="ScopeTerminatorOwnership.UnownedScopeTerminator"/>, hint
     /// 13's COBOL0306, read from the ATN), written where a statement may end (<see cref="OffendingPosition.AStatementMayEndBefore"/>). ISO §2023:14.5.3.2: "The
@@ -287,6 +287,9 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// (<c>ADD 1 TO.</c>) where the word read as a name would not let the source go on; its own fault is not lost to a
     /// COBOL0901 that consumed the verb. A statement that parses only as a prefix, stopping at a token no
     /// statement is followed by (<c>GOBACK</c> in <c>MOVE GOBACK TO W-X</c>), is an operand.</item>
+    /// <item>the word is a phrase word that a statement open around it prints after a statement it holds, written where the statement
+    /// before it may end: the second FINALLY of <c>FINALLY DISPLAY "C" FINALLY DISPLAY "B" END-PERFORM</c> is the keyword of a phrase
+    /// written twice (hint 0h), though the DISPLAY would take another operand.</item>
     /// </list>
     /// So END-ACCEPT, END-DISPLAY, END-RECEIVE and END-SEND, gated because some edition leaves them free, draw at an edition
     /// that reserves them what every other terminator draws, after a statement and at the start of a sentence alike: the
@@ -312,6 +315,10 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         if (isTheLocaleName) return violation;
         // No terminator ends a statement where an entry's name is due: END-IF there is a reserved word written as a name.
         if (!at.EntryNameIsDue && ScopeTerminatorOwnership.UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not null && at.AStatementMayEndBefore())
+            return null;
+        if (at.AStatementMayEndBefore() && at.OpenRules() is { } around
+            && around.Select(parser.GetRuleIndex).Any(rule => ParserGrammarFacts.IsStatementRule(rule)
+                && ParserGrammarFacts.TokensAfterANestedStatement(rule).Contains(at.Token.Type)))
             return null;
         // A verb that is its sentence's only word (`FREE.`) is a use of the word as a name only where a procedure reference
         // elsewhere shows one; with none it is the verb's statement lacking its operand, whose own report stands

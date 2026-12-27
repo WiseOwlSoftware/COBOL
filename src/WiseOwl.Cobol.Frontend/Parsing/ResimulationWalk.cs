@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Misc;
 using Antlr4.Runtime.Atn;
+using Antlr4.Runtime.Tree;
 using Antlr4.Runtime.Dfa;
 using WiseOwl.Cobol.Frontend.Cst;
 
@@ -317,14 +318,54 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         var stream = (ITokenStream)recognizer.InputStream;
         var walk = new ResimulationWalk(recognizer, recognizer.Atn.ruleToStartState[closed.RuleIndex], closed);
         int end = before?.TokenIndex ?? closed.Stop.TokenIndex + 1;
+        var faulted = new Dictionary<int, int>();
+        var taken = new HashSet<int>();
+        CollectWhatTheRecoveryRead(closed, closed, faulted, taken);
         for (int i = closed.Start.TokenIndex; i < end; i++)
         {
+            if (faulted.TryGetValue(i, out int last) && last < end)
+            {
+                if (!walk.Consume(CobolLexer.CONTINUE)) return null;
+                i = last;
+                continue;
+            }
             var t = stream.Get(i);
-            if (t.Channel != Lexer.DefaultTokenChannel) continue;
+            if (t.Channel != Lexer.DefaultTokenChannel || taken.Contains(i)) continue;
             if (t.Type == TokenConstants.EOF || t.Type == CobolLexer.DOT && !throughItsPeriods || !walk.Consume(t.Type))
                 return null;
         }
         return walk;
+    }
+
+    /// <summary>What the recovery read inside <paramref name="root"/>. <paramref name="faulted"/>: the statements in which it met a fault,
+    /// each by the indexes of its first and last token, the innermost statement around each fault. No path of the grammar takes the text of one, and the construct around it was
+    /// parsed as if it were sound, so a walk over the construct reads it as a CONTINUE statement, "a no operation statement"
+    /// (ISO §2023:14.9.9.1). <paramref name="taken"/>: the tokens that stand in a statement list and in no statement of it, the phrase words
+    /// and the terminator of a statement the recovery left, which it took there for that statement
+    /// (<see cref="RecoveryLedger"/>); the walk passes over them. Returns whether <paramref name="context"/> holds a fault that no such statement holds.</summary>
+    private static bool CollectWhatTheRecoveryRead(ParserRuleContext context, ParserRuleContext root, Dictionary<int, int> faulted,
+        HashSet<int> taken)
+    {
+        bool holdsAFault = context.exception is not null;
+        bool isAList = context.RuleIndex is CobolParserCore.RULE_statementBlock or CobolParserCore.RULE_sentence;
+        for (int i = 0; i < context.ChildCount; i++)
+            switch (context.GetChild(i))
+            {
+                case ITerminalNode word when isAList && word.Symbol.Type != CobolLexer.DOT:
+                    taken.Add(word.Symbol.TokenIndex);
+                    break;
+                case IErrorNode:
+                    holdsAFault = true;
+                    break;
+                case ParserRuleContext child:
+                    holdsAFault |= CollectWhatTheRecoveryRead(child, root, faulted, taken);
+                    break;
+            }
+        if (!holdsAFault || ReferenceEquals(context, root) || context.RuleIndex != CobolParserCore.RULE_statement
+            || context is not { Start: { } start, Stop: { } stop } || stop.TokenIndex < start.TokenIndex)
+            return holdsAFault;
+        faulted[start.TokenIndex] = stop.TokenIndex;
+        return false;
     }
 
     /// <summary>Can some configuration at the walk's position take a token of type <paramref name="ttype"/>?</summary>

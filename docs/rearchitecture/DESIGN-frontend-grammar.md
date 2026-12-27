@@ -1816,6 +1816,12 @@ target:
   The statement ends before the first period, verb, scope terminator or phrase word of a statement open around it, outside
   parentheses. The nesting is then the source's: every phrase and terminator meets its statement, and a repeated ELSE, WHEN
   OTHER, FINALLY or conditional phrase after the fault has its own report.
+  Where nothing is set aside, a decision that a statement separates from the fault, or that is made on a phrase word of the open
+  statement (the WHEN of WHEN OTHER), takes the first alternative alive when the prediction died (`CobolPrediction.AsksWhichStatementGoesOn`), as ANTLR does where a program without a fault leaves
+  several: a statement or a phrase is that of the innermost statement that may take it. So the parse meets the fault with the
+  statements around it open, and names a word out of place the same way whatever the length of the block before it (a second
+  ELSE, a WHEN after WHEN OTHER, a second FINALLY: COBOL2269). A walk over a construct that holds a faulted statement reads that
+  statement as CONTINUE (`ResimulationWalk.Over`).
   A statement with a scope terminator (`ADD TO X ON SIZE ERROR …`) is not set aside, since its phrases hold statements whose faults
   are reported too; it stays the ledger's. Two readings cannot be told apart from the text: a verb or phrase word written as an
   operand after the fault ends the faulted statement, as the same word beginning the next statement or phrase does (the word at the
