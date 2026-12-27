@@ -1261,7 +1261,9 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// <summary>The record area's form of a record just read from the medium (ISO §2023:13.18.24.4 GR9; §2023:13.18.51.4 GR3): itself
     /// for a file with no <see cref="Format"/>; a record no entry is selected for, or one this implementation did not write,
     /// is the READ's refusal (<see cref="RecordFormatRefusal"/>).</summary>
-    private string InternalRecord(string external)
+    /// <param name="external">The record on the medium.</param>
+    /// <param name="maximum">The characters of it the record has (<see cref="RecordFormat.ToInternal"/>).</param>
+    private string InternalRecord(string external, int maximum)
     {
         if (Format is not { } format) return external;
         RecordFormat.Failure failure;
@@ -1269,19 +1271,21 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         try { failure = format.EntryRead(external, NamedOperandEntry, out plan); }
         catch { ReadUnsuccessful(FileStatusCode.RecordIdentificationFailure); throw; }   // a condition of the program's SELECT WHEN text: see SelectedRecordIsNational
         if (failure is not RecordFormat.Failure.None) throw new RecordFormatRefusal(RefusalStatus(failure));
-        failure = format.ToInternal(plan, external, _lineSequential, out string image);
+        failure = format.ToInternal(plan, external, maximum, _lineSequential, out string image);
         return failure is RecordFormat.Failure.None ? image : throw new RecordFormatRefusal(RefusalStatus(failure));
     }
 
     /// <summary>The I-O status of a record the <see cref="Format"/> could not translate: 45 when no record description entry is
     /// selected (§2023:9.1.13.7 GR5), the status of a character the file's coded character set has no code for
     /// (§2023:14.9.51.4 GR23 for a line sequential file, §2023:9.1.13.11 for the others, the whole-record CODE-SET's own
-    /// answers), and the permanent error (§2023:9.1.13.6 GR1) for an item whose external text, on a READ, is no
+    /// answers), 44 for a record to be written that has no size "after any changes made to the record length by the FORMAT clause" (§2023:14.9.51.4 GR14)
+    /// because it ends inside an item that has no text for its part (docs/conformance/7/DOC-A.1-84.md), and the permanent error (§2023:9.1.13.6 GR1) for an item whose external text, on a READ, is no
     /// content of the item.</summary>
     private string RefusalStatus(RecordFormat.Failure failure) => failure switch
     {
         RecordFormat.Failure.NoRecordSelected => FileStatusCode.RecordIdentificationFailure,
         RecordFormat.Failure.CharacterWithoutImage => _lineSequential ? FileStatusCode.LineRecordInvalidChar : FileStatusCode.CharacterWithoutByteImage,
+        RecordFormat.Failure.PartOfItem => FileStatusCode.RecordSizeViolation,
         _ => FileStatusCode.PermanentError,
     };
 
@@ -1804,7 +1808,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             string? line;
             string? onMedium = null;   // a FORMAT file's line as it stands on the medium: the line character set is about that text, not the record area's
             if (lineForm.TakeRemainder() is { } remainder) line = remainder;
-            else if (NextFrame(out _, out _) is { } physical) { onMedium = physical; line = InternalRecord(physical); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
+            else if (NextFrame(out _, out _) is { } physical) { onMedium = physical; line = InternalRecord(physical, physical.Length); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
             else return ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
             // The bound is GR15's "maximum size specified by the record description entries" (MaxRecordSize): the record
             // area's width, except for a variable-length record and for a Format 2 RECORD clause whose
@@ -1853,7 +1857,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             // FORMAT / SELECT WHEN: the record area's form (§2023:13.18.24.4 GR9; §2023:13.18.51.4 GR3). The RECORD clause bounds the record on the medium
             // (§2023:14.9.51.4 GR14), so a longer one is truncated on the right (GR14) before its items are restored.
             int past = Format is not null && Area.IsVarying ? Math.Max(0, physicalRecord.Length - Area.VaryMax) : 0;
-            string data = InternalRecord(past > 0 ? physicalRecord[..Area.VaryMax] : physicalRecord);
+            string data = InternalRecord(physicalRecord, physicalRecord.Length - past);
             Area.NoteRecordRead(data, extents, readLength: data.Length + past);
             image = Area.Fit(data);   // §2023:14.9.30.4 GR14/GR15 fill: national-aware
             // A VARYING record outside the file's min/max is §2023:14.9.30.4 GR14's '04' (§2023:9.1.13.2 GR3): its

@@ -134,6 +134,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-147** (Annex A.1, implementor-defined): RECORD clause — the implicit RECORD clause when no RECORD clause is specified
 - **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure
 - **DOC-A.1-72** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — consistency rules for external file connectors
+- **DOC-A.1-84** (Annex A.1, implementor-defined): FORMAT clause — the representation produced
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
