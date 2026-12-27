@@ -18,19 +18,14 @@
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
 
   <!--
-    The sources are every .cob and .cbl file of the project's folders, whatever the case of the extension's letters. The .NET SDK takes
-    .cob (DefaultLanguageSourceExtension). A pattern finds the other cases by itself where the file system does not tell them apart, and
-    elsewhere each case is a pattern. A file found already is left out, since the .NET SDK refuses a project that has an item twice.
+    The sources are every .cob and .cbl file of the project's folders. The .NET SDK takes .cob (DefaultLanguageSourceExtension). MSBuild compares a
+    pattern with a file's name without regard to case on every platform, so one pattern finds .CBL too.
   -->
-  <PropertyGroup>
-    <_CobolSourcePatterns>**/*.cbl</_CobolSourcePatterns>
-    <_CobolSourcePatterns Condition="'$(OS)' != 'Windows_NT'">**/*.COB;**/*.Cob;**/*.cOb;**/*.coB;**/*.COb;**/*.CoB;**/*.cOB;**/*.cbl;**/*.CBL;**/*.Cbl;**/*.cBl;**/*.cbL;**/*.CBl;**/*.CbL;**/*.cBL</_CobolSourcePatterns>
-  </PropertyGroup>
   <ItemGroup Condition="'$(EnableDefaultItems)' == 'true' and '$(EnableDefaultCompileItems)' == 'true'">
-    <Compile Include="$(_CobolSourcePatterns)" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder);@(Compile)" />
+    <Compile Include="**/*.cbl" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
   </ItemGroup>
   <ItemGroup Condition="'$(EnableDefaultItems)' == 'true' and '$(EnableDefaultNoneItems)' == 'true'">
-    <None Remove="$(_CobolSourcePatterns)" />
+    <None Remove="**/*.cbl" />
   </ItemGroup>
 
 </Project>

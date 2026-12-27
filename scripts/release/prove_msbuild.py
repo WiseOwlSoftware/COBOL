@@ -579,20 +579,20 @@ def manual(p: Projects) -> None:
     text = MANUAL.read_text(encoding="utf-8")
     versions = set(re.findall(rf"{re.escape(SDK)}/([0-9][^\"]*)\"", text)) | set(re.findall(rf"\"{re.escape(SDK)}\": \"([^\"]+)\"", text)) | set(re.findall(rf"{re.escape(TEMPLATES)}@(\S+)", text))
     expect("the page's version of the SDK", versions, {p.version})
-    blocks = re.findall(r"```(\w+)\n(.*?)```", text, re.S)
-    project = next(b for k, b in blocks if k == "xml" and SDK in b)
-    outputs = [b for k, b in blocks if k == "text"]
-    p.write({"hello/hello.cobproj": project, "hello/hello.cob": next(b for k, b in blocks if k == "cobol")})
+    blocks = re.findall(r"```(\w+)([^\n]*)\n(.*?)```", text, re.S)
+    project = next(b for k, _, b in blocks if k == "xml" and SDK in b)
+    outputs = [b for _, title, b in blocks if title.strip() == 'title="Output"']
+    p.write({"hello/hello.cobproj": project, "hello/hello.cob": next(b for k, _, b in blocks if k == "cobol")})
     expect("the first project prints", lines(p.dotnet(p.work / "hello", "run")), lines(outputs[0]))
-    named = {f"shop/{name}": body for name, body in re.findall(r"^`(\w+/[\w.]+)`:\n\n```\w+\n(.*?)```", text, re.S | re.M)}
+    named = {f"shop/{name}": body for name, body in re.findall(r"^`(\w+/[\w.]+)`:\n\n```[^\n]+\n(.*?)```", text, re.S | re.M)}
     expect("the solution's files", len(named), 6)
     p.write(named)
     shop = p.work / "shop"
     p.dotnet(shop, "new", "sln", "-n", "shop")
-    p.dotnet(shop, "sln", "add", "taxes/taxes.cobproj", "invoice/invoice.cobproj", "web/web.csproj")
+    p.dotnet(shop, "sln", "add", "addtax/addtax.cobproj", "invoice/invoice.cobproj", "web/web.csproj")
     p.dotnet(shop, "build")
     printed = [ln for name in ("invoice", "web") for ln in lines(p.dotnet(shop, "run", "--no-build", "--project", name))]
-    expect("the solution's programs print", printed, lines(outputs[2]))
+    expect("the solution's programs print", printed, [ln for output in outputs[1:] for ln in lines(output)])
 
 
 #: Every proof, by the name --only takes.

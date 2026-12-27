@@ -48,7 +48,7 @@ Save this as `hello.cobproj` in a folder of its own:
 
 and this beside it as `hello.cob`:
 
-```cobol
+```cobol title="hello.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. HELLO.
        PROCEDURE DIVISION.
@@ -60,7 +60,7 @@ and this beside it as `hello.cob`:
 dotnet run
 ```
 
-```text
+```text title="Output"
 Hello from COBOL
 ```
 
@@ -68,7 +68,7 @@ The program is in `bin/Debug/net11.0/`. The number after the slash is the versio
 runtime library are used at the same version. To state it once for many projects, leave it out of the project files and write it in
 `global.json`:
 
-```json
+```json title="global.json"
 { "msbuild-sdks": { "WiseOwl.COBOL.Sdk": "1.0.0-preview.1" } }
 ```
 
@@ -102,21 +102,21 @@ This solution has a COBOL library, a COBOL program that calls it and a C# progra
 
 ```text
 shop/
-  taxes/taxes.cobproj     taxes/addtax.cob
+  addtax/addtax.cobproj   addtax/addtax.cob
   invoice/invoice.cobproj invoice/invoice.cob
   web/web.csproj          web/Program.cs
 ```
 
-`taxes/taxes.cobproj`:
+`addtax/addtax.cobproj`:
 
 ```xml
 <Project Sdk="WiseOwl.COBOL.Sdk/1.0.0-preview.1">
 </Project>
 ```
 
-`taxes/addtax.cob`:
+`addtax/addtax.cob`:
 
-```cobol
+```cobol title="addtax.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ADDTAX.
        DATA DIVISION.
@@ -138,14 +138,14 @@ shop/
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../taxes/taxes.cobproj" />
+    <ProjectReference Include="../addtax/addtax.cobproj" />
   </ItemGroup>
 </Project>
 ```
 
 `invoice/invoice.cob`:
 
-```cobol
+```cobol title="invoice.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INVOICE.
        ENVIRONMENT DIVISION.
@@ -163,6 +163,12 @@ shop/
            STOP RUN.
 ```
 
+It prints
+
+```text title="Output"
+Total 000108.00
+```
+
 `web/web.csproj`:
 
 ```xml
@@ -172,34 +178,37 @@ shop/
     <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../taxes/taxes.cobproj" />
+    <ProjectReference Include="../addtax/addtax.cobproj" />
   </ItemGroup>
 </Project>
 ```
 
 `web/Program.cs`:
 
-```csharp
+```csharp title="Program.cs"
 using WiseOwl.Cobol.Runtime.Control;
 
 RunUnit.Run(_ =>
 {
-    decimal total = Cobol.taxes.ADDTAX.Call(100.00m, 0.08m);
+    decimal total = Cobol.addtax.ADDTAX.Call(100.00m, 0.08m);
     System.Console.WriteLine(total);
 });
 ```
 
+It prints
+
+```text title="Output"
+108.00
+```
+
+These commands make the solution, build it and run both programs:
+
 ```bash
 dotnet new sln -n shop
-dotnet sln add taxes/taxes.cobproj invoice/invoice.cobproj web/web.csproj
+dotnet sln add addtax/addtax.cobproj invoice/invoice.cobproj web/web.csproj
 dotnet build
 dotnet run --project invoice
 dotnet run --project web
-```
-
-```text
-Total 000108.00
-108.00
 ```
 
 - A **COBOL project that references another project or package** finds its programs, functions, classes and interfaces through the
