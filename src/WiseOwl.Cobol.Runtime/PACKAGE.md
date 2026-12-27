@@ -14,7 +14,7 @@ dotnet add package WiseOwl.COBOL.Runtime --prerelease
 ```
 
 ```csharp
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 RunUnit.Run(_ => Console.WriteLine(Cobol.addtax.ADDTAX.Call(100.00m, 0.08m)));
 ```

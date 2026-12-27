@@ -1,7 +1,7 @@
 // The C# program of the release's proof: it references the package WiseOwl.COBOL.Runtime and a program compiled by the installed cobol.
 using System;
 using System.Globalization;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 RunUnit.Run(_ =>
 {
