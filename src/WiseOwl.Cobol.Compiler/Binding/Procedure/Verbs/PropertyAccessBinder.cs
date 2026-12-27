@@ -98,7 +98,7 @@ internal sealed class PropertyAccessBinder(BinderContext ctx, StatementBindConte
                 else
                     close.AddRange(IdentifiedSteps(host.MethodSearch.WithAccessorInvocation(op, new BoundInvoke(op.Form, op.ClassClrName, receiver, op.Set.ClrName, null,
                         [new BoundInvokeArg(op.Set.Binding!.Formals[0].Item, tempPlace, null, null, WriteBack: false)],
-                        null, op.OwnerClrNameOf(op.Set), op.Set))));
+                        null, op.Set))));
             }
             if (op.Interleaved) brackets.Add(new ReceiverBracket(new PropertyReceiverKey(op.Temp), [.. open.Select(Operand)], [.. fetch.Select(Operand)], [.. close.Select(Operand)]));
             else
@@ -142,7 +142,7 @@ internal sealed class PropertyAccessBinder(BinderContext ctx, StatementBindConte
     }
 
     private IReadOnlyList<BoundStatement> GetInvoke(OoPendingPropertyOp op, OoMethodSymbol get, Place? receiver) =>
-        IdentifiedSteps(host.MethodSearch.WithAccessorInvocation(op, new BoundInvoke(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, op.OwnerClrNameOf(get), get)));
+        IdentifiedSteps(host.MethodSearch.WithAccessorInvocation(op, new BoundInvoke(op.Form, op.ClassClrName, receiver, get.ClrName, ctx.Refs.Places.ResolveItem(op.Temp)!, null, get.Binding!.Returning, get)));
 
     /// <summary>An INVOKE's item identification, once, at the beginning (ISO §2023:14.9.23.4 GR7 a: "Arithmetic-expression-1,
     /// boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated and item

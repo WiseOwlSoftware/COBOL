@@ -27,6 +27,8 @@ internal sealed class SourceMap
     private readonly Dictionary<BoundUnit, Core.ProgramUnitContext> _units = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<OoClassSymbol, Core.ClassDefinitionContext> _classes = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<OoInterfaceSymbol, Core.InterfaceDefinitionContext> _interfaces = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Core.ClassDefinitionContext, OoClassSymbol> _classOf = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Core.InterfaceDefinitionContext, OoInterfaceSymbol> _interfaceOf = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<OoMethodSymbol, Core.MethodDefinitionContext> _methods = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<object, ExpansionOrigin> _expansions = new(ReferenceEqualityComparer.Instance);
 
@@ -57,6 +59,7 @@ internal sealed class SourceMap
     {
         RequireSource(symbol.Origin, "class", symbol.Name);
         _classes.Add(symbol, definition);
+        _classOf.Add(definition, symbol);
         if (expansion is not null) _expansions.Add(symbol, expansion);
     }
 
@@ -66,6 +69,7 @@ internal sealed class SourceMap
     {
         RequireSource(symbol.Origin, "interface", symbol.Name);
         _interfaces.Add(symbol, definition);
+        _interfaceOf.Add(definition, symbol);
         if (expansion is not null) _expansions.Add(symbol, expansion);
     }
 
@@ -83,6 +87,14 @@ internal sealed class SourceMap
     public Core.ClassDefinitionContext Of(OoClassSymbol symbol) => _classes.TryGetValue(symbol, out var definition)
         ? definition
         : throw NoDefinition(symbol.Origin, "class", symbol.Name);
+
+    /// <summary>The class built from the CLASS-ID <paramref name="definition"/>, or null when none was: the inverse of
+    /// <see cref="Of(OoClassSymbol)"/>.</summary>
+    public OoClassSymbol? SymbolOf(Core.ClassDefinitionContext definition) => _classOf.GetValueOrDefault(definition);
+
+    /// <summary>The interface built from the INTERFACE-ID <paramref name="definition"/>, or null when none was: the inverse of
+    /// <see cref="Of(OoInterfaceSymbol)"/>.</summary>
+    public OoInterfaceSymbol? SymbolOf(Core.InterfaceDefinitionContext definition) => _interfaceOf.GetValueOrDefault(definition);
 
     /// <summary>The INTERFACE-ID definition <paramref name="symbol"/> was built from; a standard interface (ISO §2023:16.2) and an imported
     /// one have none.</summary>

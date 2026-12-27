@@ -76,7 +76,7 @@ present in a **target-independent** form, and no fact presupposes C#.
 - **Allocated CLR names** — the type, field and method names the module EMITS (`DataItem.ClrName`,
   `OoClassSymbol.ClrName` / `FactoryClrName`, `OoMethodSymbol.ClrName`, `BoundMethod.ClrName`,
   `RedefinesClass.BackingClrName` / `BackingCellClrName`, `CallExternalBacking`, `BoundInvoke.ClassClrName` /
-  `MethodClrName` / `OwnerClrName`, `ModuleNamespace.ClrName`). They are decided ONCE, at bind time, by
+  `MethodClrName`, `ModuleNamespace.ClrName`). They are decided ONCE, at bind time, by
   `CsNames.Allocate` (§2.4), and they are the module's ABI: a program compiled by one backend calls, and inherits
   from, a class compiled by the other only if both emit the SAME names (DESIGN-external-repository §4.5). A CLR name is therefore not a target decision of either backend, and a node may carry it. Its field says
   so: `ClrName`, never `CsName`.

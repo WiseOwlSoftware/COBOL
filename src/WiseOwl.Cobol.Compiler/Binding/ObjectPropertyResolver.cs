@@ -249,7 +249,7 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         {
             // Not in a definition bound as itself whose superclass is a parameter-name: the accessor may be the actual's
             // (§2023:9.3.9, §2023:9.3.8.2.4), each expansion's question, not "not a property".
-            if (receiver.Class?.FormalBaseName is not null && !refs.Probing)
+            if (receiver.Class is { InheritsFormal: true } && !refs.Probing)
             {
                 data.Edition.NoteExpansionDeferred($"the object property '{name}' OF '{objWritten}'");
                 return (null, Refusal());

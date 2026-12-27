@@ -202,6 +202,105 @@ internal static class OoClassTableBuilder
                         $"interface '{iname}': a second method prototype named '{pname}'");
             }
         }
+
+        foreach (var ctx in classes)
+        {
+            var id = ctx.classIdParagraph();
+            string name = id.className(0).GetText();
+            using var atClass = edition.At(id.className(0));
+            // The COBOL-2002 introduction gate is OoConstructGate.CheckClassDefinition
+            // (recognition: it fires per parse node, so a duplicate or colliding definition dropped below still names its edition).
+            var sym = NewClassSymbol(ctx);
+            ClrTypeName csName = sym.ClrName;
+            ScreenInheritsNames(id, name, edition);
+            // A class named like an interface is one report, not two: the interface already holds the emitted name, so
+            // the duplicate-class arm below would also have fired on the same definition.
+            if (table.Names.NamesInterface(sym.Name))
+            {
+                edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DefinedBothClassInterfaceTwoKinds, name);
+                continue;
+            }
+            if (!table.Names.TryDeclareClass(sym, sources.NameOf(sym).Start, ctx.endClassHeader()?.className()) || !usedCsNames.Add(csName))
+            {
+                edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DuplicateClassDefinitionObjectClassDefinitions, name,
+                    edition.Edition.ObjectClassName);
+                continue;
+            }
+            // The factory class's name is a NamingConvention prefix family no class-name spells, so it
+            // is free whenever the class's own name was: a failure here is a defect of the naming convention.
+            if (!usedCsNames.Add(sym.FactoryClrName))
+                throw new InvalidOperationException(
+                    $"factory class name '{sym.FactoryClrName}' of class '{name}' is already taken");
+            table.AddClass(sym);
+            // The END CLASS and END METHOD names are §2023:10.7.3 SR4 / SR5, asked by Validation.EndMarkerPass.
+            AddMethods(sym);
+        }
+
+        // One class definition's symbol: its names, its CLASS-ID attributes (§2023:11.3.3 SR1 screens the AS literal), its
+        // INHERITS operands as written. Shared by the table's classes and the parameterized definitions,
+        // so a CLASS-ID rule asked here is asked of every class definition the source holds.
+        // A copy source (copyOf, the imported class) is named by that class's own C# type.
+        // Every CLASS that may be inherited is referenced through its CLASS interfaces (IsCarried):
+        // a module compiled later may carry it as a copy on a lineage this compilation cannot see, and an object of that
+        // subclass is an object of it (§2002:9.3.9) whose emitted type does not derive from its own. So every class this group
+        // defines that is not FINAL (§2023:11.3.4 GR3: a FINAL class "shall not be the superclass for any other class") is carried.
+        // An expansion is one of them wherever it is placed: it is "treated in all respects the same as if it were a class that is not a
+        // parameterized class" (§2023:9.3.12), a superclass among several included.
+        OoClassSymbol NewClassSymbol(Core.ClassDefinitionContext ctx, OoClassSymbol? copyOf = null)
+        {
+            var id = ctx.classIdParagraph();
+            string name = id.className(0).GetText();
+            // §2023:11.3.3 SR1 alone omits the zero-length exclusion (verified on the printed page).
+            string externalized = Externalized(id.externalizedNamePhrase(), name,
+                "CLASS-ID", edition.Edition.CiteRule("§2023:11.3.3 SR1", "§2023:11.3.3 SR1", y2002: "§2002:11.2.2 SR1", y2014: "§2014:11.3.2 SR1"));
+            ClrTypeName csName = copyOf?.ClrName ?? TypeName(ctx, name, externalized);
+            var bases = id.className().Skip(1).Select(c => c.GetText()).ToList();
+            var sym = new OoClassSymbol(GroupName(ctx, name), csName, OoSymbolOrigin.Source)
+            {
+                DeclaredName = name,
+                WrittenName = CobolWordRule.WrittenSpelling(id.className(0), name),
+                CopyOf = copyOf,
+                ExternalizedName = externalized,
+                Bases = bases,
+                BaseName = bases.Count >= 1 ? bases[0] : null,
+                IsFinal = id.FINAL() is not null,
+                IsCarried = copyOf is null && id.FINAL() is null,
+            };
+            sources.Add(sym, ctx, expanded.Origins.GetValueOrDefault(ctx));
+            return sym;
+        }
+
+        // The instance and factory method rosters of one class definition (the table's and the parameterized ones), in one
+        // loop over the two halves. FACTORY methods (§2023:11.4) are a separate roster/interface (the factory and instance
+        // definitions each describe their own interface, §2002:11.6.2 SR9, so an instance method and a factory method may share a
+        // name). A factory METHOD-ID named NEW is an ordinary method:
+        // New belongs to the standard class BASE's factory interface (§2023:16.2), so outside BASE's hierarchy NEW
+        // is just a method-name, and inside it `METHOD-ID. NEW OVERRIDE.` overrides BASE's New (§2023:11.7.3 SR3, §2023:16.2
+        // does not declare New FINAL) while `METHOD-ID. NEW.` is the SR4 a) redefinition (ResolveOverrides). No CS0542
+        // guard on the factory half: its enclosing type is the factory class, a NamingConvention prefix family no
+        // method-name or accessor name spells. §2023:11.7.3 SR6/SR7 (an accessor's header shape) are asked
+        // of the bound header, by OoDataBinder.BindMethodData, the parameter count and the ACTIVE-CLASS descriptor.
+        void AddMethods(OoClassSymbol sym)
+        {
+            var ctx = sources.Of(sym);
+            foreach (bool isFactory in new[] { false, true })
+                foreach (var m in (isFactory ? ctx.factoryParagraph()?.methodDefinition() : ctx.objectParagraph()?.methodDefinition()) ?? [])
+                {
+                    using var atMethod = edition.At(m);
+                    var method = MethodHeader(m, sym, isFactory);
+                    sources.Add(method, m);
+                    if (MethodWordNode(m) is { } methodWord) table.Names.DeclareMethod(sym, method, methodWord, m.refMethodName1);
+                    if (!(isFactory ? sym.TryAddFactoryMethod(method) : sym.TryAddMethod(method)))
+                        edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
+                            $"class '{sym.DisplayName}': a second {(isFactory ? "factory " : "")}method named '{method.DisplayName}'");
+                }
+        }
+
+        // Every definition of the group is in the table from here on. A reference is resolved only now, an interface's INHERITS clause
+        // included: resolving one can import a type of the external repository, whose record names other classes by their identities, and
+        // an identity the group defines, an expansion of it among them, must answer with the group's symbol (one symbol per identity,
+        // ObjectClassNames.ImportClass).
+
         // Interface INHERITS resolution + cycle check (§2023:11.6.3 SR2/SR3/SR6). The INHERITS clause of a parameterized
         // interface is asked too: nothing resolves to a skeleton, so it cannot close a cycle, and a
         // base written as one of its parameter-names resolves as a formal, which each expansion's own clause answers.
@@ -246,92 +345,6 @@ internal static class OoClassTableBuilder
             if (!isym.Inherits.Any(b => ReferenceEquals(b, isym) || b.InheritedClosure(includeSelf: false).Contains(isym))) continue;
             using var atInterface = edition.At(sources.Of(isym).interfaceName(0));
             edition.Error(DiagnosticArms.InheritsClauseRule.InheritsGraphCyclicInterfaceName2, isym.DisplayName);
-        }
-
-        foreach (var ctx in classes)
-        {
-            var id = ctx.classIdParagraph();
-            string name = id.className(0).GetText();
-            using var atClass = edition.At(id.className(0));
-            // The COBOL-2002 introduction gate is OoConstructGate.CheckClassDefinition
-            // (recognition: it fires per parse node, so a duplicate or colliding definition dropped below still names its edition).
-            var sym = NewClassSymbol(ctx);
-            ClrTypeName csName = sym.ClrName;
-            ScreenInheritsNames(id, name, edition);
-            // A class named like an interface is one report, not two: the interface already holds the emitted name, so
-            // the duplicate-class arm below would also have fired on the same definition.
-            if (table.Names.NamesInterface(sym.Name))
-            {
-                edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DefinedBothClassInterfaceTwoKinds, name);
-                continue;
-            }
-            if (!table.Names.TryDeclareClass(sym, sources.NameOf(sym).Start, ctx.endClassHeader()?.className()) || !usedCsNames.Add(csName))
-            {
-                edition.Error(DiagnosticArms.OoDefinitionNameNotUnique.DuplicateClassDefinitionObjectClassDefinitions, name,
-                    edition.Edition.ObjectClassName);
-                continue;
-            }
-            // The factory class's name is a NamingConvention prefix family no class-name spells, so it
-            // is free whenever the class's own name was: a failure here is a defect of the naming convention.
-            if (!usedCsNames.Add(sym.FactoryClrName))
-                throw new InvalidOperationException(
-                    $"factory class name '{sym.FactoryClrName}' of class '{name}' is already taken");
-            table.AddClass(sym);
-            // The END CLASS and END METHOD names are §2023:10.7.3 SR4 / SR5, asked by Validation.EndMarkerPass.
-            AddMethods(sym);
-        }
-
-        // One class definition's symbol: its names, its CLASS-ID attributes (§2023:11.3.3 SR1 screens the AS literal), its
-        // INHERITS operands as written. Shared by the table's classes and the parameterized definitions,
-        // so a CLASS-ID rule asked here is asked of every class definition the source holds.
-        // A copy source (copyOf, the imported class) is named by that class's own C# type.
-        OoClassSymbol NewClassSymbol(Core.ClassDefinitionContext ctx, OoClassSymbol? copyOf = null)
-        {
-            var id = ctx.classIdParagraph();
-            string name = id.className(0).GetText();
-            // §2023:11.3.3 SR1 alone omits the zero-length exclusion (verified on the printed page).
-            string externalized = Externalized(id.externalizedNamePhrase(), name,
-                "CLASS-ID", edition.Edition.CiteRule("§2023:11.3.3 SR1", "§2023:11.3.3 SR1", y2002: "§2002:11.2.2 SR1", y2014: "§2014:11.3.2 SR1"));
-            ClrTypeName csName = copyOf?.ClrName ?? TypeName(ctx, name, externalized);
-            var bases = id.className().Skip(1).Select(c => c.GetText()).ToList();
-            var sym = new OoClassSymbol(GroupName(ctx, name), csName, OoSymbolOrigin.Source)
-            {
-                DeclaredName = name,
-                WrittenName = CobolWordRule.WrittenSpelling(id.className(0), name),
-                CopyOf = copyOf,
-                ExternalizedName = externalized,
-                Bases = bases,
-                BaseName = bases.Count >= 1 ? bases[0] : null,
-                IsFinal = id.FINAL() is not null,
-            };
-            sources.Add(sym, ctx, expanded.Origins.GetValueOrDefault(ctx));
-            return sym;
-        }
-
-        // The instance and factory method rosters of one class definition (the table's and the parameterized ones), in one
-        // loop over the two halves. FACTORY methods (§2023:11.4) are a separate roster/interface (the factory and instance
-        // definitions each describe their own interface, §2002:11.6.2 SR9, so an instance method and a factory method may share a
-        // name). A factory METHOD-ID named NEW is an ordinary method:
-        // New belongs to the standard class BASE's factory interface (§2023:16.2), so outside BASE's hierarchy NEW
-        // is just a method-name, and inside it `METHOD-ID. NEW OVERRIDE.` overrides BASE's New (§2023:11.7.3 SR3, §2023:16.2
-        // does not declare New FINAL) while `METHOD-ID. NEW.` is the SR4 a) redefinition (ResolveOverrides). No CS0542
-        // guard on the factory half: its enclosing type is the factory class, a NamingConvention prefix family no
-        // method-name or accessor name spells. §2023:11.7.3 SR6/SR7 (an accessor's header shape) are asked
-        // of the bound header, by OoDataBinder.BindMethodData, the parameter count and the ACTIVE-CLASS descriptor.
-        void AddMethods(OoClassSymbol sym)
-        {
-            var ctx = sources.Of(sym);
-            foreach (bool isFactory in new[] { false, true })
-                foreach (var m in (isFactory ? ctx.factoryParagraph()?.methodDefinition() : ctx.objectParagraph()?.methodDefinition()) ?? [])
-                {
-                    using var atMethod = edition.At(m);
-                    var method = MethodHeader(m, sym, isFactory);
-                    sources.Add(method, m);
-                    if (MethodWordNode(m) is { } methodWord) table.Names.DeclareMethod(sym, method, methodWord, m.refMethodName1);
-                    if (!(isFactory ? sym.TryAddFactoryMethod(method) : sym.TryAddMethod(method)))
-                        edition.Declined(DiagnosticCatalog.ParametricPolymorphismDeclined,
-                            $"class '{sym.DisplayName}': a second {(isFactory ? "factory " : "")}method named '{method.DisplayName}'");
-                }
         }
 
         // Resolve the superclass links AFTER all classes are registered (a base may be defined later in the file): every
@@ -442,7 +455,6 @@ internal static class OoClassTableBuilder
         foreach (var sym in table.Classes)
             foreach (var carried in sym.CopiedSuperclasses())
             {
-                carried.IsCarried = true;
                 // An imported class published without its definition is copied only by a class refused COBOL9467 above.
                 if (carried.Origin is OoSymbolOrigin.Imported && CarriesItsDefinition(carried) && bindsCopy.Add(carried))
                     BindCopySource(carried, sym);
@@ -498,15 +510,6 @@ internal static class OoClassTableBuilder
             imported.CopySource = copy;
             table.AddCopySource(copy!, region);
         }
-        // Every CLASS that may be inherited is referenced through its CLASS interfaces:
-        // a module compiled later may carry it as a copy on a lineage this compilation cannot see, and an object of that
-        // subclass is an object of it (§2002:9.3.9) whose emitted type does not derive from its own. So every class this group
-        // defines that is not FINAL (§2023:11.3.4 GR3: a FINAL class "shall not be the superclass for any other class") is carried.
-        // An expansion is one of them wherever it is placed: it is "treated in all respects the same as if it were a class that is not a
-        // parameterized class" (§2023:9.3.12), a superclass among several included.
-        foreach (var sym in table.Classes.Where(c => c.Origin is OoSymbolOrigin.Source && !c.IsFinal))
-            sym.IsCarried = true;
-
         // The parameterized class definitions. OoExpansion keeps each out of the table (it is a
         // skeleton, and its expansions are the classes) but it is a class definition all the same, and §2023:11.3.3's rules
         // on object-class-name-2 are syntax rules of its CLASS-ID paragraph. SR7 is the shared ScreenInheritsNames
@@ -540,7 +543,7 @@ internal static class OoClassTableBuilder
                 {
                     // The base is a formal: the method search SUPER starts (§2023:8.4.3.8.4 GR3) and SELF continues through is
                     // the actual's, known only in an expansion.
-                    if (sym is not null) sym.FormalBaseName ??= baseName;
+                    if (sym is not null) sym.AddFormalBase(baseName);
                     continue;
                 }
                 using var atBase = edition.At(baseCtx);
@@ -576,12 +579,12 @@ internal static class OoClassTableBuilder
         // formal, and conformance to whatever it names is each expansion's (§2023:9.3.8.2.4).
         foreach (var sym in table.ClassDefinitions)
         {
-            CaptureImplements(sources.Of(sym).objectParagraph()?.implementsClause(), sym.Implements,
+            CaptureImplements(sources.Of(sym).objectParagraph()?.implementsClause(), sym.Implements, factory: false,
                 "OBJECT", edition.Edition.CiteRuleFrom2002("§2002:11.7.2 SR1", "§2023:11.8.3 SR1", y2014: "§2014:11.8.2 SR1"));
-            CaptureImplements(sources.Of(sym).factoryParagraph()?.implementsClause(), sym.FactoryImplements,
+            CaptureImplements(sources.Of(sym).factoryParagraph()?.implementsClause(), sym.FactoryImplements, factory: true,
                 "FACTORY", edition.Edition.CiteRuleFrom2002("§2002:11.3.2 SR1", "§2023:11.4.3 SR1", y2014: "§2014:11.4.2 SR1"));
 
-            void CaptureImplements(Core.ImplementsClauseContext? impl, List<OoInterfaceSymbol> into,
+            void CaptureImplements(Core.ImplementsClauseContext? impl, List<OoInterfaceSymbol> into, bool factory,
                 string where, string citation)
             {
                 foreach (var iref in impl?.interfaceName() ?? [])
@@ -593,10 +596,10 @@ internal static class OoClassTableBuilder
                     // A name refused there that the group defines is implemented all the same: the refusal is reported, and the
                     // interface the programmer wrote is the recovery (ObjectClassNames.DefinedInterface), so an object of the class is
                     // not refused again as conforming to no such interface wherever it is used.
-                    if (OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), iref,
-                            OoNameWant.Interface, $"class '{sym.DisplayName}' ({where}): IMPLEMENTS",
-                            DiagnosticCatalog.InterfaceNameNotInScope, citation) is var implemented
-                        && (implemented.Interface ?? (implemented.IsFormal ? null : table.Names.DefinedInterface(iref.GetText()))) is { } isym)
+                    var implemented = OoNameResolution.Resolve(table.Names, edition, sources.Of(sym), iref,
+                        OoNameWant.Interface, $"class '{sym.DisplayName}' ({where}): IMPLEMENTS", DiagnosticCatalog.InterfaceNameNotInScope, citation);
+                    if (implemented.IsFormal) sym.NoteFormalImplemented(factory);
+                    if ((implemented.Interface ?? (implemented.IsFormal ? null : table.Names.DefinedInterface(iref.GetText()))) is { } isym)
                     {
                         // A repeated interface-name is legal and changes nothing: §2023:11.8.2/§2023:11.4.2
                         // print `IMPLEMENTS { interface-name-1 } …`, §2023:11.8.3/§2023:11.4.3 have exactly two syntax rules

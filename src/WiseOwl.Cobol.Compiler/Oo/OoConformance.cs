@@ -206,7 +206,7 @@ public static class OoConformance
                         // A skeleton whose superclass is a parameter-name inherits the actual's methods, known only in an
                         // expansion (§2023:9.3.8.2.4): a prototype it does not define may be the actual's, so the missing-method
                         // question is each expansion's, as ResolveOverrides leaves the override question.
-                        if (cls.FormalBaseName is not null || cls.LineageUndecided) continue;
+                        if (cls.InheritsFormal || cls.LineageUndecided) continue;
                         using var atClass = edition.At(SiteOf(iface));
                         edition.Error(DiagnosticArms.InterfaceNotImplemented.InterfaceRequiresMethodNoneDefinedInherited, cls.DisplayName,
                             side, iface.DisplayName, proto.SourceName);

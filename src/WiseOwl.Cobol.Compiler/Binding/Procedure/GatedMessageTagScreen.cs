@@ -45,7 +45,7 @@ internal sealed class GatedMessageTagScreen(BinderContext ctx, StatementBindCont
                     // own binder records is what ExplicitReferenceRules reads at every edition.
                     if ((ctx.Refs.ProbeDeclaration(dref) ?? ctx.Refs.NamedItem(dref)) is { } named
                         ? IsGatedMessageTag(named)
-                        : dref.cobolWord() is { } word && host.Intrinsic.SignatureOf(word.Start) is { } keywordOmitted && NamesGatedMessageTag(keywordOmitted))
+                        : ((WrittenReference)dref).FromLastWord().Head is { } word && host.Intrinsic.SignatureOf(word.Start) is { } keywordOmitted && NamesGatedMessageTag(keywordOmitted))
                         return true;
                     break;
                 case Core.FunctionCallContext call:

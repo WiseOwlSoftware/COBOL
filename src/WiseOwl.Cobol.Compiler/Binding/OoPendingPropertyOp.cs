@@ -11,8 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// polarity, not eagerly), and the source names for diagnostics. Registered by ObjectPropertyResolver at resolution time,
 /// drained by <c>PropertyAccessBinder.OoWrapPropertyOps</c> after the carrying statement binds. <paramref name="Interface"/>
 /// is the interface of an INTERFACE-typed receiver (its ClrName is the emitted C# interface): the accessors are then the
-/// interface's prototypes, which have no owning class, and the interface carries their formals' statics exactly as
-/// it does for an INVOKE through the same reference; null for a class receiver (each accessor's own class).
+/// interface's prototypes, its own or inherited; null for a class receiver.
 /// <para><paramref name="Prelude"/> is what evaluates identifier-3 when it is a computed identifier (
 /// an object-view, a function-identifier, a subscript that activates a function): the statement pre-ops its
 /// binding registered, taken off the statement's pending list so they run immediately before this property's
@@ -24,9 +23,6 @@ internal sealed record OoPendingPropertyOp(
     OoMethodSymbol? Get, OoMethodSymbol? Set, string PropName, string ReceiverName,
     IReadOnlyList<Bound.BoundStatement> Prelude, OoInterfaceSymbol? Interface = null)
 {
-    /// <summary>The emitted type that qualifies <paramref name="accessor"/>'s formal statics at the call site.</summary>
-    public ClrTypeName? OwnerClrNameOf(OoMethodSymbol accessor) => Interface?.ClrName ?? accessor.ProfileOwnerClrName;
-
     /// <summary>The class the accessors are searched in, for SUPER the class its search starts in (§2023:8.4.3.8.4 GR3, GR4); null for an interface.</summary>
     public OoClassSymbol? Searched { get; init; }
 

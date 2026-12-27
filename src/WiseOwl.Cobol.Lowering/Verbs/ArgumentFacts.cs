@@ -136,11 +136,7 @@ internal sealed class ArgumentFacts(EmitContext ctx)
 
     /// <summary>The one presence fact as a node (§2023:8.8.4.8.4 GR1): true when the formal's argument was omitted. A program's formal is tested for its null carrier; a method's
     /// reads its presence parameter, the one the method being built declared (<see cref="PlaceTree.MethodPresence"/>).</summary>
-    public EmitExpr Omitted(OmittedProbe probe) => probe switch
-    {
-        OmittedProbe.Carrier c => ActivatedFormalEmitter.CarrierOmitted(B, Tree, ctx.Element, c),
-        OmittedProbe.MethodFlag m => Tree.Places.MethodPresence(m),
-    };
+    public EmitExpr Omitted(OmittedProbe probe) => ActivatedFormalEmitter.Omitted(B, Tree, ctx.Element, probe);
 
     /// <summary>The carrier local of <paramref name="p"/> when it is a whole carrier-resident BY REFERENCE formal of the method being emitted (<c>OoFormal.Carrier</c>), else null:
     /// the formal's storage is its argument's (§2023:14.2.3 GR8), so a forward passes the carrier on rather than an accessor over it.</summary>

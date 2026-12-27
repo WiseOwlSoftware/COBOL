@@ -85,6 +85,13 @@ internal static class PlaceIdentification
                         body.Add(b.Do(tree.Places.BoundsTest(test)));
                 continue;
             }
+            // A formal parameter passed on whole is no reference of it (§2023:14.9.23.4 GR10, §2023:14.9.4.4 GR12: "except as an argument"), so its bounds are tested only
+            // where it is present; an omitted one stays omitted in the activated element (§2023:8.8.4.8.4 GR1c).
+            if (fragment.Bounds is { } passed && ctx.Element.WholeFormalProbe(passed) is { } formal)
+            {
+                body.Add(b.If(b.Unary(UnaryOp.Not, ActivatedFormalEmitter.Omitted(b, tree, ctx.Element, formal)), b.Block(b.Do(tree.Places.BoundsTest(passed)))));
+                continue;
+            }
             var value = fragment.Value is { } position ? tree.Places.PositionOf(position)
                 : fragment.Bounds is { } tested ? tree.Places.BoundsTest(tested) : tree.Places.RootStorage(fragment.Cell!);
             if (step.Again)

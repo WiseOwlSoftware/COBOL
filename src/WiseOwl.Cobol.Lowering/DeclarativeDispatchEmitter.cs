@@ -430,14 +430,15 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
     /// instance object of object-class-name-1 or of a subclass of object-class-name-1", one clause naming both
     /// object kinds, and a COBOL class is emitted as two disjoint C# hierarchies (the instance class and its
     /// sibling <c>__FACTORY_…</c> singleton, each rooted at its base's corresponding half), so its census is
-    /// <see cref="OoClassSymbol.FactoryOrInstanceClrNames"/>; testing only the instance name would select no
-    /// declarative for any factory exception object, silently. GR14 b)'s "described with an
+    /// <see cref="OoClassSymbol.ReferenceClrNames"/>; testing only the instance name would select no
+    /// declarative for any factory exception object, silently. A subclass with several superclasses derives its emitted type from one of
+    /// them alone and implements the class interfaces of the others, so the census names those interfaces too. GR14 b)'s "described with an
     /// IMPLEMENTS clause that references interface-name-1" is §2023:11.8.4 GR2 (instance objects) / §2023:11.4.4 GR2
     /// (factory objects) as a closure, the direct IMPLEMENTS, plus anything an implemented interface inherits,
     /// plus anything an inherited class implements, and the emitter renders each emitted half of a class with
     /// exactly that closure as its C# interface list, so the one emitted C# interface
     /// (<see cref="OoInterfaceSymbol.ImplementedClrNames"/>) realizes all three legs for both halves.</para>
-    /// <para>"Or of a subclass" rides C#'s <c>is</c> in each hierarchy, since both mirror INHERITS. GR15
+    /// <para>"Or of a subclass" rides C#'s <c>is</c> over the class and its class interfaces. GR15
     /// (EXCEPTION-OBJECT references the object on declarative entry) already holds: the raise site set the
     /// register before dispatching. A null object matches nothing (spec-literal: no class describes it) → -3,
     /// the caller's §2023:14.6.13.1.5 conversion.</para>
@@ -449,7 +450,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
         var obj = new PrimitiveType(Primitive.Object);
         EmitStmt Run(int i) => b.Return(dispatch.RunUseNode(b, self, i, decls[i].Range, returnsAction: true));
         var body = new List<EmitStmt>();
-        EmitObjDispatchPass(decls, eo => (eo as BoundEoClass)?.Symbol.FactoryOrInstanceClrNames,
+        EmitObjDispatchPass(decls, eo => (eo as BoundEoClass)?.Symbol.ReferenceClrNames,
             "GR14 a) — object-class-name-1 entries, in the order the USE statements are specified", b, obj, Run, body);
         EmitObjDispatchPass(decls, eo => (eo as BoundEoInterface)?.Symbol.ImplementedClrNames,
             "GR14 b) — \"all of the USE statements in the source element are analyzed again\": the interface-name-1 entries", b, obj, Run, body);
