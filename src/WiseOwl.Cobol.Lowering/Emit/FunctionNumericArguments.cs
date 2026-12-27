@@ -316,9 +316,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
     /// <remarks>INTAKE(exact) (the per-operand form of <see cref="ExactValueArg"/>) same contract.</remarks>
     internal EmitExpr ExactValueOf(BoundIntrinsicCall ic, BoundOperand a)
     {
-        for (int i = 0; i < ic.Args.Count; i++)
-            if (ReferenceEquals(ic.Args[i], a)) return ExactValueArg(ic, i);
-        return NumericRenderer.ExactOperandNode(num.AsNum(a, NumericArgument));
+        return FunctionArgumentLists.PositionOf(ic, a) is { } i ? ExactValueArg(ic, i) : NumericRenderer.ExactOperandNode(num.AsNum(a, NumericArgument));
     }
 
     /// <summary>One operand as a C# double from its raw carrier, the per-operand form of <see cref="Dbl"/>.</summary>

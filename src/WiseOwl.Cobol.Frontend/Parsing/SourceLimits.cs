@@ -15,7 +15,7 @@ internal sealed class SourceLimits
     public const int Nesting = 4_000;
 
     /// <summary>The operators of one expression or condition, arithmetic, logical and boolean, each shift among them, those within its parentheses, subscripts and arguments too, and the operands of
-    /// one ADD or SUBTRACT.</summary>
+    /// one ADD or SUBTRACT, and the arguments of one CALL or INVOKE.</summary>
     public const int Operators = 8_000;
 
     private int _nested;
@@ -68,6 +68,8 @@ internal sealed class SourceLimits
         }
         if (rule.exception is null && rule is CobolParserCore.AddStatementContext or CobolParserCore.SubtractStatementContext && rule.ChildCount > Operators)
             throw new SourceLimitException(rule.Start, $"this statement has more than {Operators} operands; divide it into several");
+        if (rule.exception is null && rule is CobolParserCore.CallUsingPhraseContext or CobolParserCore.InvokeUsingContext && rule.ChildCount - 1 > Operators)
+            throw new SourceLimitException(rule.Start, $"this statement has more than {Operators} arguments; pass them as the items of a group");
     }
 
     /// <summary>Nothing is open.</summary>

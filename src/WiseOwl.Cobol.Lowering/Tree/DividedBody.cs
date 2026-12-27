@@ -15,8 +15,15 @@ internal sealed class DividedBody
     /// <summary>The least weight that becomes a part: a lighter run is little more than the call that would replace it.</summary>
     private const int LeastPart = 40;
 
+    /// <summary>What a run weighs at least for each local its part is passed: the argument is two nodes of the call, so a lighter run would leave a call as heavy as itself.</summary>
+    private const int PassedWeight = 3;
+
     /// <summary>What a part weighs beside the statements moved to it: its block and the return of 0 at its end.</summary>
     private const int PartWeight = 3;
+
+    /// <summary>The most locals of the body a part is passed. The .NET runtime refuses a method whose arguments take more than some 64 KB of the stack, and a call with thousands of arguments is no
+    /// smaller than the statements it replaces.</summary>
+    private const int MostPassed = 1_000;
 
     private static readonly PrimitiveType Int = new(Primitive.Int32);
     private static readonly PrimitiveType Void = new(Primitive.Void);
@@ -157,21 +164,34 @@ internal sealed class DividedBody
     {
         var run = new BlockUses(statements, [.. statements.Select(StatementUses.Of)]);
         var kept = ImmutableArray.CreateBuilder<EmitStmt>();
+        // a block can have thousands of statements that stay (the declarations of what its other statements share), so the end a run may reach only moves forward, and a statement that ended one run
+        // ends the runs that begin before it too
+        int reach = 0, weight = PartWeight, stays = 0;
         for (int first = 0; first < statements.Length;)
         {
-            int end = first + 1;
-            for (int weight = PartWeight + _division.Weight(statements[first]); end < statements.Length; end++)
-                if ((weight += _division.Weight(statements[end])) > _bound) break;
-            end = Cut(run, first, end);
+            for (; reach < statements.Length && (reach <= first || weight + _division.Weight(statements[reach]) <= _bound); reach++) weight += _division.Weight(statements[reach]);
+            int from = first;
+            int end = Cut(run, first, stays > first ? Math.Min(stays, reach) : reach, ref stays);
             if (end == first) kept.Add(statements[first++]);
             else
             {
-                if (Weight(statements[first..end]) >= LeastPart) kept.AddRange(Move(run, first, end));
+                if (Weight(statements[first..end]) >= Math.Max(LeastPart, PassedWeight * Passed(run, first, end))) kept.AddRange(Move(run, first, end));
                 else kept.AddRange(statements[first..end]);
                 first = end;
             }
+            for (; from < first; from++) weight -= _division.Weight(statements[from]);
         }
         return kept.ToImmutable();
+    }
+
+    /// <summary>The locals a part of the statements from <paramref name="first"/> up to <paramref name="end"/> would be passed.</summary>
+    private int Passed(BlockUses block, int first, int end)
+    {
+        var declared = new HashSet<int>();
+        var passed = new HashSet<int>();
+        for (int i = first; i < end; i++) declared.UnionWith(block.Uses[i].Declared);
+        for (int i = first; i < end; i++) passed.UnionWith(block.Uses[i].Named.Keys.Where(id => Outside(id, declared)));
+        return passed.Count;
     }
 
     /// <summary>The statements of a block, what each uses, and where the block last names each local and first and last jumps to each label.</summary>
@@ -200,26 +220,32 @@ internal sealed class DividedBody
     /// <item>it names a local the run does not declare and C# passes to no method as this pass would: a reference, a pattern's variable (assigned only where the pattern matched) or one a lambda reads
     /// (CS1628);</item>
     /// <item>it reads a closure environment opened outside it, opens one that holds a parameter of the method, rethrows the exception of a catch outside it, or declares a local function;</item>
-    /// <item>it returns a value other than a constant or a variable the caller holds too.</item>
-    /// </list></summary>
-    private int Cut(BlockUses block, int first, int end)
+    /// <item>it returns a value other than a constant or a variable the caller holds too;</item>
+    /// <item>with it the run names more than <see cref="MostPassed"/> locals it does not declare.</item>
+    /// </list>
+    /// <paramref name="stays"/> becomes the first statement met that stays.</summary>
+    private int Cut(BlockUses block, int first, int end, ref int stays)
     {
+        int asked = end;
         for (bool moved = true; moved;)
         {
             moved = false;
             var declared = new HashSet<int>();
+            var passed = new HashSet<int>();
             for (int i = first; i < end; i++)
             {
                 var uses = block.Uses[i];
                 declared.UnionWith(uses.Declared);
-                bool stays = uses.Rethrows || uses.DeclaresFunction || uses.CapturesParameter
+                passed.UnionWith(uses.Named.Keys.Where(id => Outside(id, declared)));
+                bool remains = passed.Count > MostPassed || uses.Rethrows || uses.DeclaresFunction || uses.CapturesParameter
                     || uses.Declared.Any(id => block.LastNamed.GetValueOrDefault(id) >= end)
                     || uses.Labels.Any(id => block.Jumped.TryGetValue(id, out var jumps) && (jumps.First < first || jumps.Last >= end))
                     || uses.Environments.Any(id => _own.OpenedEnvironments.Contains(id) && !uses.OpenedEnvironments.Contains(id))
                     || uses.Named.Any(l => Outside(l.Key, declared) && (l.Value.Type is ByRefType || _own.Patterns.Contains(l.Key) || uses.NamedInLambda.Contains(l.Key)))
                     || uses.Parameters.Keys.Any(p => _parameters[p].RefKind == EmitRefKind.Out)
                     || uses.Leaves.OfType<Return>().Any(r => r.Value is not (null or Constant or Load { Place: ParamPlace }) && !(r.Value is Load { Place: LocalPlace l } && !declared.Contains(l.Local.Id)));
-                if (!stays) continue;
+                if (!remains) continue;
+                if (end == asked) stays = i;
                 end = i;
                 moved = true;
                 break;
