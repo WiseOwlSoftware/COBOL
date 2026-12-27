@@ -18,12 +18,10 @@ D-FATAL-UNCHECKED, for each fatal condition.
 
 **Fatal or not.**
 
-| The condition is | A declarative handles it | Nothing handles it |
+| The condition is | A declarative or a WHEN phrase handles it | Nothing handles it |
 |---|---|---|
-| fatal | RESUME goes on at the place it names. Without RESUME the run unit ends abnormally after the declarative. | The run unit ends abnormally. It writes a [message](../run-time-messages/) to standard error, and the exit status is 1. |
+| fatal | RESUME goes on at the place it names. Without RESUME the run unit ends abnormally afterwards. | The run unit ends abnormally. It writes a [message](../run-time-messages/) to standard error, and the exit status is 1. |
 | not fatal | The program goes on as the rules of the statement say, or where RESUME says. | The program goes on as the rules of the statement say. No message is written. |
-
-A WHEN phrase of a PERFORM statement (COBOL 2023) handles a condition of the statements inside it, and the program goes on after END-PERFORM.
 
 A phrase of the statement itself, such as ON SIZE ERROR, AT END or ON EXCEPTION, comes before a declarative. It also works
 with checking off.
