@@ -41,8 +41,8 @@ Otherwise, when a character is in error, the value is the position of the first 
 - An exponent with more than four digits is in error at the fifth. The rule states this for standard-decimal and
   standard-binary arithmetic; with native arithmetic it follows from the format of NUMVAL-F
   ([§2023:15.69.3 AR1](../../../../standard/2023/clause-15/#15-69-3-ar1)).
-- With standard-decimal or standard-binary arithmetic, a number too large for the intermediate data item is in error at the first digit of the
-  exponent.
+- With standard-decimal or standard-binary arithmetic, a number too large for the intermediate data item is in
+  error at the first digit of the exponent.
 
 Otherwise the value is the length of argument-1 plus 1, for example when the text is empty, all spaces or incomplete.
 <!-- /hand:rules -->

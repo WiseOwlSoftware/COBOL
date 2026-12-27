@@ -12,8 +12,8 @@ Defined in [§2023:15.77](../../../../standard/2023/clause-15/#15-77).
 
 <!-- hand:purpose -->
 The REM function returns the remainder of dividing argument-1 by argument-2. A nonzero result has the sign of
-argument-1, the dividend. The [MOD function](../mod/) rounds the quotient down, toward negative infinity, so its result has the sign
-of argument-2, and it accepts integers only.
+argument-1, the dividend. The [MOD function](../mod/) rounds the quotient down, toward negative infinity, so
+its result has the sign of argument-2, and it accepts integers only.
 <!-- /hand:purpose -->
 
 ## Syntax
