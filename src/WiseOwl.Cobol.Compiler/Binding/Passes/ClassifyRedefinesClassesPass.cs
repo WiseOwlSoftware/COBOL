@@ -218,8 +218,10 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // through. The reason names the rule the program did use, never §2023:13.18.44.
             if (implicitArea)
             {
-                // A record with a refused description was reported at that entry.
-                if (tier is RedefinesTier.Rejected && !RecordTree.AreaHasRefusedDescription(cls.Members))
+                // A record with a refused description was reported at that entry, and one that shares its area though it holds a strongly-typed item is
+                // CheckStrongTypeDeclarationsPass's (COBOL5991).
+                if (tier is RedefinesTier.Rejected && !RecordTree.AreaHasRefusedDescription(cls.Members)
+                    && !cls.Members.Any(static m => CheckStrongTypeDeclarationsPass.FirstStrongItemIn(m) is not null))
                 {
                     var rule = cls.Members.Any(m => m.RedefinesKind is RedefinitionKind.SameRecordArea)
                         ? "a record-area SAME clause makes its files' records an implicit redefinition of one area "

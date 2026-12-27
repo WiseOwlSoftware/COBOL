@@ -106,13 +106,9 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         foreach (var phrase in s.sortKeyPhrase())
             if (!_phrases.SortAddFileKeys(phrase.DESCENDING() is not null, phrase.dataReferenceList(), file, keys, SortKeyRules.FileSort))
                 return BoundRejected.Reported(ctx.Edition);   // reported by SortAddFileKeys
-        // the keys are screened before the RECORD's image is asked about: a record with a pointer or
-        // object leaf has no image the store can hold, which is the compiler's gap, while a key of class pointer is the
-        // SOURCE's error (§2023:14.9.40.3 SR6c), and the gap must not answer first, or the source's error is never told.
+        // the keys are screened before the RECORD's form is asked about: a key of class pointer is an error of its own (§2023:14.9.40.3 SR6c).
         if (SortMergePhraseBinder.SortRecordOf(file) is null)
-            // The mechanism is derived from the record itself (a fixed "VARIABLE-LENGTH"
-            // string would misdiagnose a pointer-leafed record).
-            return new BoundUnsupported(ImagelessGroup.Reason(file.Records[0], "SORT SD record of"));
+            return _phrases.RefusedSdRecord(file);
 
         var (collating, collErr) = _phrases.SortBindCollating(s.sortCollatingPhrase(), merge: false);
         if (collErr is { } ce) return ce;
@@ -458,7 +454,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBindContext host)
         // store (ST111A's 50/75/100 SD). SortRecordOf is the test of whether the store can hold the record.
         if (SortMergePhraseBinder.RecordLessSd(file)) return new BoundNop();
         if (SortMergePhraseBinder.SortRecordOf(file) is null || ctx.Refs.Places.RecordArea(file) is not { } area)
-            return new BoundUnsupported($"RETURN '{name}' without a usable SD record area");
+            return _phrases.RefusedSdRecord(file);
         // RETURN ... INTO is an IMPLICIT MOVE and is bound as one (ISO §2023:14.9.34.4 GR5b) -
         // the same call READ ... INTO makes, because GR5 b) and §2023:14.9.30.4 GR4b are the same sentence.
         BoundMove? into = null;
