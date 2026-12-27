@@ -827,5 +827,5 @@ LETTER(IDX) WAS NOT TESTED
 ## Proven by
 
 <!-- generated:proven-by -->
-539 tests of the compiler's conformance suite name a rule of this entry.
+540 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

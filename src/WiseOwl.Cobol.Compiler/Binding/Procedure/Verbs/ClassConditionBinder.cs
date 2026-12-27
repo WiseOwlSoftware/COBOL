@@ -183,17 +183,14 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
             : cls.IN_ARITHMETIC_RANGE() is not null ? ClassConditionModel.InArithmeticRange
             : cls.NEAREST_TO_ZERO() is not null ? ClassConditionModel.NearestToZero
             : null;
-        // A keyword alternative is its keyword only where §2023:8.9 reserves the word. BOOLEAN (2002)
-        // and the seven 2014 words are keywords only at an edition that reserves them: the reservation gate is token-level, not a cobolWord predicate,
-        // so a declared class of that spelling arrives as an IDENTIFIER, and a keyword token that still reaches this rule at an edition
-        // where §2023:8.9 leaves the word free is an undeclared class-name-1 / alphabet-name-1 reference, §2023:8.8.4.4.2
-        // offers no other reading there. It falls to the name arms below and draws their §2023:8.4.2.1 COBOL1639.
-        string? userWord = cls.cobolWord()?.GetText();
-        if (kind is not null && CobolNames.UpperFold(cls.Start.Text) is var kw
-            && !Editions.ReservedWordSet.Default.RejectsAt(kw, ctx.Edition.Edition.Year))
+        // BOOLEAN is a class of COBOL-2002 and the seven numeric-content words are classes of COBOL-2014; below, §2023:8.9 leaves the
+        // word free. A class or an alphabet the program declares by that spelling arrives as an IDENTIFIER (the reservation gate retypes a
+        // declared word), so a keyword token here is no name of the program: it is the later edition's test, and its introduction is the report.
+        if (IntroductionOf(kind) is { } introduction && !ConstructRegistry.IsAvailable(ctx.Edition.Edition, introduction))
         {
-            kind = null;
-            userWord = cls.Start.Text;
+            using (ctx.Edition.At(cls))
+                ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, introduction, $"the class condition {CobolNames.UpperFold(cls.Start.Text)}");
+            return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"class condition '{WrittenSource.Of(cls)}'");
         }
         if (kind is { } k)
         {
@@ -204,6 +201,16 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // Every other alternative is a user-defined word: the class condition's alphabet-name-1 / class-name-1.
         return BindUserWordClassCondition(cls, not, operand);
     }
+
+    /// <summary>The construct that introduced the class test <paramref name="kind"/>, or null for the tests of COBOL-85.</summary>
+    private static string? IntroductionOf(char? kind) => kind switch
+    {
+        ClassConditionModel.Boolean => Constructs.ClassConditionBoolean2002,
+        ClassConditionModel.FarthestFromZero or ClassConditionModel.NearestToZero or ClassConditionModel.InArithmeticRange
+            or ClassConditionModel.FloatInfinity or ClassConditionModel.FloatNotANumber or ClassConditionModel.FloatNotANumberQuiet
+            or ClassConditionModel.FloatNotANumberSignaling => Constructs.ClassConditionNumericContent2014,
+        _ => null,
+    };
 
     /// <summary>§2023:14.9.13.3 SR5's "class condition without the identifier" written as a bare user-defined word
     /// (<c>EVALUATE WS-X WHEN MY-CLASS</c>): the spelling the grammar cannot tell from identifier-2, because
@@ -279,8 +286,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
         // this is one more site of it rather than a new code.
         // The error is reported before the condition is refused. A BoundConditionError with no diagnostic would let
         // `IF X IS NOSUCHCLASS` compile with zero diagnostics and abort at run time with
-        // NotImplementedCobolFeatureException "class condition 'NOSUCHCLASS'", at 2023 and (for the COBOL-85 spelling of
-        // BOOLEAN, which is an ordinary user word below 2002) at 85.
+        // NotImplementedCobolFeatureException "class condition 'NOSUCHCLASS'".
         ctx.Edition.Error(DiagnosticArms.UndefinedReference.WordNamesNeitherAlphabetNameNor, wordWritten, ctx.Edition.Edition.QuotedDash());
         return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"class condition '{wordWritten}'");
     }
