@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Lowering;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -32,7 +32,7 @@ public sealed class CheckedConditionTests
         var engine = new ExceptionEngine(new ModuleStack());
         foreach (var other in Enum.GetValues<CheckedCondition>()) engine.SetChecking(other, other != condition);
         Assert.False(engine.RaiseIfEnabled(condition, "probe"));
-        Assert.Null(engine.LastName);   // every OTHER condition is checked, and nothing was recorded
+        Assert.Null(engine.Last.Name);   // every OTHER condition is checked, and nothing was recorded
 
         engine.PushAllCheckingOff();
         engine.SetChecking(condition, true);
@@ -40,8 +40,8 @@ public sealed class CheckedConditionTests
             Assert.True(engine.RaiseIfEnabled(condition, "probe"));   // §2023:14.6.13.1.4 GR4: no declarative qualifies, and the statement goes on
         else
             Assert.Equal(row.Name, Assert.Throws<CobolFatalException>(() => engine.RaiseIfEnabled(condition, "probe")).EcName);
-        Assert.Equal(row.Name, engine.LastName);
-        Assert.Equal(row.Fatality is not EcFatality.Nonfatal, engine.LastFatal);
+        Assert.Equal(row.Name, engine.Last.Name);
+        Assert.Equal(row.Fatality is not EcFatality.Nonfatal, engine.Last.IsFatal);
     }
 
     /// <summary>The bits are the members' values: they are dense from 0, so the catalog's table of rows has no hole, and they fit <see cref="CheckingFlags"/>' 128 bits.</summary>
@@ -59,7 +59,7 @@ public sealed class CheckedConditionTests
     {
         var engine = new ExceptionEngine(new ModuleStack());
         Assert.IsType<CobolImplementorFatalException>(engine.Violation(CheckedCondition.OoNull, "probe"));
-        Assert.Null(engine.LastName);
+        Assert.Null(engine.Last.Name);
         engine.SetChecking(CheckedCondition.OoNull, true);
         Assert.Equal("EC-OO-NULL", Assert.Throws<CobolFatalException>(() => engine.Violation(CheckedCondition.OoNull, "probe")).EcName);
     }
@@ -75,7 +75,7 @@ public sealed class CheckedConditionTests
         engine.DataIncompatibleDeferBegin();
         engine.RaiseIfEnabled(CheckedCondition.DataIncompatible, "first");
         engine.RaiseIfEnabled(CheckedCondition.DataIncompatible, "second");
-        Assert.Null(engine.LastName);
+        Assert.Null(engine.Last.Name);
         Assert.Throws<CobolFatalException>(() => engine.RaiseIfEnabled(CheckedCondition.BoundSubscript, "probe"));
         Assert.Equal("first", engine.DataIncompatibleDeferEnd());
         Assert.Throws<CobolFatalException>(() => engine.RaiseIfEnabled(CheckedCondition.DataIncompatible, "after"));

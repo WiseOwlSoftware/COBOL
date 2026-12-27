@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Compiler.Symbols;
 
@@ -40,7 +40,7 @@ using Core = CobolParserCore;
 /// <b>condition</b> subject's truth value into a one-position boolean intermediate (§2023:14.9.13.4 GR3e), and a
 /// partial-expression object splices that one value in rather than re-binding the subject, so the statement
 /// hoist is exact for every subject.
-/// Emission uses the CALL surface (<c>ProgramRegistry.CallProgram</c>); FUNCTION-ID units emit as callable
+/// Emission uses the CALL surface (<c>ProgramTable.CallProgram</c>); FUNCTION-ID units emit as callable
 /// program classes with the RETURNING carrier.
 /// A collaborator over <see cref="BinderContext"/>; the argument bind reaches into
 /// <see cref="IntrinsicBinder"/>'s <c>BindArgOperand</c>. The
@@ -270,7 +270,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBindContext host)
         if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
             return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {name} result temporary");
 
-        // The activation names the callee by its externalized name: the key ProgramRegistry holds it under
+        // The activation names the callee by its externalized name: the key ProgramTable holds it under
         // (§2023:8.3.2.2 2); ordinarily identical to fn.Name, and the AS literal when FUNCTION-ID wrote one).
         // Through a function-pointer the callee is whatever the pointer holds when the activation runs (GR6c):
         // the pointer operand rides DynamicName and the emitter's pointer arm reads its carrier.

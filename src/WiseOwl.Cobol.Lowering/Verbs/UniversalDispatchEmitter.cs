@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -157,10 +157,10 @@ internal sealed class UniversalDispatchEmitter(EmitContext ctx, DerivationFrame 
     /// and the rules for conformance specified in 14.8.2 … and 14.8.3 … apply", <see cref="ArgumentConformance.ParameterViolation"/> and
     /// <see cref="ReturningConformance.ReturningViolation"/>, raised as EC-OO-UNIVERSAL; the ANY LENGTH ban, a ban on the method's description
     /// rather than a relation of a pair, is an unconditional stop for such a method (the typed INVOKE path asks the same two relations at compile time, and the ban does not
-    /// govern it). The runtime's <see cref="WiseOwl.Cobol.Runtime.UniversalInvocation.Binds"/> asks both, by the edition of the element that contains the INVOKE.</para>
+    /// govern it). The runtime's <see cref="WiseOwl.Cobol.Runtime.Control.UniversalInvocation.Binds"/> asks both, by the edition of the element that contains the INVOKE.</para>
     /// <para>A group formal whose argument has another shape the relations admitted, a smaller formal (§2023:14.8.2.2 rule 1's prefix) or a fixed / variable-length pair
     /// (§2023:8.5.1.12), is carried by <see cref="UniversalGroupCarrier"/>, which the RETURNING delivery uses too.</para>
-    /// <para>An arm of a search over several CLR members serves typed invocations too (<see cref="UniversalObjectEmitter.EmitInvokeByName"/>; <see cref="WiseOwl.Cobol.Runtime.UniversalInvocation.BindsOneOfSeveral"/>), which can pass an
+    /// <para>An arm of a search over several CLR members serves typed invocations too (<see cref="UniversalObjectEmitter.EmitInvokeByName"/>; <see cref="WiseOwl.Cobol.Runtime.Control.UniversalInvocation.BindsOneOfSeveral"/>), which can pass an
     /// argument by content or by value, meet an ANY LENGTH item, and receive the result by a MOVE.</para></summary>
     private ImmutableArray<EmitStmt> CobolInvokeCase(UniversalInvocation u, string cobolName, OoMethodSymbol m, int c, MethodSearchByName search)
     {

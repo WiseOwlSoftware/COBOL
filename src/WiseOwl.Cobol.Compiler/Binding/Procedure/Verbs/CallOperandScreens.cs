@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 

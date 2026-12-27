@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>
 /// NUMVAL, NUMVAL-C, NUMVAL-F and their validators TEST-NUMVAL, TEST-NUMVAL-C and TEST-NUMVAL-F (ISO §2023:15.67 to §2023:15.69, §2023:15.93 to
@@ -29,7 +31,7 @@ public static class NumvalFunctions
     /// a plausible-looking 31-digit number returned instead.</para>
     /// </remarks>
     internal static Int128 DigitCapExceeded(string fn, int digits, int cap, string clause) =>
-        Exceptions.ExceptionState.ArgumentError(
+        RunUnit.Current.Exceptions.Arguments.ArgumentError(
             $"{fn}: argument-1 has more than {cap} digits ({digits} so far), the most it may have ({clause})");
 
     /// <summary>The §2023:15.67 reject projection of a non-conforming scan: one message per family, shared by the
@@ -38,10 +40,10 @@ public static class NumvalFunctions
     /// implementor-defined default (0) with checking off.</summary>
     private static Int128 NumvalReject(NvParse p, string text, int digitCap) =>
         p.CapHit
-            ? DigitCapExceeded("NUMVAL", digitCap + 1, digitCap, Exceptions.ExceptionState.EditionRule("§1989:A.2.29.3 AR2", "ISO §2023:15.67.3 AR3, AR4"))
-            : Exceptions.ExceptionState.ArgumentError(
-                $"NUMVAL argument-1 \"{text}\" does not conform to the {Exceptions.ExceptionState.EditionRule("§1989:A.2.29.3 AR1", "§2023:15.67.3")} formats (first character "
-                + $"in error at position {p.ErrPos}{Exceptions.ExceptionState.EditionRule("", "; §2023:15.93 TEST-NUMVAL reports the same position")})");
+            ? DigitCapExceeded("NUMVAL", digitCap + 1, digitCap, RunUnit.Current.Exceptions.EditionRule("§1989:A.2.29.3 AR2", "ISO §2023:15.67.3 AR3, AR4"))
+            : RunUnit.Current.Exceptions.Arguments.ArgumentError(
+                $"NUMVAL argument-1 \"{text}\" does not conform to the {RunUnit.Current.Exceptions.EditionRule("§1989:A.2.29.3 AR1", "§2023:15.67.3")} formats (first character "
+                + $"in error at position {p.ErrPos}{RunUnit.Current.Exceptions.EditionRule("", "; §2023:15.93 TEST-NUMVAL reports the same position")})");
 
     // ── The SDIDI projections of the same scans ────────────────
     // §2023:15.4.1: under a standard arithmetic mode "the returned value for numeric and integer functions is
@@ -166,7 +168,7 @@ public static class NumvalFunctions
     private static Int128 NumvalFReject(NvfParse p, string text, int digitCap) =>
         p.CapHit
             ? DigitCapExceeded("NUMVAL-F", digitCap + 1, digitCap, "ISO §2023:15.69.3 AR2, AR3")
-            : Exceptions.ExceptionState.ArgumentError(
+            : RunUnit.Current.Exceptions.Arguments.ArgumentError(
                 $"NUMVAL-F argument-1 \"{text}\" does not conform to the §2023:15.69.3 format (first character "
                 + $"in error at position {p.ErrPos}; §2023:15.95 TEST-NUMVAL-F reports the same position)");
 
@@ -198,7 +200,7 @@ public static class NumvalFunctions
     /// <summary>The §2023:15.68.3 AR2 runtime reject of an invalid argument-2 of <see cref="NumvalCDec"/> (TEST-NUMVAL-C
     /// carries its own r1c LENGTH+1 leg beside its own raise).</summary>
     private static Int128 NumvalCInvalidCurrency(string currency) =>
-        Exceptions.ExceptionState.ArgumentError(
+        RunUnit.Current.Exceptions.Arguments.ArgumentError(
             $"NUMVAL-C argument-2 \"{currency}\" shall contain at least one non-space character and none "
             + "of the digits 0-9, the characters '*' '+' '-' ',' '.', or the letter pair CR/DB in any "
             + "case (§2023:15.68.3 AR2)");
@@ -206,10 +208,10 @@ public static class NumvalFunctions
     /// <summary>The §2023:15.68 reject projection of <see cref="NumvalCDec"/> (see <see cref="NumvalReject"/>).</summary>
     private static Int128 NumvalCReject(NvParse p, string text, int digitCap) =>
         p.CapHit
-            ? DigitCapExceeded("NUMVAL-C", digitCap + 1, digitCap, Exceptions.ExceptionState.EditionRule("§1989:A.2.30.3 AR3", "ISO §2023:15.68.3 AR6, AR7"))
-            : Exceptions.ExceptionState.ArgumentError(
-                $"NUMVAL-C argument-1 \"{text}\" does not conform to either {Exceptions.ExceptionState.EditionRule("§1989:A.2.30.3 AR1", "§2023:15.68.3 AR4a")} format "
-                + $"(first character in error at position {p.ErrPos}{Exceptions.ExceptionState.EditionRule("", "; §2023:15.94 TEST-NUMVAL-C reports the same position")})");
+            ? DigitCapExceeded("NUMVAL-C", digitCap + 1, digitCap, RunUnit.Current.Exceptions.EditionRule("§1989:A.2.30.3 AR3", "ISO §2023:15.68.3 AR6, AR7"))
+            : RunUnit.Current.Exceptions.Arguments.ArgumentError(
+                $"NUMVAL-C argument-1 \"{text}\" does not conform to either {RunUnit.Current.Exceptions.EditionRule("§1989:A.2.30.3 AR1", "§2023:15.68.3 AR4a")} format "
+                + $"(first character in error at position {p.ErrPos}{RunUnit.Current.Exceptions.EditionRule("", "; §2023:15.94 TEST-NUMVAL-C reports the same position")})");
 
     /// <summary>§2023:15.68.3 AR2's content bans on the currency string (after the rule's own edge-space trim):
     /// empty/all-space, any digit 0-9, any of <c>* + - , .</c> (the characters are named outright, the
@@ -263,7 +265,7 @@ public static class NumvalFunctions
         // ARGUMENT-1 is in error, the argument-2 is, and 0 would falsely certify conformance).
         if (!contentUnrestricted && CurrencyStringViolatesContentRules(currency))
         {
-            Exceptions.ExceptionState.ArgumentError(
+            RunUnit.Current.Exceptions.Arguments.ArgumentError(
                 $"TEST-NUMVAL-C argument-2 \"{currency}\" shall contain at least one non-space character and "
                 + "none of the digits 0-9, the characters '*' '+' '-' ',' '.', or the letter pair CR/DB in "
                 + "any case (§2023:15.68.3 AR2 via §2023:15.94.3 AR1)");
@@ -298,7 +300,7 @@ public static class NumvalFunctions
     private static Int128 NumvalCLocaleReject(NvParse p, string text, int digitCap) =>
         p.CapHit
             ? DigitCapExceeded("NUMVAL-C", digitCap + 1, digitCap, "ISO §2023:15.68.3 AR6, AR7")
-            : Exceptions.ExceptionState.ArgumentError(
+            : RunUnit.Current.Exceptions.Arguments.ArgumentError(
                 $"NUMVAL-C argument-1 \"{text}\" is not in a format consistent with locale category LC_MONETARY "
                 + $"in the locale in use (ISO §2023:15.68.3 AR5 b; first character in error at position {p.ErrPos}; "
                 + "§2023:15.94 TEST-NUMVAL-C reports the same position)");

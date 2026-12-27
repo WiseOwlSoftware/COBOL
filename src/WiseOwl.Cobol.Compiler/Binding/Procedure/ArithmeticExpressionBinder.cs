@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;

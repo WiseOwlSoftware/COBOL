@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// The figurative-constant service: the one word-recognition table and the one fill-character computation.
 /// ISO §2023:8.3.3.6: HIGH-/LOW-VALUE under a PROGRAM COLLATING SEQUENCE are the sequence's extreme
 /// characters (GR6/GR7 + §2023:12.3.7.4 GR8/GR9, character identity, not just comparison weight), natively
-/// U+FFFF/U+0000 (<c>WiseOwl.Cobol.Runtime.NativeCollatingSequence</c>); category national/boolean use their own sequence, so the alphanumeric
+/// U+FFFF/U+0000 (<c>WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence</c>); category national/boolean use their own sequence, so the alphanumeric
 /// PCS never applies to them. It is also the operand classifier (<see cref="Classify"/>): the ALL strip is written once, so that the SET
 /// store, the VALUE initializer and the condition test cannot disagree about the spellings §2023:8.3.3.6.2 admits.
 /// </summary>
@@ -70,7 +70,7 @@ internal static class FigurativeConstants
     /// PCS (§2023:8.3.3.6.4 GR6/GR7, each category reads its own sequence): a national anchor under an explicit
     /// non-native national program collating sequence (<paramref name="natCollate"/>, an <c>ALPHABET … FOR
     /// NATIONAL</c> literal phrase, §2023:12.3.7.4 GR8/GR9) takes that sequence's extremes; otherwise the native
-    /// sequence's extremes, U+FFFF / U+0000 for both classes (<see cref="WiseOwl.Cobol.Runtime.NativeCollatingSequence"/>).
+    /// sequence's extremes, U+FFFF / U+0000 for both classes (<see cref="WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence"/>).
     /// <para><paramref name="cat"/> is a character context, not a PICTURE category: a caller
     /// anchored on a data item passes <c>ItemClass.CharacterContext</c> of the item's Table 2 class, so
     /// a numeric-edited USAGE NATIONAL item (category numeric-edited, class national) is National here, as
@@ -97,8 +97,8 @@ internal static class FigurativeConstants
         {
             'H' when nat => natCollate!.HighValue,
             'L' when nat => natCollate!.LowValue,
-            'H' => !pinned && collate is { } hc ? hc.HighValue : WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue,
-            'L' => !pinned && collate is { } lc ? lc.LowValue : WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue,
+            'H' => !pinned && collate is { } hc ? hc.HighValue : WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence.HighValue,
+            'L' => !pinned && collate is { } lc ? lc.LowValue : WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence.LowValue,
             _ => ' ',
         };
     }

@@ -4,7 +4,6 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
-
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
 /// <summary>
@@ -308,7 +307,7 @@ internal static class UsageCollectionPass
             {
                 P(a.Place); Op(a.Value);
                 // §2023:14.2.3 GR8's shared storage: the formal's characters are the argument's.
-                if (a.Mode is WiseOwl.Cobol.Runtime.CobolPassMode.Reference && !a.Omitted) Channel(a.Place);
+                if (a.Mode is WiseOwl.Cobol.Runtime.Control.CobolPassMode.Reference && !a.Omitted) Channel(a.Place);
             }
             P(n.Returning);
             // §2023:14.6.5: the result "is the content of the data item" the callee's RETURNING phrase references, and

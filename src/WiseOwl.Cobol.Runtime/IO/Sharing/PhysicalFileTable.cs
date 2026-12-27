@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.IO.Host;
 
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>
 /// The physical-file sharing/record-lock registry (ISO §2023:9.1.15 sharing / §2023:9.1.16 record locking; the sharing/locking statuses 51/52/61 are defined over <em>"another file connector"</em> (§2023:9.1.13.9), and two

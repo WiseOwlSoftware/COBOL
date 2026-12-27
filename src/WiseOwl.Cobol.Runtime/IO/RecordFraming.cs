@@ -3,6 +3,7 @@
 using System.Buffers.Binary;
 using System.Text;
 using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Runtime.Values;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 

@@ -34,7 +34,7 @@ internal static class CompilationGroupRules
         foreach (var root in units)
         {
             if (root.Parent is not null || root.IsFunction) continue;
-            var contained = new Dictionary<string, BoundUnit>(WiseOwl.Cobol.Runtime.ExternalizedNames.Comparer);
+            var contained = new Dictionary<string, BoundUnit>(WiseOwl.Cobol.Runtime.Control.ExternalizedNames.Comparer);
             foreach (var c in Containees(root))
                 if (!contained.TryAdd(c.Name, c))
                 {
@@ -72,7 +72,7 @@ internal static class CompilationGroupRules
             if (!proto.IsPrototype || proto.Parent is not null) continue;
             // The definition, else the group's first prototype of the same externalized name, which may be this one.
             var definition = units.Where(d => d.Parent is null && d.IsFunction == proto.IsFunction
-                    && WiseOwl.Cobol.Runtime.ExternalizedNames.Same(d.ExternalizedName, proto.ExternalizedName))
+                    && WiseOwl.Cobol.Runtime.Control.ExternalizedNames.Same(d.ExternalizedName, proto.ExternalizedName))
                 .OrderBy(static d => d.IsPrototype).First();
             if (ReferenceEquals(definition, proto)) continue;
             var mismatch = PrototypeSignatures.FirstMismatch(binders.SignatureOf(proto), binders.SignatureOf(definition));

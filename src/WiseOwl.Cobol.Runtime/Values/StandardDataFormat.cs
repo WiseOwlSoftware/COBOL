@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values;
 
 /// <summary>One part of a group's layout in STANDARD DATA FORMAT (§1985:IV.4.3.4: "The size of an elementary data item or a
 /// group item is the number of characters in standard data format of the item. Synchronization and usage may cause a

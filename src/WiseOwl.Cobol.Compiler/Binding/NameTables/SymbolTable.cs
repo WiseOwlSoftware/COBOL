@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound.Reports;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 

@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
+using WiseOwl.Cobol.Runtime.Control.Signals;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.IO;
 
@@ -38,7 +39,7 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
 
         // Install the interceptor frame: the tier-ordered WHEN matcher closure (pure match arithmetic + __RunF3;
         // no goto/RESUME/EXIT inside it, so C#'s no-goto-out-of-a-lambda restriction never bites).
-        body.Add(b.Do(b.Call(RuntimeRefs.ExceptionState.PushPerformFrame, null,
+        body.Add(b.Do(b.Call(RuntimeRefs.PerformFrameStack.PushPerformFrame, RunUnitNodes.PerformFrames(b),
             b.ObjectInit(b.New(RuntimeRefs.PerformFrame.New), b.PropertyInit(RuntimeRefs.PerformFrame.Matcher, Matcher(b, tree, p))))));
 
         ImmutableArray<EmitStmt> Imp1()
@@ -70,7 +71,7 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
             // here, where the PERFORM is written, as if it stood in imperative-statement-1 (§2023:14.9.14.4 GR6, GR7).
             return b.Catch(RuntimeRefs.Types.HandlerExitSignal, signal, filter, kind == HandlerExit.Perform ? b.Block() : b.Block(statements.EmitStatement(exit).Statements));
         }
-        body.Add(b.Try(b.Block(protectedBody), [], b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.PopPerformFrame, null)))));
+        body.Add(b.Try(b.Block(protectedBody), [], b.Block(b.Do(b.Call(RuntimeRefs.PerformFrameStack.PopPerformFrame, RunUnitNodes.PerformFrames(b))))));
         body.Add(Note(b, b.Label(dispatch.LabelNamed(NameStems.ExceptionPerformFinally.At(n))), "implicit CONTINUE preceding FINALLY (§2023:14.9.14.4 GR4 / §2023:14.9.28.4 GR16)"));
         if (p.FinallyBody is { } fb)
         {

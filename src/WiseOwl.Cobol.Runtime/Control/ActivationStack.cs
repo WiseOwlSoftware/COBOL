@@ -3,9 +3,10 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
+using WiseOwl.Cobol.Runtime.Control.Signals;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The run unit's execution stack: the one runtime resource an activation needs that the host can run out of
@@ -112,7 +113,7 @@ public static class ActivationStack
     public static void RequireForMethod(string method, string className)
     {
         if (!IsAvailable())
-            throw ExceptionState.Violation(CheckedCondition.OoMethod,    // checking-gated
+            throw RunUnit.Current.Exceptions.Violation(CheckedCondition.OoMethod,    // checking-gated
                 $"INVOKE '{method}' of class '{className}': the stack the method needs {Exhausted} "
                 + "(ISO §2023:14.9.23.4 GR7b; docs/conformance DOC-A.1-102)");
     }

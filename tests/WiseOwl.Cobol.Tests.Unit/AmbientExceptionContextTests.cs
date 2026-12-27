@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -25,8 +25,8 @@ public sealed class AmbientExceptionContextTests
         var e = Fresh();
         var sv = e.EnterStatement("SEARCH", "PROG; PARA; 12", ["EC-RANGE-SEARCH-NO-MATCH"]);
         e.Set("EC-RANGE-SEARCH-NO-MATCH", fatal: false);
-        Assert.Equal("SEARCH", e.LastStatement);
-        Assert.Equal("PROG; PARA; 12", e.LastLocation);
+        Assert.Equal("SEARCH", e.Last.Statement);
+        Assert.Equal("PROG; PARA; 12", e.Last.Location);
         e.ExitStatement(sv);
     }
 
@@ -38,8 +38,8 @@ public sealed class AmbientExceptionContextTests
         var e = Fresh();
         var sv = e.EnterStatement("COMPUTE", "PROG; PARA; 30", ["EC-BOUND-SUBSCRIPT"]);
         e.Set("EC-SIZE-TRUNCATION", fatal: true);
-        Assert.Null(e.LastStatement);
-        Assert.Null(e.LastLocation);
+        Assert.Null(e.Last.Statement);
+        Assert.Null(e.Last.Location);
         e.ExitStatement(sv);
     }
 
@@ -48,8 +48,8 @@ public sealed class AmbientExceptionContextTests
     {
         var e = Fresh();
         e.Set("EC-RANGE-SEARCH-NO-MATCH", fatal: false);
-        Assert.Null(e.LastStatement);
-        Assert.Null(e.LastLocation);
+        Assert.Null(e.Last.Statement);
+        Assert.Null(e.Last.Location);
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class AmbientExceptionContextTests
         var e = Fresh();
         var sv = e.EnterStatement("READ", "PROG; PARA; 40", ["EC-I-O-AT-END"]);
         e.Set("EC-I-O-AT-END", fatal: false, statement: "READ", location: "PROG; OTHER; 41");
-        Assert.Equal("PROG; OTHER; 41", e.LastLocation);
+        Assert.Equal("PROG; OTHER; 41", e.Last.Location);
         e.ExitStatement(sv);
     }
 
@@ -74,11 +74,11 @@ public sealed class AmbientExceptionContextTests
         var inner = e.EnterStatement("MOVE", "CALLEE; P1; 99", ["EC-BOUND-SUBSCRIPT"]);
         e.ExitStatement(inner);
         e.Set("EC-PROGRAM-NOT-FOUND", fatal: true);
-        Assert.Equal("CALL", e.LastStatement);
-        Assert.Equal("CALLER; MAIN; 10", e.LastLocation);
+        Assert.Equal("CALL", e.Last.Statement);
+        Assert.Equal("CALLER; MAIN; 10", e.Last.Location);
         e.ExitStatement(outer);
         e.Set("EC-PROGRAM-NOT-FOUND", fatal: true);
-        Assert.Null(e.LastStatement);   // fully restored — nothing leaks past the statement
+        Assert.Null(e.Last.Statement);   // fully restored — nothing leaks past the statement
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public sealed class AmbientExceptionContextTests
         var e = Fresh();
         var sv = e.EnterStatement("CONTINUE", "P; M; 5", ["EC-CONTINUE-LESS-THAN-ZERO"]);
         e.Set("ec-continue-less-than-zero", fatal: false);
-        Assert.Equal("CONTINUE", e.LastStatement);
+        Assert.Equal("CONTINUE", e.Last.Statement);
         e.ExitStatement(sv);
     }
 }

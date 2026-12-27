@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -141,7 +141,7 @@ public sealed class ImageWidthIsStorageWidthTests
         var item = Leaf(pic);
         Assert.Equal(4, item.ImageWidth);
         Assert.Equal(pic.BytesPerPosition * item.ImageWidth, item.ByteWidth);
-        Assert.Equal(WiseOwl.Cobol.Runtime.NationalImage.BytesPerNational, pic.BytesPerPosition);
+        Assert.Equal(WiseOwl.Cobol.Runtime.Values.Text.NationalImage.BytesPerNational, pic.BytesPerPosition);
     }
 
     /// <summary>

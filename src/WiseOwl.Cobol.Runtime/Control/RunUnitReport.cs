@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The one way the runtime tells the person at the terminal what no statement of the program can: standard error. The abnormal
 /// termination of a run unit (<see cref="ProgramTable"/>, with the place in the source from <see cref="TerminationPlace"/>), the records its end lost
@@ -12,10 +12,10 @@ namespace WiseOwl.Cobol.Runtime;
 internal static class RunUnitReport
 {
     /// <summary>Write <paramref name="report"/>, one or more lines, to standard error, its 2023 citations restated in the edition of the element that is running
-    /// (<see cref="ExceptionState.CitingInForce"/>).</summary>
+    /// (<see cref="ExceptionEngine.CitingInForce"/>).</summary>
     public static void Write(string report)
     {
-        try { Console.Error.WriteLine(ExceptionState.CitingInForce(report)); }
+        try { Console.Error.WriteLine(ExceptionEngine.CitingInRunUnit(report)); }
         catch (Exception e) when (e is IOException or ObjectDisposedException or UnauthorizedAccessException) { }
     }
 }

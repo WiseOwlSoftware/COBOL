@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -65,11 +65,11 @@ public sealed class ExceptionCheckingFlagsDriftTests
         engine.EnterStatement("CALL", "P; ; 8", ["EC-BOUND-SUBSCRIPT"]);
         var saved = engine.PushAllCheckingOff();
         engine.Set("EC-BOUND-SUBSCRIPT", fatal: false);
-        Assert.Null(engine.LastStatement);
-        Assert.Null(engine.LastLocation);
+        Assert.Null(engine.Last.Statement);
+        Assert.Null(engine.Last.Location);
         engine.RestoreChecking(saved);
         engine.Set("EC-BOUND-SUBSCRIPT", fatal: false);
-        Assert.Equal("CALL", engine.LastStatement);
-        Assert.Equal("P; ; 8", engine.LastLocation);
+        Assert.Equal("CALL", engine.Last.Statement);
+        Assert.Equal("P; ; 8", engine.Last.Location);
     }
 }

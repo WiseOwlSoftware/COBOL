@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+
+namespace WiseOwl.Cobol.Runtime.Verbs;
 
 /// <summary>
 /// The value a VARYING clause adds to or moves into its counter (ISO §2023:13.18.64.4 GR3; §2002:13.16.62.3 GR3), landed as the integer the

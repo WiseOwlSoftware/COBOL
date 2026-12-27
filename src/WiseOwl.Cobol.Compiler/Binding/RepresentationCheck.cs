@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Repository;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Repository;
 
 namespace WiseOwl.Cobol.Compiler.Binding;

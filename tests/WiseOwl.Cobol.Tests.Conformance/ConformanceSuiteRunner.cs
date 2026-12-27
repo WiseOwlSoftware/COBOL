@@ -452,10 +452,10 @@ internal static partial class ConformanceSuiteRunner
         {
             options = key switch
             {
-                "sign-encoding" => ClosedSetOption<WiseOwl.Cobol.Runtime.SignEncoding>.TryParse(value, out var encoding)
+                "sign-encoding" => ClosedSetOption<WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding>.TryParse(value, out var encoding)
                     ? options with { SignEncoding = encoding }
                     : throw new SuiteHarnessException($"sign-encoding '{value}' is not one of "
-                        + string.Join(", ", ClosedSetOption<WiseOwl.Cobol.Runtime.SignEncoding>.Spellings)),
+                        + string.Join(", ", ClosedSetOption<WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding>.Spellings)),
                 "numeric-display" => ClosedSetOption<WiseOwl.Cobol.Compiler.Binding.Model.NumericDisplayForm>.TryParse(value, out var form)
                     ? options with { NumericDisplay = form }
                     : throw new SuiteHarnessException($"numeric-display '{value}' is not one of "

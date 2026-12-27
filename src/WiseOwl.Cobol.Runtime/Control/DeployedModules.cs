@@ -4,7 +4,7 @@ using System.Reflection;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The metadata of the COBOL modules a process has or can still come to have, for the making of a <see cref="ModuleStandIn"/>: the assemblies loaded, and the
 /// files of the directory a CALL locates a module in (<see cref="SiblingModuleProbe"/>), each by its assembly name. A module is an assembly that references this

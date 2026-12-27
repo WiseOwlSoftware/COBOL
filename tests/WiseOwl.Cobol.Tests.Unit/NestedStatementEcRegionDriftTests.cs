@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ALL … at the end of imperative-statement-1" and the matching POP "immediately preceding the END PERFORM
 /// phrase", and GR16 places imperative-statement-5 (FINALLY) inside that window. The binder's GR14 floor
 /// (<c>TurnState.WithAllDisabledFrom</c>) bound the FINALLY body with EC-ALL off, and the run-time
-/// <c>ExceptionState.PushAllCheckingOff</c> wrapped it — yet an ADD in FINALLY still terminated the run unit,
+/// <c>ExceptionEngine.PushAllCheckingOff</c> wrapped it — yet an ADD in FINALLY still terminated the run unit,
 /// because the EC-SIZE guard is decided at EMIT time from the ambient <c>EcState.Info</c> and imp-5 is emitted
 /// INLINE inside the PERFORM's own region. The WHEN bodies escaped only because they are emitted as separate pc
 /// cases. Two-arm dispatch: one window, two realizations, and the compiled-in gate was inside neither.</para>

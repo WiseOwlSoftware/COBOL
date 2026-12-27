@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Tables;
+using WiseOwl.Cobol.Runtime.Values.Text;
+
+namespace WiseOwl.Cobol.Runtime.Values;
 
 /// <summary>
 /// The activation-boundary carrier of a variable-length group (ISO §2023:8.5.1.12).

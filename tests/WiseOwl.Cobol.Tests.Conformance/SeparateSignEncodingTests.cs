@@ -5,7 +5,8 @@ using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 

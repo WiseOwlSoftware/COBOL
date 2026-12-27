@@ -39,7 +39,7 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
     /// <item>a Tier-B StringCanonical WS root → its one character area goes static (the OO
     ///   <see cref="OoDataBinder.RouteMethodRedefinesBackings"/> twin), plus the root's own name (harmless when the
     ///   physical is the backing: membership is tested per emitted field name);</item>
-    /// <item>an EXTERNAL WS record stays off the channel: it is run-unit storage on the ExternalStore
+    /// <item>an EXTERNAL WS record stays off the channel: it is run-unit storage on the ExternalTable
     ///   (§2023:8.6.7; §2023:14.6.2.3.3 external data is always last-used), reached through a ref-bridge, never in the unit's
     ///   static storage;</item>
     /// <item>a WS table's INDEXED BY cell goes static with its table (a
@@ -58,7 +58,7 @@ internal sealed class RouteStaticUnitStoragePass : IBindPass
         // in a run unit." The connector half is the static registration guard (same flag); the record
         // area half is this: without it, the shared connector reads into a per-activation area and the
         // resumed outer activation sees stale record content (a silent wrong answer where the standard has
-        // one area). EXTERNAL files stay off the channel (run-unit ExternalStore, §2023:8.6.7); a REPORT FD has
+        // one area). EXTERNAL files stay off the channel (run-unit ExternalTable, §2023:8.6.7); a REPORT FD has
         // no record description to route (§2023:13.18.46). The static storage's reset deliberately does not re-seed these:
         // §2023:14.6.2.3.2 action 2 names only the working-storage and local-storage sections.
         foreach (var file in binder.State.Files.Declared)

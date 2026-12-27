@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
 /// The size error condition (ISO/IEC 1989:2023 §2023:14.7.5) raised <i>during expression evaluation or a store</i>, a

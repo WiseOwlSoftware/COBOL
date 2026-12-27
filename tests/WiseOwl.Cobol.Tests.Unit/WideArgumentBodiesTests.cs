@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Intrinsics;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -126,10 +128,10 @@ public sealed class WideArgumentBodiesTests
         var positive = NumericArguments.ArgumentDomain.Positive;
         string one = "1" + new string('0', 45);
         string past = "1" + new string('0', 44) + "1";
-        bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
+        bool saved = RunUnit.Current.Exceptions.IsChecked(CheckedCondition.ArgumentFunction);
         try
         {
-            ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, false);
             Assert.NotNull(NumericArguments.DomainWideAdmitted(W(one), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
             Assert.NotNull(NumericArguments.DomainWideAdmitted(W("-" + one), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
             Assert.Null(NumericArguments.DomainWideAdmitted(W(past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
@@ -138,11 +140,11 @@ public sealed class WideArgumentBodiesTests
             Assert.NotNull(NumericArguments.DomainWideAdmitted(W("1"), 45, positive, "LOG", "§2023:15.55.3 rule 2"));
             Assert.True(double.IsNaN(TrigonometricFunctions.AcosWide(null, 45)));
             Assert.True(double.IsNaN(NumericFunctions.LogWide(null, 45)));
-            ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, true);
             Assert.Throws<CobolFatalException>(() =>
                 NumericArguments.DomainWideAdmitted(W(past), 45, closed, "ACOS", "§2023:15.8.3 rule 2"));
         }
-        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     private static void MeanIs(string sig, int exp, CobolRounding mode, int scale, params string[] values)

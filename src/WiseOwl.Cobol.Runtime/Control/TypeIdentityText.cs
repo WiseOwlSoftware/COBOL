@@ -2,8 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using System.Text;
+using WiseOwl.Cobol.Runtime.Globalization;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The one comparison of two type identities written as text (ISO §2023:8.5.3.1, §2014:8.5.3, §2002:8.5.3). A type identity crosses

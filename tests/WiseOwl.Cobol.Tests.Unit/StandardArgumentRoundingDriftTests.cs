@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 

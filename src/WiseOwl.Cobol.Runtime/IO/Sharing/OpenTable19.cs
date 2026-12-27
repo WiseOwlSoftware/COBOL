@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>The two outcomes Table 19 (§2023:14.9.27.4) prints in its cells. A cell is a single value, not a set
 /// (unlike Table 14's symbol sets) so this is a plain enum.</summary>

@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>One operand of an ISO §2023:14.9.39.3 SET Format 5 pair, as SR10 / SR12 / SR14 read it: the description's
 /// §2023:13.18.60.2 phrases plus the two class facts those rules relate across operands, which classes the description's

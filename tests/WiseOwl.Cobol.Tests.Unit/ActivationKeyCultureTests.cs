@@ -5,8 +5,8 @@ using WiseOwl.Cobol.Editions;
 using System.Globalization;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Runtime;
 using Xunit;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 

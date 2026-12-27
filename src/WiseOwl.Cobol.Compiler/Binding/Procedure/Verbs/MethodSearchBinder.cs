@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Oo;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
-using CobolPassMode = WiseOwl.Cobol.Runtime.CobolPassMode;
+using CobolPassMode = WiseOwl.Cobol.Runtime.Control.CobolPassMode;
 
 /// <summary>
 /// The method SEARCH of an invocation whose receiver has a description: an INVOKE through a class-name, a typed object reference,
@@ -53,8 +53,8 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
 
     /// <summary>Whether §2023:9.3.6 resolves a method by the match of its signature at the edition in force; COBOL-2002 binds by the name (§2002:9.3.5).</summary>
     [WiseOwl.Cobol.Runtime.EditionDerived]
-    internal bool ResolvesByMatch => WiseOwl.Cobol.Runtime.DialectBehaviors.IsActive(
-        WiseOwl.Cobol.Runtime.DialectBehavior.MethodResolutionBySignatureMatch, ctx.Edition.DialectLevel);
+    internal bool ResolvesByMatch => WiseOwl.Cobol.Runtime.Control.DialectBehaviors.IsActive(
+        WiseOwl.Cobol.Runtime.Control.DialectBehavior.MethodResolutionBySignatureMatch, ctx.Edition.DialectLevel);
 
     /// <summary>Bind the invocation to the method §2023:9.3.6 selects. "It is the class of the actual object referenced at runtime that is used in resolving
     /// a method invocation to a particular method implementation", so the object's class makes the search, in its CLR member of the name, and this
@@ -162,7 +162,7 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
     }
 
     /// <summary><paramref name="invoke"/>, bound to <paramref name="m"/>, with what it tells the class of the object
-    /// (<see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>): how each argument meets its parameter in <paramref name="m"/> and in a method whose parameter is of the other kind, and the
+    /// (<see cref="WiseOwl.Cobol.Runtime.Control.MethodInvocation"/>): how each argument meets its parameter in <paramref name="m"/> and in a method whose parameter is of the other kind, and the
     /// returning item. An invocation that does not match <paramref name="m"/> is made all the same when a method of another class can match it, and carries why;
     /// one that no method can match, as one whose returning item no SET and no MOVE transfers, stays as it is, and raises EC-OO-METHOD here (<see cref="BoundInvoke.NoMatch"/>).</summary>
     private BoundInvoke WithInvocation(BoundInvoke invoke, OoMethodSymbol m, int written)
@@ -174,11 +174,11 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
                 || invoke.InvocationNoMatch is not null && !(m.ReturningVaries && invoke.Returning is { } wanted && host.ArgumentVerdicts.UntransferableReturning(m.Binding!.Returning!, wanted) is null
                     && ParameterConformance.ArgumentCountConforms(m.Binding!.Formals, written, f => f.Optional)))) return invoke;
         string kinds = m.ParameterKinds;
-        string Met(char kind) => string.Concat(args.Select((a, i) => Verdict(kinds[i] is WiseOwl.Cobol.Runtime.MethodInvocation.OnlyKind || kinds[i] == kind
+        string Met(char kind) => string.Concat(args.Select((a, i) => Verdict(kinds[i] is WiseOwl.Cobol.Runtime.Control.MethodInvocation.OnlyKind || kinds[i] == kind
             ? a.NoMatch is not null ? MethodMatch.None : a.MatchesExactly ? MethodMatch.Exact : MethodMatch.Match : a.OfOtherKind)));
         return invoke with
         {
-            Invocation = new(Met(WiseOwl.Cobol.Runtime.MethodInvocation.ElementaryKind), Met(WiseOwl.Cobol.Runtime.MethodInvocation.GroupKind),
+            Invocation = new(Met(WiseOwl.Cobol.Runtime.Control.MethodInvocation.ElementaryKind), Met(WiseOwl.Cobol.Runtime.Control.MethodInvocation.GroupKind),
                 m.ReturningVaries && invoke.Returning is { } receiving ? ActivationDescriptions.OfPlace(receiving, host.OoClasses) : null, invoke.NoMatch),
             Args = [.. args.Select(a => a.NoMatch is null ? a : a with { NoMatch = null, Formal = a.ConvertedForOtherKind ?? a.Formal, ConvertedForOtherKind = null })],
             InvocationNoMatch = null,
@@ -186,9 +186,9 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
 
         static char Verdict(MethodMatch match) => match switch
         {
-            MethodMatch.Exact => WiseOwl.Cobol.Runtime.MethodInvocation.Exact,
-            MethodMatch.Match => WiseOwl.Cobol.Runtime.MethodInvocation.Match,
-            _ => WiseOwl.Cobol.Runtime.MethodInvocation.NoMatch,
+            MethodMatch.Exact => WiseOwl.Cobol.Runtime.Control.MethodInvocation.Exact,
+            MethodMatch.Match => WiseOwl.Cobol.Runtime.Control.MethodInvocation.Match,
+            _ => WiseOwl.Cobol.Runtime.Control.MethodInvocation.NoMatch,
         };
     }
 

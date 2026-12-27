@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// RUN-UNIT STATE IS SCOPED TO THE RUN UNIT when a host runs a compiled program TWICE in one .NET
 /// process (docs/CONFORMANCE.md DOC-A.1-167 / DOC-A.1-168). Each execution of the program's generated <c>Main</c>
-/// is a run unit of its own: the driver's first statement begins it (<c>ProgramRegistry.Reset()</c> →
+/// is a run unit of its own: the driver's first statement begins it (<c>RunUnit.Begin()</c> →
 /// <c>RunUnit.Begin()</c>), and the second run unit must inherit nothing from the first.
 /// <para>The rules, each through <c>cite.py --check</c>:</para>
 /// <list type="bullet">
@@ -230,7 +230,7 @@ public sealed class RunUnitScopeHostTests
     private const string StaticItemsHost = """
         using System;
         using System.Threading;
-        using WiseOwl.Cobol.Runtime;
+        using WiseOwl.Cobol.Runtime.Control;
 
         public static class HStatHost
         {
@@ -452,7 +452,7 @@ public sealed class RunUnitScopeHostTests
     private const string EachKindOfStateHost = """
         using System;
         using System.Threading;
-        using WiseOwl.Cobol.Runtime;
+        using WiseOwl.Cobol.Runtime.Control;
 
         public static class HManyHost
         {
@@ -551,7 +551,7 @@ public sealed class RunUnitScopeHostTests
     /// <summary>The host: one run unit activates the program twice and goes on after each failure.</summary>
     private const string EndedByAFailureHost = """
         using System;
-        using WiseOwl.Cobol.Runtime;
+        using WiseOwl.Cobol.Runtime.Control;
 
         public static class HInitHost
         {
@@ -685,7 +685,7 @@ public sealed class RunUnitScopeHostTests
         using System;
         using System.Globalization;
         using System.Runtime.CompilerServices;
-        using WiseOwl.Cobol.Runtime;
+        using WiseOwl.Cobol.Runtime.Control;
 
         // §2014:14.6.10 GR2 to GR5. Each kind of storage in a run unit of its own: after the program has returned and the run unit is
         // still active the 40,000,000 characters must be held (the control: without it RELEASED proves nothing); after the end they must not be.
@@ -745,8 +745,8 @@ public sealed class RunUnitScopeHostTests
             NonCobolElement.CompileCSharp(dir, "HTERMHOST", TerminationHost, "HTERM", "HTERM", "HLOCEND");
             var env = new Dictionary<string, string?>
             {
-                [WiseOwl.Cobol.Runtime.LocaleState.UserDefaultVariable] = "es-ES",
-                [WiseOwl.Cobol.Runtime.LocaleState.SystemDefaultVariable] = "de-DE",
+                [WiseOwl.Cobol.Runtime.Control.LocaleState.UserDefaultVariable] = "es-ES",
+                [WiseOwl.Cobol.Runtime.Control.LocaleState.SystemDefaultVariable] = "de-DE",
             };
             var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "HTERMHOST.dll"), dir, env: env);
             Assert.Equal(
@@ -835,7 +835,7 @@ public sealed class RunUnitScopeHostTests
     private const string InstanceFileHost = """
         using System;
         using System.Runtime.CompilerServices;
-        using WiseOwl.Cobol.Runtime;
+        using WiseOwl.Cobol.Runtime.Control;
 
         public static class HObjFHost
         {

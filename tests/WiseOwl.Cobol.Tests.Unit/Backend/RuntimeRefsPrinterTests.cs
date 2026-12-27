@@ -132,7 +132,7 @@ public sealed class RuntimeRefsPrinterTests
         Assert.Equal("CobolVarGroup.Empty", Print(empty));
     }
 
-    /// <summary>The registrar's <c>ProgramRegistry.Register</c> names its options (kb/Work PB6902 review round 1; <c>CallStyle.NamedArguments</c>): the tree states every argument by
+    /// <summary>The registrar's <c>ProgramTable.Register</c> names its options (kb/Work PB6902 review round 1; <c>CallStyle.NamedArguments</c>): the tree states every argument by
     /// position, and the C# names each option that is not at its default, <c>returning</c> and <c>formals</c> before <c>isFunction</c> and <c>externalizedName</c>, the order every
     /// module was compiled with, since Roslyn spills a non-constant argument written out of parameter order to a temporary and the order is therefore IL.</summary>
     [Fact]
@@ -143,19 +143,20 @@ public sealed class RuntimeRefsPrinterTests
         var item = b.New(RuntimeRefs.BoundaryItem.New, b.Constant(new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.NumProfile]), null), b.Constant(Int, -1),
             b.Constant(RuntimeRefs.Types.ActivationDescription, null), b.Constant(RuntimeRefs.Types.CarrierLanding, null));
         var nullableItem = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.BoundaryItem]);
-        var call = b.Call(RuntimeRefs.ProgramRegistry.Register, null, b.Constant(Str, "K"), b.Constant(Str, "N"), b.Constant(Str, null), b.Constant(Bool, false), b.Constant(Bool, true),
+        var programs = b.Call(RuntimeRefs.RunUnit.get_Programs, b.Call(RuntimeRefs.RunUnit.get_Current, null));
+        var call = b.Call(RuntimeRefs.ProgramTable.Register, programs, b.Constant(Str, "K"), b.Constant(Str, "N"), b.Constant(Str, null), b.Constant(Bool, false), b.Constant(Bool, true),
             b.Constant(Bool, false), b.Constant(new GenericInstance(RuntimeRefs.Types.Func_2, [RuntimeRefs.Types.ICobolProgram, RuntimeRefs.Types.ICobolProgram]), null),
             b.Constant(RuntimeRefs.Types.Action, null), b.Constant(Int, 1), b.Constant(Int, 1), b.Constant(Bool, false), b.Constant(Bool, true), b.Constant(Str, "k-ext"),
             b.New(new CtorRef(nullableItem, [RuntimeRefs.Types.BoundaryItem]), item), b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [item]), b.Constant(Str, null));
-        Assert.Equal("ProgramRegistry.Register(\"K\", \"N\", null, false, true, false, null, formalCount: 1, requiredCount: 1, "
+        Assert.Equal("RunUnit.Current.Programs.Register(\"K\", \"N\", null, false, true, false, null, formalCount: 1, requiredCount: 1, "
             + "returning: new BoundaryItem?(new BoundaryItem(null)), formals: new BoundaryItem[] { new BoundaryItem(null) }, isFunction: true, externalizedName: \"k-ext\")",
             Print(call));
         // every option at its default: none is named
-        var bare = b.Call(RuntimeRefs.ProgramRegistry.Register, null, b.Constant(Str, "K"), b.Constant(Str, "N"), b.Constant(Str, null), b.Constant(Bool, false), b.Constant(Bool, false),
+        var bare = b.Call(RuntimeRefs.ProgramTable.Register, programs, b.Constant(Str, "K"), b.Constant(Str, "N"), b.Constant(Str, null), b.Constant(Bool, false), b.Constant(Bool, false),
             b.Constant(Bool, false), b.Constant(new GenericInstance(RuntimeRefs.Types.Func_2, [RuntimeRefs.Types.ICobolProgram, RuntimeRefs.Types.ICobolProgram]), null),
             b.Constant(RuntimeRefs.Types.Action, null), b.Constant(Int, -1), b.Constant(Int, 0), b.Constant(Bool, false), b.Constant(Bool, false), b.Constant(Str, null),
             b.Constant(nullableItem, null), b.Constant(new ArrayType(RuntimeRefs.Types.BoundaryItem), null), b.Constant(Str, null));
-        Assert.Equal("ProgramRegistry.Register(\"K\", \"N\", null, false, false, false, null)", Print(bare));
+        Assert.Equal("RunUnit.Current.Programs.Register(\"K\", \"N\", null, false, false, false, null)", Print(bare));
     }
 
     [Fact]

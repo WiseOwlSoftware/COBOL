@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
+
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>The fatality category of an exception condition (ISO/IEC 1989:2023 §2023:14.6.13.1.6 Table 13, the

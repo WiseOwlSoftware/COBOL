@@ -3,8 +3,9 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
+using WiseOwl.Cobol.Tests.Unit.Backend;
 
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 

@@ -1,7 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Text;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// One argument (or the RETURNING slot) crossing a UNIVERSAL object-reference dispatch

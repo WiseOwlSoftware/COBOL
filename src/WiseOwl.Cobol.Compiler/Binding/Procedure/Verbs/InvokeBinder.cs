@@ -163,9 +163,9 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
                                             string methodName)
     {
         // The written method name is formed once, here, where both invocation spellings meet: leading and trailing
-        // spaces are not part of an externalized name (DOC-A.1-68; the one rule, WiseOwl.Cobol.Runtime.ExternalizedNames),
+        // spaces are not part of an externalized name (DOC-A.1-68; the one rule, WiseOwl.Cobol.Runtime.Control.ExternalizedNames),
         // so `INVOKE O " GET "` names the method `METHOD-ID. GET` names, by the typed and the universal path alike.
-        methodName = WiseOwl.Cobol.Runtime.ExternalizedNames.Form(methodName);
+        methodName = WiseOwl.Cobol.Runtime.Control.ExternalizedNames.Form(methodName);
         // `object-class-name-1 OF SUPER` is a word chain (`name OF SUPER`) that the resolver reads as the qualified SUPER
         // exactly when the name is a class-name (otherwise it is the property of SUPER, an ordinary
         // receiver resolved below); a bare SELF or SUPER is the `selfAndSuper` term.
@@ -439,7 +439,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         // The written name formed (DOC-A.1-68, as OoBindByReceiver does): this path is also entered directly (by a
         // receiver that is a function-identifier or an inline invocation, and by each chained `::` segment, whose
         // receiver is the previous segment's temporary) so `A :: "ME" :: " GET "` names the method GET too.
-        method = WiseOwl.Cobol.Runtime.ExternalizedNames.Form(method);
+        method = WiseOwl.Cobol.Runtime.Control.ExternalizedNames.Form(method);
         if (receiver.Item.Pic is not { Category: PicCategory.ObjectReference } pic)
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.InvokeReceiverNotObjectReference.Identifier1ObjectReferenceUsageObject,

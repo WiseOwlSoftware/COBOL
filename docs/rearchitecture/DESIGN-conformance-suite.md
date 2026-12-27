@@ -741,8 +741,8 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   `CobolFile.UseSelected`'s scope, written in every case `UseTierEmitter` renders and around the EC-I-O tier, so a procedure the
   invoker declines, already active by §2023:14.9.49.4 GR2, names nothing) and end, per RESUME, per STOP RUN (or a main program's
   GOBACK) and the run unit's end. The USE procedure's activation
-  record that the EC model opens (`ExceptionState.EnterDeclarative`) is opened by an EC-free `__RunUse` too, so the depth is the
-  same at every edition (the EC-free program names it in full, `global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionState`, and
+  record that the EC model opens (`DeclarativeActivations.EnterDeclarative`) is opened by an EC-free `__RunUse` too, so the depth is the
+  same at every edition (the EC-free program reaches it as `RunUnit.Current.Exceptions.Declaratives` and
   still imports no exception namespace). `critical_status.classify` reads the lines: a critical status arises at a depth d and is
   taken only by a USE procedure that applies to IT, so the next event must be the `enter` at d + 1 of a declarative its own file's
   status selected (a later, unrelated declarative, an EC-SIZE one or another file's, does not take it). Then

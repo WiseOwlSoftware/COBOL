@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The temporary a function of another compilation places its numeric result in (ISO §2023:8.4.3.2.4 GR1; §2023:14.6.5 "the content of the data item referenced by that

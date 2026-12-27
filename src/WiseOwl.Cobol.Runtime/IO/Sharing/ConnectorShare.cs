@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>A connector's declared sharing posture (from its SELECT's SHARING / LOCK MODE clauses).
 /// <see cref="Sharing"/> is NULL when the connector carries a LOCK MODE clause but no SHARING clause: a LOCK

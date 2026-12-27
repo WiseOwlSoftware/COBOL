@@ -216,7 +216,7 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
         Assert.Equal(ExactFacts.RunTimeScaled, NumericLanes.Additive(Fx(0, 19), Fx(30, 31)));
         Assert.Equal(new ExactFacts(NumericLane.Wide, 0, 42, null), NumericLanes.Product(Fx(0, 21), Fx(0, 21)));
         Assert.Equal(ExactFacts.RunTimeScaled, NumericLanes.Product(Fx(0, 0), Fx(0, 39)));
-        int w = WiseOwl.Cobol.Runtime.CobolNum.NestedQuotientScale(2, 0);
+        int w = WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum.NestedQuotientScale(2, 0);
         Assert.Equal(new ExactFacts(NumericLane.Scaled, w, 1 + w, 0), NumericLanes.NestedQuotient(Fx(0, 1), Fx(0, 1), receiverScale: 2));
         Assert.Equal(new ExactFacts(NumericLane.Scaled, 6, 21, null), NumericLanes.LiteralPower(Fx(2, 7), 3));
         Assert.Equal(new ExactFacts(NumericLane.Wide, 12, 42, null), NumericLanes.LiteralPower(Fx(2, 7), 6));

@@ -5,6 +5,9 @@ using System.Numerics;
 using System.Reflection;
 
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Intrinsics;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Text;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
 
@@ -49,6 +52,9 @@ internal static class ConstantEvaluator
         [nameof(Int128)] = typeof(Int128),
         [nameof(UInt128)] = typeof(UInt128),
     };
+
+    /// <summary>The segments of the namespaces the types of <see cref="Scope"/> are in.</summary>
+    private static readonly HashSet<string> NamespaceSegments = [.. Scope.Values.SelectMany(t => t.Namespace!.Split('.'))];
 
     private static readonly Dictionary<string, Type> Keywords = new(StringComparer.Ordinal)
     {
@@ -190,8 +196,8 @@ internal static class ConstantEvaluator
     private static Type TypeOf(string[] parts)
     {
         int i = 0;
-        // The namespaces of the types in scope are written out by generated code ("global::System.Int128", "WiseOwl.Cobol.Runtime.X").
-        while (i < parts.Length - 1 && (parts[i] is "System" or "WiseOwl" or "Cobol" or "Runtime")) i++;
+        // Generated code may write the namespace of a type in scope out ("global::System.Int128").
+        while (i < parts.Length - 1 && NamespaceSegments.Contains(parts[i])) i++;
         if (i >= parts.Length) throw new FoldDeclined("empty type name");
         if (parts.Length == 1 && Keywords.TryGetValue(parts[0], out var primitive)) return primitive;
         if (!Scope.TryGetValue(parts[i], out var type)) throw new FoldDeclined($"{parts[i]} is not a constant type");

@@ -4,6 +4,7 @@ using System.Buffers.Binary;
 using System.Runtime.InteropServices;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Runtime.Values;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 

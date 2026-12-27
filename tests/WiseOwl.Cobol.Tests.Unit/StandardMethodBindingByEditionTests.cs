@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.Repository;
 using Xunit;
@@ -50,11 +50,11 @@ public sealed class StandardMethodBindingByEditionTests
     private static void Checked(int edition, bool universal, bool method, Action body) => RunUnit.Run(_ =>
     {
         RunUnit.Current.Modules.PushMethod("TEST", "TESTER", edition);   // the element that contains the INVOKE
-        ExceptionState.Clear();
-        ExceptionState.SetChecking(CheckedCondition.OoUniversal, universal);
-        ExceptionState.SetChecking(CheckedCondition.OoMethod, method);
+        RunUnit.Current.Exceptions.Clear();
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoUniversal, universal);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoMethod, method);
         try { body(); }
-        finally { RunUnit.Current.Modules.Pop(); ExceptionState.SetChecking(CheckedCondition.OoUniversal, false); ExceptionState.SetChecking(CheckedCondition.OoMethod, false); }
+        finally { RunUnit.Current.Modules.Pop(); RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoUniversal, false); RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoMethod, false); }
     });
 
     [Fact]

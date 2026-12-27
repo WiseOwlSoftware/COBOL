@@ -5,7 +5,7 @@ using System.Reflection;
 using System.Reflection.Metadata;
 using System.Runtime.Loader;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The modules this process names and cannot load: one <see cref="ModuleStandIn"/> for each,
 /// loaded before any code that names a type of it is compiled. The registration of a module asks every module it names a type of for its versions (<see cref="ProgramCatalog.RegisterModule"/>), so one

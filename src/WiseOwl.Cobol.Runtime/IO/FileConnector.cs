@@ -1,7 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Runtime.IO.Store;
+using WiseOwl.Cobol.Runtime.Values;
+using WiseOwl.Cobol.Runtime.Values.Text;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -302,10 +307,10 @@ internal abstract class FileConnector
     public string? IoConditionName { get; private set; }
 
     /// <summary>The rule a fatal I-O status that no FILE STATUS clause and no USE procedure covers cites, in the executing element's
-    /// edition (<see cref="Exceptions.ExceptionState.EditionRule"/>): at COBOL-85 the I-O status paragraph of the
+    /// edition (<see cref="ExceptionEngine.EditionRule"/>): at COBOL-85 the I-O status paragraph of the
     /// file's own module (<see cref="IoStatus1985.CriticalStatusRule"/>), from COBOL-2002 on §2023:9.1.13.1.</summary>
     internal string UncoveredFatalStatusRule =>
-        Exceptions.ExceptionState.EditionRule(IoStatus1985.CriticalStatusRule(DeclaredOrganization), "§2023:9.1.13.1");
+        RunUnit.Current.Exceptions.EditionRule(IoStatus1985.CriticalStatusRule(DeclaredOrganization), "§2023:9.1.13.1");
 
     /// <summary>Report an operation whose exception condition a rule names rather than leaving to §2023:9.1.13.1's
     /// status→EC correspondence, an unsuccessful one (§2023:13.18.34.4 GR6b 2's EC-I-O-LINAGE) or a successful one

@@ -142,7 +142,7 @@ internal sealed record ProgramPrototype(string Name, string ExternalizedName, Pr
 /// OCCURS path works unchanged, ISO §2023:13.7: linkage entries are ordinary record descriptions whose storage
 /// belongs to the caller); the PROCEDURE DIVISION header's USING/RETURNING operands then designate which roots
 /// are formal parameters (§2023:14.2.2 SR1) and how each is carried. EXTERNAL level-01/77 records become Tier-B
-/// string windows over a run-unit <c>ExternalStore</c> cell (§2023:8.6.7, one storage copy per name per run unit);
+/// string windows over a run-unit <c>ExternalTable</c> cell (§2023:8.6.7, one storage copy per name per run unit);
 /// GLOBAL level-01/77 roots are collected for the emitter's containment inheritance (§2023:13.18.27.4 GR1-2).
 /// <para>It binds inside the data binder's passes, over the forest <paramref name="data"/> owns: the name tables, the
 /// entry binder and the cell-backing forcer are the binder's, the linkage facts are this type's.</para>
@@ -286,7 +286,7 @@ internal sealed class LinkageBinder(DataBinder data)
 
 
     /// <summary>The EXTERNAL records' synthesized run-unit backings (ISO §2023:13.18.22; emitted as
-    /// <c>ref</c>-properties over <c>ExternalStore</c>). (Read-only view)</summary>
+    /// <c>ref</c>-properties over <c>ExternalTable</c>). (Read-only view)</summary>
     public IReadOnlyList<CallExternalBacking> ExternalBackings => _externalBackings;
     private readonly List<CallExternalBacking> _externalBackings = [];
 
@@ -403,7 +403,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// <summary>
     /// Collect the roots whose EXTERNAL / GLOBAL clause the clause-placement screen admitted
     /// (<see cref="DataItem.Written"/>, ISO §2023:13.18.22.3 SR1,
-    /// §2023:13.18.27.3 SR1b, §2023:13.16.3 SR5-SR7) and re-base each EXTERNAL record onto a run-unit <c>ExternalStore</c>
+    /// §2023:13.18.27.3 SR1b, §2023:13.16.3 SR5-SR7) and re-base each EXTERNAL record onto a run-unit <c>ExternalTable</c>
     /// cell. Runs as a bind pass (<c>CallBindExternalAndGlobalPass</c>),
     /// after REDEFINES classification, so an EXTERNAL record that is also a redefines anchor folds its whole
     /// class onto the shared backing. The mechanism is the existing Tier-B string-canonical machinery: the
@@ -489,7 +489,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// without it every externalized name is §2023:13.18.22.4 GR5's default (the subject's own data-name or
     /// file-name) and two entries in one source element cannot share one of those (§2023:8.4.2.2 already rejects
     /// the duplicate declaration). With the phrase, two entries can name one cell, and the consequence is
-    /// not a diagnostic-quality one: the run-unit <c>ExternalStore</c> keys by exactly this name, so two
+    /// not a diagnostic-quality one: the run-unit <c>ExternalTable</c> keys by exactly this name, so two
     /// differently-shaped records would silently alias one another's storage, a wrong answer, not a
     /// rejection. That is why this is screened rather than assumed.</para>
     /// <para>The population is the entries GR5 gives an externalized name to: file connectors and records.
@@ -531,7 +531,7 @@ internal sealed class LinkageBinder(DataBinder data)
     /// "data-names, file-names, and record-names of items described with the EXTERNAL attribute".
     /// Each subject is a file connector or a record that §2023:13.18.22.4 GR5 gives an externalized name: the AS literal
     /// when the entry writes one, else the entry's own name, in the one case-insensitive spelling the run-unit
-    /// <c>ExternalStore</c> keys by. The FD-record cells (<see cref="FileRegistryKey.ExternalRecordAreaPrefix"/> keys) are the FILE's name, never a name of their
+    /// <c>ExternalTable</c> keys by. The FD-record cells (<see cref="FileRegistryKey.ExternalRecordAreaPrefix"/> keys) are the FILE's name, never a name of their
     /// own, so they are not subjects. Two consumers read it and no one else builds the population: the
     /// in-element uniqueness screen above (§2023:13.18.22.3 SR2) and the group-wide externalized-name namespace
     /// (<c>CompilationGroupRules.CheckDefinitionNameUniqueness</c>, §2023:8.3.2.2, "all instances of a given name that is

@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.Intrinsics;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -39,7 +40,7 @@ public sealed class RunUnitStateDriftTests
             NumericFunctions.Random();
             NumericFunctions.Random();
             draw4 = new Random(7).Skip(3);
-            RunUnit.Begin();                   // cross the run-unit boundary (the emitted driver's ProgramRegistry.Reset)
+            RunUnit.Begin();                   // cross the run-unit boundary (the emitted driver's RunUnit.Begin)
             afterReset = NumericFunctions.Random();
         });
         Assert.NotEqual(draw4, afterReset);
@@ -86,7 +87,7 @@ public sealed class RunUnitStateDriftTests
             ru.Clock = fixedClock;                        // host configuration: carried over
             ru.DebugMode = false;
             _ = ru.FactoryObject<ProbeFactory>();         // §2023:9.3.14.2 — created in THIS run unit
-            second = RunUnit.Begin();                     // the emitted driver's ProgramRegistry.Reset()
+            second = RunUnit.Begin();                     // the emitted driver's RunUnit.Begin()
             Assert.Same(second, RunUnit.Current);
             Assert.Equal(hostExitCode, Environment.ExitCode);   // a run unit's status is its own: the HOST's exit code is untouched
         });

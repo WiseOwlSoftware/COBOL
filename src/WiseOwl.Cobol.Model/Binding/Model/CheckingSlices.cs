@@ -26,7 +26,7 @@ public readonly record struct CheckingReach(bool OdoReference, bool OperandBound
 /// <param name="ExternalCheckMask">The unit's before-Environment-division EC-EXTERNAL enablement mask (ISO §2023:14.8.4.1,
 /// the ACTIVATED-element half of the both-elements rule; <c>ExternalChecks</c> bits): the group TurnState folded at the
 /// unit's first post-Identification division header, emitted as the selfMask of the activation-entry
-/// <c>ExternalStore.Describe</c> registrations. An element with a zero mask registers its descriptions too: a later activated
+/// <c>ExternalTable.Describe</c> registrations. An element with a zero mask registers its descriptions too: a later activated
 /// element, of this compilation group or of another, is checked against them (§2023:14.8.4).</param>
 /// <param name="ArgMismatchChecking">§2023:14.9.4.4 GR3d's activated half: the unit's
 /// EC-PROGRAM-ARG-MISMATCH enablement at its PROCEDURE DIVISION header (§2023:7.3.25.4 GR6 / GR8;

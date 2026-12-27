@@ -455,7 +455,7 @@ A statement's raisable names are one structure, `StatementRaiseDeclarations.Decl
 
 **Correction: one mechanism, the profile, for every EC-MCS name.** The fixed names were to follow `CheckingFlags`' five declarations (a field, the engine property, its forwarder, the
 `EcCheckingEmitter.Gates` row, a one-line raise helper). The message control system names the condition at run time for all of them, and a requestor's RECEIVE raises a name a server chose, so each statement carries its checking profile
-(`IProfiledStatement`, below) and `AsyncMessaging` asks `profile.Enabled(name)` for every name before `ExceptionState.Set(name, fatal)`; the site then runs the selection over the raised name (`ConditionRaiseEmitter.Select`, the shape of the GOBACK ... RAISING pickup), the
+(`IProfiledStatement`, below) and `AsyncMessaging` asks `profile.Enabled(name)` for every name before `ExceptionEngine.Set(name, fatal)`; the site then runs the selection over the raised name (`ConditionRaiseEmitter.Select`, the shape of the GOBACK ... RAISING pickup), the
 ON EXCEPTION phrase taking the condition ahead of it (§2023:14.6.13.1.3 GR1). Forty lines of flags, forwarders and gate rows that would each read the same profile are not written.
 
 A forwarded name (Q6) is not fixed: the server chooses it, and the requestor learns it at run time, so no flag and no
@@ -463,7 +463,7 @@ declaration can name it. All three nodes therefore carry the profile an activati
 (`IProfiledStatement.CheckingProfile`, an `EcCheckingProfile` "queryable at run time for a name chosen at run time",
 stamped by `BindStatement`'s one exit); a SEND and a RECEIVE are no activation, so the slice renamed the interface (`IActivatingStatement.ActivatorChecking` became
 `IProfiledStatement.CheckingProfile`) for what it carries and changed every implementer. `AsyncMessaging` takes the profile (its encoded form) and asks
-`profile.Enabled(name)` before `ExceptionState.Set(name, fatal)`, the test the activating statement of a GOBACK or EXIT
+`profile.Enabled(name)` before `ExceptionEngine.Set(name, fatal)`, the test the activating statement of a GOBACK or EXIT
 RAISING already makes for a propagated name. A level-1 or level-2 name sets nothing (Q6).
 
 Retired with the decline: the EC-MCS row of `EcNameResolution.DeclinedEcFamilies` (the names become ordinary 2023 names,

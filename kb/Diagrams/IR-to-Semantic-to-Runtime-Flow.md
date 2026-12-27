@@ -129,7 +129,7 @@ SizeErrorPhrase             --[ ON SIZE ERROR §2023:14.7.5 ]------->  try/catch
 
 **Semantic rules.** Most rules are binder-invariant in `ConditionBinder`: a boolean relation admits only EQUAL/NOT EQUAL (§2023:8.8.4.2.2 — no ordering), both operands boolean-valued, a simple boolean condition references only length-1 boolean items (§2023:8.8.4.3.3 SR1) — all raise `COBOL1511`. Boolean-literal (`B"…"`) and boolean-operator *recognition* is edition-gated in `VersionConformancePass` (2002+). See [[kb/Semantics/Validation Rules]], [[kb/Spec/Lookup/Semantic Rules]], [[kb/Semantics/Passes]].
 
-**Runtime behavior.** `ConditionRenderer` emits pure, short-circuiting parenthesized C# booleans (no side effects, §11). Relations lower to scale-aligned integer/`CobolDec.Compare`/`CobolString.Compare`; class tests to `CobolClass.IsNumeric`/`IsAlphabetic`/`IsInClass`; simple boolean to `CobolBool.IsTrue`; switches to `ExternalSwitches.Get`; ranges to `CobolString.ThruMember` (sets nonfatal EC-RANGE-INVALID). See [[kb/Runtime/Execution Model]], [[kb/Spec/Lookup/Runtime Mapping]].
+**Runtime behavior.** `ConditionRenderer` emits pure, short-circuiting parenthesized C# booleans (no side effects, §11). Relations lower to scale-aligned integer/`CobolDec.Compare`/`CobolString.Compare`; class tests to `CobolClass.IsNumeric`/`IsAlphabetic`/`IsInClass`; simple boolean to `CobolBool.IsTrue`; switches to `SwitchStore.Get`; ranges to `CobolString.ThruMember` (sets nonfatal EC-RANGE-INVALID). See [[kb/Runtime/Execution Model]], [[kb/Spec/Lookup/Runtime Mapping]].
 
 ```text
 BoundRelational       --[ relation §2023:8.8.4.2 ]-------------->  scaled ints / CobolDec.Compare / CobolString.Compare
@@ -139,7 +139,7 @@ BoundRangeMembership  --[ THRU range §2023:14.7.8 GR2 ]---------->  CobolString
 BoundClassCondition   --[ class §2023:8.8.4.4 ]--------------->  CobolClass.IsNumeric/IsAlphabetic[Upper|Lower]
 BoundUserClassCondition --[ class §2023:12.3.7 ]--------------->  CobolClass.IsInClass(operand, members)
 BoundSignCondition    --[ sign §2023:8.8.4.7 / .7.4 GR2 ]------>  v>0 / v<0 / v==0  |  double.IsNegative (Format-2)
-BoundSwitchCondition  --[ switch §2023:8.8.4.6.3 GR1 ]----------->  ExternalSwitches.Get(name)  ([!])
+BoundSwitchCondition  --[ switch §2023:8.8.4.6.3 GR1 ]----------->  SwitchStore.Get(name)  ([!])
 BoundBooleanCondition --[ simple boolean §2023:8.8.4.3 ]------->  CobolBool.IsTrue(expr)
 ```
 
@@ -208,13 +208,13 @@ BoundWhenOperand   --[ §2023:14.9.49.4 GR3c-g tiered EC/file match ]-->  Format
 
 **Semantic rules.** Binder-invariant (`SearchBinder`): the operand must be a table with `INDEXED BY` (§2023:14.9.37.3 SR2) — else `BoundUnsupported`; `NOT AT END` is rejected as non-ISO. Nested dynamic-capacity tables lacking a whole-table path are refused (D9). EC gating (§2023:14.9.37.4 GR4) is edition/turn-conditional via `ctx.EcState.Turn`: `CheckSearchIndex` (serial only) and `CheckSearchNoMatch`; `SEARCH ALL` forces index 1 (GR9) so only NO-MATCH can arise. See [[kb/Semantics/Validation Rules]], [[kb/Spec/Lookup/Semantic Rules]], [[kb/Semantics/Passes]].
 
-**Runtime behavior.** `ControlFlowEmitter.EmitSearch` is the entry for BOTH formats; `EmitSearchScan` is the shared FRAME (the scan bound, the EC-raise plumbing, the AT-END funnel — GR1 b) is an ALL FORMATS rule) and it dispatches to ONE LOWERING PER FORMAT over an inline label-loop (index-name a `long`). `EmitSerialScan` (GR4): the initial-index guard (`<1 || >bound`), WHEN tests in order, then advance-by-1 and judge — so an unsuccessful serial search ends at N+1, which GR4 contemplates. `SearchEmitter.AllScan` (GR9): a binary search by the keys the WHEN phrase tests — the index stays between the first and the last element, and an empty table is probed not at all. `EmitSearchWhens` is the ONE WHEN emission (GR1/GR2). Failure funnels to `AT END`. Range ECs raise via `ExceptionState.Set`; a dynamic table brackets the scan with `EnterSearch`/`ExitSearch` in try/finally (EC-FLOW-SEARCH, §2023:14.9.39.4 GR31). See [[kb/Runtime/Execution Model]], [[kb/Spec/Lookup/Runtime Mapping]].
+**Runtime behavior.** `ControlFlowEmitter.EmitSearch` is the entry for BOTH formats; `EmitSearchScan` is the shared FRAME (the scan bound, the EC-raise plumbing, the AT-END funnel — GR1 b) is an ALL FORMATS rule) and it dispatches to ONE LOWERING PER FORMAT over an inline label-loop (index-name a `long`). `EmitSerialScan` (GR4): the initial-index guard (`<1 || >bound`), WHEN tests in order, then advance-by-1 and judge — so an unsuccessful serial search ends at N+1, which GR4 contemplates. `SearchEmitter.AllScan` (GR9): a binary search by the keys the WHEN phrase tests — the index stays between the first and the last element, and an empty table is probed not at all. `EmitSearchWhens` is the ONE WHEN emission (GR1/GR2). Failure funnels to `AT END`. Range ECs raise via `ExceptionEngine.Set`; a dynamic table brackets the scan with `EnterSearch`/`ExitSearch` in try/finally (EC-FLOW-SEARCH, §2023:14.9.39.4 GR31). See [[kb/Runtime/Execution Model]], [[kb/Spec/Lookup/Runtime Mapping]].
 
 ```text
 BoundSearch(IsAll=false)     --[ §2023:14.9.37 F1 GR3/GR4 serial from the CURRENT index ]-> EmitSearchScan → EmitSerialScan: init guard (idx<1||>bound), WHEN order, +1 THEN judge (ends N+1)
 BoundSearch(IsAll=true)      --[ §2023:14.9.37 F2 GR9 initial setting ignored ]-----------> EmitSearchScan → EmitAllScan: binary search by the WHEN keys (never leaves [1,N])
   └─ BoundSearchWhen         --[ §2023:14.9.37.4 GR1 re-eval per probe ]-----------------> if(cond){ body; goto __searchEnd } (per-eval UDF wrapper)
-     range EC (GR4/GR9)      --[ EC-RANGE-SEARCH-INDEX / -NO-MATCH ]-----------------> ExceptionState.Set(...)
+     range EC (GR4/GR9)      --[ EC-RANGE-SEARCH-INDEX / -NO-MATCH ]-----------------> ExceptionEngine.Set(...)
      DynTable (D9)           --[ §2023:14.9.39.4 GR31 EC-FLOW-SEARCH ]----------------------> Enter/ExitSearch try/finally
 ```
 
@@ -309,11 +309,11 @@ BoundUnlock       --[ UNLOCK §2023:14.9.47, else '42' ]------------>  registry 
 
 **Semantic rules.** Invariant (binder, `CallBinder`): pass-mode transitivity is pre-applied (§2023:14.9.4.4 GR5); `ALLOCATE … CHARACTERS` requires RETURNING (§2023:14.9.3.3 SR2); `SET ADDRESS OF` receiver must be BASED (§2023:14.9.39.3 SR18); program-pointer sides share category (SR21). Edition-conditional (`VersionConformancePass`): `CALL … BY VALUE`/`RETURNING` are 2002 introductions (`CallByValue2002`, `CallReturning2002`); `ON OVERFLOW` spelling is REMOVED at 2023 (`CallOnOverflowRemoved2023`, flagged via `UsedOverflowSpelling`). See [[kb/Semantics/Validation Rules]], [[kb/Spec/Lookup/Semantic Rules]], [[kb/Semantics/Passes]].
 
-**Runtime behavior.** Activation flows through `ProgramRegistry.CallProgram` (name string) or `CallPointer` (held `ProgramPointer`); `Cancel` resets callee state (§2023:14.9.5.4 GR3). Pointers use the one `ManagedPointer<T>` carrier; `CobolPtr.Allocate`/`CobolPtr.Free` back `StorageCell` (freed cells trip a loud deref). See [[kb/Runtime/Execution Model]], [[kb/Spec/Lookup/Runtime Mapping]].
+**Runtime behavior.** Activation flows through `ProgramTable.CallProgram` (name string) or `CallPointer` (held `ProgramPointer`); `Cancel` resets callee state (§2023:14.9.5.4 GR3). Pointers use the one `ManagedPointer<T>` carrier; `CobolPtr.Allocate`/`CobolPtr.Free` back `StorageCell` (freed cells trip a loud deref). See [[kb/Runtime/Execution Model]], [[kb/Spec/Lookup/Runtime Mapping]].
 
 ```text
-BoundCallProgram/Arg   --[ §2023:14.9.4 pass-mode/RETURNING; GR3h ON ]-->  ProgramRegistry.CallProgram / CallPointer
-BoundCancel            --[ §2023:14.9.5.4 GR3 reset callee state       ]-->  ProgramRegistry.Cancel
+BoundCallProgram/Arg   --[ §2023:14.9.4 pass-mode/RETURNING; GR3h ON ]-->  ProgramTable.CallProgram / CallPointer
+BoundCancel            --[ §2023:14.9.5.4 GR3 reset callee state       ]-->  ProgramTable.Cancel
 BoundAllocate          --[ §2023:14.9.3.4 GR3/GR4a size + set pointer  ]-->  CobolPtr.Allocate (StorageCell)
 BoundFree              --[ §2023:14.9.15.4 GR1 release/null/EC         ]-->  CobolPtr.Free (StorageCell)
 BoundAddressOf         --[ §2023:8.4.3.11.4 GR1 address value          ]-->  ManagedPointer.At(cell, offset)
@@ -350,15 +350,15 @@ BoundSetObjectRef       --[ §2023:14.9.39.4 GR9/GR10 ref copy; §2023:9.3.8.2 n
 
 **Semantic rules.** Invariant binder checks (EcBinder): RAISE/RAISING names must be **level-3** (§2023:14.9.29.3 SR1 / §2023:14.9.18.3 SR2, `COBOL0710`); RESUME placement — declarative or F3 WHEN only (`COBOL0712`), WHEN phrase must be NEXT STATEMENT (`COBOL1610`), not in a GLOBAL declarative (`COBOL0713`), target in the nondeclarative portion (§2023:14.9.33.3 SR3, `COBOL0714`). The TURN enable/fatal decision is baked at bind. Edition-conditional: the 2002/2023 EC-family windows gate via [[kb/Semantics/Passes]]. See [[kb/Semantics/Validation Rules]], [[kb/Spec/Lookup/Semantic Rules]].
 
-**Runtime behavior.** Off by default. Raises write the run-unit `ExceptionEngine` last-exception register (`ExceptionState.Set/SetIo/SetObject`); fatal conditions throw `CobolFatalException`, caught by the statement guard for USE F3 dispatch (`__EcDispatch`) or terminate. F3 PERFORM pushes `PerformFrame` onto the frame stack; `RunTopFrame` selects the innermost matching WHEN (GR17). RESUME unwinds via `ResumeSignal`→TargetPc. `EXCEPTION-*` functions read the register (`EcFunctions`/`ExceptionCatalog`). See [[kb/Runtime/Execution Model]], [[kb/Spec/Lookup/Runtime Mapping]].
+**Runtime behavior.** Off by default. Raises write the run unit's last exception status (`LastExceptionStatus`) through `ExceptionEngine.Set/SetIo/SetObject`; fatal conditions throw `CobolFatalException`, caught by the statement guard for USE F3 dispatch (`__EcDispatch`) or terminate. F3 PERFORM pushes `PerformFrame` onto the frame stack; `RunTopFrame` selects the innermost matching WHEN (GR17). RESUME unwinds via `ResumeSignal`→TargetPc. `EXCEPTION-*` functions read the register (`EcFunctions`/`ExceptionCatalog`). See [[kb/Runtime/Execution Model]], [[kb/Spec/Lookup/Runtime Mapping]].
 
 ```text
   BoundEcChecked/EcStatementInfo --[ >>TURN ON §2023:7.3.25.4 GR6 ]--> per-raise guards + ambient *Checking flags (ExceptionEngine)
-  BoundRaise                     --[ §2023:14.9.29.3 SR1 level-3 ]-----> Set(name,fatal) [+throw CobolFatalException if fatal] (ExceptionState)
-  BoundRaiseObject               --[ §2023:14.6.13.1.5 never fatal ]-> SetObject(obj) → F4 declarative (ExceptionState/ExceptionEngine)
+  BoundRaise                     --[ §2023:14.9.29.3 SR1 level-3 ]-----> Set(name,fatal) [+throw CobolFatalException if fatal] (ExceptionEngine)
+  BoundRaiseObject               --[ §2023:14.6.13.1.5 never fatal ]-> SetObject(obj) → F4 declarative (ExceptionEngine)
   BoundRaising                   --[ §2023:14.9.18 GOBACK RAISING ]--> SetPropagating / SetPropagatingLast / SetPropagatingObject → activator pickup (ExceptionEngine)
   BoundResume                    --[ §2023:14.9.33.3 SR3 nondecl pc ]--> throw ResumeSignal(TargetPc) (DispatchEmitter/__EcDispatch)
-  BoundSetLastException          --[ §2023:14.9.39 Fmt 13 ]---------> Clear() (ExceptionState)
+  BoundSetLastException          --[ §2023:14.9.39 Fmt 13 ]---------> Clear() (ExceptionEngine)
   BoundExceptionPerform ┐        --[ §2023:14.9.28.4 GR17 tier match ]
   BoundExceptionMatch   ┘------------------------------------->  PushPerformFrame → RunTopFrame(ec,file) (PerformFrame/ExceptionEngine)
   EcFeatures            ----------[ §18.16 zero-scaffolding ]--> gates emission of __RunUse/__EcDispatch/__IoCheckEc (EcEmitter)

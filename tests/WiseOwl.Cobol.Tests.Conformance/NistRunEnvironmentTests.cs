@@ -39,7 +39,7 @@ public sealed partial class NistRunEnvironmentTests
     {
         var env = NistRunEnvironment.For("/runs/NC174A");
         Assert.Equal("/runs/NC174A", env[CutRunner.McsDirectoryVariable]);
-        Assert.Equal(CutRunner.LocalePin, env[WiseOwl.Cobol.Runtime.LocaleState.UserDefaultVariable]);
+        Assert.Equal(CutRunner.LocalePin, env[WiseOwl.Cobol.Runtime.Control.LocaleState.UserDefaultVariable]);
         Assert.Equal(NistRunEnvironment.Declared.Count, env.Count);
     }
 

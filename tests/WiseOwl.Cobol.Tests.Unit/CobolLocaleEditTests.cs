@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -77,12 +78,12 @@ public sealed class CobolLocaleEditTests
         // §2023:13.18.40.5 GR14 sentence 1: alignment truncation on either end is ORDINARY MOVE alignment — the
         // exception belongs only to the hypothetical→item move. 12345.678 into 9.99: high-order digits and the
         // low-order fraction digit go silently.
-        ExceptionState.SetChecking(CheckedCondition.LocaleSize, true);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleSize, true);
         try
         {
             Assert.Equal("¤5.67", CobolLocaleEdit.Format(12345678, 3, "$9.99", "", 5));
         }
-        finally { ExceptionState.SetChecking(CheckedCondition.LocaleSize, false); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleSize, false); }
     }
 
     // ── EC-LOCALE-SIZE — §2023:13.18.40.5 GR14b, the condition's FIRST raise site ──────────────────────────────────
@@ -93,7 +94,7 @@ public sealed class CobolLocaleEditTests
         // "ZZZZZZ9.99" value 1234.50 → hypothetical "    1,234.50" (12): a SIZE of 8 truncates exactly the four
         // suppressed-zero spaces — "neither a zero nor a space caused by a suppressed zero" is false for every
         // truncated character, so NO exception even with checking on.
-        ExceptionState.SetChecking(CheckedCondition.LocaleSize, true);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleSize, true);
         try
         {
             Assert.Equal("1,234.50", CobolLocaleEdit.Format(123450, 2, "ZZZZZZ9.99", "", 8));
@@ -102,13 +103,13 @@ public sealed class CobolLocaleEditTests
             // RAISES; the genuinely silent literal-zero case cuts only the '0': SIZE 11.
             Assert.Equal(",001,234.50", CobolLocaleEdit.Format(123450, 2, "9999999.99", "", 11));
         }
-        finally { ExceptionState.SetChecking(CheckedCondition.LocaleSize, false); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleSize, false); }
     }
 
     [Fact]
     public void LocaleSize_RaisingArm_IsCharacterBased()
     {
-        ExceptionState.SetChecking(CheckedCondition.LocaleSize, true);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleSize, true);
         try
         {
             // A truncated NONZERO DIGIT raises...
@@ -119,7 +120,7 @@ public sealed class CobolLocaleEditTests
             Assert.Throws<CobolFatalException>(() => CobolLocaleEdit.Format(123450, 2, "$ZZZZZZ9.99", "", 12));
             Assert.Throws<CobolFatalException>(() => CobolLocaleEdit.Format(123450, 2, "9999999.99", "", 10));
         }
-        finally { ExceptionState.SetChecking(CheckedCondition.LocaleSize, false); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleSize, false); }
     }
 
     [Fact]
@@ -159,19 +160,19 @@ public sealed class CobolLocaleEditTests
         Assert.Equal((Int128)0, CobolLocaleEdit.DeEdit("        ", "$ZZZZ.ZZ", ""));
         Assert.Equal((Int128)0, CobolLocaleEdit.DeEdit("        ", "$ZZZ9.99", "", blankWhenZero: true));
         // For ZZZ9.99 without BLANK WHEN ZERO, all-spaces is NOT a possible result — §2023:14.6.13.2 r4.
-        ExceptionState.SetChecking(CheckedCondition.DataIncompatible, true);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataIncompatible, true);
         try
         {
             var ex = Assert.Throws<CobolFatalException>(() => CobolLocaleEdit.DeEdit("       ", "ZZZ9.99", ""));
             Assert.Contains("EC-DATA-INCOMPATIBLE", ex.Message);
         }
-        finally { ExceptionState.SetChecking(CheckedCondition.DataIncompatible, false); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataIncompatible, false); }
     }
 
     [Fact]
     public void DeEdit_ContentNoEditCouldProduce_IsIncompatibleData()
     {
-        ExceptionState.SetChecking(CheckedCondition.DataIncompatible, true);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataIncompatible, true);
         try
         {
             // A minus sign on an item whose picture has no '+' — Format can never have written one.
@@ -183,7 +184,7 @@ public sealed class CobolLocaleEditTests
             // The wrong fraction width for the picture.
             Assert.Throws<CobolFatalException>(() => CobolLocaleEdit.DeEdit(" ¤15.0", "$Z9.99", ""));
         }
-        finally { ExceptionState.SetChecking(CheckedCondition.DataIncompatible, false); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataIncompatible, false); }
     }
 
     [Fact]

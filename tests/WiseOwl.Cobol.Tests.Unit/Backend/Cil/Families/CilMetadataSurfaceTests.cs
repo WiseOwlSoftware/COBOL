@@ -129,7 +129,7 @@ public sealed class CilMetadataSurfaceTests
                 if (impl.MethodDeclaration.Kind is not HandleKind.MemberReference) continue;
                 MemberReference declaration = md.GetMemberReference((MemberReferenceHandle)impl.MethodDeclaration);
                 string interfaceName = declaration.Parent.Kind is HandleKind.TypeReference ? CilMetadata.FullName(md, (TypeReferenceHandle)declaration.Parent) : "?";
-                if (interfaceName != typeof(WiseOwl.Cobol.Runtime.ICobolProgram).FullName || md.GetString(declaration.Name) != "get_Edition") continue;
+                if (interfaceName != typeof(WiseOwl.Cobol.Runtime.Control.ICobolProgram).FullName || md.GetString(declaration.Name) != "get_Edition") continue;
                 MethodDefinition body = md.GetMethodDefinition((MethodDefinitionHandle)impl.MethodBody);
                 rows.Add($"{CilMetadata.FullName(md, t)}: {md.GetString(body.Name)} ({CilMetadata.MethodSignature(md, body.Signature)}, {body.Attributes}) "
                     + $"implements {interfaceName}::get_Edition ({CilMetadata.MemberSignature(md, declaration.Signature)})");

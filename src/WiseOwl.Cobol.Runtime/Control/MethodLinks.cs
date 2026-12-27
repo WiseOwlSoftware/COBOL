@@ -5,7 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The methods of other modules that the deployed ones do not have (ISO §2023:14.9.23.4 GR7b). A module calls each method of another
 /// module through a link, a method of its own that does nothing else, so the CLR resolves the method there, when the link is first called, and not with the statements around it. When the CLR reports that it does

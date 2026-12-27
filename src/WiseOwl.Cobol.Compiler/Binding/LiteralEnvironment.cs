@@ -33,7 +33,7 @@ internal sealed class LiteralEnvironment
     /// <summary>True inside the SPECIAL-NAMES paragraph, where §2023:12.3.7.4 GR10 makes HIGH-VALUE / LOW-VALUE the native
     /// extremes: "in the native national collating sequence, when the NATIONAL phrase is specified, or in the native
     /// alphanumeric collating sequence otherwise". Both native sequences are the 65,536 UTF-16 code units in code-unit
-    /// order, so the phrase selects the same pair (<see cref="WiseOwl.Cobol.Runtime.NativeCollatingSequence"/>)
+    /// order, so the phrase selects the same pair (<see cref="WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence"/>)
     /// and is not carried.</summary>
     private readonly bool _inSpecialNames;
 
@@ -74,13 +74,13 @@ internal sealed class LiteralEnvironment
     /// fill-character rule, <c>FigurativeConstants.FillChar</c>, over this position's program collating sequences
     /// (the class dispatch is never written a second time here).</summary>
     public char HighValue(PicCategory cat) => _inSpecialNames
-        ? WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue
+        ? WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence.HighValue
         : FigurativeConstants.FillChar('H', _collate, cat, _natCollate);
 
     /// <summary>The LOW-VALUE character a figurative of class <paramref name="cat"/> stands for here
     /// (§2023:8.3.3.6.4 GR7), by the same two arms as <see cref="HighValue"/>.</summary>
     public char LowValue(PicCategory cat) => _inSpecialNames
-        ? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue
+        ? WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence.LowValue
         : FigurativeConstants.FillChar('L', _collate, cat, _natCollate);
 
     /// <summary>The character the HIGH-VALUE, LOW-VALUE or QUOTE figurative <paramref name="kind"/> stands for against an operand of

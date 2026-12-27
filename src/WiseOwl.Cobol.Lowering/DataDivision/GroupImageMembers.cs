@@ -206,7 +206,7 @@ internal sealed partial class GroupImageCodec
             int pos = NationalWindow.PositionsOf(nat)!.Value;
             if (f.Occurs == 0)
                 return [s.Assign(s.Place(f), CarrierFromChars(s, f, b.Call(RuntimeRefs.NationalImage.ReadWindow, null, image(), s.I(off), s.I(pos))))];
-            int stride = RecordLayout.ItemSize(RecordLayout.Product(WiseOwl.Cobol.Runtime.NationalImage.BytesPerNational, pos));
+            int stride = RecordLayout.ItemSize(RecordLayout.Product(WiseOwl.Cobol.Runtime.Values.Text.NationalImage.BytesPerNational, pos));
             return [s.ForEach(f.Occurs, i => [s.Assign(Element(s, f, i),
                 CarrierFromChars(s, f, b.Call(RuntimeRefs.NationalImage.ReadWindow, null, image(), s.At(off, i, stride), s.I(pos))))])];
         }

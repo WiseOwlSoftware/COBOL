@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Tables;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Text;
 
 /// <summary>
 /// COBOL character-position value semantics over .NET <see cref="string"/>, the one fixed-width store/compare
@@ -107,11 +109,11 @@ public static class CobolString
     /// raise through it. The detail names the positions the program holds (<see cref="Occurrence.ToString"/>:
     /// the exact value even past <c>long</c>), <paramref name="what"/> being the kind of area they fall
     /// outside ("item" or "receiver"). It never returns, whether checking is on or off
-    /// (<see cref="ExceptionState.RefModViolation"/>).</summary>
+    /// (<see cref="ExceptionEngine.RefModViolation"/>).</summary>
     private static void RefModViolation(Occurrence leftmost, Occurrence length, bool omitted, int size, string what) =>
-        ExceptionState.RefModViolation(
+        RunUnit.Current.Exceptions.RefModViolation(
             $"reference modification ({leftmost}:{(omitted ? "" : length.ToString())}) out of range for a "
-            + $"{size}-position {what} ({ExceptionState.EditionRule("§1985:IV.4.3.8.4.4 GR4", "ISO §2023:8.4.3.3.4 GR5")})");
+            + $"{size}-position {what} ({RunUnit.Current.Exceptions.EditionRule("§1985:IV.4.3.8.4.4 GR4", "ISO §2023:8.4.3.3.4 GR5")})");
 
     /// <summary>
     /// Reference modification read (ISO §2023:8.4.3.3): the substring of <paramref name="s"/> beginning at 1-based
@@ -386,7 +388,7 @@ public static class CobolString
     /// <see cref="SizedOperand"/> views: the plain and the figurative-aware carriers both walk it.</summary>
     private static bool ThruMember(in SizedOperand read, in SizedOperand lo, in SizedOperand hi, char pad)
     {
-        if (Compare(lo, hi, pad) > 0) { ExceptionState.RaiseIfEnabled(CheckedCondition.RangeInvalid, InvertedRange); return false; }
+        if (Compare(lo, hi, pad) > 0) { RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.RangeInvalid, InvertedRange); return false; }
         return Compare(read, lo, pad) >= 0 && Compare(read, hi, pad) <= 0;
     }
 

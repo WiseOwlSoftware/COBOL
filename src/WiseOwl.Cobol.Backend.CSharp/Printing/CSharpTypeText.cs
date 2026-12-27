@@ -8,15 +8,12 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 
 /// <summary>
 /// How the C# printer spells a type (the tree states identity, the printer states spelling). A primitive is its C# keyword
-/// (or <c>Int128</c> / <c>UInt128</c>, which the generated file's <c>using System;</c> brings in); a runtime type of the namespace the generated file imports
-/// (<c>WiseOwl.Cobol.Runtime</c>) is its simple name, every other runtime or base-library type is <c>global::</c>-qualified; a type the module declares is its qualified name, one another module declares its full name from <c>global::</c>; a generic
+/// (or <c>Int128</c> / <c>UInt128</c>, which the generated file's <c>using System;</c> brings in); a runtime type of a namespace every generated file imports
+/// (<see cref="CsNames.CoreRuntimeNamespaces"/>) is its simple name, every other runtime or base-library type is <c>global::</c>-qualified; a type the module declares is its qualified name, one another module declares its full name from <c>global::</c>; a generic
 /// instance is its definition's name over the arguments.
 /// </summary>
 internal static class CSharpTypeText
 {
-    /// <summary>The namespace whose types the generated file names unqualified (its <c>using</c>).</summary>
-    private const string ImportedNamespace = "WiseOwl.Cobol.Runtime";
-
     /// <summary>The C# spelling of <paramref name="type"/>.</summary>
     public static string Of(EmitType type) => type switch
     {
@@ -50,7 +47,7 @@ internal static class CSharpTypeText
         int tick = name.IndexOf('`', StringComparison.Ordinal);
         if (tick >= 0) name = name[..tick];
         name = name.Replace('+', '.');
-        return imported && type.Namespace == ImportedNamespace ? name : $"global::{(type.Namespace.Length == 0 ? "" : type.Namespace + ".")}{name}";
+        return imported && CsNames.CoreRuntimeNamespaces.Contains(type.Namespace) ? name : $"global::{(type.Namespace.Length == 0 ? "" : type.Namespace + ".")}{name}";
     }
 
     private static string Generic(GenericInstance g)

@@ -41,8 +41,8 @@ internal static class CutRunner
     /// for a message server a test starts before it (<see cref="RunningServers"/>).</summary>
     internal static IReadOnlyDictionary<string, string?> PinnedEnvironment { get; } = new Dictionary<string, string?>
     {
-        [WiseOwl.Cobol.Runtime.LocaleState.UserDefaultVariable] = LocalePin,
-        [WiseOwl.Cobol.Runtime.LocaleState.SystemDefaultVariable] = LocalePin,
+        [WiseOwl.Cobol.Runtime.Control.LocaleState.UserDefaultVariable] = LocalePin,
+        [WiseOwl.Cobol.Runtime.Control.LocaleState.SystemDefaultVariable] = LocalePin,
     };
 
     /// <summary>The variable that names the asynchronous messaging facility's MCS directory (<c>WISEOWL_COBOL_MCS</c>), which <see cref="RunExit"/> sets to the run's own directory.</summary>

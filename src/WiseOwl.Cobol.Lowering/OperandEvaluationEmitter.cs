@@ -25,7 +25,7 @@ internal sealed class OperandEvaluationEmitter(EmitContext ctx, EcState ecState,
         }
         var b = ctx.NodeBuilder;
         return ecState.Active && !dispatch.InOperandEvaluation && ecState.Info is { Identification: IdentificationRule.NothingActivated }
-            ? [b.Do(b.Call(RuntimeRefs.ExceptionState.IdentificationEndsStatement.Setter!, null, b.Constant(ProgramClassRefs.Bool, false)))]
+            ? [b.Do(b.Call(RuntimeRefs.ExceptionEngine.IdentificationEndsStatement.Setter!, RunUnitNodes.Exceptions(b), b.Constant(ProgramClassRefs.Bool, false)))]
             : [];
     }
 

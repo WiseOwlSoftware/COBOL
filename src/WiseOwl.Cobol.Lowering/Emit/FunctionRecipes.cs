@@ -5,7 +5,6 @@ using System.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
 
 using static WiseOwl.Cobol.Lowering.Emit.FunctionNodes;
 
@@ -342,7 +341,7 @@ internal static class FunctionRecipes
                 ic.ConvertSource == 0 ? r.Texts.StorageArg(ic.Args[0]) : r.Texts.StrNum(ic.Args[0]),        //   and every other source its characters
                 Int(ic.ConvertSource), Int(ic.ConvertDest), Flg(ic.ConvertDestHex))),
         IntrinsicFunction.ModuleName => Characters(static (_, ic) =>                            // §2023:15.65: the runtime module call-name stack (2023)
-            N.StaticUnfolded("CobolModule", nameof(CobolModule.Name), B.Constant(RuntimeRefs.Types.ModuleNameKeyword, (int)(ic.ModuleNameKeyword
+            B.Call(RuntimeRefs.ModuleStack.Name, RunUnitNodes.Modules(B), B.Constant(RuntimeRefs.Types.ModuleNameKeyword, (int)(ic.ModuleNameKeyword
                 ?? throw new InvalidOperationException("a MODULE-NAME call bound with no keyword (ModuleNameBinder.BindModuleName binds one)"))))),
         IntrinsicFunction.StandardCompare => Characters(static (r, ic) => r.StandardCompare(ic)),
         // The LOCALE functions (§2023:15.51, §2023:15.54): the bound LocaleRef travels as the named locale's

@@ -90,7 +90,7 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     /// An ANY LENGTH formal describes no item to move the value into.</summary>
     internal Place? MaterializeFor(BoundOperand op, DataItem formal, string tag) => window.RegisterAt(null, () => FreezeAs(op,
         formal is { IsGroup: false, IsDynamicLength: false } ? new TempModel(formal, DynLimit: 0)
-            : CharacterCarrier("__SENDVAL-FORMAL", "__sendvalFormal", formal.OperandPic?.Category ?? PicCategory.Alphanumeric, UsageOf(formal), WiseOwl.Cobol.Runtime.CobolDynString.MaxLength),
+            : CharacterCarrier("__SENDVAL-FORMAL", "__sendvalFormal", formal.OperandPic?.Category ?? PicCategory.Alphanumeric, UsageOf(formal), WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.MaxLength),
         tag));
 
     /// <summary>Hold <paramref name="op"/>'s value, whole, for a later read of it as a value: the operand that stands for it from then on, or null when it needs no
@@ -506,7 +506,7 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         // the length of the corresponding argument" (§2023:13.18.2.4 GR1b), a run-time value, so its intermediate is the run-time-length carrier. A
         // clone of the PICTURE would hold its first character.
         if (item is { IsAnyLength: true, Pic: { } anyLength })
-            return CharacterCarrier("__SENDVAL-ANYLENGTH", "__sendvalAnyLength", anyLength.Category, UsageOf(item), WiseOwl.Cobol.Runtime.CobolDynString.MaxLength);
+            return CharacterCarrier("__SENDVAL-ANYLENGTH", "__sendvalAnyLength", anyLength.Category, UsageOf(item), WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.MaxLength);
         // A dynamic-length elementary sender is frozen exactly, by the carrier the standard defines for it:
         // §2023:8.5.1.10.4 ("A dynamic-length elementary item that is used as a sending operand … is treated as a
         // fixed-length data item whose length is the dynamic-length elementary item's current length") so the
@@ -546,7 +546,7 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         // twenty argument-typed rows). A numeric value has no description to be held by: Hold keeps it in its own carrier, and MaterializeFor moves it into a formal's.
         if (c.Expr is not BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric and var cat })
             throw new InvalidOperationException("SendingValueTemp: a numeric value was to be materialized in an item; it is held in its own carrier (Hold)");
-        return CharacterCarrier("__SENDVAL-FNS", "__sendvalFns", cat, CompilerTemps.CharacterUsage(cat), WiseOwl.Cobol.Runtime.CobolDynString.MaxLength);
+        return CharacterCarrier("__SENDVAL-FNS", "__sendvalFns", cat, CompilerTemps.CharacterUsage(cat), WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.MaxLength);
     }
 
     /// <summary>The run-time-length carrier of characters (<see cref="CompilerTemps.CharacterCarrier"/>) and its §2023:8.5.1.10 limit: the intermediate of a reference-modified sender,

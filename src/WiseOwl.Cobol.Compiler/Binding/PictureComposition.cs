@@ -626,7 +626,7 @@ internal static class PictureComposition
     /// of: a simple insertion symbol, the decimal separator, the symbol 'V', or a PICTURE character-1 (§2023:13.18.40.5 GR6; see
     /// <see cref="MarkFloating"/>)?</summary>
     private static bool IsEmbedded(char c, IReadOnlySet<char> char1, char decimalSep, char grouping) =>
-        WiseOwl.Cobol.Runtime.CobolEdit.IsSimpleInsertionSymbol(c, grouping) || c is 'V' || c == decimalSep || char1.Contains(c);
+        WiseOwl.Cobol.Runtime.Values.Numeric.CobolEdit.IsSimpleInsertionSymbol(c, grouping) || c is 'V' || c == decimalSep || char1.Contains(c);
 
     /// <summary>Does run <paramref name="at"/> continue the floating string of the nearest earlier run of its own kind:
     /// is every run between the two floating-string-transparent (<see cref="IsEmbedded"/>)?</summary>

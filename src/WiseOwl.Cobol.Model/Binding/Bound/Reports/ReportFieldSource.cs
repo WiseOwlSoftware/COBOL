@@ -78,7 +78,7 @@ public sealed record FieldComputeSource(string Written) : ReportFieldSource
 
     /// <summary>The rounding mode the ROUNDED phrase selects (§2023:14.7.4.3), resolved in the procedure phase
     /// through the one <c>ArithmeticReceiverBinder.RoundingOf</c>.</summary>
-    public WiseOwl.Cobol.Runtime.CobolRounding Rounding { get; set; } = WiseOwl.Cobol.Runtime.CobolRounding.Truncation;
+    public WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding Rounding { get; set; } = WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding.Truncation;
 }
 
 /// <summary>The printable face of a SUM entry (ISO §2023:13.18.54.4 GR4, the sum counter acts as the source item).

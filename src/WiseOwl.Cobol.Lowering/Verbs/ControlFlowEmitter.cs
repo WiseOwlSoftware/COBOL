@@ -6,8 +6,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Control.Signals;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -457,7 +457,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     /// (<see cref="VaryingOperandKind"/>), so <c>FROM FUNCTION INTEGER(WS-Z)</c> over a zero takes the checked path like a data-name.</summary>
     private static ImmutableArray<EmitStmt> RangeCheckedFrom(EmitBuilder b, PerformVarying v, VaryingLevel lv, EmitExpr landed) =>
         v.CheckIndexRange && lv.FromKind is VaryingOperandKind.Identifier
-            ? [b.Do(b.Call(RuntimeRefs.ExceptionState.PerformVaryingIndexError, null, landed,
+            ? [b.Do(b.Call(RuntimeRefs.ExceptionEngine.PerformVaryingIndexError, RunUnitNodes.Exceptions(b), landed,
                 b.Constant(new PrimitiveType(Primitive.String), "PERFORM VARYING index-name initialized from a non-positive item (ISO §2023:14.9.28.4 GR3)")))]
             : [];
 

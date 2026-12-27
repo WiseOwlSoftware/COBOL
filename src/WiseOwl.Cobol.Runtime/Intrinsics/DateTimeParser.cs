@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
-using static WiseOwl.Cobol.Runtime.DateTimeFormat;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using static WiseOwl.Cobol.Runtime.Intrinsics.DateTimeFormat;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>The reading of a formatted date, time of day or both by its §2023:15.3 format: what INTEGER-OF-FORMATTED-DATE, SECONDS-FROM-FORMATTED-TIME
 /// and TEST-FORMATTED-DATETIME ask (§2023:15.48, §2023:15.79, §2023:15.92). Its reverse is <see cref="DateTimeFormatter"/>.</summary>
