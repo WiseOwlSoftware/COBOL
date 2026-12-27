@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -32,10 +33,10 @@ public sealed class ParameterVariableNameTests
     {
         var inputs = new CompilationInputs();
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([], bag, dialectLevel: 2023, permissive: false);
+        var copy = new CopyProcessor([], bag, EditionInfo.Of(2023, false));
         ManipulatedText.Mapped(
             MappedText.Identity(directives + " PROCEDURE DIVISION.\n", "t.cob"), copy, WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
-            dialectLevel: 2023, permissive: false, inputs: inputs);
+            2023, inputs: inputs);
         Assert.False(bag.HasErrors, string.Join("\n", bag.Diagnostics));
         return [.. inputs.EnvironmentReads.Select(r => r.Name)];
     }

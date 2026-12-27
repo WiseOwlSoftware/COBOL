@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
@@ -78,13 +79,13 @@ internal static class StorageFormEquivalence
         {
             // A NIST CCVS program is fixed form; a crafted source is a test's own text.
             InitialFormat = nistTestName is null ? TestSourceFormat.Inline : InitialReferenceFormat.Fixed,
-            DialectLevel = dialect, NistTestName = nistTestName, CopySearchPaths = copyPaths,
+            Edition = EditionInfo.Of(dialect), NistTestName = nistTestName, CopySearchPaths = copyPaths,
         });
         var parsed = frontend.Parse(path, diags);
         var tree = parsed.Tree;
         if (tree is null || diags.HasErrors) return null;
 
-        var edition = new EditionContext(dialect, permissive: false);
+        var edition = new EditionContext(EditionInfo.Of(dialect, permissive: false));
         var bound = new CompilationGroupBinder().Bind(tree, edition, parsed.Directives);
         return [.. bound.Units.Select(u => u.Data)
             .Concat(bound.ClassUnits.SelectMany(c => new[] { c.Data, c.FactoryData }))];

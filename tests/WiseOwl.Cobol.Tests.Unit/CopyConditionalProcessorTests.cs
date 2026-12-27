@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
@@ -24,7 +25,7 @@ public sealed class CopyConditionalProcessorTests : IDisposable
     private (string Text, DiagnosticBag Diags) Run(string mainText)
     {
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
+        var copy = new CopyProcessor([_dir], bag, EditionInfo.Of(2023, false));
         string text = ManipulatedText.Of(mainText, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         return (text, bag);

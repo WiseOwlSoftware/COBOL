@@ -1402,19 +1402,18 @@ public static partial class DiagnosticCatalog
     // language elements for which support is claimed", and a construct the general format does not print is
     // neither. So they are refused at every edition and every strictness. Format 3 itself is 2023-only and is gated
     // separately by COBOL0900.
-    /// <summary>COBOL2117: an inline PERFORM carries more than one loop-control phrase. §2023:14.9.28.2 Format 2
-    /// prints one pair of square brackets over three stacked alternatives (times-phrase / until-phrase /
-    /// varying-phrase), so at most one may be written. The grammar parses the head as a list and the binder binds only its
-    /// first phrase, so without this diagnostic the later phrases would be silently dropped:
+    /// <summary>COBOL2117: a PERFORM carries more than one loop-control phrase. §2023:14.9.28.2 Formats 1 and 2
+    /// print one pair of square brackets over three stacked alternatives (times-phrase / until-phrase /
+    /// varying-phrase), so at most one may be written. The grammar parses the phrases as a list and the binder binds only
+    /// the first, so without this diagnostic the later phrases would be silently dropped:
     /// <c>PERFORM 3 TIMES UNTIL X &gt; 100</c> would run three times.</summary>
-    public static readonly DiagnosticDescriptor PerformInlineHeadMultipleControlPhrases = new(
-        "COBOL2117", "perform-inline-head-multiple-control-phrases", DiagnosticSeverity.Error,
-        "An inline PERFORM statement specifies more than one loop-control phrase. The ISO §2023:14.9.28.2 Format 2 "
-        + "general format is PERFORM [ times-phrase | until-phrase | varying-phrase ] imperative-statement-1 "
-        + "END-PERFORM: one bracket over three stacked alternatives, which admits at most one of them. A "
-        + "varying-phrase already carries its own UNTIL condition; to iterate a fixed count under a further "
-        + "condition, nest one inline PERFORM inside another.",
-        "ISO §2023:14.9.28.2 Format 2"
+    public static readonly DiagnosticDescriptor PerformMultipleControlPhrases = new(
+        "COBOL2117", "perform-multiple-control-phrases", DiagnosticSeverity.Error,
+        "A PERFORM statement specifies more than one loop-control phrase. The ISO §2023:14.9.28.2 Format 1 and "
+        + "Format 2 general formats print [ times-phrase | until-phrase | varying-phrase ]: one bracket over three "
+        + "stacked alternatives, which admits at most one of them. A varying-phrase already carries its own UNTIL "
+        + "condition; to iterate a fixed count under a further condition, nest one PERFORM inside another.",
+        "ISO §2023:14.9.28.2"
         + " / §2023:4.2.2",
         Rule1985: "§1985:VI.6.21.2");
 

@@ -600,7 +600,7 @@ public static partial class DiagnosticCatalog
         EvaluateRangeOperandInvalid,
         SetNoFormatAdmitsReceiver,
         SetLiteralAmountOutOfRange,
-        PerformInlineHeadMultipleControlPhrases,
+        PerformMultipleControlPhrases,
         PerformFormat3LoopControlPhrase,
         PerformVaryingOperandShape,
         PerformVaryingOperandRule,

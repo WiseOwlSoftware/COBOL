@@ -25,6 +25,9 @@ public closed class CobolParserCoreBase : Parser
         ProcedureNames = new(this);
     }
 
+    /// <summary>Predict with <see cref="ContainedProgramPrediction"/> in place of the generated parser's simulator, through the same DFA.</summary>
+    internal void PredictContainedPrograms() => Interpreter = new ContainedProgramPrediction(this, Interpreter);
+
     /// <summary>The words read by their text.</summary>
     internal WordPredicates Words { get; }
 

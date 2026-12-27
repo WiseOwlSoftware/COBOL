@@ -9,6 +9,7 @@
     "the supported modes."
   ],
   "citation": "Annex A.3 item 2",
+  "annex": "A3",
   "no1985Reason": "No1985Binary",
   "doc": "COBOL0806: ARITHMETIC IS STANDARD-BINARY, a processor-dependent element this implementation does not support (§2023:4.2.6).",
   "arms": [

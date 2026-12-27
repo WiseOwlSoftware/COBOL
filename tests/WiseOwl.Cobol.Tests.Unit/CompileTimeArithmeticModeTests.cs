@@ -286,16 +286,16 @@ public sealed class CompileTimeArithmeticModeTests
         Assert.Equal("123456789012345678901234567891", r02!.Value.Literal);
     }
 
-    /// <summary>An operand literal past the §2023:8.3.3.3.2 digit capacity is refused by that rule, in every mode.</summary>
+    /// <summary>An operand literal past the §2023:8.3.3.3.2 digit capacity has no value, in every mode, and the evaluator
+    /// reports nothing: the literal screen reports the literal where it is written (<c>RefusedOperandSecondMessageTests</c>).</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2023)]
-    public void OperandLiteral_BeyondTheLiteralCapacity_IsRefused(int edition)
+    public void OperandLiteral_BeyondTheLiteralCapacity_HasNoValue(int edition)
     {
         var (r, diag) = Eval("12345678901234567890123456789012 + 1", edition);
         Assert.Null(r);
-        Assert.Contains(diag.Reports, x => x.Message.Contains("32 digit positions", StringComparison.Ordinal)
-                                           && x.Message.Contains(edition == 2002 ? "§2002:8.3.1.2.2.1" : "§2023:8.3.3.3.2", StringComparison.Ordinal));
+        Assert.Empty(diag.Reports);
     }
 
     /// <summary>A literal's carrier value is exact at every length an edition admits — 31 digits fixed-point (§2023:8.3.3.3.2), 36 in a

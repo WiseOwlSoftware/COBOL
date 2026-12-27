@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -27,7 +28,7 @@ public sealed class TextManipulationTextWordTests : IDisposable
     private (string Text, DiagnosticBag Diags) Run(string mainText, int edition = 2023)
     {
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([_dir], bag, dialectLevel: edition, permissive: false);
+        var copy = new CopyProcessor([_dir], bag, EditionInfo.Of(edition, false));
         string text = ManipulatedText.Of(mainText, copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: edition);
         return (text, bag);
@@ -44,6 +45,17 @@ public sealed class TextManipulationTextWordTests : IDisposable
     private static void Clean(DiagnosticBag bag) => Assert.False(bag.HasErrors, string.Join("\n", bag.Diagnostics));
 
     // ---- text-word formation (§2023:7.2.2.5, §2023:8.3.5) ----
+
+    [Theory] // §2023:7.2.4.4 GR8 replaces the text after a REPLACE statement: a text that holds none is its own resultant text, uncopied.
+    [InlineData("    DISPLAY \"REPLACE\" REPLACED.\n", true)]
+    [InlineData("REPLACE OFF.\n    DISPLAY A.\n", false)]
+    public void ATextWithNoReplaceStatement_IsReturnedAsItIs(string text, bool same)
+    {
+        var bag = new DiagnosticBag();
+        var mapped = MappedText.Identity(text, "p.cob");
+        Assert.Equal(same, ReferenceEquals(mapped, ReplaceStatementProcessor.ApplyReplaceStatements(mapped, EditionInfo.Of(2023), bag)));
+        Clean(bag);
+    }
 
     [Fact] // §2023:7.2.2.5 GR1: the colon is a separator, so 1:5 holds the text-words 1 : 5 and ==5== matches.
     public void Colon_SeparatesTextWords()

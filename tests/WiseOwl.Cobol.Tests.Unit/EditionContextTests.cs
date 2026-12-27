@@ -21,7 +21,7 @@ public sealed class EditionContextTests
     [Fact]
     public void Removed_IsError_WhenStrict()
     {
-        var ed = new EditionContext(2023);                     // strict is the default axis (§10 #1)
+        var ed = new EditionContext(EditionInfo.Of(2023));                     // strict is the default axis (§10 #1)
         Assert.False(ed.Permissive);
         ed.Removed(EditionCodes.RemovedConstruct, "LABEL RECORDS clause removed in COBOL-2002");
         Assert.True(ed.HasErrors);
@@ -32,7 +32,7 @@ public sealed class EditionContextTests
     [Fact]
     public void Removed_IsWarning_WhenPermissive()
     {
-        var ed = new EditionContext(2023, permissive: true);   // the documented migration mode
+        var ed = new EditionContext(EditionInfo.Of(2023, permissive: true));   // the documented migration mode
         ed.Removed(EditionCodes.RemovedConstruct, "LABEL RECORDS clause removed in COBOL-2002");
         Assert.False(ed.HasErrors);                             // permissive must NOT fail the compile
         Assert.Contains(ed.Warnings, w => w.StartsWith("<source>(1,1): warning COBOL0902", StringComparison.Ordinal));
@@ -43,7 +43,7 @@ public sealed class EditionContextTests
     {
         foreach (bool permissive in new[] { false, true })
         {
-            var ed = new EditionContext(2023, permissive);
+            var ed = new EditionContext(EditionInfo.Of(2023, permissive));
             ed.Warning(EditionCodes.ObsoleteFlag, "EXIT PROGRAM is archaic in COBOL-2023 (ISO Annex F.1)");
             Assert.False(ed.HasErrors);
             Assert.Single(ed.Warnings);
@@ -55,7 +55,7 @@ public sealed class EditionContextTests
     {
         // Introduction gating (0900) is an error even under permissive — the targeted edition has no
         // semantics for a construct newer than itself (P2.3 band table).
-        var ed = new EditionContext(85, permissive: true);
+        var ed = new EditionContext(EditionInfo.Of(85, permissive: true));
         ed.Error(EditionCodes.Introduction, "EXIT METHOD requires COBOL-2002 (targeting COBOL-85)");
         Assert.True(ed.HasErrors);
     }
@@ -74,7 +74,7 @@ public sealed class EditionContextTests
     [InlineData(85, 19, "COBOL0802")]
     public void CheckDigitCapacity_AsksSr14sRangeAtBothEnds(int edition, int digits, string? code)
     {
-        var ed = new EditionContext(edition);
+        var ed = new EditionContext(EditionInfo.Of(edition));
         ed.CheckDigitCapacity(digits, "data item 'X' (PICTURE Q)");
         if (code is null)
             Assert.False(ed.HasErrors);
@@ -87,7 +87,7 @@ public sealed class EditionContextTests
     [Fact]
     public void CheckDigitCapacity_Over31NamesTheItemClause()
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         ed.CheckDigitCapacity(34, "data item 'X' (PICTURE 9(34))");
         string message = Assert.Single(ed.Diagnostics, d => d.Contains("error COBOL0801:", StringComparison.Ordinal));
         Assert.Contains("§2023:13.18.40.3 SR14", message, StringComparison.Ordinal);
@@ -120,7 +120,7 @@ public sealed class EditionContextTests
     [Fact]
     public void NoteCauseReportedAtEntry_AnswersOnlyForADeclarationTheLedgerHolds()
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         var refused = new object();
         Assert.False(ed.NoteCauseReportedAtEntry(refused));
         Assert.False(ed.NoteCauseReportedAtEntry((object?)null));

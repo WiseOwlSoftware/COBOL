@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -24,9 +25,9 @@ public sealed class CopyReplacingSelectedLinesTests : WiseOwlCobolTestBase
         File.WriteAllText(Path.Combine(TempDir, "SEL.cpy"), ">>SOURCE FORMAT IS FREE\n" + library);
         var bag = new DiagnosticBag();
         var trace = listing ? new TextStageTrace() : TextStageTrace.None;
-        var copy = new CopyProcessor([TempDir], bag, dialectLevel: edition, permissive: false, trace: trace);
+        var copy = new CopyProcessor([TempDir], bag, EditionInfo.Of(edition, false), trace: trace);
         var result = TextManipulationDriver.Manipulate(MappedText.Identity(text, "t.cob"), copy,
-            WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob", edition, permissive: false, inputs: null,
+            WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob", EditionInfo.Of(edition), inputs: null,
             implicitOps: []);
         return (result, bag, trace);
     }

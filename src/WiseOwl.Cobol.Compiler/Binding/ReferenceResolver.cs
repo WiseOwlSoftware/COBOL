@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
@@ -563,8 +562,8 @@ public sealed class ReferenceResolver
     /// every resolution reads the <see cref="WrittenReference"/> it makes, and the §2023:8.4.2.2 lookup and every shape rule are
     /// predicates over that.
     /// <para>Mirrors the grammar exactly: <c>dataReference : cobolWord dataReferenceSuffix*</c> with
-    /// <c>dataReferenceSuffix : subscriptPart | refModPart | qualification | propertyObject</c>, and <c>qualification</c> carrying
-    /// its own <c>(subscriptPart | refModPart)*</c> tail. A counter register takes <c>refModPart*</c> alone.</para></summary>
+    /// <c>dataReferenceSuffix : subscriptPart | refModPart | qualification | propertyObject</c>. A counter register takes
+    /// <c>refModPart*</c> alone.</para></summary>
     internal static WrittenReference ReadWritten(Core.DataReferenceContext dref)
     {
         if (dref.refModPart() is { Length: > 0 } ofRegister) return new WrittenReference(dref, [.. ofRegister.Select(static m => new WrittenPart(m))]);
@@ -573,11 +572,7 @@ public sealed class ReferenceResolver
         foreach (var suffix in suffixes)
         {
             if (suffix.qualification() is { } q)
-            {
                 parts.Add(new WrittenPart(q.cobolWord(), ByIn: q.IN() is not null));
-                foreach (var child in q.children)
-                    if (child is Core.SubscriptPartContext or Core.RefModPartContext) parts.Add(new WrittenPart((ParserRuleContext)child));
-            }
             else if (suffix.propertyObject() is { } po)
             {
                 parts.Add(new WrittenPart(po));

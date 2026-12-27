@@ -73,7 +73,7 @@ internal sealed class VersionConformancePass
         //    repository included. ──
         foreach (var text in group.Texts)
             new ConformanceWalk(edition, sink, reservedWords, group.Session.CobolWords, group.Session.Edition.ClientWritten,
-                (text as CobolParserCore.CompilationUnitContext)?.DebuggingModeUnits ?? DebuggingModeUnits.None).VisitPositioned(text);
+                (text as CobolParserCore.CompilationGroupContext)?.DebuggingModeUnits ?? DebuggingModeUnits.None).VisitPositioned(text);
         // A COPY STATEMENT's text-name and library-name reach no tree (the preprocessor consumes the statement), so the walk above never
         // asks the reserved-word rule of them: the preprocessor's own record of them is asked here, once.
         // The edition's own table, never the group's composed one: "A COBOL-WORDS directive does not affect any Compiler directing

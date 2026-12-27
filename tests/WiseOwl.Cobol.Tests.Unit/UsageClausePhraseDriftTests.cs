@@ -192,7 +192,7 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
         var disagreements = new List<string>();
         foreach (string keyword in GrammarUsageKeywords())
         {
-            Usage usage = UsageKeywords.ParseUsage(Spelling(keyword), new EditionContext(2023), "data item 'T'");
+            Usage usage = UsageKeywords.ParseUsage(Spelling(keyword), new EditionContext(EditionInfo.Of(2023)), "data item 'T'");
             foreach (UsagePhrase phrase in Enum.GetValues<UsagePhrase>())
             {
                 bool printed = PrintedPhrases[keyword].Contains(phrase);

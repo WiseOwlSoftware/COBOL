@@ -123,7 +123,7 @@ internal sealed class ControlFlowConstructGate(ConformanceWalk walk) : Construct
 
     private void CheckSearchIdentifier1(string verb, CobolParserCore.DataReferenceContext identifier1)
     {
-        if (!identifier1.dataReferenceSuffix().Any(s => s.subscriptPart() is not null || s.qualification()?.subscriptPart().Length > 0)) return;
+        if (!identifier1.dataReferenceSuffix().Any(s => s.subscriptPart() is not null)) return;
         using var _ = Sink.At(identifier1);
         Check(Constructs.SearchIdentifier1EnclosingSubscript2023, $"{verb} {WrittenSource.Of(identifier1)}: identifier-1 is subscripted");
     }

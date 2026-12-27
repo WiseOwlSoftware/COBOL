@@ -42,7 +42,7 @@ public sealed class TextStages(FrontendOptions options)
             var trace = options.RecordsListing ? new TextStageTrace() : TextStageTrace.None;
             // One reference-format diagnostics per run: the main source and every copybook report through it, so a
             // once-per-compilation gate (the obsolete column-7 hyphen) fires once however many files use it.
-            var referenceFormatGates = new ReferenceFormatDiagnostics(options.DialectLevel, options.Permissive, passDiagnostics);
+            var referenceFormatGates = new ReferenceFormatDiagnostics(options.Edition.Year, options.Edition.Permissive, passDiagnostics);
             var (normalized, referenceFormats) = Normalize(raw, sourcePath, referenceFormatGates, formatOps, pins, savedFormats);
             var (processed, directives, encounters, formats, programText, copyNames, foundFormats) =
                 Preprocess(normalized, referenceFormats, sourcePath, passDiagnostics, referenceFormatGates, implicitOps, formatOps, pins, savedFormats, trace);
@@ -102,7 +102,7 @@ public sealed class TextStages(FrontendOptions options)
         // stages below.
         // COPY runs BEFORE NIST substitution so placeholders inside copied library text are substituted.
         var copy = new CopyProcessor(options.CopySearchPaths, diagnostics,
-            dialectLevel: options.DialectLevel, permissive: options.Permissive, inputs: options.Inputs, ccvsIndicators: options.NistTestName is not null,
+            options.Edition, inputs: options.Inputs, ccvsIndicators: options.NistTestName is not null,
             implicitFormatOps: formatOps,   // library text's share of GR14's implicit PUSH/POP ALL
             referenceFormatGates: referenceFormatGates,   // library text reports through the compilation's reference-format gates
             savedFormats: savedFormats,
@@ -110,7 +110,7 @@ public sealed class TextStages(FrontendOptions options)
             trace: trace);   // the source listing's record of each COPY statement
         copy.RegisterReferenceFormat(sourcePath, referenceFormats);
         var manipulated = TextManipulationDriver.Manipulate(normalized, copy, LeftDirectives,
-            diagnostics, sourcePath, options.DialectLevel, options.Permissive, options.Inputs, implicitOps);
+            diagnostics, sourcePath, options.Edition, options.Inputs, implicitOps);
         // The --nist CCVS placeholder substitution is the first text stage after COPY (so placeholders in library text are
         // substituted). A placeholder and its substitute differ in length, so it is a mapped stage like every other that
         // changes columns: the line map below is built from its output.
@@ -131,7 +131,7 @@ public sealed class TextStages(FrontendOptions options)
         // the line frame and cannot name the resultant line a directive ended on: recording each as a
         // DirectiveStackOp every stage below replays over the state it holds, and warning (COBOL2297) for an
         // unsuccessful named POP (§2023:7.3.20 / §2023:7.3.22). Line-count preserving.
-        var (directiveSites, stackOps) = DirectiveSiteProcessor.Process(directiveLines, EditionInfo.Of(options.DialectLevel), diagnostics, sourcePath, lineMap);
+        var (directiveSites, stackOps) = DirectiveSiteProcessor.Process(directiveLines, options.Edition, diagnostics, sourcePath, lineMap);
 
         // The compilation-variable timeline (ISO §2023:7.3.11.4 GR1): the DEFINE events the driver recorded,
         // already in this resultant frame, with the PUSH/POP program of the same text replayed over them (§2023:7.3.20.4
@@ -145,7 +145,7 @@ public sealed class TextStages(FrontendOptions options)
         // >>TURN directive collection runs LAST, after COPY (so copybook TURNs are seen) and after the
         // line-count-neutral NIST substitution, on the FINAL text, so each TurnEvent.Line is directly
         // comparable to the parser tokens' Start.Line (the anchor TurnState uses).
-        var turnEvents = TurnDirectiveProcessor.Process(directiveLines, options.DialectLevel, diagnostics, sourcePath, lineMap, stackOps);
+        var turnEvents = TurnDirectiveProcessor.Process(directiveLines, options.Edition.Year, diagnostics, sourcePath, lineMap, stackOps);
 
         // >>PROPAGATE (ISO §2023:7.3.21): collect the ON/OFF toggles the binder folds per source element (§2023:7.3.21.4
         // GR1/GR3, automatic propagation for the functions, methods and programs that follow).
@@ -159,7 +159,7 @@ public sealed class TextStages(FrontendOptions options)
         // >>FLAG-02 / >>FLAG-14 / >>FLAG-85 / >>FLAG-NATIVE-ARITHMETIC (ISO §2023:7.3.14 / §2023:7.3.15; §2002:7.2.11 / §2002:7.2.12): collect the per-option ON/OFF toggle events on the FINAL
         // text (each event line is directly comparable to a flagged construct's token Start.Line, the >>TURN
         // anchoring discipline).
-        var flagEvents = FlagDirectiveProcessor.Process(directiveLines, EditionInfo.Of(options.DialectLevel), diagnostics, sourcePath, lineMap, stackOps);
+        var flagEvents = FlagDirectiveProcessor.Process(directiveLines, options.Edition, diagnostics, sourcePath, lineMap, stackOps);
 
         // >>COBOL-WORDS (ISO §2023:7.3.10): parse the per-group reserved/context/intrinsic word-table modification into
         // the CobolWordsMap (the lexer retype + composed ReservedWordSet consume it), edition-gate the
@@ -176,7 +176,7 @@ public sealed class TextStages(FrontendOptions options)
         // those stages have finished with, reading its division words through the group's word map. After conditional
         // compilation, COPY, REPLACE and the COBOL-WORDS stage, and before anything lexes the text.
         // Line-count preserving (the MappedText asserts it).
-        var resolved = CommentEntryResolver.Resolve(new MappedText(directiveLines.Text, mapped.Lines), cobolWordsMap, EditionInfo.Of(options.DialectLevel, options.Permissive), referenceFormatGates);
+        var resolved = CommentEntryResolver.Resolve(new MappedText(directiveLines.Text, mapped.Lines), cobolWordsMap, options.Edition, referenceFormatGates);
         var lineOrigins = resolved.Text.Lines;
         // COBOL-85 has no floating comment indicator: its fixed-form conversion left `*>` in the text as an
         // ordinary text-word for COPY and REPLACE to read, so what survives to here is the 2002 introduction. It is noted here and

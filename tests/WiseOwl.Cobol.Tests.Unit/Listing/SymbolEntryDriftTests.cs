@@ -589,7 +589,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
 
     /// <summary>A clean bind of a planted program, kept live: the finished snapshot, the parse tree, the bound units and the binder
     /// whose session holds each element's <see cref="SymbolTable"/> and the group's entries.</summary>
-    private sealed record LiveBind(string[] Source, SymbolTableSnapshot Snapshot, Core.CompilationUnitContext Tree,
+    private sealed record LiveBind(string[] Source, SymbolTableSnapshot Snapshot, Core.CompilationGroupContext Tree,
         BoundCompilation Compilation, CompilationGroupBinder Binder)
     {
         /// <summary>The compilation group's entries (one store, <c>SourceElementScopes.Entries</c>).</summary>
@@ -611,7 +611,7 @@ public sealed class SymbolEntryDriftTests : WiseOwlCobolTestBase
         var tree = parsed.Tree;
         Assert.True(tree is not null, string.Join("\n", bag.Diagnostics));
         var binder = new CompilationGroupBinder();
-        var context = new EditionContext(edition, false) { LineMap = parsed.LineMap, RecordsSymbols = true, RecordsNames = true, RecordsReferences = true };
+        var context = new EditionContext(EditionInfo.Of(edition, false)) { LineMap = parsed.LineMap, RecordsSymbols = true, RecordsNames = true, RecordsReferences = true };
         var compilation = binder.Bind(tree, context, parsed.Directives);
         Assert.False(context.HasErrors, string.Join("\n", context.Diagnostics));
         return new(source, Assert.IsType<SymbolTableSnapshot>(binder.Symbols), tree, compilation, binder);

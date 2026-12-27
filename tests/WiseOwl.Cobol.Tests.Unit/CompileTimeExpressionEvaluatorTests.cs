@@ -138,17 +138,15 @@ public sealed class CompileTimeExpressionEvaluatorTests
         Assert.Equal(expected, r!.Value.Literal);
     }
 
-    /// <summary>§2023:8.3.3.3.2 — a sole fixed-point literal past the edition's digit capacity (31) is rejected LOUDLY,
-    /// never a silent null. It is a LITERAL (§2023:7.3.11.4 GR5), so the limit that refuses it is the literal's own, not
-    /// the §2023:7.3.6.2 SR2 intermediate-result range an arithmetic mode imposes.</summary>
+    /// <summary>§2023:8.3.3.3.2 — a sole fixed-point literal past the edition's digit capacity (31) has no value. It is
+    /// a literal (§2023:7.3.11.4 GR5), so the limit is the literal's own, which the literal screen reports where the literal is written,
+    /// and not the §2023:7.3.6.2 SR2 intermediate-result range an arithmetic mode imposes, which the evaluator would report.</summary>
     [Fact]
-    public void Rejects_OverCapacitySoleLiteral()
+    public void OverCapacitySoleLiteral_HasNoValue()
     {
         var (r, diag) = Eval("123456789012345678901234567890123456");   // 36 digit positions
         Assert.Null(r);
-        Assert.Contains(diag.Reports, x => x.Code == CtDiagCode.ArithmeticRule
-                                           && x.Message.Contains("§2023:8.3.3.3.2", StringComparison.Ordinal)
-                                           && x.Message.Contains("36 digit positions", StringComparison.Ordinal));
+        Assert.Empty(diag.Reports);
     }
 
     /// <summary><see cref="CompileTimeExpressionEvaluator.CtNumber.IsInteger"/> is the §2023:13.10.3 SR2

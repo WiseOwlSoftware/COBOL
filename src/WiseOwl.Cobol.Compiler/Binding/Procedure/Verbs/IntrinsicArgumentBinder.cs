@@ -334,10 +334,6 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
             if (suffix.subscriptPart() is { } direct) { if (!Admit(direct)) return false; continue; }
             if (suffix.qualification() is not { } q || q.cobolWord() is not { } qw) return false;
             quals.Add(qw.GetText());
-            foreach (var part in q.children)
-                if (part is Antlr4.Runtime.ParserRuleContext writtenPart and (Core.SubscriptPartContext or Core.RefModPartContext)
-                    && !Admit(writtenPart))
-                    return false;
         }
         if (sp is null) return false;
 

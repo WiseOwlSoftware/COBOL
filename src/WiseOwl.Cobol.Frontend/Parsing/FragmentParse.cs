@@ -39,7 +39,7 @@ public static class FragmentParse
     /// the fragment's grammar can contain an arithmetic expression, since §2023:8.8.1.1 admits the figurative ZERO as
     /// an operand and only the rewrite makes it matchable.</param>
     /// <param name="retypes">The post-lex token decisions of the tree this text came from
-    /// (<c>CompilationUnitContext.TokenRetypes</c>), so the fragment reads every word exactly as the tree does: a
+    /// (<c>CompilationGroupContext.TokenRetypes</c>), so the fragment reads every word exactly as the tree does: a
     /// §2023:8.9 word the program declared where the edition frees it and a <c>&gt;&gt;COBOL-WORDS</c>
     /// synonym or de-reserved word (ISO §2023:7.3.10.4) are the same tokens here as there.</param>
     /// <param name="trailingSeparatorIsError">The fragment is a compiler-directive operand that ends its line:
@@ -123,7 +123,7 @@ public static class FragmentParse
     /// <param name="text">The source text, in free form.</param>
     /// <param name="edition">The edition (both axes) the text was written under.</param>
     /// <param name="words">The <c>&gt;&gt;COBOL-WORDS</c> map it was written under.</param>
-    public static CobolParserCore.CompilationUnitContext? ParseUnit(string text, EditionInfo edition, CobolWordsMap words) =>
+    public static CobolParserCore.CompilationGroupContext? ParseUnit(string text, EditionInfo edition, CobolWordsMap words) =>
         CobolTokenStream.UntilLexStable(TokenRetypes.None with { CobolWords = words }, edition, retypes =>
         {
             var flag = new SyntaxErrorFlag();

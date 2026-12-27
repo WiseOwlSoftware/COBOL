@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
@@ -16,7 +17,7 @@ public sealed class PictureCompositionTests
 {
     private static string[] Diagnose(string picture, bool blankWhenZero = false, bool decimalComma = false)
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         PictureAnalyzer.Analyze(picture, Usage.Display, ed, "data item 'T'", blankWhenZero: blankWhenZero,
             decimalPointIsComma: decimalComma);
         return ed.Diagnostics.ToArray();
@@ -210,7 +211,7 @@ public sealed class PictureCompositionTests
     /// analyzer's geometry and EDITING rules read.</summary>
     private static PictureShape Shape(string expanded, HashSet<char>? extended = null)
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         extended ??= [];
         var shape = PictureComposition.Validate(expanded, expanded, '$', extended, extended, blankWhenZero: false,
             decimalPointIsComma: false, ed, "data item 'T'");
@@ -245,7 +246,7 @@ public sealed class PictureCompositionTests
     [InlineData("LL99PPFF")]
     public void APStringBesideAnExtendedFloatingString_IsBetweenDigitPositions(string picture)
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         var extended = new HashSet<char> { 'L', 'F' };
         Assert.Null(PictureComposition.Validate(picture, picture, '$', extended, extended, blankWhenZero: false,
             decimalPointIsComma: false, ed, "data item 'T'"));
@@ -274,7 +275,7 @@ public sealed class PictureCompositionTests
     [InlineData("LLVL", true)]
     public void ASecondExtendedFloatingString_IsRefusedBySR27(string picture, bool legal)
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         var extended = new HashSet<char> { 'L', 'F' };
         var shape = PictureComposition.Validate(picture, picture, '$', extended, extended, blankWhenZero: false,
             decimalPointIsComma: false, ed, "data item 'T'");
@@ -297,7 +298,7 @@ public sealed class PictureCompositionTests
     [InlineData("$$99", true)]
     public void AFloatingExtendedString_BesideAFloatingCurrencyString_IsRefusedBySR27(string picture, bool legal)
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         var extended = new HashSet<char> { 'L' };
         var shape = PictureComposition.Validate(picture, picture, '$', extended, extended, blankWhenZero: false,
             decimalPointIsComma: false, ed, "data item 'T'");
@@ -320,7 +321,7 @@ public sealed class PictureCompositionTests
     [InlineData("L99$", true)]
     public void ACurrencySymbol_AfterAFloatingExtendedString_IsRefusedBySR26(string picture, bool legal)
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         var extended = new HashSet<char> { 'L', 'F' };
         var shape = PictureComposition.Validate(picture, picture, '$', extended, extended, blankWhenZero: false,
             decimalPointIsComma: false, ed, "data item 'T'");
@@ -348,7 +349,7 @@ public sealed class PictureCompositionTests
     [InlineData("LLLL9.99F", true)]
     public void AFloatingExtendedString_FollowingADigitPositionIsRefusedByTable10(string picture, bool legal)
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         var extended = new HashSet<char> { 'L', 'F' };
         var shape = PictureComposition.Validate(picture, picture, '$', extended, extended, blankWhenZero: false,
             decimalPointIsComma: false, ed, "data item 'T'");
@@ -359,7 +360,7 @@ public sealed class PictureCompositionTests
 
     private static string[] DiagnoseEditing(string picture, char[] phraseOrder)
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         var phrases = phraseOrder
             .Select(c => new EditingPhraseSpec(c.ToString(), null, new EditLiteral("(", EditLiteralClass.Alphanumeric), null, IsForForm: true))
             .ToList();

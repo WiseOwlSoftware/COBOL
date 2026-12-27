@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -485,7 +486,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
     /// <summary>How often the front end read <paramref name="lines"/>, free form first, and how many lines it read again to find a phrase.</summary>
     private static (int Passes, int LinesReadAgain) Cost(IReadOnlyList<string> lines)
     {
-        var options = new FrontendOptions { InitialFormat = InitialReferenceFormat.Free, DialectLevel = 2023 };
+        var options = new FrontendOptions { InitialFormat = InitialReferenceFormat.Free, Edition = EditionInfo.Of(2023) };
         var fixedPoint = new ImplicitOpFixedPoint(options, new TextStages(options), new GroupParse(options));
         var diagnostics = new DiagnosticBag();
         Assert.NotNull(fixedPoint.Run(string.Join('\n', lines) + "\n", "pb8026c.cob", diagnostics).Tree);
@@ -668,7 +669,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         lines.Add(">>SOURCE FORMAT IS FIXED");
         for (int i = 0; i < 24; i++) lines.Add("           CONTINUE".PadRight(75) + "END-PERFORM");
         lines.AddRange(["           MOVE TO TO", .. Enumerable.Repeat("END-PERFORM", 12), "CONTINUE.", "STOP RUN."]);
-        var options = new FrontendOptions { InitialFormat = InitialReferenceFormat.Free, DialectLevel = 2023 };
+        var options = new FrontendOptions { InitialFormat = InitialReferenceFormat.Free, Edition = EditionInfo.Of(2023) };
         var fixedPoint = new ImplicitOpFixedPoint(options, new TextStages(options), new GroupParse(options));
         var diagnostics = new DiagnosticBag();
         Assert.Null(fixedPoint.Run(string.Join('\n', lines) + "\n", "pb8564e.cob", diagnostics).Tree);
@@ -776,14 +777,14 @@ public sealed class ExceptionPerformSourceFormatScopeTests
 
     // ── fixture ───────────────────────────────────────────────────────────────────────────────────────────────
 
-    private static WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.CompilationUnitContext Parse(InitialReferenceFormat initial, string source, string? copyDir = null)
+    private static WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.CompilationGroupContext Parse(InitialReferenceFormat initial, string source, string? copyDir = null)
     {
         var (tree, errors) = TryParse(initial, source, copyDir);
         Assert.True(tree is not null, string.Join("\n", errors));
         return tree;
     }
 
-    private static (WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.CompilationUnitContext? Tree, IReadOnlyList<string> Errors) TryParse(
+    private static (WiseOwl.Cobol.Frontend.Parsing.CobolParserCore.CompilationGroupContext? Tree, IReadOnlyList<string> Errors) TryParse(
         InitialReferenceFormat initial, string source, string? copyDir = null)
     {
         string dir = ScratchDirectory.Create("pb1066s_");
@@ -793,7 +794,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
             File.WriteAllText(path, source + "\n");
             var diags = new DiagnosticBag();
             var frontend = new FrontendDriver(new FrontendOptions
-                { InitialFormat = initial, DialectLevel = 2023, CopySearchPaths = copyDir is null ? [] : [copyDir] });
+                { InitialFormat = initial, Edition = EditionInfo.Of(2023), CopySearchPaths = copyDir is null ? [] : [copyDir] });
             var tree = frontend.Parse(path, diags).Tree;
             return (tree, diags.HasErrors ? [.. diags.Diagnostics.Select(d => d.Message)] : []);
         }

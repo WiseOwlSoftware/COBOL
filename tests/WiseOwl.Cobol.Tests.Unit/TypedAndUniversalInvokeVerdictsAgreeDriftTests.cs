@@ -37,7 +37,7 @@ public sealed class TypedAndUniversalInvokeVerdictsAgreeDriftTests
 {
     private static DataItem Item(string picture, Usage usage = Usage.Display, bool anyLength = false)
     {
-        var pic = PictureAnalyzer.Analyze(picture, usage, new EditionContext(2023), "data item 'P'");
+        var pic = PictureAnalyzer.Analyze(picture, usage, new EditionContext(EditionInfo.Of(2023)), "data item 'P'");
         Assert.False(pic.IsRecovery, $"PIC {picture} did not analyze");
         return new DataItem
         {

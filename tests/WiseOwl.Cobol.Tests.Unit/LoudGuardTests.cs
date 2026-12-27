@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
@@ -23,7 +24,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class LoudGuardTests
 {
-    private static EditionContext Ed(int level) => new(level);
+    private static EditionContext Ed(int level) => new(EditionInfo.Of(level));
 
     // ── ParseUsage: the implemented set still maps cleanly (zero-regression, ISO §2023:13.18.60) ────────────────
 

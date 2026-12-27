@@ -179,7 +179,7 @@ public closed class CobolLexerBase : Lexer
     // '(' after a word that can name a data item is that reference's parenthesized tail:
     // its subscripts (§2023:8.4.2.3.2), its reference modifier (§2023:8.4.3.3.2) or, for the keyword-omitted form name(args)
     // (§2023:8.4.3.2.3 SR2), its arguments. All three are list regions: the §2023:8.3.5 SR2 comma/semicolon separator survives
-    // as FNARG_SEPARATOR and a sign touching its digits after a separator is a signed literal (SignedLiteralCanStart),
+    // as LIST_SEPARATOR and a sign touching its digits after a separator is a signed literal (SignedLiteralCanStart),
     // so juxtaposed operands stay apart. Every token inside either region is the DEFAULT-mode vocabulary. The paren
     // stack tracks what each OPEN paren is, so the matching ')' takes the same type and the region tests are exact.
     // A list inside a list (`FUNCTION ABS (O :: "F" (N, S))`, a subscript that is such an invocation) is a region of its own,
@@ -259,7 +259,7 @@ public closed class CobolLexerBase : Lexer
     // is a word, so the test before it reads the word ahead (InfixWordAhead), the twin of ListOperandFollows's OF/IN/B-AND
     // members after it: `(I, OF G)` is `(I OF G)`, as `(I OF, G)` is. B-NOT is unary and begins an operand, so a
     // separator before it stays the boundary.
-    // Asked by FNARG_SEPARATOR's action (OnListSeparator), after the match: LA(1) is the character after the separator's spaces.
+    // Asked by LIST_SEPARATOR's action (OnListSeparator), after the match: LA(1) is the character after the separator's spaces.
     private bool ListItemBoundary()
     {
         if (ListOperandFollows.Contains(_lastNonWsTokenType)) return false;
@@ -305,7 +305,7 @@ public closed class CobolLexerBase : Lexer
     private static readonly HashSet<int> ListOperandFollows =
     [
         LPAREN, REF_LPAREN, FNARG_LPAREN, PLUS, MINUS, STAR, SLASH, POWER, AMPERSAND, COLON, OF, IN,
-        B_AND, B_OR, B_XOR, B_NOT, B_SHIFT_LC, B_SHIFT_RC, B_SHIFT_L, B_SHIFT_R, FNARG_SEPARATOR, COMMA,
+        B_AND, B_OR, B_XOR, B_NOT, B_SHIFT_LC, B_SHIFT_RC, B_SHIFT_L, B_SHIFT_R, LIST_SEPARATOR, COMMA,
     ];
 
     // Fragment re-parse hook (the compile-time directive-expression parse): treat the whole input as a directive
@@ -346,7 +346,7 @@ public closed class CobolLexerBase : Lexer
         if (!InListRegion() && !char.IsAsciiDigit((char)InputStream.LA(1))) Channel = Hidden;
     }
 
-    // FNARG_SEPARATOR's action: a comma or semicolon separator is a token only where it is a list-item boundary
+    // LIST_SEPARATOR's action: a comma or semicolon separator is a token only where it is a list-item boundary
     // (ListItemBoundary); everywhere else it is the space separator it stands for, and is skipped.
     private protected void OnListSeparator()
     {
@@ -425,7 +425,7 @@ public closed class CobolLexerBase : Lexer
     // preceded by a space and followed by a space" (§2023:8.7.1), so inside an operand list (InOperandList) a [+-] that follows a
     // separator and touches its digits starts a NEW argument or subscript (a signed literal), never a binary
     // operator: MAX(A -4) and T(I -4) are two each, MAX(A - 4) and T(I - 4) one subtraction each. Asked by the
-    // FN_SIGNED_* action after the match, so the separator test reads the character before the TOKEN'S START, not
+    // LIST_SIGNED_* action after the match, so the separator test reads the character before the TOKEN'S START, not
     // before the input index.
     private bool SignedLiteralCanStart()
     {
@@ -436,7 +436,7 @@ public closed class CobolLexerBase : Lexer
             || before == '(';
     }
 
-    // The FN_SIGNED_* action. A [+-] touching a numeric body always matches as one token (maximal munch over the
+    // The LIST_SIGNED_* action. A [+-] touching a numeric body always matches as one token (maximal munch over the
     // unconditional rule); where SignedLiteralCanStart holds it is the signed literal. Elsewhere the sign is the
     // arithmetic operator on its own, exactly what PLUS / MINUS lex, and the digits are a literal of their own: the
     // token is cut back to its first character and the lexer resumes at the digits, which lex as the unsigned
@@ -496,7 +496,7 @@ public closed class CobolLexerBase : Lexer
     // load-bearing: a legal trailing ',' (§2023:13.18.40.3 SR7, PICTURE as the last clause) is followed by the
     // separator period, not a space (NC125A's `PIC 9,9,…,9,.`, the token ends at the ',' because '.'+newline cannot
     // extend the match, so LA(1) is '.' and the ',' is a PICTURE symbol to keep). The given-back separator re-lexes in
-    // the mode that follows: in DEFAULT mode FNARG_SEPARATOR's action skips it (a PICTURE clause is never inside a list
+    // the mode that follows: in DEFAULT mode LIST_SEPARATOR's action skips it (a PICTURE clause is never inside a list
     // region), and in PICMODE (3) PIC_WS does.
     // (3) What is left may be the word IS or the group's >>COBOL-WORDS synonym of it (§2023:7.3.10.4 GR2, GR4), which no
     // rule of this mode spells: in `PICTURE IS, X(2)` the match was "IS,", one character

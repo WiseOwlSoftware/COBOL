@@ -174,7 +174,8 @@ public sealed class DivisionCursorTests
              // joins the latest logical line (§2023:6.5 GR6b), so the cursor must not read that line before the join
     [InlineData("")]
     [InlineData("      ")]
-    [InlineData("      *> a floating comment line")]
+    [InlineData("       *> a floating comment line in area A")]
+    [InlineData("           *> a floating comment line in area B")]
     [InlineData("000350*  a fixed comment line")]
     public void ContinuedDivisionHeader_AcrossADiscardedLine_LeavesTheIdentificationDivision(string between)
     {

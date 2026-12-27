@@ -20,7 +20,7 @@ internal static class DebuggingLineUnits
     /// parsed (see the type's remarks), or when the units holding a line are every unit, since a slice would save nothing.
     /// The unit's extent is its source LINES, so the same ranges slice a stream lexed again from other text with the same
     /// lines (the debugging lines taken as source).</summary>
-    public static List<IToken>? Slice(CobolParserCore.CompilationUnitContext tree, IEnumerable<int> debuggingLines,
+    public static List<IToken>? Slice(CobolParserCore.CompilationGroupContext tree, IEnumerable<int> debuggingLines,
         IList<IToken> stream)
     {
         var units = Extents(tree);
@@ -45,15 +45,14 @@ internal static class DebuggingLineUnits
 
     /// <summary>The first and last source line of each top-level unit of the group, in order; null when two units share a
     /// line (a line range could not tell their tokens apart) or a unit has no tokens.</summary>
-    private static List<(int First, int Last)>? Extents(CobolParserCore.CompilationUnitContext tree)
+    private static List<(int First, int Last)>? Extents(CobolParserCore.CompilationGroupContext tree)
     {
         var units = new List<(int First, int Last)>();
-        foreach (var group in tree.compilationGroup())
-            foreach (var child in group.children.OfType<ParserRuleContext>())
-            {
-                if (child.Start is null || child.Stop is null || child.Stop.Type == TokenConstants.EOF) return null;
-                units.Add((child.Start.Line, child.Stop.Line));
-            }
+        foreach (var child in tree.children?.OfType<ParserRuleContext>() ?? [])
+        {
+            if (child.Start is null || child.Stop is null || child.Stop.Type == TokenConstants.EOF) return null;
+            units.Add((child.Start.Line, child.Stop.Line));
+        }
         for (int i = 1; i < units.Count; i++)
             if (units[i].First <= units[i - 1].Last) return null;
         return units;

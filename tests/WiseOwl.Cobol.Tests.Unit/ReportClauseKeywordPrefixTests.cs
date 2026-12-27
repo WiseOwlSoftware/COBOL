@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Editions;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -137,8 +138,8 @@ public sealed class ReportClauseKeywordPrefixTests
     /// keyword there. NUMBERS is a context-sensitive word of the COLUMN and LINE clauses, and ISO §2023:8.10 makes it "a
     /// user-defined word" wherever the general format does not permit it, so `LINE NUMBERS IS 5` is no prefix
     /// `LINE NUMBERS IS`.</summary>
-    private static void AssertVerdict(bool printed, DiagnosticBag diags, CobolParserCore.CompilationUnitContext? tree,
-        Func<CobolParserCore.CompilationUnitContext, int> operandCount)
+    private static void AssertVerdict(bool printed, DiagnosticBag diags, CobolParserCore.CompilationGroupContext? tree,
+        Func<CobolParserCore.CompilationGroupContext, int> operandCount)
     {
         if (printed)
         {
@@ -177,14 +178,14 @@ public sealed class ReportClauseKeywordPrefixTests
         "MAIN.\n" +
         "    STOP RUN.\n";
 
-    private static (CobolParserCore.CompilationUnitContext? Tree, DiagnosticBag Diags) Parse(string src)
+    private static (CobolParserCore.CompilationGroupContext? Tree, DiagnosticBag Diags) Parse(string src)
     {
         string path = Path.Combine(Path.GetTempPath(), "pb1221_" + Guid.NewGuid().ToString("N")[..8] + ".cob");
         File.WriteAllText(path, src);
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = 2023 }).Parse(path, diags).Tree;
+            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(2023) }).Parse(path, diags).Tree;
             return (tree, diags);
         }
         finally { FileHarness.TryDelete(path); }

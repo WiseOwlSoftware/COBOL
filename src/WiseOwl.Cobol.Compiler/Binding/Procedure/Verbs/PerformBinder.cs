@@ -36,12 +36,10 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
     public BoundStatement BindPerform(Core.PerformStatementContext p)
     {
         var names = p.procedureName();
+        // One cardinality screen for every format: Formats 1 and 2 print at most one loop-control phrase, Format 3 none.
+        CheckLoopControlPhrases(p);
         if (names.Length == 0)
         {
-            // One cardinality screen for both inline formats, above the FORMAT-2/FORMAT-3 split.
-            // It is asked here (not inside either arm) because the two formats ask the same
-            // question with a different bound (Format 2: at most one; Format 3: none).
-            CheckInlineHeadCardinality(p);
             // Format 3 (exception-checking, §2023:14.9.28.2 Format 3): any WHEN phrase, or a [WITH] LOCATION head,
             // marks the inline PERFORM as exception-checking. Everything else is a Format-2 inline PERFORM.
             if (PerformFormat.IsFormat3(p))
@@ -151,10 +149,9 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
     /// claimed", and a second loop-control phrase is neither. Refused at every edition and every strictness:
     /// nothing in the format changed across 1985/2002/2014/2023 (Format 3 is 2023-only and gated separately by
     /// COBOL0900).</para></summary>
-    private void CheckInlineHeadCardinality(Core.PerformStatementContext p)
+    private void CheckLoopControlPhrases(Core.PerformStatementContext p)
     {
-        if (p.performInlineHead() is not { } head) return;
-        var options = head.performOptions();
+        var options = PerformFormat.LoopControlPhrases(p);
         if (options.Length == 0) return;   // a [WITH] LOCATION head: Format 3's own, screened by COBOL1597
 
         if (PerformFormat.IsFormat3(p))
@@ -164,7 +161,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
             return;
         }
         if (options.Length > 1)
-            ctx.Edition.Error(DiagnosticArms.PerformInlineHeadMultipleControlPhrases.InlinePerformCarriesLoopControlPhrases,
+            ctx.Edition.Error(DiagnosticArms.PerformMultipleControlPhrases.PerformCarriesLoopControlPhrases,
                 options.Length, string.Join(", ", options.Select(PhraseName)));
     }
 
@@ -174,25 +171,15 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
         : o.performUntil() is not null ? "until-phrase"
         : "varying-phrase";
 
-    /// <summary>Bind the optional control phrase (TIMES / UNTIL / VARYING) of a PERFORM. Per ISO §2023:14.9.28 the phrase
-    /// is independent of the THRU range (general format: <c>PERFORM proc-1 [THRU proc-2] [times|until|varying]</c>),
-    /// but the grammar exposes it in two shapes: a direct child (<c>PERFORM proc TIMES</c>, alternatives without
-    /// THRU) or wrapped in <c>performOptions</c> (the <c>PERFORM proc THRU proc [performOptions]</c> alternative and
-    /// the inline <c>performOptions+</c> form). Resolving only the direct child would drop the count or condition on a THRU
-    /// range and run the range once instead of N times (§2023:14.9.28.4 GR9), so this one resolver handles every shape
-    /// for both inline and out-of-line PERFORM.</summary>
+    /// <summary>Bind the optional control phrase (TIMES / UNTIL / VARYING) of a PERFORM, inline or out-of-line. Per ISO
+    /// §2023:14.9.28.2 the phrase is independent of the THROUGH range.</summary>
     private BoundPerformControl BindPerformControl(Core.PerformStatementContext p)
     {
-        // The optional control phrase appears in three tree shapes: a direct child (the out-of-line
-        // `PERFORM proc TIMES` alternatives), the THRU form's `performOptions?`, or the inline head's
-        // `performInlineHead performOptions…` (the inline options sit under the head).
-        // The `FirstOrDefault()` is recovery after a reported violation, not a choice. The
-        // §2023:14.9.28.2 Format-2 bracket admits one phrase, so a well-formed head has exactly one here; a head with
-        // more has already been refused by CheckInlineHeadCardinality (COBOL2117) before this runs, and
-        // binding the first phrase merely keeps the rest of the bind from cascading.
-        var opt = p.performOptions() ?? p.performInlineHead()?.performOptions().FirstOrDefault();
-        if ((p.performTimes() ?? opt?.performTimes()) is { } t) return new PerformTimes(CountOperand(t));
-        if ((p.performUntil() ?? opt?.performUntil()) is { } u)
+        // The `FirstOrDefault()` is recovery after a reported violation, not a choice: a statement with more than one phrase has
+        // been refused by CheckLoopControlPhrases (COBOL2117), and binding the first keeps the rest of the bind from cascading.
+        var opt = PerformFormat.LoopControlPhrases(p).FirstOrDefault();
+        if (opt?.performTimes() is { } t) return new PerformTimes(CountOperand(t));
+        if (opt?.performUntil() is { } u)
         {
             // UNTIL EXIT (§2023:14.9.28.4 GR11, 2023): an infinite loop (a condition that never becomes true); escape
             // is the programmer's job (inline: EXIT PERFORM; out-of-line: GOBACK/STOP). Introduction-gated in the
@@ -205,7 +192,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
             var cond = host.Cond.BindCondition(condition);
             return new PerformUntil(host.Window.AttachPerEvaluation(cond, udfMark), u.AFTER() is not null);
         }
-        if ((p.performVarying() ?? opt?.performVarying()) is { } v) return Varying.BindVarying(v);
+        if (opt?.performVarying() is { } v) return Varying.BindVarying(v);
         return new PerformOnce();
     }
 

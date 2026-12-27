@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Tests.Shared;
@@ -177,7 +178,7 @@ public sealed class ScreenPhraseAssociationTests
         try
         {
             var diagnostics = new DiagnosticBag();
-            new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }).Parse(path, diagnostics);
+            new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(edition) }).Parse(path, diagnostics);
             return [.. diagnostics.Diagnostics.Where(d => d.IsError).Select(d => d.ToString())];
         }
         finally { FileHarness.TryDelete(path); }

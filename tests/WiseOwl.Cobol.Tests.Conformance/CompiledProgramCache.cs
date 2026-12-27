@@ -54,7 +54,7 @@ internal static class CompiledProgramCache
         BackendSelection.Resolve(null, out string? problem) ?? throw new InvalidOperationException(problem);
 
     /// <summary>Bumped whenever the entry layout or the key recipe changes — an old store then misses whole.</summary>
-    private const int FormatVersion = 9;   // 2: an entry carries the compilation's own output; 3: whether the assembly is a library; 4: the diagnostics' records (DESIGN-listing.md section 6.3); 5: each record's edition flag (section 6.11); 6: each record's catalog descriptor, so a cache hit hands a test the record a compile does; 7: the runtime beside the program is recorded with no blob (it is deployed by the compiler's rule, never decoded); 8: the key line is the back end's composition, which names a composite's parts, its admission floor and the family statuses it reads (kb/Work PB6855)
+    private const int FormatVersion = 10;
 
     /// <summary>Whether this process uses the cache (see the class remarks).</summary>
     internal static bool Enabled { get; } =
@@ -481,7 +481,8 @@ internal static class CompiledProgramCache
             foreach (var read in entry.Reads)
                 if (!File.Exists(read.Path) || Sha256Hex(CompilationInputs.ReadShared(read.Path)) != read.Sha256) return null;
             foreach (var probe in entry.Probes)
-                if ((probe.IsDirectory ? Directory.Exists(probe.Path) : File.Exists(probe.Path)) != probe.Exists) return null;
+                if ((probe.IsDirectory ? Directory.Exists(probe.Path) : File.Exists(probe.Path)) != probe.Exists
+                    || probe.EntryName is { } entryName && CompilationInputs.EntryName(probe.Path) != entryName) return null;
             foreach (var env in entry.Environment)
                 if (System.Environment.GetEnvironmentVariable(env.Name) != env.Value) return null;
 

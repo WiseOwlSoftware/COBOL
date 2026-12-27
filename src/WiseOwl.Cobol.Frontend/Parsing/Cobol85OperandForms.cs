@@ -42,7 +42,7 @@ public static class Cobol85OperandForms
         if (unary.addOp() is not { } op) return unary.primaryExpression()?.numericLiteral() is { } bare && IsInteger(bare, sign);
         return unary.unaryExpression() is { } inner && inner.addOp() is null
             && inner.primaryExpression()?.numericLiteral() is { } literal
-            && op.Stop.StopIndex + 1 == literal.Start.StartIndex
+            && TokenSpan.Abut(op.Stop, literal.Start)
             && IsInteger(literal, op.MINUS() is null ? '+' : '-', sign);
     }
 
@@ -105,7 +105,7 @@ public static class Cobol85OperandForms
     /// the 2002 form. Only the subscript is asked: a reference-modified operand is alphanumeric, §2023:8.8.1.1's refusal
     /// (COBOL0844) at every edition, so a 2002 refusal beside it would name an edition that does not admit it either.</summary>
     private static bool IsSubscripted(Core.DataReferenceContext reference) =>
-        reference.dataReferenceSuffix().Any(s => s.subscriptPart() is not null || s.qualification()?.subscriptPart().Length > 0);
+        reference.dataReferenceSuffix().Any(s => s.subscriptPart() is not null);
 
     /// <summary>The data reference that is a subscript's first term, or null when the first term is something else. What
     /// follows the first term is not examined; <see cref="IsSubscript"/> judges the whole form.</summary>

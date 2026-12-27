@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -63,7 +64,7 @@ public sealed class CopybookRealNameTests : IDisposable
         string real = Path.Combine(_dir, "gr9dbook.cpy");
         File.WriteAllText(real, "       01 QX PIC X(0).\n");
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
+        var copy = new CopyProcessor([_dir], bag, EditionInfo.Of(2023, false));
         var m = ManipulatedText.Mapped(
             MappedText.Identity("COPY gr9dbook.\n", "t.cob"), copy,
             WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);

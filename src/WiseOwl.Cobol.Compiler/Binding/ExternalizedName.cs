@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -54,7 +55,7 @@ internal static class ExternalizedName
     /// spelling the name is formed in, as the screen forms it.</summary>
     public static string? Peek(Core.ExternalizedNamePhraseContext phrase, Func<Core.CobolWordContext, ConstantReading> constants,
         int dialectLevel) =>
-        Screen(phrase, constants, new EditionContext(dialectLevel), DiagnosticCatalog.ExternalizedNameLiteral, "", "", "",
+        Screen(phrase, constants, new EditionContext(EditionInfo.Of(dialectLevel)), DiagnosticCatalog.ExternalizedNameLiteral, "", "", "",
             LiteralEnvironment.Unscoped);
 
     /// <summary>Whether the paragraph <paramref name="phrase"/> stands in admits a zero-length literal: the CLASS-ID paragraph's alone

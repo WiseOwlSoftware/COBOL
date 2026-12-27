@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
@@ -70,9 +71,10 @@ public static class CompilationVariableTimeline
     {
         if (directiveLines.Length == 0) return DirectiveTimeline<CompilationVariableEvent>.Empty;
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([], bag, dialectLevel, permissive);
+        var edition = EditionInfo.Of(dialectLevel, permissive);
+        var copy = new CopyProcessor([], bag, edition);
         var stated = TextManipulationDriver.Manipulate(MappedText.Identity(directiveLines, "<recorded compilation variables>"), copy,
-            leaveDirectives: null, diagnostics: bag, sourcePath: null, dialectLevel, permissive, inputs: null, implicitOps: []);
+            leaveDirectives: null, diagnostics: bag, sourcePath: null, edition, inputs: null, implicitOps: []);
         if (bag.HasErrors)
             throw new InvalidOperationException("the recorded compilation-variable lines do not read back: "
                 + string.Join("; ", bag.Diagnostics.Where(d => d.IsError).Select(d => d.Message)));

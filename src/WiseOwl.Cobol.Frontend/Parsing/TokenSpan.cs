@@ -110,14 +110,14 @@ internal static class TokenSpan
 
         // the default-channel token after `token` when it is of the type and nothing stands between the two
         IToken? Next(IToken token, int type) =>
-            TokenSpan.NextDefault(stream, token.TokenIndex) is { } next && next.Type == type && token.StopIndex + 1 == next.StartIndex ? next : null;
+            TokenSpan.NextDefault(stream, token.TokenIndex) is { } next && next.Type == type && Abut(token, next) ? next : null;
     }
 
     /// <summary>The integer that begins the comma decimal <c>1,5</c> whose comma is <paramref name="comma"/>, or null where that token is no
     /// such comma: the three tokens are one character-string (<see cref="NumericLiteralWidth(IToken?, ITokenStream)"/>).</summary>
     internal static IToken? IntegerHeadOfTheCommaDecimalAt(ITokenStream stream, IToken comma) =>
         comma.Type == CobolLexer.COMMA && PreviousDefault(stream, comma.TokenIndex) is { Type: CobolLexer.INTEGERLIT } head
-        && head.StopIndex + 1 == comma.StartIndex && NumericLiteralWidth(head, stream) == 3 ? head : null;
+        && Abut(head, comma) && NumericLiteralWidth(head, stream) == 3 ? head : null;
 
     /// <summary>The comma decimal that <paramref name="token"/> begins, or whose comma it is, as the ONE literal it is
     /// (ISO §2023:8.3.5 SR2, §2023:8.3.3.3.2): a fixed-point literal token over the literal's whole extent, at the index of its first
@@ -136,6 +136,11 @@ internal static class TokenSpan
         }, last.TokenIndex);
     }
 
+    /// <summary>Does <paramref name="second"/> begin at the character after <paramref name="first"/>'s last, with no separator between them
+    /// (a space or a line break, ISO §2023:8.3.5)? The one adjacency test of two tokens, measured on their places in the input
+    /// and never on their text, which holds no trace of what stood between them.</summary>
+    internal static bool Abut(IToken first, IToken second) => first.StopIndex + 1 == second.StartIndex;
+
     /// <summary>Are the <paramref name="count"/> tokens of <paramref name="stream"/> starting at
     /// <c>LT(<paramref name="first"/>)</c> one character-string (see <see cref="LookaheadPredicates.tokensAreContiguous"/>)?</summary>
     internal static bool TokensAreContiguous(ITokenStream stream, int first, int count)
@@ -144,7 +149,7 @@ internal static class TokenSpan
         {
             var a = stream.LT(i);
             var b = stream.LT(i + 1);
-            if (a is null || b is null || a.StopIndex + 1 != b.StartIndex) return false;
+            if (a is null || b is null || !Abut(a, b)) return false;
         }
         return true;
     }

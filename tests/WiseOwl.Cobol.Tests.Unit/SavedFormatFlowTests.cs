@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -124,7 +125,7 @@ public sealed class SavedFormatFlowTests
                        >>COBOL-WORDS RESERVE "PB8340W"
                            STOP RUN.
                 """);
-            _ = new FrontendDriver(new FrontendOptions { InitialFormat = InitialReferenceFormat.Fixed, DialectLevel = edition }).Parse(path, diagnostics);
+            _ = new FrontendDriver(new FrontendOptions { InitialFormat = InitialReferenceFormat.Fixed, Edition = EditionInfo.Of(edition) }).Parse(path, diagnostics);
         }
         finally { ScratchDirectory.Remove(dir); }
         Assert.Equal(Enumerable.Repeat("COBOL0900", 6), diagnostics.Diagnostics.Select(d => d.Code));
@@ -141,7 +142,7 @@ public sealed class SavedFormatFlowTests
             File.WriteAllText(path, source + "\n");
             var diagnostics = new DiagnosticBag();
             var tree = new FrontendDriver(new FrontendOptions
-                { InitialFormat = InitialReferenceFormat.Fixed, DialectLevel = 2023, CopySearchPaths = [dir] }).Parse(path, diagnostics).Tree;
+                { InitialFormat = InitialReferenceFormat.Fixed, Edition = EditionInfo.Of(2023), CopySearchPaths = [dir] }).Parse(path, diagnostics).Tree;
             Assert.True(tree is not null && !diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));
             return [.. diagnostics.Diagnostics.Select(d => d.Code)];
         }

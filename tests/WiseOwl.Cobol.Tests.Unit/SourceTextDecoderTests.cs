@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using System.Text;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -154,7 +155,7 @@ public sealed class SourceTextDecoderTests : IDisposable
         var inputs = new CompilationInputs();
         var bag = new DiagnosticBag();
         string path = Write("lat.cob", [.. "DISPLAY \"A"u8, 0xE9, .. "B\"."u8]);
-        Assert.Equal("DISPLAY \"AéB\".", SourceTextFindings.Read(inputs, path, bag));
+        Assert.Equal("DISPLAY \"AéB\".", SourceTextFindings.Read(inputs, path, bag, EditionInfo.Latest));
         var w = Assert.Single(bag.Diagnostics);
         Assert.Equal("COBOL5435", w.Code);
         Assert.False(w.IsError);
@@ -169,7 +170,7 @@ public sealed class SourceTextDecoderTests : IDisposable
         var inputs = new CompilationInputs();
         var bag = new DiagnosticBag();
         string path = Write("bad.cob", [0xEF, 0xBB, 0xBF, .. "DISPLAY \"A"u8, 0xE9, .. "B\"."u8]);
-        Assert.Null(SourceTextFindings.Read(inputs, path, bag));
+        Assert.Null(SourceTextFindings.Read(inputs, path, bag, EditionInfo.Latest));
         var e = Assert.Single(bag.Diagnostics);
         Assert.Equal("COBOL5434", e.Code);
         Assert.True(e.IsError);
@@ -181,14 +182,14 @@ public sealed class SourceTextDecoderTests : IDisposable
     {
         string path = Write("bad2.cob", [0xEF, 0xBB, 0xBF, 0x41, 0xE9]);
         var bag = new DiagnosticBag();
-        Assert.Null(new FrontendDriver(new FrontendOptions { DialectLevel = 2023 }).Parse(path, bag).Tree);
+        Assert.Null(new FrontendDriver(new FrontendOptions { Edition = EditionInfo.Of(2023) }).Parse(path, bag).Tree);
         Assert.Equal(["COBOL5434"], bag.Diagnostics.Select(d => d.Code));
     }
 
     private (string Text, DiagnosticBag Diags) RunCopy(string mainText)
     {
         var bag = new DiagnosticBag();
-        var copy = new CopyProcessor([_dir], bag, dialectLevel: 2023, permissive: false);
+        var copy = new CopyProcessor([_dir], bag, EditionInfo.Of(2023, false));
         string text = ManipulatedText.Of(mainText, copy,
             TextStages.LeftDirectives, diagnostics: bag, sourcePath: "t.cob", dialectLevel: 2023);
         return (text, bag);

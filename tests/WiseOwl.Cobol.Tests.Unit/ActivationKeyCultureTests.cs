@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Editions;
 using System.Globalization;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -35,7 +36,7 @@ public sealed class ActivationKeyCultureTests
     private static DataItem Item(string picture)
     {
         var dollar = new Dictionary<char, CurrencyDefinition> { ['$'] = new("$", WiseOwl.Cobol.Frontend.Common.LiteralClass.Alphanumeric) };
-        var pic = PictureAnalyzer.Analyze(picture, Usage.Display, new EditionContext(2023), "data item 'P'",
+        var pic = PictureAnalyzer.Analyze(picture, Usage.Display, new EditionContext(EditionInfo.Of(2023)), "data item 'P'",
             currencies: dollar, decimalPointIsComma: false);
         Assert.False(pic.IsRecovery, $"PIC {picture} did not analyze");
         return new DataItem { Level = 1, CobolName = "P", ClrName = "P", Pic = pic, PictureText = picture };

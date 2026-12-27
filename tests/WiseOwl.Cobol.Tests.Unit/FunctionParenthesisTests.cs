@@ -88,10 +88,10 @@ public sealed class FunctionParenthesisTests
         try
         {
             var diagnostics = new DiagnosticBag();
-            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = year });
+            var frontend = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(year) });
             var parsed = frontend.Parse(path, diagnostics);
             Assert.False(diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));
-            var context = new EditionContext(year);
+            var context = new EditionContext(EditionInfo.Of(year));
             new CompilationGroupBinder().Bind(parsed.Tree!, context, parsed.Directives);
             return [.. context.Diagnostics.Select(d => d.ToString()!)];
         }

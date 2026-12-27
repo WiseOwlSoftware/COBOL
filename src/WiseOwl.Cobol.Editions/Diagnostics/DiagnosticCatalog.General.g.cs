@@ -37,6 +37,7 @@ public static partial class DiagnosticCatalog
         + "the supported modes.",
         "ISO §2023:4.2.6 / §2023:8.8.1.4.1"
         + " / Annex A.3 item 2",
+        Annex: DeclinedAnnex.A3,
         No1985Rule: No1985Binary);
 
     /// <summary>COBOL0826: an INVOKE of a method of the standard class BASE.</summary>

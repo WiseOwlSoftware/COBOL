@@ -880,7 +880,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// (<c>dataDescriptionClause*</c>, <c>sortMergeDescriptionClause+</c>, a paragraph's entry loop) the base
     /// <see cref="DefaultErrorStrategy.Sync"/> lets a token it cannot place pass, because the rule's follow might take
     /// it: the list is exited, and the error surfaces later at the entry's period (<c>SD SF RECORD 80 EXTERNAL.</c>) or
-    /// several rules up (<c>SPECIAL-NAMES. GLOBAL.</c> failed in <c>compilationUnit</c>), where nothing remembers that
+    /// several rules up (<c>SPECIAL-NAMES. GLOBAL.</c> failed in <c>compilationGroup</c>), where nothing remembers that
     /// the list was the place. So at a state whose closure reaches the error production, a reserved word (or a literal
     /// the production does not open with: in the data division's form, one that begins with an unsigned integer)
     /// that no path can take here (it is outside the full-context LL(1) set, so the parse fails at this token whatever

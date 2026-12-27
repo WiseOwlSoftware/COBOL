@@ -74,18 +74,22 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// <see cref="DigestsFiles"/> is set; empty otherwise.</summary>
     public IReadOnlyDictionary<string, string> FileDigests => _digests;
 
+    private readonly Dictionary<string, DecodedSourceText> _texts = new(StringComparer.Ordinal);
+
     /// <summary>Read the bytes of a source or library text file and make them characters, recording its full path (and,
     /// when <see cref="DigestsFiles"/> is set, its digest). The bytes become characters in <see cref="SourceTextDecoder"/>
-    /// and nowhere else (docs/conformance/7, Annex A.1 items 25 and 26). What the reading found is
+    /// and nowhere else (docs/conformance/7, Annex A.1 items 25 and 26). A file is read once per compilation, so every COPY of a
+    /// library text brings in the same characters whatever happens to the file meanwhile. What the reading found is
     /// reported by <see cref="Diagnostics.SourceTextFindings.Read"/>, the one funnel every reader of a source or library
     /// text goes through: this record holds no diagnostics (it is a common type, below the diagnostics layer).</summary>
     public DecodedSourceText ReadSourceText(string path)
     {
+        if (_texts.TryGetValue(path, out var known)) return known;
         byte[] bytes = ReadShared(path);
         var decoded = SourceTextDecoder.Decode(bytes);
         _filesRead.Add(Path.GetFullPath(path));
         if (DigestsFiles) _digests[Path.GetFullPath(path)] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
-        return decoded;
+        return _texts[path] = decoded;
     }
 
     /// <summary>The bytes of <paramref name="path"/>, read through a handle that shares read, write and delete: a
@@ -113,18 +117,33 @@ public sealed class CompilationInputs : IRepositoryInputs
         return exists;
     }
 
+    private readonly Dictionary<string, string?> _located = new(StringComparer.Ordinal);
+
     /// <summary>Probe whether a file exists and, when it does, return its path with the final component spelled as the
-    /// directory entry spells it: on a case-insensitive file system <c>gr9dbook.CPY</c> finds
+    /// directory entry spells it (<see cref="EntryName"/>) and the directory part as <paramref name="path"/> writes it: on a
+    /// case-insensitive file system <c>gr9dbook.CPY</c> finds
     /// <c>gr9dbook.cpy</c>, and a diagnostic, a line map or a dependency record must name the file that was read, not
-    /// the spelling that was probed. Where several entries differ only in case (a case-sensitive file system) the one
-    /// that matches exactly is the file. Null when no such file exists; the probe is recorded as
-    /// <see cref="FileExists"/> records it.</summary>
+    /// the spelling that was probed. Null when no such file exists. The probe is recorded, with the entry's spelling, which the
+    /// compiler's output names. One path is probed once per compilation: a library text copied many times is found once.</summary>
     public string? LocateFile(string path)
     {
-        if (!FileExists(path)) return null;
+        if (_located.TryGetValue(path, out var known)) return known;
+        bool exists = File.Exists(path);
+        string? entry = exists ? EntryName(path) : null;
+        _probes.Add(new InputProbe(Path.GetFullPath(path), IsDirectory: false, exists, entry));
+        return _located[path] = !exists ? null
+            : entry is null ? path
+            : string.Concat(path.AsSpan(0, path.Length - Path.GetFileName(path.AsSpan()).Length), entry);
+    }
+
+    /// <summary>The name of the directory entry a file path that exists names, as the directory spells it. Where several entries
+    /// differ only in case (a case-sensitive file system) the one that matches exactly is the file. Null where the listing cannot
+    /// say: the directory cannot be listed, or the name holds <c>*</c> or <c>?</c>, which the listing would read as a pattern that
+    /// other files match. The path as written stands then.</summary>
+    public static string? EntryName(string path)
+    {
         string name = Path.GetFileName(path);
-        // A wildcard in the name would be a pattern, not a name; no file system that matches case-insensitively allows one.
-        if (name.AsSpan().IndexOfAny('*', '?') >= 0) return path;
+        if (name.AsSpan().IndexOfAny('*', '?') >= 0) return null;
         string? directory = Path.GetDirectoryName(path);
         string? spelledAs = null;
         try
@@ -133,16 +152,15 @@ public sealed class CompilationInputs : IRepositoryInputs
             foreach (var entry in Directory.EnumerateFiles(string.IsNullOrEmpty(directory) ? "." : directory, name, options))
             {
                 string entryName = Path.GetFileName(entry);
-                if (string.Equals(entryName, name, StringComparison.Ordinal)) return path;   // the exact spelling is an entry
+                if (string.Equals(entryName, name, StringComparison.Ordinal)) return name;   // the exact spelling is an entry
                 spelledAs ??= entryName;
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return path;   // the directory cannot be listed: the probe spelling stands (File.Exists already said it is there)
+            return null;   // File.Exists already said the file is there
         }
-
-        return spelledAs is null ? path : Path.Combine(directory ?? "", spelledAs);
+        return spelledAs;
     }
 
     /// <summary>Probe whether a directory exists, recording the answer.</summary>
@@ -197,7 +215,10 @@ public sealed class CompilationInputs : IRepositoryInputs
 /// <param name="Path">The full path probed.</param>
 /// <param name="IsDirectory">A directory probe (a COPY library, the NIST copy library) rather than a file probe.</param>
 /// <param name="Exists">The answer the compilation acted on.</param>
-public readonly record struct InputProbe(string Path, bool IsDirectory, bool Exists);
+/// <param name="EntryName">The name the directory gives the file found (<see cref="CompilationInputs.EntryName"/>), which the
+/// compilation's diagnostics and line map write: an answer of the file system too, since a rename that changes only the case of the
+/// name leaves <paramref name="Exists"/> and the file's content as they were. Null for a probe that asked for no name.</param>
+public readonly record struct InputProbe(string Path, bool IsDirectory, bool Exists, string? EntryName = null);
 
 /// <summary>One environment-variable read of a compilation (<see cref="CompilationInputs.EnvironmentReads"/>).</summary>
 /// <param name="Name">The variable's name.</param>

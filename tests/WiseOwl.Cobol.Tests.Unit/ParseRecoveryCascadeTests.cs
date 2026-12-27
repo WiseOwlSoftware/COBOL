@@ -294,6 +294,16 @@ public sealed class ParseRecoveryCascadeTests
                 + "END-EVALUATE. MOVE 1 W-N.", "COBOL2072@END-IF", "COBOL5506@W-N")]
     // An IF whose own ELSE was the fault takes no second one, and an outer IF's ELSE after it is the outer IF's.
     [InlineData("IF W-N = 1 IF W-K = 1 ELSE DISPLAY W-A END-IF ELSE DISPLAY \"X\" END-IF. MOVE 1 W-N.", "COBOL2072@ELSE", "COBOL5506@W-N")]
+    // The paired conditional phrases: one occurrence of each, whether the parse read the first (it stands before the fault) or the recovery did.
+    [InlineData("ADD 1 TO W-N NOT ON SIZE ERROR DISPLAY \"Q\" IF W-K = 1 END-IF NOT ON SIZE ERROR DISPLAY \"Z\". MOVE 1 W-N.",
+        "COBOL2072@END-IF", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("ADD 1 TO W-N ON SIZE ERROR DISPLAY \"Q\" IF W-K = 1 END-IF NOT ON SIZE ERROR DISPLAY \"Y\" NOT ON SIZE ERROR DISPLAY \"Z\". "
+                + "MOVE 1 W-N.", "COBOL2072@END-IF", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("ADD 1 TO W-N ON SIZE ERROR DISPLAY \"Q\" IF W-K = 1 END-IF NOT ON SIZE ERROR DISPLAY \"Z\" END-ADD. MOVE 1 W-N.",
+        "COBOL2072@END-IF", "COBOL5506@W-N")]
+    // The ELSE the parse read before the fault is the IF's one ELSE.
+    [InlineData("IF W-N = 1 DISPLAY \"Q\" ELSE DISPLAY \"Z\" IF W-K = 1 END-IF ELSE DISPLAY \"Y\" END-IF. MOVE 1 W-N.",
+        "COBOL2072@END-IF", "COBOL2269@ELSE", "COBOL5506@W-N")]
     public void ASecondOccurrenceOfAPhraseIsNoPhraseOfTheStatementTheRecoveryLeft(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
@@ -331,4 +341,13 @@ public sealed class ParseRecoveryCascadeTests
                 + "MOVE 1 W-N.", "OTHER")]
     public void ARepeatedOrLeadingWhenOther_IsCOBOL2073(string statements, string word)
         => AssertDiagnostics(statements, $"COBOL2073@{word}", "COBOL5506@W-N");
+
+    /// <summary>A phrase the statement does not print is one report: the recovery takes the whole phrase, its imperative statement
+    /// included, and the statement goes on after it (§2023:14.9.37.2, §2023:14.9.17.2).</summary>
+    [Theory]
+    [InlineData("SEARCH W-A AT END DISPLAY \"E\" NOT AT END DISPLAY \"N\" WHEN W-N = 1 DISPLAY \"A\" END-SEARCH. MOVE 1 W-N.", "COBOL2269@NOT", "COBOL5506@W-N")]
+    [InlineData("GO TO P-1 ON W-N. MOVE 1 W-N.", "COBOL2269@ON", "COBOL5506@W-N")]
+    [InlineData("GO TO P-1, P-1. MOVE 1 W-N.", "COBOL2172@.", "COBOL5506@W-N")]
+    public void APhraseTheStatementDoesNotPrint_IsOneReport(string statements, params string[] diagnostics)
+        => AssertDiagnostics(statements, diagnostics);
 }

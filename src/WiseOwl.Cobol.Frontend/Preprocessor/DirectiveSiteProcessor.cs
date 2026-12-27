@@ -101,7 +101,7 @@ public static class DirectiveSiteProcessor
     /// <see cref="SavedFormatWalk.Apply(DirectiveStackOp, int)"/>), and
     /// consume the lines this stage owns (<see cref="DirectiveLines.Consume"/>).</summary>
     public static (IReadOnlyList<DirectiveSite> Sites, IReadOnlyList<DirectiveStackOp> StackOps) Process(
-        DirectiveLines lines, EditionInfo edition, DiagnosticBag? diagnostics = null, string sourcePath = "<source>", SourceLineMap? lineMap = null)
+        DirectiveLines lines, EditionInfo edition, DiagnosticBag diagnostics, string sourcePath = "<source>", SourceLineMap? lineMap = null)
     {
         List<DirectiveSite>? sites = null;
         List<DirectiveStackOp>? ops = null;

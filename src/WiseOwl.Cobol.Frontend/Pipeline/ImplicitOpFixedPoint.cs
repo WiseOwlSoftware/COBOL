@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
@@ -101,7 +100,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
             if (mayMatter)
             {
                 var locator = new EndPerformLocator(tokens, tree.TokenRetypes, processed, encounters,
-                    EditionInfo.Of(options.DialectLevel, options.Permissive), passDiagnostics, offenders);
+                    options.Edition, passDiagnostics, offenders);
                 (var read, misread, otherOps, failed) = locator.Read();
                 LinesReadAgain += locator.LinesReadAgain;
                 ops = misread || !parsed ? read : ExceptionPerformDirectiveScope.ImplicitOps(tree);

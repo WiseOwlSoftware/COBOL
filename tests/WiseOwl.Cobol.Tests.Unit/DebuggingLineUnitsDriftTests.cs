@@ -26,7 +26,7 @@ public sealed class DebuggingLineUnitsDriftTests
         """.Replace("\r\n", "\n") + "\n";
 
     /// <summary>The tree of <paramref name="text"/> and its token list, parsed by the group's one pass.</summary>
-    private static (CobolParserCore.CompilationUnitContext Tree, IList<IToken> Tokens) Parse(string text)
+    private static (CobolParserCore.CompilationGroupContext Tree, IList<IToken> Tokens) Parse(string text)
     {
         var edition = EditionInfo.Of(2002, false);
         var (tokens, _) = CobolTokenStream.Prepare(text, edition, TokenRetypes.None, () => new LexerErrorListener(),

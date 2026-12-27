@@ -37,7 +37,7 @@ public sealed class PictureClauseIdentityDriftTests
     private static DataItem Item(string picture, IReadOnlyDictionary<char, CurrencyDefinition>? currencies = null,
         bool dpc = false, Usage usage = Usage.Display)
     {
-        var ed = new EditionContext(2023);
+        var ed = new EditionContext(EditionInfo.Of(2023));
         var pic = PictureAnalyzer.Analyze(picture, usage, ed, "data item 'P'", currencies: currencies ?? Dollar,
             decimalPointIsComma: dpc);
         Assert.False(pic.IsRecovery, $"PIC {picture} did not analyze");

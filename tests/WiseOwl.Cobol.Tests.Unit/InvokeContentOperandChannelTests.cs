@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Editions;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -18,7 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class InvokeContentOperandChannelTests
 {
-    private static (CobolParserCore.CompilationUnitContext? Tree, DiagnosticBag Diags) Parse(
+    private static (CobolParserCore.CompilationGroupContext? Tree, DiagnosticBag Diags) Parse(
         string src, int edition = 2023)
     {
         string path = Path.Combine(Path.GetTempPath(), "cn_ivc_" + Guid.NewGuid().ToString("N")[..8] + ".cob");
@@ -26,7 +27,7 @@ public sealed class InvokeContentOperandChannelTests
         try
         {
             var diags = new DiagnosticBag();
-            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, DialectLevel = edition }).Parse(path, diags).Tree;
+            var tree = new FrontendDriver(new FrontendOptions { InitialFormat = TestSourceFormat.Inline, Edition = EditionInfo.Of(edition) }).Parse(path, diags).Tree;
             return (tree, diags);
         }
         finally { FileHarness.TryDelete(path); }
@@ -56,6 +57,10 @@ public sealed class InvokeContentOperandChannelTests
         }
     }
 
+    /// <summary>The expression brace of an argument, bare or in its BY CONTENT phrase.</summary>
+    private static CobolParserCore.ExpressionArgumentContext? OperandOf(CobolParserCore.InvokeArgumentContext argument) =>
+        argument.expressionArgument() ?? argument.callByContent()?.expressionArgument();
+
     private static List<CobolParserCore.InvokeArgumentContext> ArgsOf(string invoke, int edition = 2023)
     {
         var r = Parse(Prog(invoke), edition);
@@ -70,7 +75,7 @@ public sealed class InvokeContentOperandChannelTests
     {
         var args = ArgsOf("INVOKE O \"M\" USING BY CONTENT B1 B-AND B2.");
         Assert.Single(args);
-        Assert.NotNull(args[0].expressionArgument()?.booleanExpression());
+        Assert.NotNull(OperandOf(args[0])?.booleanExpression());
     }
 
     /// <summary>The predicate does NOT fire without a boolean operator: an arithmetic operand keeps its own
@@ -80,8 +85,8 @@ public sealed class InvokeContentOperandChannelTests
     {
         var args = ArgsOf("INVOKE O \"M\" USING BY CONTENT N + 1.");
         Assert.Single(args);
-        Assert.Null(args[0].expressionArgument()?.booleanExpression());
-        Assert.NotNull(args[0].expressionArgument()?.arithmeticExpression());
+        Assert.Null(OperandOf(args[0])?.booleanExpression());
+        Assert.NotNull(OperandOf(args[0])?.arithmeticExpression());
     }
 
     /// <summary>An argument ends where the next one begins, so a later argument's boolean operator is not the first
@@ -97,11 +102,11 @@ public sealed class InvokeContentOperandChannelTests
     {
         var args = ArgsOf($"INVOKE O \"M\" USING {firstArg} B1 B-AND B2.");
         Assert.Equal(2, args.Count);
-        var first = args[0].expressionArgument();
+        var first = OperandOf(args[0]);
         Assert.Null(first?.booleanExpression());
         Assert.Equal(literal, first?.literal() is not null);
         Assert.Equal(!literal, first?.arithmeticExpression() is not null);
-        Assert.NotNull(args[1].expressionArgument()?.booleanExpression());
+        Assert.NotNull(OperandOf(args[1])?.booleanExpression());
     }
 
     /// <summary>A boolean LITERAL is literal-2, not boolean-expression-1: with no boolean OPERATOR present the
@@ -112,8 +117,8 @@ public sealed class InvokeContentOperandChannelTests
     {
         var args = ArgsOf("INVOKE O \"M\" USING BY CONTENT B\"1010\".");
         Assert.Single(args);
-        Assert.Null(args[0].expressionArgument()?.booleanExpression());
-        Assert.NotNull(args[0].expressionArgument()?.literal()?.nonNumericLiteral()?.quotedLiteral()?.BOOLLIT());
+        Assert.Null(OperandOf(args[0])?.booleanExpression());
+        Assert.NotNull(OperandOf(args[0])?.literal()?.nonNumericLiteral()?.quotedLiteral()?.BOOLLIT());
     }
 
     /// <summary>BY VALUE does NOT gain the boolean arm — the §2023:14.9.23.2 format's BY VALUE branch is
@@ -133,7 +138,7 @@ public sealed class InvokeContentOperandChannelTests
     {
         var byContent = ArgsOf("INVOKE O \"M\" USING BY CONTENT B1 B-AND B2.");
         Assert.Single(byContent);
-        Assert.NotNull(byContent[0].expressionArgument()?.booleanExpression());
+        Assert.NotNull(OperandOf(byContent[0])?.booleanExpression());
 
         var byValue = Parse(Prog("INVOKE O \"M\" USING BY VALUE B1 B-AND B2."));
         Assert.True(byValue.Diags.HasErrors,
@@ -157,7 +162,7 @@ public sealed class InvokeContentOperandChannelTests
         Assert.NotNull(r.Tree);
         Assert.False(r.Diags.HasErrors, string.Join("\n", r.Diags.Diagnostics.Select(d => d.ToString())));
         var args = Descendants<CobolParserCore.InvokeArgumentContext>(r.Tree!).ToList();
-        Assert.Null(args[0].expressionArgument()?.booleanExpression());
+        Assert.Null(OperandOf(args[0])?.booleanExpression());
         Assert.True(args.Count > 1,
             "at COBOL-85 B-AND is not reserved, so it stands as one more BY VALUE operand");
     }

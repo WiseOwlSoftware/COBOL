@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using Xunit;
@@ -30,7 +31,7 @@ public sealed class BlankWhenZeroUsagePairDriftTests
         var measured = new HashSet<Usage>();
         foreach (var usage in Enum.GetValues<Usage>())
         {
-            var ed = new EditionContext(2023);
+            var ed = new EditionContext(EditionInfo.Of(2023));
             PicInfo pic;
             try
             {

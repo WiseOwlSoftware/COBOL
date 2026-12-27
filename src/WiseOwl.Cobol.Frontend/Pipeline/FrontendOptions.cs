@@ -22,16 +22,11 @@ public sealed record FrontendOptions
     public string? NistTestName { get; init; }
 
     /// <summary>
-    /// The dialect level (ISO year) the parser admits: <c>85</c>, <c>2002</c>, <c>2014</c>, or <c>2023</c>.
-    /// Higher levels enable the post-85 grammar (OO, JSON/XML, generics, …). Defaults to COBOL-85, the level
-    /// the NIST CCVS corpus targets.
+    /// The targeted ISO edition and its strict/permissive severity: the year says what the parser admits, and a removed
+    /// feature is an error when strict and a warning when permissive. No default: the driver names the edition of every
+    /// compilation.
     /// </summary>
-    public int DialectLevel { get; init; } = 85;
-
-    /// <summary>The strict/permissive severity setting as it applies to preprocessor-level removal gates:
-    /// a removed feature is an error when strict and a warning when permissive.
-    /// Defaults strict, matching <c>EditionContext</c>.</summary>
-    public bool Permissive { get; init; }
+    public required Editions.EditionInfo Edition { get; init; }
 
     /// <summary>The reference format the compilation group starts in (the CLI's <c>--source-format</c>): fixed form unless selected otherwise, ISO §2023:7.3.24.3 GR2 "The default reference format of a compilation
     /// group is fixed form". See <see cref="Preprocessor.InitialReferenceFormat"/>.</summary>

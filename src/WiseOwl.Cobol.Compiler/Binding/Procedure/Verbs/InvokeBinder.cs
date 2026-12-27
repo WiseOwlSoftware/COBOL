@@ -39,12 +39,12 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         // there is refused by its own §2023:8.4.3 rule at the receiving chokepoint.
         foreach (var a in inv.invokeUsing()?.invokeArgument() ?? [])
         {
-            if (a.predefinedNull() is not null)
+            if (a.callByReference()?.predefinedNull() is not null)
                 return BoundRejected.Report(ctx.Edition,
                     DiagnosticArms.InvokeOperandSection.Identifier3AddressIdentifierReferencePredefined,
                     EditionInfo.Designated(StorageSectionRule.InvokeUsing(ctx.Edition.Edition).Clause),
                     StorageSectionRule.InvokeUsing(ctx.Edition.Edition).Sections);
-            if (a.receivingIdentifier() is { } byRef && byRef.dataReference() is null)
+            if (a.callByReference()?.receivingIdentifier() is { } byRef && byRef.dataReference() is null)
             {
                 _ = host.Receiving.ResolveReceiving(byRef);
                 return BoundRejected.Reported(ctx.Edition);

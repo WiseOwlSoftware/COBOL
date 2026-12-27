@@ -195,7 +195,7 @@ internal static class TextWordScanner
 
             int start = pos;
             TextWordKind kind;
-            if (c == '>' && directiveLines && DirectiveLineEnd(text, pos) is var directiveEnd and >= 0)
+            if (directiveLines && DirectiveLineEnd(text, pos) is var directiveEnd and >= 0)
             {
                 kind = TextWordKind.DirectiveLine;
                 pos = directiveEnd;
@@ -265,7 +265,7 @@ internal static class TextWordScanner
     /// <see cref="WiseOwl.Cobol.Editions.CompilerDirectiveLine"/>, decides the rest.</summary>
     private static int DirectiveLineEnd(string text, int pos)
     {
-        if (pos + 1 >= text.Length || text[pos + 1] != '>') return -1;
+        if (!CompilerDirectiveLine.IndicatorAt(text, pos)) return -1;
         int lineStart = pos;
         while (lineStart > 0 && text[lineStart - 1] == ' ') lineStart--;
         if (lineStart > 0 && text[lineStart - 1] != '\n') return -1;

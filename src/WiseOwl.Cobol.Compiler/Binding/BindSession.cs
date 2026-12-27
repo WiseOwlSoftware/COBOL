@@ -52,12 +52,12 @@ internal sealed class BindSession
 
     /// <summary>The post-lex token decisions the tree was parsed under (the §2023:8.9 words the token-level
     /// gate freed, plus the <c>&gt;&gt;COBOL-WORDS</c> map), handed to every fragment re-parse so it reads each word as
-    /// the tree does. From <c>CompilationUnitContext.TokenRetypes</c>.</summary>
+    /// the tree does. From <c>CompilationGroupContext.TokenRetypes</c>.</summary>
     public Frontend.Parsing.TokenRetypes Retypes { get; init; } = Frontend.Parsing.TokenRetypes.None;
 
     /// <summary>The units in WITH DEBUGGING MODE, the one decision <c>DebuggingLineRewriter</c> took on the token stream
     /// (§2023:12.3.5.4 GR1, containment included): every unit's configuration slice is seeded from it
-    /// (<see cref="ConfigurationStep.Produce"/>). From <c>CompilationUnitContext.DebuggingModeUnits</c>.</summary>
+    /// (<see cref="ConfigurationStep.Produce"/>). From <c>CompilationGroupContext.DebuggingModeUnits</c>.</summary>
     public Frontend.Parsing.DebuggingModeUnits DebuggingMode { get; init; } = Frontend.Parsing.DebuggingModeUnits.None;
 
     /// <summary>The group's <c>&gt;&gt;LEAP-SECOND</c> resolution (ISO §2023:7.3.17): folded per
