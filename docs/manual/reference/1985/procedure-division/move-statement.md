@@ -175,7 +175,7 @@ Where the 1985 rules leave a point open, or where a reader could take them two w
   CORRESPONDING evaluate their subscripts once, at the start of the statement.
 - **D-EDIT-SIGN-ZERO**: a negative value that the move truncates to zero is edited as zero, so an editing sign shows the
   positive form. A signed numeric DISPLAY receiver keeps the sending operand's sign, as GR4 requires, and so can hold a
-  negative zero.
+  negative zero. Between two signed items of one description the content is copied as it is.
 - **D-85-SPACE-CLASS**: SPACE is alphabetic in a MOVE only. Elsewhere at `--std 85`, SPACE is alphanumeric, like a
   nonnumeric literal.
 - **D-INIT85**: an INITIALIZE statement acts as a series of MOVE statements, each identifying its receiver at its own
@@ -288,5 +288,5 @@ leaves CODE-X and the FILLER alone
 ## Proven by
 
 <!-- generated:proven-by -->
-59 tests of the compiler's conformance suite name a rule of this entry.
+61 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

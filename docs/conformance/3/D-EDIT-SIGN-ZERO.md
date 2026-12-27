@@ -15,7 +15,11 @@
   §2023:14.9.25.4 GR6c add that a receiver "described with the same usage specification as the sending operand" is given "the data in
   the sending operand" "without change". Read of a DISPLAY item moved to a DISPLAY item of another picture, that text cannot mean the
   characters, which GR6d aligns and truncates; read of the sign it says what GR6d.2.a says, so the two give one result.
-  Between two PACKED-DECIMAL items of one description the bytes are copied, the sign nibble with them: X'000D' arrives as X'000D'.
+  **Between two items of one description the content is copied** (GR6c: "without change"; the 1985 and 2002 texts convert only what is
+  "necessary", §1985:VI.6.19.4 GR4 and §2002:14.8.24.3 GR4): signed DISPLAY, NATIONAL and PACKED-DECIMAL items of the same usage, digits, scale and sign position. The
+  sign arrives in the form the sender holds it: X'000D' arrives as X'000D', and the characters `123` of a `PIC S9(3)` item, whose last digit carries no
+  over-punch and is positive, arrive as `123` and not as `12C`. A MOVE to an item of another description converts, and writes the sign in
+  the form this compiler gives it.
   **Which receivers can hold it.** A DISPLAY or NATIONAL item (its sign is a character or an over-punch), and a PACKED-DECIMAL item,
   whose sign nibble (C or D, A.1 item 215) has a place apart from its digits. A floating-point item is an ISO/IEC 60559 number, whose zero
   has a sign, so it holds the sender's too. A BINARY item is two's complement (A.1 item 205), which has one zero: a zero moved
@@ -44,4 +48,5 @@
   `conformance:cases/14.9.25-MOVE/pb8560_move_sign_across_activations` (2023),
   `conformance:cases/14.9.25-MOVE/pb8560_literal_negative_zero` (from 85),
   `conformance:cases/14.9.25-MOVE/pb8560_max_min_content_sign` (from 2002) and
-  `conformance:cases/14.9.25-MOVE/pb8560_packed_copied_without_change` (from 2014). -->
+  `conformance:cases/14.9.25-MOVE/pb8560_packed_copied_without_change` (from 2014), and
+  `conformance:wiseowl/cases/14.9.25-MOVE/move_of_one_description_copies_the_sign` (from 85). -->
