@@ -104,8 +104,8 @@ The statement fills the receiving areas in turn, starting with the first identif
 4. DELIMITER IN receives the delimiter by the same rules, or spaces if the end of identifier-1 ended the field.
 5. COUNT IN receives the number of characters examined, without the delimiter.
 6. Examination resumes at the character after the delimiter, or after the last character transferred.
-7. The next identifier-4 becomes the receiving area. The steps repeat until identifier-1 is used up or no receiving
-   area is left.
+7. The next identifier-4 becomes the receiving area. Steps 2 to 6 repeat until identifier-1 is used up or no
+   receiving area is left.
 
 When two delimiters are contiguous, the field between them is empty: the receiving area is filled with spaces if it is
 alphabetic or alphanumeric, or with zeros if it is numeric
@@ -146,9 +146,9 @@ imperative statement that transfers control explicitly takes control where it se
 END-UNSTRING ends the scope of the statement
 ([§1985:VI.6.27.4 GR19](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr19)), so it can be nested in another
 conditional statement (see [statements and sentences](../statements-and-sentences/)). If the sending item or a
-delimiter shares storage with a receiving item, the pointer or the tally, or a receiving item, count or delimiter
-receiver shares storage with the pointer or the tally, or the pointer and the tally share storage, the result is
-undefined ([§1985:VI.6.27.4 GR21](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr21)).
+delimiter shares storage with a receiving item, a delimiter receiver, a count, the pointer or the tally, or a receiving
+item, delimiter receiver or count shares storage with the pointer or the tally, or the pointer and the tally share
+storage, the result is undefined, even when both operands are the same data item ([§1985:VI.6.27.4 GR21](../../../../standard/1985/section-vi-6/#vi-6-27-4-gr21)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics

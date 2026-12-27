@@ -103,7 +103,8 @@ representation and applies the receiver's editing, or the de-editing a numeric e
   editing replaces the zeros. A numeric edited sender is first de-edited to its numeric value, which may be signed. A
   signed receiver gets the sign of the sender, or a positive sign when the sender is unsigned. An unsigned receiver
   gets the absolute value. An alphanumeric sender is moved as if it were an unsigned numeric integer.
-- *An alphabetic receiver* gets the value aligned at the left and filled with spaces.
+- *An alphabetic receiver* gets the value aligned, filled and truncated as an alphanumeric receiver does, JUSTIFIED
+  included.
 
 **Group moves.** A move that is not elementary works like an alphanumeric to alphanumeric elementary move with no
 conversion ([§1985:VI.6.19.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr5)). The receiving area is

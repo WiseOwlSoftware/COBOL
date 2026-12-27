@@ -66,8 +66,8 @@ identified by the value of one or more keys within it ([§1985:IX.1.1 p1](../../
 limited CLOSE, OPEN, READ, REWRITE, USE and WRITE, and full DELETE ([§1985:IX.1.2 p1](../../../../standard/1985/section-ix/#ix-1-2-p1)). Level 2 gives the entries in
 full and full CLOSE, DELETE, OPEN, READ, REWRITE, START, USE and WRITE ([§1985:IX.1.2 p2](../../../../standard/1985/section-ix/#ix-1-2-p2)).
 
-**Inter-Program Communication.** The module lets programs of a run unit transfer control to each other, pass parameters,
-and share data and files ([§1985:X.1.1 p1](../../../../standard/1985/section-x/#x-1-1-p1)). Level 1 calls programs whose names are known at compile time and
+**Inter-Program Communication.** The module lets programs of a run unit transfer control to each other and pass parameters
+and, at level 2, share data and files ([§1985:X.1.1 p1](../../../../standard/1985/section-x/#x-1-1-p1)). Level 1 calls programs whose names are known at compile time and
 shares data among them ([§1985:X.1.2 p1](../../../../standard/1985/section-x/#x-1-2-p1)). Level 2 adds calls to programs whose names are known only at run time,
 the ON OVERFLOW test of whether memory is available for the called program, external items, global names and nested
 programs ([§1985:X.1.2 p2](../../../../standard/1985/section-x/#x-1-2-p2)).

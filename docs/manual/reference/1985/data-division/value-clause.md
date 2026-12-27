@@ -150,8 +150,12 @@ The initial value of a Working-Storage item without a VALUE clause is undefined
 ([§1985:VI.5.15.6 GR1](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr1)). Whatever WiseOwl COBOL happens to
 place there is not a documented choice, and a conforming program does not rely on it.
 
-The entries listed above decide points of later editions (a level-88 THROUGH range over a collating sequence, the range
-of a COMP-5 or BINARY-LONG item, floating-point literals). At `--std 85` the VALUE clause follows the rules above.
+**D-CONDITION-NAME-VALUE-SIZE**: at `--std 85` a condition-name's nonnumeric literal must not be longer than its
+conditional variable ([§1985:VI.5.15.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-15-3-sr3)). WiseOwl COBOL
+refuses `88 C VALUE "ab"` under a `PIC X` item ([COBOL1740](../../../../reference/diagnostics/cobol1740/)). Later editions accept it.
+
+Most of the other entries listed above decide points of later editions (a level-88 THROUGH range over a collating
+sequence, the range of a COMP-5 or BINARY-LONG item, floating-point literals).
 <!-- /hand:specifics -->
 
 ## Editions
