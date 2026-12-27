@@ -186,11 +186,10 @@ Tracks: **F**=foundation · **R**=rearchitecture · **I**=feature/ISO · **C**=c
 | ◐ | 13 | I | HIGH | 11,12 | M4 (COBOL-2023) deltas + EC remnants + behavior rows; the open work is in `kb/Work/` (`work.py next`) | `kb/Work/` |
 | ◐ | 14 | I | HIGH | 03,13 | **Step 0: the FOUR-EDITION SPEC-TRACEABILITY INVENTORY (the D13 definition-of-done instrument: every clause/statement/function/directive/format × edition mapped LIVE/STAGED/DISPOSED/GAP; + Step 0a authority-sufficiency + Step 0b SR-enforcement)** + **the D17 OO MANDATORY-SURFACE OPENING WAVE** → matrix closure (VCR zero-todo); §11 analyses A4/A6 run here | Part II §PHASE-14 |
 | ◐ | 15 | C | MED/HIGH | 14 | **= v1.0 (D14: 100% conforming across four editions).** G8 legacy retirement (Cuts 1, 2 and 2.5 are decoupled from v1.0) + §2023:4.2.16 conformance docs + runtime namespace flip (Cut 3) + **§"CUT 2.5" D10 SUBSCRIPT-mode removal** | Part II §PHASE-15 |
-| ◐ | 16 | R/I | HIGH | 07 (seam) ; 08 (full) | **= v2 (D14: off the conformance critical path). CIL/Cecil backend + backend-neutrality proof.** Every construct family lowers to emit-tree nodes, and the C# printer and both IL writers (`--backend csharp`, `cecil`, `srm`) take every program; CI runs the Conformance population under each (kb/Work PB7251). The IL images debug as the C# image does and carry its nullable metadata; `--backend auto` stays the C# back end (kb/Work PB6838) | Part II §PHASE-16 |
+| ◐ | 16 | R/I | HIGH | 07 (seam) ; 08 (full) | **= v2 (D14: off the conformance critical path). CIL/Cecil backend + backend-neutrality proof.** Every construct family lowers to emit-tree nodes, and the C# printer and both IL writers (`--backend csharp`, `cecil`, `srm`) take every program; CI runs the Conformance population under each (kb/Work PB7251). The IL images debug as the C# image does and carry its nullable metadata; the default stays the C# back end (kb/Work PB6838) | Part II §PHASE-16 |
 
-> **Phase 16 sequencing:** the emit tree is complete: the lowering builds only nodes (`DESIGN-emit-tree.md`), and every family's
-> status in `EmitFamilies` is `Converted`, so an explicit `cecil` or `srm` writes IL for every program while `auto` is the
-> C# back end. IL as the default needs a measured benefit for users and is a new decision (kb/Work PB6838). See `PHASE-16` for
+> **Phase 16 sequencing:** the emit tree is complete: the lowering builds only nodes (`DESIGN-emit-tree.md`), and
+> `cecil` and `srm` write IL for every program. The default, which `auto` also names, is the C# back end. IL as the default needs a measured benefit for users and is a new decision (kb/Work PB6838). See `PHASE-16` for
 > the milestone breakdown.
 
 > **Version-conformance pipeline (cross-cutting driver, `DESIGN-version-conformance-pipeline.md`).** The

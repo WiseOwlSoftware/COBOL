@@ -79,7 +79,7 @@ public static class HtmlListingRenderer
         Term(page, "Compiled", ListingTimestamp.Format(header.CompiledAt));
         Term(page, "Outcome", header.Outcome.ToString());
         Term(page, "Parse", header.Parse.ToString());
-        if (header.Backend is { } backend) Term(page, "Back end", header.BackendReason is { } reason ? backend + " (" + reason + ")" : backend);
+        if (header.Backend is { } backend) Term(page, "Back end", backend);
         page.Write("</dl>\n<table class=\"files\">\n<thead><tr><th>FILE</th><th>ROLE</th><th>PATH</th><th>SHA-256</th></tr></thead>\n<tbody>\n");
         foreach (var file in document.Files)
         {

@@ -224,19 +224,18 @@ internal static class Program
         var backendOption = new Option<string?>("--backend")
         {
             Description = $"The back end that generates the assembly, one of {string.Join(", ", BackendNames.All)} (default: "
-                + $"{BackendNames.Of(Backends.Default)}: the same as csharp; csharp is C# compiled by Roslyn; "
+                + $"{BackendNames.Auto}, which is {BackendNames.Of(BackendNames.Default)}; csharp is C# compiled by Roslyn; "
                 + $"srm and cecil write CIL directly). Without the option the environment variable {BackendSelection.EnvironmentVariable} selects it. An explicit srm or cecil refuses, "
-                + "by name, a program it does not compile yet (exit "
+                + "by name, a program it does not compile (exit "
                 + $"{ExitCode(CompilerDriver.Outcome.BackendRefused)}).",
             HelpName = string.Join("|", BackendNames.All),
         };
 
-        // Write the generated C# beside the assembly. auto and csharp write it whenever the C# printer runs, which is every compile while no construct family
-        // is lowered to IL, so the option changes nothing there. The srm and cecil back ends print CIL from the emit tree and write no C#, so the option is
+        // Write the generated C# beside the assembly. The C# back end always writes it, so the option changes nothing there. The srm and cecil back ends print CIL from the emit tree and write no C#, so the option is
         // refused with them.
         var emitCSharpOption = new Option<bool>("--emit-csharp")
         {
-            Description = "Write the generated C# beside the assembly as BASE.g.cs. The auto and csharp back ends always do; srm and cecil cannot yet.",
+            Description = "Write the generated C# beside the assembly as BASE.g.cs. The C# back end always does; srm and cecil write no C#.",
         };
 
         // The emit tree the C# back end lowered, written beside the assembly as BASE.tree.txt. A debugging
@@ -440,7 +439,7 @@ internal static class Program
         root.Validators.Add(result =>
         {
             // The one judge of the selection: the option when it is given, else the variable. A name that is no back end is an error naming its
-            // source, whichever it is: an invalid WISEOWL_COBOL_BACKEND is never a silent auto. An option with no argument is the option's own error, and the
+            // source, whichever it is: an invalid WISEOWL_COBOL_BACKEND is never a silent default. An option with no argument is the option's own error, and the
             // variable is judged in its place.
             var named = result.GetResult(backendOption);
             BackendId? chosen = BackendSelection.Resolve(named is null || named.Tokens.Count == 0 ? null : named.GetValueOrDefault<string?>(), backendVariable, out string? problem);
@@ -450,10 +449,10 @@ internal static class Program
                 return;
             }
             BackendId selected = chosen.Value;
-            if (result.GetValue(emitTreeOption) && selected is not (BackendId.CSharp or BackendId.Auto))
-                result.AddError($"--emit-tree needs --backend {BackendNames.Of(BackendId.CSharp)} or {BackendNames.Of(BackendId.Auto)}: the CIL back ends do not lower through the emit tree yet.");
-            if (result.GetValue(emitCSharpOption) && selected is not (BackendId.CSharp or BackendId.Auto))
-                result.AddError($"--emit-csharp needs --backend {BackendNames.Of(BackendId.CSharp)} or {BackendNames.Of(BackendId.Auto)}: the CIL back ends do not lower through the emit tree yet.");
+            if (result.GetValue(emitTreeOption) && selected is not BackendId.CSharp)
+                result.AddError($"--emit-tree needs --backend {BackendNames.Of(BackendId.CSharp)} or {BackendNames.Auto}: only the C# back end writes it.");
+            if (result.GetValue(emitCSharpOption) && selected is not BackendId.CSharp)
+                result.AddError($"--emit-csharp needs --backend {BackendNames.Of(BackendId.CSharp)} or {BackendNames.Auto}: only the C# back end writes it.");
         });
 
         CliOptions Resolve(ParseResult parse)
@@ -676,7 +675,7 @@ internal static class Program
         string? nist = f.Length > 2 && f[2].Length > 0 ? f[2] : null;
         bool permissive = f.Length > 3 && f[3] == "1";
         var r = CompilerDriver.Compile(new CompilerDriver.Options(
-            source, EditionInfo.Of(std, permissive), NistTestName: nist, CheckOnly: true), Backends.Create(Backends.Default));
+            source, EditionInfo.Of(std, permissive), NistTestName: nist, CheckOnly: true), Backends.Create(BackendNames.Default));
         return $"{source}\t{std}\t{(r.Success ? "PASS" : "FAIL")}";
     }
 
@@ -781,10 +780,10 @@ internal static class Program
         return ExitCode(result.Status);
     }
 
-    /// <summary>The <c>--timings</c> line that says which back end the compilation used, and under <c>auto</c> why it was not an IL writer; null
+    /// <summary>The <c>--timings</c> line that says which back end the compilation used; null
     /// when none ran.</summary>
-    internal static string? BackendLine(BackendId selected, CompilerDriver.Result result) =>
-        result.Backend is { } used ? $"back end: {BackendNames.Describe(selected, used, result.BackendReason)}" : null;
+    internal static string? BackendLine(CompilerDriver.Result result) =>
+        result.Backend is { } used ? $"back end: {BackendNames.Of(used)}" : null;
 
     /// <summary>Compile per the resolved options, print diagnostics, and map the outcome to a POSIX exit code.</summary>
     private static int RunCompile(CliOptions options)
@@ -795,7 +794,7 @@ internal static class Program
         {
             timings.Stop();
             Console.Error.Write(timings.Render());
-            if (BackendLine(options.Backend, result) is { } line) Console.Error.WriteLine(line);
+            if (BackendLine(result) is { } line) Console.Error.WriteLine(line);
         }
 
         // `--listing-output -`: the one format requested goes to standard output, before the
@@ -826,7 +825,7 @@ internal static class Program
             ? $"error: backend compilation failed (generated source at {generatedSourcePath}):"
             : "error: backend compilation failed:";
 
-    /// <summary>The line that introduces a back end's refusal of a program it does not compile yet: the program
+    /// <summary>The line that introduces a back end's refusal of a program it does not compile: the program
     /// is legal and the compiler is not wrong, so the line says neither.</summary>
     internal const string BackendRefusalHeadline = "error: the selected back end does not compile this program:";
 

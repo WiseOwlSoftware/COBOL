@@ -33,10 +33,12 @@ runtime library and produces the same output for a program it compiles.
 
 | `--backend` | How the assembly is made |
 |---|---|
-| `auto` (default) | the same as `csharp`. The `--timings` line and the `--backend` row of the listing's options section name the back end it chose and why |
-| `csharp` | the compiler writes C# (`hello.g.cs`) and Roslyn compiles it; it compiles every program |
+| `auto` | the default back end, which is `csharp` |
+| `csharp` (default) | the compiler writes C# (`hello.g.cs`) and Roslyn compiles it; it compiles every program |
 | `srm` | the compiler writes the intermediate language directly with System.Reflection.Metadata; no C# and no `.g.cs` |
 | `cecil` | the same with Mono.Cecil |
+
+The `--timings` line and the listing name the back end that a compilation used.
 
 Every back end compiles every program. A program that `srm` or `cecil` could not compile would be refused: no file is
 written, each construct is reported once as `CIL0001`, naming the back end and the construct, and the exit status is 69.

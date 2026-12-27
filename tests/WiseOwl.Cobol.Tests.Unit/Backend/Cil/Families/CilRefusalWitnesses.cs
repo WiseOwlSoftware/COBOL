@@ -1,15 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// THE FRONTIER WITNESSES OF THE IL PRINTER : one program per construct the bound-tree CIL lowering refused, kept as the IL emitter's
-/// frontier. Each states the families its tree holds that are not Converted yet (<see cref="CilWitnessProgram.Pending"/>). While one of them is below Converted the IL
-/// printer refuses the program and writes nothing; once none is, the program compiles under both IL writers and runs as the C# image of the same tree runs
-/// (<c>CilRefusalTests</c> holds both). Each program is a valid COBOL program the C# back end compiles, so a refusal is the back end's, never the source's.
+/// One program per construct a back end that writes IL could refuse. The IL emitter refuses none: each compiles under both IL writers and runs as the C# image of the
+/// same tree runs (<c>CilRefusalTests</c>). Each is a valid COBOL program the C# back end compiles, so a refusal would be the back end's, never the source's.
 /// </summary>
 internal static class CilRefusalWitnesses
 {
@@ -29,8 +26,8 @@ internal static class CilRefusalWitnesses
             STOP RUN.
         """);
 
-    private static CilWitnessProgram R(string name, int edition, string source, string rule, params EmitFamily[] pending) =>
-        new(name, edition, source, rule) { Pending = pending };
+    private static CilWitnessProgram R(string name, int edition, string source, string rule) =>
+        new(name, edition, source, rule);
 
 
     /// <summary>A program the external repository publishes, for a witness that names it.</summary>
@@ -49,7 +46,7 @@ internal static class CilRefusalWitnesses
         END CLASS PUBCLASS.
         """);
 
-    /// <summary>Every frontier witness.</summary>
+    /// <summary>Every construct witness.</summary>
     public static IReadOnlyList<CilWitnessProgram> All { get; } =
     [
         // ── Statements ──

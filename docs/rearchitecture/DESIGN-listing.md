@@ -617,13 +617,10 @@ did not read the source cleanly (`LexAndParse`'s `parsed` is false: a syntax err
 section 6.5, and the statistics' programs, statements and verbs, section 6.8) is read off a recovered tree too, and the
 recovery may skip source, so after a recovery those parts hold only what it kept; each says so (below), from this one fact.
 
-The header also carries `Backend` and `BackendReason` (JSON `backend` and `backendReason`, HTML the "Back end" term; absent
-when null): the back end that produced or refused the assembly (`csharp`, `srm` or `cecil`, by the spelling `--backend` uses), whether
-the command line named it or `auto` chose it, and, when `auto` did not choose the IL writer, why (no family is lowered to IL yet, or the
-admission predicate's first decline). A decline is information, never a diagnostic. Both are null when the compilation stopped before a
-back end ran. `CompilerDriver.Result.Backend` and `.BackendReason` carry them; the back end `auto` chose is `BackendArtifact.Chosen`. The
-text listing says the same in the options section's `--backend` row (section 6.4), which `BackendNames.Describe` words for it and for
-the `--timings` line.
+The header also carries `Backend` (JSON `backend`, HTML the "Back end" term): the back end that produced or refused the
+assembly (`csharp`, `srm` or `cecil`, by the spelling `--backend` uses), from `CompilerDriver.Result.Backend`. It is null,
+and absent from the JSON, when the compilation stopped before a back end ran. The text listing names the back end in the
+options section's `--backend` row (section 6.4).
 
 ### 6.2 Source
 
@@ -753,8 +750,8 @@ informational version, else its assembly version), so the rows of one listing sp
   property by `nameof`, the command line's spelling of the option and of its value), and the listing request expands into one
   row per settable public property of `ListingRequest` (`RequestTable`: `--listing-output`, `--listing-format`,
   `--listing-sections`, `--listing-page-length`, `--listing-page-width`). Then the `--backend` row, which no property
-  of the options holds because the host composes the back end: the one the compilation used, and under `auto` that `auto` chose it and why it
-  is no IL writer (`csharp (auto: no construct family is lowered to IL yet)`). Then four `Host` rows: `compiler`, `runtime` (the
+  of the options holds because the host composes the back end: its name, `Default` for the one a
+  compilation uses when none is named. Then four `Host` rows: `compiler`, `runtime` (the
   `WiseOwl.Cobol.Runtime` assembly's informational version), `.NET` and `operating system`. The edition is the `--std` row
   (`85 (ANSI X3.23-1985)`).
 - **Default means the library's default.** `ListingOption.Origin` is `Default` when the value is spelled as

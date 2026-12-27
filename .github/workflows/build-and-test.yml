@@ -170,8 +170,7 @@ jobs:
           WISEOWL_COBOL_HARNESS_LOG: ${{ github.workspace }}/TestResults/${{ runner.os }}-shard/Conformance.observations.log
         run: dotnet test tests/WiseOwl.Cobol.Tests.Conformance/WiseOwl.Cobol.Tests.Conformance.csproj --no-build --configuration Release --logger "trx;LogFileName=Conformance.trx" --results-directory TestResults/${{ runner.os }}-shard
       # ── EVERY BACK END TAKES EVERY PROGRAM (kb/Work PB7251; DESIGN-backend-abstraction.md): the Conformance population
-      # again under each CIL writer. `auto`, the default, is the C# back end exactly while no emit family is Lowered, so
-      # the step above holds Roslyn alone; these two hold the IL emitter and both writers. Linux only: the IL emitter and
+      # again under each CIL writer. The default is the C# back end, so the step above holds Roslyn alone; these two hold the IL emitter and both writers. Linux only: the IL emitter and
       # the writers hold no OS branch, and Windows runs the default leg. `ci-gate` checks each run's union is the
       # Conformance population, case by case, as for the default run. ──
       - name: Conformance under the Cecil back end, this shard

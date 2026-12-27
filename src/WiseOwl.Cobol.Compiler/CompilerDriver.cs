@@ -189,11 +189,8 @@ public static class CompilerDriver
         /// host loads it and calls its host entries, and nothing launches it.</summary>
         public bool Library { get; init; }
 
-        /// <summary>The back end that produced (or refused) the assembly: the one a composite chose (<c>auto</c>; <see cref="BackendArtifact.Chosen"/>), else the one the host composed. Null when no back end ran.</summary>
+        /// <summary>The back end that produced (or refused) the assembly: the one the host composed. Null when no back end ran.</summary>
         public BackendId? Backend { get; init; }
-
-        /// <summary>Why <c>auto</c> chose <see cref="Backend"/> and not the IL writer (<see cref="BackendArtifact.ChosenReason"/>); null when it did not decline.</summary>
-        public string? BackendReason { get; init; }
 
         /// <summary>The compilation's ambient inputs: every file it read, every path it probed
         /// (found or not), every environment variable a directive consulted, and whether it read the clock. With
@@ -251,10 +248,10 @@ public static class CompilerDriver
         if (facts.Frontend is null) return result;   // no source text was read: nothing to list
         facts.DepositDiagnostics([.. result.Diagnostics.Where(d => !d.IsOfTheHost)]);   // every return carries them
         if (request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options))
-            facts.DepositOptions(OptionsSectionBuilder.Build(options, backend.Id, result.Backend, result.BackendReason));
+            facts.DepositOptions(OptionsSectionBuilder.Build(options, backend.Id));
         using var listingSpan = WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Begin(WiseOwl.Cobol.Frontend.Diagnostics.CompilePhase.Listing);
         if (WiseOwl.Cobol.Compiler.Listing.ListingWriter.Write(facts, ListingOutcomeOf(result.Status),
-            result.Backend is { } used ? BackendNames.Of(used) : null, result.BackendReason) is not { } written) return result;
+            result.Backend is { } used ? BackendNames.Of(used) : null) is not { } written) return result;
         return result with
         {
             // A listing is an output the user asked for: the host's refusal of one fails a compilation that had succeeded, as its refusal
@@ -471,7 +468,7 @@ public static class CompilerDriver
                     {
                         Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],
                         Diagnostics = Reported([.. expansion.Diagnostics, .. artifact.Diagnostics.Errors()]),
-                        Backend = artifact.Chosen ?? backend.Id, BackendReason = artifact.ChosenReason,
+                        Backend = backend.Id,
                     };
 
             // The listing's object-code map reads the assembly and its PDB, which the backend names.
@@ -480,7 +477,7 @@ public static class CompilerDriver
             {
                 Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],
                 Library = artifact.Library, Diagnostics = Reported(expansion.Diagnostics),
-                Backend = artifact.Chosen ?? backend.Id, BackendReason = artifact.ChosenReason,
+                Backend = backend.Id,
             };
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

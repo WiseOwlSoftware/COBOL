@@ -5,8 +5,8 @@ using WiseOwl.Cobol.Compiler.Backend;
 namespace WiseOwl.Cobol.Cli;
 
 /// <summary>
-/// Which back end a compilation uses: the <c>--backend</c> option, else the environment variable <see cref="EnvironmentVariable"/>, else <see cref="Backends.Default"/>
-/// (<c>auto</c>). The option wins over the variable; a variable that names no back end is an error that names the variable, never a silent default. The one reading of the variable, so
+/// Which back end a compilation uses: the <c>--backend</c> option, else the environment variable <see cref="EnvironmentVariable"/>, else <see cref="BackendNames.Default"/>,
+/// which <c>auto</c> also selects. The option wins over the variable; a variable that names no back end is an error that names the variable, never a silent default. The one reading of the variable, so
 /// the command line, the test host and a script agree.
 /// </summary>
 internal static class BackendSelection
@@ -25,7 +25,7 @@ internal static class BackendSelection
             error = $"--backend must be one of {string.Join(", ", BackendNames.All)} (got {option}).";
             return null;
         }
-        if (string.IsNullOrEmpty(environment)) return Backends.Default;
+        if (string.IsNullOrEmpty(environment)) return BackendNames.Default;
         if (BackendNames.TryParse(environment, out var fromEnvironment)) return fromEnvironment;
         error = $"{EnvironmentVariable} must be one of {string.Join(", ", BackendNames.All)} (got {environment}).";
         return null;

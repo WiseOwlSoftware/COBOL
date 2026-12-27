@@ -91,9 +91,8 @@ internal static class OptionsSectionBuilder
     /// <summary>The options section of a compilation of <paramref name="options"/>: every row of the table, each
     /// <see cref="ListingOptionOrigin.Default"/> when its value is spelled as the default's is; then the back end, the compiler and the
     /// host. The back end is no property of the options, since the host composes it and hands it to the driver:
-    /// <paramref name="selected"/> is the one composed, <paramref name="used"/> the one that produced or refused the assembly (null when
-    /// none ran) and <paramref name="reason"/> why <c>auto</c> did not write IL.</summary>
-    public static IReadOnlyList<ListingOption> Build(CompilerDriver.Options options, BackendId selected, BackendId? used, string? reason)
+    /// <paramref name="backend"/> is the one composed.</summary>
+    public static IReadOnlyList<ListingOption> Build(CompilerDriver.Options options, BackendId backend)
     {
         var rows = new List<ListingOption>(Table.Count + RequestTable.Count + 5);
         foreach (var row in Table)
@@ -109,8 +108,8 @@ internal static class OptionsSectionBuilder
                 rows.Add(new ListingOption(row.Name, value,
                     value == row.Value(RequestDefaults) ? ListingOptionOrigin.Default : ListingOptionOrigin.Specified));
             }
-        rows.Add(new ListingOption("--backend", BackendNames.Describe(selected, used, reason),
-            selected == BackendId.Auto ? ListingOptionOrigin.Default : ListingOptionOrigin.Specified));
+        rows.Add(new ListingOption("--backend", BackendNames.Of(backend),
+            backend == BackendNames.Default ? ListingOptionOrigin.Default : ListingOptionOrigin.Specified));
         rows.Add(new ListingOption("compiler", Listing.ListingBuilder.CompilerVersion, ListingOptionOrigin.Host));
         rows.Add(new ListingOption("runtime", Listing.ListingBuilder.VersionOf(typeof(Runtime.SignEncoding).Assembly), ListingOptionOrigin.Host));
         rows.Add(new ListingOption(".NET", RuntimeInformation.FrameworkDescription, ListingOptionOrigin.Host));
