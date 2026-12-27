@@ -41,8 +41,8 @@ elements are implemented, so this facility is not a non-support item; the ⚖ de
    > permission — the strict reading rejects legal source); spaces are
    > admitted at every token adjacency (a superset of the three `sep_by_space` values); `frac_digits` is NEVER an
    > editing input — §2023:13.18.40.5 GR12 hands the locale only the separators and group sizes, the fraction width is
-   > the picture's; §2023:13.18.40.4 GR19's format-validation leg fires only inside a VALIDATE statement and rides the
-   > unclaimed VALIDATE facility (A.4.14, §4 item 3); ANYCASE folds ONLY the currency-string comparison, through
+   > the picture's; §2023:13.18.40.4 GR19's format-validation leg fires only inside a VALIDATE statement and is part of the
+   > VALIDATE facility (A.4.14, §4 item 3); ANYCASE folds ONLY the currency-string comparison, through
    > the LOCALE's own LC_CTYPE (r5b.1/3 — with `LOCALE` written and locale-name-1 omitted, the cross-reference's
    > nonexistent name is read as the same current locale r5a selects, an editorial-gap determination).
    > **DETERMINATION L12** (generalizing L10): every LC_TIME pattern and LC_MONETARY string is normalized —

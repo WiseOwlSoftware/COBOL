@@ -1,7 +1,7 @@
 ---
 order: 5
 ---
-Beyond these four whole facilities, one of the three **optional items of an otherwise-claimed module** is likewise
+One of the three **optional items of an otherwise-claimed module** is
 refused by name (Annex **A.4.10**, "Object orientation" — the OO core itself is mandatory and is implemented),
 by a diagnostic of the `--suppress` group `declined-optional-element` <!-- maintainers: its own `DiagnosticCatalog` descriptor, `Annex: A4` -->:
 item 3, **parametric polymorphism** (§2023:9.3.5.3 — overloading by method resolution signature: a

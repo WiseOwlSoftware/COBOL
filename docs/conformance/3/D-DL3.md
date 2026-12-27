@@ -20,7 +20,7 @@
   for SHORT PREFIXED / SIGNED SHORT PREFIXED (SIGNED changes the range, never the bytes: a length is never
   negative), one image character per byte; the delimiter is **one character position of zero bits** — one
   character for an alphanumeric item, **two** for a national item, whether it is a member of a group or is itself
-  the record (its image is its UTF-16BE byte pairs, D-N1: the image of a group is its storage, A.1 items 57 and 63). **The program never sees these characters:** §2023:8.5.1.11.2 makes a
+  the record (its image is its UTF-16BE byte pairs, §7, A.1 item 213: the image of a group is its storage, A.1 items 57 and 63). **The program never sees these characters:** §2023:8.5.1.11.2 makes a
   variable-length item behave "as though it were in fact contiguous with its neighbors whenever a procedural
   operation is applied to a group containing it", so a MOVE, a comparison, DISPLAY or READ … INTO of the record is
   over the data alone. A record has TWO FORMS: the *contiguous* image (the data alone, what the procedural

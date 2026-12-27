@@ -3,6 +3,6 @@
 (COBOL1778, COBOL2424) are pinned by `DocumentedNonSupportWitnessTests` on the same sources the positive corpus runs. Item 4 is
 not exposed to this: a refusal fails the compile, so its 41 witnesses are ordinary negative-corpus entries, each refusal's expected text naming the construct as well as the code. -->
 
-⚠ **A.4.10's declined optional items have no item here**, and neither have two modules that are provided: A.4.8 (FORMAT / SELECT WHEN,
-Partial) and A.4.13 (REWRITE FILE / WRITE FILE, Claimed). For those the §5 Annex A.4 row IS the whole of
+Two modules that are provided have no item here: A.4.8 (FORMAT / SELECT WHEN,
+Partial) and A.4.13 (REWRITE FILE / WRITE FILE, Claimed). For them the §5 Annex A.4 row IS the whole of
 the §2023:4.2.7 user documentation, and it says so in the row.

@@ -3,7 +3,7 @@
   record-sequential READ (and a relative or indexed READ) whose physical record is outside the minimum and maximum record size of the file connector
   that reads it (fixed-length records: shorter than the record; variable-length records: outside the two sizes) — the READ is successful, the record is delivered,
   status '04' <!-- maintainers: golden `conformance:cases/9.1.13.2-Successful-completion/io_status_04` -->. Line-sequential is excluded (§2023:14.9.30.4 GR15 pads short records
-  with trailing spaces — its '06' write path remains unimplemented). The value is the same in every edition — §2023:E.2
+  with trailing spaces, and a line longer than the record is '06'). The value is the same in every edition — §2023:E.2
   item 15 only clarifies *when* it is set.
   ⚖ **THE MEASURE IS THE FILE'S FIXED ATTRIBUTES, NOT THE READING PROGRAM'S DESCRIPTIONS** (a determination). §2023:14.9.30.4 GR14
   (and §2014:14.9.29.3 GR14, §1985:VII.4.4.4 GR13, §1985:VIII.4.5.4 GR16, §1985:IX.4.5.4 GR18) state the conflict as a record shorter or longer than "the

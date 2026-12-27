@@ -2,7 +2,7 @@
   §2014:8.9 and §2023:8.9, and an ISO text outranks GnuCOBOL. GnuCOBOL's 85 and 2002 lists
   decide nothing here. They also reserve
   implementor words (§2023:4.2.10 GR3 allows "additional reserved words as nonstandard extensions" only as documented
-  extensions; WiseOwl COBOL adds none), so POSITION, PROCEED, WORDS, COBOL, the DEBUG-n registers and SEGMENT-LIMIT are
+  extensions; those of WiseOwl COBOL are the 15 of D-RW1), so POSITION, PROCEED, WORDS, COBOL, the DEBUG-n registers and SEGMENT-LIMIT are
   data-names from 2002 on, COMMUNICATION from 2014 on, and NEGATIVE-INFINITY and POSITIVE-INFINITY at every edition.
   PHYSICAL is a data-name at every edition too: LENGTH and BYTE-LENGTH have it as a keyword after argument-1 from 2014
   (§2014:15.46.1, §2023:15.50.2), and neither §2014:8.9 nor §2014:8.10 lists it.

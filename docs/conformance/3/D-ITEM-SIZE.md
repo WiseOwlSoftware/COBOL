@@ -3,7 +3,7 @@
   **134,217,728 (2^27) character positions** (a group's image counts a national position as the two storage characters it
   occupies in an alphanumeric group, as every group MOVE does); (2) its storage, every item that redefines within it
   included (§2023:13.18.44.4 GR1: the larger of the two), is at most **134,217,728 bytes** (a national position is two
-  bytes, D-N1, so a national item of more than 67,108,864 positions meets this before its image does); and (3) it holds
+  bytes, §7, A.1 item 213, so a national item of more than 67,108,864 positions meets this before its image does); and (3) it holds
   at most 134,217,728 elementary items, each occurrence counted (a table of dynamic-length items occupies no fixed
   positions, but every occurrence is a string the program allocates). No edition sets a maximum: §2023:13.18.40.3 SR4
   bounds only the WRITTEN picture character-string, SR14 only a numeric item's digit positions, an OCCURS integer only its
