@@ -110,6 +110,7 @@ public sealed class DiagnosticTruthTests
     [Theory]
     [InlineData("MOVE A A TO A.", "COBOL5506@9,8")]
     [InlineData("MOVE 1 A A TO A.", "COBOL5506@9,8")]
+    [InlineData("IF A = 1 MOVE A A TO A MOVE READ TO A ELSE MOVE A A TO A END-IF.", "COBOL5506@9,17 COBOL0901@9,29 COBOL5506@9,51")]
     public void AWordTooManyBeforeAKeyword_IsTheOneError(string statement, string expected)
     {
         foreach (int edition in EditionHarness.Editions) Assert.Equal($"{edition} {expected}", $"{edition} {Places(Program(statement + "\nSTOP RUN."), edition)}");

@@ -396,6 +396,14 @@ FROM 1 …`: the recovery resumes at the decision's first token and re-parses th
 go on (`OffendingPosition.NameLetsTheSourceContinue`: a walk that takes an `IDENTIFIER` at the word then the token after it);
 otherwise (`MOVE W-X TO` then `SEND TO W-X.`) the word is consumed as above.
 
+**A statement that failed leaves none around it unclosed.** The resynchronization's no-progress guard compares the parser state,
+the invoking state and the depth of the rule context: two nested PERFORMs recover in one state from one call, and without the depth the
+second one would consume the sentence's period, and the outer PERFORM would run into the next sentence (a false COBOL2996). The
+terminators that follow a statement the recovery left are its own (`RecoveryLedger.TakesTheTerminatorAhead`), and "not closed" is not reported
+for a statement whose fault, or that of a nested statement of its kind, has been reported in its own words. A keyword that is
+written further on in the statement is not missing (`SkipsToTheKeyword`): the words before it are skipped (`MOVE A B TO C`), except
+a keyword inside parentheses, which belongs to what they hold.
+
 The same loop settles the one other token decision only the parse can make — is this figurative ZERO an arithmetic
 operand?. A BARE figurative ZERO in a slot the grammar types arithmetic-expression alone
 (`SET IX UP BY ZERO`, `CONTINUE AFTER ZERO SECONDS`, `ALLOCATE ZERO CHARACTERS`; §2023:8.8.1.1 admits "the figurative

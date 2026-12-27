@@ -4,6 +4,7 @@ using Antlr4.Runtime;
 using Antlr4.Runtime.Misc;
 using Antlr4.Runtime.Atn;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Cst;          // ClosedFormats: the one table of closed general formats (0g)
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
@@ -860,21 +861,29 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         }
     }
 
-    /// <summary>A keyword that is written further on in the statement is not missing: the words before it are the ones too many. Taking it for
-    /// written in <c>MOVE FUNCTION MODULE-NAME STACK TO V</c> would make STACK the receiver and the statement's own TO a second fault.</summary>
-    protected override bool SingleTokenInsertion(Parser recognizer)
+    /// <summary>A keyword that is written further on in the statement is not missing: the words before it are the ones too many, and they are
+    /// skipped. Taking it for written in <c>MOVE FUNCTION MODULE-NAME STACK TO V</c> would make STACK the receiver and the statement's own TO
+    /// a second fault. The keyword matched, or null where the match wants something else or the statement ends first.</summary>
+    private IToken? SkipsToTheKeyword(Parser recognizer)
     {
-        if (recognizer.Atn.states[recognizer.State].Transition(0) is { IsEpsilon: false, Label: { Count: 1 } due }
-            && ParserGrammarFacts.ScopeTerminator(due.MinElement) is null && due.MinElement is not (CobolLexer.DOT or CobolLexer.IDENTIFIER))
+        if (recognizer.Atn.states[recognizer.State].Transition(0) is not { IsEpsilon: false, Label: { Count: 1 } due }
+            || ParserGrammarFacts.ScopeTerminator(due.MinElement) is not null)
+            return null;
+        var stream = (ITokenStream)recognizer.InputStream;
+        for (var at = stream.LT(1); at is { Type: not (CobolLexer.DOT or TokenConstants.EOF) }; at = TokenSpan.NextDefault(stream, at.TokenIndex))
         {
-            var stream = (ITokenStream)recognizer.InputStream;
-            for (var at = stream.LT(1); at is { Type: not (CobolLexer.DOT or TokenConstants.EOF) }; at = TokenSpan.NextDefault(stream, at.TokenIndex))
+            // One in parentheses is the fault of what they hold (the first TO of MOVE FUNCTION MAX(A TO 4) TO B).
+            if (at.Type == due.MinElement && ExpressionSymbolPairs.OpenParenthesisAround(stream, at) is null)
             {
-                if (ParserGrammarFacts.StatementOpeners.Contains(at.Type) || ParserGrammarFacts.ScopeTerminator(at.Type) is not null) break;
-                if (at.Type == due.MinElement) return false;
+                if (!CobolKeywordTokens.IsReservedWord(at)) return null;
+                ReportUnwantedToken(recognizer);
+                while (stream.LT(1).TokenIndex < at.TokenIndex) recognizer.Consume();
+                ReportMatch(recognizer);
+                return at;
             }
+            if (ParserGrammarFacts.StatementOpeners.Contains(at.Type) || ParserGrammarFacts.ScopeTerminator(at.Type) is not null) break;
         }
-        return base.SingleTokenInsertion(recognizer);
+        return null;
     }
 
     /// <summary>A REFERENCE refused as a reserved word is consumed as the name it was written as. A
@@ -966,6 +975,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     /// statement written after it to be read as written.</para></summary>
     protected override IToken? SingleTokenDeletion(Parser recognizer)
     {
+        if (SkipsToTheKeyword(recognizer) is { } keyword) return keyword;
         var stream = (ITokenStream)recognizer.InputStream;
         if (IsOpenParen(stream.LA(1))) return null;
         // The word FUNCTION brings a function-name and its argument list with it: deleted alone, it leaves them to be refused again.
