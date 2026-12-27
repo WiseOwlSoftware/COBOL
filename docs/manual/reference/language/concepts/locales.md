@@ -76,7 +76,8 @@ locale, to any locale.
 
 A switch of a default by a non-COBOL module has no effect until a SET statement makes it current. A switch by an
 activated COBOL module is in effect in the activating module when it returns. Whether a non-COBOL module's switch of
-the current locale counts is implementor-defined, and COBOL cannot set the system default
+the current locale counts is implementor-defined, as is whether a non-COBOL module sees a locale set by COBOL
+([§2023:14.6.6 GR1](../../../../standard/2023/clause-14-6/#14-6-6-gr1)). COBOL cannot set the system default
 ([§2023:8.2.1 p9](../../../../standard/2023/clause-8-2/#8-2-1-p9)). On return from another COBOL runtime element, the locale in effect when it left is the current
 locale ([§2023:14.6.6 GR9](../../../../standard/2023/clause-14-6/#14-6-6-gr9)).
 
@@ -120,8 +121,10 @@ The conformance statement records these entries for this entry's rules:
 - The user default comes from the variable `WISEOWL_COBOL_USER_LOCALE`, else the process culture, else the root locale.
   The system default comes from `WISEOWL_COBOL_SYSTEM_LOCALE`, else the installed UI culture, else the root locale
   (**DOC-A.1-118**).
-- A switch of locale by non-COBOL code, such as a .NET host, is not recognized after the run unit starts
-  (**DOC-A.1-120**).
+- A switch of locale by non-COBOL code, such as a .NET host, is not recognized after the run unit starts, not even
+  by `SET LOCALE … TO USER-DEFAULT` (**DOC-A.1-120**).
+- LC_COLLATE comes from WiseOwl COBOL's own collation data, so text orders the same on every host. LC_CTYPE,
+  LC_MONETARY and LC_TIME come from the .NET culture (**DOC-A.1-119**).
 
 The user guide page [Locale and collation](../../../../user-guide/locale-and-collation/) covers ordering by locale.
 <!-- /hand:specifics -->

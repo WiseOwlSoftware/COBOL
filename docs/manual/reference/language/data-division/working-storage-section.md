@@ -48,14 +48,21 @@ grouped into records; see the [data description entry](../data-description-entry
 **Static and initial data.**
 
 - In a program without the initial attribute, and in a function, a factory or an object, the items are static data
-  ([§2023:13.5.4 GR1](../../../../standard/2023/clause-13-5/#13-5-4-gr1)). They are placed in the initial state on the first activation, and again on the first activation after a CANCEL
-  of the program. Between activations they keep their values ([§2023:14.6.2.3.2](../../../../standard/2023/clause-14-6/#14-6-2-3-2)).
+  ([§2023:13.5.4 GR1](../../../../standard/2023/clause-13-5/#13-5-4-gr1)).
+  In a program or function they are placed in the initial state on the first activation, and between activations they keep
+  their values. A program's items are placed in the initial state again on its first activation after a CANCEL of the
+  program or of a program that contains it, and after each activation of a containing program that has the initial
+  attribute ([§2023:14.6.2.3.2](../../../../standard/2023/clause-14-6/#14-6-2-3-2)). In a factory or an object they are placed in the
+  initial state when the object is created ([§2023:14.6.2.4 p1](../../../../standard/2023/clause-14-6/#14-6-2-4-p1)).
 - In a program with the initial attribute, the items are initial data ([§2023:13.5.4 GR2](../../../../standard/2023/clause-13-5/#13-5-4-gr2)). They are placed in the initial state on
   every activation.
+- External items are not initialized when an element is placed in the initial state, except those with the CONSTANT RECORD
+  clause ([§2023:11.9.10.4 GR7](../../../../standard/2023/clause-11/#11-9-10-4-gr7)).
 
 **Initial values.** The INITIALIZE clause of the OPTIONS paragraph, the [VALUE clause](../value-clause/) and the rules
-for the initial state say how the items are initialized ([§2023:13.5.4 GR3](../../../../standard/2023/clause-13-5/#13-5-4-gr3)). The INITIALIZE clause, when present, fills the storage
-first, and the VALUE clauses apply after it ([§2023:14.6.2.3.2](../../../../standard/2023/clause-14-6/#14-6-2-3-2)).
+for the initial state say how the items are initialized ([§2023:13.5.4 GR3](../../../../standard/2023/clause-13-5/#13-5-4-gr3)). When the INITIALIZE clause names this section or
+ALL ([§2023:11.9.10.4 GR1](../../../../standard/2023/clause-11/#11-9-10-4-gr1), [§2023:11.9.10.4 GR4](../../../../standard/2023/clause-11/#11-9-10-4-gr4)),
+it fills the storage first, and the VALUE clauses apply after it ([§2023:14.6.2.3.2](../../../../standard/2023/clause-14-6/#14-6-2-3-2)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics

@@ -48,8 +48,9 @@ activation ([§2023:14.6.2.3.2](../../../../standard/2023/clause-14-6/#14-6-2-3-
 
 **Initialization.** The items are initialized as the INITIALIZE clause of the OPTIONS paragraph, the
 [VALUE clause](../value-clause/) and the rules for the initial state say
-([§2023:13.6.4 GR2](../../../../standard/2023/clause-13-6/#13-6-4-gr2)). The INITIALIZE clause, when present, fills the
-storage first, and the VALUE clauses apply after it.
+([§2023:13.6.4 GR2](../../../../standard/2023/clause-13-6/#13-6-4-gr2)). When the INITIALIZE clause names this section
+or ALL ([§2023:11.9.10.4 GR1](../../../../standard/2023/clause-11/#11-9-10-4-gr1), [§2023:11.9.10.4 GR2](../../../../standard/2023/clause-11/#11-9-10-4-gr2)),
+it fills the storage first, and the VALUE clauses apply after it.
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics

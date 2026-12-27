@@ -36,7 +36,8 @@ program, with these differences ([§2023:9.4 p1](../../../../standard/2023/claus
 - it always has the recursive attribute, so it may call itself.
 
 A statement invokes it with a function identifier. The invoking element declares the function in its
-[REPOSITORY paragraph](../../environment-division/repository-paragraph/).
+[REPOSITORY paragraph](../../environment-division/repository-paragraph/). A function that calls itself needs no such
+declaration ([§2023:8.4.3.2.3 SR3](../../../../standard/2023/clause-8-4/#8-4-3-2-3-sr3)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics

@@ -156,7 +156,12 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-The 2014 and 2002 editions state the same rules for the elements they have.
+With `--std 2002`, an alphabetic data item may stand wherever an elementary alphanumeric item is permitted, and is then
+treated as alphanumeric ([§2002:8.5.2.1 p3](../../../../standard/2002/clause-8/#8-5-2-1-p3)). From COBOL 2014 an
+alphabetic item may be used only where a rule allows it. For example, a CALL statement that names its program in a
+`PIC A(8)` item compiles only with `--std 2002`.
+
+The 2014 and 2002 editions state the other rules alike for the elements they have.
 <!-- /hand:editions -->
 
 ## Examples

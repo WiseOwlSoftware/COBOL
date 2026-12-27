@@ -68,7 +68,7 @@ to each interface it inherits ([§2023:9.3.10 p1](../../../../standard/2023/clau
 - Each class named in a REPOSITORY EXPANDS phrase is a new class with its own factory object, separate from other
   expansions ([§2023:9.3.12 p3](../../../../standard/2023/clause-9/#9-3-12-p3)).
 - Within a run unit, expansions with the same externalized name and the same actual parameters are one class.
-  Expansions with different actual parameters are different classes and have different externalized names
+  Expansions with different actual parameters are different classes and must have different externalized names
   ([§2023:9.3.12 p4](../../../../standard/2023/clause-9/#9-3-12-p4)).
 
 Parameterized interfaces follow the same pattern: the skeleton and its expansion ([§2023:9.3.13 p1](../../../../standard/2023/clause-9/#9-3-13-p1)), the equivalence to
@@ -109,11 +109,7 @@ This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-- The 2014 and 2002 editions say methods are designed to act on the data of objects ([§2002:9.3.1 p1](../../../../standard/2002/clause-9/#9-3-1-p1)); the meaning
-  is the same.
-- They say "destroyed" where 2023 says a factory object is deleted ([§2002:9.3.14.1 p2](../../../../standard/2002/clause-9/#9-3-14-1-p2)).
-- COBOL 2002 creates a new class for a parameterized class that the REPOSITORY paragraph specifies, without naming
-  the EXPANDS phrase ([§2002:9.3.12 p3](../../../../standard/2002/clause-9/#9-3-12-p3)).
+The 2014 and 2002 editions state the same rules for the elements they have.
 <!-- /hand:editions -->
 
 ## Examples

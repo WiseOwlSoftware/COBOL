@@ -73,8 +73,9 @@ undefined effect if it refers to them. For a non-COBOL caller, the implementor d
 guaranteed ([§2023:13.7.4 GR4](../../../../standard/2023/clause-13-7/#13-7-4-gr4)).
 
 **Initial values.** A data-item or table format VALUE clause in the linkage section takes effect only when an INITIALIZE
-statement runs. An item that a COBOL element activates has the value of the corresponding argument. Under the operating
-system the initial value is undefined, and under a non-COBOL caller the implementor defines it
+statement runs. When a COBOL element activates the program, function or method, an item starts with the value of the
+corresponding argument. When the operating system does, the initial value is undefined, and when a non-COBOL element
+does, the implementor defines it
 ([§2023:13.7.4 GR5](../../../../standard/2023/clause-13-7/#13-7-4-gr5)).
 <!-- /hand:rules -->
 

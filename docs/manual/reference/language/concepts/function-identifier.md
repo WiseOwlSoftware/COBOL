@@ -169,6 +169,10 @@ With `--std 2014`:
 
 - Exceptions from a function reference run declaratives only. The WHEN phrase of PERFORM is new in COBOL 2023
   ([§2014:8.4.2.2.3 GR6](../../../../standard/2014/clause-8-4/#8-4-2-2-3-gr6)).
+- For a bit item passed to a BY REFERENCE parameter, the length of a reference modifier must also consist of
+  fixed-point numeric literals, or arithmetic expressions of them. COBOL 2023 restricts only the leftmost position
+  ([§2014:8.4.2.2.2 SR14](../../../../standard/2014/clause-8-4/#8-4-2-2-2-sr14),
+  [§2002:8.4.2.2.2 SR12](../../../../standard/2002/clause-8/#8-4-2-2-2-sr12)).
 
 With `--std 2002`, also:
 

@@ -113,7 +113,16 @@ For COBOL-85, see [Statements and sentences](../../../../reference/1985/procedur
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-The 2014 and 2002 editions state the same rules.
+The rules are the same in the 2014 and 2002 editions. The conditional phrases of these statements differ:
+
+- CALL can also have an ON OVERFLOW phrase ([§2014:14.9.4.1](../../../../standard/2014/clause-14-9-4/#14-9-4-1)). With
+  `--std 2023` it is an error ([COBOL0882](../../../../reference/diagnostics/cobol0882/)).
+- DELETE has no ON EXCEPTION phrase, which belongs to the DELETE FILE statement of COBOL 2023
+  ([§2014:14.9.9.1](../../../../standard/2014/clause-14-9-9/#14-9-9-1),
+  [§2002:14.8.9.1](../../../../standard/2002/clause-14-8-9/#14-8-9-1)).
+- The RECEIVE and SEND statements of the table are new in COBOL 2023. COBOL 2002 has the RECEIVE and SEND statements of the
+  obsolete communication facility. That RECEIVE has the phrases NO DATA and WITH DATA, and that SEND has none
+  ([§2002:A.2.5.1](../../../../standard/2002/annex-a/#a-2-5-1)).
 <!-- /hand:editions -->
 
 ## Examples

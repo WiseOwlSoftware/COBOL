@@ -70,7 +70,12 @@ For COBOL-85, see [Explicit and implicit specifications](../../../../reference/1
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-The 2014 and 2002 editions state the same rules for the elements they have.
+The 2014 edition states the same rules. The 2002 edition states less
+([§2002:8.4.4 p1](../../../../standard/2002/clause-8/#8-4-4-p1)):
+
+- It defines the explicit and the implicit reference as above. It adds that a PERFORM statement makes an implicit
+  reference when it initializes, modifies or evaluates the index or item of its VARYING, AFTER or UNTIL phrase.
+- It does not say where the name of an implicitly referenced item is resolved.
 <!-- /hand:editions -->
 
 ## Examples

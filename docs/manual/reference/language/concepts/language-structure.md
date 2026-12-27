@@ -89,7 +89,7 @@ The conformance statement records these entries for this entry's rules:
   (**D-RELATIONAL-OPERATOR-SPACING**).
 - A period, comma or semicolon written immediately before a closing `==` is a separator, so `==STOP RUN.==` holds the
   text-words `STOP`, `RUN` and `.` (**D-TW1**).
-- No character is prohibited in a text-word of COPY … REPLACING or REPLACE (**DOC-A.1-23**).
+- From `--std 2014`, no character is prohibited in a text-word of COPY … REPLACING or REPLACE (**DOC-A.1-23**).
 <!-- /hand:specifics -->
 
 ## Editions
@@ -99,13 +99,15 @@ For COBOL-85, see [Language structure and separators](../../../../reference/1985
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-The 2014 and 2002 editions state the same rules for the elements they have.
+The 2014 edition states the same rules for the elements it has. With `--std 2002`, a space may also precede the period
+that ends a data description entry whose PICTURE string ends with a comma or period
+([§2002:8.3.2 SR8](../../../../standard/2002/clause-8/#8-3-2-sr8)).
 <!-- /hand:editions -->
 
 ## Examples
 
 <!-- hand:examples -->
-The comma after `WORD (1:2)` and the semicolon between the statements are separators, as is the colon in the reference
+The comma after `CODE-WORD (1:2)` and the semicolon between the statements are separators, as is the colon in the reference
 modifier ([§2023:8.3.5 SR2](../../../../standard/2023/clause-8-3/#8-3-5-sr2), [§2023:8.3.5 SR7](../../../../standard/2023/clause-8-3/#8-3-5-sr7)). The apostrophe inside quotation marks does not end the literal
 ([§2023:8.3.5 SR5](../../../../standard/2023/clause-8-3/#8-3-5-sr5)).
 
