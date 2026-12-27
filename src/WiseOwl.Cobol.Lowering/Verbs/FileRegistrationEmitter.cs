@@ -289,7 +289,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         bool byStatement = file.FormatsByStatementOperand;
         var records = byStatement ? file.StatementFormatEntries.DistinctBy(OperandEntryKey).ToList() : file.WrittenRecords.ToList();
         if (byStatement && records.Count == 0) return [];
-        var plans = b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. records.Select(r => Plan(b, RecordPlans.Of(r), FileModel.IsNationalRecord(r), byStatement))]);
+        var plans = b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. records.Select(r => Plan(b, file, RecordPlans.Of(r), FileModel.IsNationalRecord(r), byStatement))]);
         var kinds = b.Constant(RuntimeRefs.Types.RecordFormatKinds, (int)(file.Format ?? RecordFormatKinds.None));
         var selecting = records.Select(r => r.SelectWhen).ToList();
         int selector = file.SelectsRecordEntry
@@ -331,7 +331,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         var create = RuntimeRefs.RecordFormat.ByStatementOperand;
         var format = b.Call(create, null, b.Constant(RuntimeRefs.Types.RecordFormatKinds, (int)RecordFormatKinds.None),
             b.ArrayInit(Str, [.. entries.Select(e => (EmitExpr)b.Constant(Str, OperandEntryKey(e)))]),
-            b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. entries.Select(e => Plan(b, RecordPlans.Of(e), FileModel.IsNationalRecord(e), byStatement: true))]), b.Omitted(create, 3));
+            b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. entries.Select(e => Plan(b, file, RecordPlans.Of(e), FileModel.IsNationalRecord(e), byStatement: true))]), b.Omitted(create, 3));
         return [b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRecordFormat, null, Key(b, file), format))];
     }
 
@@ -360,41 +360,49 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// <summary>Whether the SELECT WHEN clauses have no effect on a WRITE or REWRITE without the FILE phrase (§2023:13.18.51.4 GR2; not at <c>--std 2002</c>).</summary>
     private bool SelectWhenIgnoredByRecordName => DialectBehaviors.IsActive(DialectBehavior.SelectWhenOnlyForFilePhraseStatements, ctx.Data.DialectLevel);
 
-    /// <summary>The statements a READ, WRITE or REWRITE of a file with a FORMAT clause and no record description entry makes just before it executes, naming the entry
+    /// <summary>The entry whose own record, at its current size, a WRITE of <paramref name="record"/> sends, told to the runtime where the length of the record is what
+    /// says how many occurrences it has (<see cref="RecordPlans.CountByLength"/>, <c>RecordFormat.OccurrencesToWrite</c>): its index among the file's written record description
+    /// entries. Null for every other WRITE.</summary>
+    internal int? OwnRecordEntry(FileModel file, Place record)
+    {
+        if (file.Format is null || !file.HoldsRecord(record.Item) || RecordPlans.CountByLength(record.Item) is null) return null;
+        int index = file.WrittenRecords.ToList().IndexOf(record.Item);
+        return index < 0 ? null : index;
+    }
+
+    /// <summary>The statement a READ, WRITE or REWRITE of a file with a FORMAT clause and no record description entry makes just before it executes, naming the entry
     /// of its INTO or FROM operand (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c1, c2), and a WRITE or REWRITE of one with a CODE-SET clause alone, naming the FROM
     /// operand's (§2023:13.18.13.4 GR4): the index the binder gave the operand among
-    /// <see cref="FileModel.StatementFormatEntries"/>, told to the runtime as the key of its plan (<see cref="OperandEntryKey"/>); a statement whose operand holds an
-    /// OCCURS DEPENDING ON table also tells it what the plan asks the program for (<see cref="FromProgram"/>), which the statement reads in the program it executes in. None for every other statement.</summary>
+    /// <see cref="FileModel.StatementFormatEntries"/>, told to the runtime as the key of its plan (<see cref="OperandEntryKey"/>). None for every other statement.</summary>
     /// <param name="b">The builder of the statement being emitted.</param>
     /// <param name="file">The file the statement names.</param>
     /// <param name="statementEntry">The operand's 0-based index among the file's statement entries, null for a statement
     /// that names none.</param>
-    /// <param name="writes">Whether the statement puts the record on the medium: a READ takes the occurrences of a table whose data item is outside the entry from the length of the record.</param>
-    internal ImmutableArray<EmitStmt> NameOperandEntry(EmitBuilder b, FileModel file, int? statementEntry, bool writes)
-    {
-        if (statementEntry is not { } index) return [];
-        var entry = file.StatementFormatEntries[index];
-        EmitStmt named = b.Do(b.Call(RuntimeRefs.CobolFile.NameOperandEntry, null, Key(b, file), b.Constant(Str, OperandEntryKey(entry))));
-        if (file.ConvertsByStatementOperand || RecordPlans.Of(entry) is not { } plan || (!writes && plan.CountDisplacement is null) || FromProgram(b, plan) is not { } value) return [named];
-        return [named, b.Do(b.Call(RuntimeRefs.CobolFile.NameOperandFromProgram, null, Key(b, file), value))];
-    }
+    internal ImmutableArray<EmitStmt> NameOperandEntry(EmitBuilder b, FileModel file, int? statementEntry) =>
+        statementEntry is { } index
+            ? [b.Do(b.Call(RuntimeRefs.CobolFile.NameOperandEntry, null, Key(b, file), b.Constant(Str, OperandEntryKey(file.StatementFormatEntries[index]))))] : [];
 
-    /// <summary>What the plan's translation asks the program for as each record is translated, or null: the value of the DEPENDING ON data item outside the
-    /// entry (§2002:13.16.36.3 GR7, GR9), or the displacement of the occurrence of one in a table of the entry, whose subscripts are evaluated then.</summary>
-    private EmitExpr? FromProgram(EmitBuilder b, RecordPlanModel plan)
+    /// <summary>The program's evaluation of the DEPENDING ON data item of <paramref name="plan"/>'s entry (<c>RecordPlan.Occurrences</c>), a function of the record's internal image: a
+    /// WRITE whose record is not the entry's own asks it (<c>RecordFormat.OccurrencesToWrite</c>). Where the data item is in the entry, or subscripts that may be name it, the image is
+    /// stored into the record area first, as the SELECT WHEN selector stores it (<see cref="RecordFormatRegistration"/>): the item is then that of the record written. Null for a plan that needs none.</summary>
+    private EmitExpr? Occurrences(EmitBuilder b, FileModel file, RecordPlanModel plan)
     {
-        if (plan.OutsideCount is { Depending: { } count } table)
-            return places.OccurrenceOf(count, table.DependingOccurrence) is { } place ? new NumNodes(b).HostInt32(Places.CountRead(place))
-                : throw new InvalidOperationException($"no place was built for the DEPENDING ON data item '{count.DisplayName}' of a formatted record");
-        return plan.CountDisplacement is { } displacement ? new NumNodes(b).HostInt32(Places.LongPositionOf(displacement)) : null;
+        if (plan.CountByLength is not { Depending: { } count } table) return null;
+        var image = b.Stamp(new ParameterDecl("__sw", Str, Nullability.Oblivious, null));
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        if (RecordPlans.NamedAtRunTime(table.DependingOccurrence) && places.RecordArea(file) is { } area)
+            body.Add(io.ImageInto(b, area, b.Load(b.ParamAt(0, "__sw", Str)), storesIntoOwnItem: false));
+        var place = places.OccurrenceOf(count, table.DependingOccurrence)
+            ?? throw new InvalidOperationException($"no place was built for the DEPENDING ON data item '{count.DisplayName}' of a formatted record");
+        body.Add(b.Return(new NumNodes(b).HostInt32(Places.CountRead(place))));
+        return b.Lambda(null, [image], b.Block(body.ToImmutable()), new GenericInstance(RuntimeRefs.Types.Func_2, [Str, Int]), isStatic: false);
     }
 
     /// <summary>The key of an operand entry's plan, the one name a statement and the registration both give it (<c>RecordFormat.ByStatementOperand</c>). It is
     /// a digest of what the plan translates (<see cref="RecordPlanModel"/>: the width, each step's kind, place and numeric profile, its bits and its OCCURS
     /// DEPENDING ON guard, and whether the entry is national), never the entry's place in this program's list: the connector of an EXTERNAL file is one object
     /// for the run unit (§2023:13.18.22.4 GR4a), and each program that describes the file registers its own operands' plans on it, so a place in one program's
-    /// list names another program's plan. Two operand entries formatted alike have one key and one plan. A plan whose entry has an OCCURS DEPENDING ON data item
-    /// outside it takes the count from the statement (<see cref="NameOperandEntry"/>), never from the program that registered the plan.</summary>
+    /// list names another program's plan. Two operand entries formatted alike have one key and one plan.</summary>
     private string OperandEntryKey(DataItem entry)
     {
         var plan = RecordPlans.Of(entry);
@@ -411,7 +419,6 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
                 if (g.CountPic is { } countPic) AppendProfile(countPic);
             }
         }
-        if (plan.OutsideCount is not null) identity.Append("|outside");
         return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity.ToString())), 0, 8);
 
         void AppendProfile(PicInfo pic)
@@ -427,18 +434,17 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
 
     /// <summary>One record description entry's plan as the runtime's <c>RecordPlan</c> construction.</summary>
     /// <param name="b">The builder of the file's registration.</param>
+    /// <param name="file">The file.</param>
     /// <param name="plan">The steps that convert the record between its area and the medium.</param>
     /// <param name="national">Whether the record's characters are national ones on the medium.</param>
-    /// <param name="byStatement">The plan is an operand entry's: what it asks the program for (<see cref="FromProgram"/>) is read by the statement that names it, not by the plan.</param>
-    private EmitExpr Plan(EmitBuilder b, RecordPlanModel plan, bool national, bool byStatement)
+    /// <param name="byStatement">The plan is an operand entry's: every record translated by it is the operand's own, so it asks for no count (<see cref="Occurrences"/>).</param>
+    private EmitExpr Plan(EmitBuilder b, FileModel file, RecordPlanModel plan, bool national, bool byStatement)
     {
         var construction = b.New(RuntimeRefs.RecordPlan.New, b.Constant(Int, plan.Width), b.ArrayInit(RuntimeRefs.Types.RecordStep, [.. plan.Steps.Select(s => Step(b, s))]));
         var inits = ImmutableArray.CreateBuilder<MemberInit>();
         if (national) inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.National, b.Constant(Flag, true)));
         if (plan.WholeItem) inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.WholeItem, b.Constant(Flag, true)));
-        if (!byStatement && FromProgram(b, plan) is { } value)
-            inits.Add(b.PropertyInit(plan.OutsideCount is null ? RuntimeRefs.RecordPlan.CountDisplacement : RuntimeRefs.RecordPlan.OutsideCount,
-                b.Lambda(null, [], b.Block(b.Return(value)), new GenericInstance(RuntimeRefs.Types.Func_1, [Int]), isStatic: false)));
+        if (!byStatement && Occurrences(b, file, plan) is { } occurrences) inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.Occurrences, occurrences));
         return inits.Count == 0 ? construction : b.ObjectInit(construction, inits.ToImmutable());
     }
 

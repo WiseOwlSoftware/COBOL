@@ -613,15 +613,6 @@ internal sealed class FileRegistry
         if (_files.TryGetValue(name, out var c)) c.NamedOperandEntry = entry;
     }
 
-    /// <summary>Tell the connector what the plan of the named operand entry asks the program for (<see cref="RecordPlan.FromProgram"/>): the value of the data item outside the entry
-    /// that an OCCURS DEPENDING ON table of the entry depends on (ISO/IEC 1989:2002 §2002:13.16.36.3 GR7, GR9: the number of occurrences a WRITE or REWRITE puts on the medium), or
-    /// the displacement of one that is an occurrence of a table of the entry. The statement that names the entry reads the item in the program it
-    /// executes in, so a GLOBAL file's operand in a contained program reads the item of that program, which the program that registered the plan cannot reach.</summary>
-    public void NameOperandFromProgram(string name, int value)
-    {
-        if (_files.TryGetValue(name, out var c)) c.NamedOperandFromProgram = value;
-    }
-
     /// <summary>Whether the record description entry the file's SELECT WHEN clauses select for <paramref name="internalImage"/> is described as national
     /// (<see cref="RecordFormat.SelectedIsNational"/>): the space a short record of a SORT or MERGE transfer is filled with.</summary>
     public bool SelectedRecordIsNational(string name, string internalImage) =>
@@ -720,10 +711,11 @@ internal sealed class FileRegistry
     /// status.</summary>
     public string WriteShared(string name, string image, int length, FileRecordLock phrase,
         FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance = default,
-        RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen, bool implicitRecord = false)
+        RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen, bool implicitRecord = false,
+        int ownEntry = RecordFormat.NoSelection)
     {
         using var statement = GovernedStatement.Begin(this, name, retryKind, retryAmount);
-        return statement.Write(image, length, phrase, page, advance, extents, nationalRecord, namedEntry, implicitRecord);
+        return statement.Write(image, length, phrase, page, advance, extents, nationalRecord, namedEntry, implicitRecord, ownEntry);
     }
 
     /// <summary>Governed REWRITE for a sharing-active connector, any organization (§2023:14.9.35.4 GR11/GR12 + §2023:14.7.9):

@@ -17,8 +17,8 @@
     (§2023:14.9.30.4 GR18, §2023:14.9.41.4 GR7).
   - **The DEPENDING ON item of the record a FORMAT clause formats**, when it is outside the record description entry (WRITE; the as-if WRITE of a SORT or
     MERGE), is such an operand too: the status is **'9B'** and the file is unchanged. It is not '45', which says that "no record description entry was selected"
-    (§2023:9.1.13.7 GR5; §2002:9.1.12.6 GR5; §2014:9.1.12.6 GR5): an entry is selected before the item is read. When the item is in the record and is a table
-    element with a run-time subscript (COBOL-2002), the subscript is such an operand of a READ too, which finds the item in the record it reads.
+    (§2023:9.1.13.7 GR5; §2002:9.1.12.6 GR5; §2014:9.1.12.6 GR5): an entry is selected before the item is read. So is the run-time
+    subscript of an item in the record that is a table element (COBOL-2002). A READ evaluates neither: it takes the number of occurrences from the length of the record it reads, so no condition of them ends it.
 
   The I-O status is not changed by **the FROM phrase**: a WRITE or REWRITE with it is a MOVE statement followed by the same
   statement without it (§2023:14.9.51.4 GR5 and GR8, §2023:14.9.35.4 GR7 and GR9), and a condition of the MOVE ends the statement before the WRITE or REWRITE
