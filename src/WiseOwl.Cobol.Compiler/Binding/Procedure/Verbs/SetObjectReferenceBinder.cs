@@ -85,7 +85,7 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
                 return BoundRejected.Report(ctx.Edition,
                     DiagnosticArms.ObjectReferenceAssignmentNotConforming.ReceivingOperandObjectReferenceSetUsage, WrittenSource.Of(t));
             }
-            if (host.Receiving.ResolveReceiving(t) is not { } tp) return new BoundUnsupported("SET object-reference receiving operand");   // reported by the resolver
+            if (host.Receiving.ResolveReceiving(t) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the resolver
             targets.Add(tp);
             written.Add(t);
         }

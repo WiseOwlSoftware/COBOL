@@ -99,8 +99,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         path = PlaceBuilder.BuildTablePath(table, enclosing);
         if (path is null)
         {
-            bail = new BoundUnsupported($"{verb} of the dynamic-capacity table '{table.DisplayName}': "
-                + DeferredShapes.Describe(DeferredShape.UnbuiltAccessPath));
+            bail = ctx.Refs.RefusedItem(table);
             return false;
         }
         return true;
@@ -116,7 +115,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
     {
         bail = null!;
         if (ctx.Refs.WholeTable(table, written ?? fromWhens?.Subscripts ?? [], head) is { } whole) return whole;
-        bail = new BoundUnsupported($"{verb} of the table '{table.DisplayName}': " + DeferredShapes.Describe(DeferredShape.UnbuiltAccessPath));
+        bail = ctx.Refs.RefusedItem(table);
         return null;
     }
 

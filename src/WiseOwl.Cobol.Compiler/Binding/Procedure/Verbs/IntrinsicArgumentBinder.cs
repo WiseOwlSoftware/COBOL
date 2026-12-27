@@ -391,9 +391,8 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
                         ? ctx.Refs.Counters.SumCounterOccurrenceCount(countedFamily, i)
                         : ctx.Refs.Places.CurrentOccurrenceCount(level, outerExprs)) is not { } count)
                 {
-                    args.Add(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, level.OccursSpec is { Depending: { } dep }
-                        ? $"table(ALL) over OCCURS DEPENDING table '{name}': data-name-1 '{dep.DisplayName}' could not be addressed"
-                        : $"table(ALL) over dynamic-capacity table '{name}': the table could not be addressed"));
+                    ctx.Refs.NoteRefusedItem(level);
+                    args.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"table(ALL) occurrence count of '{name}'"));
                     return true;
                 }
                 counts.Add(count);
@@ -402,7 +401,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
                 exprs[i] = bound;
             else
             {
-                args.Add(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, $"table(ALL) subscript of '{name}'"));
+                args.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"table(ALL) subscript of '{name}'"));
                 return true;
             }
             outerExprs.Add(exprs[i]);
@@ -419,7 +418,8 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
                 ? ctx.Refs.Counters.SumCounterPlace(counterReport, counterFamily, exprs)
                 : ctx.Refs.ResolveByName(named, exprs)) is not { } element)
         {
-            args.Add(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, $"table(ALL) occurrence of '{name}'"));
+            ctx.Refs.NoteRefusedItem(item);
+            args.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"table(ALL) occurrence of '{name}'"));
             return true;
         }
         // The reference modifier written after the subscripts, through the one reference-modification tail every
@@ -435,12 +435,7 @@ internal sealed class IntrinsicArgumentBinder(BinderContext ctx, StatementBindCo
                 args.Add(BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"reference modification of table(ALL) argument '{name}'"));
                 return true;
             }
-            if (ctx.Refs.RefMods.RefModView(element.Item, element, spec) is not { } view)
-            {
-                args.Add(BoundFailure.Unbuilt<BoundOperandError>(ctx.Edition, $"reference modification of table(ALL) argument '{name}'"));
-                return true;
-            }
-            element = view;
+            element = ctx.Refs.RefMods.RefModView(element.Item, element, spec);
         }
         // An all argument is an argument of the list like any other: §2023:15.3 makes it "as if each table element ...
         // were specified", each evaluated at its place in the argument list (§2023:8.4.3.2.4 GR2), so the window records it and a later

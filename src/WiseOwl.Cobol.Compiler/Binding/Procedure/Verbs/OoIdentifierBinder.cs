@@ -106,7 +106,7 @@ internal sealed class OoIdentifierBinder(BinderContext ctx, StatementBindContext
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, "SELF outside a method");
         }
         if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForSelf(cur, host.OoInFactory)) is not { } temp)
-            return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, "SELF's temporary");
+            return BoundFailure.Refused<BoundExprError>(ctx.Edition, "SELF's temporary");
         ctx.Data.Procedure.PendingPreOps.Add(new BoundSelfReference(temp));
         return new BoundNumRef(temp);
     }

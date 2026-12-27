@@ -77,8 +77,7 @@ public static partial class DiagnosticCatalog
         NotImplemented, "reference-shape-not-implemented", DiagnosticSeverity.Error,
         "An operand names a declared item in a reference shape WiseOwl COBOL does not yet implement in this position. "
         + "The statement is rejected.",
-        "ISO §2023:5.2.4"
-        + " / WiseOwl COBOL implementation limit (no ISO rule)",
+        "WiseOwl COBOL implementation limit (no ISO rule)",
         RecognizedNotImplemented,
         No1985Rule: "The diagnostic enforces no rule: it reports a limit of WiseOwl COBOL, and its message names the rule of the edition in force that the reference obeys.");
 
@@ -1475,8 +1474,7 @@ public static partial class DiagnosticCatalog
     /// §2002:13.16.32.3 GR6b), or where it
     /// names only a description (SAME AS, §2002:13.16.47.3 GR1), any subscript form is admitted. A record key names one place in the
     /// record, fixed when the file was created (§2002:12.3.4.12.3 GR3, §2002:12.3.4.5.3 GR3) and compared with the other keys' byte
-    /// positions when the program is compiled (§2002:12.3.4.5.2 SR4), so its subscripts are integer literals. The run-time subscripts of
-    /// CONTROL and OCCURS DEPENDING ON are not yet built, and draw this error too (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md).
+    /// positions when the program is compiled (§2002:12.3.4.5.2 SR4), so its subscripts are integer literals.
     /// 2014 and later forbid the subscript outright on the file keys, FILE STATUS, LINAGE, CONTROL, OCCURS DEPENDING
     /// ON and SAME AS (§2014:12.4.4.11.2 SR1, §2014:13.18.16.2 SR3; COBOL2024).</summary>
     public static readonly DiagnosticDescriptor ClauseOperandSubscriptNotLiteral = new(

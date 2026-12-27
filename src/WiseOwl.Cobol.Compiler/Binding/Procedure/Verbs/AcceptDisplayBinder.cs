@@ -61,7 +61,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         // down once: §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER and SR3 refuses LINE-COUNTER, §2023:13.10.4 GR1 refuses a
         // constant-name, §2023:8.4.3.6.3 SR1 refuses EXCEPTION-OBJECT.
         if (host.Receiving.ResolveReceiving(ac.receivingIdentifier()) is not { } target)
-            return new BoundUnsupported("ACCEPT receiving operand");   // the chokepoint reported it: not a deferral
+            return BoundRejected.Reported(ctx.Edition);   // the chokepoint reported it
 
         // Format 2 is FROM a temporal source; FROM omitted / FROM mnemonic is the Format 1 device transfer.
         bool temporal = ac.acceptSource() is { } tsrc && tsrc.cobolWord() is null;
@@ -131,7 +131,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         // The emitter writes no numeric / edited / alphanumeric / national / float / group arms of its own: a
         // second copy of ElementaryMoveConverter.Convert would drift from MOVE's; a receiver category added to the MOVE
         // rules reaches ACCEPT with no edit here.
-        if (ConceptualItem(kind, ac.Start.Line) is not { } conceptual) return new BoundUnsupported("ACCEPT date/time temporary");
+        if (ConceptualItem(kind, ac.Start.Line) is not { } conceptual) return BoundRejected.Reported(ctx.Edition);
         var sender = new BoundFieldOperand(conceptual);
 
         // §2023:14.9.1.3 SR3 excludes class alphabetic and boolean receivers, and they are exactly the receivers

@@ -406,9 +406,7 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
             var whole = refMod.Inner is NumericImagePlace or GroupImagePlace or NatImagePlace or BitImagePlace ? ((PlaceDecorator)refMod.Inner).Inner : refMod.Inner;
             if (HoldTableAll(new TableAllPlace(whole, all.Indices, all.Counts), tag, copy) is not { } wholeHeld) return null;
             var heldCell = wholeHeld.Held.Element;
-            var view = ctx.Refs.RefMods.RefModView(heldCell.Item, heldCell, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength))
-                ?? throw new InvalidOperationException($"SendingValueTemp: the held table(ALL) cell '{heldCell.Item.DisplayName}' has no view of the reference "
-                    + "modification its source element takes, which is of the same description");
+            var view = ctx.Refs.RefMods.RefModView(heldCell.Item, heldCell, new RefModSpec(refMod.Start, refMod.Length, refMod.AllowZeroLength));
             return (new TableAllPlace(view, wholeHeld.Held.Indices, wholeHeld.Held.Counts), wholeHeld.Hold);
         }
         long capacity = 1;

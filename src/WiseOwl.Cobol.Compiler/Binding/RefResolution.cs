@@ -30,15 +30,7 @@ public static class DeferredShapes
     public static string Describe(DeferredShape shape) => shape switch
     {
         DeferredShape.UnroutedSpecialRegister =>
-            "a special register in a position that does not yet read it (ISO §2023:8.4.3.14 / §2023:8.4.3.15)",
-        DeferredShape.DynamicWholeTable =>
-            "a whole OCCURS DYNAMIC table in this position",
-        DeferredShape.NestedClassBacking =>
-            "a REDEFINES view whose backing has no access path in this position",
-        DeferredShape.UnbuiltAccessPath =>
-            "a table reference with no access path in this position",
-        DeferredShape.NumericRefModSubstrate =>
-            "reference modification of a numeric item with no character image",
+            "a special register in a position that reads no counter (ISO §2023:8.4.3.14 / §2023:8.4.3.15)",
         DeferredShape.SegmentWithoutStatement =>
             "an expression subscript outside a statement",
         DeferredShape.DeferredSegmentOperand =>
@@ -68,6 +60,11 @@ public sealed class RefResolution
 
     /// <summary>The deferred shape: meaningful only when <see cref="Outcome"/> is <see cref="RefOutcome.Deferred"/>.</summary>
     public DeferredShape Shape { get; }
+
+    /// <summary>Whether the reference is LINAGE-COUNTER, PAGE-COUNTER or LINE-COUNTER: an unsigned integer data item (§2023:8.4.3.14.4 GR1,
+    /// §2023:8.4.3.15.4 GR1) the binder reads through its own register and that has no place, so a rule on an operand's class or on where
+    /// it is described asks this before the place.</summary>
+    public bool IsSpecialRegister => Outcome == RefOutcome.Deferred && Shape == DeferredShape.UnroutedSpecialRegister;
 
     /// <summary>The reference as written, for the refusal nodes' text.</summary>
     public string Written { get; }

@@ -57,7 +57,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBindContext 
         if (cap.Fault is not ReferenceResolver.CapacityRefFault.None || cap.Place is null)
         {
             if (host.Operand.ResolveSending(targets[0]).Place is not CapacityRegisterPlace resolved)
-                return new BoundUnsupported("SET receiving operand");
+                return BoundRejected.Reported(ctx.Edition);
             place = resolved;
         }
         else place = cap.Place;

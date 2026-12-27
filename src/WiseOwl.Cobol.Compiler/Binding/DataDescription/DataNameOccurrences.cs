@@ -97,7 +97,7 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
         {
             var occurrence = new ClauseOccurrence(positions) { WrittenSubscripts = SubscriptBinder.WrittenIdentity(written) };
             // Read again over the settled storage when the procedure phase begins (ClauseOccurrence's remarks); a description is never read.
-            if (!row.DescribesOnly && occurrence.Constants is null) _runTimeOccurrences.Add(new(occurrence, item, written, face, at, table, report));
+            if (!row.DescribesOnly && occurrence.Constants is null) _runTimeOccurrences.Add(new(occurrence, item, written, at, table, report));
             return occurrence;
         }
         if (failure.Outcome != RefOutcome.Deferred) return null;
@@ -105,15 +105,15 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
         if (row.DescribesOnly) return ClauseOccurrence.None;
         var pending = ClauseOccurrence.Pending(ReferenceResolver.ReadWritten(written).SubscriptGroup?.subscriptList()?.subscriptItem().Length ?? 0,
             SubscriptBinder.WrittenIdentity(written));
-        _runTimeOccurrences.Add(new(pending, item, written, face, at, table, report));
+        _runTimeOccurrences.Add(new(pending, item, written, at, table, report));
         return pending;
     }
 
     /// <summary>A clause-operand occurrence whose subscripts are read at run time, with what the procedure phase reads it from
-    /// (<c>ClauseOccurrenceBinder.BindClauseOccurrences</c>): the item, the operand as written, its clause's face, where it is written, and
+    /// (<c>ClauseOccurrenceBinder.BindClauseOccurrences</c>): the item, the operand as written, where it is written, and
     /// the occurs-depending table whose data-name-1 it is (null for any other clause), and the report whose description writes it (null outside
     /// the report section).</summary>
-    internal sealed record RunTimeOccurrence(ClauseOccurrence Occurrence, DataItem Item, Core.DataReferenceContext Written, string Face,
+    internal sealed record RunTimeOccurrence(ClauseOccurrence Occurrence, DataItem Item, Core.DataReferenceContext Written,
         Editions.DiagnosticCursor At, DataItem? Table, ReportModel? Report);
 
     private readonly List<RunTimeOccurrence> _runTimeOccurrences = [];
@@ -143,10 +143,6 @@ internal sealed class DataNameOccurrences(DataBinder host) : DataDescriptionPart
             if (n.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true }) return true;
         return RecordTree.SelfAndDescendantsOf(item).Any(d => d.OccursSpec is { DependingOccurrence.ReadByProcedurePhase: true });
     }
-
-    /// <summary>COBOL0899 for a clause operand's subscript the compiler evaluates through a statement temporary.</summary>
-    internal void ReportClauseSubscriptNeedsTemporary(string face, Core.DataReferenceContext written) =>
-        Edition.Error(DiagnosticArms.ReferenceShapeNotImplemented.WiseOwlCobolEvaluatesSubscriptFormOne, face, WrittenSource.Of(written));
 
     /// <summary>The subscripts as written, <c>(2, 1)</c>, for a diagnostic; empty for none.</summary>
     private static string SubscriptText(IReadOnlyList<int> subscripts) =>
