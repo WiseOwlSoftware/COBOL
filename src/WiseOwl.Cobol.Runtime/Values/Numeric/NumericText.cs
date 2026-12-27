@@ -60,11 +60,12 @@ public static class NumericText
         FunctionText(value.Sign < 0, value.MagnitudeDigits(), scale, deSign, commaMode);
 
     /// <summary>The same text for a returned value carried as a run-time-scaled exact value (<see cref="CobolExact"/>,
-    /// e.g. <c>ABS (P + NUMVAL ("2"))</c>): its wide form's every digit, or its SDIDI value's past the form (DOC-A.1-123).</summary>
+    /// e.g. <c>ABS (P + NUMVAL ("2"))</c>): its wide form's every digit, or its SDIDI value's past the form (DOC-A.1-123). A float item's content
+    /// that a selection returned (<c>MAX (F W)</c>) shows as the item does (<see cref="CobolExact.TryContentText"/>).</summary>
     [GeneratedCodeCallable]
     public static string FormatExactFunctionText(CobolExact value, bool deSign = false, bool commaMode = false) =>
-        value.TryWide(out CobolWide wide, out int scale)
-            ? FormatWideFunctionText(wide, scale, deSign, commaMode)
+        value.TryContentText(out string content) ? content
+            : value.TryWide(out CobolWide wide, out int scale) ? FormatWideFunctionText(wide, scale, deSign, commaMode)
             : value.Image.ToFunctionText(deSign, commaMode);
 
     /// <summary>The one statement of the literal-form text, over a value given as its sign and the digits of its unscaled magnitude.</summary>

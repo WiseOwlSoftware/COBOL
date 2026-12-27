@@ -199,7 +199,7 @@ public static class FinancialFunctions
         IntrinsicArguments.RequireArguments(amounts.Length, "PRESENT-VALUE");
         if (!PresentValueDomain(rate)) return CobolExact.From(0, 0);
         CobolExact discount = CobolExact.Add(CobolExact.From(1, 0), rate);   // 1 + rate, exact
-        if (StatisticalFunctions.TryBinary64Args([rate, .. amounts], out double[] doubles, out bool floatContent)) return StatisticalFunctions.Binary64Result(PresentValue(discount.AsBinary64(), doubles.AsSpan(1)), floatContent, floatFamily: true);
+        if (StatisticalFunctions.TryBinary64Args([rate, .. amounts], out double[] doubles, out FloatKind kind)) return StatisticalFunctions.Binary64Result(PresentValue(discount.AsBinary64(), doubles.AsSpan(1)), kind, floatFamily: true);
         return CobolExact.FromDec(TryPresentValue(rate, amounts, mode, out CobolDec value) ? value : PresentValueBig(discount, amounts, mode));
     }
 

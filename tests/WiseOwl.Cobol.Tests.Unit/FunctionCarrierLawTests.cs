@@ -43,6 +43,12 @@ public sealed class FunctionCarrierLawTests
         Exact(NumericLane.Exact, new(0, 0, false, RunTimeScaled: true), lane),
     ];
 
+    private static Argument FloatItem(string name, FloatKind kind)
+    {
+        ArgumentCarrier carrier = new(NumericLane.Binary64, NumericLane.Binary64, Kind: kind);
+        return new(name, carrier, [NumericLane.Binary64], [carrier]);
+    }
+
     private static readonly ArgumentCarrier HeldOnSdidi = new(NumericLane.Scaled, NumericLane.Sdidi);
 
     private static readonly Argument[] Arguments =
@@ -62,7 +68,9 @@ public sealed class FunctionCarrierLawTests
         new("quotient that keeps significance", HeldOnSdidi, [NumericLane.Sdidi], [HeldOnSdidi]),
         new("value proven on the SDIDI", new(NumericLane.Sdidi, NumericLane.Sdidi), [.. ExactLanes, NumericLane.Sdidi],
             [.. AsExact(NumericLane.Sdidi), new(NumericLane.Sdidi, NumericLane.Sdidi)]),
-        new("float item", new(NumericLane.Binary64, NumericLane.Binary64), [NumericLane.Binary64], [new(NumericLane.Binary64, NumericLane.Binary64)]),
+        FloatItem("FLOAT-LONG item", FloatKind.Long),
+        FloatItem("FLOAT-SHORT item", FloatKind.Short),
+        FloatItem("FLOAT-BINARY item", FloatKind.Standard),
         new("engine approximation", new(NumericLane.Approximation, NumericLane.Approximation), [NumericLane.Approximation],
             [new(NumericLane.Approximation, NumericLane.Approximation)]),
     ];
@@ -82,9 +90,9 @@ public sealed class FunctionCarrierLawTests
             bool outgrows = sig.Id is IntrinsicFunction.Factorial or IntrinsicFunction.IntegerOfBoolean;
             foreach (bool mayLeave in outgrows ? new[] { false, true } : [false])
                 foreach (bool strings in sig.Id is IntrinsicFunction.OrdMax or IntrinsicFunction.OrdMin ? new[] { false, true } : [false])
-                    foreach (bool mean in sig.Id is IntrinsicFunction.Median ? new[] { false, true } : [false])
+                    foreach (var (mean, runTimeCount) in sig.Id is IntrinsicFunction.Median ? new[] { (false, false), (true, false), (false, true) } : [(false, false)])
                         yield return new(new IntrinsicCarrierFacts(sig.Id, sig.Type is IntrinsicType.Integer,
-                            [.. Enumerable.Range(0, count).Select(i => sig.IsIntegerPosition(i))], mayLeave), strings, mean);
+                            [.. Enumerable.Range(0, count).Select(i => sig.IsIntegerPosition(i))], mayLeave), strings, mean, runTimeCount);
         }
     }
 
@@ -155,6 +163,27 @@ public sealed class FunctionCarrierLawTests
                     }
             }
         Assert.True(decided > 0);
+    }
+
+    /// <summary>A selection keeps the kind of the argument it returns (docs/conformance D-FLOAT-TO-FIXED): arguments of one kind give the binary64 body that kind, and
+    /// arguments of several are held on the exact carrier, where the value returned states its own. An ordinal and a mean of the middle pair return no argument's content.</summary>
+    [Fact]
+    public void ASelectionAmongSeveralKinds_IsHeldWhereTheArgumentStatesItsKind()
+    {
+        foreach (var function in Functions(2).Where(f => f.Selects))
+            foreach (var first in Arguments.Where(a => a.Bound.Lane == NumericLane.Binary64))
+                foreach (var second in Arguments.Where(a => a.Bound.Lane == NumericLane.Binary64))
+                {
+                    ArgumentCarrier[] list = [first.Bound, second.Bound];
+                    var choice = FunctionCarrierLaw.Decide(function, list, ArithmeticMode.Native, ReceiverFacts.Unknown, checksIntermediateRange: false);
+                    string what = Describe(function, list, ArithmeticMode.Native, choice);
+                    if (function.Shape is ValueShape.Ordinal) continue;
+                    FloatKind one = first.Bound.Kind;
+                    if (function.MeanOfMiddlePair)
+                        Assert.True(choice == new OnBinary64(one == FloatKind.Standard || second.Bound.Kind == FloatKind.Standard ? FloatKind.Standard : FloatKind.Long), what);
+                    else if (one != second.Bound.Kind || (function.CountIsRunTime && one == FloatKind.Short)) Assert.True(choice is OnSdidi, what);
+                    else Assert.True(choice == new OnBinary64(one), what);
+                }
     }
 
     /// <summary>The law returns only a column the function declares, and each declared column is one some call takes: a body nothing reaches,

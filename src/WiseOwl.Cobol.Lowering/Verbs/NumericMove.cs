@@ -577,9 +577,8 @@ internal static class NumericMove
     {
         if (FloatSent(b, places, sender, target) is not { } real) return null;
         int scale = target.Pic!.ReceiverScale();
-        var landed = b.Call(RuntimeRefs.CobolFloat.ToScaledUnchecked, null, real,
-            b.Constant(Int, scale), b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation));
-        return new NumValue(landed, scale);
+        var kind = NumericRenderer.FloatItemCarrier(((BoundFieldOperand)sender).Place.Item.Pic!).Kind;
+        return new NumValue(new NumNodes(b).FloatToScaled(real, kind, scale, CobolRounding.Truncation, checkedLanding: false), scale);
     }
 
     /// <summary>An alphanumeric or national sender's characters "treated as if it were an unsigned integer of category numeric" over its rightmost 31 positions, checked for

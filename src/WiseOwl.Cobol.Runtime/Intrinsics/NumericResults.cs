@@ -173,7 +173,7 @@ public static class NumericResults
         //
         // The value is the approximation's, and its landing is the one every other channel takes. The
         // binary64 this family returns is an engine-produced approximation, not a float item's content, so it lands by its
-        // shortest round-trip decimal (CobolFloat.ToScaledApproximation*: CobolDec.FromApproximation, then the decimal
+        // shortest round-trip decimal (FloatKind.Approximation: CobolDec.FromApproximation, then the decimal
         // lane's one rounding and past-the-carrier disposition), the value the operand lift beside an operator
         // (NumericRenderer.LiftApproximation) and a MOVE or numeric-edited landing of the same returned value read.
         // Landing the binary expansion here would store 0.000000 for `COMPUTE R = FUNCTION EXP10(-6)` (9.99999999999999955E-7
@@ -191,8 +191,8 @@ public static class NumericResults
         // resultant identifier's scale, so the store's rescale is the identity and only this rounding sees the
         // discarded fraction (the unchecked form must not land the value truncated).
         return checkedLanding
-            ? CobolFloat.ToScaledApproximation(d, scale, mode)
-            : CobolFloat.ToScaledApproximationUnchecked(d, scale, mode);
+            ? CobolFloat.ToScaled(d, FloatKind.Approximation, scale, mode)
+            : CobolFloat.ToScaledUnchecked(d, FloatKind.Approximation, scale, mode);
     }
 
     // ── The range of the returned value ────────────────────────────────────────────────────────

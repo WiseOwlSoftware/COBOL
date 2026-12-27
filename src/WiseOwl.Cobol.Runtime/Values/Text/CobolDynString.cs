@@ -104,7 +104,7 @@ public static class CobolDynString
     /// evaluated value, so a fractional negative in (−1,0) still takes GR37's leg and 2.5 against a maximum of 2 is
     /// still above it, and the non-integer truncation reads the value in its own domain, a binary64 image of
     /// 2.99999999999999999 is 3.0, whose truncation is the wrong length (the same discipline as
-    /// <see cref="CobolTiming.ContinueAfter(double, bool)"/>).
+    /// <see cref="CobolTiming.ContinueAfter(double, FloatKind, bool)"/>).
     /// GR39: growing initializes the added positions to SPACES (the national space is U+0020 under the Latin-1
     /// identity), never restoring previously-truncated content; shrinking drops the trailing positions.
     /// GR37, when the evaluated value does not evaluate to a nonnegative number (a NaN is no number) the length is

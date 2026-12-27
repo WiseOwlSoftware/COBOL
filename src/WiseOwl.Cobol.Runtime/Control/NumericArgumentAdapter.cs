@@ -66,7 +66,7 @@ internal static class NumericArgumentAdapter
                     {
                         double dv = double.CreateTruncating(v);
                         if (!NumericCell.WriteReal(fc, dv))
-                            NumericCell.WriteUnscaled(fc, CobolFloat.ToScaledUnchecked(dv, callerScale, CobolRounding.Truncation));
+                            NumericCell.WriteUnscaled(fc, CobolFloat.ToScaledUnchecked(dv, formal.FloatKind, callerScale, CobolRounding.Truncation));
                     });
             }
             case { } rp when NumericCell.ReadReal(rp) is not null:
@@ -76,7 +76,7 @@ internal static class NumericArgumentAdapter
                 // description (§2023:14.2.3 GR9/GR10 + GR11, the shared Land), write un-scales back into the caller's
                 // float.
                 return ManagedPointer<T>.OverField(
-                    () => T.CreateTruncating(NumericLanding.Land(NumericCell.ReadReal(rp)!.Value, formalScale, formal)),
+                    () => T.CreateTruncating(NumericLanding.Land(NumericCell.ReadReal(rp)!.Value, args[i].RealKind, formalScale, formal)),
                     v => NumericCell.WriteReal(rp, CobolFloat.ScaledToDouble(Int128.CreateTruncating(v), formalScale)));
             case { } np when NumericCell.ReadUnscaled(np) is not null:
             {

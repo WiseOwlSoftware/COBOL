@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
@@ -25,30 +26,43 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// </summary>
 internal sealed partial class NumericRenderer
 {
-    /// <summary>The initial evaluation of an ADD or SUBTRACT statement: the sum of <paramref name="addends"/>, computed for
-    /// <paramref name="rcv"/>. The answer keeps every digit (<see cref="WideCarrier"/>, <see cref="ExactCarrier"/>) and is settled at each
-    /// resultant's final transfer. <paramref name="binaryResultants"/> is whether every resultant is a binary floating-point item
-    /// (<see cref="SumOperand(BoundExpr, bool)"/>).
+    /// <summary>The initial evaluation of an ADD or SUBTRACT statement whose operands are <paramref name="operands"/>, in the order written:
+    /// <paramref name="form"/> (<see cref="Total"/>, <see cref="Remainder"/>) of them, computed for <paramref name="rcv"/>. The answer keeps every digit
+    /// (<see cref="WideCarrier"/>, <see cref="ExactCarrier"/>) and is settled at each resultant's final transfer. <paramref name="resultants"/> is the family
+    /// the resultants are of (<see cref="SumOperand(SumRead, SumResultants)"/>).
     /// <para>It saves and restores the ambient receiver, as <see cref="Render"/> does: a public entry that left its receiver latched
     /// would give it to the next receiver-less render (<c>DISPLAY FUNCTION SQRT(2)</c> after an ADD would show the ADD's scale).</para></summary>
-    public NumX Sum(IReadOnlyList<BoundExpr> addends, in ReceiverContext rcv, bool binaryResultants)
+    public NumX Sum(IReadOnlyList<BoundExpr> operands, SumForm form, in ReceiverContext rcv, SumResultants resultants)
     {
-        using var scope = Numeric();
-        var saved = _rcv; bool savedOut = _outermost;
-        _rcv = rcv;
-        _outermost = false;   // an operand is never the final transfer: its value feeds the sum
         using var unit = OpenUnit();
-        try
-        {
-            if (addends.Count == 0) return new NumX(K.L(0), 0);
-            NumX sum = SumOperand(addends[0], binaryResultants);
-            for (int i = 1; i < addends.Count; i++) sum = Operator(SumCore(sum, "+", SumOperand(addends[i], binaryResultants)));
-            return unit.Evaluated(sum);
-        }
-        finally { _rcv = saved; _outermost = savedOut; }
+        return unit.Evaluated(form(this, ReadOperands(operands, rcv), rcv, resultants));
     }
 
-    /// <summary>The sum of operands already evaluated, each by <see cref="Sum"/> alone.</summary>
+    /// <summary>What an ADD or SUBTRACT makes of its operands as they were read (<see cref="Total"/>, <see cref="Remainder"/>).</summary>
+    public delegate NumX SumForm(NumericRenderer num, IReadOnlyList<SumRead> operands, in ReceiverContext rcv, SumResultants resultants);
+
+    /// <summary>An operand of a sum as it was read, before the family of the resultants decides the value it enters the sum with.</summary>
+    /// <param name="Value">The value read.</param>
+    /// <param name="OwnsBinary64">It is an item §2023:14.9.2.4 GR4 exempts (<see cref="NumericRenderer.OwnsBinary64Sum"/>).</param>
+    /// <param name="ByNearest">It is an SDIDI value that is an approximation of an exact one (<see cref="FunctionValueLane.DeliversByNearest"/>).</param>
+    public readonly record struct SumRead(NumX Value, bool OwnsBinary64, bool ByNearest);
+
+    /// <summary>The sum of the operands.</summary>
+    public static NumX Total(NumericRenderer num, IReadOnlyList<SumRead> operands, in ReceiverContext rcv, SumResultants resultants)
+    {
+        if (operands.Count == 0) return new NumX(K.L(0), 0);
+        return num.SumOf([.. operands.Select(o => num.SumOperand(o, resultants))], rcv);
+    }
+
+    /// <summary><c>SUBTRACT … FROM minuend GIVING</c>: the minuend, the last operand, less the sum of the subtrahends (§2023:14.9.44.4 GR2), with every
+    /// digit.</summary>
+    public static NumX Remainder(NumericRenderer num, IReadOnlyList<SumRead> operands, in ReceiverContext rcv, SumResultants resultants)
+    {
+        NumX subtracted = Total(num, [.. operands.Take(operands.Count - 1)], rcv, resultants);   // the operands written first
+        return num.SumFor(num.SumOperand(operands[^1], resultants), "-", subtracted, rcv);
+    }
+
+    /// <summary>The sum of operands already evaluated.</summary>
     public NumX SumOf(IReadOnlyList<NumX> addends, in ReceiverContext rcv)
     {
         var sum = addends[0];
@@ -56,13 +70,22 @@ internal sealed partial class NumericRenderer
         return sum;
     }
 
-    /// <summary><c>SUBTRACT … FROM minuend GIVING</c>: the minuend less the sum of the subtrahends (§2023:14.9.44.4 GR2), with every
-    /// digit.</summary>
-    public NumX Difference(BoundExpr minuend, IReadOnlyList<BoundExpr> subtrahends, in ReceiverContext rcv, bool binaryResultants)
+    private SumRead[] ReadOperands(IReadOnlyList<BoundExpr> operands, in ReceiverContext rcv)
     {
-        using var unit = OpenUnit();
-        NumX subtracted = Sum(subtrahends, rcv, binaryResultants);   // the operands written first
-        return unit.Evaluated(SumFor(Sum([minuend], rcv, binaryResultants), "-", subtracted, rcv));
+        using var scope = Numeric();
+        var saved = _rcv; bool savedOut = _outermost;
+        _rcv = rcv;
+        _outermost = false;   // an operand is never the final transfer: its value feeds the sum
+        try
+        {
+            return [.. operands.Select(e =>
+            {
+                NumX x = e.Accept(this);
+                return new SumRead(x, e is BoundNumRef { Place.Item: var item } && OwnsBinary64Sum(item),
+                    !StandardDecimal && x.Carrier is not Binary64Carrier && FunctionValueLane.DeliversByNearest(e, CurrentLaneContext));
+            })];
+        }
+        finally { _rcv = saved; _outermost = savedOut; }
     }
 
     /// <summary>The value of the resultant at <paramref name="at"/> plus or minus <paramref name="value"/>, which is the final transfer
@@ -89,32 +112,35 @@ internal sealed partial class NumericRenderer
     public NumX SumOperand(Place p)
     {
         using var scope = Numeric();
-        return AsSumOperand(FieldNum(p), OwnsBinary64Sum(p.Item), binaryResultants: false);
+        return AsSumOperand(FieldNum(p), OwnsBinary64Sum(p.Item), SumResultants.FixedPoint);
     }
 
     /// <summary>An operand of a sum. An item is <see cref="SumOperand(Place)"/>; a value that is no item (a function's) has no usage, so a
-    /// binary64 one is the exact value it is.
-    /// <para><paramref name="binaryResultants"/>: the sum goes into binary floating-point items alone, so an approximation (an engine's
-    /// binary64, or an SDIDI value a quotient made one: <see cref="FunctionValueLane.DeliversByNearest"/>) enters as the binary64 that is
-    /// nearest to it, as <c>COMPUTE F = FUNCTION SQRT (2)</c> delivers it. Its decimal, truncated into the receiver, sits one binary64
-    /// below.</para></summary>
-    private NumX SumOperand(BoundExpr e, bool binaryResultants)
+    /// binary64 one is the value the family of the resultants takes from it (<c>CobolExact.AsSumOperand</c>).
+    /// <para>A sum into binary floating-point items takes an approximation (an engine's binary64, or an SDIDI value a quotient made one:
+    /// <see cref="FunctionValueLane.DeliversByNearest"/>) as the binary64 that is nearest to it, as <c>COMPUTE F = FUNCTION SQRT (2)</c> delivers it. Its
+    /// decimal, truncated into the receiver, sits one binary64 below.</para></summary>
+    private NumX SumOperand(SumRead operand, SumResultants resultants)
     {
-        if (StandardDecimal) return e.Accept(this);
-        NumX x = e.Accept(this);
-        if (binaryResultants && x.Carrier is not Binary64Carrier && FunctionValueLane.DeliversByNearest(e, CurrentLaneContext))
-            x = new NumX(RealOf(x), new Binary64Carrier());
-        return AsSumOperand(x, e is BoundNumRef { Place.Item: var item } && OwnsBinary64Sum(item), binaryResultants);
+        using var scope = Numeric();
+        var x = operand.ByNearest && resultants == SumResultants.BinaryFloat ? new NumX(RealOf(operand.Value), new Binary64Carrier()) : operand.Value;
+        return AsSumOperand(x, operand.OwnsBinary64, resultants);
     }
 
-    /// <remarks>INTAKE(exact): a float item's or a function's binary64 as its exact expansion, an engine's approximation as its shortest
-    /// decimal unless the resultants are binary; a value already exact keeps its carrier.</remarks>
-    private NumX AsSumOperand(NumX x, bool ownsBinary64, bool binaryResultants) =>
+    /// <remarks>INTAKE(exact): a FLOAT-BINARY item as its exact expansion, a function's binary64 as the value the resultants take from it, unless the
+    /// resultants are binary; a value already exact keeps its carrier. The exact value of a FLOAT-BINARY item, or of a function of one, keeps its
+    /// kind, which a sum with a FLOAT-LONG item asks.</remarks>
+    private NumX AsSumOperand(NumX x, bool ownsBinary64, SumResultants resultants) =>
         StandardDecimal || ownsBinary64 ? x
-        : x.Carrier is Binary64Carrier { Approximate: true } && !binaryResultants ? new NumX(K.ExactFromApproximation(x.Node), new ExactCarrier())
-        : x.Carrier is Binary64Carrier ? new NumX(K.ExactFromStandardFloat(x.Node), new ExactCarrier())
-        : x.Carrier is ExactCarrier ? x with { Node = K.ExactAsSumOperand(x.Node, binaryResultants) }
-        : x;
+        : x.Carrier switch
+        {
+            Binary64Carrier { Approximate: true } when resultants != SumResultants.BinaryFloat => new NumX(K.ExactFromApproximation(x.Node), new ExactCarrier()),
+            Binary64Carrier { Kind: not FloatKind.Standard } real when resultants == SumResultants.FixedPoint =>
+                new NumX(K.ExactAsSumOperand(K.ExactFromBinary64(x.Node, real.Kind), resultants), new ExactCarrier()),
+            Binary64Carrier real => new NumX(K.ExactFromStandardFloat(x.Node), new ExactCarrier(Kind: FloatKinds.OfExact(real.Kind))),
+            ExactCarrier => x with { Node = K.ExactAsSumOperand(x.Node, resultants) },
+            _ => x,
+        };
 
     /// <summary>Is this one of the floating-point items §2023:14.9.2.4 GR4 exempts: FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, COMP-1 or
     /// COMP-2?</summary>
@@ -122,7 +148,7 @@ internal sealed partial class NumericRenderer
         item is { Pic: { IsFloat: true } pic }
         && !UsageFamilies.IsStandardFloat(pic.Usage);
 
-    /// <summary>One addition or subtraction over operands that <see cref="SumOperand(BoundExpr, bool)"/> read, on the lane
+    /// <summary>One addition or subtraction over operands that <see cref="SumOperand(SumRead, SumResultants)"/> gives, on the lane
     /// <see cref="NumericLanes.Sum"/> names.</summary>
     private NumX SumCore(NumX a, string op, NumX b)
     {
