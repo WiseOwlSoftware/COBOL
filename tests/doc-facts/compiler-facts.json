@@ -1482,13 +1482,16 @@
     "COBOL9820"
   ],
   "cliOptions": [
+    "--assembly-attribute",
     "--backend",
     "--build-report",
     "--conformance-checking",
     "--copy",
+    "--delay-sign",
     "--emit-csharp",
     "--flag-extensions",
     "--help",
+    "--key-file",
     "--library",
     "--listing",
     "--listing-format",
@@ -1501,11 +1504,13 @@
     "--numeric-display",
     "--output",
     "--permissive",
+    "--public-sign",
     "--reference",
     "--repository",
     "--repository-check",
     "--repository-definitions",
     "--repository-update",
+    "--resource",
     "--run",
     "--sign-encoding",
     "--source-format",
@@ -1627,6 +1632,36 @@
       "aliases": [],
       "value": "<NAME>",
       "help": "Keep a warning a warning whatever --warning-as-error names (repeatable)."
+    },
+    {
+      "name": "--assembly-attribute",
+      "aliases": [],
+      "value": "<NAME=VALUE>",
+      "help": "State an attribute of the assembly (repeatable). NAME is one of Version, FileVersion, InformationalVersion, Company, Product, Title, Description, Copyright, Trademark, Configuration, NeutralLanguage, TargetFramework, TargetPlatform, SupportedOSPlatform and Metadata:KEY; Version is the assembly's version (default 0.0.0.0)."
+    },
+    {
+      "name": "--resource",
+      "aliases": [],
+      "value": "<[NAME=]FILE>",
+      "help": "Put a file into the assembly as a managed resource (repeatable), under its own name unless NAME gives one."
+    },
+    {
+      "name": "--key-file",
+      "aliases": [],
+      "value": "<FILE>",
+      "help": "Give the assembly the strong name of the key pair in FILE and sign it."
+    },
+    {
+      "name": "--public-sign",
+      "aliases": [],
+      "value": "",
+      "help": "With --key-file, state the public key and write no signature."
+    },
+    {
+      "name": "--delay-sign",
+      "aliases": [],
+      "value": "",
+      "help": "With --key-file, state the public key and leave room for the signature, which another tool writes."
     },
     {
       "name": "--conformance-checking",

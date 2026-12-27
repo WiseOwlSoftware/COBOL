@@ -1,0 +1,90 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Diagnostics;
+using System.Text.Json;
+using WiseOwl.Cobol.Tests.Shared;
+using Xunit;
+
+namespace WiseOwl.Cobol.Tests.Unit;
+
+/// <summary>What a build tool relies on in a command: no file is written over another, names of warnings that another version has do no harm,
+/// and the build report and the listing say what happened.</summary>
+public sealed class BuildCommandTests : IDisposable
+{
+    private readonly string _work = ScratchDirectory.Create("cobol-build-");
+
+    public BuildCommandTests() => File.WriteAllLines(Path.Combine(_work, "a.cob"),
+        [">>SOURCE FORMAT FREE", ">>POP TURN", ">>DISPLAY \"SAID\"", "identification division.", "program-id. a1.", "procedure division.", "continue."]);
+
+    public void Dispose() => ScratchDirectory.Remove(_work);
+
+    private ProcessObservation Cobol(params string[] arguments)
+    {
+        var psi = new ProcessStartInfo(TestRepo.CobolCommand) { WorkingDirectory = _work };
+        foreach (string argument in arguments) psi.ArgumentList.Add(argument);
+        return ProcessObserver.ObserveOrThrow(psi);
+    }
+
+    [Theory]
+    [InlineData("the command reads it", "-o", "a.cob")]
+    [InlineData("the command reads it", "--build-report", "./a.cob")]
+    [InlineData("--output writes it", "-o", "app.dll", "--build-report", "app.dll")]
+    [InlineData("--listing-output writes it", "--listing-output", "x", "--build-report", "x.lst")]
+    [InlineData("names no file", "--build-report", "")]
+    [InlineData("names no file", "--build-report", ".")]
+    [InlineData("names no file", "--listing-output", "./")]
+    public void AFileThatCannotBeWritten_IsRefusedBeforeAnythingIsWritten(string why, params string[] arguments)
+    {
+        string source = File.ReadAllText(Path.Combine(_work, "a.cob"));
+        var refused = Cobol(["a.cob", .. arguments]);
+        Assert.Equal(1, refused.ExitCode);
+        Assert.Contains(why, refused.Stderr, StringComparison.Ordinal);
+        Assert.Equal([Path.Combine(_work, "a.cob")], Directory.GetFileSystemEntries(_work));
+        Assert.Equal(source, File.ReadAllText(Path.Combine(_work, "a.cob")));
+    }
+
+    /// <summary>A name with a question mark that is no warning's is a warning, which no option turns into an error; one that is a warning's works as
+    /// without the mark.</summary>
+    [Fact]
+    public void ANameThatNeedNotBeThisCompilers_IsAWarning()
+    {
+        var unknown = Cobol("a.cob", "-o", "app.dll", "--suppress", "?COBOL2297", "--suppress", "?COBOL9999", "--warning-as-error", "all");
+        Assert.Equal((0, "warning: no warning of this compiler is named COBOL9999"), (unknown.ExitCode, unknown.Stderr.Trim()));
+        Assert.Equal(1, Cobol("a.cob", "-o", "app.dll", "--suppress", "COBOL9999").ExitCode);
+    }
+
+    /// <summary>A warning that is an error to the compilation is one to its listing and to its build report.</summary>
+    [Fact]
+    public void AWarningAsAnError_IsOneInTheListingToo()
+    {
+        Assert.Equal(65, Cobol("a.cob", "-o", "app.dll", "--warning-as-error", "all", "--listing-output", "list", "--build-report", "report.json").ExitCode);
+        string listing = File.ReadAllText(Path.Combine(_work, "list.lst"));
+        Assert.Contains("Errors: 1   Warnings: 0", listing, StringComparison.Ordinal);
+        Assert.Contains("error COBOL2297", listing, StringComparison.Ordinal);
+        using var report = JsonDocument.Parse(File.ReadAllText(Path.Combine(_work, "report.json")));
+        Assert.Equal("error", report.RootElement.GetProperty("diagnostics")[0].GetProperty("severity").GetString());
+    }
+
+    /// <summary>The build report holds what a DISPLAY directive says, and the assemblies of a repository directory, read or not, but not the one the
+    /// compilation wrote there.</summary>
+    [Fact]
+    public void TheBuildReport_HoldsTheMessagesAndTheRepository()
+    {
+        Directory.CreateDirectory(Path.Combine(_work, "repo"));
+        File.WriteAllLines(Path.Combine(_work, "f.cob"), [">>SOURCE FORMAT FREE", "identification division.", "function-id. f1.", "data division.",
+            "linkage section.", "01 r pic 9.", "procedure division returning r.", "move 7 to r.", "end function f1."]);
+        File.WriteAllLines(Path.Combine(_work, "b.cob"), [">>SOURCE FORMAT FREE", ">>DISPLAY \"SAID\"", "identification division.", "program-id. b1.",
+            "environment division.", "configuration section.", "repository.", "function f1.", "procedure division.", "display f1."]);
+        Assert.Equal(0, Cobol("f.cob", "-o", "repo/f1.dll").ExitCode);
+        Assert.Equal(0, Cobol("b.cob", "--repository", "repo", "-o", "repo/b.dll", "--build-report", "report.json").ExitCode);
+
+        using var report = JsonDocument.Parse(File.ReadAllText(Path.Combine(_work, "report.json")));
+        static string[] Texts(JsonElement list) => [.. list.EnumerateArray().Select(e => e.GetString()!)];
+        Assert.Equal(["SAID"], Texts(report.RootElement.GetProperty("messages")));
+        Assert.Contains(Path.Combine(_work, "repo", "f1.dll"), Texts(report.RootElement.GetProperty("filesRead")));
+        Assert.DoesNotContain(Path.Combine(_work, "repo", "b.dll"), Texts(report.RootElement.GetProperty("filesRead")));
+        var directory = Assert.Single(report.RootElement.GetProperty("directoriesRead").EnumerateArray());
+        Assert.Equal(Path.Combine(_work, "repo"), directory.GetProperty("path").GetString());
+        Assert.Contains(Path.Combine(_work, "repo", "f1.dll"), Texts(directory.GetProperty("files")));
+    }
+}

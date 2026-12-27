@@ -82,7 +82,7 @@ dotnet new cobol-library -o taxes
 
 ## Sources and the main program
 
-Every `.cob` and `.cbl` file in the project's folder and its subfolders is compiled, all into one assembly
+Every `.cob` and `.cbl` file, in capital or small letters, in the project's folder and its subfolders is compiled, all into one assembly
 ([Several sources](../user-guide/command-line/#several-sources) says how they work together). To choose the files yourself, set
 `EnableDefaultCompileItems` to `false` and list them as `Compile` items.
 
@@ -93,6 +93,8 @@ A project is a library unless `OutputType` is `Exe`. The program that an `Exe` s
 3. else the first program of the source named as the project is, `payroll.cob` in `payroll.cobproj`.
 
 If none of these gives one, the build stops with the error COBOLSDK03.
+
+The sources may name each other in their `REPOSITORY` paragraphs in any order, in a circle too.
 
 ## COBOL and C# together
 
@@ -206,11 +208,16 @@ Total 000108.00
   namespace is `Cobol.` and the project's assembly name. The runtime library comes with the reference. A test project is a C# project
   that does the same.
 - `dotnet pack` makes a NuGet package of a COBOL library, which names the runtime library as its dependency.
+- A program **published as a single file** (`PublishSingleFile`) has the COBOL assemblies it references beside it, because a `CALL` looks for
+  programs in the application's folder. Deploy them with it.
+- With **central package management** the SDK uses the runtime library at its own version, whatever `Directory.Packages.props` says of it.
+  Give a C# project that names `WiseOwl.COBOL.Runtime` itself the same version there.
 
 ## Compiler options
 
 Each option of the [`cobol` command](../reference/command-line/) that says how a program is compiled is a property. Its name is
-`Cobol` and the option's name without hyphens, and it takes the values the option takes. A list is separated by semicolons.
+`Cobol` and the option's name without hyphens, and it takes the values the option takes. A list is separated by semicolons,
+and a semicolon that belongs to a name is written `%3B`.
 
 | Property | Option |
 |---|---|
@@ -244,10 +251,23 @@ Where .NET has a property for something, that one is used:
 |---|---|
 | `OutputType` | `Exe` for a program, `Library` (the default) for programs that others call |
 | `StartupObject` | the `PROGRAM-ID` of the main program |
-| `NoWarn` | the diagnostic codes not to report; the C# and NuGet codes in it are not the compiler's |
+| `NoWarn` | the diagnostic codes not to report; the C# and NuGet codes in it are not the compiler's. An unknown COBOL code here or in the next three is the warning COBOLSDK06, and an error in `CobolSuppress` |
 | `TreatWarningsAsErrors`, `WarningsAsErrors`, `WarningsNotAsErrors` | which warnings are errors |
 | `DebugType` | `none` leaves the `.pdb` file out of the output |
 | `AssemblyName` | the name of the assembly, and so of its .NET namespace |
+| `Version`, `AssemblyVersion`, `FileVersion`, `InformationalVersion`, `Company`, `Product`, `Description`, `Copyright`, `NeutralLanguage` and the `AssemblyMetadata` items | what the assembly states of itself, by the .NET SDK's rules for a C# project; `GenerateAssemblyInfo` set to `false` leaves it out |
+| `SignAssembly` with `AssemblyOriginatorKeyFile` | the assembly has the strong name of that key and is signed with it; `PublicSign` and `DelaySign` work too. The key is a file that `sn -k` writes, not a `.pfx` file or a key container |
+| `EmbeddedResource` items | files the assembly carries, `.resx` files compiled, with the names they have in a C# project |
+
+These properties of C# projects change nothing in a COBOL project:
+
+- `Deterministic` and `PathMap`: the same sources always give the same assembly, and its symbols name them relative to their common folder.
+- `Optimize` and `PlatformTarget`: there is one kind of code, for every platform.
+- `DebugType` with another value than `none`: the symbols are always a `.pdb` file of the portable format.
+- `GenerateDocumentationFile`, `ProduceReferenceAssembly`, `DefineConstants`, `EmbedAllSources`, `LangVersion`, `Nullable`, `ImplicitUsings` and the
+  settings of the analyzers: they concern the C# language or files that a COBOL compilation does not make.
+
+`ApplicationIcon`, `ApplicationManifest` and `Win32Resource` cannot be put into a COBOL assembly, and the build warns with COBOLSDK04.
 
 `CobolCompilerPath` names the `cobol.dll` of another compiler to build with.
 
@@ -261,20 +281,28 @@ The SDK has errors of its own:
 
 | Code | Meaning |
 |---|---|
-| COBOLSDK01 | the project has no COBOL source |
+| COBOLSDK01 | the project has no COBOL source, or a source it lists is not there |
 | COBOLSDK02 | the compiler is not there: run `dotnet restore`, or correct `CobolCompilerPath` |
-| COBOLSDK03 | nothing says which program starts, no source defines one, or a property has a value that cannot be given to the compiler |
-| COBOLSDK04 | the project has an `EmbeddedResource`, which a COBOL assembly cannot hold |
+| COBOLSDK03 | nothing says which program starts, no source defines one, or a property has a value that cannot be given to the compiler, such as `SignAssembly` without a key |
+| COBOLSDK04 | a warning: the project states something a COBOL assembly has no place for, which is left out |
 | COBOLSDK05 | the compiler does not take an option, or failed; the message holds what it printed |
+| COBOLSDK06 | a warning: a property names a diagnostic this version of the compiler does not have |
 
 ## When a build compiles again
 
 A build compiles when a source, a copybook, a referenced assembly, an option or the compiler has changed, and when a copybook appears
-in a folder that is searched before the one it was found in. Otherwise it is up to date and compiles nothing. An environment variable
+in a folder that is searched before the one it was found in. The assemblies in the folders of the external repository count as well, and so does a listing that
+was deleted. Otherwise it is up to date and compiles nothing. An environment variable
 that a `>>DEFINE ... AS PARAMETER` directive reads counts too. The clock does not: a program that uses `WHEN-COMPILED` keeps the time it
 was last compiled.
 
 `dotnet clean` removes everything the compiler wrote. `dotnet watch` watches the sources and the copybooks they use.
+
+## What is not tested
+
+- Builds are tested on Windows and Linux, on x64 processors. On another platform the build uses the portable compiler package `WiseOwl.COBOL.any`,
+  and that is not tested.
+- Trimming (`PublishTrimmed`) and Native AOT (`PublishAot`) of COBOL programs are not tested.
 
 ## Visual Studio and Visual Studio Code
 

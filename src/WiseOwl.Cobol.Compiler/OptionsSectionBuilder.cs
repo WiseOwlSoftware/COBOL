@@ -86,7 +86,12 @@ internal static class OptionsSectionBuilder
         new(nameof(CompilerDriver.Options.AssemblyAttributes), "--assembly-attribute", o => Names(o.AssemblyAttributes)),
         new(nameof(CompilerDriver.Options.Resources), "--resource", o => Names(o.Resources)),
         new(nameof(CompilerDriver.Options.KeyFile), "--key-file", o => o.KeyFile ?? "none"),
-        new(nameof(CompilerDriver.Options.Signing), "--public-sign, --delay-sign", o => o.KeyFile is null ? "none" : o.Signing.ToString()),
+        new(nameof(CompilerDriver.Options.Signing), "--public-sign, --delay-sign", o => o.Signing switch
+        {
+            StrongNameSigning.Public => "--public-sign",
+            StrongNameSigning.Delayed => "--delay-sign",
+            _ => "none",
+        }),
         new(nameof(CompilerDriver.Options.CheckOnly), "check-only", o => OnOff(o.CheckOnly)),
         new(nameof(CompilerDriver.Options.Listing), "--listing", o => OnOff(o.Listing is not null)),
     ];

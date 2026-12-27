@@ -3,6 +3,7 @@
 using System.Diagnostics;
 using System.Reflection.Metadata;
 using System.Reflection.PortableExecutable;
+using System.Security.Cryptography;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using WiseOwl.Cobol.Cli;
@@ -132,6 +133,94 @@ public sealed class AssemblyStatementTests : IDisposable
         var missing = Cobol("a.cob", "--resource", "gone.bin", "-o", "app.dll");
         Assert.Equal(66, missing.ExitCode);
         Assert.Contains("resource file not found: gone.bin", missing.Stderr, StringComparison.Ordinal);
+    }
+
+    /// <summary>A key as <c>sn -k</c> writes it, made for the test, in the file <c>key.snk</c>.</summary>
+    private void Key()
+    {
+        using var rsa = new RSACryptoServiceProvider(2048);
+        File.WriteAllBytes(Path.Combine(_work, "key.snk"), rsa.ExportCspBlob(includePrivateParameters: true));
+    }
+
+    /// <summary>The assembly's strong name is the key's, and its signature is one an independent reading of the format accepts, which accepts
+    /// what the C# compiler signs too.</summary>
+    [Theory]
+    [InlineData("csharp")]
+    [InlineData("cecil")]
+    [InlineData("srm")]
+    public void AnAssemblyWithAKey_IsSigned(string backend)
+    {
+        Program();
+        Key();
+
+        var run = Cobol("a.cob", "--key-file", "key.snk", "--assembly-attribute", "Version=1.2", "--backend", backend, "-o", "app.dll", "--run");
+
+        Assert.Equal((0, "", "RAN"), (run.ExitCode, run.Stderr, run.Stdout.TrimEnd()));
+        var reference = CSharpCompilation.Create("other", [CSharpSyntaxTree.ParseText("public class C { }")],
+            AssemblyPackager.ReferenceAssemblyPaths.Select(p => MetadataReference.CreateFromFile(p)),
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, cryptoKeyFile: Path.Combine(_work, "key.snk"), strongNameProvider: new DesktopStrongNameProvider()));
+        Assert.True(reference.Emit(Path.Combine(_work, "other.dll")).Success);
+        var wanted = Signature("other.dll");
+        Assert.Equal((true, true), (wanted.Flagged, wanted.Valid));
+        var found = Signature("app.dll");
+        Assert.Equal((true, true, wanted.PublicKey), (found.Flagged, found.Valid, found.PublicKey));
+    }
+
+    /// <summary>A public signature states the key and claims a signature it does not have; a delayed one claims none. Both leave room for it.</summary>
+    [Theory]
+    [InlineData("csharp", "--public-sign", true)]
+    [InlineData("cecil", "--public-sign", true)]
+    [InlineData("srm", "--public-sign", true)]
+    [InlineData("csharp", "--delay-sign", false)]
+    [InlineData("cecil", "--delay-sign", false)]
+    [InlineData("srm", "--delay-sign", false)]
+    public void AnAssemblyThatIsNotSignedNow_StatesTheKey(string backend, string option, bool flagged)
+    {
+        Program();
+        Key();
+
+        Assert.Equal(0, Cobol("a.cob", "--key-file", "key.snk", option, "--backend", backend, "-o", "app.dll").ExitCode);
+
+        var found = Signature("app.dll");
+        Assert.Equal((flagged, false, 256, 288), (found.Flagged, found.Valid, found.Room, found.PublicKey.Length / 2));
+    }
+
+    [Theory]
+    [InlineData(66, "there is no such file", "--key-file", "gone.snk")]
+    [InlineData(66, "holds no strong-name key pair", "--key-file", "a.cob")]
+    [InlineData(1, "needs --key-file", "--public-sign")]
+    [InlineData(1, "give one of them", "--key-file", "k.snk", "--public-sign", "--delay-sign")]
+    public void AKeyThatSignsNothing_IsRefused(int status, string why, params string[] arguments)
+    {
+        Program();
+        var refused = Cobol(["a.cob", "-o", "app.dll", .. arguments]);
+        Assert.Equal(status, refused.ExitCode);
+        Assert.Contains(why, refused.Stderr, StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(_work, "app.dll")));
+    }
+
+    /// <summary>What the file says of its strong name: the flag, whether the signature is the key's, the room for it and the public key. The signature is over
+    /// the headers without their padding and every section without the signature, with the checksum and the certificate's place read as zero.</summary>
+    private (bool Flagged, bool Valid, int Room, string PublicKey) Signature(string file)
+    {
+        byte[] image = File.ReadAllBytes(Path.Combine(_work, file));
+        using var pe = new PEReader(new MemoryStream(image));
+        byte[] key = pe.GetMetadataReader().GetBlobBytes(pe.GetMetadataReader().GetAssemblyDefinition().PublicKey);
+        var cor = pe.PEHeaders.CorHeader!;
+        Assert.True(pe.PEHeaders.TryGetDirectoryOffset(cor.StrongNameSignatureDirectory, out int at));
+        int room = cor.StrongNameSignatureDirectory.Size, optional = pe.PEHeaders.PEHeaderStartOffset;
+        byte[] signature = image[at..(at + room)];
+        Array.Reverse(signature);
+        byte[] read = [.. image];
+        Array.Clear(read, optional + 64, 4);
+        Array.Clear(read, optional + (pe.PEHeaders.PEHeader!.Magic == PEMagic.PE32Plus ? 112 : 96) + 4 * 8, 8);
+        int headers = optional + pe.PEHeaders.CoffHeader.SizeOfOptionalHeader + 40 * pe.PEHeaders.SectionHeaders.Length, sections = pe.PEHeaders.PEHeader.SizeOfHeaders;
+        using var rsa = new RSACryptoServiceProvider();
+        rsa.ImportCspBlob(key[12..]);
+#pragma warning disable CA5350   // the format's hash
+        bool valid = rsa.VerifyData((byte[])[.. read[..headers], .. read[sections..at], .. read[(at + room)..]], signature, HashAlgorithmName.SHA1, RSASignaturePadding.Pkcs1);
+#pragma warning restore CA5350
+        return ((cor.Flags & CorFlags.StrongNameSigned) != 0, valid, room, Convert.ToHexString(key));
     }
 
     /// <summary>The words of a response file: white space separates them outside quotation marks, a mark written twice inside them is one of the word.</summary>

@@ -20,6 +20,9 @@ public sealed class CobolCompile : ToolTask
     /// <summary>The exit status of a command line the compiler does not take.</summary>
     private const int UsageError = 1;
 
+    /// <summary>The status of a compilation without a report, which the compiler itself never ends with.</summary>
+    private const int NoReport = -1;
+
     /// <summary>Its exit status for a source it refuses.</summary>
     private const int SourceError = 65;
 
@@ -100,7 +103,9 @@ public sealed class CobolCompile : ToolTask
         int status = base.ExecuteTool(pathToTool, responseFileCommands, commandLineCommands);
         _result = LastCompilation.Read(report);
         foreach (string message in _result?.Messages ?? []) Log.LogMessage(MessageImportance.High, "{0}", message);
-        foreach (var diagnostic in _result?.Diagnostics ?? []) Show(diagnostic);
+        // An error of the host has no code. The one the compiler refuses a source for is a main program that the sources do not define.
+        string uncoded = status == SourceError && _result?.Diagnostics.All(d => d.Severity != "error" || d.Code.Length == 0) == true ? "COBOLSDK03" : "COBOLSDK05";
+        foreach (var diagnostic in _result?.Diagnostics ?? []) Show(diagnostic, uncoded);
         if (status == 0 && MainProgramRequired && _result is { Library: true })
         {
             Log.LogError(null, "COBOLSDK03", null, ProjectPath, 0, 0, 0, 0, "the project's sources define no program to start: set OutputType to Library, or add the main program");
@@ -109,7 +114,8 @@ public sealed class CobolCompile : ToolTask
             File.Delete(report);
             status = SourceError;
         }
-        return status;
+        // A compiler that says it succeeded and leaves no report has not compiled.
+        return status == 0 && _result is null ? NoReport : status;
     }
 
     /// <summary>A compiler that ended with an error it reported has said all there is to say; what it printed as an error is the error otherwise. What it
@@ -118,19 +124,19 @@ public sealed class CobolCompile : ToolTask
     {
         if (!Log.HasLoggedErrors)
             Log.LogError(null, "COBOLSDK05", null, ProjectPath, 0, 0, 0, 0,
-                "{0}", $"the COBOL compiler ended with exit status {ExitCode}: {string.Join(Environment.NewLine, (ExitCode == UsageError ? _errors : _errors.Concat(_output)).Where(l => l.Length > 0))}");
+                "{0}", $"the COBOL compiler ended with exit status {ExitCode}{(ExitCode == NoReport ? " and wrote no report" : "")}: {string.Join(Environment.NewLine, (ExitCode == UsageError ? _errors : _errors.Concat(_output)).Where(l => l.Length > 0))}");
         return false;
     }
 
     /// <summary>One diagnostic as MSBuild's. The message is an argument and not the format, whose braces would be read. What the compiler says of its
-    /// command line or of the host has no code of its own, and gets one here.</summary>
-    private void Show(LastCompilation.Entry found)
+    /// command line or of the host has no code of its own, and gets one here: <paramref name="uncoded"/> for an error.</summary>
+    private void Show(LastCompilation.Entry found, string uncoded)
     {
         string file = found.File ?? ProjectPath;
         switch (found.Severity)
         {
             case "error":
-                Log.LogError(null, CodeOf(found, "COBOLSDK05"), null, found.Help, file, found.Line, found.Column, 0, 0, "{0}", found.Message);
+                Log.LogError(null, CodeOf(found, uncoded), null, found.Help, file, found.Line, found.Column, 0, 0, "{0}", found.Message);
                 break;
             case "warning":
                 Log.LogWarning(null, CodeOf(found, "COBOLSDK06"), null, found.Help, file, found.Line, found.Column, 0, 0, "{0}", found.Message);

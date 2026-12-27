@@ -203,7 +203,11 @@ def several_sources(p: Projects) -> None:
     (at / "Several.cob").rename(at / "main.cob")
     expect("no rule names a main program", diagnostics(p.dotnet(at, "build", fails=True), at), [("error", "COBOLSDK03", "several.cobproj", 0, 0)])
     p.dotnet(at, "build", "-p:OutputType=Library")
-    expect("a main program no source has", diagnostics(p.dotnet(at, "build", "-p:StartupObject=NOSUCH", fails=True), at), [("error", "COBOLSDK05", "several.cobproj", 0, 0)])
+    expect("a main program no source has", diagnostics(p.dotnet(at, "build", "-p:StartupObject=NOSUCH", fails=True), at), [("error", "COBOLSDK03", "several.cobproj", 0, 0)])
+
+
+def main_program(p: Projects) -> None:
+    """Sources with extensions in any case that name each other, and what a project without a source or without a program to start is told."""
     # The case of an extension's letters says nothing, and two sources may name each other in their REPOSITORY paragraphs.
     each = "data division.\nlinkage section.\n01 n pic 9.\nprocedure division using n."
     cased = p.cobol("cased", EXE + FREE, files={
@@ -511,30 +515,34 @@ def single_file(p: Projects) -> None:
 
 
 def up_to_date(p: Projects) -> None:
-    """Nothing is compiled when nothing changed, and everything the compilation depends on makes it compile again."""
-    p.cobol("base1", FREE, files={"base1.cob": program("base1", "display \"B\".")})
-    at = p.cobol("steps", FREE + "<CobolCopy>first;second</CobolCopy>", "<ProjectReference Include=\"../base1/base1.cobproj\" />", {
+    """Nothing is compiled when nothing changed, and every copybook, option and variable the compilation depends on makes it compile again."""
+    at = p.cobol("steps", FREE + "<CobolCopy>first;second</CobolCopy>", files={
         "steps.cob": ">>DEFINE PROOF-VALUE AS PARAMETER\n" + program("steps1", "display n.", data="data division.\nworking-storage section.\ncopy item."),
         "second/item.cpy": "01 n pic 9.\n"})
     (at / "first").mkdir()
-
     compiles(p, at, "the first build", True)
     compiles(p, at, "nothing changed", False)
     (at / "second/item.cpy").write_text("01 n pic 99.\n", encoding="utf-8")
     compiles(p, at, "a copybook changed", True)
-    compiles(p, at, "nothing changed since", False)
     (at / "first/item.cpy").write_text("01 n pic 999.\n", encoding="utf-8")
     compiles(p, at, "a copybook that now comes first", True)
     compiles(p, at, "another option", True, "-p:CobolNumericDisplay=digits")
     compiles(p, at, "the option gone and a variable the source reads", True, environment={"PROOF-VALUE": "7"})
     compiles(p, at, "the variable gone", True)
+    compiles(p, at, "nothing changed at the end", False)
+
+
+def project_changes(p: Projects) -> None:
+    """A source more or less, a change in a referenced project and a clean make the project compile again."""
+    p.cobol("base1", FREE, files={"base1.cob": program("base1", "display \"B\".")})
+    at = p.cobol("above", FREE, "<ProjectReference Include=\"../base1/base1.cobproj\" />", {"above.cob": program("above1", "continue.")})
+    compiles(p, at, "the first build", True)
     (at / "more.cob").write_text(program("more1", "continue."), encoding="utf-8")
     compiles(p, at, "a further source", True)
     (at / "more.cob").unlink()
     compiles(p, at, "the source gone", True)
     (p.work / "base1/base1.cob").write_text(program("base1", "display \"C\"."), encoding="utf-8")
     compiles(p, at, "a referenced project changed", True)
-    compiles(p, at, "nothing changed at the end", False)
     p.dotnet(at, "clean")
     compiles(p, at, "after a clean", True)
 
@@ -589,7 +597,7 @@ def manual(p: Projects) -> None:
 
 #: Every proof, by the name --only takes.
 PROOFS: dict[str, Callable[[Projects], None]] = {f.__name__.replace("_", "-"): f for f in (
-    one_program, several_sources, options, statement, references, further_assemblies, packed, errors_and_warnings, up_to_date, repository, listing, single_file, design_time, templates, manual)}
+    one_program, several_sources, main_program, options, statement, references, further_assemblies, packed, errors_and_warnings, up_to_date, project_changes, repository, listing, single_file, design_time, templates, manual)}
 
 
 def prove(work: Path, packages: Path, version: str, compiler: Path | None = None, only: list[str] | None = None) -> None:

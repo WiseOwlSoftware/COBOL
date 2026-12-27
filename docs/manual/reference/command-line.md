@@ -215,6 +215,66 @@ Keep a warning a warning whatever --warning-as-error names (repeatable).
 The names are the ones `--suppress` takes.
 <!-- /hand:warning-not-as-error -->
 
+### --assembly-attribute
+
+`--assembly-attribute <NAME=VALUE>`
+
+<!-- generated:assembly-attribute -->
+State an attribute of the assembly (repeatable). NAME is one of Version, FileVersion, InformationalVersion, Company, Product, Title, Description, Copyright, Trademark, Configuration, NeutralLanguage, TargetFramework, TargetPlatform, SupportedOSPlatform and Metadata:KEY; Version is the assembly's version (default 0.0.0.0).
+<!-- /generated:assembly-attribute -->
+
+<!-- hand:assembly-attribute -->
+
+<!-- /hand:assembly-attribute -->
+
+### --resource
+
+`--resource <[NAME=]FILE>`
+
+<!-- generated:resource -->
+Put a file into the assembly as a managed resource (repeatable), under its own name unless NAME gives one.
+<!-- /generated:resource -->
+
+<!-- hand:resource -->
+
+<!-- /hand:resource -->
+
+### --key-file
+
+`--key-file <FILE>`
+
+<!-- generated:key-file -->
+Give the assembly the strong name of the key pair in FILE and sign it.
+<!-- /generated:key-file -->
+
+<!-- hand:key-file -->
+
+<!-- /hand:key-file -->
+
+### --public-sign
+
+`--public-sign`
+
+<!-- generated:public-sign -->
+With --key-file, state the public key and write no signature.
+<!-- /generated:public-sign -->
+
+<!-- hand:public-sign -->
+
+<!-- /hand:public-sign -->
+
+### --delay-sign
+
+`--delay-sign`
+
+<!-- generated:delay-sign -->
+With --key-file, state the public key and leave room for the signature, which another tool writes.
+<!-- /generated:delay-sign -->
+
+<!-- hand:delay-sign -->
+
+<!-- /hand:delay-sign -->
+
 ### --conformance-checking
 
 `--conformance-checking <on|off>`
@@ -248,9 +308,10 @@ Write what the compilation read, wrote and found to FILE as JSON, for a build to
 <!-- /generated:build-report -->
 
 <!-- hand:build-report -->
-The document has the members `version` (1), `compiler`, `exitCode`, `library`, `filesRead` (every source and copybook), `notFound` (every
-file and directory looked for in vain), `environment` (every variable a directive read, with its value), `outputs` (every file written) and
-`diagnostics` (each with `severity`, `code`, `message`, `file`, `line`, `column` and `help`). Paths are full paths, and lines and columns
+The document has the members `version` (1), `compiler`, `exitCode`, `library`, `filesRead` (every source, copybook,
+resource, key and repository assembly), `directoriesRead` (every directory of the external repository, with the assemblies in it), `notFound`
+(every file and directory looked for in vain), `environment` (every variable a directive read, with its value), `outputs` (every file written),
+`messages` (the text of each `>>DISPLAY` directive and the lines of the `--timings` table) and `diagnostics` (each with `severity`, `code`, `message`, `file`, `line`, `column` and `help`). Paths are full paths, and lines and columns
 count from 1. It is written for a refused compilation too, but not for a command line the command refuses.
 <!-- /hand:build-report -->
 

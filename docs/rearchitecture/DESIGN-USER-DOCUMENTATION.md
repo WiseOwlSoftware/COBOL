@@ -300,7 +300,7 @@ Each package's README is the `PACKAGE.md` of its project: what it is, how to ins
 ### §6.1 The MSBuild SDK
 
 **The shape.** `WiseOwl.COBOL.Sdk` is a project SDK package layered on `Microsoft.NET.Sdk`: its `Sdk.props` and `Sdk.targets`
-import the .NET SDK's, and it sets `LanguageTargets` to targets of its own that import `Microsoft.Common.targets` and supply
+import the .NET SDK's, and it sets `LanguageTargets`, except in the outer build of several target frameworks, to targets of its own that import `Microsoft.Common.targets` and supply
 the two targets a language owes it, `CoreCompile` and `CreateManifestResourceNames`. Restore, references, copying, `run`,
 `publish`, `pack` and `clean` are the .NET SDK's own. The source is `src/WiseOwl.Cobol.Sdk`.
 
@@ -315,11 +315,19 @@ the two targets a language owes it, `CoreCompile` and `CreateManifestResourceNam
 
 **Properties.** An option of the command line is a property whose name is `Cobol` and the option's, and it takes the command
 line's values. Where .NET has a property for the same thing the SDK uses that one: `StartupObject`, `OutputType`, `NoWarn`,
-`TreatWarningsAsErrors`, `WarningsAsErrors`, `WarningsNotAsErrors`, `DebugType`.
+`TreatWarningsAsErrors`, `WarningsAsErrors`, `WarningsNotAsErrors`, `DebugType`, the properties of `GenerateAssemblyInfo` and of signing, and the
+`EmbeddedResource` items. A property that cannot be honoured is an error, a warning or a line of the manual's page; none is ignored in silence.
+
+**What the assembly states and carries.** The project's attributes are `--assembly-attribute` options, its resources `--resource`, its key
+`--key-file`. Each back end writes the metadata, and one writer over the finished image (`AssemblyImage.Finish`) adds the version resource that
+Windows shows and then the strong-name signature, so the three back ends cannot differ in either.
+
+**A single file.** The runtime finds a called program in the assemblies of the application's folder. The runtime package's
+`buildTransitive` targets therefore keep every assembly that refers to the runtime library out of the bundle, for C# applications too.
 
 **Incremental builds.** `CoreCompile` runs when a source, a referenced assembly, the compiler or an option changed (a file in
-`obj/` holds the options), when a copybook the last compilation read changed, or when a file it looked for and did not find
-is there now. The record of those is in `obj/` too. A compilation that read the clock is not repeated for that: a build
+`obj/` holds the options), when a file the last compilation read changed, a repository assembly included, when a file it looked for and did not find
+is there now, when a repository directory holds other assemblies, or when a file it wrote is gone or was written again since. The record of those is in `obj/` too. A compilation that read the clock is not repeated for that: a build
 that recompiled every program that uses WHEN-COMPILED would never be up to date.
 
 **Clean** removes the files the last report names, wherever they are; the .NET SDK's own Clean looks in `bin/` and `obj/` alone.
@@ -341,9 +349,10 @@ those of every source, and each source is read as though it were compiled alone:
 * **Text.** The text stages and their directives run for each source apart: each starts in the initial reference format with
   no directive in force, and nothing a source sets reaches another. The texts are then joined and parsed as one group, with
   the END PROGRAM or END FUNCTION marker that a source's last unit may omit.
-* **Order.** A REPOSITORY specifier takes its details from a unit "specified previously" in the group (§2023:12.3.8). The
-  compiler puts each source after the sources that define what its REPOSITORY paragraphs name, so the order on the command
-  line does not matter to it.
+* **Order.** A REPOSITORY specifier takes its details from a unit "specified previously" in the group (§2023:12.3.8). Within a
+  source that rule holds. The other sources of the command are compilation units compiled apart, and what they define is known to a
+  source as the external repository's units are, by a mechanism that is the implementor's (§2023:8.13). So the order of the sources does not
+  matter, and two may name each other.
 * **Prototypes** precede the other units of their own source (§2023:10.6.2 SR1, asked of each source).
 * **`>>COBOL-WORDS`** changes the words of the whole group (§2023:7.3.10), so sources with different ones are refused.
 * **The main program** is the one `--main` names, else the first program of the first source given; `--library` makes a
