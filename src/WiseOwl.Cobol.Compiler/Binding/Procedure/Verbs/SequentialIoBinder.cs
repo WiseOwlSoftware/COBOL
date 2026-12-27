@@ -193,7 +193,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
         // The call sits before the `file.IsSequential` reroute, so the relative and indexed arms are under
         // the rule too and not just the sequential one.
         if (w.recordName()?.dataReference() is not { } rn)
-            return new BoundUnsupported($"WRITE record '{WrittenSource.Of(w.recordName(), "")}' not resolvable to a file");
+            return BoundRejected.Reported(ctx.Edition);
         string rule = "record-name-1 \"is the name of a logical record in the file section of the data division and "
             + "may be qualified\" ("
             + ctx.Edition.Edition.CiteRule("§1985:VII.4.7.3 SR2, §1985:VIII.4.9.3 SR2, §1985:IX.4.9.3 SR2", "§2023:14.9.51.3 SR5", y2002: "§2002:14.8.47.2 SR5", y2014: "§2014:14.9.47.2 SR5") + ")";
@@ -371,7 +371,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
         // the message. Placed, like WRITE's, before the `file.IsSequential` reroute, so the
         // relative and indexed arms are under the rule too.
         if (rw.recordName()?.dataReference() is not { } rn)
-            return new BoundUnsupported($"REWRITE record '{WrittenSource.Of(rw.recordName(), "")}' not resolvable to a file");
+            return BoundRejected.Reported(ctx.Edition);
         string rule = "record-name-1 \"is the name of a logical record in the file section of the data division and "
             + "may be qualified\" ("
             + ctx.Edition.Edition.CiteRule("§1985:VII.4.5.3 SR2, §1985:VIII.4.6.3 SR2, §1985:IX.4.6.3 SR2", "§2023:14.9.35.3 SR1", y2002: "§2002:14.8.33.2 SR2", y2014: "§2014:14.9.33.2 SR1") + ")";
@@ -473,7 +473,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
         var entry = FormatEntryOf(operand);
         string why = entry is null
             ? $"a reference-modified item of usage bit has no data description entry of its own, only a part of the description of '{operand.Item.DisplayName}', and its positions are bits"
-            : RecordPlans.UnplannableReason(entry, file) is { } reason ? $"'{entry.DisplayName}' {reason}" : "";
+            : RecordPlans.UnplannableReason(entry) is { } reason ? $"'{entry.DisplayName}' {reason}" : "";
         if (why.Length > 0)
         {
             edition.Error(DiagnosticArms.RecordFormatLayoutUnsupported.NamesOperandNoPlanItemsFormat, verb, phrase, file.DisplayName,

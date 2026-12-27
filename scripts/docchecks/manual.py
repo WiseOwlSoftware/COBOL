@@ -4,10 +4,10 @@ The Conformance test StopGobackExitCodeTests' page arm reads the manual's Markdo
 What is about the pages alone (frontmatter, links and headings) is checked here. What is about the compiler is checked
 against `tests/doc-facts/compiler-facts.json`, which the Unit test DocumentedFactsDriftTests writes (the diagnostic codes the
 compiler allocates, and the command line's options, its exit statuses and the environment variables, each with one table row:
-TABLES). And what the tests and tools need FROM the manual is data they read without the Markdown: the complete
-COBOL programs the pages print are extracted to `tests/doc-facts/manual-programs/*.cob`, and
-the exit-status examples the run-units page prints live in `tests/doc-facts/manual-exit-examples.json` (the test runs each
-program and expects each exit; this module requires the page to print each span). `--write-manual` regenerates the programs.
+TABLES). And what the tests and tools need FROM the manual is data they read without the Markdown: the examples the pages
+print are extracted to `tests/doc-facts/manual-examples.json` (`examples`), which the Conformance test ManualExamplesTests compiles and
+runs, and the exit-status examples the run-units page prints live in `tests/doc-facts/manual-exit-examples.json` (the test runs each
+program and expects each exit; this module requires the page to print each span). `--write-manual` regenerates the examples.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from . import common, vcr
 from .common import Check, need
 
 MANUAL = "docs/manual"
-PROGRAMS_DIR = "tests/doc-facts/manual-programs"
+EXAMPLES = "tests/doc-facts/manual-examples.json"
 EXIT_EXAMPLES = "tests/doc-facts/manual-exit-examples.json"
 RUN_UNITS_PAGE = "user-guide/run-units.md"
 COMMAND_LINE_PAGE = "user-guide/command-line.md"
@@ -31,7 +31,16 @@ FRONTMATTER = re.compile(r"^---\r?\n(?P<head>.*?)\r?\n---\r?\n", re.DOTALL)
 MARKDOWN_LINK = re.compile(r"\]\((?P<target>[^)\s]+)\)")
 HEADING = re.compile(r"^#{1,6}\s+(?P<title>.+?)\s*$", re.MULTILINE)
 DIAGNOSTIC_CODE = re.compile(r"\bCOBOL\d{4}\b")
-COBOL_BLOCK = re.compile(r"```cobol\r?\n(?P<code>.*?)```", re.DOTALL)
+FENCE = re.compile(r"^```(?P<info>[^\n`]*)\n(?P<body>.*?)^```[ \t]*$", re.DOTALL | re.MULTILINE)
+COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+AFTER = re.compile(r"<!-- example: after (?P<section>\S+) -->")
+ATTRIBUTE = re.compile(r'(?P<key>[a-z]+)=(?:"(?P<quoted>[^"]*)"|(?P<bare>\S+))')
+#: What a `text` block with one of these titles holds of the program before it, and the key the extract gives it.
+RESULTS = {"Output": "stdout", "Standard error": "stderr", "Compiler output": "messages"}
+#: A `text` block with this title and a file's name holds what the program before it leaves in that file.
+CONTENTS = "Contents of "
+#: The languages whose blocks a test runs or a named table of the test accounts for. `xml`, `bash` and untitled `text` blocks are no examples.
+EXAMPLE_LANGUAGES = ("cobol", "csharp", "json")
 
 
 def pages(root: Path) -> dict[str, str]:
@@ -167,27 +176,103 @@ def option_name_findings(page: str, options: list[str], verb_options: list[str])
     return out + [f"{COMMAND_LINE_PAGE} names {n}, which the command line lacks" for n in sorted(named - set(options) - set(verb_options))]
 
 
-def complete_programs(page_texts: dict[str, str]) -> dict[str, str]:
-    """A complete program starts with its IDENTIFICATION DIVISION or a directive before it; a fragment does not."""
-    out = {}
+def _attributes(info: str) -> dict[str, str]:
+    return {m.group("key"): m.group("quoted") if m.group("quoted") is not None else m.group("bare") for m in ATTRIBUTE.finditer(info)}
+
+
+def _program_problem(attributes: dict[str, str]) -> str | None:
+    """Why the info string of a `*.cob` block does not say how to compile it; None when it does."""
+    unknown = attributes.keys() - {"title", "edition", "format", "expect", "exit"}
+    if unknown:
+        return f"its info string has the unknown {', '.join(sorted(unknown))}"
+    if attributes.get("edition") not in ("85", "2002", "2014", "2023") or attributes.get("format") not in ("fixed", "free"):
+        return "its info string must state edition=85|2002|2014|2023 and format=fixed|free"
+    return None
+
+
+def examples(page_texts: dict[str, str]) -> tuple[dict, list[str]]:
+    """The examples of the pages, and what is wrong with them. The unit is a level-2 section: its programs and files share one
+    directory when the test runs it.
+
+    A titled block is a file of that directory. A `*.cob` file states `edition=` and `format=`, and is compiled; `expect=CODE[,CODE]` says
+    that it draws exactly these diagnostics, and `exit=N` that its run ends with that status. A `*.cs` file is a .NET host of the section's
+    programs. A `text` block titled as RESULTS says holds what the program before it prints, and one titled CONTENTS and a file's name
+    what it leaves in that file. A section with the comment `<!-- example: after PAGE.md#section -->` continues that section: the test
+    runs it first, in the same directory. Every other block of an example language, and a result with no program before it in the
+    section, is a fragment: the test completes it or says why it does not run."""
+    sections, fragments, commands, problems = [], [], [], []
     for page, body in page_texts.items():
-        n = 0
-        for block in COBOL_BLOCK.finditer(body):
-            code = block.group("code")
-            first = next(ln for ln in code.split("\n") if ln.strip()).strip()
-            if first.startswith("IDENTIFICATION DIVISION") or first.startswith(">>"):
-                out[f"{page.replace('/', '_')}_{n}.cob"] = code.replace("\r\n", "\n")
-                n += 1
+        body = body.replace("\r\n", "\n")
+        continued = [(m.start(), m.group("section")) for m in AFTER.finditer(body)]
+        body = COMMENT.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), body)
+        heads = [(m.start(), slug_of(m.group("title"))) for m in HEADING.finditer(body)
+                 if m.group(0).startswith("## ") and not _in_fence(body, m.start())]
+        for n, (start, slug) in enumerate([(0, ""), *heads]):
+            end = heads[n][0] if n < len(heads) else len(body)
+            name = f"{page}#{slug}"
+            programs: list[dict] = []
+            files: list[dict] = []
+            for block in FENCE.finditer(body, start, end):
+                language, _, rest = block.group("info").partition(" ")
+                attributes, text = _attributes(rest), block.group("body")
+                title = attributes.get("title")
+                where = f"{name}: the ```{block.group('info')} block"
+                if language == "bash":
+                    commands += [{"page": page, "command": ln} for ln in text.split("\n") if ln.startswith("cobol ")]
+                elif language == "text" and title in RESULTS and programs:
+                    if RESULTS[title] in programs[-1]:
+                        problems.append(f"{where} is a second {title} of {programs[-1]['file']}")
+                    programs[-1][RESULTS[title]] = text
+                elif language == "text" and title and title.startswith(CONTENTS) and programs:
+                    programs[-1].setdefault("writes", []).append({"file": title[len(CONTENTS):], "text": text})
+                elif language in ("cobol", "csharp") and title and title.endswith((".cob", ".cs")):
+                    program = {"file": title, "source": text}
+                    if language == "cobol":
+                        problem = _program_problem(attributes)
+                        if problem:
+                            problems.append(f"{where}: {problem}")
+                            continue
+                        program |= {"edition": int(attributes["edition"]), "format": attributes["format"]}
+                        if "expect" in attributes:
+                            program["expect"] = attributes["expect"].split(",")
+                    if "exit" in attributes:
+                        program["exit"] = int(attributes["exit"])
+                    programs.append(program)
+                elif title and "." in title:
+                    files.append({"file": title, "text": text})
+                elif language in EXAMPLE_LANGUAGES or language == "text" and title:
+                    fragments.append({"section": name, "language": language, "text": text})
+            after = [s for at, s in continued if start <= at < end]
+            if after and (len(after) > 1 or not programs):
+                problems.append(f"{name} continues {' and '.join(after)}: a section with a program continues one section")
+            elif programs:
+                sections.append({"section": name} | ({"after": after[0]} if after else {}) | {"files": files, "programs": programs})
+    return {"sections": sections, "fragments": fragments, "commands": commands}, problems + _continuation_problems(sections)
+
+
+def _continuation_problems(sections: list[dict]) -> list[str]:
+    """Each section that continues one without a program, or in the end itself."""
+    after = {s["section"]: s.get("after") for s in sections}
+    out = []
+    for name in after:
+        seen, at = [name], after[name]
+        while at in after and at not in seen:
+            seen, at = [*seen, at], after[at]
+        if at is not None and (at in seen or len(seen) == 1):
+            out.append(f"{name} continues {at}, which " + ("continues it in turn" if at in seen else "is no section with a program"))
     return out
 
 
-def program_findings(expected: dict[str, str], committed: dict[str, str]) -> list[str]:
-    out = []
-    need(out, bool(expected), "no complete COBOL program in the manual: the example scan matched nothing")
-    out += [f"{PROGRAMS_DIR}/{n} is not printed in the manual any more: regenerate with `python scripts/doc_audits.py --write-manual`"
-            for n in sorted(committed.keys() - expected.keys())]
-    out += [f"{PROGRAMS_DIR}/{n} is missing or stale (the manual prints another program there): regenerate with "
-            "`python scripts/doc_audits.py --write-manual`" for n in sorted(expected) if committed.get(n) != expected[n]]
+def _in_fence(body: str, at: int) -> bool:
+    return any(m.start() < at < m.end() for m in FENCE.finditer(body))
+
+
+def example_findings(page_texts: dict[str, str], committed: dict | None) -> list[str]:
+    extract, out = examples(page_texts)
+    need(out, bool(extract["sections"]), "no program in the manual: the example scan matched nothing")
+    if committed != extract:
+        out.append(f"{EXAMPLES} is missing or stale (the manual prints other examples): regenerate with "
+                   "`python scripts/doc_audits.py --write-manual`")
     return out
 
 
@@ -220,20 +305,14 @@ def obsolete_85_findings(page: str, constructs: dict[str, dict]) -> list[str]:
     return out
 
 
-def _programs_on_disk(root: Path) -> dict[str, str]:
-    prefix = PROGRAMS_DIR + "/"
-    return {p[len(prefix):]: common.text(root, p) for p in common.tracked(root, PROGRAMS_DIR)}
+def _committed_examples(root: Path) -> dict | None:
+    path = root / EXAMPLES
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
-def write_programs(root: Path) -> None:
-    target = root / PROGRAMS_DIR
-    target.mkdir(parents=True, exist_ok=True)
-    expected = complete_programs(pages(root))
-    for old in target.glob("*.cob"):
-        if old.name not in expected:
-            old.unlink()
-    for name, code in expected.items():
-        (target / name).write_text(code, encoding="utf-8", newline="\n")
+def write_examples(root: Path) -> None:
+    extract, _ = examples(pages(root))
+    (root / EXAMPLES).write_text(json.dumps(extract, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 def _page_checks(fn):
@@ -249,8 +328,7 @@ CHECKS = (
           lambda r: table_findings(pages(r), common.facts(r))),
     Check("MANUAL COMMAND-LINE PAGE names the command's options and no other",
           lambda r: option_name_findings(pages(r)[COMMAND_LINE_PAGE], common.facts(r)["cliOptions"], common.facts(r)["cliVerbOptions"])),
-    Check("MANUAL PROGRAMS the tests compile are the pages' programs",
-          lambda r: program_findings(complete_programs(pages(r)), _programs_on_disk(r))),
+    Check("MANUAL EXAMPLES the tests run are the pages' examples", lambda r: example_findings(pages(r), _committed_examples(r))),
     Check("MANUAL COBOL-85 OBSOLETE ELEMENTS are the rows obsolete at 85",
           lambda r: obsolete_85_findings(pages(r)[EDITIONS_PAGE], vcr.load_constructs(r))),
     Check("MANUAL EXIT-STATUS EXAMPLES are printed on the run-units page",
@@ -261,6 +339,9 @@ CHECKS = (
 def self_test() -> list[str]:
     good = {"index.md": "---\ntitle: T\ndescription: D\norder: 1\n---\n# Top\nsee [a](user-guide/) and [b](user-guide/#sub-head)\n",
             "user-guide/index.md": "---\ntitle: U\ndescription: D\norder: 2\n---\n## Sub head\nback [i](../)\n```cobol\n  IDENTIFICATION DIVISION.\n```\n```cobol\nMOVE 1 TO X.\n```\n"}
+    shown = {"a.md": '## S\n```cobol title="p.cob" edition=85 format=fixed expect=COBOL0001 exit=1\nX\n```\n```text title="in.txt"\n1\n```\nIt prints:\n'
+                     '```text title="Output"\n1\n```\n## T\n```bash\ncobol p.cob\n```\n```json\n{}\n```\n```text title="Compiler output"\nm\n```\n'
+                     '```text\nnot judged\n```\n<!--\n```json\nhidden\n```\n-->\n'}
     command = "## Exit status\n| Status | Meaning |\n|---|---|\n| 0 | ok |\n| 2 | bad |\n"
     variables = "| Variable | Effect |\n|---|---|\n| `W_A` | a |\n| `C_<S-N>` | b |\n"
     held = {"cliExitStatuses": [0, 2], "environmentVariables": ["C_<S-N>", "W_A"]}
@@ -291,10 +372,25 @@ def self_test() -> list[str]:
         ("the options the page names are the command's", option_name_findings("`--run` cobol x --flat <r>", ["--run"], ["--flat"]), []),
         ("a verb's option the page does not name is a finding", len(option_name_findings("`--run`", ["--run"], ["--flat"])), 1),
         ("an invented option is a finding", len(option_name_findings("`--run` `--bogus`", ["--run"], [])), 1),
-        ("only the complete program is extracted", list(complete_programs(good)), ["user-guide_index.md_0.cob"]),
-        ("a program equal to its page is fresh", program_findings({"a.cob": "x"}, {"a.cob": "x"}), []),
-        ("a stale program is a finding", len(program_findings({"a.cob": "x"}, {"a.cob": "y"})), 1),
-        ("a program the page dropped is a finding", len(program_findings({"a.cob": "x"}, {"a.cob": "x", "b.cob": "z"})), 1),
+        ("a program is extracted with its files and results", examples(shown),
+         ({"sections": [{"section": "a.md#s", "files": [{"file": "in.txt", "text": "1\n"}],
+                         "programs": [{"file": "p.cob", "source": "X\n", "edition": 85, "format": "fixed", "expect": ["COBOL0001"], "exit": 1, "stdout": "1\n"}]}],
+           "fragments": [{"section": "a.md#t", "language": "json", "text": "{}\n"}, {"section": "a.md#t", "language": "text", "text": "m\n"}],
+           "commands": [{"page": "a.md", "command": "cobol p.cob"}]}, [])),
+        ("a section continues an earlier one, and its program's file is extracted",
+         [(s.get("after"), s["programs"][0].get("writes")) for s in examples({"a.md": shown["a.md"] + '## U\n<!-- example: after a.md#s -->\n```cobol '
+          'title="q.cob" edition=85 format=fixed\nX\n```\n```text title="Contents of o.txt"\n2\n```\n'})[0]["sections"]],
+         [(None, None), ("a.md#s", [{"file": "o.txt", "text": "2\n"}])]),
+        ("a section that continues itself is a finding",
+         len(examples({"a.md": shown["a.md"].replace("## S\n", "## S\n<!-- example: after a.md#s -->\n")})[1]), 1),
+        ("a section that continues no section is a finding",
+         len(examples({"a.md": shown["a.md"].replace("## S\n", "## S\n<!-- example: after a.md#u -->\n")})[1]), 1),
+        ("a program without its edition is a finding", len(examples({"a.md": shown["a.md"].replace("edition=85 ", "")})[1]), 1),
+        ("an unknown attribute is a finding", len(examples({"a.md": shown["a.md"].replace("exit=", "exits=")})[1]), 1),
+        ("a second output is a finding", len(examples({"a.md": shown["a.md"].replace("## T", '```text title="Output"\n2\n```\n## T')})[1]), 1),
+        ("the committed extract of the pages is fresh", example_findings(shown, examples(shown)[0]), []),
+        ("a stale extract is a finding", len(example_findings({"a.md": shown["a.md"].replace("X\n", "Y\n")}, examples(shown)[0])), 1),
+        ("a manual with no program is a finding", len(example_findings({"a.md": ""}, examples({"a.md": ""})[0])), 1),
         ("a printed exit example is clean", exit_example_findings("a `STOP RUN`\nends with 7.", [{"pageSpan": "`STOP RUN` ends with 7", "exit": 7}]), []),
         ("an unprinted exit example is a finding", len(exit_example_findings("a", [{"pageSpan": "gone 0", "exit": 0}])), 1),
         ("a page that prints another number is a finding", len(exit_example_findings("ends with 70", [{"pageSpan": "ends with 7", "exit": 7}])), 1),

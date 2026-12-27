@@ -1918,6 +1918,7 @@ WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.None = 0 -> WiseOwl.Cobol.Runtime.IO.
 WiseOwl.Cobol.Runtime.IO.RecordFormatKinds.Numeric = 4 -> WiseOwl.Cobol.Runtime.IO.RecordFormatKinds
 WiseOwl.Cobol.Runtime.IO.RecordGuard
 WiseOwl.Cobol.Runtime.IO.RecordGuard.<Clone>$() -> WiseOwl.Cobol.Runtime.IO.RecordGuard!
+WiseOwl.Cobol.Runtime.IO.RecordGuard.ByLength.get -> bool
 WiseOwl.Cobol.Runtime.IO.RecordGuard.CountLength.get -> int
 WiseOwl.Cobol.Runtime.IO.RecordGuard.CountLength.init -> void
 WiseOwl.Cobol.Runtime.IO.RecordGuard.CountOffset.get -> int
@@ -1934,13 +1935,10 @@ WiseOwl.Cobol.Runtime.IO.RecordGuard.Min.get -> int
 WiseOwl.Cobol.Runtime.IO.RecordGuard.Min.init -> void
 WiseOwl.Cobol.Runtime.IO.RecordGuard.Occurrence.get -> int
 WiseOwl.Cobol.Runtime.IO.RecordGuard.Occurrence.init -> void
-WiseOwl.Cobol.Runtime.IO.RecordGuard.Outside.get -> bool
 WiseOwl.Cobol.Runtime.IO.RecordGuard.RecordGuard(int CountOffset, int CountLength, WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile CountProfile, int Min, int Max, int Occurrence) -> void
 WiseOwl.Cobol.Runtime.IO.RecordPlan
 WiseOwl.Cobol.Runtime.IO.RecordPlan.National.get -> bool
 WiseOwl.Cobol.Runtime.IO.RecordPlan.National.init -> void
-WiseOwl.Cobol.Runtime.IO.RecordPlan.OutsideCount.get -> System.Func<int>?
-WiseOwl.Cobol.Runtime.IO.RecordPlan.OutsideCount.init -> void
 WiseOwl.Cobol.Runtime.IO.RecordPlan.RecordPlan(int width, params WiseOwl.Cobol.Runtime.IO.RecordStep[]! steps) -> void
 WiseOwl.Cobol.Runtime.IO.RecordPlan.Steps.get -> WiseOwl.Cobol.Runtime.IO.RecordStep[]!
 WiseOwl.Cobol.Runtime.IO.RecordPlan.WholeItem.get -> bool
@@ -3255,7 +3253,6 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.EndModeScope(string! name) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.FilledBeyond(string! image, long length, bool national) -> string!
 static WiseOwl.Cobol.Runtime.IO.CobolFile.IsOpen(string! name) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolFile.NameOperandEntry(string! name, string! entry) -> void
-static WiseOwl.Cobol.Runtime.IO.CobolFile.NameOperandOutsideCount(string! name, int count) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenExtend(string! name, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenIO(string! name, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenInput(string! name, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void

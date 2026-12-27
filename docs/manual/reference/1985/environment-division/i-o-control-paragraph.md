@@ -143,7 +143,7 @@ the rerun device and the one RERUN form provided on the [RERUN clause](../rerun-
 
 <!-- generated:editions -->
 Of this entry's 22 rule(s), ISO/IEC 1989:2023 keeps 7 as they are, changes 5 and removes 6; 4 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -227,56 +227,5 @@ SECOND FILE
 ## Proven by
 
 <!-- generated:proven-by -->
-50 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/12.4.6-I-O-CONTROL/pb4919_rerun_optional_words_85`
-- `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
-- `conformance-suite/cases/IV.6.2.3@1985-Structure/environment-paragraphs-without-entries-85`
-- `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
-- `conformance-suite/cases/IX.2.8@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-IX_2_8_2`
-- `conformance-suite/cases/IX.2.8@1985-I-O-CONTROL-PARAGRAPH/1985-GR-IX_2_8_3-1`
-- `conformance-suite/cases/IX.2.8@1985-I-O-CONTROL-PARAGRAPH/pb7032_indexed_io_control_forms_85`
-- `conformance-suite/cases/IX.2.8@1985-I-O-CONTROL-PARAGRAPH/pb7032_indexed_io_control_rerun_only_85`
-- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf07_09`
-- `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-VII_2_10_2`
-- `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VII_2_10_4-1`
-- `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/e85-io-control-clauses-in-reverse-order`
-- `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/e85-io-control-optional-words-omitted`
-- `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/pb7770_io_control_lone_period_85`
-- `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/1985-FMT-VII_2_11_2`
-- `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/1985-GR-VII_2_11_3-1`
-- `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/obsolete-85-multiple-file-tape`
-- `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/obsolete-85-multiple-file-tape-control`
-- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/obsolete-85-rerun`
-- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/obsolete-85-rerun-control`
-- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/pb7031_rerun_every_forms_85`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/1985-FMT-VII_2_13_2`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/pb7031_same_clause_forms_85`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb7031_select_optional_words_omitted_85`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-VIII_2_6_2`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1-use-85`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_3-1`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/e85-same-area-optional-words-omitted`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/g85_bf07_07`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/pb7032_relative_io_control_forms_85`
-- `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/pb7032_relative_io_control_rerun_only_85`
-- `conformance-suite/cases/XI.2.4@1985-I-O-CONTROL-PARAGRAPH/1985-SR-XI_2_4_3-1`
-- `conformance-suite/cases/XI.2.4@1985-I-O-CONTROL-PARAGRAPH/g85_bf07_10`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/pb7033_sd_record_forms_85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-entry-without-optional-words`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/rw85-report-file-clauses-ok`
-- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-XIII_2_4_2`
-- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/1985-GR-XIII_2_4_1-p1`
-- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/1985-GR-XIII_2_4_4-1`
-- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/1985-SR-XIII_2_4_3-2`
-- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/1985-SR-XIII_2_4_3-3`
-- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/pb5250_same_sort_area_report_file_85`
-- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/pb5479_extend_report_file_on_multiple_file_reel_85`
-- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/pb7034_io_control_and_select_forms_85`
-- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/rw85-io-control-header-alone`
-- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/rw85-report-file-same-record-area`
-- `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/rw85-same-area-of-three-files`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`
+50 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

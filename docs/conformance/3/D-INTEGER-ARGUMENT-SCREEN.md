@@ -1,5 +1,4 @@
-- **D-INTEGER-ARGUMENT-SCREEN — an intrinsic function's integer argument: what the compiler refuses, accepts, and checks at run time
-  (kb/Work PB5889).** This entry speaks for every edition. The rule is on the program: "An arithmetic
+- **D-INTEGER-ARGUMENT-SCREEN — an intrinsic function's integer argument: what the compiler refuses, accepts, and checks at run time.** This entry speaks for every edition. The rule is on the program: "An arithmetic
   expression that will always result in an integer value or an integer data item shall be specified" (`§2023:15.3 AR6`, `§2014:15.3 AR5`; at
   COBOL-85 `§1989:A.2.2 AR4`, "An arithmetic expression which will always result in an integer value must be specified"). A form
   that always results in an integer is conforming source, so the compiler must accept it (`§2023:4.2.2` "An implementation shall
@@ -20,8 +19,8 @@
   edition's checking rules; with checking off the truncated integer is the result (A.1 item 124; `§2014:A.1 item 83`). COBOL-85 has no exception
   conditions; the Correction Amendment's clarification of the intrinsic function module "allows an implementation of amended third
   Standard COBOL to terminate processing" when an argument's value does not comply (`§1993:p.B-46`), so at `--std 85` the run unit
-  is terminated with a message naming the function, the argument and the value. GnuCOBOL 3.2 accepts all four probe forms and
-  checks nothing (`MOD (N / 3, 2)` prints 1.3333 even under `-debug`), so it gives no guidance past the text. Witnesses:
+  is terminated with a message naming the function, the argument and the value. GnuCOBOL 3.2 accepts all four forms and
+  checks nothing (`MOD (N / 3, 2)` prints 1.3333 even under `-debug`), so it gives no guidance past the text. <!-- maintainers: Witnesses:
   `conformance:cases/15.3-Arguments/pb5889_function_meaning_identities`, `conformance:cases/15.3-Arguments/pb5889_run_time_check_85`,
   `conformance:cases/15.3-Arguments/pb5889_run_time_check`, `conformance:cases/15.3-Arguments/pb5889_run_time_check_unchecked`,
-  `unit:IntrinsicTypeSixPowerShapesDriftTests.Shapes_AreRefusedOrAdmittedAsRecorded`.
+  `unit:IntrinsicTypeSixPowerShapesDriftTests.Shapes_AreRefusedOrAdmittedAsRecorded`. -->

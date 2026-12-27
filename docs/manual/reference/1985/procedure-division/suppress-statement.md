@@ -56,7 +56,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 5 as they are, changes 0 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -170,20 +170,5 @@ GRAND  750
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.41@2014-SUPPRESS-statement/2014-SR-14_9_41_2-1`
-- `conformance-suite/cases/14.9.45-SUPPRESS/l1c31-suppress-outside-use-before-reporting`
-- `conformance-suite/cases/14.9.45-SUPPRESS/l1c31_suppress_inhibits_advance_nextgroup_lc`
-- `conformance-suite/cases/14.9.45-SUPPRESS/pb1186_suppress_named_group_85`
-- `conformance-suite/cases/14.9.45-SUPPRESS/suppress-refusal-control`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_04`
-- `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/g85_bf35_08`
-- `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/g85_f31_03`
-- `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/rw85-suppressed-group-with-next-group`
-- `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/suppress-85-in-exception-procedure`
-- `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/suppress-85-in-exception-procedure-ok`
-- `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/suppress-85-outside-declaratives`
-- `conformance-suite/cases/XIII.4.6@1985-SUPPRESS-STATEMENT/suppress-85-outside-declaratives-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb7034_use_before_reporting_and_suppress_85`
+14 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -76,7 +76,8 @@ public enum RecordStepKind : byte
 public readonly record struct RecordStep(RecordStepKind Kind, int Offset, int Length, NumProfile Profile = default,
     int[]? Bits = null)
 {
-    /// <summary>The condition that makes the step part of the record, or null for a step of a fixed layout. An init property, so the
+    /// <summary>The occurrence of a table of variable size the step lies in, or null for a step of a fixed layout. The size of a record says which steps it has
+    /// (<see cref="RecordFormat"/>), so the translation asks no guard. An init property, so the
     /// constructor (and the catalogue name of it) stays the one every unguarded plan states.</summary>
     [GeneratedCodeCallable]
     public RecordGuard? Guard { get; init; }
@@ -86,10 +87,9 @@ public readonly record struct RecordStep(RecordStepKind Kind, int Offset, int Le
 /// <paramref name="Occurrence"/> of a table whose size depends on a data item (OCCURS DEPENDING ON, ISO/IEC 1989:2002 §2002:13.16.36;
 /// §2023:13.18.38), so it exists only when the value of that data item reaches the occurrence. The data item lies in the same record
 /// description entry, in front of the table, at <paramref name="CountOffset"/> for <paramref name="CountLength"/> bytes of the internal
-/// image, and holds a value within <paramref name="Min"/> and <paramref name="Max"/>, the table's bounds. A data item outside the record
-/// description entry has <paramref name="CountOffset"/> −1 (<see cref="RecordGuard.Outside"/>): a WRITE takes its value from
-/// <see cref="RecordPlan.OutsideCount"/>, and a READ has the occurrences the length of the record on the medium holds.</summary>
-/// <param name="CountOffset">The first byte of the data item, 0-based, or -1 when it is outside the entry.</param>
+/// image, and holds a value within <paramref name="Min"/> and <paramref name="Max"/>, the table's bounds. A data item with no fixed place in the
+/// entry, because it is outside it or named by subscripts evaluated at run time, has <paramref name="CountOffset"/> −1 (<see cref="RecordGuard.ByLength"/>).</summary>
+/// <param name="CountOffset">The first byte of the data item, 0-based, or -1 when it has no fixed place in the entry.</param>
 /// <param name="CountLength">The size of the data item, in bytes.</param>
 /// <param name="CountProfile">The description of the data item.</param>
 /// <param name="Min">The fewest occurrences of the table.</param>
@@ -104,8 +104,8 @@ public sealed record RecordGuard(int CountOffset, int CountLength, NumProfile Co
     [GeneratedCodeCallable]
     public int CountUnit { get; init; } = 1;
 
-    /// <summary>The data item the table depends on is not in the record description entry.</summary>
-    public bool Outside => CountOffset < 0;
+    /// <summary>The data item the table depends on has no fixed place in the record description entry, so the record does not say where its count is.</summary>
+    public bool ByLength => CountOffset < 0;
 }
 
 /// <summary>A record description entry's elementary items as the steps of its byte image, in memory order, contiguous and
@@ -131,15 +131,6 @@ public sealed class RecordPlan
     /// an item (GR4) and its representation is itself (GR10), its characters converted by the alphanumeric CODE-SET alphabet when it has one.</summary>
     [GeneratedCodeCallable]
     public bool WholeItem { get; init; }
-
-    /// <summary>The value of the data item an OCCURS DEPENDING ON table of the entry depends on, when that data item is not in the entry
-    /// (<see cref="RecordGuard.Outside"/>): the number of occurrences a WRITE puts on the medium (§2002:13.16.36.3 GR7, GR9).</summary>
-    [GeneratedCodeCallable]
-    public Func<int>? OutsideCount { get; init; }
-
-    /// <summary>Whether a step of the plan is in an occurrence of an OCCURS DEPENDING ON table whose data item is outside the entry (<see cref="RecordGuard.Outside"/>):
-    /// a record read from the medium then holds as many occurrences as its length shows.</summary>
-    internal bool ReadsOutsideCount => OutsideCount is not null || Steps.Any(s => s.Guard is { Outside: true });
 
     /// <summary>The plan of a record description whose image is <paramref name="width"/> bytes.</summary>
     /// <param name="width">The size of the image, in bytes.</param>
@@ -337,8 +328,12 @@ public sealed class RecordFormat
         CharacterWithoutImage,
 
         /// <summary>The external text of an item is not the representation of any content of the item (a record this
-        /// implementation did not write): a READ's answer alone, for every content of an item has a text.</summary>
+        /// implementation did not write), or the record ends inside it: a READ's answer alone, for every content of an item has a text.</summary>
         NotRepresentable,
+
+        /// <summary>The record about to be written ends inside an item whose text is not its own characters (<see cref="IsReformatted"/>): a part of the item has no text, so the record
+        /// has no size on the medium.</summary>
+        PartOfItem,
     }
 
     /// <summary>Whether the record description entry selected for <paramref name="internalImage"/> is described as national, the fill a short
@@ -365,19 +360,6 @@ public sealed class RecordFormat
     /// converts (§2023:13.18.13.4 GR4), with no FORMAT clause. Its records have the sizes of any other file's.</summary>
     internal bool KeepsSizes => _kinds is RecordFormatKinds.None;
 
-    /// <summary>The record of <paramref name="size"/> bytes of a file whose translation keeps sizes (<see cref="KeepsSizes"/>): <paramref name="external"/>,
-    /// the selected entry's items, cut to the size, or followed by the bytes <paramref name="internalImage"/> holds past the entry and then by spaces.
-    /// Those bytes belong to no item of the entry; the alphabet converts them as it converts the fill of a record, unless the record is
-    /// national (<see cref="ItemsToMedium"/>).</summary>
-    internal Failure AtSize(ref string external, string internalImage, int size, bool national)
-    {
-        if (external.Length >= size) { external = external[..size]; return Failure.None; }
-        string past = internalImage.Length > external.Length ? internalImage[external.Length..Math.Min(size, internalImage.Length)] : "";
-        if (!national && !Converted(past, out past)) return Failure.CharacterWithoutImage;
-        external = PadToWidth(external + past, size, national);
-        return Failure.None;
-    }
-
     /// <summary>The CODE-SET alphabet of the file, or null.</summary>
     internal CodeSetConversion? CodeSet => _codeSet;
 
@@ -387,9 +369,8 @@ public sealed class RecordFormat
 
     // ── Internal → external (WRITE, REWRITE) ─────────────────────────────────────────────────────────────────────────
 
-    // A WRITE evaluates program text at two points, and an exception condition either one sets to exist ends the statement with its own I-O status
-    // (docs/conformance/3/D-IO-EVALUATED-CONDITION.md): the SELECT WHEN conditions (EntryToWrite) and the DEPENDING ON data item outside the entry
-    // (OutsideOccurrences). They are the connector's to call, so that it knows which one ended; ToExternal evaluates none.
+    // A WRITE evaluates program text here at one point, the SELECT WHEN conditions (EntryToWrite), and an exception condition one of them sets to exist ends the statement with
+    // its own I-O status (docs/conformance/3/D-IO-EVALUATED-CONDITION.md). ToExternal evaluates none.
 
     /// <summary>The plan of the record description entry a record about to be written is translated by (ISO §2023:13.18.24.4 GR2), or null when the SELECT WHEN
     /// clauses select none (§2023:13.18.51.4 GR3, GR4). It evaluates their conditions.</summary>
@@ -408,21 +389,16 @@ public sealed class RecordFormat
         return namedEntry == SelectedElseFirst ? _plans[0] : null;
     }
 
-    /// <summary>The occurrences a record about to be written has in the OCCURS DEPENDING ON table of <paramref name="plan"/> whose data item is outside the entry: "the
-    /// value of the data item referenced by data-name-1" (§2023:13.18.38.4 GR7), which is read here.</summary>
-    /// <param name="plan">The plan of the entry the record is translated by.</param>
-    /// <param name="operandOutsideCount">The value of the data item outside the operand's entry that an OCCURS DEPENDING ON table of it depends on, which the statement
-    /// read (<see cref="FileRegistry.NameOperandOutsideCount"/>); a plan registered with its own <see cref="RecordPlan.OutsideCount"/> reads that instead.</param>
-    internal static int OutsideOccurrences(RecordPlan plan, int operandOutsideCount = 0) => plan.OutsideCount?.Invoke() ?? operandOutsideCount;
-
     /// <summary>Translate a record about to be written by <paramref name="plan"/> (<see cref="EntryToWrite"/>): format its selected items and
-    /// convert its display items (ISO §2023:13.18.24.4 GR8; §2023:13.18.13.4 GR4, GR5, formatting first on output).</summary>
+    /// convert its display items (ISO §2023:13.18.24.4 GR8; §2023:13.18.13.4 GR4, GR5, formatting first on output). The record has the bytes the RECORD clause gives it
+    /// (§2023:13.18.43.4 GR13), and the entry says which items those bytes are (§2023:13.18.24.4 GR3): the medium holds the items they reach, one that is its own characters there cut
+    /// where they end, and then the bytes past the entry. A record that ends inside an item with a text of another form has none (<see cref="Failure.PartOfItem"/>). No DEPENDING ON data item is read: a statement that sends a record of a table reads it when it forms the record, and the record a
+    /// SORT or MERGE returns has the size it was read with, "regardless of the content of the data item" (§2023:14.9.40.4 GR15 b, §2023:14.9.24.4 GR12 b).</summary>
     /// <param name="plan">The plan of the record's entry.</param>
-    /// <param name="internalImage">The record as the program holds it.</param>
-    /// <param name="outside">The occurrences of a table whose DEPENDING ON data item is outside the entry (<see cref="OutsideOccurrences"/>).</param>
+    /// <param name="internalImage">The record as the program holds it, at its size.</param>
     /// <param name="external">The record as the medium holds it; empty when the translation fails.</param>
     /// <returns><see cref="Failure.None"/> and the external image, or the reason there is none.</returns>
-    internal Failure ToExternal(RecordPlan plan, string internalImage, int outside, out string external)
+    internal Failure ToExternal(RecordPlan plan, string internalImage, out string external)
     {
         external = "";
         if (plan.WholeItem)
@@ -431,54 +407,36 @@ public sealed class RecordFormat
             if (!Converted(internalImage, out external)) return Failure.CharacterWithoutImage;
             return Failure.None;
         }
-        if (internalImage.Length < plan.Width) internalImage = internalImage.PadRight(plan.Width);
-        var text = new StringBuilder(plan.Width + 16);
+        int size = internalImage.Length;
+        var text = new StringBuilder(Math.Max(size, plan.Width) + 16);
         foreach (var step in plan.Steps)
         {
-            if (!IsActive(step, internalImage, outside)) continue;   // an occurrence the DEPENDING ON item's value does not reach is not on the medium
-            if (!TryEncodeStep(step, internalImage, out string piece)) return Failure.CharacterWithoutImage;
+            if (step.Offset >= size) break;
+            var failure = EncodeStep(step, internalImage, out string piece);
+            if (failure is not Failure.None) return failure;
             text.Append(piece);
+        }
+        if (size > plan.Width)
+        {
+            string past = internalImage[plan.Width..];   // the bytes past the entry belong to no item: they are the record's own characters
+            if (!plan.National && !Converted(past, out past)) return Failure.CharacterWithoutImage;
+            text.Append(past);
         }
         external = text.ToString();
         return Failure.None;
     }
 
-    /// <summary>Whether the record in <paramref name="image"/> has the step: every step of a fixed layout, and a step in an OCCURS DEPENDING ON
-    /// table's occurrence when the table's data item reaches it. The table has as many occurrences as that item's value (§2023:13.18.38.4 GR7;
-    /// §2002:13.16.36.3 GR7), at most its maximum and at least its minimum.</summary>
-    /// <exception cref="FormatException">The data item holds no value (a record this implementation did not write).</exception>
-    private static bool IsActive(in RecordStep step, ReadOnlySpan<char> image, int outside) =>
-        step.Guard is not { } guard || guard.Occurrence <= CountOf(guard, image, outside);
-
-    /// <summary>The number of occurrences the guard's data item holds, in <paramref name="image"/> or, for a data item outside the record, as
-    /// <paramref name="outside"/>, held within the table's bounds (a value outside them is undefined, §2002:13.16.36.3 GR7, and the table has
-    /// the bound it exceeds).</summary>
-    private static int CountOf(RecordGuard guard, ReadOnlySpan<char> image, int outside)
+    /// <summary>Whether the medium holds an item as a text that is not the item's own characters, so that a part of the item has no text and a part of the text is no part of
+    /// the item. An item that is its own characters there is one whose bytes a record may end among, as in a file without a FORMAT clause.</summary>
+    private bool IsReformatted(in RecordStep step) => Formats(step.Kind) && step.Kind switch
     {
-        Int128 value = guard.Outside ? outside
-            : NumericImage.ParseImage(NationalImage.Characters(new string(image.Slice(guard.CountOffset, guard.CountLength)), 0, guard.CountLength, guard.CountUnit),
-                guard.CountProfile);
-        return value < guard.Min ? guard.Min : value > guard.Max ? guard.Max : (int)value;
-    }
+        RecordStepKind.Display => false,
+        RecordStepKind.Zoned or RecordStepKind.NationalNumeric => !ExternalNumber.IsItsImage(step.Profile),
+        _ => true,
+    };
 
-    /// <summary>The occurrences of an OCCURS DEPENDING ON table whose data item is outside the record that the record on the medium holds: the text
-    /// after the items before the table, in occurrences (a line sequential record may have lost the trailing spaces of its last).</summary>
-    /// <exception cref="FormatException">The record holds more occurrences than the table's maximum.</exception>
-    private int OutsideCountOf(RecordPlan plan, string external)
-    {
-        int fixedWidth = 0, occurrenceWidth = 0;
-        RecordGuard? table = null;
-        foreach (var step in plan.Steps)
-        {
-            if (step.Guard is not { Outside: true } guard) { if (step.Guard is null) fixedWidth += ExternalWidth(step); continue; }
-            table = guard;
-            if (guard.Occurrence == 1) occurrenceWidth += ExternalWidth(step);
-        }
-        if (table is null || occurrenceWidth == 0) return table?.Min ?? 0;
-        int count = (Math.Max(0, external.Length - fixedWidth) + occurrenceWidth - 1) / occurrenceWidth;
-        if (count > table.Max) throw new FormatException("the record holds more occurrences than the table's maximum");
-        return Math.Max(count, table.Min);
-    }
+    /// <summary>Whether the CODE-SET alphabet converts an item that is its own characters on the medium: one of usage display (§2023:13.18.13.4 GR4).</summary>
+    private static bool IsDisplay(RecordStepKind kind) => kind is RecordStepKind.Display or RecordStepKind.Zoned;
 
     private bool Formats(RecordStepKind kind) => kind switch
     {
@@ -488,35 +446,32 @@ public sealed class RecordFormat
         _ => false,
     };
 
-    /// <summary>The characters a step contributes to the external image; false when the CODE-SET alphabet has no character for one.</summary>
-    private bool TryEncodeStep(in RecordStep step, string image, out string piece)
+    /// <summary>The characters a step contributes to the external image of the record <paramref name="record"/>, which reaches it.</summary>
+    /// <returns><see cref="Failure.None"/>, or why the bytes of the record there have no text.</returns>
+    private Failure EncodeStep(in RecordStep step, string record, out string piece)
     {
-        string window = image.Substring(step.Offset, step.Length);
-        switch (step.Kind)
+        string window = record.Substring(step.Offset, Math.Min(step.Length, record.Length - step.Offset));
+        piece = window;
+        if (!IsReformatted(step))
+            return IsDisplay(step.Kind) && !Converted(window, out piece) ? Failure.CharacterWithoutImage : Failure.None;
+        if (step.Kind is RecordStepKind.BitRun)
         {
-            case RecordStepKind.Raw:
-                piece = window;
-                return true;
-            case RecordStepKind.Display:
-                return Converted(window, out piece);
-            case RecordStepKind.Zoned:
-                return Converted(Formats(step.Kind) ? ExternalNumber.TextOf(window, step.Profile) : window, out piece);
-            case RecordStepKind.NationalNumeric:
-                piece = Formats(step.Kind) ? NationalText(ExternalNumber.TextOf(NationalCharacters(window), step.Profile)) : window;
-                return true;
-            case RecordStepKind.Numeric:
-            case RecordStepKind.Float:
-                if (!Formats(step.Kind)) { piece = window; return true; }
-                return Converted(step.Kind is RecordStepKind.Float ? ExternalNumber.FloatTextOf(window, step.Profile) : ExternalNumber.TextOf(window, step.Profile), out piece);
-            case RecordStepKind.BitRun:
-                if (!Formats(step.Kind)) { piece = window; return true; }
-                var bits = new StringBuilder();
-                for (int i = 0; i < step.Bits!.Length; i += 2)
-                    bits.Append(CobolBits.ReadWindow(image, step.Bits[i], step.Bits[i + 1]));
-                return Converted(bits.ToString(), out piece);
-            default:
-                throw new InvalidOperationException($"record step kind {step.Kind} has no external form");
+            var bits = new StringBuilder();
+            for (int i = 0; i < step.Bits!.Length && step.Bits[i] < record.Length * 8; i += 2)
+            {
+                if (step.Bits[i] + step.Bits[i + 1] > record.Length * 8) return Failure.PartOfItem;
+                bits.Append(CobolBits.ReadWindow(record, step.Bits[i], step.Bits[i + 1]));
+            }
+            piece = bits.ToString();
         }
+        else if (window.Length < step.Length) return Failure.PartOfItem;
+        else if (step.Kind is RecordStepKind.NationalNumeric)
+        {
+            piece = NationalText(ExternalNumber.TextOf(NationalCharacters(window), step.Profile));
+            return Failure.None;
+        }
+        else piece = step.Kind is RecordStepKind.Float ? ExternalNumber.FloatTextOf(window, step.Profile) : ExternalNumber.TextOf(window, step.Profile);
+        return Converted(piece, out piece) ? Failure.None : Failure.CharacterWithoutImage;
     }
 
     /// <summary>The alphanumeric CODE-SET alphabet's replacement of the native characters of <paramref name="text"/>
@@ -531,34 +486,48 @@ public sealed class RecordFormat
 
     // ── External → internal (READ) ───────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Translate a record just read: select its record description entry by the conditional variable of the SELECT WHEN
-    /// clauses, restore its selected items and convert its display items (§2023:13.18.24.4 GR9; §2023:13.18.13.4 GR4, GR5,
-    /// code-set conversion first on input).</summary>
-    /// <returns><see cref="Failure.None"/> and the internal image, or the reason there is none.</returns>
+    /// <summary>The plan of the record description entry a record just read is translated by (§2023:13.18.24.4 GR2), selected by the conditional variable of the SELECT
+    /// WHEN clauses, whose conditions it evaluates.</summary>
+    /// <returns><see cref="Failure.None"/> and the plan, or the reason there is none.</returns>
     /// <param name="external">The record as the medium holds it.</param>
-    /// <param name="internalImage">The record as the program holds it; empty when no entry is selected.</param>
     /// <param name="operandEntry">The key of the INTO operand's entry the READ names, for a file with no record description entry
     /// (<see cref="ByStatementOperand"/>).</param>
-    internal Failure ToInternal(string external, out string internalImage, string? operandEntry = null)
+    /// <param name="plan">The plan selected; the first one when none is.</param>
+    internal Failure EntryRead(string external, string? operandEntry, out RecordPlan plan)
+    {
+        plan = _plans[0];
+        if (ByStatement) plan = OperandPlan(operandEntry);
+        else if (Selects)
+        {
+            string selector;
+            try { selector = SelectorImage(external); }
+            catch (FormatException) { return Failure.NotRepresentable; }
+            int index = Select!(selector);
+            if (index < 0 || index >= _plans.Length) return Failure.NoRecordSelected;
+            plan = _plans[index];
+        }
+        return Failure.None;
+    }
+
+    /// <summary>Translate a record just read by <paramref name="plan"/> (<see cref="EntryRead"/>): restore its selected items and convert its display items
+    /// (§2023:13.18.24.4 GR9; §2023:13.18.13.4 GR4, GR5, code-set conversion first on input). The record holds what its length says, whatever a DEPENDING ON data item says:
+    /// the items the text reaches, one that is its own characters there cut where the text ends, and then the bytes past the entry. The part of the record area to the right of the last
+    /// valid character is undefined, and the READ is successful (§2002:14.8.29.3 GR13; §2023:14.9.30.4 GR14). A text that ends inside an item of another form
+    /// (<see cref="IsReformatted"/>) holds no content of the item: there is no item to restore (GR9), and the READ is unsuccessful.</summary>
+    /// <param name="plan">The plan of the record's entry.</param>
+    /// <param name="external">The record as the medium holds it.</param>
+    /// <param name="maximum">The most characters of the text the record has: it is cut there (§2023:14.9.30.4 GR14), and an item of another form whose text the cut falls in
+    /// is restored from the whole of it.</param>
+    /// <param name="spacesLost">The record is a line, which lost the spaces at its end when it was written: the item of another form that the line ends in has them again.</param>
+    /// <param name="internalImage">The record as the program holds it; empty when the translation fails.</param>
+    /// <returns><see cref="Failure.None"/> and the internal image, or the reason there is none.</returns>
+    internal Failure ToInternal(RecordPlan plan, string external, int maximum, bool spacesLost, out string internalImage)
     {
         internalImage = "";
         try
         {
-            RecordPlan plan;
-            if (ByStatement) plan = OperandPlan(operandEntry);
-            else if (Selects)
-            {
-                int index = Select!(SelectorImage(external));
-                if (index < 0 || index >= _plans.Length) return Failure.NoRecordSelected;
-                plan = _plans[index];
-            }
-            else plan = _plans[0];
-            var failure = Decode(plan, external, stopAfterOffset: -1, out internalImage);
-            // A translation that keeps sizes delivers the record at the size it has, the bytes past the selected entry included (AtSize's inverse).
-            if (failure is Failure.None && KeepsSizes)
-                internalImage = internalImage.Length >= external.Length ? internalImage[..external.Length]
-                    : internalImage + (plan.National ? external[internalImage.Length..] : Restored(external[internalImage.Length..]));
-            return failure;
+            internalImage = Decode(plan, external, maximum, stopAfterOffset: -1, spacesLost);
+            return Failure.None;
         }
         catch (FormatException)
         {
@@ -569,81 +538,79 @@ public sealed class RecordFormat
     /// <summary>The internal image up to the end of the conditional variable of the SELECT WHEN conditions: the bytes before it
     /// are unspecified (zero), the variable's own bytes are restored. Its external position is the sum of the external widths of
     /// the steps before it in the first entry: SELECT WHEN SR4 gives every entry the same position, and SR5 makes it the first
-    /// item when the FORMAT clause is written.</summary>
+    /// item when the FORMAT clause is written. A record that ends in the variable, or before it, has spaces there.</summary>
     private string SelectorImage(string external)
     {
-        var plan = _plans[0];
-        Decode(plan, external, stopAfterOffset: _selectorOffset, out string prefix);
+        string prefix = Decode(_plans[0], external, int.MaxValue, stopAfterOffset: _selectorOffset, spacesLost: true);
+        foreach (var step in _plans[0].Steps)
+            if (step.Offset == _selectorOffset) return prefix.PadRight(step.Offset + step.Length);
         return prefix;
     }
 
     private static InvalidOperationException StatementEntryRequired() =>
         new("a file with no record description entry formats a record by the entry of its statement's operand: the statement named none");
 
-    private Failure Decode(RecordPlan plan, string external, int stopAfterOffset, out string internalImage)
+    /// <summary>The internal image of a record on the medium, its items restored one after another until the text ends, or up to the item at
+    /// <paramref name="stopAfterOffset"/> when that is not negative.</summary>
+    /// <exception cref="FormatException">The text of an item is not the representation of any content of the item.</exception>
+    private string Decode(RecordPlan plan, string external, int maximum, int stopAfterOffset, bool spacesLost)
     {
-        if (plan.WholeItem)
-        {
-            internalImage = plan.Steps[0].Kind is RecordStepKind.Raw ? external : Restored(external);
-            return Failure.None;
-        }
+        int length = Math.Min(external.Length, maximum);
+        if (plan.WholeItem) return plan.Steps[0].Kind is RecordStepKind.Raw ? external[..length] : Restored(external[..length]);
         var image = new char[plan.Width];
         Array.Fill(image, StorageByte.ToChar(0));
         int at = 0;   // the position in the external image
-        int outside = plan.ReadsOutsideCount ? OutsideCountOf(plan, external) : 0;
-        int end = 0;  // the end of the last step the record holds: the occurrences of a table the record does not have are not in the record area's record
+        int end = 0;  // the end of the last item the record holds
         foreach (var step in plan.Steps)
         {
-            if (!IsActive(step, image, outside)) continue;
-            end = step.Offset + step.Length;
+            if (at >= length) return Items();
             int width = ExternalWidth(step);
-            string text = at >= external.Length ? "" : external.Substring(at, Math.Min(width, external.Length - at));
-            if (text.Length < width) text = text.PadRight(width, MediumSpace);   // a trailing run of spaces a line sequential record lost
+            bool reformatted = IsReformatted(step);
+            string text = external.Substring(at, Math.Min(width, (reformatted ? external.Length : length) - at));
+            string bytes = reformatted ? DecodeStep(step, text, spacesLost) : IsDisplay(step.Kind) ? Restored(text) : text;
+            bytes.CopyTo(0, image, step.Offset, bytes.Length);
             at += width;
-            string bytes = DecodeStep(step, text, image);
-            if (bytes.Length > 0) bytes.CopyTo(0, image, step.Offset, bytes.Length);
-            if (stopAfterOffset >= 0 && step.Offset == stopAfterOffset)
-            {
-                internalImage = new string(image, 0, step.Offset + step.Length);
-                return Failure.None;
-            }
+            end = step.Offset + bytes.Length;
+            if (step.Offset == stopAfterOffset) return Items();
         }
-        internalImage = new string(image, 0, end);
-        return Failure.None;
+        if (at >= length) return Items();
+        return Items() + (plan.National ? external[at..length] : Restored(external[at..length]));   // the bytes past the entry belong to no item: they are the record's own characters
+
+        string Items() => new(image, 0, end);
     }
 
-    private string DecodeStep(in RecordStep step, string text, char[] image)
+    /// <summary>The bytes of an item whose text is of another form than the item (<see cref="IsReformatted"/>).</summary>
+    /// <exception cref="FormatException">The text is not the representation of any content of the item, or of an item of the run.</exception>
+    private string DecodeStep(in RecordStep step, string text, bool spacesLost)
     {
-        switch (step.Kind)
+        if (step.Kind is RecordStepKind.BitRun) return BitRunImage(step, Restored(text));   // a text of bits ends in no space
+        int width = ExternalWidth(step);
+        if (spacesLost) text = text.PadRight(width, MediumSpace);
+        if (text.Length < width) throw new FormatException("the record ends inside the text of an item");
+        return step.Kind switch
         {
-            case RecordStepKind.Raw:
-                return text;
-            case RecordStepKind.Display:
-                return Restored(text);
-            case RecordStepKind.Zoned:
-                return Formats(step.Kind) ? ExternalNumber.ImageOf(Restored(text), step.Profile) : Restored(text);
-            case RecordStepKind.NationalNumeric:
-                return Formats(step.Kind) ? NationalText(ExternalNumber.ImageOf(NationalCharacters(text), step.Profile)) : text;
-            case RecordStepKind.Numeric:
-                return Formats(step.Kind) ? ExternalNumber.ImageOf(Restored(text), step.Profile) : text;
-            case RecordStepKind.Float:
-                return Formats(step.Kind) ? ExternalNumber.FloatImageOf(Restored(text), step.Profile) : text;
-            case RecordStepKind.BitRun:
-                if (!Formats(step.Kind)) return text;
-                var run = new char[step.Length];
-                Array.Fill(run, StorageByte.ToChar(0));
-                string bits = Restored(text);
-                int from = 0;
-                for (int i = 0; i < step.Bits!.Length; i += 2)
-                {
-                    int count = step.Bits[i + 1];
-                    CobolBits.WriteWindowInto(run, step.Bits[i] - step.Offset * 8, bits.Substring(from, count));
-                    from += count;
-                }
-                return new string(run);
-            default:
-                throw new InvalidOperationException($"record step kind {step.Kind} has no external form");
+            RecordStepKind.NationalNumeric => NationalText(ExternalNumber.ImageOf(NationalCharacters(text), step.Profile)),
+            RecordStepKind.Float => ExternalNumber.FloatImageOf(Restored(text), step.Profile),
+            _ => ExternalNumber.ImageOf(Restored(text), step.Profile),
+        };
+    }
+
+    /// <summary>The bytes of the items of a run that <paramref name="bits"/> holds, which ends with one of them: the bytes those items reach.</summary>
+    /// <exception cref="FormatException">The text ends inside an item.</exception>
+    private static string BitRunImage(in RecordStep step, string bits)
+    {
+        var run = new char[step.Length];
+        Array.Fill(run, StorageByte.ToChar(0));
+        int from = 0, end = 0;
+        for (int i = 0; i < step.Bits!.Length && from < bits.Length; i += 2)
+        {
+            int count = step.Bits[i + 1], start = step.Bits[i] - step.Offset * 8;
+            if (from + count > bits.Length) throw new FormatException("the record ends inside the text of an item");
+            CobolBits.WriteWindowInto(run, start, bits.Substring(from, count));
+            from += count;
+            end = (start + count + 7) / 8;
         }
+        return new string(run, 0, end);
     }
 
     /// <summary>The native characters of an alphanumeric CODE-SET alphabet's coded characters (§2023:13.18.13.4 GR6a).</summary>

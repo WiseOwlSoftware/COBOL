@@ -483,7 +483,7 @@ rows with weaker checks, and there is no reader of it outside C#.
 
 ### 5.9 What is deleted
 
-`IntrinsicFunctionNames` (its row function), `IntrinsicSig` and `IntrinsicCatalog.Build`, `IntrinsicCarrierFacts`, `IntrinsicBind.Deferred`, the 24 properties of the call node, the citation regular
+`IntrinsicFunctionNames` (its row function), `IntrinsicSig` and `IntrinsicCatalog.Build`, `IntrinsicCarrierFacts`, the 24 properties of the call node, the citation regular
 expressions and renumbering tables, and the drift tests that hold one part of the compiler to another. Each goes in the step that
 removes the second home of the fact it guards. Three that carry "drift" in their name are tests of behavior and stay:
 `IntrinsicCarrierAgreementDriftTests` runs the runtime bodies of one function on several carriers and compares their values,

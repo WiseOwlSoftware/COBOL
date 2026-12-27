@@ -60,7 +60,7 @@ The entries listed above concern the CONTINUE AFTER phrase of later editions. CO
 
 <!-- generated:editions -->
 Of this entry's 4 rule(s), ISO/IEC 1989:2023 keeps 2 as they are, changes 1 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -107,10 +107,5 @@ N IS 3
 ## Proven by
 
 <!-- generated:proven-by -->
-4 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/VI.6.9@1985-CONTINUE-STATEMENT/1985-FMT-VI_6_9_2`
-- `conformance-suite/cases/VI.6.9@1985-CONTINUE-STATEMENT/1985-GR-VI_6_9_4-1`
-- `conformance-suite/cases/VI.6.9@1985-CONTINUE-STATEMENT/g85_bf15_04`
-- `conformance-suite/cases/VI.6.9@1985-CONTINUE-STATEMENT/g85_y91`
+4 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

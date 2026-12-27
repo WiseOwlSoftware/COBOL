@@ -223,7 +223,7 @@ public sealed class ScreenModelTests
         // The record's operands, in the order of their indexes: the color of S1, then LINE and COLUMN of P4.
         var record = scope.Declared[0];
         Assert.Equal(["WS-COLOR", "WS-LINE", "WS-N"],
-            record.Operands.Select(o => Assert.IsType<BoundFieldOperand>(o).Place.DescribedItem!.CobolName));
+            record.Operands.Select(o => Assert.IsType<BoundFieldOperand>(o.Operand).Place.DescribedItem!.CobolName));
     }
 
     /// <summary>An output item has FROM, USING or VALUE (§2023:13.18.25.4 GR1, §2023:13.18.61.4 GR1); an input item TO or USING

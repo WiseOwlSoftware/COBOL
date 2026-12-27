@@ -150,7 +150,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5); owner decision)
+- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5))
 - **D-EDITING-BETWEEN-DIGITS** (determination): Character-1 of the EDITING phrase between the digit positions of a numeric-edited item ([§2023:13.18.40.6](../../../../standard/2023/clause-13-18-40/#13-18-40-6), the sentence after Table 10; [§2023:13.18.40.5 GR3](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr3))
 - **D-FLOAT-STRING-INSERTION** (determination): A floating string's landed text on a simple insertion symbol embedded in it ([§2023:13.18.40.5 GR6](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr6), 6 a); [§2023:13.18.40.4 GR14](../../../../standard/2023/clause-13-18-40/#13-18-40-4-gr14))
 - **D-INH1** (determination): interface multiple inheritance: what SR5 asks of the inheriting interface, and what "the same interface-name" means in SR6
@@ -186,7 +186,7 @@ truncation. A negative value that truncates to zero edits as zero: `MOVE -0.001`
 
 <!-- generated:editions -->
 Of this entry's 29 rule(s), ISO/IEC 1989:2023 keeps 8 as they are, changes 17 and removes 0; 4 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -330,156 +330,5 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-150 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.16-Data-description/item-of-an-index-group-control`
-- `conformance-suite/cases/13.16-Data-description/pb515_index_item_without_value`
-- `conformance-suite/cases/13.16-Data-description/picture-on-an-item-of-an-index-group`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-currency-in-middle-flagged`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-float-right-of-point-flagged`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-minus-and-currency-strings-flagged`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-minus-in-middle-flagged`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-on-group-flagged`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-p-in-middle-flagged`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-s-not-first-flagged`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-sign-in-middle-flagged`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-star-blank-when-zero-flagged`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-strings-legal`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-two-currency-symbols-flagged`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-two-floating-strings-flagged`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-two-sign-symbols-flagged`
-- `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-two-suppression-strings-flagged`
-- `conformance-suite/cases/13.18.40-PICTURE/pb490_simple_insertion_strings_85`
-- `conformance-suite/cases/13.18.40-PICTURE/pb5175-trailing-currency-85`
-- `conformance-suite/cases/13.18.40-PICTURE/pb5175-trailing-currency-85-control`
-- `conformance-suite/cases/13.18.40-PICTURE/pb528_picture_composition_legal_85`
-- `conformance-suite/cases/13.18.40-PICTURE/pb530_picture_floating_anchor_85`
-- `conformance-suite/cases/13.18.40-PICTURE/pb7860-picture-floating-then-digit-after-point`
-- `conformance-suite/cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point`
-- `conformance-suite/cases/13.18.40-PICTURE/pb8166_comma_mode_trailing_periods`
-- `conformance-suite/cases/13.18.40-PICTURE/picture-float-of-plus-right-of-point`
-- `conformance-suite/cases/13.18.40-PICTURE/picture-float-right-of-an-implied-point`
-- `conformance-suite/cases/13.18.40.5-Editing-rules/edited_zero_with_each_suppression_and_floating_symbol`
-- `conformance-suite/cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings`
-- `conformance-suite/cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings_comma`
-- `conformance-suite/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-13`
-- `conformance-suite/cases/13.18.40@2014-PICTURE-clause/c13r-picture-cr-not-rightmost-flagged`
-- `conformance-suite/cases/8.5.2.8-Index-category/l1c04_index_category_implicit`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb5924-nonnumeric-literal-160-85`
-- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb5867_picture_separator_85`
-- `conformance-suite/cases/VI.5.2@1985-WORKING-STORAGE-SECTION/1985-SR-VI_5_2_1-p2-no-picture-85`
-- `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/pb7029-blank-when-zero-display-items-85`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-FMT-VI_5_9_2`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_1-p1`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-1`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-2`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-3`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-4`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-5`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-6`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-6-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-7`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-8`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_5-2`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_5-3`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_5-3-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_5-4`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_5-5`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_5-6`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_5-7`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-2`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-3`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-4`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-4-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-5`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-5-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-SR-VI_5_9_3-7`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/c13r-picture-floating-part-of-fraction-flagged`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/c13r-picture-p-with-period-flagged`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/c13r-picture-plus-and-cr-flagged`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/c13r-picture-two-decimal-points-flagged`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/c13r-picture-z-after-digit-flagged`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/g85_bf11_04`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/g85_f07_04`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/g85_f08_02`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/g85_f08_03`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/g85_f08_04`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/item-with-a-value-and-no-picture-85`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/item-with-a-value-and-no-picture-85-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5213-picture-is-written-twice-85`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-content-symbols-85`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-single-cs-85`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-single-cs-85-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-single-plus-85`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-single-plus-85-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/picture-floating-currency-with-asterisk-85`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/picture-floating-currency-with-asterisk-85-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/picture-of-simple-insertion-symbols-only-85`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/picture-of-simple-insertion-symbols-only-85-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/picture-s-with-an-editing-symbol-85`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/picture-s-with-an-editing-symbol-85-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-asterisk-with-blank-when-zero`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-19-positions-with-p`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-9-before-asterisk`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-9-before-asterisk-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-9-before-z`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-9-before-z-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-a-with-z`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-a-with-z-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-alphanumeric-edited-each-symbol-alone`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-counts-and-places-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-cr-twice`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-cr-twice-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-db-not-rightmost`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-db-twice`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-db-twice-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-edited-19-positions-with-p`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-edited-with-each-symbol`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-final-period-not-last-clause`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-final-period-not-last-clause-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-lowercase-currency-symbol`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-lowercase-currency-symbol-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-lowercase-symbols`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-minus-and-currency-floating`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-minus-and-db`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-minus-and-db-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-minus-in-the-middle`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-numeric-19-digits`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-numeric-19-digits-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-of-a-renames-entry`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-of-a-renames-entry-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-of-an-index-data-item`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-of-an-index-data-item-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-on-a-group`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-one-minus-and-one-currency`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-one-minus-and-one-currency-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-period-twice`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-period-twice-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-repetition-factor-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-repetition-factor-signed`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-repetition-factor-zero`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-repetition-of-each-symbol`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-s-twice`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-s-twice-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-suppression-on-both-sides`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-symbols-counted-in-the-size`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-two-floating-strings`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-two-floating-strings-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-v-twice`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-v-twice-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-v-with-period`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-v-with-period-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-without-a-digit-position`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-x-with-comma`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-x-with-comma-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-x-with-cr`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-x-with-cr-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-z-with-asterisk`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-z-with-asterisk-control`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/suite85-comma-last-in-picture-and-a-later-clause`
-- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/w85_1985-PICTURE-legal-forms`
-- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/g85_bf13_05`
-- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5375-inspect-scaled-numeric-characters`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/move_scaled_edited_and_alphabetic_85`
-- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/1985-GR-VI_6_3_1_1_2-2`
+150 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

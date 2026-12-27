@@ -139,10 +139,10 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-ADDRNF** (determination): a fatal address-resolution condition with checking OFF continues ([§2023:14.6.13.1.3 GR8](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr8); [§2023:8.4.3.13.4 GR4](../../../../standard/2023/clause-8-4/#8-4-3-13-4-gr4); [§2023:8.4.3.12.4 GR4](../../../../standard/2023/clause-8-4/#8-4-3-12-4-gr4))
-- **D-ARGEXPR** (determination): a keyword-less N + 1 in a CALL, INVOKE or inline-invocation argument list is ONE argument (decision R59)
+- **D-ARGEXPR** (determination): a keyword-less N + 1 in a CALL, INVOKE or inline-invocation argument list is ONE argument
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
-- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5); owner decision)
+- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5))
 - **D-FLOAT-TO-SDIDI** (determination): Floating-point data item → standard-decimal intermediate data item: the conversion mechanism ([§2023:8.8.1.5.1](../../../../standard/2023/clause-8-8/#8-8-1-5-1))
 - **D-FUNCTION-ADDRESS-POSITION** (determination): ADDRESS OF FUNCTION is an identifier, written wherever an operand of class pointer is
 - **D-FUNCTION-NOT-ACTIVATED** (determination): a function or a method in line that a condition in one of its arguments keeps from being activated ends the statement it is written in (COBOL-2002 and later)
@@ -190,7 +190,7 @@ Where the 1985 rules leave the choice to the implementor, WiseOwl COBOL decides 
 
 <!-- generated:editions -->
 Of this entry's 21 rule(s), ISO/IEC 1989:2023 keeps 9 as they are, changes 12 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -274,71 +274,5 @@ NOSUCHPG IS NOT AVAILABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-65 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/11.10-PROGRAM-ID/l1c21_initial_program_state`
-- `conformance-suite/cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested`
-- `conformance-suite/cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-1`
-- `conformance-suite/cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-1-ok`
-- `conformance-suite/cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-2`
-- `conformance-suite/cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-2-ok`
-- `conformance-suite/cases/14.9.4-CALL/pb131_gr5_transitivity`
-- `conformance-suite/cases/14.9.4-CALL/pb7985-call-content-function-identifier`
-- `conformance-suite/cases/14.9.4-CALL/pb7985-call-content-function-identifier-ok`
-- `conformance-suite/cases/14.9.4-CALL/pb8220-call-exception-then-overflow`
-- `conformance-suite/cases/14.9.4-CALL/pb8220-call-overflow-then-exception`
-- `conformance-suite/cases/14.9.4-CALL/pb8220-call-overflow-then-not-exception`
-- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p269`
-- `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/1985-GR-VI_5_7_1-p1`
-- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/g85_bf24_04`
-- `conformance-suite/cases/X.1@1985-INTRODUCTION-TO-THE-INTER-PROGRAM-COMMUNICATION/1985-GR-X_1_1-p1`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-FMT-X_5_2_2`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-1`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-13`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-14`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-15`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-16`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-2`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-3`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-7`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-8`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-9`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-1`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-1-ok`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-2`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-2-ok`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-ok`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-refmod`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-renames`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-renames-ok`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-4`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-4-ok`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-by-content-group-of-level-05`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-by-content-group-of-level-05-control`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-by-reference-function`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-by-reference-function-ok`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-report-section-item`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-report-section-item-ok`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-exception-without-its-phrase-ignores-not-on-exception-85`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-imperative-statement-that-branches-85`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-of-a-common-program-from-within-it-85`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/external-file-and-data-after-the-exit-of-an-initial-program-85`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_bf31_08`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_03`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_04`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_05`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_06`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f21_07`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7033_call_forms_85`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7773-call-using-operand-due-85`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7952_content_slice_of_numeric`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb8220_call_overflow_or_exception`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/r85-call-common-program-of-an-outer-program`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/r85-call-one-item-for-two-parameters`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/r85-call-using-a-communication-record`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/r85-call-using-file-and-linkage-records`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/r85-state-of-an-indirectly-contained-program`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/w85_1985-FMT-X_5_2_2`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-GR-X_5_4_4-4`
+65 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

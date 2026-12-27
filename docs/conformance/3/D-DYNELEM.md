@@ -6,7 +6,7 @@
   alone, because an elementary item has no structure to compare, and refuses a table of elementary items against a table
   of group items of the same length: a variable-length group may be moved or compared only when "the other operand is a
   compatible group", and no rule makes the pair compatible. MOVE is refused with COBOL1931 and the relation condition with
-  COBOL2492, and the message names the two tables. A group element around the elementary item makes the pair legal. Code:
+  COBOL2492, and the message names the two tables. A group element around the elementary item makes the pair legal. <!-- maintainers: Code:
   `GroupCompatibility.Elements`. Witnesses:
   `conformance:wiseowl/cases/8.5.1.12-Variable-length-groups/pb8043-move-elementary-elements-to-group-elements`,
-  `conformance:wiseowl/cases/8.5.1.12-Variable-length-groups/pb8043-compare-elementary-elements-with-group-elements`.
+  `conformance:wiseowl/cases/8.5.1.12-Variable-length-groups/pb8043-compare-elementary-elements-with-group-elements`. -->

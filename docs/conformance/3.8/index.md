@@ -3,7 +3,7 @@ heading: "### 3.8 The COBOL-85 Segmentation module"
 ---
 Segmentation is an obsolete optional module of X3.23-1985, deleted from COBOL-2002 (COBOL0902). WiseOwl COBOL keeps every segment
 resident, which §1985:XVI.1.6 permits ("the implementor must provide control transfers to maintain the logical flow specified in
-the source program"), and implements the two rules a program can observe. The design is D4 of `docs/CONTROL_FLOW_DESIGN.md`.
+the source program"), and implements the two rules a program can observe. <!-- maintainers: The design is D4 of `docs/CONTROL_FLOW_DESIGN.md`. -->
 
 | Item | Determination |
 |---|---|

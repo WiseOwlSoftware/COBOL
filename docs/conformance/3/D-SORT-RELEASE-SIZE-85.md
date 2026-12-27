@@ -8,6 +8,6 @@
   sentence raises EC-SORT-MERGE-RELEASE (§2023:13.18.43.4 GR14b) and with that checking off the result is the
   implementor's (D-SMA (c)), so the edition is asked once, by the binder (`BoundRelease.RangeFailsStatement`), and the
   runtime's one range test reads it (`CobolSort.ReleaseStatement`). Only data-name-1 can name a size outside the range:
-  §1985:VII.3.8.3 SR2 keeps every record description inside it. Witnesses:
+  §1985:VII.3.8.3 SR2 keeps every record description inside it. <!-- maintainers: Witnesses:
   `conformance:cases/VII.3.8@1985-RECORD-CLAUSE/pb5124_release_outside_record_range_85` (short, long, zero, and FROM in and
-  out of range) and `unit:SortMergeStatementEcTests` (`ReleaseStatement_RangeFailsStatement_ReleasesNothing_WhenUnchecked`).
+  out of range) and `unit:SortMergeStatementEcTests` (`ReleaseStatement_RangeFailsStatement_ReleasesNothing_WhenUnchecked`). -->

@@ -15,8 +15,7 @@
   is asked. GnuCOBOL 3.2 gives no guidance: it reads `B"..."` as a binary numeric literal, not as a boolean literal (the MOVE above deposits `102`), so the
   choice rests on the standard's description of the literal. CONVERT with the source format ANY reads the same storage (§2023:15.19.3 AR7, §2023:15.19.4 RV2): `FUNCTION CONVERT(B"101" ANY ANUM
   HEX)` is 313031, and so is a boolean expression of several operands (`B1 B-AND B2`), for which §2023:8.8.2 states no usage, while a
-  boolean function's value and a USAGE BIT item give the packed byte A0 (`conformance:cases/15.19-CONVERT-function/pb7986_convert_any_function_storage`,
-  `conformance:wiseowl/cases/15.19-CONVERT-function/pb7986_convert_any_value_storage`). Written once, in `StorageImage.GroupMoveSender`, which every group-move sender channel (MOVE, an
+  boolean function's value and a USAGE BIT item give the packed byte A0 <!-- maintainers: `conformance:cases/15.19-CONVERT-function/pb7986_convert_any_function_storage`, `conformance:wiseowl/cases/15.19-CONVERT-function/pb7986_convert_any_value_storage` -->. <!-- maintainers: Written once, in `StorageImage.GroupMoveSender`, which every group-move sender channel (MOVE, an
   implicit MOVE such as WRITE FROM, a CALL / INVOKE argument into a group formal) reads - directly where the formal is
   known to the activating element, and through the argument's second alphabet where it is not: a
   Format-1 CALL, or a CALL located at run time, cannot see the formal, so it states a BY CONTENT argument's `Sending`
@@ -25,4 +24,4 @@
   from the same codec), which a plain-group formal's record is filled from (`CobolArgAdapt.Text`); an INVOKE literal
   crosses as the bound literal, its category kept (`BoundInvokeArg.StringLiteral`), so a national literal is usage
   national there too. Witnessed by `conformance:wiseowl/cases/14.9.25-MOVE/pb3562_boolean_literal_group_move` and
-  `conformance:cases/14.2-Procedure-division-structure/pb3587_content_group_formal_usage_values`.
+  `conformance:cases/14.2-Procedure-division-structure/pb3587_content_group_formal_usage_values`. -->

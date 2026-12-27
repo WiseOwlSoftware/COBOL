@@ -20,8 +20,7 @@ regions writers fill. These checks hold it true:
     transcription's styled `<pre>` (the site sets the line height), no page prints a bare box bar `║` of the 1985
     transcription (a level 2 box is a `.l2` highlight, `ref_standard.boxed`; a general format keeps its bars as the
     invisible characters `ref_standard.L2_BAR`), and no page names a path of the
-    source repository, which is private (DESIGN-USER-DOCUMENTATION section 3), outside an HTML comment; the generated
-    "Proven by" lists of conformance-suite tests aside;
+    source repository, which is private (DESIGN-USER-DOCUMENTATION section 3), outside an HTML comment;
   * `coverage` counts the TODO markers the writers have still to clear, page by page: reported, failing only under
     `--strict` (DESIGN-USER-DOCUMENTATION section 5).
 """
@@ -64,9 +63,8 @@ FENCE = re.compile(r"^```(?P<info>[^\n`]*)\n(?P<body>.*?)^```[ \t]*$", re.DOTALL
 OUTPUT_INFO = 'text title="Output"'
 LINK = re.compile(r"\]\((?P<target>[^)\s]+)\)")
 HTML_ID = re.compile(r"""\bid=["'](?P<id>[^"']+)["']""")
-#: A path of the source repository. The conformance suite's tests are not matched: a reference page's "Proven by"
-#: section lists them by path (DESIGN-USER-DOCUMENTATION section 4.2).
-REPOSITORY_PATH = re.compile(r"(?<![\w/.-])(?:docs|tests|kb|src|scripts|specs)/[\w.-]+(?:/[\w.-]+)*")
+#: A path of the source repository.
+REPOSITORY_PATH = re.compile(r"(?<![\w/.-])(?:docs|tests|kb|src|scripts|specs|conformance-suite)/[\w.-]+(?:/[\w.-]+)*")
 #: A line of running text the 1985 box encloses whole (`║<u>Format 3</u>:║`).
 #: The pages written for the repository's writers and never published: the site's sync leaves them out.
 UNPUBLISHED = ("reference/CONTRIBUTING.md",)
@@ -362,6 +360,11 @@ def _compiler_findings(root: Path) -> list[str]:
     return ref_compiler.findings(root)
 
 
+def _runtime_findings(root: Path) -> list[str]:
+    import ref_runtime
+    return ref_runtime.findings(root)
+
+
 @functools.lru_cache(maxsize=None)
 def _standard_pages(root: Path) -> dict[str, str]:
     return standard_pages(root)
@@ -381,6 +384,7 @@ CHECKS = (
     Check("REFERENCE 1985 PAGES are the generator's, every catalog rule on exactly one", _language_findings),
     Check("REFERENCE DIAGNOSTIC PAGES are the generator's, one per code", _diagnostic_findings),
     Check("REFERENCE COMMAND-LINE and EDITION MATRIX pages are the generator's", _compiler_findings),
+    Check("REFERENCE RUNTIME PAGES are what the runtime's conditions and messages say", _runtime_findings),
     Check("REFERENCE LINKS reach a page and an anchor",
           lambda r: link_findings(_reference_pages(r), _manual_pages(r), _standard_anchors(r))),
     Check("STANDARD APPENDIX LINKS reach a page and an anchor",
@@ -403,8 +407,9 @@ def _generator_self_tests() -> list[str]:
     import ref_compiler
     import ref_diagnostics
     import ref_language_85
+    import ref_runtime
     out: list[str] = []
-    for module in (ref_pages, ref_standard, ref_compiler, ref_diagnostics, ref_language_85):
+    for module in (ref_pages, ref_standard, ref_compiler, ref_runtime, ref_diagnostics, ref_language_85):
         out += [f"{module.__name__}: {f}" for f in module.self_test()]
     return out
 

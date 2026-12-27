@@ -48,7 +48,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         // so the statement carries it. The image sent is record-name-1's own on a line sequential
         // file (FileModel.TransfersPastRecord is false for it), so the category is the Place's.
         // A file with no record description entry translates the record by the entry of this WRITE's FROM operand (§2002:13.16.22.3 GR2 c2).
-        body.AddRange(io.Registration.NameOperandEntry(b, wr.File, wr.FormatEntry, writes: true));
+        body.AddRange(io.Registration.NameOperandEntry(b, wr.File, wr.FormatEntry));
         var write = RuntimeRefs.CobolFile.WriteShared;
         var types = write.Definition.ParameterTypes;
         var extents = io.Released.SentExtents(wr.Record);
@@ -175,7 +175,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         EmitExpr Length() => RewriteLengthArg(b, rw);
         // §2023:14.9.35.4 GR17c's space fill keys on record-name-1's category, carried by the statement.
         // A file with no record description entry translates the record by the entry of this REWRITE's FROM operand (§2002:13.16.22.3 GR2 c2).
-        body.AddRange(io.Registration.NameOperandEntry(b, rw.File, rw.FormatEntry, writes: true));
+        body.AddRange(io.Registration.NameOperandEntry(b, rw.File, rw.FormatEntry));
         var name = FileOperands.Key(ctx, b, rw.File);
         var rewrite = RuntimeRefs.CobolFile.RewriteShared;
         var types = rewrite.Definition.ParameterTypes;

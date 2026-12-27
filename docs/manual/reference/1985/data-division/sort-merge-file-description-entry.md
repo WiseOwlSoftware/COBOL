@@ -82,7 +82,7 @@ page describes WiseOwl COBOL's in-memory sort with temporary files beyond a memo
 
 <!-- generated:editions -->
 Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 1 and removes 2; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -166,37 +166,5 @@ APPLE015
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-open`
-- `conformance-suite/cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-open-ok`
-- `conformance-suite/cases/13.4.6-Sort-merge-file-description/sd-without-a-record-description`
-- `conformance-suite/cases/13.4.6-Sort-merge-file-description/sd-without-a-record-description-ok`
-- `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-12-2`
-- `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-12-2-ok`
-- `conformance-suite/cases/14.9.24-MERGE/l1c18_merge_key_order_ties`
-- `conformance-suite/cases/9.1@2002-Files/2002-SR-9_1_16-p2`
-- `conformance-suite/cases/9.1@2002-Files/2002-SR-9_1_16-p2-control`
-- `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-FMT-XI_3_2_2`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-GR-XI_3_2_1-p1`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-GR-XI_3_2_4-1`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-SR-XI_3_2_3-4`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85-sort-file-in-close`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85-sort-file-in-read`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85-sort-file-without-record`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85-sort-file-without-record-control`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85_bf07_11`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g85_f26_04`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/obsolete-85-data-records-sort-file`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/obsolete-85-data-records-sort-file-control`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/pb5827_sd_item_as_advancing_operand_runs`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/pb7033_sd_record_forms_85`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/r85-sort-description-without-indicator`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/r85-sort-description-without-indicator-control`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/sort-file-data-record-names-no-record-85`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/sort-file-data-record-names-no-record-85-control`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/sort-record-larger-than-record-contains-85`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/sort-record-larger-than-record-contains-85-control`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
+31 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

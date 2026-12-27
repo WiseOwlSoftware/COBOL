@@ -55,7 +55,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- generated:editions -->
 Of this entry's 3 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 0; 3 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -96,19 +96,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.40-PICTURE/pb528_picture_composition_legal_85`
-- `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-SR-IV_4_2_2_4-p1`
-- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_2-p1`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-author`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-author-control`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-date-compiled`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-date-compiled-control`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-date-written`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-date-written-control`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-installation`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-installation-control`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-security`
-- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-security-control`
+13 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

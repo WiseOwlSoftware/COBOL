@@ -28,7 +28,7 @@
   item fills ("Any unoccupied columns in each print line are filled with space characters", §2023:13.18.14.4 GR10), and it shows no code that the program did not compute.
   The OCCURS DEPENDING phrase of a report entry names a data item alone, so no function can stand there.
   **Not the same case:** a condition the activated function itself propagates. It is a condition of the statement's operand, and the value the function returned stands (D-NONFATAL-PROCEDURE-COMPLETION).
-  Witnesses: `conformance:cases/8.4.3.2-Function-identifier/pb8330_no_function_is_activated`,
+  <!-- maintainers: Witnesses: `conformance:cases/8.4.3.2-Function-identifier/pb8330_no_function_is_activated`,
   `conformance:wiseowl/cases/8.4.3.2-Function-identifier/pb8330_statement_of_a_function_not_activated`,
   `conformance:wiseowl/cases/8.4.3.2-Function-identifier/pb8330_report_item_of_a_function_not_activated`,
   `conformance:wiseowl/cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/pb8330-clause-of-a-function-not-activated-2002`,
@@ -40,4 +40,4 @@
   `conformance:wiseowl/cases/8.4.3.2-Function-identifier/pb8352_report_clause_with_no_procedure`,
   `conformance:wiseowl/cases/13.18.54-SUM/pb8481_sum_varying_counter_without_value`,
   `conformance:wiseowl/cases/8.4.3.2-Function-identifier/pb8352_code_of_a_function_not_activated`,
-  `conformance:wiseowl/cases/8.4.3.2-Function-identifier/pb8352_code_before_any_value`.
+  `conformance:wiseowl/cases/8.4.3.2-Function-identifier/pb8352_code_before_any_value`. -->

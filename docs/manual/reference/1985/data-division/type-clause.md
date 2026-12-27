@@ -168,7 +168,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 21 rule(s), ISO/IEC 1989:2023 keeps 17 as they are, changes 3 and removes 1.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -320,92 +320,5 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 ## Proven by
 
 <!-- generated:proven-by -->
-86 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-body-group-legal`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-groups-legal`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-no-body-group-flagged`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-no-page-legal`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-operand-final-not-a-control-flagged`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-operand-not-a-control-flagged`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-operands-85-legal`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-page-footing-without-page-flagged`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-page-heading-without-page-flagged`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-control-footings-flagged`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-control-headings-flagged`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-final-footings-flagged`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-final-headings-flagged`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-page-footings-flagged`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-page-headings-flagged`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-report-footings-flagged`
-- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-report-headings-flagged`
-- `conformance-suite/cases/13.18.57-TYPE/page-heading-of-a-second-report-without-page`
-- `conformance-suite/cases/13.18.57-TYPE/page-heading-of-a-second-report-without-page-control`
-- `conformance-suite/cases/13.18.57-TYPE/pb1299_report_summary_control_footing_only`
-- `conformance-suite/cases/13.18.57-TYPE/type-control-footing-of-another-report`
-- `conformance-suite/cases/13.18.57-TYPE/type-control-footing-of-another-report-control`
-- `conformance-suite/cases/13.18.57-TYPE/type_control_heading_the_only_body_group`
-- `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details`
-- `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details-ok`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_02`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb5789_page_heading_nonprintable_85`
-- `conformance-suite/cases/XIII.3.18@1985-SOURCE-CLAUSE/g85_bf09_08`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5789_generate_report_name_no_detail_85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5894_crossfoot_in_definition_order_85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb7034_sum_counters_roll_forward_85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/rw85-subtotal-before-the-detail`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/rw85-sum-counter-sign-and-edited-size`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-10`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-11`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-13`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-9`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-SR-XIII_3_20_3-5`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-SR-XIII_3_20_3-5-ok`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-SR-XIII_3_20_3-6`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/2002-GR-13_7_4-p1-at-85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/control_groups_interrupted_by_a_page_advance_85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_bf35_04`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_bf35_05`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f01_02`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_04`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_06`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f30_06`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/generate-report-name-with-no-detail-group`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5573-type-control-ref-mod-85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5789-page-heading-without-page-85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5789-type-cf-final-twice-85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5789-type-ch-final-twice-85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5789-type-ch-twice-85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5789-type-operand-not-a-control-85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5789-type-rh-twice-85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5910-type-operand-qualified-85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5910-type-operand-ref-mod-85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5910-type-operand-subscripted-85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb7034_report_group_types_85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/r85-nonprintable-footing-rolls-forward-and-resets`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/rw85-reset-at-a-control-with-no-footing`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/rw85-suppressed-footing-is-reset`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/suppressed_headings_and_footings_are_not_presented_85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-footing-source-group-holding-control`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-footing-source-group-holding-control-ok`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-footing-use-group-holding-control`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-footing-use-group-holding-control-ok`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-heading-source-redefines-control`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-heading-source-redefines-control-ok`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-heading-use-control-name`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-heading-use-control-name-ok`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-page-footing-source-control-name`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-page-footing-source-control-name-ok`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-page-footing-source-renames-control`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-page-footing-source-renames-control-ok`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-report-footing-source-part-of-control`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-report-footing-source-part-of-control-ok`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-control-footing-of-no-control-85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-control-footing-of-no-control-85-control`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/use-procedure-runs-before-the-lines-are-formatted-85`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5573_qualified_control_name_85`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_bf35_02`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_f29_05`
-- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_bf35_03`
+86 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -2470,11 +2470,9 @@ Each of the eight is a rule the standard states once and every verb and organiza
 determination D-IO-EVALUATED-CONDITION).** A condition of an operand (EC-DATA-PTR-NULL, EC-BOUND-SUBSCRIPT, EC-LOCALE-MISSING, one a function propagates) leaves the
 statement as an exception, past the FILE STATUS store that follows the connector's call. Two halves answer it, and neither
 names a condition:
-- *The connector sets the status as a condition of program text it evaluates passes it.* It evaluates three: the LINAGE operands
-  (`LinageControl.Evaluated`, reached from `SequentialConnector.PageAtOpen` and `Position`: the page is left as a value violation leaves it, '90'), the
-  SELECT WHEN conditions (`SequentialConnector.Read`, `ExternalRecord` and `SelectedRecordIsNational`: '45'), and, in the translation of a record that is
-  written, the DEPENDING ON item outside its entry (`ExternalRecord`: '9B', set there because the as-if WRITE of a SORT follows an as-if OPEN that has set a
-  status). `RecordFormat` gives `ExternalRecord` the last two as separate steps (`EntryToWrite`, `OutsideOccurrences`), so each has its own status. A READ also ends without a valid position and gives back
+- *The connector sets the status as a condition of program text it evaluates passes it.* It evaluates two: the LINAGE operands
+  (`LinageControl.Evaluated`, reached from `SequentialConnector.PageAtOpen` and `Position`: the page is left as a value violation leaves it, '90') and the
+  SELECT WHEN conditions (`SequentialConnector.Read`, `ExternalRecord` and `SelectedRecordIsNational`: '45'). A READ also ends without a valid position and gives back
   the record lock it took before the retrieval (`GovernedStatement.Read`). The other callbacks of a statement are not program text that can set a condition: the
   APPLY COMMIT callbacks move record areas and the status itself, and a report's belong to GENERATE and TERMINATE, which set no I-O status.
 - *The raise-site selection stores it.* `EcCheckingEmitter.WithStatusStores` opens a frame (`StatusStores`) around a statement where a condition of it can be selected: its guard, and the
@@ -3423,9 +3421,13 @@ it has a FORMAT clause, or SELECT WHEN clauses over a CODE-SET clause (§2023:13
 
 **The plan.** `RecordPlans.Of(record)` lays a record description entry out as contiguous steps of its byte image (`RecordStep`: raw bytes, display text, zoned, national-numeric, numeric
 (binary/packed), float, bit run), every occurrence of a table a step of its own. An OCCURS DEPENDING ON table is planned at its maximum, each of its steps carrying a `RecordGuard`: the occurrence it
-is in and where the table's data item is (§2002:13.16.36.3 GR7). A WRITE puts the occurrences the data item's value reaches on the medium and no other; a READ restores them, reading the data item from the
-record it has restored, so that a table's data item lies in the entry in front of the table; a data item outside the entry (a working-storage item) is read by the WRITE through `RecordPlan.OutsideCount`,
-and a READ takes the occurrences the length of the record on the medium holds. The record area's record is as long as the occurrences it has. The emitter registers one `RecordPlan` per entry, in the order written, with the FORMAT kinds, the CODE-SET
+is in and where the table's data item is (§2002:13.16.36.3 GR7). **The size of the record says which steps it has**, on a WRITE, a REWRITE and a READ alike: `ToExternal` and `Decode` take the steps in order until the
+record ends, cut an item that is its own characters on the medium where it ends (alphanumeric, national, an unsigned number, one with a leading separate sign, and every item FORMAT does not select), and carry the bytes past the entry as they are. A record that ends inside an item
+with a text of another form (`RecordFormat.IsReformatted`) has no text and no value for the part: a WRITE answers '44' before anything is written, a READ '30' (DOC-A.1-84). No DEPENDING ON item is read by the translation. The size of a record written is the
+RECORD clause's (§2023:13.18.43.4 GR13): the DEPENDING ON item of that clause (a), else the bytes of the record the statement sends (b, c), whose table has the occurrences its own item gave it when the statement formed the image. So a record of
+another entry, the FILE phrase's implicit record (§2023:14.9.51.4 GR8: the length of its operand) and a record SORT or MERGE returns (§2023:14.9.40.4 GR15 b: the size it was read with) need no rule of their own. A record read that is longer than the RECORD
+clause's maximum is cut at it, an item of another form that the cut falls in restored from its whole text, and the '04' and the size a SORT tests are those of the whole record (`SequentialConnector.ReadRecord`). A line that lost the spaces at its end is the characters it holds, as in a file
+without FORMAT; only an item of another form that it ends in (a number whose text ends in spaces) has them again. The emitter registers one `RecordPlan` per entry, in the order written, with the FORMAT kinds, the CODE-SET
 alphabet and the selector's offset (`RecordFormat`, `FileRegistrationEmitter.EmitRecordFormatRegistration`); a file with several entries also registers the SELECT WHEN selector, the clauses' level-88
 conditions compiled in order over the internal image the runtime hands it (stored into the file's record area, which every record of the file overlays).
 
@@ -3454,8 +3456,7 @@ No selected entry is I-O status 45 (`FileStatusCode.RecordIdentificationFailure`
 **Sizes without a FORMAT clause.** A file translated by record plan only because its CODE-SET clause has SELECT WHEN clauses
 (`RecordFormat.KeepsSizes`) changes no length: a converted character is one character. Its record has the size any other file's has, the
 DEPENDING ON item's value, record-name-1's size or the FILE phrase's operand (§2023:13.18.43.4 GR13), so `SequentialConnector.ExternalRecord`
-hands that size to the size rules of WRITE and REWRITE, and the bytes past the selected entry travel with the record in both directions
-(`RecordFormat.AtSize`). With a FORMAT clause the length is the formatted record's (§2023:14.9.51.4 GR14).
+translates the record at that size and hands the size to the size rules of WRITE and REWRITE. With a FORMAT clause the length is the formatted record's (§2023:14.9.51.4 GR14).
 
 **Which statements select (review round 2).** §2023:13.18.51.4 GR2 (and §2014:13.18.51.3 GR2) gives the file section's SELECT WHEN clauses no effect "for statements other than READ statements, REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase", so from 2014 a WRITE or REWRITE that names record-name-1 is formatted and converted by the entry it names and answers no 45; §2002:13.16.49.3 GR1 evaluates them for every READ, REWRITE and WRITE, so at `--std 2002` it selects. The edition axis is `DialectBehavior.SelectWhenOnlyForFilePhraseStatements` (VCR row 7.78); `FileRegistrationEmitter.NamedRecordEntry` renders the named entry's index when it is active and the statement has no FILE phrase (`BoundWrite.FilePhrase`, `BoundRewrite.FilePhrase`), the registry sets `FileConnector.NamedRecordEntry` around the statement, and `RecordFormat.EntryToWrite(namedEntry)` formats by that entry instead of evaluating the selector. READ, the FILE phrase, and SORT and MERGE always select.
 

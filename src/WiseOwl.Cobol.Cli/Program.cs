@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Cli;
 /// [--listing-format text|json|html]... [--listing-sections LIST] [--listing-page-length N] [--listing-page-width N]
 /// [--backend NAME] [--emit-csharp] [--suppress NAME]... [--conformance-checking on|off] [--timings]</c>. Every value option accepts both
 /// <c>--opt value</c> and <c>--opt=value</c>; no option can swallow a following flag. A compile that prints C# writes it next to the output assembly
-/// (<c>&lt;name&gt;.g.cs</c>) so the translation is directly inspectable. The other verbs are <c>check-batch</c>, <c>points-batch</c>, <c>serve</c>, <c>mcs</c> and
+/// (<c>&lt;name&gt;.g.cs</c>) so the translation is directly inspectable. The other verbs are <c>check-batch</c>, <c>points-batch</c>, <c>serve</c>, <c>mcs</c>, <c>vscode</c> and
 /// <c>--explain</c> (<see cref="Parse"/>).
 /// </remarks>
 internal static class Program
@@ -53,7 +53,7 @@ internal static class Program
     internal static IReadOnlyList<int> ExitStatuses { get; } =
         [.. Enum.GetValues<CompilerDriver.Outcome>().Select(ExitCode)
             .Concat([UsageErrorExitCode, LibraryRunExitCode, DiagnosticHelp.UsageExitCode, InternalErrorExitCode, DeploymentFaultExitCode,
-                McsCommand.NoDirectoryExitCode, McsCommand.StoreRefusedExitCode, McsCommand.InUseExitCode])
+                McsCommand.NoDirectoryExitCode, McsCommand.StoreRefusedExitCode, McsCommand.InUseExitCode, VsCodeCommand.NotDoneExitCode])
             .Distinct().Order()];
 
     /// <summary>The exit status of a compiler fault: POSIX sysexits EX_SOFTWARE, the code <see cref="ExitCode"/> gives the backend's
@@ -123,7 +123,7 @@ internal static class Program
     internal const string PointsBatchName = "points-batch";
 
     /// <summary>The one route from a command line to its parse. The compile and the other verbs (the batch commands,
-    /// <c>serve</c>, <c>mcs</c>, <c>--explain</c>) are not a command and its children: <c>System.CommandLine</c> writes a parent command's arguments before
+    /// <c>serve</c>, <c>mcs</c>, <c>vscode</c>, <c>--explain</c>) are not a command and its children: <c>System.CommandLine</c> writes a parent command's arguments before
     /// a subcommand, both in the subcommand's usage line and in its grammar, so as a subcommand of the compile root
     /// check-batch's help would list <c>&lt;source&gt;</c> and print <c>cobol &lt;source&gt; check-batch
     /// &lt;manifest&gt;</c>, and <c>cobol x.cob check-batch m.tsv</c> would run the batch and ignore <c>x.cob</c>. Each verb
@@ -134,6 +134,7 @@ internal static class Program
         [PointsBatchName, ..] => BuildPointsBatchParser().Parse(args),
         [CompileWorker.Name, ..] => CompileWorker.BuildParser().Parse(args),
         [McsCommand.Name, ..] => McsCommand.BuildParser().Parse(args),
+        [VsCodeCommand.Name, ..] => VsCodeCommand.BuildParser().Parse(args),
         [DiagnosticHelp.ExplainName, ..] => DiagnosticHelp.BuildParser().Parse(args),
         _ => BuildParser().Command.Parse(args),
     };

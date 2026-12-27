@@ -166,6 +166,7 @@ Run these before you hand a batch in:
 python scripts/docs/ref_language_85.py --write      # refresh the generated regions (your regions are kept)
 python scripts/docs/ref_diagnostics.py --write
 python scripts/docs/ref_compiler.py --write     # the command-line reference and the edition matrix
+python scripts/docs/ref_runtime.py --write      # the exception conditions and the run-time messages
 python scripts/doc_audits.py --write-examples       # extract the examples for the test that runs them
 python scripts/doc_audits.py --check                # every documentation check
 python scripts/doc_audits.py --reference-coverage   # the TODO markers left, page by page

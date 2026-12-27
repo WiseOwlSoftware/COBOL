@@ -97,7 +97,7 @@ occasion: only a GENERATE that presents the detail does (**D-RW-85**, item c).
 
 <!-- generated:editions -->
 Of this entry's 10 rule(s), ISO/IEC 1989:2023 keeps 8 as they are, changes 2 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -208,30 +208,5 @@ GRAND  750
 ## Proven by
 
 <!-- generated:proven-by -->
-24 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.8.15@2002-GENERATE-STATEMENT/g2-generate-non-detail-group`
-- `conformance-suite/cases/14.8.15@2002-GENERATE-STATEMENT/g2-generate-non-detail-group-ok`
-- `conformance-suite/cases/14.8.15@2002-GENERATE-STATEMENT/generate-a-control-footing`
-- `conformance-suite/cases/14.8.15@2002-GENERATE-STATEMENT/generate-a-control-footing-control`
-- `conformance-suite/cases/14.9.16-GENERATE/l1-generate-report-name-no-control`
-- `conformance-suite/cases/14.9.16-GENERATE/l1-generate-report-name-no-control-ok`
-- `conformance-suite/cases/14.9.16-GENERATE/pb1131_control_break_collating_85`
-- `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details`
-- `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details-ok`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_02`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5910_reset_plain_qualified_control_85`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_04`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/generate-report-name-with-no-detail-group`
-- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb7034_report_group_types_85`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/1985-GR-XIII_4_3_4-6`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/1985-GR-XIII_4_3_4-7`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/1985-SR-XIII_4_3_3-2`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_bf35_02`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_bf37_02`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_f29_05`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_f29_07`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/g85_f31_01`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/pb5775-generate-homonym-85`
-- `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/w85_l1c12_generate_detail_and_summary`
+24 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

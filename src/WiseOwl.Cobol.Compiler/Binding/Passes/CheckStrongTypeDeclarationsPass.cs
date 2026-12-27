@@ -45,6 +45,7 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
                             : $"the FD/SD's multiple level 1 entries ({binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.31.3 GR3", "§2023:13.18.33.4 GR3", y2014: "§2014:13.18.33.3 GR3")})";
                         binder.Edition.Error(DiagnosticArms.StrongTypeRedefined.StronglyTypedItemNotImplicitlyExplicitly,
                             strong.DisplayName, other.DisplayName, by);
+                        binder.Edition.NoteEntryRefusalReported(strong);   // a statement naming the shared area adds nothing
                     }
 
         // A REDEFINES written in a TYPEDEF template is asked too: `05 G TYPE T2. 05 H REDEFINES G.`
@@ -75,7 +76,7 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
     /// <summary>The outermost strongly-typed item in <paramref name="record"/>'s subtree (the record itself when it
     /// is a TYPE subject naming a STRONG type), or null: the "in whole or in part" population of §2023:13.18.57.3 SR4
     /// for a record that is implicitly redefined as a whole.</summary>
-    private static DataItem? FirstStrongItemIn(DataItem record)
+    internal static DataItem? FirstStrongItemIn(DataItem record)
     {
         if (record.StrongType) return record;
         foreach (var c in record.Children)

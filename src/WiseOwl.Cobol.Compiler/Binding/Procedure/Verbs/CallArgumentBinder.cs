@@ -237,7 +237,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         else if (cBool is { } cbx)
             _args.Add(BooleanContentArg(cbx));
         else
-            return new BoundUnsupported($"CALL USING BY CONTENT argument '{WrittenSource.Of(byContent)}'");
+            return BoundRejected.Reported(ctx.Edition);
         return null;
     }
 
@@ -337,7 +337,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
             _args.Add(new BoundCallArg(CobolPassMode.Value, null, byValueOperand));
         }
         else
-            return new BoundUnsupported($"CALL USING BY VALUE argument '{WrittenSource.Of(byValue)}'");
+            return BoundRejected.Reported(ctx.Edition);
         return null;
     }
 
@@ -470,7 +470,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
         else if (bareArg.NonNumericLiteral is { } nbl)
         {
             if (host.Literal.NullAdmittingOperand(nbl) is not { } nblOp)
-                return new BoundUnsupported($"CALL USING argument '{WrittenSource.Of(nbl)}'");
+                return BoundRejected.Reported(ctx.Edition);
             var nblMode = NonIdentifierMode();
             if (nblMode is CobolPassMode.Value) screens.Sr23LiteralIsNumeric(nbl, "a BY VALUE formal parameter");
             _args.Add(new BoundCallArg(nblMode, null, nblOp));
@@ -503,7 +503,7 @@ internal sealed class CallArgumentBinder(BinderContext ctx, StatementBindContext
             AddBareExpressionArg(ExpressionOperand(bArith), WrittenSource.Of(bArith));
         }
         else
-            return new BoundUnsupported($"CALL USING argument '{WrittenSource.Of(a)}'");
+            return BoundRejected.Reported(ctx.Edition);
         return null;
     }
 

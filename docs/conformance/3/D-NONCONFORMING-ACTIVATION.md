@@ -1,7 +1,7 @@
 - **D-NONCONFORMING-ACTIVATION — under `--conformance-checking off` an activation whose argument or returning item does not
   conform crosses by the MOVE (§2023:4.2.2, §2023:14.2.3 GR9, §2023:9.3.6)**: the suboption of
   §2023:4.2.2 suppresses the compile-time check of "the set of conformance rules specified in 14.8.2, Parameters and 14.8.3,
-  Returning items, and in 9.3.8.2.3" (`cite.py --check "§2023:4.2.2"` → OK). It does not change what the run unit does with
+  Returning items, and in 9.3.8.2.3". It does not change what the run unit does with
   the activation, and the standard defines no result for one that does not conform. A typed INVOKE still locates its method
   by §2023:9.3.6 (§2023:14.9.23.4 GR7b), so a non-match raises EC-OO-METHOD with the checking off as with it on.
   The determination covers a pair §2023:9.3.6 matches but §2023:14.8.2 or §2023:14.8.3 does not admit. For an argument passed
@@ -31,6 +31,6 @@
     Rejected: terminating the run unit, because the program can handle both conditions.
   - A BY REFERENCE pair shares the argument's storage, so the formal reads and writes those character positions as its own
     description (the CALL lane's rule; D-85-ARGUMENT-BREACH is its 1985 face).
-  - Witnesses: `conformance:wiseowl/cases/9.3.6-Method-invocation/pb7521_checking_off_moves_the_value`,
+  - <!-- maintainers: Witnesses: `conformance:wiseowl/cases/9.3.6-Method-invocation/pb7521_checking_off_moves_the_value`,
     `conformance:wiseowl/cases/9.3.6-Method-invocation/invoke_of_a_pair_no_statement_transfers` and
-    `conformance:wiseowl/cases/14.9.4-CALL/class_pointer_argument_with_checking_off`.
+    `conformance:wiseowl/cases/14.9.4-CALL/class_pointer_argument_with_checking_off`. -->

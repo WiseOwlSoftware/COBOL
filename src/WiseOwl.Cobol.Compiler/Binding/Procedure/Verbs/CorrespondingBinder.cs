@@ -157,12 +157,11 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBindContex
         var hoists = new List<CorrespondingHoist>();
         if (CorrOperand.Create(src, new StatementLocal(StatementLocalRole.CorrespondingSendingAnchor, id), hoists, ctx.Refs, perPair) is not { } srcAcc
             || CorrOperand.Create(dst, new StatementLocal(StatementLocalRole.CorrespondingReceivingAnchor, id), hoists, ctx.Refs, perPair) is not { } dstAcc)
-            return new BoundUnsupported($"{verbName} CORRESPONDING group operand storage shape "
-                + $"('{src.Item.DisplayName}' / '{dst.Item.DisplayName}' is not a storage form a pair item can be reached in)");
+            return ctx.Refs.RefusedItem(src.Item, dst.Item);
 
         var pairs = new List<CorrespondingPair>();
-        if (CorrMatch(verb, verbName, src.Item, dst.Item, srcAcc, dstAcc, [], [], pairs, rounding, rounded) is { } fail)
-            return new BoundUnsupported(fail);
+        if (CorrMatch(verb, verbName, src.Item, dst.Item, srcAcc, dstAcc, [], [], pairs, rounding, rounded) is { } refused)
+            return ctx.Refs.RefusedItem(refused);
         ctx.Data.State.ResolvedOperands.RecordPairs((Antlr4.Runtime.ParserRuleContext)sending.Parent,
             [.. pairs.Select(pair => new OperandPair(new BoundFieldOperand(pair.Source), pair.Target))]);
         // Zero pairs is a legal empty implied set (§2023:14.7.6 selects none silently): MOVE does nothing; an arithmetic
@@ -177,10 +176,10 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBindContex
     /// each name present and unique on both sides descend matched group×group levels (rule 1, identical relative
     /// qualification paths) or yield the pair, filtered per verb (rule 2 move-validity / rule 3 both-numeric). Rule 5
     /// holds by construction: the recursion never descends into an ineligible (OCCURS/REDEFINES) child, and
-    /// <see cref="CorrMembers"/> never walks through a FILLER group carrying either clause. Returns a loud-failure
-    /// reason for an unreachable storage shape, else <see langword="null"/>.
+    /// <see cref="CorrMembers"/> never walks through a FILLER group carrying either clause. Returns the first pair item that has no
+    /// place, whose entry was refused, else <see langword="null"/>.
     /// </summary>
-    private string? CorrMatch(CorrVerb verb, string verbName, DataItem src, DataItem dst,
+    private DataItem? CorrMatch(CorrVerb verb, string verbName, DataItem src, DataItem dst,
         CorrOperand srcAcc, CorrOperand dstAcc, List<DataItem> sChain, List<DataItem> dChain,
         List<CorrespondingPair> pairs, CobolRounding rounding, bool rounded)
     {
@@ -210,7 +209,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBindContex
             if (s.IsGroup && d.IsGroup)
             {
                 sm.EnterOn(sChain); dm.EnterOn(dChain);
-                string? fail = CorrMatch(verb, verbName, s, d, srcAcc, dstAcc, sChain, dChain, pairs, rounding, rounded);
+                var fail = CorrMatch(verb, verbName, s, d, srcAcc, dstAcc, sChain, dChain, pairs, rounding, rounded);
                 sm.LeaveOn(sChain); dm.LeaveOn(dChain);
                 if (fail is not null) return fail;
                 continue;
@@ -233,9 +232,8 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBindContex
             Place? sp = srcAcc.ChildPlace(sChain);
             Place? dp = dstAcc.ChildPlace(dChain);
             sm.LeaveOn(sChain); dm.LeaveOn(dChain);
-            if (sp is null || dp is null)
-                return $"{verbName} CORRESPONDING pair '{s.DisplayName}' (the pair item's storage is not "
-                    + "reachable from the group operand's cursor)";
+            if (sp is null) return s;
+            if (dp is null) return d;
             // The per-edition composite of operands is per pair, §2023:14.9.2.3 SR1c / §2023:14.9.44.3 SR1c: "the two
             // corresponding operands for each separate pair".
             // Each pair is a separate ADD or SUBTRACT statement (§2023:14.9.2.4 GR5), so its own two items put its arithmetic in force

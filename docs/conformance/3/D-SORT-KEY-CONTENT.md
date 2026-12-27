@@ -15,6 +15,6 @@
   no USING file open.** §2023:14.9.24.4 GR7 c) performs their as-if CLOSE after the output procedure, which such a MERGE never reaches; they are
   closed when the condition is set to exist, as GR6 orders for EC-SORT-MERGE-SEQUENCE. With checking off the results are the undefined
   ones of §2023:14.6.13.2 GR2: the key orders as the value its content decodes to. A NaN orders below every other value of its
-  usage. Witnesses: `conformance:cases/14.6.13.2-Incompatible-data/pb8081_file_sort_invalid_numeric_key`,
+  usage. <!-- maintainers: Witnesses: `conformance:cases/14.6.13.2-Incompatible-data/pb8081_file_sort_invalid_numeric_key`,
   `conformance:cases/14.6.13.2-Incompatible-data/pb8081_sort_key_not_finite`,
-  `conformance:wiseowl/cases/14.9.24-MERGE/pb8081_merge_invalid_key_closes_using`, `unit:SortKeyCheckTests`.
+  `conformance:wiseowl/cases/14.9.24-MERGE/pb8081_merge_invalid_key_closes_using`, `unit:SortKeyCheckTests`. -->

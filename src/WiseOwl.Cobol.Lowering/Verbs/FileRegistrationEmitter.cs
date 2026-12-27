@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.IO;
@@ -28,8 +27,6 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     private static readonly PrimitiveType Char = new(Primitive.Char);
 
     private EmitBuilder B => ctx.NodeBuilder;
-
-    private PlaceTree Places => (ctx.Tree ?? throw new InvalidOperationException("a file's registration is emitted where no unit tree is open")).Places;
 
     /// <summary>The connector key of <paramref name="file"/>: its name, or the minted-key field of an object's file (<see cref="UseTierEmitter.FileKey"/>).</summary>
     private EmitExpr Key(EmitBuilder b, FileModel file) => UseTierEmitter.FileKey(b, file, ctx.Tree?.Self);
@@ -289,7 +286,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         bool byStatement = file.FormatsByStatementOperand;
         var records = byStatement ? file.StatementFormatEntries.DistinctBy(OperandEntryKey).ToList() : file.WrittenRecords.ToList();
         if (byStatement && records.Count == 0) return [];
-        var plans = b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. records.Select(r => Plan(b, RecordPlans.Of(r), FileModel.IsNationalRecord(r), byStatement))]);
+        var plans = b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. records.Select(r => Plan(b, file, RecordPlans.Of(r), FileModel.IsNationalRecord(r)))]);
         var kinds = b.Constant(RuntimeRefs.Types.RecordFormatKinds, (int)(file.Format ?? RecordFormatKinds.None));
         var selecting = records.Select(r => r.SelectWhen).ToList();
         int selector = file.SelectsRecordEntry
@@ -331,7 +328,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         var create = RuntimeRefs.RecordFormat.ByStatementOperand;
         var format = b.Call(create, null, b.Constant(RuntimeRefs.Types.RecordFormatKinds, (int)RecordFormatKinds.None),
             b.ArrayInit(Str, [.. entries.Select(e => (EmitExpr)b.Constant(Str, OperandEntryKey(e)))]),
-            b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. entries.Select(e => Plan(b, RecordPlans.Of(e), FileModel.IsNationalRecord(e), byStatement: true))]), b.Omitted(create, 3));
+            b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. entries.Select(e => Plan(b, file, RecordPlans.Of(e), FileModel.IsNationalRecord(e)))]), b.Omitted(create, 3));
         return [b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRecordFormat, null, Key(b, file), format))];
     }
 
@@ -360,31 +357,23 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// <summary>Whether the SELECT WHEN clauses have no effect on a WRITE or REWRITE without the FILE phrase (§2023:13.18.51.4 GR2; not at <c>--std 2002</c>).</summary>
     private bool SelectWhenIgnoredByRecordName => DialectBehaviors.IsActive(DialectBehavior.SelectWhenOnlyForFilePhraseStatements, ctx.Data.DialectLevel);
 
-    /// <summary>The statements a READ, WRITE or REWRITE of a file with a FORMAT clause and no record description entry makes just before it executes, naming the entry
+    /// <summary>The statement a READ, WRITE or REWRITE of a file with a FORMAT clause and no record description entry makes just before it executes, naming the entry
     /// of its INTO or FROM operand (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c1, c2), and a WRITE or REWRITE of one with a CODE-SET clause alone, naming the FROM
     /// operand's (§2023:13.18.13.4 GR4): the index the binder gave the operand among
-    /// <see cref="FileModel.StatementFormatEntries"/>, told to the runtime as the key of its plan (<see cref="OperandEntryKey"/>); a WRITE or REWRITE whose operand holds an
-    /// OCCURS DEPENDING ON table of a data item outside the entry also tells it the value, which the statement reads in the program it executes in. None for every other statement.</summary>
+    /// <see cref="FileModel.StatementFormatEntries"/>, told to the runtime as the key of its plan (<see cref="OperandEntryKey"/>). None for every other statement.</summary>
     /// <param name="b">The builder of the statement being emitted.</param>
     /// <param name="file">The file the statement names.</param>
     /// <param name="statementEntry">The operand's 0-based index among the file's statement entries, null for a statement
     /// that names none.</param>
-    /// <param name="writes">Whether the statement puts the record on the medium: a READ reads the occurrences from the length of the record.</param>
-    internal ImmutableArray<EmitStmt> NameOperandEntry(EmitBuilder b, FileModel file, int? statementEntry, bool writes)
-    {
-        if (statementEntry is not { } index) return [];
-        var entry = file.StatementFormatEntries[index];
-        EmitStmt named = b.Do(b.Call(RuntimeRefs.CobolFile.NameOperandEntry, null, Key(b, file), b.Constant(Str, OperandEntryKey(entry))));
-        if (!writes || file.ConvertsByStatementOperand || RecordPlans.Of(entry).OutsideCount is not { } count || places.Of(count) is not { } place) return [named];
-        return [named, b.Do(b.Call(RuntimeRefs.CobolFile.NameOperandOutsideCount, null, Key(b, file), new NumNodes(b).HostInt32(Places.CountRead(place))))];
-    }
+    internal ImmutableArray<EmitStmt> NameOperandEntry(EmitBuilder b, FileModel file, int? statementEntry) =>
+        statementEntry is { } index
+            ? [b.Do(b.Call(RuntimeRefs.CobolFile.NameOperandEntry, null, Key(b, file), b.Constant(Str, OperandEntryKey(file.StatementFormatEntries[index]))))] : [];
 
     /// <summary>The key of an operand entry's plan, the one name a statement and the registration both give it (<c>RecordFormat.ByStatementOperand</c>). It is
     /// a digest of what the plan translates (<see cref="RecordPlanModel"/>: the width, each step's kind, place and numeric profile, its bits and its OCCURS
     /// DEPENDING ON guard, and whether the entry is national), never the entry's place in this program's list: the connector of an EXTERNAL file is one object
     /// for the run unit (§2023:13.18.22.4 GR4a), and each program that describes the file registers its own operands' plans on it, so a place in one program's
-    /// list names another program's plan. Two operand entries formatted alike have one key and one plan. A plan whose entry has an OCCURS DEPENDING ON data item
-    /// outside it takes the count from the statement (<see cref="NameOperandEntry"/>), never from the program that registered the plan.</summary>
+    /// list names another program's plan. Two operand entries formatted alike have one key and one plan.</summary>
     private string OperandEntryKey(DataItem entry)
     {
         var plan = RecordPlans.Of(entry);
@@ -401,7 +390,6 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
                 if (g.CountPic is { } countPic) AppendProfile(countPic);
             }
         }
-        if (plan.OutsideCount is not null) identity.Append("|outside");
         return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity.ToString())), 0, 8);
 
         void AppendProfile(PicInfo pic)
@@ -417,19 +405,15 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
 
     /// <summary>One record description entry's plan as the runtime's <c>RecordPlan</c> construction.</summary>
     /// <param name="b">The builder of the file's registration.</param>
+    /// <param name="file">The file.</param>
     /// <param name="plan">The steps that convert the record between its area and the medium.</param>
     /// <param name="national">Whether the record's characters are national ones on the medium.</param>
-    /// <param name="byStatement">The plan is an operand entry's, whose OCCURS DEPENDING ON data item outside the entry is read by the statement that names it, not by the plan.</param>
-    private EmitExpr Plan(EmitBuilder b, RecordPlanModel plan, bool national, bool byStatement)
+    private EmitExpr Plan(EmitBuilder b, FileModel file, RecordPlanModel plan, bool national)
     {
         var construction = b.New(RuntimeRefs.RecordPlan.New, b.Constant(Int, plan.Width), b.ArrayInit(RuntimeRefs.Types.RecordStep, [.. plan.Steps.Select(s => Step(b, s))]));
         var inits = ImmutableArray.CreateBuilder<MemberInit>();
         if (national) inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.National, b.Constant(Flag, true)));
         if (plan.WholeItem) inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.WholeItem, b.Constant(Flag, true)));
-        // The data item an OCCURS DEPENDING ON table depends on, outside the record: a WRITE reads its value (§2002:13.16.36.3 GR7, GR9).
-        if (!byStatement && plan.OutsideCount is { } count && places.Of(count) is { } place)
-            inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.OutsideCount,
-                b.Lambda(null, [], b.Block(b.Return(new NumNodes(b).HostInt32(Places.CountRead(place)))), new GenericInstance(RuntimeRefs.Types.Func_1, [Int]), isStatic: false)));
         return inits.Count == 0 ? construction : b.ObjectInit(construction, inits.ToImmutable());
     }
 

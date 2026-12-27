@@ -79,7 +79,7 @@ statement draws warning COBOL0903, because it is an obsolete element; later edit
 
 <!-- generated:editions -->
 Of this entry's 9 rule(s), ISO/IEC 1989:2023 keeps 2 as they are, changes 2 and removes 4; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -148,37 +148,5 @@ AFTER
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.17-GO-TO/pb2610_go_to_before_conditional`
-- `conformance-suite/cases/14.9.42-STOP/pb397-stop-not-last`
-- `conformance-suite/cases/14.9.42-STOP/pb397-stop-not-last-control`
-- `conformance-suite/cases/14.9.42-STOP/stop-not-last-in-its-sentence`
-- `conformance-suite/cases/14.9.42-STOP/stop-not-last-in-its-sentence-control`
-- `conformance-suite/cases/14.9.42-STOP/stop-run-not-last-in-a-sentence`
-- `conformance-suite/cases/14.9.42-STOP/stop-run-not-last-in-a-sentence-control`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/1985-FMT-VI_6_24_2`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/1985-GR-VI_6_24_4-4`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/1985-SR-VI_6_24_3-1`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/1985-SR-VI_6_24_3-2`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/1985-SR-VI_6_24_3-3`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/debugging-procedure-does-not-follow-the-close-of-stop-run-85`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/g85_z07`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/obsolete-85-stop-literal`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/obsolete-85-stop-literal-control`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/pb5809_stop_symbolic_character`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/pb7030_stop_forms_85`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-all-literal-85`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-all-literal-85-control`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-literal-with-a-plus-sign-85`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-non-integer-literal-85`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-non-integer-literal-85-control`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-run-closes-each-open-file-85`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-run-closes-the-file-of-the-caller-85`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-signed-literal-85`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-signed-literal-85-control`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/suite02-stop-literal-removed-flagged`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/w85_l1c30_stop_run_from_called_program`
-- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/w85_pb7024_stop_forms`
-- `conformance-suite/wiseowl/cases/VI.6.24@1985-STOP-STATEMENT/w85_pb7146_pin_stop_run_purges_messages`
+31 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

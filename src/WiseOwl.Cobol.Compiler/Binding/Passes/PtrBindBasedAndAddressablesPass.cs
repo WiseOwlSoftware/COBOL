@@ -227,23 +227,21 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     /// <summary>The scope a name written in <paramref name="method"/>'s own divisions is read in, the unit's when it is null.</summary>
     private static Model.Scope ScopeOf(OoMethodSymbol? method) => method is null ? Model.Scope.Program : new Model.Scope(method.DataScope);
 
-    /// <summary>The divisions this unit itself writes operands in, each with the method whose scope resolves them: its data division (a report's
-    /// SOURCE, SUM and PRESENT WHEN clauses and the VALIDATE clauses hold expressions and conditions) and its procedure division. A CLASS unit's
-    /// statements live in its methods' procedure divisions (the synthetic unit OoDriver binds carries the data divisions only) so each method
-    /// gives its own two (§2023:11.7.4 GR5).</summary>
+    /// <summary>The divisions this unit itself writes operands in (<see cref="StorageClaimScan.DivisionsOf"/>), each with the method whose scope
+    /// resolves them. A CLASS unit's statements live in its methods' procedure divisions (the synthetic unit OoDriver binds carries the environment and
+    /// data divisions only) so each method gives its own divisions (§2023:11.7.4 GR5).</summary>
     private static IEnumerable<(ParserRuleContext Region, OoMethodSymbol? Method)> OwnRegions(DataBinder binder, Core.ProgramUnitContext program)
     {
-        if (program.dataDivision() is { } data) yield return (data, null);
-        if (!binder.Oo.IsClassUnit)
-        {
-            if (program.procedureDivision() is { } statements) yield return (statements, null);
-            yield break;
-        }
+        // A class half's unit is synthetic and has no procedure division: its statements are its methods'.
+        foreach (var division in StorageClaimScan.DivisionsOf(program.environmentDivision(), program.dataDivision(), program.procedureDivision()))
+            yield return (division, null);
+        if (!binder.Oo.IsClassUnit) yield break;
         foreach (var method in binder.Oo.BoundMethods)
         {
             if (binder.Oo.BodyOf(method) is not { } body) continue;
-            if ((body.Parent as Core.MethodDefinitionContext)?.dataDivision() is { } own) yield return (own, method);
-            yield return (body, method);
+            var definition = body.Parent as Core.MethodDefinitionContext;
+            foreach (var division in StorageClaimScan.DivisionsOf(definition?.environmentDivision(), definition?.dataDivision(), body))
+                yield return (division, method);
         }
     }
 

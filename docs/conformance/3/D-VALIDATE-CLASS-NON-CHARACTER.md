@@ -7,9 +7,9 @@
   the class condition over the item itself (`§2023:8.8.4.4.4 GR3 n) 1. b.` and `c.`: a finite value for a standard
   floating-point usage; otherwise a valid representation for the usage, within the PICTURE's range). Every other class word,
   class-name and alphabet-name leaves the item unchecked, because no character of it is there to test. Stage one already checks a
-  numeric item by the same NUMERIC test (`docs/rearchitecture/DESIGN-validate-facility.md` section 4), and an item invalid on
+  numeric item by the same NUMERIC test, and an item invalid on
   format undergoes no content check (`§2023:14.9.50.4 GR5`), so the group's NUMERIC test holds for every such item that reaches
-  stage three. Decided by the precedence of CLAUDE.md rule 1: the text does not decide it, and neither GnuCOBOL nor the IBM or
-  Micro Focus compilers implement the VALIDATE statement. Witnesses:
+  stage three. Decided by the order of precedence: the text does not decide it, and neither GnuCOBOL nor the IBM or
+  Micro Focus compilers implement the VALIDATE statement. <!-- maintainers: Witnesses:
   `conformance:cases/13.18.11-CLASS/pb7235-group-class-non-character-subordinate` and
-  `conformance:cases/13.18.11-CLASS/pb7235-group-class-standard-float-subordinate`.
+  `conformance:cases/13.18.11-CLASS/pb7235-group-class-standard-float-subordinate`. -->

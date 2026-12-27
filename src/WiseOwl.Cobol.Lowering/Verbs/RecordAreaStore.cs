@@ -54,7 +54,7 @@ internal static class RecordAreaStore
     {
         statement = null;
         bool group = item.IsGroup && place is not RedefViewPlace;
-        if (group && !item.IsImageCapable) return false;
+        if (group && !place.ImageCapable) return false;
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         var status = AlphanumericMove.Fit(b, b.Call(RuntimeRefs.CobolFile.Status, null, UseTierEmitter.FileKey(b, file, tree.Self)), item.Pic?.Length ?? item.ImageWidth,

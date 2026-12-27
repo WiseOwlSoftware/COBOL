@@ -22,8 +22,7 @@ order: 1
    refused with **COBOL2024**, the one data-name-n shape screen the SORT keys and the file clauses use, and is read no
    further (no second diagnostic for the format or for an undefined name). A qualifier is a name's own form, so a
    TO operand written `A OF B` is a data-name-2: Format 2's evidence (a message-server-name-1 is a bare name), resolved
-   like any data reference. The syntax rules of both statements are screened (slice S3 of
-   `docs/rearchitecture/DESIGN-message-control.md`, `MessagingBinder`): SEND's literal-1 is alphanumeric or national
+   like any data reference. The syntax rules of both statements are screened (`MessagingBinder`): SEND's literal-1 is alphanumeric or national
    (§2023:14.9.38.3 SR1), SEND's data-name-1 and data-name-2 and RECEIVE's data-name-1 are message-tag data items (§2023:14.9.38.3 SR4,
    §2023:14.9.31.3 SR1) and RECEIVE's data-name-2 an integer data item of class numeric (§2023:14.9.31.3 SR3), each refused with
    **COBOL6265**; identifier-1 of either statement and every item subordinate to it carries no ANY LENGTH, BASED, DYNAMIC-LENGTH,
@@ -32,26 +31,25 @@ order: 1
    and the word after `CONTINUE AFTER MESSAGE` is RECEIVED (§2023:14.9.31.2). The binder builds one node per statement format
    (`BoundSendToServer`, `BoundSendResponse`, `BoundReceiveMessage`), which `MessagingEmitter` renders as one `AsyncMessaging` call each. A FIXED group item that holds message tags is a message area: each tag travels beside its image as a slot of the tag and its token
    (`AsyncMessaging.SlotsOf`), and a receiving tag is what the message holds at its own positions, the token of a carried slot resolving to that slot's tag
-   (`AsyncMessaging.Resolved`; `conformance:cases/14.9.38-SEND/send-group-holding-tag`, `MessagingProcessTests`), and so does a variable-length group that holds one (its contiguous decomposition decodes the tag's positions: `conformance:cases/14.9.38-SEND/send-var-group-holding-tag`). Pinned by
+   (`AsyncMessaging.Resolved`) <!-- maintainers: `conformance:cases/14.9.38-SEND/send-group-holding-tag` -->, and so does a variable-length group that holds one (its contiguous decomposition decodes the tag's positions). <!-- maintainers: Pinned by
    `conformance:wiseowl/cases/14.9.31-RECEIVE/pb3568-receive-undefined-operand`, its siblings and the
-   `conformance:wiseowl/cases/14.9.38-SEND/pb4090-*` cases.
+   `conformance:wiseowl/cases/14.9.38-SEND/pb4090-*` cases. -->
    They are a COBOL-2023 introduction, and below `--std 2023` the edition pass answers **COBOL0900**
    (`async-messaging-2023`) and the facility is not named: §2023:8.9 reserves RECEIVE and SEND at COBOL-85 too, for the
    '85 communication module, so the 2023 formats are recognized at every edition and gated on introduction, never
-   on reservation (`conformance:cases/_unassigned/pb374-async-messaging-below-2023`).
-   The **message-tag type is PROVIDED** (slice S1 of `docs/rearchitecture/DESIGN-message-control.md`): a
+   on reservation <!-- maintainers: `conformance:cases/_unassigned/pb374-async-messaging-below-2023` -->.
+   The **message-tag type is PROVIDED**: a
    data item described with `USAGE MESSAGE-TAG` (both spellings, §2023:13.18.60.2 printing `[ USAGE IS ]` as optional) binds the
    category message-tag of class message-tag (§2023:13.18.60.4 GR9; `PicCategory.MessageTag`), starts as the null content
    (§2023:13.18.63.4 GR4), and takes part in the SET Format 17 statement (D-SET17), the message-tag relation condition
    (§2023:8.8.4.2.14), INITIALIZE (§2023:14.9.20.4 GR4, GR6), strongly-typed groups, BY REFERENCE and BY CONTENT argument passing
    (D-MCS-ARG) and the BY VALUE formal of §2023:14.2.2 SR2. Its size and representation are A.1 item 212 (section 7). Only the message
    control system makes a tag that is not NULL (SEND Format 1 returns the server's, RECEIVE the requestor's); a program copies and compares them.
-   COBOL1943 (the usage's former refusal), COBOL2205 (SET Format 17's) and COBOL1578 (the facility's former decline) are retired and never
-   reallocated. Pinned by `conformance:cases/13.18.60-USAGE/message-tag-usage`,
+   COBOL1943 (the usage's former refusal), COBOL2205 (SET Format 17's) and COBOL1578 are not in use. <!-- maintainers: Pinned by `conformance:cases/13.18.60-USAGE/message-tag-usage`,
    `conformance:cases/14.9.39-SET/set-message-tag`, `conformance:cases/8.8.4.2-Simple-relation-conditions/message-tag-relation`
    and `conformance:cases/14.9.20-INITIALIZE/initialize-message-tag`, with one refusal per class rule that names message-tag
-   (`message-tag-refused-*` beside each clause).
+   (`message-tag-refused-*` beside each clause). -->
    The **EC-MCS exception-names** (the level-2 EC-MCS and every level-3 name under it, §2023:14.6.13.1.6 Table 13) are ordinary 2023 names, raised by SEND and RECEIVE
    (section 3) and written wherever an exception-name may be — the TURN directive, a USE statement, a PERFORM WHEN phrase, RAISE and the RAISING phrases —
-   through the one exception-name funnel (`EcNameResolution`). Below `--std 2023` the names draw the introduction gate COBOL0878. Pinned by
-   `conformance:cases/14.9.29-RAISE/pb374_ec_mcs_names_raise` and `conformance:cases/_unassigned/pb374-ec-mcs-name-below-2023`.
+   through the one exception-name funnel (`EcNameResolution`). Below `--std 2023` the names draw the introduction gate COBOL0878. <!-- maintainers: Pinned by
+   `conformance:cases/14.9.29-RAISE/pb374_ec_mcs_names_raise` and `conformance:cases/_unassigned/pb374-ec-mcs-name-below-2023`. -->

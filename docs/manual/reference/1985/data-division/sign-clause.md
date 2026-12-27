@@ -109,7 +109,7 @@ computing and comparing is automatic
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **D-SIGN2** (determination): the COBOL-85 group SIGN subject (VCR row 7.40)
+- **D-SIGN2** (determination): the COBOL-85 group SIGN subject
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
@@ -145,7 +145,7 @@ entry it refuses a SIGN clause without SEPARATE CHARACTER, and one written on a 
 
 <!-- generated:editions -->
 Of this entry's 19 rule(s), ISO/IEC 1989:2023 keeps 12 as they are, changes 6 and removes 1.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -234,58 +234,5 @@ last digit, and `LEADING-S` carries it on the first.
 ## Proven by
 
 <!-- generated:proven-by -->
-52 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-alphanumeric-item-flagged`
-- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-binary-item-flagged`
-- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-clause-legal`
-- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-code-set-no-sign-clause-flagged`
-- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-code-set-not-separate-flagged`
-- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-numeric-edited-flagged`
-- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-packed-item-flagged`
-- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-report-unsigned-flagged`
-- `conformance-suite/cases/13.18.52-SIGN/c13r-sign-unsigned-numeric-flagged`
-- `conformance-suite/cases/13.18.52-SIGN/pb536_code_set_group_sign`
-- `conformance-suite/cases/13.18.52-SIGN/pb803_sign_default_representation_85`
-- `conformance-suite/cases/14.9.24-MERGE/l1c18_merge_key_order_ties`
-- `conformance-suite/cases/IV.4.3.1@1985-Logical-Record-Concept/w85_pb7024_code_set_round_trip`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/1985-FMT-VI_5_12_2`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/1985-SR-VI_5_12_3-1`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/1985-SR-VI_5_12_3-2`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/c13r-sign-group-without-signed-item-flagged`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/g85_bf11_06`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/g85_f08_05`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/g85_f08_06`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/g85_f08_07`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/pb5790-sign-separate-blank-when-zero-85`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/pb6842_default_operational_sign_value_85`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/pb7029-sign-display-items-85`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/r85-code-set-with-overpunched-sign`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/sign-and-usage-of-a-group-and-its-items-85`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/sign-of-a-group-with-a-comp-item-85`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/sign-of-a-group-with-an-unsigned-comp-item-85`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/sign-of-an-item-of-a-comp-group-85`
-- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/w85_l1_sign_signed_item_conversion`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/1985-FMT-XIII_3_17_2`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/1985-GR-XIII_3_17_4-1`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/1985-SR-XIII_3_17_3-1`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/1985-SR-XIII_3_17_3-2`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/1985-SR-XIII_3_17_3-2-control`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/1985-SR-XIII_3_17_3-3`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/1985-SR-XIII_3_17_3-3-control`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/g85_f08_09`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/pb5790-report-sign-separate-blank-when-zero-85`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/pb5993-report-sign-usage-cites-1985-85`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/pb6842_report_default_operational_sign_85`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/r85-report-sign-clause-on-an-alphanumeric-item`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/r85-report-sign-clause-on-an-alphanumeric-item-control`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/r85-report-signed-counter-in-computation`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/report-sign-clause-on-a-group-entry-85`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/report-sign-clause-on-a-group-entry-85-control`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/report_item_sign_without_clause_no_position_85`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/rw85-sign-without-s`
-- `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/rw85-signed-item-without-sign-clause`
-- `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/rw85-sign-and-value-ok`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_line_sum_forms_85`
+52 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

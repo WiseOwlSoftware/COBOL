@@ -82,7 +82,7 @@ discards it.
 
 <!-- generated:editions -->
 Of this entry's 10 rule(s), ISO/IEC 1989:2023 keeps 7 as they are, changes 2 and removes 1.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -216,37 +216,5 @@ takes the LAST DETAIL value 6 ([§1985:XIII.3.8.4 GR2](../../../../standard/1985
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-absolute-unpaged`
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-absolute-unpaged-control`
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-in-page-heading`
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-in-page-heading-control`
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-in-report-footing`
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-in-report-footing-control`
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-next-page-footing`
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-next-page-footing-control`
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-over-9999-unpaged`
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-over-9999-unpaged-control`
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/next-group-absolute-unpaged-in-the-second-group`
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/next-group-absolute-unpaged-in-the-second-group-control`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_01`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_04`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb9540_saved_next_group_not_set_by_final_group_85`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/pb5252_line_and_next_group_three_digits`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/pb7034_line_and_next_group_forms_85`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/1985-FMT-XIII_3_16_2`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/1985-GR-XIII_3_16_4-4`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/1985-SR-XIII_3_16_3-1`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/1985-SR-XIII_3_16_3-1-control`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_f01_06`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/next-group-of-a-lower-control-footing-85`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/pb5252_next_group_plus_1000_refused_at_85`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/pb5252_next_group_plus_1000_refused_at_85_control`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/pb5824_terminate_break_at_final_85`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/pb6025_relative_next_group_past_page_limit_85`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/r85-next-group-1000`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/r85-next-group-1000-control`
-- `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/r85-next-group-next-page-unpaged`
+31 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

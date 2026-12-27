@@ -153,7 +153,7 @@ qualified (**D-85-COUNTER-QUAL**).
 
 <!-- generated:editions -->
 Of this entry's 22 rule(s), ISO/IEC 1989:2023 keeps 18 as they are, changes 2 and removes 1; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -275,61 +275,5 @@ PAGE  2
 ## Proven by
 
 <!-- generated:proven-by -->
-55 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.14-Report-description/l1c27_global_report_counters`
-- `conformance-suite/cases/13.14-Report-description/pb1285-report-in-no-clause`
-- `conformance-suite/cases/13.14-Report-description/pb1285-report-in-no-clause-ok`
-- `conformance-suite/cases/13.14-Report-description/pb1285-report-in-two-clauses`
-- `conformance-suite/cases/13.14-Report-description/pb1285-report-in-two-clauses-ok`
-- `conformance-suite/cases/13.18.27-GLOBAL/pb1523_global_fd_records_and_redefiners`
-- `conformance-suite/cases/13.18.37-NEXT-GROUP/pb957_next_group_control_85`
-- `conformance-suite/cases/13.18.54-SUM/c13n2-sum-upon-qualified-by-file-name`
-- `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
-- `conformance-suite/cases/8.4.3.1-Identifier/pb429_page_counter_receiving`
-- `conformance-suite/cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image`
-- `conformance-suite/cases/8.4.6.2-Local-and-global-names/pb8151-line-counter-of-a-containers-local-report`
-- `conformance-suite/cases/8.4.6.2-Local-and-global-names/pb8151-page-counter-of-a-containers-local-report`
-- `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-line-counter-of-two-reports-not-qualified`
-- `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-line-counter-of-two-reports-not-qualified-control`
-- `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-page-counter-of-two-reports-not-qualified`
-- `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-page-counter-of-two-reports-not-qualified-control`
-- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/1985-FMT-X_4_4_2`
-- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_4_1-p1`
-- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/1985-SR-X_4_4_3-1`
-- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_global_report_scope_85`
-- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_rd_forms_85`
-- `conformance-suite/cases/X.4.4@1985-REPORT-DESCRIPTION-ENTRY-IN-THE-INTER/report-name-not-global-in-the-middle-program-85`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-as-a-control`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-as-an-addend`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-changed`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-changed-by-add`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-page-counter-as-a-control`
-- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-special-registers-ok`
-- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_02`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/w85_pb1247_line_placement_unpaged_85`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-5`
-- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-SR-XIII_3_19_3-5-control`
-- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb7034_report_clause_and_rd_forms_85`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/1985-FMT-XIII_3_5_2`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/1985-SR-XIII_3_5_3-3`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/1985-SR-XIII_3_5_3-3-control`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/1985-SR-XIII_3_5_5-6`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/1985-SR-XIII_3_5_6-2`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf36_06`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_f28_04`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/line-counter-of-each-line-of-a-report-group-85`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/page-counter-in-a-sum-clause-85`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/page_counter_in_a_source_clause_85`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/r85-line-counter-qualified-by-file`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/r85-line-counter-qualified-by-file-control`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/rw85-counters-of-two-reports-ok`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/rw85-line-counter-of-no-report`
-- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/rw85-page-counter-of-no-report`
-- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb7034_code_and_control_clauses_85`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_clause_forms_85`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_line_sum_forms_85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb7034_use_before_reporting_and_suppress_85`
-- `conformance-suite/wiseowl/cases/XIII.3.5.5@1985-PAGE-COUNTER/pb9100_accept_page_counter_85`
+55 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

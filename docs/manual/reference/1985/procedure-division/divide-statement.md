@@ -143,7 +143,7 @@ above for ROUNDED and ON SIZE ERROR.
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-DIVIDE-FLOAT-REMAINDER** (determination): DIVIDE ... GIVING identifier-3 REMAINDER identifier-4 with a floating-point identifier-3: the subsidiary quotient ([§2023:14.9.12.4](../../../../standard/2023/clause-14-9-12/#14-9-12-4) 6) c), 7))
-- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5); owner decision)
+- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5))
 - **D-FLOAT-TO-FIXED** (determination): Floating-point value → fixed-point receiver: the conversion manner ([§2023:14.6.8.2 GR1](../../../../standard/2023/clause-14-6/#14-6-8-2-gr1)/GR2/GR4)
 - **D-FLOAT-TO-SDIDI** (determination): Floating-point data item → standard-decimal intermediate data item: the conversion mechanism ([§2023:8.8.1.5.1](../../../../standard/2023/clause-8-8/#8-8-1-5-1))
 - **D-OPERAND-ORDER** (determination): the operands of an evaluation are evaluated from left to right, each completely, before an operator of it is performed (COBOL-2002, 2014 and 2023)
@@ -165,7 +165,7 @@ stored when no SIZE ERROR phrase is written is on the [common phrases](../common
 
 <!-- generated:editions -->
 Of this entry's 13 rule(s), ISO/IEC 1989:2023 keeps 10 as they are, changes 3 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -230,47 +230,5 @@ AMOUNT=02.5
 ## Proven by
 
 <!-- generated:proven-by -->
-41 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.7.7-Arithmetic-statements/pb5386_arith_receiver_identified_at_store`
-- `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-1`
-- `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-1-2`
-- `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-1-3`
-- `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-2`
-- `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-2-2`
-- `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-3`
-- `conformance-suite/cases/14.9.12-DIVIDE/divide-a-nonnumeric-literal-by`
-- `conformance-suite/cases/14.9.12-DIVIDE/divide-a-nonnumeric-literal-into-an-item`
-- `conformance-suite/cases/14.9.12-DIVIDE/divide-by-a-nonnumeric-literal`
-- `conformance-suite/cases/14.9.12-DIVIDE/divide-by-a-nonnumeric-literal-control`
-- `conformance-suite/cases/14.9.12-DIVIDE/divide-by-alphanumeric-dividend`
-- `conformance-suite/cases/14.9.12-DIVIDE/divide-by-alphanumeric-divisor`
-- `conformance-suite/cases/14.9.12-DIVIDE/divide-second-giving-receiver-alphanumeric`
-- `conformance-suite/cases/14.9.12-DIVIDE/divide-second-receiver-edited`
-- `conformance-suite/cases/14.9.12-DIVIDE/pb155-divide-into-alpha`
-- `conformance-suite/cases/14.9.12-DIVIDE/pb8105-divide-operand-identifier`
-- `conformance-suite/cases/14.9.12-DIVIDE/pb8105-divide-operand-literal`
-- `conformance-suite/cases/14.9.12-DIVIDE/strong14-divide-giving-group`
-- `conformance-suite/cases/14.9.12-DIVIDE/strong14-divide-operands-legal`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-function-operand-d3`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-function-operand-d4`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-not-on-size-error-first`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-GR-VI_6_11_4-3`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-GR-VI_6_11_4-5`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-GR-VI_6_11_4-6`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-SR-VI_6_11_3-3`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-SR-VI_6_11_3-3-control`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/divide-1985-composite-of-giving-items`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/divide-1985-composite-of-giving-items-ok`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/divide-1985-composite-without-the-dividend`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g2div02_rounded_each_format-at-85`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_bf14_04`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_f04_04`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_f04_05`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/pb5182-unsigned-quotient-remainder-1985`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/pb7030_divide_operands_and_forms_85`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/pb8105-divide-operand-identifier-85`
-- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/r85_divide_composite_without_remainder`
-- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/pb5075_composite_receivers_only_85`
+41 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

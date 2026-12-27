@@ -214,7 +214,7 @@ connector must agree ([§1985:VII.2.3.4 GR1](../../../../standard/1985/section-v
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **D-85-OPEN-OF-AN-OPEN-FILE** (determination): a second file connector's OPEN of a physical file another connector of the run unit holds open, each edition by its own text (the owner's decision at COBOL-85)
+- **D-85-OPEN-OF-AN-OPEN-FILE** (determination): a second file connector's OPEN of a physical file another connector of the run unit holds open, each edition by its own text
 - **DOC-A.1-149** (Annex A.1, implementor-defined): RECORD DELIMITER clause — consistency rules when used with external file connectors
 - **DOC-A.1-71** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — TO phrase meaning and rules
 - **DRV-1985-GR-VII.1.3.3-p1** (signed derivation): unpopulatable-antecedent
@@ -257,7 +257,7 @@ or units, which is why the ASSIGN clause takes one name.
 
 <!-- generated:editions -->
 Of this entry's 49 rule(s), ISO/IEC 1989:2023 keeps 27 as they are, changes 16 and removes 1; 5 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -350,165 +350,5 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-159 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4`
-- `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3`
-- `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3-control`
-- `conformance-suite/cases/12.4.4@2014-File-control-entry/g85-assign-to-numeric-literal`
-- `conformance-suite/cases/12.4.4@2014-File-control-entry/g85-assign-to-numeric-literal-control`
-- `conformance-suite/cases/12.4.5-File-control/assign-second-literal-numeric`
-- `conformance-suite/cases/12.4.5-File-control/l1c11-select-not-first`
-- `conformance-suite/cases/12.4.5-File-control/l1c11-select-not-first-control`
-- `conformance-suite/cases/12.4.5-File-control/l1c11_select_clause_any_order`
-- `conformance-suite/cases/12.4.5-File-control/pb4236_assign_clause_forms`
-- `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
-- `conformance-suite/cases/12.4.5-File-control/pb829_assign_device_class`
-- `conformance-suite/cases/12.4.5.14-RESERVE/l1c24_reserve_clause_forms`
-- `conformance-suite/cases/12.4.5.14-RESERVE/pb643_reserve_areas_all_organizations`
-- `conformance-suite/cases/12.4.5.14-RESERVE/suite14_reserve_areas`
-- `conformance-suite/cases/13.16-Data-description/pb917_clause_lists_repeat_where_printed`
-- `conformance-suite/cases/13.18.43-RECORD/record_length_item_unaltered_85`
-- `conformance-suite/cases/13.4.4@2014-File-description-entry/2014-SR-13_4_4_2-1`
-- `conformance-suite/cases/13.4.4@2014-File-description-entry/2014-SR-13_4_4_2-1-ok`
-- `conformance-suite/cases/13.4.5-File-description/pb1238_fd_formats_admitted`
-- `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-IX_2_3_2`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-IX_2_3_4-1`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-IX_2_3_4-3`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-IX_2_3_4-5`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-IX_2_3_4-8`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/assign-all-literal-indexed-85`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/e85-idx-keys-in-native-order`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf03_07`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_03`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_03-use-85`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_f17_06`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/indexed-assign-to-two-operands-85`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/indexed-entry-without-the-optional-words-85`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/indexed-file-described-in-the-container-only-85`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/pb5565-padding-on-indexed-85`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/pb5567-external-alternate-keys-duplicates-differ`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/pb5567-external-alternate-keys-in-another-order`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/pb5567-external-and-plain-describers-share-a-key-table`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/r85-assign-literal-indexed-control`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/r85-indexed-file-in-two-entries`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/r85-indexed-file-in-two-entries-control`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/r85-indexed-file-without-description`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/r85-indexed-file-without-description-control`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/r85-indexed-select-not-first`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/r85-indexed-select-not-first-control`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_figurative_indexed`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_numeric_indexed`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-FMT-IX_2_5_2`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/1985-GR-IX_4_4_4-1-use-85`
-- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
-- `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/pb7031_same_clause_forms_85`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-VII_2_3_2`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VII_2_3_1-p1`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VII_2_3_4-1`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VII_2_3_4-3`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VII_2_3_4-4`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/e85-external-file-optional-reserve`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/e85-seq-assign-to-implementor-name`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/file-described-in-both-programs-85`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_01`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_01-use-85`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb5683_assign_symbolic_character_word_85`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb5802-assign-to-null-85`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb7031_select_optional_words_omitted_85`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/r85-sequential-file-in-two-entries`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/r85-sequential-file-in-two-entries-control`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/r85-sequential-file-without-description`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/r85-sequential-file-without-description-control`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/sequential-entry-without-the-optional-words-85`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/sequential-file-described-in-the-container-only-85`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/suite85_record_delimiter_in_the_entry`
-- `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_05`
-- `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/pb7031_external_file_same_clauses_85`
-- `conformance-suite/cases/VII.2.6@1985-ORGANIZATION-IS-SEQUENTIAL-CLAUSE/1985-FMT-VII_2_6_2`
-- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-FMT-VII_2_7_2`
-- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/1985-GR-VII_4_2_4-3-use-85`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/1985-GR-VII_4_3_4-26-use-85`
-- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/e85-open-absent-file-i-o-extend`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_bf29_01`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-VIII_2_3_2`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VIII_2_3_4-1`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VIII_2_3_4-4`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VIII_2_3_4-7`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/assign-all-literal-relative-85`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/e85-rel-assign-to-implementor-name`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/e85-rel-select-optional-words-omitted`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf03_06`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_02`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_02-use-85`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_05`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/g85_f17_04`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/pb5311-external-reserve-and-delimiter-defaults`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/pb5311-external-reserve-differs-from-default`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/pb5565-padding-on-relative-85`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/r85-assign-literal-relative-control`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/r85-relative-file-in-two-entries`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/r85-relative-file-in-two-entries-control`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/r85-relative-file-without-description`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/r85-relative-file-without-description-control`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/r85-relative-select-not-first`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/r85-relative-select-not-first-control`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/relative-file-described-in-the-container-only-85`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7024_native_media_round_trip`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_figurative_relative`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_numeric_relative`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
-- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7032_relative_fd_record_forms_85`
-- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/1985-GR-VIII_4_4_4-1`
-- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-1`
-- `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-XI_2_3_2`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XI_2_3_1-p1`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XI_2_3_4-1`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-SR-XI_2_3_3-2`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-SR-XI_2_3_3-2-control`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/pb5587-sort-merge-assign-figurative-and-list`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/r85-sort-file-in-two-entries`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/r85-sort-file-in-two-entries-control`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/r85-sort-file-without-description`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/r85-sort-file-without-description-control`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/r85-sort-file-without-entry`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/r85-sort-file-without-entry-control`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/sort-file-described-in-both-programs-85`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/sort-file-described-in-the-container-only-85`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/sort-file-entry-with-file-status-85`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/sort-file-entry-with-file-status-85-control`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/suite85_sort_file_with_several_assign_operands`
-- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/1985-FMT-XI_3_2_2`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
-- `conformance-suite/cases/XIII.1@1985-INTRODUCTION-TO-THE-REPORT-WRITER-MODULE/1985-GR-XIII_1_1-p1`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-XIII_2_3_2`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XIII_2_3_4-1`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XIII_2_3_4-3`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/assign-all-literal-report-85`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_04`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_04-use-85`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-assign-literal-report-control`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-entry-without-optional-words`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-in-two-entries`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-in-two-entries-control`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-without-description`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-without-description-control`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-without-entry`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-without-entry-control`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-select-not-first`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-select-not-first-control`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/report-file-described-in-the-container-only-85`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/report-file-described-in-the-container-only-85-control`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/rw85-report-file-clauses-ok`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/rw85-report-file-record-delimiter`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/rw85-report-file-relative`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_figurative_report`
-- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_numeric_report`
-- `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`
-- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/1985-FMT-XIII_4_5_2`
-- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/1985-GR-XIII_4_5_4-12`
+159 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

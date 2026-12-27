@@ -6,4 +6,4 @@
   neither clause starts there, and each later item follows the defaults of the two clauses (§2023:13.18.35.4 GR13,
   §2023:13.18.14.4 GR16, GR17). No item inherits the clause: read as inherited, `01 G LINE 5.` would put every item without a
   COLUMN clause at column 1 ("A setting of COLUMN 1 is assumed", §2023:13.18.14.4 GR16). GnuCOBOL 3.2.0 places the items the
-  same way. Design: `docs/rearchitecture/DESIGN-screen-facility.md` section 2.14 row U1.
+  same way. <!-- maintainers: Design: `docs/rearchitecture/DESIGN-screen-facility.md` section 2.14 row U1. -->

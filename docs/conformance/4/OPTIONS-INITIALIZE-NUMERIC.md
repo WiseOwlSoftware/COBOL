@@ -2,7 +2,7 @@
 order: 10
 ---
 > ⚖ **DETERMINATION — the OPTIONS INITIALIZE background reaches NUMERIC storage too (§2023:11.9.10 / §2023:14.6.2.3.2
-> action 1)** (owner decision kb/Work R53).
+> action 1)**.
 > §2023:11.9.10.4 GR5 makes the specified-fill-character a CHARACTER, and §2023:14.6.2.3.2 action 1 sets "the storage
 > allocated for the implied or associated sections" to it — with no exception for numeric items; §2023:13.18.63.4
 > GR4 c)'s "undefined and set to a value that may or may not be allowed" is the baseline §2023:11.9.10.4 GR6 scopes to
@@ -22,5 +22,5 @@ order: 10
 > unchanged space/zero seed remains the conformant realization of §2023:11.9.10.4 GR6's "undefined or specified by
 > the implementor" there. **§2023:11.9.10.4 GR3 (the SCREEN arm)** is accepted and stores nothing: a screen item's content is given anew by every
 > ACCEPT screen and DISPLAY screen statement, so no rule can observe a content the clause would have initialized
-> (D-SCREEN-ITEM-CONTENT, section 3.1). GR1 makes `ALL` imply LOCAL-STORAGE, SCREEN and WORKING-STORAGE. Pinned by `conformance:cases/11.9.10-INITIALIZE/pb152_options_initialize_background`,
-> `_sections`, `_local_storage`, `_tier_b`, `_external`, `_figurative` and `_arm_agreement`.
+> (D-SCREEN-ITEM-CONTENT, section 3.1). GR1 makes `ALL` imply LOCAL-STORAGE, SCREEN and WORKING-STORAGE. <!-- maintainers: Pinned by `conformance:cases/11.9.10-INITIALIZE/pb152_options_initialize_background`,
+> `_sections`, `_local_storage`, `_tier_b`, `_external`, `_figurative` and `_arm_agreement`. -->

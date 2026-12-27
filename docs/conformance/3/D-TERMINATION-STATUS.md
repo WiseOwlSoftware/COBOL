@@ -14,8 +14,7 @@
   substituted only when the operand is ABSENT — no arm anywhere gives a non-numeric operand a distinguished
   exit — and no vendor documentation reachable in the survey does either. This determination is the consensus
   shape, not an outlier.
-  **"NON-NUMERIC LITERAL-1" MEANS EVERY NON-NUMERIC LITERAL FORM**, which the code now implements rather than
-  only the quoted one: a FIGURATIVE constant (§2023:8.3.3.6.3 SR1 admits one "whenever 'literal' appears in a format",
+  **"NON-NUMERIC LITERAL-1" MEANS EVERY NON-NUMERIC LITERAL FORM**, not only the quoted one: a FIGURATIVE constant (§2023:8.3.3.6.3 SR1 admits one "whenever 'literal' appears in a format",
   and §2023:8.3.3.6.4 GR3 b + its NOTE 2 — which names the STOP statement — give it a length of ONE character, so
   `STATUS SPACE` exits 0 and `STATUS ZERO` exits 0), `ALL literal-1` (GR3 c gives it literal-1's length, so
   `STATUS ALL "07"` exits 7), `ALL symbolic-character-1`, a BOOLEAN literal and a boolean CONCATENATION (their

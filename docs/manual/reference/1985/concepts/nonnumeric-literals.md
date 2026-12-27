@@ -65,7 +65,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 7 rule(s), ISO/IEC 1989:2023 keeps 4 as they are, changes 2 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -119,23 +119,5 @@ SAY "HELLO"
 ## Proven by
 
 <!-- generated:proven-by -->
-17 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.2-ADD/pb8105-add-operand-literal`
-- `conformance-suite/cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002-alnum-literal-161-positions`
-- `conformance-suite/cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002-alnum-literal-161-positions-control`
-- `conformance-suite/cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002-alnum-literal-zero-length-quote`
-- `conformance-suite/cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002-alnum-literal-zero-length-quote-control`
-- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/1985-FMT-IV_4_2_2_2_1_1`
-- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/1985-GR-IV_4_2_2_2_1_3-1`
-- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/1985-SR-IV_4_2_2_2_1_2-1`
-- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/g85_bf01_01`
-- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/g85_f03_03`
-- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/nonnumeric-literal-of-160-with-doubled-quotation-marks-85`
-- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/pb5160-apostrophe-literal-85`
-- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/pb5160-apostrophe-literal-85-control`
-- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/r85-quotation-mark-not-doubled`
-- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/r85-quotation-mark-not-doubled-control`
-- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb5924-nonnumeric-literal-160-85`
-- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-for-closing-quotation-mark`
+17 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

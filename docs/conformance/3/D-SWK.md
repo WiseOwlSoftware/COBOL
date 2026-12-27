@@ -1,7 +1,7 @@
 - **D-SWK — the sort-merge file's storage: a memory limit and temporary run files (§2023:13.4.6.1; §2023:14.9.40.4 GR3, GR4,
   GR9; §2023:14.9.24.4 GR4, GR6)**: the standard says what a sort-merge file DOES, never where its records are kept — the SD
   entry "furnishes information concerning the physical structure pertaining to a sort or merge file" and nothing
-  more — so the storage is the implementor's, and WiseOwl COBOL follows GnuCOBOL 3.2 (CLAUDE.md rule 1: bounded sort
+  more — so the storage is the implementor's, and WiseOwl COBOL follows GnuCOBOL 3.2 (the order of precedence: bounded sort
   memory, sorted runs on temporary files, merged). **(a) The memory limit** is `WISEOWL_COBOL_SORT_MEMORY`:
   a byte count with an optional `K`, `M` or `G` suffix (powers of 1024, case-insensitive); unset or blank, it is
   **128 MiB** (GnuCOBOL's `COB_SORT_MEMORY` default); below **64 KiB** it is 64 KiB. A value that is not a size stops
@@ -16,7 +16,7 @@
   when it is unset (`TMPDIR` on Linux and macOS, `TMP` / `TEMP` on Windows). Each is deleted when its handle closes
   (Windows) or unlinked as soon as it is created (Linux, macOS), so none survives the statement, the run unit or a
   killed process, and the statement's end closes every one, whether it ends normally or by a failure part-way
-  through writing or merging a run (one owner, `SortWork._files`, holds each file from its creation to its close).
+  through writing or merging a run (`SortWork._files`, holds each file from its creation to its close).
   **(c) The ordering does not depend on the limit**: a run
   is a stable sort, and every merge takes the lowest key and, on equal keys, the record of the earliest run, so
   equal keys are returned in input-file and release order (§2023:14.9.40.4 GR3 a), b) DUPLICATES IN ORDER; without the
@@ -37,10 +37,10 @@
   and not these arrays. A variable-length SD record with such leaves is not admitted and the statement is refused. The INPUT/OUTPUT PROCEDURE form, a USING or GIVING file and a MERGE are all admitted: a file record
   carries each pointer or message-tag leaf as its 8-position token (A.1 items 212/216), so USING decodes the record into
   the SD record and releases the slot vector beside its image (`SortTransferEmitter.EmitInputFile`, `CobolSort.Release`'s `slots`), and
-  GIVING writes the stored image, which is that token. Witnesses: `conformance-test:SortWorkSpillConformanceTests`
+  GIVING writes the stored image, which is that token. <!-- maintainers: Witnesses: `conformance-test:SortWorkSpillConformanceTests`
   (a SORT and a MERGE many times the limit, run as a separate process, the work directory empty afterwards),
   `conformance-test:UnreadableSettingStopsTheRunTests` (a limit that is not a size ends the run at its first SORT, after
   the statements before it ran, with the abnormal-termination report),
   `SortWorkBoundTests` (the measured bound, every key class, the extent table and the character repertoire through a run
   file) and `SortManagedSlotTests` (a slot vector follows its record through disk runs, with an extent table, past a refused
-  RELEASE and a failing merge), with `conformance:cases/14.9.40-SORT/sort-sd-record-with-managed-slots`.
+  RELEASE and a failing merge), with `conformance:cases/14.9.40-SORT/sort-sd-record-with-managed-slots`. -->

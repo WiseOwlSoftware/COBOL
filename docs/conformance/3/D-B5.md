@@ -1,5 +1,5 @@
 - **D-B5 — a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean
-  zero** (owner decision, on a point of implementor latitude). Table 16 (§2023:14.9.25.3) admits
+  zero** (on a point of implementor latitude). Table 16 (§2023:14.9.25.3) admits
   an alphanumeric or national sending operand against a boolean receiving operand, and §2023:14.6.8.6 transfers the data
   "after any necessary conversion, into the corresponding boolean positions of the receiving data item, with zero fill
   or truncation to the right" (JUSTIFIED per §2023:13.18.32). But a boolean character is "the value zero or one" (§2023:3.21), no rule
@@ -17,7 +17,7 @@
   above. The 2014 and 2023 texts have no such rule (`DialectBehavior.MoveToBooleanContentUnchecked`). GnuCOBOL 3.2 gives no precedent (probed: it
   warns that USAGE BIT is not implemented and stores a `PIC 1(5)` item in one byte, and its USAGE DISPLAY `PIC 1` moves
   text as a number, right-aligning `"101"` as `00101` against §2023:14.6.8.6's zero fill to the right); IBM Enterprise COBOL
-  has no boolean category. The paths that deposit characters into a boolean item and now convert: the elementary
+  has no boolean category. The paths that deposit characters into a boolean item convert: the elementary
   MOVE and every statement that MOVEs (READ INTO, MOVE CORRESPONDING, INITIALIZE ... REPLACING BOOLEAN DATA, a CALL
   argument landed by §2023:14.2.3 GR9, the element MOVE of a variable-length group MOVE between corresponding dynamic-capacity
   tables, §2023:14.6.9.2), a reference-modified boolean receiver, STRING into a USAGE DISPLAY boolean item (§2023:14.9.43.4 GR3a),
@@ -43,7 +43,7 @@
   EXTERNAL, BASED or ADDRESS OF. That content is undefined (§2023:14.6.13.2 GR1), and the boolean operators read such a position
   as zero. (`MOVE "A1Z" TO G` leaves `A1Z` in a boolean member of the group G.) VALUE cannot reach it (§2023:13.18.63.3 SR10: the literals of a boolean item's VALUE clause are boolean
   literals), UNSTRING refuses a boolean receiver (§2023:14.9.48.3 SR4) and a .NET host's string landing into a boolean formal is
-  REFUSED when it holds a character other than `0` or `1` (`HostLanding.RequireClass`). Written once, in
+  REFUSED when it holds a character other than `0` or `1` (`HostLanding.RequireClass`). <!-- maintainers: Written once, in
   `CobolBool.FromCharacters` and its fitting store `CobolBool.Store` (`RuntimeRefs.CobolBool.Store`, the one runtime member
   every boolean store calls); witnessed by `conformance:wiseowl/cases/14.9.25-MOVE/pb3666_boolean_receiver_converts_characters` and
-  `conformance:wiseowl/cases/14.9.25-MOVE/pb3666_dynamic_table_group_move`, and `unit:CobolBoolTests.Store_ConvertsEachCharacterThenFits`.
+  `conformance:wiseowl/cases/14.9.25-MOVE/pb3666_dynamic_table_group_move`, and `unit:CobolBoolTests.Store_ConvertsEachCharacterThenFits`. -->

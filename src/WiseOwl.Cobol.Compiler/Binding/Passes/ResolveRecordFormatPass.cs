@@ -242,7 +242,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         if (file.Format is not null && records.Count == 0) return;
         foreach (var record in records)
         {
-            if (RecordPlans.UnplannableReason(record, file) is not { } why) continue;
+            if (RecordPlans.UnplannableReason(record) is not { } why) continue;
             using var _ = edition.At(record);
             edition.Error(DiagnosticArms.RecordFormatLayoutUnsupported.RecordDescriptionEntryFileTranslationItem, record.DisplayName,
                 file.DisplayName, why, RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR3"));

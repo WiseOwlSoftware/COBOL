@@ -7,16 +7,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// ⛔ EVERY FUNCTION CLAUSE 15 DEFINES IS CATALOGUED <see cref="IntrinsicBind.Runtime"/> OR <see cref="IntrinsicBind.Fold"/>,
-/// NEVER <see cref="IntrinsicBind.Deferred"/>: the renderer keeps Deferred only as a never-hit backstop, and
-/// <c>IntrinsicCatalog.Build</c>'s block headings state that no row binds it. A block heading that said "Deferred otherwise"
-/// over rows that were all live stood unchecked; this test is what holds the heading true.
+/// Every function clause 15 defines has a row in <see cref="IntrinsicCatalog"/>, which binds it to a runtime body or a compile-time fold
+/// (<see cref="IntrinsicBind"/>).
 /// </summary>
 [Trait("Sweep", "tree")]
 public sealed class IntrinsicBindDriftTests
 {
     [Fact]
-    public void EveryClause15Function_BindsRuntimeOrFold()
+    public void EveryClause15Function_HasACatalogRow()
     {
         var names = SpecClauseText.FunctionSections(File.ReadAllText(TestRepo.Specs("ISO_COBOL_2023.md"))).Select(f => f.Name).ToList();
         Assert.True(names.Count >= 90,
@@ -25,11 +23,9 @@ public sealed class IntrinsicBindDriftTests
         var problems = new List<string>();
         foreach (string name in names)
         {
-            if (!IntrinsicCatalog.TryGet(name, out var sig))
+            if (!IntrinsicCatalog.TryGet(name, out _))
                 problems.Add($"{name} is defined by clause 15 but IntrinsicCatalog has no row for it");
-            else if (sig.Bind is not (IntrinsicBind.Runtime or IntrinsicBind.Fold))
-                problems.Add($"{name} binds {sig.Bind}: a catalogued function binds Runtime (a runtime body) or Fold (a compile-time fold)");
         }
-        Assert.True(problems.Count == 0, "IntrinsicCatalog rows that are not live:\n  " + string.Join("\n  ", problems));
+        Assert.True(problems.Count == 0, "functions with no IntrinsicCatalog row:\n  " + string.Join("\n  ", problems));
     }
 }

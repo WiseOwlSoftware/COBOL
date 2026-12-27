@@ -595,7 +595,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             return node;
         }
         // Same image-capability rule as every other group receiver: only a variable-length group or a group with a pointer/object-class leaf stays loud.
-        if (item.IsGroup && place is not RedefViewPlace && !item.IsImageCapable) throw ImagelessGroup.Unbound(item, "FILE STATUS into group");
+        if (item.IsGroup && place is not RedefViewPlace && !place.ImageCapable) throw ImagelessGroup.Unbound(item, "FILE STATUS into group");
         throw new InvalidOperationException($"no store of the I-O status of '{file.CobolName}' into its FILE STATUS item '{item.CobolName}' ({place.GetType().Name}) is stated as nodes");
     }
 }

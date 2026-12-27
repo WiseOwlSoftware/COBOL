@@ -80,7 +80,7 @@ A WiseOwl COBOL program called from a .NET host receives its BY REFERENCE linkag
 
 <!-- generated:editions -->
 Of this entry's 9 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 0; 9 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -138,20 +138,5 @@ BOLTS 006 00072
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-2-filler-85`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-2-nameless-85`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-p2-control-85`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-p2-no-picture-85`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/1985-SR-X_4_1_1-p3`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/pb5924-linkage-77-filler-85`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/pb5924-linkage-77-no-name-85`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/pb5924-linkage-77-no-picture-85`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/pb5924-linkage-77-required-clauses-85`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/pb5924-linkage-77-subdivided-85`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/pb5924-linkage-77-subdivided-85-control`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/pb5924-linkage-record-grouped-85`
-- `conformance-suite/cases/X.4.1@1985-LINKAGE-SECTION/pb7033_linkage_index_names_85`
-- `conformance-suite/cases/X.4@1985-DATA-DIVISION-IN-THE-INTER-PROGRAM/1985-GR-X_4_1-p1`
+14 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

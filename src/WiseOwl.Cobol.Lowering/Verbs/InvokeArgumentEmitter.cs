@@ -334,7 +334,7 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
     /// pair is compatible here, as it is for a MOVE.</summary>
     private static (GroupAtom[] Argument, GroupAtom[] Formal)? FixedArgumentShapes(Place arg, DataItem formal) =>
         ActivationCrossing.Of(arg) is not CallCrossing.VarGroup
-        && arg.DescribedItem is { IsImageCapable: true } item
+        && arg.DescribedItem is { OccurrenceImageCapable: true } item
         && VariableLengthCompatibility.GroupAtoms(item) is { } argShape
         && VariableLengthCompatibility.GroupAtoms(formal) is { } formalShape
             ? (argShape, formalShape)

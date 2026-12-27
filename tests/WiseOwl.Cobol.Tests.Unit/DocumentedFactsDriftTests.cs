@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Cli;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Editions;
@@ -104,7 +105,7 @@ public sealed class DocumentedFactsDriftTests
             .OrderBy(o => o.ToJsonString(), StringComparer.Ordinal);
         var compile = LongOptions([Program.BuildParser().Command]);
         var verbs = LongOptions([DiagnosticHelp.BuildParser(), .. Program.BuildCheckBatchParser().Subcommands, .. Program.BuildPointsBatchParser().Subcommands,
-            .. McsCommand.BuildParser().Subcommands.SelectMany(c => c.Subcommands)]);
+            .. McsCommand.BuildParser().Subcommands.SelectMany(c => c.Subcommands), .. VsCodeCommand.BuildParser().Subcommands.SelectMany(c => c.Subcommands)]);
         var codes = DiagnosticCatalog.All.Select(d => d.Code)
             .Concat(typeof(FrontendDescriptors).GetFields().Where(f => f.FieldType == typeof(FrontendDescriptor)).Select(f => ((FrontendDescriptor)f.GetValue(null)!).Code))
             .Concat(TestRepo.ConstructRows().Select(c => c.GetProperty("diagnosticCode").GetString()!));
@@ -138,6 +139,15 @@ public sealed class DocumentedFactsDriftTests
             ["cliOptionReference"] = CompileOptionRows(),
             ["cliExitStatuses"] = new JsonArray([.. Program.ExitStatuses.Select(s => (JsonNode?)JsonValue.Create(s))]),
             ["environmentVariables"] = Strings(EnvironmentVariables()),
+            // docs/manual/reference/exception-conditions.md (scripts/docs/ref_runtime.py).
+            ["exceptionConditions"] = new JsonArray([.. level3.OrderBy(i => i.Name, StringComparer.Ordinal).Select(i => (JsonNode?)new JsonObject
+            {
+                ["name"] = i.Name,
+                ["fatal"] = i.IsFatal,
+                ["introducedIn"] = i.IntroducedIn,
+                ["raisedBy"] = StatementRaiseDeclarations.AllDeclaredNames.Contains(i.Name) ? "statement"
+                    : UndetectedExceptionConditionTests.RaisedAtTheActivationBoundary.Contains(i.Name) ? "activation" : "none",
+            })]),
             // The design documents' CobolSort calls and the binder design's OperandPositions table.
             ["cobolSortMembers"] = new JsonArray([.. sortMembers]),
             ["operandPositionRows"] = Strings(typeof(OperandPositions).GetFields(BindingFlags.Public | BindingFlags.Static)

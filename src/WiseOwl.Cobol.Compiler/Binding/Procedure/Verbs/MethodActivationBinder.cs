@@ -42,7 +42,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
         if (site.ReturningImplicit)
         {
             if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForInvocationObject(result, site.Written)) is not { } tempPlace)
-                return new BoundUnsupported($"the inline method invocation of \"{m.DisplayName}\" (result temporary)");
+                return BoundRejected.Reported(ctx.Edition);
             site.ImplicitReturningPlace = tempPlace;
             ret = tempPlace;
         }
@@ -193,7 +193,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
             }
             var temp = ctx.Data.Temps.ForInvocation(retModel, m.Name, site.Written);
             if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
-                return new BoundUnsupported($"the inline method invocation of \"{m.DisplayName}\" (result temporary)");
+                return BoundRejected.Reported(ctx.Edition);
             site.ImplicitReturningPlace = tempPlace;
             return host.PropertyAccess.Identified(new BoundInvoke(form, null, order.Of(receiver), m.ClrName, tempPlace, args, m.Binding!.Returning,
                 m.ProfileOwnerClrName, m) { InvocationNoMatch = invocationNoMatch });

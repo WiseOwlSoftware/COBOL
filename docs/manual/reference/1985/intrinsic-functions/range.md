@@ -46,7 +46,7 @@ comparisons that pick out the greatest and the least are made by the rules for s
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5); owner decision)
+- **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5))
 - **D-FLOAT-TO-SDIDI** (determination): Floating-point data item → standard-decimal intermediate data item: the conversion mechanism ([§2023:8.8.1.5.1](../../../../standard/2023/clause-8-8/#8-8-1-5-1))
 - **DOC-A.1-179** (Annex A.1, implementor-defined): Size error condition — whether the intermediate data item's value range is checked
 <!-- /generated:specifics -->
@@ -59,7 +59,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 0 and removes 0; 2 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -107,15 +107,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.76-RANGE-function/range-alphanumeric-argument`
-- `conformance-suite/cases/15.76-RANGE-function/range-alphanumeric-later-argument`
-- `conformance-suite/cases/15@2002-Intrinsic-functions/2002-RV-15_63-T1_2-2`
-- `conformance-suite/cases/15@2002-Intrinsic-functions/2002-RV-15_63-T1_2-2-control`
-- `conformance-suite/cases/A.2.36@1985-RANGE-FUNCTION/1989-RV-A_2_36_1-T1_1`
-- `conformance-suite/cases/A.2.36@1985-RANGE-FUNCTION/1989-RV-A_2_36_1-T1_2`
-- `conformance-suite/cases/A.2.36@1985-RANGE-FUNCTION/g85_bf05_08`
-- `conformance-suite/cases/A.2.36@1985-RANGE-FUNCTION/g85_bf40_07`
-- `conformance-suite/cases/A.2.36@1985-RANGE-FUNCTION/g85_f32_07`
+9 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

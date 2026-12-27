@@ -64,7 +64,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 - **1985-SR-VI.6.12.3-1** (a COBOL-85 rule not supported): [§1985:VI.6.12.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr1)
 - **1985-SR-VI.6.12.3-3** (a COBOL-85 rule not supported): [§1985:VI.6.12.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr3)
 
-These rules of the entry are documented as not supported (the traceability inventory records why):
+WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§1985:VI.6.12.3 SR1](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr1)
 - [§1985:VI.6.12.3 SR3](../../../../standard/1985/section-vi-6/#vi-6-12-3-sr3)
@@ -86,7 +86,7 @@ language (see the [CALL statement](../call-statement/)).
 
 <!-- generated:editions -->
 Of this entry's 8 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 7; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -121,11 +121,5 @@ the shape of the statement; the compiler refuses it with
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/VI.6.12@1985-ENTER-STATEMENT/1985-FMT-VI_6_12_2`
-- `conformance-suite/cases/VI.6.12@1985-ENTER-STATEMENT/1985-SR-VI_6_12_3-1`
-- `conformance-suite/cases/VI.6.12@1985-ENTER-STATEMENT/1985-SR-VI_6_12_3-2`
-- `conformance-suite/cases/VI.6.12@1985-ENTER-STATEMENT/1985-SR-VI_6_12_3-3`
-- `conformance-suite/wiseowl/cases/VI.6.12@1985-ENTER-STATEMENT/w85_pb7024_pin_enter_refused`
+5 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

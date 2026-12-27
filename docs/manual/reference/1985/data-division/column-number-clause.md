@@ -71,7 +71,7 @@ code characters come first and column 1 is the third character of the record (**
 
 <!-- generated:editions -->
 Of this entry's 7 rule(s), ISO/IEC 1989:2023 keeps 5 as they are, changes 2 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -188,32 +188,5 @@ the first detail prints on line 1 and each later one on the next line.
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.15-Report-group-description/pb1224-report-column-without-line`
-- `conformance-suite/cases/13.15-Report-group-description/pb1224-report-column-without-line-ok`
-- `conformance-suite/cases/13.18.14-COLUMN/c13n2-column-on-group-entry`
-- `conformance-suite/cases/13.18.14-COLUMN/c13n2-column-on-group-entry-ok`
-- `conformance-suite/cases/13.18.14-COLUMN/column-overlap-of-the-third-item`
-- `conformance-suite/cases/13.18.14-COLUMN/column-overlap-of-the-third-item-control`
-- `conformance-suite/cases/13.18.14-COLUMN/column-third-item-out-of-order`
-- `conformance-suite/cases/13.18.14-COLUMN/pb1222-column-out-of-order`
-- `conformance-suite/cases/13.18.14-COLUMN/pb1222-column-out-of-order-ok`
-- `conformance-suite/cases/13.18.14-COLUMN/pb1222-column-overlap`
-- `conformance-suite/cases/13.18.14-COLUMN/pb1222-column-overlap-ok`
-- `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/1985-FMT-XIII_3_11_2`
-- `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/1985-GR-XIII_3_11_4-2`
-- `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/1985-SR-XIII_3_11_3-2`
-- `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/column-on-the-last-column-of-the-item-before-85`
-- `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/g85_bf09_05`
-- `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/g85_f30_01`
-- `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/g85_z01`
-- `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/pb5251_group_indicate_out_of_order_refused_at_85`
-- `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/pb5251_group_indicate_overlap_refused_at_85`
-- `conformance-suite/cases/XIII.3.11@1985-COLUMN-NUMBER-CLAUSE/pb6024_column_past_999_accepted_85`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f29_02`
-- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/r85-second-printable-item-without-line`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_entry_formats_85`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-in-group-with-no-printable-item-control`
-- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-over-no-printable-item-control`
+26 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

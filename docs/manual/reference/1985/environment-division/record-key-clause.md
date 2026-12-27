@@ -87,13 +87,13 @@ Only the data-name-1 form of the clause is accepted at `--std 85`.
 
 <!-- generated:editions -->
 Of this entry's 9 rule(s), ISO/IEC 1989:2023 keeps 6 as they are, changes 3 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
 - [§1985:IX.2.7.2](../../../../standard/1985/section-ix/#ix-2-7-2): 1985: "RECORD KEY IS data-name-1"; 2023: "RECORD KEY IS { data-name-1 \| record-key-name-1 SOURCE IS { data-name-2 } … }". 2023 keeps the data-name-1 form but adds a split-key alternative (record-key-name-1 SOURCE IS data-name-2 …), so the format accepts a case 1985 did not. Now [§2023:12.4.5.12.2](../../../../standard/2023/clause-12/#12-4-5-12-2).
 - [§1985:IX.2.7.3 SR2](../../../../standard/1985/section-ix/#ix-2-7-3-sr2): 1985: "Data-name-1 must reference a data item of the category alphanumeric"; 2023: "shall reference a data item of category alphanumeric or category national". Both require the key to lie in a record of the associated file. 2023 also accepts a category national key (and data-name-2), which 1985 refused. Now [§2023:12.4.5.12.3 SR2](../../../../standard/2023/clause-12/#12-4-5-12-3-sr2).
-- [§1985:IX.2.7.3 SR3](../../../../standard/1985/section-ix/#ix-2-7-3-sr3): [§1985:IX.2.7.3 SR3](../../../../standard/1985/section-ix/#ix-2-7-3-sr3): 'Data-name-1 must not reference a group item that contains a variable occurrence data item.' [§2023:12.4.5.12.3 SR3](../../../../standard/2023/clause-12/#12-4-5-12-3-sr3): 'Data-name-1 and data-name-2 shall not reference a variable-length data item', and [§2023:8.5.1.11.1](../../../../standard/2023/clause-8-5/#8-5-1-11-1): 'The term variable-length data item refers to either a dynamic-capacity table or a dynamic-length elementary item.' The words that differ: 1985 refuses 'a group item that contains a variable occurrence data item' (OCCURS DEPENDING ON); 2023 refuses 'a variable-length data item', which is not that group: such a group is an alphanumeric group item ([§2023:8.5.2.1](../../../../standard/2023/clause-8-5/#8-5-2-1) 'an alphanumeric group item has class and category alphanumeric'), not even a variable-length group ([§2023:8.5.1.12.1](../../../../standard/2023/clause-8-5/#8-5-1-12-1): one with 'at least one dynamic-length elementary item or dynamic-capacity table as a subordinate item'). A refusal 1985 makes of a program its own formats admit, which 2023 lifts; what 2023 refuses instead no 1985 program can write (band-85 adjudication 2026-11-10; was KEPT by audit-1985/state-route). Now [§2023:12.4.5.12.3 SR3](../../../../standard/2023/clause-12/#12-4-5-12-3-sr3).
+- [§1985:IX.2.7.3 SR3](../../../../standard/1985/section-ix/#ix-2-7-3-sr3): [§1985:IX.2.7.3 SR3](../../../../standard/1985/section-ix/#ix-2-7-3-sr3): 'Data-name-1 must not reference a group item that contains a variable occurrence data item.' [§2023:12.4.5.12.3 SR3](../../../../standard/2023/clause-12/#12-4-5-12-3-sr3): 'Data-name-1 and data-name-2 shall not reference a variable-length data item', and [§2023:8.5.1.11.1](../../../../standard/2023/clause-8-5/#8-5-1-11-1): 'The term variable-length data item refers to either a dynamic-capacity table or a dynamic-length elementary item.' The words that differ: 1985 refuses 'a group item that contains a variable occurrence data item' (OCCURS DEPENDING ON); 2023 refuses 'a variable-length data item', which is not that group: such a group is an alphanumeric group item ([§2023:8.5.2.1](../../../../standard/2023/clause-8-5/#8-5-2-1) 'an alphanumeric group item has class and category alphanumeric'), not even a variable-length group ([§2023:8.5.1.12.1](../../../../standard/2023/clause-8-5/#8-5-1-12-1): one with 'at least one dynamic-length elementary item or dynamic-capacity table as a subordinate item'). A refusal 1985 makes of a program its own formats admit, which 2023 lifts; what 2023 refuses instead no 1985 program can write. Now [§2023:12.4.5.12.3 SR3](../../../../standard/2023/clause-12/#12-4-5-12-3-sr3).
 <!-- /generated:editions -->
 
 ## Examples
@@ -176,38 +176,5 @@ P300 BOLT
 ## Proven by
 
 <!-- generated:proven-by -->
-32 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb1073-record-key-variable-table-2002`
-- `conformance-suite/cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb1073-record-key-variable-table-2002-control`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_external_file_85`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/keys-past-a-short-description-of-fixed-length-records-85`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/1985-FMT-IX_2_7_2`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/1985-SR-IX_2_7_3-1`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/1985-SR-IX_2_7_3-2`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/1985-SR-IX_2_7_3-2-control`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/1985-SR-IX_2_7_3-3`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/g85_bf21_09`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/g85_bf25_05`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/g85_bf25_05-use-85`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/g85_f16_05`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb1025-indexed-key-beyond-minimum-85`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb1025-indexed-key-beyond-minimum-85-control`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb5361-record-key-sum-counter-85`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb5566-record-key-ambiguous`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb5731_indexed_key_format3_odo_minimum_at_maximum`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6682_prime_key_past_record_contains_minimum`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6682_prime_key_past_record_contains_minimum-control`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6682_prime_key_within_record_contains_minimum`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6770_prime_key_at_smallest_record_under_record_contains`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6770_prime_key_past_smallest_record_under_record_contains`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6827_prime_key_in_odo_record_minimum_under_record_contains`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/prime-key-ends-at-the-minimum-record-size`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/r85-record-key-in-another-files-record`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/r85-record-key-outside-the-record`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/r85-record-key-outside-the-record-control`
-- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/record-key-alphanumeric-edited`
-- `conformance-suite/wiseowl/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6827_prime_key_past_odo_record_minimum_written_at_x`
+32 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -263,7 +263,7 @@
   },
   {
    "key": "DOC-A.1-67",
-   "lead": "Provided** (owner decision kb/Work R44; DESIGN-external-reposito"
+   "lead": "Provided**: beside the §2023:8.13 list (“any other information t"
   },
   {
    "key": "DOC-A.1-68",
@@ -427,7 +427,7 @@
   },
   {
    "key": "DOC-A.1-107",
-   "lead": "The keyed store engine, both organizations (`docs/rearchitecture"
+   "lead": "The keyed store engine, both organizations.** The boundary of a "
   },
   {
    "key": "DOC-A.1-108",
@@ -459,7 +459,7 @@
   },
   {
    "key": "DOC-A.1-115",
-   "lead": "A line sequential file with no CODE-SET clause is UTF-8 text (ow"
+   "lead": "A line sequential file with no CODE-SET clause is UTF-8 text, an"
   },
   {
    "key": "DOC-A.1-116",
@@ -647,7 +647,7 @@
   },
   {
    "key": "DOC-A.1-162",
-   "lead": "The item 161 determination, for interfaces** (owner decision kb/"
+   "lead": "The item 161 determination, for interfaces**: the §2023:8.13 ext"
   },
   {
    "key": "DOC-A.1-163",
@@ -731,7 +731,7 @@
   },
   {
    "key": "DOC-A.1-183",
-   "lead": "Two code-names exist, so this item is LIVE** (it was vacuous unt"
+   "lead": "Two code-names exist, so this item is LIVE** (see A.1 item 184)."
   },
   {
    "key": "DOC-A.1-184",
@@ -5489,6 +5489,7 @@
   "D-USE-OPEN-MODE-BOTH",
   "D-USE-OWN-CLASS",
   "D-UTC-OFFSET",
+  "D-VALIDATE-CAPACITY",
   "D-VALIDATE-CLASS-NON-CHARACTER",
   "D-VALIDATE-EDITED-ZERO",
   "D-VALIDATE-OVERLAP",
@@ -6084,7 +6085,7 @@
   {
    "key": "DRV-1985-GR-IV.4.2.2.1.1-15",
    "arm": "unpopulatable-antecedent",
-   "names": "the ENTER statement, the one place a routine-name occurs, which this implementation does not include (§1985:I.1.5.2.5.5; docs/conformance/9.1/1985-SR-VI.6.12.3-1.md)",
+   "names": "the ENTER statement, the one place a routine-name occurs, which this implementation does not include (§1985:I.1.5.2.5.5; §9.1, 1985-SR-VI.6.12.3-1)",
    "signature": "claude: 2026-11-21",
    "refuter": "tests/version-matrix/derivation-refutations/lineage-reads-1985-s-02.jsonl"
   },
@@ -6399,7 +6400,7 @@
   {
    "key": "DRV-1985-SR-IV.4.2.2.1.1-L2.12",
    "arm": "unpopulatable-antecedent",
-   "names": "the ENTER statement, the one place a routine-name occurs, which this implementation does not include (§1985:I.1.5.2.5.5; docs/conformance/9.1/1985-SR-VI.6.12.3-1.md)",
+   "names": "the ENTER statement, the one place a routine-name occurs, which this implementation does not include (§1985:I.1.5.2.5.5; §9.1, 1985-SR-VI.6.12.3-1)",
    "signature": "claude: 2026-11-21",
    "refuter": "tests/version-matrix/derivation-refutations/lineage-reads-1985-s-02.jsonl"
   },
@@ -7029,28 +7030,28 @@
   {
    "key": "DRV-2002-GR-12.3.4.10.3-1",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of physical blocks a file of the implementation is written in or read from is empty: the implementation forms no blocks on any file, whatever the device (docs/conformance 2002-DOC-B.3-9), so by §2002:12.3.4.10.3 GR2 no padding character is created or recognized",
+   "names": "the set of physical blocks a file of the implementation is written in or read from is empty: the implementation forms no blocks on any file, whatever the device (§11, 2002-DOC-B.3-9), so by §2002:12.3.4.10.3 GR2 no padding character is created or recognized",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-rul.jsonl"
   },
   {
    "key": "DRV-2002-GR-12.3.4.10.3-3",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of physical blocks a file of the implementation is written in or read from is empty: the implementation forms no blocks on any file, whatever the device (docs/conformance 2002-DOC-B.3-9), so by §2002:12.3.4.10.3 GR2 no padding character is created or recognized",
+   "names": "the set of physical blocks a file of the implementation is written in or read from is empty: the implementation forms no blocks on any file, whatever the device (§11, 2002-DOC-B.3-9), so by §2002:12.3.4.10.3 GR2 no padding character is created or recognized",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-rul.jsonl"
   },
   {
    "key": "DRV-2002-GR-12.3.4.10.3-4",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of physical blocks a file of the implementation is written in or read from is empty: the implementation forms no blocks on any file, whatever the device (docs/conformance 2002-DOC-B.3-9), so by §2002:12.3.4.10.3 GR2 no padding character is created or recognized",
+   "names": "the set of physical blocks a file of the implementation is written in or read from is empty: the implementation forms no blocks on any file, whatever the device (§11, 2002-DOC-B.3-9), so by §2002:12.3.4.10.3 GR2 no padding character is created or recognized",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-rul.jsonl"
   },
   {
    "key": "DRV-2002-GR-12.3.4.10.3-5",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of devices that require padding is empty, the condition §2002:B.1 item 106 puts on the implementor's duty to define the default padding character (docs/conformance 2002-DOC-B.1-106)",
+   "names": "the set of devices that require padding is empty, the condition §2002:B.1 item 106 puts on the implementor's duty to define the default padding character (§10, 2002-DOC-B.1-106)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-rul.jsonl"
   },
@@ -7505,7 +7506,7 @@
   {
    "key": "DRV-2002-GR-A.2.6.3-1",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of receiving devices oriented to a fixed line size is empty: every communication device is a terminal or a destination with no deliverTo (the closed set MessageDefinitions.Devices), a line file <name>.out written only by McsStore.Transmit, one complete message per new line of any length, and no definition carries a line width (docs/conformance/3.3, Communication devices)",
+   "names": "the set of receiving devices oriented to a fixed line size is empty: every communication device is a terminal or a destination with no deliverTo (the closed set MessageDefinitions.Devices), a line file <name>.out written only by McsStore.Transmit, one complete message per new line of any length, and no definition carries a line width (§3.3, Communication devices)",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w3.jsonl"
   },
@@ -9248,7 +9249,7 @@
   {
    "key": "DRV-GR-7.3.9.3-3",
    "arm": "unpopulatable-antecedent",
-   "names": "the call-convention set is closed at one member, COBOL: CompilerDirectiveCatalog admits only >>CALL-CONVENTION COBOL, and any call-convention-name-1 is refused (COBOL1911; owner decision, kb/Work PB1945), so the directive has no second value whose other details could differ from the default's",
+   "names": "the call-convention set is closed at one member, COBOL: CompilerDirectiveCatalog admits only >>CALL-CONVENTION COBOL, and any call-convention-name-1 is refused (COBOL1911), so the directive has no second value whose other details could differ from the default's",
    "signature": "owner: 2026-10-08",
    "refuter": "—"
   },

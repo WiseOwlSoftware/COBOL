@@ -17,13 +17,13 @@ internal sealed record PlanStep(RecordStepKind Kind, int Offset, int Length, Pic
 
 /// <summary>The condition that a record has occurrence <paramref name="Occurrence"/> of an OCCURS DEPENDING ON table: the value of the
 /// data item at <paramref name="CountOffset"/> (<paramref name="CountLength"/> bytes of the record's image, described by
-/// <paramref name="CountPic"/>) reaches it, the value held within the table's <paramref name="Min"/> and <paramref name="Max"/>.</summary>
+/// <paramref name="CountPic"/>) reaches it, the value held within the table's <paramref name="Min"/> and <paramref name="Max"/>. A data item with no fixed place in the
+/// entry, because it is outside it or named by subscripts evaluated at run time, has <paramref name="CountOffset"/> −1.</summary>
 internal sealed record PlanGuard(int CountOffset, int CountLength, PicInfo? CountPic, int Min, int Max, int Occurrence);
 
-/// <summary>A record description entry as the steps of its byte image (<see cref="RecordPlans.Of"/>); <paramref name="OutsideCount"/> is the data item
-/// outside the entry that an OCCURS DEPENDING ON table of it depends on, or null. <paramref name="WholeItem"/> is true for the entry that is one elementary
+/// <summary>A record description entry as the steps of its byte image (<see cref="RecordPlans.Of"/>). <paramref name="WholeItem"/> is true for the entry that is one elementary
 /// character item of run-time length (<see cref="RecordPlans.IsWholeItem"/>): its one step stretches over the whole image of the record, whatever its length.</summary>
-internal sealed record RecordPlanModel(int Width, IReadOnlyList<PlanStep> Steps, DataItem? OutsideCount = null, bool WholeItem = false);
+internal sealed record RecordPlanModel(int Width, IReadOnlyList<PlanStep> Steps, bool WholeItem = false);
 
 /// <summary>
 /// The one layout of a record description entry as formattable items, the elementary data description entries of the entry
@@ -35,8 +35,7 @@ internal sealed record RecordPlanModel(int Width, IReadOnlyList<PlanStep> Steps,
 /// <para><b>Occurrences.</b> A table's every occurrence is a step of its own (GR3 reads the elementary entries; each occurrence is
 /// a data item, §2023:8.5.1.8), at the first occurrence's offset plus the occurrence stride. The occurrences of a table whose size depends
 /// on a data item (OCCURS DEPENDING ON, §2002:13.16.36) are planned at the table's maximum, each step guarded by the occurrence it is in
-/// (<see cref="PlanGuard"/>): the record on the medium holds the occurrences the data item's value reaches, and the runtime asks the guard of
-/// the record it translates. A record whose layout has no such plan, a dynamic table or a dynamic-length item or an OCCURS DEPENDING ON table
+/// (<see cref="PlanGuard"/>): the record holds the occurrences its size reaches. A record whose layout has no such plan, a dynamic table or a dynamic-length item or an OCCURS DEPENDING ON table
 /// the guard cannot be asked of, is what <see cref="UnplannableReason"/> names and the binder refuses.</para>
 /// <para><b>Overlap.</b> Under FORMAT no item redefines another (SR2), so no two items overlap. A SELECT WHEN record under a CODE-SET
 /// clause may redefine; its bytes are converted once, as the item that comes first in memory order and then in the order written.</para>
@@ -46,14 +45,14 @@ internal static class RecordPlans
     /// <summary>Why the entry has no plan, or null when it has one: it holds a dynamic-length item or a dynamic-capacity table (§2023:8.5.1.9,
     /// §2023:8.5.1.10, their image has no fixed layout), or a table whose size depends on a data item (OCCURS DEPENDING ON) that the plan's
     /// guard cannot be asked of. The guard reads the data item from the record's image, at a place it has before the table's, and the
-    /// table's occurrences are then the steps of one level: the data item lies in the same entry, outside every table, in front of the table, of a
-    /// usage the runtime reads a value from; the table lies outside every other table, holds no other OCCURS DEPENDING ON table and no usage bit item.</summary>
-    public static string? UnplannableReason(DataItem record, FileModel file)
+    /// table's occurrences are then the steps of one level: the data item lies in the same entry, in front of the table, of a
+    /// usage the runtime reads a value from, and may be an occurrence of a table there (COBOL-2002, §2002:13.16.36.2 SR2); the table lies outside every other table, holds no other OCCURS DEPENDING ON table and no usage bit item.</summary>
+    public static string? UnplannableReason(DataItem record)
     {
         if (IsWholeItem(record)) return null;
         if (UnplaceableReason(record) is { } unplaceable) return unplaceable;
         foreach (var table in RecordTree.SelfAndDescendantsOf(record).Where(d => d.OccursSpec is { DependingOperand: not null }))
-            if (OdoRefusal(record, table, file) is { } why) return why;
+            if (OdoRefusal(record, table) is { } why) return why;
         return null;
     }
 
@@ -79,7 +78,7 @@ internal static class RecordPlans
     public static bool IsWholeItem(DataItem entry) =>
         entry is { IsElementary: true, IsDynamicLength: true, Pic.Usage: not Usage.Bit } && KindOf(entry) is RecordStepKind.Display or RecordStepKind.Raw;
 
-    private static string? OdoRefusal(DataItem record, DataItem table, FileModel file)
+    private static string? OdoRefusal(DataItem record, DataItem table)
     {
         string name = table.DisplayName;
         if (table.Parent is { } parent && InTable(parent))
@@ -91,29 +90,21 @@ internal static class RecordPlans
         if (table.OccursSpec!.Depending is not { } count)
             return $"holds the OCCURS DEPENDING ON table '{name}', whose DEPENDING ON data item is not a data item the table can depend on";
         string countName = count.DisplayName;
-        if (InTable(count))
-            return $"holds the OCCURS DEPENDING ON table '{name}', whose DEPENDING ON data item '{countName}' is in a table";
-        if (!Within(count, record))
-            return OutsideCountRefusal(table, count, file);
+        if (!Within(count, record)) return null;   // the record's size says how many occurrences it has
         if (KindOf(count) is not (RecordStepKind.Zoned or RecordStepKind.NationalNumeric or RecordStepKind.Numeric))
             return $"holds the OCCURS DEPENDING ON table '{name}', whose DEPENDING ON data item '{countName}' has a usage the record's translation reads no value from";
         if (RecordLayout.OffsetInRootWithEveryIndexOne(count) is not { } countAt || RecordLayout.OffsetInRootWithEveryIndexOne(table) is not { } tableAt
-            || countAt + count.ByteWidth > tableAt)
+            || RecordLayout.Plus(countAt, LastOccurrenceDisplacement(count)) + count.ByteWidth > tableAt)
             return $"holds the OCCURS DEPENDING ON table '{name}', and its DEPENDING ON data item '{countName}' does not come before the table, so a record read from the medium has no count of occurrences to be read by";
         return null;
     }
 
-    /// <summary>A DEPENDING ON data item outside the record description entry is the table's count to a WRITE, which reads the data item itself; it has
-    /// to be one the program's registration can read: a working-storage item, outside every record of the file (the file's own areas hold the
-    /// record being translated).</summary>
-    private static string? OutsideCountRefusal(DataItem table, DataItem count, FileModel file)
-    {
-        var root = count.Root;
-        if (root.Section is not EntrySection.WorkingStorage || file.Records.Any(r => ReferenceEquals(r, root)))
-            return $"holds the OCCURS DEPENDING ON table '{table.DisplayName}', whose DEPENDING ON data item '{count.DisplayName}' is outside the record "
-                + "description entry and not in the working-storage section, so a record translated at the file's registration has no way to read it";
-        return null;
-    }
+    /// <summary>The bytes from the first occurrence of <paramref name="item"/> to its last: zero for an item in no table.</summary>
+    private static int LastOccurrenceDisplacement(DataItem item) =>
+        RecordLayout.OccurrenceDisplacement(item, [.. item.SubscriptLevels().Select(level => level.Occurs ?? 1)]);
+
+    /// <summary>Whether the occurrence is named by subscripts that are evaluated at run time.</summary>
+    public static bool NamedAtRunTime(ClauseOccurrence occurrence) => occurrence is { Arity: > 0, Constants: null };
 
     private static bool InTable(DataItem item)
     {
@@ -172,8 +163,7 @@ internal static class RecordPlans
             at = first + length;
         }
         if (at < width) steps.Add(new PlanStep(RecordStepKind.Raw, at, width - at));
-        var outside = RecordTree.SelfAndDescendantsOf(record).Select(d => d.OccursSpec).FirstOrDefault(o => o is { DependingOperand: not null, Depending: { } dep } && !Within(dep, record))?.Depending;
-        return new RecordPlanModel(width, Merge(Guarded(steps, occurrences)), outside);
+        return new RecordPlanModel(width, Merge(Guarded(steps, occurrences)));
     }
 
     /// <summary>The bytes between items and after the last one belong to the occurrence of an OCCURS DEPENDING ON table they lie in: each raw
@@ -224,8 +214,8 @@ internal static class RecordPlans
                 if (table.spec is not null)
                 {
                     // The table lies outside every other (UnplannableReason), so no delta lies before its first occurrence: its offset is its own.
-                    occurrence = Within(table.count, record)
-                        ? new PlanGuard(offsets.OffsetInEntry(table.count) ?? 0, table.count.ByteWidth, table.count.Pic!, table.spec.Min, occurs, k + 1)
+                    occurrence = Within(table.count, record) && !NamedAtRunTime(table.spec.DependingOccurrence)
+                        ? new PlanGuard((offsets.OffsetInEntry(table.count) ?? 0) + RecordLayout.OccurrenceDisplacement(table.count, table.spec.DependingOccurrence.Constants ?? []), table.count.ByteWidth, table.count.Pic!, table.spec.Min, occurs, k + 1)
                         : new PlanGuard(-1, 0, null, table.spec.Min, occurs, k + 1);
                     int start = RecordLayout.OccurrenceAt(offsets.OffsetInEntry(item) ?? 0, k, RecordLayout.PhysicalOccurrenceWidth(item));
                     occurrences.Add((start, start + RecordLayout.PhysicalOccurrenceWidth(item), occurrence));

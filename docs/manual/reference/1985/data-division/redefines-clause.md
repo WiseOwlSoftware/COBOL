@@ -82,7 +82,7 @@ and **DOC-A.1-211** of the conformance statement, and the [USAGE clause](../usag
 
 <!-- generated:editions -->
 Of this entry's 15 rule(s), ISO/IEC 1989:2023 keeps 14 as they are, changes 0 and removes 1.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -163,64 +163,5 @@ separate record, is untouched.
 ## Proven by
 
 <!-- generated:proven-by -->
-58 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/2002-SR-13_16_42_2-9`
-- `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/g2-redefines-cd-level-01`
-- `conformance-suite/cases/13.16.42@2002-REDEFINES-CLAUSE/redefines_below_level_1_in_communication`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb1280-redefines-external-larger`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb1280-redefines-level-01-file-section`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb1280-redefines-level-77-target`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb1281-redefines-odo-in-redefinition`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb1281-redefines-subscripted`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb1281_redefines_data_name_2_bare`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb177-redefines-target-occurs`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb2518-redefines-past-intervening-storage`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb2518_redefines_only_redefinitions_between`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb550-value-in-redefining-entry`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb550-value-in-redefining-entry-ok`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb8319_table_of_one_redefines`
-- `conformance-suite/cases/13.18.44-REDEFINES/pb93-redefines-of-redefinition`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines-after-picture-clause`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines-after-picture-unnamed`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines-at-level-66`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines-before-the-entry-it-names`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines-of-condition-name-at-level-88`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines-of-record-with-odo`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines-qualified-data-name`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines-value-in-subordinate-entry`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines_a_level_77_item_not_larger`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines_after_the_entry_it_names`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines_of_record_with_fixed_table`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines_sort_file_records_implicitly`
-- `conformance-suite/cases/13.18.44-REDEFINES/redefines_with_fixed_table_in_redefinition`
-- `conformance-suite/cases/13.18.44-REDEFINES/renames_without_redefines`
-- `conformance-suite/cases/13.18.44@2014-REDEFINES-clause/2014-SR-13_18_44_2-3`
-- `conformance-suite/cases/13.18.44@2014-REDEFINES-clause/2014-SR-13_18_44_2-8`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/1985-SR-VI_5_10_3-4`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_bf09_03`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_f09_01`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_redef_sign_views`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb6888-redefines-record-size-85`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-file-and-communication-sections-85`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-named-filler-and-unnamed-85`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-nested-condition-name-85`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-working-storage-85`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb9231-redefines-across-lower-level-85`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb9231-redefines-across-lower-level-85-control`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-larger-below-level-01`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-a-redefinition`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-an-item-with-occurs`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-another-level`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-past-a-level-77-item`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-past-an-item-of-a-group`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-qualified`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-subscripted`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefinition-with-variable-occurrence-item`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/redefines-at-level-01-of-a-sort-record-85`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/redefines-at-level-01-of-a-sort-record-85-control`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/redefines_item_larger_than_its_object_85`
-- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-redefinition-of-external-control`
-- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb3256_fd_record_size_redefiners_add_nothing_85`
+58 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

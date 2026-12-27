@@ -68,7 +68,7 @@ An indexed file holds its records by a prime record key and any number of altern
 allow duplicates (`WITH DUPLICATES`). Records with equal alternate keys are returned in the order they were written.
 READ, START, REWRITE and DELETE work by key, in either direction.
 
-```cobol
+```cobol title="idxdemo.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IDXDEMO.
        ENVIRONMENT DIVISION.
@@ -111,7 +111,7 @@ READ, START, REWRITE and DELETE work by key, in either direction.
 
 It prints:
 
-```text
+```text title="Output"
 duplicate alternate: 02
 duplicate prime: 22
 first of bin A1: B200 02
@@ -138,7 +138,7 @@ SORT and MERGE order records, taken from a file (USING) or from an input procedu
 (GIVING) or to an output procedure (RETURN). Records with equal keys come back in the order they entered. A SORT of a
 table (2002) orders the entries of a table in storage and needs no file.
 
-```cobol
+```cobol title="srtdemo.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTDEMO.
        ENVIRONMENT DIVISION.
@@ -183,14 +183,14 @@ table (2002) orders the entries of a table in storage and needs no file.
 
 It prints:
 
-```text
+```text title="Output"
 aaa2
 bbb1
 bbb3
 ```
 
-A SORT or MERGE keeps at most `WISEOWL_COBOL_SORT_MEMORY` bytes of records in memory (128 MiB unless set, at least
-64 KiB) and writes the rest, as sorted runs, to temporary files in `WISEOWL_COBOL_SORT_TMPDIR` or the host's temporary
+A SORT or MERGE keeps at most `WISEOWL_COBOL_SORT_MEMORY` bytes of records in memory (128 MiB unless set, and
+never less than 64 KiB) and writes the rest, as sorted runs, to temporary files in `WISEOWL_COBOL_SORT_TMPDIR` or the host's temporary
 directory, which it removes. A temporary file that cannot be written ends the run unit with a message naming the
 directory. See [Environment variables](../environment-variables/).
 
@@ -219,7 +219,7 @@ milliseconds against another run unit, for at most one day. A run unit holds at 
 file connector at most 15 (status `53` and `54`, Annex A.1 items 154 and 155). Status `52`, deadlock, is detected only
 for `RETRY FOREVER` waiting on a record that another connector of the same run unit holds (item 109).
 
-```cobol
+```cobol title="shrdemo.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SHRDEMO.
        ENVIRONMENT DIVISION.
@@ -268,7 +268,7 @@ for `RETRY FOREVER` waiting on a record that another connector of the same run u
 
 It prints:
 
-```text
+```text title="Output"
 locked by the other connector: 51
 after UNLOCK: 00
 ```
@@ -280,7 +280,7 @@ last COMMIT permanent; ROLLBACK undoes them. It applies to sequential, line sequ
 run unit that ends normally commits, one that ends abnormally rolls back, and a run unit that is killed has its
 unfinished transaction rolled back by the next program that opens the file.
 
-```cobol
+```cobol title="comdemo.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COMDEMO.
        ENVIRONMENT DIVISION.
@@ -324,7 +324,7 @@ unfinished transaction rolled back by the next program that opens the file.
 
 It prints:
 
-```text
+```text title="Output"
 opening
 correct
 ```

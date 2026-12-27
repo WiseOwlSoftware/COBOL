@@ -90,7 +90,7 @@ executes EXIT PROGRAM, the host's call returns normally and the host continues a
 
 <!-- generated:editions -->
 Of this entry's 7 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 3 and removes 1.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -156,27 +156,5 @@ TALLY 1
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.14-EXIT/pb404-exit-program-in-global-declarative`
-- `conformance-suite/cases/14.9.14-EXIT/pb404-exit-program-in-global-declarative-ok`
-- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85_perform_range_reaches_another_program_by_call`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-FMT-X_5_4_2`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-GR-X_5_4_4-2`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-GR-X_5_4_4-4`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-SR-X_5_4_3-1`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-SR-X_5_4_3-1-ok`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-SR-X_5_4_3-2`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/exit-program-ends-every-active-perform-85`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/exit-program-in-a-global-declarative-85`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/exit-program-in-a-global-declarative-85-control`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/g85_f02_09`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/g85_f26_02`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/pb5847_initial_exit_implicit_close_status_85`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/pb7033_exit_program_forms_85`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/r85-exit-program-in-a-global-reporting-declarative`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/r85-exit-program-in-a-global-reporting-declarative-control`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/r85-exit-program-not-last-in-an-if-branch`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/r85-exit-program-not-last-in-an-if-branch-control`
-- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/r85_exit_program_sentence_goes_on`
+21 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

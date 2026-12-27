@@ -61,7 +61,6 @@ internal readonly struct GovernedStatement : IDisposable
     {
         c.StatementRetry = default;
         c.NamedOperandEntry = null;
-        c.NamedOperandOutsideCount = 0;
         statement.Dispose();
     }
 

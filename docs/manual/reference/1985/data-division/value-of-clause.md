@@ -82,7 +82,7 @@ run time and is consistent with anything. A difference draws
 
 <!-- generated:editions -->
 Of this entry's 6 rule(s), ISO/IEC 1989:2023 keeps 0 as they are, changes 0 and removes 5; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Removed in 2023
 
@@ -141,35 +141,5 @@ NO LABEL
 ## Proven by
 
 <!-- generated:proven-by -->
-29 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
-- `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/1985-FMT-VII_3_9_2`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/1985-GR-VII_3_9_4-1`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/1985-GR-VII_3_9_4-2`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/1985-SR-VII_3_9_3-1`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/1985-SR-VII_3_9_3-1-control`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/1985-SR-VII_3_9_3-2`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/1985-SR-VII_3_9_3-2-control`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/e85-value-of-two-items`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/obsolete-85-value-of`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/obsolete-85-value-of-control`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb5299-value-of-table-element-sequential`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb5300-external-value-of-differs`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb5362-external-value-of-same-value`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb5416-value-of-boolean-literal`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb5416-value-of-national-literal`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb5417-value-of-index-group`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb5529-value-of-19-digit-literal`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/pb7031_value_of_literal_and_data_name_85`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/r85-value-of-not-qualified`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/r85-value-of-not-qualified-control`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/r85-value-of-subscripted`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/r85-value-of-subscripted-control`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/suite02-value-of-flagged`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/value-of-item-in-the-linkage-section-85`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/value-of-item-in-the-linkage-section-85-control`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/value-of-item-of-an-index-group-85`
-- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/value-of-item-of-an-index-group-85-control`
+29 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

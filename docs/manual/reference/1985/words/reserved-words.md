@@ -98,7 +98,7 @@ of them as a user-defined word is refused. No other word is reserved.
 
 <!-- generated:editions -->
 Of this entry's 12 rule(s), ISO/IEC 1989:2023 keeps 1 as they are, changes 1 and removes 0; 10 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -150,54 +150,5 @@ OVER LIMIT (SPECIAL CHARACTER WORD)
 ## Proven by
 
 <!-- generated:proven-by -->
-48 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/8.9-Reserved-words/reserved-word-divide-as-data-name`
-- `conformance-suite/cases/8.9-Reserved-words/reserved-word-evaluate-as-data-name`
-- `conformance-suite/cases/8.9-Reserved-words/reserved-word-high-value-as-data-name`
-- `conformance-suite/cases/8.9-Reserved-words/reserved-word-linage-counter-as-data-name`
-- `conformance-suite/cases/8.9-Reserved-words/reserved-word-select-as-data-name`
-- `conformance-suite/cases/8.9-Reserved-words/reserved-word-than-as-data-name`
-- `conformance-suite/cases/8.9-Reserved-words/words_that_begin_like_reserved_words_control`
-- `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/pb7028_general_format_words_85`
-- `conformance-suite/cases/IV.4.2.2.1.3@1985-Reserved-Words/1985-GR-IV_4_2_2_1_3_2-p1`
-- `conformance-suite/cases/IV.4.2.2.1.3@1985-Reserved-Words/1985-SR-IV_4_2_2_1_3_1-2`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-GR-IV_4_2_2_1_3-L2_1`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-GR-IV_4_2_2_1_3-L2_2`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-GR-IV_4_2_2_1_3-L2_3`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_3-p1`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_3-p1-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/linage-counter-as-a-data-name-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/memory-as-a-data-name-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb382-class-as-data-name-at-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb382-class-as-data-name-at-85-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/reserved-word-in-no-place-of-the-format-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/reserved-word-in-no-place-of-the-format-85-control`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/zero-as-a-data-name-85`
-- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/zero-as-a-data-name-85-control`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/pb7028_reserved_words_in_formats_85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-alphabetic-upper-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-clock-units-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-controls-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-detail-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-egi-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-end-multiply-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-every-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-function-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-message-as-data-name`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-page-counter-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-page-counter-85-control`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-position-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-printing-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-purge-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-separate-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-sort-merge-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-suppress-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-words-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-zeroes-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/words-near-reserved-words-1-85`
-- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/words-near-reserved-words-2-85`
-- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/1985-GR-VI_6_3_1_1_1-p1`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-item-85`
-- `conformance-suite/wiseowl/cases/IV.8@1985-Reserved-words/pb6712-address-unreserved-receiver`
+48 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

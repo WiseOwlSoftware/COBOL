@@ -12,8 +12,7 @@
   and `GO TO P ADD 1 TO A ON SIZE ERROR DISPLAY "Z".` are legal. `GO TO P IF A DISPLAY "Y" END-IF.` is refused,
   because the delimited IF is imperative (§2023:14.5.3.2). `IF A GO TO P END-IF DISPLAY "X"` is legal, because the GO TO
   ends its own phrase, and `IF A GO TO P DISPLAY "X" END-IF` is refused. **(b) "A discreet block of code"**
-  is undefined by the standard (the spelling is the printed one); the implementor latitude is settled by CLAUDE.md
-  rule 1's order: the standard does not decide, GnuCOBOL 3.2 compiles all four violating shapes without a diagnostic (measured), and IBM Enterprise COBOL and Micro Focus
+  is undefined by the standard (the spelling is the printed one); the implementor latitude is settled by the order of precedence: the standard does not decide, GnuCOBOL 3.2 compiles all four violating shapes without a diagnostic (measured), and IBM Enterprise COBOL and Micro Focus
   document the STOP rule as a statement last in "a sequence of imperative statements within a sentence" — so the block
   is read as the SAME sequence §2023:14.9.17.3 SR2 names, for STOP RUN, including (a)'s end at a conditional statement:
   `STOP RUN IF A DISPLAY "Y".` is accepted, as IBM's and Micro Focus's wording ("a sequence of imperative statements")
@@ -25,8 +24,8 @@
   Format 2 DEPENDING GO TO is not constrained, since control falls through when no name is selected (§2023:14.9.17.4 GR2).
   **(d) An EXIT inside another statement** (`IF A EXIT END-IF`) is not "in a sentence by itself": the sentence is the
   IF. A paragraph is §2023:14.4.3's, so the sentences after a section header or the procedure division header form one
-  (unnamed) paragraph and a section without paragraphs is one such paragraph. Witnesses:
+  (unnamed) paragraph and a section without paragraphs is one such paragraph. <!-- maintainers: Witnesses:
   `conformance:cases/14.9.14-EXIT/pb397-exit-not-alone`, `conformance:cases/14.9.17-GO-TO/pb397-go-to-not-last`,
   `conformance:cases/14.9.42-STOP/pb397-stop-not-last`, `conformance:cases/14.9.14-EXIT/pb397_sequence_placement_legal`,
   `conformance:cases/14.9.17-GO-TO/pb2610_go_to_before_conditional`,
-  `conformance-test:StatementSequencePlacementTests`.
+  `conformance-test:StatementSequencePlacementTests`. -->

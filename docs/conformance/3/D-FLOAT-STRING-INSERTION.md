@@ -18,4 +18,4 @@
   character, the leading space belonging to the suppressed run before it.
   A FOR phrase naming only POSITIVE has a blank negative text (SR12c): the sign of a de-edited floating string is
   then read from the positive text landing, since a blank cannot be told from the suppressed positions.
-  Witnesses: `conformance:cases/13.18.40.5-Editing-rules/pb4703_deedit_for_floating_embedded_landing`, `CobolEditStoredSignTests`.
+  <!-- maintainers: Witnesses: `conformance:cases/13.18.40.5-Editing-rules/pb4703_deedit_for_floating_embedded_landing`, `CobolEditStoredSignTests`. -->

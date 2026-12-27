@@ -22,6 +22,9 @@ internal sealed class OoMethodScope
     /// in the source element in which this condition is specified") resolves against inside a method body.
     /// Empty for a method with no USING phrase.</summary>
     public IReadOnlyList<OoFormal> Formals = [];
+    /// <summary>The item of the method's PROCEDURE DIVISION RETURNING phrase, or null: the method's result (§2023:14.9.18.4 GR4), which a
+    /// GOBACK's RETURNING phrase stores into.</summary>
+    public DataItem? Returning;
     /// <summary>Where the compiler temporaries of the method's statements go (<see cref="OoMethodBinding.Temporaries"/>), the
     /// <see cref="ProcedureBindState.TemporaryOwner"/> while its statements bind.</summary>
     public List<DataItem>? Temporaries;

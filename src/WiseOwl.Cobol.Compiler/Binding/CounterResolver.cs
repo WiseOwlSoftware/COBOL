@@ -74,9 +74,7 @@ internal sealed class CounterResolver(ReferenceResolver refs, DataBinder data)
         // null here would send the reference to ordinary resolution, where a sum counter is not in any name table,
         // and report the counter as not defined.
         if (refs.RefMods.ReadScreenedRefMod(reference, counter.Item, out var refModRefusal) is not { } spec) return refModRefusal;
-        return refs.RefMods.RefModView(counter.Item, counter, spec) is { } view
-            ? RefResolution.Resolved(view, "")
-            : RefResolution.Deferred(DeferredShape.NumericRefModSubstrate, reference.Text);
+        return RefResolution.Resolved(refs.RefMods.RefModView(counter.Item, counter, spec), "");
     }
 
     /// <summary>The place of one counter occurrence of <paramref name="family"/>: its rendered one-based subscripts

@@ -1,11 +1,11 @@
 - **D-COUNTER-REGISTERS — The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER** (§2023:8.4.3.14.4 GR1 /
   §2023:8.4.3.15.4 GR1; NOT an Annex A.1 item — the registers' size and usage are simply unspecified, so this is a pinned
-  implementor choice, kb/Work R26): all three registers are **unsigned integers** per their GRs, so
+  implementor choice): all three registers are **unsigned integers** per their GRs, so
   `LOWEST-ALGEBRAIC` of any of them is **0** and `SMALLEST-ALGEBRAIC` is **1**. **LINAGE-COUNTER**: GR1 ties its
   size to "the page size specified in the LINAGE clause" — `HIGHEST-ALGEBRAIC(LINAGE-COUNTER OF f)` folds to the
   LINAGE literal's value directly (`LINAGE IS 66 LINES` → 66); with a data-name operand the page size is set at
   run time, and the compile-time capacity is the MAXIMUM that operand can specify, its PICTURE's all-nines.
-  **PAGE-COUNTER / LINE-COUNTER**: the standard gives them no size and no usage, so CLAUDE.md rule 1's latitude order
+  **PAGE-COUNTER / LINE-COUNTER**: the standard gives them no size and no usage, so the order of precedence
   (ISO → GnuCOBOL → IBM / Micro Focus) takes **GnuCOBOL's, surveyed with cobc 3.2.0**: `build_report`
   (cobc/tree.c) declares both `CB_USAGE_UNSIGNED_INT`, an **unsigned 32-bit binary integer**. WiseOwl COBOL's
   description is therefore the shape of `BINARY-LONG UNSIGNED` (`PicInfo.ReportCounterItem`, the one statement of it;
@@ -21,7 +21,7 @@
   description is one 10-digit item, as `BINARY-LONG UNSIGNED` is here). **Runtime:** the report engine stores the
   counters in a `long` and reduces every assignment modulo `PageAdvance.CounterModulus` (2³²), so a page advance
   past the capacity, or `MOVE 5000000000 TO PAGE-COUNTER`, wraps exactly as cobc's does;
-  `ReportCounterDescriptionDriftTests` pins the runtime modulus to the compiler's description.
+  <!-- maintainers: `ReportCounterDescriptionDriftTests` pins the runtime modulus to the compiler's description. -->
   (§2023:8.5.2.12 items 3/4/5 make the registers category-numeric DATA ITEMS, which is what admits them to the
   §2023:15.43.3/§2023:15.58.3/§2023:15.83.3 AR1 argument position at all.) **The same capacity answers the §2023:8.8.4.4.4 GR3 g)/m)
   class conditions**: `LINAGE-COUNTER OF f IS FARTHEST-FROM-ZERO` is true exactly when the
@@ -56,9 +56,9 @@
   numeric register is not, so **all three registers are refused as an UNSTRING sender or delimiter** (COBOL1651: the register's image would otherwise be split). `AlgebraicRanges.CounterRegisterDigits` /
   `CounterRegisterByteLength` / `CounterRegisterIsUsageDisplay` / `IsCounterRegister` are the one reader every consumer
   asks (`OperandText.AsString`, `OperandClass.IsIntegerOperand`, `RelationComparability`, the STRING / UNSTRING
-  and INSPECT binders, the LENGTH / BYTE-LENGTH folds). Witnesses: `conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image`,
+  and INSPECT binders, the LENGTH / BYTE-LENGTH folds). <!-- maintainers: Witnesses: `conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image`,
   `conformance:cases/_unassigned/algebraic_counter_registers`, `wiseowl:cases/8.4.3.15-Report-counters/highest_algebraic_of_the_counter_registers`,
   `wiseowl:cases/8.4.3.15-Report-counters/pb1746_report_counter_description`,
   `wiseowl:cases/8.4.3.15-Report-counters/pb1746_page_counter_advance_wraps` and the `pb1746-*`, `pb9101-*`,
   `wiseowl:cases/8.4.3.14-LINAGE-COUNTER/linage-counter-reference-modified`, the `linage-counter-reference-modified-*`,
-  `page-counter-reference-modified-*` and `line-counter-reference-modified-in-source-clause` refusals.
+  `page-counter-reference-modified-*` and `line-counter-reference-modified-in-source-clause` refusals. -->

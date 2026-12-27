@@ -27,7 +27,7 @@ variable's name in uppercase letters (Annex A.1 item 49).
 |---|---|---|
 | `WISEOWL_COBOL_KEYCHECK` | whether an OPEN compares the keys the program declares for an indexed file with the keys the file was created with | `ON`, `1`, `TRUE` or `YES` (default): a difference is I-O status 39. `OFF`, `0`, `FALSE` or `NO`: the OPEN succeeds; it still compares the organization, the record type and the record sizes |
 | `WISEOWL_COBOL_IO_TRACE` | the file that receives the [I-O status trace](#the-i-o-status-trace) | a file path; unset or empty, there is no trace |
-| `WISEOWL_COBOL_SORT_MEMORY` | the most memory a SORT or MERGE statement keeps its records in; it writes the rest to temporary files | a number of bytes, with `K`, `M` or `G` for a unit; at least `64K`; the default is `128M` |
+| `WISEOWL_COBOL_SORT_MEMORY` | the most memory a SORT or MERGE statement keeps its records in; it writes the rest to temporary files | a number of bytes, with `K`, `M` or `G` for a unit; the default is `128M`, and a number below `64K` counts as `64K`. Any other text stops the run unit |
 | `WISEOWL_COBOL_SORT_TMPDIR` | the directory of those temporary files | a directory path; the default is the temporary directory of the host |
 
 ### The I-O status trace
@@ -48,6 +48,7 @@ and the first item says what happened:
 | `enter` | a USE procedure starts: the number that are running, this one included; the path of the file whose status started it, or `-` |
 | `leave` | a USE procedure ended: the number that still run |
 | `resume` | a RESUME statement runs: the number of USE procedures that are running |
+| `display` | the program writes to standard output, which is redirected to a file or a pipe |
 | `stop` | STOP RUN, or GOBACK in the main program, starts: the same number |
 | `end` | the run unit ends: the same number |
 
@@ -57,7 +58,7 @@ A trace file that cannot be written stops the run unit.
 
 | Variable | What it sets | Values |
 |---|---|---|
-| `WISEOWL_COBOL_USER_LOCALE` | the user default locale; see [Which locale is current](../locale-and-collation/#which-locale-is-current) | a locale name such as `es-ES`; the default is the culture of the process |
+| `WISEOWL_COBOL_USER_LOCALE` | the user default locale; see [Which locale is current](../locale-and-collation/#which-locale-is-current) | a locale name such as `es-ES`; the default is the culture of the process. The run unit does not report a name that no locale has: it then uses the root locale |
 | `WISEOWL_COBOL_SYSTEM_LOCALE` | the system default locale | a locale name; the default is the installed UI culture of the host |
 | `WISEOWL_COBOL_COLLATION_DIR` | a directory of your own collation files, `<tag>.tailor`, which the program searches before the ones it ships with | a directory path; unset, there is no such directory |
 | `WISEOWL_COBOL_CLDR_DIR` | a directory of your own CLDR collation files, `<locale>.xml` or `<locale>.json`, which the program searches before the ones it ships with | a directory path; unset, there is no such directory |
@@ -74,7 +75,7 @@ it checks the tables that an ORDER TABLE clause names.
 |---|---|---|
 | `WISEOWL_COBOL_CLOCK` | the date and time of the run unit, for a test that must give the same output each time: ACCEPT FROM DATE, DAY, DAY-OF-WEEK and TIME, and `FUNCTION CURRENT-DATE` use it | a date and time, such as `2026-06-10T14:30:45.67` or `2026-06-10T14:30:45.67+02:30`; the default is the clock of the host |
 | `WISEOWL_COBOL_DEBUG` | the object-time debug switch of COBOL-85, for a program compiled at `--std 85` with the WITH DEBUGGING MODE clause | `ON` (default) or `OFF`, which keeps every USE FOR DEBUGGING section from running |
-| `WISEOWL_COBOL_<SWITCH-NAME>` | the state an external switch of the SPECIAL-NAMES paragraph has when the run unit starts: `SWITCH-1` is `WISEOWL_COBOL_SWITCH_1`, and `UPSI-0` is `WISEOWL_COBOL_UPSI_0` | `ON`, `1` or `TRUE`; the switch is off for any other value and when the variable is unset |
+| `WISEOWL_COBOL_<SWITCH-NAME>` | the state an external switch of the SPECIAL-NAMES paragraph has when the run unit starts: `SWITCH-1` is `WISEOWL_COBOL_SWITCH_1`, and `UPSI-0` is `WISEOWL_COBOL_UPSI_0`. The names are `SWITCH-0` to `SWITCH-36` and `UPSI-0` to `UPSI-7` | `ON`, `1` or `TRUE`; the switch is off for any other value and when the variable is unset |
 
 ## Screens
 

@@ -87,7 +87,7 @@ Format 2 is not constrained, because control falls through it when no procedure-
 
 <!-- generated:editions -->
 Of this entry's 9 rule(s), ISO/IEC 1989:2023 keeps 3 as they are, changes 2 and removes 3; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -154,41 +154,5 @@ CHOICE 3: NO TRANSFER
 ## Proven by
 
 <!-- generated:proven-by -->
-35 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.14-EXIT/pb397_sequence_placement_legal`
-- `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1`
-- `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1-3`
-- `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1-3-ok`
-- `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1-ok`
-- `conformance-suite/cases/14.9.17-GO-TO/go-to-not-last-in-an-if`
-- `conformance-suite/cases/14.9.17-GO-TO/go-to-not-last-in-an-if-ok`
-- `conformance-suite/cases/14.9.17-GO-TO/pb2610_go_to_before_conditional`
-- `conformance-suite/cases/14.9.17-GO-TO/pb3491_go_to_depending_out_of_perform_range`
-- `conformance-suite/cases/14.9.17-GO-TO/pb412_go_to_general_formats`
-- `conformance-suite/cases/14.9.17-GO-TO/pb413_go_to_out_of_inline_perform`
-- `conformance-suite/cases/14.9.17-GO-TO/s14-go-to-depending-noninteger`
-- `conformance-suite/cases/14.9.17-GO-TO/s14-go-to-depending-noninteger-ok`
-- `conformance-suite/cases/14.9.17-GO-TO/s14-go-to-not-last`
-- `conformance-suite/cases/14.9.17-GO-TO/s14-go-to-not-last-ok`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-FMT-VI_6_15_2`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-GR-VI_6_15_4-2`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-GR-VI_6_15_4-3`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-2`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-3`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-3-control`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/go-to-without-name-before-a-sentence`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/go-to-without-name-in-a-shared-sentence`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/obsolete-85-go-to-without-name`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/obsolete-85-go-to-without-name-control`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/pb7030_go_to_forms_and_alter_85`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/r85-go-to-before-another-statement`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/r85-go-to-depending-on-a-negative-value`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/r85-go-to-depending-on-not-integer`
-- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/suite02-go-to-optional-flagged`
-- `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/1985-SR-VI_6_7_3-1`
-- `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/1985-SR-VI_6_7_3-1-control`
-- `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/r85-alter-go-to-depending`
-- `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/r85-alter-paragraph-of-two-sentences`
-- `conformance-suite/wiseowl/cases/VI.6.15@1985-GO-TO-STATEMENT/pb8100_go_to_depending_not_numeric_85`
+35 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

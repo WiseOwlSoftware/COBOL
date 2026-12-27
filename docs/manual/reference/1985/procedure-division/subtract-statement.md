@@ -121,7 +121,7 @@ Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
 
 <!-- generated:editions -->
 Of this entry's 10 rule(s), ISO/IEC 1989:2023 keeps 6 as they are, changes 4 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -180,54 +180,5 @@ BALANCE=-50.00
 ## Proven by
 
 <!-- generated:proven-by -->
-48 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-format2-minuend-alphanumeric`
-- `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-receiver-numeric-edited`
-- `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-sending-alphanumeric`
-- `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr3-literal1-nonnumeric`
-- `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr3-literal2-nonnumeric`
-- `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr4-giving-alphanumeric`
-- `conformance-suite/cases/14.9.44-SUBTRACT/l1_subtract_format1_initial_evaluation`
-- `conformance-suite/cases/14.9.44-SUBTRACT/pb6096-subtract-corr-two-receivers`
-- `conformance-suite/cases/14.9.44-SUBTRACT/subtract-from-an-edited-minuend-giving`
-- `conformance-suite/cases/14.9.44-SUBTRACT/subtract-from-an-edited-minuend-giving-control`
-- `conformance-suite/cases/14.9.44-SUBTRACT/subtract-giving-identifier1-nonnumeric`
-- `conformance-suite/cases/14.9.44-SUBTRACT/subtract-giving-later-literal-nonnumeric`
-- `conformance-suite/cases/14.9.44-SUBTRACT/subtract-giving-literal1-nonnumeric`
-- `conformance-suite/cases/14.9.44-SUBTRACT/subtract-later-literal-nonnumeric`
-- `conformance-suite/cases/14.9.44-SUBTRACT/subtract-operand-refusal-control`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-FMT-VI_6_26_2`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-FMT-VI_6_26_2-function-operand-s3`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-FMT-VI_6_26_2-not-on-size-error-first`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-GR-VI_6_26_4-4`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-GR-VI_6_26_4-5`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-SR-VI_6_26_3-1`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-SR-VI_6_26_3-3`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-SR-VI_6_26_3-3-control`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/g85_bf14_06`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/g85_f14_02`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/g85_f14_03`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/pb5814_subtract_corresponding_subscript_once_85`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/pb7030_subtract_size_error_forms_85`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-1985-second-giving-alphanumeric`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-1985-second-literal-nonnumeric`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-1985-second-receiving-edited`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-1985-second-sending-alphanumeric`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-a-group-item`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-a-group-item-control`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-a-later-receiver-85`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-a-later-sender-85`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-each-format-85-control`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-format-2-85`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-format-3-85`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-later-operands-85-control`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-with-a-literal-85`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-with-a-literal-85-control`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-corresponding-elementary-receiver-85`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-corresponding-elementary-sender-85`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-corresponding-groups-refusal-control-85`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-operand-lists-85-control`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/w85_1985-SR-VI_6_26_3-2-3`
-- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/w85_l1_subtract_corr_word_equivalence`
+48 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

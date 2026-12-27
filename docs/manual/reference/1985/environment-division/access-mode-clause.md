@@ -124,7 +124,7 @@ item, are refused ([COBOL6847](../../../../reference/diagnostics/cobol6847/),
 
 <!-- generated:editions -->
 Of this entry's 27 rule(s), ISO/IEC 1989:2023 keeps 23 as they are, changes 2 and removes 0; 2 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -226,81 +226,5 @@ AT END: 10
 ## Proven by
 
 <!-- generated:proven-by -->
-75 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/12.4.5-File-control/pb4236_assign_clause_forms`
-- `conformance-suite/cases/12.4.5-File-control/pb829_assign_device_class`
-- `conformance-suite/cases/12.4.5-File-control/pb994-sort-using-random-access`
-- `conformance-suite/cases/12.4.5-File-control/pb994-sort-using-random-access-control`
-- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/g85-relative-key-not-integer`
-- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/g85-relative-key-not-integer-control`
-- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-in-record-entry-only`
-- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-in-record-entry-only-control`
-- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-not-unsigned-integer`
-- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-not-unsigned-integer-control`
-- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-with-p`
-- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-with-p-control`
-- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/relative-key-alphanumeric`
-- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/relative-key-alphanumeric-control`
-- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/relative-key-in-the-second-record`
-- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/relative-key-in-the-second-record-control`
-- `conformance-suite/cases/12.4.5.5-General/g85-merge-giving-random-access`
-- `conformance-suite/cases/12.4.5.5-General/g85-merge-giving-random-access-control`
-- `conformance-suite/cases/12.4.5.5-General/g85-merge-using-random-access`
-- `conformance-suite/cases/12.4.5.5-General/g85-merge-using-random-access-control`
-- `conformance-suite/cases/12.4.5.5-General/g85-sort-giving-random-access`
-- `conformance-suite/cases/12.4.5.5-General/g85-sort-giving-random-access-control`
-- `conformance-suite/cases/12.4.5.5-General/sort-giving-random-access-second-file`
-- `conformance-suite/cases/12.4.5.5-General/sort-giving-random-access-second-file-control`
-- `conformance-suite/cases/13.18.22-EXTERNAL/pb3212-external-fd-item-relative-key`
-- `conformance-suite/cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_format_selectors`
-- `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/e85-idx-keys-in-native-order`
-- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-giving-random`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-giving-random-control`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-using-random`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-using-random-control`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-sort-giving-random`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-sort-giving-random-control`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_07`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_external_file_85`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_sort_using_85`
-- `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_sort_using_random_flagged_85`
-- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-VII_2_3_2`
-- `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_05`
-- `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/pb7031_external_file_same_clauses_85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1-use-85`
-- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
-- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/e85-rel-select-optional-words-omitted`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-FMT-VIII_2_4_2`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-SR-VIII_2_4_3-1`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-SR-VIII_2_4_3-5`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/1985-SR-VIII_2_4_3-5-control`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-merge-giving-random`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-merge-giving-random-control`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-merge-using-random`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-merge-using-random-control`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-sort-giving-random`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/e85-rel-sort-giving-random-control`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_06`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf30_01`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/g85_f23_01`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb5627-relative-key-in-record-85`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb5627-relative-key-signed-85`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb5801_relative_key_level66_85`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb5857-external-relative-key-other-positions-85`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb5857-external-relative-key-same-positions-85`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb5888-external-relative-key-groups-differ-85`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb6741-external-relative-key-under-redefines-85`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb6741-nonexternal-redefines-relative-key-refused`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb6771-external-relative-key-other-name-85`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb6771-external-relative-key-other-width-85`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb6771-external-relative-key-redefines-85`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_sort_using_85`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_sort_using_random_flagged_85`
-- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-1`
+75 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

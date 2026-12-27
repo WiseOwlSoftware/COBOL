@@ -159,7 +159,7 @@ an alphabetic item is refused, because the two operands of THROUGH must be of th
 
 <!-- generated:editions -->
 Of this entry's 10 rule(s), ISO/IEC 1989:2023 keeps 6 as they are, changes 4 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -232,59 +232,5 @@ WHEN phrase and takes WHEN OTHER.
 ## Proven by
 
 <!-- generated:proven-by -->
-53 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-condition-object-against-identifier`
-- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-condition-object-against-identifier-ok`
-- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-noninteger-subject-alphanumeric-object`
-- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-noninteger-subject-alphanumeric-object-ok`
-- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-noninteger-subject-alphanumeric-range`
-- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-noninteger-subject-alphanumeric-range-ok`
-- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-range-of-two-classes`
-- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-range-of-two-classes-ok`
-- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-second-object-of-a-set-invalid`
-- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-second-object-of-a-set-invalid-ok`
-- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-true-object-against-identifier`
-- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-true-object-against-identifier-ok`
-- `conformance-suite/cases/14.9.13-EVALUATE/l1_evaluate_thru_through_equivalent`
-- `conformance-suite/cases/14.9.13-EVALUATE/pb2722_evaluate_object_not_ownership`
-- `conformance-suite/cases/14.9.13-EVALUATE/pb396_required_imperative_85`
-- `conformance-suite/cases/14.9.13-EVALUATE/pb399-evaluate-fewer-objects-than-subjects`
-- `conformance-suite/cases/14.9.13-EVALUATE/pb399-evaluate-fewer-objects-than-subjects-ok`
-- `conformance-suite/cases/14.9.13-EVALUATE/pb399-evaluate-more-objects-than-subjects`
-- `conformance-suite/cases/14.9.13-EVALUATE/pb399-evaluate-more-objects-than-subjects-ok`
-- `conformance-suite/cases/14.9.13-EVALUATE/pb399_evaluate_selection_set_shapes`
-- `conformance-suite/cases/14.9.13-EVALUATE/pb842_evaluate_condition_subject`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/1985-FMT-VI_6_13_2`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/1985-GR-VI_6_13_4-1`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/1985-GR-VI_6_13_4-2`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/1985-SR-VI_6_13_3-1`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/1985-SR-VI_6_13_3-2`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/1985-SR-VI_6_13_3-6`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb1668_evaluate_truth_word_pairs`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb5183_every_object_evaluated_85`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb5481_literal_subject_literal_object_85`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb5796_range_figurative_class_accepted`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb5796_range_figurative_class_refused`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb5796_range_figurative_high_value_refused`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb7030_evaluate_through_thru_85`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-condition-subject-item-object`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-condition-subject-item-object-control`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-consecutive-when-phrases`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-fewer-objects-in-a-later-when`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-fewer-objects-in-a-later-when-control`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-fewer-objects-than-subjects`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-item-subject-expression-object`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-item-subject-expression-object-control`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-item-subject-false-object`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-item-subject-false-object-control`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-literal-subject-and-expression-range`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-more-objects-than-subjects`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-noninteger-subject-and-item`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-noninteger-subject-and-item-control`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-through-of-two-classes`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-true-subject-literal-object`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-true-subject-literal-object-control`
-- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-zero-and-any`
-- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb9161_numeric_edited_content_copied_85`
+53 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -50,7 +50,11 @@ Many decimal fractions have no exact binary form, and binary arithmetic on them 
 you expect. That error is in the result before it is stored. Without `ROUNDED` the extra digits are truncated, and the
 last digit can be one too low.
 
-```cobol
+```cobol title="floats.cob" edition=2023 format=fixed
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLOATS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
        01 A1 USAGE FLOAT-LONG VALUE 0.1.
        01 A2 USAGE FLOAT-LONG VALUE 0.2.
        01 A7 USAGE FLOAT-LONG VALUE 0.7.
@@ -60,12 +64,26 @@ last digit can be one too low.
        01 R  PIC S9V9(19).
        01 R2 PIC 9V99.
        01 R6 PIC 9V9(6).
-       ...
+       PROCEDURE DIVISION.
            COMPUTE R = A1 + A2
+           DISPLAY R
            COMPUTE R = D1 + D2
+           DISPLAY R
            COMPUTE R2 = A7 + A1
+           DISPLAY R2
            COMPUTE R2 ROUNDED = A7 + A1
+           DISPLAY R2
            COMPUTE R6 = ZF + FUNCTION EXP10 (-6)
+           DISPLAY R6
+           STOP RUN.
+```
+
+```text title="Output"
++0.3000000000000000400
++0.3000000000000000000
+0.79
+0.80
+0.000001
 ```
 
 | Statement | Stored |

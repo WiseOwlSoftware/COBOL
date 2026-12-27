@@ -37,7 +37,7 @@
     {
       "name": "StatementRefusedWithoutDiagnosticNamingRule",
       "template": [
-        "a {0} statement was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL internal error — ",
+        "the {0} statement was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL internal error — ",
         "please report it with the source that produced it"
       ],
       "citations": []

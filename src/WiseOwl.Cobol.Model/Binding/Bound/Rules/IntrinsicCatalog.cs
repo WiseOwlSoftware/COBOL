@@ -12,7 +12,6 @@ using static ArgSchema;
 /// The one declarative intrinsic-function table (ISO §2023:15.6 summary of functions). Adding a function is one row. Each row
 /// binds <see cref="IntrinsicBind.Runtime"/> (a runtime body) or <see cref="IntrinsicBind.Fold"/> (a compile-time
 /// fold, LENGTH/BYTE-LENGTH/the algebraic family/WHEN-COMPILED); the A.4.9 locale rows bind Runtime, since the module is claimed.
-/// No row binds <see cref="IntrinsicBind.Deferred"/>: that member is the renderer's backstop for a function with no runtime.
 /// The edition windows are <see cref="IntrinsicFunctionNames"/>'.
 /// </summary>
 public static class IntrinsicCatalog

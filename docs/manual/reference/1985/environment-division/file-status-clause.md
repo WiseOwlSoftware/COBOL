@@ -82,7 +82,7 @@ ends abnormally with a message that names the status, the file and the statement
 
 <!-- generated:editions -->
 Of this entry's 5 rule(s), ISO/IEC 1989:2023 keeps 5 as they are, changes 0 and removes 0.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -156,31 +156,5 @@ CLOSE A CLOSED FILE: 42
 ## Proven by
 
 <!-- generated:proven-by -->
-25 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g2fst02-status-item-in-cd-record`
-- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g2fst02-status-item-in-cd-record-control`
-- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g85-file-status-in-file-section`
-- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g85-file-status-in-file-section-control`
-- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g85-file-status-numeric`
-- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g85-file-status-numeric-control`
-- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g85-file-status-three-characters`
-- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g85-file-status-three-characters-control`
-- `conformance-suite/cases/12.4.5.8-FILE-STATUS/file-status-one-character`
-- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/1985-SR-VII_2_5_3-1`
-- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85-file-status-in-report-section`
-- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85-file-status-in-report-section-control`
-- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85_bf10_06`
-- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85_bf20_01`
-- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85_f17_01`
-- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85_y94`
-- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/pb5627-file-status-edited-85`
-- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/pb5627-file-status-edited-85-control`
-- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/pb5627-file-status-file-section-85`
-- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/pb5627-file-status-occurs-85`
-- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/pb5801_file_status_level66_85`
-- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/pb5870_file_status_group_item_85`
-- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_f20_02-use-85`
-- `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
-- `conformance-suite/cases/X.5@1985-PROCEDURE-DIVISION-IN-THE-INTER-PROGRAM/pb7006-file-status-linkage-using-operand`
+25 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

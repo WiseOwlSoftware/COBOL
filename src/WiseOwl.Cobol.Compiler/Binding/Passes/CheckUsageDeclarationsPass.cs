@@ -311,8 +311,8 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     {
         // A refused description declares no usage this rule can place (a usage its edition gate refused).
         if (item.Pic is { IsRecovery: true }) return;
-        if (Sr14CopiedMember(item) || !Sr14Elementary(item) || Sr14PhraseOf(item) is not { } phrase) return;
-        if (Sr14PermittedLevel(item.Level) || item.IsUnderStrongTypeDeclaration) return;
+        if (Sr14CopiedMember(item) || !IsMisplacedSr14Item(item)) return;
+        string phrase = Sr14PhraseOf(item)!;
         // The phrase a group's own clause hands this item is that group's fault, which arm A reports at the clause (§2023:13.18.60.4 GR1).
         if (item.OwnUsage is null && item.TypeName is null && item.SameAsSource is null && Sr14PhraseGroupAbove(item)) return;
 
@@ -320,6 +320,11 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         binder.Edition.Error(DiagnosticArms.UsageDeclarationPlacement.DataItemDescribedUsageAtLevel, name, phrase, acquired,
             $"{item.Level:00}", item.Parent?.DisplayName, Sr14PhraseList(binder.Edition.Edition));
     }
+
+    /// <summary>Is <paramref name="item"/> an elementary item with one of SR14's phrases at neither of the two placements the rule permits? This pass
+    /// reports it, at its entry or at the clause or the copied entry that gave it the phrase, so a judgment of the storage area it lies in says nothing of it.</summary>
+    internal static bool IsMisplacedSr14Item(DataItem item) =>
+        Sr14Elementary(item) && Sr14PhraseOf(item) is not null && !Sr14PermittedLevel(item.Level) && !item.IsUnderStrongTypeDeclaration;
 
     /// <summary>§2023:13.18.22.3 SR4: "The EXTERNAL clause shall not be specified for a data item of class object or
     /// pointer." True when it reported. One screen for the WRITTEN-entry loop and the TYPE-entry loop of

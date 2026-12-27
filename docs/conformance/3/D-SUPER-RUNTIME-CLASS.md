@@ -13,12 +13,12 @@
   `P58DD INHERITS FROM P58DB P58DC`, both inheriting P58DA, has the lineage P58DD P58DB P58DA P58DC, so P58DB's `SUPER "M"`
   in a P58DD object runs P58DA's M (a breadth-first reading would run P58DC's). On a diamond's second arm the answer depends
   on the runtime class: P58DC's `SUPER "M"` runs P58DA's M in a P58DC object and P58DB's M in a P58DD object. So an
-  unqualified SUPER dispatches on the runtime class (docs/OO_DESIGN.md, "SUPER: the runtime class"): it calls
+  unqualified SUPER dispatches on the runtime class ("SUPER: the runtime class"): it calls
   a virtual SUPER entry of its containing class (`__SUPERCALL_<n>_<CLASS>_<METHOD>`), whose default reaches the superclass's
   answer, and every class whose answer differs, as the runtime class, overrides the entry to reach its own
   (`OoClassTable.ResolveSuperCalls`, `OoClassSymbol.SuperEntryOverrides`). The entry is part of the repository contract
-  (DESIGN-external-repository §6.6, schema 4), so a subclass in another module overrides an imported class's entries.
-  Witnessed by `conformance:cases/8.4.2.8@2002-SELF-AND-SUPER/pb5580_super_reaches_shadowed_method` (both arms at 2002) and
+  (schema 4), so a subclass in another module overrides an imported class's entries.
+  <!-- maintainers: Witnessed by `conformance:cases/8.4.2.8@2002-SELF-AND-SUPER/pb5580_super_reaches_shadowed_method` (both arms at 2002) and
   `conformance:cases/8.4.3.8-SELF-and-SUPER/pb5580-super-on-second-arm` (instance and factory, 2002 to 2023), and across modules
-  by `ExternalRepositoryClassImportTests.AnImportedClassesUnqualifiedSuper_DispatchesOnARuntimeClassInAnotherModule`. There is no prior art to follow: GnuCOBOL has no OO, and IBM Enterprise COBOL and
+  by `ExternalRepositoryClassImportTests.AnImportedClassesUnqualifiedSuper_DispatchesOnARuntimeClassInAnotherModule`. --> There is no prior art to follow: GnuCOBOL has no OO, and IBM Enterprise COBOL and
   Micro Focus have single class inheritance, where the two answers never differ.

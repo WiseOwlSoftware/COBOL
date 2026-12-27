@@ -1,4 +1,4 @@
-- **D-ZERO-RECORD-NAME — a record-name after a READ of a zero-length record** (row `2002-GR-8.5.4-4`).
+- **D-ZERO-RECORD-NAME — a record-name after a READ of a zero-length record**.
   §2002:8.5.4 lists among the zero-length items *"A logical record that has been specified using the variable-length or the fixed- or-variable-length format of the RECORD clause in which the number of characters positions is zero"*, and does not say
   whether a reference to the record-name is a reference to that logical record. **WiseOwl COBOL's determination:** it is not. The
   zero-length item is the current record, which READ INTO and RETURN INTO send (§2002:13.16.41.3 GR16 is the rule that names it) and
@@ -8,5 +8,5 @@
   A record description whose own minimum is zero, such as a group that holds only an OCCURS DEPENDING ON table, is a zero-length item by the
   definition's other items. **Rejected reading:** a record-name that takes the length of the record last read; the text gives no rule for when
   a store into the record area would end that state, and gives a record of one to four bytes no such shortening either. The rule reads the same at
-  2014 and 2023 (§2023:8.5.4 GR5). Witnessed by
-  `conformance:cases/8.5@2002-Data-description-and-representation/pb7682_record_name_after_zero_length_record`.
+  2014 and 2023 (§2023:8.5.4 GR5). <!-- maintainers: Witnessed by
+  `conformance:cases/8.5@2002-Data-description-and-representation/pb7682_record_name_after_zero_length_record`. -->

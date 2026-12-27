@@ -134,7 +134,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBindContext h
             // is stored (§1985:VI.6.11.4 GR4), like every arithmetic receiver.
             if (host.Receiving.ResolveReceivingAtStore(rem.receivingIdentifier()) is not { } r0
                 || host.Resultant.ScreenResultant(r0, rem.receivingIdentifier(), editedOk: true, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR2", "§2002:14.8.11.2 SR2", "§2014:14.9.11.2 SR2")) is not { } r)
-                return new BoundUnsupported($"DIVIDE REMAINDER receiver '{WrittenSource.Of(rem.receivingIdentifier())}'");
+                return BoundRejected.Reported(ctx.Edition);
             if (quotients.Count != 1) return BoundRejected.Reported(ctx.Edition);   // the one receiver was refused at its own operand
             ctx.Composite.CheckComposite("DIVIDE", [dividend, divisor], quotients, CompositeMembers.ReceivingItems85);
             ctx.Data.Procedure.ClaimInterleavedReceiver(r);   // the quotient was claimed with the other Receivers (ArithmeticReceiverBinder.ReceiverOf)

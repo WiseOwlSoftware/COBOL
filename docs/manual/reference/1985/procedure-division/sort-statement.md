@@ -167,10 +167,11 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-IO-EVALUATED-CONDITION** (determination): the I-O status of an input-output statement that an exception condition ends while one of its operands is evaluated ([§2023:9.1.13.1](../../../../standard/2023/clause-9/#9-1-13-1); [§2002:9.1.12](../../../../standard/2002/clause-9/#9-1-12); [§2014:9.1.12](../../../../standard/2014/clause-9/#9-1-12))
 - **D-KWV** (determination): the byte positions of a key that follows a variable-length member of its record
 - **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
 - **D-MCS-SORTKEY** (determination): a message tag is no sort key in any SORT or MERGE form
-- **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached (rows GR-14.6.3-3, GR-14.9.28.4-5)
+- **D-PTHRU** (determination): control that runs off the end of the source element inside an out-of-line PERFORM whose return mechanism is never reached
 - **D-SMA** (determination): the sort-merge STATEMENT exception conditions ([§2023:14.9.40.4 GR9](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr9), GR10, GR12 b), GR13; [§2023:14.9.24.4 GR6](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr6), GR7, GR8, GR12; [§2023:13.18.43.4 GR14b](../../../../standard/2023/clause-13-18-43/#13-18-43-4-gr14), GR19 b); [§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-SMF** (determination): the short-record fill of a SORT/MERGE transfer ([§2023:14.9.40.4 GR7](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr7), GR16; [§2023:14.9.24.4 GR2](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr2), GR13)
 - **D-SORT-KEY-CONTENT** (determination): a SORT or MERGE that compares a key whose content is not valid ([§2023:14.9.40.4 GR8](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr8), GR19; [§2023:14.9.24.4 GR3](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr3); [§2023:14.6.13.2 GR2](../../../../standard/2023/clause-14-6/#14-6-13-2-gr2), GR3; [§2002:14.5.12.2 GR1](../../../../standard/2002/clause-14-5/#14-5-12-2-gr1); [§2014:14.6.12.2 GR2](../../../../standard/2014/clause-14-6/#14-6-12-2-gr2), GR3)
@@ -219,7 +220,7 @@ statement.
 
 <!-- generated:editions -->
 Of this entry's 25 rule(s), ISO/IEC 1989:2023 keeps 14 as they are, changes 9 and removes 2.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 
 ### Changed in 2023
 
@@ -326,125 +327,5 @@ WEST100D1
 ## Proven by
 
 <!-- generated:proven-by -->
-119 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
-- `conformance-suite/cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges`
-- `conformance-suite/cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-9-2`
-- `conformance-suite/cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-9-2-control`
-- `conformance-suite/cases/14.9.40-SORT/l1c29-sort-file-not-sd`
-- `conformance-suite/cases/14.9.40-SORT/l1c29-sort-file-not-sd-control`
-- `conformance-suite/cases/14.9.40-SORT/l1c29_sort_through_thru_equivalent`
-- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-giving-same-area`
-- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-giving-same-area-control`
-- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-in-declarative`
-- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-in-declarative-control`
-- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-same-sort-area`
-- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-same-sort-area-control`
-- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-same-sort-merge-area`
-- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-same-sort-merge-area-control`
-- `conformance-suite/cases/14.9.40-SORT/pb994-sort-giving-indexed-descending-first-key`
-- `conformance-suite/cases/14.9.40-SORT/pb994-sort-giving-indexed-descending-first-key-control`
-- `conformance-suite/cases/14.9.40-SORT/pb994-sort-giving-indexed-key-not-prime-bytes`
-- `conformance-suite/cases/14.9.40-SORT/pb994-sort-giving-indexed-key-not-prime-bytes-control`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-indexed-key-other-size`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-indexed-key-other-size-control`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed-control`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed-second-description`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed-second-description-control`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed-second-file`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed-second-file-control`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-largest`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-largest-control`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-below-smallest`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-below-smallest-control`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-second-file-sort-merge-file`
-- `conformance-suite/cases/14.9.40-SORT/sort-giving-sort-merge-file`
-- `conformance-suite/cases/14.9.40-SORT/sort-second-file-sort-merge-file-control`
-- `conformance-suite/cases/14.9.40-SORT/sort-second-key-across-the-minimum`
-- `conformance-suite/cases/14.9.40-SORT/sort-second-key-across-the-minimum-control`
-- `conformance-suite/cases/14.9.40-SORT/sort-using-and-giving-same-sort-area`
-- `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed`
-- `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed-control`
-- `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed-second-description`
-- `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed-second-description-control`
-- `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-largest`
-- `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-largest-control`
-- `conformance-suite/cases/14.9.40-SORT/sort-using-record-below-smallest`
-- `conformance-suite/cases/14.9.40-SORT/sort-using-record-below-smallest-control`
-- `conformance-suite/cases/14.9.40-SORT/sort-using-second-file-sort-merge-file`
-- `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file`
-- `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file-control`
-- `conformance-suite/cases/14.9.40-SORT/sort_ends_with_records_not_returned`
-- `conformance-suite/cases/14.9.40-SORT/suite14_sort_giving_opened_after_input`
-- `conformance-suite/cases/B.2@1985-SUBSTANTIVE-CHANGES/1985-SR-B_2_1-97`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb6755-merge-giving-failed-write-closes-85`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/sort-merge-using-below-a-later-larger-record-85`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_pb3511_sort_merge_procedure_ends_at_last_paragraph`
-- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_pb7175_sort_merge_record_ranges`
-- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5628-release-in-contained-program-outside-range-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-FMT-XI_4_4_2`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-GR-XI_4_4_4-10`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-GR-XI_4_4_4-12`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-GR-XI_4_4_4-14`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-GR-XI_4_4_4-6`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-GR-XI_4_4_4-7`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-GR-XI_4_4_4-9`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-SR-XI_4_4_3-1`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-SR-XI_4_4_3-6`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-SR-XI_4_4_3-7`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-SR-XI_4_4_3-9`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-duplicates-of-two-keys`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-duplicates-order-of-using`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-giving-invalid-key-use`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-merge-keep-record-sizes`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-merge-range-has-declaratives`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-other-independent-segment`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-other-independent-segment-control`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-partly-independent`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-partly-independent-control`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-proc-other-independent-segment`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-proc-other-independent-segment-control`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-procs-two-independent-segments`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-procs-two-independent-segments-control`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-using-absent-file-use`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/g85_bf07_03`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/g85_bf33_01`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/g85_f27_04`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5274_sort_written_in_sort_merge_procedures`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5276-sort-giving-same-record-area-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5276-sort-giving-same-record-area-85-control`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5628_release_in_called_contained_program_85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5731_sort_giving_format3_odo_smaller_than_smallest`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5731_sort_sd_format3_odo_sized_at_maximum`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5924-seg-sort-procs-one-independent-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5924-seg-sort-procs-two-independent-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6682_sort_key_past_record_contains_minimum`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6682_sort_key_past_record_contains_minimum-control`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6767-critical-using-open-terminates-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6770_sort_key_past_smallest_record_under_record_contains`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-keep-sizes-occurs-depending`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-range-by-call-and-exit`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-giving-locked-file-use-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-in-independent-segment-input-proc-partly-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-in-independent-segment-input-proc-partly-85-control`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-ends-at-the-minimum-record-size`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-outside-record-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-outside-record-85-control`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-under-occurs-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-under-occurs-85-control`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-variable-occurrence-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-variable-occurrence-85-control`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-with-occurs-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-with-occurs-85-control`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-second-key-with-occurs-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort_giving_file_range_of_its_descriptions-at-85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort_giving_indexed_in_signed_key_order_85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort_using_ends_at_a_too_large_record_number_85`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_1985-GR-XI_4_4_4-5a`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_1985-GR-XI_4_4_4-5b`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_pb704_sort_duplicates_in_order_85`
-- `conformance-suite/wiseowl/cases/XI.4.4@1985-SORT-STATEMENT/pb6827_sort_release_odo_record_key_past_minimum`
+119 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -57,7 +57,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- generated:editions -->
 Of this entry's 6 rule(s), ISO/IEC 1989:2023 keeps 5 as they are, changes 0 and removes 0; 1 have no change record yet.
-The traceability inventory records each 1985 rule's successor in the 2023 standard; the 2002 and 2014 editions are between the two.
+The 2002 and 2014 editions are between the two.
 <!-- /generated:editions -->
 
 ## Examples
@@ -102,14 +102,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
-
-- `conformance-suite/cases/15.74.4-Returned-value-rule/pb1565_variadic_exact_argument_list`
-- `conformance-suite/cases/15.98-VARIANCE-function/variance-alphanumeric-argument`
-- `conformance-suite/cases/15.98-VARIANCE-function/variance-alphanumeric-later-argument`
-- `conformance-suite/cases/15.98.4-Returned-value-rules/pb257_variance_eae_native`
-- `conformance-suite/cases/A.2.41@1985-STANDARD-DEVIATION-FUNCTION/fn85-spread-of-one-occurrence`
-- `conformance-suite/cases/A.2.45@1985-VARIANCE-FUNCTION/1989-RV-A_2_45_1-p1`
-- `conformance-suite/cases/A.2.45@1985-VARIANCE-FUNCTION/g85_f37_09`
-- `conformance-suite/cases/A.2.45@1985-VARIANCE-FUNCTION/g85_f39_05`
+8 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

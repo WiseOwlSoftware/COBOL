@@ -156,5 +156,5 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-No conformance-suite test names a rule of this entry yet.
+No test of the compiler's conformance suite names a rule of this entry yet.
 <!-- /generated:proven-by -->

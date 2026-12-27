@@ -499,7 +499,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBindContext host
         if (operand is null && namedKey is null && file.PrimeKeyClauseRefused)
             return BoundRejected.OnRefusedClause(ctx.Edition);   // GR15's prime key was refused where it is written
         if (operand is null && namedKey is null)
-            return new BoundUnsupported($"START on '{name}' with no resolvable RECORD KEY item");
+            return BoundRejected.Reported(ctx.Edition);
         return new BoundKeyedStart(file, KeyedStartMode.Key, op, keyIndex, operand, length, invalid)
             { NamedKey = namedKey, OperandImplied = primeKeyImplied };
     }

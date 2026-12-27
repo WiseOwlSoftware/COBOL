@@ -70,7 +70,7 @@ system" when the run unit terminates, and for a COBOL program called from .NET t
 
 Given this COBOL program, which counts its activations in WORKING-STORAGE and ends the run unit on the second:
 
-```cobol
+```cobol title="stopper.cob" edition=2023 format=fixed
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STOPPER.
        DATA DIVISION.
@@ -87,7 +87,7 @@ Given this COBOL program, which counts its activations in WORKING-STORAGE and en
 
 this C# host
 
-```csharp
+```csharp title="Host.cs"
 using System;
 using WiseOwl.Cobol.Runtime.Control;
 
@@ -113,7 +113,7 @@ Console.WriteLine("host continues");
 
 prints
 
-```text
+```text title="Output"
 call number 1
 call number 2
 run unit ended: status 7, abnormal False
