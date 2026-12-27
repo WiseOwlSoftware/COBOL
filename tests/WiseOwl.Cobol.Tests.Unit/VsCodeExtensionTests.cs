@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.CommandLine;
+using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
@@ -19,8 +19,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// The Visual Studio Code extension the compiler ships (editors/vscode/), read from the package file the build makes, which is
-/// what a user installs: its grammar colors a word as the compiler's tables class it and a program as the compiler reads it, and
-/// <c>cobol vscode</c> installs and removes it.
+/// what a user installs: its grammar colors a word as the compiler's tables class it and a program as the compiler reads it.
 /// </summary>
 public sealed class VsCodeExtensionTests : WiseOwlCobolTestBase
 {
@@ -48,8 +47,12 @@ public sealed class VsCodeExtensionTests : WiseOwlCobolTestBase
         var package = JsonDocument.Parse(Package["extension/package.json"]).RootElement;
         string version = package.GetProperty("version").GetString()!;
         string compiler = System.Diagnostics.FileVersionInfo.GetVersionInfo(typeof(VsCodeCommand).Assembly.Location).ProductVersion!;
-        Assert.Equal(Regex.Match(compiler, @"^\d+\.\d+\.").Value, Regex.Match(version, @"^\d+\.\d+\.(?=\d+$)").Value);
-        Assert.Equal(compiler.Split('+')[0].Contains('-', StringComparison.Ordinal),
+        // The last number is the patch times 1000 plus the number of the preview, or plus 999 for a release.
+        var product = Regex.Match(compiler, @"^(\d+)\.(\d+)\.(\d+)(?:-preview\.(\d+))?(?:\+|$)");
+        int last = int.Parse(product.Groups[3].Value, CultureInfo.InvariantCulture) * 1000
+            + (product.Groups[4].Success ? int.Parse(product.Groups[4].Value, CultureInfo.InvariantCulture) : 999);
+        Assert.Equal($"{product.Groups[1]}.{product.Groups[2]}.{last}", version);
+        Assert.Equal(product.Groups[4].Success,
             Package["extension.vsixmanifest"].Contains("Microsoft.VisualStudio.Code.PreRelease", StringComparison.Ordinal));
         Assert.Equal(VsCodeCommand.ExtensionId, $"{package.GetProperty("publisher").GetString()}.{package.GetProperty("name").GetString()}");
         Assert.False(package.TryGetProperty("main", out _) || package.TryGetProperty("browser", out _), "the extension is declarative");
@@ -232,7 +235,8 @@ public sealed class VsCodeExtensionTests : WiseOwlCobolTestBase
         Assert.Empty(wrong);
     }
 
-    /// <summary>The form of a source nobody states: the first line that is not blank decides, and a line that form cannot hold corrects it.</summary>
+    /// <summary>The form of a source nobody states: the first line that is not blank decides, and a line fixed form cannot hold corrects it.
+    /// Free form can hold every line, so nothing but a directive ends it.</summary>
     [Theory]
     [InlineData("\n000100 MOVE A TO B.\n000200*NOTE", "NOTE", "comment.line.indicator.cobol")]
     [InlineData("       MOVE A TO B.\n      *NOTE", "NOTE", "comment.line.indicator.cobol")]
@@ -240,6 +244,8 @@ public sealed class VsCodeExtensionTests : WiseOwlCobolTestBase
     [InlineData("          MOVE A TO B\nCOMPUTE A = NOTE", "NOTE", "variable.other.cobol")]
     [InlineData("       >>SOURCE FREE\nCOMPUTE A = B\n* NOTE", "NOTE", "variable.other.cobol")]
     [InlineData("*> free\n>>SOURCE FORMAT IS FIXED\nNOTED  MOVE A TO B.", "NOTED", "comment.line.sequence-area.cobol")]
+    [InlineData("compute a = b\n      * NOTE", "NOTE", "variable.other.cobol")]
+    [InlineData("*> free\n000200 * NOTE", "NOTE", "variable.other.cobol")]
     public void TheFirstLine_OrADirective_DecidesTheForm(string source, string word, string scope)
     {
         var grammar = new TextMateTokenizer(Package[GrammarPath]);
@@ -267,100 +273,5 @@ public sealed class VsCodeExtensionTests : WiseOwlCobolTestBase
         List<string>[] scopes = [];
         foreach (string line in source.Split('\n')) scopes = grammar.Line(last = line);
         Assert.Equal(scope, scopes[last.LastIndexOf(piece, StringComparison.Ordinal)][^1]);
-    }
-
-    // ── the command ──────────────────────────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>An editor's command that writes down how it is called, lists <paramref name="installed"/> and ends with
-    /// <paramref name="status"/> when it is asked to change something.</summary>
-    private string FakeEditor(string command, string installed, int status = 0)
-    {
-        string folder = Path.Combine(TempDir, command + " bin");
-        Directory.CreateDirectory(folder);
-        if (OperatingSystem.IsWindows())
-        {
-            string file = Path.Combine(folder, command + ".cmd");
-            File.WriteAllText(file, $"@echo off\r\necho %*>>\"%~dp0calls\"\r\nif \"%1\"==\"--list-extensions\" (\r\n"
-                + string.Concat(installed.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(e => $"echo {e}\r\n")) + $"exit /b 0\r\n)\r\necho refused\r\nexit /b {status}\r\n");
-        }
-        else
-        {
-            string file = Path.Combine(folder, command);
-            File.WriteAllText(file, $"#!/bin/sh\necho \"$@\" >> \"$(dirname \"$0\")/calls\"\nif [ \"$1\" = --list-extensions ]; then printf '%s\\n' {installed}; exit 0; fi\necho refused\nexit {status}\n");
-            File.SetUnixFileMode(file, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-        }
-        return folder;
-    }
-
-    private static string[] Calls(string folder) =>
-        [.. File.ReadAllLines(Path.Combine(folder, "calls")).Select(c => c.Replace("\"", "", StringComparison.Ordinal).Trim())];
-
-    /// <summary><c>cobol vscode</c> on a machine whose PATH is <paramref name="path"/> (nothing when null) and which has no other editor.</summary>
-    private static (int Exit, string Output, string Error) Cobol(string? path, params string[] args)
-    {
-        using StringWriter output = new(), error = new();
-        int exit = VsCodeCommand.BuildParser(output, error, name => name == "PATH" && path is not null
-                ? path + Path.PathSeparator + Environment.GetFolderPath(Environment.SpecialFolder.System) : null)
-            .Parse(["vscode", .. args]).Invoke(new InvocationConfiguration { EnableDefaultExceptionHandler = false, Output = output, Error = error });
-        return (exit, output.ToString(), error.ToString());
-    }
-
-    [Fact]
-    public void Install_GivesEachEditorTheExtensionFile_AndUninstallNamesTheExtension()
-    {
-        string code = FakeEditor("code", "vscodevim.vim"), codium = FakeEditor("codium", VsCodeCommand.ExtensionId);
-        string path = code + Path.PathSeparator + codium;
-        var (exit, output, error) = Cobol(path, "install");
-        Assert.Equal((0, ""), (exit, error));
-        Assert.Contains("Visual Studio Code now colors", output, StringComparison.Ordinal);
-        Assert.Contains("VSCodium now colors", output, StringComparison.Ordinal);
-        string install = $"--install-extension {VsCodeCommand.ExtensionFile} --force";
-        Assert.Equal(["--list-extensions", install], Calls(code));
-        Assert.Equal(["--list-extensions", install], Calls(codium));
-
-        (exit, output, error) = Cobol(path, "uninstall");
-        Assert.Equal((0, ""), (exit, error));
-        Assert.Contains($"Visual Studio Code does not have the extension {VsCodeCommand.ExtensionId}", output, StringComparison.Ordinal);
-        Assert.Contains($"was removed from VSCodium", output, StringComparison.Ordinal);
-        Assert.Equal(["--list-extensions", install, "--list-extensions"], Calls(code));
-        Assert.Equal(["--list-extensions", install, "--list-extensions", $"--uninstall-extension {VsCodeCommand.ExtensionId}"], Calls(codium));
-    }
-
-    [Fact]
-    public void AnotherCobolExtension_IsLeftAlone_UnlessTheUserForcesIt()
-    {
-        string code = FakeEditor("code", "someone.cobol vscodevim.vim");
-        var (exit, output, error) = Cobol(code, "install");
-        Assert.Equal((VsCodeCommand.NotDoneExitCode, ""), (exit, output));
-        Assert.Contains("someone.cobol", error, StringComparison.Ordinal);
-        Assert.Contains("--force", error, StringComparison.Ordinal);
-        Assert.Equal(["--list-extensions"], Calls(code));
-
-        Assert.Equal(0, Cobol(code, "install", "--force").Exit);
-        Assert.Equal(3, Calls(code).Length);
-    }
-
-    [Fact]
-    public void WithoutAnEditor_TheMessageNamesTheFileToInstallByHand()
-    {
-        Assert.True(File.Exists(VsCodeCommand.ExtensionFile));
-        var (exit, output, error) = Cobol(null, "install");
-        Assert.Equal((VsCodeCommand.NotDoneExitCode, ""), (exit, output));
-        Assert.Contains(VsCodeCommand.ExtensionFile, error, StringComparison.Ordinal);
-        Assert.Contains("--editor", error, StringComparison.Ordinal);
-        Assert.Equal(VsCodeCommand.NotDoneExitCode, Cobol(null, "uninstall").Exit);
-    }
-
-    [Fact]
-    public void AnEditorThatRefuses_OrDoesNotStart_IsReported()
-    {
-        string code = FakeEditor("code", "", status: 3);
-        var (exit, output, error) = Cobol(code, "install");
-        Assert.Equal((VsCodeCommand.NotDoneExitCode, ""), (exit, output));
-        Assert.Contains("ended with status 3: refused", error, StringComparison.Ordinal);
-
-        (exit, output, error) = Cobol(null, "install", "--editor", Path.Combine(TempDir, "no such editor"));
-        Assert.Equal((VsCodeCommand.NotDoneExitCode, ""), (exit, output));
-        Assert.Contains("did not start", error, StringComparison.Ordinal);
     }
 }

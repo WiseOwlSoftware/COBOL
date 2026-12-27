@@ -20,6 +20,7 @@ import json
 import os
 import re
 import sys
+import time
 import zipfile
 from pathlib import Path
 from typing import Any
@@ -117,14 +118,30 @@ def write(out: Path, product: str) -> None:
             info.create_system = 3   # the platform the script runs on otherwise
             info.external_attr = 0o100644 << 16
             z.writestr(info, text.encode("utf-8"))
-    # The builds of several platforms run side by side and each asks for the file: one that is right already is only touched.
+    put(out, packed.getvalue())
+
+
+def put(out: Path, data: bytes) -> None:
+    """Make `out` hold `data`, whole at every moment. The builds of several platforms run side by side and each asks for the file:
+    one that is right already is only touched. Windows refuses to replace a file that another build replaces or copies just then,
+    so a refusal is asked again, for ten seconds in all."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    if out.is_file() and out.read_bytes() == packed.getvalue():
-        os.utime(out)
-        return
     whole = out.with_name(f"{out.name}.{os.getpid()}")
-    whole.write_bytes(packed.getvalue())
-    os.replace(whole, out)
+    try:
+        for wait in (*(0.01 * 2 ** n for n in range(10)), None):
+            try:
+                if out.is_file() and out.read_bytes() == data:
+                    os.utime(out)
+                    return
+                whole.write_bytes(data)
+                os.replace(whole, out)
+                return
+            except PermissionError:
+                if wait is None:
+                    raise
+                time.sleep(wait)
+    finally:
+        whole.unlink(missing_ok=True)
 
 
 def main() -> int:

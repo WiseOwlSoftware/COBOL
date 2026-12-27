@@ -3,6 +3,7 @@
 Run: PYTHONPATH=scripts python scripts/selftests/vscode/package/test_package.py"""
 from __future__ import annotations
 
+import subprocess
 import sys
 import zipfile
 
@@ -38,6 +39,20 @@ def case_03_the_manifest_marks_a_preview(expect):
         with zipfile.ZipFile(out) as z:
             manifest = z.read("extension.vsixmanifest").decode("utf-8")
         expect.equal(f"{version} is marked as a pre-release", "Microsoft.VisualStudio.Code.PreRelease" in manifest, marked)
+
+
+def case_04_builds_that_write_the_file_together_all_succeed(expect):
+    out = scratch_dir("vsix-") / "e.vsix"
+    for n in range(12):
+        out.unlink(missing_ok=True)
+        # Two builds of one version and two of others: a file that is right already and one that is replaced.
+        runs = [subprocess.Popen([sys.executable, package.__file__, "--version", f"1.0.0-preview.{v}", "--out", str(out)], stderr=subprocess.PIPE, text=True)
+                for v in (1, 1, 2, 3)]
+        errors = [run.communicate()[1] for run in runs]
+        if any(run.returncode for run in runs):
+            expect(f"round {n}: every build succeeds", False, "".join(errors)[-300:])
+    expect("the file is a whole package", zipfile.ZipFile(out).testzip() is None)
+    expect.equal("and stands alone", [p.name for p in out.parent.iterdir()], ["e.vsix"])
 
 
 if __name__ == "__main__":

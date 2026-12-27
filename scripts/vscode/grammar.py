@@ -239,7 +239,6 @@ def grammar() -> dict[str, Any]:
     number = r"(?:[0-9]{6}| {6}|(?= *[0-9]+[ */Dd-])[ 0-9]{6}|(?=[A-Za-z]*[0-9])[A-Za-z0-9]{6})"
     looks_fixed = rf"^(?={number}(?:[ */-]|[Dd] )| {{0,5}}\t)"
     is_free = r"^(?=[^\t]{6}(?:[^\s*/Dd-]|[Dd][\p{L}\p{N}-]))(?![0-9]{6})|^(?=[0-9]{1,2} {1,3}\p{L})"
-    is_fixed = r"^(?=[0-9]{6}[ */-]| {6}[*/](?!>))"
 
     # A level-number and the name it describes. A number before one of these words is an operand the statement goes on with.
     goes_on = _any(("TIMES", "THRU", "THROUGH", "TO", "BY", "FROM", "INTO", "GIVING", "AND", "OR")) + AFTER
@@ -269,7 +268,7 @@ def grammar() -> dict[str, Any]:
             region("free", names_free, names_fixed),
             region("fixed", names_fixed, names_free),
             region("fixed", looks_fixed, is_free, names_free, names_fixed),
-            region("free", r"^(?=.*\S)", is_fixed, names_free, names_fixed),
+            region("free", r"^(?=.*\S)", names_free, names_fixed),
         ],
         "repository": {
             "fixed-line": {"patterns": [

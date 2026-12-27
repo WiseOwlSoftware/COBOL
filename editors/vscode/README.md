@@ -16,7 +16,8 @@ cobol vscode uninstall
 Neither form needs a setting. The first line that is not blank decides, and `>>SOURCE FORMAT IS FREE` or
 `>>SOURCE FORMAT IS FIXED` decides from its own line on. A line that begins with a sequence number or six spaces is taken for
 fixed form. In a free-form file whose first line is indented by seven columns or more, the text up to column 6 is colored as a
-sequence area until the first line that cannot be of fixed form.
+sequence area until the first line that cannot be of fixed form. Every line can be of free form, so a fixed-form file whose first
+line has neither a sequence number nor six spaces stays in free form's colors; `>>SOURCE FORMAT IS FIXED` as its first line corrects it.
 
 ## Limits
 

@@ -285,7 +285,10 @@ rehearsal: it makes and proves the files, and publishes nothing.
 **The extension for Visual Studio Code** (`editors/vscode/`, id `wiseowlsoftware.wiseowl-cobol`) colors COBOL source and holds no
 program. Neither NuGet nor `dotnet tool install` runs a step of a package, so the extension is a file of the compiler's
 package, `vscode/wiseowl-cobol.vsix` beside `cobol.dll`, and the user asks for it with `cobol vscode install`
-(`VsCodeCommand`), which runs the editor's own `--install-extension`. Nothing else starts it and it changes no setting.
+(`VsCodeCommand`), which runs the editor's own `--install-extension`. Nothing else starts it and it changes no setting. On Windows the
+editor's command is a .cmd file; `EditorSession` starts it through cmd.exe with every part quoted, so that no character of a path is read as
+part of a command. The file could be left out by starting the editor's program with its `cli.js`, but where that lies is no contract:
+it moved into a folder named for the build.
 
 - *The words.* `scripts/vscode/grammar.py` writes the TextMate grammar; its word lists are the edition tables' sources and the parser's
   grammar, and `doc_audits.py --check` holds the written file current. The word lists are the union of the editions: a grammar

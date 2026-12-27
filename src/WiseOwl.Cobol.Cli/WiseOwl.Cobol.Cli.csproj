@@ -72,20 +72,15 @@
 
   <!-- THE EXTENSION FOR VISUAL STUDIO CODE stands beside the command (VsCodeCommand; DESIGN-USER-DOCUMENTATION section 6), so every build
        and the tool package carry the one of this version. One file serves every configuration and platform: its bytes depend on its
-       sources and the version alone. -->
-  <PropertyGroup>
-    <CobolVsCodeExtension>$(MSBuildProjectDirectory)/obj/vscode/wiseowl-cobol.vsix</CobolVsCodeExtension>
-  </PropertyGroup>
+       sources and the version alone. The version is in its path, so a build with -p:Version or -p:VersionSuffix has a file of its own,
+       and the copy is made when the two differ, whichever is newer. -->
   <ItemGroup>
-    <None Include="$(CobolVsCodeExtension)" Link="vscode\wiseowl-cobol.vsix" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <_CobolVsCodeExtension Include="$(MSBuildProjectDirectory)/obj/vscode/$(Version)/wiseowl-cobol.vsix" />
+    <None Include="@(_CobolVsCodeExtension)" Link="vscode\wiseowl-cobol.vsix" CopyToOutputDirectory="IfDifferent" CopyToPublishDirectory="IfDifferent" />
     <_CobolVsCodeSource Include="..\..\editors\vscode\**;..\..\scripts\vscode\package.py;..\..\LICENSE;..\..\Directory.Build.props" />
   </ItemGroup>
-  <Target Name="CobolVsCodeExtension" BeforeTargets="AssignTargetPaths" Inputs="@(_CobolVsCodeSource)" Outputs="$(CobolVsCodeExtension)">
-    <PropertyGroup>
-      <_CobolProductVersion>$(VersionPrefix)</_CobolProductVersion>
-      <_CobolProductVersion Condition="'$(VersionSuffix)' != ''">$(VersionPrefix)-$(VersionSuffix)</_CobolProductVersion>
-    </PropertyGroup>
-    <Exec Command="python &quot;$(MSBuildThisFileDirectory)../../scripts/vscode/package.py&quot; --version $(_CobolProductVersion) --out &quot;$(CobolVsCodeExtension)&quot;"
+  <Target Name="CobolVsCodeExtension" BeforeTargets="AssignTargetPaths" Inputs="@(_CobolVsCodeSource)" Outputs="@(_CobolVsCodeExtension)">
+    <Exec Command="python &quot;$(MSBuildThisFileDirectory)../../scripts/vscode/package.py&quot; --version $(Version) --out &quot;@(_CobolVsCodeExtension)&quot;"
           StdOutEncoding="utf-8" StdErrEncoding="utf-8" />
   </Target>
 

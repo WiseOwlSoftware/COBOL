@@ -44,7 +44,7 @@
     {
       "name": "meta.free-form.cobol",
       "begin": "^(?=.*\\S)",
-      "end": "^(?=[0-9]{6}[ */-]| {6}[*/](?!>))|^(?i:(?=.{0,6}\\s*>>\\s*SOURCE\\s+(?:FORMAT\\s+)?(?:IS\\s+)?FREE(?![\\p{L}\\p{M}\\p{N}_-])))|^(?i:(?=.{0,6}\\s*>>\\s*SOURCE\\s+(?:FORMAT\\s+)?(?:IS\\s+)?FIXED(?![\\p{L}\\p{M}\\p{N}_-])))",
+      "end": "^(?i:(?=.{0,6}\\s*>>\\s*SOURCE\\s+(?:FORMAT\\s+)?(?:IS\\s+)?FREE(?![\\p{L}\\p{M}\\p{N}_-])))|^(?i:(?=.{0,6}\\s*>>\\s*SOURCE\\s+(?:FORMAT\\s+)?(?:IS\\s+)?FIXED(?![\\p{L}\\p{M}\\p{N}_-])))",
       "patterns": [
         {
           "include": "#free-line"

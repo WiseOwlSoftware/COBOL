@@ -177,11 +177,15 @@ the WiseOwl adapter; a worker that crashes or hangs ends only the request it was
 `cobol vscode install` gives Visual Studio Code the syntax coloring of COBOL source, an extension that comes with the
 compiler: files named `.cob`, `.cbl`, `.cobol` and `.cpy`, in fixed and free form, at every edition. It finds Visual Studio Code,
 its Insiders edition and VSCodium on `PATH` or in their usual folders and gives each one the extension; `--editor` names the
-command of another installation. Your settings stay as they are. `cobol vscode uninstall` removes the extension. After
+command of another installation, by its file or by its name on `PATH`. An editor that asks a question gets no answer, and one
+that does not end within five minutes is stopped; the message says what it printed. Your settings stay as they are. `cobol vscode uninstall` removes the extension. After
 an update of the compiler, `cobol vscode install` brings the extension of the new version.
 
 When no editor is found, the message names the extension's file, `wiseowl-cobol.vsix`: in the editor's Extensions view, choose
 *Install from VSIX...* and that file.
+
+In the Windows Subsystem for Linux, `PATH` holds the Visual Studio Code of Windows, which takes a file of Linux only when it has
+its WSL extension. Without that, run `cobol vscode install` in Windows.
 
 An editor that already has another COBOL extension is not changed, because the two compete for the same files and the
 editor lets one of them win. `--force` installs this one beside the other.
