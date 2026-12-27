@@ -81,6 +81,14 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBindCo
         }
 
 
+        // An operand the statement's own format refused is reported already; the other operand still answers for its own faults.
+        if (operands.Any(carry.RefusedOperands.Contains))
+        {
+            foreach (var other in operands.Where(o => !carry.RefusedOperands.Contains(o))) _ = ComparisonOperand(other);
+            carry.Reset();
+            return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{WrittenSource.Of(cmp)}'");
+        }
+
         if (cmp.comparisonOperator() is { } opCtx && operands.Length >= 2)
         {
             // A fully-stated relation establishes the subject + operator for any following abbreviated relation in the

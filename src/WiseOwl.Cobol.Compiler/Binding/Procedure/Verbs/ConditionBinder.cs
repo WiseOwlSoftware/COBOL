@@ -113,6 +113,8 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
             carry.Reset();
             return bound;
         }
+        if (p.booleanLiteral() is { } truthWord && carry.RefusedOperands.Contains(truthWord))
+            return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{WrittenSource.Of(truthWord)}'");
         // The one alternative left is `booleanLiteral`: the WORDS TRUE and FALSE. They are no condition
         // (§2023:8.8.4.2.1's list of the simple conditions has no member that is a bare truth word) and they are
         // written only as an EVALUATE selection subject or selection object (§2023:14.9.13.3 SR7b; GR3 f), GR4 a) 4.).
@@ -268,6 +270,24 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
         }
         ReportNotACondition(text, what ?? "a literal, a figurative constant, a function reference or an arithmetic expression");
         return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"condition '{text}'");
+    }
+
+    /// <summary>Whether <paramref name="dref"/>, a word that is no declared condition-name, names nothing, with the fault reported:
+    /// the resolver's COBOL1639, or the refusal of the entry that would declare it. "A statement shall contain a reference that uniquely
+    /// identifies that resource" (ISO §2023:8.4.2.1) comes before any rule about what kind of resource the position admits, so a screen that
+    /// refuses the operand for its kind asks this first and adds no report of its own when the answer is true. False, with nothing
+    /// reported, when the word names a declaration of any class or a function.</summary>
+    internal bool ReportedAsNamingNothing(Core.DataReferenceContext dref)
+    {
+        if (WrittenQualifiedName.Of(dref) is not { } written) return false;   // a register is identified by its reserved word
+        if (ctx.Refs.NamedItem(dref) is { } item) return item.LevelRefused && ctx.Edition.NoteCauseReportedAtEntry(item);
+        if (host.Alter.SwitchCondOf(dref) is not null || host.SendingId.NamesTemporary(dref)
+            || (dref.dataReferenceSuffix().Length == 0 && ctx.Mnemonics.TryPeek(dref.cobolWord(), out _))
+            || (ctx.Data.Symbols.Declared.OtherThanData(written.Name, written.QualifierWords, ctx.ActiveScope) is { DeclarationRefused: false }
+                && ctx.Data.Symbols.DataNames.RefusedScreenDeclarationOf(written.Name) is null))
+            return false;
+        _ = ctx.Refs.Resolve(dref);
+        return ctx.Refs.WasDiagnosed(dref);
     }
 
     /// <summary>The one wording of "this operand is written where a condition is required" (COBOL2318). Every
