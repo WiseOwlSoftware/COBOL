@@ -39,7 +39,7 @@ in a program that does not test its FILE STATUS items:
 WISEOWL_COBOL_IO_TRACE=trace.log dotnet payroll.dll
 ```
 
-The run adds lines to `trace.log`; it does not clear the file first. The items of a line are separated by tab characters,
+The run adds lines to `trace.log`; it does not clear the file first. When the file cannot be written, the run unit ends with one message and exit status 1. The items of a line are separated by tab characters,
 and the first item says what happened:
 
 | First item | The other items |
@@ -58,8 +58,8 @@ A trace file that cannot be written stops the run unit.
 
 | Variable | What it sets | Values |
 |---|---|---|
-| `WISEOWL_COBOL_USER_LOCALE` | the user default locale; see [Which locale is current](../locale-and-collation/#which-locale-is-current) | a locale name such as `es-ES`; the default is the culture of the process. The run unit does not report a name that no locale has: it then uses the root locale |
-| `WISEOWL_COBOL_SYSTEM_LOCALE` | the system default locale | a locale name; the default is the installed UI culture of the host |
+| `WISEOWL_COBOL_USER_LOCALE` | the user default locale; see [Which locale is current](../locale-and-collation/#which-locale-is-current) | a locale name such as `es-ES`; the default is the culture of the process. A name that is not available ends the run unit with exit status 1 before its first statement |
+| `WISEOWL_COBOL_SYSTEM_LOCALE` | the system default locale | a locale name, checked in the same way; the default is the installed UI culture of the host |
 | `WISEOWL_COBOL_COLLATION_DIR` | a directory of your own collation files, `<tag>.tailor`, which the program searches before the ones it ships with | a directory path; unset, there is no such directory |
 | `WISEOWL_COBOL_CLDR_DIR` | a directory of your own CLDR collation files, `<locale>.xml` or `<locale>.json`, which the program searches before the ones it ships with | a directory path; unset, there is no such directory |
 | `WISEOWL_COBOL_COLLATION_CACHE` | how many collation keys the program keeps in memory for each collating sequence, so that it does not build the key of the same text twice | a number of keys, or `off`; the default is 8192 |

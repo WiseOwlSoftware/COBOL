@@ -58,8 +58,8 @@ item becomes a native field. To run the program on another machine, copy `hello.
 The runtime library beside the program is the one for the platform you compiled on. `hello.dll` itself runs on every platform.
 When the other machine is of another platform, put that platform's runtime library beside it: the compiler's directory holds one
 for each, `ReadyToRun/win-x64/WiseOwl.Cobol.Runtime.dll` for Windows x64 and `ReadyToRun/linux-x64/WiseOwl.Cobol.Runtime.dll` for
-Linux x64. For any other platform, compile the program there. With the wrong one the program ends at once with a
-`System.BadImageFormatException`.
+Linux x64. For any other platform, compile the program there. With the wrong one the program ends at once: with a
+`System.BadImageFormatException` on Linux, with a `System.IO.FileNotFoundException` on Windows.
 
 ## Read a compiler message
 
