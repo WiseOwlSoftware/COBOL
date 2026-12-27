@@ -20,6 +20,7 @@ namespace WiseOwl.Cobol.Sdk;
 public sealed class CobolCommandLine : Task
 {
     private static readonly char[] Separators = [';', ',', ' ', '\t', '\r', '\n'];
+
     /// <summary>The one variable that sets a default of the command (the manual's page on environment variables).</summary>
     private const string BackendVariable = "WISEOWL_COBOL_BACKEND";
 
