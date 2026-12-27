@@ -2,7 +2,7 @@
 title: Migrating from IBM, Micro Focus and GnuCOBOL
 description: What carries over from IBM Enterprise COBOL, Micro Focus and GnuCOBOL programs, what is a dialect extension WiseOwl COBOL accepts or refuses, and how WiseOwl COBOL relates to other COBOL implementations.
 sidebar:
-  order: 5
+  order: 7
 ---
 
 WiseOwl COBOL implements the standard. It has no IBM mode, Micro Focus mode or GnuCOBOL mode: one compiler accepts what the

@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Cli;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Procedure;
 using WiseOwl.Cobol.Editions;
@@ -138,6 +139,15 @@ public sealed class DocumentedFactsDriftTests
             ["cliOptionReference"] = CompileOptionRows(),
             ["cliExitStatuses"] = new JsonArray([.. Program.ExitStatuses.Select(s => (JsonNode?)JsonValue.Create(s))]),
             ["environmentVariables"] = Strings(EnvironmentVariables()),
+            // docs/manual/reference/exception-conditions.md (scripts/docs/ref_runtime.py).
+            ["exceptionConditions"] = new JsonArray([.. level3.OrderBy(i => i.Name, StringComparer.Ordinal).Select(i => (JsonNode?)new JsonObject
+            {
+                ["name"] = i.Name,
+                ["fatal"] = i.IsFatal,
+                ["introducedIn"] = i.IntroducedIn,
+                ["raisedBy"] = StatementRaiseDeclarations.AllDeclaredNames.Contains(i.Name) ? "statement"
+                    : UndetectedExceptionConditionTests.RaisedAtTheActivationBoundary.Contains(i.Name) ? "activation" : "none",
+            })]),
             // The design documents' CobolSort calls and the binder design's OperandPositions table.
             ["cobolSortMembers"] = new JsonArray([.. sortMembers]),
             ["operandPositionRows"] = Strings(typeof(OperandPositions).GetFields(BindingFlags.Public | BindingFlags.Static)

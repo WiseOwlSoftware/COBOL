@@ -7,7 +7,7 @@ sidebar:
 
 An exception condition is a run-time event the standard names, such as a subscript outside its table or a numeric
 field that holds characters that are not digits. Each has an exception-name that starts `EC-`, for example
-`EC-BOUND-SUBSCRIPT`.
+`EC-BOUND-SUBSCRIPT`. The [exception conditions](../../reference/exception-conditions/) reference lists them all.
 
 ## Checking is off until you turn it on
 

@@ -26,6 +26,8 @@ answered.
 | change how the compiler or a compiled program runs, without compiling again | [Environment variables](user-guide/environment-variables/) |
 | look up a language element, its rules and what WiseOwl COBOL does with them | [COBOL-85 language reference](reference/1985/) |
 | understand a diagnostic and fix its cause | [Diagnostics reference](reference/diagnostics/) |
+| understand the message of a program that ended abnormally | [Run-time messages](reference/run-time-messages/) |
+| look up an exception condition | [Exception conditions](reference/exception-conditions/) |
 | choose a file organization, or look up an I-O status | [File types](user-guide/file-types/) |
 | understand floating-point items in arithmetic, and get exact results | [Floating-point items](user-guide/floating-point/) |
 | find the statement that went wrong | [Find an error in a program](user-guide/debugging/) |

@@ -79,7 +79,7 @@ document it means (the conformance statement) and, once the manual carries it, l
 | 2. Programming guide | `user-guide/`, `dotnet-interop.md`, `separately-compiled-units.md` | hand-written (§4.6) |
 | 3. Language reference | `reference/1985/` | generated frame, hand-written entries (§4.2) |
 | 4. Diagnostics reference | `reference/diagnostics/` | generated frame, hand-written cause and example (§4.5) |
-| 5. Runtime reference | file status, exception conditions, run-time errors, the `WISEOWL_COBOL_*` variables | to come (§4.4) |
+| 5. Runtime reference | `reference/exception-conditions.md`, `reference/run-time-messages.md`; the I-O status values in `user-guide/file-types.md`; `user-guide/environment-variables.md` | §4.4 |
 | 6. Conformance and editions | the conformance statement, `reference/editions.md`, `reference/command-line.md`, `user-guide/editions.md` | §4.4 |
 | 7. Migrating | `migrating.md` | hand-written (§4.6) |
 
@@ -162,8 +162,13 @@ it.
 - *Command-line reference*, `reference/command-line.md`: written by the same generator from the `cliOptionReference` fact,
   which `DocumentedFactsDriftTests` holds equal to the options and help texts of `cobol --help`; a hand region per option
   adds what the help text leaves to the manual.
-- *Runtime reference* (to come): the file status values, the exception conditions, the run-time errors and the
-  `WISEOWL_COBOL_*` variables, from the runtime's own tables; and the runtime API from its XML documentation comments.
+- *Runtime reference*, `reference/exception-conditions.md` and `reference/run-time-messages.md`, written by
+  `scripts/docs/ref_runtime.py`. The conditions are the `exceptionConditions` fact, which `DocumentedFactsDriftTests`
+  holds equal to the runtime's `ExceptionCatalog` and to the names the compiler's `StatementRaiseDeclarations` declares;
+  what raises each is Table 13 of §2023:14.6.13.1.6, read from the transcription; a hand region per family says what a
+  program can do. The messages stand at the statements that raise them, so `scripts/docs/runtime_texts.py` reads them from
+  the runtime's source, with the tooling's one C# lexer: a message that changes makes the page stale, and a new report
+  that ends no run unit is refused until the generator's table states what it does to the exit status.
 
 ### §4.5 The diagnostics reference and `cobol --explain`
 

@@ -2,7 +2,7 @@
 title: Release notes
 description: Where the release notes of each WiseOwl COBOL version live and what they hold.
 sidebar:
-  order: 6
+  order: 8
 ---
 
 <!-- before the first release -->
