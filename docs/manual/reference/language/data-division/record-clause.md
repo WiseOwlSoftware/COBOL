@@ -241,5 +241,5 @@ END, LENGTH STILL 13
 ## Proven by
 
 <!-- generated:proven-by -->
-155 tests of the compiler's conformance suite name a rule of this entry.
+156 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

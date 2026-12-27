@@ -166,5 +166,5 @@ TEST 8
 ## Proven by
 
 <!-- generated:proven-by -->
-184 tests of the compiler's conformance suite name a rule of this entry.
+185 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

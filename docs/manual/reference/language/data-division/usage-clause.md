@@ -452,5 +452,5 @@ size error 255
 ## Proven by
 
 <!-- generated:proven-by -->
-457 tests of the compiler's conformance suite name a rule of this entry.
+459 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

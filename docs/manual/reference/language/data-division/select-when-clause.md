@@ -71,6 +71,7 @@ input-output operation is unsuccessful and the I-O status reports a record ident
 The conformance statement records these entries for this entry's rules:
 
 - **D-CLAUSE-SUBSCRIPT** (determination): a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at COBOL-2002, COBOL-2014 and COBOL-2023; a subscript on an operand a statement references is…
+- **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
 - **D-SELECT-WHEN-USAGE** (determination): when two conditional variables of SELECT WHEN clauses have "the same usage" and "the same size" ([§2023:13.18.51.3 SR4](../../../../standard/2023/clause-13-18-51/#13-18-51-3-sr4); [§2014:13.18.51.2 SR4](../../../../standard/2014/clause-13-18-51/#13-18-51-2-sr4); [§2002:13.16.49.2 SR4](../../../../standard/2002/clause-13-16-49/#13-16-49-2-sr4))
 - **DOC-A.1-173** (Annex A.1, implementor-defined): SELECT WHEN clause — whether it takes effect for READ, and for REWRITE or WRITE with the FILE phrase, without a CODE-SET or FORMAT clause
 - **DOC-A.1-84** (Annex A.1, implementor-defined): FORMAT clause — the representation produced
@@ -170,5 +171,5 @@ read: 45
 ## Proven by
 
 <!-- generated:proven-by -->
-84 tests of the compiler's conformance suite name a rule of this entry.
+87 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

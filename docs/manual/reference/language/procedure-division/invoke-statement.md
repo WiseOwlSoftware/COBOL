@@ -311,5 +311,5 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-270 tests of the compiler's conformance suite name a rule of this entry.
+271 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

@@ -177,5 +177,5 @@ NNN SSS EEE
 ## Proven by
 
 <!-- generated:proven-by -->
-94 tests of the compiler's conformance suite name a rule of this entry.
+95 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

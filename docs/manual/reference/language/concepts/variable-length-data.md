@@ -193,6 +193,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-DYNELEM** (determination): a dynamic-capacity table of elementary items does not match a table of group items
 - **D-DYNREF** (determination): which references create an element of a dynamic-capacity table: the receiving ones, and an operand that is also sending is read first
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
+- **D-INITIALIZE-NO-ITEM** (determination): INITIALIZE identifies identifier-1 also when its phrases select no item
 - **D-KWV** (determination): the byte positions of a key that follows a variable-length member of its record
 - **D-N8** (determination): a group sender into a national DYNAMIC LENGTH receiver
 - **D-RM1** (determination): the description of a reference-modified item opposite a formal parameter or a returning item
@@ -338,5 +339,5 @@ SHOW-NAME.
 ## Proven by
 
 <!-- generated:proven-by -->
-225 tests of the compiler's conformance suite name a rule of this entry.
+226 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->
