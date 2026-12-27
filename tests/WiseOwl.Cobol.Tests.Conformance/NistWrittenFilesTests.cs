@@ -225,22 +225,22 @@ public sealed class NistWrittenFilesTests
         finally { ScratchDirectory.Remove(copy); }
     }
 
-    /// <summary>The console output is graded on the acceptance basis in BOTH arms (guard-verdict.sh compares it with
-    /// CRs dropped, per-line trailing spaces stripped and trailing newlines ignored, and a console of only blanks
-    /// printed nothing): trailing blanks and blank lines are no difference, a real difference is one, and a blank
-    /// console is no written file. The former C# arm compared the bytes and so disagreed with the shell.</summary>
+    /// <summary>The console output is graded on the acceptance basis the report is graded on (<see cref="NistRunner.Normalize"/>,
+    /// and <c>guard_normalize_into</c> in the shell arm): trailing blanks and blank lines are no difference, a real difference
+    /// is one (a NUL is a character), and a console of only blanks is no written file.</summary>
     [Fact]
     public void Stdout_IsGradedOnTheAcceptanceBasis_NotByteForByte()
     {
-        Assert.Equal("HELLO\nWORLD", NistOutputs.StdoutBasis("HELLO   \r\nWORLD  \r\n\r\n\n"));
-        Assert.Equal("", NistOutputs.StdoutBasis("   \n  \n"));
-        Assert.Equal("\nX", NistOutputs.StdoutBasis("\nX\n"));                     // a LEADING blank line is output
+        var blank = new Dictionary<string, byte[]>();
+        NistOutputs.AddStdout(blank, "   \n  \n");
+        Assert.Empty(blank);
         string gold = GoldenDirOf(Files((NistOutputs.StdoutName, "HELLO\nWORLD\n")));
         try
         {
             Assert.Empty(NistOutputs.Grade(Files((NistOutputs.StdoutName, "HELLO   \r\nWORLD\r\n\r\n\r\n")), gold));
             Assert.StartsWith("(stdout): differs from its golden", Assert.Single(NistOutputs.Grade(Files((NistOutputs.StdoutName, "HELLO\nWORLD!\n")), gold)));
             Assert.StartsWith("(stdout): differs from its golden", Assert.Single(NistOutputs.Grade(Files((NistOutputs.StdoutName, "HELLO\n\nWORLD\n")), gold)));
+            Assert.StartsWith("(stdout): differs from its golden", Assert.Single(NistOutputs.Grade(Files((NistOutputs.StdoutName, "HELLO\0\nWORLD\n")), gold)));
         }
         finally { ScratchDirectory.Remove(gold); }
         // The same trailing blanks in a FILE are a difference: only the console is host-shaped text.

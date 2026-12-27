@@ -1721,7 +1721,7 @@
    {
     "rule-id": "2002-RV-15.5-T22.63",
     "verdict": "DOUBTFUL",
-    "reason": "The row's scope is SQRT in both 2002 arithmetic modes, and its 2023 target RV-15.84.4-4 is explicitly the native-arithmetic case only. Under 2002 ARITHMETIC IS STANDARD (removed by 2023) SQRT is 'the exact square root truncated to 32 digits' (15.68.3 RV2), where 2023's standard-decimal value is rounded to 34 digits, so the target's verdict says nothing about the 2002 standard-arithmetic value, and PB7219's own SQRT-truncation test records a WiseOwl failure there. As a synopsis the row (Num1 -> Num, 'Square root of Num1') holds in both modes, which is why this is not OVERTURNED. Settles it: either restrict the KEPT credit to native arithmetic in the record, or decide that Table 22's value column binds only type and description; meanwhile 15.68.3 RV1/RV2 need their own 2002 verdicts.",
+    "reason": "The row's scope is SQRT in both 2002 arithmetic modes, and its 2023 target RV-15.84.4-4 is explicitly the native-arithmetic case only. Under 2002 ARITHMETIC IS STANDARD (removed by 2023) SQRT is 'the exact square root truncated to 32 digits' (15.68.3 RV2), where 2023's standard-decimal value is rounded to 34 digits, so the target's verdict says nothing about the 2002 standard-arithmetic value, and the SQRT-truncation test of the 2002 suite records a WiseOwl failure there. As a synopsis the row (Num1 -> Num, 'Square root of Num1') holds in both modes, which is why this is not OVERTURNED. Settles it: either restrict the KEPT credit to native arithmetic in the record, or decide that Table 22's value column binds only type and description; meanwhile 15.68.3 RV1/RV2 need their own 2002 verdicts.",
     "citations": [
      {
       "cite": "§2002:15.5 Table 22 row 63",
