@@ -252,7 +252,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
     /// <summary>§2023:9.3.6 match rules 6 and 7 for a typed invocation: the method's returning item <paramref name="sending"/> "may be a
     /// sending item in a SET statement" (rule 6, an object reference, pointer or index receiver) or "in a MOVE statement" (rule 7) with
     /// the invocation's <paramref name="receiving"/> as the receiver. Two object references take the SET relation the conformance asks
-    /// (<see cref="OoConformance.ObjectRefAssignmentMismatch"/>) with an ACTIVE-CLASS sender described by the invocation
+    /// (<see cref="OoConformance.ObjectRefAssignmentMismatch(OoClassTable, ObjectRefDescriptor, ObjectRefDescriptor, string, bool)"/>) with an ACTIVE-CLASS sender described by the invocation
     /// (<see cref="OoConformance.ReturningSender"/>, §2023:14.8.3.3 rule 2), which a static description cannot carry; every other pair
     /// takes the descriptions the universal switch compares at run time (<see cref="WiseOwl.Cobol.Runtime.Control.ActivationMatch.ReturningMatches"/>).
     /// Null when the returning items match, else the reason.</summary>

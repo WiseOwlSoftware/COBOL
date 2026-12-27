@@ -4,9 +4,9 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 
 /// <summary>
 /// The materialized sort key of one text under one <see cref="Collator"/> (UTS #10 S3 "form sort key"): the
-/// non-zero weights of each level in order, <see cref="Primary"/>, <see cref="Secondary"/>, the <see cref="CaseLevel"/>
-/// when the collator has one, <see cref="Tertiary"/> and, under <see cref="AlternateHandling.Shifted"/> (or on a table
-/// with tailored quaternary weights), <see cref="Quaternary"/>, compared level by level, a shorter level sorting before
+/// non-zero weights of each level in order, <see cref="Primary"/>, secondary, the case level
+/// when the collator has one, tertiary and, under <see cref="AlternateHandling.Shifted"/> (or on a table
+/// with tailored quaternary weights), quaternary, compared level by level, a shorter level sorting before
 /// a longer one it prefixes. Two keys built by the same collator order exactly as
 /// <see cref="Collator.Compare(ReadOnlySpan{char},ReadOnlySpan{char})"/> orders their texts; build keys once when a text is compared many
 /// times (a SORT of many records, an index).
@@ -33,12 +33,15 @@ public sealed class CollationKey : IComparable<CollationKey>, IEquatable<Collati
     public IReadOnlyList<int> Primary => Weights(1);
 
     /// <summary>The weights of a level (1-based): a small, allocation-free view.</summary>
+    /// <param name="level">The level's number; a level the collator does not compare, or no level at all, has no
+    /// weights.</param>
     public ReadOnlySpan<int> Level(int level) => (uint)level < (uint)_byLevel.Length && _byLevel[level] is { } weights ? weights : [];
 
     private int[] Weights(int level) => _byLevel[level] ?? [];
 
     /// <summary>Level-by-level lexicographic comparison; at <see cref="CollationStrength.Identical"/> the NFD code
     /// point sequence breaks the last tie. Keys from different collators are not comparable (an ArgumentException).</summary>
+    /// <param name="other">A key of the same collator; null sorts first.</param>
     public int CompareTo(CollationKey? other)
     {
         if (other is null) return 1;
@@ -54,8 +57,11 @@ public sealed class CollationKey : IComparable<CollationKey>, IEquatable<Collati
         return 0;
     }
 
+    /// <summary>Whether both keys are of one collator and compare equal.</summary>
+    /// <param name="other">The other key; null, or a key of another collator, is not equal.</param>
     public bool Equals(CollationKey? other) => other is not null && ReferenceEquals(Collator, other.Collator) && CompareTo(other) == 0;
 
+    /// <inheritdoc/>
     public override bool Equals(object? obj) => obj is CollationKey k && Equals(k);
 
     public override int GetHashCode()

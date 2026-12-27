@@ -26,7 +26,7 @@ internal enum IndexRefOutcome
     Failed,
 }
 
-/// <summary>The outcome of <see cref="ResolveIndexName"/>.</summary>
+/// <summary>The outcome of <see cref="NameResolution.ResolveIndexName"/>.</summary>
 /// <param name="Outcome">Whether the reference names an index-name, and whether it identifies one.</param>
 /// <param name="Decl">The declaration a <see cref="IndexRefOutcome.Resolved"/> reference identifies, else null.</param>
 internal readonly record struct IndexRef(IndexRefOutcome Outcome, IndexDeclaration? Decl);
@@ -37,12 +37,12 @@ internal readonly record struct IndexRef(IndexRefOutcome Outcome, IndexDeclarati
 /// user-defined name belongs" (§2023:8.4.2.2.1); a reference shall "uniquely identify" its resource, and §2023:8.4.2.2.3 SR1 makes the
 /// written qualifiers establish that. This type asks the candidates of a spelling from <see cref="DataBinder"/>'s symbol tables
 /// (<c>SymbolTable.IdentifyDataName</c>, <c>Symbols</c>), decides uniqueness, and says why when it cannot: the unqualified and qualified
-/// data-name verdict (<see cref="DataItemNamed"/>, over <see cref="SymbolTable.IdentifyDataName"/>'s candidate set), the index-name lookup
+/// data-name verdict (<see cref="DataItemNamed"/>, over <see cref="SymbolTable.IdentifyDataName(WrittenQualifiedName, bool)"/>'s candidate set), the index-name lookup
 /// (§2023:8.4.2.2.3 SR6, <see cref="ResolveIndexName"/>), the one COBOL1639 report (<see cref="ReportUnidentified"/>, with the
 /// misqualified condition-name and hidden-name wordings) and the §2023:13.7.3 SR4 LINKAGE screens every identifier entry asks.
 /// <para>It holds no place and no subscript: <see cref="ReferenceResolver"/>'s identification step calls it first and the place
 /// half builds from the <see cref="DataItem"/> it answers. The per-resolution state it shares with the other parts
-/// (<see cref="ReferenceResolver.Probing"/>, the <see cref="ReferenceReports"/> ledger <see cref="ReferenceResolver.ReportOnce"/> asks) is the funnel's.</para>
+/// (<see cref="ReferenceResolver.Probing"/>, the <see cref="ReferenceReports"/> ledger <see cref="ReferenceResolver.ReportOnce(WrittenReference, ReferenceReportRule)"/> asks) is the funnel's.</para>
 /// </summary>
 internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
 {
@@ -53,7 +53,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The one §2023:8.4.3.2.3 SR4 TEST, "Function-pointer-name-1 shall be defined as a function-pointer data item": the
     /// FUNCTION-POINTER data item the word <paramref name="written"/> names in the active scope, or null. The name is the word the
-    /// reference writes, identified by the symbol table (<see cref="SymbolTable.IdentifyDataName"/>, unqualified: qualification
+    /// reference writes, identified by the symbol table (<see cref="SymbolTable.IdentifyDataName(WrittenQualifiedName, bool)"/>, unqualified: qualification
     /// is not part of the name form); its candidates are the nearest declaring source element's (§2023:8.4.6.2.1 GR3), so a
     /// contained program's own FUNCTION-POINTER hides a container's GLOBAL one of the same name instead of counting it as a
     /// rival, and the function-pointers are picked from that narrowed set. A function-identifier with or without the word FUNCTION asks it
@@ -323,7 +323,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
                     + data.Edition.Edition.Cite("", "§2023:13.18.5", y2002: "§2002:13.16.5", y2014: "§2014:13.18.5") + ")."));
 
     /// <summary>The one verdict over a written data-name's candidate SET (ISO §2023:8.4.2.2): the <see cref="DataItem"/>
-    /// <paramref name="written"/> identifies, or null. The set is the symbol table's (<see cref="SymbolTable.IdentifyDataName"/>,
+    /// <paramref name="written"/> identifies, or null. The set is the symbol table's (<see cref="SymbolTable.IdentifyDataName(WrittenQualifiedName, bool)"/>,
     /// the index-name's twin <see cref="ResolveIndexName"/>); this decides what its count means.
     /// <para>A qualified reference resolves only when exactly one declaration survives the qualifiers (CANDIDATE-SET matching, inner
     /// to outer, §2023:8.4.2.2.2 Format 1, the outermost qualifier optionally the owning FILE, SQ207M's <c>WRITE PRINT-REC IN
@@ -353,7 +353,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The lookup of a written name that names a TABLE, reported: <see cref="DataItemNamed"/>, then
     /// the one §2023:8.4.2.2 report when no item is identified (<see cref="ReportUnidentified"/>) and the §2023:13.7.3 SR4 screen
-    /// when one is (<see cref="ScreenLinkageReference"/>), what <see cref="Identify"/> asks for every identifier, for the
+    /// when one is (<see cref="ScreenLinkageReference"/>), what <see cref="ReferenceResolver.Identify"/> asks for every identifier, for the
     /// two references that name a TABLE and not a place (the SEARCH / SORT table operand and the table(ALL) intrinsic
     /// argument), which read their own subscripts. Resolving without this screen would let `SEARCH L-TABLE`
     /// and `FUNCTION SUM (L-TABLE (ALL))` over a LINKAGE table the procedure division may not reference compile clean
@@ -383,7 +383,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// must not be). §2023:11.7.4 GR5 is the rule: "If a given user-defined word is defined in the data division of this method
     /// definition and in the data division of the containing object definition, the use of that word in this method refers to the
     /// declaration in this method. The declaration in the containing object definition is inaccessible to this method", which
-    /// the symbol table's lookup (<see cref="SymbolTable.IdentifyDataName"/>) implements.</para>
+    /// the symbol table's lookup (<see cref="SymbolTable.IdentifyDataName(WrittenQualifiedName, bool)"/>) implements.</para>
     /// <para><paramref name="reference"/> is one word (the caller's own data-name screen). Returns null having reported (COBOL1639) when
     /// no declaration in scope carries the name or when several do: §2023:8.4.2.2.1's ambiguity is the ordinary qualification
     /// question and gets the ordinary diagnostic, never a silent first-declared pick. A caller distinguishes "reported"

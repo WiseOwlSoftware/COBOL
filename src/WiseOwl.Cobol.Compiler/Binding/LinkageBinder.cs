@@ -41,6 +41,8 @@ internal readonly record struct ExternalizedSubject(
 /// specified, is the name of the function that is externalized to the operating environment"; else the word).
 /// The activation the emitter writes names the callee this way, because that is the key the run-unit registry
 /// holds it under: the two must not drift.</param>
+/// <param name="Returning">The item the function returns.</param>
+/// <param name="Formals">The formal parameters, in USING order.</param>
 /// <param name="DefinitionCompiledHere">True when the signature is a definition this compilation group compiles
 /// (§2023:12.3.8.4 GR11a, or §2023:8.4.6.6's containing definition), so a reference to it activates the function whose formals
 /// were checked at bind time (<c>RepositoryOrigin.IsDefinitionCompiledHere</c>).</param>

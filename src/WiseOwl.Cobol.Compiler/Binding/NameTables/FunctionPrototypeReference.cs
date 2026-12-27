@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
-/// <summary>What a function-prototype-name identifies (<see cref="NameClass.FunctionPrototype"/>): the word as the reference names it
+/// <summary>What a function-prototype-name identifies (<see cref="Symbols.NameClass.FunctionPrototype"/>): the word as the reference names it
 /// (<see cref="FunctionWord.Name"/>), the user-defined function it resolved to (null when no definition, prototype or external
 /// repository entry answers its specifier, §2023:12.3.8.4 GR11, which the activation reports as COBOL1505), and the REPOSITORY entry of
 /// the specifier that declares it (null for the containing definition's own name): a specifier refused where it is written (its

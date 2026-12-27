@@ -142,6 +142,8 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
     /// <param name="at">The entry and where it stands: the report's entries, its index among them and the report's names.</param>
     /// <param name="anchorKey">The entry whose identity keys this placement's step anchors, the same context,
     /// except that a repeating entry's own replayed copies must share one anchor per placement.</param>
+    /// <param name="model">The report the entry belongs to.</param>
+    /// <param name="st">The build state of the report group, which every entry of it reads and writes.</param>
     /// <param name="ownOccurs">This entry's own §2023:13.15.4 GR3 repetition vehicle when it is a live repeating
     /// entry, the report-writer OCCURS clause (§2023:13.18.38 Format 3) or the multiple LINE clause's §2023:13.18.35.4
     /// GR9 equivalent, carrying its repetition count and the evidence that the vehicle was not refused, which
@@ -425,7 +427,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             // it prints nothing and has no printable field, but §2023:13.18.54.4 GR6 gives a SUM clause's data-name-1 "the
             // operand of the SOURCE … clause" of it to add. (A printable entry's occurrences are recorded where its
             // field is made, below, beside the operands that field cycles through.)
-            // The item an elementary entry with a PICTURE and no COLUMN clause describes (ReportModel.ItemOf): what its data-name
+            // The item an elementary entry with a PICTURE and no COLUMN clause describes (ReportEntry.Item): what its data-name
             // names, and the category §2023:13.18.54.3 SR4 asks of it. Analysed once per written entry.
             if (columns.Count == 0 && sums.Count == 0 && picText is not null && entry.Item is null)
                 entry.Describe(UnprintableItem(ge, level, entryName, picText, usageText ?? inheritedUsage, ownSign,
@@ -1007,7 +1009,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
     }
 
     /// <summary>The unprintable item an elementary entry with a PICTURE and no COLUMN clause describes (ISO §2023:13.18.53.4 GR3,
-    /// "defines an unprintable item"): what its data-name names (<see cref="ReportModel.ItemOf"/>) and the category
+    /// "defines an unprintable item"): what its data-name names (<see cref="ReportEntry.Item"/>) and the category
     /// §2023:13.18.54.3 SR4's "numeric data item" asks of data-name-1 when no printable item was analysed for it. The analysis is the printable item's own, so an entry's PICTURE is judged by one analyzer; it is run only for
     /// the unprintable entry, whose printable twin does not exist, so no diagnostic is raised twice. The item is composed into
     /// no line and emitted nowhere: it is a description, with no uid and no native name.</summary>

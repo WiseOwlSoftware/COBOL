@@ -113,7 +113,7 @@ internal static class SidecarLockFiles
     /// <see cref="RegionLockResult.Held"/>: every one of the <see cref="PublishAttempts"/> tries lost its race, as when
     /// a closing sibling removed the lock directory, or a tester reaped the pending file, or held it as it was locked or
     /// renamed; a failure to publish and not a finding about the host, so the holders already published are there to be seen and a request
-    /// one of them refuses is refused (<see cref="SidecarColumnLockHost.Establish"/>, <see cref="SidecarRegionLocks.Hold"/>);
+    /// one of them refuses is refused (<see cref="Sharing.SidecarColumnLockHost"/>, <see cref="SidecarRegionLocks.Hold"/>);
     /// the same vocabulary as <see cref="HandleColumnLockHost"/>'s publication loop. <paramref name="holder"/> is null
     /// unless <c>Ok</c>.</para></summary>
     internal static RegionLockResult Publish(string directory, Func<Guid, string> finalName, out LockFileHolder? holder, bool toggling = false)

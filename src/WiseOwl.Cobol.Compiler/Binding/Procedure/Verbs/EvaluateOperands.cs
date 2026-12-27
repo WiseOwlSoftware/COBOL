@@ -19,7 +19,11 @@ internal static class EvaluateOperands
     /// (§2023:8.8.4.6) condition-name is a condition, not an identifier; a single literal is a literal whatever its class (GR1);
     /// any other boolean operand (§2023:8.8.2) is a boolean expression; everything else is <see cref="OperandKindOf"/>'s
     /// syntactic question. SR6's change for one WHEN phrase is the pair's (<c>WhenPhraseBinder.ClassifyPair</c>).</summary>
+    /// <param name="host">The binders of the statement's source element.</param>
     /// <param name="written">The whole operand as written, its parentheses included; <paramref name="vo"/> is what they enclose.</param>
+    /// <param name="vo">The operand inside the parentheses.</param>
+    /// <param name="bare">What the operand resolved to as a bare word: a condition-name, a switch-status, a boolean
+    /// expression or none of them.</param>
     internal static EvaluateObjectOperand? BareOperandKind(StatementBindContext host, Antlr4.Runtime.ParserRuleContext written, Core.ValueOperandContext vo,
         in BareOperandAnalysis bare) =>
         bare.Form switch

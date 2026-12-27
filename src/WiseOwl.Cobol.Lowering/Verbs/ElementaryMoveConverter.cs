@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>The one elementary MOVE conversion: the C# expression a sending operand
 /// converts to when stored into an elementary receiver, <see cref="Convert"/>, with the receiving half of a character store
-/// (<see cref="CharacterStore"/>), the characters a sender delivers (<see cref="SendingCharacters"/>), the number a fill sends
+/// (<see cref="CharacterStore"/>), the characters a sender delivers (<see cref="SendingCharacters(BoundOperand, DataItem)"/>), the number a fill sends
 /// (<see cref="AllLiteralNumber"/>, <see cref="FillNumber"/>) and the image a group sender gives a printable item
 /// (<see cref="GroupSenderImage"/>). The MOVE statement (<see cref="MoveEmitter"/>), INITIALIZE (through it), the Report Writer, INVOKE
 /// and CALL (<see cref="MovedRecordBuilder"/>) all call it by this name, so a rule of §2023:14.9.25.4 GR6 is written once. The report's
@@ -191,6 +191,10 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     /// receiver (ISO §2023:13.18.2.4 GR1: the item behaves as n repetitions of its picture symbol where n is the
     /// activating argument's length, so a MOVE stores at the carrier's current length, never Pic.Length=1);
     /// null (every other receiver) keeps the compile-time width.</summary>
+    /// <param name="source">The sending operand.</param>
+    /// <param name="target">The elementary receiver, or a bit or national group that receives as one.</param>
+    /// <param name="runtimeWidth">Builds the character count of an ANY LENGTH receiver, null for a receiver whose width is
+    /// its PICTURE's.</param>
     /// <param name="rounding">The ROUNDING MODE of the transfer. A MOVE never passes it (§2023:14.6.8.2 GR4's
     /// alignment truncates by rule) and the default therefore preserves that. The one caller that does is the
     /// REPORT SECTION's implicit COMPUTE: §2023:13.18.53.4 GR2 ("If the ROUNDED phrase is specified, the implicit

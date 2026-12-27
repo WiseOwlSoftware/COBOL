@@ -28,9 +28,10 @@ public static class StatisticalFunctions
 
     /// <summary>SUM (§2023:15.88.4): Σ arguments, at the common scale, exact in Int128 or not at all. (MEAN's numerator is
     /// not this body's: MEAN is the SDIDI quotient in every mode - <see cref="MeanDec"/>.)</summary>
+    /// <param name="xs">The arguments in the order written, unscaled at one common scale.</param>
     /// <remarks>The accumulator is <c>checked</c> under one try for the whole loop (entering a try region is free;
     /// a per-iteration guard would not be). §2023:15.88.3 AR1 admits any class-numeric argument list, so the aligned
-    /// values are bounded only by <see cref="NumericRenderer"/>'s per-argument escape, which says nothing about
+    /// values are bounded only by <c>NumericRenderer</c>'s per-argument escape, which says nothing about
     /// their sum: three aligned 38-digit arguments exceed the carrier while each one passes. See
     /// <see cref="NumericResults.SizeEscape"/> for why a wrap is never the answer.</remarks>
     [GeneratedCodeCallable]
@@ -47,6 +48,7 @@ public static class StatisticalFunctions
     }
 
     /// <summary>§2023:15.88 SUM.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double SumReal(params ReadOnlySpan<double> xs)
     {
@@ -57,6 +59,8 @@ public static class StatisticalFunctions
     }
 
     /// <summary>§2023:15.88 SUM: the §2023:15.88.4 RV1 addition chain, per-op intermediate rounding.</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolDec SumDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -68,18 +72,21 @@ public static class StatisticalFunctions
 
     /// <summary>SUM (§2023:15.88.4): the exact sum of the arguments at their common scale, rounded once; the binary64 sum when an
     /// argument is binary64 (<see cref="TryBinary64Args"/>).</summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolExact SumExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs) => Sum(xs, mode);
 
     /// <summary>SUM (§2023:15.88.4) exactly (see <see cref="MedianWhole"/>): 10000 and .9999999999999999999999999999999 stored at five places
     /// are 10000.99999, not the 10001.00000 of the sum's 34-digit image.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolExact SumWhole(params ReadOnlySpan<CobolExact> xs) => Sum(xs, null);
 
     private static CobolExact Sum(ReadOnlySpan<CobolExact> xs, CobolRounding? sdidi)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "SUM");
-        if (TryBinary64Args(xs, out double[] doubles, out bool floatContent)) return Binary64Result(SumReal(doubles), floatContent);
+        if (TryBinary64Args(xs, out double[] doubles, out FloatKind kind)) return Binary64Result(SumReal(doubles), kind);
         CobolExact total = Total(xs);
         return sdidi is { } mode ? CobolExact.FromDec(total.ToDecRounded(mode)) : total;
     }
@@ -93,6 +100,7 @@ public static class StatisticalFunctions
     }
 
     /// <summary>SUM (§2023:15.88.4): the sum of the aligned arguments, left to right.</summary>
+    /// <param name="xs">The arguments in the order written, unscaled at one common scale.</param>
     [GeneratedCodeCallable]
     public static CobolWide SumWide(params ReadOnlySpan<CobolWide> xs)
     {
@@ -108,6 +116,7 @@ public static class StatisticalFunctions
     /// the escape: both operands are argument contents that individually passed the per-argument escape, and their
     /// difference is up to twice the larger, so a positive maximum less a negative minimum could wrap to a negative
     /// range, a value §2023:15.76.4 RV1 cannot produce.</summary>
+    /// <param name="xs">The arguments in the order written, unscaled at one common scale.</param>
     [GeneratedCodeCallable]
     public static Int128 RangeScaled(params ReadOnlySpan<Int128> xs)
     {
@@ -123,6 +132,7 @@ public static class StatisticalFunctions
     private static Int128 MinScaled(ReadOnlySpan<Int128> xs) => xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ValueOrder<Int128>(xs), false, "MIN")];
 
     /// <summary>§2023:15.76 RANGE: MAX minus MIN.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double RangeReal(params ReadOnlySpan<double> xs)
     {
@@ -131,6 +141,8 @@ public static class StatisticalFunctions
     }
 
     /// <summary>§2023:15.76 RANGE: MAX − MIN (§2023:15.76.4 RV1), exact-aligned subtraction.</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolDec RangeDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -140,22 +152,26 @@ public static class StatisticalFunctions
 
     /// <summary>RANGE (§2023:15.76.4): <c>FUNCTION MAX − FUNCTION MIN</c>, at the two values' common scale, rounded once; the binary64
     /// difference when an argument is binary64 (<see cref="TryBinary64Args"/>).</summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolExact RangeExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs) => Range(xs, mode);
 
     /// <summary>RANGE (§2023:15.76.4) exactly (see <see cref="MedianWhole"/>).</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolExact RangeWhole(params ReadOnlySpan<CobolExact> xs) => Range(xs, null);
 
     private static CobolExact Range(ReadOnlySpan<CobolExact> xs, CobolRounding? sdidi)
     {
-        if (xs.Length > 0 && TryBinary64Args(xs, out double[] doubles, out bool floatContent)) return Binary64Result(RangeReal(doubles), floatContent);
+        if (xs.Length > 0 && TryBinary64Args(xs, out double[] doubles, out FloatKind kind)) return Binary64Result(RangeReal(doubles), kind);
         CobolExact max = xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ExactOrder(xs), true, "RANGE")], min = xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ExactOrder(xs), false, "RANGE")];
         CobolExact difference = CobolExact.Sub(max, min);
         return sdidi is { } mode ? CobolExact.FromDec(difference.ToDecRounded(mode)) : difference;
     }
 
     /// <summary>RANGE (§2023:15.76.4): <c>FUNCTION MAX − FUNCTION MIN</c>, at the common scale.</summary>
+    /// <param name="xs">The arguments in the order written, unscaled at one common scale.</param>
     [GeneratedCodeCallable]
     public static CobolWide RangeWide(params ReadOnlySpan<CobolWide> xs)
     {
@@ -166,6 +182,7 @@ public static class StatisticalFunctions
     // ── MEAN (ISO §2023:15.60) ────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>§2023:15.60 MEAN: the arithmetic mean of the arguments.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MeanReal(params ReadOnlySpan<double> xs)
     {
@@ -177,6 +194,8 @@ public static class StatisticalFunctions
     }
 
     /// <summary>§2023:15.60 MEAN: Σ / n (§2023:15.60.4 RV1), the one division in SDIDI form.</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolDec MeanDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -187,21 +206,26 @@ public static class StatisticalFunctions
     /// <summary>MEAN (§2023:15.60.4 RV1): <c>(argument-11 + … + argument-1n) / n</c>, the exact sum divided once, the SDIDI quotient every
     /// lane forms (<see cref="MeanWide"/> is the same quotient over a wide sum); the binary64 mean when an
     /// argument is binary64 (<see cref="TryBinary64Args"/>).</summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolExact MeanExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "MEAN");
-        return TryBinary64Args(xs, out double[] doubles, out bool floatContent)
-            ? Binary64Result(MeanReal(doubles), floatContent)
+        return TryBinary64Args(xs, out double[] doubles, out FloatKind kind)
+            ? Binary64Result(MeanReal(doubles), kind)
             : CobolExact.FromDec(CobolExact.Quotient(Total(xs), CobolExact.From(xs.Length, 0), mode, jam: false));
     }
 
     /// <summary>MEAN (§2023:15.60.4 RV1) over the exact wide sum, one SDIDI quotient: the arguments' exact sum
-    /// divided by their count and rounded once to the SDIDI's 34 digits (<see cref="CobolWide.QuotientDec"/>) in
+    /// divided by their count and rounded once to the SDIDI's 34 digits (<see cref="CobolWide.QuotientDec(int, int, CobolRounding)"/>) in
     /// <paramref name="mode"/>, the value <see cref="MeanDec"/> forms for an SDIDI list, and the value every receiver then
     /// rounds once (§2023:14.7.4.3). The arguments arrive already aligned by the emitter to the common <paramref name="scale"/>. Lowering
     /// each argument to its round-to-odd image first and dividing that sum would round twice: MEAN (BIG * BIG * K3, 1) of 18-, 18- and
     /// 3-digit items would show …000000000000100000 where one rounding of the exact …000500 is …000000000000000000.</summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="scale">The number of fraction digits every argument is stated with.</param>
+    /// <param name="xs">The arguments in the order written, unscaled at <paramref name="scale"/>.</param>
     [GeneratedCodeCallable]
     public static CobolDec MeanWide(CobolRounding mode, int scale, params ReadOnlySpan<CobolWide> xs)
     {
@@ -213,6 +237,7 @@ public static class StatisticalFunctions
 
     /// <summary>MIDRANGE (§2023:15.62.4): <c>(MAX + MIN) / 2</c>: returned at scale common+1 ((max+min) × 5, exact),
     /// through <see cref="NumericResults.ExactMul"/> for the headroom reason documented there.</summary>
+    /// <param name="xs">The arguments in the order written, unscaled at one common scale.</param>
     [GeneratedCodeCallable]
     public static Int128 MidrangeScaled(params ReadOnlySpan<Int128> xs)
     {
@@ -221,6 +246,7 @@ public static class StatisticalFunctions
     }
 
     /// <summary>§2023:15.62 MIDRANGE: the mean of the greatest and least arguments.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MidrangeReal(params ReadOnlySpan<double> xs)
     {
@@ -229,6 +255,8 @@ public static class StatisticalFunctions
     }
 
     /// <summary>§2023:15.62 MIDRANGE: (MAX + MIN) / 2 (§2023:15.62.4 RV1).</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolDec MidrangeDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -238,16 +266,19 @@ public static class StatisticalFunctions
 
     /// <summary>MIDRANGE (§2023:15.62.4): <c>(FUNCTION MAX + FUNCTION MIN) / 2</c>, rounded once; the binary64 mean of the two when an
     /// argument is binary64 (<see cref="TryBinary64Args"/>).</summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolExact MidrangeExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs) => Midrange(xs, mode);
 
     /// <summary>MIDRANGE (§2023:15.62.4) exactly (see <see cref="MedianWhole"/>).</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolExact MidrangeWhole(params ReadOnlySpan<CobolExact> xs) => Midrange(xs, null);
 
     private static CobolExact Midrange(ReadOnlySpan<CobolExact> xs, CobolRounding? sdidi)
     {
-        if (xs.Length > 0 && TryBinary64Args(xs, out double[] doubles, out bool floatContent)) return Binary64Result(MidrangeReal(doubles), floatContent);
+        if (xs.Length > 0 && TryBinary64Args(xs, out double[] doubles, out FloatKind kind)) return Binary64Result(MidrangeReal(doubles), kind);
         CobolExact mean = HalfSum(xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ExactOrder(xs), true, "MIDRANGE")], xs[SelectionFunctions.ExtremeIndex(new SelectionFunctions.ExactOrder(xs), false, "MIDRANGE")]);
         return sdidi is { } mode ? CobolExact.FromDec(mean.ToDecRounded(mode)) : mean;
     }
@@ -258,6 +289,7 @@ public static class StatisticalFunctions
         CobolExact.Mul(CobolExact.Add(a, b), CobolExact.From(5, 1));
 
     /// <summary>MIDRANGE (§2023:15.62.4): <c>(MAX + MIN) / 2</c>, returned at the common scale plus one ((max + min) × 5, exact).</summary>
+    /// <param name="xs">The arguments in the order written, unscaled at one common scale.</param>
     [GeneratedCodeCallable]
     public static CobolWide MidrangeWide(params ReadOnlySpan<CobolWide> xs)
     {
@@ -272,6 +304,7 @@ public static class StatisticalFunctions
     /// exact in both branches (odd: middle × 10; even: (b + c) × 5), so no rounding decision is buried here.
     /// The scale bump costs a decimal digit of carrier headroom, which is why both branches go through
     /// <see cref="NumericResults.ExactMul"/> rather than multiplying raw.</summary>
+    /// <param name="xs">The arguments in the order written, unscaled at one common scale.</param>
     [GeneratedCodeCallable]
     public static Int128 MedianScaled(params ReadOnlySpan<Int128> xs)
     {
@@ -286,6 +319,7 @@ public static class StatisticalFunctions
 
     /// <summary>§2023:15.61 MEDIAN: the middle value of the sorted arguments; the mean of the two middle values when
     /// the count is even (§2023:15.61.4).</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double MedianReal(params ReadOnlySpan<double> xs)
     {
@@ -297,6 +331,8 @@ public static class StatisticalFunctions
     }
 
     /// <summary>§2023:15.61 MEDIAN: the middle value in sorted order, or the mean of the two middles (§2023:15.61.4).</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolDec MedianDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -311,11 +347,14 @@ public static class StatisticalFunctions
 
     /// <summary>MEDIAN (§2023:15.61.4) on the SDIDI lane: <see cref="MedianWhole"/>, with an exact mean of two fixed-point middles rounded once
     /// to the SDIDI's 34 digits in <paramref name="mode"/>.</summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolExact MedianExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs) => Median(xs, mode);
 
     /// <summary>MEDIAN (§2023:15.61.4) exactly, never cut to the SDIDI's 34 digits: the lane of a list that aligns an argument of unknown
     /// bound, whose value the Int128 body holds whole before the alignment could leave it.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolExact MedianWhole(params ReadOnlySpan<CobolExact> xs) => Median(xs, null);
 
@@ -341,7 +380,7 @@ public static class StatisticalFunctions
             return CobolExact.OfBinary64Result(MedianReal(
                 lowBinary64 ? lowDouble : FloatResultant.FromExact(low, CobolRounding.NearestEven, single: false),
                 highBinary64 ? highDouble : FloatResultant.FromExact(high, CobolRounding.NearestEven, single: false)),
-                low.IsFloatContent || high.IsFloatContent);
+                FloatKinds.OfOperation(low.Kind, high.Kind));
         CobolExact mean = HalfSum(low, high);
         return sdidi is { } mode ? CobolExact.FromDec(mean.ToDecRounded(mode)) : mean;
     }
@@ -349,6 +388,7 @@ public static class StatisticalFunctions
     /// <summary>MEDIAN (§2023:15.61.4): the middle of the sorted arguments for an odd count, the mean of the two middles for an even
     /// one, returned at the common scale plus one, so the halving is exact in both branches (odd: × 10; even: the sum × 5), as
     /// <see cref="MedianScaled"/> does.</summary>
+    /// <param name="xs">The arguments in the order written, unscaled at one common scale.</param>
     [GeneratedCodeCallable]
     public static CobolWide MedianWide(params ReadOnlySpan<CobolWide> xs)
     {
@@ -366,6 +406,7 @@ public static class StatisticalFunctions
     // ── VARIANCE and STANDARD-DEVIATION (ISO §2023:15.98, §2023:15.86) ────────────────────────────────────────────────────────
 
     /// <summary>VARIANCE (§2023:15.98.4): the mean of the squared deviations from the arguments' arithmetic mean.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Variance(params ReadOnlySpan<double> xs)
     {
@@ -398,6 +439,8 @@ public static class StatisticalFunctions
     // whose EAE is evaluated in binary64 (docs/conformance DOC-A.1-92b, the exact family's determination for the same case).
 
     /// <summary>§2023:15.98 VARIANCE of an all-exact argument list: §2023:15.98.4's EAE on the exact values, then narrowed.</summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double Variance(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
@@ -407,6 +450,8 @@ public static class StatisticalFunctions
 
     /// <summary>§2023:15.98 VARIANCE under STANDARD-DECIMAL: Σ(xᵢ − mean)² / n (§2023:15.98.4 RV1's equivalent arithmetic expression over
     /// MEAN), each step on the SDIDI as §2023:15.4.1 1) requires; the native value is <see cref="VarianceExact"/>'s.</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolDec VarianceDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -433,11 +478,13 @@ public static class StatisticalFunctions
     /// <para>The binary64 evaluation when an argument is binary64 (docs/conformance DOC-A.1-92b): a nested selection that returned
     /// a float item's content is binary64, a run-time fact (<see cref="TryBinary64Args"/>), so the variance is formed in binary64 as
     /// <c>VARIANCE (F M)</c> forms it, and is itself an approximation (the floating-math family's value, which lands by its shortest round-trip decimal).</para></summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolExact VarianceExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "VARIANCE");            // §2023:15.3: at least one argument
-        return TryBinary64Args(xs, out double[] doubles, out bool floatContent) ? Binary64Result(Variance(doubles), floatContent, floatFamily: true) : CobolExact.FromDec(VarianceOfExact(xs, mode));
+        return TryBinary64Args(xs, out double[] doubles, out FloatKind kind) ? Binary64Result(Variance(doubles), kind, floatFamily: true) : CobolExact.FromDec(VarianceOfExact(xs, mode));
     }
 
     /// <summary>The variance of arguments that are all fixed-point, exactly and rounded once (<see cref="VarianceExact"/>'s fixed-point arm).</summary>
@@ -483,8 +530,9 @@ public static class StatisticalFunctions
 
     /// <summary>STANDARD-DEVIATION (§2023:15.86.4 RV1): the equivalent arithmetic expression is literally
     /// <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c>, so it is written here as the two FUNCTION
-    /// bodies composed, <see cref="NumericFunctions.Sqrt"/>, not a bare <c>Math.Sqrt</c>, so §2023:15.84.3 AR2's domain guard and
+    /// bodies composed, <see cref="NumericFunctions.Sqrt(double)"/>, not a bare <c>Math.Sqrt</c>, so §2023:15.84.3 AR2's domain guard and
     /// §2023:15.84.4 RV4's absolute value are inherited from the one SQRT body rather than re-decided.</summary>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double StandardDeviation(params ReadOnlySpan<double> xs)
     {
@@ -495,6 +543,8 @@ public static class StatisticalFunctions
     /// <summary>§2023:15.86 STANDARD-DEVIATION of an all-exact argument list: §2023:15.86.4 RV1's
     /// <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c> on the exact values (<see cref="StdDevExact"/>), then
     /// narrowed.</summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double StandardDeviation(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
@@ -507,6 +557,8 @@ public static class StatisticalFunctions
     /// <c>(FUNCTION SQRT (FUNCTION VARIANCE (argument-list)))</c>, so the two FUNCTION bodies are composed and
     /// §2023:15.84.4 RV2's own "absolute value … rounded to 34 digits" is inherited from the one SQRT body rather than
     /// re-decided.</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolDec StdDevDec(DecArithmetic ar, params ReadOnlySpan<CobolDec> xs)
     {
@@ -518,12 +570,14 @@ public static class StatisticalFunctions
     /// so §2023:15.84.4's square root is the one SQRT body's (<see cref="NumericFunctions.SqrtDec"/>). The variance rounded once at 34 digits before the
     /// root is harmless: the square root's condition number is ½.
     /// <para>A binary64 argument (<see cref="TryBinary64Args"/>) takes the binary64 body, <c>StandardDeviation (F M)</c>'s.</para></summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="xs">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static CobolExact StdDevExact(CobolRounding mode, params ReadOnlySpan<CobolExact> xs)
     {
         IntrinsicArguments.RequireArguments(xs.Length, "STANDARD-DEVIATION");
-        return TryBinary64Args(xs, out double[] doubles, out bool floatContent)
-            ? Binary64Result(StandardDeviation(doubles), floatContent, floatFamily: true)
+        return TryBinary64Args(xs, out double[] doubles, out FloatKind kind)
+            ? Binary64Result(StandardDeviation(doubles), kind, floatFamily: true)
             : CobolExact.FromDec(NumericFunctions.SqrtDec(DecArithmetic.Sdidi(mode), VarianceOfExact(xs, mode)));
     }
 
@@ -555,18 +609,15 @@ public static class StatisticalFunctions
     /// is binary64 (<see cref="CobolExact.TryBinary64"/>: a float item's content or an approximation, written, or returned by a nested
     /// selection, which only the run time knows) the function's equivalent arithmetic expression is evaluated in binary64
     /// (§2023:15.4.1: "an implementor-defined approximation of the value of that expression"), as the float lane evaluates it for a
-    /// list whose kinds the binder knows, by <paramref name="real"/> over each argument's binary64. The value is a binary64 of the
+    /// list whose kinds the binder knows, over each argument's binary64 (<paramref name="doubles"/>). The value is a binary64 of the
     /// kind its arguments have (<see cref="CobolExact.OfBinary64Result"/>). False, with nothing evaluated, when every argument is
     /// fixed-point: the body is then exact. A fixed-point argument enters as an operand of a sum does (<see cref="CobolFloat.OperandChecked(CobolExact, SizeChecks)"/>):
-    /// as zero when it is nearer to zero than binary64 permits, and the size error condition when it is farther. SUM, MEAN, RANGE, MIDRANGE and MEDIAN share this one reading.
-    /// <para><paramref name="floatFamily"/> is true for a function of the §2023:15.4.1 floating-math family (VARIANCE, STANDARD-DEVIATION,
-    /// PRESENT-VALUE, ANNUITY: <c>IntrinsicCarrierRules.Binary64ResultIsApproximation</c>): its binary64 value is always an
-    /// engine approximation and lands by its shortest round-trip decimal, never a float item's content that lands by its exact expansion.</para></summary>
-    internal static bool TryBinary64Args(ReadOnlySpan<CobolExact> xs, out double[] doubles, out bool floatContent)
+    /// as zero when it is nearer to zero than binary64 permits, and the size error condition when it is farther. SUM, MEAN, RANGE, MIDRANGE and MEDIAN share this one reading.</summary>
+    internal static bool TryBinary64Args(ReadOnlySpan<CobolExact> xs, out double[] doubles, out FloatKind kind)
     {
         bool binary64 = false;
-        floatContent = false;
-        foreach (var x in xs) { binary64 |= x.TryBinary64(out _); floatContent |= x.IsFloatContent; }
+        kind = FloatKind.Approximation;
+        foreach (var x in xs) { binary64 |= x.TryBinary64(out _); kind = FloatKinds.OfOperation(kind, x.Kind); }
         doubles = [];
         if (!binary64) return false;
         doubles = new double[xs.Length];
@@ -574,8 +625,11 @@ public static class StatisticalFunctions
         return true;
     }
 
-    /// <summary>The exact value of a binary64 body's result over <see cref="TryBinary64Args"/>'s arguments: a float item's content lands by its exact expansion unless the function is of
+    /// <summary>The exact value of a binary64 body's result over <see cref="TryBinary64Args"/>'s arguments, of the kind they give it unless the function is of
     /// the floating-math family (<paramref name="floatFamily"/>). The caller calls its own body directly: no delegate stands between the exact family and a binary64 body, so a body
-    /// reached from here is one the drift test <c>CorrectlyRoundedDriftTests</c> can read from the IL.</summary>
-    internal static CobolExact Binary64Result(double value, bool floatContent, bool floatFamily = false) => CobolExact.OfBinary64Result(value, !floatFamily && floatContent);
+    /// reached from here is one the drift test <c>CorrectlyRoundedDriftTests</c> can read from the IL.
+    /// <para><paramref name="floatFamily"/> is true for a function of the §2023:15.4.1 floating-math family (VARIANCE, STANDARD-DEVIATION,
+    /// PRESENT-VALUE, ANNUITY: <c>IntrinsicCarrierRules.Binary64ResultIsApproximation</c>): its binary64 value is always an
+    /// engine approximation, whatever its arguments are.</para></summary>
+    internal static CobolExact Binary64Result(double value, FloatKind kind, bool floatFamily = false) => CobolExact.OfBinary64Result(value, floatFamily ? FloatKind.Approximation : kind);
 }

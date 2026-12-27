@@ -91,6 +91,11 @@ public static class CobolIndex
     /// </list>
     /// <c>false</c> is "the execution of the SET statement is unsuccessful": the caller stores nothing, so every
     /// receiving operand is unchanged.</summary>
+    /// <param name="scaled">The value of the arithmetic expression, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
+    /// <param name="rule">The format of the SET statement, which decides the values it admits.</param>
+    /// <param name="detail">The words that name the statement and the index in the message.</param>
+    /// <param name="value">The amount as an integer; 0 when the SET is unsuccessful.</param>
     [GeneratedCodeCallable]
     public static bool TryAmount(Int128 scaled, int scale, SetAmountRule rule, string detail, out long value)
         => Land(SetAmount.Land(scaled, scale, out Int128 whole), whole, rule, detail, out value);
@@ -99,12 +104,20 @@ public static class CobolIndex
     /// the integrality test runs on the <c>double</c> itself, exactly as <see cref="CobolPtr.UpByAmountReal"/>
     /// does for GR19 (an emitter-side <c>(long)(double)</c> truncation bypasses the raise entirely).
     /// A NaN or an infinity is not an integer, so it takes the same unsuccessful leg.</summary>
+    /// <param name="v">The value of the arithmetic expression.</param>
+    /// <param name="rule">The format of the SET statement, which decides the values it admits.</param>
+    /// <param name="detail">The words that name the statement and the index in the message.</param>
+    /// <param name="value">The amount as an integer; 0 when the SET is unsuccessful.</param>
     [GeneratedCodeCallable]
     public static bool TryAmountReal(double v, SetAmountRule rule, string detail, out long value)
         => Land(SetAmount.Land(v, out Int128 whole), whole, rule, detail, out value);
 
     /// <summary>The STANDARD-DECIMAL lane of <see cref="TryAmount(System.Int128,int,SetAmountRule,string,out long)"/>:
     /// the amount arrived as an SDIDI value and the integrality test runs on its own exponent.</summary>
+    /// <param name="v">The value of the arithmetic expression.</param>
+    /// <param name="rule">The format of the SET statement, which decides the values it admits.</param>
+    /// <param name="detail">The words that name the statement and the index in the message.</param>
+    /// <param name="value">The amount as an integer; 0 when the SET is unsuccessful.</param>
     [GeneratedCodeCallable]
     public static bool TryAmountDec(CobolDec v, SetAmountRule rule, string detail, out long value)
         => Land(SetAmount.Land(v, out Int128 whole), whole, rule, detail, out value);
@@ -163,6 +176,10 @@ public static class CobolIndex
     /// is unsuccessful, and the content of the receiving operand is unchanged, so this returns
     /// <paramref name="index"/> itself on that leg. GR4 b) is the ordinary result, "even if that occurrence is
     /// not a valid occurrence within this table", so no table bound is consulted.</summary>
+    /// <param name="index">The occurrence number the index has.</param>
+    /// <param name="amount">The number of occurrences to move by.</param>
+    /// <param name="down">True for DOWN BY, false for UP BY.</param>
+    /// <param name="detail">The words that name the statement and the index in the message.</param>
     /// <remarks>The amount is <see cref="Int128"/>, not <see cref="long"/>: a PERFORM VARYING BY operand is an
     /// integer data item (§2023:14.9.28.3 SR4a) of up to 31 digits, and narrowing it at the emitter would wrap it
     /// before this guard could see it, the very shape this guard exists to catch.</remarks>

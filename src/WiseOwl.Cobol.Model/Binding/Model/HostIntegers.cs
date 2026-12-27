@@ -54,6 +54,9 @@ internal static class HostIntegers
     }
 
     /// <inheritdoc cref="TryHostValue(string, out int)"/>
+    /// <param name="text">The integer as the source writes it: an optional sign, then decimal digits.</param>
+    /// <param name="value">The integer, or the host type's nearest bound when it does not fit; 0 when
+    /// <paramref name="text"/> is no integer.</param>
     /// <param name="saturated">True when the literal's value lies outside the host range and
     /// <paramref name="value"/> is the saturated bound: the fact a site that substitutes a CONSTANT for an
     /// <c>integer-n</c> needs to raise the <see cref="HostLimit"/> diagnostic the literal itself would get.</param>

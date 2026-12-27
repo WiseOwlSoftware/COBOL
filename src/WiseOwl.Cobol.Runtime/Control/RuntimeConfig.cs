@@ -37,6 +37,7 @@ public sealed record ConfigEntry(string Name, string Subsystem, string Purpose, 
 
     /// <summary>Does <paramref name="variableName"/> belong to this entry: the exact name, or (for a pattern) a
     /// name the family can produce?</summary>
+    /// <param name="variableName">The name of an environment variable.</param>
     public bool Matches(string variableName) => IsPattern
         ? FamilyMember?.Invoke(variableName) ?? false
         : string.Equals(Name, variableName, StringComparison.Ordinal);
@@ -199,6 +200,7 @@ public static class RuntimeConfig
 
     /// <summary>The entry for a variable name: exact, or the family that can produce it; null when the runtime does
     /// not read it.</summary>
+    /// <param name="variableName">The name of an environment variable.</param>
     public static ConfigEntry? Find(string variableName)
     {
         ArgumentNullException.ThrowIfNull(variableName);

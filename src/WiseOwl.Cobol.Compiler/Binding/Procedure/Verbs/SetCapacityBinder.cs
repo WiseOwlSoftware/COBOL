@@ -94,7 +94,7 @@ internal sealed class SetCapacityBinder(BinderContext ctx, StatementBindContext 
     /// carries qualification as well as subscripts, and <c>SET D OF G TO 2</c> is legal source (§2023:8.4.2.2.3 SR2:
     /// "a name may be qualified even though it does not need qualification"; §2023:13.16.3 SR18 leaves an OCCURS clause
     /// impossible here, so there is no subscripted form to exclude). The one receiver
-    /// resolution is <see cref="ReceivingOperandBinder.ResolveReceiving"/>, the same one the explicit arm uses;
+    /// resolution is <see cref="ReceivingOperandBinder.ResolveReceiving(Core.DataReferenceContext)"/>, the same one the explicit arm uses;
     /// the format is selected before either arm is entered, so no peek is needed to keep a speculative resolve
     /// off the OO property hook.</summary>
     internal BoundStatement BindSetSize(IReadOnlyList<Core.DataReferenceContext> targets,

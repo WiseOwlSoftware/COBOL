@@ -72,6 +72,8 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBindCo
     /// is <see cref="ArithmeticFormationRules.ShiftCountNotSoleOperand"/>'s, reported by ExpressionFormationPass
     /// (COBOL1719); a malformed count is not asked the integer question too, so it draws one diagnostic. The 2023
     /// introduction is gated in the VersionConformancePass parse arm, so there is no binder-side edition gate here.</summary>
+    /// <param name="operand">The first operand, already of its own length.</param>
+    /// <param name="suf">The shift as written, which says the direction and whether it is circular.</param>
     /// <param name="count">The second operand as written, which the rules are asked of.</param>
     /// <param name="heldCount">The second operand as the shift reads it (<see cref="OperandOrder.Sequence.Of{T}"/>).</param>
     private BoundBoolExpr BindBoolShiftSuffix(BoundBoolExpr operand, Core.BooleanShiftSuffixContext suf, BoundExpr count, BoundExpr heldCount)

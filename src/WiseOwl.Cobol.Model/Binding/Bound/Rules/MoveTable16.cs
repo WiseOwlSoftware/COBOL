@@ -348,7 +348,7 @@ public static class MoveTable16
     /// and §2023:8.5.1.12 walks the alias's own span (<c>VariableLengthCompatibility.AliasAtoms</c>); treating it as a
     /// null operand would report "the sending operand is not a group item" about a group item.
     /// A non-THROUGH alias forwards its attributes to the renamed item (GR1). One reader, kept here beside
-    /// <see cref="Validity"/> so the rules and their operand vocabulary live together.</summary>
+    /// <see cref="Validity(BoundOperand, Place, EditionInfo)"/> so the rules and their operand vocabulary live together.</summary>
     public static DataItem? OperandItem(BoundOperand operand) => operand switch
     {
         BoundFieldOperand { Place: var p } => p.DescribedItem,
@@ -403,9 +403,13 @@ public static class MoveTable16
     /// (§2023:8.5.2.1 Table 2), which is why the question is asked of the class: a test of one usage would miss
     /// FUNCTION-POINTER.</para>
     /// </summary>
+    /// <param name="edition">The edition in force, whose own rule numbers the text cites.</param>
     /// <param name="cls">The operand's §2023:8.5.2.1 Table-2 class, or null when it is not statically decidable (a
     /// figurative constant whose class the context chooses), which fails open, as every class screen here does.</param>
     /// <param name="why">An operand-shape-specific reason to append, or null for the class's own.</param>
+    /// <param name="procedureDivisionStatement">Whether the MOVE is the procedure division's own (a MOVE statement or a
+    /// phrase that acts as one). False for a Report Section clause's implicit MOVE, which §1985:VI.5.14.3 SR5 does not
+    /// govern.</param>
     private static string? Sr1ClassRefusal(EditionInfo edition, Table2Class? cls, string? why, bool procedureDivisionStatement) => cls switch
     {
         // COBOL-85 states the rule as its own SR4 ("An index data item must not appear as an operand of a MOVE statement",

@@ -30,6 +30,11 @@ internal static class OoNameResolution
     /// is the site's (<see cref="Binding.SourceElementScopes.RecordReferenceUse"/>), so <paramref name="site"/> may enclose the word (an
     /// INHERITS or IMPLEMENTS operand is asked at its class definition).
     /// </summary>
+    /// <param name="names">The group's class and interface names.</param>
+    /// <param name="edition">Where a word that resolves to none is reported.</param>
+    /// <param name="site">A node of the source element the reference stands in; it may enclose the word.</param>
+    /// <param name="written">The word itself, where the report stands.</param>
+    /// <param name="want">Whether the position takes a class, an interface or either.</param>
     /// <param name="where">The reference site, e.g. <c>"declarative section 'EO-SEC': USE AFTER EXCEPTION OBJECT"</c>.</param>
     /// <param name="code">The referencing construct's own diagnostic code: each site keeps the code its goldens pin.</param>
     /// <param name="ruleCitation">The referencing construct's own syntax rule, e.g. <c>"ISO §2023:14.9.49.3 SR16/SR17"</c>.</param>

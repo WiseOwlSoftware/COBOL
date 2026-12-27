@@ -183,7 +183,7 @@ internal sealed class ReceivingOperandBinder(BinderContext ctx, StatementBindCon
 
     /// <summary>Whether <paramref name="dref"/>, already resolved (as a sending operand) to <paramref name="place"/>,
     /// is "an identifier that is permitted as a receiving operand": the test ISO §2023:8.4.3.2.4 GR5 a)/b) choose a
-    /// function argument's passing manner by. Asks the same prohibitions <see cref="ResolveReceiving"/> reports,
+    /// function argument's passing manner by. Asks the same prohibitions <see cref="ResolveReceiving(Core.DataReferenceContext)"/> reports,
     /// and reports nothing (the operand is legal either way; only its manner changes).</summary>
     internal bool PermitsReceiving(Core.DataReferenceContext dref, Place place) =>
         ReceivingFormBar(dref) is null && ReceivingPlaceBar(dref, place) is null;

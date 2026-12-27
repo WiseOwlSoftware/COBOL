@@ -36,7 +36,7 @@ namespace WiseOwl.Cobol.Runtime.Intrinsics;
 /// <para>One struct carries all three so that a function nested in another function's argument list (<c>ABS(INTEGER(X))</c>,
 /// <c>MAX(ABS(X) 3)</c>) hands its caller its description and not only its value - the selection picks a description
 /// as well as a value. The compiler builds it only for the functions that select or copy
-/// (<c>FunctionDeviceText</c>); every other function's text is <see cref="DeviceNumber.DeviceFunctionText"/> of its value.</para>
+/// (<c>FunctionDeviceText</c>); every other function's text is <see cref="DeviceNumber.DeviceFunctionText(CobolDec, bool)"/> of its value.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public readonly struct FunctionValueField
@@ -87,7 +87,7 @@ public readonly struct FunctionValueField
     /// item"; docs/conformance DOC-A.1-92). <c>FUNCTION LENGTH</c> reads <see cref="Length"/>, which is the same
     /// number for every temporary but the copy of a USAGE NATIONAL argument. It is the same item DISPLAY shows (<see cref="DeviceText"/>), so the two cannot
     /// disagree: a copy of an argument is the bytes of that argument's item (a packed argument's, a binary one's), an item the value
-    /// describes is the 4-byte or 8-byte binary item or the DISPLAY item of its digits (<see cref="DeviceNumber.ReturnedValueProfile"/>), and a
+    /// describes is the 4-byte or 8-byte binary item or the DISPLAY item of its digits (<see cref="DeviceNumber.ReturnedValueProfile(CobolDec, out string, out int)"/>), and a
     /// binary64 result is the 8-byte floating-point item (the 100-digit image GnuCOBOL gives it is not copied).</summary>
     [GeneratedCodeCallable]
     public long ByteLength => _bytes;
@@ -103,6 +103,10 @@ public readonly struct FunctionValueField
     /// <paramref name="bytes"/> are the item's own length by §2023:15.50.4 and §2023:15.14.4 - the compiler's one reading of the item
     /// (<c>ItemLength.Positions</c>, <c>DataItem.ByteWidth</c>), never re-derived from the profile, which does not say a national item's
     /// position is two bytes.</summary>
+    /// <param name="value">The value of the function.</param>
+    /// <param name="item">The numeric description of the argument's item.</param>
+    /// <param name="positions">The length of the item in character positions; a national position counts once.</param>
+    /// <param name="bytes">The length of the item in bytes.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField OfItem(CobolDec value, in NumProfile item, int positions, int bytes) => new(Shape.Item, value, item, positions, bytes);
 
@@ -110,6 +114,11 @@ public readonly struct FunctionValueField
     /// item (<c>PIC S9(19) COMP-5</c>) holds 39. The returned value is "the content of the argument-1" selected (§2023:15.59.4 RV1), so
     /// the copy keeps every digit and shows what DISPLAY of the item shows. Under a standard mode the returned value is contained in the
     /// mode's intermediate (§2023:15.4.1) and is <see cref="OfItem"/>'s, rounded by its caller.</summary>
+    /// <param name="value">The value of the function, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits; below zero for the positions of a trailing P.</param>
+    /// <param name="item">The numeric description of the argument's item.</param>
+    /// <param name="positions">The length of the item in character positions; a national position counts once.</param>
+    /// <param name="bytes">The length of the item in bytes.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField OfWideItem(CobolWide value, int scale, in NumProfile item, int positions, int bytes) =>
         new(Shape.ExactItem, CobolExact.FromWide(value, scale), item, positions, bytes);
@@ -117,6 +126,10 @@ public readonly struct FunctionValueField
     /// <summary>The temporary is a copy of a numeric literal's field: <paramref name="digits"/> digit positions (every digit the
     /// literal wrote, a leading zero included), <paramref name="scale"/> fraction digits, and a sign position when the literal
     /// wrote a sign.</summary>
+    /// <param name="value">The value of the function.</param>
+    /// <param name="digits">The number of digits the literal is written with, leading zeros included.</param>
+    /// <param name="scale">The number of fraction digits; below zero for the positions of a trailing P.</param>
+    /// <param name="signed">Whether the literal is written with a sign.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField OfLiteral(CobolDec value, int digits, int scale, bool signed)
     {
@@ -128,6 +141,8 @@ public readonly struct FunctionValueField
     /// DAY-OF-INTEGER's seven), or of as many as the value has when it has more: the 1989 module's integer date form has no
     /// upper bound on the year, so DATE-OF-INTEGER (3067672) at <c>--std 85</c> is the nine digits 100000101,
     /// and a temporary that dropped its leading digit would show a different date.</summary>
+    /// <param name="value">The value of the function.</param>
+    /// <param name="digits">The least number of digit positions the item has.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField OfDigits(CobolDec value, int digits)
     {
@@ -137,7 +152,8 @@ public readonly struct FunctionValueField
         return OfLiteral(value, Math.Max(digits, written), 0, signed: false);
     }
 
-    /// <summary>The temporary is described by its value (<see cref="DeviceNumber.DeviceFunctionText"/>).</summary>
+    /// <summary>The temporary is described by its value (<see cref="DeviceNumber.DeviceFunctionText(CobolDec, bool)"/>).</summary>
+    /// <param name="value">The value of the function.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField OfValue(CobolDec value)
     {
@@ -160,6 +176,8 @@ public readonly struct FunctionValueField
     /// every digit: <c>FUNCTION ABS (BIG * BIG * K3)</c> shows the 39-digit product, and MAX, MIN and MEDIAN order such values exactly.
     /// A value that fits <see cref="Int128"/> is exactly an SDIDI of at most 39 digits and is <see cref="OfValue"/>'s; a wider one keeps
     /// the description the same rule derives from its digits (<see cref="DeviceNumber.ReturnedValueProfile(CobolWide, int, out string, out int)"/>).</summary>
+    /// <param name="value">The value of the function, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits; below zero for the positions of a trailing P.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField OfWide(CobolWide value, int scale)
     {
@@ -176,6 +194,8 @@ public readonly struct FunctionValueField
     /// a nested selection's returned content and its negation, which only the run time knows) is <see cref="OfBinary64"/> in
     /// <paramref name="mode"/> or <see cref="OfFloat"/>, as the renderer describes a binary64 it knows at compile time, so an even
     /// <see cref="Median"/> reads the same middle kind on DISPLAY as <c>StatisticalFunctions.MedianExact</c> on COMPUTE.</summary>
+    /// <param name="value">The value of the function.</param>
+    /// <param name="mode">The rounding of the intermediate results.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField OfExact(CobolExact value, CobolRounding mode) =>
         !value.TryBinary64(out double binary64) ? OfExactValue(value)
@@ -214,6 +234,7 @@ public readonly struct FunctionValueField
     /// <summary>The temporary is a function's binary64 result: it shows the shortest round-trip image and orders by the value that
     /// image names (<c>CobolDec.FromApproximation</c>, the lift of an engine-produced approximation). It is the 8 bytes of a binary64
     /// item (<see cref="ByteLength"/>).</summary>
+    /// <param name="value">The value of the function.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField OfFloat(double value) =>
         new(Shape.Float, double.IsInfinity(value) ? CobolDec.Infinite(value) : CobolDec.FromApproximation(value), default, sizeof(double), CobolFloat.Display(value));
@@ -221,6 +242,8 @@ public readonly struct FunctionValueField
     /// <summary>A binary64 the program computed (an expression such as <c>F + 0</c>): no approximation, so it orders by its exact value
     /// (<see cref="CobolDec.FromBinary64"/> in <paramref name="mode"/>, the lift <c>DecOperandExact</c> gives the same operand on
     /// COMPUTE) and shows the shortest image of its own DISPLAY. A pair holding it is ordered as COMPUTE orders it.</summary>
+    /// <param name="value">The value of the function.</param>
+    /// <param name="mode">The rounding of the intermediate results.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField OfBinary64(double value, CobolRounding mode) =>
         new(Shape.Float, CobolDec.OfNative(value, mode), default, sizeof(double), CobolFloat.Display(value));
@@ -229,12 +252,21 @@ public readonly struct FunctionValueField
     /// SDIDI lift, never an approximation) and shows the image its own DISPLAY writes (a binary32 item's shortest binary32
     /// round-trip, not its binary64 widening). The temporary copies the item, so it has the item's <paramref name="bytes"/>
     /// (4 for a binary32 item, 8 for a binary64 one; a floating-point item is never national, so its positions are its bytes).</summary>
+    /// <param name="exactValue">The exact value of the floating-point item.</param>
+    /// <param name="item">The numeric description of the argument's item.</param>
+    /// <param name="image">The characters DISPLAY writes for the item.</param>
+    /// <param name="bytes">The length of the item in bytes.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField OfFloatItem(CobolDec exactValue, in NumProfile item, string image, int bytes) =>
         new(Shape.Float, exactValue, item, bytes, image);
 
     /// <summary><see cref="OfFloatItem(CobolDec, in NumProfile, string, int)"/> under native arithmetic, whose infinity is the native one
     /// (<see cref="CobolDec.OfNative"/>).</summary>
+    /// <param name="content">The content of the floating-point item.</param>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="item">The numeric description of the argument's item.</param>
+    /// <param name="image">The characters DISPLAY writes for the item.</param>
+    /// <param name="bytes">The length of the item in bytes.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField OfNativeFloatItem(double content, CobolRounding mode, in NumProfile item, string image, int bytes) =>
         OfFloatItem(CobolDec.OfNative(content, mode), item, image, bytes);
@@ -252,6 +284,7 @@ public readonly struct FunctionValueField
 
     /// <summary>§2023:15.59.4 RV1 - the content of the argument having the greatest value; 2) - the leftmost one when several are equal
     /// (a later argument of equal value does not replace it, so the temporary is the first one's item).</summary>
+    /// <param name="arguments">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField Max(params ReadOnlySpan<FunctionValueField> arguments)
     {
@@ -263,6 +296,7 @@ public readonly struct FunctionValueField
     }
 
     /// <summary>§2023:15.63.4 RV1 - the content of the argument having the least value; 2) - the leftmost one when several are equal.</summary>
+    /// <param name="arguments">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField Min(params ReadOnlySpan<FunctionValueField> arguments)
     {
@@ -278,6 +312,8 @@ public readonly struct FunctionValueField
     /// values, a value with no item of its own. A binary64 mean is a float item's content on both channels:
     /// <see cref="OfBinary64"/> in <paramref name="mode"/>, ordered by its exact value as <c>StatisticalFunctions.MedianExact</c>'s
     /// <see cref="CobolExact.FromBinary64"/> orders it, never <see cref="OfFloat"/>'s shortest image.</summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="arguments">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField Median(CobolRounding mode, params ReadOnlySpan<FunctionValueField> arguments)
     {
@@ -302,6 +338,8 @@ public readonly struct FunctionValueField
     /// <c>(A + B) / 2</c> whose every step is an SDIDI (§2023:15.4.1), rounded by the mode's intermediate rounding
     /// (<paramref name="mode"/>) exactly as <c>StatisticalFunctions.MedianDec</c> forms it for COMPUTE, so DISPLAY shows what COMPUTE stores
     /// (the exact mean of <see cref="Median"/> would show a 35th digit the standard form cannot hold).</summary>
+    /// <param name="mode">The rounding of the intermediate results.</param>
+    /// <param name="arguments">The arguments in the order written.</param>
     [GeneratedCodeCallable]
     public static FunctionValueField MedianStandard(CobolRounding mode, params ReadOnlySpan<FunctionValueField> arguments)
     {
@@ -328,6 +366,7 @@ public readonly struct FunctionValueField
 
     /// <summary>The characters DISPLAY writes for this temporary. <paramref name="commaMode"/> is the unit's decimal separator
     /// (§2023:12.3.7.4 GR14); a binary64 image keeps its period, as a floating-point item's does.</summary>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA applies.</param>
     [GeneratedCodeCallable]
     public string DeviceText(bool commaMode) => _shape switch
     {

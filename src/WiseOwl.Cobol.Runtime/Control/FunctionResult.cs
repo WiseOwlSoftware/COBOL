@@ -24,6 +24,7 @@ public sealed class FunctionResult
     private FunctionResult(in NumProfile item) => _item = item;
 
     /// <summary>The storage of a temporary described by <paramref name="item"/>, which holds zero until a function places its result there.</summary>
+    /// <param name="item">The description of the function's returning item.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer<string> Carrier(in NumProfile item)
     {
@@ -48,21 +49,29 @@ public sealed class FunctionResult
     }
 
     /// <summary><see cref="NumericImage.ParseImage"/> of the result.</summary>
+    /// <param name="carrier">The temporary's storage, from <see cref="Carrier"/>.</param>
+    /// <param name="item">The description of the function's returning item.</param>
     [GeneratedCodeCallable]
     public static Int128 Parse(ManagedPointer<string> carrier, in NumProfile item) =>
         carrier.Result is { _holdsValue: true } result ? result._value : NumericImage.ParseImage(carrier.Value, item);
 
     /// <summary><see cref="NumericImage.ParseImageSending"/> of the result: a value is always valid content (§2023:14.6.13.2 GR2).</summary>
+    /// <param name="carrier">The temporary's storage, from <see cref="Carrier"/>.</param>
+    /// <param name="item">The description of the function's returning item.</param>
     [GeneratedCodeCallable]
     public static Int128 ParseSending(ManagedPointer<string> carrier, in NumProfile item) =>
         carrier.Result is { _holdsValue: true } result ? result._value : NumericImage.ParseImageSending(carrier.Value, item);
 
     /// <summary><see cref="NumericImage.ParseImageSelector"/> of the result.</summary>
+    /// <param name="carrier">The temporary's storage, from <see cref="Carrier"/>.</param>
+    /// <param name="item">The description of the function's returning item.</param>
     [GeneratedCodeCallable]
     public static Int128 ParseSelector(ManagedPointer<string> carrier, in NumProfile item) =>
         carrier.Result is { _holdsValue: true } result ? result._value : NumericImage.ParseImageSelector(carrier.Value, item);
 
     /// <summary><see cref="ZonedImage.ImageIsNegative"/> of the result: the sign its content carries.</summary>
+    /// <param name="carrier">The temporary's storage, from <see cref="Carrier"/>.</param>
+    /// <param name="item">The description of the function's returning item.</param>
     [GeneratedCodeCallable]
     public static bool IsNegative(ManagedPointer<string> carrier, in NumProfile item) =>
         carrier.Result is { _holdsValue: true } result ? result._value < 0 : ZonedImage.ImageIsNegative(carrier.Value, item);

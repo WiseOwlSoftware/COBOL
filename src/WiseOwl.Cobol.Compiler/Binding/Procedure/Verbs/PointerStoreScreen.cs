@@ -29,6 +29,14 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBindContext
     /// INITIALIZE … REPLACING (<see cref="ScreenImplicitSet"/>, §2023:14.9.20.4 GR4), asks it too and
     /// names the statement and the subordinate receiver through <paramref name="implicitSet"/>: the one place the
     /// receiver is not an operand the user wrote.</para></summary>
+    /// <param name="receiver">Identifier-5, or the subordinate item an INITIALIZE statement stores into.</param>
+    /// <param name="receiverText">The receiver as written.</param>
+    /// <param name="sourceRestriction">The type the sending pointer or address is restricted to, or that it is
+    /// unrestricted.</param>
+    /// <param name="senderText">The sender as written.</param>
+    /// <param name="addressSender">Whether the sender is a data-address-identifier, not a pointer data item.</param>
+    /// <param name="writtenSender">The sender's node, where a report about it stands; null when the statement writes
+    /// none.</param>
     /// <param name="implicitSet">The words that lead the diagnostic when the store is an implicit SET (the statement,
     /// the receiver, the sender); null for a written SET, which leads with the offending operand.</param>
     internal bool ScreenPointerReceiverRestriction(

@@ -123,6 +123,9 @@ public sealed record InitializeStoreValue(Place Target, string Raw) : Initialize
 /// count is its current capacity (GR10). Three counts, one model, one renderer
 /// (<c>PlaceTree.OccurrenceCount</c>) (an ODO table initializes its current count, not the declared maximum, and a dynamic arm does not abort the run unit).</para></summary>
 /// <param name="Var">The loop counter, by its identity (<see cref="MethodLocal"/>): the backend names it.</param>
+/// <param name="Count">The number of occurrences to initialize, evaluated as the operation starts.</param>
+/// <param name="Body">The actions of one occurrence, in the order they run; their places read <paramref name="Var"/> as this
+/// dimension's subscript.</param>
 public sealed record InitializeLoop(MethodLocal Var, AllCount Count, IReadOnlyList<InitializeAction> Body) : InitializeAction
 {
     /// <inheritdoc/>

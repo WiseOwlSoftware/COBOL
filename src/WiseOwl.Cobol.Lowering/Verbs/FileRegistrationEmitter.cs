@@ -365,6 +365,10 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// operand's (§2023:13.18.13.4 GR4): the index the binder gave the operand among
     /// <see cref="FileModel.StatementFormatEntries"/>, told to the runtime as the key of its plan (<see cref="OperandEntryKey"/>); a statement whose operand holds an
     /// OCCURS DEPENDING ON table also tells it what the plan asks the program for (<see cref="FromProgram"/>), which the statement reads in the program it executes in. None for every other statement.</summary>
+    /// <param name="b">The builder of the statement being emitted.</param>
+    /// <param name="file">The file the statement names.</param>
+    /// <param name="statementEntry">The operand's 0-based index among the file's statement entries, null for a statement
+    /// that names none.</param>
     /// <param name="writes">Whether the statement puts the record on the medium: a READ takes the occurrences of a table whose data item is outside the entry from the length of the record.</param>
     internal ImmutableArray<EmitStmt> NameOperandEntry(EmitBuilder b, FileModel file, int? statementEntry, bool writes)
     {
@@ -422,6 +426,9 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         step.Pic is not null && step.Kind is RecordStepKind.Zoned or RecordStepKind.NationalNumeric or RecordStepKind.Numeric or RecordStepKind.Float;
 
     /// <summary>One record description entry's plan as the runtime's <c>RecordPlan</c> construction.</summary>
+    /// <param name="b">The builder of the file's registration.</param>
+    /// <param name="plan">The steps that convert the record between its area and the medium.</param>
+    /// <param name="national">Whether the record's characters are national ones on the medium.</param>
     /// <param name="byStatement">The plan is an operand entry's: what it asks the program for (<see cref="FromProgram"/>) is read by the statement that names it, not by the plan.</param>
     private EmitExpr Plan(EmitBuilder b, RecordPlanModel plan, bool national, bool byStatement)
     {

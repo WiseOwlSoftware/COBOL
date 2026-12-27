@@ -221,7 +221,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
     /// But the minimal screen statement (<c>ACCEPT screen-name-1</c> / <c>DISPLAY screen-name-1</c>) is token-identical
     /// to its device format and parses as one, so without this check the screen record's characters would be written to
     /// standard output, or device input read into a screen record, with no diagnostic. Only the operand's declaration
-    /// tells them apart, which is why the symbol table's screen-names (<see cref="SymbolTable.WritesScreenName"/>) are consulted here.</para>
+    /// tells them apart, which is why the symbol table's screen-names (<see cref="NameTables.SymbolTable.WritesScreenName"/>) are consulted here.</para>
     /// <para>The [NOT] ON EXCEPTION phrases are printed by the screen format alone and independently of the
     /// positioning phrase (§2023:14.9.1.2 Format 3, §2023:14.9.11.2 Format 2), so a screen-name statement holding one is the
     /// screen format with or without AT / LINE / COLUMN. The parser gives an unpositioned statement such a phrase exactly

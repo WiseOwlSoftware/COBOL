@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 ///         representation to the implementor, and with no receiver there is no scale to quantize to
 ///         (<c>ReceiverContext.None</c>: IF conditions, EVALUATE subjects, DISPLAY operands);</item>
 ///   <item><b>exact numeric / integer</b>, unscaled Int128 values at a known scale, aligned with the same
-///         <see cref="NumericRenderer.Align"/> machinery the arithmetic verbs use (§2023:8.8.1);</item>
+///         <see cref="NumericRenderer.AlignNode"/> machinery the arithmetic verbs use (§2023:8.8.1);</item>
 ///   <item><b>alphanumeric</b>, the instance string channel (<see cref="RenderStringNode"/>, reached from
 ///         <c>OperandCharacters.AsString</c>): argument shapes render through the
 ///         one <see cref="NumericRenderer"/> under the default receiver (<see cref="ReceiverContext.None"/>,
@@ -95,7 +95,7 @@ internal sealed class IntrinsicRenderer
             // scope over an arithmetic operand.
             return new NumX(K.FromAlphanumeric(RenderStringNode(ic), sending: false), 0);
 
-        return CarrierOf(ic) switch
+        var value = CarrierOf(ic) switch
         {
             OnScaled => Scaled.RenderScaled(ic),
             OnWide { WorkDigits: var work } => Decimals.RenderWide(ic, work),
@@ -104,8 +104,10 @@ internal sealed class IntrinsicRenderer
             OnExactUnary => Decimals.RenderExactUnary(ic, _numbers.RawWideArg(ic, 0)),
             OnSdidi { Standard: var standard } => Decimals.RenderDec(ic, standard),
             OnStandardExpression => Decimals.RenderStandardExpression(ic),
-            OnBinary64 { Approximation: var approximation } => _binary64.RenderFloat(ic, FunctionRecipes.Numeric(ic).Binary64 ?? throw FunctionRecipes.NoBody(ic, "binary64"), approximation),
+            OnBinary64 { Kind: var kind } => _binary64.RenderFloat(ic, FunctionRecipes.Numeric(ic).Binary64 ?? throw FunctionRecipes.NoBody(ic, "binary64"), kind),
         };
+        return value.Carrier is ExactCarrier exact
+            ? value with { Carrier = exact with { Kind = FunctionCarrierLaw.ExactKindOf(FunctionValueLane.Arguments(ic, _num.CurrentLaneContext)) } } : value;
     }
 
     /// <summary>The carrier the call's value is formed on: <see cref="FunctionCarrierLaw.Decide"/> of the operands as they render. The bound

@@ -12,6 +12,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// successive paragraphs"), and its range is <see cref="PcRange.IsEmpty"/>: there is no first statement to
 /// transfer to. That is a carried bit, never <c>EndPc &lt; StartPc</c> arithmetic: a legal inverted THRU range
 /// produces the same numbers (see <see cref="PcRange"/>).</para></summary>
+/// <param name="name">The section-name as written.</param>
+/// <param name="startPc">The pc of the section's first paragraph.</param>
+/// <param name="headerLine">The 1-based resultant line of the section header.</param>
 /// <param name="isDeclarative">True for a section of the DECLARATIVES portion (ISO §2023:14.3). It is a property of
 /// the section, not of its pc numbers: the declarative sections share the one pc space with the ordinary
 /// procedure division (they are entered by the USE dispatch or an explicit PERFORM, ISO §2023:14.9.49.3 SR4), so "is this pc

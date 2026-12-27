@@ -221,7 +221,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
 
     /// <summary>The sending operands of one statement, expression or relation, in the order they are written (ISO §2023:14.6.4 GR7).
     /// <para>The binder binds each operand, in source order, through the sequence (<see cref="Operand"/>, <see cref="Expr"/>,
-    /// <see cref="Boolean"/>, <see cref="Item"/>; a receiving one through <see cref="Receiving{T}"/>), asks the operand rules of the operands
+    /// <see cref="Boolean"/>, <see cref="Item"/>; a receiving one through <see cref="Receiving"/>), asks the operand rules of the operands
     /// as written, and builds its node from <see cref="Of{T}"/>: an operand that a later operand's pre-ops (a user-defined function's
     /// activation, an inline method invocation, a property's GET, a function-bearing subscript's store) would overtake is held in an
     /// intermediate result item, stored where its own binding ended. A statement whose operands activate nothing holds nothing. A binder whose

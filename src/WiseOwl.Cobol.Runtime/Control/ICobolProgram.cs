@@ -15,6 +15,8 @@ public interface ICobolProgram : INonfatalSelector
     /// <summary>Activate as a CALLed program: map <paramref name="args"/> positionally onto the LINKAGE formals
     /// (ISO §2023:14.2.3 GR2, correspondence is positional, never by name), run, and deliver the RETURNING value (if
     /// any) through <paramref name="returning"/> (§2023:14.2.3 GR6).</summary>
+    /// <param name="args">The arguments in the order of the USING phrase.</param>
+    /// <param name="returning">Receives the RETURNING value; null when the caller wants none.</param>
     [GeneratedCodeCallable]
     void Call(CobolArg[] args, CobolArg? returning);
 
@@ -38,6 +40,7 @@ public interface ICobolProgram : INonfatalSelector
     /// instance-owned ADDRESS-OF cell emits no override and takes this no-op (zero scaffolding); a static cell is
     /// ended by the reset of the unit's static storage (<see cref="StorageCell.Reinitialize"/>), and a LOCAL-STORAGE cell by
     /// the end of each activation inside <see cref="Call"/> itself.</summary>
+    /// <param name="reason">Which end of the storage it is, for the message of a later reference.</param>
     void EndStorage(StorageEnd reason) { }
 
     /// <summary>Close every file connector this program owns (CANCEL GR9 / run-unit termination §2023:14.6.11).</summary>
@@ -67,5 +70,6 @@ public interface ICobolProgram : INonfatalSelector
     /// it without emitting anything, which is what keeps the zero-scaffolding invariant true for every program
     /// that declares no USE AFTER EXCEPTION CONDITION declarative and every non-COBOL implementation of this
     /// interface.</para></summary>
+    /// <param name="ec">The exception-name.</param>
     int INonfatalSelector.NonfatalDispatch(string ec) => Exceptions.DispatchResult.NoHandler;
 }

@@ -20,7 +20,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
 {
 
     /// <summary>How a READ arm holds §2023:9.1.13.6 GR4b's '34' verdict in its own control state, the one part of
-    /// the record-landing protocol (<see cref="EmitRecordLanding(FileModel, EmitExpr, ReadVerdict, bool)"/>) that differs
+    /// the record-landing protocol (<see cref="EmitRecordLanding(FileModel, EmitExpr, ReadVerdict, out bool, bool)"/>) that differs
     /// by arm: the runtime records the status on the connector in every arm, and the arm then makes its success-only
     /// steps follow it.</summary>
     internal closed record ReadVerdict
@@ -129,7 +129,7 @@ internal sealed class ReadEmitter(EmitContext ctx, PlaceTable places, NumericSto
     /// unsuccessful READ is undefined anyway (§2023:14.9.30.4 GR18), so this is within the standard, not a divergence; the
     /// success-only steps (the DEPENDING length store, INTO, NOT AT END) still follow the verdict. The keyed READ
     /// (<c>KeyedIoEmitter.EmitRead</c>) and the SORT/MERGE USING transfer land through the same protocol,
-    /// <see cref="EmitRecordLanding(FileModel, EmitExpr, ReadVerdict, bool)"/>.</para></summary>
+    /// <see cref="EmitRecordLanding(FileModel, EmitExpr, ReadVerdict, out bool, bool)"/>.</para></summary>
     public ImmutableArray<EmitStmt> EmitRead(BoundRead rd)
     {
         var body = ImmutableArray.CreateBuilder<EmitStmt>();

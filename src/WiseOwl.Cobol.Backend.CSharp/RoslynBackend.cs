@@ -46,7 +46,7 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// <inheritdoc/>
     /// <remarks>Print the lowered module as C# (<see cref="CSharpPrinter"/>), write the <c>.g.cs</c> beside the
     /// assembly (always, and before compiling, so the debugging artifact survives a failed compile), then
-    /// <see cref="Compile"/>, whose Roslyn diagnostics cross the seam as the front end's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s
+    /// <see cref="Compile(string, string, string?, string, OutputKind, IReadOnlyList{string}, ClassMemberLimits, out ClassMemberExcess?)"/>, whose Roslyn diagnostics cross the seam as the front end's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s
     /// (<see cref="Neutral"/>). The module was lowered once by <see cref="TreePrinterBackend.Emit"/> or by the composite that chose this printer.</remarks>
     internal override BackendArtifact PrintModule(EmitModule module, WiseOwl.Cobol.Compiler.Binding.Bound.BoundCompilation program, BackendOptions options)
     {
@@ -163,6 +163,9 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// <see cref="AssemblyPackager"/>, which <see cref="PrintModule"/> invokes on success. The only writes here are the
     /// assembly, its PDB when one is asked for, and the failed-emit cleanup of their temporaries.
     /// </summary>
+    /// <param name="csharpSource">The whole generated module as one C# compilation unit.</param>
+    /// <param name="outputDllPath">The assembly's path; an existing file there is replaced only by an emit that
+    /// succeeds.</param>
     /// <param name="pdbPath">Where the portable PDB is written beside the assembly, or null for none. The
     /// assembly names it by its file name alone, so the assembly's bytes do not depend on the directory it is written to.</param>
     /// <param name="assemblyName">The emitted assembly's simple name (the COBOL PROGRAM-ID).</param>
@@ -274,7 +277,7 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// the targeting pack the compiler deploys, so the emitted assembly references <c>System.Runtime</c> and a .NET
     /// host project can build against it) and the WiseOwl COBOL runtime the program is deployed with.
     /// Cached for the process lifetime, both are stable per process, and building the set does ~160
-    /// <see cref="MetadataReference.CreateFromFile(string)"/> calls; the in-process test battery compiles thousands
+    /// <see cref="MetadataReference.CreateFromFile(string, MetadataReferenceProperties, DocumentationProvider)"/> calls; the in-process test battery compiles thousands
     /// of times per run. Every file of it is there and whole, or the set is not built: the two
     /// paths are checked (<see cref="CompilerDeploymentException"/>), and the runtime is never left out of the set, which
     /// would compile every program to an error on every runtime name.

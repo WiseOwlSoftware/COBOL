@@ -89,7 +89,7 @@ public static class ZeroTokenRewriter
     /// <summary>
     /// Scans all tokens in the stream and replaces ZERO tokens that appear in
     /// arithmetic contexts with ZERO_ARITH virtual tokens (text "0").
-    /// Must be called after <see cref="CommonTokenStream.Fill"/> so all tokens
+    /// Must be called after <see cref="BufferedTokenStream.Fill"/> so all tokens
     /// are available, and before parsing begins.
     /// </summary>
     public static void Rewrite(CommonTokenStream tokenStream)

@@ -75,6 +75,8 @@ internal sealed class ReportItemReferences(DataBinder host, ReportScope scope) :
     /// <param name="dataItems">The data items the written reference reaches (<c>SymbolTable.IdentifyDataName</c>, the
     /// nearest tier): none, or several when the caller found no unique one.</param>
     /// <param name="subject">The reference as the caller words it: <c>'PV OF DL'</c>, or <c>FILE STATUS 'PN'</c>.</param>
+    /// <param name="name">The data-name the reference writes.</param>
+    /// <param name="qualifiers">Its qualifiers, innermost first; empty when it has none.</param>
     /// <param name="inReportSection">The reference is an operand of a clause of the REPORT SECTION itself (an RD's
     /// <c>OCCURS … DEPENDING ON</c>). §2023:13.8.6.2.3 bars only the OTHER sections and the procedure
     /// division, so it is not the rule broken there; §2023:13.15.3 SR7 is, and a sum counter is admitted in the report section

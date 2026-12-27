@@ -124,7 +124,7 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
     /// It does not decide. A private re-statement of §2023:8.5.2.1 Table 2 would have to carry an arm for an index
     /// data item (<c>PicInfo.IndexItem</c> carries category numeric for the storage model, so it would fall through the
     /// category arms), a pointer and an object reference, as the receiving-side twin <see cref="ArithmeticReceiverBinder.ScreenResultant"/>
-    /// does; two arms of one rule must not be written twice. The verdict is <see cref="OperandClass.IsArithmeticOperandClass"/>'s, over
+    /// does; two arms of one rule must not be written twice. The verdict is <see cref="OperandClass.IsArithmeticOperandClass(BoundOperand)"/>'s, over
     /// the one Table-2 classifier, and this method is called only after that verdict is "reject". Its arms are
     /// therefore total: the trailing class-named arm catches every shape the specific ones do not.
     /// </para>
@@ -228,6 +228,7 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
     /// the only figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase") gives it an edition
     /// edge (redundant at 85, COBOL0902 from 2002), asked here through the one
     /// gate the VALUE clause asks, so the two forms cannot disagree.</summary>
+    /// <param name="writtenAll">Whether the word ALL precedes ZERO.</param>
     /// <param name="spelling">The operand as written, for the diagnostic (<c>ALL ZEROS</c>).</param>
     /// <param name="where">The position clause suffix (see <see cref="NonNumericInNumericContext"/>), or empty.</param>
     internal BoundNumLiteral ZeroOperand(bool writtenAll, string spelling, string where)
@@ -238,7 +239,7 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
     }
 
     /// <summary>The one <c>nonNumericLiteral</c> → NUMERIC-CONTEXT reading (ISO §2023:8.8.1.1), the numeric-side twin
-    /// of <see cref="LiteralOperandBinder.NonNumericLiteralOperand"/>. Returns null when the node is absent (so the caller falls back to
+    /// of <see cref="LiteralOperandBinder.NonNumericLiteralOperand(Core.NonNumericLiteralContext?)"/>. Returns null when the node is absent (so the caller falls back to
     /// its numeric literal), the constant zero for figurative ZERO (the one figurative §2023:8.8.1.1 admits) and a
     /// diagnosed <see cref="BoundExprError"/> for every other alternative.
     /// <para>
@@ -248,9 +249,13 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
     /// <c>Core.LiteralContext</c> path. A copy of the dispatch in the walk would be a second hand-maintained list of the
     /// literal forms.
     /// </para></summary>
+    /// <param name="nn">The literal, null when the operand is not a non-numeric one.</param>
+    /// <param name="text">The operand as written, for the diagnostic.</param>
     /// <param name="positionRule">The clause that closes this position's operand list, appended to the diagnostic so
     /// the programmer is sent to the rule they broke rather than to §2023:8.8.1.1 alone:
     /// e.g. the sign condition's §2023:8.8.4.7.3 SR1. Null in a plain arithmetic position, where §2023:8.8.1.1 IS the rule.</param>
+    /// <param name="statement">The arithmetic statement whose operand the literal is, null inside an arithmetic
+    /// expression.</param>
     internal BoundExpr? NonNumericInNumericContext(Core.NonNumericLiteralContext? nn, string text, string? positionRule, ArithmeticStatementRule? statement = null)
     {
         if (nn is null) return null;
@@ -370,7 +375,7 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
     }
 
     /// <summary>The one verdict of the CLASS screen, for both its doors (<see cref="OperandRef"/>, <see cref="ScreenIdentifierOperand"/>):
-    /// the §2023:8.8.1.1 numeric class (<see cref="OperandClass.IsArithmeticOperandClass"/>), and, where the position's fourth axis says its
+    /// the §2023:8.8.1.1 numeric class (<see cref="OperandClass.IsArithmeticOperandClass(BoundOperand)"/>), and, where the position's fourth axis says its
     /// written shape is also a boolean expression (<see cref="OperandContextRules.Rules"/>), class boolean (§2023:8.8.2), and in
     /// the window of an index-assignment SET class index (§2023:14.9.39).</summary>
     private static bool ClassScreenAdmits(BoundOperand operand, OperandContext context) =>

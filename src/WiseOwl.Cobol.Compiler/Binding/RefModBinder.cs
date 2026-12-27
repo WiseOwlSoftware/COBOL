@@ -276,7 +276,7 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
             : RefModPlace.PositionCount(item);
 
     /// <summary>The value of a position the compiler knows, a literal or an expression of literals, or null when a term of it is read at run time.
-    /// A figurative ZERO is the integer 0: <see cref="BindPosition"/> reads it as <c>PositionConstant(0)</c>.</summary>
+    /// A figurative ZERO is the integer 0: <see cref="PositionBinder.BindPosition"/> reads it as <c>PositionConstant(0)</c>.</summary>
     private static Int128? KnownPosition(Position? position) =>
         position is PositionWideConstant w ? w.Value : position?.ConstantValue;   // past long: the screen names the literal itself
 

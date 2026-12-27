@@ -55,8 +55,13 @@ internal sealed class EntryClausePlacement(DataBinder host) : DataDescriptionPar
     /// <summary>The entry-local rows of <see cref="ClausePlacementRules.Rules"/>, applied to one data description
     /// entry. Returns the clauses refused: the caller drops each one's effect, so a refused clause binds as
     /// though it had not been written, under an already-failed compile. One diagnostic per violated rule.</summary>
+    /// <param name="written">The clauses the entry writes.</param>
     /// <param name="level">The entry's level-number, or null when it was refused: the rows that admit a clause at certain levels
     /// then have no level to judge, so the clause is dropped and nothing more is reported.</param>
+    /// <param name="isFiller">Whether the entry has no data-name (FILLER, or none written).</param>
+    /// <param name="section">The section the entry stands in, which decides where EXTERNAL, GLOBAL and the others are
+    /// admitted.</param>
+    /// <param name="entryWhere">The entry as the message names it.</param>
     private DataClauseKind ScreenClausePlacement(DataClauseKind written, int? level, bool isFiller,
         EntrySection section, string entryWhere)
     {

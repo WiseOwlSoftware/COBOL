@@ -1125,6 +1125,9 @@ public sealed record PicInfo(
         or Usage.FloatBinary32 or Usage.FloatBinary64 or Usage.FloatBinary128
         or Usage.FloatDecimal16 or Usage.FloatDecimal34;
 
+    /// <summary>What the content of a floating-point item of this usage is where it converts to decimal (<see cref="FloatKind"/>).</summary>
+    public FloatKind FloatContentKind => UsageFamilies.IsStandardFloat(Usage) ? FloatKind.Standard : IsSingle ? FloatKind.Short : FloatKind.Long;
+
     /// <summary>A receiver of this description is floating-point: a floating-point usage (<see cref="IsFloat"/>) or a floating-point numeric-edited item
     /// (<see cref="IsFloatEdited"/>). It has no fraction scale to give the value it takes.</summary>
     public bool IsFloatingPointReceiver => IsFloat || IsFloatEdited;
@@ -1312,7 +1315,7 @@ public sealed record PicInfo(
     /// profile states and its value (an <see cref="int"/>, a <see cref="bool"/> or one of the runtime's enums), in the
     /// order written. The C# back end builds them as <c>NumProfileTree.Of</c>'s node (printed <c>new NumProfile { … }</c>); a CIL back end calls each member's init setter
     /// with the value. A member is absent when the runtime's default is the value:
-    /// HIGH-ORDER-RIGHT (§2023:13.18.60.4 GR19b via §2023:11.9.8) is stated only when set, and the
+    /// HIGH-ORDER-RIGHT (§2023:13.18.60.4 GR19b via §2023:11.9.8) and a standard floating-point usage are stated only when set, and the
     /// over-punch convention only when it is not <c>SignEncoding.Ibm</c>, the documented default, so an
     /// ordinary compile's profiles state neither. <c>NumProfileStatementDriftTests</c> holds
     /// every init member of <c>NumProfile</c> to this list.</summary>
@@ -1327,6 +1330,7 @@ public sealed record PicInfo(
         yield return (nameof(p.ByteForm), p.ByteForm);
         yield return (nameof(p.StorageLength), p.StorageLength);
         if (p.FloatLittleEndian) yield return (nameof(p.FloatLittleEndian), true);
+        if (p.StandardFloat) yield return (nameof(p.StandardFloat), true);
         if (p.SignEncoding is not SignEncoding.Ibm) yield return (nameof(p.SignEncoding), p.SignEncoding);
     }
 
@@ -1336,7 +1340,7 @@ public sealed record PicInfo(
     public WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile Profile(SignEncoding signEncoding) => new()
     {
         Digits = Digits, FractionDigits = Scale, Signed = Signed, SignKind = SignKind, Truncation = Truncation, ByteForm = ByteForm,
-        StorageLength = StorageWidth, FloatLittleEndian = FloatLittleEndian, SignEncoding = signEncoding,
+        StorageLength = StorageWidth, FloatLittleEndian = FloatLittleEndian, StandardFloat = IsFloat && UsageFamilies.IsStandardFloat(Usage), SignEncoding = signEncoding,
     };
 
     /// <summary>The runtime <see cref="NumericSign"/> of a numeric item: binary/packed

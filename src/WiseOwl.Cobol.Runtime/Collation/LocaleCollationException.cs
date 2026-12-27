@@ -24,6 +24,10 @@ public sealed class LocaleCollationException : Exception
 {
     /// <summary>A failure of <paramref name="dataSource"/> (a file path, or the name of an embedded resource), at
     /// <paramref name="line"/> when the problem has one.</summary>
+    /// <param name="dataSource">Where the data was read from.</param>
+    /// <param name="line">The 1-based line of the problem, or null.</param>
+    /// <param name="reason">What is wrong with the data, as the message says it after the source.</param>
+    /// <param name="inner">The exception that reading or parsing raised, or null.</param>
     public LocaleCollationException(string dataSource, int? line, string reason, Exception? inner = null)
         : base(line is { } l ? $"{dataSource}({l}): {reason}" : $"{dataSource}: {reason}", inner)
     {

@@ -51,6 +51,7 @@ public sealed class ImplicitFormatOps : IEquatable<ImplicitFormatOps>
     /// text that enclose a format directive of it (<see cref="ReferenceFormatMap.DirectiveLines"/>) and, when any text writes a
     /// format directive, those that cross from one text into another.
     /// </summary>
+    /// <param name="ops">The operations to place, each PUSH before its POP.</param>
     /// <param name="origins">The source origin of each resultant line (<see cref="MappedText.Lines"/>).</param>
     /// <param name="formats">Each text's reference-format map, by inclusion (<see cref="CopyProcessor.InclusionFormats"/>).</param>
     /// <param name="inclusionAt">The inclusion a 1-based resultant line stands in

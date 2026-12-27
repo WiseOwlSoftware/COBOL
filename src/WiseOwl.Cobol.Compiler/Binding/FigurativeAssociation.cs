@@ -62,7 +62,12 @@ public static class FigurativeAssociation
 
     /// <summary>The same question for an ALL literal that is not a bound operand: the VALUE clause's, which the VALUE screen
     /// holds as text.</summary>
+    /// <param name="edition">The edition in force, whose text has the rule or not.</param>
+    /// <param name="sink">Where the finding is reported.</param>
     /// <param name="literalLength">The length of literal-1 in characters (zero when the operand is no ALL literal).</param>
+    /// <param name="associatedCategory">The category of the data item the literal is associated with, null when there is
+    /// none.</param>
+    /// <param name="where">The statement or clause as the message names it.</param>
     public static bool GateSr3(EditionInfo edition, IDiagnosticSink sink, int literalLength,
         PicCategory? associatedCategory, string where)
     {
@@ -114,6 +119,10 @@ public static class FigurativeAssociation
     /// <c>ALL literal</c> associated with a numeric or numeric-edited item is SR3's, whose edition edge (removed
     /// 2002) is not §2023:14.9.25.3 SR5's (removed 2023), §2023:14.9.25.3 SR5's digit-only exception has no length qualifier, so <c>ALL "57"</c>
     /// was never SR5's to refuse. When SR3 decides the pair no SR5 row is asked of it.</para></summary>
+    /// <param name="edition">The edition in force, whose row decides the pair.</param>
+    /// <param name="sink">Where the finding is reported.</param>
+    /// <param name="source">The sending operand.</param>
+    /// <param name="receiverCategory">Numeric or numeric-edited.</param>
     /// <param name="integerReceiver">The receiver is an integer numeric item: the digit-only ALL exception's.</param>
     /// <param name="where">How the diagnostic names the statement the programmer wrote.</param>
     public static void GateSr5(EditionInfo edition, IDiagnosticSink sink, BoundOperand source,
@@ -158,6 +167,8 @@ public static class FigurativeAssociation
     /// <summary>The gate as an arithmetic operand asks it (ISO §2023:8.8.1.1: "the figurative constant ZERO (ZEROS,
     /// ZEROES)"): the one wording of the diagnostic, so the expression binder's operand reading and the reference
     /// resolver's direct position walk (a subscript or reference-modifier bound written <c>ALL ZERO</c>) cannot word it two ways.</summary>
+    /// <param name="edition">The edition in force.</param>
+    /// <param name="sink">Where the finding is reported.</param>
     /// <param name="spelling">The operand as written (<c>ALL ZEROS</c>).</param>
     /// <param name="where">The position clause suffix, or empty.</param>
     public static void GateAllZeroAsArithmeticOperand(EditionInfo edition, IDiagnosticSink sink, string spelling,

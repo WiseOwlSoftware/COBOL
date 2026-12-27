@@ -2473,8 +2473,8 @@ names a condition:
 - *The connector sets the status as a condition of program text it evaluates passes it.* It evaluates three: the LINAGE operands
   (`LinageControl.Evaluated`, reached from `SequentialConnector.PageAtOpen` and `Position`: the page is left as a value violation leaves it, '90'), the
   SELECT WHEN conditions (`SequentialConnector.Read`, `ExternalRecord` and `SelectedRecordIsNational`: '45'), and, in the translation of a record that is
-  written, the DEPENDING ON item outside its entry (`ExternalRecord`: '9B', set there because the as-if WRITE of a SORT follows an as-if OPEN that has set a
-  status). `RecordFormat` gives `ExternalRecord` the last two as separate steps (`EntryToWrite`, `OutsideOccurrences`), so each has its own status. A READ also ends without a valid position and gives back
+  written or read, what its plan asks the program for: the DEPENDING ON item outside its entry, or the subscript of one in the entry (`ExternalRecord` and `Read`: '9B', set there because the as-if WRITE of a SORT follows an as-if OPEN that has set a
+  status). `RecordFormat` gives `ExternalRecord` the last two as separate steps (`EntryToWrite`, `RecordPlan.FromProgram`), so each has its own status. A READ also ends without a valid position and gives back
   the record lock it took before the retrieval (`GovernedStatement.Read`). The other callbacks of a statement are not program text that can set a condition: the
   APPLY COMMIT callbacks move record areas and the status itself, and a report's belong to GENERATE and TERMINATE, which set no I-O status.
 - *The raise-site selection stores it.* `EcCheckingEmitter.WithStatusStores` opens a frame (`StatusStores`) around a statement where a condition of it can be selected: its guard, and the

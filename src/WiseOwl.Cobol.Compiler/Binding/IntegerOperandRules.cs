@@ -41,10 +41,10 @@ internal static class IntegerOperandRules
         // ── Procedure division headers ──────────────────────────────────────────────────────────────────────
         [typeof(Core.SectionDefinitionContext)] = All(IntegerSlot.Not(
             "the section header's segment-number is the 1985 Segmentation module's priority-number (0 through 99), "
-            + "not an integer-n; its range is that module's rule, §1985:XVI.3.2.3 SR1 (VersionConformancePass ScreenSegmentNumber, COBOL6819)")),
+            + "not an integer-n; its range is that module's rule, §1985:XVI.3.2.3 SR1 (SegmentNumberScreen.Check, COBOL6819)")),
         [typeof(Core.DeclarativeSectionContext)] = All(IntegerSlot.Not(
             "the declarative section header's segment-number is the 1985 Segmentation module's priority-number, below 50 by "
-            + "§1985:XVI.3.2.3 SR3 (VersionConformancePass ScreenSegmentNumber, COBOL6819)")),
+            + "§1985:XVI.3.2.3 SR3 (SegmentNumberScreen.Check, COBOL6819)")),
 
         // ── DATA DIVISION ───────────────────────────────────────────────────────────────────────────────────
         [typeof(Core.BlockContainsClauseContext)] = Nonzero,   // §2023:13.18.10: nothing permits 0; SR1 orders them (FileSectionBinder.BindBlockContainsClause)
@@ -128,7 +128,7 @@ internal static class IntegerOperandRules
     /// <item>the DYNAMIC LENGTH clause's LIMIT integer-1, read as an <see cref="Int128"/> and bounded by
     /// §2023:8.5.1.10.1 ("The maximum size of a dynamic-length elementary item is smallest of") against the implementor maximum.</item>
     /// </list>
-    /// Every other rule's operand is bound through <see cref="HostValue"/>. A rule added here must read its
+    /// Every other rule's operand is bound through <see cref="HostValue(Core.IntegerLiteralContext)"/>. A rule added here must read its
     /// operand wide.</summary>
     internal static readonly IReadOnlySet<Type> FullValueSlots = new HashSet<Type>
     {

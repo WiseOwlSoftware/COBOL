@@ -19,7 +19,7 @@ using WiseOwl.Cobol.Runtime.Control;
 internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : ReportSectionPart(host, scope)
 {
     /// <summary>The census of a report's groups (ISO §2023:13.18.57.3 SR13-SR15), asked once every CH/CF
-    /// has its control level (<see cref="ControlLevelOf"/>, SR10/SR11):
+    /// has its control level (<see cref="ReportResolver.ControlLevelOf"/>, SR10/SR11):
     /// <list type="bullet">
     /// <item>SR13: "REPORT HEADING, PAGE HEADING, REPORT FOOTING, and PAGE FOOTING may each appear no more than once
     /// in any given report description."</item>

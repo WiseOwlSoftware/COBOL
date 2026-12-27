@@ -17,6 +17,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// NATIVE / UTF-16 national sets are the UTF-16 code units (GR7 d2/h); UCS-4 / UTF-8 are the ISO/IEC 10646
 /// scalar values (GR7 f/g, an unpaired surrogate is not a character of these sets).
 /// </summary>
+/// <param name="Phrase">The ALPHABET clause's defining phrase (<see cref="AlphabetDef.Phrase"/>), <c>UTF-8</c> for
+/// example.</param>
+/// <param name="National">True for a national set, false for an alphanumeric one.</param>
+/// <param name="Table">The collating table of a literal-phrase alphabet or a code-name, null where the set's order is the
+/// native one.</param>
 /// <param name="CodeName">The <c>ImplementorCodeNames</c> row when this set is the one an implementor code-name
 /// references (§2023:12.3.7.4 GR7 i/j), else null, it supplies the two obligations a keyword set answers from the
 /// standard instead: how many characters the set has and how they correspond to the native ones.</param>

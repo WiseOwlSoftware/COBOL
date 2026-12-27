@@ -21,6 +21,8 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// the statement's EC-SIZE handling), and one that escapes, from a condition, a DISPLAY operand, an argument, a
 /// no-phrase statement, is dispatched by the statement guard like every other fatal EC, or reaches this boundary.</para>
 /// </summary>
+/// <param name="ecName">The exception-name of the condition.</param>
+/// <param name="detail">What happened, with the rule; the text of the message.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public class CobolFatalException(string ecName, string detail)
@@ -33,7 +35,7 @@ public class CobolFatalException(string ecName, string detail)
     /// <summary>Set by the statement guard that processed this condition, the §2023:14.9.49 F3 selection ran (a USE
     /// declarative / the enclosing PERFORM's WHEN, §2023:14.6.13.1.3 #4/#5) and did not RESUME, before it rethrows for
     /// the abnormal termination (#7). Every enclosing statement's guard lets a dispatched condition pass
-    /// (<c>when (!Dispatched && …)</c>): the same raise must not be dispatched once per nesting level. Without the
+    /// (<c>when (!Dispatched &amp;&amp; …)</c>): the same raise must not be dispatched once per nesting level. Without the
     /// mark a fatal raise inside a PERFORM would run the USE declarative twice (once from the raising
     /// statement's guard, once from the PERFORM's) before terminating.</summary>
     [GeneratedCodeCallable]

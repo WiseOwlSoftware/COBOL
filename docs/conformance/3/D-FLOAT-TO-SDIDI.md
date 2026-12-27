@@ -10,15 +10,14 @@
   0.1000000000000000055511151231257827, a value of 34 digits or fewer (0.5, every integer below 10^34) enters
   unchanged, and under INTERMEDIATE ROUNDING IS PROHIBITED an inexact one is EC-SIZE-TRUNCATION (§2023:11.9.11.2 GR3d).
   The same ONE conversion serves every position: an operand beside an operator, a **float item that is the whole
-  expression** (`COMPUTE R = F`, `ADD F GIVING R` — before, these landed natively while `F + 0` converted through
-  the shortest round-trip decimal, so one statement mode held two float conversions and `COMPUTE D = F` stored
-  `.1000000000000000055` where `COMPUTE D = F + 0` stored `.1000000000000000000`), a relation operand (§2023:8.8.4.2.4)
-  and an intrinsic function's argument. It is also the value a MOVE or a native COMPUTE reads (the item above), so
-  `COMPUTE D = F`, `COMPUTE D = F + 0` and `MOVE F TO D` agree. The choice follows the precedence of CLAUDE.md rule 1:
+  expression** (`COMPUTE R = F`, `ADD F GIVING R`: `COMPUTE D = F` and `COMPUTE D = F + 0` both store
+  `.1000000000000000055` into PIC V9(19)), a relation operand (§2023:8.8.4.2.4)
+  and an intrinsic function's argument. `IF S = L` is true after `MOVE S TO L`. A MOVE is no arithmetic: a FLOAT-SHORT or FLOAT-LONG item moves by D-FLOAT-TO-FIXED,
+  the shortest decimal unless the value is a whole number, so `MOVE F TO D` stores `.1000000000000000000`; a FLOAT-BINARY item moves by its exact value, as it enters here. The choice follows the precedence of CLAUDE.md rule 1:
   the standard leaves the mechanism open, GnuCOBOL 3.2.0 has no standard-decimal mode and no precedent to follow
   (measured: it stores a COMP-2 0.1 as 0.099999999999999991673327315311 by `COMPUTE D = F`, `COMPUTE D = F + 0`
   and `MOVE F TO D` alike, and says `F = 0.1` is true), so the choice is the implementor's, made for
-  agreement with the float-landing determination above. **Consequences, stated so they are not found by surprise:** (a) a
+  the exact value §2023:8.8.1.5.2 GR1 speaks of. **Consequences, stated so they are not found by surprise:** (a) a
   float item holding a decimal fraction is not equal to that decimal under standard-decimal arithmetic — `IF F = 0.1`
   with F = 0.1 (COMP-2) is false and `IF F > 0.1` true (native arithmetic compares both as binary64 and says equal);
   (b) landing into a binary float receiver follows the implied TRUNCATION (§2023:14.7.4.3 GR2 and r10): the SDIDI
@@ -33,16 +32,16 @@
   is 0.8414709848078965 and not the 34 digits of the double's binary expansion. **That decimal is the value at EVERY
   landing into a fixed-point receiver** (§2023:15.4: a function's evaluation produces ONE returned value): a bare `COMPUTE`
   (`NumericResults.FromDouble`), a `MOVE`, an alignment and a numeric-edited receiver round it once, in the receiver's
-  mode, through `CobolFloat.ToScaledApproximation`, `ToScaledApproximationUnchecked` and `ToScaledApproximationIntermediate`
+  mode, through the landings of `CobolFloat` with `FloatKind.Approximation`
   (the decimal lane's `ToUnscaledChecked`, `ToUnscaled` and `ToUnscaledIntermediate`), so `COMPUTE R = FUNCTION EXP10 (-6)`
   into `PIC S9(9)V9(6)` stores 0.000001 exactly as `COMPUTE R = 0 + FUNCTION EXP10 (-6)` does, and `ROUNDED MODE IS PROHIBITED`
   accepts it (the double beneath one millionth, 9.99999999999999954748E-7, is not representable at six places). A
-  floating-point DATA ITEM lands by its exact binary value (`ToScaled`, `ToScaledUnchecked`, `ToScaledIntermediate`), and so does a value
+  floating-point DATA ITEM lands by D-FLOAT-TO-FIXED, and so does a value
   a function derives from a float ITEM's content: MAX, MIN and an odd MEDIAN return "the content of the argument"
   (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.61.1), INTEGER the greatest integer not above it (§2023:15.44.4 RV1), and ABS, INTEGER-PART, FRACTION-PART, REM, SUM,
   MEAN, RANGE and MIDRANGE have equivalent arithmetic expressions that the item's binary64 evaluates exactly or as the written-out expression
   does (D16), so `MOVE FUNCTION ABS (DN) TO X5` stores 73792 where `MOVE DN TO X5` does, and `COMPUTE R ROUNDED MODE IS PROHIBITED = FUNCTION
-  ABS (A1)` raises the size error `= A1` raises (`IntrinsicCarrierRules.Binary64ResultIsApproximation`; witnesses
+  ABS (A1)` stores or raises the size error as `= A1` does (`IntrinsicCarrierRules.Binary64ResultIsApproximation`; witnesses
   `conformance:cases/15.4.1-Numeric-and-integer-functions/pb4622_float_item_function_value_exact`, `…_prohibited`, `…_standard_decimal`). An
   infinity has no decimal and keeps its binary64 disposition. Witnesses:
   `conformance:cases/15.35.4-Returned-value-rule/pb4516_function_value_lands_one_way`,
@@ -51,8 +50,7 @@
   receiver reads a binary64 sender the same exact way (`CobolDec.FromBinary64ToOdd`, a 38-digit round-to-odd
   significand, because the mask's rounding is the receiver's; it enters no SDIDI:
   D-FLOAT-EDITED-RECEIVER): `COMPUTE FE ROUNDED MODE IS PROHIBITED = F` with F =
-  0.1 is the size error (the value is not representable in the mask), as it already was for a fixed-point
-  receiver. That exact reading is for a floating-point DATA ITEM alone: a fixed-point sender (a BY CONTENT argument at
+  0.1 is the size error (the value is not representable in the mask). That exact reading is for a floating-point DATA ITEM alone: a fixed-point sender (a BY CONTENT argument at
   §2023:14.2.3 GR9's activation boundary, `MoveSending.ExactValue`) is edited by its own decimal digits, and an
   approximation (a function's returned value) by its shortest round-trip decimal (`CobolDec.FromNativeApproximation`), so
   neither shows the binary noise of a double (0.3 is `+3.0000000000000000E-01`, never `+2.9999999999999998E-01`).

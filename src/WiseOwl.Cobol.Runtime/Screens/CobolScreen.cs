@@ -49,6 +49,16 @@ public sealed class CobolScreen
     /// after <paramref name="load"/> of the same input field and answers what <paramref name="store"/> receives when the operator
     /// does not change the field: for a numeric-edited item the numeric form of its de-edited value, for every other
     /// item the device form <paramref name="load"/> returned.</summary>
+    /// <param name="layout">The entries of the screen record in the order of the source, groups included.</param>
+    /// <param name="attributes">What the SET ATTRIBUTE statements changed, shared by every engine of this record.</param>
+    /// <param name="load">Gives the characters an item shows, from the item index and two occurrence numbers.</param>
+    /// <param name="store">Stores the characters of a field in its receiving item and gives the conditions that
+    /// arose.</param>
+    /// <param name="consistent">Whether the characters are admitted in the item with the given index.</param>
+    /// <param name="operand">Gives the value of the identifier operand with the given index.</param>
+    /// <param name="unchanged">Gives the characters to store for an item that the operator did not change.</param>
+    /// <param name="decimalPointIsComma">Whether DECIMAL-POINT IS COMMA applies.</param>
+    /// <param name="currencySigns">The currency symbols the program declares, one character each.</param>
     [GeneratedCodeCallable]
     public CobolScreen(ScreenFieldSpec[] layout, ScreenAttributeSettings attributes, Func<int, int, int, string> load,
         Func<int, int, int, string, ScreenConditions> store, Func<int, string, bool> consistent, Func<int, long> operand,
@@ -75,6 +85,9 @@ public sealed class CobolScreen
 
     /// <summary>DISPLAY of the entry <paramref name="item"/> and its subordinates (§2023:14.9.11 format 2). The line and column are
     /// those of the AT phrase, 1 when it does not write them.</summary>
+    /// <param name="item">The 0-based index of the entry in the layout.</param>
+    /// <param name="line">The line of the AT phrase, from 1; 1 when it is not written.</param>
+    /// <param name="column">The column of the AT phrase, from 1; 1 when it is not written.</param>
     [GeneratedCodeCallable]
     public ScreenOutcome Display(int item, long line, long column)
     {
@@ -111,6 +124,11 @@ public sealed class CobolScreen
 
     /// <summary>ACCEPT (§2023:14.9.1 format 3). <paramref name="cursorLocator"/> is the value of the CURSOR item, line * 1000 +
     /// column, or 0 when the program has none.</summary>
+    /// <param name="item">The 0-based index of the entry in the layout.</param>
+    /// <param name="line">The line of the AT phrase, from 1; 1 when it is not written.</param>
+    /// <param name="column">The column of the AT phrase, from 1; 1 when it is not written.</param>
+    /// <param name="cursorLocator">The value of the CURSOR item: the line times 1000 plus the column, or 0 when the program
+    /// has none.</param>
     [GeneratedCodeCallable]
     public ScreenOutcome Accept(int item, long line, long column, long cursorLocator)
     {
@@ -211,6 +229,9 @@ public sealed class CobolScreen
     }
 
     /// <summary>SET screen-name ATTRIBUTE (§2023:14.9.39.4 GR11).</summary>
+    /// <param name="item">The 0-based index of the entry in the layout.</param>
+    /// <param name="attributes">The attributes the statement names.</param>
+    /// <param name="on">True for ON, false for OFF.</param>
     [GeneratedCodeCallable]
     public void SetAttribute(int item, ScreenAttributes attributes, bool on)
     {

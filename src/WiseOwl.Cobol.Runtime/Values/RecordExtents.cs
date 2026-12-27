@@ -27,6 +27,9 @@ public sealed class RecordExtents
     /// side of a WRITE, <see cref="CobolContiguousLayout.ExtentsOf"/>) carries so a file of fixed-length records can
     /// ask for the record's fixed form (<see cref="CobolContiguousLayout.ToFixedForm"/>); a table read back from a
     /// frame has none, because a frame records only where each component ended.</summary>
+    /// <param name="fixedAt">The 0-based position of each component in the fixed run.</param>
+    /// <param name="lengths">The current length of each component in characters.</param>
+    /// <param name="layout">The layout of the record's type, or null for a table read back from a file.</param>
     /// <exception cref="ArgumentException">The arrays differ in length, or a length is negative.</exception>
     public RecordExtents(int[] fixedAt, int[] lengths, CobolContiguousLayout? layout = null)
     {
@@ -50,6 +53,7 @@ public sealed class RecordExtents
     /// DYNAMIC LENGTH STRUCTURE lays out framed by its length field and delimiter (ISO §2023:12.3.7.4 GR18, GR19), which is
     /// what a WRITE / REWRITE / RELEASE hands the file or sort store. A table with no layout, or whose layout has no
     /// structured component, answers the image itself.</summary>
+    /// <param name="image">The characters of the record as the program holds them.</param>
     [GeneratedCodeCallable]
     public string MediumImage(string image) => Layout is { HasStructure: true } layout ? layout.MediumImage(image, this) : image;
 
@@ -73,6 +77,10 @@ public sealed class RecordExtents
     /// fixed-run positions, whole units of each) and the record actually received (its length is the fixed run plus
     /// every component). A record truncated or padded on its way, or sent through another description, fails it and
     /// is not described by this table.</summary>
+    /// <param name="recordLength">The length of the record in characters.</param>
+    /// <param name="fixedTotal">The width of the record's fixed run in characters.</param>
+    /// <param name="fixedAt">The 0-based position of each component in the fixed run.</param>
+    /// <param name="unit">The number of characters the length of each component is a multiple of.</param>
     public bool Describes(int recordLength, int fixedTotal, IReadOnlyList<int> fixedAt, IReadOnlyList<int> unit)
     {
         if (fixedAt.Count != Count) return false;

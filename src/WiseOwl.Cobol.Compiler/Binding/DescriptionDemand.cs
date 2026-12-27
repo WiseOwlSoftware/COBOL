@@ -206,7 +206,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     }
 
     /// <summary>Is <paramref name="item"/> an ancestor of an entry being bound: a group whose subordinate entries are
-    /// still being described? The other half of <see cref="IsDescriptionOpen"/>: an entry's own item, open only while
+    /// still being described? The other half of <see cref="IsDescriptionOpen(DataItem)"/>: an entry's own item, open only while
     /// its table bounds bind (<see cref="EntryRunWalk.BindTableBounds"/>), has every other clause applied already.</summary>
     private bool HasSubordinatesBeingDescribed(DataItem item) =>
         _openDescriptions.Any(d => item.Level < d.Level && d.Stack.Contains(item));

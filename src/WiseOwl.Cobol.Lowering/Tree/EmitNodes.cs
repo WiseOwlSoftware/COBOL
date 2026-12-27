@@ -117,9 +117,14 @@ public abstract record EmitMember : EmitDecl
 
 /// <summary>A type this module declares. Its qualified name is the nesting of its <see cref="Name"/>s (<c>Outer.Inner</c>). Its interfaces are runtime interfaces (each a
 /// non-generic <see cref="RuntimeType"/>) and, for an <see cref="TypeDeclKind.Interface"/> that extends one, interfaces the module declares (a <see cref="ModuleType"/>).</summary>
+/// <param name="Name">The C# name of the type alone, without its namespace and enclosing types.</param>
+/// <param name="Kind">Whether the type is a class, a record struct or an interface, and which kind of it.</param>
+/// <param name="Visibility">Who may name the type.</param>
+/// <param name="Interfaces">The interfaces the type states itself; those its base class implements are not repeated.</param>
 /// <param name="Members">the members in declaration order: the order is part of what the type states, since C# numbers the members it synthesizes
 /// (a lambda's method and cache field, <c>&lt;.ctor&gt;b__1_0</c>) by the declaring member's position among all the type's members, and runs field initializers in
 /// textual order, so a printer writes them in this order and never by kind.</param>
+/// <param name="Attributes">The custom attributes of the type, in the order they are written.</param>
 public sealed record TypeDecl(
     string Name, TypeDeclKind Kind, Visibility Visibility, ImmutableArray<EmitType> Interfaces, ImmutableArray<EmitMember> Members,
     ImmutableArray<AttributeUse> Attributes) : EmitMember
@@ -214,8 +219,13 @@ public sealed record ConstructorDecl(ImmutableArray<ParameterDecl> Parameters, V
 /// <summary>A parameter of a method or a lambda; <paramref name="DefaultValue"/> is the constant a caller that omits it supplies. <paramref name="IsParams"/> marks a
 /// method's last parameter, a one-dimensional array, as its parameter array (C# <c>params T[]</c>; ECMA-335 II.21 <c>ParamArrayAttribute</c>), which a caller may pass as its elements
 /// (the debugging reference trigger <c>__RunDebugRef</c> takes its subscripts so).</summary>
+/// <param name="Name">The C# name the body reads the parameter by.</param>
 /// <param name="Type">The type of the variable the parameter names: for a by-reference parameter the type it refers to (<c>long</c> for <c>ref long</c>), never a
 /// <see cref="ByRefType"/>, so a <see cref="ParamPlace"/> of it is that variable, read and written through the reference.</param>
+/// <param name="Nullability">Whether the argument may be null, which the parameter's metadata states.</param>
+/// <param name="DefaultValue">The value a caller that omits the argument passes, null for a parameter every caller must
+/// supply.</param>
+/// <param name="IsParams">Whether the parameter is the method's parameter array.</param>
 /// <param name="RefKind">By value or by reference: <see cref="EmitRefKind.Ref"/> is a method's <c>ref</c> parameter (ECMA-335 II.23.2.10 a BYREF
 /// <c>Param</c>), the variable the caller passes by its address (<see cref="AddressOf"/>); its signature type is <see cref="SignatureType"/>. The node set declares no
 /// <c>in</c> parameter and no by-reference parameter of a lambda: the host entry's <c>Call</c> takes each BY REFERENCE formal's variable by <c>ref</c>.

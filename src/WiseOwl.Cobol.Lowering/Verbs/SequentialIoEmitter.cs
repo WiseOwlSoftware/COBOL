@@ -466,7 +466,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>The record-length argument of a WRITE, REWRITE or RELEASE of <paramref name="record"/> whose file sends it no shorter than
     /// <see cref="FileModel.ReleaseFloor"/> (--std 85, a format 3 clause of an indexed or sort-merge file): the larger of the
     /// record's current size (its OCCURS DEPENDING ON occurrences, §1985:II.2.1.4.2) and the floor. The image sent with it is the record AREA's
-    /// (<see cref="SentRecordImage"/>, <see cref="FileModel.TransfersPastRecord"/>), so the runtime's cut keeps the area's content past the record.
+    /// (<see cref="ReleasedRecordEmitter.SentRecordImage"/>, <see cref="FileModel.TransfersPastRecord"/>), so the runtime's cut keeps the area's content past the record.
     /// Null when the floor does not apply.</summary>
     public static EmitExpr? FloorLength(TreeEmission tree, FileModel file, Place record)
     {
@@ -559,7 +559,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
 
     /// <summary>The statements of the MOVE a FROM phrase stands for, then the point where the WRITE or REWRITE itself begins. §2023:14.9.51.4 GR5 and
     /// §2023:14.9.35.4 GR7 (GR8 and GR9 for the FILE phrase) make the statement equivalent to that MOVE followed by "the same" statement without the phrase, so a condition the MOVE
-    /// sets leaves the I-O status as it was, and one that anything after it sets does not (<see cref="FileConnector.EndAtCondition"/>).
+    /// sets leaves the I-O status as it was, and one that anything after it sets does not (<see cref="CobolFile.EndAtCondition"/>).
     /// The guard's count is read between the two, when the statement has a guard.</summary>
     public ImmutableArray<EmitStmt> FromMove(EmitBuilder b, FileModel file, ImmutableArray<EmitStmt> move)
     {

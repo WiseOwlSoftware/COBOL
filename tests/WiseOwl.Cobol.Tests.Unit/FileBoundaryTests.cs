@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <item>The externally-defined boundaries of ISO §2023:9.1.13.5 GR4 ('24', a relative or indexed file — Annex A.1
 /// item 107: the host's maximum file size and the keyed store engine's 2^32 pages, met at the statement whose pages the
 /// host refuses to grow the file for) and §2023:9.1.13.6 GR3 ('34', a sequential file — Annex A.1 item 108, the host
-/// medium's capacity, <see cref="HostFaultClassifier.IsMediumBoundary"/>).</item>
+/// medium's capacity, <see cref="HostFaultClassifier.IsMediumBoundary(IOException)"/>).</item>
 /// <item>The file coded character set of Annex A.1 item 31 (owner decision kb/Work R47): ISO/IEC 8859-1, with a
 /// strict encoding so an unrepresentable character can never become a silent <c>?</c>.</item>
 /// </list>

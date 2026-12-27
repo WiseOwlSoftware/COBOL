@@ -61,6 +61,11 @@ internal static class GroupMove
 
     /// <summary>The statement that moves <paramref name="sender"/> into the group <paramref name="target"/> by <paramref name="route"/>'s arm. A place with no tree is the
     /// <see cref="PlaceTree.UnbuiltPlaceException"/> its builder throws.</summary>
+    /// <param name="ctx">The unit being emitted.</param>
+    /// <param name="chars">The renderer of the sending operand's characters.</param>
+    /// <param name="target">The receiving group.</param>
+    /// <param name="sender">The sending operand.</param>
+    /// <param name="route">The arm <c>MoveEmitter.GroupRoute</c> chose for the two operands.</param>
     /// <param name="senderFirst">Whether the move keeps the MOVE statement's own order of identification (<c>EmitReceiver</c>'s decision).</param>
     public static EmitStmt BuildGroup(EmitContext ctx, OperandCharacters chars, Place target, BoundOperand sender, GroupMoveRoute route, bool senderFirst)
     {

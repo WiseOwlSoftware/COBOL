@@ -27,7 +27,7 @@ internal static class BinderResidueNodes
     public static Exception Deferred(BoundDeferredToExpansion n) => new InvalidOperationException(
         $"a statement of an unexpanded parameterized definition ({n.Construct}) reached code generation");
 
-    /// <summary>A refusal can never be compiled into a program: <see cref="BoundRejected.Report"/> recorded an error, and an error fails the compile before code generation. Arriving
+    /// <summary>A refusal can never be compiled into a program: <see cref="BoundRejected.Report(IRefusalLedger, Editions.Diagnostics.DiagnosticMessage)"/> recorded an error, and an error fails the compile before code generation. Arriving
     /// here means that invariant broke, and emitting anything (a no-op, a loud stage) would ship a statement the source got wrong.</summary>
     public static Exception Rejected(BoundRejected n) => new InvalidOperationException(
         $"a statement refused under {n.Code ?? "a callee's diagnostic"} reached code generation");

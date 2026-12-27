@@ -144,7 +144,7 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
         var b = B;
         int evaluated = ecState.ArgumentEvaluations;
         var evaluation = new List<EmitStmt>(clauses.Steps(ReportClauseEmitter.StepsOf(addend)));
-        var value = num.Sum([ReportClauseEmitter.InnerOf(addend)], rcv, binaryResultants: false);
+        var value = num.Sum([ReportClauseEmitter.InnerOf(addend)], NumericRenderer.Total, rcv, SumResultants.FixedPoint);
         if (counters.IsEmpty && ecState.ArgumentEvaluations == evaluated)
         {
             body.AddRange(evaluation);

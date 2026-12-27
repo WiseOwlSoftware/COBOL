@@ -78,7 +78,7 @@ internal sealed class StorageClaimScan
     /// of a function-identifier, with or without the word FUNCTION, whose name <paramref name="activatesFunction"/> says is a user-defined
     /// function's or a function-pointer's: its identifier argument is passed by reference whenever
     /// its formal is, a fact of the function's header, not of the reference, so every one is a candidate. Only an operand that is
-    /// one identifier (§2023:14.9.4.4 GR8, <see cref="ActivationArguments.Reduce"/>) is recorded: a subscript, a reference
+    /// one identifier (§2023:14.9.4.4 GR8, <see cref="ActivationArguments.Reduce(Core.LiteralContext?, Core.DataReferenceContext?, Core.BooleanExpressionContext?, Core.ArithmeticExpressionContext?)"/>) is recorded: a subscript, a reference
     /// modifier's operands or an arithmetic expression's terms are sending operands of the reference, never passed, and an expression
     /// argument is passed by content. Also recorded, <see cref="ByReferenceOperand.SlotsOnly"/>: each CALL USING
     /// operand passed BY CONTENT and each CALL RETURNING receiver, claimed only when it is a group whose values ride managed slots,

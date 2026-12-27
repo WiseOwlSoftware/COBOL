@@ -20,6 +20,8 @@ internal static class DisplayNodes
     private static readonly PrimitiveType Text = new(Primitive.String);
 
     /// <summary>The DISPLAY statement <paramref name="d"/> as one node.</summary>
+    /// <param name="num">The renderer of the numeric operands.</param>
+    /// <param name="d">The bound statement, with its operands in the order written.</param>
     /// <param name="form">The <c>--numeric-display</c> form, read by <see cref="AcceptDisplayEmitter"/> alone.</param>
     public static EmitStmt Build(NumericRenderer num, BoundDisplay d, NumericDisplayForm form)
     {

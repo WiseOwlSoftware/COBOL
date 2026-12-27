@@ -56,7 +56,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
     /// <summary>§1985:XIII.3.7.3 SR2: "Each recurrence of data-name-1 must identify a different data item." The rule is about
     /// the item a recurrence identifies, never how it is spelled (SR1 lets a name be qualified), so it is asked of the resolved
     /// items: <c>CONTROLS WS-A WS-A OF WS-G</c> names one item twice. COBOL-2002 and later ask the written reference instead
-    /// (§2023:13.18.16.3 SR6, <see cref="BindReportDescriptionClauses"/>), whose second sentence lets two operands refer to the
+    /// (§2023:13.18.16.3 SR6, <see cref="ReportDescriptionBinder.BindReportDescriptionClauses"/>), whose second sentence lets two operands refer to the
     /// same item. An operand whose lookup failed has no item and was reported by its own rule.
     /// <para>The data item a name identifies is its <see cref="DataItem.AttributeItem"/>: a level-66 entry
     /// without THROUGH is another name of the item it renames, whose data attributes it takes (§1985:VI.5.11.4 GR2), so

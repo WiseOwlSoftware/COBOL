@@ -267,7 +267,7 @@ public sealed class BoundaryGroupCorrespondenceTests
     }
 
     /// <summary>The same store over the argument's STORAGE, whose carrier states the element its table
-    /// creates (<see cref="CobolVarGroup.Created"/>). §2023:8.5.1.9.5: with INITIALIZED, "any elementary items not referenced as
+    /// creates (<see cref="VarComponent.Created"/>). §2023:8.5.1.9.5: with INITIALIZED, "any elementary items not referenced as
     /// receiving operands in a statement that creates new elements in that table are first initialized" as by INITIALIZE …
     /// TO VALUE THEN TO DEFAULT, so the view shows each occurrence past the capacity as the table creates it (its NOTE: as
     /// if "physically allocated and, if specified, initialized"), and a store is whatever differs from that. The seed is

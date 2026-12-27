@@ -29,6 +29,8 @@ public static class CollationEngine
     /// <summary>The 14651-style ordering of <paramref name="table"/> at ordering level <paramref name="level"/> (1-4;
     /// STANDARD-COMPARE's argument-4), variables shifted: the levels above <paramref name="level"/> do not distinguish.
     /// Cached per (table, level).</summary>
+    /// <param name="table">The ordering table.</param>
+    /// <param name="level">How many levels take part, 1 to 4.</param>
     public static Collator OrderingAtLevel(CollationTable table, int level)
     {
         ArgumentNullException.ThrowIfNull(table);
@@ -38,6 +40,8 @@ public static class CollationEngine
     }
 
     /// <summary>The cached collator for a table and full settings.</summary>
+    /// <param name="table">The collation table.</param>
+    /// <param name="options">The settings of every comparison the collator makes.</param>
     public static Collator For(CollationTable table, CollationOptions options)
     {
         ArgumentNullException.ThrowIfNull(table);

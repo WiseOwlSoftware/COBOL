@@ -33,6 +33,13 @@ internal static class SymbolTableFinish
     /// they are written. It is made once the run unit has named each file connector (<see cref="FileNameAttributes.Connector"/>). An
     /// attribute that names another entry (a contained program's reference to its container's GLOBAL item) is read once every element
     /// has declared (<see cref="SymbolTableWriter.Snapshot"/>).</summary>
+    /// <param name="units">The group's programs, functions and prototypes, contained ones included.</param>
+    /// <param name="classes">The class definitions, whose OBJECT, FACTORY and methods are source elements of their
+    /// own.</param>
+    /// <param name="interfaces">The bound data of each interface definition.</param>
+    /// <param name="binders">The binder of each source element.</param>
+    /// <param name="sources">Where each symbol and entry is written.</param>
+    /// <param name="entries">The entries the bind made, by id.</param>
     /// <param name="names">Every entry; false writes the program entries alone (all the program map reads).</param>
     public static SymbolTableSnapshot Of(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes,
         IReadOnlyDictionary<OoInterfaceSymbol, DataBindResult> interfaces, ElementBinders binders, SourceMap sources, EntryStore entries,
@@ -186,6 +193,10 @@ internal static class SymbolTableFinish
     /// <summary>Declare <paramref name="item"/>, then its condition-names and index-names, then its subordinates, then the named
     /// CAPACITY register its OCCURS clause defines, then the level-66 entries that rename within it: the order the entries are
     /// written in a record.</summary>
+    /// <param name="into">Receives the entries.</param>
+    /// <param name="entries">The entries the bind made, by id.</param>
+    /// <param name="offsets">The offsets of the group's items, each record's read once.</param>
+    /// <param name="item">The entry to declare, with its subordinates.</param>
     /// <param name="implicitly">The entry is part of a description the standard defines implicitly (a CD's record area), which no
     /// data description entry writes.</param>
     private static void DeclareTree(SymbolTableWriter into, EntryStore entries, RecordOffsets offsets, DataItem item, bool implicitly)

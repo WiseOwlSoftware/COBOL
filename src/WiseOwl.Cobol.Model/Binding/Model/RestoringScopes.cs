@@ -74,7 +74,7 @@ public sealed class Cursor<T>(T initial)
 /// before they were registered. <see cref="Mark"/> is the position the next entry takes; <see cref="DrainFrom"/> returns and
 /// removes every entry after a mark, in registration order. The queue admits no other removal: an entry leaves only with
 /// the suffix of the mark it was registered after. An entry may be placed at an earlier position of the queue
-/// (<see cref="InsertAt"/>), the evaluation-order placement a freeze needs (§2023:14.6.4: an operand's evaluation precedes a
+/// (<see cref="InsertAt(int, T)"/>), the evaluation-order placement a freeze needs (§2023:14.6.4: an operand's evaluation precedes a
 /// later operand's).</summary>
 public sealed class DrainQueue<T>
 {

@@ -303,7 +303,7 @@ internal static class ItemDescriptions
 
     /// <summary>Why <paramref name="item"/> has no description (<see cref="Of"/> answered null), for the refusal of a
     /// bind-time lane that asks a relation of it: a group with no crossing form names its Tier-C leaf
-    /// (<see cref="ImagelessGroup.Reason(DataItem, string, string?)"/>), any other item its missing PICTURE clause.
+    /// (<see cref="ImagelessGroup.Reason(DataItem, string)"/>), any other item its missing PICTURE clause.
     /// <paramref name="role"/> names the side of the pair the item is (<c>argument</c>, <c>formal parameter</c>,
     /// <c>returning item</c>, <c>receiving item</c>).</summary>
     public static string NoDescriptionReason(DataItem item, string role) =>

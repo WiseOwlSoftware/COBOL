@@ -27,6 +27,8 @@ public sealed class ArgumentExceptions(ExceptionEngine engine)
     /// USE F3 dispatch, else terminating the run unit per §2023:14.6.13.1.3 #7); otherwise "the implementor defines the result
     /// of the function reference" (the same rules), and this returns 0 (docs/conformance DOC-A.1-90).</item>
     /// </list></summary>
+    /// <param name="detail">The function and what is wrong with the argument, with the rule; the text of the
+    /// message.</param>
     public long ArgumentError(string detail)
     {
         if (engine.IsCobol85)
@@ -52,6 +54,8 @@ public sealed class ArgumentExceptions(ExceptionEngine engine)
     /// (<see cref="ArgumentError(string)"/>; at COBOL-85 that already terminates), else the run unit terminates with no condition
     /// raised (<see cref="ExceptionEngine.UncheckedAbort"/>), the implementor-defined outcome §2023:15.3 AR14 leaves for a function reference.
     /// Returns the stop to throw.</summary>
+    /// <param name="detail">The function and what is wrong with the argument, with the rule; the text of the
+    /// message.</param>
     public CobolImplementorFatalException ArgumentFunctionViolation(string detail)
     {
         ArgumentError(detail);
@@ -61,6 +65,8 @@ public sealed class ArgumentExceptions(ExceptionEngine engine)
     /// <summary>The TEXT twin of <see cref="ArgumentError(string)"/>: raise EC-ARGUMENT-FUNCTION identically
     /// (same fatal path, same checking gate) and, checking off, hand back a <b>zero-length value</b> as the
     /// result of the function reference instead of the numeric zero.</summary>
+    /// <param name="detail">The function and what is wrong with the argument, with the rule; the text of the
+    /// message.</param>
     /// <remarks><para>One mechanism, one place. The numeric half of "raise, then substitute"
     /// is <see cref="ArgumentError(string)"/>'s own <c>return 0</c>; this is the text half. Raise and substitute are one
     /// expression here, so a string-returning guard cannot raise in one statement and write a different substitute
@@ -89,6 +95,9 @@ public sealed class ArgumentExceptions(ExceptionEngine engine)
     /// identically, same fatal path, same checking gate, and, checking off, hand back
     /// <paramref name="positions"/> <b>spaces</b>, docs/conformance row <c>DOC-A.1-90</c>'s general clause
     /// for an alphanumeric or national result ("the zero value of the type the function returns").</summary>
+    /// <param name="detail">The function and what is wrong with the argument, with the rule; the text of the
+    /// message.</param>
+    /// <param name="positions">The length of the result, in positions.</param>
     /// <remarks><para>This method does not decide either the class or the length, the call site's citation
     /// does, which is why <paramref name="positions"/> has no default. Row DOC-A.1-90 settles the class by
     /// asking what determines the returned item's length:</para>

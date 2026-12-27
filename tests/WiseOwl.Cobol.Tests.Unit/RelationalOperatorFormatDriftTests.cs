@@ -52,7 +52,7 @@ public sealed class RelationalOperatorFormatDriftTests
         return acc;
     }
 
-    /// <summary>§2023:8.8.4.2.2 Format 1 as printed, in the grammar's own token names (EQUALS = '=', GT = '>', LT = '<',
+    /// <summary>§2023:8.8.4.2.2 Format 1 as printed, in the grammar's own token names (EQUALS = '=', GT = '>', LT = '&lt;',
     /// NOTEQUAL = '&lt;&gt;', GTEQUAL = '&gt;=', LTEQUAL = '&lt;='). The brace group's eleven alternatives, with the
     /// [NOT] bracket on the first six only.</summary>
     private static readonly string[] Printed =

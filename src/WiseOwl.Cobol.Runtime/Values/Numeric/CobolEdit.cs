@@ -65,6 +65,12 @@ public static class CobolEdit
     /// editing is indicated by specifying a string of at least two identical floating insertion editing symbols",
     /// and rule 6's first sentence lists "the extended editing sign control symbols, if specified" among the
     /// floating insertion symbols. It is decided at bind, where the character-string is in hand.</para></summary>
+    /// <param name="Char1">The symbol the PICTURE EDITING phrase defines.</param>
+    /// <param name="Neg">What it shows for a negative value.</param>
+    /// <param name="Pos">What it shows for any other value.</param>
+    /// <param name="SimpleInsertion">Whether the symbol is a simple insertion one (IS), which does not depend on the
+    /// sign.</param>
+    /// <param name="Floating">Whether the symbol occurs more than once and floats to the first digit.</param>
     [method: GeneratedCodeCallable]
     [GeneratedCodeCallable]
     public readonly record struct EditRule(char Char1, string Neg, string Pos, bool SimpleInsertion, bool Floating)
@@ -94,6 +100,9 @@ public static class CobolEdit
     /// COMMA exchanges the two (§2023:13.18.40.3 SR13: "the rules for the symbol period apply to the symbol comma, and
     /// the rules for the symbol comma apply to the symbol period"). Whichever of the pair is not the grouping
     /// separator is the decimal point, whose editing is special insertion (rule 4), never simple.</summary>
+    /// <param name="maskChar">The symbol, in upper or lower case.</param>
+    /// <param name="grouping">The symbol that separates groups of digits: a comma, or a period under DECIMAL-POINT IS
+    /// COMMA.</param>
     public static bool IsSimpleInsertionSymbol(char maskChar, char grouping = ',')
     {
         char u = char.ToUpperInvariant(maskChar);
@@ -168,6 +177,10 @@ public static class CobolEdit
 
     /// <summary>Format <paramref name="value"/> (unscaled, with <paramref name="valueScale"/> fraction digits)
     /// into the picture <paramref name="mask"/> holds.</summary>
+    /// <param name="value">The value to edit, unscaled: the digits without the decimal point.</param>
+    /// <param name="valueScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="mask">The picture of the item.</param>
     [GeneratedCodeCallable]
     public static string Format(Int128 value, int valueScale, EditMask mask)
     {
@@ -189,7 +202,7 @@ public static class CobolEdit
     /// of §2023:13.18.40.5 is written about. <see cref="Materialize"/> turns it into the physical image by giving the
     /// two variable-width symbols of §2023:13.18.40.4 GR14, the currency symbol ('cs', whose currency string "may
     /// have any length") and a PICTURE EDITING character-1 ('es', whose literal may be 50 characters), the
-    /// width GR14 gives them. <paramref name="placedBy"/> is null (and never read) unless some symbol is wider
+    /// width GR14 gives them. <c>PlacedBy</c> is null (and never read) unless some symbol is wider
     /// than one character, so an ordinary program's render pays nothing for it.
     /// <c>Negative</c> is the sign every editing path reads (the fixed <c>+ - CR DB</c>, the floating <c>+ -</c>,
     /// the extended editing sign control symbols and <see cref="Materialize"/>), decided once from the value the
@@ -478,6 +491,7 @@ public static class CobolEdit
     /// already yields exactly that zero, this predicate exists for the operations that do not de-edit by
     /// default, today the relation condition. An empty image answers true vacuously: it has no
     /// character position that is not a space.</summary>
+    /// <param name="image">The characters of the item; null counts as spaces.</param>
     [GeneratedCodeCallable]
     public static bool IsBlanked(string? image) => image is null || image.AsSpan().IndexOfAnyExcept(' ') < 0;
 
@@ -493,6 +507,8 @@ public static class CobolEdit
     /// reproduce it: Format IS the one editor, so the round trip is the exact test (the
     /// floating-point form's <c>DeEditFloat</c> runs the same round trip through <c>FormatFloatCore</c>); the fatal exception is raised
     /// before any receiver is written. With checking off the digit positions are read without the test.</summary>
+    /// <param name="image">The characters of the item.</param>
+    /// <param name="mask">The picture of the item.</param>
     [GeneratedCodeCallable]
     public static Int128 DeEdit(string image, EditMask mask)
     {
@@ -505,6 +521,8 @@ public static class CobolEdit
     /// VALIDATE statement each symbol's character position "will be checked to contain" what editing places there): the content is a possible
     /// result of editing into the picture, the test <see cref="DeEdit"/> makes under EC-DATA-INCOMPATIBLE checking (§2023:14.6.13.2 GR4), raising
     /// nothing.</summary>
+    /// <param name="image">The characters of the item.</param>
+    /// <param name="mask">The picture of the item.</param>
     [GeneratedCodeCallable]
     public static bool ConformsToPicture(string image, EditMask mask)
     {
@@ -660,6 +678,11 @@ public static class CobolEdit
     /// rule 2: that resultant is left unchanged and only the flag is set, the statement's other receivers still
     /// store). MOVE keeps the unchecked <see cref="Format"/>: high-order truncation is the defined MOVE behavior
     /// (§2023:14.9.25).</summary>
+    /// <param name="value">The value to edit, unscaled: the digits without the decimal point.</param>
+    /// <param name="valueScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="mask">The picture of the item.</param>
+    /// <param name="image">The characters of the edited item; empty when the value does not fit.</param>
     [GeneratedCodeCallable]
     public static bool TryFormat(Int128 value, int valueScale, EditMask mask, out string image)
     {
@@ -815,6 +838,8 @@ public static class CobolEdit
     /// characters in "the national character representation" when the item's usage is national, and under the
     /// D-N1 model one national position is one UTF-16 <c>char</c>, so the space / zero / slant an edit inserts
     /// are the very characters this method writes.</para></summary>
+    /// <param name="source">The characters of the sending operand.</param>
+    /// <param name="mask">The picture of the item.</param>
     [GeneratedCodeCallable]
     public static string FormatSimpleInsertion(string source, EditMask mask)
     {
@@ -851,6 +876,9 @@ public static class CobolEdit
     /// rules for the ALPHABETIC class condition" (under <paramref name="classification"/>, the coded character set's when null), each '9'
     /// position a digit, and the content is the picture's size; 'X' and 'N' positions admit any character. Neither category has suppression or
     /// floating insertion (§2023:13.18.40.5 GR2, Table 7), so no position depends on another.</summary>
+    /// <param name="image">The characters of the item.</param>
+    /// <param name="mask">The picture of the item.</param>
+    /// <param name="classification">The locale in effect for character classification, or null when there is none.</param>
     [GeneratedCodeCallable]
     public static bool SimpleInsertionConforms(string image, EditMask mask, Globalization.LocaleFacts? classification = null)
     {

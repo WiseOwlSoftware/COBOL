@@ -65,8 +65,13 @@ internal sealed class CompilationGroupBinder
     /// compile when any exist, before emit). <paramref name="directives"/> holds the frontend's <c>&gt;&gt;TURN</c>
     /// directive events (ISO §2023:7.3.25): they build the group's compile-time TurnState;
     /// null/empty means the GR1 default, EC-ALL CHECKING OFF.</summary>
+    /// <param name="tree">The parsed compilation group.</param>
+    /// <param name="edition">The edition in force, and where every diagnostic of the bind goes.</param>
+    /// <param name="directives">What the front end read from the compiler directives; null when the source has none.</param>
     /// <param name="repository">The external repository the group's specifiers resolve against when the group cannot
     /// answer them (ISO §2023:12.3.8.4 GR10c / GR11 c)); none when null.</param>
+    /// <param name="publishAs">The identity the expansion is published under when the group is the text of one expansion,
+    /// compiled to an assembly of its own; null for every other compilation.</param>
     public BoundCompilation Bind(CobolParserCore.CompilationGroupContext tree, EditionContext edition,
         DirectiveResults? directives = null, RepositorySearchSpace? repository = null, ExpansionIdentity? publishAs = null)
     {

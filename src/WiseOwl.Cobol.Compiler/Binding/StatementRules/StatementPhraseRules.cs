@@ -24,6 +24,7 @@ internal sealed class StatementPhraseRules(EditionContext edition)
     /// statement once per I-O module, so its rule is the sequential (chapter VII), relative (VIII) or indexed (IX) module's
     /// according to the file's organization; every later edition states it once. Returned as a message prints it, designated by
     /// <c>EditionInfo.CiteRule</c>.</summary>
+    /// <param name="file">The file the statement names, whose organization chooses the 1985 rule.</param>
     /// <param name="sequential">The 1985 rule in the sequential I-O module (also a line-sequential file's).</param>
     /// <param name="relative">The 1985 rule in the relative I-O module.</param>
     /// <param name="indexed">The 1985 rule in the indexed I-O module.</param>

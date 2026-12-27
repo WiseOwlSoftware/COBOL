@@ -10,13 +10,13 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <see cref="CobolErrorStrategy"/> and its reserved-word decision ask here.</summary>
 internal static class ClosedFormatResidues
 {
-    /// <summary>The closed general format whose error production stands where <paramref name="token"/>, a reserved
+    /// <summary>The closed general format whose error production stands where the token of <paramref name="at"/>, a reserved
     /// word, or a literal the production does not open with (in the data division's form, one that begins with an
     /// unsigned integer: <c>01 X PIC X 1,5.</c>), failed the parse, with the form of the
     /// production that stands there, or null.
     /// <para><b>A word the production does open with, where the prediction failed AT it.</b>
     /// <paramref name="predictionFailedAt"/> says an adaptive prediction found no viable alternative at
-    /// <paramref name="token"/>, the decision's FIRST token (<c>OffendingPosition.PredictionFailedAt</c>). An IDENTIFIER the
+    /// that token, the decision's FIRST token (<c>OffendingPosition.PredictionFailedAt</c>). An IDENTIFIER the
     /// production could open with fails there only when a TEXT-PREDICATED clause of the same list was the decision's
     /// sole syntactic survivor and its predicate refused the word: ANTLR evaluates the predicates of an SLL accept
     /// state and throws NoViableAlt at the decision's start token when none holds. <c>OBJECT-COMPUTER. XYZ FOO IS
@@ -27,9 +27,9 @@ internal static class ClosedFormatResidues
     /// the list, its period included, and none took the tokens written.</para>
     /// <para><b>The position, from the ATN.</b> ANTLR's own full-context simulation (<see cref="ResimulationWalk"/>) re-runs
     /// the parser from its current ATN state and its real invocation stack over the tokens between the parser's current
-    /// token and <paramref name="token"/>, the ones a failed adaptive prediction looked past (a decision that read k
+    /// token and the offending one, those a failed adaptive prediction looked past (a decision that read k
     /// tokens before it failed reports the k-th, with the decision's first token still current). If a configuration
-    /// at <paramref name="token"/> holds a call of the error production (either form) on its stack, the rule making
+    /// at the offending token holds a call of the error production (either form) on its stack, the rule making
     /// that call is the closed format's alternative list
     /// (<see cref="ClosedFormats.OfRule"/>): an IDENTIFIER there would have been taken by the error production and
     /// refused by name, and a reserved word or a literal it cannot hold is the same residue. The integer that may be

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 /// The arithmetic operator <c>**</c> on the binary64 carrier, and the one §2023:8.8.1.2 rule-6 screen every carrier's power asks.
 /// Exponentiation is an operator of arithmetic-expression evaluation, not an intrinsic function, so it lives in the
 /// value library beside the other carriers' powers (<see cref="CobolDec.Pow"/>, <see cref="CobolExact.Pow"/>,
-/// <see cref="CobolExact.PowReal"/>), and each of them screens rule 6 through <see cref="ScreenRule6"/>.
+/// <see cref="CobolExact.PowReal"/>), and each of them screens rule 6 through <see cref="ScreenRule6(CobolDec, CobolDec, bool)"/>.
 /// </summary>
 /// <remarks>
 /// <para>Rule 6 is a general rule of arithmetic-expression evaluation (its clause is "Native, standard-binary, and standard-decimal
@@ -61,6 +61,8 @@ public static class CobolPower
 
     /// <summary>Native <c>**</c> on the floating carrier: the §2023:8.8.1.3 implementor-defined approximation, screened by rule 6 first.
     /// From COBOL-2002; the COBOL-85 rule for a negative base is <see cref="Binary64(double, CobolExact)"/>'s.</summary>
+    /// <param name="b">The base.</param>
+    /// <param name="e">The exponent.</param>
     [GeneratedCodeCallable]
     public static double Binary64(double b, double e)
     {
@@ -72,6 +74,9 @@ public static class CobolPower
     /// binary64 intermediate, so its result's range is §2023:14.7.5 case 5 through the one check the other checked native operators use
     /// (<see cref="CobolFloat.InBinary64Range"/>): <c>C ** 2</c> over a COMP-2 holding 1.0E+300 is EC-SIZE-OVERFLOW, not
     /// +Infinity. A nonzero base's power is never zero. <paramref name="taken"/>: the conditions whose checking is enabled.</summary>
+    /// <param name="b">The base.</param>
+    /// <param name="e">The exponent.</param>
+    /// <param name="taken">The size error conditions the statement checks for.</param>
     [GeneratedCodeCallable]
     public static double Binary64Checked(double b, double e, SizeChecks taken) =>
         InExponentiationRange(Binary64(b, e), b, e, taken);
@@ -80,6 +85,9 @@ public static class CobolPower
     /// outside binary64's range is raised as the value it is, in the decimal intermediate, and the power is brought into binary64, by the
     /// rule of <see cref="CobolFloat.Multiply(CobolExact, CobolExact, SizeChecks)"/>: <c>NUMVAL-F ("1E-400") ** 0.5</c> is 1.0E-200, and a
     /// negative exponent finds no zero base.</summary>
+    /// <param name="b">The base.</param>
+    /// <param name="e">The exponent.</param>
+    /// <param name="taken">The size error conditions the statement checks for.</param>
     [GeneratedCodeCallable]
     public static double Binary64(CobolExact b, double e, SizeChecks taken) =>
         b.HasBinary64(out double x) || !double.IsFinite(e)
@@ -96,6 +104,8 @@ public static class CobolPower
     /// is the one rule 6 states, and a non-negative base is <see cref="Binary64(double, double)"/> unchanged. GR5b (the positive of two
     /// real results) needs no step: for an odd denominator the real root is unique, and <c>Math.Pow</c> of a positive base returns the
     /// positive one.</summary>
+    /// <param name="b">The base.</param>
+    /// <param name="exponent">The exponent.</param>
     [GeneratedCodeCallable]
     public static double Binary64(double b, CobolExact exponent)
     {
@@ -112,6 +122,11 @@ public static class CobolPower
     /// the binary64 below 0.2 stores 0.1.
     /// <para><paramref name="negativeBaseRealRoots"/> is the COBOL-85 rule for a negative base (<see cref="Binary64(double, CobolExact)"/>); whether a
     /// real result exists is asked of the base's own sign, which the zero a tiny base would have entered as does not have.</para></summary>
+    /// <param name="b">The base.</param>
+    /// <param name="exponent">The exponent.</param>
+    /// <param name="taken">The size error conditions the statement checks for.</param>
+    /// <param name="negativeBaseRealRoots">Whether a negative base is admitted wherever the power is a real number, the
+    /// COBOL-85 rule.</param>
     [GeneratedCodeCallable]
     public static double Binary64(CobolExact b, CobolExact exponent, SizeChecks taken, bool negativeBaseRealRoots)
     {
@@ -134,6 +149,9 @@ public static class CobolPower
 
     /// <summary><see cref="Binary64(double, CobolExact)"/> where a range condition's checking is enabled, through the one range check
     /// <see cref="Binary64Checked(double, double, SizeChecks)"/> applies.</summary>
+    /// <param name="b">The base.</param>
+    /// <param name="exponent">The exponent.</param>
+    /// <param name="taken">The size error conditions the statement checks for.</param>
     [GeneratedCodeCallable]
     public static double Binary64Checked(double b, CobolExact exponent, SizeChecks taken) =>
         InExponentiationRange(Binary64(b, exponent), b, exponent.AsBinary64(), taken);

@@ -38,5 +38,6 @@ public static class FileRegistryKey
     public const string ExternalRecordAreaPrefix = "FD::";
 
     /// <summary>True when <paramref name="key"/> names a run-unit EXTERNAL file connector (§2023:13.18.22.4 GR4a).</summary>
+    /// <param name="key">The key of a file connector.</param>
     public static bool IsExternal(string key) => key.StartsWith(ExternalFileBand, StringComparison.Ordinal);
 }

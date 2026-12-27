@@ -359,7 +359,7 @@ internal abstract class KeyedConnector : FileConnector
     private protected string? RemovedFileRefusal => _fileRemovedByRollback ? FileStatusCode.PermanentError : null;
 
     /// <summary>The creating arms' file lock (<see cref="Lock"/>): a handle taken with the creating mode creates the file, which
-    /// this OPEN has then changed (<see cref="_openChangedFile"/>).</summary>
+    /// this OPEN has then changed (<see cref="FileConnector._openChangedFile"/>).</summary>
     private string? LockCreating(FileTaking taking)
     {
         var refused = Lock(taking);

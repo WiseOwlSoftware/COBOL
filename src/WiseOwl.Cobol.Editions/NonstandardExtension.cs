@@ -56,6 +56,12 @@ public enum ExtensionSupport
 /// <param name="StandardFrom">The first edition whose text defines the construct, from which it is standard and no
 /// extension: a comment line before the IDENTIFICATION DIVISION header breaks §1985:IV.7.2.4 alone, and COBOL-2002 allows a
 /// comment line as any line of a compilation group (§2002:6.2.6.1 p1). Null for a construct no edition defines.</param>
+/// <param name="Standard1985"><paramref name="Standard"/> as COBOL-85 states it, or null where 1985 has no such construct:
+/// the 2002 text is given there, or <paramref name="Standard"/> when that is null too.</param>
+/// <param name="Standard2002"><paramref name="Standard"/> citing the clauses of the 2002 text, or null when it cites no
+/// edition's clause.</param>
+/// <param name="Standard2014"><paramref name="Standard"/> citing the clauses of the 2014 text, or null when it cites no
+/// edition's clause.</param>
 public sealed record NonstandardExtension(
     string Id, string Display, ExtensionSupport Support, string Origin, string Standard, bool Distinguishable,
     IReadOnlyList<string> Spellings, IReadOnlyList<string> ReservedWords, int? StandardFrom = null,

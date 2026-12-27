@@ -53,11 +53,14 @@ public sealed class DefaultOrderingTable
 
     /// <summary>The default table at <paramref name="edition"/>: the latest one an edition up to it names (the oldest one below
     /// 2002, which has no STANDARD-COMPARE).</summary>
+    /// <param name="edition">The edition of the COBOL standard as its year, 85 for COBOL-85.</param>
     public static DefaultOrderingTable For(int edition) => All.LastOrDefault(t => DialectBehaviors.HasBegun(t.Edition, edition)) ?? All[0];
 
     /// <summary>The default table <paramref name="name"/> names - case-insensitive, with every space and underscore ignored: the
     /// standard writes 'ISO 14651_2020_TABLE1' (§2023:15.85.3 AR5) and 'ISO_14651_2020_TABLE1' (§2023:12.3.7.4 NOTE 5) for one
     /// table, and 'ISO14651_2010_TABLE1' and 'ISO_14651_2010_TABLE1' in 2014.</summary>
+    /// <param name="name">The name as the program writes it.</param>
+    /// <param name="table">The table, when the name is one of the editions' names.</param>
     public static bool TryGet(string name, [NotNullWhen(true)] out DefaultOrderingTable? table)
     {
         ArgumentNullException.ThrowIfNull(name);

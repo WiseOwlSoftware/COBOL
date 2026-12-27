@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// reference modification with a run-time bound answers <see langword="null"/>, and a null is "not provably overlapping",
 /// never "disjoint". An operand under OCCURS has no one extent (<see cref="OfItem"/> answers null); the storage of all its
 /// occurrences is <see cref="OfEveryOccurrence"/>.</para>
-/// <para>The geometry is <see cref="RecordLayout.OffsetInRecord"/>'s (the one offset walk the SORT/MERGE key
+/// <para>The geometry is <see cref="RecordLayout.OffsetInRecord(DataItem, DataItem)"/>'s (the one offset walk the SORT/MERGE key
 /// windows already ride) so the answer cannot disagree with the emitted record layout.</para></summary>
 /// <param name="Area">The storage area's identity: the REDEFINES class's canonical item when the record belongs to
 /// one (a secondary 01 that redefines the first shares its area), otherwise the 01 record itself.</param>
@@ -124,7 +124,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
 
     /// <summary>The storage a reference names, for a rule that forbids two references to "the same storage area" whatever
     /// form either is written in (§1985:VII.4.7.3 SR1: "Record-name-1 and identifier-1 must not reference the
-    /// same storage area"): <see cref="Of"/>, and also the two forms whose storage is fixed though <see cref="Of"/> does not
+    /// same storage area"): <see cref="Of(Place)"/>, and also the two forms whose storage is fixed though <see cref="Of(Place)"/> does not
     /// place them, a table element whose every OCCURS level has one occurrence (any subscript a valid reference can write
     /// names that occurrence, <see cref="OfOnlyOccurrence"/>) and a level-66 THROUGH alias (the span it renames,
     /// §2023:13.18.45.4 GR2). Null when not provable: a reference whose extent is a run-time quantity (a variable reference
@@ -206,7 +206,7 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
 
     /// <summary>The static extent of one data item (its whole occurrence), or null when not provable (see the type's
     /// summary). A level-66 alias is the storage of its data-name-2 (§2023:13.18.45.4 GR1) or, with THROUGH, the span its
-    /// synthesized alphanumeric picture covers from data-name-2's first byte (GR2): <see cref="RecordLayout.OffsetInRecord"/>
+    /// synthesized alphanumeric picture covers from data-name-2's first byte (GR2): <see cref="RecordLayout.OffsetInRecord(DataItem, DataItem)"/>
     /// places it at data-name-2 and its width is the span's.</summary>
     public static StorageExtent? OfItem(DataItem item)
     {

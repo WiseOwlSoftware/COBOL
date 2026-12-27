@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// WiseOwl diagnostic names its line (the adapter's <c>diagnostic</c>, a Python pattern whose one Python-only form,
 /// <c>(?P&lt;name&gt;</c>, is .NET's <c>(?&lt;name&gt;</c>), which exit statuses say how a run unit ended (its
 /// <c>termination</c>) and what the profile claims.
-/// <c>BothRunnersVerdictDriftTests</c> holds the two runners' verdicts equal, which is what keeps this reading
+/// <see cref="BothRunnersRealCommandDriftTests"/> compares the two runners' verdicts on a rotating sample, which is what keeps this reading
 /// and <c>run.py</c>'s the same.</para>
 /// </remarks>
 internal static class ConformanceSuite

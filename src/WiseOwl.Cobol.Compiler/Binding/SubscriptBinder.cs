@@ -22,7 +22,7 @@ using Core = CobolParserCore;
 internal sealed record EnclosingOccurrence(IReadOnlyList<Position> Subscripts, IReadOnlyList<Bound.BoundStatement> PreOps,
     IReadOnlyList<OoPendingPropertyOp> PropertyOps);
 
-/// <summary>Which statement's <b>table</b> operand a subscript list is read for (<see cref="ReadSubscripts"/>):
+/// <summary>Which statement's <b>table</b> operand a subscript list is read for (<see cref="SubscriptBinder.ReadSubscripts"/>):
 /// the operand names a table, not one occurrence of it, so its own level takes no subscript and what is written
 /// is the enclosing tables' occurrences. <see cref="Sort"/>: a Format-2 SORT's data-name-2 (§2023:14.9.40.3 SR13).
 /// <see cref="Search"/>: SEARCH's identifier-1 (§2023:14.9.37.3 SR2), read for a table nested under other tables: a
@@ -32,7 +32,7 @@ internal enum TableSubject { None, Sort, Search }
 
 
 /// <summary>One index-name written as a subscript and the declaration it resolved to: §2023:8.4.2.3.3 SR4's
-/// collector entry (<see cref="ScreenIndexNameAssociation"/>).</summary>
+/// collector entry (<see cref="SubscriptBinder.ScreenIndexNameAssociation"/>).</summary>
 internal readonly record struct IndexUse(IToken Token, IndexDeclaration Decl);
 
 /// <summary>
@@ -54,6 +54,9 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// §2023:8.4.2.3.2's empty-parentheses screen, the position binding, §2023:8.4.2.3.3 SR4's index-name
     /// association and the SR2/SR3/SR5 arity screen. Null when the list is acceptable (<paramref name="indexExprs"/>
     /// then holds the bound subscripts); otherwise the non-place answer.</summary>
+    /// <param name="reference">The reference as written, whose subscript list may be absent.</param>
+    /// <param name="item">The data item the reference names.</param>
+    /// <param name="indexExprs">The positions, outermost level first; empty unless null is returned.</param>
     /// <param name="subject">Which statement's TABLE operand the reference is (<see cref="TableSubject"/>), or
     /// <see cref="TableSubject.None"/> for an ordinary table-element reference. A Format-2 table SORT's subject
     /// sorts the table's own level, which takes no subscript, so the reference writes the subscripts
@@ -215,7 +218,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// through the SORT binder's own data-description walk, and REDEFINES / OCCURS KEY / SUM through the data
     /// binder. The callers of this screen are <see cref="ReadSubscripts"/>, the constant entry's <c>LENGTH OF
     /// data-name-2</c> (<c>ConstantLengthOperand.BindConstantLength</c>) and the table(ALL) intrinsic argument.
-    /// An omitted list is not left to <see cref="PlaceBuilder.PlaceForItem"/>, which builds no place and reports nothing.</para></summary>
+    /// An omitted list is not left to <see cref="PlaceBuilder.PlaceForItem(DataItem, IReadOnlyList{Position})"/>, which builds no place and reports nothing.</para></summary>
     internal bool ScreenSubscriptArity(WrittenReference reference, DataItem item, int written)
     {
         // The SR5 boundary is a property of the entry points: the seven contexts that may omit a table element's
@@ -362,11 +365,15 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>Bind each subscript of the written list to its typed <see cref="Position"/>, outermost first; a
     /// segment that cannot be bound yields null (the caller fails loud).</summary>
+    /// <param name="ctx">The parenthesized list as written.</param>
     /// <param name="indexNames">§2023:8.4.2.3.3 SR4's collector, the index-names used as subscripts, for
     /// <see cref="ScreenIndexNameAssociation"/> at the caller, which knows the table being referenced.</param>
     /// <param name="admitRightmostAll">True only for a Format-2 SORT table subject (§2023:8.4.2.3.3 SR6): a rightmost
     /// <c>ALL</c> is "equivalent to omitting the rightmost or only subscript", so the segment is dropped from the
     /// result rather than bound (<see cref="ReadSubscripts"/>).</param>
+    /// <param name="rightmostAllWritten">Whether a rightmost ALL was written and dropped.</param>
+    /// <param name="deferred">Whether a null answer is a deferral, not a refusal: a subscript's own operand is a deferred
+    /// shape.</param>
     private List<Position>? InterpretSubscripts(
         Core.SubscriptPartContext ctx, List<IndexUse>? indexNames, bool admitRightmostAll, out bool rightmostAllWritten,
         out bool deferred)

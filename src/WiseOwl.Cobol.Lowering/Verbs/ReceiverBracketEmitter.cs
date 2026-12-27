@@ -14,25 +14,25 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// GET (the OPEN steps), the GR2 SET (the CLOSE steps), where the statement's own rules identify and store that receiver,
 /// and nowhere else. Two timings exist, and each statement's emitter states which is its own:
 /// <list type="bullet">
-///   <item><b>Identified as it is stored</b>, <see cref="Receive"/> opens the bracket just before the receiver's
+///   <item><b>Identified as it is stored</b>, <see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool, Func{ImmutableArray{EmitStmt}, ImmutableArray{EmitStmt}}?)"/> opens the bracket just before the receiver's
 ///     access-and-store and closes it just after: ISO §2023:14.7.7 GR4b) ("Item identification for the receiving data items is
 ///     done as each data item is accessed"), §2023:14.9.25.4 GR1 (MOVE, so every implicit move), §2023:14.9.39.4 GR2 (SET), the
 ///     PERFORM VARYING induction variable (§2023:14.9.28.4 GR12).</item>
 ///   <item><b>Identified at the start of the statement</b>, <see cref="Identify"/> opens the brackets of the statement's
 ///     receivers before its first operation (§2023:14.6.4 GR7, the default: STRING, UNSTRING, CALL), and the receiver's store is then
-///     closed by <see cref="Receive"/> (which does not open it twice) or, for a statement whose receivers are all stored
+///     closed by <see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool, Func{ImmutableArray{EmitStmt}, ImmutableArray{EmitStmt}}?)"/> (which does not open it twice) or, for a statement whose receivers are all stored
 ///     at one moment, by <see cref="Settle"/>. The SET then still runs before the statement's own phrase bodies (ON
 ///     OVERFLOW, ON EXCEPTION), which may read the property.</item>
 /// </list>
 /// <para>A size error ends the receiver's participation: §2023:14.7.7 GR4b leaves "only that data item … unchanged", so the
-/// SET does not run for a receiver whose store raised one (<paramref name="sizeErrorFlag"/>, the statement's flag).</para>
+/// SET does not run for a receiver whose store raised one (the statement's flag, which <c>Receive</c> takes).</para>
 /// <para>The same placement serves a data-item receiver whose identification evaluates something: a subscript or
 /// reference modifier lowered to a §2023:15.4 temporary is that receiver's bracket, keyed on its written reference
-/// (<see cref="WrittenReceiverKey"/>) and opened by the same <see cref="Receive"/>, so a statement that identifies the receiver
+/// (<see cref="WrittenReceiverKey"/>) and opened by the same <see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool, Func{ImmutableArray{EmitStmt}, ImmutableArray{EmitStmt}}?)"/>, so a statement that identifies the receiver
 /// as it stores it (MOVE, the arithmetic statements, READ / RETURN … INTO) evaluates the subscript after the earlier stores of
 /// the statement and, for INTO, after the record has been read.</para>
 /// <para>The scope is opened by <see cref="StatementEmitter"/> for a <see cref="BoundReceiverBrackets"/> and closed
-/// loudly: a claimed bracket no <see cref="Receive"/> or <see cref="Settle"/> placed means an emitter forgot the call, and
+/// loudly: a claimed bracket no <see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool, Func{ImmutableArray{EmitStmt}, ImmutableArray{EmitStmt}}?)"/> or <see cref="Settle"/> placed means an emitter forgot the call, and
 /// a dropped GET or SET would be a silent wrong answer.</para>
 /// </summary>
 internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink statements)

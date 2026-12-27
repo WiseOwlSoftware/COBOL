@@ -21,6 +21,10 @@ public static class ConversionFunctions
     /// is not an unsigned integer data item or literal (AR1; <paramref name="integerSource"/> is the binder's answer for
     /// argument-1), and a character that is not a digit of the source base, or no digit at all (AR2,
     /// <see cref="BaseConvertDigitViolation"/>). A literal base is screened at compile time; this screens a data-item base.</summary>
+    /// <param name="value">Argument-1: the digits of the number, without a sign.</param>
+    /// <param name="fromBase">Argument-2: the base of argument-1, 2 to 16.</param>
+    /// <param name="toBase">Argument-3: the base of the result, 2 to 16.</param>
+    /// <param name="integerSource">Whether argument-1 is an unsigned integer data item or literal.</param>
     /// <remarks><para>The returned-value length is capped by the documented §2023:15.4 maximum (<see cref="TextFunctions.ReturnedValueMaximum"/>,
     /// docs/conformance row DOC-A.1-93): past it, EC-ARGUMENT-FUNCTION, which also bounds §2023:15.12.3 AR3's input side
     /// ("neither it nor the returned value would exceed that defined by the implementor for a data item": an input
@@ -66,6 +70,8 @@ public static class ConversionFunctions
     /// <paramref name="fromBase"/>; otherwise what breaks it, phrased to follow "argument-1". The binder asks it of a literal
     /// argument-1 under a literal base (<c>RepertoireArgumentScreen.CheckBaseConvertArgs</c>, COBOL1642) and
     /// <see cref="BaseConvert"/> of the value at run time.</summary>
+    /// <param name="value">The digits to check.</param>
+    /// <param name="fromBase">The base the digits have to belong to.</param>
     /// <remarks><para>Every character of the argument is one "used in argument-1", the space fill of a fixed-width item
     /// included: a PIC X(4) item holding "FF" holds "FF  ", whose spaces are no digits, and the rule makes no exception for
     /// them (FUNCTION TRIM is the conforming way to pass the digits alone). A zero-length argument has no digit at all, and
@@ -110,6 +116,11 @@ public static class ConversionFunctions
     /// the destination format (<paramref name="dst"/> + <paramref name="dstHex"/>). The character↔character
     /// pathways are the item-33 identity (no substitution, no EC); only the 8-bit BYTE serialization can
     /// substitute (see the char-set model above). An ANY source receives the raw storage byte image.</summary>
+    /// <param name="arg">Argument-1; for the source format ANY, one character for each byte of the item's storage.</param>
+    /// <param name="src">The source format: 1 for ANUM, 2 for HEX, 3 for NAT, 4 for BYTE or ANY.</param>
+    /// <param name="dst">The destination format, in the same numbers.</param>
+    /// <param name="dstHex">Whether the destination format has the word HEX, so the result is written as hexadecimal
+    /// digits.</param>
     [GeneratedCodeCallable]
     public static string Convert(string arg, int src, int dst, bool dstHex)
     {
@@ -189,6 +200,8 @@ public static class ConversionFunctions
     /// character. It is still an argument, and §2023:15.26.3 AR2 asks it to be "one character position in length" whatever the
     /// conversion needs (<see cref="Substituted"/>). Result length = the argument's character count (rule 4, one display position
     /// per national position).</summary>
+    /// <param name="arg">Argument-1, the national characters.</param>
+    /// <param name="sub">Argument-2, the substitution character, or null when it is not written.</param>
     [GeneratedCodeCallable]
     public static string DisplayOf(string arg, string? sub = null) => Substituted("DISPLAY-OF", arg, sub, "§2023:15.26.3 AR2");
 
@@ -196,6 +209,8 @@ public static class ConversionFunctions
     /// national character (rule 1, the item-33 total identity, see <see cref="Repertoire"/>). Every character
     /// has a correspondent, so the argument-2 substitution character (rules 2/3) never replaces one, and
     /// §2023:15.66.3 AR2's "one character in length" is asked of it all the same (<see cref="Substituted"/>).</summary>
+    /// <param name="arg">Argument-1, the alphanumeric characters.</param>
+    /// <param name="sub">Argument-2, the substitution character, or null when it is not written.</param>
     [GeneratedCodeCallable]
     public static string NationalOf(string arg, string? sub = null) => Substituted("NATIONAL-OF", arg, sub, "§2023:15.66.3 AR2");
 
@@ -255,6 +270,7 @@ public static class ConversionFunctions
     /// <paramref name="source"/> obeys it; otherwise what breaks it, phrased to follow "the HEX source". The binder asks it of a
     /// literal argument-1 (<c>ConvertBinder.BindConvert</c>, COBOL1514) and <see cref="Convert"/> of the value at run
     /// time.</summary>
+    /// <param name="source">The characters to check.</param>
     /// <remarks><para>Every character is one of the string, the space fill of a fixed-width item included: a PIC X(4) item
     /// holding "41" holds "41" and two spaces, which are no hexadecimal digits, and the rule makes no exception for them
     /// (FUNCTION TRIM passes the digits alone). A leading space is no digit either.</para>
@@ -299,6 +315,8 @@ public static class ConversionFunctions
     /// negative via EC-ARGUMENT-FUNCTION (§2023:15.3). The documented WiseOwl COBOL maximum returned-value length
     /// (§2023:15.4) is <see cref="TextFunctions.ReturnedValueMaximum"/>, the carrier ceiling (docs/conformance row DOC-A.1-93). The
     /// '0'/'1' string is the D-B1 boolean substrate.</summary>
+    /// <param name="value">Argument-1.</param>
+    /// <param name="length">Argument-2: the number of boolean positions wanted.</param>
     /// <remarks>The value is not limited by a carrier. §2023:15.13.4 RV1's "binary representation of the value of argument-1" is a
     /// mathematical bit configuration (its own NOTE says so), and §2023:15.13.3 AR1 admits ANY positive integer. This body takes a value on the
     /// <see cref="Int128"/> lane; <see cref="BooleanOfIntegerExact"/> takes any other integer.</remarks>
@@ -314,6 +332,8 @@ public static class ConversionFunctions
 
     /// <summary><see cref="BooleanOfInteger"/> for an integer past the <see cref="Int128"/> carrier (an arithmetic expression, a function's
     /// value, an unsigned 16-byte item): every bit of the value, so BOOLEAN-OF-INTEGER (INTEGER-OF-BOOLEAN (B), n) of an n-position B is B.</summary>
+    /// <param name="value">Argument-1.</param>
+    /// <param name="length">Argument-2: the number of boolean positions wanted.</param>
     [GeneratedCodeCallable]
     public static string BooleanOfIntegerExact(CobolExact value, long length)
     {
@@ -382,6 +402,7 @@ public static class ConversionFunctions
     /// may be longer takes <see cref="IntegerOfBooleanExact"/> (<c>IntrinsicCarrierFacts.ValueMayLeaveCarrier</c>).
     /// A zero-length argument (a zero-length hex-boolean literal, §2023:8.3.3.4.3) is value 0,
     /// the natural reading of an empty configuration (no explicit rule).</summary>
+    /// <param name="boolean">Argument-1: one '0' or '1' for each boolean position.</param>
     [GeneratedCodeCallable]
     public static Int128 IntegerOfBoolean(string boolean)
     {
@@ -399,6 +420,7 @@ public static class ConversionFunctions
     /// <summary>INTEGER-OF-BOOLEAN of any length, under native arithmetic: "the unsigned binary value represented by the same bit
     /// configuration" (§2023:15.45.4 RV1b) whatever its size, since the rule sets no limit on the positions. The value is exact, as
     /// every native integer is (docs/conformance DOC-A.1-123), within the published range |value| &lt; 10^6145 (DOC-A.1-179).</summary>
+    /// <param name="boolean">Argument-1: one '0' or '1' for each boolean position.</param>
     [GeneratedCodeCallable]
     public static CobolExact IntegerOfBooleanExact(string boolean) =>
         IsBooleanImage(boolean) ? CobolExact.OfBits(boolean) : CobolExact.From(NotOfClassBoolean(), 0);
@@ -406,6 +428,8 @@ public static class ConversionFunctions
     /// <summary>INTEGER-OF-BOOLEAN under a standard arithmetic mode: the exact value contained in the mode's intermediate
     /// (§2023:15.4.1; §2002:15.3.1), so it is rounded once to the intermediate's digits when it has more: 34 under STANDARD-DECIMAL
     /// (§2023:8.8.1.5.2 GR1), 32 under ARITHMETIC IS STANDARD (§2002:8.8.1.3.1.1).</summary>
+    /// <param name="ar">The arithmetic in effect.</param>
+    /// <param name="boolean">Argument-1: one '0' or '1' for each boolean position.</param>
     [GeneratedCodeCallable]
     public static CobolDec IntegerOfBooleanDec(DecArithmetic ar, string boolean) =>
         ar.Item(IntegerOfBooleanExact(boolean).ToDecRounded(ar.Mode));

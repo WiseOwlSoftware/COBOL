@@ -141,7 +141,7 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     /// owning method (§2023:13.18.44.3, the target is a preceding item in the same data description; a method may not redefine
     /// object or program data, §2023:11.7.4 GR5, and cross-section local / LINKAGE aliasing is illegal, their storage classes differ),
     /// never the cross-scope global roots. Any other top-level redefiner, the unit's roots: the candidates are
-    /// narrowed to the subject's own section by <see cref="SymbolTable.RedefinitionCandidatesOf"/>.
+    /// narrowed to the subject's own section by <see cref="NameTables.SymbolTable.RedefinitionCandidatesOf"/>.
     /// </summary>
     internal static IReadOnlyList<DataItem> RedefinitionScopeOf(DataBinder binder, DataItem item)
     {

@@ -78,8 +78,20 @@ public static class CobolTokenStream
 
     /// <summary>The filled, normalized token stream of <paramref name="text"/> (the class summary's steps, in their order),
     /// and the text it was lexed from, <paramref name="text"/> itself, or the text the debugging-line step blanked.</summary>
+    /// <param name="text">The source text or the fragment of it to lex, after the text-manipulation stages.</param>
+    /// <param name="edition">The edition whose words and forms the lexer reads.</param>
+    /// <param name="retypes">The token decisions earlier passes over the same text took; <see cref="TokenRetypes.None"/> for
+    /// a text read alone.</param>
     /// <param name="errors">The lexer error listener of each lex: called once per lex, so a reading that lexes again keeps
     /// the last lexer's errors, which alone describe the text the parse reads.</param>
+    /// <param name="debuggingLines">What settles the debugging lines of each lex, <see cref="NoDebuggingLines"/> for a text
+    /// that can hold none.</param>
+    /// <param name="rewriteZero">Whether <see cref="ZeroTokenRewriter"/> runs, as any text with an arithmetic expression in
+    /// it needs.</param>
+    /// <param name="retype">Whether <paramref name="text"/> is the whole text <paramref name="retypes"/> was taken on or a
+    /// slice of it.</param>
+    /// <param name="setup">Run on each lexer before it reads, to open a region or attach a recorder; null for
+    /// neither.</param>
     public static (CommonTokenStream Tokens, string Text) Prepare(string text, EditionInfo edition, TokenRetypes retypes,
         Func<IAntlrErrorListener<int>> errors, DebuggingLineStep debuggingLines, bool rewriteZero, Retype retype,
         Action<CobolLexer>? setup = null)
@@ -123,6 +135,9 @@ public static class CobolTokenStream
     /// Fast SLL prediction first, with a <see cref="BailErrorStrategy"/> so an
     /// ambiguity throws rather than hangs; on failure full LL prediction under <see cref="CobolErrorStrategy"/>, the
     /// authoritative pass, which alone reports to <paramref name="listener"/> and <paramref name="witness"/>.</summary>
+    /// <param name="parser">The group's parser, reset here; its listeners are this pass's alone while the pass runs and
+    /// after it.</param>
+    /// <param name="tokens">The filled stream <paramref name="parser"/> reads, rewound here.</param>
     /// <param name="listener">The reading's diagnosing listener, or null for a reading that only asks whether the text parses.</param>
     /// <param name="witness">The gate's offender witness for this pass.</param>
     private static CobolParserCore.CompilationGroupContext ParsePass(CobolParserCore parser, ITokenStream tokens,
@@ -182,6 +197,9 @@ public static class CobolTokenStream
     /// attempt whose declarations prime the lexer differently (<see cref="TokenRetypes.LexesDifferentlyFrom"/>) is run again
     /// with them. Each attempt declares at least one more word of a finite set, so the loop ends; nearly every text is
     /// parsed once. Answers the last attempt's result.</summary>
+    /// <param name="retypes">The decisions the first attempt starts from.</param>
+    /// <param name="edition">The edition the lexer reads at, which decides whether two sets of declarations lex
+    /// differently.</param>
     /// <param name="attempt">One lex and parse under the retypes it is given; answers its result and the retypes its parse
     /// found (<c>CompilationGroupContext.TokenRetypes</c>).</param>
     public static T UntilLexStable<T>(TokenRetypes retypes, EditionInfo edition, Func<TokenRetypes, (T Result, TokenRetypes Found)> attempt)

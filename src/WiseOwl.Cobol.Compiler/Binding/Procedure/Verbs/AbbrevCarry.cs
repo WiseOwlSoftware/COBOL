@@ -28,7 +28,7 @@ internal sealed class AbbrevCarry
     /// <summary>The operand <see cref="Subject"/> was bound from, as written: the stated relation's left operand, or the
     /// EVALUATE selection subject a relational partial-expression splices in (null for a boolean-expression subject, or an
     /// address-identifier, which is no value operand). Recorded against every object the subject is inserted before
-    /// (<see cref="RecordInsertedSubject"/>), so a post-bind reader of a written relation reads the subject this binder
+    /// (<see cref="ResolvedOperands.RecordInsertedSubject"/>), so a post-bind reader of a written relation reads the subject this binder
     /// inserted and never carries the abbreviation a second time.</summary>
     public Core.ValueOperandContext? SubjectNode { get; private set; }
     public RelationalOperator? Op;

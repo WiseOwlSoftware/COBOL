@@ -104,6 +104,11 @@ internal static class ItemIdentification
     /// <param name="Condition">The exception condition the test sets.</param>
     /// <param name="Subscript">The subscript, against <paramref name="Highest"/> (null: a dynamic-capacity table, whose receiving reference has no
     /// upper bound, §2023:8.5.1.9.3) and with the occurs-depending bound <paramref name="Odo"/> of its table; null for the place's own bounds.</param>
+    /// <param name="Highest">The highest permissible occurrence number, null when the subscript has no fixed upper bound or
+    /// there is no subscript.</param>
+    /// <param name="Odo">The occurs-depending bound of the subscript's table, null when the table has none or the test is
+    /// not of a subscript.</param>
+    /// <param name="Place">The operand whose bounds are tested.</param>
     /// <param name="DynamicTable">The dynamic-capacity table the subscript is of, whose current capacity bounds a sending reference (§2023:8.5.1.9.2).</param>
     internal readonly record struct BoundsTest(string Condition, Position? Subscript, int? Highest, OdoReferenceCheck? Odo, Place Place, AccessPath? DynamicTable = null);
 

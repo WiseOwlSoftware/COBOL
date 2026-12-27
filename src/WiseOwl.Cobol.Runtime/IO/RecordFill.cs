@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// space fill, or the national one. Every site that pads a record image to a span, the connector's record-area fit
 /// (<see cref="FileConnector"/>, §2023:14.9.30.4 GR15) and the SORT/MERGE transfers' short-record fill (§2023:14.9.40.4 GR7 /
 /// GR16, §2023:14.9.24.4 GR2 / GR13, <see cref="CobolSort.FillTo"/>), routes here, so the two spaces cannot diverge;
-/// which space applies is each rule's own decision and arrives as <paramref name="national"/>.</summary>
+/// which space applies is each rule's own decision and arrives as an argument.</summary>
 internal static class RecordFill
 {
     /// <summary>Pad (right) or truncate <paramref name="image"/> to exactly <paramref name="width"/> characters. One

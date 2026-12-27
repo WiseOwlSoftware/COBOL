@@ -63,7 +63,7 @@ internal static class CompiledProgramCache
     /// <summary>A scope in which <see cref="Compile"/> compiles for real and takes nothing from the store:
     /// the architecture oracle's whole-text observations (<c>capture</c>, <c>parse</c> and the censuses) observe the COMPILER, and
     /// the emit tree and the IL a stored result lacks are part of them. The program differential's digests do not need them, and
-    /// they observe a stored result as a fresh compile's (<see cref="ArchOracle.OracleCase.Digest"/>). Staging
+    /// they observe a stored result as a fresh compile's (<see cref="ArchOracle.OracleCase.Observe"/>). Staging
     /// (<see cref="StageSource"/>) is unchanged: its directory is named by the staged content alone.</summary>
     internal static IDisposable Cold(bool emitTree = false)
     {

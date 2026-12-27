@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// activation description both ways (<see cref="OoConformance.SignatureDifference"/>), the §2023:8.5.3.1 layout and type tests,
 /// the widths, the host types, the normalized <c>PicInfo</c> equality and a restricted pointer's two restrictions — its TO
 /// phrase and what it may contain, the identity of its decoded prototype's signature (§2023:6.4), so equal identities mean
-/// "same signature", never "same name". <see cref="RoundTrip"/> is that check, shared with the corpus enumeration
+/// "same signature", never "same name". <see cref="RoundTrip(BoundCompilation, BoundUnit)"/> is that check, shared with the corpus enumeration
 /// (<see cref="RepositoryRoundTripCorpusTests"/>).
 /// </summary>
 public sealed class RepositoryCodecTests
@@ -613,8 +613,8 @@ public sealed class RepositoryCodecTests
         return names;
     }
 
-    /// <summary>Every interface's and every class's record (<see cref="RepositoryCodec.Of(OoInterfaceSymbol, DataBinder)"/>,
-    /// <see cref="RepositoryCodec.Of(OoClassUnit, DataBinder, ExpansionIdentity?)"/>), each with the methods its record lists in their order — the object
+    /// <summary>Every interface's and every class's record (<see cref="RepositoryCodec.Of(OoInterfaceSymbol, DataBinder, ExpansionIdentity?)"/>,
+    /// <see cref="RepositoryCodec.Of(OoClassUnit, DataBinder, ExpansionIdentity?, CarriedDefinition?)"/>), each with the methods its record lists in their order — the object
     /// roster, then the factory roster — after checking that two encodings of it are equal.</summary>
     internal static IEnumerable<(RepositoryRecord Record, IReadOnlyList<OoMethodSymbol> Methods)> OoRecordsOf(BoundCompilation comp)
     {

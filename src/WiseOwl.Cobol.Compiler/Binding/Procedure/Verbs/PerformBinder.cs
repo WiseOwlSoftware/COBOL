@@ -199,7 +199,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
     /// <summary>The TIMES count (§2023:14.9.28.2 Format 2, <c>{identifier-1 | integer-1}</c>): an integer literal, or an
     /// identifier in any format (<see cref="SendingIdentifierBinder"/>). §2023:14.9.28.3
     /// SR2 "Identifier-1 shall be an integer" is enforced here for every shape through the one integer classifier
-    /// (<see cref="OperandClass.IsIntegerOperand"/>): a scale-0 numeric elementary item that is not USAGE
+    /// (<see cref="OperandClass.IsIntegerOperand(BoundOperand)"/>): a scale-0 numeric elementary item that is not USAGE
     /// INDEX, or a function whose resolved type is integer (§2023:15.2 type 5). Accepting a non-integer item would
     /// iterate its unscaled digits, and a function count would run once.</summary>
     private BoundOperand CountOperand(Core.PerformTimesContext t)

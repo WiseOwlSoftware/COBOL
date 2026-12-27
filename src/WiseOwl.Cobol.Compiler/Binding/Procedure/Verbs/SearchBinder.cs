@@ -161,8 +161,12 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
     /// prints is refused by the grammar, not by a helper here.
     /// A NEXT SENTENCE arm binds through the statement funnel, which admits it only as the whole arm
     /// (<see cref="StatementBinder.IsNextSentenceArm"/>).</summary>
+    /// <param name="verb"><c>SEARCH</c> or <c>SEARCH ALL</c>, for the messages.</param>
     /// <param name="table">identifier-1's table; when it is a dynamic-capacity table nested under other tables the
     /// WHEN conditions are bound for the occurrence they name (<see cref="EnclosingOccurrenceReading"/>).</param>
+    /// <param name="phrases">The AT END phrase as written.</param>
+    /// <param name="endSearch">The END-SEARCH phrase, null when none is written.</param>
+    /// <param name="whens">The WHEN phrases in order, each with its condition and its imperative statements.</param>
     /// <param name="refused">The WHEN operands the Format 2 rules refused (<see cref="SearchAllFormat2Rules.Check"/>), empty in Format 1.</param>
     private (List<BoundStatement>? AtEnd, List<BoundSearchWhen> Whens, WhenOccurrence WhenEnclosing) Phrases(
         string verb, DataItem table, Core.ConditionalPhrasesContext phrases, ITerminalNode? endSearch,

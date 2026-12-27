@@ -30,7 +30,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled".
 /// A module built with <c>--repository-update on</c> (the default) therefore carries, through
 /// <c>RepositoryAttributes</c> (spelled by <see cref="RepositoryAttributeText"/>), a record that <see cref="RepositoryReader"/> reads back EQUAL to
-/// <see cref="RepositoryCodec.Of"/> of every unit it publishes (a record is a value, so equality is every field); with
+/// <see cref="RepositoryCodec.Of(BoundUnit, DataBinder)"/> of every unit it publishes (a record is a value, so equality is every field); with
 /// <c>off</c> it carries none and the reader says so. §2023:6.2's encoding rules are pinned by fixtures that hold each structured
 /// value and lack it, and every refusal of §2023:15.3 is a typed outcome.
 /// </summary>

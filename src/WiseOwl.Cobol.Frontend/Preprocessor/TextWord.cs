@@ -139,7 +139,7 @@ internal readonly record struct LiteralParts(string Prefix, string Content, bool
 /// <c>&gt;&gt;IF</c> lines are processed) is one <see cref="TextWordKind.DirectiveLine"/> element, never scanned
 /// for text-words (§2023:7.3.4 GR1; §2023:7.2.3.4 GR9c.5).</item>
 /// </list>
-/// A fixed-form debugging line reaches this stage as <see cref="TextCarrier.DebugLine.Text"/> + its
+/// A fixed-form debugging line reaches this stage as <see cref="TextCarrier.DebugLine"/> + its
 /// text: the carrier is skipped and the text scanned, so its text-words take part in matching as if the <c>D</c>
 /// were absent (the COBOL-85 rule the carrier exists for). A comment-entry carrier is a space. An ordinary
 /// <c>*&gt;</c> is not: the comment indicator is the §2023:6.5 logical conversion's to read, which removes every comment

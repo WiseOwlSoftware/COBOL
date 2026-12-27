@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 /// statement" (§1985:VI.6.4.2 p3), so at 85 such a statement takes the first disposition with no condition checked,
 /// its catch takes every raise and the resultant keeps its content (<c>SizeErrorScope.EmitArith</c>,
 /// <c>DialectBehavior.UnphrasedSizeErrorIsFatal</c>). The raise itself does not depend on the edition.</para>
-/// <para><paramref name="ecName"/> is the precise Table 13 level-3 EC-SIZE-* name (§2023:14.6.13.1.6): a zero divisor is
+/// <para><see cref="CobolFatalException.EcName"/> is the precise Table 13 level-3 EC-SIZE-* name (§2023:14.6.13.1.6): a zero divisor is
 /// EC-SIZE-ZERO-DIVIDE; an exponentiation-rule violation EC-SIZE-EXPONENTIATION; the PROHIBITED-inexact
 /// EC-SIZE-TRUNCATION; a range overflow EC-SIZE-OVERFLOW ("arithmetic overflow in calculation"). It is required:
 /// there is no default name, because a defaulted EC-SIZE-OVERFLOW would let a raise latch the wrong level-3 name (a
@@ -63,6 +63,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// <summary>EC-SIZE-TRUNCATION: a value the receiving item, or the rounding mode, cannot keep (§2023:14.7.5 case 3,
     /// §2023:11.9.11.2 GR3d). Generated code raises it too: an edited receiver's checked store that has no SIZE ERROR flag
     /// to latch.</summary>
+    /// <param name="detail">What happened, for the message.</param>
     [GeneratedCodeCallable]
     public static CobolSizeError Truncation(string detail) => new(detail, ExceptionCatalog.SizeTruncation);
 
@@ -107,6 +108,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// <see cref="OverflowException"/> a checked intermediate raises included (the same pair the no-phrase statement's catch
     /// takes, <c>SizeErrorScope.EmitArith</c>), answers false. Emitted only at an edition at which
     /// <c>DialectBehavior.UnphrasedSizeErrorIsFatal</c> is inactive.</summary>
+    /// <param name="condition">Evaluates the condition.</param>
     [GeneratedCodeCallable]
     public static bool FalseWhenRaised(Func<bool> condition)
     {
@@ -164,6 +166,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// <summary>The zero divisor (<see cref="ZeroDivide"/>) of a division that is part of a statement's initial evaluation, raised before the statement identifies a receiving item: the
     /// quotient itself is formed at each receiver's scale, and "Item identification for the receiving data items is done as each data item is accessed", after the evaluation
     /// (§2023:14.7.7 rule 4 a), b); §2014:14.7.6; §2002:14.6.6).</summary>
+    /// <param name="divisor">The divisor, unscaled: the digits without the decimal point.</param>
     [GeneratedCodeCallable]
     public static void RequireDivisor(Int128 divisor)
     {
@@ -197,6 +200,9 @@ public sealed class CobolSizeError : CobolFatalException
     /// crossing COMPUTE into a floating-point formal (<c>CobolArgAdapt.LandForFormal</c>). Where a nonzero value nearer to zero than the
     /// format permits is a size error too (<paramref name="underflowIsSizeError"/>, §2014:14.7.4 GR4, §2023:14.7.5 GR4; COBOL-2002 has
     /// no such rule), the message says so.</summary>
+    /// <param name="single">Whether the receiving item is binary32, and not binary64.</param>
+    /// <param name="underflowIsSizeError">Whether a nonzero value too near to zero for the item is a size error as
+    /// well.</param>
     public static CobolSizeError FloatTruncation(bool single, bool underflowIsSizeError) =>
         new($"the value is further from zero{(underflowIsSizeError ? ", or nearer to it," : "")} than the {(single ? "binary32" : "binary64")} floating-point "
             + $"receiving item permits (ISO {(underflowIsSizeError ? "§2023:14.7.5 GR3, GR4" : "§2023:14.7.5 GR3")} — EC-SIZE-TRUNCATION)",

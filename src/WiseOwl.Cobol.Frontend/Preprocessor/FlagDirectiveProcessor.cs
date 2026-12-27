@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <see cref="FlagEvent"/> (via the one <see cref="FlagDirectiveLine"/> parser), reports a malformed operand, and
 /// blanks the line, line-count preserving, so every later token line number is stable (as the <c>&gt;&gt;TURN</c>
 /// stage does). The events build the compile-time <see cref="FlagState"/> that
-/// <see cref="Validation.FlagConformancePass"/> folds per source line to decide whether a construct is flagged.
+/// <c>FlagConformancePass</c> folds per source line to decide whether a construct is flagged.
 /// </summary>
 public static class FlagDirectiveProcessor
 {
