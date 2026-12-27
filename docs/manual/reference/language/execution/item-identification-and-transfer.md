@@ -126,11 +126,13 @@ The conformance statement records these entries for this entry's rules:
 - A MOVE or an arithmetic statement reads its sender completely before it changes the receiver, whatever the two
   share. STRING and UNSTRING work in place and read their sending items as they go (**D-OVL1**, **D-STR1**,
   **D-UNS1**).
-- Operands are evaluated from left to right, each completely, before any operator applies to them
+- The operands of an expression or a simple condition are evaluated from left to right, each completely, before any
+  operator applies to them. The operands of a later simple condition are evaluated only if that condition is
   (**D-OPERAND-ORDER**).
 - A FLOAT-SHORT, FLOAT-LONG or FLOAT-EXTENDED sender that is not a whole number converts to fixed point through the
   shortest decimal that reads back to the same value (**D-FLOAT-TO-FIXED**). Into a floating-point receiver, a value is
-  converted once, to the nearest value the receiver holds (**DOC-A.1-81**).
+  converted once, to the nearest value the receiver holds. An arithmetic result without ROUNDED is truncated instead
+  (**DOC-A.1-81**).
 <!-- /hand:specifics -->
 
 ## Editions

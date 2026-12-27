@@ -81,8 +81,8 @@ The conformance statement records these entries for this entry's rules:
 - The operands of one directive are written as one line, with a space between operands. An alphanumeric literal appears
   without quotation marks, a boolean value as `0` and `1`, and a number in its shortest decimal form, such as `-2.5`
   (**DOC-A.1-53**).
-- With a listing, the line is printed in it. Without a listing, the compiler writes it to its standard output
-  (**DOC-A.1-53**, **DOC-A.1-117**).
+- With UPON LISTING or without UPON, the line is printed in the listing. If there is no listing, the compiler writes it
+  to its standard output (**DOC-A.1-53**, **DOC-A.1-117**).
 - A device is `CONSOLE` or `SYSOUT` (standard output of the compiler) or `SYSERR` (standard error). Any other word is an
   error (**DOC-A.1-54**).
 - `PARAMETER` reads the environment variable whose name is the compilation-variable-name in upper case

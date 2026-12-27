@@ -13,7 +13,7 @@ Defined in [§2023:7.3.23](../../../../standard/2023/clause-7/#7-3-23).
 <!-- hand:purpose -->
 The REF-MOD-ZERO-LENGTH directive says whether a [reference modification](../../concepts/reference-modification/) may
 produce a data item of length zero. A program turns it on when a computed length of zero is a normal case, such as
-taking the rest of a string that has nothing left. It is new in COBOL 2023.
+taking the used part of a field that may be empty. It is new in COBOL 2023.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -40,7 +40,9 @@ zero-length item raises the exception condition EC-BOUND-REF-MOD
 ([§2023:7.3.23.3 GR1](../../../../standard/2023/clause-7/#7-3-23-3-gr1)).
 
 **ON.** The length may then be zero as well as positive
-([§2023:8.4.3.3.4 GR5c](../../../../standard/2023/clause-8-4/#8-4-3-3-4-gr5)).
+([§2023:8.4.3.3.4 GR5c](../../../../standard/2023/clause-8-4/#8-4-3-3-4-gr5)). Leftmost-position must still
+be a position of the item: with a five-character `TXT`, `TXT (6:0)` raises EC-BOUND-REF-MOD
+([§2023:8.4.3.3.4 GR5b](../../../../standard/2023/clause-8-4/#8-4-3-3-4-gr5)).
 <!-- /hand:rules -->
 
 ## WiseOwl COBOL specifics

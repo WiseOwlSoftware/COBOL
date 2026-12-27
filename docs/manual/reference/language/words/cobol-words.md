@@ -62,7 +62,7 @@ context-sensitive word or an intrinsic-function-name ([§2023:8.3.2.1 p2](../../
 | condition-name | a value, set of values or range of values defined in the Data Division, or an on or off status defined in SPECIAL-NAMES ([§2023:8.3.2.2.4 p1](../../../../standard/2023/clause-8-3/#8-3-2-2-4-p1)) |
 | constant-name | a constant that a constant entry defines ([§2023:8.3.2.2.5 p1](../../../../standard/2023/clause-8-3/#8-3-2-2-5-p1)) |
 | data-name | a data item, a record or a screen item ([§2023:8.3.2.2.6 p1](../../../../standard/2023/clause-8-3/#8-3-2-2-6-p1)) |
-| directive-name | a directive whose setting PUSH or POP saves or restores |
+| directive-name (since COBOL 2023) | a directive whose setting PUSH or POP saves or restores |
 | dynamic-length-structure-name (since COBOL 2014) | the physical layout of a dynamic-length elementary item, set in SPECIAL-NAMES ([§2023:8.3.2.2.8 p1](../../../../standard/2023/clause-8-3/#8-3-2-2-8-p1)) |
 | file-name | a file connector described in a file description or sort-merge file description entry ([§2023:8.3.2.2.9 p1](../../../../standard/2023/clause-8-3/#8-3-2-2-9-p1)) |
 | function-prototype-name | a function prototype ([§2023:8.3.2.2.10 p1](../../../../standard/2023/clause-8-3/#8-3-2-2-10-p1)) |
@@ -208,6 +208,7 @@ For COBOL-85, see [COBOL words](../../../../reference/1985/words/cobol-words/) i
 - The 2014 and 2002 editions limit a COBOL word to 31 characters
   ([§2014:8.3.1.1 p1](../../../../standard/2014/clause-8-3/#8-3-1-1-p1),
   [§2002:8.3.1.1 p1](../../../../standard/2002/clause-8/#8-3-1-1-p1)). COBOL 2023 allows 63.
+- The 2014 and 2002 editions have no directive-name, because they have no PUSH and POP directives.
 - The 2002 edition has no dynamic-length-structure-name and no physical-structure-name, and lists cd-name, an obsolete
   element, among the types of user-defined word
   ([§2002:8.3.1.1.1 p2](../../../../standard/2002/clause-8/#8-3-1-1-1-p2)).

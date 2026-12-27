@@ -88,7 +88,9 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 - `PARAMETER` reads the environment variable of the compiler process whose name is the compilation-variable-name in
-  upper case. The form of the value decides how it is read, as GnuCOBOL does (**DOC-A.1-49**).
+  upper case. A value in the form of a fixed-point numeric literal, such as `-2.5`, is numeric. A value in quotation
+  marks is that literal, and any other text is alphanumeric. If the variable is absent or empty, or its value begins with
+  a space, the name is not defined (**DOC-A.1-49**).
 - Compile-time arithmetic is described on the [compiler directives](../compiler-directives/) page (**DOC-A.1-29**).
 <!-- /hand:specifics -->
 

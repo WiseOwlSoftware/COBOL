@@ -112,8 +112,9 @@ With `--std 2014` and `--std 2002` a program sees these differences:
   may appear twice for one condition ([§2014:7.3.20.2 SR4](../../../../standard/2014/clause-7/#7-3-20-2-sr4)). Write
   several files after one exception-name. The compiler reports a repeat
   ([COBOL0718](../../../../reference/diagnostics/cobol0718/)).
-- EC-ALL and the level-2 names include every exception-name under them, with no exception for EC-I-O-WARNING
-  ([§2014:7.3.20.3 GR2](../../../../standard/2014/clause-7/#7-3-20-3-gr2),
+- There is no exception-name EC-I-O-WARNING, and naming it is an error
+  ([COBOL0878](../../../../reference/diagnostics/cobol0878/)). EC-ALL and the level-2 names include every exception-name
+  under them ([§2014:7.3.20.3 GR2](../../../../standard/2014/clause-7/#7-3-20-3-gr2),
   [§2014:7.3.20.3 GR3](../../../../standard/2014/clause-7/#7-3-20-3-gr3)).
 - There is no exception-checking PERFORM statement, so no rule about one.
 <!-- /hand:editions -->

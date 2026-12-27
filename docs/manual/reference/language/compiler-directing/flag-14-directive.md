@@ -74,7 +74,8 @@ COBOL 2023, that may affect existing programs for the selected option
 - `READ-PREVIOUS`: a READ PREVIOUS statement.
 - `REF-MOD-ZERO-LENGTH`: a reference modification, when no REF-MOD-ZERO-LENGTH directive says ON or OFF and checking
   for EC-BOUND-REF-MOD is on.
-- `VALUE-EDITING`: a VALUE clause that gives a literal to a numeric-edited item whose PICTURE has no editing symbols.
+- `VALUE-EDITING`: a VALUE clause of a numeric-edited item whose literal has no editing symbols, such as
+  `PIC ZZ9.99 VALUE 12.5`.
 - `VALUE-FIG-CON-LENGTH`: a figurative constant in the VALUE clause of an item with no specified length.
 - `VALUE-ZERO`: a numeric-edited item whose VALUE clause is the figurative constant ZERO.
 - `WRITE-END-OF-PAGE`: a WRITE that allows an END-OF-PAGE phrase and has none.

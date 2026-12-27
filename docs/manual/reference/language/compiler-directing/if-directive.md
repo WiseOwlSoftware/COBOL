@@ -43,7 +43,7 @@ The general format is in [§2023:7.3.16.2](../../../../standard/2023/clause-7/#7
 
 **The text.** Text-1 and text-2 may be any source lines, including compiler directives, on as many lines as you need
 ([§2023:7.3.16.3 SR6](../../../../standard/2023/clause-7/#7-3-16-3-sr6)). They are not part of the directive line. COPY
-and REPLACE act on their words
+and REPLACE act on their words, except those of a compiler directive line
 ([§2023:7.3.16.4 GR1](../../../../standard/2023/clause-7/#7-3-16-4-gr1)). Apart from the two texts, all phrases of one
 IF directive are in the same library text, or all in source text. An IF directive inside a block is a directive of its
 own, so IF directives nest ([§2023:7.3.16.3 SR7](../../../../standard/2023/clause-7/#7-3-16-3-sr7)).
