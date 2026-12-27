@@ -119,7 +119,8 @@ internal sealed class InvokeArgumentEmitter(EmitContext ctx, NumericRenderer num
         // Same-usage float: a BY REFERENCE pairing (§2023:14.8.2.3.2, bind-enforced), or a BY CONTENT identifier of the formal's own usage (every other BY CONTENT shape took
         // IsFloatLanding above): the float value on the item's own carrier, a same-usage transfer being §2023:14.9.25.4 GR6c's "without change".
         if (a.Formal.Pic is { IsFloat: true }) return FloatContent(b, tree, a.Source!, a.ByContent ? SendingRef.Normal : SendingRef.SameUsageMove);
-        var element = a.Formal.ElementTreeType();
+        // the formal's native carrier, whatever its method stores it as: a method boundary carries the description, never the storage form
+        var element = CarrierTypes.Of(a.Formal.Pic!.Carrier);
         // BY CONTENT arithmetic-expression-1 (§2023:14.9.23.2), §2023:14.8.2.3.3 2) a) and §2023:14.2.3 GR9: the formal's record is filled by "a COMPUTE statement without the
         // ROUNDED phrase", rescaled and truncated into the formal's description through the owner's profile, by the one store (NumericRenderer.StoreNode).
         if (a.ContentExpr is not null && MethodNumericContent(a, profile) is { } exprValue) return NumValue.OnCarrier(b, exprValue, a.Formal);

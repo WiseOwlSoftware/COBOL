@@ -651,6 +651,22 @@ internal sealed partial class PlaceTree
             ? _b.Call(kernels.Carrier, Value(Walk(cell, AccessDir.Sending)), v.At, v.Size) : null,
     };
 
+    /// <summary>The storage area of a reference-modified part of a formal held in its carrier (<c>TextViews.SliceArea</c>), whose own area is <paramref name="area"/>, or null for
+    /// any other slice.</summary>
+    public EmitExpr? FormalSliceArea(RefModPlace slice, EmitExpr area) => slice.Inner is MemberPlace { Item.Pic: { } pic } formal && FormalInPlace(formal)
+        ? _b.Call(RuntimeRefs.TextViews.SliceArea, null, area, _b.Constant(Int, pic.Usage switch
+            {
+                Usage.Bit => 1,
+                Usage.National => NationalImage.BytesPerNational * BitLayout.BitsPerCharacter,
+                _ => BitLayout.BitsPerCharacter,
+            }), FormalCarrier(formal), SliceStart(slice), SliceLength(slice), _b.Constant(Bool, slice.AllowZeroLength))
+        : null;
+
+    /// <summary>The storage area of a reference-modified part of a dynamic-length item, whose own area is <paramref name="area"/> (<c>TextViews.DynamicSliceArea</c>).</summary>
+    public EmitExpr DynamicSliceArea(RefModPlace slice, EmitExpr area) =>
+        _b.Call(RuntimeRefs.TextViews.DynamicSliceArea, null, area, _b.Constant(Int, slice.Inner.Item.ImageUnit), SliceStart(slice), SliceLength(slice),
+            _b.Constant(Bool, slice.AllowZeroLength));
+
     private EmitExpr SliceCarrier(EmitExpr whole, RefModPlace slice) =>
         _b.Call(RuntimeRefs.TextViews.SliceCarrier, null, whole, SliceStart(slice), SliceLength(slice), _b.Constant(Bool, slice.AllowZeroLength));
 

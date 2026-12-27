@@ -59,7 +59,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // A formal whose storage is an AREA is laid over its argument's cell. ISO §2023:14.2.3 GR8: "If the
         // argument is passed by reference, the activated runtime element operates as if the formal parameter occupies the
         // same storage area as the argument." A non-resident formal, a group, a formal another LINKAGE entry REDEFINES,
-        // a formal whose ADDRESS OF is taken (CallBindLinkage), is therefore described exactly as a BASED item is: its
+        // a formal whose ADDRESS OF is taken or that the element passes on BY REFERENCE (LinkageBinder.FormalIsCarrierResident), is therefore described exactly as a BASED item is: its
         // class moves onto a cell through the one forcer, and the cell is the one its implicit data-address pointer
         // addresses, which the activation sets to the argument's area (CobolArgAdapt.Area). The pointer is the formal's
         // carrier field, so the omitted-argument condition, the GLOBAL bridge and ADDRESS OF all read the one member.
@@ -152,10 +152,8 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             if (slotsOnly && !ActivationCrossing.LeafCarried(hit)) continue;
             DataItem root = hit.Root;
             if (contained && !binder.Linkage.GlobalRoots.Contains(root)) continue;
-            // A linkage item is its activator's storage, but for a method's RETURNING item: the activation owns it and delivers it at return.
-            // A program's or a function's is claimed below.
-            bool ownReturningItem = ReferenceEquals(method?.Binding?.Returning, root) && ActivationCrossing.LeafCarried(root);
-            if (binder.AlreadyInACell(root) || root.Section is EntrySection.Linkage && !ownReturningItem || !DataBinder.CellCanCarry(root)) continue;
+            // A formal its carrier holds is its activator's storage. Every other linkage item is this activation's own, the RETURNING item among them, which it delivers at return.
+            if (binder.AlreadyInACell(root) || root.ResidentCarrier is not null || root.IsAnyLength || !DataBinder.CellCanCarry(root)) continue;
             // Object data never crosses an INVOKE BY REFERENCE (§2023:14.9.23.3 SR10: "Identifier-3 shall not reference a data
             // item defined in the file or working-storage section of a factory or instance object"), so a bare one is
             // passed BY CONTENT (GR6 a) 2.) and needs no cell.
