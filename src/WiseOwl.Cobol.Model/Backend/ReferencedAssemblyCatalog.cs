@@ -35,7 +35,7 @@ internal sealed class ReferencedAssemblyCatalog
     /// <summary>Read the assembly at <paramref name="path"/>.</summary>
     public static ReferencedAssemblyCatalog Read(string path)
     {
-        using var pe = new PEReader(File.ReadAllBytes(path).ToImmutableArray());
+        using var pe = new PEReader(File.ReadAllBytes(path).ToImmutableArray());   // not a compilation input: the framework's, or the repository has named it
         MetadataReader md = pe.GetMetadataReader();
         string assembly = md.GetString(md.GetAssemblyDefinition().Name);
         var texts = new SignatureText(md, assembly);

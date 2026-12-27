@@ -166,9 +166,12 @@ it.
   `scripts/docs/ref_runtime.py`. The conditions are the `exceptionConditions` fact, which `DocumentedFactsDriftTests`
   holds equal to the runtime's `ExceptionCatalog` and to the names the compiler's `StatementRaiseDeclarations` declares;
   what raises each is Table 13 of §2023:14.6.13.1.6, read from the transcription; a hand region per family says what a
-  program can do. The messages stand at the statements that raise them, so `scripts/docs/runtime_texts.py` reads them from
-  the runtime's source, with the tooling's one C# lexer: a message that changes makes the page stale, and a new report
-  that ends no run unit is refused until the generator's table states what it does to the exit status.
+  program can do. The messages stand at the statements that write them, so `scripts/docs/runtime_texts.py` reads them from
+  the two sources that hold one: the runtime, and the constants the compiler's lowering writes into a program. It follows a
+  text through the members that hand it on, and `scripts/docs/csharp_strings.py` works out each alternative the C#
+  expression can say. A message that changes makes the page stale. The generator refuses a report whose message it cannot read, a
+  new text of the program without what it says (`PROGRAM_SAYS`), and a report that ends no run unit without what it
+  does to the exit status (`REPORT_EFFECT`), so every message that can reach a user stands on the page.
 
 ### §4.5 The diagnostics reference and `cobol --explain`
 
@@ -278,11 +281,11 @@ The decisions and their reasons are in kb/Work PB9982.
 | `WiseOwl.COBOL.win-x64`, `WiseOwl.COBOL.linux-x64` | the compiler precompiled for the platform | the two platforms CI tests |
 | `WiseOwl.COBOL.any` | the portable compiler, for every other platform | runs wherever .NET does; CI tests it on the two above only |
 | `WiseOwl.COBOL.Runtime` | the runtime library, for a .NET project that uses it; its symbols beside it | the compiler's version, always |
+| `WiseOwl.COBOL.Sdk` | the MSBuild project SDK: a `.cobproj` names it, and `dotnet build` compiles its COBOL sources (§6.1) | fetches the compiler package of the build's platform, at its own version |
+| `WiseOwl.COBOL.Templates` | the `dotnet new` templates `cobol-console` and `cobol-library` | each writes a project that names the SDK package at the templates' version |
 
 `scripts/release/packages.py` is the list of them, one entry each with the license it must carry; the proof, the check before a publish
 and the order of the push read it there.
-
-There is no MSBuild package: a .NET project references a compiled program's assembly and the runtime package.
 
 **One version.** `VersionPrefix` and `VersionSuffix` in the root `Directory.Build.props` are the version of every package, of
 `cobol --version` and of the documentation. The number by which a run unit refuses a module that was compiled against another
@@ -294,7 +297,7 @@ refuses a release that may not be published (`scripts/release/may_publish.py`): 
 main, the license is not decided (kb/Work PB3159) or a package does not carry it, a page that a user reads still says that no release exists, or the environment
 `nuget` does not ask for an approval. Then it packs the packages, makes the docs bundle and the conformance suite
 archives (DESIGN-conformance-suite.md §7), and proves them on Linux and on Windows with `scripts/release/prove_release.py`: the
-tool installed from the packages compiles and runs programs, a C# program uses the runtime package, and every suite archive
+tool installed from the packages compiles and runs programs, a C# program uses the runtime package, COBOL projects are built (§6.1), and every suite archive
 runs outside a repository. The job that pushes waits for the approval of a reviewer of the environment `nuget`, and takes only the
 files that were made and proven, by their digest. nuget.org gives it a key that is valid for an hour through Trusted
 Publishing, so the repository holds none. The docs bundle and the archives are then attached to the release (`scripts/release/attach.py`),
@@ -347,3 +350,71 @@ also packs the repository's `LICENSE` at the root of every package whose project
 `PackageLicenseExpression`: nuget.org accepts an expression only for an OSI- or FSF-approved license, and the SPDX id
 `BUSL-1.1` would drop the license's parameters (the Additional Use Grant, the Change Date and the Change License).
 Each package's README is the `PACKAGE.md` of its project: what it is, how to install it and where the manual is.
+
+### §6.1 The MSBuild SDK
+
+**The shape.** `WiseOwl.COBOL.Sdk` is a project SDK package layered on `Microsoft.NET.Sdk`: its `Sdk.props` and `Sdk.targets`
+import the .NET SDK's, and it sets `LanguageTargets`, except in the outer build of several target frameworks, to targets of its own that import `Microsoft.Common.targets` and supply
+the two targets a language owes it, `CoreCompile` and `CreateManifestResourceNames`. Restore, references, copying, `run`,
+`publish`, `pack` and `clean` are the .NET SDK's own. The source is `src/WiseOwl.Cobol.Sdk`.
+
+| Decision | Reason |
+|---|---|
+| The project extension is `.cobproj` | The .NET SDK takes a project file whose extension ends in `proj`. Visual COBOL uses `.cblproj`, and one extension with two meanings would open the wrong project system. |
+| One assembly for a project | A project's output is one assembly everywhere in .NET: a project reference, `run` and `pack` take one. The compiler therefore takes several sources (§6.2). |
+| The compiler comes from its own package | The SDK adds a `PackageDownload` of `WiseOwl.COBOL.<platform>`, or `WiseOwl.COBOL.any` elsewhere, at exactly its own version. One copy of the compiler per platform exists, and no tool is installed. |
+| The compiler is a process of its own | The task starts `dotnet cobol.dll`. A compilation needs .NET 11 while MSBuild in Visual Studio runs on .NET Framework; in the build's process its working directory and environment would be shared with every other project building there, and the build nodes that stay alive would hold the package's files open. The price is the start of the process: a compilation of a small program takes 1.2 s, and 30 ms in a process that has compiled before. |
+| The build reads one report, not text | `--build-report FILE` writes what the compilation read, looked for and did not find, and every diagnostic with its place and page. The task turns it into MSBuild errors and warnings with a help link, and into the record of inputs the next build compares. |
+| The main program is named or evident | `StartupObject` names it, as it does for C#. Without it, the only source's first program is, or the first program of the source named as the project is; else the build stops and asks. The order of a wildcard decides nothing. |
+
+**Properties.** An option of the command line is a property whose name is `Cobol` and the option's, and it takes the command
+line's values. Where .NET has a property for the same thing the SDK uses that one: `StartupObject`, `OutputType`, `NoWarn`,
+`TreatWarningsAsErrors`, `WarningsAsErrors`, `WarningsNotAsErrors`, `DebugType`, the properties of `GenerateAssemblyInfo` and of signing, and the
+`EmbeddedResource` items. A property that cannot be honoured is an error, a warning or a line of the manual's page; none is ignored in silence.
+
+**What the assembly states and carries.** The project's attributes are `--assembly-attribute` options, its resources `--resource`, its key
+`--key-file`. Each back end writes the metadata, and one writer over the finished image (`AssemblyImage.Finish`) adds the version resource that
+Windows shows and then the strong-name signature, so the three back ends cannot differ in either.
+
+**A single file.** The runtime finds a called program in the assemblies of the application's folder. The runtime package's
+`buildTransitive` targets therefore keep every assembly that refers to the runtime library out of the bundle, for C# applications too.
+
+**Incremental builds.** `CoreCompile` runs when a source, a referenced assembly, the compiler or an option changed (a file in
+`obj/` holds the options), when a file the last compilation read changed, a repository assembly included, when a file it looked for and did not find
+is there now, when a repository directory holds other assemblies, or when a file it wrote is gone. The record of those is in `obj/` too. An assembly of
+the repository counts by its content, whose digest the report holds: a copy can keep an older time, and projects that share one directory write each
+other's inputs again without changing them. A copy of the project's own assembly there does not count. A compilation that read the clock is not repeated for that: a build
+that recompiled every program that uses WHEN-COMPILED would never be up to date.
+
+**Clean** removes the files the last report names, wherever they are; the .NET SDK's own Clean looks in `bin/` and `obj/` alone.
+
+**Editors.** A design-time build resolves references and compiles nothing. Visual Studio's targets for the managed project system are
+imported where they are installed, and `CompileDesignTime`, which they ask of each language, has nothing to answer. The project type
+`dotnet sln add` writes is the common project system's. No editor service for COBOL exists; Visual Studio Code has the coloring of `cobol vscode install`.
+
+**The proof** is `scripts/release/prove_msbuild.py`: it writes projects outside the repository, builds them with the packages alone and
+compares what they print, report and rebuild with the manual's page `docs/manual/msbuild.md`, whose own examples it builds too. The
+release runs all of it. On every change the unit test `MsBuildSdkTests` runs the proofs of the compilation itself with the compiler of the
+build, because the compiler's packages take minutes to make.
+
+### §6.2 Several sources, one module
+
+`cobol a.cob b.cob -o app.dll` compiles both into one assembly. They are one compilation group, whose compilation units are
+those of every source (§2023:3.40). Each source is nevertheless read as though it were compiled alone, which is our choice and
+no provision of the standard:
+
+* **Text.** The text stages and their directives run for each source apart: each starts in the initial reference format with
+  no directive in force, and nothing a source sets reaches another. The texts are then joined and parsed as one group, with
+  the END PROGRAM or END FUNCTION marker that a source's last unit may omit.
+* **Order.** A REPOSITORY specifier takes its details from a unit "specified previously" in the group (§2023:12.3.8). Within a
+  source that rule holds. A definition of a later source is known to a source as the external repository's units are, so the order
+  of the sources does not matter and two may name each other. The repository has to be updated for that (§2023:8.4.6.7), so with
+  `--repository-update off` a specifier finds only what the command gives before it.
+* **Prototypes** precede the other units of their own source (§2023:10.6.2 SR1, asked of each source).
+* **`>>COBOL-WORDS`** changes the words of the whole group (§2023:7.3.10), so sources with different ones are refused.
+* **The main program** is the one `--main` names, else the first program of the first source given; `--library` makes a
+  module with none.
+
+One module for each source was the alternative. It needs an order of compilation and a repository directory between the
+modules, gives a referencing C# project several assemblies to reference, and leaves `dotnet run` and `pack` to guess the
+main one. What it offers, replacing one program of an application alone, a project per program offers too.

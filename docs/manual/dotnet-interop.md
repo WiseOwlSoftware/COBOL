@@ -26,7 +26,8 @@ These are the determinations for Annex A.1 items 13, 15, 141 and 167 in the conf
 
 ## Calling a WiseOwl COBOL program from .NET
 
-Reference the COBOL assembly and `WiseOwl.Cobol.Runtime.dll`, and deploy both beside your host. The compiler wrote a
+The shortest way is a COBOL project that the C# project references ([Building with MSBuild](../msbuild/#cobol-and-c-together)). To use an
+assembly the `cobol` command compiled, reference the COBOL assembly and `WiseOwl.Cobol.Runtime.dll`, and deploy both beside your host. The compiler wrote a
 copy of the runtime library next to the assembly it produced; use that copy, which is the one the program was built
 against.
 
@@ -138,15 +139,15 @@ arguments through its own description.
 
 ## Trimmed and AOT applications
 
-A trimmed or native-AOT application has no dynamic loading. Its host references every COBOL assembly the run unit uses
+The host of a trimmed or native-AOT application references every COBOL assembly the run unit uses
 and calls each one's `__CobolModule.EnsureRegistered()` before the first call. A program called by name from COBOL is
 then found among the registered ones.
 
 A COBOL program that calls another program by name finds it, when no host registered it, by loading the assembly that
 carries it from the application directory: the file named after the program first, then any assembly there that lists
 it. That loading is the runtime's one use of reflection, and it sits behind the feature switch
-`WiseOwl.Cobol.Runtime.DynamicProbe`, which is on unless the application turns it off. A native-AOT or trimmed
-application turns it off in its project file:
+`WiseOwl.Cobol.Runtime.DynamicProbe`, which is on unless the application turns it off. An application whose host registers every
+assembly turns it off in its project file, and a native-AOT application must:
 
 ```xml
 <ItemGroup>
@@ -156,9 +157,24 @@ application turns it off in its project file:
 
 A CALL that nothing registered is then an EC-PROGRAM-NOT-FOUND condition saying the dynamic probe is disabled.
 
-Do not rely on loading in a trimmed application. The trimmer removes the parts of .NET that the published assemblies do not use, and an
-assembly you put beside the application later may need them: its program is then not found. Publish without trimming when a
-COBOL program is chosen at run time.
+A trimmed application can also load a COBOL program that is chosen at run time. Leave the switch on, and tell the trimmer to keep what
+an assembly beside the application may need:
+
+```xml
+<ItemGroup>
+  <TrimmerRootAssembly Include="WiseOwl.Cobol.Runtime" />
+  <TrimmerRootAssembly Include="System.Runtime" />
+  <TrimmerRootAssembly Include="System.Private.CoreLib" />
+  <TrimmerRootAssembly Include="System.Collections" />
+  <TrimmerRootAssembly Include="System.Console" />
+  <TrimmerRootAssembly Include="System.Linq" />
+  <TrimmerRootAssembly Include="System.Memory" />
+</ItemGroup>
+```
+
+The application becomes a few megabytes larger. The publish then gives warning IL2104, about `System.Private.CoreLib`, which you can
+ignore. Without these items the program is not found, and the message says which assemblies to name. A COBOL class that uses other .NET assemblies
+needs an item for each of them too.
 
 ## Publish the application
 
@@ -177,6 +193,8 @@ A compiled program with no host needs no publish step: copy the files that
 containers and upgrades.
 
 ## Building a host project
+
+This section is about an assembly that the `cobol` command compiled. A host that references a COBOL project needs none of it.
 
 The compiler builds a program against the framework's reference assemblies, the same ones an SDK project compiles
 against, so the emitted assembly refers to `System.Runtime` and a host project references it like any other library: a

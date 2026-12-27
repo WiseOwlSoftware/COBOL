@@ -129,7 +129,6 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-SMA** (determination): the sort-merge STATEMENT exception conditions ([§2023:14.9.40.4 GR9](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr9), GR10, GR12 b), GR13; [§2023:14.9.24.4 GR6](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr6), GR7, GR8, GR12; [§2023:13.18.43.4 GR14b](../../../../standard/2023/clause-13-18-43/#13-18-43-4-gr14), GR19 b); [§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
 - **A.4.13** (Annex A.4, optional module): REWRITE FILE and WRITE FILE
-- **A.4.8** (Annex A.4, optional module): FORMAT and SELECT WHEN file handling
 - **DOC-A.1-146** (Annex A.1, implementor-defined): RECORD clause — the calculations to derive the size of records on the storage medium
 - **DOC-A.1-147** (Annex A.1, implementor-defined): RECORD clause — the implicit RECORD clause when no RECORD clause is specified
 - **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure

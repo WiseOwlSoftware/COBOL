@@ -302,6 +302,24 @@ public sealed class DirectiveTimeline<T> : IReadOnlyList<T>
         return Replay(_entries, [.. _program.Concat(ops).OrderBy(op => op.Line)]);   // OrderBy is stable
     }
 
+    /// <summary>The timelines of several sources as one of their joined text (<c>SourceJoin</c>): each source's events moved down by the
+    /// lines before it, and every one of them revoked at the first line after it, because the state a source's directives set ends with
+    /// the source. The PUSH and POP ops of each are already replayed into its events, so none can be replayed over the joined one.</summary>
+    /// <param name="parts">Each source's timeline, the lines before the source and the first line after it.</param>
+    /// <param name="moved">The event a number of lines further down.</param>
+    internal static DirectiveTimeline<T> Join(IEnumerable<(DirectiveTimeline<T> Timeline, int Before, int End)> parts, Func<T, int, T> moved)
+    {
+        var events = new List<T>();
+        var revokedAt = new List<int>();
+        foreach (var (timeline, before, end) in parts)
+            for (int i = 0; i < timeline.Count; i++)
+            {
+                events.Add(moved(timeline[i], before));
+                revokedAt.Add(timeline.RevokedAt(i) is var own && own < end - before ? own + before : end);
+            }
+        return events.Count == 0 ? Empty : new(events, revokedAt, null, []);
+    }
+
     /// <summary>Is event <paramref name="index"/> still in effect at a construct on <paramref name="siteLine"/>?
     /// False from the line of the POP that restored the state saved before it (§2023:7.3.20.4 GR1/GR3). An explicit
     /// directive occupies its own line, so no construct shares an explicit POP's line; §2023:14.9.28.4 GR14's implicit

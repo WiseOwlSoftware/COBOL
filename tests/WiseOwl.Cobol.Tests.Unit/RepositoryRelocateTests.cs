@@ -92,5 +92,7 @@ public sealed class RepositoryRelocateTests : WiseOwlCobolTestBase
         public bool DirectoryExists(string path) => Directory.Exists(path);
 
         public void RecordRepositoryRead() { }
+
+        public void RecordRepositoryPlace(string path, bool isDirectory) { }
     }
 }

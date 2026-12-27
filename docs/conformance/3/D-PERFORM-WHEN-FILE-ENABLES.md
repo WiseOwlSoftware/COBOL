@@ -8,5 +8,5 @@
   WHEN OTHER does not process it, the USE procedure of its file runs (§2023:14.9.49.4 GR6), and a fatal one is disposed of as D-FATAL-UNCHECKED says.
   *Consequence for nested PERFORMs:* the checking an outer phrase enables is in effect in the inner imperative-statement-1, as that of an exception-name is, so an inner WHEN OTHER processes
   a condition of the outer phrase's file or mode.
-  Implemented by `TurnState.WithImplicitEnable` and `TurnState.EnabledInModes`; the open mode is read where the condition is detected, before any procedure runs (`CobolFile.CheckedInModes`).
-  <!-- maintainers: Witnesses: `conformance:cases/14.9.28-PERFORM/pb9242_when_open_mode_enables_no_other_mode` and `conformance:cases/14.9.28-PERFORM/pb9242_when_open_mode_enables_its_own_mode` (2023). -->
+  The open mode that counts is the one the file has where the condition is detected, before any procedure runs.
+  <!-- maintainers: Implemented by `TurnState.WithImplicitEnable`, `TurnState.EnabledInModes` and `CobolFile.CheckedInModes`. Witnesses: `conformance:cases/14.9.28-PERFORM/pb9242_when_open_mode_enables_no_other_mode` and `conformance:cases/14.9.28-PERFORM/pb9242_when_open_mode_enables_its_own_mode` (2023). -->

@@ -44,9 +44,23 @@ public sealed class RoslynBackend : TreePrinterBackend
     }
 
     /// <inheritdoc/>
+    internal override IReadOnlyList<(string What, string Path)> FilesOf(string outputPath)
+    {
+        List<(string, string)> files = [.. base.FilesOf(outputPath), ("the generated C#", GeneratedSourcePath(outputPath))];
+        if (EmitTree) files.AddRange([("the emit tree", TreePath(outputPath)), ("the emit tree's families", FamiliesPath(outputPath))]);
+        return files;
+    }
+
+    private static string GeneratedSourcePath(string outputPath) => Path.ChangeExtension(outputPath, ".g.cs");
+
+    private static string TreePath(string outputPath) => Path.ChangeExtension(outputPath, ".tree.txt");
+
+    private static string FamiliesPath(string outputPath) => Path.ChangeExtension(outputPath, ".families.txt");
+
+    /// <inheritdoc/>
     /// <remarks>Print the lowered module as C# (<see cref="CSharpPrinter"/>), write the <c>.g.cs</c> beside the
     /// assembly (always, and before compiling, so the debugging artifact survives a failed compile), then
-    /// <see cref="Compile(string, string, string?, string, OutputKind, IReadOnlyList{string}, ClassMemberLimits, out ClassMemberExcess?)"/>, whose Roslyn diagnostics cross the seam as the front end's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s
+    /// <see cref="Compile(string, string, string?, string, OutputKind, IReadOnlyList{string}, Statement, ClassMemberLimits, out ClassMemberExcess?)"/>, whose Roslyn diagnostics cross the seam as the front end's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s
     /// (<see cref="Neutral"/>). The module was lowered once by <see cref="TreePrinterBackend.Emit"/> or by the composite that chose this printer.</remarks>
     internal override BackendArtifact PrintModule(EmitModule module, WiseOwl.Cobol.Compiler.Binding.Bound.BoundCompilation program, BackendOptions options)
     {
@@ -58,17 +72,17 @@ public sealed class RoslynBackend : TreePrinterBackend
 
         string outDir = Path.GetDirectoryName(Path.GetFullPath(options.OutputPath)) is { Length: > 0 } d ? d : ".";
         Directory.CreateDirectory(outDir);
-        string csPath = Path.ChangeExtension(options.OutputPath, ".g.cs");
+        string csPath = GeneratedSourcePath(options.OutputPath);
         File.WriteAllText(csPath, csharp);
         written.Add(Path.GetFullPath(csPath));
         if (EmitTree)
         {
-            string treePath = Path.ChangeExtension(options.OutputPath, ".tree.txt");
+            string treePath = TreePath(options.OutputPath);
             File.WriteAllText(treePath, TreeFile(module, options.DocumentRoot));
             written.Add(Path.GetFullPath(treePath));
             // The families that built at least one node, beside the tree (the canonical dump carries no origin): what the architecture oracle's
             // `--conversion --families` reads to hold a moved tree to the family that moved it.
-            string familiesPath = Path.ChangeExtension(options.OutputPath, ".families.txt");
+            string familiesPath = FamiliesPath(options.OutputPath);
             File.WriteAllText(familiesPath, string.Join('\n', EmitCensus.Of(module).FamiliesUsed) + "\n");
             written.Add(Path.GetFullPath(familiesPath));
         }
@@ -81,7 +95,8 @@ public sealed class RoslynBackend : TreePrinterBackend
         // The portable PDB beside the assembly holds each COBOL statement's sequence point.
         string? pdbPath = options.EmitPdb ? Path.ChangeExtension(options.OutputPath, ".pdb") : null;
         var result = Compile(csharp, options.OutputPath, pdbPath, options.AssemblyName,
-            library ? OutputKind.DynamicallyLinkedLibrary : OutputKind.ConsoleApplication, options.RepositoryReferences ?? [], MemberLimits, out var excess);
+            library ? OutputKind.DynamicallyLinkedLibrary : OutputKind.ConsoleApplication, options.RepositoryReferences ?? [],
+            new Statement(library, options), MemberLimits, out var excess);
         if (excess is not null)
             return MembersBeyondLimit(options, program, excess) with { GeneratedSourcePath = csPath, OutputFiles = written };
         // Roslyn writes strings of its own (a record struct's ToString names its members), which the lowered module's measure does not count.
@@ -174,27 +189,39 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// (<see cref="BackendOptions.RepositoryReferences"/>): referenced beside the framework and the runtime.</param>
     public static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
         IReadOnlyList<string> repositoryReferences) =>
-        Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, ClassMemberLimits.Runtime, out _);
+        Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences,
+            new Statement(outputKind == OutputKind.DynamicallyLinkedLibrary, new BackendOptions(outputDllPath, assemblyName, Editions.EditionInfo.Latest)), ClassMemberLimits.Runtime, out _);
+
+    /// <summary>What the assembly holds besides the program: what the options have it state and carry.</summary>
+    private sealed record Statement(bool Library, BackendOptions Options)
+    {
+        internal IEnumerable<ResourceDescription> Descriptions =>
+            (Options.Resources ?? []).Select(r => new ResourceDescription(r.Name, () => new MemoryStream([.. r.Content]), isPublic: true));
+
+        /// <summary>The public key and the room for a signature, which <see cref="AssemblyImage"/> writes when the image is whole.</summary>
+        internal CSharpCompilationOptions Named(CSharpCompilationOptions options) =>
+            Options.StrongName is { } name ? options.WithCryptoPublicKey(name.PublicKey).WithDelaySign(true) : options;
+    }
 
     /// <summary>The same, naming in <paramref name="excess"/> the class that has more members than <paramref name="limits"/> allow: the assembly is then not written, and the result is
     /// a failure with no diagnostic of Roslyn's, for which the limit is none of the language's.</summary>
     private static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
-        IReadOnlyList<string> repositoryReferences, ClassMemberLimits limits, out ClassMemberExcess? excess)
+        IReadOnlyList<string> repositoryReferences, Statement statement, ClassMemberLimits limits, out ClassMemberExcess? excess)
     {
         try
         {
-            return Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, limits, csharpSource.Length > ConcurrentBuildSourceLength, out excess);
+            return Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, statement, limits, csharpSource.Length > ConcurrentBuildSourceLength, out excess);
         }
         catch (InsufficientExecutionStackException) when (csharpSource.Length > ConcurrentBuildSourceLength)
         {
             // Roslyn's threads have the host's stack, on which an expression of some thousands of operators does not fit; this thread has the compilation's own (DeepStack)
-            return Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, limits, concurrent: false, out excess);
+            return Compile(csharpSource, outputDllPath, pdbPath, assemblyName, outputKind, repositoryReferences, statement, limits, concurrent: false, out excess);
         }
     }
 
     /// <summary>The same, compiling the methods on several threads when <paramref name="concurrent"/>.</summary>
     private static Result Compile(string csharpSource, string outputDllPath, string? pdbPath, string assemblyName, OutputKind outputKind,
-        IReadOnlyList<string> repositoryReferences, ClassMemberLimits limits, bool concurrent, out ClassMemberExcess? excess)
+        IReadOnlyList<string> repositoryReferences, Statement statement, ClassMemberLimits limits, bool concurrent, out ClassMemberExcess? excess)
     {
         var compileSpan = PhaseTimings.Begin(CompilePhase.RoslynCompile);
         var syntaxTree = CSharpSyntaxTree.ParseText(
@@ -204,7 +231,7 @@ public sealed class RoslynBackend : TreePrinterBackend
             assemblyName,
             [syntaxTree],
             [.. ReferenceAssemblies(), .. repositoryReferences.Select(static p => (MetadataReference)MetadataReference.CreateFromFile(p))],
-            new CSharpCompilationOptions(
+            statement.Named(new CSharpCompilationOptions(
                 outputKind,
                 optimizationLevel: OptimizationLevel.Release,
                 // The generated source is machine-emitted and self-consistent; nullable warnings on it are noise.
@@ -223,7 +250,7 @@ public sealed class RoslynBackend : TreePrinterBackend
                 // repository defect that must stop it. The driver surfaces only errors from
                 // the backend, because generated C# for legal COBOL draws warnings no emitter change can remove (CS1718), so these
                 // three are escalated, not surfaced with the rest.
-                .WithSpecificDiagnosticOptions(ImportedTypeCollisions));
+                .WithSpecificDiagnosticOptions(ImportedTypeCollisions)));
 
         // The output file protocol (OutputFileProtocol): the assembly is emitted to a temporary beside the output and renamed over it, so a
         // compilation or a running program reading the output directory (a repository directory) never sees a
@@ -238,7 +265,8 @@ public sealed class RoslynBackend : TreePrinterBackend
             OutputFileProtocol.Replace(outputDllPath, temporary =>
             {
                 using var pe = File.Create(temporary);
-                emit = compilation.Emit(pe);
+                emit = compilation.Emit(pe, manifestResources: statement.Descriptions);
+                if (emit.Success) AssemblyImage.Finish(pe, Path.GetFileName(outputDllPath), statement.Library, statement.Options);
                 return emit.Success && (found = limits.FirstExcess(pe, repositoryReferences)) is null;
             });
         else
@@ -246,8 +274,9 @@ public sealed class RoslynBackend : TreePrinterBackend
             {
                 using var pe = File.Create(temporary);
                 using var pdb = File.Create(pdbTemporary);
-                emit = compilation.Emit(pe, pdb, options: new EmitOptions(
+                emit = compilation.Emit(pe, pdb, manifestResources: statement.Descriptions, options: new EmitOptions(
                     debugInformationFormat: DebugInformationFormat.PortablePdb, pdbFilePath: Path.GetFileName(pdbPath)));
+                if (emit.Success) AssemblyImage.Finish(pe, Path.GetFileName(outputDllPath), statement.Library, statement.Options);
                 return emit.Success && (found = limits.FirstExcess(pe, repositoryReferences)) is null;
             }));
         excess = found;

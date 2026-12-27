@@ -89,4 +89,27 @@ public sealed record DirectiveResults
     public bool HasLineScopedEvents() =>
         TurnEvents.Count + RefModZeroLengthEvents.Count + FlagEvents.Count + PropagateEvents.Count
         + LeapSecondEvents.Count + CompilationVariables.Count > 0;
+
+    /// <summary>The directive results of several sources as those of their joined text (<c>SourceJoin</c>): each source's events and sites
+    /// at their lines of it, in force within the source alone. <c>&gt;&gt;COBOL-WORDS</c> governs the whole compilation group
+    /// (§2023:7.3.10), so the sources state one map, which the join asks before it comes here. A new member joins this method:
+    /// <c>SeveralSourcesTests</c> fails for a member it does not carry.</summary>
+    /// <param name="parts">Each source's results, the lines before the source and the first line after it.</param>
+    internal static DirectiveResults Join(IReadOnlyList<(DirectiveResults Results, int Before, int End)> parts)
+    {
+        DirectiveTimeline<T> Timeline<T>(Func<DirectiveResults, DirectiveTimeline<T>> of, Func<T, int, T> moved) =>
+            DirectiveTimeline<T>.Join(parts.Select(p => (of(p.Results), p.Before, p.End)), moved);
+        static OnOffDirectiveEvent Moved(OnOffDirectiveEvent e, int by) => e with { Line = e.Line + by };
+        return new DirectiveResults
+        {
+            TurnEvents = Timeline(static r => r.TurnEvents, static (e, by) => e with { Line = e.Line + by }),
+            RefModZeroLengthEvents = Timeline(static r => r.RefModZeroLengthEvents, Moved),
+            FlagEvents = Timeline(static r => r.FlagEvents, static (e, by) => e with { Line = e.Line + by }),
+            PropagateEvents = Timeline(static r => r.PropagateEvents, Moved),
+            CobolWordsMap = parts[0].Results.CobolWordsMap,
+            LeapSecondEvents = Timeline(static r => r.LeapSecondEvents, Moved),
+            CompilationVariables = Timeline(static r => r.CompilationVariables, static (e, by) => e with { Line = e.Line + by }),
+            DirectiveSites = [.. parts.SelectMany(p => p.Results.DirectiveSites.Select(s => s with { Line = s.Line + p.Before }))],
+        };
+    }
 }

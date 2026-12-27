@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// </summary>
 public sealed class CompilationInputs : IRepositoryInputs
 {
-    private readonly List<string> _filesRead = [];
+    private readonly List<InputFile> _reads = [];
     private readonly List<InputProbe> _probes = [];
     private readonly List<EnvironmentRead> _environment = [];
 
@@ -28,15 +28,25 @@ public sealed class CompilationInputs : IRepositoryInputs
         IEnumerable<EnvironmentRead> environment)
     {
         var inputs = new CompilationInputs();
-        inputs._filesRead.AddRange(filesRead);
+        inputs._reads.AddRange(filesRead.Select(f => new InputFile("the file", f)));
         inputs._probes.AddRange(probes);
         inputs._environment.AddRange(environment);
         return inputs;
     }
 
-    /// <summary>Every file whose content the compilation read, as a full path, in read order (the source first,
+    /// <summary>Every file whose content was read, as a full path, in read order (the command's response files, the source,
     /// then each copybook as COPY incorporates it).</summary>
-    public IReadOnlyList<string> FilesRead => _filesRead;
+    public IReadOnlyList<string> FilesRead => [.. _reads.Select(r => r.Path)];
+
+    /// <summary>The files of <see cref="FilesRead"/>, each with what it is: no output may replace one.</summary>
+    public IReadOnlyList<InputFile> Reads => _reads;
+
+    /// <summary>Read a file of words of the command line (<c>@FILE</c>), before there is a compilation.</summary>
+    public string ReadCommandWords(string path)
+    {
+        using var text = new StreamReader(new MemoryStream(ReadFile("the response file", path)));
+        return text.ReadToEnd();
+    }
 
     /// <summary>Every existence probe and its answer, including the ones that found nothing. A copybook search
     /// that missed <c>dir1/X.cpy</c> and found <c>dir2/X.cpy</c> resolves differently the moment the first file
@@ -63,10 +73,29 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// <summary>Record that the compilation consulted the external repository (<see cref="ReadsRepository"/>).</summary>
     public void RecordRepositoryRead() => ReadsRepository = true;
 
+    private readonly Dictionary<string, IReadOnlyList<string>> _repositoryDirectories = new(StringComparer.Ordinal);
+    private readonly List<string> _repositoryAssemblies = [];
+
+    /// <summary>Every directory of the external repository the compilation looked in, with the assemblies in it then, all by full path. Any of them, and one
+    /// that comes to be there, can change what the compilation finds.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> RepositoryDirectories => _repositoryDirectories;
+
+    /// <summary>Every assembly of the external repository the compilation named by its file, by full path.</summary>
+    public IReadOnlyList<string> RepositoryAssemblies => _repositoryAssemblies;
+
+    /// <inheritdoc/>
+    public void RecordRepositoryPlace(string path, bool isDirectory)
+    {
+        path = Path.GetFullPath(path);
+        if (!isDirectory) _repositoryAssemblies.Add(path);
+        else if (!_repositoryDirectories.ContainsKey(path))
+            _repositoryDirectories.Add(path, Directory.Exists(path) ? [.. Directory.GetFiles(path, "*.dll").Order(StringComparer.Ordinal)] : []);
+    }
+
     /// <summary>Whether <see cref="ReadSourceText"/> records the SHA-256 digest of every file it reads
     /// (<see cref="FileDigests"/>): set by a compilation that writes a listing, which names each file it lists by its digest;
     /// no other compilation pays for the hash.</summary>
-    public bool DigestsFiles { get; init; }
+    public bool DigestsFiles { get; set; }
 
     private readonly Dictionary<string, string> _digests = new(StringComparer.Ordinal);
 
@@ -85,11 +114,20 @@ public sealed class CompilationInputs : IRepositoryInputs
     public DecodedSourceText ReadSourceText(string path)
     {
         if (_texts.TryGetValue(path, out var known)) return known;
-        byte[] bytes = ReadShared(path);
+        byte[] bytes = ReadFile("the library text", path);   // the driver has named each source already
         var decoded = SourceTextDecoder.Decode(bytes);
-        _filesRead.Add(Path.GetFullPath(path));
         if (DigestsFiles) _digests[Path.GetFullPath(path)] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
         return _texts[path] = decoded;
+    }
+
+    /// <summary>Read the bytes of a file, such as a resource the assembly carries, recording its full path.</summary>
+    /// <param name="what">What the file is, as a message names it (<c>the resource file</c>).</param>
+    /// <param name="path">The file.</param>
+    public byte[] ReadFile(string what, string path)
+    {
+        byte[] bytes = ReadShared(path);
+        _reads.Add(new InputFile(what, Path.GetFullPath(path)));
+        return bytes;
     }
 
     /// <summary>The bytes of <paramref name="path"/>, read through a handle that shares read, write and delete: a
@@ -109,9 +147,10 @@ public sealed class CompilationInputs : IRepositoryInputs
         return bytes.ToArray();
     }
 
-    /// <summary>Probe whether a file exists, recording the answer.</summary>
+    /// <summary>Probe whether a file exists, recording the answer. An empty path names none, now or later, so there is nothing to record.</summary>
     public bool FileExists(string path)
     {
+        if (path.Length == 0) return false;
         bool exists = File.Exists(path);
         _probes.Add(new InputProbe(Path.GetFullPath(path), IsDirectory: false, exists));
         return exists;
@@ -163,9 +202,10 @@ public sealed class CompilationInputs : IRepositoryInputs
         return spelledAs;
     }
 
-    /// <summary>Probe whether a directory exists, recording the answer.</summary>
+    /// <summary>Probe whether a directory exists, recording the answer, as <see cref="FileExists"/> does.</summary>
     public bool DirectoryExists(string path)
     {
+        if (path.Length == 0) return false;
         bool exists = Directory.Exists(path);
         _probes.Add(new InputProbe(Path.GetFullPath(path), IsDirectory: true, exists));
         return exists;
@@ -210,6 +250,11 @@ public sealed class CompilationInputs : IRepositoryInputs
         return CompilationTime ??= clock();
     }
 }
+
+/// <summary>One file read (<see cref="CompilationInputs.Reads"/>).</summary>
+/// <param name="What">What it is, as a message names it.</param>
+/// <param name="Path">Its full path.</param>
+public readonly record struct InputFile(string What, string Path);
 
 /// <summary>One existence probe of a compilation (<see cref="CompilationInputs.Probes"/>).</summary>
 /// <param name="Path">The full path probed.</param>

@@ -117,6 +117,15 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// <summary>The main source file: the identity origin when no <see cref="LineMap"/> is set.</summary>
     public string SourceFile { get; set; } = "<source>";
 
+    /// <summary>The sources of a compilation of several, in the order given; none for a compilation of one
+    /// (<see cref="Frontend.Pipeline.FrontendResult.Sources"/>).</summary>
+    public IReadOnlyList<Frontend.Pipeline.SourcePart> Sources { get; init; } = [];
+
+    /// <summary>Whether a REPOSITORY specifier finds a definition of a later source of <see cref="Sources"/>, as one of the external repository: only a
+    /// compilation that updates the repository has it there (§2023:8.4.6.7). The option as given, unlike <see cref="RepositoryUpdate"/>: a
+    /// compilation that only checks answers as the one that writes.</summary>
+    public bool LaterSourcesAnswer { get; init; } = true;
+
     /// <summary>Where each token of the unit being bound stands with respect to the areas of a fixed-form line; the driver sets it from the frontend (<c>FrontendResult.Areas</c>), beside <see cref="LineMap"/>, whose map it
     /// composes. Null = no source text was read (a unit-test bind without a frontend), so no position has an area.</summary>
     public Frontend.Preprocessor.FixedFormAreas? Areas { get; set; }
@@ -242,6 +251,15 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// <summary>The user's source line for resultant line <paramref name="resultantLine"/> (the line in the file that
     /// physically holds it, the main source or a copybook).</summary>
     public int SourceLineOf(int resultantLine) => OriginOf(resultantLine).Line;
+
+    /// <summary>Resultant line <paramref name="resultantLine"/> as a message names it: <c>line 10</c> of the source, <c>line 3 of CP.cpy</c> where a
+    /// COPY statement brought the line in. Every message that names a line in its text writes it with this; the line of a token counts the lines
+    /// COPY brought in, which is no line of a file.</summary>
+    public string LineWords(int resultantLine)
+    {
+        var origin = OriginOf(resultantLine);
+        return string.Equals(origin.File, SourceFile, StringComparison.Ordinal) ? $"line {origin.Line}" : $"line {origin.Line} of {Path.GetFileName(origin.File)}";
+    }
 
     /// <summary>The one record of a diagnostic, for the current cursor: at the location the cursor
     /// names (<see cref="LocationOf(DiagnosticCursor)"/>, which keeps its resultant line), or at the start of the text

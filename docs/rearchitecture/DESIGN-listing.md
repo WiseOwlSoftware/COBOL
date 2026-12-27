@@ -560,11 +560,12 @@ collector. (Step 1:) `Compile` builds the facts, runs `CompileCore`, returns at 
 which it folds into the result. `ListingWriter.Write` renders each requested format through
 `ListingOutput` (`Each`, `Extension`, `Render`) into `BASE` plus that format's extension; `Files` lists each file written
 and `Errors` holds one error per file the host refused, the other formats being written all the same (witness
-`ListingJsonTests.ARefusedJsonFile_IsOneError_AndTheTextIsStillWritten`); a place the USER named (`--listing-output`) in a
-missing directory is such a refusal, while the DEFAULT place, beside the assembly, is the compilation's own directory:
+`ListingJsonTests.ARefusedJsonFile_IsOneError_AndTheTextIsStillWritten`); a missing
+directory of the listing's path, a place the user named (`--listing-output`) or the default beside the assembly, is no refusal:
 `ListingWriter.Write` makes it, as the backend does for the assembly, so a compilation that fails before the backend still
-lists its source (witness
-`ListingOutcomeTests.AFailedCompilation_ListsBesideAnAssemblyInADirectoryItNeverMade`); with `OutputBase` `-` both lists are empty and
+lists its source (witnesses `ListingOutcomeTests.AListingInADirectoryThatIsNotThere_IsWritten` and
+`AFailedCompilation_ListsBesideAnAssemblyInADirectoryItNeverMade`); a listing whose path is that of a file the compilation reads, or of
+another output, refuses the whole compilation before anything is written (`CompilationFiles`, witness `OutputOverInputTests`); with `OutputBase` `-` both lists are empty and
 the caller prints the one format; the driver maps its `Outcome` to `ListingOutcome` (`ListingOutcomeOf`). The front end is
 built by the one `CompilerDriver.NewFrontend`, which the no-work drift test reads. each kind of
 outcome is a test (section 10 item 8): `Listing1985Tests.AFailedCompilation_StillListsItsSource` (front-end error, bind

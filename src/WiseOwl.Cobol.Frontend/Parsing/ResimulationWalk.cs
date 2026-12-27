@@ -371,6 +371,14 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     /// <summary>Can some configuration at the walk's position take a token of type <paramref name="ttype"/>?</summary>
     public bool Takes(int ttype) => _configs.Elements.Any(c => TakesToken(c, ttype));
 
+    /// <summary>Can some configuration at the walk's position take a user-defined word as a procedure-name, or as the section-name that
+    /// qualifies one?</summary>
+    public bool TakesAProcedureName() => _configs.Elements.Any(c => TakesToken(c, CobolLexer.IDENTIFIER)
+        && (c.state.ruleIndex == CobolParserCore.RULE_procedureName
+            || c.state.ruleIndex == CobolParserCore.RULE_cobolWord
+               && Enumerable.Range(0, c.context.Size).Any(i => c.context.GetReturnState(i) is var back && back != PredictionContext.EMPTY_RETURN_STATE
+                   && atn.states[back].ruleIndex == CobolParserCore.RULE_procedureName)));
+
     /// <summary>Does a general format print a token of type <paramref name="ttype"/> at the walk's position: can some configuration
     /// outside every error production take it (<see cref="WithoutErrorProductions"/>)?</summary>
     public bool TakesInAFormat(int ttype) => WithoutErrorProductions(_configs).Elements.Any(c => TakesToken(c, ttype));

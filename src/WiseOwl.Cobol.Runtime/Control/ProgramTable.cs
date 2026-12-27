@@ -279,11 +279,13 @@ public sealed class ProgramTable
 
     private void RunOnThisThread(Action? ensureRegistered, string path)
     {
+        string? reported = null;
         try
         {
             // The text subsystems' start-up (Control/CollationRuntime.cs) inside the boundary: a setting it cannot read
             // ends the run unit through the catches below, never as a raw CLR exception.
             CollationRuntime.Initialize();
+            _owner.Locale.RefuseAnUnavailableDefault();
             // The module's own registration is a statement of the run unit like any other: a refusal
             // is a CobolCallException (EC-PROGRAM-NOT-FOUND, §2023:14.9.4.4 GR3b), and the catches below end the run unit.
             RegisterEntryModule(ensureRegistered);
@@ -298,7 +300,7 @@ public sealed class ProgramTable
         // the run unit for and a host's boundary hands its activator (CallFromHost). Runtime-side so a fatal from ANY
         // runtime element reaches the surface, incl. a separately-compiled CALLed module (an implementor
         // choice).
-        catch (Exception e) when (EndsRunUnitAbnormally(e) || e is CobolCallException) { AbnormalTermination(e); }
+        catch (Exception e) when (EndsRunUnitAbnormally(e) || e is CobolCallException) { AbnormalTermination(e); reported = EndingText(e); }
         finally
         {
             // §2023:14.6.11's runtime epilogue, item 2's implicit CLOSE of every open file in the RUN UNIT (executed even
@@ -306,7 +308,7 @@ public sealed class ProgramTable
             // is RunUnit.Terminate, the one epilogue the RunUnit.Run embedding boundary runs too (idempotent, so
             // nesting them is harmless). StopRun unwinding from Activate passes THROUGH here on its way to the entry
             // wrapper's catch.
-            _owner.Terminate();
+            _owner.EndAfter(reported);
         }
     }
 
@@ -390,10 +392,10 @@ public sealed class ProgramTable
     /// trace is not a diagnostic a COBOL programmer can act on. So does the CLR's report that code names what a deployed module does not have
     /// (<see cref="CodeLoadFaults.IsAnotherVersion"/>). A <see cref="CobolCallException"/> is not one of them:
     /// each boundary decides it itself.</summary>
-    private static bool EndsRunUnitAbnormally(Exception e) => e is CobolFatalException or CobolImplementorFatalException || CodeLoadFaults.IsAnotherVersion(e);
+    internal static bool EndsRunUnitAbnormally(Exception e) => e is CobolFatalException or CobolImplementorFatalException || CodeLoadFaults.IsAnotherVersion(e);
 
     /// <summary>What the report of the ending <paramref name="e"/> says.</summary>
-    private static string EndingText(Exception e) => e is BadImageFormatException
+    internal static string EndingText(Exception e) => e is BadImageFormatException
         ? $"the file of a module that is deployed is damaged, so its code cannot be executed ({CodeLoadFaults.FaultText(e)})"
         : CodeLoadFaults.IsAnotherVersion(e)
         ? $"a module that is deployed is not the one another module of the run unit was compiled with, so the code that names it cannot be executed ({CodeLoadFaults.FaultText(e)})"
@@ -486,6 +488,7 @@ public sealed class ProgramTable
         try
         {
             CollationRuntime.Initialize();   // inside the boundary, as RunOnThisThread does
+            _owner.Locale.RefuseAnUnavailableDefault();
             Activate(name, scopePath: null, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers,
                 siteSizeTruncationChecking, asFunction, rules);
             // §2023:14.9.40.4 GR17 at the host boundary, the one activating site that emits no pickup of its own: the emitted

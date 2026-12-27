@@ -1595,11 +1595,11 @@ internal static class CilWitnesses
         END CLASS PC.
         """), "§2023:14.9.49.4 GR14a, §2023:14.6.13.1.5", "C\nA-OF-B\nA-OF-A\nEND\n");
 
-    /// <summary>The fatal size error's message reads the statement's name back through a property pattern, <c>LastStatement is { } __szs</c> (ConditionRaiseEmitter), here null, so the
-    /// test is false and no name follows. ADD 5 TO N forms 13, further from zero than N's one digit permits: EC-SIZE-TRUNCATION (§2023:14.7.5), whose checking is on, with no
+    /// <summary>A fatal size error that nothing resumes. The line enables no location, so the statement has no name in the message.
+    /// ADD 5 TO N forms 13, further from zero than N's one digit permits: EC-SIZE-TRUNCATION (§2023:14.7.5), whose checking is on, with no
     /// SIZE ERROR phrase and no declarative; it is fatal (§2023:14.6.13.1.6, Table 13), so the run unit terminates abnormally (§2023:14.6.13.1.3 GR7) after <c>BEFORE</c>,
     /// with DOC-A.1-70's message and exit status 1.</summary>
-    public static readonly CilWitnessProgram PropertyPatternFatal = new("szfatal", 2023, Fixed(">>TURN EC-SIZE CHECKING ON\n") + Fixed("""
+    public static readonly CilWitnessProgram UnresumedSizeError = new("szfatal", 2023, Fixed(">>TURN EC-SIZE CHECKING ON\n") + Fixed("""
         IDENTIFICATION DIVISION.
         PROGRAM-ID. SZFATAL.
         DATA DIVISION.
@@ -1652,11 +1652,11 @@ internal static class CilWitnesses
         END PROGRAM POSTINC.
         """), "§2023:14.9.50.4 GR7b, §2023:13.18.63.4 GR27, §2023:8.4.3.2.4 GR1", "CHECK X\nCHECK X\nCHECK X\nDONE\n");
 
-    /// <summary>A guarded record step is a record struct built with an object initializer, <c>new RecordStep(…) { Guard = … }</c>, whose constructor's trailing argument is left
-    /// out (rule B20): its parameter's default is pushed. FORMAT CHARACTER NUMERIC DATA formats the record's elementary entries (§2002:13.16.22.3 GR3), F-ITEM occurring N
-    /// times (§2002:13.16.36.3 GR7). The WRITE writes SZ's 7 bytes (§2002:13.16.41.3 GR13a): "ABC" and two binary items. The READ, made with N and SZ zero, sets SZ to the 7
-    /// bytes read (GR15), and with N 2 again the record shows what was written: <c>ABC -0007 +0012 07</c>.</summary>
-    public static readonly CilWitnessProgram FormatGuardedStep = new("fmtodo", 2002, Fixed("""
+    /// <summary>A record step of a table of varying size is a record struct built with an object initializer, <c>new RecordStep(…) { VariableItems = … }</c>, and an item of varying size
+    /// a <c>RecordPart</c> whose constructor's trailing argument is left out (rule B20): its parameter's default is pushed. FORMAT CHARACTER BIT DATA formats the record's elementary
+    /// entries (§2023:13.18.24.4 GR3), F-DYN at its current length (§2023:8.5.1.10.4) and the bits of F-ITEM one character each (GR5). The READ restores them (GR9, GR11):
+    /// <c>2ab 101 011</c>.</summary>
+    public static readonly CilWitnessProgram FormatVaryingStep = new("fmtodo", 2023, Fixed("""
         IDENTIFICATION DIVISION.
         PROGRAM-ID. FMTODO.
         ENVIRONMENT DIVISION.
@@ -1666,34 +1666,30 @@ internal static class CilWitnesses
         DATA DIVISION.
         FILE SECTION.
         FD F RECORD IS VARYING IN SIZE FROM 1 TO 20 CHARACTERS
-                DEPENDING ON SZ
-            FORMAT CHARACTER NUMERIC DATA.
+            FORMAT CHARACTER BIT DATA.
         01 F-REC.
-            05 F-TAG PIC X(3).
-            05 F-ITEM PIC S9(4) COMP OCCURS 0 TO 3 TIMES DEPENDING ON N.
-        WORKING-STORAGE SECTION.
-        01 N PIC 9.
-        01 SZ PIC 99.
+            05 F-N PIC 9.
+            05 F-DYN PIC X DYNAMIC LENGTH LIMIT 4.
+            05 F-ITEM PIC 1(3) USAGE BIT
+                OCCURS 1 TO 4 TIMES DEPENDING ON F-N.
         PROCEDURE DIVISION.
         MAIN-P.
             OPEN OUTPUT F
-            MOVE 2 TO N
-            MOVE "ABC" TO F-TAG
-            MOVE -7 TO F-ITEM (1)
-            MOVE 12 TO F-ITEM (2)
-            MOVE 7 TO SZ
+            MOVE 2 TO F-N
+            MOVE "ab" TO F-DYN
+            MOVE B"101" TO F-ITEM (1)
+            MOVE B"011" TO F-ITEM (2)
             WRITE F-REC
             CLOSE F
-            MOVE 0 TO N
-            MOVE 0 TO SZ
-            INITIALIZE F-REC
+            MOVE 1 TO F-N
+            MOVE "zzz" TO F-DYN
+            MOVE B"000" TO F-ITEM (1)
             OPEN INPUT F
             READ F
             CLOSE F
-            MOVE 2 TO N
-            DISPLAY F-TAG " " F-ITEM (1) " " F-ITEM (2) " " SZ
+            DISPLAY F-N F-DYN " " F-ITEM (1) " " F-ITEM (2)
             STOP RUN.
-        """), "§2002:13.16.22.3 GR3, §2002:13.16.36.3 GR7, §2002:13.16.41.3 GR13a, GR15", "ABC -0007 +0012 07\n");
+        """), "§2023:13.18.24.4 GR3, GR5, GR9, GR11, §2023:8.5.1.10.4", "2ab 101 011\n");
 
     /// <summary>An unsigned 16-byte COMP-5 item's initial value past the long range is <c>Int128.Parse</c> of its digits, converted to its <c>UInt128</c> carrier by
     /// <c>Int128</c>'s explicit operator (the type that declares it). VALUE takes effect before the first statement (§2023:13.18.63.4 GR4c); DISPLAY shows the container's
@@ -3026,5 +3022,5 @@ internal static class CilWitnesses
          SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, NamesTimesAndTableSorts, NamesCallAndTableSort, NamesValidateVarying, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
          OoForms, OoImport, OoMulti, OoLater, GroupsOfASecondSuperclass, PerformFormat3InAMethod, MethodUseDeclarative, ReferenceModifiedArgumentInAMethod, DynamicTableGroupArgument,
          ExternalDataMismatch, OoUniversalBase, OoFinalAndProperty, DynamicTableGroupMove,
-         SwitchExpressions, TypePatterns, PropertyPatternFatal, CapturedIncrement, FormatGuardedStep, UnsignedWideSeed, StatementsWithNoCode];
+         SwitchExpressions, TypePatterns, UnresumedSizeError, CapturedIncrement, FormatVaryingStep, UnsignedWideSeed, StatementsWithNoCode];
 }

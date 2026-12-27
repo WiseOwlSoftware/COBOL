@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Frontend.Pipeline;
 
 /// <summary>
-/// The one immutable result of a front-end parse (<see cref="FrontendDriver.Parse"/>):
+/// The one immutable result of a front-end parse (<see cref="FrontendDriver"/>):
 /// the tree and every fact of the pass that made it, returned from every exit, so no exit sets a part of it and
 /// leaves the rest at a previous value. It is the one record of the front end's per-parse facts, as <see cref="DirectiveResults"/> is of its
 /// directive facts: a new front-end fact is a member here, set once where the pass is built.
@@ -50,6 +50,10 @@ public sealed record FrontendResult(
     /// beside those of <see cref="DirectiveResults.CobolWordsMap"/>.</summary>
     public IReadOnlyList<OmittedCobolWords> OmittedCobolWords { get; init; } = [];
 
+    /// <summary>The sources of a compilation of several (<see cref="SourceJoin"/>), in the order given, which is that of their texts in the joined one; empty for
+    /// a compilation of one.</summary>
+    public IReadOnlyList<SourcePart> Sources { get; init; } = [];
+
     /// <summary>The tree the parser recovered of a source it refused (<see cref="Tree"/> is null), or null. It holds the faults
     /// (<see cref="ParseFaults"/>), so only a screen that passes over them reads it, and it is never bound.</summary>
     public CobolParserCore.CompilationGroupContext? RecoveredTree { get; init; }
@@ -58,6 +62,12 @@ public sealed record FrontendResult(
     public static FrontendResult None { get; } = new(null, SourceLineMap.Identity("<source>", 0), DirectiveResults.None, FixedFormAreas.None, [],
         ListedPass.None);
 }
+
+/// <summary>One source of a compilation of several: where its text begins in the joined one.</summary>
+/// <param name="Path">The file.</param>
+/// <param name="Start">The 0-based character its text begins at.</param>
+/// <param name="FirstLine">The 1-based resultant line its text begins on.</param>
+public sealed record SourcePart(string Path, int Start, int FirstLine);
 
 /// <summary>What the source listing reads of one pass of the text stages and its parse, taken from the
 /// same pass as the <see cref="FrontendResult.LineMap"/> it sits beside.</summary>

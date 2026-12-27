@@ -627,6 +627,12 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
 
     private readonly HashSet<(int State, int InvokingState)> _recoveriesAtIndex = [];
 
+    protected override void BeginErrorCondition(Parser recognizer)
+    {
+        base.BeginErrorCondition(recognizer);
+        if (recognizer is CobolParserCoreBase parser) parser.Repairs++;
+    }
+
     protected override void EndErrorCondition(Parser recognizer)
     {
         base.EndErrorCondition(recognizer);

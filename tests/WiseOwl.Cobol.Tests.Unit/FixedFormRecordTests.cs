@@ -82,12 +82,20 @@ public sealed class FixedFormRecordTests
     }
 
     [Fact]
+    public void ARecordOfAnotherSize_HasTheMembersAtTheirMaximumWidths()
+    {
+        // §2023:13.18.43.4 GR13a: the DEPENDING ON item can cut the record or make it longer. The characters it still holds keep their items; the fill follows the last one.
+        var (image, extents) = Sent("AAA", "KEY", "CCCC");
+        Assert.Equal("AAA      KEYCCCC    X", Pb1562.ToFixedForm(image + "X", extents));
+        Assert.Equal("AAA      KEYCC      ", Pb1562.ToFixedForm(image[..^2], extents.Of(8)));
+        Assert.Equal("AA               ", Pb1562.ToFixedForm(image[..2], extents.Of(2)));
+    }
+
+    [Fact]
     public void ATableThatDoesNotDescribeTheImage_LeavesItAlone()
     {
         var (image, extents) = Sent("AAA", "KEY", "CCCC");
         Assert.Same(image, Pb1562.ToFixedForm(image, null));
-        string longer = image + "X";   // truncated or padded on its way: not the image the table was built over
-        Assert.Equal(longer, Pb1562.ToFixedForm(longer, extents));
         var other = new CobolContiguousLayout(3, [0, 2], [1, 1], [9L, 8L]);
         string untouched = Pb1562.ToFixedForm(image, other.ExtentsOf(new CobolVarGroup("KEY", ["AAA", "CCCC"])));
         Assert.Equal(image, untouched);   // another layout's table does not describe THIS record (§2023:8.5.1.12.2)

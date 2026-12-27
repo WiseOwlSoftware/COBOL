@@ -86,6 +86,9 @@ public sealed class ModuleStack : IActivationIdentity
     public void PushMethod(string name, string className, int edition) =>
         Add(new(name, className, IsNested: false, IsMain: false, Recursive: true, ++_lastActivation, Running with { Edition = edition }));
 
+    /// <summary>Whether a program, a function or a method was activated in this run unit.</summary>
+    internal bool HasActivated => _lastActivation > 0;
+
     private void Add(Frame f)
     {
         _stack.Add(f);

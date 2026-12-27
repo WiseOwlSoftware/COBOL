@@ -1385,6 +1385,7 @@
     "COBOL7342",
     "COBOL7343",
     "COBOL7344",
+    "COBOL7345",
     "COBOL7351",
     "COBOL7352",
     "COBOL7353",
@@ -1482,34 +1483,44 @@
     "COBOL9820"
   ],
   "cliOptions": [
+    "--assembly-attribute",
     "--backend",
+    "--build-report",
     "--conformance-checking",
     "--copy",
+    "--delay-sign",
     "--emit-csharp",
     "--flag-extensions",
     "--help",
+    "--key-file",
+    "--library",
     "--listing",
     "--listing-format",
     "--listing-output",
     "--listing-page-length",
     "--listing-page-width",
     "--listing-sections",
+    "--main",
     "--nist",
     "--numeric-display",
     "--output",
     "--permissive",
+    "--public-sign",
     "--reference",
     "--repository",
     "--repository-check",
     "--repository-definitions",
     "--repository-update",
+    "--resource",
     "--run",
     "--sign-encoding",
     "--source-format",
     "--std",
     "--suppress",
     "--timings",
-    "--version"
+    "--version",
+    "--warning-as-error",
+    "--warning-not-as-error"
   ],
   "cliVerbOptions": [
     "--editor",
@@ -1527,7 +1538,19 @@
         "--output"
       ],
       "value": "<out.dll>",
-      "help": "Output assembly path (default: the source path with a .dll extension)."
+      "help": "Output assembly path (default: the first source's path with a .dll extension)."
+    },
+    {
+      "name": "--main",
+      "aliases": [],
+      "value": "<NAME>",
+      "help": "The program the assembly starts, by its PROGRAM-ID (default: the first program of the first source that has one)."
+    },
+    {
+      "name": "--library",
+      "aliases": [],
+      "value": "",
+      "help": "Make a library: the assembly starts no program, and its programs are called."
     },
     {
       "name": "--nist",
@@ -1602,6 +1625,48 @@
       "help": "Do not report a warning (repeatable): NAME is a diagnostic code (COBOL2187), a diagnostic id or a suppress key (recognized-not-implemented), as the diagnostics reference lists them. An error is never suppressed."
     },
     {
+      "name": "--warning-as-error",
+      "aliases": [],
+      "value": "<NAME>",
+      "help": "Treat a warning as an error (repeatable): NAME is a name --suppress takes, or all for every warning."
+    },
+    {
+      "name": "--warning-not-as-error",
+      "aliases": [],
+      "value": "<NAME>",
+      "help": "Keep a warning a warning whatever --warning-as-error names (repeatable)."
+    },
+    {
+      "name": "--assembly-attribute",
+      "aliases": [],
+      "value": "<NAME=VALUE>",
+      "help": "State an attribute of the assembly (repeatable). NAME is one of Version, FileVersion, InformationalVersion, Company, Product, Title, Description, Copyright, Trademark, Configuration, NeutralLanguage, TargetFramework, TargetPlatform, SupportedOSPlatform and Metadata:KEY; Version is the assembly's version (default 0.0.0.0)."
+    },
+    {
+      "name": "--resource",
+      "aliases": [],
+      "value": "<[NAME=]FILE>",
+      "help": "Put a file into the assembly as a managed resource (repeatable), under its own name unless NAME gives one."
+    },
+    {
+      "name": "--key-file",
+      "aliases": [],
+      "value": "<FILE>",
+      "help": "Give the assembly the strong name of the key pair in FILE and sign it."
+    },
+    {
+      "name": "--public-sign",
+      "aliases": [],
+      "value": "",
+      "help": "With --key-file, state the public key and write no signature."
+    },
+    {
+      "name": "--delay-sign",
+      "aliases": [],
+      "value": "",
+      "help": "With --key-file, state the public key and leave room for the signature, which another tool writes."
+    },
+    {
       "name": "--conformance-checking",
       "aliases": [],
       "value": "<on|off>",
@@ -1612,6 +1677,12 @@
       "aliases": [],
       "value": "",
       "help": "Print a per-phase timing table (preprocess, lex/parse, bind, validate, C# emit, Roslyn compile and emit, write, listing) and each bind pass's time to standard error after the compile."
+    },
+    {
+      "name": "--build-report",
+      "aliases": [],
+      "value": "<FILE>",
+      "help": "Write what the compilation read, wrote and found to FILE as JSON, for a build tool."
     },
     {
       "name": "--repository-update",

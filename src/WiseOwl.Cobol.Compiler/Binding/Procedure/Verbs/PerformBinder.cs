@@ -57,7 +57,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
             // §2023:14.9.28.3 SR8's out-of-line "under": every procedure this body performs and returns from is in this
             // PERFORM's range (§2023:14.9.28.4 GR1), so an UNTIL EXIT anywhere in those procedures is under it.
             if (varyingOrTest)
-                ctx.UntilExit.AddBarringRanges(ProcedureReach.ReturningTransfersIn(body), ctx.SourceLine(p));
+                ctx.UntilExit.AddBarringRanges(ProcedureReach.ReturningTransfersIn(body), ctx.Edition.LineWords(p.Start.Line));
             return new BoundInlinePerform(control, body);
         }
 
@@ -102,7 +102,7 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBindContext host
         // declarative is not it: a RESUME under that one belongs to whatever ran the enclosing declarative.
         bool entersDeclarative = first.IsDeclarative && ctx.Enclosing.Declarative is null;
         if (PerformFormat.SpecifiesVaryingOrTest(p))
-            ctx.UntilExit.AddBarringRanges([range], ctx.SourceLine(p));   // §2023:14.9.28.3 SR8: its range is "under" it
+            ctx.UntilExit.AddBarringRanges([range], ctx.Edition.LineWords(p.Start.Line));   // §2023:14.9.28.3 SR8: its range is "under" it
         Segmentation.CheckProcedures(ctx, range, "PERFORM", "§1985:XVI.3.3.2");
         return new BoundOutOfLinePerform(range, BindPerformControl(p), ctx.SourceLine(p), entersDeclarative);
     }

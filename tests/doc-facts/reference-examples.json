@@ -8906,8 +8906,17 @@
       "page": "docs/manual/reference/diagnostics/cobol7344.md",
       "edition": 2023,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FMTDYN.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTE-FILE ASSIGN TO \"FMTDYN.DAT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTE-FILE\n           RECORD IS VARYING IN SIZE FROM 1 TO 40 CHARACTERS\n           FORMAT CHARACTER DATA.\n       01  NOTE-RECORD.\n           05  NOTE-COUNT      PIC 9.\n           05  NOTE-TEXT       PIC X(30).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTE-FILE\n           MOVE 1 TO NOTE-COUNT\n           MOVE \"CALL THE SUPPLIER\" TO NOTE-TEXT\n           WRITE NOTE-RECORD\n           CLOSE NOTE-FILE\n           INITIALIZE NOTE-RECORD\n           OPEN INPUT NOTE-FILE\n           READ NOTE-FILE\n               AT END DISPLAY \"NO RECORD\"\n           END-READ\n           DISPLAY NOTE-COUNT \" \" NOTE-TEXT\n           CLOSE NOTE-FILE\n           STOP RUN.\n",
-      "expected": "1 CALL THE SUPPLIER\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FMTSORT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTE-FILE ASSIGN TO \"FMTSORT.DAT\".\n           SELECT SORT-FILE ASSIGN TO \"FMTSORT.SRT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTE-FILE\n           RECORD IS VARYING IN SIZE FROM 1 TO 3 CHARACTERS\n           FORMAT CHARACTER DATA.\n       01  NOTE-RECORD.\n           05  NOTE-CODE       PIC X.\n           05  NOTE-AMOUNT     PIC 99.\n       SD  SORT-FILE.\n       01  SORT-RECORD.\n           05  SORT-CODE       PIC X.\n           05  SORT-AMOUNT     PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTE-FILE\n           MOVE \"B\" TO NOTE-CODE\n           MOVE 5 TO NOTE-AMOUNT\n           WRITE NOTE-RECORD\n           MOVE \"A\" TO NOTE-CODE\n           MOVE 7 TO NOTE-AMOUNT\n           WRITE NOTE-RECORD\n           CLOSE NOTE-FILE\n           SORT SORT-FILE ON ASCENDING KEY SORT-CODE\n               USING NOTE-FILE GIVING NOTE-FILE\n           OPEN INPUT NOTE-FILE\n           PERFORM 2 TIMES\n               READ NOTE-FILE\n                   AT END DISPLAY \"NO RECORD\"\n               END-READ\n               DISPLAY NOTE-CODE \" \" NOTE-AMOUNT\n           END-PERFORM\n           CLOSE NOTE-FILE\n           STOP RUN.\n",
+      "expected": "A 07\nB 05\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol7345_1",
+      "page": "docs/manual/reference/diagnostics/cobol7345.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LINEITEM.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT TOWNS ASSIGN TO \"LINEITEM.TXT\"\n               ORGANIZATION IS LINE SEQUENTIAL.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  TOWNS.\n       01  TOWN.\n           05  CITY-NAME    PIC X(20).\n           05  POSTAL-CODE  PIC X(5).\n           05  COUNTRY-NAME PIC X DYNAMIC LENGTH LIMIT 20.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT TOWNS\n           MOVE \"BONN\" TO CITY-NAME\n           MOVE \"53113\" TO POSTAL-CODE\n           MOVE \"GERMANY\" TO COUNTRY-NAME\n           WRITE TOWN\n           CLOSE TOWNS\n           OPEN INPUT TOWNS\n           READ TOWNS\n               AT END DISPLAY \"NO RECORD\"\n           END-READ\n           DISPLAY POSTAL-CODE \" \" COUNTRY-NAME\n           CLOSE TOWNS\n           STOP RUN.\n",
+      "expected": "53113 GERMANY\n",
       "clean": true
     },
     {
@@ -20384,11 +20393,24 @@
       "page": "docs/manual/reference/diagnostics/cobol7344.md",
       "edition": 2023,
       "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FMTDYN.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTE-FILE ASSIGN TO \"FMTDYN.DAT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTE-FILE\n           RECORD IS VARYING IN SIZE FROM 1 TO 40 CHARACTERS\n           FORMAT CHARACTER DATA.\n       01  NOTE-RECORD.\n           05  NOTE-COUNT      PIC 9.\n           05  NOTE-TEXT       PIC X DYNAMIC LENGTH LIMIT 30.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTE-FILE\n           CLOSE NOTE-FILE\n           STOP RUN.\n",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FMTSORT.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTE-FILE ASSIGN TO \"FMTSORT.DAT\".\n           SELECT SORT-FILE ASSIGN TO \"FMTSORT.SRT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTE-FILE\n           RECORD IS VARYING IN SIZE FROM 1 TO 3 CHARACTERS\n           FORMAT CHARACTER DATA.\n       SD  SORT-FILE.\n       01  SORT-RECORD.\n           05  SORT-CODE       PIC X.\n           05  SORT-AMOUNT     PIC 99.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           SORT SORT-FILE ON ASCENDING KEY SORT-CODE\n               USING NOTE-FILE GIVING NOTE-FILE\n           STOP RUN.\n",
       "diagnostics": [
         {
           "code": "COBOL7344",
           "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol7345_0",
+      "page": "docs/manual/reference/diagnostics/cobol7345.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. LINEITEM.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT TOWNS ASSIGN TO \"LINEITEM.TXT\"\n               ORGANIZATION IS LINE SEQUENTIAL.\n       DATA DIVISION.\n       FILE SECTION.\n       FD  TOWNS.\n       01  TOWN.\n           05  CITY-NAME    PIC X DYNAMIC LENGTH LIMIT 20.\n           05  POSTAL-CODE  PIC X(5).\n           05  COUNTRY-NAME PIC X DYNAMIC LENGTH LIMIT 20.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT TOWNS\n           MOVE \"BONN\" TO CITY-NAME\n           MOVE \"53113\" TO POSTAL-CODE\n           MOVE \"GERMANY\" TO COUNTRY-NAME\n           WRITE TOWN\n           CLOSE TOWNS\n           OPEN INPUT TOWNS\n           READ TOWNS\n               AT END DISPLAY \"NO RECORD\"\n           END-READ\n           DISPLAY POSTAL-CODE \" \" COUNTRY-NAME\n           CLOSE TOWNS\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL7345",
+          "severity": "warning"
         }
       ]
     },

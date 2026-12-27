@@ -425,7 +425,7 @@ internal sealed partial class GroupImageCodec
                 b.Call(RecordStructMembers.AsVarImage(s.Self, hasOdo), s.This, hasOdo ? [OdoLoad(s), b.Constant(Bool, false), b.Constant(Bool, false)] : [b.Constant(Bool, false), b.Constant(Bool, false)])),
             OdoParameters(s, group));
         var record = s.Param("__r", SeedNodes.StringType);
-        var extents = b.Stamp(new ParameterDecl("__e", RuntimeRefs.Types.RecordExtents, Nullability.Nullable, null));
+        var extents = b.Stamp(new ParameterDecl("__e", RuntimeRefs.Types.RecordExtents, Nullability.Nullable, b.Constant(RuntimeRefs.Types.RecordExtents, null)));
         var fixedForm = b.Stamp(new ParameterDecl("__fixedForm", Bool, Nullability.Oblivious, b.Constant(Bool, false)));
         var count = b.Stamp(new ParameterDecl("__odo", Int, Nullability.Oblivious, b.Constant(Int, int.MaxValue)));
         EmitExpr R() => b.Load(b.ParamAt(0, "__r", SeedNodes.StringType));

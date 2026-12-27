@@ -17,11 +17,11 @@ order: 3
      is the ordinary **COBOL1639**) and screened against SR1 (reference-modified, or not described in the file, linkage, local-storage or
      working-storage section, **COBOL4777**), SR2 (class index, message-tag, object or pointer, **COBOL4778**), SR4 (a 66-level entry) and
      SR5 (ANY LENGTH), **COBOL4779**. SR3 (an entry within identifier-1 whose VALIDATE-STATUS clause names identifier-1 or an item within it) is **COBOL4779**, and SR6 is
-     **COBOL1607**. An operand part whose storage the element walk cannot reach is refused by name, **COBOL7363**, never validated in part;
+     **COBOL1607**. An operand part whose storage the statement cannot reach is refused by name, **COBOL7363**, never validated in part;
      no known program reaches such a part.
      <!-- maintainers: Pinned by `conformance:cases/14.9.50-VALIDATE/*` and the control
      `conformance:wiseowl/cases/14.9.50-VALIDATE/pb3568-validate-legal-operands-inert`. -->
-   * the **`DEFAULT` and `DESTINATION` clauses** (§2023:13.18.17, §2023:13.18.18; built with the statement's stage two):
+   * the **`DEFAULT` and `DESTINATION` clauses** (§2023:13.18.17, §2023:13.18.18; applied at the statement's stages one and two):
      their syntax rules are asked once per entry, DEFAULT SR1 and DESTINATION SR3 as **COBOL9097**, the MOVE validity each defines (DEFAULT
      SR2, DESTINATION SR1) through the MOVE statement's own screen; each is written at most once in an entry (**COBOL2423**). Their operands
      name what the entry's own source element sees (a method's items for a method's entry); a contained program's VALIDATE of its
@@ -32,7 +32,7 @@ order: 3
      table is legal). <!-- maintainers: Pinned by
      `conformance:cases/13.18.18-DESTINATION/pb5577-validate-default-destination` and its refusals. -->
    * the **`CLASS` clause** (§2023:13.18.11) and the `VALUE` clause's **format-5 content-validation entry** (§2023:13.18.63;
-     §2023:13.16.2 format 4), built with the statement's stage three: CLASS SR1 (a subject not of class alphabetic, alphanumeric or
+     §2023:13.16.2 format 4), applied at the statement's stage three: CLASS SR1 (a subject not of class alphabetic, alphanumeric or
      national) and format-5 SR37 (VALID and INVALID for one conditional variable) are **COBOL9446**, as is a WHEN SET TO FALSE phrase on a
      format-5 entry, which the format does not print; its connectives follow SR39 (**COBOL2177**). The CLASS operand is a class condition
      bound by the class condition's own rules (§2023:8.8.4.4.3), and a named format-5 entry is also an ordinary condition-name
@@ -47,9 +47,9 @@ order: 3
      content-validation entry stands below a group that has one (§2023:13.18.63.3 SR36 applies SR13 to format 5; **COBOL1702**) <!-- maintainers: `conformance:cases/13.18.63-VALUE/content-entry-group-and-subordinate` -->; the rule weighs entries of format 5 with one another only, and
      COBOL-2002 and COBOL-2014 state it for formats 1 and 2 (§2002:13.16.61.2 SR11, §2014:13.18.63.2 SR12), so a condition-name or an initial
      value there, and such an entry at those editions, stay legal. Stage three checks a subordinate before its group
-     (§2002:14.8.46.3 GR6c) and activates a function in a WHEN condition at the check, after stage two's moves (§2023:8.4.3.2.4 GR1) <!-- maintainers: `conformance:cases/14.8.46@2002-VALIDATE-statement/pb5577-validate-content-order` and, at 2023 `conformance:cases/14.9.50-VALIDATE/validate-content-of-an-item-before-its-group` -->. Each entry's WHEN condition activates its functions once per
+     (§2002:14.8.46.3 GR6c) and activates a function in a WHEN condition at the check, after stage two's moves (§2023:8.4.3.2.4 GR1) <!-- maintainers: `conformance:cases/14.8.46@2002-VALIDATE-statement/pb5577-validate-content-order` and, at 2023, `conformance:cases/14.9.50-VALIDATE/validate-content-of-an-item-before-its-group` -->. Each entry's WHEN condition activates its functions once per
      check, in entry order, however many entries the check asks (§2002:13.16.61.3 GR22) <!-- maintainers: `conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-when-once` -->.
-   * the **`INVALID` clause** (§2023:13.18.31), built with the statement's stage four: every one an entry writes is kept and the
+   * the **`INVALID` clause** (§2023:13.18.31), applied at the statement's stage four: every one an entry writes is kept and the
      conditions act as one joined by OR (§2023:14.9.50.4 GR6d); SR1 (a subject of class index, message-tag, object or pointer) is
      **COBOL9097**; the clause takes effect only while the element's indicator is still valid (§2023:13.18.31.4 GR2), and a subordinate is
      checked before its group. After the VALUE clause of an entry that is not level 88, `INVALID WHEN` is this clause, its one conforming
@@ -71,7 +71,7 @@ order: 3
      form a table takes <!-- maintainers: `conformance:cases/13.18.17-DEFAULT/pb7235-validate-condition-reads-run-time-occurrence`, `pb7235-validate-run-time-occurrence-storage-forms` -->. An element whose content check's WHEN phrase activates a function is checked on relation from stage three's answer for each
      occurrence (§2023:14.9.50.4 GR5: indicators "are assigned independently to each occurrence"), so the function runs once per check <!-- maintainers: `conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-after-content-function` -->. <!-- maintainers: Pinned by
      `conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-stage` and its refusals. -->
-   * the **`PRESENT WHEN` clause, format 2** (§2023:13.18.41), built with the statement's walk: condition-2 is evaluated once per
+   * the **`PRESENT WHEN` clause, format 2** (§2023:13.18.41): condition-2 is evaluated once per
      occurrence at the format validation stage (§2023:13.18.41.4 GR5) and, where false, the subject and every item subordinate to it are
      processed at no stage (GR5 b), so a REDEFINES view written with it is selected per record (§2002:13.16.42.3 GR3). Condition-2 reads
      the default value stage one establishes for an element of the operand (§2023:13.18.17.4 GR1), as Annex D.22.8.2's `IN-TYPE` does. SR1
@@ -79,7 +79,7 @@ order: 3
      the clause in a level-1 or level-77 entry (§2023:13.16.3 SR20; §2002:13.14.2 SR18). GR6 (no
      reference to a later DESTINATION operand) is a rule on the program the implementation needs no check for: condition-2 is evaluated
      before stage two moves anything. <!-- maintainers: Pinned by `conformance:cases/13.18.41-PRESENT-WHEN/pb5577-validate-present-when` and its refusals. -->
-   * the **`VARYING` clause's validation leg** (§2023:13.18.64), built with the statement's walk: each counter is a temporary integer
+   * the **`VARYING` clause's validation leg** (§2023:13.18.64): each counter is a temporary integer
      (GR1, an `Int128`) established at every stage for each occurrence of its table the statement processes, FROM for the first and BY
      added for each later one, in the order the clause writes them (GR3), and readable as a subscript of a DESTINATION receiver, in the
      DEFAULT identifier, and in the WHEN, INVALID WHEN and PRESENT WHEN conditions of its entry and the entries below (GR4, SR2). A DEFAULT
@@ -97,7 +97,7 @@ order: 3
      activates included. <!-- maintainers: Pinned by
      `conformance:cases/13.18.64-VARYING/pb5577-validate-varying`, `pb5577-validate-varying-default-noninteger`,
      `pb5577-validate-varying-pinned`, `pb5577-validate-varying-contained` and its refusals. -->
-   * the **`VALIDATE-STATUS` / `VAL-STATUS` clause** (§2023:13.18.62), built with the statement's stage five: each clause is screened once per
+   * the **`VALIDATE-STATUS` / `VAL-STATUS` clause** (§2023:13.18.62), applied at the statement's stage five: each clause is screened once per
      entry against SR1 (the MOVE statement's own screen), SR2 (a zero-length literal-1, from 2014), SR3 (an OCCURS clause with the DEPENDING
      phrase), SR5 to SR8 and a stage the ON phrase names twice (§2023:5.2.6.4), each **COBOL9097**; SR4 (an identifier-2 no VALIDATE statement
      of the compilation group reaches) is asked once the procedure divisions are bound, also **COBOL9097**, and a DESTINATION receiver that

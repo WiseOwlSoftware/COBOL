@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.Values;
 using WiseOwl.Cobol.Runtime.Values.Numeric;
 using WiseOwl.Cobol.Runtime.Values.Text;
 using Xunit;
@@ -109,6 +110,13 @@ public sealed class RecordFormatTests
         Assert.Equal(image, restored);
     }
 
+    /// <summary>The selector whose condition is true of the entry <paramref name="entryOf"/> gives an image.</summary>
+    private static Func<string?, int, bool> Selector(Func<string, int> entryOf)
+    {
+        string held = "";
+        return (image, entry) => entryOf(held = image ?? held) == entry;
+    }
+
     private static RecordFormat TwoRecords(RecordFormatKinds kinds, char[]? codeSet = null)
     {
         // 01 R-A. 05 TAG PIC X. 88 IS-A VALUE "A". 05 N PIC S9(3).   01 R-B. 05 TAG PIC X. 05 TEXT PIC X(4).
@@ -118,7 +126,7 @@ public sealed class RecordFormatTests
         _ = n;
         return new RecordFormat(kinds, [a, b], selectorOffset: 0, codeSet)
         {
-            Select = image => image[0] == 'A' ? 0 : image[0] == 'B' ? 1 : -1,
+            Select = Selector(image => image[0] == 'A' ? 0 : image[0] == 'B' ? 1 : -1),
         };
     }
 
@@ -152,7 +160,7 @@ public sealed class RecordFormatTests
         // 01 R. 05 TAG PIC X. 88 IS-A VALUE "A". 05 TEXT PIC X(4). The number of entries does not matter: §2023:13.18.51.4 GR3 selects the entry whose condition is
         // true, and GR4 gives a record without one I-O status 45. GR2: a WRITE of the record-name does not evaluate the condition.
         var plan = new RecordPlan(5, new RecordStep(RecordStepKind.Display, 0, 1), new RecordStep(RecordStepKind.Display, 1, 4));
-        var format = new RecordFormat(RecordFormatKinds.Character, [plan], selectorOffset: 0) { Select = image => image[0] == 'A' ? 0 : -1 };
+        var format = new RecordFormat(RecordFormatKinds.Character, [plan], selectorOffset: 0) { Select = Selector(image => image[0] == 'A' ? 0 : -1) };
 
         Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AHEY!", out string written));
         Assert.Equal("AHEY!", written);
@@ -304,24 +312,23 @@ public sealed class RecordFormatTests
         var national = new RecordPlan(4, new RecordStep(RecordStepKind.Raw, 0, 4));
         var entries = RecordFormat.ByStatementOperand(RecordFormatKinds.None, ["mixed", "national"], [mixed, national]);
         Assert.True(entries.OnlyConverts);
+        Assert.Same(mixed, entries.PlanToConvert("mixed", "BCD23", null, fixedForm: false));
 
         // EBCDIC 'B' = C2; the four bytes CD23 of the binary item stay, and the fill past the operand is the medium's space, 40.
-        Assert.Equal("\u00C2CD23", entries.ItemsToMedium("mixed", "BCD23", national: false, ebcdic));
-        Assert.Equal("\u00C2CD23\u0040\u0040", entries.ItemsToMedium("mixed", "BCD23  ", national: false, ebcdic));
-        Assert.Equal("\u00C2CD", entries.ItemsToMedium("mixed", "BCD", national: false, ebcdic));   // the record is shorter than the operand
-        Assert.Equal("\0x\0 ", entries.ItemsToMedium("national", "\0x\0 ", national: true, ebcdic));
+        Assert.Equal("\u00C2CD23", RecordFormat.ItemsToMedium(mixed, "BCD23", national: false, ebcdic));
+        Assert.Equal("\u00C2CD23\u0040\u0040", RecordFormat.ItemsToMedium(mixed, "BCD23  ", national: false, ebcdic));
+        Assert.Equal("\u00C2CD", RecordFormat.ItemsToMedium(mixed, "BCD", national: false, ebcdic));   // the record is shorter than the operand
+        Assert.Equal("\0x\0 ", RecordFormat.ItemsToMedium(national, "\0x\0 ", national: true, ebcdic));
 
-        Assert.False(entries.ItemsHoldCharacterWithoutImage("mixed", "BCD23", national: false, ebcdic));
-        Assert.True(entries.ItemsHoldCharacterWithoutImage("mixed", "\u0391CD23", national: false, ebcdic));
+        Assert.False(RecordFormat.ItemsHoldCharacterWithoutImage(mixed, "BCD23", national: false, ebcdic));
+        Assert.True(RecordFormat.ItemsHoldCharacterWithoutImage(mixed, "\u0391CD23", national: false, ebcdic));
     }
 
     [Fact]
     public void ByStatementOperand_ATableWhoseCountIsOutsideTheEntry_HasTheOccurrencesOfTheOperandsLength()
     {
         // §2002:13.16.36.3 GR7, GR8 a: the operand is sent at the size its data item gives it at the start of the statement, so the plan asks for no count.
-        RecordGuard Guard(int occurrence) => new(-1, 0, default, 1, 3, occurrence);
-        var table = new RecordPlan(6, new RecordStep(RecordStepKind.Display, 0, 2) { Guard = Guard(1) },
-            new RecordStep(RecordStepKind.Display, 2, 2) { Guard = Guard(2) }, new RecordStep(RecordStepKind.Display, 4, 2) { Guard = Guard(3) });
+        var table = new RecordPlan(6, new RecordStep(RecordStepKind.Display, 0, 2), new RecordStep(RecordStepKind.Display, 2, 2), new RecordStep(RecordStepKind.Display, 4, 2));
         var format = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["table"], [table]);
 
         Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AABB", out string two, operandEntry: "table"));
@@ -332,6 +339,129 @@ public sealed class RecordFormatTests
         Assert.Equal("AABB", read);
     }
 
+    /// <summary>A signed two-digit item, a dynamic-length item of at most six characters, a DISPLAY character, a dynamic-length item of at most four and another character.</summary>
+    private static RecordPlan TwoVaryingItems() => new(4, new RecordStep(RecordStepKind.Zoned, 0, 2, Zoned(2, true)), new RecordStep(RecordStepKind.Display, 2, 1), new RecordStep(RecordStepKind.Display, 3, 1))
+    {
+        Parts = [new RecordPart(2, RecordStepKind.Display, 0, 6), new RecordPart(3, RecordStepKind.Display, 0, 4)],
+    };
+
+    [Fact]
+    public void AnItemOfVaryingSize_StandsWhereTheRecordsExtentTableSays()
+    {
+        // §2023:13.18.24.4 GR3, GR8, GR9 over a record whose items of varying size are contiguous with their neighbours (§2023:8.5.1.11.2).
+        var format = new RecordFormat(RecordFormatKinds.Character, [TwoVaryingItems()], -1);
+        string image = Image(-12, Zoned(2, true)) + "abc" + "K" + "de" + "Z";
+        var extents = new RecordExtents([2, 3], [3, 2]);
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external, extents: extents));
+        Assert.Equal("-12abcKdeZ", external);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored, extents: extents));
+        Assert.Equal(image, restored);
+    }
+
+    /// <summary>§2023:13.18.43.4 GR13a: the record of <see cref="AnItemOfVaryingSize_StandsWhereTheRecordsExtentTableSays"/> cut to a size, or made longer. The text holds what the record
+    /// holds, and the table of those characters restores it.</summary>
+    [Theory]
+    [InlineData(11, "-12abcKdeZ  ")]
+    [InlineData(8, "-12abcKde")]
+    [InlineData(7, "-12abcKd")]
+    [InlineData(6, "-12abcK")]
+    [InlineData(4, "-12ab")]
+    [InlineData(2, "-12")]
+    public void ARecordOfAnotherSize_IsRestoredByTheTableOfTheCharactersItHolds(int size, string text)
+    {
+        var format = new RecordFormat(RecordFormatKinds.Character, [TwoVaryingItems()], -1);
+        string image = Image(-12, Zoned(2, true)) + "abc" + "K" + "de" + "Z";
+        var extents = new RecordExtents([2, 3], [3, 2]);
+        string sent = image.PadRight(11)[..size];
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(format.EntryToWrite(image, extents: extents)!, sent, out string external));
+        Assert.Equal(text, external);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored, extents: extents.Of(size)));
+        Assert.Equal(sent, restored);
+    }
+
+    [Fact]
+    public void ASelectWhenCondition_IsAskedOfTheRecordAsItsOwnEntryDividesIt()
+    {
+        // §2023:13.18.51.4 GR3. 01 A. D X dynamic (2). K X. T X(3).   01 B. D X dynamic (5). K X. E X dynamic (5). The variable K is the byte after D in both (SR4).
+        var a = new RecordPlan(4, new RecordStep(RecordStepKind.Display, 0, 1), new RecordStep(RecordStepKind.Display, 1, 3)) { Parts = [new RecordPart(0, RecordStepKind.Display, 0, 2)] };
+        var b = new RecordPlan(1, new RecordStep(RecordStepKind.Display, 0, 1)) { Parts = [new RecordPart(0, RecordStepKind.Display, 0, 5), new RecordPart(1, RecordStepKind.Display, 0, 5)] };
+        var asked = new List<string?>();
+        string held = "";
+        var format = new RecordFormat(RecordFormatKinds.None, [a, b], selectorOffset: 0)
+        {
+            Select = (image, entry) => { asked.Add(image); held = image ?? held; return held[0] == "AB"[entry]; },
+        };
+        // The extent table says where D ends whichever entry wrote the record, so both conditions are asked of K, the image the second time that of the first.
+        var extents = new RecordExtents([0, 1], [3, 2]);
+        Assert.Equal(b.Width + 5, format.EntryToWrite("AxxBAA", extents: extents)!.Width);
+        Assert.Equal(["B", null], asked);
+        Assert.Equal(RecordFormat.Failure.None, format.EntryRead("AxxBAA", null, extents, fixedForm: false, out var read));
+        Assert.Equal(b.Width + 5, read.Width);
+        // Without a table each entry divides the record by its own items: six characters are D of two and K "x" for the first, D of five and K "B" for the second.
+        asked.Clear();
+        Assert.Equal(RecordFormat.Failure.None, format.EntryRead("AAxxxB", null, null, fixedForm: false, out read));
+        Assert.Equal(["x", "B"], asked);
+        Assert.Equal(b.Width + 5, read.Width);
+    }
+
+    [Fact]
+    public void ARecordWithNoExtentTable_GivesItsExcessToTheFirstItemOfVaryingSize()
+    {
+        // Determination D-FRA's take step, over the text on the medium: its fixed items are 3 + 1 + 1 characters, so 7 are left, 6 for the first item and 1 for the second.
+        var format = new RecordFormat(RecordFormatKinds.Character, [TwoVaryingItems()], -1);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal("+07abcdefKgZ", out string restored));
+        Assert.Equal(Image(7, Zoned(2, true)) + "abcdef" + "K" + "g" + "Z", restored);
+        // A table that describes another record is no table of this one: the positions of its components differ.
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal("+07abcdefKgZ", out string other, extents: new RecordExtents([2, 4], [3, 4])));
+        Assert.Equal(restored, other);
+    }
+
+    [Fact]
+    public void AFixedLengthRecord_HoldsEveryVaryingItemAtItsLargestSize()
+    {
+        var format = new RecordFormat(RecordFormatKinds.Character, [TwoVaryingItems()], -1);
+        string image = Image(-12, Zoned(2, true)) + "abc   " + "K" + "de  " + "Z";
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external, fixedForm: true));
+        Assert.Equal("-12abc   Kde  Z", external);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored, fixedForm: true));
+        Assert.Equal(image, restored);
+    }
+
+    [Fact]
+    public void ATableWhoseOccurrencesVaryInSize_IsPlacedByItsOccurrences()
+    {
+        // One occurrence: a dynamic-length item and a signed digit. The record: a character and the table (§2023:8.5.1.9, §2023:8.5.1.12.3).
+        var element = new RecordPlan(1, new RecordStep(RecordStepKind.Zoned, 0, 1, Zoned(1, true))) { Parts = [new RecordPart(0, RecordStepKind.Display, 0, 5)] };
+        var plan = new RecordPlan(1, new RecordStep(RecordStepKind.Display, 0, 1)) { Parts = [new RecordPart(1, RecordStepKind.Raw, 0, 4, element)] };
+        var format = RecordFormat.ByStatementOperand(RecordFormatKinds.Character, ["t"], [plan]);
+        string one = Image(-1, Zoned(1, true)), two = Image(2, Zoned(1, true));
+        CobolVarGroup[] occurrences = [new(one, ["ab"]), new(two, [""])];
+        var extents = new RecordExtents([1], [0]) { Elements = _ => occurrences };
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("Hab" + one + two, out string external, operandEntry: "t", extents: extents));
+        Assert.Equal("Hab-1+2", external);
+    }
+
+    [Theory]
+    [InlineData(1, "101001")]      // 6 bits: the second occurrence, which starts at bit 6 of the byte, is cut by its end
+    [InlineData(2, "101001010011100")]   // 9 bits of the count, 16 of the record: the fourth occurrence is whole in them, the fifth is not
+    public void ABitOccurrenceCutByTheEndOfTheRecord_IsFiller(int bytes, string text)
+    {
+        // Three bits, then a table of up to six occurrences of three bits. The size of a record is in bytes (§2023:13.18.43.4 GR13).
+        int[] bits = [0, 3, 3, 3, 6, 3, 9, 3, 12, 3, 15, 3, 18, 3];
+        var plan = new RecordPlan(3, new RecordStep(RecordStepKind.BitRun, 0, 3, default, bits) { VariableItems = 6 });
+        var format = new RecordFormat(RecordFormatKinds.Bit, [plan], -1);
+        string image = CobolBits.WriteWindow(Bytes(0, 0, 0), 0, "101001010011100101110")[..bytes];
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
+        Assert.Equal(text, external);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
+        Assert.Equal(bytes, restored.Length);
+        Assert.Equal(text, CobolBits.ReadWindow(restored, 0, text.Length));
+
+        // The same bits in items of a fixed layout: the record ends inside one of them.
+        var whole = new RecordFormat(RecordFormatKinds.Bit, [new RecordPlan(3, new RecordStep(RecordStepKind.BitRun, 0, 3, default, bits))], -1);
+        Assert.Equal(RecordFormat.Failure.PartOfItem, whole.ToExternal(image, out _));
+    }
+
     [Fact]
     public void SelectedIsNational_AsksTheEntryTheClausesSelect()
     {
@@ -340,7 +470,7 @@ public sealed class RecordFormatTests
         var plain = new RecordPlan(4, new RecordStep(RecordStepKind.Raw, 0, 4));
         var format = new RecordFormat(RecordFormatKinds.None, [national, plain], selectorOffset: 0)
         {
-            Select = image => image[0] == 'N' ? 0 : image[0] == 'P' ? 1 : -1,
+            Select = Selector(image => image[0] == 'N' ? 0 : image[0] == 'P' ? 1 : -1),
         };
         Assert.True(format.SelectedIsNational("N..."));
         Assert.False(format.SelectedIsNational("P..."));
@@ -560,33 +690,24 @@ public sealed class RecordFormatTests
     public void ABinary32NaNText_HoldsTwentyThreeBits() =>
         Assert.Equal(RecordFormat.Failure.NotRepresentable, OneItem(RecordStepKind.Float, 4, Floating(NumericByteForm.Ieee32, false)).ToInternal("+NaN(800000)    ", out _));
 
-    /// <summary>A count in the record, then a table of 1 TO 3 occurrences of one two-digit item, each occurrence guarded by the count.</summary>
-    private static RecordPlan TableDependingOnItsCount(int min = 1)
+    /// <summary>A DISPLAY digit, then a table of up to three occurrences of one two-digit item.</summary>
+    private static RecordPlan TableAfterADigit()
     {
-        var count = Zoned(1);
-        var item = Zoned(2);
-        RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 1 + 2 * (k - 1), 2, item) { Guard = new RecordGuard(0, 1, count, min, 3, k) };
-        return new RecordPlan(7, new RecordStep(RecordStepKind.Zoned, 0, 1, count), Occurrence(1), Occurrence(2), Occurrence(3));
+        RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 1 + 2 * (k - 1), 2, Zoned(2));
+        return new RecordPlan(7, new RecordStep(RecordStepKind.Zoned, 0, 1, Zoned(1)), Occurrence(1), Occurrence(2), Occurrence(3));
     }
 
     [Fact]
     public void OccursDependingOn_FormatsTheOccurrencesTheCountReaches_AndRestoresThem()
     {
         // §2002:13.16.36.3 GR7: the count's value is the number of occurrences; §2002:13.16.22.3 GR3, GR9, GR11.
-        var format = new RecordFormat(RecordFormatKinds.Character, [TableDependingOnItsCount()], -1);
+        var format = new RecordFormat(RecordFormatKinds.Character, [TableAfterADigit()], -1);
         string image = Image(2, Zoned(1)) + Image(11, Zoned(2)) + Image(22, Zoned(2));
         Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
         Assert.Equal(1 + 2 + 2, external.Length);   // the third occurrence is not on the medium
 
         Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
         Assert.Equal(image, restored);   // the record area's record ends with the last occurrence it has
-    }
-
-    /// <summary>A plan of one DISPLAY digit and a table of 0 to 3 occurrences of two digits, whose DEPENDING ON data item has no place in the record.</summary>
-    private static RecordPlan CountedByLength()
-    {
-        RecordStep Occurrence(int k) => new(RecordStepKind.Zoned, 1 + 2 * (k - 1), 2, Zoned(2)) { Guard = new RecordGuard(-1, 0, default, 0, 3, k) };
-        return new RecordPlan(7, new RecordStep(RecordStepKind.Zoned, 0, 1, Zoned(1)), Occurrence(1), Occurrence(2), Occurrence(3));
     }
 
     [Theory]
@@ -598,7 +719,7 @@ public sealed class RecordFormatTests
         // §2023:13.18.43.4 GR13: the RECORD clause gives the record its size; §2023:14.9.40.4 GR15 b: a sorted record's is "regardless of the content of the data item referenced
         // by the DEPENDING ON phrase".
         string image = Image(count, Zoned(1)) + Image(11, Zoned(2)) + Image(22, Zoned(2));
-        foreach (var plan in new[] { CountedByLength(), TableDependingOnItsCount() })
+        foreach (var plan in new[] { TableAfterADigit() })
         {
             var format = new RecordFormat(RecordFormatKinds.Character, [plan], -1);
             Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
@@ -622,7 +743,7 @@ public sealed class RecordFormatTests
     public void ARecordReadThatIsLongerThanItsEntry_KeepsTheBytesPastIt(RecordFormatKinds kinds)
     {
         // §2002:14.8.29.3 GR13: such a READ is successful; the file's maximum size, not the table's, is where the connector truncates the record.
-        var format = new RecordFormat(kinds, [CountedByLength()], -1);
+        var format = new RecordFormat(kinds, [TableAfterADigit()], -1);
         Assert.Equal(RecordFormat.Failure.None, format.ToInternal("7112233XY", out string restored));
         Assert.Equal("7112233XY", restored);
     }
@@ -707,17 +828,18 @@ public sealed class RecordFormatTests
 file static class TranslatedRecord
 {
     public static RecordFormat.Failure ToExternal(this RecordFormat format, string image, out string external, int namedEntry = RecordFormat.BySelectWhen,
-        string? operandEntry = null)
+        string? operandEntry = null, RecordExtents? extents = null, bool fixedForm = false)
     {
         external = "";
-        return format.EntryToWrite(image, namedEntry, operandEntry) is not { } entry ? RecordFormat.Failure.NoRecordSelected
+        return format.EntryToWrite(image, namedEntry, operandEntry, extents, fixedForm) is not { } entry ? RecordFormat.Failure.NoRecordSelected
             : format.ToExternal(entry, image, out external);
     }
 
-    public static RecordFormat.Failure ToInternal(this RecordFormat format, string external, out string image, string? operandEntry = null, bool spacesLost = false)
+    public static RecordFormat.Failure ToInternal(this RecordFormat format, string external, out string image, string? operandEntry = null, bool spacesLost = false,
+        RecordExtents? extents = null, bool fixedForm = false)
     {
         image = "";
-        return format.EntryRead(external, operandEntry, out var entry) is not RecordFormat.Failure.None and var refused ? refused
+        return format.EntryRead(external, operandEntry, extents, fixedForm, out var entry) is not RecordFormat.Failure.None and var refused ? refused
             : format.ToInternal(entry, external, external.Length, spacesLost, out image);
     }
 }

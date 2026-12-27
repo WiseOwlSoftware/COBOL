@@ -633,13 +633,14 @@ internal static class BitLayout
             if (children[i].RedefinesTargetName is null) continue;
             long at = -1;
             var c = children[i];
+            int position = i;
             for (int hops = 0; hops < 64 && c.RedefinesTargetName is not null; hops++)
             {
                 // The target the LinkRedefinitions pass resolved (§2023:13.18.44.3 SR4: a preceding sibling), never the written name
                 // matched again here: the model reads the symbol the table resolved.
-                int t = c.RedefinesTarget is { } target ? IndexOf(children, target) : -1;
+                int t = c.RedefinesTarget is { } target ? IndexOf(children, target, before: position) : -1;
                 if (t < 0) break;
-                c = children[t];
+                (c, position) = (children[t], t);
                 if (c.RedefinesTargetName is null) at = starts[t];
             }
             starts[i] = at;
@@ -647,9 +648,11 @@ internal static class BitLayout
         return cursor - phase;
     }
 
-    private static int IndexOf(IReadOnlyList<DataItem> siblings, DataItem sibling)
+    /// <summary>Where <paramref name="sibling"/>, which stands before the sibling at <paramref name="before"/> (§2023:13.18.44.3 SR4), is among <paramref name="siblings"/>, or -1. The search goes back from there:
+    /// only other redefinitions of the same area stand between a redefinition and its target (SR10).</summary>
+    private static int IndexOf(IReadOnlyList<DataItem> siblings, DataItem sibling, int before)
     {
-        for (int i = 0; i < siblings.Count; i++)
+        for (int i = before - 1; i >= 0; i--)
             if (ReferenceEquals(siblings[i], sibling)) return i;
         return -1;
     }

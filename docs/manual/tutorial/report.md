@@ -83,6 +83,10 @@ Save this as `report.cob` in the directory `stock`:
                ON ASCENDING KEY SORT-GROUP SORT-NUMBER
                USING ITEMS
                OUTPUT PROCEDURE IS WRITE-REPORT
+           IF ITEMS-STATUS NOT = "00"
+               DISPLAY "items.dat: I-O status " ITEMS-STATUS
+               STOP RUN WITH ERROR STATUS 1
+           END-IF
            DISPLAY "stock.txt written"
            GOBACK.
        WRITE-REPORT.
@@ -135,6 +139,8 @@ What is new in this program:
 - `COPY ... REPLACING LEADING ==ITEM== BY ==SORT==` uses the copybook a second time with other names: `ITEM-GROUP` becomes `SORT-GROUP`.
 - `SORT` reads `items.dat` itself (`USING`), orders the records by group and number, and performs `WRITE-REPORT`, where `RETURN` gives the
   records back one by one. `sort.tmp` is only a name: the file does not appear in the directory.
+- `SORT` also opens and closes `items.dat`, so the program tests the status after it. Without the file it is `35`, no report is written, and the
+  program ends with status 1.
 - `RD STOCK` describes the report. `CONTROLS ARE FINAL SORT-GROUP` says that a total is wanted at each change of the group, and one at the end.
 - `GENERATE ITEM-DETAIL` writes a line for an item. A new group, a new page and the totals need no statement: `SUM` adds the values, and each
   CONTROL FOOTING is written when its group ends.

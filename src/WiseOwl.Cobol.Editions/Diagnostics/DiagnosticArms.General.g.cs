@@ -142,7 +142,7 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm Argument1NamesTypeDeclarationTable = new(DiagnosticCatalog.ConvertFunctionRule,
             "FUNCTION CONVERT: argument-1 names the type declaration '{0}' — Table 21 lists a type-name here, but {1} defines no "
-            + "semantics for one (recorded as a standard-text inconsistency, docs/conformance); write a data item described with the "
+            + "semantics for one (recorded as a standard-text inconsistency in WiseOwl COBOL's conformance statement); write a data item described with the "
             + "type instead");
 
         public static readonly DiagnosticArm ArgumentsAfterArgument1SourceFormat = new(DiagnosticCatalog.ConvertFunctionRule,
@@ -289,7 +289,7 @@ public static partial class DiagnosticArms
     public static class DirectiveInExceptionCheckingPerform
     {
         public static readonly DiagnosticArm AssumesImplicitPushAllFollowedTurn = new(DiagnosticCatalog.DirectiveInExceptionCheckingPerform,
-            "the >>{0} directive on line {1} is written within an exception-checking (Format-3) PERFORM statement — \"{2}\" ({3} "
+            "the >>{0} directive on {1} is written within an exception-checking (Format-3) PERFORM statement — \"{2}\" ({3} "
             + "{4}). The program still compiles ({rule0} requires a compile-time warning mechanism for a violation of the syntax "
             + "rules, not rejection). The checking state inside this statement is not the state the surrounding text reads as: "
             + "{cite1} assumes \"an implicit PUSH ALL followed by TURN OFF ALL … at the end of imperative-statement-1\" and "
@@ -1038,6 +1038,14 @@ public static partial class DiagnosticArms
             new ArmCitation("§1985:VI.6.12.3 SR1", "§1985:VI.6.12.3 SR1", null, null));
     }
 
+    /// <summary>The messages of <see cref="DiagnosticCatalog.LineRecordItemsNotSeparable"/>.</summary>
+    public static class LineRecordItemsNotSeparable
+    {
+        public static readonly DiagnosticArm LineDoesNotSayWhereItemsEnd = new(DiagnosticCatalog.LineRecordItemsNotSeparable,
+            "record '{0}' of the line sequential file '{1}' has {2} items whose size varies, and a line does not say where one ends and the "
+            + "next begins: a READ can give them other characters than were written");
+    }
+
     /// <summary>The messages of <see cref="DiagnosticCatalog.ClauseOperandSubscriptNotLiteral"/>.</summary>
     public static class ClauseOperandSubscriptNotLiteral
     {
@@ -1098,7 +1106,7 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm CompilerDirectiveWrittenInsideBeforeLine = new(DiagnosticCatalog.RepositoryDefinitionWithheld,
             "class '{0}' is published without its definition (--repository-definitions on): a compiler directive written inside "
-            + "it, before line {1}, changes the state the rest of it is compiled under, and a carried definition states one state "
+            + "it, before {1}, changes the state the rest of it is compiled under, and a carried definition states one state "
             + "for the whole definition, so a later compilation could not copy it as it was compiled ({rule0})",
             new ArmCitation("§2002:9.3.9", "§2023:9.3.9", "§2002:9.3.9", "§2014:9.3.9"));
     }

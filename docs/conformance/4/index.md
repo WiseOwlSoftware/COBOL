@@ -14,7 +14,6 @@ follows from WHICH annex licenses the decline:
 * An **optional** element (Annex A.4, §2023:4.2.7) is different: A.4.1 says an implementation "shall accept the syntax
   and provide the functionality for an optional element **only when support for that language element is claimed
   by the implementor**". For a module, or the part of one, that §5 does not claim, accepting the syntax is itself the
-  non-conformance — so those elements are refused by name with an **Error**. All of them emit through the ONE declined-element seam,
-  `EditionContext.Declined`, whose refuse rule (`EditionContext.Refuses`) chooses the channel from the descriptor's
-  severity. `--permissive` moves none of them. The VALIDATE facility (A.4.14) is claimed; item 3 documents it, with the guard COBOL7363 (an Error: validating part of
+  non-conformance — so those elements are refused by name with an **Error**. `--permissive`
+  changes none of them. <!-- maintainers: all emit through `EditionContext.Declined`; `EditionContext.Refuses` chooses the channel from the descriptor's severity. --> The VALIDATE facility (A.4.14) is claimed; item 3 documents it, with the guard COBOL7363 (an Error: validating part of
   an operand would call a record valid that the standard calls invalid), which no known program draws.

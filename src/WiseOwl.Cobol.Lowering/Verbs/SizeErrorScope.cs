@@ -42,7 +42,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, Condition
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly PrimitiveType Text = new(Primitive.String);
 
-    private readonly HashSet<EmitStmt> _guarded = new(ReferenceEqualityComparer.Instance);   // the try nodes of a flagless statement's receivers
+    private readonly HashSet<EmitStmt> _guarded = new(ReferenceEqualityComparer.Instance);   // the try nodes of the receivers, each with the catches its statement's outer try has
 
     private EmitBuilder B => ctx.NodeBuilder;
 
@@ -113,12 +113,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, Condition
         var cse = NewLocal(ctx.Names.Next(NameStems.SizeErrorCaught), sizeError);
         var name = B.Call(RuntimeRefs.CobolFatalException.get_EcName, B.Convert(Load(cse), RuntimeRefs.Types.CobolFatalException, ConversionKind.Reference, false));
         EmitExpr? taken = Operation();
-        if (only is not null)
-        {
-            taken = B.Call(RuntimeRefs.CobolSizeError.get_IsProhibitedInexact, Load(cse));
-            foreach (string n in only)
-                taken = B.Logical(LogicalOp.OrElse, taken, B.Call(RuntimeRefs.String.op_Equality, null, name, Str(n)));
-        }
+        if (only is not null) taken = B.Call(RuntimeRefs.CobolSizeError.IsTakenBy, Load(cse), Str(ExceptionNameList.Of(only)));
         var catches = ImmutableArray.CreateBuilder<CatchClause>();
         ImmutableArray<EmitStmt> Taken(EmitExpr condition) => [Assign(flag, Flag(true)), .. ecn is null ? ImmutableArray<EmitStmt>.Empty : [Assign(ecn, condition)], .. also];
         catches.Add(B.Catch(sizeError, cse, taken, B.Block(Taken(name))));
@@ -167,7 +162,9 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, Condition
                 run.Add(B.LocalDecl(earlier, Load(flag)));
                 run.Add(Assign(flag, Flag(false)));
             }
-            run.Add(B.Try(B.Block(emitOne(at)), SizeCatches(flag, scope.Ec, scope.OnlyNames)));
+            var guard = B.Try(B.Block(emitOne(at)), SizeCatches(flag, scope.Ec, scope.OnlyNames));
+            _guarded.Add(guard);
+            run.Add(guard);
             // The item's Ok flag is whether an earlier receiver store of the same item succeeded: an item named as a receiver twice has changed, whatever the later store did.
             if (earlier is not null)
             {
@@ -230,7 +227,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, Condition
     /// <paramref name="names"/> (the conditions of Table 13 the phrase enables, §2023:14.7.5), <c>ExceptionEngine.Set(name, true)</c>.</summary>
     private EmitStmt SizeStatus(Local flag, Local ecn, IReadOnlyList<string> names)
     {
-        var named = B.Chain(LogicalOp.OrElse, [.. names.Select(n => (EmitExpr)B.Call(RuntimeRefs.String.op_Equality, null, Load(ecn), Str(n)))]);
+        var named = B.Call(RuntimeRefs.ExceptionNameList.Contains, null, Str(ExceptionNameList.Of(names)), Load(ecn));
         return B.If(B.Logical(LogicalOp.AndAlso, Load(flag), named),
             B.Block(B.Commented(B.Do(B.Call(RuntimeRefs.ExceptionEngine.Set, RunUnitNodes.Exceptions(B), Load(ecn), Flag(true), B.Default(Text), B.Default(Text))), "§2023:14.6.13.1.1 — the last exception status")));
     }
@@ -277,11 +274,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, Condition
         if (flagless)
         {
             var run = Under(new SizeScope(null, null, SizeChecks.None, null), () => emitStores(true));
-            // The outer try opens at the first statement that is not a receiver's own guarded store, and holds everything after it.
-            int first = 0;
-            while (first < run.Length && _guarded.Contains(run[first])) first++;
-            if (first == run.Length) return run;
-            return [.. run.Take(first), B.Try(B.Block([.. run.Skip(first)]), SizeCatches(null, null, null))];
+            return OutsideReceivers(run, rest => B.Try(rest, SizeCatches(null, null, null)));
         }
 
         var statement = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -323,9 +316,10 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, Condition
             if (phase.Running is { } running) statement.Add(B.LocalDecl(running, Flag(false)));
             statement.AddRange(phase.Operating);
         }
-        EmitStmt guarded = B.Try(B.Block(body), SizeCatches(flag, ecnVar, scope.OnlyNames, cleared, scope.Identification?.Running));
+        var guarded = OutsideReceivers(body, rest => B.Try(rest, SizeCatches(flag, ecnVar, scope.OnlyNames, cleared, scope.Identification?.Running)));
         // A function whose value no intermediate holds leaves the statement no operand: its size error is already the statement's.
-        statement.Add(scope.Identification is { Steps.Count: > 0 } ? B.If(Not(Load(flag)), B.Block(guarded)) : guarded);
+        if (scope.Identification is { Steps.Count: > 0 }) statement.Add(B.If(Not(Load(flag)), B.Block(guarded)));
+        else statement.AddRange(guarded);
 
         // With an ON SIZE ERROR phrase the phrase takes the condition (§2023:14.6.13.1.3 #1): the last exception status is set and the phrase runs below. Without one the
         // §2023:14.9.49 F3 selection and the fatal default follow (every EC-SIZE-* is fatal, Table 13), which the exception family's emitter builds.
@@ -335,6 +329,15 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, Condition
         statement.AddRange(ConditionalPhrase.Pair(B, new PhraseStatements(this, statements), Load(flag), sizeErr?.OnError, sizeErr?.NotOnError,
             new NotPhraseNodes(Not(Load(flag)), ComplementsPhrase: true, Gate: null)));
         return statement.ToImmutable();
+    }
+
+    /// <summary>The stores <paramref name="body"/> with the statement's outer try (<paramref name="outer"/>) at the first statement that is not a receiver's own guarded store, around
+    /// everything after it. A receiver's try has the outer one's catches, so no size error leaves it for them.</summary>
+    private ImmutableArray<EmitStmt> OutsideReceivers(ImmutableArray<EmitStmt> body, Func<Block, EmitStmt> outer)
+    {
+        int first = 0;
+        while (first < body.Length && _guarded.Contains(body[first])) first++;
+        return first == body.Length ? body : [.. body.Take(first), outer(B.Block([.. body.Skip(first)]))];
     }
 
     /// <summary>The evaluation of the statement's functions, ahead of its two-phase shape. A size error whose name the line enables is an exception condition raised during item

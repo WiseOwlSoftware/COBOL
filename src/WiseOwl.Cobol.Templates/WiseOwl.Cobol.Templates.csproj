@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WiseOwl.Cobol.Templates: the package WiseOwl.COBOL.Templates, the COBOL projects `dotnet new` makes (docs/rearchitecture/
+    DESIGN-USER-DOCUMENTATION.md section 6.1). It holds templates/ and no program. A template names the MSBuild SDK at the version of the
+    release, which only the build knows: the text $version$ of its project stands for it, and a pack writes the version there.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackageId>WiseOwl.COBOL.Templates</PackageId>
+    <PackageType>Template</PackageType>
+    <Title>WiseOwl COBOL project templates</Title>
+    <Description>COBOL projects for dotnet new: cobol-console, a program that runs, and cobol-library, programs that C# and COBOL projects call.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <CobolPackageCarriesConformanceStatement>false</CobolPackageCarriesConformanceStatement>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- NU5128: the package has no lib folder, because no project references it. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="PACKAGE.md" Pack="true" PackagePath="README.md" />
+    <None Include="templates/**/*" Exclude="templates/**/*.cobproj" Pack="true" PackagePath="%(Identity)" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);CobolPackTemplates</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <Target Name="CobolPackTemplates">
+    <ItemGroup>
+      <_CobolTemplateProject Include="templates/**/*.cobproj" />
+      <_CobolTemplateProject>
+        <Packed>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)%(Identity)</Packed>
+      </_CobolTemplateProject>
+    </ItemGroup>
+    <!-- One call for each project: the property function reads the file its batch names. -->
+    <WriteLinesToFile File="%(_CobolTemplateProject.Packed)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="$([MSBuild]::Escape($([System.IO.File]::ReadAllText('%(_CobolTemplateProject.FullPath)').TrimEnd().Replace('%24version%24', '$(PackageVersion)'))))" />
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="%(_CobolTemplateProject.Packed)" PackagePath="%(_CobolTemplateProject.Identity)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

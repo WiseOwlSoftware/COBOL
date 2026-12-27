@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Wise Owl Software",
+  "classifications": [
+    "Common",
+    "Library"
+  ],
+  "identity": "WiseOwl.COBOL.Library",
+  "name": "COBOL Class Library",
+  "description": "COBOL programs that C# and COBOL projects call",
+  "shortName": "cobol-library",
+  "sourceName": "CobolLibrary",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "COBOL",
+    "type": "project"
+  },
+  "primaryOutputs": [
+    {
+      "path": "CobolLibrary.cobproj"
+    }
+  ]
+}

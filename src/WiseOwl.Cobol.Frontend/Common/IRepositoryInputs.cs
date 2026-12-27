@@ -20,4 +20,7 @@ public interface IRepositoryInputs
     /// <summary>Record that the compilation consulted the external repository
     /// (<see cref="CompilationInputs.ReadsRepository"/>).</summary>
     void RecordRepositoryRead();
+
+    /// <summary>Record that a place of the repository was looked in: a directory, whose every assembly was a candidate, or one assembly.</summary>
+    void RecordRepositoryPlace(string path, bool isDirectory);
 }

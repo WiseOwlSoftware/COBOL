@@ -26,7 +26,7 @@ internal static class ProgramIdParagraphBinder
     /// break §2023:10.7.3 SR2's END PROGRAM match, §2023:14.9.4.3 SR15's AS NESTED lookup and the §2023:15.65.4 RV4 MODULE-NAME
     /// determination.</para></summary>
     internal static BoundUnit Bind(
-        Core.ProgramUnitContext ctx, BoundUnit? parent, int index, HashSet<string> usedClassNames, EditionContext edition,
+        Core.ProgramUnitContext ctx, BoundUnit? parent, int index, CsNameScope usedClassNames, EditionContext edition,
         DirectiveTimeline<CompilationVariableEvent> variables)
     {
         var idBody = ctx.identificationDivision()?.identificationBody();
@@ -145,8 +145,7 @@ internal static class ProgramIdParagraphBinder
         if (parent is { Recursive: true }) recursive = true;
 
         string baseName = "_PRG_" + CsNames.WordIdentifier(name);
-        string className = baseName;
-        for (int n = 2; !usedClassNames.Add(className); n++) className = $"{baseName}_{n}";
+        string className = CsNames.Allocate(baseName, usedClassNames);
         return new BoundUnit
         {
             Name = name, WrittenName = written, ExternalizedName = externalized, ClassName = className,

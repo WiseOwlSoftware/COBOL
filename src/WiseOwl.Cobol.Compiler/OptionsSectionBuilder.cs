@@ -56,6 +56,9 @@ internal static class OptionsSectionBuilder
     internal static readonly IReadOnlyList<Row> Table =
     [
         new(nameof(CompilerDriver.Options.SourcePath), "source", o => o.SourcePath, _ => false),
+        new(nameof(CompilerDriver.Options.AdditionalSourcePaths), "further sources", o => List(o.AdditionalSourcePaths)),
+        new(nameof(CompilerDriver.Options.MainProgram), "--main", o => o.MainProgram ?? "the first program"),
+        new(nameof(CompilerDriver.Options.Library), "--library", o => OnOff(o.Library)),
         new(nameof(CompilerDriver.Options.OutputPath), "--output", o => o.OutputDll(), o => o.OutputPath is null,
             nameof(CompilerDriver.Options.SourcePath)),
         new(nameof(CompilerDriver.Options.NistTestName), "--nist", o => o.NistTestName ?? "off"),
@@ -70,7 +73,9 @@ internal static class OptionsSectionBuilder
             o => ClosedSetOption<Frontend.Preprocessor.InitialReferenceFormat>.SpellingOf(o.SourceFormat)),
         new(nameof(CompilerDriver.Options.FlagExtensions), "--flag-extensions", o => OnOff(o.FlagExtensions)),
         new(nameof(CompilerDriver.Options.Suppress), "--suppress",
-            o => o.Suppress is { Count: > 0 } names ? string.Join(",", names) : "none"),
+            o => Names(o.Suppress)),
+        new(nameof(CompilerDriver.Options.WarningsAsErrors), "--warning-as-error", o => Names(o.WarningsAsErrors)),
+        new(nameof(CompilerDriver.Options.WarningsNotAsErrors), "--warning-not-as-error", o => Names(o.WarningsNotAsErrors)),
         new(nameof(CompilerDriver.Options.ConformanceChecking), "--conformance-checking", o => OnOff(o.ConformanceChecking)),
         new(nameof(CompilerDriver.Options.RepositoryUpdate), "--repository-update", o => OnOff(o.RepositoryUpdate)),
         new(nameof(CompilerDriver.Options.RepositoryPaths), "--repository",
@@ -78,6 +83,16 @@ internal static class OptionsSectionBuilder
         new(nameof(CompilerDriver.Options.ReferencePaths), "--reference", o => List(o.ReferencePaths)),
         new(nameof(CompilerDriver.Options.RepositoryCheck), "--repository-check", o => OnOff(o.RepositoryCheck)),
         new(nameof(CompilerDriver.Options.RepositoryDefinitions), "--repository-definitions", o => OnOff(o.RepositoryDefinitions)),
+        new(nameof(CompilerDriver.Options.AssemblyAttributes), "--assembly-attribute", o => Names(o.AssemblyAttributes)),
+        new(nameof(CompilerDriver.Options.Resources), "--resource", o => Names(o.Resources)),
+        new(nameof(CompilerDriver.Options.KeyFile), "--key-file", o => o.KeyFile ?? "none"),
+        new(nameof(CompilerDriver.Options.Signing), "--public-sign, --delay-sign", o => o.Signing switch
+        {
+            StrongNameSigning.Public => "--public-sign",
+            StrongNameSigning.Delayed => "--delay-sign",
+            _ => "none",
+        }),
+        new(nameof(CompilerDriver.Options.BuildReportPath), "--build-report", o => o.BuildReportPath ?? "none"),
         new(nameof(CompilerDriver.Options.CheckOnly), "check-only", o => OnOff(o.CheckOnly)),
         new(nameof(CompilerDriver.Options.Listing), "--listing", o => OnOff(o.Listing is not null)),
     ];
@@ -126,6 +141,8 @@ internal static class OptionsSectionBuilder
     private static string OnOff(bool on) => on ? "on" : "off";
 
     /// <summary>A list of paths, in order, joined by the platform's path-list separator (the one the PATH variable uses).</summary>
+    private static string Names(IReadOnlyList<string>? names) => names is { Count: > 0 } ? string.Join(",", names) : "none";
+
     private static string List(IReadOnlyList<string>? items) =>
         items is { Count: > 0 } ? string.Join(Path.PathSeparator, items) : "none";
 }

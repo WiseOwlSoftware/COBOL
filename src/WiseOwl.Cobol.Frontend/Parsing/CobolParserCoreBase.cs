@@ -182,6 +182,7 @@ public closed class CobolParserCoreBase : Parser
     internal bool ReadAsUserWord(IToken word)
     {
         if (word is not IWritableToken writable) return false;
+        Repairs++;
         (_reread ??= []).Add((writable, word.Type, word.Channel));
         writable.Type = CobolLexer.IDENTIFIER;
         return true;
@@ -196,6 +197,9 @@ public closed class CobolParserCoreBase : Parser
         _reread = null;
     }
 
+    /// <summary>How often the parse has met a fault or begun to read a word otherwise than the source wrote it: what was found out about the text ahead holds while it stays the same.</summary>
+    internal int Repairs { get; set; }
+
     /// <summary>The words the parse reads otherwise than the source wrote them, with their own types and channels.</summary>
     private List<(IWritableToken Token, int Type, int Channel)>? _reread;
 
@@ -203,6 +207,7 @@ public closed class CobolParserCoreBase : Parser
     /// it no token of the parse.</summary>
     internal void SetAside(FaultedStatement statement)
     {
+        Repairs++;
         var stream = (ITokenStream)InputStream;
         for (int i = statement.Verb.TokenIndex; i < statement.End; i++)
         {

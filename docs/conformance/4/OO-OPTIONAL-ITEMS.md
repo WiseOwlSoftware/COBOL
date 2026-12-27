@@ -1,9 +1,9 @@
 ---
 order: 5
 ---
-Beyond these four whole facilities, one of the three **optional items of an otherwise-claimed module** is likewise
-refused by name (Annex **A.4.10**, "Object orientation" — the OO core itself is mandatory surface and is implemented),
-through its own `DiagnosticCatalog` descriptor carrying `Annex: A4` and the `declined-optional-element` suppress family:
+One of the three **optional items of an otherwise-claimed module** is
+refused by name (Annex **A.4.10**, "Object orientation" — the OO core itself is mandatory and is implemented),
+by a diagnostic of the `--suppress` group `declined-optional-element` <!-- maintainers: its own `DiagnosticCatalog` descriptor, `Annex: A4` -->:
 item 3, **parametric polymorphism** (§2023:9.3.5.3 — overloading by method resolution signature: a
 second method of one name in a factory or instance definition, or a second prototype of one name in an interface),
 **COBOL0822**. A method or prototype declared beside an INHERITED one of its name and another signature is no use of it: §2023:11.7.3 SR4

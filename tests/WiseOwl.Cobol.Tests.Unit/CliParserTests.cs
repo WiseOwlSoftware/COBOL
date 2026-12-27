@@ -181,10 +181,15 @@ public sealed class CliParserTests
     }
 
     [Fact]
-    public void Source_RequiredAndSingle()
+    public void Source_AtLeastOne_InTheOrderGiven()
     {
-        Assert.NotEmpty(Errors());                                   // no source ⇒ error (was: silent)
-        Assert.NotEmpty(Errors("a.cob", "b.cob"));                   // two sources ⇒ error (was: silent overwrite)
+        var (command, resolve) = Program.BuildParser();
+        Assert.NotEmpty(command.Parse([]).Errors);
+        var one = resolve(command.Parse(["a.cob"]));
+        Assert.Equal(("a.cob", null), (one.SourcePath, one.AdditionalSourcePaths));
+        var several = resolve(command.Parse(["a.cob", "--run", "b.cob", "c.cob", "-o", "x.dll"]));
+        Assert.Equal("a.cob", several.SourcePath);
+        Assert.Equal(["b.cob", "c.cob"], several.AdditionalSourcePaths);
     }
 
     [Fact]

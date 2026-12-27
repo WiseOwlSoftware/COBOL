@@ -12,4 +12,4 @@ order: 21
 > TERMINATE is next executed" (GR4 a)).** WiseOwl COBOL's TERMINATE discards the save location and restores
 > LINE-COUNTER to the group's last line. Leaving LINE-COUNTER at FOOTING would force a page advance before the
 > control footings print, and that is an effect. <!-- maintainers: Pinned by `cases/8.4.3.15-Report-counters/pb957_next_group_forms` and
-> `cases/13.18.37-NEXT-GROUP/pb957_next_group_control` --> <!-- maintainers: its COBOL-85 twin `pb957_next_group_control_85` -->. <!-- maintainers: The mechanism is in `docs/REPORT_WRITER_DESIGN.md` (the NEXT GROUP row). -->
+> `cases/13.18.37-NEXT-GROUP/pb957_next_group_control` (its COBOL-85 twin `pb957_next_group_control_85`). The mechanism is in `docs/REPORT_WRITER_DESIGN.md` (the NEXT GROUP row). -->

@@ -57,7 +57,7 @@ internal static class OtherDebuggingReadingCheck
             using (edition.At(at))
                 edition.Error(DiagnosticArms.DebuggingLineSyntaxBothWays.OtherReadingDebuggingLinesProgramDraws,
                     DiagnosticCatalog.DebuggingLineSyntaxBothWays.Title, first.Code,
-                    first.Location is { } shown ? $" at line {shown.Line + 1}" : "", first.Message);
+                    first.Location is { } shown ? $" at line {shown.Line + 1}{(shown.FileName == sourcePath ? "" : $" of {Path.GetFileName(shown.FileName)}")}" : "", first.Message);
         }
     }
 }

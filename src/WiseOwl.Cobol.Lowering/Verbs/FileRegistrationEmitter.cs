@@ -274,7 +274,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// 1989:2002 §2002:13.16.22, §2002:13.16.49): the FORMAT clause's kinds, one <c>RecordPlan</c> per record description entry in the order written (the
     /// order SELECT WHEN GR3 evaluates), the byte offset of the conditional variable all the clauses share (SR4), and the CODE-SET alphabet,
     /// which a file translated item by item carries here and not in <see cref="CodeSetRegistration"/>'s whole-record conversion. A file
-    /// with SELECT WHEN clauses (<see cref="FileModel.SelectsRecordEntry"/>) then registers the selector: the entries' conditions compiled, in order, over the
+    /// with SELECT WHEN clauses (<see cref="FileModel.SelectsRecordEntry"/>) then registers the selector: each entry's condition compiled over the
     /// internal image the runtime hands it, stored into the file's record area, which every record description of the file overlays
     /// (§2023:13.18.33.4 GR3) and which the READ or WRITE that follows replaces or sends anyway. Registered ONLY for such a file.</summary>
     private ImmutableArray<EmitStmt> RecordFormatRegistration(EmitBuilder b, FileModel file)
@@ -286,7 +286,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         bool byStatement = file.FormatsByStatementOperand;
         var records = byStatement ? file.StatementFormatEntries.DistinctBy(OperandEntryKey).ToList() : file.WrittenRecords.ToList();
         if (byStatement && records.Count == 0) return [];
-        var plans = b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. records.Select(r => Plan(b, file, RecordPlans.Of(r), FileModel.IsNationalRecord(r)))]);
+        var plans = b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. records.Select(r => Plan(b, RecordPlans.Of(r), FileModel.IsNationalRecord(r)))]);
         var kinds = b.Constant(RuntimeRefs.Types.RecordFormatKinds, (int)(file.Format ?? RecordFormatKinds.None));
         var selecting = records.Select(r => r.SelectWhen).ToList();
         int selector = file.SelectsRecordEntry
@@ -301,19 +301,24 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         list.Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRecordFormat, null, Key(b, file), format)));
         if (!file.SelectsRecordEntry) return list.ToImmutable();
         var image = b.Stamp(new ParameterDecl("__sw", Str, Nullability.Oblivious, null));
+        var entry = b.Stamp(new ParameterDecl("__e", Int, Nullability.Oblivious, null));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        if (places.RecordArea(file) is { } area) body.Add(io.ImageInto(b, area, b.Load(b.ParamAt(0, "__sw", Str)), storesIntoOwnItem: false));
+        // The whole area, every record description of which a condition may name: a record whose size varies has storage of its own (determination D-FRA).
+        EmitExpr Image() => b.Load(b.ParamAt(0, "__sw", Str));
+        body.Add(b.If(b.IsNull(Image(), negated: true),
+            b.Block(io.EmitRecordAreaStore(file, places.RecordArea(file), Image(), Image(), b.Constant(RuntimeRefs.Types.RecordExtents, null)))));
         for (int i = 0; i < records.Count; i++)
         {
             if (selecting[i] is not { } sw) continue;
-            if (sw.IsOther) { body.Add(b.Commented(b.Return(b.Constant(Int, i)), "SELECT WHEN OTHER (§2023:13.18.51.4 GR3: always true)")); break; }
+            var asked = b.Binary(BinaryOp.Equal, b.Load(b.ParamAt(1, "__e", Int)), b.Constant(Int, i));
+            if (sw.IsOther) { body.Add(b.Commented(b.If(asked, b.Block(b.Return(b.Constant(Flag, true)))), "SELECT WHEN OTHER (§2023:13.18.51.4 GR3: always true)")); break; }
             if (sw.Condition is not { } cond || places.OccurrenceOf(cond.Parent, sw.Subscripts) is not { } parent) continue;
             // the READ, WRITE or REWRITE that evaluates the condition decides at run time whether EC-RANGE-INVALID is checked (§2023:7.3.25.4 GR6): one selector serves them all
-            body.Add(b.Commented(b.If(conditions.Node(new BoundCondition88(parent, cond, CheckRangeInvalid: ecState.Active)), b.Block(b.Return(b.Constant(Int, i)))),
+            body.Add(b.Commented(b.If(asked, b.Block(b.Return(conditions.Node(new BoundCondition88(parent, cond, CheckRangeInvalid: ecState.Active))))),
                 $"SELECT WHEN {sw.Written} of '{records[i].CobolName}'"));
         }
-        body.Add(b.Commented(b.Return(b.Constant(Int, RecordFormat.NoSelection)), "no record description entry selected: I-O status 45 (§2023:13.18.51.4 GR4)"));
-        var selectorLambda = b.Lambda(null, [image], b.Block(body.ToImmutable()), new GenericInstance(RuntimeRefs.Types.Func_2, [Str, Int]), isStatic: false);
+        body.Add(b.Commented(b.Return(b.Constant(Flag, false)), "an entry with no condition is not selected (§2023:13.18.51.4 GR4)"));
+        var selectorLambda = b.Lambda(null, [image, entry], b.Block(body.ToImmutable()), new GenericInstance(RuntimeRefs.Types.Func_3, [Str, Int, Flag]), isStatic: false);
         list.Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRecordSelector, null, Key(b, file), selectorLambda)));
         return list.ToImmutable();
     }
@@ -328,7 +333,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         var create = RuntimeRefs.RecordFormat.ByStatementOperand;
         var format = b.Call(create, null, b.Constant(RuntimeRefs.Types.RecordFormatKinds, (int)RecordFormatKinds.None),
             b.ArrayInit(Str, [.. entries.Select(e => (EmitExpr)b.Constant(Str, OperandEntryKey(e)))]),
-            b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. entries.Select(e => Plan(b, file, RecordPlans.Of(e), FileModel.IsNationalRecord(e)))]), b.Omitted(create, 3));
+            b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. entries.Select(e => Plan(b, RecordPlans.Of(e), FileModel.IsNationalRecord(e)))]), b.Omitted(create, 3));
         return [b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRecordFormat, null, Key(b, file), format))];
     }
 
@@ -376,21 +381,31 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// list names another program's plan. Two operand entries formatted alike have one key and one plan.</summary>
     private string OperandEntryKey(DataItem entry)
     {
-        var plan = RecordPlans.Of(entry);
         var identity = new System.Text.StringBuilder();
-        identity.Append(FileModel.IsNationalRecord(entry) ? 'N' : 'A').Append(plan.WholeItem ? "W" : "").Append(plan.Width);
-        foreach (var step in plan.Steps)
+        identity.Append(FileModel.IsNationalRecord(entry) ? 'N' : 'A');
+        AppendPlan(RecordPlans.Of(entry));
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity.ToString())), 0, 8);
+
+        void AppendPlan(RecordPlanModel plan)
         {
-            identity.Append('|').Append(step.Kind).Append(' ').Append(step.Offset).Append(' ').Append(step.Length);
-            if (HasProfile(step)) AppendProfile(step.Pic!);
-            if (step.Bits is { } bits) identity.Append(" b ").AppendJoin(',', bits);
-            if (step.Guard is { } g)
+            identity.Append(plan.WholeItem ? "W" : "").Append(plan.Width);
+            foreach (var step in plan.Steps)
             {
-                identity.Append(" g ").Append(g.CountOffset).Append(' ').Append(g.CountLength).Append(' ').Append(g.Min).Append(' ').Append(g.Max).Append(' ').Append(g.Occurrence);
-                if (g.CountPic is { } countPic) AppendProfile(countPic);
+                identity.Append('|').Append(step.Kind).Append(' ').Append(step.Offset).Append(' ').Append(step.Length);
+                if (HasProfile(step)) AppendProfile(step.Pic!);
+                if (step.Bits is { } bits) identity.Append(" b ").AppendJoin(',', bits).Append(' ').Append(step.VariableItems);
+            }
+            if (plan.Parts.Count == 0) return;
+            identity.Append("|t ").Append(plan.TableAt).Append(' ').Append(plan.TableParts);
+            foreach (var part in plan.Parts)
+            {
+                identity.Append("|p ").Append(part.Kind).Append(' ').Append(part.FixedAt).Append(' ').Append(part.LayoutCode).Append(' ').Append(part.MaxSize);
+                if (part.Element is not { } element) continue;
+                identity.Append('(');
+                AppendPlan(element);
+                identity.Append(')');
             }
         }
-        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity.ToString())), 0, 8);
 
         void AppendProfile(PicInfo pic)
         {
@@ -405,20 +420,33 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
 
     /// <summary>One record description entry's plan as the runtime's <c>RecordPlan</c> construction.</summary>
     /// <param name="b">The builder of the file's registration.</param>
-    /// <param name="file">The file.</param>
     /// <param name="plan">The steps that convert the record between its area and the medium.</param>
     /// <param name="national">Whether the record's characters are national ones on the medium.</param>
-    private EmitExpr Plan(EmitBuilder b, FileModel file, RecordPlanModel plan, bool national)
+    private EmitExpr Plan(EmitBuilder b, RecordPlanModel plan, bool national)
     {
         var construction = b.New(RuntimeRefs.RecordPlan.New, b.Constant(Int, plan.Width), b.ArrayInit(RuntimeRefs.Types.RecordStep, [.. plan.Steps.Select(s => Step(b, s))]));
         var inits = ImmutableArray.CreateBuilder<MemberInit>();
         if (national) inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.National, b.Constant(Flag, true)));
         if (plan.WholeItem) inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.WholeItem, b.Constant(Flag, true)));
+        if (plan.Parts.Count > 0)
+        {
+            inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.Parts, b.ArrayInit(RuntimeRefs.Types.RecordPart, [.. plan.Parts.Select(p => Part(b, p))])));
+            if (plan.TableAt >= 0) inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.TableAt, b.Constant(Int, plan.TableAt)));
+            if (plan.TableParts > 0) inits.Add(b.PropertyInit(RuntimeRefs.RecordPlan.TableParts, b.Constant(Int, plan.TableParts)));
+        }
         return inits.Count == 0 ? construction : b.ObjectInit(construction, inits.ToImmutable());
     }
 
-    /// <summary>One plan step as the runtime's <c>RecordStep</c> construction: its kind, place and width, the numeric profile of a numeric step, the bit positions of a
-    /// boolean one, and the OCCURS DEPENDING ON guard of a step inside such a table.</summary>
+    /// <summary>One item of varying size as the runtime's <c>RecordPart</c> construction.</summary>
+    private EmitExpr Part(EmitBuilder b, PlanPart part)
+    {
+        var ctor = RuntimeRefs.RecordPart.New;
+        return b.New(ctor, b.Constant(Int, part.FixedAt), b.Constant(RuntimeRefs.Types.RecordStepKind, (int)part.Kind), b.Constant(Int, part.LayoutCode), b.Constant(Int, part.MaxSize),
+            part.Element is { } element ? Plan(b, element, national: false) : b.Omitted(ctor, 4));
+    }
+
+    /// <summary>One plan step as the runtime's <c>RecordStep</c> construction: its kind, place and width, the numeric profile of a numeric step, and the bit positions of a
+    /// boolean one, with how many of its items are in an OCCURS DEPENDING ON table.</summary>
     private EmitExpr Step(EmitBuilder b, PlanStep step)
     {
         var ctor = RuntimeRefs.RecordStep.New;
@@ -426,12 +454,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         EmitExpr? bits = step.Bits is { } positions ? b.ArrayInit(Int, [.. positions.Select(p => (EmitExpr)b.Constant(Int, p))]) : null;
         var construction = b.New(ctor, b.Constant(RuntimeRefs.Types.RecordStepKind, (int)step.Kind), b.Constant(Int, step.Offset), b.Constant(Int, step.Length),
             profile ?? (bits is null ? b.Omitted(ctor, 3) : b.Default(RuntimeRefs.Types.NumProfile)), bits ?? b.Omitted(ctor, 4));
-        if (step.Guard is not { } g) return construction;
-        var guard = b.New(RuntimeRefs.RecordGuard.New, b.Constant(Int, g.CountOffset), b.Constant(Int, g.CountLength),
-            g.CountPic is { } countPic ? NumProfileTree.Of(countPic, ctx.SignEncoding) : b.Default(RuntimeRefs.Types.NumProfile), b.Constant(Int, g.Min), b.Constant(Int, g.Max),
-            b.Constant(Int, g.Occurrence));
-        return b.ObjectInit(construction, b.PropertyInit(RuntimeRefs.RecordStep.Guard,
-            g.CountPic is { BytesPerPosition: > 1 and var unit } ? b.ObjectInit(guard, b.PropertyInit(RuntimeRefs.RecordGuard.CountUnit, b.Constant(Int, unit))) : guard));
+        return step.VariableItems == 0 ? construction : b.ObjectInit(construction, b.PropertyInit(RuntimeRefs.RecordStep.VariableItems, b.Constant(Int, step.VariableItems)));
     }
 
     /// <summary>The §2023:12.3.7.4 GR7 i correspondence of a CODE-SET alphabet as the <c>char[]</c> the connector takes, indexed by medium code unit.</summary>

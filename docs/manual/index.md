@@ -22,6 +22,7 @@ answered.
 | build a small application step by step: a data file, a report and a C# caller | [Tutorial](tutorial/data-file/) |
 | choose the edition of COBOL for a program | [Editions](user-guide/editions/#which-edition-to-choose) |
 | use the `cobol` command, its options and its editions | [User guide](user-guide/command-line/) |
+| build a project of several COBOL sources, or COBOL and C# together, with `dotnet build` | [Building with MSBuild](msbuild/) |
 | look up a command-line option | [Command-line reference](reference/command-line/) |
 | see what each edition introduces, removes or calls obsolete | [Edition matrix](reference/editions/) |
 | change how the compiler or a compiled program runs, without compiling again | [Environment variables](user-guide/environment-variables/) |
@@ -52,7 +53,7 @@ answered.
 | 4.2.12, 4.2.13 | Archaic and obsolete elements | [Edition matrix](reference/editions/#archaic-and-obsolete); [Editions](user-guide/editions/) |
 
 The conformance statement records every choice the standard leaves to the implementor and what WiseOwl COBOL does
-with it. It is a document of its own, not a chapter of this manual: every WiseOwl COBOL package holds it, as the file
+with it. It is a document of its own, not a chapter of this manual: the packages of the compiler and of the runtime library hold it, as the file
 `CONFORMANCE.md` in the package's `docs` directory. When a page names a section or an item of the statement, look for that
 number there. Each entry of the
 [COBOL-85 language reference](reference/1985/) prints the statement's entries for its rules under *WiseOwl COBOL

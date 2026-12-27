@@ -21,11 +21,12 @@
   **What is WiseOwl COBOL's choice.** The standard orders the identification of the operands. It does not say when the content of a sending operand is read: an
   EC-DATA-INCOMPATIBLE is set when the content "is referenced during the execution of a statement" (§2023:14.6.13.2 GR2). WiseOwl COBOL reads it with the
   identification, in the operand's turn: with BAD holding no number, `1 / Z + BAD` and `BAD + T (I)` set EC-DATA-INCOMPATIBLE and `T (I) + BAD` sets EC-BOUND-SUBSCRIPT.
-  In `DIVIDE A INTO B` and `SUBTRACT A FROM B`, A is the operand written first. No test of the portable suite asserts this part.
+  In `DIVIDE A INTO B` and `SUBTRACT A FROM B`, A is the operand written first. <!-- maintainers: No test of the portable suite asserts this part. -->
   **COBOL-85** states the same order for subscripting and reference modification, and has no exception condition by which a program could tell it.
-  **The mechanism.** The lowering names each operand and each operator to the unit it builds (`OperandUnit`, `NumericRenderer.OpenUnit`). Where the unit's tree
-  would evaluate an operand after an operator that can fail, the operands up to that one are held in locals first. Nothing is evaluated twice, and a statement that
-  checks no condition of an operand is compiled as if the rule did not exist, FUNCTION RANDOM apart. An operand before a user-defined function's activation is held by the binder (`OperandOrder`).
-  <!-- maintainers: Witnesses: `conformance:cases/14.6.4-Item-identification/operand_order_operands_before_operators`, `operand_order_functions_before_operators`,
+  **In the compiled program.** Where an operand of a unit would be evaluated after an operator that can fail, the operands up to that one are held in local
+  variables first. Nothing is evaluated twice, and a statement that
+  checks no condition of an operand is compiled as if the rule did not exist, FUNCTION RANDOM apart. An operand before a user-defined function's activation is held in the same way.
+  <!-- maintainers: The lowering names each operand and each operator to the unit it builds (`OperandUnit`, `NumericRenderer.OpenUnit`); the binder holds an
+  operand before a function's activation (`OperandOrder`). Witnesses: `conformance:cases/14.6.4-Item-identification/operand_order_operands_before_operators`, `operand_order_functions_before_operators`,
   `operand_order_invoke_arguments`, `pb8290_function_before_a_tested_bound` (same directory), and for the choice
   `conformance:wiseowl/cases/14.6.4-Item-identification/operand_order_content_before_operators`. -->

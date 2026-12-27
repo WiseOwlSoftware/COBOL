@@ -1,5 +1,5 @@
 - **D-RM1 — the description of a reference-modified item opposite a formal parameter or a returning item**.
- §2023:8.4.3.3.4 GR5 and GR6 (§2014:8.4.2.3.3, §2002:8.4.2.3.3) say what the unique data item is: "The unique data item is considered to be
+  §2023:8.4.3.3.4 GR5 and GR6 (§2014:8.4.2.3.3, §2002:8.4.2.3.3) say what the unique data item is: "The unique data item is considered to be
   an elementary data item without the JUSTIFIED clause", of the class, category and usage of identifier-1 (an edited or numeric item reads as alphanumeric or national) and of
   the evaluated length. They do not say what its PICTURE clause is, and §2023:14.8.2.3.2 rule 2, §2023:14.8.3.3 and §2023:9.3.6 match rule 3 e) ask for "the same … PICTURE …
   clauses" (§2014:14.8.1.2.1, §2014:14.8.2.2, §2014:9.3.6; §2002:14.7.1.2.1, §2002:14.7.2.2). **WiseOwl COBOL's reading**: the item is described as a whole
@@ -18,8 +18,7 @@
   lengths known as in (b), and matches it, because the group is "described with PICTURE 1(m)" or N(m) (§2023:13.18.29.4);
   **(d)** an alphanumeric group formal parameter of no more bytes conforms (§2023:14.8.2.2 SR1). A slice whose length is a run-time value is measured for that rule by its maximum, the model §2023:14.8.2.2
   gives an occurs-depending group ("the maximum length is used"): identifier-1's positions from a constant leftmost position on, or all of them; for a DYNAMIC LENGTH item its
-  §2023:8.5.1.10.1 maximum size, and for an ANY LENGTH item, whose description fixes no bound, the largest character string the run time holds. Such a slice states its storage area with its evaluated length
-  (`CellPointer.Extent`): a formal parameter is laid over a slice at least as long as itself (§2023:14.2.3 GR8), and holds a shorter one padded to its own width, written back through the slice. From
+  §2023:8.5.1.10.1 maximum size, and for an ANY LENGTH item, whose description fixes no bound, the largest character string the run time holds. Such a slice states its storage area with its evaluated length: a formal parameter is laid over a slice at least as long as itself (§2023:14.2.3 GR8), and holds a shorter one padded to its own width, written back through the slice. From
   COBOL-2014 a method has to match too, and an elementary item never matches an alphanumeric group (D-GROUP-ELEMENTARY-MATCH): the INVOKE compiles with the warning COBOL9508, which says to describe the
   formal parameter as an elementary or ANY LENGTH item or to pass the argument BY CONTENT, and raises EC-OO-METHOD when it runs. A CALL, a function and every COBOL-2002 activation ask for conformance alone and run;
   **(e)** a reference-modified RETURNING item is the receiving item of its own length: an elementary result of its category, usage and length and an ANY LENGTH result are returned into it, a group result as
@@ -30,7 +29,7 @@
   for a function would have next to nothing to govern; it would match an alphanumeric group formal parameter of a method, which has no PICTURE clause either. That a slice is both, without a PICTURE clause opposite a group and with one
   opposite an elementary item: one item would have two descriptions, and a slice `X(1:4)` would match a method that a whole item `PIC X(4)` does not.
   GnuCOBOL 3.2 gives no answer: its prototype conformance check reads identifier-1's description and ignores the modifier (measured).
-  <!-- maintainers: Pinned by, for (a), `conformance:cases/8.4.3.3-Reference-modification/pb9146_slice_into_any_length_function`,
+  <!-- maintainers: The evaluated length is `CellPointer.Extent`. Pinned by, for (a), `conformance:cases/8.4.3.3-Reference-modification/pb9146_slice_into_any_length_function`,
   `conformance:cases/14.9.4-CALL/pb9146_slice_into_any_length_nested`, `conformance:wiseowl/cases/14.9.4-CALL/pb9213_slice_of_any_length_item` (the slice of an ANY LENGTH item in each format of CALL),
   `conformance:cases/14.9.23-INVOKE/pb9146_slice_into_any_length_method`; for (b)
   `conformance:wiseowl/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb9146_slice_into_fixed_length_formal`,

@@ -211,7 +211,7 @@ internal static partial class IntrinsicCitations
         return IntrinsicCitationConcordance.IndexOf(clause) is >= 0 and var at
             ? IntrinsicCitationConcordance.Rows[at]
             : throw new InvalidOperationException(
-                $"IntrinsicCitationConcordance has no row for '{m.Value}': run scripts/spec/gen_intrinsic_citation_concordance.py");
+                $"IntrinsicCitationConcordance has no row for '{m.Value}': the table has to be generated again");
     }
 
     /// <summary>The text of a citation of a function or clause the edition does not have: the citation of the edition that begins it, and

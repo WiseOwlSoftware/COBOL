@@ -20,7 +20,8 @@ public enum TextInclusionOutcome
 /// </summary>
 /// <param name="Id">1-based, in the order the statements were met, which is text order.</param>
 /// <param name="Parent">The inclusion whose library text holds the COPY statement, or null for the source text.</param>
-/// <param name="Depth">1 for a COPY statement of the source text, one more per library text it is nested in.</param>
+/// <param name="Depth">1 for a COPY statement of a source text, one more per library text it is nested in; 0 for a further source of the
+/// compilation (<see cref="IsSource"/>).</param>
 /// <param name="CopyFirst">The physical line the COPY word stands on.</param>
 /// <param name="CopyLast">The physical line the statement's separator period stands on: the listing places the library
 /// text after it.</param>
@@ -36,6 +37,9 @@ public sealed record TextInclusion(int Id, int? Parent, int Depth, SourceOrigin 
     string TextName, string? LibraryName, string? File, TextInclusionOutcome Outcome, int ResultantFirst, int ResultantLast,
     bool Suppress)
 {
+    /// <summary>Whether this is no library text but a further source of the compilation (depth 0), which follows the ones before it.</summary>
+    public bool IsSource => Depth == 0;
+
     /// <summary>Whether 1-based resultant <paramref name="line"/> lies in this inclusion's library text.</summary>
     public bool Holds(int line) => ResultantFirst > 0 && line >= ResultantFirst && line <= ResultantLast;
 
@@ -297,6 +301,43 @@ public class TextStageTrace
         foreach (var (outputLine, origin) in _replacedInOutput)
             _replaced.Add(new TextReplacedLine(null, origin, resultantLine[outputLine] + 1));
         _replacedInOutput.Clear();
+    }
+
+    /// <summary>The traces of several sources as one of their joined text (<c>SourceJoin</c>). The first source is the listing's source
+    /// text. Each further one is an inclusion of depth 0 (<see cref="TextInclusion.IsSource"/>), which no COPY statement made, and what its
+    /// own trace places in its source text is placed in that inclusion.</summary>
+    /// <param name="parts">Each source's trace, its file, the resultant lines before it and how many it has.</param>
+    internal static TextStageTrace Join(IReadOnlyList<(TextStageTrace Trace, string File, int Before, int Lines)> parts)
+    {
+        if (parts.Any(p => !p.Trace.Records)) return None;
+        var joined = new TextStageTrace();
+        foreach (var (trace, file, before, lines) in parts)
+        {
+            int? source = null;
+            if (before > 0)
+            {
+                source = joined._inclusions.Count + 1;
+                joined._inclusions.Add(new Open(source.Value, null, 0, new SourceOrigin(file, 1), new SourceOrigin(file, 1), file, null, file,
+                    TextInclusionOutcome.Found, suppress: false) { ResultantFirst = before + 1, ResultantLast = before + lines });
+            }
+            int idsBefore = joined._inclusions.Count;
+            int? In(int? inclusion) => inclusion is { } id ? id + idsBefore : source;
+            foreach (var o in trace._inclusions)
+                joined._inclusions.Add(new Open(o.Id + idsBefore, In(o.Parent), o.Depth, o.CopyFirst, o.CopyLast, o.TextName, o.LibraryName, o.File,
+                    o.Outcome, o.Suppress)
+                {
+                    ResultantFirst = o.ResultantFirst == 0 ? 0 : o.ResultantFirst + before,
+                    ResultantLast = o.ResultantLast == 0 ? 0 : o.ResultantLast + before,
+                });
+            joined._listingSwitches.AddRange(trace._listingSwitches.Select(s => s.Cause == TextListingSwitchCause.ImplicitPop
+                ? s with { Line = s.Line + before } : s with { Inclusion = In(s.Inclusion) }));
+            joined._pages.AddRange(trace._pages.Select(p => p with { Inclusion = In(p.Inclusion) }));
+            joined._displays.AddRange(trace._displays.Select(d => d with { Inclusion = In(d.Inclusion) }));
+            joined._replaced.AddRange(trace._replaced.Select(r => r.ResultantLine > 0
+                ? r with { ResultantLine = r.ResultantLine + before } : r with { Inclusion = In(r.Inclusion) }));
+            joined._statements.AddRange(trace._statements.Select(s => s with { Inclusions = [.. s.Inclusions.Select(In)] }));
+        }
+        return joined;
     }
 
     private sealed class NoTrace : TextStageTrace

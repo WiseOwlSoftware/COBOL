@@ -194,7 +194,7 @@ public static class CobolPtr
     {
         RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.RangePtr,
             "a data-pointer displaced outside the implementor range of data-pointer values "
-            + "(ISO §2023:14.9.39.4 GR20; the range is DOC-A.1-216 in docs/conformance)");
+            + "(ISO §2023:14.9.39.4 GR20; the range is DOC-A.1-216 of WiseOwl COBOL's conformance statement)");
         return p ?? ManagedPointer.Null;   // GR20 verbatim: identifier-9 is unchanged
     }
 

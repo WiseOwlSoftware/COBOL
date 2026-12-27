@@ -16,8 +16,8 @@
          parameters) as a file. nuget.org takes a license EXPRESSION only for an OSI- or FSF-approved license, and a
          bare SPDX id would drop the parameters (the Additional Use Grant, the Change Date and the Change License). -->
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
-    <!-- THE PRODUCT VERSION, written here and nowhere else (kb/Work PB1613): the version of the packages WiseOwl.COBOL and
-         WiseOwl.COBOL.Runtime, which are always released together, of the manual's bundle, and what the command's version
+    <!-- THE PRODUCT VERSION, written here and nowhere else (kb/Work PB1613): the version of every package, which are always
+         released together, of the manual's bundle, and what the command's version
          option prints. A version once published is never used again: the change that follows a release raises VersionSuffix
          (preview.2), and 1.0.0 is the prefix with no suffix.
          It is not the version by which a run unit refuses a compiled module: that is the runtime's AssemblyVersion
@@ -56,16 +56,17 @@
   </ItemGroup>
   <!-- THE PUBLISHED CONFORMANCE STATEMENT (kb/Work PB5431; DESIGN-orchestrator-loop.md section 16.8, step C). The
        §2023:4.2.16 user documentation is the conformance statement, whose sources are docs/conformance/ (one file per
-       entry) and whose whole, docs/CONFORMANCE.md, is a gitignored view. Every package renders it at pack time and
+       entry) and whose whole, docs/CONFORMANCE.md, is a gitignored view. Every package that holds compiler or runtime code renders it at pack time and
        carries it at docs/CONFORMANCE.md beside LICENSE, so the compiler and CLI messages that name that path name a file
        every user installed. The render is the checkout's (scripts/spec/conformance_doc.py, the one renderer; its customer
        option leaves out what is written for the maintainers), and a source out of shape fails the render and so the pack: a
        package never ships without its statement. Only a pack runs the target (a project that is not packable is never
-       packed). -->
+       packed). The packages of project files and templates, which say so with CobolPackageCarriesConformanceStatement=false,
+       link to the page instead: every build that fetches them would fetch its 2.5 MB. -->
   <PropertyGroup>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);CobolPackConformanceStatement</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
-  <Target Name="CobolPackConformanceStatement">
+  <Target Name="CobolPackConformanceStatement" Condition="'$(CobolPackageCarriesConformanceStatement)' != 'false'">
     <PropertyGroup>
       <CobolConformanceStatement>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)CONFORMANCE.md</CobolConformanceStatement>
     </PropertyGroup>

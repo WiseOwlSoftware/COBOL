@@ -1,12 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Backend;
+
 namespace WiseOwl.Cobol.Cli;
 
 /// <summary>The resolved <c>cobol</c> options a parse produces (the DTO handed to <see cref="WiseOwl.Cobol.Compiler.CompilerDriver"/>).
 /// Argument parsing is owned by <see cref="Program.BuildParser"/> via <c>System.CommandLine</c>: the
 /// first-party parser handles the <c>--opt value</c> / <c>--opt=value</c> forms, arity and help uniformly, so no
 /// option can consume a following flag as its value.</summary>
-/// <param name="SourcePath">The COBOL source file to compile.</param>
+/// <param name="SourcePath">The COBOL source file to compile, the first of them when there are several.</param>
 /// <param name="OutputPath">Output assembly path (<c>-o</c>); null = the source path with a <c>.dll</c> extension.</param>
 /// <param name="NistTestName">NIST CCVS test name (<c>--nist</c>) enabling placeholder preprocessing; null = off.</param>
 /// <param name="Edition">The targeted edition (<c>--std</c>, one of <see cref="Editions.EditionInfo.All"/>) with its strict/permissive
@@ -47,6 +49,17 @@ namespace WiseOwl.Cobol.Cli;
 /// <param name="RepositoryDefinitions">Whether a published class that is not FINAL carries its definition (<c>--repository-definitions
 /// on|off</c>). Defaults to off.</param>
 /// <param name="EmitTree">Write the lowered emit tree beside the assembly as <c>BASE.tree.txt</c> (<c>--emit-tree</c>, hidden); only with <c>--backend csharp</c>, and written by the C# printer.</param>
+/// <param name="AdditionalSourcePaths">The further source files, compiled with the first into one module; null for none.</param>
+/// <param name="MainProgram">The program the module starts (<c>--main</c>); null for the first program of the first source that has one.</param>
+/// <param name="Library">Whether the module has no main program (<c>--library</c>).</param>
+/// <param name="WarningsAsErrors">The warnings that refuse the compilation (<c>--warning-as-error</c>, repeatable), each a name of
+/// <see cref="WiseOwl.Cobol.Frontend.Diagnostics.WarningPromotion"/>; null for none.</param>
+/// <param name="WarningsNotAsErrors">The warnings that stay warnings whatever the option before names (<c>--warning-not-as-error</c>); null for none.</param>
+/// <param name="BuildReportPath">Where the compilation's <see cref="BuildReport"/> is written (<c>--build-report</c>); null for nowhere.</param>
+/// <param name="AssemblyAttributes">What the assembly states of itself (<c>--assembly-attribute</c>, repeatable); null for nothing.</param>
+/// <param name="Resources">The files the assembly carries (<c>--resource</c>, repeatable); null for none.</param>
+/// <param name="KeyFile">The key of the assembly's strong name (<c>--key-file</c>); null for none.</param>
+/// <param name="Signing">How it is signed (<c>--public-sign</c>, <c>--delay-sign</c>).</param>
 internal sealed record CliOptions(
     string SourcePath,
     string? OutputPath,
@@ -69,4 +82,14 @@ internal sealed record CliOptions(
     bool Timings = false,
     WiseOwl.Cobol.Compiler.Backend.BackendId Backend = WiseOwl.Cobol.Compiler.Backend.BackendNames.Default,
     bool EmitTree = false,
-    bool RepositoryDefinitions = false);
+    bool RepositoryDefinitions = false,
+    IReadOnlyList<string>? AdditionalSourcePaths = null,
+    string? MainProgram = null,
+    bool Library = false,
+    IReadOnlyList<string>? WarningsAsErrors = null,
+    IReadOnlyList<string>? WarningsNotAsErrors = null,
+    string? BuildReportPath = null,
+    IReadOnlyList<string>? AssemblyAttributes = null,
+    IReadOnlyList<string>? Resources = null,
+    string? KeyFile = null,
+    StrongNameSigning Signing = StrongNameSigning.Full);

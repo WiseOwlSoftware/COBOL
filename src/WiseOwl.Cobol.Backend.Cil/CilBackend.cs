@@ -79,6 +79,7 @@ public abstract class CilBackend : TreePrinterBackend
                 {
                     using FileStream pe = File.Create(temporary);
                     _writer.Write(finished, pe, null);
+                    AssemblyImage.Finish(pe, finished.ModuleName, library, options);
                     return (excess = MemberLimits.FirstExcess(pe, options.RepositoryReferences ?? [])) is null;
                 });
             else
@@ -87,6 +88,7 @@ public abstract class CilBackend : TreePrinterBackend
                     using FileStream pe = File.Create(temporary);
                     using FileStream pdb = File.Create(pdbTemporary);
                     _writer.Write(finished, pe, pdb);
+                    AssemblyImage.Finish(pe, finished.ModuleName, library, options);
                     return (excess = MemberLimits.FirstExcess(pe, options.RepositoryReferences ?? [])) is null;
                 }));
         }

@@ -58,8 +58,8 @@ item becomes a native field. To run the program on another machine, copy `hello.
 The runtime library beside the program is the one for the platform you compiled on. `hello.dll` itself runs on every platform.
 When the other machine is of another platform, put that platform's runtime library beside it: the compiler's directory holds one
 for each, `ReadyToRun/win-x64/WiseOwl.Cobol.Runtime.dll` for Windows x64 and `ReadyToRun/linux-x64/WiseOwl.Cobol.Runtime.dll` for
-Linux x64. For any other platform, compile the program there. With the wrong one the program ends at once with a
-`System.BadImageFormatException`.
+Linux x64. For any other platform, compile the program there. With the wrong one the program ends at once: with a
+`System.BadImageFormatException` on Linux, with a `System.IO.FileNotFoundException` on Windows.
 
 ## Read a compiler message
 
@@ -145,6 +145,7 @@ lists the statuses.
 
 - The [tutorial](../tutorial/data-file/) builds a small application: a data file, a report and a C# caller.
 - [The `cobol` command](../user-guide/command-line/) describes every option.
+- [Building with MSBuild](../msbuild/) makes a project of your sources, which `dotnet build` and `dotnet run` build.
 - [Editions](../user-guide/editions/) explains `--std`, which selects COBOL 1985, 2002, 2014 or 2023, and how to choose one. The programs on
   this page are COBOL 2023, the default. COBOL 1985 needs a paragraph-name before the first statement, so `--std 85` refuses `hello.cob`.
 - [Source format and COPY libraries](../user-guide/source-format/) covers free-form source and copybooks.

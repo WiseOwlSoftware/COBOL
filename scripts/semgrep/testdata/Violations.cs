@@ -71,6 +71,9 @@ public class Violations
         string pic = "//"; var afterPic = new FakeItem().Pic?.Category;          // FIRES wiseowl-cobol-condition-category-from-raw-picture
         string lit = "//"; int afterLit = int.Parse(new FakeLiteral().integerLiteral().GetText());   // FIRES wiseowl-cobol-integer-n-parsed-outside-host-value
         string dref = "//"; var built = new Core.DataReferenceContext(null, 0);         // FIRES wiseowl-cobol-no-constructed-reference-context
+        string open = "//"; string read = System.IO.File.ReadAllText(open);              // FIRES wiseowl-cobol-file-read-outside-gateway
+        string own = System.IO.File.ReadAllText(open);   // not a compilation input: the test's own    QUIET
+        // System.IO.File.ReadAllText(open);                                         QUIET
         int none = 0; // decimal inComment = 5;                                     QUIET
         string text = "a"; // decimal afterString = 6;                               QUIET
         // decimal wholeLine = 7;                                                   QUIET
@@ -82,7 +85,7 @@ public class Violations
         // var c = item.Pic?.Category;                                              QUIET
         // int.Parse(lit.integerLiteral().GetText());                               QUIET
         // new Core.FunctionCallContext(null, 0);                                   QUIET
-        _ = (url, verbatim, quoted, slash, quote, link, site, big, pic, lit, dref, built, none, text, odd);
+        _ = (url, verbatim, quoted, slash, quote, link, site, big, pic, lit, dref, built, open, read, own, none, text, odd);
     }
 
     private static class Core { public sealed class DataReferenceContext(object? parent, int state); }

@@ -32,7 +32,7 @@ public abstract class TreePrinterBackend : CodeGenBackend
     {
         EmitModule module;
         using (PhaseTimings.Begin(CompilePhase.Lower))
-            module = Lowerer.Lower(program, options.AssemblyName, options.Inputs, BodyBound);
+            module = Lowerer.Lower(program, options.AssemblyName, options.Inputs, BodyBound, options.Attributes);
         Lowered?.Invoke(module);
         return Print(module, program, options);
     }

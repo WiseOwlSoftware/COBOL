@@ -5,10 +5,10 @@
   so SR3 read by category alone would forbid every national sender from reaching SR4's usage-national numeric
   receiver, leaving that arm of SR4 unusable — no reading of the two rules together supports that. **WiseOwl COBOL
   reads SR4's own pairing into SR3: a usage-national numeric identifier-4 stands with the national operands, a
-  usage-display numeric identifier-4 with the others**; every other operand answers by its §2023:8.5.2.1 class through
-  `OperandClass.ClassOf`, and a figurative delimiter (GR7: it takes identifier-1's class) never mixes.
+  usage-display numeric identifier-4 with the others**; every other operand answers by its §2023:8.5.2.1 class,
+  and a figurative delimiter (GR7: it takes identifier-1's class) never mixes. Operands that do mix are refused (COBOL2306).
   **Rejected readings:** category alone (above), and exempting numeric receivers entirely, which would admit a
-  usage-display numeric receiver beside a national sender where SR4's pairing says otherwise. <!-- maintainers: Implemented in
+  usage-display numeric receiver beside a national sender where SR4's pairing says otherwise. <!-- maintainers: `OperandClass.ClassOf`. Implemented in
   `StringUnstringBinder.BindUnstring` over the shared `AllOrNothingClass` predicate (COBOL2306); witnessed by
   `conformance:cases/14.9.48-UNSTRING/pb979_unstring_any_length_national` (national sender into two usage-national numeric receivers)
   and `conformance:cases/14.9.48-UNSTRING/pb980-unstring-national-mix`. -->

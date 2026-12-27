@@ -163,4 +163,72 @@ public sealed class UnreadableSettingStopsTheRunTests
         AssertStopped(exit, detail, $"{variable}='{value}' {rest}");
         Assert.Equal("", stdout);
     }
+
+    /// <summary>A default locale the environment names and the runtime does not have is not taken for the root's order (DOC-A.1-118): the run stops before its first statement.</summary>
+    [Theory]
+    [InlineData("WISEOWL_COBOL_USER_LOCALE", "the culture of the process")]
+    [InlineData("WISEOWL_COBOL_SYSTEM_LOCALE", "the installed culture of the host")]
+    public void ADefaultLocaleThatIsNotAvailable_StopsTheRunBeforeItsFirstStatement(string variable, string unset)
+    {
+        var (exit, stdout, detail) = Run("PB5918CO", PlainProgram, variable, "xx-NOWHERE@none");
+        AssertStopped(exit, detail, $"{variable}='xx-NOWHERE@none' is not the name of a locale that is available here (such as es-ES, or C for the root); unset it to use {unset}");
+        Assert.Equal("", stdout);
+    }
+
+    /// <summary>The controls: the spellings of a locale that is there, and of the root.</summary>
+    [Theory]
+    [InlineData("es-ES")]
+    [InlineData(" de_AT.UTF-8 ")]
+    [InlineData("C")]
+    [InlineData("")]
+    public void ADefaultLocaleThatIsAvailable_Runs(string value)
+    {
+        var (exit, stdout, detail) = Run("PB5918CO", PlainProgram, "WISEOWL_COBOL_USER_LOCALE", value);
+        Assert.True(exit == 0, detail);
+        Assert.Equal("RAN", stdout);
+    }
+
+    /// <summary>A program whose only event of the I-O status trace is the end of its run unit.</summary>
+    private const string SilentProgram = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PB5918SI.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 A PIC 9.
+        PROCEDURE DIVISION.
+        MAIN-LINE.
+            MOVE 1 TO A.
+        END PROGRAM PB5918SI.
+        """;
+
+    /// <summary>A trace whose only event is the end of the run unit: the program has ended, so the failure is no termination of it. It is reported once, and the status is
+    /// that of a run unit that ends in error, or the one its STOP RUN gave.</summary>
+    [Theory]
+    [InlineData("MOVE 1 TO A.", 1)]
+    [InlineData("STOP RUN.", 1)]
+    [InlineData("STOP RUN WITH ERROR STATUS 7.", 7)]
+    [InlineData("STOP RUN WITH NORMAL STATUS 0.", 0)]
+    public void ATraceThatCannotBeWrittenAtTheEnd_IsReportedOnce(string ending, int status)
+    {
+        string path = Path.Combine("no-such-directory", "trace.txt");
+        var (exit, stdout, detail) = Run("PB5918SI", SilentProgram.Replace("MOVE 1 TO A.", ending, StringComparison.Ordinal), "WISEOWL_COBOL_IO_TRACE", path);
+        Assert.True(exit == status, detail);
+        Assert.Equal(2, detail.Split($"WiseOwl COBOL: the end of the run unit failed: WISEOWL_COBOL_IO_TRACE='{path}': the I-O status trace cannot be written: ").Length);
+        Assert.DoesNotContain(Report, detail, StringComparison.Ordinal);
+        Assert.Equal("", stdout);
+    }
+
+    /// <summary>An I-O status trace that cannot be written stops the run at its first event, with the one report and the status of an
+    /// abnormal termination: the end of the run unit, which traces too, does not fail a second time and no exception leaves the process.</summary>
+    [Theory]
+    [InlineData("PB5918KC", KeyedProgram)]
+    [InlineData("PB5918CO", PlainProgram)]
+    public void ATraceThatCannotBeWritten_StopsTheRunWithOneReport(string programId, string program)
+    {
+        string path = Path.Combine("no-such-directory", "trace.txt");
+        var (exit, stdout, detail) = Run(programId, program, "WISEOWL_COBOL_IO_TRACE", path);
+        AssertStopped(exit, detail, $"WISEOWL_COBOL_IO_TRACE='{path}': the I-O status trace cannot be written: ");
+        Assert.Equal(2, detail.Split(Report).Length);
+        Assert.Equal("", stdout);
+    }
 }

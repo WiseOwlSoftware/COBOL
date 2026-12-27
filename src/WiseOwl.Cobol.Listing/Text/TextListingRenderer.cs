@@ -137,6 +137,12 @@ public static class TextListingRenderer
                 }
                 breakBefore = false;
             }
+            if (SourceHeading(document, line, files) is { } heading)
+                foreach (string piece in Wrap(heading))
+                {
+                    yield return new ListingRow(new string(' ', TextColumn - 1) + piece, breakBefore, ProgramOf(line));
+                    breakBefore = false;
+                }
             string text = line.Replacement == ListingReplacement.DateCompiled ? line.Replaced ?? line.Text : line.Text;
             int pieces = 0;
             foreach (string piece in Wrap(text))
@@ -413,6 +419,10 @@ public static class TextListingRenderer
             $"{line.Number,6} {DepthMark(line.Depth)}{MarkerOf(line)} {FileLineColumn(line),6} {text}");
 
     private static string ContinuationRow(string text) => new string(' ', 8) + "+" + new string(' ', TextColumn - 10) + text;
+
+    /// <summary>The heading of the source <paramref name="line"/> begins, in a listing of several sources; null for any other line.</summary>
+    public static string? SourceHeading(ListingDocument document, ListingLine line, IReadOnlyDictionary<int, string> files) =>
+        line is { Inclusion: null, FileLine: 1 } && document.Files.Count(f => f.Role == ListingFileRole.Source) > 1 ? $"SOURCE {files[line.File]}" : null;
 
     /// <summary>The banner that opens an inclusion's lines: the COPY statement's names, the file read
     /// and the depth.</summary>

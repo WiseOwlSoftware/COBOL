@@ -1664,6 +1664,7 @@ publishes a compared name, so the cache replays a stored result only into a dire
 directory and a `--reference` file are probed through the record (`IRepositoryInputs`, the binder's view of it).
 
 ### 9.3 Naming the repository
+The output's own earlier build is excluded from both options (`RepositoryLocator.SameFile`), so `--reference` may name it and the compilation replaces it.
 `--repository DIR` (repeatable, in order; default: the output directory); `--reference FILE.dll` (repeatable, after the
 directories). The output being produced is never consulted for RESOLUTION (its previous build only by §9.2). Spelling
 precedent: A.1 item 66's own words; Micro Focus `REPOSITORY` directive family (spelling only).
@@ -2445,9 +2446,11 @@ IL2075) and both sit behind the feature switch `WiseOwl.Cobol.Runtime.DynamicPro
 accepts no body for a switch the application sets at run time, so `LocateSiblingModule` carries
 `[UnconditionalSuppressMessage]` for IL2026 and IL2075 whose justification is the switch, and `ModuleStandIns` (`Supply`, `RegisterApart` and its load context) and `SiblingAssemblies.Find` carry one each with the same; these are the runtime's
 suppressions. `MethodLinks` reads the IL of the links and looks for a method by its name behind the same switch. An application with the switch OFF was linked with every module it names, so none can be absent.
-With the switch ON (the default) the probe runs and a trimmed publish must root the
-runtime (`<TrimmerRootAssembly Include="WiseOwl.Cobol.Runtime" />`: **a dynamically located callee requires the WHOLE
-runtime**, since ILLink would remove members only the callee uses). With the switch OFF (an application sets it in its project with
+With the switch ON (the default) the probe runs and a trimmed publish must root what a dynamically located callee can use: the WHOLE runtime **and the
+assemblies of the .NET library a compiled program names**, since ILLink removes from each what the application itself does not use, the forward of `System.Object` in `System.Runtime` included, and then
+no assembly beside the application can be loaded. The list is `RuntimeFeatures.TrimmerRoots`, one `<TrimmerRootAssembly Include="..." />` item for each: `WiseOwl.Cobol.Runtime`, `System.Runtime`,
+`System.Private.CoreLib`, `System.Collections`, `System.Console`, `System.Linq` and `System.Memory`. It costs about 3 MB in a self-contained application, and the trimmer's own warning IL2104 about `System.Private.CoreLib`.
+A callee that asks for a type that was trimmed is EC-PROGRAM-NOT-FOUND, and the reason names the type and the list (`SiblingModuleProbe.ProbeFaultReason`). With the switch OFF (an application sets it in its project with
 `<RuntimeHostConfigurationOption Include="WiseOwl.Cobol.Runtime.DynamicProbe" Value="false" Trim="true" />`, which the trimmer
 and the native-AOT compiler read; a native-AOT application sets it so) the probe is removed and the trim analyzer sees no
 IL2026 at any CALL; the run unit is then **host-composed** (owner decision; §11.4): the application is a
@@ -2667,7 +2670,7 @@ metadata writer encodes the same values. A `CilBackend` takes the first class as
 
 ### 17.5 Trim and AOT tests
 `WiseOwl.Cobol.Runtime` builds analyzer-clean. A caller is published trimmed with the probe switch ON and
-`TrimmerRootAssembly WiseOwl.Cobol.Runtime`, an untrimmed callee deployed beside it, the probe path runs out of process and
+a `TrimmerRootAssembly` item for each of `RuntimeFeatures.TrimmerRoots`, an untrimmed callee deployed beside it, the probe path runs out of process and
 the CALL succeeds. A second publish with the switch OFF and no root is a HOST-COMPOSED application (§11.4): a .NET
 host referencing the main program's assembly and the callee's, calling both `EnsureRegistered()` and then the main's
 host entry; it is asserted analyzer-clean (no IL2026 at any CALL), and the main's COBOL CALL into the other assembly
@@ -2676,8 +2679,8 @@ probe. A trimmed .NET host calling host entries is analyzer-clean.
 **State:** the runtime's analyzer-cleanliness is a fact of every build of it (`IsTrimmable`,
 `EnableTrimAnalyzer`, warnings as errors). The publishes themselves were measured by hand on the landing (a self-contained
 trimmed host with the probe off and the runtime rooted: no trim warning, no `LoadFromAssemblyPath` left in the trimmed runtime,
-and a CALL nothing registered reports the disabled probe; the probe on with the runtime rooted: an untrimmed callee beside the
-application is located and runs). They are not automated, for two reasons: a `dotnet publish
+and a CALL nothing registered reports the disabled probe; the probe on with `RuntimeFeatures.TrimmerRoots` rooted: an untrimmed callee beside the
+application is located and runs; with the runtime alone rooted it is not, and the reason lists the assemblies to root). They are not automated, for two reasons: a `dotnet publish
 -p:PublishTrimmed` restores the SDK-matched `Microsoft.NET.ILLink.Tasks` and runtime pack, which a host without network access
 to NuGet does not have, and a host project that referenced an emitted
 COBOL assembly would not compile if the assembly referenced `System.Private.CoreLib` (CS0012). The second does not apply: the backend compiles every program against the targeting pack's reference assemblies, which the compiler's build

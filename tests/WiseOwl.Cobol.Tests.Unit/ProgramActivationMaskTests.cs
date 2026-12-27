@@ -64,7 +64,7 @@ public sealed class ProgramActivationMaskTests
         // (the self mask) the invocation is not successful — a CobolFatalException the INVOKE's guard selects on —
         // and the activator half is restored either way.
         var ru = RunUnit.Current;   // the run unit the ExternalTable facade reaches (an AsyncLocal)
-        var checking = ru.Exceptions.SaveChecking();
+        var checking = ru.Exceptions.BeginChecking(0, 0);
         var savedActivator = ru.Modules.Running;
         try
         {

@@ -10,7 +10,8 @@ sidebar:
 
 WiseOwl COBOL is not released yet: no package of it is published, so there is no command that installs it. The compiler's source is
 public at [github.com/WiseOwlSoftware/COBOL](https://github.com/WiseOwlSoftware/COBOL), and the README there says how to
-build the compiler and run it from the build. The `LICENSE` file beside it says what you may use it for.
+build the compiler and run it from the build. The `LICENSE` file beside it says what you may use it for. [Building with MSBuild](../msbuild/) says how to
+make the packages from the source and build COBOL projects with them.
 
 ## What you need
 
@@ -48,6 +49,9 @@ dotnet tool uninstall --global WiseOwl.COBOL
 
 To give one project its own version of the compiler, install it as a local tool, without `--global`, in a folder with a
 [tool manifest](https://learn.microsoft.com/dotnet/core/tools/local-tools-how-to-use), and run it as `dotnet cobol`.
+
+A project that `dotnet build` builds needs no installed compiler: its project file names the version, and the build fetches it
+([Building with MSBuild](../msbuild/)).
 
 -->
 ## Check the install

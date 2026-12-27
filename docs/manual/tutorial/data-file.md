@@ -29,7 +29,7 @@ Three programs of the application use the same record, so its description stands
           05 ITEM-PRICE     PIC 9(4)V99.
 ```
 
-`items.txt` holds the items, one on a line: number, name, group, quantity and price. One line has a mistake.
+`items.txt` holds the items, one on a line: number, name, group, quantity and price. Two lines have a mistake.
 
 ```text title="items.txt"
 2001,Paint white,Paint,30,12.75
@@ -37,6 +37,7 @@ Three programs of the application use the same record, so its description stands
 1003,Saw,Tools,7,24.00
 2004,Brush,Paint,many,3.20
 2002,Varnish,Paint,9,15.40
+1004,Drill,Tools,-3,89.00
 1002,Pliers,Tools,20,9.95
 ```
 
@@ -65,8 +66,13 @@ Three programs of the application use the same record, so its description stands
        WORKING-STORAGE SECTION.
        01 LINES-STATUS       PIC XX.
        01 ITEMS-STATUS       PIC XX.
-       01 QUANTITY-TEXT      PIC X(10).
-       01 PRICE-TEXT         PIC X(10).
+       01 LINE-TEXTS.
+          05 NUMBER-TEXT     PIC X(80).
+          05 NAME-TEXT       PIC X(80).
+          05 GROUP-TEXT      PIC X(80).
+          05 QUANTITY-TEXT   PIC X(80).
+          05 PRICE-TEXT      PIC X(80).
+       01 LINE-CORRECT       PIC X.
        01 STORED-COUNT       PIC 9(4) VALUE 0.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
@@ -85,21 +91,27 @@ Three programs of the application use the same record, so its description stands
                PERFORM STORE-ITEM
                READ ITEM-LINES
            END-PERFORM
+           IF LINES-STATUS NOT = "10"
+               DISPLAY "items.txt: I-O status " LINES-STATUS
+               STOP RUN WITH ERROR STATUS 1
+           END-IF
            CLOSE ITEM-LINES ITEMS
            DISPLAY STORED-COUNT " items stored"
            GOBACK.
        STORE-ITEM.
-           MOVE SPACES TO ITEM-RECORD QUANTITY-TEXT PRICE-TEXT
+           MOVE SPACES TO LINE-TEXTS
+           MOVE "Y" TO LINE-CORRECT
            UNSTRING ITEM-LINE DELIMITED BY ","
-               INTO ITEM-NUMBER ITEM-NAME ITEM-GROUP
+               INTO NUMBER-TEXT NAME-TEXT GROUP-TEXT
                     QUANTITY-TEXT PRICE-TEXT
-           IF ITEM-NUMBER NOT NUMERIC
-               OR FUNCTION TEST-NUMVAL(QUANTITY-TEXT) NOT = 0
-               OR FUNCTION TEST-NUMVAL(PRICE-TEXT) NOT = 0
+               ON OVERFLOW
+                   MOVE "N" TO LINE-CORRECT
+               NOT ON OVERFLOW
+                   PERFORM FILL-RECORD
+           END-UNSTRING
+           IF LINE-CORRECT = "N"
                DISPLAY "refused: " FUNCTION TRIM(ITEM-LINE)
            ELSE
-               COMPUTE ITEM-QUANTITY = FUNCTION NUMVAL(QUANTITY-TEXT)
-               COMPUTE ITEM-PRICE = FUNCTION NUMVAL(PRICE-TEXT)
                WRITE ITEM-RECORD
                    INVALID KEY
                        DISPLAY "stored twice: " ITEM-NUMBER
@@ -107,12 +119,33 @@ Three programs of the application use the same record, so its description stands
                        ADD 1 TO STORED-COUNT
                END-WRITE
            END-IF.
+       FILL-RECORD.
+           IF FUNCTION TEST-NUMVAL(QUANTITY-TEXT) NOT = 0
+               OR FUNCTION TEST-NUMVAL(PRICE-TEXT) NOT = 0
+               MOVE "N" TO LINE-CORRECT
+           ELSE
+               MOVE NUMBER-TEXT TO ITEM-NUMBER
+               MOVE NAME-TEXT TO ITEM-NAME
+               MOVE GROUP-TEXT TO ITEM-GROUP
+               COMPUTE ITEM-QUANTITY = FUNCTION NUMVAL(QUANTITY-TEXT)
+               COMPUTE ITEM-PRICE = FUNCTION NUMVAL(PRICE-TEXT)
+               IF ITEM-NUMBER NOT NUMERIC
+                   OR ITEM-NUMBER NOT = NUMBER-TEXT
+                   OR ITEM-NAME NOT = NAME-TEXT
+                   OR ITEM-GROUP NOT = GROUP-TEXT
+                   OR ITEM-QUANTITY NOT =
+                       FUNCTION NUMVAL(QUANTITY-TEXT)
+                   OR ITEM-PRICE NOT = FUNCTION NUMVAL(PRICE-TEXT)
+                   MOVE "N" TO LINE-CORRECT
+               END-IF
+           END-IF.
 ```
 
 `cobol load.cob --run` prints:
 
 ```text title="Output"
 refused: 2004,Brush,Paint,many,3.20
+refused: 1004,Drill,Tools,-3,89.00
 0005 items stored
 ```
 
@@ -122,9 +155,12 @@ What the program does:
   calculates with it. `ACCESS MODE IS RANDOM` lets
   the program write them in any order.
 - Each file has a FILE STATUS item. After every statement for the file it holds the I-O status: `00` is success, and `10` is the end of the file.
-- `UNSTRING` takes the line apart at the commas.
-- `NOT NUMERIC` is true for an item number that is not four digits.
+- After the loop the status must be `10`. Another one means that a line could not be read, such as one longer than the 80 characters of `ITEM-LINE`.
+- `UNSTRING` takes the line apart at the commas. Each text item is as long as the line, so nothing is lost here. `ON OVERFLOW` is taken when the
+  line has a sixth part.
 - `TEST-NUMVAL` returns 0 for a text that is a number. Test text from outside before `NUMVAL` converts it.
+- The last IF asks whether the record holds what the line says. It must, because COBOL stores a value that does not fit without a message: the
+  number `12345` would become `1234`, the quantity -3 would become 3 and 1.5 would become 1, and the price 99999.99 would become 9999.99.
 - `INVALID KEY` is taken when the file already has a record with that number.
 
 `OPEN OUTPUT` makes the file new each time, so you can correct `items.txt` and run the program again.

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Runtime.ExceptionServices;
 using WiseOwl.Cobol.Runtime.Control.Signals;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.IO;
@@ -250,7 +251,7 @@ public sealed class RunUnit
     /// terminates with no condition raised (<see cref="ExceptionEngine.Violation"/>). Returns the stop to throw.</summary>
     private CobolImplementorFatalException InitializationFailure(Type factory, TypeInitializationException failure) =>
         Exceptions.Violation(CheckedCondition.OoMethod,
-            $"INVOKE: the class '{factory.Name}' could not be initialized, so its method cannot be executed "
+            $"INVOKE: the class '{CobolObject.ClassNameOf(factory)}' could not be initialized, so its method cannot be executed "
             + $"({CodeLoadFaults.FaultText(failure.InnerException ?? failure)}; ISO §2023:14.9.23.4 GR7b)");
 
     /// <summary>Normal and abnormal run-unit termination's runtime epilogue: one method for every boundary
@@ -263,59 +264,88 @@ public sealed class RunUnit
     /// (a program's instance or static storage through <see cref="Programs"/>, a factory, the external store); no generated class has a static field that holds one.
     /// <para>The closes of item 2 run "even when an error occurs", and
     /// <see cref="IO.FileRegistry.CloseAll"/> rethrows a failure no I-O status describes only after every file is
-    /// closed, so the rest of the epilogue must not hang on it.</para>
+    /// closed, so the rest of the epilogue must not hang on it. No step hangs on another (<see cref="End"/>), and the first failure is thrown when all have run.
+    /// A boundary that has an ending in hand does not call this: the first ending is the run unit's, so what the end could not do is reported beside it
+    /// (<see cref="EndAfter"/>).</para>
     /// <para>First of all the run unit leaves its terminal's screen,
     /// which takes the terminal out of screen mode unless another run unit still uses that screen, so a failed close is reported
     /// on the terminal as the run unit found it. The report of an abnormal termination is written before this method runs, and
     /// its writer leaves the screen first for the same reason (<see cref="ProgramTable"/>).</para></summary>
     public void Terminate()
     {
-        try
+        if (End() is { } failure) ExceptionDispatchInfo.Throw(failure);
+    }
+
+    /// <summary>End this run unit when its ending is known or no caller is left to hear of a failure: what the end cannot do is reported, never thrown, so the
+    /// ending stays what it was.</summary>
+    /// <param name="reported">What a report has said of the ending already, which is not said again; null when nothing has.</param>
+    internal void EndAfter(string? reported = null)
+    {
+        if (End() is { } failure) ReportFailedEnd(failure, reported);
+    }
+
+    /// <summary>The steps of <see cref="Terminate"/>, each run whatever the one before it did, with this run unit the ambient one. The first failure is returned; a later
+    /// one is reported.</summary>
+    private Exception? End()
+    {
+        Exception? first = null;
+        var ambient = _current.Value;
+        _current.Value = this;
+        Step(Screen.Leave);
+        lock (_openRunUnits) _openRunUnits.Remove(this);
+        if (Modules.HasActivated && !_endTraced)   // a run unit in which nothing ran has nothing to trace, and a run unit ends once
         {
-            Screen.Leave();
+            _endTraced = true;
+            IoStatusTrace.End(Exceptions);   // the I-O status trace's last event
         }
-        finally
+        // §2023:14.6.12: "If commit and rollback is in effect, a rollback is executed. This rollback differs from user
+        // specified rollbacks in that only files and not any of the data items" are restored, the file-only
+        // ROLLBACK of an abnormal ending, before the implicit CLOSE, whose own first step commits a NORMAL ending's
+        // transactions (§2023:9.1.18.5).
+        if (EndedAbnormally) Step(() => Files.Transactions.EndTransactions(abnormal: true));
+        Step(Files.CloseAll);
+        // The implementor-defined mechanism of §2023:14.9.42.4 GR4 (docs/conformance item 193): a run unit that lost records at its end terminates in
+        // error, unless its terminating statement said how it ends (GR2, GR3, GR5).
+        if (Files.LostRecordsAtTheEnd) _exitStatus ??= ErrorTerminationStatus;
+        Step(MessageControl.Dispose);   // the message control system's store handle, endpoint and presence byte
+        // ISO §2023:14.6.11 GR7: each active message is answered EC-MCS-NORMAL-TERMINATION, and §2023:14.6.12 has an abnormal ending perform the same
+        // operations after the rollback; the peer then closes its links and listeners and deletes its socket files.
+        Step(() => Messaging.End(EndedAbnormally));
+        _current.Value = ambient;
+        return first;
+
+        void Step(Action step)
         {
-            EndFilesAndStorage();
+            try { step(); }
+            catch (Exception failure)
+            {
+                if (first is null) first = failure;
+                else ReportFailedEnd(failure);
+            }
         }
     }
 
-    private void EndFilesAndStorage()
+    private bool _endTraced;
+
+    /// <summary>Report what the end of this run unit could not do (<paramref name="failure"/>), which comes after the ending its caller is told or has no caller to go to.
+    /// The run unit terminates in error unless its terminating statement said how it ends, as one that lost records does. A failure that says what
+    /// <paramref name="reported"/> said is not said again. One no condition and no setting explains is a defect of the runtime, and its report has the whole exception.</summary>
+    internal void ReportFailedEnd(Exception failure, string? reported = null)
     {
-        lock (_openRunUnits) _openRunUnits.Remove(this);
-        IoStatusTrace.End(Exceptions);   // the I-O status trace's last event
-        try
-        {
-            // §2023:14.6.12: "If commit and rollback is in effect, a rollback is executed. This rollback differs from user
-            // specified rollbacks in that only files and not any of the data items" are restored, the file-only
-            // ROLLBACK of an abnormal ending, before the implicit CLOSE, whose own first step commits a NORMAL ending's
-            // transactions (§2023:9.1.18.5).
-            if (EndedAbnormally) Files.Transactions.EndTransactions(abnormal: true);
-            Files.CloseAll();
-        }
-        finally
-        {
-            // The implementor-defined mechanism of §2023:14.9.42.4 GR4 (docs/conformance item 193): a run unit that lost records at its end terminates in
-            // error, unless its terminating statement said how it ends (GR2, GR3, GR5).
-            if (Files.LostRecordsAtTheEnd) _exitStatus ??= ErrorTerminationStatus;
-            try
-            {
-                MessageControl.Dispose();   // the message control system's store handle, endpoint and presence byte
-            }
-            finally
-            {
-                // ISO §2023:14.6.11 GR7: each active message is answered EC-MCS-NORMAL-TERMINATION, and §2023:14.6.12 has an abnormal ending perform the same
-                // operations after the rollback; the peer then closes its links and listeners and deletes its socket files. Last, and in its
-                // own finally, so no failed close above can skip it.
-                Messaging.End(EndedAbnormally);
-            }
-        }
+        IEnumerable<Exception> failures = failure is AggregateException several ? several.Flatten().InnerExceptions : [failure];
+        foreach (string text in failures.Select(f => ProgramTable.EndsRunUnitAbnormally(f) ? ProgramTable.EndingText(f) : f.ToString()).Distinct(StringComparer.Ordinal))
+            if (text != reported) RunUnitReport.Write("WiseOwl COBOL: the end of the run unit failed: " + text);
+        _exitStatus ??= ErrorTerminationStatus;
     }
 
     /// <summary>Whether this run unit is ending abnormally (§2023:14.6.12): any exception but STOP RUN's unwind leaving its
     /// outermost boundary, a fatal exception condition, a CALL/CANCEL fatal, or a runtime failure no condition names.
     /// <see cref="Terminate"/> reads it to choose §2023:9.1.18.5's rollback over its commit.</summary>
     internal bool EndedAbnormally { get; private set; }
+
+    /// <summary>Whether an event of the I-O status trace could not be written in this run unit (<see cref="IO.IoStatusTrace"/>): the failure ends the run unit,
+    /// and what its end does writes no more events.</summary>
+    internal bool TraceLost { get; set; }
 
     /// <summary>The exception filter every run-unit boundary runs over the exception leaving it (it never catches: false):
     /// records an abnormal ending before the boundary's <c>finally</c> runs <see cref="Terminate"/>.</summary>
@@ -382,14 +412,7 @@ public sealed class RunUnit
     {
         RunUnit[] pending;
         lock (_openRunUnits) pending = [.. _openRunUnits];
-        foreach (var ru in pending)
-        {
-            try { ru.Terminate(); }
-            catch (Exception failure)
-            {
-                RunUnitReport.Write($"WiseOwl COBOL: the run unit's implicit CLOSE at process exit failed: {failure.Message}");
-            }
-        }
+        foreach (var ru in pending) ru.EndAfter();
     }
 
     /// <summary>Establish a fresh ambient run unit for the duration of <paramref name="body"/>: the host's
@@ -401,27 +424,38 @@ public sealed class RunUnit
         var prior = _current.Value;
         var ru = StartAfter(prior, serve: true);
         _current.Value = ru;
+        bool ended = false;
         try { body(ru); }
-        catch (Exception ending) when (ru.NoteEnding(ending)) { throw; }   // never taken: the filter records the ending
+        catch (Exception ending) when (Note(ending)) { throw; }   // never taken: the filter records the ending
         finally
         {
-            ru.Terminate();
             // A run unit the body's activations ended was replaced by a new ambient one (EndForHost), which ends here too.
-            if (_current.Value is { } replacement && !ReferenceEquals(replacement, ru)) replacement.Terminate();
+            var replacement = _current.Value is { } ambient && !ReferenceEquals(ambient, ru) ? ambient : null;
+            Exception? failure = null;
+            foreach (var one in (RunUnit?[])[ru, replacement])
+                if (ended || failure is not null) one?.EndAfter();   // the first ending is the one the caller is told
+                else failure = one?.End();
             _current.Value = prior;
+            if (failure is not null) ExceptionDispatchInfo.Throw(failure);
+        }
+
+        bool Note(Exception ending)
+        {
+            ended = true;
+            return ru.NoteEnding(ending);
         }
     }
 
     /// <summary>End this run unit for the .NET host whose activation it was running when a STOP RUN or a run-unit fatal
     /// reached the outermost boundary (<see cref="ProgramTable.CallProgram"/> with no caller;
-    /// docs/conformance DOC-A.1-167): the §2023:14.6.11 actions (<see cref="Terminate"/>), then, when this run unit is the
+    /// docs/conformance DOC-A.1-167): the §2023:14.6.11 actions (<see cref="EndAfter"/>), then, when this run unit is the
     /// ambient one, a new ambient run unit in its place, so the host's next activation begins a run unit that inherits
     /// nothing (a new run unit is a new object) while the host process continues. The termination status
     /// travels in the <see cref="RunUnitEndedException"/> the boundary throws, and the new run unit's own
     /// <see cref="ExitStatus"/> starts at 0; neither touches the host process's exit code.</summary>
     internal void EndForHost()
     {
-        Terminate();
+        EndAfter();
         if (ReferenceEquals(_current.Value, this)) _current.Value = StartAfter(this, serve: false);
     }
 

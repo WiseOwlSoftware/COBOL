@@ -42,11 +42,17 @@ internal sealed class HtmlSourceSection(ListingDocument document, TextWriter pag
         {
             var line = lines[at];
             Enter(line.Inclusion);
+            if (TextListingRenderer.SourceHeading(document, line, _files) is { } heading)
+            {
+                page.Write("<h3>");
+                Escape(page, heading);
+                page.Write("</h3>\n");
+            }
             if (HiddenReason(line) is { } reason && !_open.Any(i => _inclusions[i].Suppress))
             {
                 int last = at;
                 while (last + 1 < lines.Count && !_displays.Contains(lines[last].Number)
-                       && lines[last + 1].Inclusion == line.Inclusion && HiddenReason(lines[last + 1]) == reason)
+                       && lines[last + 1].Inclusion == line.Inclusion && lines[last + 1].File == line.File && HiddenReason(lines[last + 1]) == reason)
                     last++;
                 page.Write("<details class=\"hid\"><summary>");
                 int count = last - at + 1;

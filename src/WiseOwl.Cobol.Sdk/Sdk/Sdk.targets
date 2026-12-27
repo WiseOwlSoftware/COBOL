@@ -1,0 +1,46 @@
+<!-- What the .NET SDK would do for the C# compiler alone stays off when it is given for the whole build (-p:), as for the C# projects of a solution. -->
+<Project TreatAsLocalProperty="DebugType;GenerateTargetFrameworkAttribute;ImplicitUsings;GenerateDocumentationFile;ProduceReferenceAssembly">
+
+  <!-- What the project may have left out, and what a file that every project of a solution imports may have said for its C# projects. -->
+  <PropertyGroup>
+    <TargetFramework Condition="'$(TargetFramework)' == '' and '$(TargetFrameworks)' == ''">net11.0</TargetFramework>
+    <!-- The compiler writes one kind of symbols, a portable .pdb file beside the assembly; `none` leaves it out of the output. -->
+    <DebugType Condition="'$(DebugType)' == 'embedded'">portable</DebugType>
+    <!-- Each of these has the .NET SDK write a C# file for the compiler, or wait for a file that only the C# compiler writes. (Of the
+         assembly's attributes it writes C# for a C# project alone, so GenerateAssemblyInfo keeps its meaning.) -->
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+  </PropertyGroup>
+
+  <!--
+    LanguageTargets is the .NET SDK's own way in for a language it does not know. A project with several target frameworks is built once for each; the
+    build around those compiles nothing, and its targets are the common ones.
+  -->
+  <PropertyGroup>
+    <LanguageTargets Condition="'$(TargetFramework)' != ''">$(MSBuildThisFileDirectory)../targets/WiseOwl.COBOL.targets</LanguageTargets>
+    <LanguageTargets Condition="'$(TargetFramework)' == ''">$(MSBuildToolsPath)/Microsoft.Common.CrossTargeting.targets</LanguageTargets>
+  </PropertyGroup>
+
+  <!--
+    The compiler and the runtime library, both at this package's version. The runtime is an ordinary reference: it is deployed with the
+    program, and a package or project that uses this one gets it too. The compiler is a tool of the build alone, so it is downloaded and
+    referenced by nothing: the package of the platform the build runs on, or the portable one where there is none precompiled.
+    CobolCompilerPath names another compiler, its cobol.dll. A repository that states its package versions in one file can state the runtime's
+    there for its C# projects; here the version is always the compiler's, so that entry is dropped (NuGet refuses a second one, NU1009).
+  -->
+  <PropertyGroup>
+    <_CobolCompilerPlatform>any</_CobolCompilerPlatform>
+    <_CobolCompilerPlatform Condition="'$(NETCoreSdkPortableRuntimeIdentifier)' == 'win-x64' or '$(NETCoreSdkPortableRuntimeIdentifier)' == 'linux-x64'">$(NETCoreSdkPortableRuntimeIdentifier)</_CobolCompilerPlatform>
+    <_CobolCompilerPackage>WiseOwl.COBOL.$(_CobolCompilerPlatform)</_CobolCompilerPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Remove="WiseOwl.COBOL.Runtime" />
+    <PackageReference Include="WiseOwl.COBOL.Runtime" Version="$(WiseOwlCobolVersion)" IsImplicitlyDefined="true" />
+    <PackageDownload Include="$(_CobolCompilerPackage)" Version="[$(WiseOwlCobolVersion)]" Condition="'$(CobolCompilerPath)' == ''" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+</Project>

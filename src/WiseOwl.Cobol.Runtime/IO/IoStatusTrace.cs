@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// without it a later, unrelated
 /// declarative (an EC-SIZE one, another file's, one entered after its own was declined) would read as the procedure the status
 /// invoked. A
-/// trace that cannot be opened or written stops the run (<see cref="Sink.Write"/>), never a silent gap.</para>
+/// trace that cannot be opened or written stops the run (<see cref="Sink.Write"/>), or is reported when the run is ending already, never a silent gap.</para>
 /// </summary>
 internal static class IoStatusTrace
 {
@@ -96,14 +96,14 @@ internal static class IoStatusTrace
     internal static void Stop()
     {
         if (Trace is null) return;
-        Write($"stop\t{Depth()}");
+        WriteOfTheEnd($"stop\t{Depth()}");
     }
 
     /// <summary>The run unit terminates (normally or not).</summary>
     internal static void End(ExceptionEngine exceptions)
     {
         if (Trace is null) return;
-        Write($"end\t{exceptions.Declaratives.Depth}");
+        WriteOfTheEnd($"end\t{exceptions.Declaratives.Depth}");
     }
 
     /// <summary>A standard output each write to which is a <c>display</c> event of <paramref name="trace"/>.</summary>
@@ -137,7 +137,26 @@ internal static class IoStatusTrace
 
     private static int Depth() => RunUnit.Current.Exceptions.Declaratives.Depth;
 
-    private static void Write(string line) => Trace!.Write(line);
+    /// <summary>Writes one event of the run unit's end. The run unit is ending already, as its STOP RUN or its error says, and a failure to write the event changes no ending: it
+    /// is reported, and the run unit terminates in error unless its terminating statement said how it ends.</summary>
+    private static void WriteOfTheEnd(string line)
+    {
+        try { Write(line); }
+        catch (CobolImplementorFatalException failure) { RunUnit.Current.ReportFailedEnd(failure); }
+    }
+
+    /// <summary>Writes one event. The first that cannot be written ends the run unit (<see cref="Sink"/>); the events of its end, an implicit CLOSE's status among them, are
+    /// then not written, so that every file is closed and the one failure is reported.</summary>
+    private static void Write(string line)
+    {
+        if (RunUnit.TryCurrent is { TraceLost: true }) return;
+        try { Trace!.Write(line); }
+        catch (CobolImplementorFatalException)
+        {
+            if (RunUnit.TryCurrent is { } run) run.TraceLost = true;
+            throw;
+        }
+    }
 
     /// <summary>One trace file, and what its failure is. The trace is an implementor diagnostic, no COBOL file connector, so it
     /// is written through the runtime's multi-writer log (<see cref="SharedAppendLog"/>: opened once, at the first event, shared

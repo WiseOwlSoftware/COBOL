@@ -148,6 +148,14 @@ public static class AssemblyPackager
             : Path.Combine(AppContext.BaseDirectory, RuntimeFileName);
     }
 
+    /// <summary>Every file <see cref="Package"/> may write for an assembly at <paramref name="outputDllPath"/>, each with what it is.</summary>
+    internal static IReadOnlyList<(string What, string Path)> FilesOf(string outputDllPath) =>
+        [("its runtime configuration", RuntimeConfigPath(outputDllPath)), ("the runtime library", RuntimeBeside(outputDllPath))];
+
+    private static string RuntimeConfigPath(string outputDllPath) => Path.GetFullPath(Path.ChangeExtension(outputDllPath, ".runtimeconfig.json"));
+
+    private static string RuntimeBeside(string outputDllPath) => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(outputDllPath))!, RuntimeFileName);
+
     /// <summary>Package the emitted assembly at <paramref name="outputDllPath"/>: runtimeconfig + runtime deploy.</summary>
     /// <param name="outputDllPath">The assembly already written; every file packaging adds goes into its directory.</param>
     /// <param name="library">The assembly is a library (a group with no main program):
@@ -173,7 +181,7 @@ public static class AssemblyPackager
     /// same rule rather than writing a stored copy of it.</para></summary>
     public static string? DeployRuntime(string outputDllPath)
     {
-        string dest = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(outputDllPath))!, RuntimeFileName);
+        string dest = RuntimeBeside(outputDllPath);
         if (string.Equals(RuntimePath, dest, StringComparison.OrdinalIgnoreCase))   // not a COBOL word: two file-system paths
             return null;
         if (IsDeployed(dest))
@@ -186,6 +194,10 @@ public static class AssemblyPackager
         });
         return dest;
     }
+
+    /// <summary>Whether <paramref name="path"/> is where the runtime is deployed and holds this compiler's already, so that a compilation leaves it as it is.</summary>
+    internal static bool IsRuntimeInPlace(string path) =>
+        Path.GetFileName(path) == RuntimeFileName && (string.Equals(RuntimePath, path, StringComparison.OrdinalIgnoreCase) || IsDeployed(path));   // not a COBOL word: two file-system paths
 
     /// <summary>Whether <paramref name="dest"/> already is this compiler's runtime image: the same length, which tells the
     /// ReadyToRun image from the portable assembly of one build, and the same module version id, which tells one build
@@ -227,7 +239,7 @@ public static class AssemblyPackager
           }
         }
         """;
-        string path = Path.GetFullPath(Path.ChangeExtension(outputDllPath, ".runtimeconfig.json"));
+        string path = RuntimeConfigPath(outputDllPath);
         OutputFileProtocol.Replace(path, temporary =>   // replaced by rename, as the assembly it configures is written
         {
             File.WriteAllText(temporary, json);

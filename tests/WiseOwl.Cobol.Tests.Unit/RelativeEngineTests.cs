@@ -382,7 +382,7 @@ public sealed class RelativeEngineTests
             var w = new RelativeConnector(host, 10, FileAccessMode.Random, 10, varyMin: 1, varyMax: 10) { CodeSet = ebcdic };
             Assert.Equal("00", w.Open(FileOpenMode.Output));
             (long Key, string Image, WiseOwl.Cobol.Runtime.Values.RecordExtents? Extents)[] records =
-                [(2, "AB", null), (9, "ABCDEFGHIJ", null), (2_000_000_000, "KLMNO", extents)];
+                [(2, "AB", null), (9, "ABCDEFGHIJ", null), (2_000_000_000, "KLMNOPQR", extents)];
             foreach (var (key, image, ext) in records)
             {
                 w.SetPendingKey(key);

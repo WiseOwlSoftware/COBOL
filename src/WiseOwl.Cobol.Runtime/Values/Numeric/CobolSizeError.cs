@@ -91,7 +91,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// holds: §2023:14.7.5 case 5, EC-SIZE-OVERFLOW, checked because the implementor defines the intermediate's range to be
     /// checked (DOC-A.1-179). The one wording of the scaled, standard-decimal, float and 256-bit lanes' intermediate raise.</summary>
     internal static CobolSizeError IntermediateOverflow(string what) =>
-        Overflow($"{what} (ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, docs/conformance DOC-A.1-179: "
+        Overflow($"{what} (ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, WiseOwl COBOL's conformance statement, DOC-A.1-179: "
             + "EC-SIZE-OVERFLOW)");
 
     /// <summary>A quotient past the native <see cref="Int128"/> carrier at its result scale (<see cref="IntermediateOverflow"/>):
@@ -124,6 +124,12 @@ public sealed class CobolSizeError : CobolFatalException
     /// its own disposition.</summary>
     [GeneratedCodeCallable]
     public bool IsProhibitedInexact { get; private init; }
+
+    /// <summary>Does an arithmetic statement with no SIZE ERROR phrase take this condition: its name is one of <paramref name="names"/>, the conditions whose checking is enabled, or it
+    /// is §2023:14.7.4.3 GR7's (<see cref="IsProhibitedInexact"/>), which keeps the resultant whether or not checking is enabled? The filter of the statement's catches.</summary>
+    /// <param name="names">The exception-names (<see cref="ExceptionNameList"/>).</param>
+    [GeneratedCodeCallable]
+    public bool IsTakenBy(string names) => IsProhibitedInexact || ExceptionNameList.Contains(names, EcName);
 
     /// <summary>The one raise of §2023:14.7.4.3 rule 7: "If the PROHIBITED phrase is specified, and the
     /// arithmetic value cannot be represented exactly in the resultant identifier, the EC-SIZE-TRUNCATION exception

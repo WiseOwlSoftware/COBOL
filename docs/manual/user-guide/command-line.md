@@ -6,7 +6,7 @@ sidebar:
 ---
 
 ```text
-cobol <source> [options]
+cobol <source>... [options]
 cobol --explain <code>
 cobol check-batch <manifest>
 cobol points-batch <manifest> --frames <rules> --operands <rules> [--flat <rules>]
@@ -17,8 +17,8 @@ cobol vscode install [--editor <file>] [--force]
 cobol vscode uninstall [--editor <file>]
 ```
 
-`cobol` compiles one COBOL compilation group, the source file named by `<source>`, to a .NET assembly. The default
-output is the source path with the extension `.dll`. Every value option accepts both the form `--output out.dll` and
+`cobol` compiles one COBOL compilation group, the source files named by `<source>`, to a .NET assembly. The default
+output is the first source's path with the extension `.dll`. Every value option accepts both the form `--output out.dll` and
 the form `--output=out.dll`.
 
 ## Options
@@ -75,6 +75,44 @@ that wrote it, or describe the signed items of a file you exchange with `SIGN IS
 `PIC S9(5)V99 COMP-3` holding -12.5 displays as `-00012.50`. `--numeric-display digits` shows the digit image
 instead.
 
+### Arguments in a file
+
+`cobol @app.rsp` takes the arguments that the file `app.rsp` holds, in place of its name:
+
+```text
+# the payroll program
+main.cob rates.cob -o "out dir/payroll.dll"
+--copy copybooks
+```
+
+White space and line ends separate the arguments, and a line that begins with `#` is a comment. An argument between quotation marks
+can hold both; a quotation mark in it is written twice. The file can name another one, `@more.rsp`, but not itself. To give an argument that begins with `@`,
+write it in a file between quotation marks, or together with its option: `--copy=@books`.
+
+### Several sources
+
+`cobol main.cob rates.cob report.cob -o app.dll` compiles the three into one assembly. A `CALL` finds the programs of all of
+them, a `REPOSITORY` paragraph can name their functions and classes, and one module is deployed.
+
+Each source is read as though it were compiled alone. It starts in the reference format `--source-format` names, and no
+directive, `REPLACE` statement or compilation variable of one source reaches another. The last program or function of a source may
+omit its end marker. The order of the sources on the command line decides one thing, the main program: it is the first program of the first
+source that has one. `--main NAME` names another, and `--library` makes an assembly that starts none.
+
+A `>>COBOL-WORDS` directive changes the words of the whole compilation group, so the sources of one compilation must have the
+same ones; write them in a copybook.
+
+Sources may name each other's functions, classes and programs in their `REPOSITORY` paragraphs in any order, and in a circle. Within one source
+the standard wants a definition or a prototype before the paragraph that names it (ISO section 12.3.8). With `--repository-update off` that
+holds for the sources too, in the order of the command line.
+
+To build projects of many sources with the .NET SDK, see [Building with MSBuild](../../msbuild/).
+
+### Warnings as errors
+
+`--warning-as-error COBOL2187` treats that warning as an error, and `--warning-as-error all` every warning: the compilation ends with
+status 65 and writes no assembly. `--warning-not-as-error` keeps one a warning under `all`. The names are the ones `--suppress` takes.
+
 ## Output files
 
 For `cobol hello.cob -o out/hello.dll` the files `hello.dll`, `hello.pdb` (its debugging symbols: one sequence point per COBOL
@@ -98,14 +136,14 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | Status | Meaning |
 |---|---|
 | 0 | the compile succeeded (with `--run`: the program ended normally) |
-| 1 | a usage error: the command does not have the option, the option does not take the value, two options do not go together, or the command names no source, or names one twice. The command prints what is wrong and the options, and compiles nothing |
+| 1 | a usage error: the command does not have the option, the option does not take the value, two options do not go together, a file named with `@` cannot be read, or the command names no source, or names one twice. The command prints what is wrong and the options, and compiles nothing |
 | 64 | `--run` was given for a library, which has no main program to run; or `--explain` was given a code that has no page; or a `serve` worker refused the request |
-| 65 | the source is wrong: a parse error or a conformance or binding diagnostic |
-| 66 | the source file was not found; or `cobol mcs` was given a directory that does not exist |
+| 65 | the source is wrong: a parse error or a conformance or binding diagnostic, or a warning that `--warning-as-error` names; or `--main` names a program the sources do not define |
+| 66 | a source file, a resource or the key file was not found, or the key file holds no key that can sign; or `cobol mcs` was given a directory that does not exist |
 | 69 | the selected back end does not compile a construct the program uses (`--backend srm` or `--backend cecil`; diagnostic `CIL0001`, which names the construct): the source is correct, and `--backend csharp` compiles it; or `cobol vscode` found no editor, or did not change one it found |
 | 70 | an internal error, a fault of the compiler and not of the source: the C# the compiler generated was refused by Roslyn, or a compiler pass threw an exception (the output begins `internal compiler error:`, names the pass and prints the exception with its stack) |
 | 72 | the compiler's own files are not whole: its runtime library or a reference assembly is missing or damaged. The message names the file; install the compiler again |
-| 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or the file system refuses a file the compile writes |
+| 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or no assembly (its file name does not end in `.dll` or `.exe`, or the name before that is empty, begins with a space or has a colon, a semicolon or a backslash); a file the compile would write is one it reads (the source, a copybook, a referenced assembly, a response file) or another of its outputs, and then nothing is written; or the file system refuses a file the compile writes |
 | 74 | `cobol mcs`: the store `mcs.store` cannot be read or written, or its file system cannot lock it |
 | 75 | `cobol mcs reset`: a program has the message control system open, so nothing was changed; try again when it has ended |
 

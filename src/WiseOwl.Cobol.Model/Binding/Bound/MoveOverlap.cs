@@ -86,7 +86,7 @@ public static class MoveOverlap
             || target is not (MemberPlace or RedefViewPlace { Coding: null })
             || !target.Item.IsElementary) return OverlapStore.None;
 
-        if (StorageExtent.Of(target) is not { } to || StorageExtent.Of(from) is not { } fromExtent
+        if (StorageExtent.AreApart(from, target) || StorageExtent.Of(target) is not { } to || StorageExtent.Of(from) is not { } fromExtent
             || !fromExtent.Overlaps(to)) return OverlapStore.None;
 
         // The sender's CHARACTER positions must be its bytes (no national or bit leaf inside a group sender), so

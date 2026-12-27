@@ -176,7 +176,7 @@ public sealed class CobolDynStructureTests
         var medium = Mixed.MediumExtents(extents);
         Assert.Equal(new[] { 3, 3, 4 }, medium.Lengths);     // data + delimiter, bare data, length field + data
         Assert.Equal(new[] { 0, 3, 3 }, medium.FixedAt);
-        Assert.True(medium.Describes("AB\0KEYCDE\0\u0002FGZ".Length, 4, [0, 3, 3], [1, 1, 1]));
+        Assert.True(medium.Describes("AB\0KEYCDE\0\u0002FGZ".Length, [0, 3, 3], [1, 1, 1]));
     }
 
     [Fact]

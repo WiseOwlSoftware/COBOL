@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Model;
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -36,7 +37,7 @@ internal sealed record SourceUnitForest(List<BoundUnit> Units, List<OoClassUnit>
         var variables = inputs.Variables;
         var all = new List<BoundUnit>();
         var sources = new SourceMap();
-        var usedClassNames = new HashSet<string>(StringComparer.Ordinal);
+        var usedClassNames = CsNameScope.Unreserved();
         var classDefs = new List<Core.ClassDefinitionContext>();
         var ifaceDefs = new List<Core.InterfaceDefinitionContext>();
 

@@ -51,6 +51,8 @@ PACKAGES = (
     Package("WiseOwl.COBOL.linux-x64", COMPILER),
     Package("WiseOwl.COBOL.any", COMPILER),
     Package("WiseOwl.COBOL", COMPILER),
+    Package("WiseOwl.COBOL.Sdk", COMPILER),
+    Package("WiseOwl.COBOL.Templates", COMPILER),
 )
 
 

@@ -92,7 +92,7 @@ internal sealed class TypeExpansion(DataBinder data)
     /// clause's own citation.</summary>
     internal void ReportTypeNameUndefined(string use, string typeName, string clauseRule) =>
         data.Edition.Error(DiagnosticArms.TypeNameUndefined.Message2, use, data.Symbols.Declared.TypeNameHiddenBy(typeName) is { } hider
-                ? NameResolution.HidingClause(hider, typeName, "type-name", data.Edition.Edition)
+                ? NameResolution.HidingClause(hider, typeName, "type-name", data.Edition)
                 : "the type-name is not defined by any TYPEDEF entry", clauseRule);
 
     /// <summary>Clone the referenced TYPEDEF template into <paramref name="item"/> (ISO §2023:13.18.57.4 GR1/GR2): an

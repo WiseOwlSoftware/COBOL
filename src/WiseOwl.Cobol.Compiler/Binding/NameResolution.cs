@@ -233,9 +233,9 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     /// "report-name" or "file-name") and the rule that makes the nearer declaration the referenced one. The report verbs' refusals
     /// (<c>ReportWriterBinder.HidingOfReportName</c>) and the file verbs' (<c>FileOperandResolution.ResolveFileWord</c>, the I-O-CONTROL
     /// clauses) each say it, so the file verbs never tell the programmer that no SELECT gave a name that one gives.</summary>
-    internal static string HidingClause(DeclarationFact hider, string written, string globalKind, EditionInfo edition) =>
-        $"'{written}' here names {hider.Placed(edition)}, which hides the GLOBAL {globalKind} '{written}' of a containing program "
-        + $"({NearerDeclarationRule(edition)})";
+    internal static string HidingClause(DeclarationFact hider, string written, string globalKind, EditionContext context) =>
+        $"'{written}' here names {hider.Placed(context)}, which hides the GLOBAL {globalKind} '{written}' of a containing program "
+        + $"({NearerDeclarationRule(context.Edition)})";
 
     /// <summary>The one citation of the rule a nearer declaration hides a containing program's GLOBAL name by, whatever the classes
     /// (§1985:X.1.3.8.2 GR3a; §2023:8.4.6.2.1 GR3a), quoted in <paramref name="edition"/>'s own words: the refusals that name a hiding

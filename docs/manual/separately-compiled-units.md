@@ -21,7 +21,9 @@ compiler looks in the repository:
 
 In a directory, the assembly named after the unit (`PAY.dll` for `PROGRAM PAY`) is read first; when it does not
 publish the unit, every assembly of the directory is. The first entry found is used. The assembly being produced is
-never searched: its previous build is the information this compilation updates.
+never searched, whether `--repository` holds it or `--reference` names it: its previous build is the information this compilation
+updates, and the compilation replaces it. Every other assembly you name with `--reference` is a file the compilation reads, so no
+output may be written over it (exit status 73).
 
 `pay.cob` is a program compiled on its own:
 
@@ -120,6 +122,11 @@ ISO 16.1 supplies a class BASE. A class of your own with that name takes its pla
 a repository assembly publishes, else the standard class. A program therefore means the same class whether its units are compiled together or apart. `CLASS B AS "WiseOwl.Cobol.Runtime.BASE"`
 names the standard class whatever else is there. Externalized names that begin with `WiseOwl.Cobol.Runtime.` belong to the standard class and its interfaces, and a CLASS-ID
 or INTERFACE-ID that takes one is an error (COBOL1794).
+
+## Projects
+
+In a [project](../msbuild/) that `dotnet build` builds, the search space is the assemblies of its project and package references. The build
+orders the projects, and compiles a project again when an assembly it references has changed.
 
 ## The order of definitions
 

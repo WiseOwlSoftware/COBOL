@@ -6,6 +6,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 using WiseOwl.Cobol.Backend.Cil.Model;
+using WiseOwl.Cobol.Compiler.Backend;
 
 namespace WiseOwl.Cobol.Backend.Cil.Srm;
 
@@ -42,7 +43,8 @@ public sealed class SrmWriter : IIlWriter
 
         ReservedBlob<GuidHandle> mvid = md.ReserveGuid();
         md.AddModule(0, md.GetOrAddString(module.ModuleName), mvid.Handle, default, default);
-        md.AddAssembly(md.GetOrAddString(module.AssemblyName), module.AssemblyVersion, default, default, default, AssemblyHashAlgorithm.Sha1);
+        md.AddAssembly(md.GetOrAddString(module.AssemblyName), module.AssemblyVersion, default, module.StrongName is { } named ? md.GetOrAddBlob(named.PublicKey) : default,
+            module.StrongName is null ? default : AssemblyFlags.PublicKey, AssemblyHashAlgorithm.Sha1);
         var references = new SrmReferences(md, module, plan);
         SrmPdbEncoder? debug = pdb is null ? null : new SrmPdbEncoder(module, references);
 
@@ -124,6 +126,16 @@ public sealed class SrmWriter : IIlWriter
             }
         }
 
+        // each resource is its length and its bytes, on a boundary of eight (ECMA-335 II.24.2.4 and II.22.24)
+        BlobBuilder? resources = module.Resources.Count == 0 ? null : new BlobBuilder();
+        foreach (AssemblyResource resource in module.Resources)
+        {
+            resources!.Align(8);
+            md.AddManifestResource(ManifestResourceAttributes.Public, md.GetOrAddString(resource.Name), default, (uint)resources.Count);
+            resources.WriteInt32(resource.Content.Length);
+            resources.WriteBytes(resource.Content);
+        }
+
         MethodDefinitionHandle entryPoint = module.EntryPoint is { } entry ? plan.MethodOf(entry) : default;
         DebugDirectoryBuilder? debugDirectory = null;
         if (debug is not null)
@@ -146,13 +158,17 @@ public sealed class SrmWriter : IIlWriter
         var header = new PEHeaderBuilder(imageCharacteristics: module.Kind == IlModuleKind.Library
             ? Characteristics.ExecutableImage | Characteristics.Dll
             : Characteristics.ExecutableImage);
-        var peBuilder = new ManagedPEBuilder(header, new MetadataRootBuilder(md), il, entryPoint: entryPoint, flags: CorFlags.ILOnly,
+        var peBuilder = new ManagedPEBuilder(header, new MetadataRootBuilder(md), il, managedResources: resources, entryPoint: entryPoint, flags: CorFlags.ILOnly,
+            strongNameSignatureSize: module.StrongName?.SignatureSize ?? DefaultSignatureSize,
             debugDirectoryBuilder: debugDirectory, deterministicIdProvider: static content => BlobContentId.FromHash(Hash(content)));
         var peBlob = new BlobBuilder();
         BlobContentId peId = peBuilder.Serialize(peBlob);
         new BlobWriter(mvid.Content).WriteGuid(peId.Guid);
         peBlob.WriteContentTo(pe);
     }
+
+    /// <summary>The room <see cref="ManagedPEBuilder"/> leaves for a signature when it is told of none.</summary>
+    private const int DefaultSignatureSize = 128;
 
     private static void AddAttribute(MetadataBuilder md, SrmReferences references, EntityHandle parent, IlAttribute attribute) =>
         md.AddCustomAttribute(parent, references.Method(attribute.Constructor), md.GetOrAddBlob(IlAttributeBlob.Encode(attribute)));

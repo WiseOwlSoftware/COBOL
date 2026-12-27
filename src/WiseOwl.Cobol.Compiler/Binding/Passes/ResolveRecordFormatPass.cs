@@ -16,8 +16,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// (the layout) and the file's RECORD clause (<see cref="FileModel.RecordSizeVaries"/>), so none can be asked while one entry binds. The
 /// pass sits after <c>ResolveFilesPass</c>, which settles the file's RECORD clause and its records' association with the file.</para>
 /// <para><b>What it settles for the emitter.</b> <see cref="SelectWhenSpec.Condition"/> of each clause, so the emitter compiles the
-/// selector from the bound level-88 entries and never reads a name; and the refusals (<c>COBOL7342</c>, <c>COBOL7343</c>, <c>COBOL7344</c>)
-/// of a file whose record plan cannot be built (<see cref="RecordPlans.UnplannableReason"/>).</para>
+/// selector from the bound level-88 entries and never reads a name; and the refusals (<c>COBOL7342</c>, <c>COBOL7343</c>) of the clauses' rules.
+/// Every record description entry these rules admit has a plan (<see cref="RecordPlans"/>).</para>
+/// <para><b>What it warns of.</b> A record of a line sequential file, with or without a FORMAT clause, whose items of varying size a READ cannot tell apart (<c>COBOL7345</c>).</para>
 /// <para><b>Edition axis.</b> The rules are the same text at 2002, 2014 and 2023, cited by the edition's own numbers
 /// (<see cref="RecordFormatCitations"/>); the clauses' introduction gate is <c>VersionConformancePass</c>'s.</para>
 /// </summary>
@@ -47,6 +48,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
             if (!file.HasFd || file.IsSortMerge) continue;
             foreach (var record in file.WrittenRecords) inFiles.Add(record);
             Screen(binder, file);
+            WarnOfLineRecords(binder, file);
         }
         // §2023:13.18.51.4 GR2: a SELECT WHEN clause in the working-storage, local-storage or linkage section has no effect, but its
         // condition-name is a name, and a name that names nothing is refused wherever it is written. A type declaration's clause has none
@@ -57,6 +59,21 @@ internal sealed class ResolveRecordFormatPass : IBindPass
                 using var _ = binder.Edition.At(sw.At);
                 Identify(binder, root, sw);
             }
+    }
+
+    /// <summary>COBOL7345 for each record of a line sequential file whose items of varying size a READ cannot tell apart: a line is its record's characters alone
+    /// (§2023:9.1.7.2), so the READ divides them by one rule (determination D-FRA (x)), which is exact when at most one item varies.</summary>
+    private static void WarnOfLineRecords(DataBinder binder, FileModel file)
+    {
+        if (file.Organization is not FileOrganization.LineSequential) return;
+        foreach (var record in file.WrittenRecords)
+        {
+            if (record.IsElementary || !RecordTree.HasVariableLengthSubordinate(record)) continue;
+            var plan = RecordPlans.Of(record);
+            if (!plan.PartsNeedStatedSizes) continue;
+            using var _ = binder.Edition.At(record);
+            binder.Edition.Warning(DiagnosticArms.LineRecordItemsNotSeparable.LineDoesNotSayWhereItemsEnd, record.DisplayName, file.DisplayName, plan.VaryingItems);
+        }
     }
 
     /// <summary>The level-88 entry the condition-name of <paramref name="record"/>'s SELECT WHEN clause identifies, or null, reported:
@@ -95,7 +112,6 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         var edition = binder.Edition;
         int level = edition.DialectLevel;
         var records = file.WrittenRecords.ToList();
-        bool translates = file.Format is not null || file.CodeSetRecordClass is not null;
 
         // ── SELECT WHEN: SR2 (all or none), then the name of each clause ──────────────────────────────────────────────
         bool anySelectWhen = records.Any(r => r.SelectWhen is not null);
@@ -156,11 +172,7 @@ internal sealed class ResolveRecordFormatPass : IBindPass
                     RecordFormatCitations.SelectWhen(level, "SR4"));
         }
 
-        if (file.Format is null)
-        {
-            if (translates && anySelectWhen) CheckLayouts(binder, file, records);
-            return;
-        }
+        if (file.Format is null) return;
 
         // ── FORMAT ───────────────────────────────────────────────────────────────────────────────────────────────────
         using var at = edition.At(file.FormatAt);
@@ -190,7 +202,6 @@ internal sealed class ResolveRecordFormatPass : IBindPass
                     cond.Parent.DisplayName, record.DisplayName, file.DisplayName, RecordFormatCitations.SelectWhen(level, "SR5"));
             }
         }
-        CheckLayouts(binder, file, records);
     }
 
     /// <summary>FORMAT SR2 and SR3 over one record description entry: no REDEFINES or RENAMES clause, and no data item of class index,
@@ -232,22 +243,6 @@ internal sealed class ResolveRecordFormatPass : IBindPass
         { Usage: Usage.Pointer or Usage.ProgramPointer or Usage.FunctionPointer } => "pointer",
         _ => null,
     };
-
-    /// <summary>COBOL7344: a file the runtime translates by record plan whose entries have a layout no plan describes.</summary>
-    private static void CheckLayouts(DataBinder binder, FileModel file, List<DataItem> records)
-    {
-        var edition = binder.Edition;
-        // A file with no record description entry formats the entry of each statement's INTO or FROM operand (FileModel.StatementFormatEntries),
-        // whose plan the statement's own binding judges (SequentialIoBinder.NameFormatEntry).
-        if (file.Format is not null && records.Count == 0) return;
-        foreach (var record in records)
-        {
-            if (RecordPlans.UnplannableReason(record) is not { } why) continue;
-            using var _ = edition.At(record);
-            edition.Error(DiagnosticArms.RecordFormatLayoutUnsupported.RecordDescriptionEntryFileTranslationItem, record.DisplayName,
-                file.DisplayName, why, RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR3"));
-        }
-    }
 
     /// <summary>The first elementary data item of a record description entry, in the order written.</summary>
     private static DataItem? FirstElementary(DataItem item) =>

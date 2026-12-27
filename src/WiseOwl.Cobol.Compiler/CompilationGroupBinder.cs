@@ -60,6 +60,10 @@ internal sealed class CompilationGroupBinder
     /// takes it; nothing else reads it.</summary>
     internal global::WiseOwl.Cobol.Compiler.Symbols.SymbolTableSnapshot? Symbols { get; private set; }
 
+    /// <summary>The assemblies of the external repository whose units answered a name of the last bound group, a program and a function as well as a
+    /// class: files the compilation read, which its output must not replace.</summary>
+    internal IReadOnlyList<string> RepositoryFilesUsed { get; private set; } = [];
+
     /// <summary>Bind the whole compilation group in <paramref name="tree"/> under the targeted edition
     /// (<paramref name="edition"/>, bind-time rejection diagnostics accumulate there; the driver fails the
     /// compile when any exist, before emit). <paramref name="directives"/> holds the frontend's <c>&gt;&gt;TURN</c>
@@ -72,8 +76,10 @@ internal sealed class CompilationGroupBinder
     /// answer them (ISO §2023:12.3.8.4 GR10c / GR11 c)); none when null.</param>
     /// <param name="publishAs">The identity the expansion is published under when the group is the text of one expansion,
     /// compiled to an assembly of its own; null for every other compilation.</param>
+    /// <param name="main">Which program is the main one; the first of the text when null.</param>
     public BoundCompilation Bind(CobolParserCore.CompilationGroupContext tree, EditionContext edition,
-        DirectiveResults? directives = null, RepositorySearchSpace? repository = null, ExpansionIdentity? publishAs = null)
+        DirectiveResults? directives = null, RepositorySearchSpace? repository = null, ExpansionIdentity? publishAs = null,
+        MainProgramRule? main = null)
     {
         // The frontend's directive outputs travel as one record; absent ⇒ every directive's default.
         // §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL around every exception-checking PERFORM's handlers are
@@ -167,6 +173,7 @@ internal sealed class CompilationGroupBinder
         // The group is bound: what it publishes for its parameterized definitions, and where each expansion lives (§2023:10.5).
         var expansions = ExpansionPlacementPass.Run(table, forest.Elements, forest.Sources, groupClasses, session.Binders, session.External, edition, compileInputs, publishAs);
         RepresentationCheck.Run(units, groupClasses, expansions, forest.Sources, session.External, edition);
+        RepositoryFilesUsed = [.. session.External.Used.Select(u => u.Origin.Path).Distinct(StringComparer.Ordinal)];
         // What the module publishes (ISO §2023:8.13): the entry units always, and
         // under --repository-update on each published unit's record, encoded LAST, over the finished bound data, so the backend
         // carries a value across the seam and never runs the encoder. A group the binder refused is never emitted (the driver
@@ -182,7 +189,8 @@ internal sealed class CompilationGroupBinder
         return new BoundCompilation(units, groupClasses, table.Interfaces, interfaceData, ooAdapters,
             new ImportedTypes(table.ImportedClasses, table.ImportedInterfaces), ecActive,
             UsesFiles(units, classes), edition.DialectLevel, edition.SignEncoding, expansions,
-            entryUnits, publishes, interfaceRecords, [.. classes.Where(c => c.Symbol.CopyOf is not null)]);
+            entryUnits, publishes, interfaceRecords, [.. classes.Where(c => c.Symbol.CopyOf is not null)],
+            (main ?? MainProgramRule.FirstProgram).Select(units));
     }
 
     /// <summary>Collect the group's source units and make the session every binder of the bind is seeded from.</summary>
@@ -395,5 +403,6 @@ internal sealed class CompilationGroupBinder
         // The compilation group's program and function units, the search space
         // §2023:12.3.8.4 GR10 / GR11 a) and b) name. Built once; each source element searches it as of its own position.
         // c) is the external repository's: it reads nothing until a specifier the group cannot answer.
-        return new RepositoryResolver(new GroupRepositoryProvider(units, unitNames, session.Binders), session.External);
+        return new RepositoryResolver(new GroupRepositoryProvider(units, unitNames, session.Binders,
+            session.Edition.LaterSourcesAnswer ? session.Edition.Sources : []), session.External);
     }}

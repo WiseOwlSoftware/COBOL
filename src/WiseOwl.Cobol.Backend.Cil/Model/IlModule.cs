@@ -105,8 +105,18 @@ public sealed class IlModule
     /// <summary>The module's name in its Module row: the file name the assembly is deployed under.</summary>
     public string ModuleName => AssemblyName + ".dll";
 
-    /// <summary>The assembly's version: 0.0.0.0, as the C# back end's compilation states none.</summary>
-    public Version AssemblyVersion { get; } = new(0, 0, 0, 0);
+    /// <summary>The assembly's version: 0.0.0.0 unless the compilation states one.</summary>
+    public Version AssemblyVersion
+    {
+        get => _assemblyVersion;
+        set
+        {
+            ThrowIfFinished();
+            _assemblyVersion = value;
+        }
+    }
+
+    private Version _assemblyVersion = new(0, 0, 0, 0);
 
     /// <summary>Launched or loaded.</summary>
     public IlModuleKind Kind { get; }
@@ -218,6 +228,31 @@ public sealed class IlModule
         ThrowIfFinished();
         _assemblyAttributes.Add(attribute);
     }
+
+    /// <summary>The assembly's strong name: a writer gives the assembly its public key and leaves room for its signature. Null for none.</summary>
+    public StrongName? StrongName
+    {
+        get => _strongName;
+        set
+        {
+            ThrowIfFinished();
+            _strongName = value;
+        }
+    }
+
+    private StrongName? _strongName;
+
+    /// <summary>The files the assembly carries, in order.</summary>
+    public IReadOnlyList<AssemblyResource> Resources => _resources;
+
+    /// <summary>Give the assembly a file to carry.</summary>
+    public void AddResource(AssemblyResource resource)
+    {
+        ThrowIfFinished();
+        _resources.Add(resource);
+    }
+
+    private readonly List<AssemblyResource> _resources = [];
 
     /// <summary>The document named <paramref name="name"/>: one object per name.</summary>
     public IlDocument Document(string name)
@@ -483,6 +518,12 @@ public sealed class IlFinishedModule
 
     /// <summary>The assembly's custom attributes, in order.</summary>
     public IReadOnlyList<IlAttribute> AssemblyAttributes => _module.AssemblyAttributes;
+
+    /// <summary>The assembly's strong name, or null.</summary>
+    public StrongName? StrongName => _module.StrongName;
+
+    /// <summary>The files the assembly carries, in order.</summary>
+    public IReadOnlyList<AssemblyResource> Resources => _module.Resources;
 
     /// <summary>The source documents the bodies' sequence points name, in first-use order: what the PDB lists, as the C# compiler's does. A document the module
     /// holds and no point names is a source file whose statements have no code (a library text whose one statement is CONTINUE).</summary>
