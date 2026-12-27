@@ -3243,7 +3243,6 @@ static WiseOwl.Cobol.Runtime.Control.ReturningConformance.CallReturningViolation
 static WiseOwl.Cobol.Runtime.Control.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.Control.ActivationDescription! sending, WiseOwl.Cobol.Runtime.Control.ConformanceClauses? clauses = null) -> string?
 static WiseOwl.Cobol.Runtime.Control.RunUnit.TryRunAmbientFree(System.Action! body) -> bool
 static WiseOwl.Cobol.Runtime.Control.RuntimeAbi.CallAbi.get -> int
-static WiseOwl.Cobol.Runtime.Control.Signals.SortTerminationSignal.EndsActivation(ref bool ended) -> bool
 static WiseOwl.Cobol.Runtime.Control.StorageCell.LayoutOf(int width, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynMax, System.ReadOnlySpan<int> dynStructure, System.ReadOnlySpan<int> dynTable, WiseOwl.Cobol.Runtime.Values.OdoTail tail) -> WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout!
 static WiseOwl.Cobol.Runtime.Control.SwitchStore.IsVariableName(string! variableName) -> bool
 static WiseOwl.Cobol.Runtime.Control.SwitchStore.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
