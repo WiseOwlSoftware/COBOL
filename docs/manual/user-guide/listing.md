@@ -485,11 +485,19 @@ The bar at the top links to each section and holds a filter: type text to show o
 ## The cross-reference
 
 With `xref` in the sections, the listing holds every name the program declares: data items, condition-names, index-names,
-constants, files, record-key-names, reports, CDs, paragraphs and sections, programs, the CONFIGURATION SECTION and REPOSITORY names, classes and
+constants, files, record-key-names, screen-names, reports, CDs, paragraphs and sections, programs, the CONFIGURATION SECTION and REPOSITORY names, classes and
 interfaces, and each library text a COPY statement names. A LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER the program refers to
 is listed as a `REGISTER` defined on the line of the LINAGE clause or report description entry that describes it, and
-EXCEPTION-OBJECT as an `OBJECT` with no definition line. Method-names and property-names are not listed, because an INVOKE
-statement can name its method at run time. Each row gives the name's kind, the listing line it is defined on and
+EXCEPTION-OBJECT as an `OBJECT` with no definition line.
+
+A method-name is listed as a `METHOD` and the property-name of a GET or SET PROPERTY method as a `PROPERTY`; the property of a PROPERTY
+clause is its data item. A method the source does not define, such as `New` of the class BASE, has no definition line. The references are
+the ones the compiler resolves: an INVOKE through a universal object reference, or one that names its method by an identifier, finds the
+method at run time and is not listed, so no method or property is flagged `UNREFERENCED`. A parameterized class or interface is defined by its
+CLASS-ID or INTERFACE-ID, and each expansion by the REPOSITORY entry whose EXPANDS phrase creates it. The names declared inside a
+parameterized definition are listed once for each expansion, and the references inside it under the first.
+
+Each row gives the name's kind, the listing line it is defined on and
 every line that references it, sorted by name:
 
 ```
@@ -500,7 +508,10 @@ every line that references it, sorted by name:
 ```
 
 A reference marked `W` is a position its statement stores into (MOVE's receiving operand, STRING's INTO); one marked `M` is read
-and stored (ADD's TO operand, SUBTRACT's FROM operand, a STRING POINTER); an unmarked one is read. A name defined and never
+and stored (ADD's TO operand, SUBTRACT's FROM operand, a STRING POINTER); an unmarked one is read. The operand of a clause is marked by
+what the statements do with its item: `W` for FILE STATUS, CRT STATUS and a screen item's TO, `M` for RELATIVE KEY, RECORD DEPENDING ON,
+a report's CONTROL, CURSOR and a screen item's USING. A screen-name (`SCREEN`) is marked `W` in ACCEPT and in SET ATTRIBUTE and unmarked in
+DISPLAY. A name defined and never
 referenced is flagged `UNREFERENCED`. Under the table, the PERFORM graph lists each procedure a PERFORM names, from the procedure
 the PERFORM is written in, and the CALL graph each program or function a statement activates by name.
 

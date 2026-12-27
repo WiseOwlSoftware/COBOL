@@ -91,6 +91,9 @@ internal sealed class ElementEntries(EntryStore group, SymbolTable element)
     /// holds (a data division clause operand the model keeps as its written name and position, <see cref="EntryStore.Record"/>).</summary>
     internal OccurrenceId Record(SymbolId entry, SymbolPosition at, int length) => group.Record(entry, at, length);
 
+    /// <summary>Say how the reference whose first token is <paramref name="head"/> uses its name (<see cref="EntryStore.Use"/>).</summary>
+    internal void Use(IToken head, SymbolUse use) => group.Use(NameKeys.PositionOf(head), use);
+
     /// <summary>The occurrence recorded at <paramref name="head"/>, or none.</summary>
     internal OccurrenceId OccurrenceOf(IToken head) => group.OccurrenceAt(NameKeys.PositionOf(head));
 

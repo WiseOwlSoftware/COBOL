@@ -24,6 +24,10 @@ internal sealed class InvocationSite
     /// no USING phrase in either header) reject the phrase, not merely a non-empty one.</summary>
     public required bool ArgsWritten { get; init; }
 
+    /// <summary>The literal-1 that names the method, or null when a constant-name stands for it (§2023:13.10.3 SR2): the reference written is
+    /// then the constant's.</summary>
+    public Core.LiteralContext? MethodName { get; init; }
+
     /// <summary>INVOKE's written RETURNING identifier; null for the inline form.</summary>
     public Core.DataReferenceContext? ReturningRef { get; init; }
 
@@ -55,6 +59,7 @@ internal sealed class InvocationSite
         {
             Args = args,
             ArgsWritten = inv.invokeUsing() is not null,
+            MethodName = inv.invokeMethodName().litMethodName1,
             ReturningRef = inv.invokeReturning()?.receivingIdentifier().dataReference(),
             Verb = "INVOKE",
         };
@@ -70,6 +75,7 @@ internal sealed class InvocationSite
         return new InvocationSite
         {
             Args = args,
+            MethodName = seg.litMethodName1,
             ArgsWritten = seg.argumentList() is not null,   // the pair holds at least one argument (§2023:8.4.3.4.2)
             ReturningImplicit = true,
             Verb = "the inline method invocation of",

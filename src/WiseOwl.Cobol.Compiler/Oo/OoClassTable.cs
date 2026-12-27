@@ -150,6 +150,9 @@ public sealed class OoClassTable
     internal ExpansionNames.SpecifiedClass Specified(Core.RepositoryEntryContext specifier, string word, string? literal) =>
         _expansionNames.Specified(specifier, word, literal, _importer);
 
+    /// <summary>The specifiers whose EXPANDS phrase names a parameterized definition (<see cref="ExpansionNames.Expands"/>).</summary>
+    internal IReadOnlyList<(Core.RepositoryEntryContext Entry, OoExpansion.Skeleton Of)> Expands => _expansionNames.Expands;
+
     private readonly ExpansionNames _expansionNames;
 
     /// <summary>The method symbol <paramref name="md"/> declares: a class's instance or factory method, or an interface's method

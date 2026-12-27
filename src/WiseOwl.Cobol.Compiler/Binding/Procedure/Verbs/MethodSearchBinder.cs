@@ -86,6 +86,7 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
             var selected = candidates.Count > 1 ? MethodRoster.Resolve(candidates, m => asked.TryGetValue(m, out var known) ? known : asked[m] = Ask(m)) ?? named : named;
             // The operands conform to the method that literal-1 names (§2023:14.9.23.3 SR5 c)), and no method is activated, so no SUPER call is recorded.
             if (search.NotLocated is null && form is InvokeForm.Super or InvokeForm.SuperOf) search.Containing!.RecordSuperSelection(selected, unqualified: form is InvokeForm.Super);
+            if (!Asking && site.MethodName is { } literal) host.OoClasses!.Names.RecordMethod(selected, literal.Start);
             var bound = Bind(selected);
             if (search.NotLocated is not null && bound is BoundInvoke unlocated) return unlocated with { InvocationNoMatch = search.NotLocated };
             if (madeHere || selected.Standard is not StandardMethod.None || bound is not BoundInvoke invoke) return bound;

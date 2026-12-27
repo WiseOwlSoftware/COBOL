@@ -98,6 +98,7 @@ internal sealed class CompilationGroupBinder
         // prototype ahead of it stands in (GroupRepositoryProvider).
         foreach (var unit in units) UnitDataBinder.Bind(unit, session);
         CompilationGroupRules.CheckPropertySpecifiers(session.RepositoryAnswers, edition);
+        session.OoClasses.Names.RecordExpands();   // every REPOSITORY specifier has its answer
         // The group's REPOSITORY resolution tables (§2023:12.3.8.4 GR10 / GR11), built once every DATA division is
         // bound and before the first body: a CLASS definition's REPOSITORY reaches its methods (§2023:12.3.4 GR1, "apply
         // to each directly or indirectly contained source unit"), so every user-function reference in a method finds its table.

@@ -22,8 +22,10 @@ namespace WiseOwl.Cobol.Tests.Unit.Listing;
 /// <item><b>Completeness, independent of path.</b> Every program of the corpus is parsed and bound with its references recorded, its parse
 /// tree is walked, and each name slot's class is read from the label the grammar gives it (step 7a's labels, the element label's PREFIX):
 /// each <c>ref</c> node has EXACTLY one occurrence at its first token's position, each <c>def</c> node's name is an entry of the table,
-/// and a <c>qual</c>, <c>nn</c> or <c>name</c> node has none of its own. A reference rule's head slot is the occurrence of the
-/// label on the transition INTO the rule, so it is counted once, there. Every occurrence recorded stands at a <c>ref</c> node: a
+/// and an <c>nn</c> or <c>name</c> node has none of its own. A <c>qual</c> node may have one: a qualifier of a data-name is part of the
+/// reference it qualifies, and a word parsed as a qualifier can name what the binder identifies by itself (the object of an object property,
+/// the file or report of a register, the alphabet of a range). A reference rule's head slot is the occurrence of the
+/// label on the transition INTO the rule, so it is counted once, there. Every occurrence recorded stands at a <c>ref</c> or <c>qual</c> node: a
 /// resolve path that reaches a symbol without the table, a double record and a position recorded wrongly are each red, whatever the path.
 /// A slot whose class depends on resolution (a function-name that may be an intrinsic, a RAISING word that may be an exception-name, an
 /// ASSIGN target that may be a device-name) counts only when the word
@@ -88,7 +90,8 @@ public sealed class ReferenceOccurrenceDriftTests
         foreach (var field in LabelFields(context.GetType()))
         {
             string prefix = PrefixOf(field.Name);
-            if (prefix is "name" or "qual" or "nn") continue;
+            if (prefix is "name" or "nn") continue;
+            bool qualifier = prefix == "qual";
             switch (field.GetValue(context))
             {
                 case ParserRuleContext labelled:
@@ -98,11 +101,11 @@ public sealed class ReferenceOccurrenceDriftTests
                     foreach (var child in context.children.OfType<ParserRuleContext>().Where(c => c.invokingState == labelled.invokingState))
                         if (!NamesNothing(child))
                             slots.Add(new Slot(child.Start.Line, child.Start.Column, prefix, rule, field.Name,
-                                ResolutionDependent.Contains(CobolParserCore.ruleNames[child.RuleIndex]), Word(child)));
+                                qualifier || ResolutionDependent.Contains(CobolParserCore.ruleNames[child.RuleIndex]), Word(child)));
                     break;
                 case IToken token:
                     if (prefix == "ref" && ReferenceRules.Contains(rule) && token.TokenIndex == context.Start.TokenIndex) break;
-                    slots.Add(new Slot(token.Line, token.Column, prefix, rule, field.Name, false, token.Text));
+                    slots.Add(new Slot(token.Line, token.Column, prefix, rule, field.Name, qualifier, token.Text));
                     break;
             }
         }
@@ -157,7 +160,9 @@ public sealed class ReferenceOccurrenceDriftTests
         var slots = Slots(tree);
         var findings = new List<string>();
         var recorded = occurrences.GroupBy(o => (o.Occurrence.At.Line, o.Occurrence.At.Column)).ToDictionary(g => g.Key, g => g.ToList());
-        var refs = slots.Where(s => s.Prefix is "ref" or GrammarNameSlots.LiteralPrefix).GroupBy(s => (s.Line, s.Column)).ToDictionary(g => g.Key, g => g.ToList());
+        // A second property method of one property-name refers to the property the first defines.
+        var refs = slots.Select(s => s is { Rule: "methodPropertySelector", Label: "defPropertyName1" } ? s with { Prefix = "ref", Optional = true } : s)
+            .Where(s => s.Prefix is "ref" or "qual" or GrammarNameSlots.LiteralPrefix).GroupBy(s => (s.Line, s.Column)).ToDictionary(g => g.Key, g => g.ToList());
         foreach (var (at, slot) in refs)
             if (!recorded.ContainsKey(at) && !slot.All(s => s.Optional))
                 findings.Add($"ref slot {slot[0].Rule}.{slot[0].Label} at {at.Line}:{at.Column} has no occurrence");
@@ -192,12 +197,18 @@ public sealed class ReferenceOccurrenceDriftTests
         return data;
     }
 
+    /// <summary>How the suite compiles its program <paramref name="path"/> at <paramref name="year"/>: in the reference format its case block is
+    /// written in, free form when the block opens in column 1 (conformance-suite/README.md, "Adding a test").</summary>
+    internal static CompilerDriver.Options SuiteOptions(string path, int year) => new(path, EditionInfo.Of(year),
+        Path.Combine(Path.GetTempPath(), "wiseowl-xref-oracle", Path.GetFileNameWithoutExtension(path) + ".dll"),
+        SourceFormat: File.ReadLines(path).First().StartsWith("*>---", StringComparison.Ordinal)
+            ? Frontend.Preprocessor.InitialReferenceFormat.Free : Frontend.Preprocessor.InitialReferenceFormat.Fixed);
+
     [Theory]
     [MemberData(nameof(SuitePrograms))]
     public void EveryWrittenReferenceOfTheLaterEditions_IsRecordedOnce_AndEveryStorePairs(int year, string program)
     {
-        var findings = Findings(new CompilerDriver.Options(TestRepo.Within("conformance-suite/cases/", program), EditionInfo.Of(year),
-            Path.Combine(Path.GetTempPath(), "wiseowl-xref-oracle", Path.GetFileNameWithoutExtension(program) + ".dll")));
+        var findings = Findings(SuiteOptions(TestRepo.Within("conformance-suite/cases/", program), year));
         Assert.True(findings.Count == 0, $"{program} at {year}: {findings.Count} findings\n" + string.Join("\n", findings.Take(30)));
     }
 }

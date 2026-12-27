@@ -56,6 +56,9 @@ internal sealed class ExpansionNames
     /// <summary>The distinct expansions, by externalized name (§2023:9.3.12 identity).</summary>
     private readonly Dictionary<CobolName, OoExpansion.Expansion> _expansions = [];
 
+    /// <summary>The parameterized definition each EXPANDS phrase that makes or repeats an expansion names, in the order written.</summary>
+    private readonly List<(Core.RepositoryEntryContext Entry, OoExpansion.Skeleton Of)> _expands = [];
+
     /// <summary>The parameterized definitions some expansion re-binds.</summary>
     private readonly HashSet<CobolName> _expanded = [];
 
@@ -167,6 +170,12 @@ internal sealed class ExpansionNames
     internal bool ExpansionTakesTypeNameOf(string word) =>
         _expansions.Count != 0 && _expansions.TryGetValue(NameKeys.Key(word), out var expansion)
         && !Runtime.ExternalizedNames.Same(GroupNameOf(expansion), word);
+
+    /// <summary>Record that the EXPANDS phrase of the specifier <paramref name="entry"/> names <paramref name="of"/>.</summary>
+    internal void DeclareExpands(Core.RepositoryEntryContext entry, OoExpansion.Skeleton of) => _expands.Add((entry, of));
+
+    /// <summary>The specifiers whose EXPANDS phrase names a parameterized definition, each with it (<see cref="ObjectClassNames.RecordExpands"/>).</summary>
+    internal IReadOnlyList<(Core.RepositoryEntryContext Entry, OoExpansion.Skeleton Of)> Expands => _expands;
 
     /// <summary>Record that some expansion re-binds the parameterized definition <paramref name="word"/>.</summary>
     internal void MarkExpanded(string word) => _expanded.Add(NameKeys.Key(word));

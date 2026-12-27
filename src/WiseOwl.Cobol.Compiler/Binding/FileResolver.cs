@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -61,8 +62,8 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
     {
         if (file.FileStatusOperand is not { } sn) return;
         file.FileStatusItem = _host.DataNameOperands.ResolveClauseOperand(sn, "FILE STATUS", file.FileStatusAt, out _,
-            stored: "each input-output statement stores the I-O status in the FILE STATUS item ("
-                + Edition.Edition.CiteRuleFrom2014("§2014:12.4.4.7.3 GR1", "§2023:12.4.5.8.4 GR1") + ")");
+            stored: new(SymbolUse.Written, "each input-output statement stores the I-O status in the FILE STATUS item ("
+                + Edition.Edition.CiteRuleFrom2014("§2014:12.4.4.7.3 GR1", "§2023:12.4.5.8.4 GR1") + ")"));
         if (_host.DataNameOccurrences.ResolveClauseOccurrence(file.FileStatusItem, SubscriptedClauseOperand.FileStatus, _host.FileControl.WrittenFileStatus(file),
                 "FILE STATUS", sn, file.FileStatusAt) is { } occurrence)
             file.FileStatusOccurrence = occurrence;
@@ -155,8 +156,8 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
     {
         if (file.RelativeKeyOperand is not { } rl) return;
         file.RelativeKeyItem = _host.DataNameOperands.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _,
-            stored: "a READ statement moves the relative record number to the relative key data item ("
-                + Edition.Edition.CiteRule("§2014:14.9.29.3 GR23", "§2023:14.9.30.4 GR25", y2002: "§2002:14.8.29.3 GR22", y2014: "§2014:14.9.29.3 GR23") + ")");
+            stored: new(SymbolUse.Modified, "a READ statement moves the relative record number to the relative key data item ("
+                + Edition.Edition.CiteRule("§2014:14.9.29.3 GR23", "§2023:14.9.30.4 GR25", y2002: "§2002:14.8.29.3 GR22", y2014: "§2014:14.9.29.3 GR23") + ")"));
         if (_host.DataNameOccurrences.ResolveClauseOccurrence(file.RelativeKeyItem, SubscriptedClauseOperand.RelativeKey, _host.FileControl.WrittenRelativeKey(file),
                 "RELATIVE KEY", rl, file.RelativeKeyAt) is { } occurrence)
             file.RelativeKeyOccurrence = occurrence;
@@ -174,8 +175,8 @@ internal sealed class FileResolver(DataBinder host, EditionContext edition)
         // working-storage, local-storage or linkage section) is one of the screen's rows.
         if (file.Varying?.DependingOperand is not { } vn) return;
         file.VaryingDependingItem = _host.DataNameOperands.ResolveClauseOperand(vn, "RECORD DEPENDING ON", file.Varying!.DependingAt, out _,
-            stored: "a successful READ or RETURN statement stores the size of the record in it ("
-                + Edition.Edition.CiteRule("§2014:13.18.43.3 GR15", "§2023:13.18.43.4 GR15", y2002: "§2002:13.16.41.3 GR15", y2014: "§2014:13.18.43.3 GR15") + ")");
+            stored: new(SymbolUse.Modified, "a successful READ or RETURN statement stores the size of the record in it ("
+                + Edition.Edition.CiteRule("§2014:13.18.43.3 GR15", "§2023:13.18.43.4 GR15", y2002: "§2002:13.16.41.3 GR15", y2014: "§2014:13.18.43.3 GR15") + ")"));
         // A written subscript names the occurrence, read at each statement that reads or sets the length
         // (SubscriptedClauseOperand.RecordDependingOn); a table element written without one is SR5's unsubscripted reference.
         if (file.VaryingDependingItem is { } depending)
