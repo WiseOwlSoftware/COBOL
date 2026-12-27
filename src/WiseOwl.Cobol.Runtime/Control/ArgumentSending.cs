@@ -74,8 +74,11 @@ internal static class ArgumentSending
                 return item with { Sending = new MoveSending(p.ByteForm is NumericByteForm.Ieee32 ? CobolFloat.Display((float)real) : CobolFloat.Display(real),
                     Numeric: true, Real: real, Kind: p.FloatKind) };
             }
-            Int128 value = NumericLanding.LandScalar(item, p, p.FractionScale, checking: false) ?? 0;
-            string digits = Int128.Abs(value).ToString(CultureInfo.InvariantCulture).PadLeft(p.Digits, '0');
+            Int128 value = NumericLanding.LandScalar(item, p, checking: false) ?? 0;
+            // A 16-byte unsigned container's landing is its bits, whose value reaches 2^128 − 1.
+            UInt128 magnitude = p.ImageExceedsInt128 ? unchecked((UInt128)value) : DecUnscaled.UAbs(value);
+            if (p.ImageExceedsInt128) value = CobolNum.RescaleStoreCapU(magnitude, p.FractionScale, p.FractionScale, CobolRounding.Truncation);
+            string digits = magnitude.ToString(CultureInfo.InvariantCulture).PadLeft(p.Digits, '0');
             return item with { Sending = new MoveSending(digits, Numeric: true, Unscaled: value, Scale: p.FractionScale) };
         }
         string characters = result as string ?? throw new InvalidOperationException($"a result described as {sending} has no characters");
@@ -98,16 +101,16 @@ internal static class ArgumentSending
     /// of <c>CALL "W" USING BY CONTENT FUNCTION MIN(F 3)</c> with <c>F</c> COMP-2 0.0001 would read <c>0000100</c> where the same
     /// argument to a nested program and <c>MOVE FUNCTION MIN(F 3) TO G</c> store the 24 digits of the value, and the value 2 would read
     /// <c>2000000</c> where they store <c>2</c>.
-    /// <para>The cell is the exact <see cref="Int128"/> carrier at the value's fraction digits (<c>-Exp</c>), capped at the
-    /// carrier's 38 digits <see cref="CobolNum.Rescale"/> can still scale from; a value beyond that cap keeps its
-    /// characters exactly in <see cref="CobolArg.Sending"/>, which is stated here from the value itself
+    /// <para>The cell is the exact <see cref="Int128"/> carrier at the value's own scale (<c>-Exp</c>), below zero for a value whose
+    /// last digit stands left of the units, so its at most 34 digits always fit and the landing at the formal alone decides what a value past
+    /// the formal's range keeps. The scale is capped at the 38 digits <see cref="CobolNum.Rescale"/> can still scale from; a value
+    /// with more fraction digits keeps its characters exactly in <see cref="CobolArg.Sending"/>, which is stated here from the value itself
     /// (<see cref="CobolDec.ToFunctionText"/>, the text a MOVE of the function's value sends) so the cell's cap never shows in
-    /// a character formal. A magnitude the carrier cannot hold at that scale is the §2023:14.7.5 case-5 size error of every
-    /// intermediate landing (<see cref="CobolDec.ToUnscaledIntermediate"/>).</para></summary>
+    /// a character formal.</para></summary>
     internal static CobolArg SdidiValue(CobolPassMode mode, CobolDec value, SignEncoding signEncoding)
     {
         if (value.IsNonFinite) return new CobolArg(mode, ManagedPointer<double>.Cell(value.ToDouble()), null);   // no digits to scale: a floating-point value
-        int scale = Math.Clamp(-value.Exp, 0, SdidiCellScaleCap);
+        int scale = Math.Min(-value.Exp, SdidiCellScaleCap);
         Int128 unscaled = value.ToUnscaledIntermediate(scale, CobolRounding.Truncation);
         var profile = new NumProfile
         {

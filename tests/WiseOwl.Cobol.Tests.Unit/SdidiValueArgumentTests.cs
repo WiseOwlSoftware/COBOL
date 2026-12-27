@@ -51,13 +51,13 @@ public sealed class SdidiValueArgumentTests
         Assert.Equal("15", arg.Sending.Value.StorageImage);
     }
 
-    /// <summary>A positive exponent (1E+3) is the integer 1000 at scale 0.</summary>
+    /// <summary>A positive exponent (1E+3) crosses at its own scale, below zero, and sends the characters of the integer 1000.</summary>
     [Fact]
-    public void APositiveExponentCrossesAsItsInteger()
+    public void APositiveExponentCrossesAtItsOwnScale()
     {
         CobolArg arg = CobolArgAdapt.SdidiValue(CobolPassMode.Content, new CobolDec(1, 3), SignEncoding.Ibm);
-        Assert.Equal((Int128)1000, Cell(arg).Value);
-        Assert.Equal(0, arg.Scale);
+        Assert.Equal((Int128)1, Cell(arg).Value);
+        Assert.Equal(-3, arg.Scale);
         Assert.Equal("1000", arg.Sending!.Value.Characters);
     }
 
@@ -73,10 +73,15 @@ public sealed class SdidiValueArgumentTests
         Assert.Equal("0" + new string('0', 28) + "12345678901234567", arg.Sending.Value.StorageImage);
     }
 
-    /// <summary>A magnitude the Int128 carrier cannot hold is the §2023:14.7.5 case-5 size error of every intermediate landing.</summary>
+    /// <summary>A magnitude past 2^127 crosses whole: what the formal keeps of it is the formal's landing (§2023:14.2.3 GR9), never the crossing's.</summary>
     [Fact]
-    public void AMagnitudePastTheCarrierRaisesTheIntermediateSizeError() =>
-        Assert.Throws<CobolSizeError>(() => CobolArgAdapt.SdidiValue(CobolPassMode.Content, new CobolDec(1, 40), SignEncoding.Ibm));
+    public void AMagnitudePastTheCarrierCrossesWhole()
+    {
+        CobolArg arg = CobolArgAdapt.SdidiValue(CobolPassMode.Content, new CobolDec(1, 40), SignEncoding.Ibm);
+        Assert.Equal((Int128)1, Cell(arg).Value);
+        Assert.Equal(-40, arg.Scale);
+        Assert.Equal("1" + new string('0', 40), arg.Sending!.Value.Characters);
+    }
 
     /// <summary>The pass mode and the sign encoding ride the argument; the cell's description is a signed DISPLAY item of
     /// the carrier's 38 digits at the value's scale.</summary>

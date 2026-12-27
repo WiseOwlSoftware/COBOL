@@ -141,7 +141,9 @@ internal static class NumericMove
                 v => tree.Places.TryWrite(target, v, out var store) ? store : null);
             return statement is not null;
         }
-        var stored = (Sent(ctx, b, tree.Places, sender, target.Item) ?? Landed(b, tree.Places, sender, target.Item)) is { } value ? Stored(b, value, profile, carrier)
+        var stored = Sent(ctx, b, tree.Places, sender, target.Item) is { } value ? Stored(b, value, profile, carrier)
+            : FloatSent(b, tree.Places, sender, target.Item) is { } sentReal
+                ? NumValue.Narrowed(b, new NumNodes(b).StoreReal(sentReal, SentKind(sender), profile, CobolRounding.Truncation, raise: false), carrier)
             : DecimalSent(ctx, b, tree.Places, sender) is { } decimalValue ? DecimalStored(b, decimalValue, profile, carrier)
             : null;
         if (stored is null) return false;
@@ -247,15 +249,15 @@ internal static class NumericMove
     /// <c>NumericRenderer.Real</c>'s scaled arm: an integer (scale 0) carrier converted by C#'s numeric conversion of a <c>long</c> or <c>ulong</c>, or by
     /// <c>Int128</c>'s or an unsigned 16-byte item's <c>UInt128</c>'s explicit operator to <c>double</c>, and otherwise
     /// <c>CobolFloat.ScaledToDouble(unscaled, scale)</c>, the correctly rounded conversion. A binary32 receiver takes it in one rounding,
-    /// <c>CobolFloat.ScaledToSingle</c>, never a binary64 narrowed, checked by <c>CobolFloat.StoreScaledSingleChecked</c>, whose infinite result is
+    /// <c>CobolFloat.ScaledToSingle</c>, never a binary64 narrowed (an unsigned 16-byte item's value by the <c>ScaledMagnitude</c> twin of each), checked by <c>CobolFloat.StoreScaledSingleChecked</c>, whose infinite result is
     /// GR6d.4.a's EC-DATA-OVERFLOW. No fixed-point value exceeds binary64, so the binary64 store is unchecked. Null for a literal past
     /// 18 digits, which <c>ElementaryMoveConverter.Convert</c> renders on the wide lane (<c>NumericRenderer.LiteralNum</c>).</summary>
     private static EmitExpr? FloatOf(EmitBuilder b, NumValue value, BoundOperand sender, PrimitiveType carrier)
     {
         if (LiteralText(sender) is not null && value.Unscaled.Type is not PrimitiveType { Kind: Primitive.Int64 }) return null;
         if (carrier.Kind == Primitive.Single)
-            return ScaledArgument(b, value.Unscaled) is { } wide
-                ? b.Call(RuntimeRefs.CobolFloat.StoreScaledSingleChecked, null, b.Call(RuntimeRefs.CobolFloat.ScaledToSingle, null, wide, b.Constant(Int, value.Scale)))
+            return Scaled(RuntimeRefs.CobolFloat.ScaledToSingle, RuntimeRefs.CobolFloat.ScaledMagnitudeToSingle) is { } single
+                ? b.Call(RuntimeRefs.CobolFloat.StoreScaledSingleChecked, null, single)
                 : null;
         EmitExpr? real = value.Scale == 0
             ? value.Unscaled.Type switch
@@ -265,16 +267,16 @@ internal static class NumericMove
                 PrimitiveType { Kind: Primitive.UInt128 } => b.Convert(value.Unscaled, carrier, ConversionKind.UserDefined, false, RuntimeRefs.UInt128.op_Explicit_UInt128),
                 _ => null,
             }
-            : ScaledArgument(b, value.Unscaled) is { } unscaled ? b.Call(RuntimeRefs.CobolFloat.ScaledToDouble, null, unscaled, b.Constant(Int, value.Scale)) : null;
+            : Scaled(RuntimeRefs.CobolFloat.ScaledToDouble, RuntimeRefs.CobolFloat.ScaledMagnitudeToDouble);
         // C# keeps an explicit cast of a binary64 value, `(double)(…)`, as a precision narrowing (conv.r8), so the tree states an explicit identity conversion to
         // the receiver's type.
         return real is null ? null : b.Convert(real, carrier, ConversionKind.Identity);
-    }
 
-    /// <summary>An unscaled value as the <c>Int128</c> the scaled float conversions take: <see cref="NumValue.Widened"/>, or for an unsigned 16-byte item's <c>UInt128</c>
-    /// <c>CobolNum.Widen</c>, the unsigned-wide lane's one funnel into <c>Int128</c> (<c>NumericRenderer.DeU</c>).</summary>
-    private static EmitExpr? ScaledArgument(EmitBuilder b, EmitExpr unscaled) =>
-        NumValue.IsUnsignedWide(unscaled) ? b.Call(RuntimeRefs.CobolNum.Widen, null, unscaled) : NumValue.Widened(b, unscaled);
+        // The value at its scale: an unsigned 16-byte item's content by the magnitude's conversion, since no Int128 holds all of it.
+        EmitExpr? Scaled(MethodRef signed, MethodRef magnitude) =>
+            NumValue.IsUnsignedWide(value.Unscaled) ? b.Call(magnitude, null, value.Unscaled, b.Constant(Int, value.Scale))
+            : NumValue.Widened(b, value.Unscaled) is { } wide ? b.Call(signed, null, wide, b.Constant(Int, value.Scale)) : null;
+    }
 
     /// <summary>A numeric-edited receiver held in its own string field (the three edited forms: the fixed-point mask's <c>CobolEdit.Format</c>, the
     /// floating-point mask's <c>FloatEdit.FormatFloatStore</c> and the LOCALE picture's <c>CobolLocaleEdit.Format</c>), PICTURE EDITING rules included.</summary>
@@ -568,17 +570,18 @@ internal static class NumericMove
     private static EmitExpr FloatStored(EmitBuilder b, EmitExpr real, PrimitiveType carrier) =>
         carrier.Kind == Primitive.Single ? b.Call(RuntimeRefs.CobolFloat.StoreSingleChecked, null, real) : b.Convert(real, carrier, ConversionKind.Identity);
 
-    /// <summary>A floating-point sender landed at a FIXED-POINT receiver's scale (§2023:14.6.8.2 GR4: the value "is transferred to the receiving digits with zero fill or
-    /// truncation on either end as required"): <c>CobolFloat.ToScaledUnchecked</c> at the
-    /// receiver's <see cref="PicInfo.ReceiverScale"/> with truncation, the low-order digits past the carrier kept as a MOVE keeps them, so the store or the edit that
-    /// follows aligns nothing. <c>NumericRenderer.StoreNode</c>' and <c>EditedLandingNode</c>'s floating-point arms of an unchecked MOVE, as nodes; null for any sender
+    /// <summary>The kind of the binary64 a floating-point item sends (<see cref="FloatSent"/>).</summary>
+    private static FloatKind SentKind(BoundOperand sender) => NumericRenderer.FloatItemCarrier(((BoundFieldOperand)sender).Place.Item.Pic!).Kind;
+
+    /// <summary>A floating-point sender landed at a fixed-point numeric-EDITED receiver's scale (§2023:14.6.8.2 GR4: the value "is transferred to the receiving digits with
+    /// zero fill or truncation on either end as required"): <c>CobolFloat.ToScaledUnchecked</c> at the receiver's <see cref="PicInfo.ReceiverScale"/> with truncation,
+    /// the low-order digits past the carrier kept as a MOVE keeps them, so the edit that follows aligns nothing. <c>NumericRenderer.EditedLandingNode</c>'s floating-point arm of an unchecked MOVE, as nodes; null for any sender
     /// <see cref="FloatSent"/> refuses.</summary>
     private static NumValue? Landed(EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target)
     {
         if (FloatSent(b, places, sender, target) is not { } real) return null;
         int scale = target.Pic!.ReceiverScale();
-        var kind = NumericRenderer.FloatItemCarrier(((BoundFieldOperand)sender).Place.Item.Pic!).Kind;
-        return new NumValue(new NumNodes(b).FloatToScaled(real, kind, scale, CobolRounding.Truncation, checkedLanding: false), scale);
+        return new NumValue(new NumNodes(b).FloatToScaled(real, SentKind(sender), scale, CobolRounding.Truncation, checkedLanding: false), scale);
     }
 
     /// <summary>An alphanumeric or national sender's characters "treated as if it were an unsigned integer of category numeric" over its rightmost 31 positions, checked for

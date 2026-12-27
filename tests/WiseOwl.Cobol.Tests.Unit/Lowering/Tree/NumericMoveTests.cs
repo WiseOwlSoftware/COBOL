@@ -139,8 +139,8 @@ public sealed class NumericMoveTests
             "S1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle((Int128)(A), 2));",
             "F = (double)((double)(B));",
             "F = (double)((double)(WI));",   // an Int128 integer through Int128's explicit operator to double
-            "B = (long)(FixedPointStore.Store(CobolFloat.ToScaledUnchecked((double)(F), FloatKind.Long, 0, CobolRounding.Truncation), 0, _P_",
-            "A = (long)(FixedPointStore.Store(CobolFloat.ToScaledUnchecked(CobolFloat.Sending((double)(BF)), FloatKind.Standard, 2, CobolRounding.Truncation), 2, _P_",
+            "B = (long)(FixedPointStore.StoreReal((double)(F), FloatKind.Long, _P_",
+            "A = (long)(FixedPointStore.StoreReal(CobolFloat.Sending((double)(BF)), FloatKind.Standard, _P_",
             "E = CobolEdit.Format(CobolFloat.ToScaledUnchecked((double)(F), FloatKind.Long, 2, CobolRounding.Truncation), 2, new EditMask(\"ZZ9.99\", null));",
             "F = (double)((double)(S1));",
             "S1 = CobolFloat.StoreSingleChecked((double)(F));",
@@ -152,7 +152,7 @@ public sealed class NumericMoveTests
             "W = FixedPointStore.StoreU(U16, 0, _P_",
             "E = CobolEdit.Format(CobolNum.RescaleStoreCapU(U16, 0, 2, CobolRounding.Truncation), 2, new EditMask(\"ZZ9.99\", null));",
             "F = (double)((double)(U16));",
-            "S1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledToSingle(CobolNum.Widen(U16), 0));",
+            "S1 = CobolFloat.StoreScaledSingleChecked(CobolFloat.ScaledMagnitudeToSingle(U16, 0));",
             "B = (long)(FixedPointStore.Store((Int128)(150L), 0, _P_",   // a floating-point literal's exact value
         ];
         foreach (string line in expected)

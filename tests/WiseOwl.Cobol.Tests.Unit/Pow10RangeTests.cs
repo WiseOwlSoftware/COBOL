@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
-using WiseOwl.Cobol.Runtime.Intrinsics;
 using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
 
@@ -67,7 +66,7 @@ public sealed class Pow10RangeTests
         Assert.Equal(0, CobolDec.Compare(CobolDec.Div(a, b, CobolRounding.NearestEven), new CobolDec(1, -17)));
     }
 
-    /// <summary>The trailing-P receiver shape, landed by the one float quantizer (no codomain clamp
+    /// <summary>The trailing-P receiver shape (no codomain clamp
     /// can expose a wrapped power): a trailing-P receiver has a NEGATIVE scale, and the float lands ONCE at it
     /// with the statement's mode (§2023:14.7.4.3). One unit at scale s is 10^-s, so ACOS(-1) = 3.14... is 0.314... units at
     /// scale -1 and far less below: truncation and the nearest modes give 0 units, AWAY-FROM-ZERO (r3) gives 1 unit,
@@ -78,12 +77,12 @@ public sealed class Pow10RangeTests
     [InlineData(-2)]
     [InlineData(-11)]
     [InlineData(-31)]
-    public void FromDouble_AtATrailingPScale_RoundsOnceAtThatScale(int scale)
+    public void ABinary64_AtATrailingPScale_RoundsOnceAtThatScale(int scale)
     {
-        Assert.Equal(Int128.Zero, NumericResults.FromDouble(Math.Acos(0.5), scale, CobolRounding.Truncation));
-        Assert.Equal(Int128.Zero, NumericResults.FromDouble(Math.Acos(-1.0), scale, CobolRounding.NearestAwayFromZero));
-        Assert.Equal(Int128.One, NumericResults.FromDouble(Math.Acos(-1.0), scale, CobolRounding.AwayFromZero));
-        Assert.Equal(Int128.NegativeOne, NumericResults.FromDouble(Math.Asin(-1.0), scale, CobolRounding.TowardLesser));
-        Assert.Equal(Int128.Zero, NumericResults.FromDouble(Math.Asin(-1.0), scale, CobolRounding.TowardGreater));
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(Math.Acos(0.5), FloatKind.Approximation, scale, CobolRounding.Truncation));
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(Math.Acos(-1.0), FloatKind.Approximation, scale, CobolRounding.NearestAwayFromZero));
+        Assert.Equal(Int128.One, CobolFloat.ToScaledUnchecked(Math.Acos(-1.0), FloatKind.Approximation, scale, CobolRounding.AwayFromZero));
+        Assert.Equal(Int128.NegativeOne, CobolFloat.ToScaledUnchecked(Math.Asin(-1.0), FloatKind.Approximation, scale, CobolRounding.TowardLesser));
+        Assert.Equal(Int128.Zero, CobolFloat.ToScaledUnchecked(Math.Asin(-1.0), FloatKind.Approximation, scale, CobolRounding.TowardGreater));
     }
 }

@@ -52,13 +52,13 @@ public readonly record struct MoveSending([property: GeneratedCodeCallable] stri
     [property: GeneratedCodeCallable] bool Computed = false, [property: GeneratedCodeCallable] bool NationalGroup = false,
     [property: GeneratedCodeCallable] Func<string, CobolDec>? DeEdit = null)
 {
-    /// <summary>The value aligned at <paramref name="scale"/>: §2023:14.6.8.2's alignment, which truncates (a MOVE has no
-    /// ROUNDED phrase).</summary>
+    /// <summary>The value aligned at <paramref name="scale"/>: §2023:14.6.8.2's alignment, which truncates on either end (a MOVE has no
+    /// ROUNDED phrase): past the carrier the low-order digits.</summary>
     /// <param name="scale">The number of fraction digits wanted; the digits after them are cut.</param>
     [GeneratedCodeCallable]
     public Int128 AtScale(int scale) => DeEdit is { } deEdit ? deEdit(Characters).ToUnscaled(scale, CobolRounding.Truncation)
         : Real is { } r ? CobolFloat.ToScaledUnchecked(r, Kind, scale, CobolRounding.Truncation)
-        : CobolNum.Rescale(Unscaled, Scale, scale, CobolRounding.Truncation);
+        : CobolNum.RescaleStoreCap(Unscaled, Scale, scale, CobolRounding.Truncation);
 
     /// <summary>The sender's exact value, for a floating-point edited receiver: a floating-point sender's
     /// binary value as the round-to-odd significand <see cref="CobolDec.FromBinary64ToOdd"/> reads it by (the manner of

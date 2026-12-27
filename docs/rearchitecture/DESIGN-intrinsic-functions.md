@@ -306,14 +306,13 @@ internal readonly record struct CarrierProfile(IntrinsicCarrierFacts Facts, bool
                                         // StandardExpression, Binary64; the row's, less those that serve no string selection
 internal readonly record struct ArgumentCarrier(NumericLane Lane, NumericLane Held, AlignedOperand? Stated, bool LiftRounds,
     bool Unsigned, FloatKind Kind);
-internal readonly record struct ReceiverFacts(int? ScaleHeadroom);
 
 internal closed record CarrierChoice;   // OnScaled, OnWide(WorkDigits), OnPastWide, OnWholeAligned, OnExactUnary,
                                         // OnSdidi(Standard), OnStandardExpression, OnBinary64(Kind)
 internal static class FunctionCarrierLaw
 {
     static CarrierChoice Decide(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ArithmeticMode arithmetic,
-        ReceiverFacts receiver, bool checksIntermediateRange);
+        bool checksIntermediateRange);
     static CarrierChoice? DecidedByFunction(CarrierProfile function, ArithmeticMode arithmetic);
     static NumericLane ValueLane(CarrierProfile function, CarrierChoice choice);
     static NodeLane Widen(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments,

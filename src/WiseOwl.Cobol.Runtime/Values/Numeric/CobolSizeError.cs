@@ -41,7 +41,7 @@ namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 /// factories below, each of which carries its Table 13 name as an <see cref="ExceptionCatalog"/> constant. A raise site names
 /// the condition (<see cref="Overflow"/>, <see cref="Truncation"/>, …), so a mistyped EC name does not compile; and a fact
 /// several lanes raise has one wording here (<see cref="AlignmentTruncation"/>, <see cref="BeyondCarrier"/>,
-/// <see cref="IntermediateOverflow"/>, <see cref="QuotientOverflow"/>), so its diagnosis reads the same in every lane.</para>
+/// <see cref="IntermediateOverflow"/>), so its diagnosis reads the same in every lane.</para>
 /// </summary>
 [GeneratedCodeCallable]
 public sealed class CobolSizeError : CobolFatalException
@@ -93,11 +93,6 @@ public sealed class CobolSizeError : CobolFatalException
     internal static CobolSizeError IntermediateOverflow(string what) =>
         Overflow($"{what} (ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, WiseOwl COBOL's conformance statement, DOC-A.1-179: "
             + "EC-SIZE-OVERFLOW)");
-
-    /// <summary>A quotient past the native <see cref="Int128"/> carrier at its result scale (<see cref="IntermediateOverflow"/>):
-    /// the scaled lane's division (<c>CobolNum</c>) and the standard-decimal one (<c>CobolDec</c>) raise this one.</summary>
-    internal static CobolSizeError QuotientOverflow() =>
-        IntermediateOverflow("the quotient exceeds the native Int128 carrier at the result scale");
 
     /// <summary>The COBOL-85 condition whose arithmetic expression raises a size error. A condition has no
     /// resultant identifier and no ON SIZE ERROR phrase, and COBOL-85 defines the size error condition only through "an

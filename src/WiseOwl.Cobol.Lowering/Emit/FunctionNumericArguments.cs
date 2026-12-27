@@ -327,8 +327,7 @@ internal sealed class FunctionNumericArguments(EmitContext ctx, NumericRenderer 
 
     /// <summary>Does any argument render as floating (binary64) rather than as a scaled integer?</summary>
     /// <remarks><para>Asked of the arguments, not the receiver: a float argument into a fixed-point receiver still has
-    /// to be computed in binary64 and only then quantized, which is exactly what <see cref="Binary64FunctionRenderer.RenderFloat"/>'s
-    /// <c>FromDouble</c> tail does.</para>
+    /// to be computed in binary64 and only then landed, by the receiver's store.</para>
     /// <para>asked of the <b>landed</b> operand, not the raw one. Under a standard
     /// arithmetic mode <see cref="Landed"/> converts a float in per §2023:8.8.1.5.1, so it is not floating and
     /// this dispatch must not route the call to the binary64 body. Reading the raw operand here would defeat
