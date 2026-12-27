@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.StatementRules;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
@@ -99,6 +100,12 @@ internal static class SortKeyAdmission
                 ? DiagnosticArms.StatementOperandRule.KeyDataItemsNotClassBoolean
                 : DiagnosticArms.StatementOperandRule.KeyDataItemsNotClassBooleanMessage).With(verb,
                 name, cls, clause);
+
+        // A strongly-typed group (a group beneath one is one, §2023:8.5.3.3) with an element of an unordered class has no place in an ordering:
+        // the keys are ordered by the rules for comparison of operands in a relation condition (§2023:14.9.40.4 GR8), and
+        // §2023:8.8.4.2.3 SR4 lets such a group "be compared only for equality or inequality".
+        if (StrongTypeModel.IsStrongGroup(key) && RelationConditionRules.ContainsNonOrderableLeaf(key))
+            return DiagnosticArms.StatementOperandRule.StronglyTypedKeyHasNoOrder.With(verb, name, clause);
 
         // SR6 d) / SR14 d): the key's shape, its length must not vary.
         string? shape = null;

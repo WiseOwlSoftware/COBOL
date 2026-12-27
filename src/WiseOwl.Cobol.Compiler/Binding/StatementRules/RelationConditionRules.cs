@@ -351,7 +351,7 @@ internal sealed class RelationConditionRules(EditionContext edition)
     /// boolean, object-reference and data-pointer would miss PROGRAM-POINTER and FUNCTION-POINTER, the other
     /// two categories Table 2 gathers into class pointer, and `IF T1 &gt; T2` over a strong group with a
     /// program-pointer leaf would compile clean. Class message-tag is a lattice member.</summary>
-    private static bool ContainsNonOrderableLeaf(DataItem item)
+    internal static bool ContainsNonOrderableLeaf(DataItem item)
     {
         if (item.IsElementary)
             return ItemClass.ClassOfItem(item) is Table2Class.Boolean or Table2Class.MessageTag

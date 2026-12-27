@@ -473,8 +473,8 @@ content-validation half is answered by the same conjunction: a content-validatio
   measures the same unit; PB3099 records it, so DOC-A.1-57 is a derivation, not an owner determination.
 - **D-N8 a group sender into a national DYNAMIC LENGTH receiver** (kb/Work PB3099). §2023:14.9.25.4 GR4 makes the
   move a byte copy and §2023:8.5.1.10.4 sets the receiver's new length to the content's; an odd byte count cannot be
-  national content, so the last position is completed with the alphanumeric space GR4's elementary-move fill supplies,
-  exactly as the fixed national receiver already does; the decode of a WHOLE image is `NationalImage.FromStorage`, asked
+  national content, and no rule completes it (a move's space fill belongs to a receiver of a fixed size), so the last position is
+  completed with an alphanumeric space by the owner's decision, the content a fixed national receiver gets from the fill; the decode of a WHOLE image is `NationalImage.FromStorage`, asked
   through `ReceivingStore.ContentCharacters` by the GR4 group MOVE and by the READ of an elementary dynamic-length
   record. `MOVE G3 TO DN` with
   a three-byte `G3` leaves `DN` two positions long and `LENGTH(DN)` = 4 (§2023:15.50.4 RV6 counts bytes). Recorded in

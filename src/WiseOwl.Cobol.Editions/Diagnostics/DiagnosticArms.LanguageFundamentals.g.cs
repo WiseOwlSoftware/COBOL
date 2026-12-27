@@ -1317,6 +1317,11 @@ public static partial class DiagnosticArms
             new ArmCitation(": \"None of the data items identified by key data-names can be described by an entry {3} either contains an OCCURS clause or is subordinate to an entry {4} contains an OCCURS clause\"", ": \"Key data names shall not be subject to any OCCURS clauses\" and \"None of the data items identified by key data-names may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\"", ": \"None of the data items identified by key data-names may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\"", ": \"None of the data items identified by key data-names may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause\""),
             new ArmCitation("e)", "b) and f)", "f)", "f)"));
 
+        public static readonly DiagnosticArm StronglyTypedKeyHasNoOrder = new(DiagnosticCatalog.StatementOperandRule,
+            "{0} key '{1}' is a strongly-typed group that holds an item of a class without an order, and such a group \"may be "
+            + "compared only for equality or inequality\" ({cite0}), and a sort key is ordered ({2})",
+            new ArmCitation("§2002:8.8.4.1.1.2 SR4", "§2023:8.8.4.2.3 SR4", "§2002:8.8.4.1.1.2 SR4", "§2014:8.8.4.1.1.2 SR4"));
+
         public static readonly DiagnosticArm MessageTagOperandMayComparedAnother = new(DiagnosticCatalog.StatementOperandRule,
             "{0} key '{1}' is of class message-tag, which has no ordering: a message-tag operand \"may be compared with another "
             + "operand of class message-tag\" for equality only, and a sort key is ordered ({rule0}; {2})",
