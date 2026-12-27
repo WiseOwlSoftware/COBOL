@@ -727,7 +727,7 @@ container's GLOBAL item needs the instance's parent chain whole, so `ProgramTabl
 transient container instance where a RECURSIVE container has none (`CancelCascadeOrderTests`). The run unit's own
 implicit CLOSE at STOP RUN stays `FileRegistry.CloseAll` (§2023:14.6.11 GR2: no program's status item is observable
 after it. The implicit CLOSE reads the report-active state of §2023:14.9.6.4 GR5 before it closes and notes a completed close of a file
-with an active report (`ProgramRegistry.NoteReportNotTerminated`); the CANCEL that executed it raises the condition (docs/CONDITIONS_EXCEPTIONS_DESIGN.md).
+with an active report (`ProgramTable.NoteReportNotTerminated`); the CANCEL that executed it raises the condition (docs/CONDITIONS_EXCEPTIONS_DESIGN.md).
 
 ### D26. The per-file-name TAPE PHRASE is ONE enum end to end, with a ROW per phrase — never a bool per phrase.
 

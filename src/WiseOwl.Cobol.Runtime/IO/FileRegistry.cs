@@ -344,7 +344,7 @@ internal sealed class FileRegistry
         if (failures is [var only]) ExceptionDispatchInfo.Throw(only);
         if (failures is not null)
             throw new AggregateException("the run unit's implicit CLOSE failed for more than one file "
-                + $"({Exceptions.ExceptionState.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2")})", failures);
+                + $"({RunUnit.Current.Exceptions.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2")})", failures);
     }
 
     /// <summary>SEND the whole records that wait in the input-output areas of the run UNIT's sequential writers to the operating

@@ -131,10 +131,10 @@ public sealed class IntrinsicArgumentDomainDriftTests
 
     private static void UnderChecking(bool on, Action body)
     {
-        bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
-        ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, on);
+        bool saved = RunUnit.Current.Exceptions.IsChecked(CheckedCondition.ArgumentFunction);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, on);
         try { body(); }
-        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     private static readonly Int128 Ten30 = Int128.Parse("1000000000000000000000000000000");   // 10^30

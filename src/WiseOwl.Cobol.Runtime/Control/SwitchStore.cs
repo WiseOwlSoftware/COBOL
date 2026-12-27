@@ -17,6 +17,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// switch's first interrogation, and cached whatever the environment held (an absent variable caches OFF exactly as
 /// an empty one does), so a later <c>SET</c> (and nothing else) governs for the remainder of the run unit.
 /// </summary>
+[GeneratedCodeCallable]
 public sealed class SwitchStore
 {
     /// <summary>Per-run-unit switch state keyed by implementor switch-name: the §2023:12.3.7.4 GR4 NOTE 1 run-unit
@@ -50,6 +51,7 @@ public sealed class SwitchStore
     /// to the implementor; DOC-A.1-191 defines it as read at the first interrogation). An absent or empty variable
     /// means OFF (the all-conditions-default of an uninitialized external switch) and is cached too, so the
     /// environment changing afterwards never changes a switch-status condition.</summary>
+    [GeneratedCodeCallable]
     public bool Get(string implementorName)
     {
         if (_states.TryGetValue(implementorName, out bool state)) return state;
@@ -65,5 +67,6 @@ public sealed class SwitchStore
 
     /// <summary>Alter the switch's status (ISO §2023:14.9.39 Format 3 GR5: the switch is modified so that a
     /// condition-name associated with it evaluates per the ON/OFF phrase; §2023:12.3.7.4 GR3).</summary>
+    [GeneratedCodeCallable]
     public void Set(string implementorName, bool isOn) => _states[implementorName] = isOn;
 }

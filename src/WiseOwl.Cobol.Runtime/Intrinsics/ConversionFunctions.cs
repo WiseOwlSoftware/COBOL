@@ -25,20 +25,20 @@ public static class ConversionFunctions
     public static string BaseConvert(string value, long fromBase, long toBase, bool integerSource)
     {
         if (fromBase is < 2 or > 16 || toBase is < 2 or > 16)
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
                 $"BASECONVERT base(s) {fromBase}/{toBase} out of the range 2..16 (§2023:15.12.3 AR1)");
         // §2023:15.12.3 AR1: "with UNEQUAL values": the runtime twin of the compile-time equal-literals screen;
         // reachable only through data-item bases the binder cannot read.
         if (fromBase == toBase)
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
                 $"BASECONVERT argument-2 and argument-3 shall have unequal values — both are {fromBase} (§2023:15.12.3 AR1)");
         // §2023:15.12.3 AR1: "if the base specified in argument-2 is less than 11, [argument-1] shall also be an unsigned
         // integer data item or literal": the runtime twin of the compile-time screen of a literal base.
         if (fromBase < 11 && !integerSource)
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
                 $"BASECONVERT argument-2 is {fromBase}, less than 11, and argument-1 is not an unsigned integer data item or literal (§2023:15.12.3 AR1)");
         if (BaseConvertDigitViolation(value, fromBase) is { } bad)
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength($"BASECONVERT argument-1 {bad} (§2023:15.12.3 AR2)");
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength($"BASECONVERT argument-1 {bad} (§2023:15.12.3 AR2)");
         System.Numerics.BigInteger acc = 0;
         foreach (char ch in value)
             acc = acc * fromBase + DigitValue(ch);
@@ -118,7 +118,7 @@ public static class ConversionFunctions
         // Row DOC-A.1-90's ZERO-LENGTH class: §2023:15.19.4 builds the returned value out of argument-1, so the
         // returned length derives from the very argument being rejected and nothing survives to size it.
         if (IntrinsicArguments.LengthViolation("CONVERT", 1, arg, 1, null, null, "§2023:15.19.3 AR1") is { } empty)
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(empty);
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(empty);
 
         // Character translation (§2023:15.19.4 RV1/r3): both sides character, no HEX, the one item-33 correspondence
         // DISPLAY-OF/NATIONAL-OF share. Under the total identity the r1/r3 substitution sentences are vacuous
@@ -201,7 +201,7 @@ public static class ConversionFunctions
     /// DOC-A.1-90); the alphanumeric and the national space are the same code unit.</summary>
     private static string Substituted(string function, string arg, string? sub, string rule) =>
         sub is not null && IntrinsicArguments.LengthViolation(function, 2, sub, 1, 1, null, rule) is { } bad
-            ? Exceptions.ExceptionState.ArgumentErrorSpaces(bad, arg.Length)
+            ? RunUnit.Current.Exceptions.Arguments.ArgumentErrorSpaces(bad, arg.Length)
             : Repertoire(arg);
 
     /// <summary>The one alphanumeric↔national correspondence (Annex A.1 item 33, docs/conformance/7 row 33;
@@ -238,7 +238,7 @@ public static class ConversionFunctions
         // when checking is on; else the documented result stands: a non-digit reads as 0 and an odd final digit is padded
         // with 0. A zero-length source never reaches here (AR1's screen at the top of Convert).
         if (ConvertHexSourceViolation(s) is { } bad)
-            Exceptions.ExceptionState.ArgumentError($"CONVERT: the HEX source {bad} (§2023:15.19.3 AR4)");
+            RunUnit.Current.Exceptions.Arguments.ArgumentError($"CONVERT: the HEX source {bad} (§2023:15.19.3 AR4)");
         string t = (s.Length & 1) != 0 ? s + "0" : s;
         var b = new byte[t.Length / 2];
         for (int i = 0; i < b.Length; i++)
@@ -344,7 +344,7 @@ public static class ConversionFunctions
         // FORMATTED-DATE / FORMATTED-DATETIME / FORMATTED-TIME / BASECONVERT siblings give.
         if (length < 1)
         {
-            result = Exceptions.ExceptionState.ArgumentErrorZeroLength(
+            result = RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
                 $"FUNCTION BOOLEAN-OF-INTEGER argument-2 {length} shall be a positive nonzero integer (§2023:15.13.3 AR2)");
             return true;
         }
@@ -367,7 +367,7 @@ public static class ConversionFunctions
         // general clause applies instead of its zero-length class, "the zero value of the type the function
         // returns", which for the §2023:15.13.4 RV1 boolean item of argument-2 positions is that many '0' positions.
         // This arm is the discriminator the two above are measured against; do not merge it with them.
-        Exceptions.ExceptionState.ArgumentError(
+        RunUnit.Current.Exceptions.Arguments.ArgumentError(
             $"FUNCTION BOOLEAN-OF-INTEGER argument-1 {value} is negative (§2023:15.13.3 AR1)");
         return new string('0', (int)length);
     }
@@ -408,6 +408,6 @@ public static class ConversionFunctions
 
     private static bool IsBooleanImage(string boolean) => boolean.AsSpan().IndexOfAnyExcept('0', '1') < 0;
 
-    private static long NotOfClassBoolean() => Exceptions.ExceptionState.ArgumentError(
+    private static long NotOfClassBoolean() => RunUnit.Current.Exceptions.Arguments.ArgumentError(
         "FUNCTION INTEGER-OF-BOOLEAN argument-1 is not of class boolean (§2023:15.45.3 AR1)");
 }

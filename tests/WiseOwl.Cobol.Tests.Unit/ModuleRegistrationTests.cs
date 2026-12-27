@@ -37,7 +37,7 @@ public sealed class ModuleRegistrationTests
 
     private static bool Located(ProgramTable table, string name)
     {
-        table.EntryOf(name, out bool notFound);
+        table.Addresses.EntryOf(name, out bool notFound);
         return !notFound;
     }
 

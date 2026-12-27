@@ -249,7 +249,7 @@ public static class NumericFunctions
     /// and binary64 (<c>RemReal</c>). MOD has no binary64 body: both its positions are §2023:15.3 type 6,
     /// so the renderer takes their integers before a lane is chosen. A zero-divisor rule written per body could drift: a
     /// body guarding with <c>b == 0 ? 0 : …</c> would return a finite 0.0 and never call
-    /// <see cref="Exceptions.ExceptionState.ArgumentError"/>, so the exception condition would never be set, and execution
+    /// <see cref="ArgumentExceptions.ArgumentError"/>, so the exception condition would never be set, and execution
     /// would continue past a condition Table 13 (§2023:14.6.13.1.1) makes fatal. The result screen (<c>RealResult</c>, a
     /// domain row's only) tests only for NaN and would not catch it.
     /// <para>The <c>long</c> return converts implicitly to both <see cref="Int128"/> and <see cref="double"/>, so
@@ -259,7 +259,7 @@ public static class NumericFunctions
     /// </remarks>
     /// </remarks>
     internal static long ModZeroDivisor() =>
-        Exceptions.ExceptionState.ArgumentError($"MOD with a zero divisor ({Exceptions.ExceptionState.EditionRule("§1989:A.2.28.3 AR2", "ISO §2023:15.64.3 AR2")})");
+        RunUnit.Current.Exceptions.Arguments.ArgumentError($"MOD with a zero divisor ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.28.3 AR2", "ISO §2023:15.64.3 AR2")})");
 
     /// <summary>MOD (§2023:15.64.4): <c>a − b × FUNCTION INTEGER(a / b)</c>: the floored modulus (the spec NOTE's sign
     /// table: −11 MOD 5 = 4, 11 MOD −5 = −4). Operands aligned to one scale, result at that scale (0 for the §2023:15.64.3
@@ -328,7 +328,7 @@ public static class NumericFunctions
     /// <summary>The §2023:15.77.3 AR2 zero-divisor rule: one raise site for REM, whichever carrier evaluates it
     /// (see <see cref="ModZeroDivisor"/> for why this is not written per body).</summary>
     internal static long RemZeroDivisor() =>
-        Exceptions.ExceptionState.ArgumentError($"REM with a zero divisor ({Exceptions.ExceptionState.EditionRule("§1989:A.2.37.3 AR2", "ISO §2023:15.77.3 AR2")})");
+        RunUnit.Current.Exceptions.Arguments.ArgumentError($"REM with a zero divisor ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.37.3 AR2", "ISO §2023:15.77.3 AR2")})");
 
     /// <summary>REM (§2023:15.77.4): <c>a − b × FUNCTION INTEGER-PART(a / b)</c>: the truncated remainder (sign follows
     /// the dividend). Operands aligned to one scale, result at that scale. Zero divisor → <see cref="RemZeroDivisor"/>.</summary>
@@ -398,7 +398,7 @@ public static class NumericFunctions
     public static Int128 Factorial(Int128 n)
     {
         if (n < 0)                                           // EC-ARGUMENT-FUNCTION raise point / §2023:15.3 default 0
-            return Exceptions.ExceptionState.ArgumentError($"FACTORIAL argument {n} violates {Exceptions.ExceptionState.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1")} (shall be an integer greater than or equal to zero)");
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError($"FACTORIAL argument {n} violates {RunUnit.Current.Exceptions.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1")} (shall be an integer greater than or equal to zero)");
         if (n > ScaledFactorialArgument)
             throw new ArgumentOutOfRangeException(nameof(n), n, "the factorial has no Int128 form (FactorialExact)");
         Int128 r = 1;
@@ -431,8 +431,8 @@ public static class NumericFunctions
     public static CobolDec FactorialDec(DecArithmetic ar, Int128 n)
     {
         if (n < 0)
-            return CobolDec.From(Exceptions.ExceptionState.ArgumentError(
-                $"FACTORIAL argument {n} violates {Exceptions.ExceptionState.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1")} (shall be an integer greater than or equal to zero)"), 0);
+            return CobolDec.From(RunUnit.Current.Exceptions.Arguments.ArgumentError(
+                $"FACTORIAL argument {n} violates {RunUnit.Current.Exceptions.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1")} (shall be an integer greater than or equal to zero)"), 0);
         CobolDec r = CobolDec.From(1, 0);
         for (Int128 i = n; i >= 2; i--) r = ar.Mul(r, CobolDec.From(i, 0));
         return r;
@@ -506,8 +506,8 @@ public static class NumericFunctions
     public static CobolDec SqrtDec(DecArithmetic ar, CobolDec v)
     {
         if (v.Sig < 0 || v.IsNaN)   // a NaN is neither zero nor positive, as the native screen reads it (AdmitsReal)
-            return CobolDec.From(Exceptions.ExceptionState.ArgumentError(
-                $"SQRT argument-1 shall be zero or positive ({Exceptions.ExceptionState.EditionRule("§1989:A.2.40.3 AR2", "ISO §2023:15.84.3 AR2")})"), 0);
+            return CobolDec.From(RunUnit.Current.Exceptions.Arguments.ArgumentError(
+                $"SQRT argument-1 shall be zero or positive ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.40.3 AR2", "ISO §2023:15.84.3 AR2")})"), 0);
         return ar.Sqrt(v);
     }
 
@@ -737,7 +737,7 @@ public static class NumericFunctions
     {
         if (seed < 0)
         {
-            Exceptions.ExceptionState.ArgumentError($"RANDOM argument-1 {seed} is not zero or a positive integer ({Exceptions.ExceptionState.EditionRule("§1989:A.2.35.3 AR1", "§2023:15.75.3 AR2")})");
+            RunUnit.Current.Exceptions.Arguments.ArgumentError($"RANDOM argument-1 {seed} is not zero or a positive integer ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.35.3 AR1", "§2023:15.75.3 AR2")})");
             return 0;
         }
         return RunUnit.Current.Random.Restart((int)(seed & 0x7FFFFFFF));

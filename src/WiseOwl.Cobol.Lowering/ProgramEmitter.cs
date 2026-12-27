@@ -129,7 +129,7 @@ internal sealed class ProgramEmitter
         var imports = ImmutableArray.CreateBuilder<ImportDecl>();
         ImportDecl Import(string name) => b.Stamp(new ImportDecl(name));
         imports.Add(Import(CsNames.SystemNamespace));            // Int128, the wide arithmetic carrier
-        imports.Add(Import(CsNames.RuntimeNamespace));           // CobolNum / CobolString substrates and the inter-program ABI (ManagedPointer / ICobolProgram / ProgramRegistry)
+        imports.Add(Import(CsNames.RuntimeNamespace));           // CobolNum / CobolString substrates and the inter-program ABI (ManagedPointer / ICobolProgram / ProgramTable)
         if (anyFiles) imports.Add(Import(CsNames.RuntimeIoNamespace));   // CobolFile, the sequential file-I/O facade
         // The EC model, or any class: every class's generated __CobolInvoke switch raises CobolFatalException (EC-OO-UNIVERSAL, §2023:14.9.23.4 GR7c). A
         // class-less EC-free program keeps the zero-scaffolding invariant (it imports no exceptions namespace).

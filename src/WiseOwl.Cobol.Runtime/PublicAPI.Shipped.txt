@@ -259,7 +259,6 @@ WiseOwl.Cobol.Runtime.CobolInvokeArg.Value.get -> object?
 WiseOwl.Cobol.Runtime.CobolInvokeArg.Value.set -> void
 WiseOwl.Cobol.Runtime.CobolLocale
 WiseOwl.Cobol.Runtime.CobolLocaleEdit
-WiseOwl.Cobol.Runtime.CobolModule
 WiseOwl.Cobol.Runtime.CobolNames
 WiseOwl.Cobol.Runtime.CobolNum
 WiseOwl.Cobol.Runtime.CobolObject
@@ -829,9 +828,6 @@ WiseOwl.Cobol.Runtime.Exceptions.EcInfo.Name.get -> string!
 WiseOwl.Cobol.Runtime.Exceptions.EcInfo.Name.init -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentError(string! detail) -> long
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentErrorSpaces(string! detail, int positions) -> string!
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentErrorZeroLength(string! detail) -> string!
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentFunctionChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentFunctionChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundOdoChecking.get -> bool
@@ -853,7 +849,6 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundTableLimitChecking.get -> 
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundTableLimitChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BoundTableLimitError(string! detail) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.Clear() -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ConvertObjectPropagationToNamed() -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataConversionChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataConversionChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataConversionError(string! detail) -> void
@@ -865,11 +860,8 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataIncompatibleError(string! d
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataPtrNullChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataPtrNullChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DataPtrNullError(string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.DeclarativeNotNormal(int token) -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EnterDeclarative(object! owner) -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EnterStatement(string! stmt, string! loc, string![]! locNames) -> (string? Stmt, string? Loc, string![]? Names)
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExceptionEngine(WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity! activations) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExceptionObject.get -> WiseOwl.Cobol.Runtime.CobolObject?
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExitStatement((string? Stmt, string? Loc, string![]? Names) prior) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExternalActivatingMask.get -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ExternalDataMismatchChecking.get -> bool
@@ -905,13 +897,6 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FlowUseError(string! detail) ->
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FunctionArgOmittedChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FunctionArgOmittedChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.FunctionArgOmittedError(string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LastFatal.get -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LastFile.get -> string?
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LastIoStatus.get -> string?
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LastLocation.get -> string?
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LastName.get -> string?
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LastStatement.get -> string?
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LeaveDeclarative(int token) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleIncompatibleChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleIncompatibleChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleIncompatibleError(string! detail) -> void
@@ -927,7 +912,6 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleMissingError(string! deta
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleSizeChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleSizeChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.LocaleSizeError(string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.MarkDeclarativesNotNormal(object! owner) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OdoError(string! detail) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoArgOmittedChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OoArgOmittedChecking.set -> void
@@ -946,12 +930,10 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.OrderNotSupportedError(string! 
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.PerformVaryingChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.PerformVaryingChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.PerformVaryingIndexError(long value, string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.PopPerformFrame() -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ProgramArgOmittedChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ProgramArgOmittedChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ProgramArgOmittedError(string! detail) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.PushAllCheckingOff() -> WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.PushPerformFrame(WiseOwl.Cobol.Runtime.Exceptions.PerformFrame! f) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangeIndexChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangeIndexChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RangeIndexError(string! detail) -> void
@@ -999,9 +981,6 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SaveChecking() -> WiseOwl.Cobol
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.Set(string! name, bool fatal, string? statement = null, string? location = null) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SetIo(string! name, bool fatal, string! file, string! ioStatus, string? statement = null, string? location = null) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SetObject(WiseOwl.Cobol.Runtime.CobolObject? obj) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SetPropagating(string! name, bool fatal, string? statement = null, string? location = null) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SetPropagatingLast(bool objectApplicable, string![]? pdRaising = null, string? statement = null, string? location = null) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SetPropagatingObject(WiseOwl.Cobol.Runtime.CobolObject? obj) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeAddressChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeAddressChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeAddressError(string! detail) -> void
@@ -1020,14 +999,10 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeReturnError(string! de
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeSequenceChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeSequenceChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SortMergeSequenceError(string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.StageAutomaticPropagation(string! name) -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.StorageNotAvailChecking.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.StorageNotAvailChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.StorageNotAvailError(string! detail) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SubscriptError(string! detail) -> void
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.TakePropagatedObject(out WiseOwl.Cobol.Runtime.CobolObject? obj) -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.TakeRaisedPropagation(string! activatorChecking, out string! name, out bool fatal) -> bool
-WiseOwl.Cobol.Runtime.Exceptions.ExceptionState
 WiseOwl.Cobol.Runtime.Exceptions.ExitPerformSignal
 WiseOwl.Cobol.Runtime.Exceptions.ExitPerformSignal.ExitPerformSignal(int id) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExitPerformSignal.Id.get -> int
@@ -1072,13 +1047,10 @@ WiseOwl.Cobol.Runtime.ExternalDescriptor.StrongTypeKey.get -> string?
 WiseOwl.Cobol.Runtime.ExternalDescriptor.StrongTypeKey.init -> void
 WiseOwl.Cobol.Runtime.ExternalDescriptor.ValueImage.get -> string?
 WiseOwl.Cobol.Runtime.ExternalDescriptor.ValueImage.init -> void
-WiseOwl.Cobol.Runtime.ExternalStore
-WiseOwl.Cobol.Runtime.ExternalSwitches
 WiseOwl.Cobol.Runtime.ExternalTable
 WiseOwl.Cobol.Runtime.ExternalTable.Cell(string! name, int width, System.Func<WiseOwl.Cobol.Runtime.StorageCell!>! create) -> WiseOwl.Cobol.Runtime.StorageCell!
 WiseOwl.Cobol.Runtime.ExternalTable.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!
 WiseOwl.Cobol.Runtime.ExternalTable.Describe(string! describer, string! name, WiseOwl.Cobol.Runtime.ExternalDescriptor! desc, WiseOwl.Cobol.Runtime.Exceptions.ExternalChecks gate) -> void
-WiseOwl.Cobol.Runtime.ExternalTable.ExternalTable() -> void
 WiseOwl.Cobol.Runtime.ExternalizedNames
 WiseOwl.Cobol.Runtime.FloatClassTest
 WiseOwl.Cobol.Runtime.FloatClassTest.FarthestFromZero = 1 -> WiseOwl.Cobol.Runtime.FloatClassTest
@@ -1832,16 +1804,12 @@ WiseOwl.Cobol.Runtime.ProgramPointer.Name.get -> string?
 WiseOwl.Cobol.Runtime.ProgramPointer.Name.init -> void
 WiseOwl.Cobol.Runtime.ProgramPointer.ProgramPointer() -> void
 WiseOwl.Cobol.Runtime.ProgramPointer.ProgramPointer(string? Name) -> void
-WiseOwl.Cobol.Runtime.ProgramRegistry
 WiseOwl.Cobol.Runtime.ProgramReturn
 WiseOwl.Cobol.Runtime.ProgramReturn.ProgramReturn() -> void
 WiseOwl.Cobol.Runtime.ProgramTable
 WiseOwl.Cobol.Runtime.ProgramTable.CallFunctionPointer(WiseOwl.Cobol.Runtime.FunctionPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.CallPointer(WiseOwl.Cobol.Runtime.ProgramPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
-WiseOwl.Cobol.Runtime.ProgramTable.EntryOf(string! name, out bool notFound) -> WiseOwl.Cobol.Runtime.ProgramPointer
-WiseOwl.Cobol.Runtime.ProgramTable.FunctionAddressOf(string! name, out bool notFound) -> WiseOwl.Cobol.Runtime.FunctionPointer
-WiseOwl.Cobol.Runtime.ProgramTable.FunctionSignatureMatches(WiseOwl.Cobol.Runtime.FunctionPointer p, string? signature) -> bool
 WiseOwl.Cobol.Runtime.ProgramTable.ProgramTable(WiseOwl.Cobol.Runtime.RunUnit! owner) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.Register(string! path, string! name, string? parentPath, bool initial, bool common, bool recursive, System.Func<WiseOwl.Cobol.Runtime.ICobolProgram?, WiseOwl.Cobol.Runtime.ICobolProgram!>! factory, System.Action? staticReset = null, int formalCount = -1, int requiredCount = 0, bool argMismatchChecking = false, bool isFunction = false, string? externalizedName = null, WiseOwl.Cobol.Runtime.BoundaryItem? returning = null, WiseOwl.Cobol.Runtime.BoundaryItem[]? formals = null, string? signature = null) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register) -> void
@@ -2084,7 +2052,6 @@ const WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.EcAll = "EC-ALL" -> stri
 const WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.IoEop = "EC-I-O-EOP" -> string!
 const WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.IoEopOverflow = "EC-I-O-EOP-OVERFLOW" -> string!
 const WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.IoLinage = "EC-I-O-LINAGE" -> string!
-const WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ObjectSentinel = "EXCEPTION-OBJECT" -> string!
 const WiseOwl.Cobol.Runtime.Exceptions.PerformFrame.NoMatch = -2147483648 -> int
 const WiseOwl.Cobol.Runtime.IO.CodeSetConversion.ChannelUnits = 256 -> int
 const WiseOwl.Cobol.Runtime.IO.FileRegistry.KeyCheckVariable = "WISEOWL_COBOL_KEYCHECK" -> string!
@@ -2651,7 +2618,6 @@ static WiseOwl.Cobol.Runtime.CobolLocale.UpperCase(string? s, string! localeTag)
 static WiseOwl.Cobol.Runtime.CobolLocaleEdit.DeEdit(string! content, string! picture, string? localeTag, bool blankWhenZero = false) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolLocaleEdit.Format(System.Int128 unscaled, int valueScale, string! picture, string? localeTag, int size, bool blankWhenZero = false) -> string!
 static WiseOwl.Cobol.Runtime.CobolLocaleEdit.TryFormat(System.Int128 unscaled, int valueScale, string! picture, string? localeTag, int size, out string! edited, bool blankWhenZero = false) -> bool
-static WiseOwl.Cobol.Runtime.CobolModule.Stack.get -> WiseOwl.Cobol.Runtime.ModuleStack!
 static WiseOwl.Cobol.Runtime.CobolNames.Comparer.get -> System.StringComparer!
 static WiseOwl.Cobol.Runtime.CobolNames.Contains(System.ReadOnlySpan<char> text, System.ReadOnlySpan<char> part) -> bool
 static WiseOwl.Cobol.Runtime.CobolNames.EditionSpelling(string! word, int dialectLevel) -> string!
@@ -2933,9 +2899,6 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.Level2OfName(string! le
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.Level3Rows.get -> System.Collections.Generic.IEnumerable<WiseOwl.Cobol.Runtime.Exceptions.EcInfo>!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.TryGet(string! name, out WiseOwl.Cobol.Runtime.Exceptions.EcInfo info) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.UnderLevel2(string! level3Name, string! level2Name) -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentError(string! detail) -> long
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentErrorSpaces(string! detail, int positions) -> string!
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentErrorZeroLength(string! detail) -> string!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentFunctionChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentFunctionChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundOdoChecking.get -> bool
@@ -2956,24 +2919,15 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundSubscriptChecking.se
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundTableLimitChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundTableLimitChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BoundTableLimitError(string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.Clear() -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ConvertObjectPropagationToNamed() -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataConversionChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataConversionChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataConversionError(string! detail) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataIncompatibleChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataIncompatibleChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataIncompatibleDeferBegin() -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataIncompatibleDeferEnd() -> string?
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataIncompatibleError(string! detail) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataPtrNullChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataPtrNullChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataPtrNullError(string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DeclarativeNotNormal(int token) -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.EnterDeclarative(object! owner) -> int
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.EnterStatement(string! stmt, string! loc, string![]! locNames) -> (string? Stmt, string? Loc, string![]? Names)
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ExceptionObject.get -> WiseOwl.Cobol.Runtime.CobolObject?
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ExitStatement((string? Stmt, string? Loc, string![]? Names) prior) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ExternalDataMismatchChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ExternalDataMismatchChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ExternalFileMismatchChecking.get -> bool
@@ -3006,12 +2960,6 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowUseChecking.set -> vo
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FlowUseError(string! detail) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FunctionArgOmittedChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.FunctionArgOmittedChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LastFile.get -> string?
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LastIoStatus.get -> string?
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LastLocation.get -> string?
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LastName.get -> string?
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LastStatement.get -> string?
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LeaveDeclarative(int token) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleIncompatibleChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleIncompatibleChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleIncompatibleError(string! detail) -> void
@@ -3027,7 +2975,6 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleMissingError(string
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleSizeChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleSizeChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.LocaleSizeError(string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.MarkDeclarativesNotNormal(object! owner) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OdoError(string! detail) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoArgOmittedChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OoArgOmittedChecking.set -> void
@@ -3044,12 +2991,8 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OrderNotSupportedChecking
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.OrderNotSupportedError(string! detail) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.PerformVaryingChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.PerformVaryingChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.PerformVaryingIndexError(long value, string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.PopPerformFrame() -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ProgramArgOmittedChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ProgramArgOmittedChecking.set -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.PushAllCheckingOff() -> WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.PushPerformFrame(WiseOwl.Cobol.Runtime.Exceptions.PerformFrame! f) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangeIndexChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangeIndexChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangeIndexError(string! detail) -> void
@@ -3062,7 +3005,6 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangeInvalidError(string!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangePtrChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangePtrChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RangePtrError(string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RefModViolation(string! detail) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportActiveChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportActiveChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportActiveError(string! detail) -> void
@@ -3090,15 +3032,7 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportSumSizeError(string
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportVaryingChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportVaryingChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ReportVaryingError(string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RestoreChecking(WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags saved) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.RunTopFrame(string! ec, string? file, out bool handled) -> int
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SaveChecking() -> WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.Set(string! name, bool fatal, string? statement = null, string? location = null) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SetIo(string! name, bool fatal, string! file, string! ioStatus, string? statement = null, string? location = null) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SetObject(WiseOwl.Cobol.Runtime.CobolObject? obj) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SetPropagating(string! name, bool fatal, string? statement = null, string? location = null) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SetPropagatingLast(bool objectApplicable, string![]? pdRaising = null, string? statement = null, string? location = null) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SetPropagatingObject(WiseOwl.Cobol.Runtime.CobolObject? obj) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SizeAddressChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SizeAddressChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SizeAddressError(string! detail) -> void
@@ -3117,21 +3051,13 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeReturnError(stri
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeSequenceChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeSequenceChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SortMergeSequenceError(string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.StageAutomaticPropagation(string! name) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.StorageNotAvailChecking.get -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.StorageNotAvailChecking.set -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.StorageNotAvailError(string! detail) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SubscriptError(string! detail) -> void
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.TakePropagatedObject(out WiseOwl.Cobol.Runtime.CobolObject? obj) -> bool
-static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.TakeRaisedPropagation(string! activatorChecking, out string! name, out bool fatal) -> bool
 static WiseOwl.Cobol.Runtime.ExternalDescriptor.operator !=(WiseOwl.Cobol.Runtime.ExternalDescriptor? left, WiseOwl.Cobol.Runtime.ExternalDescriptor? right) -> bool
 static WiseOwl.Cobol.Runtime.ExternalDescriptor.operator ==(WiseOwl.Cobol.Runtime.ExternalDescriptor? left, WiseOwl.Cobol.Runtime.ExternalDescriptor? right) -> bool
-static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, int width, System.Func<WiseOwl.Cobol.Runtime.StorageCell!>! create) -> WiseOwl.Cobol.Runtime.StorageCell!
 static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.StorageCell!
-static WiseOwl.Cobol.Runtime.ExternalStore.Describe(string! describer, string! name, WiseOwl.Cobol.Runtime.ExternalDescriptor! desc, int selfMask) -> void
-static WiseOwl.Cobol.Runtime.ExternalStore.DescribeAtMethodActivation(string! describer, System.Action<int>! describe, int selfMask) -> void
-static WiseOwl.Cobol.Runtime.ExternalSwitches.Get(string! implementorName) -> bool
-static WiseOwl.Cobol.Runtime.ExternalSwitches.Set(string! implementorName, bool isOn) -> void
 static WiseOwl.Cobol.Runtime.ExternalizedNames.Comparer.get -> System.StringComparer!
 static WiseOwl.Cobol.Runtime.ExternalizedNames.Form(string? written) -> string!
 static WiseOwl.Cobol.Runtime.ExternalizedNames.HasFormationSpaces(string! written) -> bool
@@ -3356,19 +3282,10 @@ static WiseOwl.Cobol.Runtime.ProgramPointer.operator ==(WiseOwl.Cobol.Runtime.Pr
 static WiseOwl.Cobol.Runtime.ProgramRegistry.CallFunctionPointer(WiseOwl.Cobol.Runtime.FunctionPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.CallPointer(WiseOwl.Cobol.Runtime.ProgramPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
-static WiseOwl.Cobol.Runtime.ProgramRegistry.EntryOf(string! name, out bool notFound) -> WiseOwl.Cobol.Runtime.ProgramPointer
-static WiseOwl.Cobol.Runtime.ProgramRegistry.EntryOfArgument(string! name, bool checkNotFound) -> WiseOwl.Cobol.Runtime.ProgramPointer
-static WiseOwl.Cobol.Runtime.ProgramRegistry.EntryOfOperand(string! name, bool checkNotFound) -> WiseOwl.Cobol.Runtime.ProgramPointer
-static WiseOwl.Cobol.Runtime.ProgramRegistry.FunctionAddressOf(string! name, out bool notFound) -> WiseOwl.Cobol.Runtime.FunctionPointer
-static WiseOwl.Cobol.Runtime.ProgramRegistry.FunctionSignatureMatches(WiseOwl.Cobol.Runtime.FunctionPointer p, string? signature) -> bool
-static WiseOwl.Cobol.Runtime.ProgramRegistry.Register(string! path, string! name, string? parentPath, bool initial, bool common, bool recursive, System.Func<WiseOwl.Cobol.Runtime.ICobolProgram?, WiseOwl.Cobol.Runtime.ICobolProgram!>! factory, System.Action? staticReset = null, int formalCount = -1, int requiredCount = 0, bool argMismatchChecking = false, bool isFunction = false, string? externalizedName = null, WiseOwl.Cobol.Runtime.BoundaryItem? returning = null, WiseOwl.Cobol.Runtime.BoundaryItem[]? formals = null, string? signature = null) -> void
-static WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(string! registrar, string! runtimeVersion, int callAbi, System.Action! register) -> void
-static WiseOwl.Cobol.Runtime.ProgramRegistry.Reset() -> void
 static WiseOwl.Cobol.Runtime.RunUnit.Begin() -> WiseOwl.Cobol.Runtime.RunUnit!
 static WiseOwl.Cobol.Runtime.RunUnit.Current.get -> WiseOwl.Cobol.Runtime.RunUnit!
 static WiseOwl.Cobol.Runtime.RunUnit.HostConfiguration.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static WiseOwl.Cobol.Runtime.RunUnit.Run(System.Action<WiseOwl.Cobol.Runtime.RunUnit!>! body) -> void
-static WiseOwl.Cobol.Runtime.RunUnit.SetExitStatus(long status) -> void
 static WiseOwl.Cobol.Runtime.RuntimeAbi.Skew(string! runtimeVersion, int callAbi) -> string?
 static WiseOwl.Cobol.Runtime.RuntimeAbi.Version.get -> System.Version!
 static WiseOwl.Cobol.Runtime.RuntimeConfig.All.get -> System.Collections.Generic.IReadOnlyList<WiseOwl.Cobol.Runtime.ConfigEntry!>!

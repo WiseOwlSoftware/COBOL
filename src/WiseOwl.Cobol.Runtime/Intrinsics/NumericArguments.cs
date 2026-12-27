@@ -59,8 +59,8 @@ public static class NumericArguments
     /// with the argument's own value, and then the extreme of its sign, for the body to refuse.</summary>
     private static long PastTheFunction(bool negative, string shown)
     {
-        Exceptions.ExceptionState.ArgumentError(
-            $"the intrinsic integer argument {shown} is outside the range the function can represent ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p3", "ISO §2023:15.3")})");
+        RunUnit.Current.Exceptions.Arguments.ArgumentError(
+            $"the intrinsic integer argument {shown} is outside the range the function can represent ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.2 p3", "ISO §2023:15.3")})");
         return negative ? long.MinValue : long.MaxValue;
     }
 
@@ -87,8 +87,8 @@ public static class NumericArguments
     /// of 0, and FIND-STRING 0 once more matches are ignored than there are.</summary>
     private static long NoInteger(double v, long refused)
     {
-        Exceptions.ExceptionState.ArgumentError(
-            $"the intrinsic integer argument {v} is not the value of any integer ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 AR4", "ISO §2023:15.3")})");
+        RunUnit.Current.Exceptions.Arguments.ArgumentError(
+            $"the intrinsic integer argument {v} is not the value of any integer ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.2 AR4", "ISO §2023:15.3")})");
         return refused;
     }
 
@@ -98,8 +98,8 @@ public static class NumericArguments
     private static void RequireIntegral(bool fractional, Func<string> shown)
     {
         if (fractional)
-            Exceptions.ExceptionState.ArgumentError(
-                $"the intrinsic integer argument {shown()} is not an integer ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 AR4", "ISO §2023:15.3 AR6")} — an integer "
+            RunUnit.Current.Exceptions.Arguments.ArgumentError(
+                $"the intrinsic integer argument {shown()} is not an integer ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.2 AR4", "ISO §2023:15.3 AR6")} — an integer "
                 + "argument shall have an integral value; DOC-A.1-124)");
     }
 
@@ -118,8 +118,8 @@ public static class NumericArguments
         {
             if (!CobolNum.WideningFits(unscaled, -scale))
             {
-                Exceptions.ExceptionState.ArgumentError(
-                    $"the intrinsic integer argument {unscaled}E{-scale} is outside the range the function can represent ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p3", "ISO §2023:15.3")})");
+                RunUnit.Current.Exceptions.Arguments.ArgumentError(
+                    $"the intrinsic integer argument {unscaled}E{-scale} is outside the range the function can represent ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.2 p3", "ISO §2023:15.3")})");
                 return 0;
             }
             return unscaled * Pow10.AsWide(-scale);
@@ -217,8 +217,8 @@ public static class NumericArguments
         if (!double.IsFinite(v)) return NoInteger(v, refused);
         RequireIntegralReal(v);
         if (v > -1.7e38 && v < 1.7e38) return (Int128)Math.Truncate(v);
-        Exceptions.ExceptionState.ArgumentError(
-            $"the intrinsic integer argument {v} is outside the range the function can represent ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p3", "ISO §2023:15.3")})");
+        RunUnit.Current.Exceptions.Arguments.ArgumentError(
+            $"the intrinsic integer argument {v} is outside the range the function can represent ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.2 p3", "ISO §2023:15.3")})");
         return refused;
     }
 
@@ -390,13 +390,13 @@ public static class NumericArguments
     }
 
     /// <summary>The one raise site of the check: the message names the function, the argument and its value, and the breach takes the
-    /// one path every broken argument rule takes, <see cref="Exceptions.ExceptionState.ArgumentError"/>: at COBOL-85
+    /// one path every broken argument rule takes, <see cref="ArgumentExceptions.ArgumentError"/>: at COBOL-85
     /// the run unit is terminated; from COBOL-2002 it is EC-ARGUMENT-FUNCTION (fatal when checking is enabled, otherwise the intake
     /// that follows truncates). The rule the message cites is the activation's edition's: §1989:A.2.2 AR4 ("An arithmetic expression
     /// which will always result in an integer value must be specified") at COBOL-85, §2023:15.3 AR6 and AR14 after it.</summary>
     private static void NotAnIntegerArgument(string function, int argument, string value) =>
-        Exceptions.ExceptionState.ArgumentError($"FUNCTION {function} argument-{argument} is {value}, which is not an integer"
-            + $" ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 AR4", "ISO §2023:15.3 AR6")})");
+        RunUnit.Current.Exceptions.Arguments.ArgumentError($"FUNCTION {function} argument-{argument} is {value}, which is not an integer"
+            + $" ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.2 AR4", "ISO §2023:15.3 AR6")})");
 
     // ── The argument-1 VALUE domains (ISO §2023:15.3 AR14) ────────────────────────────────────────
 
@@ -488,11 +488,11 @@ public static class NumericArguments
 
     /// <summary>The same screen for a body that screens its own exact argument-1 (ANNUITY and PRESENT-VALUE, whose lead stays one element of
     /// the exact argument list): whether the value is admitted, after the condition is raised for one that is not. The body supplies the rule of
-    /// each edition (<see cref="Exceptions.ExceptionState.EditionRule"/>), read only for a breach.</summary>
+    /// each edition (<see cref="ExceptionEngine.EditionRule"/>), read only for a breach.</summary>
     internal static bool Admitted(CobolExact value, ArgumentDomain domain, string function, string rule1985, string later)
     {
         if (AdmitsExact(value, domain)) return true;
-        DomainViolation(domain, function, Exceptions.ExceptionState.EditionRule(rule1985, later));
+        DomainViolation(domain, function, RunUnit.Current.Exceptions.EditionRule(rule1985, later));
         return false;
     }
 
@@ -542,7 +542,7 @@ public static class NumericArguments
     /// <c>ISO §2023:15.8.3 AR2</c> after it).</summary>
     private static double DomainViolation(ArgumentDomain domain, string function, string rule)
     {
-        Exceptions.ExceptionState.ArgumentError($"{function} argument-1 shall be {domain switch
+        RunUnit.Current.Exceptions.Arguments.ArgumentError($"{function} argument-1 shall be {domain switch
         {
             ArgumentDomain.ClosedUnit => "greater than or equal to -1 and less than or equal to +1",
             ArgumentDomain.NonNegative => "greater than or equal to zero",

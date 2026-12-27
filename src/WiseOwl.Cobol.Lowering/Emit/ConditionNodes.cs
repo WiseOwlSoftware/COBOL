@@ -172,8 +172,8 @@ internal readonly struct ConditionNodes(EmitBuilder b)
 
     // ── switches, size errors, booleans ──────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary><c>ExternalSwitches.Get(name)</c>: the switch-status condition's position (§2023:8.8.4.6.3 GR1).</summary>
-    public EmitExpr SwitchOn(string implementorName) => b.Call(RuntimeRefs.ExternalSwitches.Get, null, S(implementorName));
+    /// <summary><c>SwitchStore.Get(name)</c>: the switch-status condition's position (§2023:8.8.4.6.3 GR1).</summary>
+    public EmitExpr SwitchOn(string implementorName) => b.Call(RuntimeRefs.SwitchStore.Get, RunUnitNodes.Switches(b), S(implementorName));
 
     /// <summary><c>CobolSizeError.FalseWhenRaised(() =&gt; condition)</c>: a COBOL-85 condition whose arithmetic raises a size error is false (§1985:B.2.2 item 45).</summary>
     public EmitExpr FalseWhenRaised(EmitExpr condition) =>

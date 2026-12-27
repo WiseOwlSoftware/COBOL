@@ -12,10 +12,10 @@ namespace WiseOwl.Cobol.Runtime;
 /// One instance per run unit owns the program table, the EC engine, the EXTERNAL store, the MODULE-NAME stack,
 /// the file registry, the clock, and the FUNCTION RANDOM sequence, among other state. The
 /// ambient current run unit is an <see cref="AsyncLocal{T}"/>, so a host that thread-hops or runs run units
-/// concurrently sees each its own. The static facades (<see cref="ProgramRegistry"/>, <see cref="ExceptionState"/>,
-/// <see cref="CobolFile"/>, <see cref="CobolModule"/>, <see cref="ExternalStore"/>) are the emitted surface,
-/// thin delegators over <see cref="Current"/>. <b>A new run unit is a new <see cref="RunUnit"/> object, on every
-/// path</b>: the emitted driver's <c>ProgramRegistry.Reset()</c> is <see cref="Begin"/>, and a host's
+/// concurrently sees each its own. Its parts are reached through it and by no other route: generated code and the runtime
+/// both write <c>RunUnit.Current.Exceptions</c>, <c>RunUnit.Current.Programs</c> and so on, and no static type repeats a part's members
+/// (DESIGN-runtime-library.md section 2.1). <b>A new run unit is a new <see cref="RunUnit"/> object, on every
+/// path</b>: the emitted driver's first statement is <see cref="Begin"/>, and a host's
 /// <see cref="Run"/> constructs one too, so no member can be forgotten by a hand-written reset list and survive into
 /// the next run unit a host begins in the same process. The §2023:14.6.11 implicit CloseAll and the
 /// §2023:14.6.12 abnormal-termination surface are runtime-side: <see cref="ProgramTable.RunMain"/> and <see cref="Terminate"/>.
@@ -25,8 +25,8 @@ public sealed class RunUnit
 {
     private static readonly AsyncLocal<RunUnit?> _current = new();
 
-    /// <summary>The ambient current run unit: lazily established if none (the delegating static facades reach
-    /// state through this, so a plain generated <c>Main</c> works without ever naming <see cref="RunUnit"/>).</summary>
+    /// <summary>The ambient current run unit: lazily established if none, so a host may call into generated code or the value library with no
+    /// preparation.</summary>
     [GeneratedCodeCallable]
     public static RunUnit Current => _current.Value ??= new RunUnit();
 
@@ -64,6 +64,7 @@ public sealed class RunUnit
         Files.Owing = NoteOwing;
         Messaging = new MessagingPeer(() => MessagingSettings);
         Exceptions = new ExceptionEngine(Modules);   // the staged-RAISING slot names its activation
+        External = new ExternalTable(Modules, Exceptions);
         Programs = new ProgramTable(this);
         Transactions = new TransactionControl(Files, Modules, SortFiles, Exceptions);
         // No setting is read here: an unreadable one stops the run, and no activation boundary encloses
@@ -72,18 +73,23 @@ public sealed class RunUnit
     }
 
     /// <summary>The run-unit program registry (name resolution, §2023:14.6.2.3 state model, CANCEL).</summary>
+    [GeneratedCodeCallable]
     public ProgramTable Programs { get; }
 
     /// <summary>The run-unit-wide LAST EXCEPTION STATUS register + propagation slots (§2023:14.6.13.1.1).</summary>
+    [GeneratedCodeCallable]
     public ExceptionEngine Exceptions { get; }
 
     /// <summary>The run-unit EXTERNAL data store (§2023:8.6.7 / §2023:13.18.22).</summary>
-    public ExternalTable External { get; } = new();
+    [GeneratedCodeCallable]
+    public ExternalTable External { get; }
 
     /// <summary>The FUNCTION MODULE-NAME call-name stack (§2023:15.65).</summary>
+    [GeneratedCodeCallable]
     public ModuleStack Modules { get; } = new();
 
     /// <summary>The external-switch store (§2023:12.3.7.4 GR4 NOTE 1, switch scope is the run unit).</summary>
+    [GeneratedCodeCallable]
     public SwitchStore Switches { get; } = new();
 
     /// <summary>What this run unit has rendered as slot-image tokens, so a file's pointer and message-tag leaves read back as the
@@ -331,8 +337,7 @@ public sealed class RunUnit
     /// must not end or restate the host's exit code (DOC-A.1-167, STOP RUN and a fatal condition "end the RUN UNIT ONLY"). The boundary that is the process entry (the generated <c>Main</c>'s
     /// <see cref="ProgramTable.RunModule"/>) delivers it to <c>Environment.ExitCode</c> once, when the run unit has ended,
     /// and a host reads it here. The status still crosses assembly boundaries, because STOP RUN terminates the whole run
-    /// unit from anywhere (§2023:14.9.42.4 GR6) and every module of the run unit writes this one shared field through
-    /// <see cref="SetExitStatus"/>: a status set by a separately-compiled CALLed module reaches the entry boundary even
+    /// unit from anywhere (§2023:14.9.42.4 GR6) and every module of the run unit writes this one shared field: a status set by a separately-compiled CALLed module reaches the entry boundary even
     /// though the run unit's main program carries no status phrase of its own. Default 0 (a status-free run unit never
     /// writes this field, and the generated <c>Main</c> stays free of scaffolding).
     /// <para>The host exit code is a 32-bit integer, so the entry boundary clamps the status to that range through the one
@@ -340,6 +345,7 @@ public sealed class RunUnit
     /// <c>STOP RUN WITH ERROR STATUS 4294967296</c> into exit 0, a normal termination for an ERROR phrase.
     /// docs/conformance item 192 documents the range (and a POSIX host's own low-8-bit
     /// report).</para></summary>
+    [GeneratedCodeCallable]
     public long ExitStatus
     {
         get => _exitStatus ?? 0;
@@ -381,13 +387,6 @@ public sealed class RunUnit
         }
     }
 
-    /// <summary>The emitted-surface shim STOP RUN / GOBACK write (kept name-stable over <see cref="Current"/>,
-    /// mirroring the <see cref="ExceptionState"/>/<see cref="ProgramRegistry"/> facades): set the ambient run unit's
-    /// termination status (ISO §2023:14.9.42.4 GR5 / §2023:14.9.18.4 GR10). Every module of the run unit shares that one run
-    /// unit, so the status crosses assembly boundaries.</summary>
-    [GeneratedCodeCallable]
-    public static void SetExitStatus(long status) => Current.ExitStatus = status;
-
     /// <summary>Establish a fresh ambient run unit for the duration of <paramref name="body"/>: the host's
     /// lifecycle boundary (begin = a new run unit, <see cref="StartAfter"/>; end = the §2023:14.6.11 implicit CloseAll +
     /// ambient restore). Hosts embedding several run units use it; the emitted driver uses <see cref="Begin"/>.</summary>
@@ -420,8 +419,7 @@ public sealed class RunUnit
         if (ReferenceEquals(_current.Value, this)) _current.Value = StartAfter(this, serve: false);
     }
 
-    /// <summary>Begin a new run unit and make it the ambient one: the emitted run-unit driver's first statement
-    /// (<c>ProgramRegistry.Reset()</c>). Every member of the new run unit is fresh (program table, EXTERNAL store,
+    /// <summary>Begin a new run unit and make it the ambient one: the emitted run-unit driver's first statement. Every member of the new run unit is fresh (program table, EXTERNAL store,
     /// MODULE-NAME stack, files, switches (§2023:12.3.7.4 GR4, the implementor-defined scope is the run unit), locale
     /// (§2023:14.6.11 GR5), FUNCTION RANDOM sequence
     /// (§2023:15.75.3 AR4), report flow, exception status, factory objects (§2023:9.3.14.2) and the termination status),
@@ -429,6 +427,7 @@ public sealed class RunUnit
     /// replaces is not touched: its own termination (<see cref="ProgramTable.RunMain"/>'s finally, or
     /// <see cref="Run"/>'s) closed its files, and dropping the last reference to it releases everything it owned
     /// (§2023:14.6.11 items 3, 4 and 6, ALLOCATEd storage, instance objects, dynamic items, are managed memory).</summary>
+    [GeneratedCodeCallable]
     public static RunUnit Begin()
     {
         var ru = StartAfter(_current.Value, serve: true);

@@ -256,8 +256,8 @@ public static class NumericText
     [GeneratedCodeCallable]
     public static Int128 FromAlphanumericSending(string image)
     {
-        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && !CobolClass.IsNumeric(image))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible,
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) && !CobolClass.IsNumeric(image))
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 "the content of an alphanumeric or national sending operand is not numeric "
                 + "(ISO §2023:14.9.25.4 GR6 d) 1 — it would result in a false value in a numeric class condition)");
         return FromAlphanumeric(image);

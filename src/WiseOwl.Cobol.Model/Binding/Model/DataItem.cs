@@ -390,7 +390,7 @@ public sealed class DataItem
     /// (§2023:13.18.58.4 GR2); the effect is on its REFERENCES: any record description containing that type is itself
     /// EXTERNAL (§2023:13.18.22.4 GR3) and must be level-1 (GR2), <c>ExpandType</c> marks the subject
     /// <see cref="ExternalFromType"/>, and <c>CallBindExternalAndGlobal</c> re-bases it onto the run-unit
-    /// <c>ExternalStore</c> cell like any explicitly-EXTERNAL record.</summary>
+    /// <c>ExternalTable</c> cell like any explicitly-EXTERNAL record.</summary>
     public bool IsExternalTypedef { get; internal set; }
 
     /// <summary>The clauses this item's own entry writes, or null for an item no data description entry of the program describes in its own

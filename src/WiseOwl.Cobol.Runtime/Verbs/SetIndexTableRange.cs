@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// exception condition of §2002:8.4.1.2.3 GR2, the SET unsuccessful and the index unchanged. COBOL-2014 and later state the
 /// implementor index range alone (<see cref="CobolIndex"/>), so the emitter calls this only where
 /// <see cref="DialectBehavior.SetIndexOutsideTableStored"/> is not active. It is a statement's raise-and-decide, so it lives above the
-/// values layer, which names no exception engine of its own: it raises through <see cref="ExceptionState"/> and
+/// values layer, which names no exception engine of its own: it raises through <see cref="ExceptionEngine"/> and
 /// stores through <see cref="CobolIndex"/>.
 /// </summary>
 [GeneratedCodeCallable]
@@ -28,8 +28,8 @@ public static class SetIndexTableRange
     public static bool WithinTable(long occurrence, long highest, string detail)
     {
         if (CobolTable.Permissible(occurrence, highest)) return true;
-        ExceptionState.RaiseIfEnabled(CheckedCondition.BoundSubscript, OutsideTableDetail(occurrence, highest, detail, "§2002:14.8.35.3 GR2a.1"));
-        return !ExceptionState.IsChecked(CheckedCondition.BoundSubscript);
+        RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.BoundSubscript, OutsideTableDetail(occurrence, highest, detail, "§2002:14.8.35.3 GR2a.1"));
+        return !RunUnit.Current.Exceptions.IsChecked(CheckedCondition.BoundSubscript);
     }
 
     /// <summary>The COBOL-2002 table-range arm of SET Format 2: the index incremented (UP BY) or decremented
@@ -42,9 +42,9 @@ public static class SetIndexTableRange
     public static long AugmentWithinTable(long index, Int128 amount, bool down, long highest, string detail)
     {
         Int128 r = down ? (Int128)index - amount : (Int128)index + amount;
-        if (ExceptionState.IsChecked(CheckedCondition.BoundSubscript) && (r < 1 || r > highest))
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.BoundSubscript) && (r < 1 || r > highest))
         {
-            ExceptionState.RaiseIfEnabled(CheckedCondition.BoundSubscript, OutsideTableDetail(r, highest, detail, "§2002:14.8.35.3 GR3b"));
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.BoundSubscript, OutsideTableDetail(r, highest, detail, "§2002:14.8.35.3 GR3b"));
             return index;
         }
         return CobolIndex.Augment(index, amount, down, detail);

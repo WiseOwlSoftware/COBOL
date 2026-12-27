@@ -62,7 +62,7 @@ public static class StorageByte
     private static byte ImageByteBeyondLatin1(char c)
     {
         if (c == NativeCollatingSequence.HighValue) return 0xFF;
-        Exceptions.ExceptionState.RaiseIfEnabled(CheckedCondition.DataConversion, NoImage);
+        RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataConversion, NoImage);
         return SubstituteByte;
     }
 
@@ -71,7 +71,7 @@ public static class StorageByte
     internal static byte ReturnedByte(char c)
     {
         if (HasByte(c)) return ToByte(c);
-        Exceptions.ExceptionState.ReturnedValueConversionError(NoImage);
+        RunUnit.Current.Exceptions.ReturnedValueConversionError(NoImage);
         return SubstituteByte;
     }
 

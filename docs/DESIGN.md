@@ -1114,7 +1114,7 @@ inclusive FPI); EXTERNAL FDs — **IMPLEMENTED (IC227A; §2023:13.18.22.4 GR4a/G
 the run-unit registry by `FileRegistryKey.ExternalFileBand` (`::EXT::`) + externalized-name (= the FD name, GR5; `FileConnectorKey.Of`) instead of the per-program
 `PROG::FILE` qualification, so every describer's verbs converge on ONE connector (`CobolFile.Register` keeps an
 existing `::EXT::` key — a later describer's activation never clobbers the live connector; CANCEL's `CloseFiles`
-skips external connectors, §2023:14.9.5.4 GR8/GR9), and the record area re-bases onto ONE run-unit `ExternalStore` cell
+skips external connectors, §2023:14.9.5.4 GR8/GR9), and the record area re-bases onto ONE run-unit `ExternalTable` cell
 keyed `"FD::" + externalized-name` via the same Tier-B string-canonical machinery WS EXTERNAL 01s use
 (`LinkageBinder.cs::CallBindExternalAndGlobal`); FILE STATUS items stay per-program; the GR6
 cross-describer check compares each record under its own name (`ExternalRecordDescription.DescribedBy`, INTERPROGRAM_DESIGN). GLOBAL FD inheritance — **IMPLEMENTED
@@ -1300,13 +1300,13 @@ stateful runtime + emitted guards that appear ONLY when a program uses the featu
   `DispatchResult` the raise site reads (`Normal` fell off the end, `ResumeNext` RESUME NEXT STATEMENT, `NoHandler` none,
   `HandledNonfatal` handled nonfatal, `≥0` RESUME AT pc — the conditions deep-dive's "declarative dispatch-result protocol").
 - The exception-checking **PERFORM…WHEN** form (M2) is the one place a real C# `try/catch` is used; RAISE/RESUME and
-  fatal/nonfatal termination are runtime calls (`ExceptionState.Set` and the declarative dispatch; an unhandled fatal EC → `CobolFatalException`
+  fatal/nonfatal termination are runtime calls (`ExceptionEngine.Set` and the declarative dispatch; an unhandled fatal EC → `CobolFatalException`
   caught at `Main` → nonzero exit).
 
 ### 11.3 EC runtime
 
 `WiseOwl.Cobol.Runtime.Exceptions`: `ExceptionCatalog` (generated from ISO Table 13 — level-3→level-2→EC-ALL hierarchy +
-fatality), `ExceptionState` (last-exception register, EXCEPTION-OBJECT, file/location/statement), `CobolException`/
+fatality), `ExceptionEngine` (last-exception register, EXCEPTION-OBJECT, file/location/statement), `CobolException`/
 `CobolFatalException`, `ExceptionDispatch` (declarative registry). New diagnostics → a `COBOL07xx` band (§14.10).
 
 ### 11.4 Hard problems / edge cases
@@ -1508,7 +1508,7 @@ The generated C# calls a small set of runtime classes (the roster is settled in 
 | `CobolSystem` | ACCEPT/DISPLAY system sources (injectable clock) |
 | `ManagedPointer`/`ManagedRef<T>` | the ONE managed-reference carrier (§9.1 / §14.2) |
 | `FileConnector<TRec>` / `IRecordCodec` / `CobolKey` / `RedefCodec` | files (§8) / REDEFINES Tier-C codec (§4) |
-| `StopRun` / `ProgramReturn` / `CobolException` / `CobolFatalException` / `ExceptionCatalog` / `ExceptionState` / `ExceptionDispatch` | control-flow + EC signals (§5/§11) |
+| `StopRun` / `ProgramReturn` / `CobolException` / `CobolFatalException` / `ExceptionCatalog` / `ExceptionEngine` / `ExceptionDispatch` | control-flow + EC signals (§5/§11) |
 | `NotImplementedCobolFeature` | the loud-failure runtime guard (§1.4) |
 
 Cross-subsystem runtime constants: the **storage-byte law** (`StorageByte` — byte 0xFF ↔ U+FFFF, every other byte k ↔ U+00kk) is the ONE
@@ -2005,13 +2005,13 @@ src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime
                Sharing/RecordLockTable.cs, Sharing/GovernedStatement.cs, and the host adapter Host/ (HostFile.cs,
                HostFaultClassifier.cs, IHostMedium.cs and the region locks), which uses no type of IO outside it
   Control/     RunUnit.cs (the ONE run-unit-state owner: Programs/Exceptions/External/Modules/Switches/
-               Files/Clock, ambient AsyncLocal), ProgramTable.cs (+ ProgramRegistry.cs static shim),
-               ExternalTable.cs (+ ExternalStore.cs shim), ModuleStack.cs (+ CobolModule.cs shim),
-               SwitchStore.cs (+ ExternalSwitches.cs shim), ManagedPointer.cs, CellPointer.cs,
+               Files/Clock, ambient AsyncLocal), ProgramTable.cs, ProgramAddresses.cs,
+               ExternalTable.cs, ModuleStack.cs, SwitchStore.cs (reached through RunUnit.Current alone), ManagedPointer.cs, CellPointer.cs,
                StorageCell.cs, CobolArg.cs, BoundaryItem.cs, ICobolProgram.cs, CobolArgAdapt.cs (the entries
                compiled code calls) over one <class>ArgumentAdapter.cs per class of formal, CobolObject.cs, CobolPtr.cs, CobolInvokeArg.cs,
                Signals/ StopRun.cs, ProgramReturn.cs, MethodReturn.cs, ResumeSignal.cs, NotImplemented.cs
-  Exceptions/  ExceptionState.cs (ExceptionEngine instance + ExceptionState static shim),
+  Exceptions/  ExceptionEngine.cs (checking, the raise, the statement context) and the parts it owns: LastExceptionStatus.cs,
+               ExceptionPropagation.cs, DeclarativeActivations.cs, PerformFrameStack.cs, ArgumentExceptions.cs,
                ExceptionCatalog.cs (immutable — legitimately static), EcFunctions.cs, CobolFatalException.cs
   Intrinsics/  one type per function family: {Numeric,Statistical,Financial,Trigonometric,Selection,Numval,Text,Conversion,DateTime}Functions.cs,
                NumericArguments.cs, NumericResults.cs, FunctionValueField.cs, IntrinsicArguments.cs

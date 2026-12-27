@@ -121,5 +121,5 @@ internal static class AreaArgumentAdapter
     internal static ManagedPointer<string> Selected(long position, ManagedPointer<string> view, int width) =>
         OwnArea(position) ? ManagedPointer<string>.Cell(CobolString.Store(view.Value, width)) : view;
 
-    private static bool OwnArea(long position) => position < 0 && !ExceptionState.IsChecked(CheckedCondition.BoundSubscript);
+    private static bool OwnArea(long position) => position < 0 && !RunUnit.Current.Exceptions.IsChecked(CheckedCondition.BoundSubscript);
 }

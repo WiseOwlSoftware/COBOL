@@ -27,7 +27,7 @@ internal static class ExternalDescriptionEmitter
     public static bool WantsExternalDescribes(DataBindResult data) =>
         data.Linkage.ExternalBackings.Count > 0 || data.Files.Declared.Any(f => f.IsExternal);
 
-    /// <summary>The <c>DescribeExternals()</c> ABI method as a member node: one <c>ExternalStore.Describe</c> per external
+    /// <summary>The <c>DescribeExternals()</c> ABI method as a member node: one <c>ExternalTable.Describe</c> per external
     /// record (§2023:14.8.4.3 / §2023:13.18.22.4 GR6 facts: byte count, record-name VALUE clause spec, strong TYPE name,
     /// CONSTANT RECORD presence) and per external file connector (§2023:14.8.4.2 file-referencing control-item
     /// identities + the §2023:12.4.5.3 GR1 a-m entry fingerprint), each carrying the unit's before-Environment-
@@ -45,7 +45,7 @@ internal static class ExternalDescriptionEmitter
     /// <see cref="OoClassSymbol.HalfKey"/>, both rooted at the externalized name).</param>
     /// <param name="classHalf">False for the program ABI's <c>public void DescribeExternals()</c>, whose mask is the unit's own
     /// (<see cref="UnitChecking.ExternalCheckMask"/>); true for a class half's <c>private static void __DescribeExternals(int __self)</c>, which each method's
-    /// prologue passes to <c>ExternalStore.DescribeAtMethodActivation</c> with the method's own mask as <c>__self</c>.</param>
+    /// prologue passes to <c>ExternalTable.DescribeAtMethodActivation</c> with the method's own mask as <c>__self</c>.</param>
     public static MethodDecl ExternalDescribes(EmitBuilder b, DataBindResult data, string unitPath, bool classHalf)
     {
         using var family = b.Family(EmitFamily.ExternalAndGlobalData);
@@ -54,7 +54,7 @@ internal static class ExternalDescriptionEmitter
         var nullableInt = new GenericInstance(RuntimeRefs.Types.Nullable_1, [int32]);
         EmitExpr Mask() => classHalf ? b.Load(b.ParamAt(0, "__self", int32)) : b.Constant(int32, data.UnitChecking.ExternalCheckMask);
         EmitExpr Text(string? value) => b.Constant(Str, value);
-        EmitStmt Describe(string name, EmitExpr descriptor, string note) => b.Commented(b.Do(b.Call(RuntimeRefs.ExternalStore.Describe, null, Text(unitPath), Text(name),
+        EmitStmt Describe(string name, EmitExpr descriptor, string note) => b.Commented(b.Do(b.Call(RuntimeRefs.ExternalTable.Describe, RunUnitNodes.External(b), Text(unitPath), Text(name),
             b.Convert(descriptor, RuntimeRefs.Types.ExternalDescriptor, ConversionKind.Reference), Mask())), note);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var ext in ExternalRecordDescription.DescribedBy(data))
@@ -103,8 +103,8 @@ internal static class ExternalDescriptionEmitter
         if (!WantsExternalDescribes(ctx.Data)) return null;
         var half = new ModuleType(ctx.UnitType
             ?? throw new InvalidOperationException($"ExternalDescriptionEmitter: the method '{m.SourceName}' is emitted where no class half is open"));
-        var describe = RuntimeRefs.ExternalStore.DescribeAtMethodActivation;
-        return b.Call(describe, null, b.Constant(Str, ctx.Element.HalfDescriber
+        var describe = RuntimeRefs.ExternalTable.DescribeAtMethodActivation;
+        return b.Call(describe, RunUnitNodes.External(b), b.Constant(Str, ctx.Element.HalfDescriber
                 ?? throw new InvalidOperationException($"ExternalDescriptionEmitter: the method '{m.SourceName}' is emitted where no class half names its describer")),
             b.MethodGroup(new MethodRef(half, "__DescribeExternals", [Int], Void, isStatic: true, genericArity: 0), describe.ParameterTypes[1]),
             b.Constant(Int, m.Checking.ExternalCheckMask));

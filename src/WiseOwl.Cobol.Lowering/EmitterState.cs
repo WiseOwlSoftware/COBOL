@@ -547,7 +547,7 @@ internal sealed class EcState
     /// around each <c>BoundEcChecked</c> body.</summary>
     public EcStatementInfo? Info { get; set; }
 
-    /// <summary>True inside the guard that set <c>ExceptionState.NonfatalGoesOnChecking</c> for the statement being emitted, so an activation site within it does not set it again.</summary>
+    /// <summary>True inside the guard that set <c>ExceptionEngine.NonfatalGoesOnChecking</c> for the statement being emitted, so an activation site within it does not set it again.</summary>
     public bool GoesOnStanding { get; set; }
 
     /// <summary>How many evaluations of arguments have been lowered in which a nonfatal condition can leave the consumer without a value: the steps marked

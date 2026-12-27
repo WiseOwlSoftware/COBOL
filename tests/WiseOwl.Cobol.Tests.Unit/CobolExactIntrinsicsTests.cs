@@ -178,15 +178,15 @@ public sealed class CobolExactIntrinsicsTests
     [Fact]
     public void PresentValue_ScreensTheExactRate_ThroughTheOneRaiseSite()
     {
-        bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
-        ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false);
+        bool saved = RunUnit.Current.Exceptions.IsChecked(CheckedCondition.ArgumentFunction);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, false);
         try
         {
             Assert.Equal(0, FinancialFunctions.PresentValueExact(Away, Fixed(-1), Fixed(5)).Image.Sig);                       // §2023:15.74.3 AR2: the §2023:15.3 default
             Assert.Equal(0, FinancialFunctions.PresentValueExact(Away, Sdidi("-1000000000000000000001", -21), Fixed(5)).Image.Sig);
             Assert.NotEqual(0, FinancialFunctions.PresentValueExact(Away, Sdidi("-999999999999999999999", -21), Fixed(5)).Image.Sig);
         }
-        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     /// <summary>⛔ Past the 256-bit wide form SUM, MEAN, VARIANCE, MOD and PRESENT-VALUE answer the exact value rounded once, MOD past the form as the SDIDI body does (DOC-A.1-123 past 77 digits; VARIANCE and PRESENT-VALUE on the arbitrary-precision form).</summary>

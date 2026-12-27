@@ -1453,7 +1453,7 @@ public static partial class DiagnosticCatalog
     /// shall not be the same as the externalized name of any other entry that includes the EXTERNAL clause."
     /// The default externalized name (§2023:13.18.22.4 GR5) is the subject's own data-name or file-name, which
     /// §2023:8.4.2.2 already keeps unique, so only an AS literal can break the rule. Two subjects would then name one
-    /// run-unit <c>ExternalStore</c> cell and silently alias differently shaped storage.
+    /// run-unit <c>ExternalTable</c> cell and silently alias differently shaped storage.
     /// <c>LinkageBinder.CheckExternalizedNameUniqueness</c> reports it, comparing names as the store does.</summary>
     public static readonly DiagnosticDescriptor ExternalizedNameNotUnique = new(
         "COBOL2159", "externalized-name-not-unique", DiagnosticSeverity.Error,

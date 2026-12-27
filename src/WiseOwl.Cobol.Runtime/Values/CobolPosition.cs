@@ -29,20 +29,20 @@ public static class PositionUse
     {
         /// <inheritdoc/>
         public static void NotAnInteger(string shown) =>
-            ExceptionState.RaiseIfEnabled(CheckedCondition.BoundSubscript, $"subscript value {shown} is not an integer (ISO §2023:8.4.2.3.4 GR1b)");
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.BoundSubscript, $"subscript value {shown} is not an integer (ISO §2023:8.4.2.3.4 GR1b)");
     }
 
     /// <summary>A reference-modifier leftmost-position or length (§2023:8.4.3.3.4 GR5, EC-BOUND-REF-MOD). A fractional
     /// position is the same violation as an out-of-range one and takes the same outcome
-    /// (<see cref="ExceptionState.RefModViolation"/>: raised when checking is on, the run unit's termination when it is
+    /// (<see cref="ExceptionEngine.RefModViolation"/>: raised when checking is on, the run unit's termination when it is
     /// off).</summary>
     [GeneratedCodeCallable]
     public readonly struct RefMod : IPositionUse
     {
         /// <inheritdoc/>
         public static void NotAnInteger(string shown) =>
-            ExceptionState.RefModViolation(
-                $"reference-modification position {shown} is not an integer ({ExceptionState.EditionRule("§1985:IV.4.3.8.4.4 GR4", "ISO §2023:8.4.3.3.4 GR5")})");
+            RunUnit.Current.Exceptions.RefModViolation(
+                $"reference-modification position {shown} is not an integer ({RunUnit.Current.Exceptions.EditionRule("§1985:IV.4.3.8.4.4 GR4", "ISO §2023:8.4.3.3.4 GR5")})");
     }
 }
 

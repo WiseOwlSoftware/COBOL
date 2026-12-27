@@ -119,4 +119,12 @@ internal sealed class SiblingModuleProbe(ProgramCatalog catalog)
     public string AddressNotLocated(string name, bool function) =>
         $"ADDRESS OF {(function ? "FUNCTION" : "PROGRAM")} '{ExternalizedNames.Form(name)}': "
         + $"the {(function ? "function" : "program")} could not be located{NotLocatedReason(name, function)}";
+
+    /// <summary>The outermost unit a sibling module beside the application registers for <paramref name="name"/> (the
+    /// implementor-defined locate step of ISO §2023:14.9.4.4 GR3b and §2023:8.4.3.2.4 GR6b):
+    /// the module is found, loaded and registered, once per name and kind,
+    /// and the unit is then looked up again among the outermost ones (§2023:8.4.6.3 SR3). Null when the probe supplied none,
+    /// its reason recorded for the not-found message.</summary>
+    internal ProgramNode? Outermost(string name, bool wantFunction) =>
+        TryRegister(name, wantFunction) ? catalog.Outermost(name, wantFunction) : null;
 }

@@ -79,8 +79,8 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
         // procedure in the unit it still ends a statement with a rule of its own for a condition of an operand (EcStatementInfo.Identification).
         if ((UnitHasDispatchFunnel || EndsIdentification) && (terminate is null || fatal is not null))
             selected = dispatch.InArgumentEvaluation
-                ? b.Call(RuntimeRefs.ExceptionState.ArgumentOutcomeOf, null, selected, fatal?.Invoke() ?? b.Constant(Bool, false))
-                : b.Call(RuntimeRefs.ExceptionState.NonfatalOutcomeOf, null, selected, fatal?.Invoke() ?? b.Constant(Bool, false));
+                ? b.Call(RuntimeRefs.ExceptionEngine.ArgumentOutcomeOf, RunUnitNodes.Exceptions(b), selected, fatal?.Invoke() ?? b.Constant(Bool, false))
+                : b.Call(RuntimeRefs.ExceptionEngine.NonfatalOutcomeOf, RunUnitNodes.Exceptions(b), selected, fatal?.Invoke() ?? b.Constant(Bool, false));
         body.Add(b.LocalDecl(r, selected));
         // The one landing: it unwinds by itself inside an operand-evaluation step.
         body.Add(dispatch.ResumeLandingNode(b, b.Load(b.LocalAt(r))));
@@ -99,7 +99,7 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
     }
 
     /// <summary>True while a step is evaluated whose condition, once processed, ends the statement: an operand of a statement that a condition of its identification ends
-    /// (<see cref="IdentificationRule"/>, <c>ExceptionState.IdentificationEndsStatement</c>), or an argument of a function or a method, which is not activated
+    /// (<see cref="IdentificationRule"/>, <c>ExceptionEngine.IdentificationEndsStatement</c>), or an argument of a function or a method, which is not activated
     /// (<see cref="BoundStatement.ArgumentEvaluation"/>).</summary>
     public bool EndsIdentification => dispatch.InOperandEvaluation && (dispatch.InArgumentEvaluation || ecState.Info is { IdentificationEndsStatement: true });
 
@@ -107,11 +107,11 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
     /// evaluation, as a named one is (<see cref="Select"/>). Elsewhere the selection stands.</summary>
     public EmitExpr ObjectOutcome(EmitExpr selected) =>
         !EndsIdentification ? selected
-        : dispatch.InArgumentEvaluation ? B.Call(RuntimeRefs.ExceptionState.ArgumentObjectOutcomeOf, null, selected)
-        : B.Call(RuntimeRefs.ExceptionState.ObjectOutcomeOf, null, selected);
+        : dispatch.InArgumentEvaluation ? B.Call(RuntimeRefs.ExceptionEngine.ArgumentObjectOutcomeOf, RunUnitNodes.Exceptions(B), selected)
+        : B.Call(RuntimeRefs.ExceptionEngine.ObjectOutcomeOf, RunUnitNodes.Exceptions(B), selected);
 
     /// <summary>The raise site's rendering of automatic propagation of an unhandled fatal condition (ISO §2023:14.6.13.1.3 GR6; the §2023:7.3.21.4 GR2 effect of <c>&gt;&gt;PROPAGATE ON</c>): stage the
-    /// condition as the LAST exception for the activator (<c>ExceptionState.StageAutomaticPropagation</c>, which excludes EC-FLOW-GLOBAL-EXIT and EC-FLOW-GLOBAL-GOBACK) and return as a GOBACK
+    /// condition as the LAST exception for the activator (<c>ExceptionPropagation.StageAutomaticPropagation</c>, which excludes EC-FLOW-GLOBAL-EXIT and EC-FLOW-GLOBAL-GOBACK) and return as a GOBACK
     /// does: <c>ProgramReturn</c> from a called program or function, <c>MethodReturn</c> from a method. Null when the element is not under PROPAGATE ON (GR4's default). Its caller is the
     /// fatal default of <see cref="Select"/>. The generated <c>__IoCheckEc</c> (<see cref="DeclarativeDispatchEmitter.EmitIoCheckEc"/>) states the same
     /// propagation itself for the EC-I-O arm, which §2023:14.6.13.1.3 3) sends on to the same rules.</summary>
@@ -119,7 +119,7 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
     {
         if (ctx.Element.Propagation is not { } propagation) return null;
         var b = B;
-        EmitExpr staged = b.Call(RuntimeRefs.ExceptionState.StageAutomaticPropagation, null, ecName());
+        EmitExpr staged = b.Call(RuntimeRefs.ExceptionPropagation.StageAutomaticPropagation, RunUnitNodes.Propagation(b), ecName());
         return propagation.InMethod
             ? b.If(staged, b.Block(b.Throw(b.New(RuntimeRefs.MethodReturn.New))))
             : b.If(b.Logical(LogicalOp.AndAlso, AsCalled(b), staged), b.Block(b.Throw(b.New(RuntimeRefs.ProgramReturn.New))));
@@ -141,7 +141,7 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
         var b = B;
         // "as if a GOBACK statement with the RAISING LAST EXCEPTION phrase" - whose object status stages the object when it is applicable and "EXCEPTION EC-OO-EXCEPTION, instead of LAST
         // EXCEPTION" when no applicable class or interface is specified in the header (the one SetPropagatingLast, item 1's test too).
-        EmitStmt stage = b.Do(b.Call(RuntimeRefs.ExceptionState.SetPropagatingLast, null, ObjectApplicable(obj()), b.Constant(new ArrayType(Str), null), b.Constant(Str, null), b.Constant(Str, null)));
+        EmitStmt stage = b.Do(b.Call(RuntimeRefs.ExceptionPropagation.SetPropagatingLast, RunUnitNodes.Propagation(b), ObjectApplicable(obj()), b.Constant(new ArrayType(Str), null), b.Constant(Str, null), b.Constant(Str, null)));
         return p.InMethod
             ? b.Block(stage, b.Throw(b.New(RuntimeRefs.MethodReturn.New)))
             : b.If(AsCalled(b), b.Block(stage, b.Throw(b.New(RuntimeRefs.ProgramReturn.New))));
@@ -173,7 +173,7 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
         var info = CataloguedLevel3(ecName);
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionMachinery);
-        return [b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, b.Constant(Str, info.Name), b.Constant(Bool, info.IsFatal), b.Constant(Str, null), b.Constant(Str, null))), why)];
+        return [b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionEngine.Set, RunUnitNodes.Exceptions(b), b.Constant(Str, info.Name), b.Constant(Bool, info.IsFatal), b.Constant(Str, null), b.Constant(Str, null))), why)];
     }
 
     /// <summary>Raise a compile-time-named level-3 condition at an emitted raise site whose checking is enabled: <see cref="EmitConditionSet"/> then <see cref="SelectCondition"/>, the fatal
@@ -251,7 +251,7 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
         var test = b.Logical(LogicalOp.AndAlso, flag(), b.Chain(LogicalOp.OrElse, [.. enabled.Select(n => UseTierEmitter.Equal(b, ecn(), b.Constant(Str, n)))]));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         // The §2023:15.32.3 RV2 pair rides the ambient statement context (EmitChecked entered it).
-        body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, ecn(), b.Constant(Bool, true), b.Constant(Str, null), b.Constant(Str, null))), "§2023:14.6.13.1.1 — the last exception status"));
+        body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionEngine.Set, RunUnitNodes.Exceptions(b), ecn(), b.Constant(Bool, true), b.Constant(Str, null), b.Constant(Str, null))), "§2023:14.6.13.1.1 — the last exception status"));
         // With an ON SIZE ERROR phrase the phrase handles it (§2023:14.6.13.1.3 #1): the state is set, the phrase runs below.
         if (!hasPhrase)
             body.AddRange(Select(ecn, () => FatalTermination(ecn, () =>
@@ -259,7 +259,7 @@ internal sealed class ConditionRaiseEmitter(EmitContext ctx, EcState ecState, Di
                     // The message decoration reads the statement name back from the status Set just recorded: the one channel, rather than a second baked literal.
                     var statement = b.NewLocal("__szs", Str);
                     return b.Concat(b.Constant(Str, "size error and not resumed (ISO §2023:14.7.5; §2023:14.6.13.1.3 GR5/GR7)"),
-                        b.Conditional(b.IsPattern(b.Call(RuntimeRefs.ExceptionState.get_LastStatement, null), b.PropertyPattern(), statement),
+                        b.Conditional(b.IsPattern(b.Call(RuntimeRefs.LastExceptionStatus.get_Statement, RunUnitNodes.LastException(b)), b.PropertyPattern(), statement),
                             b.Concat(b.Constant(Str, " in "), b.Call(RuntimeRefs.String.TrimEnd_None, b.Load(b.LocalAt(statement)))), b.Constant(Str, "")));
                 }), out _));
         return [b.If(test, b.Block(body.ToImmutable()))];

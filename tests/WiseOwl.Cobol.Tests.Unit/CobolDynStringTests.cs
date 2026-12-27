@@ -145,11 +145,11 @@ public sealed class CobolDynStringTests
     {
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.StorageNotAvail, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.StorageNotAvail, true);
             Assert.Equal(expected, SetSize("ABC", newLen, 5));
-            Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
-            Assert.False(RunUnit.Current.Exceptions.LastFatal);   // Table 13: EC-STORAGE-NOT-AVAIL is nonfatal
+            Assert.Equal("EC-STORAGE-NOT-AVAIL", RunUnit.Current.Exceptions.Last.Name);
+            Assert.False(RunUnit.Current.Exceptions.Last.IsFatal);   // Table 13: EC-STORAGE-NOT-AVAIL is nonfatal
         });
     }
 
@@ -179,10 +179,10 @@ public sealed class CobolDynStringTests
     {
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.StorageNotAvail, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.StorageNotAvail, true);
             Assert.Equal(expected, SetSize("ABCDEFGHI", newLen, 9));
-            Assert.Null(ExceptionState.LastName);
+            Assert.Null(RunUnit.Current.Exceptions.Last.Name);
         });
     }
 
@@ -196,19 +196,19 @@ public sealed class CobolDynStringTests
     {
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.StorageNotAvail, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.StorageNotAvail, true);
             Assert.Equal("AB", SetSize("ABCDEFGHI", (Int128)299999999999999999L, 17, 9));
             Assert.Equal("ABCDEFGHI", SetSize("ABCDEFGHI", (Int128)9, 0, 9));
-            Assert.Null(ExceptionState.LastName);
+            Assert.Null(RunUnit.Current.Exceptions.Last.Name);
 
             Assert.Equal("", SetSize("ABC", (Int128)(-1), 17, 9));
-            Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
+            Assert.Equal("EC-STORAGE-NOT-AVAIL", RunUnit.Current.Exceptions.Last.Name);
 
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.StorageNotAvail, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.StorageNotAvail, true);
             Assert.Equal("ABCDEFGHI", SetSize("ABCDEFGHI", (Int128)900000000000000001L, 17, 9));
-            Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
+            Assert.Equal("EC-STORAGE-NOT-AVAIL", RunUnit.Current.Exceptions.Last.Name);
         });
     }
 
@@ -221,25 +221,25 @@ public sealed class CobolDynStringTests
     {
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.StorageNotAvail, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.StorageNotAvail, true);
             Assert.Equal("AB", SetSize("ABCDEFGHI", CobolDec.From(299999999999999999L, 17), 9));
-            Assert.Null(ExceptionState.LastName);
+            Assert.Null(RunUnit.Current.Exceptions.Last.Name);
             Assert.Equal("AB", SetSize("ABCDEFGHI", (UInt128)2, 0, 9));
-            Assert.Null(ExceptionState.LastName);
+            Assert.Null(RunUnit.Current.Exceptions.Last.Name);
 
             Assert.Equal("", SetSize("ABC", CobolDec.From(-5, 1), 9));
-            Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
+            Assert.Equal("EC-STORAGE-NOT-AVAIL", RunUnit.Current.Exceptions.Last.Name);
 
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.StorageNotAvail, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.StorageNotAvail, true);
             Assert.Equal("ABCDE", SetSize("ABCDE", new CobolDec(1, 40), 5));
-            Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
+            Assert.Equal("EC-STORAGE-NOT-AVAIL", RunUnit.Current.Exceptions.Last.Name);
 
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.StorageNotAvail, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.StorageNotAvail, true);
             Assert.Equal("ABCDE", SetSize("ABCDE", UInt128.MaxValue, 0, 5));
-            Assert.Equal("EC-STORAGE-NOT-AVAIL", ExceptionState.LastName);
+            Assert.Equal("EC-STORAGE-NOT-AVAIL", RunUnit.Current.Exceptions.Last.Name);
         });
     }
 
@@ -294,8 +294,8 @@ public sealed class CobolDynStringTests
     {
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.StorageNotAvail, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.StorageNotAvail, true);
             var counter = new CountingSelector();
             var modules = RunUnit.Current.Modules;
             var saved = modules.Running;

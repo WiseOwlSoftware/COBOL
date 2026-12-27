@@ -780,7 +780,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, ReportState st
         // final LINE-COUNTER is that line (§1985:XIII.3.10.8 GR6d). Where line 0 sits on the device is the travel's
         // business below, never LINE-COUNTER's.
         if (_page.Paged && target > LowerLimit(group)
-            && ExceptionState.RaiseIfEnabled(CheckedCondition.ReportPageLimit, $"report {_report.Name}: line {target} is past line {LowerLimit(group)}, the last line a report group "
+            && RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportPageLimit, $"report {_report.Name}: line {target} is past line {LowerLimit(group)}, the last line a report group "
                 + "of its type may take - the group cannot be printed on one page (ISO §2023:13.18.35.4 GR2)"))
             return false;                         // §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5: resume at the next report group
         SeedAnchor(line, target);
@@ -790,7 +790,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, ReportState st
         bool overwrites = line.Kind != ReportLineKind.Absolute && target == _page.PrecedingLine
             && ReportLinePlacement.RelativeOperand(line.Kind, line.Value, line.RelativeBase) == 0;
         if (_page.IsPrinted(target) && !overwrites
-            && ExceptionState.RaiseIfEnabled(CheckedCondition.ReportLineOverlap, $"report {_report.Name}: line {target} is already printed on this page "
+            && RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportLineOverlap, $"report {_report.Name}: line {target} is already printed on this page "
                 + "(ISO §2023:13.18.35.4 GR3)"))
             return true;                            // §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5: resume at the next line
         _page.LineCounter = target;                     // §2023:13.18.35.4 GR6: before the compose

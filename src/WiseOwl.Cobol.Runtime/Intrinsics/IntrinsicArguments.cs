@@ -75,8 +75,8 @@ public static class IntrinsicArguments
     /// <see cref="RequireArguments"/>: the detail text, the edition arm of its citation (§1989:A.2.2 p5 for 1985) and
     /// EC-ARGUMENT-FUNCTION when checking is on (fatal, USE-dispatchable), else a stop that raises none.</summary>
     private static Exception EmptyArgumentList(string subject) =>
-        ExceptionState.ArgumentFunctionViolation(subject + " — the evaluation of an ALL subscript shall result in at least one argument ("
-            + ExceptionState.EditionRule("§1989:A.2.2 p5", "ISO §2023:15.3") + ")");
+        RunUnit.Current.Exceptions.Arguments.ArgumentFunctionViolation(subject + " — the evaluation of an ALL subscript shall result in at least one argument ("
+            + RunUnit.Current.Exceptions.EditionRule("§1989:A.2.2 p5", "ISO §2023:15.3") + ")");
 
     /// <summary>The one run-time test of an argument's LENGTH, for every function whose argument rule states one: exactly one character
     /// position (ORD, DISPLAY-OF, NATIONAL-OF, TRIM), at least one (UPPER-CASE, LOWER-CASE, REVERSE, CONVERT), eight (LOCALE-DATE) or six
@@ -87,14 +87,14 @@ public static class IntrinsicArguments
     /// <para>Null when <paramref name="value"/> has from <paramref name="minimum"/> to <paramref name="maximum"/> positions (a null
     /// maximum is no upper limit); otherwise the breach in words, the rule cited in the activation's edition
     /// (<paramref name="rule1985"/> null for a function COBOL-85 does not have). The caller hands it to the raise of its own substituted
-    /// result (<see cref="ExceptionState.ArgumentError(string)"/> or a text twin): the result's length differs by function
+    /// result (<see cref="ArgumentExceptions.ArgumentError(string)"/> or a text twin): the result's length differs by function
     /// (docs/conformance row DOC-A.1-90).</para></summary>
     internal static string? LengthViolation(string function, int argument, string value, int minimum, int? maximum, string? rule1985, string rule)
     {
         if (value.Length >= minimum && value.Length <= (maximum ?? int.MaxValue)) return null;
         string actual = value.Length == 0 ? "is of zero length" : $"is {Positions(value.Length)} in length";
         return $"FUNCTION {function} argument-{argument} {actual}, and shall be {(maximum is null ? "at least " : "")}{Positions(minimum)} in length "
-            + $"({(rule1985 is null ? rule : ExceptionState.EditionRule(rule1985, rule))})";
+            + $"({(rule1985 is null ? rule : RunUnit.Current.Exceptions.EditionRule(rule1985, rule))})";
 
         static string Positions(int n) => n == 1 ? "1 character position" : $"{n} character positions";
     }

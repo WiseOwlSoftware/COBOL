@@ -494,8 +494,8 @@ public static class CobolEdit
     [GeneratedCodeCallable]
     public static Int128 DeEdit(string image, EditMask mask)
     {
-        Int128 value = DeEditCore(image, mask, verify: ExceptionState.IsChecked(CheckedCondition.DataIncompatible), out string? incompatible);
-        if (incompatible is not null) ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, incompatible);
+        Int128 value = DeEditCore(image, mask, verify: RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible), out string? incompatible);
+        if (incompatible is not null) RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible, incompatible);
         return value;
     }
 

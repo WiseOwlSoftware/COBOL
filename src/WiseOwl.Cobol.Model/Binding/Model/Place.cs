@@ -1193,7 +1193,7 @@ public sealed record DebugRegisterPlace(DataItem RegisterItem, DebugRegisterMemb
 /// <see cref="CapacityRegisterPlace"/> and <see cref="DebugRegisterPlace"/> rather than in a verb.</para>
 /// <para>A view, never storage: §2023:8.4.3.6.4 GR2 gives the run unit one instance of it, and GR1 makes its value
 /// "the current exception object … set to null" when none is associated, which is the runtime's
-/// <c>ExceptionState.ExceptionObject</c>. The C# is built by <c>Lowering.Roslyn.PlaceTree</c>, never stored
+/// <c>LastExceptionStatus.ExceptionObject</c>. The C# is built by <c>Lowering.Roslyn.PlaceTree</c>, never stored
 /// here (backend-neutral, the <see cref="CapacityRegisterPlace"/> precedent).</para>
 /// <para>read-only by rule. §2023:8.4.3.6.3 SR1, "EXCEPTION-OBJECT shall not be specified as a receiving operand",
 /// is screened at the one receiving chokepoint (<c>ReceivingOperandBinder.ResolveReceiving</c>) and at SET's own

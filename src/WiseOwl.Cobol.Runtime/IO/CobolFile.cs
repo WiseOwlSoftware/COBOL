@@ -257,7 +257,7 @@ public static class CobolFile
         string detail = $"I-O status {status} on {_reg.SelectNameOf(name)} ({statement}); the file has no FILE STATUS clause and no USE procedure applies ({_reg.UncoveredFatalStatusRule(name)})";
         // COBOL-85 has no exception conditions, so the report names none: its I-O status paragraph leaves the action to the
         // implementor (§1985:VII.1.3.5 p3, VIII.1.3.4 p3, IX.1.3.4 p3), and the run unit ends on the status and file alone.
-        if (Exceptions.ExceptionState.IsCobol85) throw new Exceptions.CobolImplementorFatalException(detail);
+        if (RunUnit.Current.Exceptions.IsCobol85) throw new Exceptions.CobolImplementorFatalException(detail);
         throw new Exceptions.CobolFatalException(_reg.IoConditionName(name) ?? "EC-I-O", detail) { Dispatched = true };
     }
 

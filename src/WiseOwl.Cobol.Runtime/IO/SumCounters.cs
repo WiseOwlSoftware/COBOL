@@ -138,7 +138,7 @@ internal sealed class SumCounters(CobolReport report, ReportState state)
         // later rule; §2002:13.16.52.3 GR3 stops at the indicator and GR4 raises when the item is presented (Presentable;
         // DialectBehavior.SumSizeErrorRaisedAtAddition).
         if (!_sums[sumId].Counter.Add(apply) && DialectBehaviors.IsActive(DialectBehavior.SumSizeErrorRaisedAtAddition, _report.Edition))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.ReportSumSize, $"report {_report.Name}: an addition into sum counter {sumId + 1} is a size "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportSumSize, $"report {_report.Name}: an addition into sum counter {sumId + 1} is a size "
                 + "error (ISO §2023:13.18.54.4 GR3)");
     }
 
@@ -231,7 +231,7 @@ internal sealed class SumCounters(CobolReport report, ReportState state)
         // and nothing is raised (DialectBehavior.SumSizeErrorBlanksPrintableItem).
         if (!_sums[id].Counter.SizeError
             || !DialectBehaviors.IsActive(DialectBehavior.SumSizeErrorBlanksPrintableItem, _report.Edition)) return true;
-        ExceptionState.RaiseIfEnabled(CheckedCondition.ReportSumSize, $"report {_report.Name}: sum counter {id + 1} is presented with its size error "
+        RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportSumSize, $"report {_report.Name}: sum counter {id + 1} is presented with its size error "
             + "indicator set (ISO §2023:13.18.54.4 GR4)");
         return false;
     }
@@ -296,7 +296,7 @@ internal sealed class SumCounter
         try { next = apply(Current()); }
         catch (Exception e) when (e is CobolSizeError or OverflowException)
         {
-            ExceptionState.EndArguments(0);   // the size error may have left a function's arguments
+            RunUnit.Current.Exceptions.EndArguments(0);   // the size error may have left a function's arguments
             SizeError = true;
             return false;
         }

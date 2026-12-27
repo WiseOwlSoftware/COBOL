@@ -63,22 +63,22 @@ public sealed class ProgramActivationMaskTests
         // then a nonconforming one: with EC-EXTERNAL-FORMAT-CONFLICT enabled in the INVOKE (the flag) AND in the method
         // (the self mask) the invocation is not successful — a CobolFatalException the INVOKE's guard selects on —
         // and the activator half is restored either way.
-        var ru = RunUnit.Current;   // the run unit the ExternalStore facade reaches (an AsyncLocal)
+        var ru = RunUnit.Current;   // the run unit the ExternalTable facade reaches (an AsyncLocal)
         var checking = ru.Exceptions.SaveChecking();
         var savedActivator = ru.Modules.Running;
         try
         {
-            ExternalStore.DescribeAtMethodActivation("C1", self => ExternalStore.Describe("C1", "W68R-PB1138-EXX",
+            RunUnit.Current.External.DescribeAtMethodActivation("C1", self => RunUnit.Current.External.Describe("C1", "W68R-PB1138-EXX",
                 new ExternalRecordDescriptor(ByteCount: 8), self), 0);
             ru.Modules.Running = ru.Modules.Running with { ActivatorExternalMask = 0b1000 };
             ru.Exceptions.SetChecking(CheckedCondition.ExternalFormatConflict, true);
             int mask = (int)ExternalChecks.FormatConflict;
-            void Nonconforming() => ExternalStore.DescribeAtMethodActivation("C2", self => ExternalStore.Describe("C2",
+            void Nonconforming() => RunUnit.Current.External.DescribeAtMethodActivation("C2", self => RunUnit.Current.External.Describe("C2",
                 "W68R-PB1138-EXX", new ExternalRecordDescriptor(ByteCount: 4), self), mask);
             var x = Assert.Throws<CobolFatalException>(Nonconforming);
             Assert.Equal("EC-EXTERNAL-FORMAT-CONFLICT", x.EcName);
             Assert.Equal(0b1000, ru.Modules.Running.ActivatorExternalMask);
-            ExternalStore.DescribeAtMethodActivation("C2", self => ExternalStore.Describe("C2", "W68R-PB1138-EXX",
+            RunUnit.Current.External.DescribeAtMethodActivation("C2", self => RunUnit.Current.External.Describe("C2", "W68R-PB1138-EXX",
                 new ExternalRecordDescriptor(ByteCount: 4), self), 0);   // not enabled in the method: stores, no check
         }
         finally

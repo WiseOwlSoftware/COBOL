@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>The assembly that stands in for a module that is not deployed (ISO
 /// §2023:14.9.23.4 GR7b): the types and members of the absent module that other modules name, and nothing else, each member with
-/// the one body, which throws what <see cref="ProgramRegistry.ModuleNotAvailable"/> answers. The CLR resolves a type where it
+/// the one body, which throws what <see cref="ProgramTable.StandInReached"/> answers. The CLR resolves a type where it
 /// compiles the .NET method that names it, which is before the statement; with the stand-in loaded it finds one, so the program
 /// runs up to the statement that invokes a method of the absent module, and the condition is raised where the method would be
 /// activated.
@@ -97,17 +97,17 @@ internal sealed class ModuleStandIn
         _metadata.AddModule(0, _metadata.GetOrAddString(Name.Name + ".dll"), _metadata.GetOrAddGuid(Guid.NewGuid()), default, default);
         _metadata.AddAssembly(_metadata.GetOrAddString(Name.Name!), Name.Version ?? NoVersion, _metadata.GetOrAddString(Name.CultureName ?? ""),
             default, default, AssemblyHashAlgorithm.None);
-        var runtime = Assembly(typeof(ProgramRegistry).Assembly.GetName());
-        TypeReferenceHandle Runtime(string type) => Reference(runtime, typeof(ProgramRegistry).Namespace!, type);
+        var runtime = Assembly(typeof(ProgramTable).Assembly.GetName());
+        TypeReferenceHandle Runtime(string type) => Reference(runtime, typeof(ProgramTable).Namespace!, type);
 
-        // The one body: throw ProgramRegistry.ModuleNotAvailable(id).
+        // The one body: throw ProgramTable.StandInReached(id).
         var signature = new BlobBuilder();
         new BlobEncoder(signature).MethodSignature().Parameters(1,
             r => r.Type().Type(Reference(Assembly(typeof(Exception).Assembly.GetName()), typeof(Exception).Namespace!, nameof(Exception)), isValueType: false),
             p => p.AddParameter().Type().Int32());
         var code = new InstructionEncoder(new BlobBuilder());
         code.LoadConstantI4(_id);
-        code.Call(_metadata.AddMemberReference(Runtime(nameof(ProgramRegistry)), _metadata.GetOrAddString(nameof(ProgramRegistry.ModuleNotAvailable)),
+        code.Call(_metadata.AddMemberReference(Runtime(nameof(ProgramTable)), _metadata.GetOrAddString(nameof(ProgramTable.StandInReached)),
             _metadata.GetOrAddBlob(signature)));
         code.OpCode(ILOpCode.Throw);
         var bodies = new BlobBuilder();

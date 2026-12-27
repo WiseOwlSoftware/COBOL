@@ -21,7 +21,7 @@ internal static class ObjectCellEmitter
     private static readonly EmitType CellType = RuntimeRefs.Types.StorageCell;
 
     /// <summary>The EXTERNAL record-area backings of a data forest as member nodes of the type <paramref name="self"/> (ISO §2023:13.18.22.4 GR4b / §2023:8.6.7):
-    /// each <c>FD … IS EXTERNAL</c> record 01 re-bases onto a run-unit <c>ExternalStore</c> cell keyed by the FD name, so every describer (a program AND an
+    /// each <c>FD … IS EXTERNAL</c> record 01 re-bases onto a run-unit <c>ExternalTable</c> cell keyed by the FD name, so every describer (a program AND an
     /// object/factory) sees one shared record area. Shared by the program class (<c>ProgramClassEmitter.EmitProgramClass</c>) and the OO type-half: a class
     /// EXTERNAL FD needs the same backing property, and <c>LinkageBinder.CallBindExternalAndGlobal</c> populates <c>Linkage.ExternalBackings</c> on the class binder too (it runs
     /// in <c>BindResolve</c>).</summary>
@@ -40,7 +40,7 @@ internal static class ObjectCellEmitter
             // (§2023:14.6.2.3.3 leaves it undefined), so the shared seeder is a matter of consistency.
             // The byte image and the area's managed slots are two halves of one StorageCell, which every view of the area reads and stores through.
             members.Add(b.Stamp(new PropertyDecl(ext.CellClrName, CellType, Nullability.Oblivious, false, Visibility.Private,
-                b.Block(b.Return(b.Call(RuntimeRefs.ExternalStore.Cell, null, b.Constant(Str, ext.ExternalName),
+                b.Block(b.Return(b.Call(RuntimeRefs.ExternalTable.Cell, RunUnitNodes.External(b), b.Constant(Str, ext.ExternalName),
                     b.Constant(new PrimitiveType(Primitive.Int32), ext.Width), ctx.DataDivision.ExternalCellFactory(ext)))))) with
             { Comments = [OwnLine(b, "EXTERNAL — ONE storage copy per run unit (ISO §2023:8.6.7); survives CANCEL (§2023:14.9.5.4 GR8)")] });
         }

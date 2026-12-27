@@ -31,9 +31,9 @@ public sealed class ArgumentBreachEditionTests
         var e = new ExceptionEngine(new ModuleStack { Running = new ActivationContext(null, Edition: 85, 0, false) });
         Action[] breaches =
         [
-            () => e.ArgumentError("FACTORIAL argument -4"),
-            () => e.ArgumentErrorZeroLength("REVERSE argument"),
-            () => e.ArgumentErrorSpaces("CHAR argument 0", 1),
+            () => e.Arguments.ArgumentError("FACTORIAL argument -4"),
+            () => e.Arguments.ArgumentErrorZeroLength("REVERSE argument"),
+            () => e.Arguments.ArgumentErrorSpaces("CHAR argument 0", 1),
         ];
         foreach (var breach in breaches)
         {
@@ -43,7 +43,7 @@ public sealed class ArgumentBreachEditionTests
         }
         // Checking state is not the 1985 answer: a TURN cannot exist at 85, and the answer is the same with the flag set.
         e.SetChecking(CheckedCondition.ArgumentFunction, true);
-        Assert.Throws<CobolImplementorFatalException>(() => e.ArgumentError("FACTORIAL argument -4"));
+        Assert.Throws<CobolImplementorFatalException>(() => e.Arguments.ArgumentError("FACTORIAL argument -4"));
     }
 
     [Fact]
@@ -51,9 +51,9 @@ public sealed class ArgumentBreachEditionTests
     {
         var e = new ExceptionEngine(new ModuleStack());
         Assert.False(e.IsCobol85);
-        Assert.Equal(0, e.ArgumentError("FACTORIAL argument -4"));
-        Assert.Equal(ArgumentSubstitute.ZeroLength, e.ArgumentErrorZeroLength("REVERSE argument"));
-        Assert.Equal(ArgumentSubstitute.Spaces(1), e.ArgumentErrorSpaces("CHAR argument 0", 1));
+        Assert.Equal(0, e.Arguments.ArgumentError("FACTORIAL argument -4"));
+        Assert.Equal(ArgumentSubstitute.ZeroLength, e.Arguments.ArgumentErrorZeroLength("REVERSE argument"));
+        Assert.Equal(ArgumentSubstitute.Spaces(1), e.Arguments.ArgumentErrorSpaces("CHAR argument 0", 1));
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public sealed class ArgumentBreachEditionTests
     {
         var e = new ExceptionEngine(new ModuleStack());
         e.SetChecking(CheckedCondition.ArgumentFunction, true);
-        var x = Assert.Throws<CobolFatalException>(() => e.ArgumentError("FACTORIAL argument -4"));
+        var x = Assert.Throws<CobolFatalException>(() => e.Arguments.ArgumentError("FACTORIAL argument -4"));
         Assert.Equal("EC-ARGUMENT-FUNCTION", x.EcName);
     }
 }

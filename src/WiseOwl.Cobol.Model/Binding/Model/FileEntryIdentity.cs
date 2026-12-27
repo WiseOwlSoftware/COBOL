@@ -37,7 +37,7 @@ internal static class FileEntryIdentity
         $"{ClauseKey(a.Operand.Name, a.Source, a.Item, a.Subscripts)}:{a.Duplicates}:{Suppress(a.SuppressWhen, f.AlternateKeys.Find(k => ReferenceEquals(k.Clause, a)).Suppress)}";
 
     /// <summary>The one §2023:12.4.5.3 GR1 identity of an external file connector's file control entry, the string two
-    /// describers' <c>ExternalStore.Describe</c> registrations compare for EC-EXTERNAL-FILE-MISMATCH (§2023:14.8.4.4: "the
+    /// describers' <c>ExternalTable.Describe</c> registrations compare for EC-EXTERNAL-FILE-MISMATCH (§2023:14.8.4.4: "the
     /// rules specified in 12.4.5, File control entry General rule 1 apply"). One segment per GR1 item that the entry
     /// can make differ: a) OPTIONAL, b) the ASSIGN operands, c) the RECORD DELIMITER phrase, d) RESERVE integer-1,
     /// e) organization, f) access mode, g) the COLLATING SEQUENCE clauses, j) the prime key's description and relative

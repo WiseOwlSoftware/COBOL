@@ -4,6 +4,21 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime;
 
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+//  The inter-program runtime (ISO/IEC 1989:2023 §2023:14.9.4 CALL / §2023:14.9.5 CANCEL /
+//  §2023:14.2 procedure-division parameter passing / §2023:8.4.6.3 program-name scope / §2023:8.6.7 EXTERNAL sharing):
+//    • ManagedPointer / ManagedPointer<T>, the one managed-reference carrier. It serves BY REFERENCE arguments,
+//      LINKAGE formals, USAGE POINTER, ADDRESS OF, BASED and ALLOCATE.
+//    • ICobolProgram / CobolArg, the uniform opaque calling ABI: an ordered (mode, carrier, meta)
+//      argument list every compiled program-class accepts, so dynamic CALL (identifier) and cross-assembly CALL
+//      need no knowledge of the callee's LINKAGE.
+//    • ProgramReturn, the called-program return signal (Control/Signals/).
+//    • ProgramTable (instance, on RunUnit), program-name resolution honoring §2023:8.4.6.3, the §2023:14.6.2.3 state model,
+//      and CANCEL semantics.
+//    • ExternalTable (instance, on RunUnit), one storage copy per external name per run unit (§2023:8.6.7 /
+//      §2023:13.18.22); NOT reset by CANCEL (§2023:14.9.5.4 GR8).
+// ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+
 /// <summary>
 /// The run-unit program registry (one instance per run unit, owned by <see cref="RunUnit"/>): every compiled program unit registers at run-unit start
 /// (name, containment, COMMON / INITIAL / RECURSIVE attributes, instance factory), each module whole through its
@@ -14,7 +29,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// (§2023:14.6.2.3.2) and RECURSIVE. In-assembly static registration is the primary profile; an
 /// unresolved outermost name additionally probes the application directory for a sibling compiled module
 /// (<c>&lt;name&gt;.dll</c>) and invokes the <c>EnsureRegistered()</c> of the registrar its
-/// <see cref="Repository.CobolRepositoryAttribute"/> record names (<see cref="ProbeSiblingModule"/>): the
+/// <see cref="Repository.CobolRepositoryAttribute"/> record names (<see cref="SiblingModuleProbe"/>): the
 /// implementation-defined §2023:14.9.4.4 GR3b "locate the program" mechanism (a host-composed run unit
 /// registers every module itself for AOT/trimming, where the probe never fires).
 /// <para>Its collaborators: the registered units, the outermost names and
@@ -23,7 +38,14 @@ namespace WiseOwl.Cobol.Runtime;
 /// GR3d's admission of an activation's arguments and their landing are <see cref="ActivationConformance"/>'s; what a code-load
 /// fault is, <see cref="CodeLoadFaults"/>'. This type keeps the activation boundary, CANCEL, the run-unit entries and the
 /// pointer entries, which read the catalog.</para>
+/// <para>It is the generated code's ABI, not a host API: the entry wrapper calls <c>RunModule</c>, a module's <c>EnsureRegistered()</c>
+/// <c>RegisterModule</c> and its private registrar <c>Register</c>, a CALL or CANCEL statement and a generated host entry <c>CallProgram</c> and
+/// <c>Cancel</c>. It is public because generated code in other assemblies must be able to call it, and it carries no contract for a hand-written
+/// caller: a .NET host activates a program through the program's generated host entry, <c>Cobol.&lt;assembly&gt;.&lt;NAME&gt;.Call</c> and
+/// <c>Cancel</c>, which lands every value exactly and decodes every result by its description (docs/conformance DOC-A.1-141).</para>
 /// </summary>
+[System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+[GeneratedCodeCallable]
 public sealed class ProgramTable
 {
     private readonly RunUnit _owner;
@@ -34,11 +56,16 @@ public sealed class ProgramTable
         _owner = owner;
         _catalog = new ProgramCatalog(owner);
         Probe = new SiblingModuleProbe(_catalog);
+        Addresses = new ProgramAddresses(_catalog, Probe, owner.Exceptions);
     }
 
     /// <summary>The sibling-module probe of this run unit: its locate step and the reason a probe failed, which every
     /// not-found message carries (<see cref="SiblingModuleProbe.NotLocatedReason"/>, <see cref="SiblingModuleProbe.AddressNotLocated"/>).</summary>
     internal SiblingModuleProbe Probe { get; }
+
+    /// <summary>The addresses of this run unit's programs and functions.</summary>
+    [GeneratedCodeCallable]
+    public ProgramAddresses Addresses { get; }
 
     /// <summary>The path of an outermost unit: the run-unit key every <see cref="Register"/>, CALL, CANCEL and
     /// <see cref="RunMain"/> names a unit by, formed here once for the compiler that emits it. It is
@@ -97,6 +124,7 @@ public sealed class ProgramTable
     /// crossing's conversion is not a check. An entry that states nothing is neither compared nor landed.</param>
     /// <param name="signature">The identity of a function's signature, spelled as the description of a function-pointer restricted to a
     /// prototype of that signature spells it (<see cref="ActivationDescription.ContentRestriction"/>); null for a program.</param>
+    [GeneratedCodeCallable]
     public void Register(
         string path, string name, string? parentPath,
         bool initial, bool common, bool recursive,
@@ -132,6 +160,7 @@ public sealed class ProgramTable
     /// <param name="callAbi">The call ABI the module was compiled for.</param>
     /// <param name="register">The module's private registrar body: one <see cref="Register"/> per unit, containers
     /// before containees.</param>
+    [GeneratedCodeCallable]
     public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register) =>
         RegisterModule(registrar, runtimeVersion, callAbi, register, []);
 
@@ -146,6 +175,7 @@ public sealed class ProgramTable
     /// <param name="callAbi">The call ABI the module was compiled for.</param>
     /// <param name="register">The module's private registrar body.</param>
     /// <param name="references">The registration member (<c>__CobolModule.EnsureRegistered</c>) of each module whose types the code names.</param>
+    [GeneratedCodeCallable]
     public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references) =>
         _catalog.RegisterModule(registrar, runtimeVersion, callAbi, register, references, signEncoding: null);
 
@@ -160,11 +190,17 @@ public sealed class ProgramTable
     /// <param name="register">The module's private registrar body.</param>
     /// <param name="references">The registration member of each module whose types the code names.</param>
     /// <param name="signEncoding">The convention the module was compiled with (<c>--sign-encoding</c>).</param>
+    [GeneratedCodeCallable]
     public void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references, SignEncoding signEncoding) =>
         _catalog.RegisterModule(registrar, runtimeVersion, callAbi, register, references, signEncoding);
 
     /// <inheritdoc cref="ProgramCatalog.ModuleNotAvailable"/>
     internal Exception ModuleNotAvailable(int standIn) => _catalog.ModuleNotAvailable(standIn);
+
+    /// <summary>What every member of the assembly that stands in for a module that is not deployed throws, by the stand-in's number in the process: the
+    /// statement's EC-OO-METHOD (ISO §2023:14.9.23.4 GR7b). Only a stand-in calls it, from a body with no run unit in hand.</summary>
+    [GeneratedCodeCallable]
+    public static Exception StandInReached(int standIn) => RunUnit.Current.Programs.ModuleNotAvailable(standIn);
 
     /// <summary>Run the run unit's main program (the first program of the compilation group), owning the run-unit
     /// termination epilogue: the §2023:14.6.12 abnormal-termination surface (a fatal EC escaping the run unit → the
@@ -202,6 +238,7 @@ public sealed class ProgramTable
     /// <param name="ensureRegistered">The module's registration member.</param>
     /// <param name="mainPath">The main program's path. A module with no main program (a library)
     /// has no <c>Main</c> and never enters here.</param>
+    [GeneratedCodeCallable]
     public void RunModule(Action ensureRegistered, string mainPath)
     {
         // The process's console is this entry's too, for the same reason: the standard streams carry
@@ -375,6 +412,7 @@ public sealed class ProgramTable
     /// for COBOL-2023's (<see cref="CallSiteRules"/>).</param>
     /// <param name="recursiveCallRule">The citation the CALL site's edition gives an active program without the RECURSIVE attribute,
     /// or null for COBOL-2023's (<see cref="CallSiteRules"/>).</param>
+    [GeneratedCodeCallable]
     public void CallProgram(string name, string? callerPath, CobolArg[] args, CobolArg? returning,
         string notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false,
         string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null,
@@ -518,7 +556,7 @@ public sealed class ProgramTable
         // - its edition, which answers a broken intrinsic argument rule by its own text: a COBOL-85 callee
         //   terminates, a later-edition one raises EC-ARGUMENT-FUNCTION, whoever activated it;
         // - the activating half of §2023:14.8.4.1 / §2023:14.9.4.4 GR3e, captured before resolution, as the activated element's
-        //   activator mask for its ExternalStore.Describe gate, so a nested activation never sees its activator's;
+        //   activator mask for its ExternalTable.Describe gate, so a nested activation never sees its activator's;
         // - the activating element's EC-FLOW-APPLY-COMMIT checking (§2023:12.4.6.3.4 GR3/GR4).
         // The exception-checking PERFORM's WHEN frames need nothing here: this push is their boundary
         // (ExceptionEngine.RunTopFrame stops at a frame another activation pushed).
@@ -663,74 +701,12 @@ public sealed class ProgramTable
         return false;
     }
 
-    /// <summary>Resolve a program-address-identifier's ENTRY operand (ISO §2023:8.4.3.13): locate the outermost
-    /// program <paramref name="name"/> names (GR1/GR2, "the address is that of the outermost program
-    /// identified by the externalized program-name"; the §2023:8.4.6.3 SR3 outermost-program scope, including the separately-
-    /// compiled sibling-module probe). Not locatable → GR4: <paramref name="notFound"/> is set (the emitted
-    /// site raises EC-PROGRAM-NOT-FOUND per its checking state) and the result is the NULL program address.
-    /// The returned pointer carries the canonical registered name, so pointer equality (§2023:8.8.4.2.16) holds
-    /// across differently-cased ENTRY spellings.</summary>
-    public ProgramPointer EntryOf(string name, out bool notFound)
-    {
-        // GR1/GR2 name the externalized program-name explicitly, so this matches (and the pointer carries)
-        // ProgramNode.CallName (identical to Name for a program with no AS phrase).
-        string target = ExternalizedNames.Form(name);
-        var located = _catalog.Outermost(target, function: false) ?? ProbeSiblingModule(target, wantFunction: false);
-        notFound = located is null;
-        if (located is not null) return new ProgramPointer(located.CallName);
-        return ProgramPointer.Null;   // §2023:8.4.3.13.4 GR4: the value is the predefined address NULL
-    }
-
-    /// <summary>Resolve a function-address-identifier (ISO §2023:8.4.3.12, <c>ADDRESS OF FUNCTION</c>): locate the
-    /// function <paramref name="name"/> names, §2023:8.4.3.12.4 GR2, "For a COBOL function, the address is that of
-    /// the function identified by the externalized function-name in its FUNCTION-ID paragraph", which is
-    /// <c>ProgramNode.CallName</c> on a FUNCTION-ID node. Not locatable → GR4: "If the runtime system
-    /// cannot locate the function, the EC-FUNCTION-NOT-FOUND exception condition is set to exist and the value
-    /// of the address-identifier is the predefined address NULL": <paramref name="notFound"/> is set and the
-    /// result is <see cref="FunctionPointer.Null"/>.
-    /// <para>The PROGRAM twin of <see cref="EntryOf"/>, deliberately written to the same shape over the same
-    /// <c>Outermost</c> lookup and the same separately-compiled sibling-module probe (§2023:8.4.6.6 scopes the NAME, and a
-    /// separately compiled function definition is found exactly as a separately compiled program is). The one
-    /// difference is the <see cref="ProgramNode.IsFunction"/> discriminator, which §2023:8.4.6.3's first paragraph requires
-    /// in both directions: a function-name is not a program-name, so ENTRY must not see a function and this must
-    /// not see a program. Function definitions are not nested (§2023:9.4 / §2023:10.6), so the <c>ParentPath is null</c>
-    /// screen the program twin needs is not written here: a FUNCTION-ID unit is always a source element.</para>
-    /// </summary>
-    public FunctionPointer FunctionAddressOf(string name, out bool notFound)
-    {
-        string target = ExternalizedNames.Form(name);
-        var located = _catalog.Outermost(target, function: true) ?? ProbeSiblingModule(target, wantFunction: true);
-        notFound = located is null;
-        if (located is not null) return new FunctionPointer(located.CallName);
-        return FunctionPointer.Null;   // §2023:8.4.3.12.4 GR4: the value is the predefined address NULL
-    }
-
-    /// <summary>The run-time half of the function-pointer signature invariant (ISO §2023:13.18.60.4 GR26, "A
-    /// function-pointer shall contain only the predefined address NULL or the address of a function with the same
-    /// signature as that identified by the specified function-prototype-name-1"), enforced statement by statement
-    /// by §2023:14.9.39.4 GR14: true when <paramref name="p"/> is NULL (GR26's first alternative) or addresses a
-    /// registered function whose signature is <paramref name="signature"/>, or any registered function when that is null
-    /// (no prototype is known).
-    /// <para>The two signatures are the identities the compiler gives them
-    /// (<see cref="ActivationDescription.ContentRestriction"/>), compared as every activation relation compares them, so a function
-    /// located by the content of a data item (§2023:8.4.3.12.4 GR1a) and a pointer whose positions a program wrote as storage meet the
-    /// rule that §2023:14.9.39.3 SR20 states of two prototypes.</para></summary>
-    public bool FunctionSignatureMatches(FunctionPointer p, string? signature)
-    {
-        if (p.IsNull) return true;   // §2023:13.18.60.4 GR26: NULL is always an admissible content
-        return _catalog.Outermost(p.Name!, function: true) is { } n   // an address no registration backs is not "the address of a function … with the same signature"
-            && (signature is null || TypeIdentityText.Same(n.Signature, signature, ConformanceClauses.InForce));
-    }
-
-    /// <summary>The identity of the signature of the function <paramref name="p"/> addresses, or null when it addresses none.</summary>
-    internal string? SignatureOf(FunctionPointer p) => p.IsNull ? null : _catalog.Outermost(p.Name!, function: true)?.Signature;
-
     /// <summary>Execute a CALL through a program-pointer (ISO §2023:14.9.4.3 SR1, identifier-1 references a
     /// program-pointer item; §2023:14.9.4.4 GR3, the item "contains the location of the program being called").
     /// A NULL pointer has no program to call: §2023:14.9.4.4's "invalid program address" execution is undefined,
     /// this implementation defines it as the EC-PROGRAM-NOT-FOUND loud failure (never a silent no-op). The
     /// held name is an outermost program's identity (§2023:13.18.60.4 GR24: "For a COBOL program, the address is for an
-    /// outermost program"; <see cref="EntryOf"/> forms it from the outermost table alone), so the activation locates it by
+    /// outermost program"; <see cref="ProgramAddresses.EntryOf"/> forms it from the outermost table alone), so the activation locates it by
     /// the outermost table alone (§2023:8.4.6.3 SR3, <see cref="Activate"/> with no scope path). Asked through the activator's scope, a program
     /// it contains, the activator itself or a COMMON program of the same name would shadow the outermost program the pointer
     /// addresses, and a different program would run.</summary>
@@ -742,6 +718,7 @@ public sealed class ProgramTable
     /// or null for COBOL-2023's (<see cref="CallSiteRules"/>).</param>
     /// <param name="pointerNullRule">The citation the CALL site's edition gives a program-pointer holding NULL, or null for
     /// COBOL-2023's (<see cref="CallSiteRules"/>).</param>
+    [GeneratedCodeCallable]
     public void CallPointer(ProgramPointer target, CobolArg[] args, CobolArg? returning,
         bool siteArgMismatchChecking = false, string[]? programSpecifiers = null, bool siteSizeTruncationChecking = false,
         string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null, string? pointerNullRule = null)
@@ -774,6 +751,7 @@ public sealed class ProgramTable
     /// locate-miss name) never a second lookup path, located as the program-pointer twin <see cref="CallPointer"/> locates
     /// its program: by the outermost table alone, since the pointer holds an address, not a name the activator's scope
     /// re-resolves.</summary>
+    [GeneratedCodeCallable]
     public void CallFunctionPointer(FunctionPointer target, CobolArg[] args,
         CobolArg? returning, bool siteArgMismatchChecking = false)
     {
@@ -804,6 +782,7 @@ public sealed class ProgramTable
     /// program "that has been called and has not yet executed an EXIT PROGRAM statement", so the run unit's active main
     /// program, which was never called, is GR8's no-action case. A .NET host's CANCEL is no COBOL
     /// statement of any edition and passes true.</param>
+    [GeneratedCodeCallable]
     public void Cancel(string name, string? callerPath, bool refusesEveryActiveProgram)
     {
         string n = ExternalizedNames.Form(name);
@@ -828,6 +807,7 @@ public sealed class ProgramTable
     /// "the CLOSE statement for that file is completed and the EC-REPORT-NOT-TERMINATED exception condition is set to exist"
     /// (§2023:14.9.6.4). The program being cancelled has no statement whose checking could say whether the condition is checked, so
     /// the raise waits for the statement that executes the CLOSE (<see cref="RaiseReportsNotTerminated"/>).</summary>
+    [GeneratedCodeCallable]
     public void NoteReportNotTerminated() => _reportsNotTerminated++;
 
     /// <summary>Raise EC-REPORT-NOT-TERMINATED once per noted implicit CLOSE, under the checking the executing statement set
@@ -883,7 +863,7 @@ public sealed class ProgramTable
         // touch it; its reset reassigns every static WS field/index cell to its initializer
         // so the next CALL finds the §2023:14.6.2.3.2 initial state (GR3; also case 2, an INITIAL container's
         // activation cascades here via CancelContained). EXTERNAL data stays untouched (GR8: it lives on
-        // the run unit's ExternalStore, never in this object).
+        // the run unit's ExternalTable, never in this object).
         // Outside the instance check: the activation-slot restore leaves the cached
         // instance NULL once every activation of a recursive unit has returned, so the GR3 reset must not hide
         // behind it, a dangling depth-1 instance would mask it (recursive_ws's CANCEL
@@ -946,14 +926,6 @@ public sealed class ProgramTable
         // the called program; the locating mechanics beyond the §2023:8.4.6.3 name scope are implementor-defined).
         // Probe the application directory for a sibling compiled module named after the program, register it through
         // its one registration member, and retry arm 4 once.
-        return probe ? ProbeSiblingModule(target, wantFunction) : null;
+        return probe ? Probe.Outermost(target, wantFunction) : null;
     }
-
-    /// <summary>The outermost unit a sibling module beside the application registers for <paramref name="name"/> (the
-    /// implementor-defined locate step of ISO §2023:14.9.4.4 GR3b and §2023:8.4.3.2.4 GR6b):
-    /// the module is found, loaded and registered by the run unit's <see cref="SiblingModuleProbe"/>, once per name and kind,
-    /// and the unit is then looked up again among the outermost ones (§2023:8.4.6.3 SR3). Null when the probe supplied none,
-    /// its reason recorded for the not-found message.</summary>
-    private ProgramNode? ProbeSiblingModule(string name, bool wantFunction) =>
-        Probe.TryRegister(name, wantFunction) ? _catalog.Outermost(name, wantFunction) : null;
 }

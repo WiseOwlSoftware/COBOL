@@ -54,7 +54,7 @@ public sealed class RunTimeLocateFaultTests
                 public static class __CobolModule
                 {
                     public static void EnsureRegistered() =>
-                        WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule("Cobol.{{ns}}.__CobolModule", "{{version ?? Version}}", {{RuntimeAbi.CallAbi}}, Register);
+                        WiseOwl.Cobol.Runtime.RunUnit.Current.Programs.RegisterModule("Cobol.{{ns}}.__CobolModule", "{{version ?? Version}}", {{RuntimeAbi.CallAbi}}, Register);
                     private static void Register()
                     {
                         {{register}}
@@ -67,7 +67,7 @@ public sealed class RunTimeLocateFaultTests
 
     /// <summary>Register the program <paramref name="unit"/> whose instance is made by <c>new Fixture()</c>.</summary>
     private static string RegisterFixture(string unit) =>
-        $"WiseOwl.Cobol.Runtime.ProgramRegistry.Register(WiseOwl.Cobol.Runtime.ProgramTable.OutermostPath(\"{unit}\"), \"{unit}\", null, false, false, false, _ => new Fixture());";
+        $"WiseOwl.Cobol.Runtime.RunUnit.Current.Programs.Register(WiseOwl.Cobol.Runtime.ProgramTable.OutermostPath(\"{unit}\"), \"{unit}\", null, false, false, false, _ => new Fixture());";
 
     /// <summary>The program class: an <c>ICobolProgram</c> whose members do nothing. <paramref name="body"/> is the class body's
     /// first lines (a field or a static initializer).</summary>

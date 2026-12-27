@@ -294,7 +294,7 @@ internal sealed class CallTargetResolver(BinderContext ctx, StatementBindContext
     /// function returning a program-pointer is admitted as §2023:14.9.4.3 SR1 admits "an alphanumeric, national, or
     /// program-pointer data item", and §2023:8.4.3.2.4 GR1 gives the function's result temporary the returning item's
     /// category). A program-pointer operand sets <paramref name="isPointerTarget"/>: the activation goes through the held
-    /// program (ProgramRegistry.CallPointer), after the SR14 signature check; any other category is screened by
+    /// program (ProgramTable.CallPointer), after the SR14 signature check; any other category is screened by
     /// <see cref="OperandTargetRefusal"/>. Null when admitted, else the rejection the statement returns.</summary>
     private BoundStatement? Identifier1Screen(BoundOperand name, string written, ProgramPrototype? prototype, out bool isPointerTarget)
     {

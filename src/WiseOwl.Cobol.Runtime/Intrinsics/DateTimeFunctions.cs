@@ -53,13 +53,13 @@ public static class DateTimeFunctions
     public static long DateOfInteger(long integerDate, bool unbounded = false)
     {
         if (!IntegerDateForm.InIntegerDateForm(integerDate, unbounded))           // EC-ARGUMENT-FUNCTION raise point / §2023:15.3 default 0
-            return Exceptions.ExceptionState.ArgumentError(unbounded
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError(unbounded
                 ? $"DATE-OF-INTEGER argument {integerDate} is not a positive integer (§1989:A.2.12.3 AR1)"
                 : $"DATE-OF-INTEGER argument {integerDate} outside 1..3,067,671 (§2023:15.5.2)");
         var (year, dayOfYear) = IntegerDateForm.YearAndDayOf(integerDate);
         if (year > (long.MaxValue - 1231) / 10000)
-            return Exceptions.ExceptionState.ArgumentError(
-                $"DATE-OF-INTEGER argument {integerDate} is in year {year}, whose YYYYMMDD the returned value cannot hold ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p3", "§2023:15.3")})");
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError(
+                $"DATE-OF-INTEGER argument {integerDate} is in year {year}, whose YYYYMMDD the returned value cannot hold ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.2 p3", "§2023:15.3")})");
         int month = 1;
         while (month < 12 && dayOfYear > IntegerDateForm.DaysBefore(year, month + 1)) month++;   // the last month whose start is not past the day
         return year * 10000 + month * 100L + (dayOfYear - IntegerDateForm.DaysBefore(year, month));
@@ -70,13 +70,13 @@ public static class DateTimeFunctions
     public static long DayOfInteger(long integerDate, bool unbounded = false)
     {
         if (!IntegerDateForm.InIntegerDateForm(integerDate, unbounded))           // EC-ARGUMENT-FUNCTION raise point / §2023:15.3 default 0
-            return Exceptions.ExceptionState.ArgumentError(unbounded
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError(unbounded
                 ? $"DAY-OF-INTEGER argument {integerDate} is not a positive integer (§1989:A.2.13.3 AR1)"
                 : $"DAY-OF-INTEGER argument {integerDate} outside 1..3,067,671 (§2023:15.5.2)");
         var (year, dayOfYear) = IntegerDateForm.YearAndDayOf(integerDate);
         if (year > (long.MaxValue - 366) / 1000)
-            return Exceptions.ExceptionState.ArgumentError(
-                $"DAY-OF-INTEGER argument {integerDate} is in year {year}, whose YYYYDDD the returned value cannot hold ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p3", "§2023:15.3")})");
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError(
+                $"DAY-OF-INTEGER argument {integerDate} is in year {year}, whose YYYYDDD the returned value cannot hold ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.2 p3", "§2023:15.3")})");
         return year * 1000 + dayOfYear;
     }
 
@@ -88,7 +88,7 @@ public static class DateTimeFunctions
         long year = yyyymmdd / 10000;
         int month = (int)(yyyymmdd / 100 % 100), day = (int)(yyyymmdd % 100);
         if (!IntegerDateForm.InYearRange(year, unbounded) || month is < 1 or > 12 || day < 1 || day > IntegerDateForm.DaysInMonth(year, month))
-            return Exceptions.ExceptionState.ArgumentError(unbounded
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError(unbounded
                 ? $"INTEGER-OF-DATE argument {yyyymmdd} is not a valid standard date (§1989:A.2.16.3 AR1)"
                 : $"INTEGER-OF-DATE argument {yyyymmdd} is not a valid standard date (§2023:15.46.3)");
         return IntegerDateForm.DaysBeforeYear(year) + IntegerDateForm.DaysBefore(year, month) + day;
@@ -101,7 +101,7 @@ public static class DateTimeFunctions
     {
         long year = yyyyddd / 1000, day = yyyyddd % 1000;
         if (!IntegerDateForm.InYearRange(year, unbounded) || day < 1 || day > (IntegerDateForm.DaysInYear(year)))
-            return Exceptions.ExceptionState.ArgumentError(unbounded
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError(unbounded
                 ? $"INTEGER-OF-DAY argument {yyyyddd} is not a valid Julian date (§1989:A.2.17.3 AR1)"
                 : $"INTEGER-OF-DAY argument {yyyyddd} is not a valid Julian date (§2023:15.47.3)");
         return IntegerDateForm.DaysBeforeYear(year) + day;
@@ -150,12 +150,12 @@ public static class DateTimeFunctions
     private static long YearToYyyyAt(long yy, long off, long b)
     {
         if (yy is < 0 or > 99)
-            return Exceptions.ExceptionState.ArgumentError($"YEAR-TO-YYYY argument-1 {yy} is not a nonnegative integer less than 100 (§2023:15.100.3 AR1)");
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError($"YEAR-TO-YYYY argument-1 {yy} is not a nonnegative integer less than 100 (§2023:15.100.3 AR1)");
         if (b is <= 1600 or >= 10000)
-            return Exceptions.ExceptionState.ArgumentError($"YEAR-TO-YYYY argument-3 {b} is not greater than 1600 and less than 10000 (§2023:15.100.3 AR4)");
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError($"YEAR-TO-YYYY argument-3 {b} is not greater than 1600 and less than 10000 (§2023:15.100.3 AR4)");
         long max = off + b;                                   // r1: maximum-year
         if (max is <= 1699 or >= 10000)
-            return Exceptions.ExceptionState.ArgumentError($"YEAR-TO-YYYY argument-2 + argument-3 = {max} is not greater than 1699 and less than 10000 (§2023:15.100.3 AR6)");
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError($"YEAR-TO-YYYY argument-2 + argument-3 = {max} is not greater than 1699 and less than 10000 (§2023:15.100.3 AR6)");
         return max % 100 >= yy
             ? yy + 100 * (max / 100)                          // r2a
             : yy + 100 * (max / 100 - 1);                     // r2b
@@ -185,7 +185,7 @@ public static class DateTimeFunctions
     private static long DateToYyyymmddAt(long date, long off, long baseYear)
     {
         if (date is < 1 or > 999999)
-            return Exceptions.ExceptionState.ArgumentError($"DATE-TO-YYYYMMDD argument-1 {date} is not a positive integer less than 1000000 (§2023:15.23.3 AR1)");
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError($"DATE-TO-YYYYMMDD argument-1 {date} is not a positive integer less than 1000000 (§2023:15.23.3 AR1)");
         long y = YearToYyyyAt(date / 10000, off, baseYear);   // §2023:15.23.4 RV1 delegation
         // an errored delegation returns the documented default whole: the core's 0 is
         // never a legal windowed year, and composing mmdd onto it would manufacture a value out of an evaluation
@@ -210,7 +210,7 @@ public static class DateTimeFunctions
     private static long DayToYyyydddAt(long day, long off, long baseYear)
     {
         if (day is < 1 or > 99999)
-            return Exceptions.ExceptionState.ArgumentError($"DAY-TO-YYYYDDD argument-1 {day} is not a positive integer less than 100000 (§2023:15.25.3 AR1)");
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError($"DAY-TO-YYYYDDD argument-1 {day} is not a positive integer less than 100000 (§2023:15.25.3 AR1)");
         long y = YearToYyyyAt(day / 1000, off, baseYear);     // §2023:15.25.4 RV1 delegation
         // The errored delegation returns the documented default whole (see DateToYyyymmddAt: adding nnn to the core's 0
         // would manufacture a value where the documented default is 0).
@@ -294,7 +294,7 @@ public static class DateTimeFunctions
     public static string FormattedDate(string format, long integerDate)
     {
         if (!IntegerDateForm.Contains(integerDate))
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
                 $"FORMATTED-DATE argument {integerDate} outside 1..3,067,671 (§2023:15.5.2; docs/conformance row DOC-A.1-90)");
         return DateTimeFormatter.EmitFormatted(format, integerDate, 0, 0, 0);
     }
@@ -357,7 +357,7 @@ public static class DateTimeFunctions
     private static bool OffsetOutOfRange(string fn, string argName, long offsetMinutes, string cite)
     {
         if (offsetMinutes is >= -1439 and <= 1439) return false;    // an omitted offset arrives as 0 (never Math.Abs: long.MinValue)
-        Exceptions.ExceptionState.ArgumentError(
+        RunUnit.Current.Exceptions.Arguments.ArgumentError(
             $"{fn} {argName} is {offsetMinutes} minutes; the magnitude shall be <= 1439, one minute less than a "
             + $"day (ISO {cite})");
         return true;
@@ -370,7 +370,7 @@ public static class DateTimeFunctions
                                            long offsetMinutes, bool leapSecond = false)
     {
         if (!IntegerDateForm.Contains(integerDate))
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
                 $"FORMATTED-DATETIME argument {integerDate} outside 1..3,067,671 (§2023:15.5.2; docs/conformance row DOC-A.1-90)");
         // Both predicates have already raised; these arms owe only the substituted result, and they read row
         // DOC-A.1-90's zero-length class rather than spelling a literal.
@@ -403,13 +403,13 @@ public static class DateTimeFunctions
     {
         int e = DateTimeParser.Analyze(format, data, out long id, out _, out _, out bool representable, leapSecond);
         if (e != 0)
-            return Exceptions.ExceptionState.ArgumentError($"INTEGER-OF-FORMATTED-DATE: '{data}' is not valid per '{format}' (§2023:15.48.3)");
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError($"INTEGER-OF-FORMATTED-DATE: '{data}' is not valid per '{format}' (§2023:15.48.3)");
         // §2023:15.48.4 RV1 makes the returned value "the integer date form equivalent", and past §2023:15.5.2's 3,067,671
         // ceiling there is none, so §2023:15.3 AR14's "incorrect value … for the returned value" arm applies. The
         // data itself is VALID (§2023:15.3.1.7), which is why this is a returned-value error and not an argument one.
         return representable
             ? id
-            : Exceptions.ExceptionState.ArgumentError(
+            : RunUnit.Current.Exceptions.Arguments.ArgumentError(
                 $"INTEGER-OF-FORMATTED-DATE: '{data}' per '{format}' denotes a date after 9999-12-31, which has no "
                 + "integer date form (§2023:15.5.2 caps it at 3,067,671) (§2023:15.48.4)");
     }
@@ -426,7 +426,7 @@ public static class DateTimeFunctions
         // a well-defined result here.
         int e = DateTimeParser.Analyze(format, data, out _, out Int128 secs, out int f, out _, leapSecond);
         if (e != 0)
-            return Exceptions.ExceptionState.ArgumentError($"SECONDS-FROM-FORMATTED-TIME: '{data}' invalid per '{format}' (§2023:15.79.3)");
+            return RunUnit.Current.Exceptions.Arguments.ArgumentError($"SECONDS-FROM-FORMATTED-TIME: '{data}' invalid per '{format}' (§2023:15.79.3)");
         return scale == f ? secs : scale > f ? secs * Pow10.AsWide(scale - f) : secs / Pow10.AsWide(f - scale);
     }
 
@@ -533,7 +533,7 @@ public static class DateTimeFunctions
     {
         if (!double.IsFinite(integerDate) || !double.IsFinite(seconds))
         {
-            Exceptions.ExceptionState.ArgumentError(
+            RunUnit.Current.Exceptions.Arguments.ArgumentError(
                 "COMBINED-DATETIME has a non-finite argument, which is in neither integer date form "
                 + "(§2023:15.17.3 AR1 / §2023:15.5.2) nor standard numeric time form (§2023:15.17.3 AR2 / §2023:15.5.5)");
             return true;
@@ -553,7 +553,7 @@ public static class DateTimeFunctions
     {
         if (!IntegerDateForm.Contains(integerDate))
         {
-            Exceptions.ExceptionState.ArgumentError(
+            RunUnit.Current.Exceptions.Arguments.ArgumentError(
                 $"COMBINED-DATETIME argument-1 {integerDate} outside 1..3,067,671 (§2023:15.17.3 AR1 / §2023:15.5.2)");
             return true;
         }

@@ -94,7 +94,7 @@ public static class ActivationMatch
     /// switch's root (<see cref="CobolObject.__CobolInvoke"/>) answers the same pair. It never returns.</summary>
     [GeneratedCodeCallable]
     public static void NoMatchingMethod(string method, string reason) =>
-        throw ExceptionState.Violation(CheckedCondition.OoMethod,
+        throw RunUnit.Current.Exceptions.Violation(CheckedCondition.OoMethod,
             $"INVOKE \"{method}\": no method of that name matches the invocation (ISO §2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b): {reason}");
 
     /// <summary>The match of a reference-modified argument whose length is a run-time value with a parameter that every method of the name describes alike
@@ -109,12 +109,12 @@ public static class ActivationMatch
 
     /// <summary>The match of an argument <c>ADDRESS OF FUNCTION identifier-1</c> passed by content or by value with a function-pointer
     /// parameter, asked when the function is located (§2023:9.3.6 match rules 4 c) and 5): a SET of the address into the parameter
-    /// needs the signature of its prototype (§2023:14.9.39.3 SR20, <see cref="ProgramTable.FunctionSignatureMatches"/>), and an address of
+    /// needs the signature of its prototype (§2023:14.9.39.3 SR20, <see cref="ProgramAddresses.FunctionSignatureMatches"/>), and an address of
     /// another signature matches no method of the name.</summary>
     [GeneratedCodeCallable]
     public static void RequireFunction(string method, FunctionPointer address, string? signature)
     {
-        if (!ProgramRegistry.FunctionSignatureMatches(address, signature))
+        if (!RunUnit.Current.Programs.Addresses.FunctionSignatureMatches(address, signature))
             NoMatchingMethod(method, $"the function '{address.Name}' that ADDRESS OF FUNCTION locates does not have the signature of the formal parameter's prototype");
     }
 

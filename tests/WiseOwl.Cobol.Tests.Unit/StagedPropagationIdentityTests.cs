@@ -31,9 +31,9 @@ public sealed class StagedPropagationIdentityTests
         var (s, e) = NewRunUnitParts();
         s.PushMain("MAIN", recursive: false);
         s.Push("CALLEE", "CALLEE", false, recursive: false);
-        e.SetPropagating("EC-USER-Q", fatal: false);   // the callee's GOBACK RAISING
+        e.Propagation.SetPropagating("EC-USER-Q", fatal: false);   // the callee's GOBACK RAISING
         s.Pop();                                       // the activation returns
-        Assert.True(e.TakeRaisedPropagation(AllOn, out var name, out _));
+        Assert.True(e.Propagation.TakeRaisedPropagation(AllOn, out var name, out _));
         Assert.Equal("EC-USER-Q", name);
     }
 
@@ -43,12 +43,12 @@ public sealed class StagedPropagationIdentityTests
         var (s, e) = NewRunUnitParts();
         s.PushMain("MAIN", recursive: false);
         s.Push("RAISE1", "K", false, recursive: false);
-        e.SetPropagating("EC-USER-BZ", fatal: false);
+        e.Propagation.SetPropagating("EC-USER-BZ", fatal: false);
         s.Pop();                                       // MAIN emits no pickup (EC-free) ...
         s.Push("PROGB", "PROGB", false, recursive: false);               // ... and CALLs PROGB
         s.Push("QUIET", "K", false, recursive: false);
         s.Pop();                                       // QUIET raised nothing
-        Assert.False(e.TakeRaisedPropagation(AllOn, out _, out _));
+        Assert.False(e.Propagation.TakeRaisedPropagation(AllOn, out _, out _));
     }
 
     [Fact]   // X → E (no pickup) → R: the staging is E's; X, below E, must not take it after E returns.
@@ -58,10 +58,10 @@ public sealed class StagedPropagationIdentityTests
         s.PushMain("X", recursive: false);
         s.Push("E", "E", false, recursive: false);
         s.Push("R", "K", false, recursive: false);
-        e.SetPropagating("EC-USER-BZ", fatal: false);
+        e.Propagation.SetPropagating("EC-USER-BZ", fatal: false);
         s.Pop();                                       // R returns to E, which has no pickup
         s.Pop();                                       // E returns to X
-        Assert.False(e.TakeRaisedPropagation(AllOn, out _, out _));
+        Assert.False(e.Propagation.TakeRaisedPropagation(AllOn, out _, out _));
     }
 
     [Fact]   // The OBJECT slot answers the same question (§2023:14.6.13.1.5 exception objects — the same §2023:14.9.18.4 GR1b staging).
@@ -70,12 +70,12 @@ public sealed class StagedPropagationIdentityTests
         var (s, e) = NewRunUnitParts();
         s.PushMain("MAIN", recursive: false);
         s.Push("M", "K", false, recursive: false);
-        e.SetPropagatingObject(null);
+        e.Propagation.SetPropagatingObject(null);
         s.Pop();
         s.Push("OTHER", "OTHER", false, recursive: false);
-        Assert.False(e.TakePropagatedObject(out _));
+        Assert.False(e.Propagation.TakePropagatedObject(out _));
         s.Pop();
-        Assert.True(e.TakePropagatedObject(out _));    // MAIN, the activator, still can
+        Assert.True(e.Propagation.TakePropagatedObject(out _));    // MAIN, the activator, still can
     }
 
     [Fact]   // §2023:14.9.18.4 GR3 — the main program's GOBACK RAISING has no activator: nothing can ever take it.
@@ -83,7 +83,7 @@ public sealed class StagedPropagationIdentityTests
     {
         var (s, e) = NewRunUnitParts();
         s.PushMain("MAIN", recursive: false);
-        e.SetPropagating("EC-USER-M", fatal: false);
-        Assert.False(e.TakeRaisedPropagation(AllOn, out _, out _));
+        e.Propagation.SetPropagating("EC-USER-M", fatal: false);
+        Assert.False(e.Propagation.TakeRaisedPropagation(AllOn, out _, out _));
     }
 }

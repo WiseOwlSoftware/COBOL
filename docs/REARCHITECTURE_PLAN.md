@@ -628,17 +628,15 @@ interaction statements). Cuts 1, 2 and 2.5 are decoupled from v1.0; v1.0 keeps C
    `docs/CONFORMANCE.md` and carried by the NuGet packages) is complete per the section map in
    §7 of this doc, is linked from `README.md` and `docs/DOC_INDEX.md`, and every claim cites a spec § and (where a
    behavioral claim) a passing conformance test / golden.
-3. **Static runtime facades are retired with the flip (owner-ratified, DESIGN-runtime-library §6 Q3):**
-   the P8 delegating facades (`ProgramRegistry`/`ExceptionState`/`ExternalStore`/`CobolModule`/
-   `ExternalSwitches`/`CobolFile`/`AcceptSource` statics) exist only as the pre-G8 byte-stability scaffold and are
-   DELETED at Cut 3; emitted code reaches the instances through the run-unit driver's ONE captured
-   `RunUnit` local (capture-once — never a per-statement `AsyncLocal` read on hot paths), each reference a generated
-   `RuntimeRefs` member, so the retirement is one emitted-surface change.
+3. **Static runtime facades are retired (owner-ratified, DESIGN-runtime-library §6 Q3). Met:** no static type repeats the
+   members of a part of the run unit; emitted code reaches the parts through `RunUnit.Current`, each reference a generated
+   `RuntimeRefs` member. `CobolFile` and the statement runtimes (`AcceptSource`, `CobolSort`, `MessageControl`) are not such
+   facades (DESIGN-runtime-library §2.1).
 4. **Runtime namespace flipped:** `RootNamespace` is `WiseOwl.Cobol.Runtime`; a representative program compiles, its `.g.cs` shows the
    new `using`, and it runs with the same output as before the flip. Met by the product rename.
 
 ### STATUS
-`IN PROGRESS — Cuts 1, 2 and 2.5 are done and Cut 3's namespace flip is met; the static runtime façades' deletion (item 3) and the §2023:4.2.16 documentation stay with v1.0`
+`IN PROGRESS — Cuts 1, 2 and 2.5 are done and Cut 3's namespace flip is met; item 3 is met; the §2023:4.2.16 documentation stays with v1.0`
 
 ---
 
@@ -649,8 +647,7 @@ engine and ~60 differential tests asserted `wiseowl-cobol == legacy` at run time
 answer in the current compiler).
 
 **What the rest of the phase fixes:**
-1. **The static runtime façades** (the P8 delegating statics) are the byte-stability scaffold of the runtime namespace and are deleted at Cut 3
-   (exit criterion 3). The emitted `using`s are the module's `ModuleDecl.Imports`, built from `CsNames.ImportedNamespaces`, so
+1. **The static runtime façades** (the P8 delegating statics) are gone (exit criterion 3). The emitted `using`s are the module's `ModuleDecl.Imports`, built from `CsNames.ImportedNamespaces`, so
    the namespace is a one-place emitted change.
 2. **No published conformance documentation.** ISO §2023:4.2.16 *requires* an implementation to document its
    implementor-defined (§2023:4.2.5 / A.1), processor-dependent (§2023:4.2.6 / A.3), optional (§2023:4.2.7 / A.4), nonstandard

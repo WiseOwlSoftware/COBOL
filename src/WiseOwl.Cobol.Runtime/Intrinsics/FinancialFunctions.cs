@@ -26,7 +26,7 @@ public static class FinancialFunctions
 
     /// <summary>The breach of §2023:15.9.3 AR3, for every carrier of the count.</summary>
     private static long PeriodsNotPositive(double periods) =>
-        Exceptions.ExceptionState.ArgumentError($"ANNUITY argument-2 {periods} is not a positive integer ({Exceptions.ExceptionState.EditionRule("§1989:A.2.6.3 AR3", "ISO §2023:15.9.3 AR3")})");
+        RunUnit.Current.Exceptions.Arguments.ArgumentError($"ANNUITY argument-2 {periods} is not a positive integer ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.6.3 AR3", "ISO §2023:15.9.3 AR3")})");
 
     /// <summary>ANNUITY (§2023:15.9.4): rate 0 ⇒ <c>1 / periods</c> (rule 1); else
     /// <c>rate / (1 − (1 + rate)^(−periods))</c> (rule 2). Domain: §2023:15.9.3 AR2 (rate ≥ 0) and r3

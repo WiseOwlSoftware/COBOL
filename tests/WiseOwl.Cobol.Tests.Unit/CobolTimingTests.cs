@@ -45,17 +45,17 @@ public sealed class CobolTimingTests
     {
         var suspensions = Observe(() => RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.DataNotFinite, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataNotFinite, true);
             Assert.True(CobolTiming.ContinueAfter(double.NegativeInfinity, checkLessThanZero: true));   // GR1b: reported
-            Assert.Equal("EC-CONTINUE-LESS-THAN-ZERO", ExceptionState.LastName);
-            Assert.False(RunUnit.Current.Exceptions.LastFatal);
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.DataNotFinite, true);
+            Assert.Equal("EC-CONTINUE-LESS-THAN-ZERO", RunUnit.Current.Exceptions.Last.Name);
+            Assert.False(RunUnit.Current.Exceptions.Last.IsFatal);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataNotFinite, true);
             Assert.False(CobolTiming.ContinueAfter(double.NegativeInfinity, checkLessThanZero: false)); // GR1c: nothing
             Assert.False(CobolTiming.ContinueAfter(double.NaN, checkLessThanZero: true));                // zero interval
             Assert.False(CobolTiming.ContinueAfter(double.NaN, checkLessThanZero: false));
-            Assert.Null(ExceptionState.LastName);   // none of the three set a condition
+            Assert.Null(RunUnit.Current.Exceptions.Last.Name);   // none of the three set a condition
             Assert.False(CobolTiming.ContinueAfter(double.PositiveInfinity, checkLessThanZero: true));  // the maximum
         }));
         Assert.Equal([MaxMs], suspensions);   // only +Infinity suspended, and for exactly the maximum

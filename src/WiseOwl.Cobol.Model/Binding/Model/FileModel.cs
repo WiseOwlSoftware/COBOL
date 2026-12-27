@@ -735,7 +735,7 @@ public sealed class FileModel
     /// EXTERNAL file connector (one per run unit, shared by every program describing it) and the record data
     /// is external (one record area per run unit). The connector keys the run-unit registry by
     /// <see cref="FileRegistryKey.ExternalFileBand"/> + <see cref="ExternalName"/> instead of the per-program qualification (<see cref="ConnectorKey"/>), and the record
-    /// area re-bases onto a run-unit <c>ExternalStore</c> cell (the WS-EXTERNAL Tier-B machinery). FILE STATUS
+    /// area re-bases onto a run-unit <c>ExternalTable</c> cell (the WS-EXTERNAL Tier-B machinery). FILE STATUS
     /// items stay per-program (§2023:13.18.22 is about the connector and record data, not the status item).</summary>
     public bool IsExternal { get; set; }
 

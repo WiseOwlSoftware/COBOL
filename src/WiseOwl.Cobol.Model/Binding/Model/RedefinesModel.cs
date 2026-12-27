@@ -220,7 +220,7 @@ public sealed class RedefinesClass
     public string BackingClrName => "_redef_" + Canonical.ClrName;
 
     /// <summary>The C# name of the <c>StorageCell</c> that is the storage of a cell-backed class:
-    /// EXTERNAL (the run-unit <c>ExternalStore</c> cell), ADDRESS OF and the other claims of
+    /// EXTERNAL (the run-unit <c>ExternalTable</c> cell), ADDRESS OF and the other claims of
     /// <c>PtrBindBasedAndAddressablesPass</c> (the per-instance cell) and BASED (the
     /// pointer-deref bridge). Every view reads and stores through the cell, which holds the byte image and the
     /// managed slots (the pointer third) of the one storage area. It is

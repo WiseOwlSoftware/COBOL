@@ -12,10 +12,10 @@ namespace WiseOwl.Cobol.Runtime;
 internal static class RunUnitReport
 {
     /// <summary>Write <paramref name="report"/>, one or more lines, to standard error, its 2023 citations restated in the edition of the element that is running
-    /// (<see cref="ExceptionState.CitingInForce"/>).</summary>
+    /// (<see cref="ExceptionEngine.CitingInForce"/>).</summary>
     public static void Write(string report)
     {
-        try { Console.Error.WriteLine(ExceptionState.CitingInForce(report)); }
+        try { Console.Error.WriteLine(ExceptionEngine.CitingInRunUnit(report)); }
         catch (Exception e) when (e is IOException or ObjectDisposedException or UnauthorizedAccessException) { }
     }
 }

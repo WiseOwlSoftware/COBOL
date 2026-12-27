@@ -97,7 +97,7 @@ internal sealed class DebugRunnerEmitter(EmitContext ctx, ProgramClassRefs class
         var cause = RuntimeRefs.Types.DebugCause;
         FieldPlace F(string name, EmitType type) => Field(b, self, name, type);
         EmitExpr P(int index, string name, EmitType type) => b.Load(b.ParamAt(index, name, type));
-        EmitExpr DebugMode() => b.Call(RuntimeRefs.RunUnit.get_DebugMode, b.Call(RuntimeRefs.RunUnit.get_Current, null));
+        EmitExpr DebugMode() => b.Call(RuntimeRefs.RunUnit.get_DebugMode, RunUnitNodes.Current(b));
 
         // The debugging section runs over its bounded range; the trigger's state it found is restored however the section ends. The section's own PERFORMs and GO TOs
         // set the cause of the transfer they make; the cause this trigger found is the next trigger's too when one procedure-name pair shares the pc (a section and its

@@ -44,11 +44,11 @@ public sealed class StorageImageByteTests
     {
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.DataConversion, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataConversion, true);
             Assert.Equal(Units(0x3F41, 0x4243), NationalImage.ReadWindow(EuroAbc, 0, 2));
-            Assert.Equal("EC-DATA-CONVERSION", ExceptionState.LastName);
-            Assert.False(RunUnit.Current.Exceptions.LastFatal);   // Table 13: EC-DATA-CONVERSION is nonfatal
+            Assert.Equal("EC-DATA-CONVERSION", RunUnit.Current.Exceptions.Last.Name);
+            Assert.False(RunUnit.Current.Exceptions.Last.IsFatal);   // Table 13: EC-DATA-CONVERSION is nonfatal
         });
     }
 
@@ -59,10 +59,10 @@ public sealed class StorageImageByteTests
     {
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.DataConversion, false);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataConversion, false);
             Assert.Equal(Units(0x3F41, 0x4243), NationalImage.ReadWindow(EuroAbc, 0, 2));
-            Assert.Null(ExceptionState.LastName);
+            Assert.Null(RunUnit.Current.Exceptions.Last.Name);
         });
     }
 
@@ -73,7 +73,7 @@ public sealed class StorageImageByteTests
     {
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
+            RunUnit.Current.Exceptions.Clear();
             string national = NationalImage.ReadWindow(EuroAbc, 0, 2);
             char[] stored = [.. "????"];
             NationalImage.StoreWindow(stored, 0, 2, national);
@@ -88,10 +88,10 @@ public sealed class StorageImageByteTests
     {
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.DataConversion, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataConversion, true);
             Assert.Equal(Units(0x7F), CobolBits.WriteWindow(Units(0x20AC), 1, "1"));
-            Assert.Equal("EC-DATA-CONVERSION", ExceptionState.LastName);
+            Assert.Equal("EC-DATA-CONVERSION", RunUnit.Current.Exceptions.Last.Name);
         });
     }
 
@@ -101,15 +101,15 @@ public sealed class StorageImageByteTests
     {
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.DataConversion, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataConversion, true);
             // '?' is 0x3F = 0011 1111.
             Assert.Equal("00111111", CobolBits.ReadWindow(Units(0x20AC), 0, 8));
-            Assert.Equal("EC-DATA-CONVERSION", ExceptionState.LastName);
+            Assert.Equal("EC-DATA-CONVERSION", RunUnit.Current.Exceptions.Last.Name);
 
-            ExceptionState.Clear();
+            RunUnit.Current.Exceptions.Clear();
             Assert.Equal(Units(0x3F41), NationalImage.FromStorage(Units(0x20AC, 'A')));
-            Assert.Equal("EC-DATA-CONVERSION", ExceptionState.LastName);
+            Assert.Equal("EC-DATA-CONVERSION", RunUnit.Current.Exceptions.Last.Name);
         });
     }
 
@@ -121,13 +121,13 @@ public sealed class StorageImageByteTests
     {
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.DataConversion, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataConversion, true);
             Assert.Equal(Units(0xFFFF, 0xFFFF), NationalImage.ReadWindow(Units(0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF), 0, 2));
             Assert.Equal(Units(0x00FF), NationalImage.ReadWindow(Units(0x00, 0xFF), 0, 1));
             Assert.Equal(Units(0xE9 << 8 | 'A'), NationalImage.ReadWindow(Units(0xE9, 'A'), 0, 1));
             Assert.Equal("11111111", CobolBits.ReadWindow(Units(0xFF), 0, 8));
-            Assert.Null(ExceptionState.LastName);
+            Assert.Null(RunUnit.Current.Exceptions.Last.Name);
         });
     }
 }

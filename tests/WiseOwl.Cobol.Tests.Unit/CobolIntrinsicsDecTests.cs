@@ -93,14 +93,14 @@ public sealed class CobolIntrinsicsDecTests
     [InlineData(40)]
     public void AnnuityDec_RateZero_PastLong_IsReciprocal_AndRaisesNothingUnderChecking(int exponent)
     {
-        bool saved = WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
-        WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
+        bool saved = WiseOwl.Cobol.Runtime.RunUnit.Current.Exceptions.IsChecked(CheckedCondition.ArgumentFunction);
+        WiseOwl.Cobol.Runtime.RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, true);
         try
         {
             AssertDec(D(1, exponent),
                 FinancialFunctions.AnnuityDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), D(0, 0), D(1, -exponent)));
         }
-        finally { WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
+        finally { WiseOwl.Cobol.Runtime.RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     /// <summary>§2023:15.9.4 RV1b past <c>long</c> with a rate small enough that <c>(1 + rate) ** n</c> stays in range:

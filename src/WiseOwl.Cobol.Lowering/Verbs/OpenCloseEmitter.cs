@@ -166,7 +166,7 @@ internal sealed class OpenCloseEmitter(EmitContext ctx, EcState ecState, Conditi
         if (active is { } report) guarded.Add(report.Declaration);
         guarded.AddRange(EmitCloseStatement(file, BoundCloseKind.Normal, useProcedures: null));
         if (active is { } noted)
-            guarded.Add(b.If(b.Load(b.LocalAt(noted.Active)), b.Block(b.Do(b.Call(RuntimeRefs.ProgramRegistry.NoteReportNotTerminated, null)))));
+            guarded.Add(b.If(b.Load(b.LocalAt(noted.Active)), b.Block(b.Do(b.Call(RuntimeRefs.ProgramTable.NoteReportNotTerminated, RunUnitNodes.Programs(b))))));
         return b.If(b.Call(RuntimeRefs.CobolFile.IsOpen, null, UseTierEmitter.FileKey(b, file, self)), b.Block(guarded.ToImmutable()));
     }
 

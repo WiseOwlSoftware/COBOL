@@ -21,4 +21,4 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// </summary>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
-public sealed class CobolImplementorFatalException(string detail) : Exception(ExceptionState.CitingInForce(detail));
+public sealed class CobolImplementorFatalException(string detail) : Exception(ExceptionEngine.CitingInRunUnit(detail));

@@ -216,7 +216,7 @@ public sealed class ConformanceClauses
     /// <summary>The table of the running element's edition (<see cref="Exceptions.ExceptionEngine.Edition"/>), which the reasons a
     /// run-time activation check gives cite.</summary>
     internal static ConformanceClauses InForce =>
-        Exceptions.IsoCitations.OfEdition(Exceptions.ExceptionState.Edition, Iso2002, Iso2014, Iso2023);
+        Exceptions.IsoCitations.OfEdition(RunUnit.Current.Exceptions.Edition, Iso2002, Iso2014, Iso2023);
 
     /// <summary>COBOL-2023, §2023:14.8.2 and §2023:14.8.3: "the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN,
     /// and USAGE clauses" (§2023:14.8.2.3.2).</summary>

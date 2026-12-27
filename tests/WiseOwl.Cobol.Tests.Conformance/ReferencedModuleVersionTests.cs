@@ -80,7 +80,7 @@ public sealed class ReferencedModuleVersionTests
             {
                 public static class __CobolModule
                 {
-                    public static void EnsureRegistered() => WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(
+                    public static void EnsureRegistered() => WiseOwl.Cobol.Runtime.RunUnit.Current.Programs.RegisterModule(
                         "Cobol.{{name}}.__CobolModule", "{{RuntimeAbi.Version}}", {{RuntimeAbi.CallAbi - 1}}, static () => { });
                 }
             }

@@ -1948,7 +1948,7 @@ public sealed class ExceptionConditionConformanceTests
 
     // ── The zero-scaffolding invariant (SSOT §18.16 / deep-dive D9–D10) ──────────────────────────────────────
 
-    [Fact]   // An EC-free program's compiled module carries NO exception machinery — no reference to ExceptionState, no
+    [Fact]   // An EC-free program's compiled module carries NO exception machinery — no reference to ExceptionEngine, no
              // __EcDispatch or __IoCheckEc member, no Runtime.Exceptions type but the INonfatalSelector every program's ABI
              // (ICobolProgram) inherits (checking OFF compiles to NOTHING, §2023:7.3.25.4 GR1). The module is read, not the
              // C# text, so the invariant holds of what every back end writes.
@@ -1979,7 +1979,7 @@ public sealed class ExceptionConditionConformanceTests
             string[] members = [.. md.MethodDefinitions.Select(h => md.GetString(md.GetMethodDefinition(h).Name)),
                 .. md.FieldDefinitions.Select(h => md.GetString(md.GetFieldDefinition(h).Name)),
                 .. md.MemberReferences.Select(h => md.GetString(md.GetMemberReference(h).Name))];
-            Assert.DoesNotContain(referenced, t => t.EndsWith(".ExceptionState", StringComparison.Ordinal));
+            Assert.DoesNotContain(referenced, t => t.EndsWith(".ExceptionEngine", StringComparison.Ordinal));
             Assert.DoesNotContain(members, m => m.Contains("__EcDispatch", StringComparison.Ordinal) || m.Contains("__IoCheckEc", StringComparison.Ordinal));
             Assert.Equal(["WiseOwl.Cobol.Runtime.Exceptions.INonfatalSelector"],
                 referenced.Where(t => t.StartsWith("WiseOwl.Cobol.Runtime.Exceptions.", StringComparison.Ordinal)).Distinct());

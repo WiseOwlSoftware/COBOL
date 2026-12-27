@@ -76,7 +76,7 @@ public sealed class CobolDecInfinityTests
     [Fact]
     public void Checked_AnInvalidOperation_RaisesTheFatalCondition_WhichIsNoSizeError()
     {
-        ExceptionState.SetChecking(CheckedCondition.DataIncompatible, true);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataIncompatible, true);
         try
         {
             foreach (Func<CobolDec> operation in Invalid(Infinity))
@@ -87,7 +87,7 @@ public sealed class CobolDecInfinityTests
             // native arithmetic's infinity has the result and no condition
             Assert.All(Invalid(Native), operation => Assert.True(double.IsNaN(operation().ToDouble())));
         }
-        finally { ExceptionState.SetChecking(CheckedCondition.DataIncompatible, false); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.DataIncompatible, false); }
     }
 
     [Fact]

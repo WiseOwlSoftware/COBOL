@@ -19,7 +19,7 @@ internal sealed class BoundaryItemNodes(EmitContext ctx, MovedRecordBuilder reco
     /// <summary>The registered description of a unit's RETURNING item (<c>BoundaryItem</c>): the same
     /// facts the activating element's <c>CobolArg</c> states for its receiver, <see cref="BoundaryFacts.BoundaryProfileNode"/> and
     /// <see cref="BoundaryFacts.BoundaryLength(Place)"/> always, and its §2023:14.8.3 <paramref name="description"/> when the unit checks
-    /// EC-PROGRAM-ARG-MISMATCH itself (null otherwise; the binder built it, <see cref="BoundUnit.ReturningDescription"/>), emitted at the unit's <c>ProgramRegistry.Register</c>, so §2023:14.9.4.4 GR3d can compare the pair at call
+    /// EC-PROGRAM-ARG-MISMATCH itself (null otherwise; the binder built it, <see cref="BoundUnit.ReturningDescription"/>), emitted at the unit's <c>ProgramTable.Register</c>, so §2023:14.9.4.4 GR3d can compare the pair at call
     /// initiation. A node: every fact is one. Null when it states nothing.</summary>
     public EmitExpr? RegisteredReturning(EmitBuilder b, Place p, ActivationDescription? description)
     {

@@ -10,7 +10,7 @@
 The OO exception-object model (ISO §2023:14.6.13.1.5; `docs/OO_DESIGN.md`) rides this engine with ONE signal architecture — no parallel
 OO mechanism (feedback_one_mechanism_per_job):
 
-- **ExceptionState** carries: `CobolObject? ExceptionObject` (the §2023:8.4.3.6 register — ONE per run unit,
+- **ExceptionEngine** carries: `CobolObject? ExceptionObject` (the §2023:8.4.3.6 register — ONE per run unit,
   GR2; typed per the OO D-U1 universal model), the `"EXCEPTION-OBJECT"` **LastName sentinel** (§2023:15.33.3
   r1's literal EXCEPTION-STATUS value — the EXCEPTION-* functions needed ZERO changes; the sentinel is NOT
   a catalog name and `ExceptionCatalog.TryGet` fails on it by design), `SetObject`,
@@ -59,10 +59,10 @@ OO mechanism (feedback_one_mechanism_per_job):
   (`ElementEmissionScope.PdRaisingObjectCsTypes`, built from the header's classes and interfaces, which each `RaisingTarget` holds as the symbols the binder resolved,
  rendered by `ConditionRaiseEmitter.ObjectApplicable`) and, on a miss, stages the NAMED
   EC-OO-EXCEPTION instead of the object. The stage
-  (`ExceptionState.SetPropagatingObject`) has no Enabled/Fatal logic — objects are not TURN-gated.
+  (`ExceptionPropagation.SetPropagatingObject`) has no Enabled/Fatal logic — objects are not TURN-gated.
 - **The pickup** (`ActivationReturnEmitter.PropagationPickup`) has an object branch (slots exclusive): GR1b2
   re-registers in the activator → F4 dispatch (rule 2) → on `NoHandler`, item 3 (PROPAGATE ON) and else the item-4
-  conversion: `ExceptionState.ConvertObjectPropagationToNamed()` re-stages the object as the NAMED EC-OO-EXCEPTION
+  conversion: `ExceptionPropagation.ConvertObjectPropagationToNamed()` re-stages the object as the NAMED EC-OO-EXCEPTION
   for this activation, and the pickup's one NAMED arm (`TakeRaisedPropagation(site.CheckingProfile…)`, the
   activator gate) takes it from there: raised — last status set, the F3 tiers (EC-OO-EXCEPTION/EC-OO/EC-ALL match),
   unresumed ⇒ `CobolFatalException` (fatal per Table 13 — surviving needs RESUME AT NEXT STATEMENT, the standard
@@ -99,7 +99,7 @@ Decision-complete design for the conditions + exception subsystem of the greenfi
 
 Two C# code shapes — both are the Roslyn backend's rendering of the ONE backend-neutral bound tree (G4/CodeGenBackend: all semantics live in the BoundCondition/EC bound nodes + the binder-computed TurnState; emitters only render; the lowering turns those nodes into the one emit tree, which the CIL back ends print as IL, lowering structured control to branches privately): (1) conditions are PURE C# boolean expressions (ConditionRenderer.Render(BoundCondition)→string, no side effects) so they compose into if/while/?:/EVALUATE-arms and level-88 bool properties; (2) the exception model is stateful runtime (WiseOwl.Cobol.Runtime.Exceptions) plus emitted guards that appear ONLY when a program uses the feature — EC checking is OFF by default (§2023:14.6.13.1.1, §2023:7.3.25.4 GR1), so the typed-native fast path emits zero exception scaffolding in the common case.
 
-Correct behavior is defined by the ISO spec (specs/ISO_COBOL_2023.md — cite the §); the legacy engine's ConditionLowerer.cs and PicRuntime.cs (364 NIST green; deleted from `main`, archived) were a differential regression net and reference ONLY, never authority; the byte IMPLEMENTATION is rejected and re-derived over native string/long(/Int128)/bool — the numeric design's scaled integers; System.Decimal is rejected (docs/NUMERIC_DESIGN.md). THIS document is that full prose (condensed view: docs/DESIGN.md §11; brief overview: docs/ARCHITECTURE.md). New diagnostics occupy a COBOL07xx band. New runtime classes: CobolClass (class-condition predicates over UTF-16 chars), ExceptionCatalog (generated from ISO Table 13: level-3→level-2→EC-ALL hierarchy + fatality), ExceptionState (last-exception register, EXCEPTION-OBJECT, file/location/statement), CobolException/CobolFatalException, ExceptionDispatch (declarative registry). Implementation is mechanical from here.
+Correct behavior is defined by the ISO spec (specs/ISO_COBOL_2023.md — cite the §); the legacy engine's ConditionLowerer.cs and PicRuntime.cs (364 NIST green; deleted from `main`, archived) were a differential regression net and reference ONLY, never authority; the byte IMPLEMENTATION is rejected and re-derived over native string/long(/Int128)/bool — the numeric design's scaled integers; System.Decimal is rejected (docs/NUMERIC_DESIGN.md). THIS document is that full prose (condensed view: docs/DESIGN.md §11; brief overview: docs/ARCHITECTURE.md). New diagnostics occupy a COBOL07xx band. New runtime classes: CobolClass (class-condition predicates over UTF-16 chars), ExceptionCatalog (generated from ISO Table 13: level-3→level-2→EC-ALL hierarchy + fatality), ExceptionEngine (last-exception register, EXCEPTION-OBJECT, file/location/statement), CobolException/CobolFatalException, ExceptionDispatch (declarative registry). Implementation is mechanical from here.
 
 ## The EC model — file map and engine specifics
 
@@ -124,7 +124,7 @@ run-time bits), `Lowering/EcCheckingEmitter.cs` (the guards), `Lowering/Conditio
 `Lowering/DeclarativeDispatchEmitter.cs` (the generated `__RunUse`, `__EcDispatch` and `__IoCheckEc`), `Lowering/Verbs/TerminationNodes.cs` (RAISING staging), `ActivationReturnEmitter.cs` (the propagation pickup), `CallSiteEmitter.cs` (the EC-PROGRAM
 catch). Runtime: `Runtime/Exceptions/` — `ExceptionCatalog` (Table 13 + `DirectiveCovers`, the §2023:7.3.25.4
 GR2/GR3/GR4 expansion over the target edition's own list of names, §2002:7.2.19.3 GR3), `EcCheckingProfile` (an activating statement's checking state, folded at run time for a
-run-time name — §2023:14.9.18.4 GR1b), `ExceptionState` (last-exception register +
+run-time name — §2023:14.9.18.4 GR1b), `ExceptionEngine` (last-exception register +
 propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023:15.28/30/32/33), `CobolFatalException`,
 `ResumeSignal`. `CompilerDriver` hands `FrontendResult.Directives` (whose `TurnEvents` build the TurnState) to `CompilationGroupBinder.Bind`; `Lowerer.Lower` lowers the bound tree via `ProgramEmitter` and the C# printer renders it.
 
@@ -216,7 +216,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
 - **The EC-ARGUMENT-FUNCTION ambient statement gate.** Intrinsics render inline inside arbitrary expressions;
   threading a checked-mask through every runtime signature would fork each intrinsic into twins. Instead the guard
   wraps the STATEMENT (`CheckedCondition.ArgumentFunction` in the statement's checking scope + try/catch for the F3 dispatch), and
-  EVERY §2023:15.3 default-result site in the intrinsic runtime routes through `ExceptionState.ArgumentError` (raise
+  EVERY §2023:15.3 default-result site in the intrinsic runtime routes through `ArgumentExceptions.ArgumentError` (raise
   when enabled, the documented default — 0 / one space — when off): `FromDouble` NaN/∞, FACTORIAL, MOD/REM zero
   divisor, NUMVAL/NUMVAL-C malformed, the range checks of the date functions, CHAR/ORD out-of-domain.
 - **THE AMBIENT FLAGS ARE A SCOPE, NEVER A SET/RESET PAIR.** Enablement belongs to the
@@ -224,7 +224,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   succeeding statement … whether or not that succeeding statement is within the scope of the statement in which the
   TURN directive is specified"); the `CheckingFlags` bits are only how a raise site deep in the runtime
   learns it. So there is ONE discipline, realized at every boundary: a statement guard SAVES the state
-  (`ExceptionState.SaveChecking`), sets its own conditions, and RESTORES it in its `finally`
+  (`ExceptionEngine.SaveChecking`), sets its own conditions, and RESTORES it in its `finally`
   (`CheckingScopeEmitter.GateScope` → `RestoreChecking`) — never `= false`, which cleared an ENCLOSING guard's enable (an
   inline-PERFORM's UNTIL stopped raising and the loop ran off the table). And wherever control reaches OTHER source
   statements while a guard's flags stand, those statements start from ALL-OFF (`PushAllCheckingOff` … `RestoreChecking`):
@@ -338,11 +338,11 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   `CONFORMANCE.md §3`). Goldens `conformance:cases/14.6.13.1.3-Fatal-exception-conditions/ec_data_not_finite` (both chokepoints + all exemptions) and `conformance:cases/14.9.25-MOVE/ec_data_overflow`.
 - **RAISING propagation = an UNCONDITIONAL staging slot + a pickup that owns the whole raise.** GOBACK / EXIT
   PROGRAM / method-return RAISING stages (name, fatal, §2023:15.32.3 RV2 statement, §2023:15.30.3 RV2 location) via
-  `ExceptionState.SetPropagating[Last]` (¶27403 SR2 — an EC-USER name must appear in the PD-header RAISING
+  `ExceptionPropagation.SetPropagating[Last]` (¶27403 SR2 — an EC-USER name must appear in the PD-header RAISING
   phrase, checked at bind as COBOL0717). **Staging raises nothing and tests nothing**, because §2023:14.9.18.4 GR1b
   names ONE element twice and it is the other one: "an exception condition is raised in the activating runtime
   element IF CHECKING FOR THAT EXCEPTION CONDITION IS ENABLED IN THE ACTIVATING RUNTIME ELEMENT". The activating
-  statement's pickup therefore does all of it — `ExceptionState.TakeRaisedPropagation(profile, …)` tests the
+  statement's pickup therefore does all of it — `ExceptionPropagation.TakeRaisedPropagation(profile, …)` tests the
   ACTIVATOR's checking state for the propagated name, and only when it is enabled sets the last exception status
   (§2023:14.6.13.1.1 — the status records conditions that were RAISED) and runs `__EcDispatch` → RESUME → the
   §2023:14.6.13 fatal/nonfatal handling.
@@ -475,9 +475,9 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
 - **WITH LOCATION (§2023:15.30.3 RV1 choice):** without the LOCATION phrase this implementation saves NO location
   information — EXCEPTION-LOCATION returns one space, EXCEPTION-STATEMENT 63 spaces. With it, the bind-time
   pre-rendered "element; paragraph[ OF section]; line" string and the Table-12 statement name travel on the
-  **AMBIENT statement context** (kb/Work R14): `EmitChecked` emits `ExceptionState.EnterStatement(name, loc,
+  **AMBIENT statement context** (kb/Work R14): `EmitChecked` emits `ExceptionEngine.EnterStatement(name, loc,
   withLocationNames)` around each checked statement (save/restore, so a nested activation restores its
-  caller's), and the 2-argument `ExceptionState.Set` — the form every raise site uses — resolves the pair from
+  caller's), and the 2-argument `ExceptionEngine.Set` — the form every raise site uses — resolves the pair from
   it PER-CONDITION (§2023:15.32.3 RV1 keys on the RAISED name's own TURN; kb/Work R06). The context is a field of the
   checking state itself (`CheckingFlags.Statement`), so it has the checking flags' scope: every checking BASELINE
   (`PushAllCheckingOff` — a CALL or function activation, a method body, a USE procedure, a PERFORMed range or a
@@ -539,7 +539,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   clause (COBOL1574). Covered by `pb63_exception_file_select_names` and the `pb63-exception-file-*` negatives.
   A condition handed to the activator by RAISING LAST EXCEPTION or PROPAGATE ON is the one raised (§2023:14.9.18.4 GR1b3a), so it
   crosses with its file and I-O status (`ExceptionEngine.StagedCondition`); the activator's EXCEPTION-FILE gives them, and its selector is
-  asked with that file (`ExceptionState.AssociatedFile`). A condition the RAISING phrase names has no file (RV1b).
+  asked with that file (`LastExceptionStatus.AssociatedFile`). A condition the RAISING phrase names has no file (RV1b).
 
 **Automatic propagation — `>>PROPAGATE` (ISO §2023:7.3.21).** The directive stage
 (`PropagateDirectiveProcessor`) collects ON/OFF toggles into a `DirectiveTimeline` like every line-scoped directive
@@ -548,7 +548,7 @@ first line (`OnOffDirectiveState.IsOnAt` → `UnitChecking.AutomaticPropagation`
 `MethodChecking.AutomaticPropagation` for a method — §2023:7.3.21.4 GR1/GR3, default OFF by GR4). The emitter holds
 the element's `AutomaticPropagation` (its GOBACK signal and its header RAISING classes) in `ElementEmissionScope.Propagation`, and
 the rule is applied where the fatal default is decided: `ConditionRaiseEmitter.Select` emits, between §2023:14.6.13.1.3 GR5
-(a declarative ran → terminate) and 7), `if (r == -3) <stage LAST; GOBACK>` — `ExceptionState.StageAutomaticPropagation`
+(a declarative ran → terminate) and 7), `if (r == -3) <stage LAST; GOBACK>` — `ExceptionPropagation.StageAutomaticPropagation`
 excludes EC-FLOW-GLOBAL-EXIT/-GOBACK and stages the LAST exception for the activator, whose ordinary pickup then
 raises it (§2023:14.9.18.4 GR1b), so a chain of PROPAGATE ON elements propagates hop by hop. The EC-I-O arm of
 `__IoCheckEc` applies the same return (§2023:14.6.13.1.3 GR3). A program propagates only while `__asCalled`; the
@@ -557,7 +557,7 @@ text.
 
 **Still open:** an exception-OBJECT raise inside an exception-checking PERFORM's imperative-statement-1 (the one
 sub-form D12 keeps staged; `RAISE identifier` itself binds to `BoundRaiseObject` and fills the
-`ExceptionState.ExceptionObject` slot). A Format 3 USE cannot be GLOBAL (the `__IoCheckEc` note above). The
+`LastExceptionStatus.ExceptionObject` slot). A Format 3 USE cannot be GLOBAL (the `__IoCheckEc` note above). The
 exception-checking PERFORM WHEN is implemented (D12), and so is `>>PROPAGATE` ("Automatic propagation" above).
 VALIDATE/EC-VALIDATE is built in stages (docs/rearchitecture/DESIGN-validate-facility.md; docs/CONFORMANCE.md §4 item 3): the statement raises
 EC-VALIDATE-FORMAT from its stage five, and the other names are raised as their stages land. *(The national `-N` twins are LIVE — P10 Step 11:
@@ -840,7 +840,7 @@ the right consequence and was for a long time the ONLY one — EC-FLOW-USE exist
 Fatal default could never fire. The raise is written in `DeclarativeDispatchEmitter.EmitRunUseBody`, the ONE body every
 selection path reaches the active procedure through (`__IoCheck`, `__IoCheckEc`, `__EcDispatch`,
 `__EcObjDispatch`, the container's `__RunGlobalUse`, and the report engine's BEFORE REPORTING hook — a per-path
-copy is exactly how an arm comes to disagree), and it calls `ExceptionState.RaiseIfEnabled(CheckedCondition.FlowUse, …)`, the same
+copy is exactly how an arm comes to disagree), and it calls `ExceptionEngine.RaiseIfEnabled(CheckedCondition.FlowUse, …)`, the same
 `FatalIfEnabled(flag, name, detail)` one-liner every other fatal condition uses. With checking enabled the fatal
 condition unwinds to the RAISING statement's own guard for the §2023:14.6.13.1.3 #5/#7 dispatch (a USE AFTER EXCEPTION
 CONDITION EC-FLOW-USE declarative and its RESUME, else abnormal termination); with checking off nothing is raised
@@ -1054,7 +1054,7 @@ retired).
 
 AT END / INVALID KEY / ON OVERFLOW / ON EXCEPTION: status flag from the op drives a branch; NOT form = the else (success). `if (CobolFile.ReadShared(f,…)) {NOT AT END} else if (CobolFile.Status(f)[0] == '1') {AT END}` (the ONE governed READ entry — there is no ungoverned one). AT END↔EC-I-O-AT-END↔status 1x; INVALID KEY↔2x; ON OVERFLOW↔EC-OVERFLOW-STRING/UNSTRING; ON EXCEPTION (CALL)↔EC-PROGRAM-NOT-FOUND.
 
-EC RUNTIME (WiseOwl.Cobol.Runtime.Exceptions), as built: `ExceptionCatalog` holds ISO Table 13 as string-keyed rows (name, level, level-2 parent, fatality `EcFatality` {Fatal, Nonfatal, Imp}, introducing edition) with the level3→level2→EC-ALL hierarchy predicates (`UnderLevel2`, `DirectiveCovers`) — there is no `ExceptionCondition` enum. `ExceptionState` is the run-unit register (last name + fatality + file / I-O status / statement / location, `ExceptionObject`, the propagation slots, the per-EC checking flags of `CheckingFlags`) written through `Set` / `SetIo` / `SetObject` / `Clear`. RAISE EXCEPTION ec with checking enabled → emitted `ExceptionState.Set(name, fatal, …)` followed by `ConditionRaiseEmitter.Select` (the §2023:14.9.49 selection, RESUME landing and fatal default); with checking NOT enabled a nonfatal name emits nothing, so no status is set and EXCEPTION-OBJECT is not nulled (§2023:14.6.13.1.1 "it is raised only if checking for that exception condition is enabled", §2023:14.6.13.1.4; kb/Work PB867, golden `conformance:cases/14.9.29-RAISE/pb867_raise_checking_not_enabled`), and a fatal one terminates (the §2023:14.6.13.1.3 GR8 implementor arm) through `throw ExceptionState.RaiseNotEnabled(name)`, the runtime's one unchecked abort, a `CobolImplementorFatalException` that names no condition, so no enclosing or activating statement guard selects it; RAISE identifier → `ExceptionState.SetObject` + the generated `__EcObjDispatch`; an unhandled fatal condition → `CobolFatalException`, caught at the run-unit boundary (`ProgramTable.RunModule`; a host's `ProgramTable.CallFromHost`) as abnormal termination. The EXCEPTION-* functions read the register through `EcFunctions` (§2023:15.28/§2023:15.30/§2023:15.32/§2023:15.33).
+EC RUNTIME (WiseOwl.Cobol.Runtime.Exceptions), as built: `ExceptionCatalog` holds ISO Table 13 as string-keyed rows (name, level, level-2 parent, fatality `EcFatality` {Fatal, Nonfatal, Imp}, introducing edition) with the level3→level2→EC-ALL hierarchy predicates (`UnderLevel2`, `DirectiveCovers`) — there is no `ExceptionCondition` enum. `ExceptionEngine` is the run-unit register (last name + fatality + file / I-O status / statement / location, `ExceptionObject`, the propagation slots, the per-EC checking flags of `CheckingFlags`) written through `Set` / `SetIo` / `SetObject` / `Clear`. RAISE EXCEPTION ec with checking enabled → emitted `ExceptionEngine.Set(name, fatal, …)` followed by `ConditionRaiseEmitter.Select` (the §2023:14.9.49 selection, RESUME landing and fatal default); with checking NOT enabled a nonfatal name emits nothing, so no status is set and EXCEPTION-OBJECT is not nulled (§2023:14.6.13.1.1 "it is raised only if checking for that exception condition is enabled", §2023:14.6.13.1.4; kb/Work PB867, golden `conformance:cases/14.9.29-RAISE/pb867_raise_checking_not_enabled`), and a fatal one terminates (the §2023:14.6.13.1.3 GR8 implementor arm) through `throw ExceptionEngine.RaiseNotEnabled(name)`, the runtime's one unchecked abort, a `CobolImplementorFatalException` that names no condition, so no enclosing or activating statement guard selects it; RAISE identifier → `ExceptionEngine.SetObject` + the generated `__EcObjDispatch`; an unhandled fatal condition → `CobolFatalException`, caught at the run-unit boundary (`ProgramTable.RunModule`; a host's `ProgramTable.CallFromHost`) as abnormal termination. The EXCEPTION-* functions read the register through `EcFunctions` (§2023:15.28/§2023:15.30/§2023:15.32/§2023:15.33).
 
 USE declaratives (as built — the D11 sketch's paragraph-methods and `ResumeAction` enum were not how it landed): a declarative SECTION is a pc RANGE of the one `__Dispatch`, run by the generated `__RunUse(id, startPc, endPc)`; the generated selectors (`__IoCheck` / `__IoCheckEc` for the file and open-mode tiers, `__EcDispatch` for the Format-3 GR3c–g tiers, `__EcObjDispatch` for Format 4, `__EcPerform` in front of them when an exception-checking PERFORM is active) pick the first match at COMPILE-TIME-known order — there is no runtime `ExceptionDispatch` registry — and the raise site reads the int dispatch result (see "The declarative dispatch-result protocol" under EC engine specifics).
 
@@ -1120,7 +1120,7 @@ As built there is no ResumeAction enum: declaratives are pc ranges, a RESUME sta
 
 ### >>TURN must gate WHETHER a guard is emitted per statement, in source order, with EC-ALL/level-2 expansion — without a runtime cost when OFF.
 
-A compile-time TurnState walks the procedure division in source order maintaining the enabled-EC set (EC-ALL→all; level-2→its level-3 children; EC-I-O-WARNING explicit-only). The emitter consults TurnState.IsEnabled(ec, atStatement) before emitting any EC check. OFF compiles to nothing — no runtime branch. WITH LOCATION makes the guard pass (file,line,verb) into ExceptionState.
+A compile-time TurnState walks the procedure division in source order maintaining the enabled-EC set (EC-ALL→all; level-2→its level-3 children; EC-I-O-WARNING explicit-only). The emitter consults TurnState.IsEnabled(ec, atStatement) before emitting any EC check. OFF compiles to nothing — no runtime branch. WITH LOCATION makes the guard pass (file,line,verb) into ExceptionEngine.
 
 ### Whole-group comparison (IF GROUP-A = GROUP-B, or group vs literal) compares the group as one alphanumeric value, but a group is a record struct in the typed model (no character buffer).
 
@@ -1289,7 +1289,7 @@ done).
   the STANDARD's own: COBOL-2023 words run to 63 characters (§2023:8.3.2.1) and the §2023:14.6.13.1.1 EC-USER-/EC-IMP-
   suffixes are unbounded, so level-3 names of 32..63 characters are legal yet indistinguishable through this one
   function — while checking, declarative selection, and PERFORM-WHEN matching all use the FULL name
-  (`ExceptionState.LastName`). The compile-time **COBOL1636 advisory** (Warning — legal source stays legal)
+  (`LastExceptionStatus.Name`). The compile-time **COBOL1636 advisory** (Warning — legal source stays legal)
   fires once per over-31 spelling from the ONE resolution funnel (`EcNameResolution`), so the truncation is never
   silent. Below 2023 the situation cannot arise: the 31-character COBOL-2002 word ceiling (COBOL1567,
   `CobolWordRule` — enforced for tree words AND directive-carried words) rejects the name first.

@@ -44,7 +44,7 @@ public static class TextFunctions
     /// follows an argument cannot pass the maximum, because no item is longer than the carrier.</summary>
     internal static string? ReturnedValueOverMaximum(string function, long length) =>
         length <= ReturnedValueMaximum ? null
-        : Exceptions.ExceptionState.ArgumentErrorZeroLength(
+        : RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
             $"FUNCTION {function}'s returned value reaches {length.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} "
             + $"character positions, past the documented maximum of {ReturnedValueMaximum.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)} "
             + "(ISO §2023:15.4; docs/conformance row DOC-A.1-93)");
@@ -71,8 +71,8 @@ public static class TextFunctions
             // checking is on; otherwise docs/conformance row DOC-A.1-90's general clause, one space, CHAR's
             // returned length is fixed by the function at one character position (§2023:15.15.4), not by the rejected
             // argument, so the row's zero-length class does not reach here.
-            return Exceptions.ExceptionState.ArgumentErrorSpaces(
-                $"CHAR argument {n} outside the collating sequence of {positions} positions ({Exceptions.ExceptionState.EditionRule("§1989:A.2.9.3 AR2", "§2023:15.15.3 AR2")})", CharPositions);
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorSpaces(
+                $"CHAR argument {n} outside the collating sequence of {positions} positions ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.9.3 AR2", "§2023:15.15.3 AR2")})", CharPositions);
         }
         return ((char)c).ToString();
     }
@@ -95,9 +95,9 @@ public static class TextFunctions
         int c = collation.CharAt(n - 1);
         if (c < 0)
         {
-            return Exceptions.ExceptionState.ArgumentErrorSpaces(     // row DOC-A.1-90's general clause: §2023:15.15.4 fixes the length at 1
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorSpaces(     // row DOC-A.1-90's general clause: §2023:15.15.4 fixes the length at 1
                 $"CHAR argument {n} outside the collating sequence of "
-                + $"{collation.PositionCount} positions ({Exceptions.ExceptionState.EditionRule("§1989:A.2.9.3 AR2", "§2023:15.15.3 AR2")})", CharPositions);
+                + $"{collation.PositionCount} positions ({RunUnit.Current.Exceptions.EditionRule("§1989:A.2.9.3 AR2", "§2023:15.15.3 AR2")})", CharPositions);
         }
         return ((char)c).ToString();
     }
@@ -116,7 +116,7 @@ public static class TextFunctions
         long c = n - 1;
         if (c is < 0 or >= NativeCollatingSequence.Positions)
         {
-            return Exceptions.ExceptionState.ArgumentErrorSpaces(     // row DOC-A.1-90's general clause: §2023:15.16.4 fixes the length at 1
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorSpaces(     // row DOC-A.1-90's general clause: §2023:15.16.4 fixes the length at 1
                 $"CHAR-NATIONAL argument {n} outside the national collating sequence (§2023:15.16.3 AR2)", CharPositions);
         }
         return ((char)c).ToString();
@@ -131,7 +131,7 @@ public static class TextFunctions
         int c = national.CharAt(n - 1);
         if (c < 0)
         {
-            return Exceptions.ExceptionState.ArgumentErrorSpaces(     // row DOC-A.1-90's general clause: §2023:15.16.4 fixes the length at 1
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorSpaces(     // row DOC-A.1-90's general clause: §2023:15.16.4 fixes the length at 1
                 $"CHAR-NATIONAL argument {n} outside the national collating sequence (§2023:15.16.3 AR2)", CharPositions);
         }
         return ((char)c).ToString();
@@ -146,7 +146,7 @@ public static class TextFunctions
     /// the alphanumeric-weights overload (its 256-entry domain would alias national characters).</summary>
     [GeneratedCodeCallable]
     public static long Ord(string s) => OrdArgumentViolation(s) is { } bad
-        ? Exceptions.ExceptionState.ArgumentError(bad)
+        ? RunUnit.Current.Exceptions.Arguments.ArgumentError(bad)
         : s[0] + 1;
 
     /// <summary>ORD under a NON-identity collating sequence, the one <see cref="CobolCollation"/> carrier
@@ -157,7 +157,7 @@ public static class TextFunctions
     /// beside its exact inverse <see cref="AlphanumericCollation.CharAt"/>).</summary>
     [GeneratedCodeCallable]
     public static long Ord(string s, CobolCollation collation) => OrdArgumentViolation(s) is { } bad
-        ? Exceptions.ExceptionState.ArgumentError(bad)
+        ? RunUnit.Current.Exceptions.Arguments.ArgumentError(bad)
         : collation.Weight(s[0]) + 1L;
 
     /// <summary>§2023:15.70.3 AR1 (§2002:15.57.2 AR1, §2014:15.65.2 AR1, §1989:A.2.31.3 AR1): "Argument-1 shall be one character
@@ -194,12 +194,12 @@ public static class TextFunctions
     /// §2002:15.78.2 / §2002:15.65.2 AR1 say the same): the static screen (IntrinsicArgumentRules MinWidth) sees only a
     /// width known at bind time, so an argument that is empty at run time arrives here. The returned value's length is the
     /// argument's, so the checking-off answer is the zero-length class of row DOC-A.1-90 (<see
-    /// cref="Exceptions.ExceptionState.ArgumentErrorZeroLength"/>). <paramref name="rule1985"/> and <paramref name="rule"/> are the function's
+    /// cref="ArgumentExceptions.ArgumentErrorZeroLength"/>). <paramref name="rule1985"/> and <paramref name="rule"/> are the function's
     /// argument rule in the 1989 amendment and in COBOL-2023, the message citing the activation's edition's
     /// (<see cref="Exceptions.ExceptionEngine.EditionRule"/>). The locale-bearing forms (<see cref="CobolLocale"/>)
     /// call it too, so every carrier agrees.</summary>
     internal static string CaseArgumentZeroLength(string function, string rule1985, string rule) =>
-        Exceptions.ExceptionState.ArgumentErrorZeroLength(
+        RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
             IntrinsicArguments.LengthViolation(function, 1, "", 1, null, rule1985, rule)!);
 
     /// <summary>LENGTH (§2023:15.50.4): the runtime residue of the bind-time fold: the length in
@@ -260,7 +260,7 @@ public static class TextFunctions
         {
             // §2023:15.87.4 RV1 states the result itself ("the returned value is of zero length") so this arm does
             // not rest on an implementor determination; it shares only the mechanism.
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
                 "SUBSTITUTE argument-1 or an argument-2 is of zero length (§2023:15.87.4 RV1)");
         }
         int k = froms.Length;
@@ -325,7 +325,7 @@ public static class TextFunctions
             // pairing that determines the returned length, and the pairing is exactly what is rejected. (r1
             // states zero length outright, but only for a zero-length argument-1 / argument-2; these three rest
             // on the row.)
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
                 "SUBSTITUTE: the enumerated argument-2 / argument-3 list has an odd number of elements — every argument-2 needs its argument-3 (ISO §2023:15.87.2 over §2023:15.3)");
         }
         var froms = new string[n / 2];
@@ -341,7 +341,7 @@ public static class TextFunctions
                 if ((at & 1) == 0)
                 {
                     if ((flag & 3) == 3)
-                        return Exceptions.ExceptionState.ArgumentErrorZeroLength(   // row DOC-A.1-90 zero-length class, as above
+                        return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(   // row DOC-A.1-90 zero-length class, as above
                             "SUBSTITUTE: FIRST and LAST are specified for one argument-2 / argument-3 pair (ISO §2023:15.87.2)");
                     froms[at / 2] = parts[p][e];
                     modes[at / 2] = flag;
@@ -349,7 +349,7 @@ public static class TextFunctions
                 else
                 {
                     if (flag != 0)
-                        return Exceptions.ExceptionState.ArgumentErrorZeroLength(   // row DOC-A.1-90 zero-length class, as above
+                        return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(   // row DOC-A.1-90 zero-length class, as above
                             "SUBSTITUTE: an ANYCASE / FIRST / LAST keyword precedes an argument-3 element — the keywords precede argument-2 (ISO §2023:15.87.2)");
                     tos[at / 2] = parts[p][e];
                 }
@@ -414,7 +414,7 @@ public static class TextFunctions
     [GeneratedCodeCallable]
     public static string TrimEnumerated(string[] lead, long mode, params ReadOnlySpan<string> chars) =>
         lead.Length == 1 ? Trim(lead[0], mode, chars)
-            : Exceptions.ExceptionState.ArgumentErrorZeroLength(
+            : RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
                 "TRIM: the LEADING / TRAILING keyword follows an argument-2 — the table(ALL) before it has " + lead.Length
                 + " elements in its range, and the keyword follows argument-1 (ISO §2023:15.96.2 over §2023:15.3)");
 
@@ -455,7 +455,7 @@ public static class TextFunctions
             // TRIM's returned LENGTH is derived from the rejected argument, since argument-2 alone decides
             // which character positions are removed, so no length survives the rejection).
             if (IntrinsicArguments.LengthViolation("TRIM", 2, c, 1, 1, null, "§2023:15.96.3 AR2") is { } bad)
-                return Exceptions.ExceptionState.ArgumentErrorZeroLength(bad);
+                return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(bad);
             r = TrimOne(r, mode, c[0]);
         }
         return r;
@@ -514,7 +514,7 @@ public static class TextFunctions
         // level the table does not define (r2's EC-ORDER-NOT-SUPPORTED). The
         // result is DOC-A.1-90's fixed one-character class: one space.
         if (level is <= 0)
-            return Exceptions.ExceptionState.ArgumentErrorSpaces(
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorSpaces(
                 $"FUNCTION STANDARD-COMPARE argument-4 {level} shall be a positive nonzero integer (§2023:15.85.3 AR6)", 1);
         // r1: an unspecified argument-4 is the highest level the ordering table defines. The derived table's
         // levels are UCA's four, so that is 4: Quaternary under Shifted.
@@ -536,7 +536,7 @@ public static class TextFunctions
 
         static string OrderNotSupported(string detail)
         {
-            Exceptions.ExceptionState.RaiseIfEnabled(CheckedCondition.OrderNotSupported, "FUNCTION STANDARD-COMPARE: " + detail);
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.OrderNotSupported, "FUNCTION STANDARD-COMPARE: " + detail);
             return "=";   // checking off: the §2023:14.6.13.1.3 #8 implementor choice, documented in docs/conformance
         }
     }

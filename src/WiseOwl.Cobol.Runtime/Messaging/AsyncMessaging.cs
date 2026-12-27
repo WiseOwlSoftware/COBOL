@@ -144,7 +144,7 @@ public static class AsyncMessaging
         Resolve(MessageTagImage.TagOf(image.Length >= PointerImage.Width ? image[..PointerImage.Width] : image.PadRight(PointerImage.Width)), slots);
 
     private static string? LastExceptionName() =>
-        ExceptionState.LastName is { } name && name != ExceptionState.ObjectSentinel ? name : null;   // an exception object has no name to send (GR8: none raised sends none)
+        RunUnit.Current.Exceptions.Last.Name is { } name && name != LastExceptionStatus.ObjectSentinel ? name : null;   // an exception object has no name to send (GR8: none raised sends none)
 
     private const string ContinueLessThanZero = "EC-CONTINUE-LESS-THAN-ZERO";
 
@@ -159,7 +159,7 @@ public static class AsyncMessaging
             && EcCheckingProfile.Of(checking).Enabled(info.Name))
         {
             fatal = info.IsFatal;
-            ExceptionState.Set(info.Name, fatal);
+            RunUnit.Current.Exceptions.Set(info.Name, fatal);
             raised = info.Name;
         }
         return new MessageOutcome(result.Successful, result.Tag, result.Image, result.Extents, result.Slots, result.Length, raised, fatal, result.Detail);

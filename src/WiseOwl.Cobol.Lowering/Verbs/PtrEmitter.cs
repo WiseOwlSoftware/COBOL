@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>
 /// The pointer statements and the address-identifiers as emit-tree nodes (ISO §2023:14.9.39 Formats 7, 8, 9, 10 and 17, §2023:14.9.3, §2023:14.9.15, §2023:8.4.3.11 and
 /// §2023:8.4.3.13; the PointersAndAllocation family). Every pointer value is the one <c>ManagedPointer</c>, <c>ProgramPointer</c> or
-/// <c>FunctionPointer</c> carrier; every runtime rule lives in <c>CobolPtr</c> (UpBy, Allocate, Free) and <c>ProgramRegistry</c> (EntryOf, FunctionAddressOf): the nodes only wire
+/// <c>FunctionPointer</c> carrier; every runtime rule lives in <c>CobolPtr</c> (UpBy, Allocate, Free) and <c>ProgramTable</c> (EntryOf, FunctionAddressOf): the nodes only wire
 /// places to those members. A place reads and stores through <see cref="PlaceTree"/>.
 /// </summary>
 internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, ConditionRaiseEmitter raises, ReceiverBracketEmitter brackets)
@@ -39,7 +39,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
 
     /// <summary>The value of <c>ADDRESS OF identifier</c> (§2023:8.4.3.11.4 GR1): a BASED item's value is its implicit data-address pointer (§2023:8.6.5), a subordinate's the base
     /// displaced by its class offset (<c>CobolPtr.Within</c>, whose GR18 null trap answers the address of a child of an unallocated based record); every other cell-backed class (an
-    /// ADDRESS-OF-forced record, an EXTERNAL record over the run unit's <c>ExternalStore</c> cell, a contained program's bridge to its container's cell) a window
+    /// ADDRESS-OF-forced record, an EXTERNAL record over the run unit's <c>ExternalTable</c> cell, a contained program's bridge to its container's cell) a window
     /// <c>CobolPtr.Within</c> the cell its class names (<c>RedefinesClass.BackingCellClrName</c>) at the item's offset. A subscripted operand addresses the occurrence: the class
     /// offset plus the binder's occurrence displacement, the occurrences lying end to end in the one cell image; a bit item's offset and displacement are in bits
     /// (§2023:8.5.1.6.3: its occurrences share bytes) and their sum divides by eight, exactly, by its SR4 b) alignment proof. A reference-modified operand's address is its leftmost position's
@@ -85,14 +85,14 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
 
     /// <summary>The one value of a §2023:8.4.3.13 program-address-identifier: the program named by literal-1 / program-prototype-name-1's externalized name, or by the run-time
     /// CONTENT of identifier-1 (§2023:8.4.3.13.4 GR1a), located through the run-unit program table. GR4's miss is EC-PROGRAM-NOT-FOUND with the predefined NULL as the value;
-    /// <paramref name="callArgument"/> selects the CALL argument's delivery (<c>ProgramRegistry.EntryOfArgument</c>, §2023:14.9.4.4 GR3a: the CALL's own pre-transfer failure) over the
+    /// <paramref name="callArgument"/> selects the CALL argument's delivery (<c>ProgramAddresses.EntryOfArgument</c>, §2023:14.9.4.4 GR3a: the CALL's own pre-transfer failure) over the
     /// ordinary operand's (<c>EntryOfOperand</c>, the fatal in-statement raise), and the checking state is this statement's compile-time TURN state.</summary>
     public EmitExpr ProgramAddress(BoundProgramAddress pa, bool callArgument)
     {
         var b = B;
         using var family = b.Family(EmitFamily.PointersAndAllocation);
-        var entry = callArgument ? RuntimeRefs.ProgramRegistry.EntryOfArgument : RuntimeRefs.ProgramRegistry.EntryOfOperand;
-        return b.Call(entry, null, UnitName(pa.NameLiteral, pa.NamePlace), b.Constant(Bool, Checking("EC-PROGRAM-NOT-FOUND")));
+        var entry = callArgument ? RuntimeRefs.ProgramAddresses.EntryOfArgument : RuntimeRefs.ProgramAddresses.EntryOfOperand;
+        return b.Call(entry, RunUnitNodes.Addresses(b), UnitName(pa.NameLiteral, pa.NamePlace), b.Constant(Bool, Checking("EC-PROGRAM-NOT-FOUND")));
     }
 
     /// <summary>The one value of a §2023:8.4.3.12 function-address-identifier, the twin of <see cref="ProgramAddress"/>: GR4's miss is EC-FUNCTION-NOT-FOUND with the predefined NULL
@@ -101,8 +101,8 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     {
         var b = B;
         using var family = b.Family(EmitFamily.PointersAndAllocation);
-        var address = callArgument ? RuntimeRefs.ProgramRegistry.FunctionAddressOfArgument : RuntimeRefs.ProgramRegistry.FunctionAddressOfOperand;
-        return b.Call(address, null, FunctionName(fa), b.Constant(Bool, Checking("EC-FUNCTION-NOT-FOUND")));
+        var address = callArgument ? RuntimeRefs.ProgramAddresses.FunctionAddressOfArgument : RuntimeRefs.ProgramAddresses.FunctionAddressOfOperand;
+        return b.Call(address, RunUnitNodes.Addresses(b), FunctionName(fa), b.Constant(Bool, Checking("EC-FUNCTION-NOT-FOUND")));
     }
 
     /// <summary>The name a function-address-identifier locates its function by: <see cref="UnitName"/>, and for identifier-1 (§2023:8.4.3.12.4 GR1 a) the externalized name the
@@ -384,12 +384,12 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     {
         var b = B;
         var bad = b.NewLocal(NameStems.FunctionPointerBad.At(id), Bool);
-        var matches = b.Call(RuntimeRefs.ProgramRegistry.FunctionSignatureMatches, null, b.Load(b.LocalAt(address)), b.Constant(Text, signature));
+        var matches = b.Call(RuntimeRefs.ProgramAddresses.FunctionSignatureMatches, RunUnitNodes.Addresses(b), b.Load(b.LocalAt(address)), b.Constant(Text, signature));
         var declared = b.Commented(b.LocalDecl(bad, b.Unary(UnaryOp.Not, matches)), "§2023:14.9.39.4 GR14 / §2023:13.18.60.4 GR26");
         var stores = b.Block([.. receivers.SelectMany(t => Stored(t, () => b.Load(b.LocalAt(address))))]);
         var good = b.Unary(UnaryOp.Not, b.Load(b.LocalAt(bad)));
         return [declared, Checking(InvalidFunctionPointer)
-            ? b.If(good, stores, b.Block(b.Throw(b.Call(RuntimeRefs.ProgramRegistry.InvalidFunctionPointer, null))))
+            ? b.If(good, stores, b.Block(b.Throw(b.Call(RuntimeRefs.ProgramAddresses.InvalidFunctionPointer, RunUnitNodes.Addresses(b)))))
             : b.If(good, stores)];
     }
 
@@ -397,11 +397,11 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     private const string InvalidFunctionPointer = "EC-FUNCTION-PTR-INVALID";
 
     /// <summary>The value of a function-pointer argument that is SET into the record the activating element allocates (§2023:14.2.3 GR9 and GR10): <paramref name="value"/>
-    /// through the same rule in expression form, <c>ProgramRegistry.SentFunctionPointer</c>. The condition ends the statement before the activation.</summary>
+    /// through the same rule in expression form, <c>ProgramAddresses.SentFunctionPointer</c>. The condition ends the statement before the activation.</summary>
     /// <param name="signature">The signature of the prototype the argument is restricted to, a data item's or a function-address-identifier's (§2023:8.4.3.12.4 GR3).</param>
     /// <param name="value">The address.</param>
     internal EmitExpr SentFunctionPointer(string? signature, EmitExpr value) =>
-        B.Call(RuntimeRefs.ProgramRegistry.SentFunctionPointer, null, value, B.Constant(Text, signature), B.Constant(Bool, Checking(InvalidFunctionPointer)));
+        B.Call(RuntimeRefs.ProgramAddresses.SentFunctionPointer, RunUnitNodes.Addresses(B), value, B.Constant(Text, signature), B.Constant(Bool, Checking(InvalidFunctionPointer)));
 
     /// <summary><paramref name="argument"/>, a <c>CobolArg</c> that holds the address of a function located at run time, with what the activation needs to perform the SET that fills the
     /// parameter's record: whether the statement checks §2023:14.9.39.4 GR14's condition (<c>CobolArg.LocatedFunctionChecking</c>).</summary>
@@ -412,7 +412,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     // ── SET Formats 9 and 8: a pointer to a unit located by name ────────────────────────────────
 
     /// <summary><c>SET program-pointer… TO ENTRY {literal | identifier}</c> (§2023:14.9.39 Format 9 with the address-identifier of §2023:8.4.3.13): the named outermost program is
-    /// located once through <c>ProgramRegistry.EntryOf</c>, its name read once so the lookup and the miss's message name the same content, and the result is stored into each
+    /// located once through <c>ProgramAddresses.EntryOf</c>, its name read once so the lookup and the miss's message name the same content, and the result is stored into each
     /// receiver in order (§2023:14.9.39.4 GR16). Not locatable is GR4: the value is the NULL program address, which is stored, and EC-PROGRAM-NOT-FOUND is set to exist. The
     /// condition is fatal (Table 13): with checking enabled it is raised (<see cref="ConditionRaiseEmitter.RaiseCondition"/>, its detail the miss's reason as the CALL arm gives it), and
     /// unless a declarative or WHEN phrase RESUMEs the run unit terminates abnormally (§2023:14.6.13.1.3 5), 7)). With checking off §2023:14.6.13.1.3 8) leaves continuation to
@@ -429,18 +429,18 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var located = b.NewLocal(NameStems.ProgramPointerEntry.At(id), RuntimeRefs.Types.ProgramPointer);
         body.Add(b.LocalDecl(name, UnitName(s.NameLiteral, s.NamePlace)));
         body.Add(b.LocalDecl(notFound));
-        body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.EntryOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
+        body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramAddresses.EntryOf, RunUnitNodes.Addresses(b), b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
             "SET … TO ENTRY (ISO §2023:8.4.3.13.4 GR1/GR4)"));
         foreach (var t in s.Targets)
             body.AddRange(Stored(t, () => b.Load(b.LocalAt(located))));
         if (Checking("EC-PROGRAM-NOT-FOUND"))
             body.Add(b.If(b.Load(b.LocalAt(notFound)), b.Block(Raise("EC-PROGRAM-NOT-FOUND", "§2023:8.4.3.13.4 GR4 — set to exist",
-                () => b.Call(RuntimeRefs.ProgramRegistry.AddressNotLocated, null, b.Load(b.LocalAt(name)), b.Constant(Bool, false))))));
+                () => b.Call(RuntimeRefs.ProgramAddresses.AddressNotLocated, RunUnitNodes.Addresses(b), b.Load(b.LocalAt(name)), b.Constant(Bool, false))))));
         return body.ToImmutable();
     }
 
     /// <summary><c>SET function-pointer… TO ADDRESS OF FUNCTION {function-prototype-name-1 | identifier-1}</c> (§2023:14.9.39.2 Format 8 with the address-identifier of
-    /// §2023:8.4.3.12): the function is located once through <c>ProgramRegistry.FunctionAddressOf</c> (§2023:8.4.3.12.4 GR1 and GR2, the externalized function-name,
+    /// §2023:8.4.3.12): the function is located once through <c>ProgramAddresses.FunctionAddressOf</c> (§2023:8.4.3.12.4 GR1 and GR2, the externalized function-name,
     /// which for identifier-1's content is the one the REPOSITORY paragraph gives the function-prototype-name it holds), screened, and
     /// stored into each receiver. The <see cref="EmitSetEntry"/> twin, with a second screen:
     /// <list type="number">
@@ -462,14 +462,14 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         var located = b.NewLocal(NameStems.FunctionPointerAddress.At(id), RuntimeRefs.Types.FunctionPointer);
         body.Add(b.LocalDecl(name, FunctionName(s.Address)));
         body.Add(b.LocalDecl(notFound));
-        body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.FunctionAddressOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
+        body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramAddresses.FunctionAddressOf, RunUnitNodes.Addresses(b), b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
             "ADDRESS OF FUNCTION (ISO §2023:8.4.3.12.4 GR1/GR2)"));
         body.AddRange(s.Signature is { } signature
             ? ScreenedStores(located, id, signature, s.Targets)
             : s.Targets.SelectMany(t => Stored(t, () => b.Load(b.LocalAt(located)))));   // located or NULL, and no signature to compare
         if (Checking("EC-FUNCTION-NOT-FOUND"))
             body.Add(b.If(b.Load(b.LocalAt(notFound)), b.Block(Raise("EC-FUNCTION-NOT-FOUND", "§2023:8.4.3.12.4 GR4 — set to exist (fatal)",
-                () => b.Call(RuntimeRefs.ProgramRegistry.AddressNotLocated, null, b.Load(b.LocalAt(name)), b.Constant(Bool, true))))));
+                () => b.Call(RuntimeRefs.ProgramAddresses.AddressNotLocated, RunUnitNodes.Addresses(b), b.Load(b.LocalAt(name)), b.Constant(Bool, true))))));
         return body.ToImmutable();
     }
 }

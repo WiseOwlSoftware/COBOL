@@ -149,7 +149,7 @@ public sealed class ExternalFileEntryIdentityTests
     [Fact]
     public void RecordDelimiter_TheRunTimeCheck_IsPairwise()
     {
-        var table = new WiseOwl.Cobol.Runtime.ExternalTable();
+        var table = new WiseOwl.Cobol.Runtime.RunUnit().External;
         var gate = WiseOwl.Cobol.Runtime.Exceptions.ExternalChecks.FileMismatch;
         WiseOwl.Cobol.Runtime.ExternalFileDescriptor Desc(string? delimiter) => new(SelectFingerprint: "F", RecordDelimiter: delimiter);
         table.Describe("P0", "XF", Desc(null), gate);

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// answer and the two activator halves are one <see cref="ActivationContext"/> carried by the activation's
 /// <see cref="ModuleStack"/> frame: a boundary pushes it with the frame, a method inherits what it does not install, and the
 /// frame's pop hands back the activator's. These tests pin that record. Only <c>ModuleStack</c> writes the running context,
-/// besides the one adjudicated site whose activation has no frame yet (<c>ExternalStore.DescribeAtMethodActivation</c>, §2023:14.9.23.4 GR7d before GR7e).
+/// besides the one adjudicated site whose activation has no frame yet (<c>ExternalTable.DescribeAtMethodActivation</c>, §2023:14.9.23.4 GR7d before GR7e).
 /// </summary>
 public sealed class ActivationContextTests
 {

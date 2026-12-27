@@ -236,7 +236,7 @@ public sealed class RuntimeAbiPinDriftTests
         var root = CSharpSyntaxTree.ParseText(EmitFixture()).GetRoot();
         // Each CALL's argument array and RETURNING carrier: the crossing arm, carrier type and description per argument.
         foreach (var call in root.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                     .Where(i => i.Expression.ToString() is "ProgramRegistry.CallProgram" or "ProgramRegistry.Register"))
+                     .Where(i => i.Expression.ToString() is "RunUnit.Current.Programs.CallProgram" or "RunUnit.Current.Programs.Register"))
             yield return Tokens(call);
         // The callee's formal adapters: how each formal is carried and landed (ActivationCrossing.Of / FormalCarrierTreeType).
         foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>()

@@ -139,9 +139,9 @@ public sealed record BoundCallProgram(
 
     /// <summary>True when <see cref="DynamicName"/> is a POINTER operand that holds the activated element's
     /// address, never a name string: a PROGRAM-POINTER CALL target (ISO §2023:14.9.4.3 SR1, identifier-1 may
-    /// reference a program-pointer data item) activates through <c>ProgramRegistry.CallPointer</c>,
+    /// reference a program-pointer data item) activates through <c>ProgramTable.CallPointer</c>,
     /// and, with <see cref="IsFunction"/>, a function-identifier written with function-pointer-name-1
-    /// (§2023:8.4.3.2.4 GR4/GR6c) activates through <c>ProgramRegistry.CallFunctionPointer</c>. The
+    /// (§2023:8.4.3.2.4 GR4/GR6c) activates through <c>ProgramTable.CallFunctionPointer</c>. The
     /// category of the operand and <see cref="IsFunction"/> always agree; the emitter's one invocation renderer
     /// reads the flag pair.</summary>
     public bool IsPointerTarget { get; init; }

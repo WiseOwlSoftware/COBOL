@@ -212,7 +212,7 @@ public readonly struct CobolExact
         if (double.IsInfinity(binary64))
             return CobolSizeError.Overflow("an infinite floating-point operand where an exact numeric value is needed (ISO §2023:14.7.5)");
         const string detail = "a NaN floating-point operand where an exact numeric value is needed (ISO §2023:14.6.13.2)";
-        ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, detail);
+        RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible, detail);
         return new CobolImplementorFatalException(detail);
     }
 

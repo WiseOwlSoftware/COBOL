@@ -232,7 +232,7 @@ internal static class ActivationClauses
         if (described is not { Shape: ActivationShape.Elementary, Category: ActivationCategory.FunctionPointer, ContentRestriction: ActivationDescription.Unrestricted }
             || value is not ManagedPointer<FunctionPointer> { Value: var address }) return described;
         return address.IsNull ? new ActivationDescription { Shape = ActivationShape.PredefinedNull }
-            : RunUnit.Current.Programs.SignatureOf(address) is { } signature ? described with { ContentRestriction = signature }
+            : RunUnit.Current.Programs.Addresses.SignatureOf(address) is { } signature ? described with { ContentRestriction = signature }
             : described;
     }
 

@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The runtime backends of the last-exception interrogation functions, FUNCTION EXCEPTION-STATUS (ISO
 /// §2023:15.33), EXCEPTION-LOCATION (§2023:15.30), EXCEPTION-STATEMENT (§2023:15.32), and the no-argument EXCEPTION-FILE
-/// (§2023:15.28), rendering <see cref="ExceptionState"/> per each function's returned-value rules. The national
+/// (§2023:15.28), rendering <see cref="ExceptionEngine"/> per each function's returned-value rules. The national
 /// twins (EXCEPTION-FILE-N §2023:15.29 / EXCEPTION-LOCATION-N §2023:15.31, ISO defines no -N twin for
 /// EXCEPTION-STATEMENT/-STATUS) are the same renderings projected to the national repertoire through the one
 /// <see cref="ConversionFunctions.NationalOf"/> translator (§2023:15.66.4): each -N section's "converted at runtime to
@@ -23,7 +23,7 @@ public static class EcFunctions
     /// exception-name (space-filled), or 31 spaces when the last exception status indicates no exception.</summary>
     [GeneratedCodeCallable]
     public static string Status() =>
-        (ExceptionState.LastName ?? "").PadRight(31)[..31];
+        (RunUnit.Current.Exceptions.Last.Name ?? "").PadRight(31)[..31];
 
     /// <summary>FUNCTION EXCEPTION-LOCATION (§2023:15.30.3): one space when no location information was saved (r1,
     /// the enabling TURN lacked WITH LOCATION; this implementation's documented §2023:15.30.3-r1 choice is to save
@@ -31,7 +31,7 @@ public static class EcFunctions
     /// "element-name; paragraph[ OF section]|section; line-id", built by the compiler at the raise site).</summary>
     [GeneratedCodeCallable]
     public static string Location() =>
-        ExceptionState.LastName is null ? " " : ExceptionState.LastLocation ?? " ";
+        RunUnit.Current.Exceptions.Last.Name is null ? " " : RunUnit.Current.Exceptions.Last.Location ?? " ";
 
     /// <summary>The length of FUNCTION EXCEPTION-STATEMENT at an edition: 63 from 2023 (§2023:15.32.3 RV1/RV2), 31 at 2002
     /// and 2014 (§2002:15.27.2 RV1/RV2; §2014:15.29.2 RV1/RV2), <see cref="DialectBehavior.ExceptionStatementIs63Characters"/>.</summary>
@@ -43,9 +43,9 @@ public static class EcFunctions
     /// <paramref name="length"/> (RV2). The compiler passes <see cref="StatementLength"/> of the compiled edition.</summary>
     [GeneratedCodeCallable]
     public static string Statement(int length) =>
-        ExceptionState.LastName is null || ExceptionState.LastStatement is null
+        RunUnit.Current.Exceptions.Last.Name is null || RunUnit.Current.Exceptions.Last.Statement is null
             ? new string(' ', length)
-            : ExceptionState.LastStatement.ToUpperInvariant().PadRight(length)[..length];
+            : RunUnit.Current.Exceptions.Last.Statement.ToUpperInvariant().PadRight(length)[..length];
 
     /// <summary>FUNCTION EXCEPTION-FILE with no argument (§2023:15.28.4 RV1): <c>"00"</c> when the last exception is
     /// not an EC-I-O condition (r1a, including the no-exception state); two spaces when the EC-I-O condition
@@ -58,13 +58,13 @@ public static class EcFunctions
     {
         // r1b's result, two spaces: a returned value the rule defines, not a §2023:15.3 substitute for a broken argument.
         const string NoFileConnector = "  ";
-        string? name = ExceptionState.LastName;
+        string? name = RunUnit.Current.Exceptions.Last.Name;
         if (name is null || !ExceptionCatalog.IsIoName(name)) return "00";          // r1a
-        if (ExceptionState.LastFile is not { } file) return NoFileConnector;         // r1b (RAISE-originated)
+        if (RunUnit.Current.Exceptions.Last.File is not { } file) return NoFileConnector;         // r1b (RAISE-originated)
         // r1c: "the file-name exactly as specified in the SELECT clause": the connector's registered SelectName
         // (a "::" strip of the registry KEY would upper-case an EXTERNAL name and keep an OBJECT
         // file's per-instance "#N" suffix).
-        return (ExceptionState.LastIoStatus ?? "  ") + IO.CobolFile.SelectNameOf(file);   // r1c
+        return (RunUnit.Current.Exceptions.Last.IoStatus ?? "  ") + IO.CobolFile.SelectNameOf(file);   // r1c
     }
 
     /// <summary>FUNCTION EXCEPTION-FILE-N with no argument (§2023:15.29.4 RV1), the national twin of

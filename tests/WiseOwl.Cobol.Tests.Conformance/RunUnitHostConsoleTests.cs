@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// A RUN UNIT EMBEDDED IN A HOST PROCESS NEVER RECONFIGURES THE HOST'S CONSOLE. The process console
 /// (<c>Console.Out</c>, <c>Console.Error</c> and <c>Console.OutputEncoding</c>) belongs to the process, and only an
 /// entry that IS the process configures it: the <c>cobol</c> CLI's <c>Main</c> and the generated <c>Main</c>'s
-/// <c>ProgramRegistry.RunModule</c> ("A standalone <c>cobol</c> executable IS its own host", docs/CONFORMANCE.md
+/// <c>ProgramTable.RunModule</c> ("A standalone <c>cobol</c> executable IS its own host", docs/CONFORMANCE.md
 /// DOC-A.1-167), which set UTF-8 there (DOC-A.1-59). Under a host, the standard display device
 /// is the host's standard output exactly as the host configured it (DOC-A.1-59), and the run unit only writes to it.
 /// This is the console twin of <see cref="RunUnitHostExitCodeTests"/>, and the rule behind both is

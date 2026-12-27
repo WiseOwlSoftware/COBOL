@@ -65,7 +65,7 @@ generated C# calls them (no byte `ProgramState`).
 | CALL pass modes | BY REFERENCE/CONTENT/VALUE threaded as pass modes | §2023:14.9.7 CALL | `BoundCallProgram` | linkage rules | [[kb/Runtime/Execution Model]] |
 | Managed reference | one `ManagedPointer<T>` carrier for ref/pointer/based | §2023:8.5.1.7 pointer | `BoundAddressOf`/`BoundSetPointer` | pointer typing | [[kb/Runtime/Execution Model]] |
 | Dynamic/cross-assembly CALL | opaque ABI `ICobolProgram.Call(CobolArgs)` via registry | §2023:14.9.7 fmt | `BoundCallProgram` | dynamic resolution | [[kb/Runtime/Execution Model]] |
-| EXTERNAL persistence | `ExternalStore`/`ExternalTable` survive CANCEL | §2023:13.16 EXTERNAL | data model | EXTERNAL clause | [[kb/Runtime/Execution Model]] |
+| EXTERNAL persistence | `ExternalTable` survives CANCEL | §2023:13.16 EXTERNAL | data model | EXTERNAL clause | [[kb/Runtime/Execution Model]] |
 
 ## OO
 | Runtime Behavior | Description | Spec Rule | IR Node | Semantic Rule | Execution Model |
@@ -77,7 +77,7 @@ generated C# calls them (no byte `ProgramState`).
 ## Conditions & Exceptions
 | Runtime Behavior | Description | Spec Rule | IR Node | Semantic Rule | Execution Model |
 |---|---|---|---|---|---|
-| EC engine | `ExceptionCatalog` (Table 13) + `ExceptionState` registers | §2023:14.6.12 | `BoundEcChecked` | EC hierarchy/fatality | [[kb/Runtime/Execution Model]] |
+| EC engine | `ExceptionCatalog` (Table 13) + `ExceptionEngine` registers | §2023:14.6.12 | `BoundEcChecked` | EC hierarchy/fatality | [[kb/Runtime/Execution Model]] |
 | >>TURN checking | EC checking compiled in/out at compile time | §2023:7.3.13 | `EcFeatures` | directive fold | [[kb/Semantics/Validation Rules]] |
 | USE declaratives | run as bounded pc-ranges returning a resume action | §2023:14.5 USE | `BoundDeclarative` | resume action | [[kb/IR/Control Flow]] |
 | Classic phrases | ON SIZE ERROR / AT END / INVALID KEY always active | §2023:14.6 | phrase wrappers | always-on | [[kb/Runtime/Execution Model]] |

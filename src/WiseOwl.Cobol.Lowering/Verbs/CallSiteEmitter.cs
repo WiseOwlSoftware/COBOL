@@ -148,11 +148,11 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
     }
 
     /// <summary>The one activation invocation, every activation, statement-position and operand, is built here, so the three activation targets cannot be taught to one site
-    /// and not the other: a PROGRAM-POINTER CALL target (§2023:14.9.4.3 SR1) through <c>ProgramRegistry.CallPointer</c>; a FUNCTION-POINTER function-identifier
-    /// (§2023:8.4.3.2.4 GR4/GR6c) through <c>ProgramRegistry.CallFunctionPointer</c>, whose NULL raise is EC-FUNCTION-PTR-NULL and whose locate miss is GR6b's
+    /// and not the other: a PROGRAM-POINTER CALL target (§2023:14.9.4.3 SR1) through <c>ProgramTable.CallPointer</c>; a FUNCTION-POINTER function-identifier
+    /// (§2023:8.4.3.2.4 GR4/GR6c) through <c>ProgramTable.CallFunctionPointer</c>, whose NULL raise is EC-FUNCTION-PTR-NULL and whose locate miss is GR6b's
     /// EC-FUNCTION-NOT-FOUND; a name, a literal, an identifier's value at CALL time (GR3b, read once per GR3a), or a function-prototype's externalized name, through
-    /// <c>ProgramRegistry.CallProgram</c>. GR3d's activating half rides every arm. A function-pointer activation states no program-specifiers and no EC-SIZE-TRUNCATION state:
-    /// the function-pointer boundary takes neither (<c>ProgramRegistry.CallFunctionPointer</c>).</summary>
+    /// <c>ProgramTable.CallProgram</c>. GR3d's activating half rides every arm. A function-pointer activation states no program-specifiers and no EC-SIZE-TRUNCATION state:
+    /// the function-pointer boundary takes neither (<c>ProgramTable.CallFunctionPointer</c>).</summary>
     private EmitExpr Invocation(BoundCallProgram c, bool argMismatchChecking, Local? asked)
     {
         var tree = Tree;
@@ -173,18 +173,18 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         bool landsAtRunTime = LandsAtRunTime(c);
         var siteArgMismatch = b.Constant(Bool, argMismatchChecking);
         if (target is not null && c.IsFunction)
-            return b.Call(RuntimeRefs.ProgramRegistry.CallFunctionPointer, null, target, args, returning, siteArgMismatch);
+            return b.Call(RuntimeRefs.ProgramTable.CallFunctionPointer, RunUnitNodes.Programs(b), target, args, returning, siteArgMismatch);
         var specifiers = describe || landsAtRunTime ? ProgramSpecifiers() : b.Constant(new ArrayType(Text), null);
         var siteSizeTruncation = b.Constant(Bool, landsAtRunTime && ecState.SizeTruncationChecking);
         var edition = Editions.EditionInfo.Of(ctx.Data.DialectLevel);
         var latest = Editions.EditionInfo.Latest;
         EmitExpr Rule(Func<Editions.EditionInfo, string> rule) => b.Constant(Text, c.IsFunction || rule(edition) == rule(latest) ? null : rule(edition));
         if (target is not null)
-            return b.Call(RuntimeRefs.ProgramRegistry.CallPointer, null, target, args, returning, siteArgMismatch, specifiers, siteSizeTruncation,
+            return b.Call(RuntimeRefs.ProgramTable.CallPointer, RunUnitNodes.Programs(b), target, args, returning, siteArgMismatch, specifiers, siteSizeTruncation,
                 Rule(NotFoundRule), Rule(ResourcesRule), Rule(RecursiveCallRule), Rule(PointerNullRule));
         // §2023:8.4.3.2.4 GR6b; §2002:8.4.2.2.3 GR5 names EC-PROGRAM-NOT-FOUND
         var notFoundEc = b.Constant(Text, c.IsFunction ? Editions.ExceptionNameRule.NameInEdition("EC-FUNCTION-NOT-FOUND", ctx.Data.DialectLevel) : "EC-PROGRAM-NOT-FOUND");
-        return b.Call(RuntimeRefs.ProgramRegistry.CallProgram, null, name!, CallerPath(c.ScopePath), args, returning, notFoundEc, siteArgMismatch, specifiers, siteSizeTruncation,
+        return b.Call(RuntimeRefs.ProgramTable.CallProgram, RunUnitNodes.Programs(b), name!, CallerPath(c.ScopePath), args, returning, notFoundEc, siteArgMismatch, specifiers, siteSizeTruncation,
             b.Constant(Bool, c.IsFunction), Rule(NotFoundRule), Rule(ResourcesRule), Rule(RecursiveCallRule));
     }
 
@@ -216,7 +216,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         EmitExpr Name() => EcNameOf(failed);
         var named = ecNames.Select(n => (EmitExpr)b.Call(RuntimeRefs.String.op_Equality, null, Name(), b.Constant(Text, n))).Aggregate((l, r) => b.Logical(LogicalOp.OrElse, l, r));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, Name(), b.Constant(Bool, true), b.Constant(Text, null), b.Constant(Text, null))),
+        body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionEngine.Set, RunUnitNodes.Exceptions(b), Name(), b.Constant(Bool, true), b.Constant(Text, null), b.Constant(Text, null))),
             "§2023:14.6.13.1.1 — every name reachable here is fatal (Table 13)"));
         if (phraseFlag is not null)
             body.Add(b.Commented(b.Do(b.Store(b.LocalAt(phraseFlag), b.Constant(Bool, true))), "the activation failed — GR3i's NOT ON phrase shall not run"));
@@ -251,7 +251,7 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
         }
         foreach (var ((_, _, scopePath), name) in c.Targets.Zip(names))
         {
-            var cancel = b.Do(b.Call(RuntimeRefs.ProgramRegistry.Cancel, null, name(), CallerPath(scopePath),
+            var cancel = b.Do(b.Call(RuntimeRefs.ProgramTable.Cancel, RunUnitNodes.Programs(b), name(), CallerPath(scopePath),
                 b.Constant(Bool, c.RefusesEveryActiveProgram)));
             body.Add(ecProg.Count == 0 ? cancel : b.Try(b.Block(cancel), [CallEcCatch(ecProg, byPhrase: false, phraseFlag: null)]));
         }

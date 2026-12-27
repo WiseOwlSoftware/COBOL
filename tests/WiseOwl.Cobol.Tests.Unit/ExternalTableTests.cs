@@ -24,7 +24,7 @@ public class ExternalTableTests
     [Fact]   // V45-sentinel: BOTH describers name a non-external FILE STATUS item — the both-non-external false negative.
     public void BothNonExternalFileStatus_RaisesDataMismatch()
     {
-        var t = new ExternalTable();
+        var t = new RunUnit().External;
         t.Describe("A", "F", File(fs: "!", nonExternal: true), ExternalChecks.DataMismatch);   // first describer: nothing to compare
         var ex = Assert.Throws<CobolCallException>(() =>
             t.Describe("B", "F", File(fs: "!", nonExternal: true), ExternalChecks.DataMismatch));
@@ -35,7 +35,7 @@ public class ExternalTableTests
              // would miss it — the mark must still raise.
     public void NonExternalLinageOperand_RaisesDataMismatch()
     {
-        var t = new ExternalTable();
+        var t = new RunUnit().External;
         t.Describe("A", "F", File(ln: "6:EXT-LN;1:!;2:=2;", nonExternal: true), ExternalChecks.DataMismatch);
         var ex = Assert.Throws<CobolCallException>(() =>
             t.Describe("B", "F", File(ln: "6:EXT-LN;1:!;2:=2;", nonExternal: true), ExternalChecks.DataMismatch));
@@ -47,7 +47,7 @@ public class ExternalTableTests
     public void KeyHoldingSemicolonAndBang_NoRaise()
     {
         const string key = "5:A;!;B|1:L|||0|4";
-        var t = new ExternalTable();
+        var t = new RunUnit().External;
         t.Describe("A", "F", File(ln: $"{key.Length}:{key};"), ExternalChecks.DataMismatch);
         t.Describe("B", "F", File(ln: $"{key.Length}:{key};"), ExternalChecks.DataMismatch);   // no throw
     }
@@ -55,7 +55,7 @@ public class ExternalTableTests
     [Fact]   // Positive control: two all-external, same-identity describers do NOT raise.
     public void MatchingExternalRefs_NoRaise()
     {
-        var t = new ExternalTable();
+        var t = new RunUnit().External;
         t.Describe("A", "F", File(fs: "EXT-ST", ln: "6:EXT-LN;2:=2;"), ExternalChecks.DataMismatch);
         t.Describe("B", "F", File(fs: "EXT-ST", ln: "6:EXT-LN;2:=2;"), ExternalChecks.DataMismatch);   // no throw
     }
@@ -63,7 +63,7 @@ public class ExternalTableTests
     [Fact]   // A null ref (clause unspecified in both) is not a violation — must not spuriously raise.
     public void UnspecifiedRefs_NoRaise()
     {
-        var t = new ExternalTable();
+        var t = new RunUnit().External;
         t.Describe("A", "F", File(), ExternalChecks.DataMismatch);
         t.Describe("B", "F", File(), ExternalChecks.DataMismatch);   // no throw
     }
@@ -99,7 +99,7 @@ public class ExternalTableTests
         Assert.Equal(expected, other.Violated(full));
         foreach (var (gate, name) in new[] { (ExternalChecks.DataMismatch, "EC-EXTERNAL-DATA-MISMATCH"), (ExternalChecks.FileMismatch, "EC-EXTERNAL-FILE-MISMATCH") })
         {
-            var t = new ExternalTable();
+            var t = new RunUnit().External;
             t.Describe("A", "F", full, gate);
             if ((expected & gate) == 0) t.Describe("B", "F", other, gate);   // no throw: the difference is not this condition
             else Assert.Equal(name, Assert.Throws<CobolCallException>(() => t.Describe("B", "F", other, gate)).EcName);
@@ -109,17 +109,17 @@ public class ExternalTableTests
     [Fact]   // §2023:13.18.22.4 GR6 compares the byte count of records that define one; a null count (a variable-length
     public void FixedRecordsOfDifferentSize_RaiseFormatConflict_VariableLengthRecordsDoNot()   // record) defines none and agrees.
     {
-        var t = new ExternalTable();
+        var t = new RunUnit().External;
         t.Describe("A", "R", new ExternalRecordDescriptor(ByteCount: 4), ExternalChecks.FormatConflict);
         var ex = Assert.Throws<CobolCallException>(() =>
             t.Describe("B", "R", new ExternalRecordDescriptor(ByteCount: 5), ExternalChecks.FormatConflict));
         Assert.Equal("EC-EXTERNAL-FORMAT-CONFLICT", ex.EcName);
 
-        var v = new ExternalTable();
+        var v = new RunUnit().External;
         v.Describe("A", "R", new ExternalRecordDescriptor(ByteCount: null), ExternalChecks.FormatConflict);
         v.Describe("B", "R", new ExternalRecordDescriptor(ByteCount: null), ExternalChecks.FormatConflict);   // no throw
         v.Describe("C", "R", new ExternalRecordDescriptor(ByteCount: 9), ExternalChecks.FormatConflict);      // no throw
-        var vv = new ExternalTable();
+        var vv = new RunUnit().External;
         vv.Describe("A", "R", new ExternalRecordDescriptor(ByteCount: null, ConstantRecord: true), ExternalChecks.FormatConflict);
         Assert.Throws<CobolCallException>(() =>   // the identity facts are still compared
             vv.Describe("B", "R", new ExternalRecordDescriptor(ByteCount: null), ExternalChecks.FormatConflict));

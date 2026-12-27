@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// a (source element, line), and §2023:14.6.13.1.1, "if checking for an exception that occurs is not enabled, no
 /// exception condition is raised").
 ///
-/// <para><b>Why a runtime object at all, when <see cref="ExceptionState"/>'s other gates are compile-time.</b>
+/// <para><b>Why a runtime object at all, when <see cref="ExceptionEngine"/>'s other gates are compile-time.</b>
 /// Every ordinary raise site knows its exception-name at compile time, so the binder folds the TURN state there
 /// and the emitter simply does not write the guard when checking is off. §2023:14.9.18.4 GR1b asks the same question
 /// about a name that is not known at compile time: a callee's <c>GOBACK … RAISING LAST EXCEPTION</c> decides the

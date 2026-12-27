@@ -81,7 +81,7 @@ public sealed partial class DataBinder
 
     /// <summary>True when <paramref name="root"/>'s storage is already a cell (or the pointer-routed window over one), so
     /// no claim may re-base it: a BASED item or an area formal (its implicit data-address pointer, §2023:8.6.5), a record
-    /// another claim already put on a per-instance cell, or an EXTERNAL record (the run-unit <c>ExternalStore</c> cell).</summary>
+    /// another claim already put on a per-instance cell, or an EXTERNAL record (the run-unit <c>ExternalTable</c> cell).</summary>
     internal bool AlreadyInACell(DataItem root) =>
         root.IsBased
         || root.Class is { BasedPointerField: not null }
@@ -90,7 +90,7 @@ public sealed partial class DataBinder
 
     /// <summary>The one cell-backing forcer: make <paramref name="item"/>'s class Tier-B StringCanonical with no stored
     /// member, so a heap cell with the class's <see cref="RedefinesClass.BackingCellClrName"/>
-    /// can supply the storage (EXTERNAL records → the run-unit <c>ExternalStore</c> cell; ADDRESS-OF-taken items →
+    /// can supply the storage (EXTERNAL records → the run-unit <c>ExternalTable</c> cell; ADDRESS-OF-taken items →
     /// a per-instance <c>StorageCell</c>; BASED items → the pointer-deref bridge). Every byte-form numeric,
     /// national and pointer-class leaf rides the cell. A leaf with no byte image and no slot fails the gate: the class
     /// goes Rejected and every reference fails loud

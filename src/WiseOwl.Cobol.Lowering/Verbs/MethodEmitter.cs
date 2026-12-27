@@ -100,7 +100,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
         // CURRENT yields the class, ACTIVATING the invoker, and STACK the full chain (§2023:15.65.4).
         var stack = b.NewLocal("__ms", RuntimeRefs.Types.ModuleStack);
         EmitExpr Stack() => b.Load(b.LocalAt(stack));
-        body.Add(b.LocalDecl(stack, b.Call(RuntimeRefs.CobolModule.get_Stack, null)));
+        body.Add(b.LocalDecl(stack, RunUnitNodes.Modules(b)));
         body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ModuleStack.PushMethod, Stack(), methodName, className,
                 b.Constant(new PrimitiveType(Primitive.Int32), ctx.Data.DialectLevel))),
             "§2023:15.65.4 RV5 — INVOKE is an activation; §2023:8.6.6: a method is always recursive"));

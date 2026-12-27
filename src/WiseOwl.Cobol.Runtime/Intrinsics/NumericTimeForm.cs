@@ -41,7 +41,7 @@ internal static class NumericTimeForm
         // carrier's headroom (`bound * 10^secScale` would wrap past secScale 33) and no value is scaled
         // down, which would truncate a fractional overshoot into range.
         if (sec.Sig >= 0 && CobolDec.Compare(sec, CobolDec.From(bound, 0)) < 0) return false;
-        Exceptions.ExceptionState.ArgumentError(
+        RunUnit.Current.Exceptions.Arguments.ArgumentError(
             $"{fn} {argName} is not in standard numeric time form: the value shall be >= 0 and < {bound:N0} "
             + $"(ISO {(leapSecond ? "§2023:7.3.17.4 GR4, LEAP-SECOND ON" : "§2023:7.3.17.4 GR5, LEAP-SECOND OFF")})");
         return true;

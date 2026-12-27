@@ -233,7 +233,7 @@ public sealed class SortWorkBoundTests : IDisposable
         {
             try
             {
-                ExceptionState.SetChecking(CheckedCondition.SortMergeSequence, true);
+                RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeSequence, true);
                 CobolSort.Init(sd, AlnumKey);
                 CobolSort.NextInput(sd);
                 foreach (var r in ordered) CobolSort.Release(sd, r, r.Length, 0, r.Length);
@@ -246,7 +246,7 @@ public sealed class SortWorkBoundTests : IDisposable
             }
             finally
             {
-                ExceptionState.SetChecking(CheckedCondition.SortMergeSequence, false);
+                RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeSequence, false);
                 CobolSort.Close(sd);
             }
         });

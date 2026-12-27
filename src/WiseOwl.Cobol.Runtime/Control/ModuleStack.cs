@@ -144,6 +144,7 @@ public sealed class ModuleStack : IActivationIdentity
 
     /// <summary>Resolve MODULE-NAME for its keyword argument (<see cref="ModuleNameKeyword"/>). Returns the
     /// §2023:15.65.4-defined value, trimmed (a dynamic-length result, r1, no trailing spaces).</summary>
+    [GeneratedCodeCallable]
     public string Name(ModuleNameKeyword keyword)
     {
         var s = _stack;

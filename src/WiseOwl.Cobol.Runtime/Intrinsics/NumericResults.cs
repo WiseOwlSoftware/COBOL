@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Runtime;
 
@@ -41,7 +40,7 @@ public static class NumericResults
     /// <param name="function">The function the program names.</param>
     /// <param name="rule">Its returned-value rule.</param>
     internal static bool NoReturnedValue(bool none, string function, string rule) =>
-        none && ExceptionState.ReturnedValueError($"FUNCTION {function} has no value for its argument, an infinity or a NaN (ISO {rule})");
+        none && RunUnit.Current.Exceptions.Arguments.ReturnedValueError($"FUNCTION {function} has no value for its argument, an infinity or a NaN (ISO {rule})");
 
     /// <summary>The binary64 result, or 0 where it is no number and <paramref name="rule"/> asks for one.</summary>
     internal static double Returned(double result, string function, string rule) =>
@@ -82,7 +81,7 @@ public static class NumericResults
     /// </summary>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double RealResult(double d) => double.IsNaN(d)
-        ? Exceptions.ExceptionState.ArgumentError("floating-point intrinsic argument out of domain (NaN result)")
+        ? RunUnit.Current.Exceptions.Arguments.ArgumentError("floating-point intrinsic argument out of domain (NaN result)")
         : d;
 
     /// <summary>

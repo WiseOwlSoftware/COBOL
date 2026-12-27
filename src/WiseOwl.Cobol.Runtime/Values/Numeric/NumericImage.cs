@@ -312,8 +312,8 @@ public static class NumericImage
     [GeneratedCodeCallable]
     public static Int128 ParseImageSending(string image, in NumProfile item)
     {
-        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && !IsNumericImage(image, item))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, Rule2Detail);
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) && !IsNumericImage(image, item))
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible, Rule2Detail);
         return ParseImage(image, item);
     }
 
@@ -322,7 +322,7 @@ public static class NumericImage
     /// control passes to the next statement". Such content therefore reads as zero, which selects no procedure-name, and never as the digits it happens to hold ("1A" is not 1).</summary>
     [GeneratedCodeCallable]
     public static Int128 ParseImageSelector(string image, in NumProfile item) =>
-        ExceptionState.IsChecked(CheckedCondition.DataIncompatible) || IsNumericImage(image, item) ? ParseImageSending(image, item) : 0;
+        RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) || IsNumericImage(image, item) ? ParseImageSending(image, item) : 0;
 
     /// <summary>The one wording for rule 2's condition detail, both checked reads report the same thing, and
     /// two copies of it would be two things to keep in step for no reason.</summary>
@@ -345,8 +345,8 @@ public static class NumericImage
     [GeneratedCodeCallable]
     public static string SendingImage(string image, in NumProfile item)
     {
-        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && !IsNumericImage(image, item))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, Rule2Detail);
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) && !IsNumericImage(image, item))
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible, Rule2Detail);
         return image;
     }
 
@@ -368,8 +368,8 @@ public static class NumericImage
     [GeneratedCodeCallable]
     public static string DeSignImageSending(string image, in NumProfile item, int digits)
     {
-        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && !IsNumericImage(image, item))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, Rule2Detail);
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) && !IsNumericImage(image, item))
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible, Rule2Detail);
         return DeSignImage(image, item, digits);
     }
 

@@ -43,12 +43,12 @@ internal static class IoStatusTrace
     /// read as the one the status selected.</summary>
     internal static UseSelection Select(FileConnector connector)
     {
-        RunUnit.Current.Exceptions.SelectedBy = connector.HostPath;
+        RunUnit.Current.Exceptions.Declaratives.SelectedBy = connector.HostPath;
         return new UseSelection(true);
     }
 
     /// <summary>The invocation <see cref="Select"/> began has ended, whether the procedure ran or was declined.</summary>
-    internal static void EndSelection() => RunUnit.Current.Exceptions.SelectedBy = null;
+    internal static void EndSelection() => RunUnit.Current.Exceptions.Declaratives.SelectedBy = null;
 
     /// <summary>A declarative began executing: <paramref name="depth"/> are now running, it among them; <paramref name="selectedBy"/>
     /// is the file whose I-O status selected it, or null when no I-O status did (an EC declarative raised by another statement).</summary>
@@ -102,7 +102,7 @@ internal static class IoStatusTrace
     internal static void End(ExceptionEngine exceptions)
     {
         if (Trace is null) return;
-        Write($"end\t{exceptions.DeclarativeDepth}");
+        Write($"end\t{exceptions.Declaratives.Depth}");
     }
 
     /// <summary>A standard output each write to which is a <c>display</c> event of <paramref name="trace"/>.</summary>
@@ -134,7 +134,7 @@ internal static class IoStatusTrace
         }
     }
 
-    private static int Depth() => RunUnit.Current.Exceptions.DeclarativeDepth;
+    private static int Depth() => RunUnit.Current.Exceptions.Declaratives.Depth;
 
     private static void Write(string line) => Trace!.Write(line);
 

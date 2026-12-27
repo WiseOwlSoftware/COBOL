@@ -41,7 +41,7 @@ public sealed class ImplicitRegisters
         // SR2's "as an external data item" is not carried as an EXTERNAL clause of a written entry: that clause drives the
         // §2023:13.18.22 EXTERNAL-store re-basing of a declared record, and this item is never declared, laid out or
         // emitted. What the phrase asserts, one instance shared by the whole run unit (§2023:8.4.3.6.4 GR2), is
-        // already realized by the runtime's single ExceptionState, which is what the place reads.
+        // already realized by the runtime's single ExceptionEngine, which is what the place reads.
     };
 
     /// <summary>Register the X3.23-1985 DEBUG-ITEM special-register family, called by the procedure table builder when it

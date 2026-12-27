@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.DataDivision;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Lowering.Tree;
 using System.Collections.Immutable;
@@ -23,7 +24,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// <see cref="HostLanding"/> landing per formal into a detached storage of the formal's own description, with the alias
 /// grouping (one storage for one variable given to two formals of one description, <see cref="HostLanding.RequireDistinct"/>
 /// for two descriptions); one <c>CobolArg</c> per formal over that storage, stating the
-/// description a CALL site that checks EC-PROGRAM-ARG-MISMATCH states; exactly one <c>ProgramRegistry.CallProgram</c> with
+/// description a CALL site that checks EC-PROGRAM-ARG-MISMATCH states; exactly one <c>ProgramTable.CallProgram</c> with
 /// <c>callerPath: null</c> (the outermost boundary) and <c>siteArgMismatchChecking: true</c>; a
 /// <c>finally</c> of <see cref="HostLanding"/> decodes; the RETURNING decode. No catch clause, no instance, no mapping of
 /// an EC condition: every activation step stays <c>ProgramTable.CallProgram</c>'s.</para>
@@ -182,7 +183,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         // A host's CANCEL is no COBOL statement of any edition, so it obeys the current GR5: CANCEL the unit (ISO §2023:14.9.5) in the
         // current run unit.
         if (!unit.IsFunction)
-            decl.Add(b.Stamp(new MethodDecl("Cancel", [], Void, Nullability.Oblivious, IsStatic: true, Visibility.Public, b.Block(b.Do(b.Call(RuntimeRefs.ProgramRegistry.Cancel, null,
+            decl.Add(b.Stamp(new MethodDecl("Cancel", [], Void, Nullability.Oblivious, IsStatic: true, Visibility.Public, b.Block(b.Do(b.Call(RuntimeRefs.ProgramTable.Cancel, RunUnitNodes.Programs(b),
                 b.Constant(Str, unit.ExternalizedName), b.Constant(Str, null), b.Constant(BoolType, true)))), [])));
         var attributes = ImmutableArray.CreateBuilder<AttributeUse>();
         attributes.Add(RepositoryAttributeNodes.Node(b, RepositoryAttributes.UnitAttribute(unit.RepositoryKind, unit.Name, unit.ExternalizedName, record)));
@@ -315,7 +316,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             bool decodes = formals.Any(f => !f.ByValue) || returning is not null;
             if (decodes) body.Add(b.LocalDecl(_bad, b.Constant(RuntimeRefs.Types.FormatException, null)));
             // 3. The one activation boundary: the outermost one (callerPath null), with the activating half of GR3 d) on.
-            var activate = b.Do(b.Call(RuntimeRefs.ProgramRegistry.CallProgram, null, S(unit.ExternalizedName), b.Constant(Str, null), args, ret,
+            var activate = b.Do(b.Call(RuntimeRefs.ProgramTable.CallProgram, RunUnitNodes.Programs(b), S(unit.ExternalizedName), b.Constant(Str, null), args, ret,
                 S(unit.IsFunction ? Editions.ExceptionNameRule.NameInEdition("EC-FUNCTION-NOT-FOUND", editionYear) : "EC-PROGRAM-NOT-FOUND"),
                 Flag(true), b.Constant(new ArrayType(Str), null), Flag(false), Flag(unit.IsFunction), b.Constant(Str, null), b.Constant(Str, null), b.Constant(Str, null)));
             if (formals.Any(f => !f.ByValue))

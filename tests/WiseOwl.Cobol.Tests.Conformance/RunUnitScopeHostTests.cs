@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// RUN-UNIT STATE IS SCOPED TO THE RUN UNIT when a host runs a compiled program TWICE in one .NET
 /// process (docs/CONFORMANCE.md DOC-A.1-167 / DOC-A.1-168). Each execution of the program's generated <c>Main</c>
-/// is a run unit of its own: the driver's first statement begins it (<c>ProgramRegistry.Reset()</c> →
+/// is a run unit of its own: the driver's first statement begins it (<c>RunUnit.Begin()</c> →
 /// <c>RunUnit.Begin()</c>), and the second run unit must inherit nothing from the first.
 /// <para>The rules, each through <c>cite.py --check</c>:</para>
 /// <list type="bullet">

@@ -63,7 +63,7 @@ internal static class NumvalCLocaleScan
 
         // Degenerate locale content makes the model ambiguous: §2023:8.2.1 "invalid or incomplete".
         if (f.ThousandsSep.Length > 0 && f.ThousandsSep == f.DecimalPoint)
-            Exceptions.ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleInvalid,
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.LocaleInvalid,
                 $"FUNCTION {fn}: the locale '{lf.Collate}' defines mon_thousands_sep and mon_decimal_point as "
                 + "the same string, which makes the monetary format ambiguous (ISO §2023:8.2.1)");
 

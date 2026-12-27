@@ -24,7 +24,7 @@ flowchart TD
     RT --> VERB["Verbs: CobolInspect · CobolStringOps"]
     RT --> IOK["IO: CobolFile · connectors · CobolSort"]
     RT --> CTL["Control: ManagedPointer · RunUnit · signals"]
-    RT --> EXC["Exceptions: ExceptionCatalog · ExceptionState"]
+    RT --> EXC["Exceptions: ExceptionCatalog · ExceptionEngine"]
     RT --> INT["Intrinsics: one …Functions type per family"]
     NUM --> OUT["observable behavior\n(value / DISPLAY / file record)"]
     IOK --> OUT

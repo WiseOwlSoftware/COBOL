@@ -36,11 +36,11 @@ internal static class CallStyle
     /// <summary>The optional parameters a call of <paramref name="method"/> passes by name, in the order its C# writes them, or empty for a call that passes every argument by
     /// position. A named argument at its default (a constant equal to it) is left out. The order affects the IL, not only the style: C# evaluates named arguments in the order
     /// written, and when that order is not the parameters' order Roslyn spills each non-constant argument to a temporary before the call (so printing
-    /// <c>ProgramRegistry.Register</c> positionally would take the <c>formals</c> array and the <c>returning</c> item out of their temporaries). The registrar's call therefore
+    /// <c>ProgramTable.Register</c> positionally would take the <c>formals</c> array and the <c>returning</c> item out of their temporaries). The registrar's call therefore
     /// names its options in this order: <c>staticReset</c>, the count facts and checking bit, <c>returning</c> and <c>formals</c>
     /// before <c>isFunction</c> and <c>externalizedName</c>, though the runtime declares those two first.</summary>
     public static ImmutableArray<string> NamedArguments(MethodRef method) =>
-        method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "ProgramRegistry" } } && method.Name == "Register" ? RegisterOptions : [];
+        method.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "ProgramTable" } } && method.Name == "Register" ? RegisterOptions : [];
 
     /// <summary>The optional parameters a construction of <paramref name="ctor"/> passes by name, in the order its C# writes them (<see cref="NamedArguments(MethodRef)"/>'s rule),
     /// or empty. A CALL argument's sending operand (<c>MoveSending</c>, §2023:14.2.3 GR9) names its options after the characters, in an order of its own that puts

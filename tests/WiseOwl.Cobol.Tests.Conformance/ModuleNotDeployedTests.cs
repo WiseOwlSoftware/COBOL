@@ -460,7 +460,7 @@ public sealed class ModuleNotDeployedTests
                     using Cobol.P8494X;
                     public static class __CobolModule
                     {
-                        public static void EnsureRegistered() => WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule("Cobol.P8494L.__CobolModule",
+                        public static void EnsureRegistered() => WiseOwl.Cobol.Runtime.RunUnit.Current.Programs.RegisterModule("Cobol.P8494L.__CobolModule",
                             "{{RuntimeAbi.Version}}", {{RuntimeAbi.CallAbi}}, static () => { }, new System.Action[] { static () => Cobol.P8494X.__CobolModule.EnsureRegistered() });
                         public static void Late() => T.Unnamed();
                     }
@@ -480,8 +480,8 @@ public sealed class ModuleNotDeployedTests
                     }
                     static void Main()
                     {
-                        ProgramRegistry.Reset();
-                        Try("register", static () => ProgramRegistry.RegisterModule("Cobol.P8494H.__CobolModule", "{{RuntimeAbi.Version}}", {{RuntimeAbi.CallAbi}}, static () => { },
+                        RunUnit.Begin();
+                        Try("register", static () => RunUnit.Current.Programs.RegisterModule("Cobol.P8494H.__CobolModule", "{{RuntimeAbi.Version}}", {{RuntimeAbi.CallAbi}}, static () => { },
                             new Action[] { static () => Cobol.P8494X.__CobolModule.EnsureRegistered() }));
                         Try("constructor", static () => new T(1));
                         Try("derived", static () => new Own());

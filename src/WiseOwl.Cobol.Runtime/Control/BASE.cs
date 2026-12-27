@@ -160,7 +160,7 @@ public class __FACTORY_BASE : CobolObject, IBaseFactoryInterface
         }
         catch (OutOfMemoryException)
         {
-            ExceptionState.RaiseIfEnabled(CheckedCondition.OoResource,
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.OoResource,
                 $"New: the resources needed to create an object by {ClassOf(this)} are not "
                 + "available (ISO §2023:16.2.1.2 GR2)");
             return null;
