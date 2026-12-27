@@ -586,16 +586,22 @@ and EVERY other view is a **computed accessor (a C# property)** over it. Never t
   The struct holds a reference to its characters, so ⛔ **an area is never copied as a value**: a record's content crosses by
   its image or its leaves, and the tree checker refuses a load of an area (rule B24, `DESIGN-emit-tree.md`).
   <br>**A long item that statements treat part by part has an area of its own.** `PartwiseAreas` makes the one member of a
-  class of: an alphanumeric, national or boolean item (usage display or national) of `LeastPositions` (100) or more bytes
-  that a statement stores a slice of or strings into; a group of such items that a statement slices, strings into or
-  unstrings; and the group that a table of such elements fills alone. A part is then read and stored where it stands
-  (§2023:8.4.3.3.4 GR5: the slice is a subset of the item; §2023:14.9.43.4 GR7), by the kernels `PlaceTree.ViewInPlace` picks
-  for the view's coding, and an UNSTRING examines its sender there (`UnstringSender`). A formal reaches the argument's
-  area through its carrier (`TextViews`). The statements are read before they bind (`StorageClaimScan`), as for ADDRESS OF,
-  because the storage form is settled before a place is built. The number is measured: below it, copying the item costs no
-  more than keeping the area. A national item in an area is its bytes, so a move of the whole item decodes them. Bit items,
-  a table beside other items, a group that holds a number, strongly-typed members and a dynamic-length receiver of a STRING
-  are stored into through a copy.
+  class of: an alphanumeric, national or boolean item, or a fixed table of them, of `LeastPositions` (100) or more bytes that a
+  statement stores a slice of or strings into; and a group of alphanumeric, national and boolean characters that a statement
+  slices, strings into or unstrings. What stands beside the item keeps its own form. A part is then read and stored where it
+  stands (§2023:8.4.3.3.4 GR5: the slice is a subset of the item; §2023:14.9.43.4 GR7), by the kernels `PlaceTree.ViewInPlace`
+  picks for the view's coding (characters, national positions, bits), and an UNSTRING examines its sender there
+  (`UnstringSender`). A formal reaches the argument's area through its carrier (`TextViews`). The statements are read before
+  they bind (`StorageClaimScan`), as for ADDRESS OF, because the storage form is settled before a place is built. The number is
+  measured: below it, copying the item costs no more than keeping the area. A national item in an area is its bytes, so a move
+  of the whole item decodes them; a bit item stored by one bit and then moved whole costs what it costs as a string.
+  <br>Four receivers are stored into through a copy of the whole, a cost and never another result. **A group that holds a
+  number**: an area would convert the number at each reference, and an ADD to a number in an area takes two to four times as
+  long as to one held as its value, so ordinary programs would pay for a store that few make. The items of such a group that
+  are characters have areas of their own when they are stored by parts, so a program that builds a long text in one of them
+  pays only for the parts. **A dynamic-length receiver**: its value is a string of the moment's length; a program that builds
+  a long value by many STRINGs builds it in a fixed-length item and moves it. **An occurs-depending table** and **a member of a
+  strongly-typed group that holds a pointer or an object reference**, whose content crosses element by element.
 - ~~**C — ByteCanonical**~~ — **DELETED (Step D).** The tier was reserved for puns observing a
   representation with "no fixed character image cross-view" (float, COMP-5, INDEX) and was to become a class-scoped
   `byte[]` canonical. It never needed to exist: once every numeric usage had a pinned `NumericByteForm`, those puns

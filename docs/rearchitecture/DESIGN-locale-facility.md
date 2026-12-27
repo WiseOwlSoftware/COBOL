@@ -357,8 +357,11 @@ identifier-11*"; GR27 is the USER-DEFAULT twin. §2023:14.9.39.3 SR28: identifie
 locale and its category information as established with a set-locale format of the SET statement*.
 
 **⚖ DETERMINATION L4 — the saved-locale pointer is a managed handle.** Invariant 1 forbids an address into a
-byte image. A `SET p TO LOCALE LC_ALL` allocates a `SavedLocale` (an immutable six-slot snapshot) in the run
-unit's `_saved` table under a monotonically increasing handle, and stores that handle in the data-pointer.
+byte image. A `SET p TO LOCALE LC_ALL` keeps a `SavedLocalePointer` (an immutable six-slot snapshot) in the run
+unit's `_saved` table, one for each distinct content, and stores that handle in the data-pointer. A reference stays
+good for the run unit, because a pointer or a file record can hold it, so the table is what bounds a program that saves
+its locale in a loop. Two references to equal content are one reference and compare equal: a snapshot never changes, so
+no SET can tell them apart.
 `SET LOCALE cats TO p` looks the handle up; **any** pointer value that is not a live handle — NULL, a
 `SET p TO ADDRESS OF x` pointer, a handle from a different run unit — sets `EC-LOCALE-INVALID-PTR` and leaves
 the state unchanged. The handle space is per-run-unit and is not reused, so a stale handle is detectable
@@ -1060,6 +1063,9 @@ documented 0–15 is false — luy-KE uses 16) — and derives each pattern's
 THROWING when no convention reproduces a layout. `sep_by_space` is load-bearing (9 of the 17 negative
 patterns need it nonzero; `$ -n` and `n- $` exist only at sep 2); the POSITIVE pattern carries NO sign slot,
 so `p_sign_posn` = 1 is an explicit determination (never mirrored — the invariant's `n_sign_posn` is 0).
+A picture without the currency symbol includes no currency string (§2023:13.18.40.4 GR18), and `sep_by_space` is
+defined relative to that string, so `MonetaryPlacement.ForPicture` drops every space it would write, the one between the
+sign and the value included (pattern 16, `$- n`): the edited data is the digits and the sign alone, right justified.
 `MonetaryFactsTests` asserts, for every specific culture on the host (≥400 asserted
 examined), that WiseOwl COBOL's format-2 edit produces the same *placement shape* as `value.ToString("C",
 culture)`, and that the derived range equals the runtime's accepted maximum — the assertion that would have

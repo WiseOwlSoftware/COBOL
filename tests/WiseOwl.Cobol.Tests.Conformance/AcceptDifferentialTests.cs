@@ -248,16 +248,17 @@ public sealed class AcceptDifferentialTests
             dialect: 2023);
 
     // Text that is not a number converts to ZERO and sets no exception (DOC-A.1-1; §2023:14.6.13.2 leaves such content undefined):
-    // a trailing sign, a letter before the last digit position is filled, a second decimal point. A DISPLAY item stops reading
-    // when its last position is filled, so what follows never matters ("12.50CR" fills PIC 9(5)V99's fraction); a binary item
-    // takes the same five-character window (GR4b), so "12.50CR" is 12.50 there too and "12.5CR" (window "12.5C") is a letter.
+    // a trailing sign, a letter before the last digit position is filled, a second decimal point. An item stops reading
+    // when its last position is filled, so what follows never matters ("12.50CR" fills PIC 9(5)V99's fraction), whatever its
+    // usage: the same seven-character window (GR4b) of PIC 9(5)V99 is 12.50 in DISPLAY, COMP and COMP-3.
     [Fact]
     public void Device_NumericReceiver_InvalidTextConvertsToZero()
         => AssertOutputs(
             Program("ACCDEC4", """
                 01 WS-A PIC 9(5)V99.
                 01 WS-B PIC S9(5)V99.
-                01 WS-D PIC 9(3)V99 COMP.
+                01 WS-D PIC 9(5)V99 COMP.
+                01 WS-E PIC 9(5)V99 COMP-3.
                 """, """
                 ACCEPT WS-A.
                 DISPLAY WS-A "|".
@@ -271,9 +272,13 @@ public sealed class AcceptDifferentialTests
                 DISPLAY WS-D "|".
                 ACCEPT WS-D.
                 DISPLAY WS-D "|".
+                ACCEPT WS-E.
+                DISPLAY WS-E "|".
+                ACCEPT WS-E.
+                DISPLAY WS-E "|".
             """),
-            expected: "00000.00|\n00012.50|\n+00000.00|\n+00000.00|\n000.00|\n012.50|",
-            stdin: "12.5CR\n12.50CR\n12.5-\n1.2.3\n12.5CR\n12.50CR\n");
+            expected: "00000.00|\n00012.50|\n+00000.00|\n+00000.00|\n00000.00|\n00012.50|\n00000.00|\n00012.50|",
+            stdin: "12.5CR\n12.50CR\n12.5-\n1.2.3\n12.5CR\n12.50CR\n12.5CR\n12.50CR\n");
 
     // A BINARY-CAPACITY item keeps every digit its container holds and wraps to it (DOC-A.1-208): the nine-character window
     // 999999999 into PIC S9(4)V9(5) COMP-5 is the unscaled 99999999900000, which wraps to the four-byte container (the
@@ -296,8 +301,7 @@ public sealed class AcceptDifferentialTests
     // A text wider than the item's integer positions loses its HIGH-order digits (§2023:14.6.8.2 GR4), and the
     // characters ahead of the last digit dropped are skipped unexamined, a non-digit among them included, as GnuCOBOL 3.2.0
     // does (the results below are its own): "Y123" into PIC 9(2)V99 holds 23.00 where "1Y23" is not a
-    // number; a binary or packed item takes the same five-character window (GR4b), so a leading non-digit is invalid
-    // there ("X1234" is zero) and a surplus of digits keeps the low-order ones ("91234" is 234).
+    // number; a binary or packed item converts alike, so "X1234" and "91234" are 234 in PIC S9(3)V99 of either usage.
     [Fact]
     public void Device_NumericReceiver_SkipsANonDigitAheadOfADroppedHighOrderDigit()
         => AssertOutputs(
@@ -320,7 +324,7 @@ public sealed class AcceptDifferentialTests
                 ACCEPT WS-E.
                 DISPLAY WS-E "|".
             """),
-            expected: "23.00|\n00.00|\n-23.00|\n+000.00|\n+234.00|\n+000.00|",
+            expected: "23.00|\n00.00|\n-23.00|\n+234.00|\n+234.00|\n+123.00|",
             stdin: "Y123\n1Y23\n-X123\nX1234\n91234\nY9123\n");
 
     // §2023:12.3.7.4 GR14 (DECIMAL-POINT IS COMMA exchanges the decimal separator and the grouping separator): the comma is the point

@@ -534,6 +534,7 @@
 *REMOVED*WiseOwl.Cobol.Runtime.MoveSending.Binary64.get -> double
 *REMOVED*WiseOwl.Cobol.Runtime.MoveSending.Deconstruct(out string! Characters, out bool Group, out bool Fill, out bool Numeric, out System.Int128 Unscaled, out int Scale, out double? Real, out string? StorageImage) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.MoveSending.MoveSending(string! Characters, bool Group = false, bool Fill = false, bool Numeric = false, System.Int128 Unscaled = default(System.Int128), int Scale = 0, double? Real = null, string? StorageImage = null) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.ProgramTable.CallFunctionPointer(WiseOwl.Cobol.Runtime.FunctionPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.ProgramTable.CallPointer(WiseOwl.Cobol.Runtime.ProgramPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.ProgramTable.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.RunUnit.Files.get -> WiseOwl.Cobol.Runtime.IO.FileRegistry!
@@ -1064,6 +1065,7 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.Table19.Column(WiseOwl.Cobol.Runtime.IO.FileSharing sharing, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode) -> WiseOwl.Cobol.Runtime.IO.ExistingSharingColumn
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.Table19.Conflicts((WiseOwl.Cobol.Runtime.IO.FileSharing Sharing, WiseOwl.Cobol.Runtime.IO.FileOpenMode Mode) request, (WiseOwl.Cobol.Runtime.IO.FileSharing Sharing, WiseOwl.Cobol.Runtime.IO.FileOpenMode Mode) existing) -> bool
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.Table19.Row(WiseOwl.Cobol.Runtime.IO.FileSharing sharing, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode) -> WiseOwl.Cobol.Runtime.IO.OpenRequestRow
+*REMOVED*static WiseOwl.Cobol.Runtime.ProgramRegistry.CallFunctionPointer(WiseOwl.Cobol.Runtime.FunctionPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.ProgramRegistry.CallPointer(WiseOwl.Cobol.Runtime.ProgramPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.ProgramRegistry.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.ReturningConformance.CallReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> string?
@@ -1111,6 +1113,7 @@ WiseOwl.Cobol.Runtime.BASE.__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BA
 WiseOwl.Cobol.Runtime.CellPointer.Extent.get -> int?
 WiseOwl.Cobol.Runtime.CellPointer.Extent.init -> void
 WiseOwl.Cobol.Runtime.CharacterArea
+WiseOwl.Cobol.Runtime.CharacterArea.BitSlice(int startBit, int positions, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, bool allowZeroLength) -> string!
 WiseOwl.Cobol.Runtime.CharacterArea.BitWindow(int startBit, int count) -> string!
 WiseOwl.Cobol.Runtime.CharacterArea.CharacterArea() -> void
 WiseOwl.Cobol.Runtime.CharacterArea.CharacterArea(string! image) -> void
@@ -1123,6 +1126,7 @@ WiseOwl.Cobol.Runtime.CharacterArea.NationalUnstringFrom(int startByte, int posi
 WiseOwl.Cobol.Runtime.CharacterArea.NationalWindow(int startByte, int positions) -> string!
 WiseOwl.Cobol.Runtime.CharacterArea.Slice(int view, int viewLength, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, bool allowZeroLength) -> string!
 WiseOwl.Cobol.Runtime.CharacterArea.SliceAt(int view, int viewLength, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, bool allowZeroLength, out int size) -> int
+WiseOwl.Cobol.Runtime.CharacterArea.StoreBitSlice(int startBit, int positions, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) -> void
 WiseOwl.Cobol.Runtime.CharacterArea.StoreBitWindow(int startBit, string! bits) -> void
 WiseOwl.Cobol.Runtime.CharacterArea.StoreNationalSlice(int startByte, int positions, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) -> void
 WiseOwl.Cobol.Runtime.CharacterArea.StoreNationalWindow(int startByte, int positions, string! value) -> void
@@ -1999,7 +2003,8 @@ WiseOwl.Cobol.Runtime.ProgramNameArm
 WiseOwl.Cobol.Runtime.ProgramNameArm.Common = 2 -> WiseOwl.Cobol.Runtime.ProgramNameArm
 WiseOwl.Cobol.Runtime.ProgramNameArm.Contained = 0 -> WiseOwl.Cobol.Runtime.ProgramNameArm
 WiseOwl.Cobol.Runtime.ProgramNameArm.RecursiveSelf = 1 -> WiseOwl.Cobol.Runtime.ProgramNameArm
-WiseOwl.Cobol.Runtime.ProgramTable.CallPointer(WiseOwl.Cobol.Runtime.ProgramPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null, string? pointerNullRule = null) -> void
+WiseOwl.Cobol.Runtime.ProgramTable.CallFunctionPointer(WiseOwl.Cobol.Runtime.FunctionPointer target, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false) -> void
+WiseOwl.Cobol.Runtime.ProgramTable.CallPointer(WiseOwl.Cobol.Runtime.ProgramPointer target, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null, string? pointerNullRule = null) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.Cancel(string! name, string? callerPath, bool refusesEveryActiveProgram) -> void
 WiseOwl.Cobol.Runtime.ProgramTable.NoteReportNotTerminated() -> void
@@ -2712,6 +2717,7 @@ WiseOwl.Cobol.Runtime.SliceMeasure.None = 0 -> WiseOwl.Cobol.Runtime.SliceMeasur
 WiseOwl.Cobol.Runtime.StandardDataPart
 WiseOwl.Cobol.Runtime.StandardDataPart.StandardDataPart(int offset, int width, WiseOwl.Cobol.Runtime.NumProfile? profile = null, int count = 1, WiseOwl.Cobol.Runtime.StandardDataPart![]? members = null) -> void
 WiseOwl.Cobol.Runtime.StatisticalFunctions
+WiseOwl.Cobol.Runtime.StorageCell.BitSlice(int startBit, int positions, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, bool allowZeroLength) -> string!
 WiseOwl.Cobol.Runtime.StorageCell.BitWindow(int startBit, int count) -> string!
 WiseOwl.Cobol.Runtime.StorageCell.Carrier(int view, int width) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
 WiseOwl.Cobol.Runtime.StorageCell.NationalCarrier(int startByte, int positions) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
@@ -2729,6 +2735,7 @@ WiseOwl.Cobol.Runtime.StorageCell.Ref.set -> void
 WiseOwl.Cobol.Runtime.StorageCell.Slice(int view, int viewLength, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, bool allowZeroLength) -> string!
 WiseOwl.Cobol.Runtime.StorageCell.SliceAt(int view, int viewLength, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, bool allowZeroLength, out int size) -> int
 WiseOwl.Cobol.Runtime.StorageCell.StorageCell(string! image) -> void
+WiseOwl.Cobol.Runtime.StorageCell.StoreBitSlice(int startBit, int positions, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) -> void
 WiseOwl.Cobol.Runtime.StorageCell.StoreBitWindow(int startBit, string! bits) -> void
 WiseOwl.Cobol.Runtime.StorageCell.StoreNationalSlice(int startByte, int positions, WiseOwl.Cobol.Runtime.Occurrence leftmost, WiseOwl.Cobol.Runtime.Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) -> void
 WiseOwl.Cobol.Runtime.StorageCell.StoreNationalWindow(int startByte, int positions, string! value) -> void
@@ -3492,7 +3499,8 @@ static WiseOwl.Cobol.Runtime.PositionUse.RefMod.NotAnInteger(string! shown) -> v
 static WiseOwl.Cobol.Runtime.PositionUse.Subscript.NotAnInteger(string! shown) -> void
 static WiseOwl.Cobol.Runtime.ProgramNameScope.FirstVisible<T>(T! caller, System.Func<T!, WiseOwl.Cobol.Runtime.ProgramNameArm, bool>! accept, System.Func<T!, System.Collections.Generic.IEnumerable<T!>!>! childrenOf, System.Func<T!, T?>! containerOf, System.Func<T!, bool>! isRecursive, System.Func<T!, bool>! isCommon) -> T?
 static WiseOwl.Cobol.Runtime.ProgramRegistry.AddressNotLocated(string! name, bool function) -> string!
-static WiseOwl.Cobol.Runtime.ProgramRegistry.CallPointer(WiseOwl.Cobol.Runtime.ProgramPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null, string? pointerNullRule = null) -> void
+static WiseOwl.Cobol.Runtime.ProgramRegistry.CallFunctionPointer(WiseOwl.Cobol.Runtime.FunctionPointer target, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false) -> void
+static WiseOwl.Cobol.Runtime.ProgramRegistry.CallPointer(WiseOwl.Cobol.Runtime.ProgramPointer target, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null, string? pointerNullRule = null) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false, bool asFunction = false, string? notFoundRule = null, string? resourcesRule = null, string? recursiveCallRule = null) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.Cancel(string! name, string? callerPath, bool refusesEveryActiveProgram) -> void
 static WiseOwl.Cobol.Runtime.ProgramRegistry.FunctionAddressOfArgument(string! name, bool checkNotFound) -> WiseOwl.Cobol.Runtime.FunctionPointer

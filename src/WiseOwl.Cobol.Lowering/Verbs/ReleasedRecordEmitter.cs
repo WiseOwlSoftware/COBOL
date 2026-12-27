@@ -33,13 +33,20 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
             ? area
             : RecordAreaImage.SendImageExpr(Tree, record);
 
+    /// <summary>The test of record-name-1's OCCURS DEPENDING count, for a statement that sends the record area (<see cref="FileModel.TransfersPastRecord"/>): the
+    /// statement references the record, so data-name-1 "shall fall within the bounds" (§2023:13.18.38.4 GR7), and the image of the area reads no count. Null where
+    /// the record's own image is sent, which makes the test as it reads the count, and where the statement does not check the condition.</summary>
+    internal EmitStmt? AreaCountTest(FileModel file, Place record) =>
+        record is OdoGroupPlace && ecState.Checks("EC-BOUND-ODO") && file.TransfersPastRecord(record.Item)
+            ? ctx.RequiredTree("an input-output statement").Builder.Do(Tree.Places.BoundsTest(record)) : null;
+
     /// <summary>Is the record of this WRITE or REWRITE the FILE phrase's implicit-record-1 (§2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9),
     /// identifier-1 or literal-1 under its own description, rather than a record description entry of the file? An identifier-1 that is
     /// one of the file's records (<c>WRITE FILE F FROM R</c>, <c>REWRITE FILE F FROM R</c>) is that record, sized as record-name-1 is:
     /// §2023:14.9.51.4 GR7 says so of WRITE, and REWRITE, whose rules have no such sentence, is read alike.</summary>
     internal static bool IsImplicitRecord(FileModel file, Place record) => !file.HoldsRecord(record.Item);
 
-    /// <summary>The MOVE a FROM phrase stands for, then the image the WRITE or REWRITE sends: the MOVE to record-name-1 the binder bound (<paramref name="recordMove"/>,
+    /// <summary>The MOVE a FROM phrase stands for, then the test of the record's OCCURS DEPENDING count (<see cref="AreaCountTest"/>) and the image the WRITE or REWRITE sends: the MOVE to record-name-1 the binder bound (<paramref name="recordMove"/>,
     /// §2023:14.9.51.4 GR5, §2023:14.9.35.4 GR7), or the FILE phrase's, or nothing where the statement has no such phrase.
     /// <para>What is left of the FILE phrase's implicit MOVE: "MOVE identifier-1 TO implicit-record-1", whose receiver has "the same description as identifier-1"
     /// (§2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9), copies identifier-1's characters to themselves, so the statement sends identifier-1's own image and nothing is moved. The
@@ -55,13 +62,9 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// condition of its identification is the MOVE's, which leaves the I-O status as it was (docs/conformance D-IO-EVALUATED-CONDITION).</param>
     internal ImmutableArray<EmitStmt> FromPhrase(EmitBuilder b, FileModel file, Place record, ImmutableArray<EmitStmt>? recordMove, out EmitExpr image)
     {
-        if (recordMove is { } moved)
-        {
-            image = SentRecordImage(file, record);
-            return io.FromMove(b, file, moved);
-        }
         image = SentRecordImage(file, record);
-        if (!IsImplicitRecord(file, record)) return [];
+        if (recordMove is { } moved) return [.. io.FromMove(b, file, moved), .. Test()];
+        if (!IsImplicitRecord(file, record)) return Test();
         var move = ImmutableArray.CreateBuilder<EmitStmt>();
         if (!record.Item.IsGroup && ecState.Checks("EC-DATA-INCOMPATIBLE")
             && (record.Item.Pic?.Category is PicCategory.Boolean || record.Item.Pic?.Category is PicCategory.Numeric && PlaceFacts.HoldsNumericImage(record)))
@@ -73,6 +76,8 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
             image = b.Load(b.LocalAt(local));
         }
         return io.FromMove(b, file, move.ToImmutable());
+
+        ImmutableArray<EmitStmt> Test() => AreaCountTest(file, record) is { } test ? [test] : [];
     }
 
     /// <summary>The <c>implicitRecord</c> argument, parameter <paramref name="position"/> of <paramref name="statement"/>: that the image sent

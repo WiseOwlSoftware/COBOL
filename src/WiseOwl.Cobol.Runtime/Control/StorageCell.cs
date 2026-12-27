@@ -98,6 +98,14 @@ public sealed class StorageCell
         return first;
     }
 
+    /// <summary><see cref="SliceReached"/> of a bit view: the zero-based first bit.</summary>
+    private int BitSliceReached(int startBit, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength, string operand, out int count)
+    {
+        (int start, count) = CobolString.SliceOf(leftmost, length, startBit < 0 ? 0 : positions, allowZeroLength, operand);
+        if (count != 0) ReachBits(startBit + start, count);
+        return startBit + start;
+    }
+
     /// <summary>The reference-modified part of a view (<see cref="CharacterArea.Slice"/>).</summary>
     [GeneratedCodeCallable]
     public string Slice(int view, int viewLength, Occurrence leftmost, Occurrence length, bool allowZeroLength)
@@ -163,6 +171,22 @@ public sealed class StorageCell
     {
         ReachBits(startBit, count);
         return _area.BitWindow(startBit, count);
+    }
+
+    /// <summary>The reference-modified part of a bit view (<see cref="CharacterArea.BitSlice"/>).</summary>
+    [GeneratedCodeCallable]
+    public string BitSlice(int startBit, int positions, Occurrence leftmost, Occurrence length, bool allowZeroLength)
+    {
+        int first = BitSliceReached(startBit, positions, leftmost, length, allowZeroLength, "item", out int count);
+        return count == 0 ? "" : _area.BitWindow(first, count);
+    }
+
+    /// <summary>Store <paramref name="slice"/> into a reference-modified part of a bit view (<see cref="CharacterArea.StoreBitSlice"/>).</summary>
+    [GeneratedCodeCallable]
+    public void StoreBitSlice(int startBit, int positions, Occurrence leftmost, Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat)
+    {
+        BitSliceReached(startBit, positions, leftmost, length, allowZeroLength, "receiver", out int count);
+        if (count != 0) _area.StoreBitSlice(startBit, positions, leftmost, length, slice, pad, allowZeroLength, repeat);
     }
 
     /// <summary>Store <paramref name="bits"/> through a bit view (<see cref="CharacterArea.StoreBitWindow"/>).</summary>

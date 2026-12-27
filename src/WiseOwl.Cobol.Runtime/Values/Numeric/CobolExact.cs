@@ -216,6 +216,19 @@ public readonly struct CobolExact
         return new CobolImplementorFatalException(detail);
     }
 
+    /// <summary>The leading <paramref name="kept"/> digits (at most 38) of a finite nonzero binary64's exact expansion: the signed significand (all
+    /// the digits of a shorter expansion), the power of ten of its last digit, and whether any digit below it is nonzero.</summary>
+    internal static (Int128 Significand, int Exponent, bool Sticky) LeadingDigits(double value, int kept)
+    {
+        CobolExact x = Expansion(value);
+        if (x._isBig) return x._big.LeadingDigits(kept);
+        var (negative, hi, lo) = x._wide.Parts;
+        int exponent = -x._scale, roundDigit = 0;
+        bool sticky = false;
+        (_, lo) = DecUnscaled.DropTo(kept, hi, lo, ref exponent, ref roundDigit, ref sticky);
+        return (negative ? -(Int128)lo : (Int128)lo, exponent, sticky || roundDigit != 0);
+    }
+
     /// <summary>The exact expansion <c>m × 2^e</c> of a finite binary64, unmarked (<see cref="FromBinary64"/> marks it).</summary>
     private static CobolExact Expansion(double value)
     {
@@ -312,7 +325,23 @@ public readonly struct CobolExact
     /// <summary>Does a float item's content own the operation of <paramref name="a"/> and <paramref name="b"/> (<see cref="TryBinary64Operands"/>)?</summary>
     private static bool IsBinary64Operation(CobolExact a, CobolExact b) => a._isFloatContent || b._isFloatContent;
 
-    /// <summary>The exact magnitude's binary64-rounding questions (<see cref="FloatResultant.FromExact"/>), on the arbitrary-precision form.</summary>
+    /// <summary>The magnitude of a finite value as an integer of at most 128 bits at its scale, for a consumer that rounds it itself
+    /// (<see cref="FloatResultant.FromExact"/>), or false: a wider value is <see cref="BinaryMagnitude"/>'s.</summary>
+    internal bool TryMagnitude(out UInt128 magnitude, out int scale)
+    {
+        (magnitude, scale) = (0, Scale);
+        if (_isBig) return false;
+        if (_sdidi)
+        {
+            magnitude = DecUnscaled.UAbs(_dec.Sig);
+            return true;
+        }
+        (_, UInt128 high, magnitude) = _wide.Parts;
+        return high == 0;
+    }
+
+    /// <summary>The binary64-rounding questions of a magnitude past 128 bits (<see cref="TryMagnitude"/>), on the arbitrary-precision form: they
+    /// compare it, multiplied by a power of two, with a binary64 multiplied by a power of ten, which the 256-bit form cannot hold.</summary>
     internal CobolBig.Binary64Magnitude BinaryMagnitude() => AsBig().Magnitude();
 
     /// <summary>The value in the arbitrary-precision form, every digit of it, for a consumer that rounds it itself
