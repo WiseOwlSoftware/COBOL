@@ -1848,7 +1848,7 @@ public static partial class DiagnosticArms
     public static class PerformUntilExitPlacement
     {
         public static readonly DiagnosticArm StatementParagraphPerformRangeUntilExit = new(DiagnosticCatalog.PerformUntilExitPlacement,
-            "the UNTIL EXIT phrase is specified in a PERFORM statement under the PERFORM statement at line {0}, which has the "
+            "the UNTIL EXIT phrase is specified in a PERFORM statement under the PERFORM statement at {0}, which has the "
             + "VARYING phrase or a TEST BEFORE / TEST AFTER phrase: this statement's paragraph is in that PERFORM's range ({rule0}), "
             + "and \"The UNTIL EXIT phrase shall not be specified in a PERFORM statement with or under a PERFORM statement with the "
             + "VARYING phrase or either the TEST BEFORE or TEST AFTER phrase\" ({rule1})",

@@ -139,7 +139,7 @@ internal sealed class IoControlBinder(DataBinder host, EditionContext edition)
         var hider = _host.Symbols.Declared.FileNameHiddenBy(word);   // §1985:X.1.3.8.2 GR3a
         Edition.Error(DiagnosticArms.UndefinedReference.ReferenceIdentifiesNoResourceStatementCobol, clause, word, hider is null
                 ? "no SELECT clause of this program gives that name"
-                : NameResolution.HidingClause(hider.Value, word, "file-name", Edition.Edition));
+                : NameResolution.HidingClause(hider.Value, word, "file-name", Edition));
         return null;
     }
 

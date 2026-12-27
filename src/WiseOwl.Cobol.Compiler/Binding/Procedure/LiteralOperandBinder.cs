@@ -117,7 +117,7 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     {
         using var _ = ctx.Edition.At(pn);
         PredefinedNullRule.Report(ctx.Edition, "this operand position");
-        return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"NULL at line {pn.Start.Line}");
+        return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"NULL at {ctx.Edition.LineWords(pn.Start.Line)}");
     }
 
     /// <summary>Bind a §2023:8.8.3 concatenation expression as a literal operand: fold to the equivalent single

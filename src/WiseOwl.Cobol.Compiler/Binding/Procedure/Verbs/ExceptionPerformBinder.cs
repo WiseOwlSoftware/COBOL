@@ -388,7 +388,7 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBindCon
             if (!ctx.EcState.ReportedDirectiveBans.Add(site.Line)) continue;
             using var _ = ctx.Edition.At(site.Line, 0);   // the directive is what breaks the rule, not the PERFORM
             ctx.Edition.Warning(DiagnosticArms.DirectiveInExceptionCheckingPerform.AssumesImplicitPushAllFollowedTurn, site.Word,
-                site.Line, ban.Text, EditionInfo.Designated(ban.Clause), ban.Rule);
+                ctx.Edition.LineWords(site.Line), ban.Text, EditionInfo.Designated(ban.Clause), ban.Rule);
         }
     }
 

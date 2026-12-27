@@ -558,7 +558,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBindContext
     /// TERMINATE, whose report-name positions are resolved by the one report-name lookup.</summary>
     private string HidingOfReportName(string written) =>
         ctx.Data.Symbols.Declared.ReportNameHiddenBy(written) is { } hider
-            ? "; " + NameResolution.HidingClause(hider, written, "report-name", ctx.Edition.Edition)
+            ? "; " + NameResolution.HidingClause(hider, written, "report-name", ctx.Edition)
             : "";
 
     /// <summary><c>TERMINATE report-name…</c> (ISO §2023:14.9.46.3 SR1; §2023:14.9.46.4 GR4): one <see cref="BoundTerminate"/> per
