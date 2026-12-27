@@ -197,5 +197,6 @@ extensions; see [Migrating](../../migrating/).
 Every edition-dependent behavior is derived from the standards themselves. The conformance statement's section 3 records
 the choices the standard leaves to the implementor, edition by edition. Each entry of the
 [COBOL-85 language reference](../../reference/1985/) shows, under *Editions*, how the 2002, 2014 and 2023 editions
-change its rules. The [edition matrix](../../reference/editions/) states for each construct the edition that introduced it, the
+change its rules, and each entry of the [language reference](../../reference/language/) says what is different with `--std 2014` and
+`--std 2002`. The [edition matrix](../../reference/editions/) states for each construct the edition that introduced it, the
 edition that removed it or made it obsolete, and the diagnostic code.
