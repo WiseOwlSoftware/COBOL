@@ -22,7 +22,7 @@ public static class VaryingCounters
     /// <param name="integral">Whether the value is an integer.</param>
     [GeneratedCodeCallable]
     public static Int128 Integer(Int128 unscaled, int scale, out bool integral) =>
-        Landed(SetAmount.Land(unscaled, scale, out Int128 whole), out integral) ? whole : unscaled / Pow10.AsWide(scale);
+        Landed(SetAmount.Land(unscaled, scale, out Int128 whole), out integral) ? whole : CobolNum.WholePart(unscaled, scale);
 
     /// <summary>A floating-point value (an expression over a float operand, or a transcendental function): a non-finite value is not an
     /// integer either, and its integer part is zero.</summary>

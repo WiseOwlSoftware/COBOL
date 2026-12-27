@@ -66,7 +66,7 @@ public sealed class SharedExtendWriteDriftTests
 
     private static string Write(FileRegistry reg, string name, string image,
         FileRecordLock phrase = FileRecordLock.None) =>
-        reg.WriteShared(name, image, -1, phrase, FileRetryKind.None, 0, page: null);
+        reg.WriteShared(name, TransferRecord.Undivided(image), -1, phrase, FileRetryKind.None, 0, page: null);
 
     // ── SEQUENTIAL: the record that must not be overwritten ───────────────────────────────────────────────────
 
@@ -301,11 +301,11 @@ public sealed class SharedExtendWriteDriftTests
             reg.Close("D");
             reg.OpenStatic("D", FileOpenMode.IO);
             reg.SetRelativeKey("D", 7);
-            Assert.Equal(FileStatusCode.Success, reg.DeleteShared("D", "", FileRetryKind.None, 0));
+            Assert.Equal(FileStatusCode.Success, reg.DeleteShared("D", TransferRecord.Undivided(""), FileRetryKind.None, 0));
             reg.SetRelativeKey("D", 7);
-            Assert.Equal(FileStatusCode.RecordNotFound, reg.DeleteShared("D", "", FileRetryKind.None, 0));   // §2023:14.9.10.4 GR4's invalid key
+            Assert.Equal(FileStatusCode.RecordNotFound, reg.DeleteShared("D", TransferRecord.Undivided(""), FileRetryKind.None, 0));   // §2023:14.9.10.4 GR4's invalid key
             reg.SetRelativeKey("D", 1);
-            Assert.Equal(FileStatusCode.Success, reg.DeleteShared("D", "", FileRetryKind.None, 0));          // a non-maximum: the highest stays 3
+            Assert.Equal(FileStatusCode.Success, reg.DeleteShared("D", TransferRecord.Undivided(""), FileRetryKind.None, 0));          // a non-maximum: the highest stays 3
             reg.Close("D");
 
             reg.Registration.RegisterRelative("E", host, 4, false, FileAccessMode.Sequential, 4, -1, -1);

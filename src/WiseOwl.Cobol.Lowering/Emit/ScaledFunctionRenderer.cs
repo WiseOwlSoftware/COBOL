@@ -87,25 +87,10 @@ internal sealed class ScaledFunctionRenderer(EmitContext ctx, NumericRenderer nu
     internal NumX SelectionScaled(BoundIntrinsicCall ic, RuntimeBody body)
     {
         var (vals, scales, s) = numbers.RawArgPairs(ic);
-        // The selected VALUE reaches a receiver with every digit it has. The result scale
-        // is the common argument scale s, widened to the receiver's own scale and capped at the receiver's
-        // Int128 headroom (ReceiverContext.WorkingScale), never the receiver's scale alone: landing the
-        // selected value at a coarser receiver scale would truncate it there first and the receiver's ROUNDED
-        // phrase would then round the truncation, so that MAX(0.12345 0.1) into PIC 9V99 ROUNDED MODE
-        // AWAY-FROM-ZERO would store 0.12 where §2023:14.7.4.3 GR3 owes the one rounding of 0.12345, 0.13: the same
-        // reference giving a different value to a different receiver, which §2023:15.59.4 RV1 ("the content of the
-        // argument-1 having the greatest value") does not allow. The receiver-bound result keeps the
-        // store-cap (§2023:14.9.25.4 GR6 high-order truncation semantics, the receiver's own capacity finishing
-        // the job). A selection whose common scale s exceeds the receiver's headroom never reaches this arm:
-        // the carrier law routes it to the exact values, so the cap below never cuts a digit of
-        // the selected value (the cap would truncate it before the receiver's ROUNDED phrase), and neither does a
-        // list whose common scale may take the selected value past the Int128 carrier. A
-        // receiverless/float context keeps the common scale, where a capped value inside a comparison would silently
-        // compare the wrong number (a receiver-blind scale is wrong in both directions). A floating-point edited receiver is the
-        // float context too: its Scale is only the mask's hint (ReceiverContext.RoundsAtItsScale).
-        bool store = num.Receiver.RoundsAtItsScale;
-        int to = store ? num.Receiver.WorkingScale(s) : s;
-        return new NumX(Body(body, Int(to), Flg(store), vals, scales), to);
+        // The value is stated at the list's common scale, with every digit; the receiver's store aligns it, rounds it once and asks
+        // its capacity (§2023:15.59.4 RV1, "the content of the argument-1 having the greatest value", is one value whatever takes it). A list
+        // whose common scale may take the selected value past the Int128 carrier never reaches this arm (FunctionCarrierLaw).
+        return new NumX(Body(body, Int(s), vals, scales), s);
     }
 
     /// <summary>ORD-MAX and ORD-MIN (§2023:15.71, §2023:15.72): the 1-based ordinal, the first of equals. Arguments compared as strings are

@@ -108,6 +108,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5))
 - **D-FLOAT-TO-FIXED** (determination): Floating-point value → fixed-point receiver: the conversion manner ([§2023:14.6.8.2 GR1](../../../../standard/2023/clause-14-6/#14-6-8-2-gr1)/GR2/GR4)
 - **D-INIT85** (determination): when INITIALIZE identifies identifier-1's subscripts and reference modifier
+- **D-INITIALIZE-NO-ITEM** (determination): INITIALIZE identifies identifier-1 also when its phrases select no item
 - **D-OPERAND-ORDER** (determination): the operands of an evaluation are evaluated from left to right, each completely, before an operator of it is performed (COBOL-2002, 2014 and 2023)
 - **D-SIZE-ERROR-IN-IDENTIFICATION** (determination): an exception condition raised while an arithmetic statement with a SIZE ERROR phrase identifies its operands (COBOL-2002 and later)
 - **D-OVL1** (Annex A.2, undefined): operands that overlap: a MOVE (and an arithmetic statement) reads its sender in full, then writes its receiver

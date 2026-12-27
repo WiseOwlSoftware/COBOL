@@ -151,13 +151,13 @@ public sealed class SharedExtendOpenDriftTests
             RegisterSequential(reg, "F", host, framing);
             Assert.Equal(FileStatusCode.Success, ShareAndOpen(reg, "F", spelling, FileOpenMode.Output));
             Assert.Equal(FileStatusCode.Success,
-                reg.WriteShared("F", "AAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                reg.WriteShared("F", TransferRecord.Undivided("AAAA"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("F");
 
             // The statement whose measurement handle the host refuses.
             Assert.Equal(FileStatusCode.Success, ShareAndOpen(reg, "F", spelling, FileOpenMode.Extend));
             Assert.Equal(FileStatusCode.Success,
-                reg.WriteShared("F", "BBBB", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                reg.WriteShared("F", TransferRecord.Undivided("BBBB"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("F");
 
             var back = new FileRegistry();
@@ -201,12 +201,12 @@ public sealed class SharedExtendOpenDriftTests
 
             Assert.Equal(FileStatusCode.Success, ShareAndOpen(reg, "W", spelling, FileOpenMode.Output));
             Assert.Equal(FileStatusCode.Success,
-                reg.WriteShared("W", "AAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                reg.WriteShared("W", TransferRecord.Undivided("AAAA"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("W");
 
             Assert.Equal(FileStatusCode.Success, ShareAndOpen(reg, "W", spelling, FileOpenMode.Extend));
             Assert.Equal(FileStatusCode.Success,
-                reg.WriteShared("W", "BBBB", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
+                reg.WriteShared("W", TransferRecord.Undivided("BBBB"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
             Assert.True(reg.IsLockedByOther("O", "2"),
                 "§2023:14.9.51.4 GR19 — the record appended by a shared EXTEND is the successor of the records "
                 + "present when the file was opened, so its ordinal is 2. The write-ordinal base was not seeded.");
@@ -238,12 +238,12 @@ public sealed class SharedExtendOpenDriftTests
             reg.Registration.RegisterRelative("F", host, 4, optional: false, accessMode: 0, relativeKeyDigits: 4, -1, -1);
             Assert.Equal(FileStatusCode.Success, ShareAndOpen(reg, "F", spelling, FileOpenMode.Output));
             Assert.Equal(FileStatusCode.Success,
-                reg.WriteShared("F", "AAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                reg.WriteShared("F", TransferRecord.Undivided("AAAA"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("F");
 
             Assert.Equal(FileStatusCode.Success, ShareAndOpen(reg, "F", spelling, FileOpenMode.Extend));
             Assert.Equal(FileStatusCode.Success,
-                reg.WriteShared("F", "BBBB", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                reg.WriteShared("F", TransferRecord.Undivided("BBBB"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("F");
 
             var back = new FileRegistry();
@@ -270,14 +270,14 @@ public sealed class SharedExtendOpenDriftTests
             reg.Registration.RegisterIndexed("F", host, 7, optional: false, accessMode: 0, primeKey: [new(0, 4)], -1, -1);
             Assert.Equal(FileStatusCode.Success, ShareAndOpen(reg, "F", spelling, FileOpenMode.Output));
             Assert.Equal(FileStatusCode.Success,
-                reg.WriteShared("F", "K002AAA", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                reg.WriteShared("F", TransferRecord.Undivided("K002AAA"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("F");
 
             // §2023:14.9.51.4 GR38 — under extend the first released record's prime key must exceed the highest key
             // present, so K006 is the conforming append over K002.
             Assert.Equal(FileStatusCode.Success, ShareAndOpen(reg, "F", spelling, FileOpenMode.Extend));
             Assert.Equal(FileStatusCode.Success,
-                reg.WriteShared("F", "K006BBB", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                reg.WriteShared("F", TransferRecord.Undivided("K006BBB"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("F");
 
             var back = new FileRegistry();
@@ -317,7 +317,7 @@ public sealed class SharedExtendOpenDriftTests
             reg.OpenStatic("P", FileOpenMode.Extend);
             Assert.Equal(FileStatusCode.Success, reg.Status("P"));
             Assert.Equal(FileStatusCode.Success,
-                reg.WriteShared("P", "AAAA", -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
+                reg.WriteShared("P", TransferRecord.Undivided("AAAA"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0, page: null));
             Assert.True(reg.IsLockedByOther("Q", "1"),
                 "The connector was a §2023:9.1.15 participant before this OPEN, so the OPEN had to seed its write "
                 + "base; an unseeded base (−1) leaves LastWrittenRecordId empty and nothing is locked.");

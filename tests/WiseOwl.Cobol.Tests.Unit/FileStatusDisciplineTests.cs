@@ -27,7 +27,7 @@ public sealed class FileStatusDisciplineTests
         string host = FileHarness.Tmp("rel");
         reg.Registration.RegisterRelative("F", host, 8, false, SeqAccess, 4, -1, -1);
         reg.OpenStatic("F", FileOpenMode.Output);
-        foreach (string r in records) reg.WriteShared("F", r.PadRight(8), -1, FileRecordLock.None, FileRetryKind.None, 0, null);
+        foreach (string r in records) reg.WriteShared("F", TransferRecord.Undivided(r.PadRight(8)), -1, FileRecordLock.None, FileRetryKind.None, 0, null);
         reg.Close("F");
         reg.OpenStatic("F", FileOpenMode.IO);
         return (reg, host);
@@ -46,10 +46,10 @@ public sealed class FileStatusDisciplineTests
             Assert.Equal("AAAAAAAA", img);
             reg.Unlock("F", records: false);
             Assert.Equal("00", reg.Status("F"));
-            Assert.Equal(FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite, reg.DeleteShared("F", "", FileRetryKind.None, 0));
+            Assert.Equal(FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite, reg.DeleteShared("F", TransferRecord.Undivided(""), FileRetryKind.None, 0));
             Assert.Equal("00", reg.ReadShared("F", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out img));   // record 2 — record 1 was NOT deleted
             Assert.Equal("BBBBBBBB", img);
-            Assert.Equal("00", reg.DeleteShared("F", "", FileRetryKind.None, 0));         // the fresh READ re-armed the gate
+            Assert.Equal("00", reg.DeleteShared("F", TransferRecord.Undivided(""), FileRetryKind.None, 0));         // the fresh READ re-armed the gate
         }
         finally { FileHarness.TryDelete(host); }
     }
@@ -65,7 +65,7 @@ public sealed class FileStatusDisciplineTests
             Assert.Equal("00", reg.ReadShared("F", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _));
             reg.OpenStatic("F", FileOpenMode.IO);
             Assert.Equal(FileStatusCode.FileAlreadyOpen, reg.Status("F"));
-            Assert.Equal(FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite, reg.DeleteShared("F", "", FileRetryKind.None, 0));
+            Assert.Equal(FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite, reg.DeleteShared("F", TransferRecord.Undivided(""), FileRetryKind.None, 0));
         }
         finally { FileHarness.TryDelete(host); }
     }
@@ -79,7 +79,7 @@ public sealed class FileStatusDisciplineTests
         {
             Assert.Equal("00", reg.ReadShared("F", previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock: false, FileRetryKind.None, 0, out _));
             Assert.Equal(FileStatusCode.FileAlreadyOpen, reg.DeleteFile("F"));
-            Assert.Equal(FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite, reg.DeleteShared("F", "", FileRetryKind.None, 0));
+            Assert.Equal(FileStatusCode.NoSuccessfulReadBeforeDeleteRewrite, reg.DeleteShared("F", TransferRecord.Undivided(""), FileRetryKind.None, 0));
         }
         finally { FileHarness.TryDelete(host); }
     }
@@ -182,10 +182,10 @@ public sealed class FileStatusDisciplineTests
         {
             "Unlock" => () => reg.Unlock(n, records: false),
             "ReadShared" => () => reg.ReadShared(n, false, FileRecordLock.None, false, false, FileRetryKind.None, 0, out _),
-            "ReadKeyedShared" => () => reg.ReadKeyedShared(n, 0, "", FileRecordLock.None, false, FileRetryKind.None, 0, out _),
-            "WriteShared" => () => reg.WriteShared(n, "X", -1, FileRecordLock.None, FileRetryKind.None, 0, null),
-            "RewriteShared" => () => reg.RewriteShared(n, "X", -1, FileRecordLock.None, FileRetryKind.None, 0),
-            "DeleteShared" => () => reg.DeleteShared(n, "", FileRetryKind.None, 0),
+            "ReadKeyedShared" => () => reg.ReadKeyedShared(n, 0, TransferRecord.Undivided(""), FileRecordLock.None, false, FileRetryKind.None, 0, out _),
+            "WriteShared" => () => reg.WriteShared(n, TransferRecord.Undivided("X"), -1, FileRecordLock.None, FileRetryKind.None, 0, null),
+            "RewriteShared" => () => reg.RewriteShared(n, TransferRecord.Undivided("X"), -1, FileRecordLock.None, FileRetryKind.None, 0),
+            "DeleteShared" => () => reg.DeleteShared(n, TransferRecord.Undivided(""), FileRetryKind.None, 0),
             "Write" => () => reg.Write(n, "X", -1, null),
             "WriteAdvancing" => () => reg.WriteAdvancing(n, "X", 1, false, null),
             "SetRelativeKey" => () => reg.SetRelativeKey(n, 1),
@@ -245,7 +245,7 @@ public sealed class FileStatusDisciplineTests
         {
             reg.Close("F");
             reg.OpenStatic("F", FileOpenMode.Input);
-            Assert.Equal(FileStatusCode.DeleteRewriteNotOpenForIO, reg.DeleteShared("F", "", FileRetryKind.None, 0));
+            Assert.Equal(FileStatusCode.DeleteRewriteNotOpenForIO, reg.DeleteShared("F", TransferRecord.Undivided(""), FileRetryKind.None, 0));
         }
         finally { FileHarness.TryDelete(host); }
     }
@@ -263,7 +263,7 @@ public sealed class FileStatusDisciplineTests
             reg.Close("F");
             reg.OpenStatic("F", FileOpenMode.IO);
             reg.SetRelativeKey("F", 5);
-            Assert.Equal(FileStatusCode.RecordNotFound, reg.DeleteShared("F", "", FileRetryKind.None, 0));
+            Assert.Equal(FileStatusCode.RecordNotFound, reg.DeleteShared("F", TransferRecord.Undivided(""), FileRetryKind.None, 0));
         }
         finally { FileHarness.TryDelete(host); }
     }

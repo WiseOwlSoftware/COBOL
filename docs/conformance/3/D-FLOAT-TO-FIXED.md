@@ -42,9 +42,9 @@
   0.30000000000000004 are EC-SIZE-TRUNCATION with the receiver unchanged.
   **Large values.** 1.0E+40 in a COMP-2 item is exactly 10000000000000000303786028427003666890752 and moves 90752 into PIC 9(5); a MOVE keeps the low-order digits of the value itself also when
   the value is past the range of the 128-bit native intermediate data item (A.1 item 123), never those of the largest value that item holds. A value that is not finite and reaches a fixed-point receiver with checking off (NaN, an infinity; EC-DATA-NOT-FINITE at
-  the sending read under checking, §2023:14.6.13.2 GR3) stores zero. The checked store (ON SIZE ERROR or EC-SIZE checking) raises EC-SIZE-TRUNCATION past that range (A.1 item 179), so
-  a 16-byte COMP-5 receiver, whose capacity is the whole range, takes the size error too.
-  <!-- maintainers: Code: `FloatKind`; `CobolFloat.ToScaled`, `ToScaledUnchecked`, `ToScaledIntermediate`, `ToScaledBits`; `CobolBig.LowOrderDigitsOfBinary64`.
+  the sending read under checking, §2023:14.6.13.2 GR3) stores zero. The checked store (ON SIZE ERROR or EC-SIZE checking) raises EC-SIZE-TRUNCATION for a value past the receiver's
+  capacity: 2^127 for a signed 16-byte COMP-5 receiver and 2^128 for an unsigned one, so 2.0E+38 fits a PIC 9(31) COMP-5.
+  <!-- maintainers: Code: `FloatKind`; `FixedPointStore.StoreReal` and its checked forms; `CobolFloat.ToScaled`, `ToScaledUnchecked`, `ToScaledIntermediate`; `CobolBig.LowOrderDigitsOfBinary64`.
   Pinned by `conformance:wiseowl/cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/float_amounts_come_back_whole`, `conformance:wiseowl/cases/14.7.4-ROUNDED/rounded_modes_round_the_decimal_of_a_float`,
   `conformance:wiseowl/cases/14.6.8.2-Fixed-point-numeric-and-fixed-point/float_through_a_wide_item_keeps_the_amount`, `conformance:wiseowl/cases/14.9.2-ADD/add_float_binary_to_float_long_exact`,
   `conformance:wiseowl/cases/14.9.2-ADD/sum_result_does_not_depend_on_other_resultants`,

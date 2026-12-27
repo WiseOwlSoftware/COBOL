@@ -244,7 +244,7 @@ Each quotation was run through `cite.py --check`. **(group)** marks a row the in
   into the COMP-5 formal; RETURNING decoded); call 2 with `null` for the OPTIONAL formal prints `HSUB: NOTE OMITTED`
   (the callee's `IS OMITTED` true), `result=2` (one WORKING-STORAGE across two host activations — the boundary's
   instance model), `id=40` (BY VALUE `-2`); `HALIAS.Call(ref x, ref x)` with the callee's `MOVE 5 TO LK-A` / `DISPLAY
-  LK-B` prints `LK-B=0005` and the host's `x=5` (one storage for one host variable, `Unsafe.AreSame`); two distinct
+  LK-B` prints `LK-B=0005` and the host's `x=5` (one storage for one host variable, `HostFormals`); two distinct
   variables print `LK-B=0009`, `y=5 z=9`.
 - **Measured — the host door's refusals and validity rule (scratchpad `r7/brk/`, the same build; entries written to
   §4.3's revised shape):** `HRET` (`PROCEDURE DIVISION RETURNING LK-R PIC S9(9)`, `LK-RX REDEFINES LK-R PIC X(9)`,
@@ -512,19 +512,25 @@ public static class ACCT_UPDATE
   storage length and the §2023:14.8.2 description each argument states are the CALL lane's own
   (`BoundaryFacts.ArgumentLength(DataItem, CallCrossing)`, `ActivationDescriptions.Of`), stated as at a CALL site that
   checks EC-PROGRAM-ARG-MISMATCH.
-- **One storage for one variable passed twice.** Two `ref` parameters that refer to the same variable
-  (`Unsafe.AreSame`; only parameters of one CLR type can) are given ONE storage when their formals' descriptions are
-  the same (`OoConformance.SignatureDifference` is null both ways), so `Call(ref a, ref a)` is the host's `CALL …
-  USING A A` and §2023:14.2.3 GR8 holds for it (r6-host: `LK-B=0005`). When the descriptions differ — `PIC 9(4)` and
-  `PIC 9(8)`, both `ref long`, or an index and a `PIC 99` item, whose storages are not even of one type — one storage
-  cannot be both, and the call is refused with `ArgumentException` naming both parameters before anything is landed or
-  activated (r7-brk): the entry's statements `HostLanding.RequireDistinct(Unsafe.AreSame(ref a, ref b), …)`, one per
-  such pair, all precede the FIRST formal's landing, so a value that a formal would refuse (`123456` for the `PIC 9(4)`
-  one) never reports the call's shape as a value error, while a pair of one description is the landing's own
-  `Unsafe.AreSame(…) ? <first cell> :` arm. That arm shares only a storage that exists, so one null variable lands
-  exactly as two null variables would: an OPTIONAL second formal is omitted before the arm is asked, and when only the
-  first is OPTIONAL it is omitted and the second lands the null by its own row (a non-OPTIONAL text refuses it with
+- **One storage for one variable passed twice.** Two `ref` parameters that refer to the same variable (only parameters of
+  one CLR type can) are given ONE storage when their formals' descriptions are the same (`OoConformance.SignatureDifference`
+  is null both ways), so `Call(ref a, ref a)` is the host's `CALL … USING A A` and §2023:14.2.3 GR8 holds for it. When the
+  descriptions differ (`PIC 9(4)` and `PIC 9(8)`, both `ref long`, or an index and a `PIC 99` item, whose storages are not
+  even of one type) one storage cannot be both, and the call is refused with `ArgumentException` naming both parameters
+  before anything is landed or activated, so a value that a formal would refuse (`123456` for the `PIC 9(4)` one) never
+  reports the call's shape as a value error. The number of formals has no limit in the standard, so neither the binder nor
+  the entry looks at each pair: the binder gives each formal the position of the first formal of its description
+  (`BoundUnit.FirstOfDescription`), and the entry's one `HostFormals` finds equal variables by their addresses in one pass.
+  An address holds only until the next garbage collection moves the object, so the entry reads the number of collections
+  before the addresses and `HostFormals.Variables` compares it after them; when one ran, the entry reads the addresses again.
+  A formal takes a storage already landed for its variable (`HostVariables.Landed`) or lands its own. Only a storage that
+  exists is shared, so one null variable lands exactly as two null variables would: an OPTIONAL formal given null is omitted
+  and lands none, and one that is not OPTIONAL lands the null by its own row (a text refuses it with
   `ArgumentNullException`, a data pointer's null is `NULL`).
+  The arguments of more than 32 formals, and the registration's descriptions of them, fill their arrays block by block
+  (`LongArray`), so `BodyDivision` moves them out of one frame: in one expression 2,000 overflow a host's main thread. The
+  runtime runs no method of more than 8,192 parameters, so a program or function has at most 8,000 formals, and a method, of
+  which each formal is three parameters, 2,500 (`SourceLimits`, COBOL9743).
   Each formal has its own record-struct type, so two group
   formals cannot be passed one host variable: a host cannot express that aliasing, and the restriction is
   DOC-A.1-141's. Distinct host variables are distinct storage in .NET; inside the activation every COBOL reference —

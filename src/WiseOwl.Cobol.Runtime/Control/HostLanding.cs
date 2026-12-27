@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Runtime.Values.Numeric;
 using WiseOwl.Cobol.Runtime.Values.Tables;
 using WiseOwl.Cobol.Runtime.Values.Text;
@@ -196,23 +197,16 @@ public static class HostLanding
 
     // ── Shape rules: one storage for one variable; an OCCURS array's length ──────────────────────────────────────────
 
-    /// <summary>Refuse one variable given to two <c>ref</c> parameters whose formals have different descriptions. Two
-    /// formals of one description that are given one variable share one storage, the generated entry gives the second
-    /// the first's cell, so <c>Call(ref a, ref a)</c> is the host's <c>CALL … USING A A</c> (ISO §2023:14.2.3 GR8): the
-    /// activated element "operates as if the formal parameter occupies the same storage area as the argument"). One
-    /// storage cannot be two different descriptions, so such a variable is refused before anything is activated.</summary>
-    /// <param name="sameVariable">Whether the two <c>ref</c> parameters refer to one variable.</param>
-    /// <param name="first">The name of the first parameter.</param>
-    /// <param name="second">The name of the second parameter.</param>
-    /// <exception cref="ArgumentException"><paramref name="sameVariable"/>: the two parameters refer to one variable.</exception>
+    /// <summary>The address of a <c>ref</c> parameter's variable, by which <see cref="HostFormals.Variables"/> finds the parameters that refer to one variable. It is the variable's address only until the
+    /// next garbage collection, which can move the object that holds the variable.</summary>
+    /// <param name="variable">The parameter.</param>
     [GeneratedCodeCallable]
-    public static void RequireDistinct(bool sameVariable, string first, string second)
-    {
-        if (sameVariable)
-            throw new ArgumentException(
-                $"The parameters '{first}' and '{second}' refer to one variable, and their formals have different "
-                + "descriptions, which one storage cannot be (ISO §2023:14.2.3 GR8).", second);
-    }
+    [MethodImpl(MethodImplOptions.NoInlining)]   // inlined, the JIT may keep the number from an earlier reading, before a collection
+    public static long Address<T>(ref T variable) => Unsafe.ByteOffset(ref Unsafe.NullRef<T>(), ref variable);
+
+    /// <summary>How many garbage collections there have been: an entry reads it before the addresses, and <see cref="HostFormals.Variables"/> after them.</summary>
+    [GeneratedCodeCallable]
+    public static int Collections() => GC.CollectionCount(0);
 
     /// <summary>Require a dynamic-capacity table member's array to be a capacity the table can have: its length is the
     /// table's current capacity, which is never below the minimum capacity ("Integer-4 is the minimum capacity of the

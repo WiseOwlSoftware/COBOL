@@ -161,11 +161,11 @@ public sealed class RecordAreaStoreTests
         string printed = CSharpPrinter.Print(module);
         string[] expected =
         [
-            "WriteShared(\"RASEND::FG\", RG.AsImage(),",
-            "WriteShared(\"RASEND::FA\", RA,",
-            "WriteShared(\"RASEND::FN\", NationalImage.Bytes(RN),",
-            "WriteShared(\"RASEND::FB\", CobolBits.Pack(RB, 8),",
-            "WriteShared(\"RASEND::FC\", NumericImage.FormatImage((Int128)(RC),",
+            "WriteShared(\"RASEND::FG\", global::WiseOwl.Cobol.Runtime.IO.TransferRecord.Undivided(RG.AsImage()),",
+            "WriteShared(\"RASEND::FA\", global::WiseOwl.Cobol.Runtime.IO.TransferRecord.Undivided(RA),",
+            "WriteShared(\"RASEND::FN\", global::WiseOwl.Cobol.Runtime.IO.TransferRecord.Undivided(NationalImage.Bytes(RN)),",
+            "WriteShared(\"RASEND::FB\", global::WiseOwl.Cobol.Runtime.IO.TransferRecord.Undivided(CobolBits.Pack(RB, 8)),",
+            "WriteShared(\"RASEND::FC\", global::WiseOwl.Cobol.Runtime.IO.TransferRecord.Undivided(NumericImage.FormatImage((Int128)(RC),",
         ];
         foreach (string text in expected)
             Assert.Contains(text, printed, StringComparison.Ordinal);

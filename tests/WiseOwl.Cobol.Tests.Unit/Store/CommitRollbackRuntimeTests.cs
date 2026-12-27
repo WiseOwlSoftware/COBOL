@@ -80,30 +80,30 @@ public abstract class CommitRollbackRuntimeHarness
     private protected static string Write(FileRegistry reg, FileOrg org, int n, string tail, string name = "F")
     {
         Position(reg, org, n, name);
-        return reg.WriteShared(name, Rec(n, tail), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
+        return reg.WriteShared(name, TransferRecord.Undivided(Rec(n, tail)), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
     }
 
     private protected static string Rewrite(FileRegistry reg, FileOrg org, int n, string tail, string name = "F")
     {
         Position(reg, org, n, name);
-        return reg.RewriteShared(name, Rec(n, tail), -1, FileRecordLock.None, FileRetryKind.None, 0);
+        return reg.RewriteShared(name, TransferRecord.Undivided(Rec(n, tail)), -1, FileRecordLock.None, FileRetryKind.None, 0);
     }
 
     private protected static string Delete(FileRegistry reg, FileOrg org, int n, string name = "F")
     {
         Position(reg, org, n, name);
-        return reg.DeleteShared(name, Rec(n, "    "), FileRetryKind.None, 0);
+        return reg.DeleteShared(name, TransferRecord.Undivided(Rec(n, "    ")), FileRetryKind.None, 0);
     }
 
     private protected static string Read(FileRegistry reg, FileOrg org, int n, out string image, bool ignoringLock = false,
         FileRecordLock phrase = FileRecordLock.None, string name = "F")
     {
         Position(reg, org, n, name);
-        return reg.ReadKeyedShared(name, keyIndex: -1, Rec(n, "    "), phrase, ignoringLock, FileRetryKind.None, 0, out image);
+        return reg.ReadKeyedShared(name, keyIndex: -1, TransferRecord.Undivided(Rec(n, "    ")), phrase, ignoringLock, FileRetryKind.None, 0, out image);
     }
 
     private protected static string ReadByAlternate(FileRegistry reg, string value, out string image) =>
-        reg.ReadKeyedShared("F", keyIndex: 0, "0000" + value, FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0,
+        reg.ReadKeyedShared("F", keyIndex: 0, TransferRecord.Undivided("0000" + value), FileRecordLock.None, ignoringLock: false, FileRetryKind.None, 0,
             out image);
 
     /// <summary>Records 1 to <paramref name="records"/>, each <c>nnnn</c> + <c>Annn</c> (a unique alternate value), committed.</summary>
@@ -327,8 +327,8 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             {
                 Position(writer, org, 2);
                 status = delete
-                    ? writer.DeleteShared("F", Rec(2, "    "), FileRetryKind.Times, 1)
-                    : writer.RewriteShared("F", Rec(2, "W002"), -1, FileRecordLock.None, FileRetryKind.Times, 1);
+                    ? writer.DeleteShared("F", TransferRecord.Undivided(Rec(2, "    ")), FileRetryKind.Times, 1)
+                    : writer.RewriteShared("F", TransferRecord.Undivided(Rec(2, "W002")), -1, FileRecordLock.None, FileRetryKind.Times, 1);
             }
             finally { RetryDiscipline.PauseObserver.Value = null; }
             Assert.Equal("00", competing);
@@ -447,7 +447,7 @@ public sealed class CommitRollbackRuntimeTests : CommitRollbackRuntimeHarness
             try
             {
                 Position(b, org, 5);
-                retried = b.WriteShared("F", Rec(5, "Z005"), -1, FileRecordLock.None, FileRetryKind.Times, 3, page: null);
+                retried = b.WriteShared("F", TransferRecord.Undivided(Rec(5, "Z005")), -1, FileRecordLock.None, FileRetryKind.Times, 3, page: null);
             }
             finally { RetryDiscipline.PauseObserver.Value = null; }
             Assert.Equal(1, pauses);
@@ -3814,7 +3814,7 @@ public sealed class CommitRollbackRuntimeReplacedFileTests : CommitRollbackRunti
             for (int n = 1; n <= 40; n++)
             {
                 Position(a, FileOrg.Relative, n, "F");
-                Assert.Equal("00", a.RewriteShared("F", Rec(n, "L000"), -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
+                Assert.Equal("00", a.RewriteShared("F", TransferRecord.Undivided(Rec(n, "L000")), -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
             }
             Assert.Null(a.Transactions.Commit());
             a.CloseAll();

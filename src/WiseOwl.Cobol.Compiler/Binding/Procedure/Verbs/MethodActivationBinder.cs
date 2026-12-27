@@ -82,7 +82,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
                 receiverClass?.ClrName, receiver, null, ret, Method: m)),
             // FactoryObject is an ordinary instance call on the runtime BASE's virtual member (a COBOL override
             // adopts its ClrName), so the Instance/Self/Super rendering and its GR5 null guard apply unchanged.
-            _ => host.PropertyAccess.Identified(new BoundInvoke(form, null, receiver, m.ClrName, ret, [], m.Binding!.Returning, m.Owner.ClrName, m)),
+            _ => host.PropertyAccess.Identified(new BoundInvoke(form, null, receiver, m.ClrName, ret, [], m.Binding!.Returning, m)),
         };
     }
 
@@ -196,7 +196,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
                 return BoundRejected.Reported(ctx.Edition);
             site.ImplicitReturningPlace = tempPlace;
             return host.PropertyAccess.Identified(new BoundInvoke(form, null, order.Of(receiver), m.ClrName, tempPlace, args, m.Binding!.Returning,
-                m.ProfileOwnerClrName, m) { InvocationNoMatch = invocationNoMatch });
+                m) { InvocationNoMatch = invocationNoMatch });
         }
         if (retRef is not null && m.Binding!.Returning is null)
         {
@@ -245,7 +245,7 @@ internal sealed class MethodActivationBinder(BinderContext ctx, StatementBindCon
                 && ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForInvocation(m.Binding!.Returning!, m.Name, m.Binding!.Returning!.DisplayName)) is { } via)
                 returningVia = via;
         }
-        return host.PropertyAccess.Identified(new BoundInvoke(form, null, order.Of(receiver), m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m)
+        return host.PropertyAccess.Identified(new BoundInvoke(form, null, order.Of(receiver), m.ClrName, retPlace, args, m.Binding!.Returning, m)
             { InvocationNoMatch = invocationNoMatch, ReturningVia = returningVia });
     }
 

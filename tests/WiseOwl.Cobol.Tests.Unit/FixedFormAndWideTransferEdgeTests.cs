@@ -74,26 +74,34 @@ public sealed class FixedFormAndWideTransferEdgeTests
     [InlineData(CobolRounding.TowardGreater, "-3086419725308641972530864197253086419")]
     [InlineData(CobolRounding.TowardLesser, "-3086419725308641972530864197253086420")]
     public void ANegativeQuotientTie_RoundsByItsSign(CobolRounding mode, string expected) =>
-        Assert.Equal(Big(expected), DecUnscaled.QuotientAtScale(-A38, Four, 30, mode));
+        Assert.Equal(Big(expected), CobolNum.Divide(-A38, 0, Four, 30, 0, mode));
 
     [Fact]
     public void ANegativeDivisor_FlipsTheSign_AndAnExactQuotientHasNoRemainder()
     {
-        Assert.Equal(-A38, DecUnscaled.QuotientAtScale(A38, -Big("1000000000000000000000000000000"), 30, CobolRounding.Prohibited));
-        Assert.False(DecUnscaled.QuotientHasRemainder(A38, Big("1000000000000000000000000000000"), 30));
-        Assert.True(DecUnscaled.QuotientHasRemainder(A38, Four, 30));
-        // An exponent past 10^38 is exact too (the old test answered "inexact" without looking): 1 / 0.1 at scale 31 → 10^32.
-        Assert.False(DecUnscaled.QuotientHasRemainder(1, Big("1000000000000000000000000000000"), 62));
+        Assert.Equal(-A38, CobolNum.Divide(A38, 0, -Big("1000000000000000000000000000000"), 30, 0, CobolRounding.Prohibited));
+        Assert.True(Assert.Throws<CobolSizeError>(() => CobolNum.Divide(A38, 0, Four, 30, 0, CobolRounding.Prohibited)).IsProhibitedInexact);
+        // An alignment past 10^38 is exact too: 1 / 10^30 at scale 62 is 10^32.
+        Assert.Equal(Big("100000000000000000000000000000000"), CobolNum.Divide(1, 0, Big("1000000000000000000000000000000"), 0, 62, CobolRounding.Prohibited));
     }
 
+    /// <summary>A quotient past the carrier lands as every value does (§2023:14.7.5 case 3; docs/conformance DOC-A.1-70): EC-SIZE-TRUNCATION checked; unchecked the low-order 38
+    /// digits, or the low-order bits of a native binary container.</summary>
     [Fact]
-    public void AQuotientPastTheCarrier_IsTheSizeError_OnBothOfItsPaths()
+    public void AQuotientPastTheCarrier_LandsAsEveryValueDoes()
     {
-        // The numerator's high half reaches the divisor: the quotient is 2^128 or more.
-        var wide = Assert.Throws<CobolSizeError>(() => DecUnscaled.QuotientAtScale(Int128.MaxValue, 1, 38, CobolRounding.Truncation));
-        Assert.Equal("EC-SIZE-OVERFLOW", wide.EcName);
+        Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => CobolNum.Divide(Int128.MaxValue, 0, 1, 0, 38, CobolRounding.Truncation)).EcName);
+        Assert.Equal(0, CobolNum.Divide(Int128.MaxValue, 0, 1, 0, 38, CobolRounding.Truncation, checkedTransfer: false));
         // 1.2e38 × 10 / 5 = 2.4e38: below 2^128 but past Int128.MaxValue.
-        var past = Assert.Throws<CobolSizeError>(() => DecUnscaled.QuotientAtScale(Big("120000000000000000000000000000000000000"), 5, 1, CobolRounding.Truncation));
-        Assert.Equal("EC-SIZE-OVERFLOW", past.EcName);
+        Int128 a = Big("120000000000000000000000000000000000000");
+        Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => CobolNum.Divide(a, 0, 5, 0, 1, CobolRounding.Truncation)).EcName);
+        Assert.Equal(Big("40000000000000000000000000000000000000"), CobolNum.Divide(a, 0, 5, 0, 1, CobolRounding.Truncation, checkedTransfer: false));
+        Assert.Equal(-Big("40000000000000000000000000000000000000"), CobolNum.Divide(a, 0, -5, 0, 1, CobolRounding.Truncation, checkedTransfer: false));
+        // 2.4e38 - 2^128 = -100282366920938463463374607431768211456, the two's-complement content of a signed 16-byte container.
+        Assert.Equal(Big("-100282366920938463463374607431768211456"), CobolNum.Divide(a, 0, 5, 0, 1, CobolRounding.Truncation, checkedTransfer: false, lowOrderBits: 128));
+        // Int128.MinValue has no signed magnitude: ÷ -1 is 2^127, ÷ -3 truncates to 56713727820156410577229101238628035242.
+        Assert.Equal("EC-SIZE-TRUNCATION", Assert.Throws<CobolSizeError>(() => CobolNum.Divide(Int128.MinValue, 0, -1, 0, 0, CobolRounding.Truncation)).EcName);
+        Assert.Equal(Big("56713727820156410577229101238628035242"), CobolNum.Divide(Int128.MinValue, 0, -3, 0, 0, CobolRounding.Truncation));
+        Assert.Equal(1, CobolNum.Divide(Int128.MinValue, 0, Int128.MinValue, 0, 0, CobolRounding.Truncation));
     }
 }

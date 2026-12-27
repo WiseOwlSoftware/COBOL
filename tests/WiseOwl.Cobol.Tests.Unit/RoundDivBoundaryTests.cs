@@ -127,9 +127,12 @@ public sealed class RoundDivBoundaryTests
         Assert.Equal(min, CobolNum.Divide(min, 0, 1, 0, 0, CobolRounding.Truncation));
         Assert.Equal((Int128)1, CobolNum.Divide(min, 0, min, 0, 0, CobolRounding.Truncation));
         Assert.Equal((Int128)0, CobolNum.Divide(7, 0, min, 0, 0, CobolRounding.NearestAwayFromZero));
-        // The quotient 2^127 is the one value a POSITIVE result cannot hold: the §2023:14.7.5 case-5 size error, not a wrap.
+        // The quotient 2^127 is the one value a POSITIVE result cannot hold: a size error, not a wrap. The quotient is formed
+        // exactly, so no operation on an intermediate leaves its range (EC-SIZE-OVERFLOW, §2023:14.7.5 rule 3 for a statement
+        // without the phrase); what is too large is the statement's result for its receiver, and rule 4 names that: "a value
+        // further from zero than permitted for the associated resultant data item, the EC-SIZE-TRUNCATION exception condition".
         var ex = Assert.Throws<CobolSizeError>(() => CobolNum.Divide(min, 0, -1, 0, 0, CobolRounding.Truncation));
-        Assert.Equal("EC-SIZE-OVERFLOW", ex.EcName);
+        Assert.Equal("EC-SIZE-TRUNCATION", ex.EcName);
     }
 
     [Theory]

@@ -218,6 +218,7 @@ keys are equal, the next key decides ([§2023:14.9.40.4 GR19](../../../../standa
 The conformance statement records these entries for this entry's rules:
 
 - **D-CLAUSE-SUBSCRIPT** (determination): a data-name-n clause operand may be subscripted wherever its clause's own rule refuses no subscript, at COBOL-2002, COBOL-2014 and COBOL-2023; a subscript on an operand a statement references is…
+- **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
 - **D-KWV** (determination): the byte positions of a key that follows a variable-length member of its record
 - **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell
 - **D-MCS-SORTKEY** (determination): a message tag is no sort key in any SORT or MERGE form

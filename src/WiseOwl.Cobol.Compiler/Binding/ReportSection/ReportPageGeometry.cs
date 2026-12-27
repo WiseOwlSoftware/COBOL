@@ -45,34 +45,96 @@ internal static class ReportPageGeometry
     /// computation and by <c>ReportLayoutScreens.ScreenReportColumnArrangement</c>, so the two cannot place an item in different
     /// columns: absolute operands at the leftmost column <see cref="ReportColumnSpec.AbsoluteLeftmost"/> gives,
     /// relative (PLUS) operands against the line's horizontal counter, a step anchor's later repetitions at the
-    /// anchor plus their displacement (§2023:13.18.38.4 GR12). Every field of <paramref name="ln"/> is present unless
-    /// <paramref name="included"/> says otherwise: presentation-time absence only shrinks what is occupied, so the
-    /// all-present walk is the bound, and the walk over the unconditional fields alone is the floor.</summary>
-    internal static List<NominalPlacement> NominalPlacements(ReportLineModel ln, Func<ReportFieldModel, bool>? included = null)
+    /// anchor plus their displacement (§2023:13.18.38.4 GR12). Every item is present unless <paramref name="included"/>, asked of a
+    /// field and one of its operands, says otherwise. An absent item leaves the counter where it is; the first repetition of an
+    /// entry with STEP fixes the column the later ones count from although it is absent (docs/conformance,
+    /// D-RW-ABSENT-OCCURRENCE-STEP): a field none of whose operands is present lays them out as if each were.</summary>
+    internal static List<NominalPlacement> NominalPlacements(ReportLineModel ln, Func<ReportFieldModel, int, bool>? included = null)
     {
         var placements = new List<NominalPlacement>();
         int hc = 0;
         var anchors = new Dictionary<int, int>();
         foreach (var f in ln.Fields)
         {
-            if (included is not null && !included(f)) continue;
+            bool Present(int op) => included is null || included(f, op);
+            bool absent = !Enumerable.Range(0, f.Columns.Count).Any(Present);
             int size = f.PrintItem.DisplayTextWidth;   // the printable-size (§2023:13.18.14.4 GR3)
+            int counter = hc;
             for (int op = 0; op < f.Columns.Count; op++)
             {
                 var spec = f.Columns[op];
-                int left = spec.Kind switch
-                {
-                    ReportColumnKindModel.Absolute => spec.AbsoluteLeftmost(size),   // GR6 b)-d), the one computation
-                    ReportColumnKindModel.Relative => hc + spec.Value,
-                    ReportColumnKindModel.AnchorSeed => anchors[spec.AnchorId] = hc + spec.Value,
-                    _ => anchors.GetValueOrDefault(spec.AnchorId) + spec.Value,
-                };
-                var placement = new NominalPlacement(f, op, spec, size, left);
-                placements.Add(placement);
-                hc = placement.Right;   // GR9: the rightmost column becomes the counter
+                int left = LeftOf(spec, size, counter, anchors);
+                if (!absent && !Present(op)) continue;
+                counter = left + size - 1;   // GR9: the rightmost column becomes the counter
+                if (!absent) placements.Add(new NominalPlacement(f, op, spec, size, left));
             }
+            if (!absent) hc = counter;
         }
         return placements;
+    }
+
+    /// <summary>The leftmost column of one operand when the line's horizontal counter is <paramref name="counter"/>.</summary>
+    private static int LeftOf(ReportColumnSpec spec, int size, int counter, Dictionary<int, int> anchors) => spec.Kind switch
+    {
+        ReportColumnKindModel.Absolute => spec.AbsoluteLeftmost(size),   // GR6 b)-d), the one computation
+        ReportColumnKindModel.Relative => counter + spec.Value,
+        ReportColumnKindModel.AnchorSeed => anchors[spec.AnchorId] = counter + spec.Value,
+        _ => anchors.GetValueOrDefault(spec.AnchorId) + spec.Value,
+    };
+
+    /// <summary>The furthest column an item of the line can end in: the line holds every item in every combination of those that can
+    /// be present. A relative item stands further right without the shorter of two alternatives that the longer one is written
+    /// before, so the walk with every item present is no bound. Each item is placed after the furthest of the items before
+    /// it; one that is present whenever it is sets the counter as in <see cref="NominalPlacements"/>.</summary>
+    internal static int FurthestColumn(ReportLineModel ln, int year)
+    {
+        var all = NominalPlacements(ln);
+        int furthest = all.Count == 0 ? 0 : all.Max(p => p.Right);
+        var links = LinksOf(all, year);
+        if (links.All(link => link.Conditions.Count == 0)) return furthest;
+        for (int item = 0; item < all.Count; item++)
+        {
+            if (links[item].IsAbsolute) continue;
+            int counter = 0, right = 0;
+            var anchors = new Dictionary<int, int>();
+            for (int at = 0; at <= item; at++)
+            {
+                right = LeftOf(all[at].Spec, all[at].Size, counter, anchors) + all[at].Size - 1;
+                counter = ReportPresence.Present(links[at].Conditions, links[item].Conditions) ? right : Math.Max(counter, right);
+            }
+            furthest = Math.Max(furthest, right);
+        }
+        return furthest;
+    }
+
+    /// <summary>The items of a line as links of its horizontal chain (<see cref="ReportPresence"/>).</summary>
+    internal static List<ReportPresence.Link> LinksOf(List<NominalPlacement> items, int year)
+    {
+        var seeds = new Dictionary<int, int>();
+        var links = new List<ReportPresence.Link>(items.Count);
+        for (int i = 0; i < items.Count; i++)
+        {
+            var spec = items[i].Spec;
+            if (spec.Kind == ReportColumnKindModel.AnchorSeed) seeds[spec.AnchorId] = i;
+            links.Add(new(ReportPresence.ConditionsOf(items[i].Field, year, items[i].Operand), spec.Kind == ReportColumnKindModel.Absolute,
+                spec.AnchorId == 0 ? i : seeds.GetValueOrDefault(spec.AnchorId, i)));
+        }
+        return links;
+    }
+
+    /// <summary>The lines of a report group as links of its vertical chain (<see cref="ReportPresence"/>).</summary>
+    internal static List<ReportPresence.Link> LinksOf(List<ReportLineModel> lines, int year)
+    {
+        var seeds = new Dictionary<int, int>();
+        var links = new List<ReportPresence.Link>(lines.Count);
+        for (int i = 0; i < lines.Count; i++)
+        {
+            var line = lines[i];
+            if (line.Anchor != 0) seeds.TryAdd(line.Anchor, i);
+            links.Add(new(ReportPresence.ConditionsOf(line, year), line.Kind == ReportLineKindModel.Absolute,
+                line.Anchor == 0 ? i : seeds[line.Anchor]));
+        }
+        return links;
     }
 
     /// <summary>The PRESENT WHEN clauses a report line is subject to, or a printable item below its report line: the line's own chain
@@ -89,30 +151,31 @@ internal static class ReportPageGeometry
         return clauses;
     }
 
-    /// <summary>Whether <paramref name="line"/> is present in every presentation of its group: it is subject to no PRESENT WHEN or GROUP INDICATE clause
-    /// and to no OCCURS clause with the DEPENDING phrase.</summary>
+    /// <summary>Whether <paramref name="line"/> is present in every presentation of its report: it is subject to no PRESENT WHEN or GROUP INDICATE clause
+    /// and to no OCCURS clause with the DEPENDING phrase. A rule about the group's own presentations asks <see cref="PresentWithGroup"/>.</summary>
     internal static bool AlwaysPresent(ReportLineModel line) =>
         line.PresentWhenClauses.Count == 0 && line.IndicatedBy is null && line.RepetitionGuards.Count == 0;
+
+    /// <summary>The lines that are present whenever any line of <paramref name="g"/> is: those subject to nothing but what every line of
+    /// it is subject to, as a PRESENT WHEN clause of the level 01 entry. A group whose lines are all absent has no presentation, so
+    /// a rule about where its lines stand is asked of these.</summary>
+    internal static Func<ReportLineModel, bool> PresentWithGroup(ReportGroupModel g, int year)
+    {
+        HashSet<object>? shared = null;
+        foreach (var line in g.Lines)
+        {
+            var conditions = ReportPresence.ConditionsOf(line, year);
+            if (shared is null) shared = [.. conditions];
+            else shared.IntersectWith(conditions);
+        }
+        return line => ReportPresence.Present(ReportPresence.ConditionsOf(line, year), shared ?? []);
+    }
 
     /// <summary>"Each subject to a different PRESENT WHEN clause" (§2023:13.18.14.3 SR7, SR8 a) and §2023:13.18.35.3 SR6 a)-e)):
     /// each of the two carries a clause the other does not. Two items under the very same clause (or one whose
     /// clauses the other also has) are present together, which is what the rule exists to refuse.</summary>
     internal static bool DifferentPresentWhen(IReadOnlyList<object> a, IReadOnlyList<object> b) =>
         a.Any(x => !b.Contains(x)) && b.Any(x => !a.Contains(x));
-
-    /// <summary>"Unless each of them is subject to a different PRESENT WHEN clause" (§2023:13.18.14.3 SR8c),
-    /// §2023:13.18.35.3 SR6d): every item carries a clause and every pair differs (<see cref="DifferentPresentWhen"/>).
-    /// An item subject to no clause is never excused, so one such item makes the answer no.</summary>
-    internal static bool EachDifferentPresentWhen(IReadOnlyList<IReadOnlyList<object>> clauses)
-    {
-        for (int i = 0; i < clauses.Count; i++)
-        {
-            if (clauses[i].Count == 0) return false;
-            for (int j = 0; j < i; j++)
-                if (!DifferentPresentWhen(clauses[i], clauses[j])) return false;
-        }
-        return true;
-    }
 
     /// <summary>The one answer to "which repetition tells these two items apart": the occurrences of the outermost repeating
     /// entry that holds both of them at different occurrences, or null when they lie in the same occurrence of every repeating
@@ -150,8 +213,8 @@ internal static class ReportPageGeometry
     /// §2023:13.18.35.4 GR5/GR7 and §2023:13.18.38.4 GR12c/GR12d walked over the group's unconditional lines only, each line
     /// placed by <see cref="ReportLinePlacement"/>, the arithmetic the run-time engine places the same lines by,
     /// the anchors seeded as the engine seeds them. Null when every line can be absent and there is no
-    /// <paramref name="seed"/>. <paramref name="present"/> names the lines to walk instead, the §2023:13.18.35.3 SR6d
-    /// screen asks it for a presentation in which a chosen set of conditional lines is present (null: the
+    /// <paramref name="seed"/>. <paramref name="present"/> names the lines to walk instead, a screen
+    /// asks it for a presentation in which a chosen set of conditional lines is present (null: the
     /// unconditional lines, the floor no presentation can lift). <paramref name="seed"/> is the final LINE-COUNTER of the
     /// group GR5 places this one after, when the description fixes it: an OR PAGE control heading above a control
     /// heading (§2023:13.18.57.4 GR7d.2), and at COBOL-85 the report heading before the page heading and the page
@@ -163,8 +226,7 @@ internal static class ReportPageGeometry
 
     /// <summary>The one nominal vertical walk of a report group, the twin of <see cref="NominalPlacements"/>: each line of
     /// <paramref name="g"/> that <paramref name="present"/> names, with the page line it is placed on
-    /// (<see cref="MinimumLastLine"/> says by which arithmetic and what <paramref name="seed"/> is). The line-set screen asks
-    /// it with every line present, where only the distances between lines are read.</summary>
+    /// (<see cref="MinimumLastLine"/> says by which arithmetic and what <paramref name="seed"/> is).</summary>
     internal static List<(ReportLineModel Line, long At)> LinePlacements(ReportGroupModel g, ReportModel model,
         Func<ReportLineModel, bool> present, int? seed = null)
     {

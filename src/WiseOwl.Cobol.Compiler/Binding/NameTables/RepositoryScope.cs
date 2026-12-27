@@ -23,7 +23,7 @@ internal sealed class RepositoryScope
 {
     /// <summary>The scope of a reference outside every source element that can declare one. It admits nothing: §2023:8.4.6.4
     /// offers no third source for a visible name.</summary>
-    internal static readonly RepositoryScope Empty = new([], [], []);
+    internal static readonly RepositoryScope Empty = new([], [], [], null);
 
     // Declared name → the externalized name the specifier's `AS literal-n` gives, or null when it wrote none (the containing
     // definition's own name, too): null resolves by the declared word; and the specifier's REPOSITORY entry, null for the
@@ -38,12 +38,16 @@ internal sealed class RepositoryScope
     private readonly record struct Target(string? Externalized, Core.RepositoryEntryContext? Entry);
 
     private RepositoryScope(Dictionary<CobolName, Target> classes, Dictionary<CobolName, Target> interfaces,
-        Dictionary<CobolName, Core.OoParameterNameContext> formals)
+        Dictionary<CobolName, Core.OoParameterNameContext> formals, ParserRuleContext? definition)
     {
+        Definition = definition;
         _classes = classes;
         _interfaces = interfaces;
         _formals = formals;
     }
+
+    /// <summary>The class or interface definition this scope lies in, whose own name is in it; null outside one.</summary>
+    internal ParserRuleContext? Definition { get; }
 
     internal bool DeclaresClass(string name) => _classes.ContainsKey(NameKeys.Key(name));
     internal bool DeclaresInterface(string name) => _interfaces.ContainsKey(NameKeys.Key(name));
@@ -91,19 +95,22 @@ internal sealed class RepositoryScope
         var classes = new Dictionary<CobolName, Target>();
         var interfaces = new Dictionary<CobolName, Target>();
         var formals = new Dictionary<CobolName, Core.OoParameterNameContext>();
+        ParserRuleContext? definition = null;
         for (RuleContext? c = site; c is not null; c = c.Parent)
         {
             switch (c)
             {
                 case Core.ClassDefinitionContext cd:
+                    definition = cd;
                     // className()[0] is the class's own name; the rest are the INHERITS operands (§2023:11.3.2's
                     // `[ INHERITS FROM { object-class-name-2 } … ]`), which are references. §2023:12.3.8.3 SR5/SR8: a specifier
                     // naming the containing definition "is ignored", its own name resolves to it, whatever an inner entry wrote.
-                    if (cd.classIdParagraph()?.className().FirstOrDefault() is { } cn) classes[NameKeys.Key(cn.GetText())] = default;
+                    if (cd.classIdParagraph()?.className().FirstOrDefault() is { } cn) OwnName(cd.environmentDivision(), classes, cn);
                     foreach (var p in cd.classIdParagraph()?.ooParameterName() ?? []) formals.TryAdd(NameKeys.Key(p.GetText()), p);
                     break;
                 case Core.InterfaceDefinitionContext idf:
-                    if (idf.interfaceName().FirstOrDefault() is { } inm) interfaces[NameKeys.Key(inm.GetText())] = default;
+                    definition = idf;
+                    if (idf.interfaceName().FirstOrDefault() is { } inm) OwnName(idf.environmentDivision(), interfaces, inm);
                     foreach (var p in idf.ooParameterName()) formals.TryAdd(NameKeys.Key(p.GetText()), p);
                     break;
             }
@@ -113,7 +120,17 @@ internal sealed class RepositoryScope
                 if (c.GetChild(i) is Core.EnvironmentDivisionContext env)
                     Collect(env, classes, interfaces, variables, dialectLevel);
         }
-        return classes.Count == 0 && interfaces.Count == 0 ? Empty : new RepositoryScope(classes, interfaces, formals);
+        return classes.Count == 0 && interfaces.Count == 0 ? Empty : new RepositoryScope(classes, interfaces, formals, definition);
+
+        // The definition's own name. An expansion's is the word its client's specifier gives it, which the parameterized definition's text
+        // never wrote: only "each specification of the formal parameter" is replaced (§2023:12.3.8.4 GR5, GR8), so a specifier of that
+        // text for the same word is no self-naming one and keeps its meaning.
+        void OwnName(Core.EnvironmentDivisionContext? env, Dictionary<CobolName, Target> names, ParserRuleContext word)
+        {
+            if (word.Start is Frontend.Common.ExpansionToken && env is not null) Collect(env, classes, interfaces, variables, dialectLevel);
+            var key = NameKeys.Key(word.GetText());
+            if (word.Start is Frontend.Common.ExpansionToken) names.TryAdd(key, default); else names[key] = default;
+        }
     }
 
     private static void Collect(Core.EnvironmentDivisionContext env, Dictionary<CobolName, Target> classes,

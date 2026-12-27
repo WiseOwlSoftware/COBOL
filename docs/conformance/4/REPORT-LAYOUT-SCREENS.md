@@ -11,7 +11,10 @@ order: 23
 > not — the entry's own or an enclosing entry's, or a GROUP INDICATE clause, which has "the same effect as a PRESENT
 > WHEN clause" (§2023:13.18.28.4 GR1). The standard does not require the clauses to exclude each other, and the
 > conditions of two different clauses may both hold: that is how a conforming program reaches the run-time
-> conditions above <!-- maintainers: `conformance:cases/13.18.14-COLUMN/pb1059_page_columns_width`, `conformance:cases/13.18.14-COLUMN/pb1188_report_nonfatal_raise` -->.
+> conditions above. Where a relative line or item stands depends on which of those before it are present. A rule about the place
+> of a line or an item, or of a pair, is therefore refused when it is broken in **every combination of present lines or items that
+> holds the one or the two it judges**, so a relative item after two alternatives at one column is legal whichever of
+> the two is written first, and the line is as wide as the longest combination makes it <!-- maintainers: `conformance:cases/13.18.14-COLUMN/pb1059_page_columns_width`, `conformance:cases/13.18.14-COLUMN/pb1188_report_nonfatal_raise` -->.
 > Two lines **overlap** (SR6 b), §2023:13.18.35.4 GR3) when they have one line number, and two groups of lines when
 > a line of one has the number of a line of the other. A group is the lines it prints, not the span from its first to its last: GR7 leaves
 > the lines between "unoccupied", so the groups 3, 7 and 5, 6 do not overlap. (§2023:13.18.35.1 calls the lines of a LINE clause "a set of adjacent report lines", which
@@ -44,11 +47,12 @@ order: 23
 > are undefined, and the lines are printed where they fall. A report heading or page heading that runs into the lines of the body groups has no
 > page-fit test; its lines and theirs overlap, which is EC-REPORT-LINE-OVERLAP (§2023:13.18.35.4 GR3)<!-- maintainers: `conformance:wiseowl/cases/13.18.35-LINE/pb9866_body_groups_past_their_lower_limits` -->.
 > (3) **SR8 c) and SR6 d)** ("shall not cause the page width / the lower limit to be exceeded unless each of them is
-> subject to a different PRESENT WHEN clause, in which case this rule applies only to the largest of them") are read
-> literally over the tail of the line or group — the relative items after the last absolute one. The tail is judged as
-> a whole, every item present, unless EACH item of it carries a clause every other lacks; then only the largest is
-> judged, the one that ends furthest right (or lowest) when it alone of the tail is present, after everything before the
-> tail. An item subject to no clause excuses nothing. SR6 d) is asked of a group whose last absolute line is
+> subject to a different PRESENT WHEN clause, in which case this rule applies only to the largest of them") are asked
+> of the tail of the line or group — the relative items after the last absolute one. The tail is judged one alternative at a time: items subject to no clause, or to one and the same, count
+> together, and of items each subject to a different clause one counts with them, the largest. So a conditional item before one without
+> a clause is refused when the two together pass the limit. "The rules preventing trailing relative printable items in the line from exceeding the page width are not
+> applied to items associated with absent data items" (§2023:13.18.41.4 GR3 f, and GR3 c for the lines), so alternatives are
+> not added up, and a presentation that holds two of them and is too long is left to the run. SR6 d) is asked of a group whose last absolute line is
 > unconditional, as its text says ("one or more absolute lines, not subject to any PRESENT WHEN clause"). (4) **The default FIRST DETAIL** (§2023:13.18.39.4 GR3 b: the HEADING integer, 1 when HEADING is
 > omitted) is the integer the page heading's lower limit and the body groups' upper limit read, so `PAGE LIMIT 10 LINES`
 > with `TYPE PH LINE 1` is refused: the page heading must terminate before FIRST DETAIL (GR2 d), and with the default
@@ -58,7 +62,8 @@ order: 23
 > before it; FOOTING + integer-2 for a page footing and a report footing with no page footing before it; the previous
 > line plus integer-2 otherwise, which only moves it LOWER), so a first line that GR5 b prints above the HEADING integer
 > or not after the FOOTING integer — in practice a `LINE PLUS 0` — and a relative page or report footing whose last line
-> is past the page limit are refused: they leave the region on every page. A report footing whose first LINE clause is
+> is past the page limit are refused: they leave the region on every page. A line that is first only when a PRESENT WHEN clause
+> takes the line above it away is left to the run, and a clause of the level 01 entry, which takes the whole group away or leaves it, changes nothing. A report footing whose first LINE clause is
 > the bare `ON NEXT PAGE` is on a page by itself and starts at the HEADING integer (GR7 f), as the run-time engine
 > places it. <!-- maintainers: Pinned by `conformance:cases/*/pb1270-*-relative-*`, `conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries`,
 > `conformance:cases/*/pb1222-*`, `conformance:cases/*/pb1270-*`, `conformance:cases/13.18.35-LINE/pb1270_report_page_region_boundaries`

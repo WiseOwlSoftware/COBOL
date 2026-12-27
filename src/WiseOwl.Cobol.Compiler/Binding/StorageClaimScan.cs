@@ -232,9 +232,9 @@ internal sealed class StorageClaimScan
                     Operands.Add(new Entry(null, Function: new WrittenFunction(fname.Start, fargs.functionArgument())));
                     break;
 
-                // §2023:8.4.3.2.3 SR2: the word FUNCTION omitted.
-                case Core.DataReferenceContext dref when dref.cobolWord() is { } word && FunctionSuffixes.TryRead(dref, out var suffixes)
-                        && suffixes.Arguments is { } list:
+                // §2023:8.4.3.2.3 SR2: the word FUNCTION omitted, of the reference itself or of the object of a property.
+                case Core.DataReferenceContext dref when ((WrittenReference)dref).FromLastWord() is { Head: { } word } function
+                        && FunctionSuffixes.TryRead(function, out var suffixes) && suffixes.Arguments is { } list:
                     Operands.Add(new Entry(null, Function: new WrittenFunction(word.Start,
                         FunctionSuffixes.ItemsOf(list).Select(static item => item.functionArgument()).OfType<Core.FunctionArgumentContext>())));
                     break;

@@ -85,6 +85,11 @@ internal static class Program
             error.WriteLine($"cobol: {fault.Message}");
             return DeploymentFaultExitCode;
         }
+        catch (Frontend.Common.UnreadableInputException unreadable)
+        {
+            error.WriteLine($"error: {unreadable.Message}");
+            return ExitCode(CompilerDriver.Outcome.SourceNotFound);
+        }
         catch (Exception e)
         {
             error.WriteLine($"internal compiler error: {FaultingPass(e)} threw {e.GetType().Name} while running `cobol {string.Join(' ', args)}`."
@@ -147,6 +152,14 @@ internal static class Program
         };
     }
 
+    /// <summary>Whether <paramref name="parse"/> compiles and then runs the program (<c>--run</c>). A parse refused, or one that prints the help or the version, has
+    /// another action than the compile's own and does neither, whatever else its words say.</summary>
+    internal static bool RunsTheProgram(ParseResult parse) =>
+        ReferenceEquals(parse.Action, parse.CommandResult.Command.Action)
+        && parse.CommandResult.Command.Options.FirstOrDefault(o => o.Name == RunName) is Option<bool> run && parse.GetValue(run);
+
+    private const string RunName = "--run";
+
     /// <summary>Build the argument parser (exposed for unit testing the grammar without spawning a process):
     /// the configured <see cref="RootCommand"/> plus a pure resolver that maps a <see cref="ParseResult"/> to the
     /// <see cref="CliOptions"/> DTO (the <c>--nist</c>/<c>--std</c> defaulting is here, testable in isolation).
@@ -195,8 +208,8 @@ internal static class Program
         };
         buildReportOption.Validators.Add(result =>
         {
-            if (result.GetValueOrDefault<string?>() is { } report && (Path.GetFileName(report).Length == 0 || Directory.Exists(report)))
-                result.AddError($"--build-report: '{report}' names no file.");
+            if (result.GetValueOrDefault<string?>() is { } report && CompilerDriver.Options.PlaceFault("--build-report", report) is { } fault)
+                result.AddError($"{fault}.");
         });
         var nistOption = new Option<string?>("--nist")
         {
@@ -232,7 +245,7 @@ internal static class Program
             AllowMultipleArgumentsPerToken = false,   // `--copy A --copy B`, never grabbing the source positional
             HelpName = "DIR",
         };
-        var runOption = new Option<bool>("--run")
+        var runOption = new Option<bool>(RunName)
         {
             Description = "Run the compiled assembly after a successful compile.",
         };
@@ -686,16 +699,29 @@ internal static class Program
     /// <c>"parsed": false</c> and no nodes, never a default; the exit status is 0 whatever the entries say, the lines being the answer.</summary>
     private static int RunPointsBatch(string manifestPath, ParseNodeReader.Selection selection)
     {
-        if (!File.Exists(manifestPath))
-        {
-            Console.Error.WriteLine($"error: manifest not found: {manifestPath}");
-            return 66;
-        }
-        string[] entries = File.ReadAllLines(manifestPath).Where(l => l.Trim().Length > 0).ToArray();   // not a compilation input: a batch writes no file
-        var lines = new string[entries.Length];
-        Parallel.For(0, entries.Length, i => lines[i] = PointsBatchLine(entries[i], selection));
-        foreach (string line in lines) Console.Out.WriteLine(line);
+        RunBatch(manifestPath, line => PointsBatchLine(line, selection), line => PointsLine(line.Split('\t'), new(false, [])));
         return 0;
+    }
+
+    /// <summary>Answer every line of the manifest of a batch, in parallel, and print the answers in the manifest's order. An entry whose compilation is an internal error
+    /// is answered as <paramref name="failed"/> says and ends no other; the errors are reported when all are answered, with the status of one. A
+    /// manifest that cannot be read is <see cref="Frontend.Common.UnreadableInputException"/>.</summary>
+    private static void RunBatch(string manifestPath, Func<string, string> answer, Func<string, string> failed)
+    {
+        string[] entries = new Frontend.Common.CompilationInputs().ReadCommandText("the manifest", manifestPath)
+            .Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Trim().Length > 0).ToArray();
+        var lines = new string[entries.Length];
+        var errors = new Exception?[entries.Length];
+        Parallel.For(0, entries.Length, i =>
+        {
+            try { lines[i] = answer(entries[i]); }
+            catch (Exception e) { (lines[i], errors[i]) = (failed(entries[i]), e); }   // reported below, whatever it is
+        });
+        Exception[] thrown = [.. errors.OfType<Exception>()];
+        // A fault of the compiler's own deployment is no answer about any entry.
+        if (thrown.Any(e => DeploymentFault(e) is not null)) throw thrown.First(e => DeploymentFault(e) is not null);
+        foreach (string line in lines) Console.Out.WriteLine(line);
+        if (thrown.Length > 0) throw new AggregateException(thrown);
     }
 
     /// <summary>The JSON line of one points-batch manifest entry (see <see cref="RunPointsBatch"/>).</summary>
@@ -703,19 +729,26 @@ internal static class Program
     {
         string[] f = manifestLine.Split('\t');
         string source = f[0];
-        string std = f.Length > 1 ? f[1] : "";
         ParseNodeReader.Reading reading = new(false, []);
-        if (TryParseStd(std, out int year) && File.Exists(source)
+        if (TryParseStd(f.Length > 1 ? f[1] : "", out int year) && File.Exists(source)
             && ClosedSetOption<InitialReferenceFormat>.TryParse(f.Length > 2 && f[2].Length > 0 ? f[2] : null, out var format))
         {
-            reading = ParseNodeReader.Read(new CompilerDriver.Options(
-                source, EditionInfo.Of(year), CopyPaths: [Path.GetDirectoryName(Path.GetFullPath(source))!],
-                SourceFormat: format), selection);
+            try
+            {
+                reading = ParseNodeReader.Read(new CompilerDriver.Options(
+                    source, EditionInfo.Of(year), CopyPaths: [Path.GetDirectoryName(Path.GetFullPath(source))!],
+                    SourceFormat: format), selection);
+            }
+            catch (Frontend.Common.UnreadableInputException) { }   // a source there is no reading of, as one that is not there
         }
-        return System.Text.Json.JsonSerializer.Serialize(new
+        return PointsLine(f, reading);
+    }
+
+    private static string PointsLine(string[] fields, ParseNodeReader.Reading reading) =>
+        System.Text.Json.JsonSerializer.Serialize(new
         {
-            source,
-            std,
+            source = fields[0],
+            std = fields.Length > 1 ? fields[1] : "",
             parsed = reading.Parsed,
             nodes = reading.Nodes.Select(n => new
             {
@@ -724,7 +757,6 @@ internal static class Program
                 tokens = n.Tokens.Select(t => new[] { t.Text, t.Type }),
             }),
         });
-    }
 
     private const string CheckBatchDescription =
         "Parse + edition-validate + bind-check many (source, edition) entries in one process (no Roslyn emit).";
@@ -733,40 +765,34 @@ internal static class Program
     /// parallel. Each entry
     /// uses the no-emit CheckOnly path (no Roslyn backend, no file writes), so many compiles
     /// run as a single parallel in-process pass. Prints one `source&lt;TAB&gt;std&lt;TAB&gt;
-    /// PASS|FAIL` line per entry and always exits 0: the per-entry verdicts are the output the caller aggregates
+    /// PASS|FAIL` line per entry, in the manifest's order, followed by the entry's further fields, and exits 0 whatever the verdicts are: they are the output the caller aggregates
     /// (e.g. scripts/version-continuity-sweep.sh classifies SKIP85 / OK / breaks).</summary>
     private static int RunCheckBatch(string manifestPath)
     {
-        if (!File.Exists(manifestPath))
-        {
-            Console.Error.WriteLine($"error: manifest not found: {manifestPath}");
-            return 66;
-        }
-        string[] entries = File.ReadAllLines(manifestPath).Where(l => l.Trim().Length > 0).ToArray();   // not a compilation input: a batch writes no file
-        var results = new System.Collections.Concurrent.ConcurrentBag<string>();
-        Parallel.ForEach(entries, line => results.Add(CheckBatchVerdict(line)));
-        foreach (string line in results)
-            Console.Out.WriteLine(line);
+        RunBatch(manifestPath, CheckBatchVerdict, line => VerdictLine(line.Split('\t'), passed: false));
         return 0;
     }
 
-    /// <summary>The verdict line of one check-batch manifest entry, <c>source TAB std TAB PASS|FAIL</c>. An absent std field is
+    /// <summary>The verdict line of one check-batch manifest entry, <c>source TAB std TAB PASS|FAIL</c> and the nist-name and permissive fields the entry has: two
+    /// entries that differ are told apart by their lines. An absent std field is
     /// the default edition (<see cref="EditionInfo.Latest"/>); a PRESENT field that is not an edition (<see cref="TryParseStd"/>)
     /// is a FAIL entry that compiles nothing, never silently checked at the default.</summary>
     internal static string CheckBatchVerdict(string manifestLine)
     {
         string[] f = manifestLine.Split('\t');
         string source = f[0];
-        bool stdGiven = f.Length > 1 && f[1].Length > 0;
         int std = EditionInfo.Latest.Year;
-        if (stdGiven && !TryParseStd(f[1], out std))
-            return $"{source}\t{f[1]}\tFAIL";
+        if (f.Length > 1 && f[1].Length > 0 && !TryParseStd(f[1], out std)) return VerdictLine(f, passed: false);
         string? nist = f.Length > 2 && f[2].Length > 0 ? f[2] : null;
         bool permissive = f.Length > 3 && f[3] == "1";
         var r = CompilerDriver.Compile(new CompilerDriver.Options(
             source, EditionInfo.Of(std, permissive), NistTestName: nist, CheckOnly: true), Backends.Create(BackendNames.Default));
-        return $"{source}\t{std}\t{(r.Success ? "PASS" : "FAIL")}";
+        return VerdictLine(f, r.Success);
     }
+
+    private static string VerdictLine(string[] fields, bool passed) => string.Join('\t',
+        [fields[0], fields.Length > 1 && fields[1].Length > 0 ? fields[1] : EditionInfo.Latest.Year.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            passed ? "PASS" : "FAIL", .. fields.Skip(2)]);
 
     /// <summary>The spellings <c>--std</c> accepts: the years of <see cref="EditionInfo.All"/>, the one list of the editions this
     /// compiler targets, written as plain decimal years, so <c>COBOL-2002</c>, <c>+85</c> and an empty value are refused. Derived,

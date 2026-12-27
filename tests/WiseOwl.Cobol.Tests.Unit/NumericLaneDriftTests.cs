@@ -89,9 +89,10 @@ public sealed class NumericLaneDriftTests : WiseOwlCobolTestBase
 
     /// <summary>The lane of the root operation of a store's rendered expression: the carrier of the outermost value the store
     /// lands (<c>FixedPointStore.Store(&lt;value&gt;, ...)</c>): an SDIDI operation, a binary64 landing, a wide or exact operation, or an
-    /// Int128 sum.</summary>
+    /// Int128 sum. A binary64 is landed by the store of its own (<c>FixedPointStore.StoreReal</c>).</summary>
     private static NumericLane RenderedLane(string store)
     {
+        if (store.Contains("FixedPointStore.StoreReal(", StringComparison.Ordinal)) return NumericLane.Binary64;
         const string Store = "FixedPointStore.Store(";
         int at = store.IndexOf(Store, StringComparison.Ordinal);
         Assert.True(at >= 0, "the rendered store lands no value through FixedPointStore.Store: " + store);

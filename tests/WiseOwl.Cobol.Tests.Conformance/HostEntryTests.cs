@@ -1458,6 +1458,49 @@ public sealed class HostEntryTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    /// <summary>A program of 1,000 formals is called by a host as one of three is (ISO §2023:14.2.3 GR8): each variable has the formal's last value, the last formal shares the storage of the first when both
+    /// are given one variable, and one variable for two descriptions is refused.</summary>
+    [Fact]
+    public void AHost_CallsAProgramOfAThousandFormals()
+    {
+        const int formals = 1_000;
+        var numbers = Enumerable.Range(1, formals).ToList();
+        string program = "IDENTIFICATION DIVISION.\nPROGRAM-ID. H13LONG.\nDATA DIVISION.\nLINKAGE SECTION.\n"
+            + string.Concat(numbers.Select(i => $"01 LK-{i} PIC S9({(i == 2 ? 6 : 4)}).\n"))
+            + "PROCEDURE DIVISION USING " + string.Join('\n', numbers.Select(i => $"LK-{i}")) + $".\nP1.\n    ADD 1 TO LK-1.\n    ADD LK-1 TO LK-{formals}.\n    GOBACK.\nEND PROGRAM H13LONG.\n";
+        string Call(int same) => "H13LONG.Call(" + string.Join(", ", numbers.Select(i => $"ref v[{(i == same ? 1 : i)}]")) + ")";
+        string host = $$"""
+            using System;
+            using Cobol.H13PROGS;
+
+            public static class H13HostProgram
+            {
+                public static int Main()
+                {
+                    var v = new long[{{formals + 1}}];
+                    v[1] = 4; v[{{formals}}] = 10;
+                    {{Call(0)}};
+                    Console.WriteLine($"{v[1]} {v[{{formals}}]}");
+                    {{Call(formals)}};
+                    Console.WriteLine($"{v[1]} {v[{{formals}}]}");
+                    try { {{Call(2)}}; Console.WriteLine("ACTIVATED"); }
+                    catch (ArgumentException e) { Console.WriteLine($"ALIAS {e.ParamName} {v[1]}"); }
+                    return 0;
+                }
+            }
+            """;
+        string dir = ScratchDirectory.Create("h13host");
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "H13PROGS", program);
+            NonCobolElement.CompileCSharp(dir, "H13HOST", host, "H13PROGS", "H13PROGS");
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "H13HOST.dll"), dir);
+            Assert.Equal("5 15\n12 15\nALIAS LK_2 12", stdout);   // 5 + 1 = 6 in the one storage, and 6 + 6 = 12
+            Assert.Equal((0, ""), (exit, stderr));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     /// <summary>A group member named like the host entry class keeps its COBOL-derived member name in
     /// the published record, at a record and in a nested group, rather than a renamed <c>CobolNum_2_2</c>. PROGRAM-ID CobolNum spells the runtime's <c>CobolNum</c> type,
     /// so its host class is allocated <c>CobolNum_2</c>; the item CobolNum-2 is that name as a member (hyphen to underscore). A record's static calls through

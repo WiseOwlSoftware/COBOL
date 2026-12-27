@@ -199,12 +199,12 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
                 activation.Add(RootLocal(b, LocalRootSegment.ForArea(backing.Local, null), SeedNodes.Area(b, backing.Init), $"LINKAGE Tier-B REDEFINES backing for {root.CobolName}"));
             else if (root.Class is not { Tier: RedefinesTier.StringCanonical })
             {
-                var ownStorage = LocalRootSegment.ForField(ActivationLocalOf(root), root);
+                var ownStorage = root.ResidentCarrier?.Root(null, root) as LocalRootSegment ?? LocalRootSegment.ForField(ActivationLocalOf(root), root);
                 if (formal is null && root is { IsAnyLength: true, Pic: { } anyPic })
                     // An ANY LENGTH RETURNING item starts as n repetitions of its picture symbol, n being the activator's
                     // receiver length (§2023:13.18.2.4 GR1b): OoSignatureNodes's trailing parameter.
-                    activation.Add(RootLocal(b, ownStorage, b.New(RuntimeRefs.String.New_Char_Int32, b.Constant(new PrimitiveType(Primitive.Char), ActivatedFormalEmitter.AnyLengthFillChar(anyPic)),
-                            Trailing(OoSignatureNodes.RetLenParam)),
+                    activation.Add(RootLocal(b, ownStorage, ValueInitializer.OwnRecord(b.New(RuntimeRefs.String.New_Char_Int32,
+                            b.Constant(new PrimitiveType(Primitive.Char), ActivatedFormalEmitter.AnyLengthFillChar(anyPic)), Trailing(OoSignatureNodes.RetLenParam))),
                         $"LINKAGE {root.CobolName} (ANY LENGTH RETURNING — n is the activator's, §2023:13.18.2.4 GR1 b))"));
                 else
                     activation.Add(RootLocal(b, ownStorage, fields.RootDeclNode(root).Init, $"LINKAGE {root.CobolName} (§2023:14.2.3 GR6)"));
@@ -333,29 +333,10 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
             // the activation runs the method's statements through its local function __MDispatch, as a direct call (its __direct argument true)
             EmitStmt Run() => b.Do(b.CallLocal(mdispatch, b.Constant(Int, m.Binding!.EntryPc), b.Constant(Int, m.Binding!.EndPc), b.Constant(Bool, true)));
             const string returnsHere = "GOBACK / falling off the last paragraph returns HERE (§2023:14.9.18.4 GR4; deep-dive D8)";
-            if (copyOut.Count == 0)
-                activation.Add(b.Commented(b.Try(b.Block(Run()), [b.Catch(RuntimeRefs.Types.MethodReturn, null, null, b.Block())], b.Block(Restore())), returnsHere,
-                    CommentPlacement.OwnLine));
-            else
-            {
-                // The activation ends two ways that owe the copy-out (the CALL twin is
-                // ProgramEmitter's): it returns, or a USE procedure that did not complete normally terminated the
-                // format 1 SORT whose range invoked it (§2023:14.9.40.4 GR17), whose signal unwinds it to the statement's
-                // landing, after which the invoker resumes, and the method's stores through a copied BY REFERENCE
-                // formal must reach it (§2023:14.2.3 GR8). A condition that terminates the run unit owes nothing.
-                var ended = b.NewLocal("__ended", Bool);
-                EmitStmt Ended() => b.Do(b.Store(b.LocalAt(ended), b.Constant(Bool, true)));
-                activation.Add(b.Commented(b.LocalDecl(ended, b.Constant(Bool, false)), "returned, or ended with a terminated SORT's range (§2023:14.9.40.4 GR17)"));
-                activation.Add(b.Commented(b.Try(b.Block(Run(), Ended()),
-                    [
-                        b.Catch(RuntimeRefs.Types.MethodReturn, null, null, b.Block(Ended())),
-                        // the filter declines (never runs): the signal goes on
-                        b.Catch(RuntimeRefs.Types.SortTerminationSignal, null,
-                            b.Call(RuntimeRefs.SortTerminationSignal.EndsActivation, null, b.AddressOf(b.LocalAt(ended))), b.Block(b.Rethrow())),
-                    ],
-                    b.Block(Restore(), b.If(b.Load(b.LocalAt(ended)), b.Block([.. copyOut])))), returnsHere, CommentPlacement.OwnLine));
-                copyOut.Clear();   // stored back above, whichever way the activation ended
-            }
+            // The copied BY REFERENCE formals are stored back however the activation ends, as the CALL twin does (ActivatedFormalEmitter.EmitCallMethod; §2023:14.2.3 GR8).
+            activation.Add(b.Commented(b.Try(b.Block(Run()), [b.Catch(RuntimeRefs.Types.MethodReturn, null, null, b.Block())], b.Block([Restore(), .. copyOut])), returnsHere,
+                CommentPlacement.OwnLine));
+            copyOut.Clear();   // stored back above
         }
         // The method's own OPTIONS govern its whole body, not only its LOCAL-STORAGE initializers (ISO §2023:11.9.4 GR1: the
         // clauses of a method's OPTIONS paragraph apply to that source element): the renderers read the
@@ -439,7 +420,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
     /// <c>OdoGroupPlace</c>: a method boundary carries the full allocation (§2023:14.2.3 GR8), as <c>BoundaryImages.BoundaryImage</c>
     /// derives for CALL.</para></summary>
     private Place MethodRootPlace(DataItem root) =>
-        root.Class is { Tier: RedefinesTier.StringCanonical }
+        root.Class is { Tier: RedefinesTier.StringCanonical } || root.ResidentCarrier is not null
             ? places.Of(root) ?? throw new InvalidOperationException($"OO method: the LINKAGE root '{root.CobolName}' resolved to no place")
             : new MemberPlace(new AccessPath([LocalRootSegment.ForField(ActivationLocalOf(root), root)]), root);
 

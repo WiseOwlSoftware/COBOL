@@ -427,7 +427,6 @@ A condition that is not fatal writes no message.
   - operand *value* exceeds the native arithmetic intermediate range (Int128 — the documented native technique, ISO §2023:8.8.1.3; WiseOwl COBOL's conformance statement, DOC-A.1-123)
   - scale alignment to *to scale* fraction digits exceeds the Int128 intermediate
   - the rounded value is further from zero than a standard-decimal intermediate data item permits
-  - the quotient exceeds the native Int128 carrier at the result scale
   - a native intermediate exceeds the exact 256-bit range
   - intermediate sum exceeds the Int128 carrier
   - standard-decimal exponentiation exceeds the decimal128 range

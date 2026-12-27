@@ -10,6 +10,12 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// image, an ANY LENGTH or DYNAMIC LENGTH item, and a fixed-length group.</summary>
 internal static class CharacterArgumentAdapter
 {
+    /// <summary>The storage of a USAGE INDEX item.</summary>
+    private static readonly NumProfile IndexImage = new()
+    {
+        Digits = 0, FractionDigits = 0, Signed = true, Truncation = NumericTruncation.BinaryCapacity, ByteForm = NumericByteForm.Binary, StorageLength = sizeof(long),
+    };
+
     /// <summary>Adapt argument <paramref name="i"/> to a CHARACTER formal of <paramref name="width"/> characters.
     /// A character carrier gets a width-window view: reads are the first <paramref name="width"/> positions
     /// (space-padded when the caller's storage is shorter); writes splice into the caller's storage, preserving
@@ -75,6 +81,8 @@ internal static class CharacterArgumentAdapter
                 // ANY LENGTH (width -1): the view width is the argument's own image width, n follows the
                 // argument's description (§2023:13.18.2.4 GR1), never the formal's one-symbol picture.
                 int viewWidth = width < 0 ? image.Length : width;
+                // A record of the activating element's (GR9, GR10) is no storage a store shall reach: the formal is the image itself.
+                if (args[i].Mode is not CobolPassMode.Reference) return ManagedPointer<string>.Cell(CobolString.Store(image, viewWidth));
                 // The cell's image is the underlying character storage; the formal is the same width window over it as the
                 // character arm above builds, so a formal passed on composes over this base. A store touches only
                 // the formal's character positions (GR8): spliced into the CURRENT image.
@@ -83,18 +91,12 @@ internal static class CharacterArgumentAdapter
             }
             case { } np when args[i].Num is null && NumericCell.ReadUnscaled(np) is not null:
             {
-                // A native cell that carries no numeric description, a USAGE INDEX item, whose storage
-                // description has no digit positions for a profile to state: its image stays the unsigned digit
-                // run of the view width, the representation this ABI has always given it.
-                int w = Math.Max(1, width);
-                var prof = new NumProfile
-                {
-                    Digits = w, FractionDigits = 0, Signed = false,
-                    Truncation = NumericTruncation.DigitCount, ByteForm = NumericByteForm.Zoned,
-                };
-                return ManagedPointer<string>.OverField(
-                    () => ZonedImage.FormatDisplay(NumericCell.ReadUnscaled(np)!.Value, prof),
-                    v => NumericCell.WriteUnscaled(np, ZonedImage.ParseDisplay(v, prof)));
+                // A native cell that carries no numeric description, a USAGE INDEX item: its image is the bytes a cell holds of it, which a formal held as an area reads
+                // it from (ISO §2023:14.2.3 GR9: the content is moved "without conversion").
+                var image = ManagedPointer<string>.OverField(
+                    () => NumericImage.FormatImage(NumericCell.ReadUnscaled(np)!.Value, IndexImage),
+                    v => NumericCell.WriteUnscaled(np, NumericImage.ParseImage(v, IndexImage)));
+                return width < 0 ? image : TextViews.Window(image, width);
             }
             default:
                 return ArgumentAdoption.Unreadable<string>(args, i, $"a character formal of {width} position(s)");
@@ -123,7 +125,7 @@ internal static class CharacterArgumentAdapter
         {
             string? image = NumericLanding.IsFloatFormal(f)
                 ? NumericLanding.LandFloat(args[i], f, checking: false) is { } dv ? NumericImage.FormatImageFloat(dv, f) : null
-                : NumericLanding.LandScalar(args[i], f, formalScale, checking: false) is { } v ? NumericImage.FormatImage(v, f) : null;
+                : NumericLanding.LandScalar(args[i], f, checking: false) is { } v ? NumericImage.FormatImage(v, f) : null;
             return image is null
                 ? ArgumentAdoption.Unreadable<string>(args, i, "a BY VALUE numeric formal")
                 : ManagedPointer<string>.Cell(CobolString.Store(image, width));

@@ -1,39 +1,36 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using System.Runtime.CompilerServices;
+
 namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
-/// The store of a fixed-point value in its receiver: the value is aligned at the receiver's scale by
-/// <see cref="CobolNum"/>'s carrier arithmetic and committed by the receiver's own capacity (its <see cref="NumProfile"/>), either
-/// truncating (ISO §2023:14.9.25.4 GR6, a MOVE or a statement with no SIZE ERROR checking) or checked (§2023:14.7.5).
+/// <b>The landing of a value in a fixed-point receiver: the one rule, for every form a value arrives in.</b>
+/// <list type="number">
+///   <item>The value is aligned at the receiver's scale and rounded there once, with the receiver's mode (§2023:14.7.4, §2023:14.6.8.2 GR4). That gives
+///   an integer, which is a sign and a magnitude of any size.</item>
+///   <item>An unsigned receiver takes the magnitude (§2023:14.9.25.4 GR6d.2.b).</item>
+///   <item>The receiver's capacity is asked of that integer (§2023:14.7.5 case 3): 10^Digits for a decimal receiver, the range of the container for a
+///   native binary one (<see cref="NumericTruncation.BinaryCapacity"/>: COMP-5 and the BINARY-CHAR family; DOC-A.1-208). A checked landing refuses an
+///   integer outside it, and the receiver is unchanged. An unchecked one keeps what the receiver has room for (docs/conformance DOC-A.1-70): the
+///   low-order digits with the sign, or the low-order bits of the container.</item>
+/// </list>
+/// <para>The sign and the magnitude are known before anything is cut. A carrier (<see cref="Int128"/>, <see cref="UInt128"/>) wraps modulo 2^128 where an alignment
+/// leaves it. That residue of the signed value is right for a signed container, wrong for an unsigned one (2^128 minus the value) and for a decimal
+/// receiver. So an unsigned container's magnitude is taken before the alignment, and a decimal receiver's high-order digits are dropped before it
+/// (<see cref="CobolNum.RescaleStoreCap"/>).</para>
+/// <para>Every form has the three dispositions: <c>Store</c> (unchecked: a MOVE, §2023:14.9.25.4 GR6, or a statement that checks no size error), <c>TryStore</c>
+/// (the answer is false and the caller leaves the receiver unchanged) and <c>StoreOrRaise</c> (EC-SIZE-TRUNCATION).</para>
 /// </summary>
 [GeneratedCodeCallable]
 public static class FixedPointStore
 {
-    /// <summary>
-    /// Store an arithmetic result (the unscaled integer <paramref name="value"/> at <paramref name="valueScale"/>)
-    /// into the receiver: rescale to the receiver's scale (rounding with <paramref name="mode"/>), drop any
-    /// high-order digits beyond the picture (the no-ON-SIZE-ERROR behavior), and apply the unsigned-magnitude rule
-    /// for an unsigned receiver (ISO §2023:14.9.25.4 GR6d.2.b). Returns the receiver's stored unscaled integer.
-    /// <para>This is the determination <c>docs/conformance</c> DOC-A.1-70 documents for a §2023:14.7.5 case-3 size error
-    /// with no SIZE ERROR phrase and EC-SIZE checking off (§2023:14.7.5 no-phrase rule 4 names the condition;
-    /// §2023:14.6.13.1.3 GR8 hands the disposition to the implementor): "execution continues and the resultant
-    /// identifier receives the LOW-ORDER digits of the result aligned at its scale". It is the same rule for a
-    /// MOVE, whose §2023:14.6.8.2 GR4 alignment is "transferred to the receiving digits with zero fill or truncation on
-    /// either end".</para>
-    /// <para>Why the widening is split by capacity discipline. "Low-order digits" is a decimal
-    /// statement for a DISPLAY/COMP/PACKED receiver and the container's two's-complement residue for a
-    /// BinaryCapacity one; neither is "the Int128 carrier's binary wrap, then a decimal mod". Aligning through the
-    /// plain <see cref="CobolNum.Rescale"/> and then taking the decimal mod would compose the two:
-    /// <c>COMPUTE WC = 1000000000000000000000000000000</c> into <c>PIC S9(9)V9(9)</c> would store
-    /// the low digits of 10^39 wrapped modulo 2^128, where the result's low-order 18
-    /// digits are all zero. <see cref="CobolNum.RescaleStoreCap"/> drops the digits a ≤38-digit store could never use
-    /// before the multiply, so the composition is exact: 10^D divides 10^38 for every D ≤ 38, hence
-    /// (v·10^s mod 10^38) mod 10^D = v·10^s mod 10^D. The BinaryCapacity arm keeps <see cref="CobolNum.Rescale"/>, whose
-    /// carrier wrap is modulo 2^128 and therefore already exact modulo the container's 2^bits.
-    /// <see cref="StoreU"/> makes the same split through the capacity argument it passes.</para>
-    /// </summary>
+    /// <summary>Stores a scaled value: the landing the class describes, unchecked. The answer is the receiver's stored unscaled integer; for a 16-byte unsigned
+    /// container it is the container's bits (<see cref="WrapBinary"/>).
+    /// <para>A decimal receiver of at most 38 digits keeps the low-order digits of the true value: 10^D divides 10^38, so the digits
+    /// <see cref="CobolNum.RescaleStoreCap"/> drops before the multiplication are none the receiver could keep. A container of b bits keeps the residue
+    /// modulo 2^b, which the carrier's wrap modulo 2^128 does not change: of the value for a signed one, of the magnitude for an unsigned one.</para></summary>
     /// <param name="value">The value to store, unscaled: the digits without the decimal point.</param>
     /// <param name="valueScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
     /// trailing P.</param>
@@ -44,13 +41,19 @@ public static class FixedPointStore
         CobolRounding mode = CobolRounding.Truncation)
     {
         if (mode == CobolRounding.Prohibited) return ExactOnly(TryStore(value, valueScale, receiver, mode, out Int128 exact), exact);
-        // Native two's-complement width (COMP-5 / BINARY-CHAR family): 2^bits divides the carrier's own 2^128 wrap, so
-        // the plain alignment's residue is exact without a decimal cap.
-        Int128 aligned = receiver.Truncation == NumericTruncation.BinaryCapacity
+        bool binary = receiver.Truncation == NumericTruncation.BinaryCapacity;
+        if (binary && !receiver.Signed && receiver.FractionScale > valueScale) return StoreWidenedMagnitude(value, receiver.FractionScale - valueScale, receiver);
+        Int128 aligned = binary
             ? CobolNum.Rescale(value, valueScale, receiver.FractionScale, mode)
             : CobolNum.RescaleStoreCap(value, valueScale, receiver.FractionScale, mode);
         return Commit(aligned, receiver);
     }
+
+    /// <summary>The unchecked store that appends <paramref name="up"/> zeros for an unsigned native binary receiver. The magnitude is taken first: past 2^128 the
+    /// residue of the aligned value is not the residue of its magnitude.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static Int128 StoreWidenedMagnitude(Int128 value, int up, in NumProfile receiver) =>
+        CommitU(CobolNum.LowOrder128(DecUnscaled.UAbs(value), up), receiver);
 
     /// <summary>Store a STANDARD-DECIMAL intermediate (§2023:8.8.1.5) into the receiver: the §2023:14.7 final transfer,
     /// the SDIDI rescales to the receiver's scale with the statement's ROUNDED <paramref name="mode"/>, then the
@@ -67,6 +70,32 @@ public static class FixedPointStore
             return unchecked((Int128)value.ToUnscaledMagnitude(receiver.FractionScale, mode, checkedTransfer: false));
         return Commit(receiver.Truncation == NumericTruncation.BinaryCapacity
             ? value.ToUnscaledBits(receiver.FractionScale, mode, 8 * receiver.StorageLength) : value.ToUnscaled(receiver.FractionScale, mode), receiver);
+    }
+
+    /// <summary>Stores a binary64: the value its <paramref name="kind"/> converts to (<see cref="CobolFloat.ConvertsExactly"/>: its exact expansion, or its
+    /// shortest decimal), of any size, landed unchecked. A NaN or an infinity has no digits and stores zero (docs/conformance DOC-A.1-70).</summary>
+    /// <param name="value">The value to store.</param>
+    /// <param name="kind">The floating-point format the value comes from, which decides whether it is converted exactly or
+    /// through its shortest decimal.</param>
+    /// <param name="receiver">The numeric description of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits the item has no position for.</param>
+    [GeneratedCodeCallable]
+    public static Int128 StoreReal(double value, FloatKind kind, in NumProfile receiver, CobolRounding mode)
+    {
+        if (mode == CobolRounding.Prohibited) return ExactOnly(TryStoreReal(value, kind, receiver, mode, out Int128 exact), exact);
+        return CobolFloat.TryLand(value, kind, receiver.FractionScale, mode, out Int128 landed) ? Commit(landed, receiver)
+            : StoreRealPastInt128(value, kind, receiver, mode);
+    }
+
+    /// <summary>The unchecked store of a floating-point value the <see cref="Int128"/> does not hold at the receiver's scale; 0 for one that is not finite.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static Int128 StoreRealPastInt128(double value, FloatKind kind, in NumProfile receiver, CobolRounding mode)
+    {
+        if (!double.IsFinite(value)) return 0;
+        if (!CobolFloat.ConvertsExactly(value, kind)) return Store(CobolFloat.ShortestDecimal(value, kind), receiver, mode);
+        return receiver.Truncation != NumericTruncation.BinaryCapacity ? Commit(CobolBig.LowOrderDigitsOfBinary64(value, receiver.FractionScale, mode), receiver)
+            : receiver.Signed ? Commit(CobolBig.LowOrderBitsOfBinary64(value, receiver.FractionScale, mode, 8 * receiver.StorageLength), receiver)
+            : CommitU(CobolBig.MagnitudeOfBinary64(value, receiver.FractionScale, mode, checkedTransfer: false), receiver);
     }
 
     /// <summary>The unchecked store under ROUNDED mode is PROHIBITED: the checked store's answer, or the raise of §2023:14.7.4.3 GR7. "Cannot be represented
@@ -105,8 +134,10 @@ public static class FixedPointStore
             return false;
 
         // §2023:14.7.5 case 3 on the alignment itself: a widening the Int128 carrier cannot form is further from zero
-        // than any fixed-point receiver permits, and storing rule 2 leaves the receiver unchanged.
-        if (!CobolNum.WideningFits(value, receiver.FractionScale - valueScale)) return false;
+        // than any receiver permits whose capacity the carrier can express, and storing rule 2 leaves the receiver unchanged. The magnitude an
+        // unsigned 16-byte container holds reaches past the carrier, so there the alignment is the unsigned lane's.
+        if (!CobolNum.WideningFits(value, receiver.FractionScale - valueScale))
+            return HoldsPastInt128(receiver) && TryStoreU(DecUnscaled.UAbs(value), valueScale, receiver, mode, out stored);
 
         return TryCommit(CobolNum.Rescale(value, valueScale, receiver.FractionScale, mode), receiver, out stored);
     }
@@ -137,6 +168,31 @@ public static class FixedPointStore
         try { v = value.ToUnscaledChecked(receiver.FractionScale, mode); }
         catch (CobolSizeError) { return false; }   // PROHIBITED-inexact transfer (§2023:14.7.4.3 GR7) or the §2023:14.7.5 case-3 overflow
         return TryCommit(v, receiver, out stored);
+    }
+
+    /// <summary>The checked landing of a binary64 (<see cref="StoreReal"/>): false for a value the item has no room
+    /// for, an infinity included, and for one <see cref="CobolRounding.Prohibited"/> refuses. A NaN stores zero (docs/conformance DOC-A.1-70).</summary>
+    /// <param name="value">The value to store.</param>
+    /// <param name="kind">The floating-point format the value comes from, which decides whether it is converted exactly or
+    /// through its shortest decimal.</param>
+    /// <param name="receiver">The numeric description of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits the item has no position for.</param>
+    /// <param name="stored">The new content of the item, unscaled: the digits without the decimal point. Not to be used when
+    /// the answer is false.</param>
+    [GeneratedCodeCallable]
+    public static bool TryStoreReal(double value, FloatKind kind, in NumProfile receiver, CobolRounding mode, out Int128 stored)
+    {
+        stored = 0;
+        if (!double.IsFinite(value)) return double.IsNaN(value);
+        try
+        {
+            if (CobolFloat.TryLand(value, kind, receiver.FractionScale, mode, out Int128 landed)) return TryCommit(landed, receiver, out stored);
+            if (!CobolFloat.ConvertsExactly(value, kind)) return TryStore(CobolFloat.ShortestDecimal(value, kind), receiver, mode, out stored);
+            if (!HoldsPastInt128(receiver)) return false;
+            stored = unchecked((Int128)CobolBig.MagnitudeOfBinary64(value, receiver.FractionScale, mode, checkedTransfer: true));
+            return true;
+        }
+        catch (CobolSizeError) { return false; }   // PROHIBITED-inexact (§2023:14.7.4.3 GR7) or a magnitude past 2^128 (§2023:14.7.5 case 3)
     }
 
     /// <summary>Does this receiver's container hold a value past <see cref="Int128.MaxValue"/>: an unsigned 16-byte
@@ -183,6 +239,16 @@ public static class FixedPointStore
     public static Int128 StoreOrRaise(CobolDec value, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation) =>
         TryStore(value, receiver, mode, out Int128 stored) ? stored : throw SizeTruncation(receiver);
+
+    /// <summary>The binary64 lane of <see cref="StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/>.</summary>
+    /// <param name="value">The value to store.</param>
+    /// <param name="kind">The floating-point format the value comes from, which decides whether it is converted exactly or
+    /// through its shortest decimal.</param>
+    /// <param name="receiver">The numeric description of the receiving item.</param>
+    /// <param name="mode">The rounding of the digits the item has no position for.</param>
+    [GeneratedCodeCallable]
+    public static Int128 StoreRealOrRaise(double value, FloatKind kind, in NumProfile receiver, CobolRounding mode) =>
+        TryStoreReal(value, kind, receiver, mode, out Int128 stored) ? stored : throw SizeTruncation(receiver);
 
     /// <summary>The unsigned-wide lane of <see cref="StoreOrRaise(Int128, int, in NumProfile, CobolRounding)"/>
     /// (the value is a <see cref="UInt128"/>; the method is named apart, never an overload, because an int constant

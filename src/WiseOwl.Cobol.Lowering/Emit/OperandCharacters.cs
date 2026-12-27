@@ -222,7 +222,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
         var b = B;
         var key = UseTierEmitter.FileKey(b, n.File, Tree.Self);
         EmitExpr area = n.File.RecordClauseExceedsDescriptions
-            ? b.Call(n.File.IsSortMerge ? RuntimeRefs.CobolSort.LastReturnedImage : RuntimeRefs.CobolFile.CurrentRecord, null, key)
+            ? RecordAreaImage.ImageOf(b, b.Call(n.File.IsSortMerge ? RuntimeRefs.CobolSort.LastReturned : RuntimeRefs.CobolFile.CurrentRecord, null, key))
             : RecordAreaImage.Expr(Tree, n.Area, use: AreaUse.Whole);
         return b.Call(RuntimeRefs.CobolString.Window, null, area, b.Constant(Int, 1), CurrentRecordLength(n));
     }

@@ -26,7 +26,10 @@ public closed class CobolParserCoreBase : Parser
     }
 
     /// <summary>Predict with <see cref="CobolPrediction"/> in place of the generated parser's simulator, through the same DFA.</summary>
-    internal void PredictAsCobol() => Interpreter = new CobolPrediction(this, Interpreter);
+    internal void PredictAsCobol() => Interpreter = Prediction = new CobolPrediction(this, Interpreter);
+
+    /// <summary>The prediction of <see cref="PredictAsCobol"/>.</summary>
+    internal CobolPrediction? Prediction { get; private set; }
 
     /// <summary>The words read by their text.</summary>
     internal WordPredicates Words { get; }
@@ -132,6 +135,38 @@ public closed class CobolParserCoreBase : Parser
     internal void NotifyParseError(IToken offending, ParseError error, RecognitionException? e)
     {
         _diagnosedErrors++;
+        if (!MissingPeriodStream.IsVirtual(offending)) _reportedAt.Add(offending.TokenIndex);
+        if (_held is not null) _held.Add((offending, error, e));
+        else Tell(offending, error, e);
+    }
+
+    private List<(IToken Offending, ParseError Error, RecognitionException? Exception)>? _held;
+
+    /// <summary>Keep the reports of a parse that may have to be made again (<see cref="GuessingPrediction.WasMisled"/>) until <see cref="TellHeldReports"/>.</summary>
+    internal void HoldReports()
+    {
+        _held = [];
+        _reportedAt.Clear();
+    }
+
+    /// <summary>The tokens that syntax errors were reported at.</summary>
+    private readonly HashSet<int> _reportedAt = [];
+
+    /// <summary>Do the errors of this parse go past those that are shown (<see cref="CobolErrorListener.MaxErrors"/>)? Nothing is said of a further one, so none is diagnosed.</summary>
+    internal bool ErrorsAreNoLongerShown => _reportedAt.Count > CobolErrorListener.MaxErrors;
+
+    /// <summary>Hand the reports of the parse to the listeners, the text read as written again.</summary>
+    internal void TellHeldReports()
+    {
+        RestoreWordsReread();
+        var held = _held;
+        _held = null;
+        foreach (var (offending, error, e) in held ?? []) Tell(offending, error, e);
+    }
+
+    /// <summary>One report to each listener.</summary>
+    private void Tell(IToken offending, ParseError error, RecognitionException? e)
+    {
         foreach (var listener in ErrorListeners)
         {
             if (listener is IParseErrorSink sink) sink.ParseError(this, offending, error);
@@ -182,7 +217,6 @@ public closed class CobolParserCoreBase : Parser
     internal bool ReadAsUserWord(IToken word)
     {
         if (word is not IWritableToken writable) return false;
-        Repairs++;
         (_reread ??= []).Add((writable, word.Type, word.Channel));
         writable.Type = CobolLexer.IDENTIFIER;
         return true;
@@ -197,9 +231,6 @@ public closed class CobolParserCoreBase : Parser
         _reread = null;
     }
 
-    /// <summary>How often the parse has met a fault or begun to read a word otherwise than the source wrote it: what was found out about the text ahead holds while it stays the same.</summary>
-    internal int Repairs { get; set; }
-
     /// <summary>The words the parse reads otherwise than the source wrote them, with their own types and channels.</summary>
     private List<(IWritableToken Token, int Type, int Channel)>? _reread;
 
@@ -207,7 +238,6 @@ public closed class CobolParserCoreBase : Parser
     /// it no token of the parse.</summary>
     internal void SetAside(FaultedStatement statement)
     {
-        Repairs++;
         var stream = (ITokenStream)InputStream;
         for (int i = statement.Verb.TokenIndex; i < statement.End; i++)
         {

@@ -182,11 +182,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
                     && refused?.Contains(open.Symbol) is not true
                     && DefinitionPermitsNoArguments(FunctionWord.OfToken(call.functionName().Start, ctx.CobolWords), call.functionName().Start):
                 return (call, open.Symbol, call.FNARG_RPAREN().Symbol);
-            case Core.DataReferenceContext dref when dref.dataReferenceSuffix() is [{ } suffix, ..]
-                    && suffix.subscriptPart() is { } part && part.subscriptList() is not null && dref.cobolWord() is { } word
+            case Core.DataReferenceContext dref when ((WrittenReference)dref).FromLastWord() is { Head: { } word, Parts: [{ Node: Core.SubscriptPartContext part }, ..] } function
+                    && part.subscriptList() is not null
                     && refused?.Contains(part.Start) is not true
                     && DefinitionPermitsNoArguments(FunctionWord.OfToken(word.Start, ctx.CobolWords), word.Start)
-                    && KeywordOmittedFunctionName(dref) is not null:
+                    && KeywordOmittedFunctionName(function) is not null:
                 return (dref, part.Start, part.Stop);
         }
         for (int i = 0; i < node.ChildCount; i++)

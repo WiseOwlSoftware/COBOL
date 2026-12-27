@@ -50,7 +50,7 @@ internal static class NumericArgumentAdapter
                     // (NIST IC207A/IC106A's SET IN1 TO INDEX-1 would read 0).
                     () => T.CreateTruncating(formal.Digits == 0
                         ? NumericImage.ParseImage(sp.Value, formal)
-                        : NumericLanding.Land(NumericImage.ParseImage(sp.Value, formal), formalScale, formalScale, formal)),
+                        : NumericLanding.LandImage(sp.Value, formal, formal, checking: false)),
                     v => sp.Value = NumericImage.FormatImage(Int128.CreateTruncating(v), formal));
             case { } fc when NumericLanding.IsFloatFormal(formal) && (NumericCell.ReadReal(fc) is not null || NumericCell.ReadUnscaled(fc) is not null
                                                         || fc is ManagedPointer<UInt128>):
@@ -59,14 +59,11 @@ internal static class NumericArgumentAdapter
                 // the converting view on the float lane, the read is the shared float landing (§2023:14.2.3
                 // GR9/GR10 + GR11), the write un-scales back into the caller's cell in its representation. The
                 // fixed-point arms below land through a float description's ZERO digits, which is the value 0.
-                int callerScale = args[i].Scale;
                 return ManagedPointer<T>.OverField(
                     () => T.CreateTruncating(NumericLanding.LandFloat(args[i], formal, checking: false)!.Value),
                     v =>
                     {
-                        double dv = double.CreateTruncating(v);
-                        if (!NumericCell.WriteReal(fc, dv))
-                            NumericCell.WriteUnscaled(fc, CobolFloat.ToScaledUnchecked(dv, formal.FloatKind, callerScale, CobolRounding.Truncation));
+                        if (!NumericCell.WriteReal(fc, double.CreateTruncating(v))) WriteBack(fc, v, args[i], formal, formalScale);
                     });
             }
             case { } rp when NumericCell.ReadReal(rp) is not null:
@@ -76,8 +73,9 @@ internal static class NumericArgumentAdapter
                 // description (§2023:14.2.3 GR9/GR10 + GR11, the shared Land), write un-scales back into the caller's
                 // float.
                 return ManagedPointer<T>.OverField(
-                    () => T.CreateTruncating(NumericLanding.Land(NumericCell.ReadReal(rp)!.Value, args[i].RealKind, formalScale, formal)),
-                    v => NumericCell.WriteReal(rp, CobolFloat.ScaledToDouble(Int128.CreateTruncating(v), formalScale)));
+                    () => T.CreateTruncating(NumericLanding.LandScalar(args[i], formal, checking: false)!.Value),
+                    v => NumericCell.WriteReal(rp, v is UInt128 magnitude ? FloatResultant.FromUnsignedScaled(magnitude, formalScale, CobolRounding.NearestEven, single: false)
+                        : CobolFloat.ScaledToDouble(Int128.CreateTruncating(v), formalScale)));
             case { } np when NumericCell.ReadUnscaled(np) is not null:
             {
                 // A native numeric cell of a different carrier or scale: a converting view over the caller's
@@ -85,17 +83,25 @@ internal static class NumericArgumentAdapter
                 // Land; never an unchecked Rescale straight into T.CreateTruncating,
                 // which would make both the scale alignment and the carrier narrowing binary wraps).
                 // Same-scale cross-carrier reads/writes are bit-faithful through the Int128 lane.
-                int callerScale = args[i].Scale;
                 return ManagedPointer<T>.OverField(
-                    () => T.CreateTruncating(NumericLanding.Land(NumericCell.ReadUnscaled(np)!.Value, callerScale, formalScale, formal)),
-                    // The write-back's receiving side is the caller's item, whose capacity discipline is its own
-                    // carrier's (NumericCell.WriteUnscaled); only the scale alignment is this ABI's, and it takes the same
-                    // store-semantics widening rather than the wrapping one.
-                    v => NumericCell.WriteUnscaled(np, CobolNum.RescaleStoreCap(Int128.CreateTruncating(v), formalScale, callerScale, CobolRounding.Truncation)));
+                    () => T.CreateTruncating(NumericLanding.LandScalar(args[i], formal, checking: false)!.Value),
+                    v => WriteBack(np, v, args[i], formal, formalScale));
             }
             default:
                 return ArgumentAdoption.Unreadable<T>(args, i, "a numeric formal");
         }
+    }
+
+    /// <summary>The write half of the converting view: <paramref name="value"/>, a value of the formal, stored into the caller's fixed-point item
+    /// <paramref name="cell"/>, whose description the argument carries. An argument that carries none (a non-COBOL activator's) is aligned at its scale and keeps what
+    /// its cell holds.</summary>
+    private static void WriteBack<T>(ManagedPointer cell, T value, in CobolArg argument, in NumProfile formal, int formalScale)
+        where T : struct, System.Numerics.INumberBase<T>
+    {
+        ManagedPointer sent = ManagedPointer<T>.Cell(value);
+        NumericCell.WriteUnscaled(cell, argument.Num is { ByteForm: not NumericByteForm.None } item ? NumericLanding.LandBack(sent, formal.FloatKind, formalScale, item)
+            : NumericCell.ReadReal(sent) is { } real ? CobolFloat.ToScaledUnchecked(real, formal.FloatKind, argument.Scale, CobolRounding.Truncation)
+            : CobolNum.RescaleStoreCap(Int128.CreateTruncating(value), formalScale, argument.Scale, CobolRounding.Truncation));
     }
 
     /// <summary>Adapt argument <paramref name="i"/> to a BY VALUE NUMERIC formal (ISO §2023:14.2.3 GR10): the activated
@@ -121,7 +127,7 @@ internal static class NumericArgumentAdapter
         : NumericLanding.IsFloatFormal(formal) ? NumericLanding.LandFloat(args[i], formal, checking: false) is { } fv
             ? ManagedPointer<T>.Cell(T.CreateTruncating(fv))
             : ArgumentAdoption.Unreadable<T>(args, i, "a BY VALUE numeric formal")
-        : NumericLanding.LandScalar(args[i], formal, formalScale, checking: false) is { } v
+        : NumericLanding.LandScalar(args[i], formal, checking: false) is { } v
             ? ManagedPointer<T>.Cell(T.CreateTruncating(v))
             : ArgumentAdoption.Unreadable<T>(args, i, "a BY VALUE numeric formal");
 }

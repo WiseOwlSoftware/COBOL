@@ -594,8 +594,8 @@ public readonly struct CobolExact
     /// <param name="checkedTransfer">Whether a quotient too large for the result is a size error; otherwise its low-order digits are kept.</param>
     [GeneratedCodeCallable]
     public static UInt128 QuotientMagnitudeAtScale(CobolExact a, CobolExact b, int toScale, CobolRounding mode, bool checkedTransfer) =>
-        TryBinary64Operands(a, b, out _, out _)
-            ? (UInt128)Int128.Abs(QuotientAtScale(a, b, toScale, mode, checkedTransfer))
+        IsBinary64Operation(a, b)
+            ? FromBinary64(CobolFloat.Divide(a, b, SizeChecks.None), FloatKinds.OfOperation(a.Kind, b.Kind)).ToUnscaledMagnitude(toScale, mode, checkedTransfer)
             : CobolBig.QuotientMagnitudeAtScale(a.AsBig(), b.AsBig(), toScale, mode, checkedTransfer);
 
     /// <summary><see cref="QuotientAtScale"/> into a native binary container (<see cref="ToUnscaledBits"/>).</summary>

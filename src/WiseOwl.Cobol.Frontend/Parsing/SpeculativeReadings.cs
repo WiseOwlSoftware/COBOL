@@ -194,15 +194,21 @@ internal sealed class SpeculativeReadings(CobolParserCoreBase parser)
         var stream = new CommonTokenStream(new ListTokenSource(tokens));
         var probe = new ReadingInterpreter(parser, stream);
         LastReadingDfa = probe.Dfa;
-        try
+        while (true)
         {
-            var tree = probe.Parse(rule);
-            return (tree, stream.LA(1), stream.Index);
-        }
-        catch (ParseCanceledException refused)
-        {
-            refusedAt = (refused.InnerException as RecognitionException)?.OffendingToken;
-            return null;
+            stream.Seek(0);
+            probe.Reset();
+            probe.Prediction.ForgetGuesses();
+            try
+            {
+                var tree = probe.Parse(rule);
+                return (tree, stream.LA(1), stream.Index);
+            }
+            catch (ParseCanceledException refused)
+            {
+                refusedAt = (refused.InnerException as RecognitionException)?.OffendingToken;
+                if (refusedAt is null || !probe.Prediction.WasMisled(stream, refusedAt)) return null;
+            }
         }
     }
 
@@ -242,8 +248,10 @@ internal sealed class SpeculativeReadings(CobolParserCoreBase parser)
             RemoveErrorListeners();
             var shared = LazyInitializer.EnsureInitialized(ref s_probeDfa, () => new ProbeDfa(grammar.Atn));
             Dfa = shared.Dfa;
-            Interpreter = new ParserATNSimulator(this, grammar.Atn, Dfa, shared.Contexts);
+            Interpreter = Prediction = new GuessingPrediction(this, grammar.Atn, Dfa, shared.Contexts);
         }
+
+        public GuessingPrediction Prediction { get; }
 
         /// <summary>The DFA this interpreter predicts through.</summary>
         public DFA[] Dfa { get; }

@@ -24,6 +24,8 @@ internal sealed class EnvironmentConstructGate(ConformanceWalk walk, CobolWordsM
         map.On<CobolParserCore.OrderTableClauseContext>(CheckOrderTableClause);
         map.On<CobolParserCore.CharacterClassificationClauseContext>(CheckCharacterClassificationClause);
         map.On<CobolParserCore.LocaleClauseContext>(CheckLocaleClause);
+        map.On<CobolParserCore.CrtStatusClauseContext>(_ => CheckScreenSpecialNameClause("CRT STATUS"));
+        map.On<CobolParserCore.CursorClauseContext>(_ => CheckScreenSpecialNameClause("CURSOR"));
         map.On<CobolParserCore.ProgramCollatingSequenceClauseContext>(CheckProgramCollatingSequenceClause);
         map.On<CobolParserCore.RepositoryParagraphContext>(CheckRepositoryParagraph);
         map.On<CobolParserCore.ObjectComputerParagraphContext>(CheckObjectComputerParagraph);
@@ -42,6 +44,10 @@ internal sealed class EnvironmentConstructGate(ConformanceWalk walk, CobolWordsM
     {
         Check(Constructs.MemorySizeRemoved2002, "the OBJECT-COMPUTER MEMORY SIZE clause");
     }
+
+    /// <summary>The SPECIAL-NAMES clauses of the screen facility, CRT STATUS and CURSOR (ISO §2023:12.3.7): a COBOL-2002 introduction, gated on
+    /// recognition like the SCREEN SECTION.</summary>
+    private void CheckScreenSpecialNameClause(string clause) => Check(Constructs.ScreenSpecialNames2002, $"the SPECIAL-NAMES {clause} clause");
 
     private void CheckSegmentLimitClause(CobolParserCore.SegmentLimitClauseContext ctx)
     {

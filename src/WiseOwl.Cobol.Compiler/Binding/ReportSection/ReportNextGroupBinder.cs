@@ -109,7 +109,7 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
             }
             if (model.PageRefused) continue;   // nor are those of a refused PAGE clause known
             int? minLast = g.Kind is ReportGroupKindModel.ReportHeading or ReportGroupKindModel.PageFooting
-                ? MinimumLastLine(g, model) : null;
+                ? MinimumLastLine(g, model, PresentWithGroup(g, Edition.DialectLevel)) : null;
             switch (g.Kind, absolute)
             {
                 case (ReportGroupKindModel.ReportHeading, true)

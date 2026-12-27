@@ -117,7 +117,7 @@ public static class NumericArguments
         if (scale > 0)
         {
             RequireIntegral(CobolNum.HasFraction(unscaled, scale), () => NumericText.PlainValue(unscaled, scale));
-            return unscaled / Pow10.AsWide(scale);
+            return CobolNum.WholePart(unscaled, scale);
         }
         if (scale < 0 && unscaled != 0)
         {
@@ -223,8 +223,8 @@ public static class NumericArguments
     /// <summary>The wide floating-point twin of <see cref="IntegerArgReal"/>, the Int128-carrier intake for the
     /// §15 integer arguments whose domain exceeds <c>long</c>: BOOLEAN-OF-INTEGER's argument-1 (§2023:15.13.3 AR1
     /// admits any positive integer, and the bit configuration of a value at or above 2⁶³ is legal and
-    /// representable). The range guard follows <see cref="NumericResults.FromDouble"/>'s
-    /// saturation constant: 1.7e38 is below <c>Int128.MaxValue</c>, so the boundary value cannot slip through
+    /// representable). The range guard is
+    /// 1.7e38, below <c>Int128.MaxValue</c>, so the boundary value cannot slip through
     /// the cast (the same argument as for the long landing, here at the wide carrier). <paramref name="refused"/> is
     /// <see cref="NoInteger"/>'s, for a finite value past the carrier too.</summary>
     /// <param name="v">The value of the argument.</param>
@@ -257,7 +257,7 @@ public static class NumericArguments
     /// EC-ARGUMENT-FUNCTION checking off a fraction truncates toward zero (docs/conformance DOC-A.1-124). A finite
     /// magnitude inside the carrier converts exactly; a larger one saturates to the extreme of its sign:
     /// verdict-preserving for these members only, whose answer past the bound they state depends on being outside it,
-    /// never on how far. The 1.7e38 bound is <see cref="NumericResults.FromDouble"/>'s saturation constant, below
+    /// never on how far. The 1.7e38 bound is below
     /// <see cref="Int128.MaxValue"/>, so the boundary value cannot slip through the cast. An infinity or a NaN is
     /// the value of no integer (<see cref="NoInteger"/>, whose <paramref name="refused"/> it hands on).
     /// </remarks>

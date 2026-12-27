@@ -143,14 +143,17 @@ internal static class ModuleRegistrarEmitter
             factory = b.Lambda(null, [o], b.Block(b.Return(b.Convert(made, program, ConversionKind.Reference))), factoryType, isStatic: true);
             reset = b.Constant(RuntimeRefs.Types.Action, null);
         }
+        var ahead = new List<EmitStmt>();
+        var registered = formalItems.Any(f => f is not null)
+            ? LongArray.Of(b, RuntimeRefs.Types.BoundaryItem, [.. formalItems.Select(f => f ?? BoundaryItemNodes.UnstatedItem(b))], $"__f{ordinal}", ahead)
+            : b.Constant(new ArrayType(RuntimeRefs.Types.BoundaryItem), null);
+        foreach (var statement in ahead) yield return statement;
         yield return b.Do(b.Call(RuntimeRefs.ProgramTable.Register, RunUnitNodes.Programs(b),
             b.Constant(Str, u.RegistryKey), b.Constant(Str, u.Name), b.Constant(Str, u.Parent?.RegistryKey),
             b.Constant(Bool, u.Initial), b.Constant(Bool, u.Common), b.Constant(Bool, u.Recursive), factory, reset,
             b.Constant(Int, fc), b.Constant(Int, rq), b.Constant(Bool, describe), b.Constant(Bool, u.IsFunction), b.Constant(Str, extName),
             retItem is null ? b.Constant(NullableItem, null) : b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.BoundaryItem), retItem),
-            formalItems.Any(f => f is not null)
-                ? b.ArrayInit(RuntimeRefs.Types.BoundaryItem, [.. formalItems.Select(f => f ?? BoundaryItemNodes.UnstatedItem(b))])
-                : b.Constant(new ArrayType(RuntimeRefs.Types.BoundaryItem), null), b.Constant(Str, u.SignatureIdentity)));
+            registered, b.Constant(Str, u.SignatureIdentity)));
     }
 
     /// <summary>The current unit's <see cref="BoundaryItemNodes"/>, which renders each registered unit's formal and RETURNING descriptions (they

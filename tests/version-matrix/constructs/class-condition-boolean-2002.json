@@ -1,0 +1,14 @@
+{
+ "id": "class-condition-boolean-2002",
+ "description": "The BOOLEAN class condition (ISO §2023:8.8.4.4.2, §2023:8.8.4.4.4 GR3), which arrived with boolean data. BOOLEAN is no reserved word of COBOL-85, so there a program that declares a class or an alphabet BOOLEAN tests that one, and an undeclared BOOLEAN is this construct. Gated in ClassConditionBinder.BindClassConditionOn.",
+ "display": "the class condition BOOLEAN",
+ "diagnosticCode": "COBOL0900",
+ "citation": "ISO §2023:8.8.4.4.2; §2023:8.8.4.4.4 GR3",
+ "citation2002": "ISO §2002:8.8.4.1.3; §2002:F.2 item 8",
+ "rule1985": "§1985:VI.6.3.1.2 (the class condition names NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or a class-name)",
+ "introducedIn": 2002,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL0900",
+ "vcr": "M2 catalog national/boolean; §2002:F.2 item 8 (boolean support)",
+ "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. CCBOOL.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 X PIC X(3) VALUE \"101\".\nPROCEDURE DIVISION.\nMAIN.\n    IF X IS BOOLEAN DISPLAY \"YES\" END-IF.\n    STOP RUN.\n"
+}

@@ -174,21 +174,12 @@ internal sealed class ActivatedFormalEmitter
         // skipped, its stores must never reach the caller, §2023:14.2.3 GR10). An area formal laid over its argument's own cell has no copy: its local carrier was never set,
         // so its guard is false.
         var copyOuts = formals.Where(x => !x.Formal.CarrierResident && x.Place is not null && !x.Formal.ByValue).ToList();
-        if (copyOuts.Count == 0)
-            body.Add(b.Try(b.Block(activation), [], b.Block(ended.ToImmutable())));
-        else
+        if (copyOuts.Count > 0)
         {
             using var family = b.Family(EmitFamily.ParametersAndLinkage);
-            // The activation ends two ways that owe the copy-out: it returns, or a USE procedure that did not complete normally terminated the format 1 SORT whose range
-            // activated it (§2023:14.9.40.4 GR17; GR10/GR13 put this activation in that range), and the SORT's signal unwinds it to the statement's landing. The activator resumes
-            // after that SORT, so the stores this element made through a copied BY REFERENCE formal must reach it either way: "the same storage area as the argument"
-            // (§2023:14.2.3 GR8). A condition that terminates the run unit owes nothing, so it is not noted.
-            var done = b.NewLocal("__ended", Flag);
-            body.Add(b.Commented(b.LocalDecl(done, b.Constant(Flag, false)), "returned, or ended with a terminated SORT's range (§2023:14.9.40.4 GR17)"));
-            // the filter declines (it notes the end and answers false): the signal goes on
-            var signal = b.Catch(RuntimeRefs.Types.SortTerminationSignal, null,
-                b.Call(RuntimeRefs.SortTerminationSignal.EndsActivation, null, b.AddressOf(b.LocalAt(done))), b.Block(b.Rethrow()));
-            var copies = ImmutableArray.CreateBuilder<EmitStmt>();
+            // However the activation ends: "the same storage area as the argument" (§2023:14.2.3 GR8) holds what this element stored, and there is always one who can
+            // read it: the activator that goes on after a SORT whose range activated this element was terminated (§2023:14.9.40.4 GR17), or the .NET program that called the
+            // run unit's first element, after a STOP RUN or a condition that terminated the run unit.
             foreach (var (f, place, crossing) in copyOuts)
             {
                 var carrierType = FormalCarrierTreeType(f, crossing);
@@ -201,11 +192,10 @@ internal sealed class ActivatedFormalEmitter
                     CallCrossing.Text => images.BoundaryImage(place!),
                     _ => tree.Places.Read(place!),
                 };
-                copies.Add(b.If(guard, b.Block(b.Do(b.Call(RuntimeRefs.ManagedPointer_1.set_Value.On(carrierType), copyCarrier, value)))));
+                ended.Add(b.If(guard, b.Block(b.Do(b.Call(RuntimeRefs.ManagedPointer_1.set_Value.On(carrierType), copyCarrier, value)))));
             }
-            ended.Add(b.If(b.Load(b.LocalAt(done)), b.Block(copies.ToImmutable())));
-            body.Add(b.Try(b.Block(activation, b.Do(b.Store(b.LocalAt(done), b.Constant(Flag, true)))), [signal], b.Block(ended.ToImmutable())));
         }
+        body.Add(b.Try(b.Block(activation), [], b.Block(ended.ToImmutable())));
         if (ctx.Element.ReturningPlace is { } ret)
         {
             using var family = b.Family(EmitFamily.ParametersAndLinkage);
@@ -334,10 +324,18 @@ internal sealed class ActivatedFormalEmitter
         : b.Convert(b.Load(CarrierField(tree, f, FormalCarrierTreeType(f, crossing))),
             RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference);
 
+    /// <summary>The one presence fact as a node (§2023:8.8.4.8.4 GR1): true when the argument of the formal <paramref name="probe"/> names was omitted, a program formal's null
+    /// carrier (<see cref="CarrierOmitted"/>) or a method formal's presence parameter (<see cref="PlaceTree.MethodPresence"/>).</summary>
+    internal static EmitExpr Omitted(EmitBuilder b, TreeEmission tree, ElementEmissionScope element, OmittedProbe probe) => probe switch
+    {
+        OmittedProbe.Carrier c => CarrierOmitted(b, tree, element, c),
+        OmittedProbe.MethodFlag m => tree.Places.MethodPresence(m),
+    };
+
     /// <summary>The PROGRAM arm of the presence fact (§2023:8.8.4.8.4 GR1; <see cref="OmittedProbe.Carrier"/>): true when the argument of the formal whose carrier is
     /// <paramref name="probe"/>'s was omitted, its carrier's null state. §2023:8.8.4.8.3 SR1 confines the condition to a formal of the element it is written in, so the formal is
     /// one of <paramref name="element"/>'s (a contained program's forward reaches a container formal it sees as a GLOBAL name, GR1c); any other is a binder defect, refused here.</summary>
-    internal static EmitExpr CarrierOmitted(EmitBuilder b, TreeEmission tree, ElementEmissionScope element, OmittedProbe.Carrier probe)
+    private static EmitExpr CarrierOmitted(EmitBuilder b, TreeEmission tree, ElementEmissionScope element, OmittedProbe.Carrier probe)
     {
         var formal = element.Formals.FirstOrDefault(f => f.CarrierField == probe.CarrierField)
             ?? throw new InvalidOperationException($"the presence of the carrier {probe.CarrierField}, which is no formal of the element (§2023:8.8.4.8.3 SR1)");

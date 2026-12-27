@@ -204,6 +204,32 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
     public ReceiverContext ComputeResultant(PicInfo formalPic) =>
         ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks, FloatUnderflow.IsSizeError(ctx, formalPic, phrase: false));
 
+    /// <summary>The value of the data item <paramref name="argument"/> as the COMPUTE that fills the record of a numeric formal of the description
+    /// <paramref name="formalPic"/> sends it (§2023:14.2.3 GR9, GR10; §2023:14.8.2.3.3 rule 2 a, "the argument as the sending operand"): the statement's own operand
+    /// conversion under the activating element's ARITHMETIC clause (<see cref="NumericRenderer.ComputeSent"/>).</summary>
+    public NumX ComputeSending(Place argument, PicInfo formalPic)
+    {
+        using var arithmetic = InComputeArithmetic(argument, formalPic);
+        return num.AsNum(new BoundFieldOperand(argument), ComputeResultant(formalPic), outermost: true);
+    }
+
+    /// <summary>Whether that conversion may change the value of <paramref name="argument"/> (<see cref="NumericRenderer.ComputeConverts"/>), answered from its description. Where it
+    /// cannot, the item's own carrier may cross and the formal lands the same value.</summary>
+    public bool ComputeConverts(Place argument, PicInfo formalPic)
+    {
+        using var arithmetic = InComputeArithmetic(argument, formalPic);
+        return num.ComputeConverts(num.ReadCarrier(argument));
+    }
+
+    /// <summary>The value of the arithmetic expression <paramref name="argument"/> as the same COMPUTE sends it.</summary>
+    public NumX ComputeSending(BoundExpr argument, PicInfo formalPic) =>
+        num.Render(NativeOperands.IsNativeOperand(formalPic) ? argument with { NativeArithmeticOperation = true } : argument, ComputeResultant(formalPic), outermost: true);
+
+    /// <summary>The arithmetic of the COMPUTE as an operation of its own: under ARITHMETIC IS STANDARD it is native when its operand, the argument, or its resultant, the
+    /// formal's record, is of a usage native arithmetic applies to (§2002:8.8.1.3, §2014:8.8.1.3).</summary>
+    private Scoped<bool>.RestoreScope InComputeArithmetic(Place argument, PicInfo formalPic) =>
+        ctx.NativeArithmeticOperation.Push(NativeOperands.IsNativeOperand(formalPic) || NativeOperands.IsNativeOperand(argument.Item.OperandPic));
+
     // ── The SET ────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The address <paramref name="value"/> of a pointer argument as the SET sends it: a function pointer through the screen of §2023:14.9.39.4 GR14

@@ -169,6 +169,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
 - **D-IO-EVALUATED-CONDITION** (determination): the I-O status of an input-output statement that an exception condition ends while one of its operands is evaluated ([§2023:9.1.13.1](../../../../standard/2023/clause-9/#9-1-13-1); [§2002:9.1.12](../../../../standard/2002/clause-9/#9-1-12); [§2014:9.1.12](../../../../standard/2014/clause-9/#9-1-12))
 - **D-KWV** (determination): the byte positions of a key that follows a variable-length member of its record
 - **D-LOST-RECORDS** (determination): a report on standard error where the standard takes records away and nothing in the program can tell

@@ -143,7 +143,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   `DecOperand`. An engine-produced APPROXIMATION (a floating-math function's returned value, a function of approximations only, a non-integer power) is
 >   not a data item: it enters through `CobolDec.FromApproximation`, its SHORTEST round-trip decimal (at most 17
 >   digits; what a reader of `FUNCTION SIN (1)` expects), and it LANDS into a fixed-point receiver by the same value
->   (`FloatKind.Approximation`, `NumericResults.FromDouble`; the `FloatKind` of `Binary64Carrier` chooses it at every emitted
+>   (`FloatKind.Approximation`, `FixedPointStore.StoreReal`; the `FloatKind` of `Binary64Carrier` chooses it at every emitted
 >   landing) while a float item lands as its usage says (`FloatKind`, D16), and so does a value a function derives from a float ITEM's content
 >   (ABS, MAX, MIN, an odd MEDIAN, INTEGER, INTEGER-PART, FRACTION-PART, REM, SUM, MEAN, RANGE, MIDRANGE: `IntrinsicCarrierRules.Binary64ResultIsApproximation`,
 >   asked by `FunctionValueLane.Of` and `Binary64FunctionRenderer.RenderFloat`). The renderer routes `Combine`/`Power`/comparisons through
@@ -562,20 +562,16 @@ conformant usages — a documented asymmetry, matches the legacy engine).
 **Decision.** Two rules, one carrier. (a) When a fixed-point receiver governs the render, a value landed at a
 WORKING scale uses `ws = min(max(receiverScale, floor), 38 − receiverIntegerDigits)` (`ReceiverContext.WorkingScale`),
 where `floor` is the landing's own choice. The float family and `**` do not land at a working scale at all
-(`FloatLanding` quantizes at the receiver's own scale), and the NUMVAL family has none (
-the SDIDI carries it); what remains is the landing of an SDIDI intermediate into the `Int128` lane
-(`SdidiLandingScaleFloor` = 6) and MAX / MIN's receiver-bound selection (`WorkingScale(s)` with the common argument scale
-as the floor: a selected value must reach a ROUNDED receiver with every digit it has; when the receiver's
-headroom cap would fall below that common scale — a receiver of more than `38 − s` integer digits — the selection takes the
-SDIDI instead (`FunctionCarrierLaw`), so the cap never truncates it). One method
+(`FixedPointStore.StoreReal` lands at the receiver's own scale), the NUMVAL family has none (
+the SDIDI carries it), and MAX and MIN select at the arguments' common scale, whatever receives the value; what remains is the landing of an SDIDI
+intermediate into the `Int128` lane (`SdidiLandingScaleFloor` = 6). One method
 parameterised by the floor — NOT one rule per family, because the defect is a property of the working-scale-then-rescale
 SHAPE and not of which function produced the value, and a per-family copy is exactly how PB5 fixed the float clamp while
 leaving `Numval`/`NumvalF` clamping at `long.MaxValue`.
 (b) When NOTHING governs the render — `ReceiverContext.None`: a relation operand, a sign condition, a
 DISPLAY/STRING text operand, a MOVE source — a float-family value stays binary64 (`Binary64Carrier`) and is never
 quantized. ⛔ (b) IS NOT THE ONLY UNQUANTIZED SHAPE ANY MORE: a NESTED float operand inside a larger expression
-keeps its binary64 too (D20), and both answers now come from the single
-`ReceiverContext.FloatLanding` decision rather than from a receiver-shape test each consumer writes for itself.
+keeps its binary64 too (D20), and so does one that is the whole expression, until the store lands it.
 
 **Corollary of (a) and (b).** `NumericRenderer.Align` has a `Real` arm: rule (b) lets a binary64 reach the receiver-less
 integral sites (subscript, SET amount, PERFORM VARYING FROM/BY, report VARYING, RETRY count), and without it the double
@@ -612,20 +608,9 @@ The RETRY phrase's SECONDS arm is governed by a DIFFERENT rule and keeps its own
 GR2 stores the timeout period through an implicit COMPUTE **without** the ROUNDED phrase into a `9(n)V9(m)`
 temporary. One clause, two arms, two roundings — see `FILES_DESIGN.md` **D8**.
 
-**Rationale.** `FromDouble` saturates at `Int128.MaxValue`, and the store then rescales
-ws→receiver scale, which DIVIDES the sentinel back down. The receiver's digit-capacity check — the one mechanism
-that would raise the size error — therefore never sees it, which is why the saturation would be SILENT rather than
-loud. The flat `max(Scale, 9)` needed `receiverIntegerDigits + 9` digits where Int128 supplies 38, so a `PIC 9(31)`
-receiver was two digits short: `COMPUTE R = FUNCTION EXP(70)` stored 0170141183460469231731687303715 — wrong by a
-factor of ~15 — and reported NO SIZE ERROR. The cap restores BOTH halves of the contract, and the second is what
-makes it sufficient rather than merely better: a value that fits cannot saturate, and a value that does not
-saturates to a sentinel that STILL exceeds the receiver after the rescale, so the store raises the size error
-condition (§2023:14.7.5 case 5 — a native intermediate outside its implementor-defined range, that range being declared
-checked under §2023:8.8.1.3). The checked landing does not rely on the sentinel at all: a
-value past the `Int128` carrier RAISES EC-SIZE-TRUNCATION (`CobolFloat.BeyondCarrier`), because a saturated
-sentinel is invisible to a receiver whose capacity IS the carrier (a 16-byte COMP-5: `COMPUTE R = FUNCTION
-VARIANCE(A, 1)` stored 2^127 - 1 and took NOT ON SIZE ERROR). The cap still matters: it keeps a value that fits the
-receiver inside the carrier at the working scale, so "past the carrier" is exactly "fits no receiver".
+**Rationale.** A value landed at a working scale and then rescaled to the receiver's must never be a saturated sentinel: the rescale divides the sentinel back down, and the
+receiver's capacity check never sees it. A flat `max(Scale, 9)` needs `receiverIntegerDigits + 9` digits where Int128 supplies 38, so a `PIC 9(31)` receiver would be two digits
+short. The cap keeps a value that fits the receiver inside the carrier at the working scale, and a value past the carrier raises (`CobolSizeError.BeyondCarrier`).
 
 Rule (b) is the half no working-scale choice can reach, because with no receiver there is no scale to quantize TO
 and the `ws = 9` stand-in was arbitrary. §2023:15.4.1 leaves "the characteristics and representation of the returned
@@ -645,22 +630,19 @@ float floor still wins), so no ordinary picture changed; the whole Conformance c
 `da2_function_as_text`, and it moved TOWARD its own stated determination.
 
 **Rejected alternatives.** (a) Widen the clamp constant — REJECTED and provably impossible: at ws = 9 a 31-digit
-receiver needs 40 digits and Int128 supplies 38, whatever constant is chosen. (b) Raise inside `FromDouble` —
-REJECTED: it cannot see a receiver, the capacity check already reports the condition correctly, and raising there
-would convert an EC-SIZE-TRUNCATION into an EC-SIZE-OVERFLOW with different fatality for no gain. It would also
-abort legal source in the receiver-less case (`DISPLAY FUNCTION EXP10(31)`), which is worse than rejecting it.
+receiver needs 40 digits and Int128 supplies 38, whatever constant is chosen. (b) Raise where the value is quantized without a receiver —
+REJECTED: it would abort legal source in the receiver-less case (`DISPLAY FUNCTION EXP10(31)`), which is worse than rejecting it.
 (c) Encode "receiver-less" as `IntegerDigits == 0` — REJECTED: an all-fraction receiver (`PIC V9(9)`) also has
 zero integer digits but DOES define a quantization scale, hence the separate `Receiverless` flag.
 
 Goldens: `pb13_float_quantize_headroom` (the two cases the queue carried) and `pb13_float_quantize_siblings` (the
 four the sibling sweep found, `**` included — it reaches the same quantizer and carried the identical defect).
 
-### D20. A float returned value is quantized ONLY where it is transferred to a fixed-point resultant, and there it takes the STATEMENT's rounding decision, ONCE, at that identifier's scale (`ReceiverContext.FloatLanding(finalTransfer)`).
+### D20. A float returned value is quantized ONLY where it is transferred to a fixed-point resultant, and there it takes the STATEMENT's rounding decision, ONCE, at that identifier's scale (`FixedPointStore.StoreReal`).
 
 **Decision.** The float→fixed quantizer's SCALE and its ROUNDING MODE are one decision, taken in one place:
 
-- **The final transfer** — the quantized value IS the value transferred to a single resultant identifier
-  (`NumericRenderer.Outermost`, the same question `Divide` asks) — lands at **the resultant identifier's scale
+- **The final transfer** — the store of the value into a resultant identifier — lands at **the resultant identifier's scale
   with the statement's own ROUNDED mode**. §2023:14.7.4.1: "If, after decimal point alignment, the number of places in
   the fractional part of the result of an arithmetic operation is greater than the number of places provided for
   the fraction of the resultant identifier, truncation is relative to the size provided for the resultant
@@ -671,16 +653,15 @@ four the sibling sweep found, `**` included — it reaches the same quantizer an
   IEEE binary64 (D16's `CombineCore` `Real` lane). There is no transfer here, so there is no scale to quantize
   TO; §2023:14.7.4.3's per-mode rules each bind to "the resultant identifier" and the single receiver store performs
   the one rounding.
-- A **float receiver** and a **receiver-less** render keep the binary64 for the same reason (D18 b), and
-  `FloatLanding` now answers that too — see "The receiver-shape half is folded in" below.
+- A **float receiver** and a **receiver-less** render keep the binary64 for the same reason (D18 b).
 - A **floating-point numeric-edited** resultant (`FloatEdited`, data-model design D21) is never a final transfer for this
   purpose: it has no fixed fraction scale to round at, so it keeps the binary64 and the store normalizes it into the
   mask and rounds the significand by the receiver's mode (landing it at the ≥ 9 working
   scale with truncation first would make `SQRT(1.5241383936E-24)` into `+9.999E+99` display +0.000E+00).
 
-Two consumers, one rule: `Binary64FunctionRenderer.RenderFloatNative` (the §2023:15.4.1 float family) and
-`NumericRenderer.Power` (native `**`). `NumericResults.FromDouble` takes the mode as a
-REQUIRED parameter — no default — so a new call site must decide rather than inherit.
+So a rendered expression that is a binary64 (the §2023:15.4.1 float family, native `**`, an operation of floating-point items) is delivered as one (`Binary64Carrier`), and
+only the store knows the receiver: `FixedPointStore.StoreReal`, `TryStoreReal` and `StoreRealOrRaise` take the value, its `FloatKind`, the receiver's description and the mode, which has
+no default. They are the one landing of a binary64 in a fixed-point item, a MOVE's, an argument's and an INVOKE's included.
 
 **A nested operand keeps its binary64.** Landing a nested intermediate at the
 ≥9 capped working scale with truncation, which truncates the returned value one digit too early and lets every
@@ -698,12 +679,7 @@ operands into a scale-46 product — past the 38-digit Int128 carrier, where the
 Keeping the binary64 removes the question instead of tuning it, and makes §2023:15.4.1's identity hold BY
 CONSTRUCTION across the arithmetic, relation, text and MOVE channels.
 
-**The receiver-shape half is folded in.** `FloatLanding` returns a `FloatLandingDecision` — `Binary64`, or
-`At(scale, mode)` — rather than a bare `(scale, mode)` pair, because while "do not quantize" had nowhere to live
-BOTH consumers wrote the receiver-shape test out for themselves (`Receiver.Real || Receiver.Receiverless` in
-`RenderFloatNative`, `b.Real || e.Real || _rcv.Real || _rcv.Receiverless` in `Power`), and neither private copy
-would learn about the nested case: this codebase's recurring two-arm shape.
-`NUMVAL-F` does NOT consult the decision — it is not a binary64 at all: its value is the EXACT decimal parse in
+`NUMVAL-F` is not a binary64 at all: its value is the EXACT decimal parse in
 every channel (§2023:15.69.4 RV2's approximation resolved to r3's value), landed by the SDIDI rules.
 
 **Rationale.** The quantizer hard-coded `NearestAwayFromZero` at a working scale in BOTH
@@ -719,7 +695,7 @@ made the ROUNDED phrase a **no-op** on the entire family — `COMPUTE S ROUNDED`
 answered 1.732050808. A COMP-2 item holding the identical binary64 was already correct in all four positions,
 which is what identified this as the codebase's recurring two-arm shape with one arm fixed.
 
-**Hazard H2 is RETIRED.** `FromDouble`'s "rounding is strictly the better approximation" rationale (truncation
+**Hazard H2 is RETIRED.** The rationale "rounding is strictly the better approximation" (truncation
 turns the double artifact `LOG10(1000) = 2.9999999999999996` into 2.999999999) is a statement about the returned
 VALUE, which §2023:15.4.1's last paragraph does leave to the implementor. The rounding of the TRANSFER into a resultant
 identifier is not left to the implementor: §2023:14.7.4.1 and §2023:14.7.4.3 fix it, and §2023:8.8.1.3's native latitude ("Native
@@ -735,9 +711,9 @@ exists, and the content of the resultant identifier is unchanged" — does not d
 lands AT the resultant identifier's scale, so the store's rescale is the identity and only the landing's rounding
 sees the discarded fraction; PROHIBITED is therefore never a rounding DIRECTION. The ONE rounding decision,
 `RoundingRule`, raises `CobolSizeError.ProhibitedInexact` for it from `RoundingRule.StepOf`, which every
-lane asks only once it knows the value is inexact: the scaled carrier's divide kernels (`RoundDiv`, `LandQuotient`,
+lane asks only once it knows the value is inexact: the scaled carrier's divide kernel (`RoundDiv`,
 through `RoundingRule.Bumps`; so `Rescale`, `Store`, `RescaleStoreCap`, `Divide`, `CobolFloat.TryExactScaled` and
-`NumericResults.FromDouble` all raise), `CobolExact`'s quotient, and the SDIDI's `DecUnscaled.RoundFromRemainder`
+`FixedPointStore.StoreReal` all raise), `CobolExact`'s quotient, and the SDIDI's `DecUnscaled.RoundFromRemainder`
 (`ToUnscaled`, `MulAtScale`'s `TransferWide`, `CobolWide.ToUnscaled`) — and the two float resultants raise from their own outcome (`FloatResultant`'s
 unchecked entries, `FloatEdit.FormatFloatStore`). A Try form (`TryStore`, `TryStoreU`, `FloatResultant.TryFrom*`,
 `TryFormatFloat`) answers false instead. So one mechanism serves every receiver category, carrier and statement:
@@ -748,8 +724,7 @@ try is ONE emitted shape, `SizeErrorScope.ProhibitedInexactKeep`, and its other 
 COMPUTE (§2023:13.18.53.4 GR2 / §2023:13.18.54.4 GR4): `ReportLineEmitter.FieldImage` forms a PROHIBITED printable item's image
 inside it over a local holding the item's unchanged content, SPACES, because the compose runs outside every
 statement's EC-SIZE checking (uncaught, the raise would end the run unit).
-**No other landing carries the rule:** there is no `CobolNum.DivideOrThrow`, no `checkedLanding`-gated raise in
-`FromDouble`, no `checkedTransfer` mask in `TransferWide` and no `CobolFloat.InexactAtScale` gate at the top of
+**No other landing carries the rule:** there is no `CobolNum.DivideOrThrow`, no `checkedTransfer` mask in `TransferWide` and no `CobolFloat.InexactAtScale` gate at the top of
 `StoreArith`. A gate that tests a binary64 value before the store lands it exists only for a checked statement, and
 unchecked, every one of those landings would store the value cut, while the standard-decimal lane, whose rounding table
 always raised, would terminate the run unit instead. 
@@ -766,7 +741,7 @@ rule on the RETURNED value (§2023:15.4's temporary, which the binary64 always s
 `COMPUTE R ROUNDED = FUNCTION ACOS(-1)` into `9V9999` would store 3.1415 where §2023:14.7.4.3 GR4 gives 3.1416, while
 `FUNCTION ACOS(-1) + 0` (the nested arm) and the standard-decimal arm store 3.1416, and RANDOM ROUNDED into a
 `V9(4)` receiver would store a silent .9999 where the rounded 1.0000 is a §2023:14.7.5 size error. So no clamp exists: every
-function of the family lands through the one `FromDouble`. The goldens are
+function of the family lands through the one `StoreReal`. The goldens are
 `14.7.4-ROUNDED/pb3829_rounded_bounded_function_modes` (every rounding mode over ACOS, ASIN and ATAN into receivers
 whose nearest value lies above and below the bound, and a trailing-P receiver) and
 `15.10.4-Returned-value-rule/pb65_bounded_returned_value_landing` (its ROUNDED legs assert the rounded value past the bound).
@@ -1136,8 +1111,8 @@ forms (`CobolDec.ToUnscaledChecked` / `ToUnscaled`); the pair exists for the nat
 store could never use dropped BEFORE the multiply) and the float family (`CobolFloat.ToScaled` checked /
 `ToScaledUnchecked` unchecked — inside the carrier ONE function, `CobolFloat.TryExactScaled`; past it
 `CobolBig.LowOrderDigitsOfBinary64`, the SAME exact expansion taken modulo 10^38, rounded by the ONE `CobolNum.RoundDiv`
-kernel; `NumericResults.FromDouble(…, checkedLanding)` likewise). ⛔ THE CHECKED FORM RAISES, IT NEVER SATURATES:
-past the carrier `ToScaled`, the checked `FromDouble` and the checked `Rescaled` throw
+kernel). ⛔ THE CHECKED FORM RAISES, IT NEVER SATURATES:
+past the carrier `ToScaled` and the checked `Rescaled` throw
 `CobolSizeError` EC-SIZE-TRUNCATION — the twin of `CobolDec.ToUnscaledChecked` — because the saturated
 `Int128.MaxValue` a saturating return would be a LEGAL value in a 16-byte COMP-5 receiver (its capacity is the whole
 carrier), which would store it and take NOT ON SIZE ERROR. An INTERMEDIATE consumer (no store: `NumericRenderer.Align` /
@@ -1191,6 +1166,15 @@ The shortest decimal is the digits of .NET's round-trip formatting. Forming them
 answers first for the common value: the residue of v × 10^scale is known through `FusedMultiplyAdd`, and where it is farther from every rounding boundary of the mode than
 the shortest decimal can be from v, or where the integer nearest it reads back to v, the answer needs no digits; every other value
 takes the digits. `CarrierLandingFormTests` holds the paths to one answer.
+
+**⛔ ONE RULE FOR A VALUE THAT GOES INTO A FIXED-POINT RECEIVER, WHATEVER CARRIED IT** (DOC-A.1-70, DOC-A.1-208). The exact value is aligned and rounded once at the
+receiver's scale; its sign and its magnitude are then known, and only then is anything cut. Unchecked: a decimal receiver keeps the magnitude's low-order digits and the sign, a
+signed native binary one the two's-complement residue of the value, an unsigned one the low-order digits or bits of the magnitude (§2023:14.9.25.4 GR6d.2.b, the absolute value first). Checked: a value
+outside the capacity is EC-SIZE-TRUNCATION and changes nothing; an unsigned 16-byte container holds [0, 2^128). `FixedPointStore` states the rule, and an entry exists for each form a value
+arrives in: `Store` / `TryStore` / `StoreOrRaise` (`Int128`, `CobolDec`), the `U` forms (`UInt128`), the `Real` forms (binary64). The exact forms (`CobolExact`, a product, a final quotient) are told the
+receiver's scale, whether the statement checks, and the container's bits (`CobolNum.Divide`, `CobolExact.QuotientAtScale`, `ToUnscaledMagnitude`, `ToUnscaledBits`), because a value cut to an `Int128`
+first has lost what a native binary receiver keeps. The content of an unsigned 16-byte container is returned as its bits, a negative `Int128` at or above 2^127; `NumericImage.FormatImage` encodes
+those bits as they are. `LandingTableTests` holds every form against every receiver at every boundary.
 
 **⛔ THE NATIVE `Int128` LANE'S THIRD FORM IS THE RECEIVER-BOUND ALIGNMENT, AND ITS UNCHECKED ARM IS SPLIT BY THE
 RECEIVER'S CAPACITY DISCIPLINE.** The SDIDI, exact-family and float carriers have
@@ -1406,14 +1390,13 @@ and `MoveAlphanumericSenderTests`.
    (RANGE(0.6, −0.5) into a scale-0 receiver is 1.1 → 1, but arguments cut to scale 0 first give 0 − 0): the arguments keep
    their own digits and the CARRIER is what changes. The DIVIDE kernel's radix alignment (`CobolNum.Divide`) never wraps for the
    same reason: a dividend that scales up past the carrier is the exact 256-bit numerator, divided by the 128-bit divisor
-   with its true remainder and rounded once at the result scale (`DecUnscaled.QuotientAtScale` — a 38-digit quotient reaches a
-   16-byte COMP-5 receiver whole); only a divisor scaled past the carrier takes the SDIDI (`CobolDec.DivToOdd`,
-   round-to-odd); a quotient past the carrier is EC-SIZE-OVERFLOW. The rounding decision is ONE type for every lane
+   with its true remainder and rounded once at the result scale (`CobolExact.QuotientAtScale`, the cold arm of `CobolNum.Divide` for a dividend, a divisor or a
+   quotient past the carrier — a 38-digit quotient reaches a 16-byte COMP-5 receiver whole); a quotient past the carrier lands as every value does (DOC-A.1-70):
+   EC-SIZE-TRUNCATION checked, its low-order digits, or its low-order bits for a native binary receiver, unchecked. The rounding decision is ONE type for every lane
    (`RoundingRule`: `StepOf` restates the mode on the magnitude as a `MagnitudeStep`; `Bumps` takes that step,
    the parity of the truncated magnitude and where the dropped part lies against the half-way point, and answers "move the
-   magnitude one unit?"; `BumpsOnDigit` is the same question for a dropped decimal digit run). The divide kernels ask it over
-   any integer carrier, the generic `RoundDiv` and `CobolNum.LandQuotient`, which rounds a quotient formed on UNSIGNED magnitudes and signs it afterwards
-   — so a signed 16-byte minimum `Int128.MinValue` (magnitude 2^127, no signed twin) divides like any other operand. Its NEAREST arms
+   magnitude one unit?"; `BumpsOnDigit` is the same question for a dropped decimal digit run). The divide kernel asks it over
+   any integer carrier, the generic `RoundDiv`, and a signed 16-byte minimum `Int128.MinValue` (magnitude 2^127, no signed twin) divides like any other operand. Its NEAREST arms
    compare `|rem|` with the complement `divisor − |rem|`, never `2·|rem|` with the divisor (the doubling wrapped negative past
    2^126).
 2. *Does a float operand own this lane?* D16 evaluates an expression in binary64 when an operand is "described with usage

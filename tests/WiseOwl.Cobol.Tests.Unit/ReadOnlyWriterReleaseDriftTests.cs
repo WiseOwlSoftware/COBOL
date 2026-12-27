@@ -62,7 +62,7 @@ public sealed class ReadOnlyWriterReleaseDriftTests
         reg.ReadShared(name, false, FileRecordLock.None, false, false, FileRetryKind.None, 0, out image);
 
     private static string Write(FileRegistry reg, string name, string image) =>
-        reg.WriteShared(name, image, -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
+        reg.WriteShared(name, TransferRecord.Undivided(image), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
 
     private static string Open(FileRegistry reg, string name, FileOpenMode mode)
     {

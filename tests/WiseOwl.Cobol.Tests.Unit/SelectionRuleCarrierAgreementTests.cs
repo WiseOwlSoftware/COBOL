@@ -22,9 +22,9 @@ public sealed class SelectionRuleCarrierAgreementTests
     {
         Int128[] xs = [3, 7, 1, 7, 1];
         int[] s = [0, 0, 0, 0, 0];
-        Assert.Equal((Int128)7, SelectionFunctions.MaxAt(0, store: false, xs, s));
+        Assert.Equal((Int128)7, SelectionFunctions.MaxAt(0, xs, s));
         Assert.Equal(2, SelectionFunctions.OrdMaxAt(xs, s));              // the leftmost of the two 7s
-        Assert.Equal((Int128)1, SelectionFunctions.MinAt(0, store: false, xs, s));
+        Assert.Equal((Int128)1, SelectionFunctions.MinAt(0, xs, s));
         Assert.Equal(3, SelectionFunctions.OrdMinAt(xs, s));
         Assert.Equal((Int128)6, StatisticalFunctions.RangeScaled(xs));
     }
@@ -36,9 +36,9 @@ public sealed class SelectionRuleCarrierAgreementTests
         Int128[] v = [25, 3, 300];
         int[] s = [1, 0, 2];
         Assert.Equal(2, SelectionFunctions.OrdMaxAt(v, s));
-        Assert.Equal((Int128)300, SelectionFunctions.MaxAt(2, store: false, v, s));
+        Assert.Equal((Int128)300, SelectionFunctions.MaxAt(2, v, s));
         Assert.Equal(1, SelectionFunctions.OrdMinAt(v, s));
-        Assert.Equal((Int128)250, SelectionFunctions.MinAt(2, store: false, v, s));
+        Assert.Equal((Int128)250, SelectionFunctions.MinAt(2, v, s));
     }
 
     [Fact]

@@ -55,6 +55,19 @@ internal static class ValueClauseImage
         return TryParseNumeric(raw, out var uv, out int sc) ? CobolEdit.Format(uv, sc, mask) : null;
     }
 
+    /// <summary>Whether <paramref name="content"/>, aligned in the item as a character VALUE is (ISO §2023:13.18.63.4 GR7), is a possible result of editing
+    /// into the picture: the test of the format validation and of de-editing (<c>CobolEdit.ConformsToPicture</c>, §2023:14.6.13.2 GR4).
+    /// The BLANK WHEN ZERO clause has no part in it, for it has no effect on such a value (§2023:13.18.63.3 SR8). A picture of the LOCALE
+    /// format answers true: what its editing yields is known only when the program runs.</summary>
+    internal static bool IsPossibleEditedForm(PicInfo pic, int positions, string content)
+    {
+        if (pic.LocaleEdit is not null) return true;
+        content = content.PadRight(positions);
+        return pic.IsFloatEdited
+            ? FloatEdit.FloatConformsToPicture(content, new FloatEdit.FloatMask(pic.EditMask!, pic.EditingRules?.ToArray(), commaMode: pic.DecimalPointIsComma))
+            : CobolEdit.ConformsToPicture(content, new EditMask(pic.EditMask!, pic.EditingRules?.ToArray(), false, pic.DecimalPointIsComma, pic.CurrencyString));
+    }
+
     /// <summary>The image SPACES leaves when moved to an alphanumeric-edited or national-edited item (<see cref="PicInfo.IsCharacterEdited"/>):
     /// a space at each data position and the picture's insertion characters at the others (ISO §2023:13.18.40.5 GR3, simple insertion
     /// editing), by the runtime's own editor, so it is the content an INITIALIZE to the default gives the item (§2023:14.9.20.4 GR6c).</summary>

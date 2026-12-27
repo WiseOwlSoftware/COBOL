@@ -97,7 +97,7 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
         // §2023:14.9.31.4 GR1b: "The content of identifier-1 is the content of the message" - the sender's storage positions, verbatim, stored as a record area is
         // (a tag's positions decode as a file record's do, DOC-A.1-212). An elementary tag is its 8 positions of the message.
         if (RecordLayout.IsOutOfLineRecord(n.Into.Item) && !SlotWindow.CarriedBySlot(n.Into.Item))
-            received.AddRange(seqIo.Read.OutOfLineInto(n.Into, Image(), Read(b, RuntimeRefs.MessageOutcome.get_Extents, m), fixedForm: false));
+            received.AddRange(seqIo.Read.OutOfLineInto(n.Into, b.New(RuntimeRefs.TransferRecord.New, Image(), Read(b, RuntimeRefs.MessageOutcome.get_Extents, m))));
         else if (!SlotWindow.CarriedBySlot(n.Into.Item))
             received.Add(seqIo.ImageInto(b, n.Into, Image(), storesIntoOwnItem: false));
         else

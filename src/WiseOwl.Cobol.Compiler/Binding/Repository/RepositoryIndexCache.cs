@@ -64,15 +64,15 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         // decides nothing that a compilation asking no question produces, and the compilation itself creates it.
         foreach (var directory in space.Directories)
         {
-            string full = directory.Length == 0 ? "" : Path.GetFullPath(directory);   // an empty path is no place
+            string full = Frontend.Common.CompilationInputs.FullPathOf(directory) ?? "";   // no place
             if (!space.DirectoriesNamed || full.Length > 0 && space.Inputs.DirectoryExists(full)) _locations.Add(new Location(full, IsDirectory: true));
             else
                 edition.Error(DiagnosticArms.RepositoryLocationUnavailable.NoSuchDirectoryExternalRepositoryCannot, directory);
         }
         foreach (var reference in space.References)
         {
-            if (reference.Length > 0 && RepositoryLocator.SameFile(reference, _output)) continue;   // the output's own earlier build is no part of the repository
-            string full = reference.Length == 0 ? "" : Path.GetFullPath(reference);
+            string full = Frontend.Common.CompilationInputs.FullPathOf(reference) ?? "";   // no file
+            if (RepositoryLocator.SameFile(full, _output)) continue;   // the output's own earlier build is no part of the repository
             if (full.Length > 0 && space.Inputs.FileExists(full)) _locations.Add(new Location(full, IsDirectory: false));
             else
                 edition.Error(DiagnosticArms.RepositoryLocationUnavailable.NoSuchFileExternalRepositoryCannot, reference);

@@ -34,6 +34,44 @@ public static class StorageOverlap
         return false;
     }
 
+    /// <summary>The references one statement reads, asked as a whole whether another may share their storage. A statement's list of
+    /// operands has no limit, so each item is held once and an item is compared only with those under its own root: two roots
+    /// that name different storage, both pinned, share none.</summary>
+    public sealed class Operands
+    {
+        private readonly Dictionary<DataItem, HashSet<DataItem>> _byRoot = new(ReferenceEqualityComparer.Instance);
+        private readonly Dictionary<DataItem, bool> _answers = new(ReferenceEqualityComparer.Instance);
+        private readonly bool _any;
+        private readonly bool _unpinned;
+
+        /// <summary>The storage of <paramref name="places"/>.</summary>
+        public Operands(IEnumerable<Place> places)
+        {
+            foreach (var item in places.SelectMany(StorageItems))
+            {
+                var root = PathFromRoot(item)[0];
+                _any |= !item.IsCompilerTemp;
+                _unpinned |= !item.IsCompilerTemp && IsUnpinned(root);
+                if (!_byRoot.TryGetValue(Base(root), out var items)) _byRoot[Base(root)] = items = new(ReferenceEqualityComparer.Instance);
+                items.Add(item);
+            }
+        }
+
+        /// <summary>Whether <paramref name="place"/> may share storage with one of the references (<see cref="StorageOverlap.MayShareStorage(Place, Place)"/>).</summary>
+        public bool MayShareStorage(Place place) => StorageItems(place).Any(item =>
+        {
+            if (!_answers.TryGetValue(item, out bool answer)) _answers[item] = answer = Shares(item);
+            return answer;
+        });
+
+        private bool Shares(DataItem item)
+        {
+            var root = PathFromRoot(item)[0];
+            if (!item.IsCompilerTemp && (_unpinned || (_any && IsUnpinned(root)))) return true;
+            return _byRoot.TryGetValue(Base(root), out var near) && near.Any(other => StorageOverlap.MayShareStorage(item, other));
+        }
+    }
+
     private static IEnumerable<DataItem> StorageItems(Place place)
     {
         var core = place.Undecorated;

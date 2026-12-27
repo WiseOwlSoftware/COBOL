@@ -324,12 +324,12 @@ public sealed class OoClassSymbol
     internal void RecordSuperEntryOverride(SuperEntryOverride entry) => _superEntryOverrides.Add(entry);
 
     /// <summary>True when an object of a class that does not derive from this class's emitted type can still be an object
-    /// of this class, because some class of the compilation group carries this class as a copy
-    /// (<see cref="CopiedSuperclasses"/>), or because the class is not FINAL and so a class of a module compiled later may.
-    /// A reference to such a class is typed by its class interface
+    /// of this class, because a class of this compilation group or of a module compiled later may carry this class as a copy
+    /// (<see cref="CopiedSuperclasses"/>): every class but a FINAL one (§2023:11.3.4 GR3) and the standard class BASE. A reference to such a class is typed by its class interface
     /// (<see cref="NamingConvention.ClassInterfaceName"/>), which this class and every copy of it implement.
-    /// Set once by <c>OoClassTableBuilder.Build</c> (or from an imported class's record), before any data binds.</summary>
-    public bool IsCarried { get; internal set; }
+    /// A fact of the class's own definition, or of an imported class's record, so that whoever describes a reference to the class reads
+    /// it, an imported method's record included, which can be read while the group's classes are still being linked.</summary>
+    public bool IsCarried { get; init; }
 
     /// <summary>For an <see cref="OoSymbolOrigin.Imported"/> class that a class of the compilation carries as a copy
     /// (<see cref="CopiedSuperclasses"/>): the class its carried definition binds to here, whose bound unit renders the copy
@@ -342,11 +342,32 @@ public sealed class OoClassSymbol
     /// its bound unit renders only the copies of the imported class. Null for every other class.</summary>
     public OoClassSymbol? CopyOf { get; init; }
 
-    /// <summary>The parameter-name a parameterized class definition bound as itself names in its INHERITS clause
-    /// (§2023:11.3.4 GR6 admits one wherever an object-class-name is permitted), else null. Its superclass is
-    /// each expansion's actual, so a method this definition does not define itself may be inherited from it, and the
-    /// SUPER search that would start there (§2023:8.4.3.8.4 GR3) is the expansion's: <see cref="Base"/> stays null.</summary>
-    public string? FormalBaseName { get; set; }
+    /// <summary>The parameter-names a parameterized class definition bound as itself names in its INHERITS clause, in the order written
+    /// (§2023:11.3.4 GR6 admits one wherever an object-class-name is permitted). Each stands for a superclass that is every expansion's
+    /// actual and is in no list of <see cref="Superclasses"/>, so a method this definition does not define itself may be inherited from it,
+    /// and the SUPER search that would start there (§2023:8.4.3.8.4 GR3) is the expansion's.</summary>
+    public IReadOnlyList<string> FormalBases => _formalBases;
+    private readonly List<string> _formalBases = [];
+
+    /// <summary>Add a parameter-name the INHERITS clause writes, in the order written (see <see cref="FormalBases"/>).</summary>
+    internal void AddFormalBase(string parameterName) => _formalBases.Add(parameterName);
+
+    /// <summary>Whether a superclass is a parameter-name (<see cref="FormalBases"/>): what the class inherits is then known only in an
+    /// expansion.</summary>
+    public bool InheritsFormal => _formalBases.Count > 0;
+
+    /// <summary>Record that the IMPLEMENTS clause of the FACTORY paragraph (<paramref name="factory"/>) or of the OBJECT paragraph of a
+    /// parameterized class definition bound as itself names a parameter-name.</summary>
+    internal void NoteFormalImplemented(bool factory)
+    {
+        if (factory) _factoryImplementsFormal = true; else _objectImplementsFormal = true;
+    }
+    private bool _objectImplementsFormal, _factoryImplementsFormal;
+
+    /// <summary>Whether what the factory object (<paramref name="factory"/>) or an instance object of this class implements is known only in
+    /// an expansion: its IMPLEMENTS clause names a parameter-name, whose actual may be, or inherit from, any interface, or a superclass is
+    /// one (<see cref="InheritsFormal"/>), whose actual may implement any.</summary>
+    public bool ImplementsFormal(bool factory) => InheritsFormal || (factory ? _factoryImplementsFormal : _objectImplementsFormal);
 
     /// <summary>CLASS-ID … IS FINAL (§2023:11.3.4 GR3: a FINAL class shall not be a superclass; an INHERITS naming one
     /// is §2023:11.3.3 SR5, COBOL2791). Emits
@@ -389,14 +410,10 @@ public sealed class OoClassSymbol
     /// (<see cref="ProgramTable.ClassHalfPath"/>; ISO §2023:14.8.4).</summary>
     public string HalfKey(bool factory) => ProgramTable.ClassHalfPath(ExternalizedName, factory);
 
-    /// <summary>The emitted C# types a COBOL reference to this class selects when the rule names the class
-    /// without distinguishing the two object kinds, ISO/IEC 1989:2023 §2023:14.9.49.4 GR14a: "the exception
-    /// object that was raised is a factory object or instance object of object-class-name-1 or of a subclass
-    /// of object-class-name-1". A COBOL class is emitted as two disjoint C# hierarchies
-    /// (<see cref="ClrName"/> rooted at its base's instance half, <see cref="FactoryClrName"/> at its base's
-    /// FACTORY half) so one COBOL class-name is a set of C# types, never one, and a single
-    /// <c>is ClrName</c> test silently answers false for every factory object. Both halves
-    /// mirror INHERITS, so the pair of C# type tests covers "or of a subclass" in both hierarchies.
+    /// <summary>The C# classes this class is emitted as: two disjoint hierarchies, <see cref="ClrName"/> rooted at its emitted base's
+    /// instance half and <see cref="FactoryClrName"/> at that base's FACTORY half. They are what a declaration of the class declares, and no
+    /// test of an object's class: a subclass with several superclasses derives from one of them alone, so what an object is, is asked over
+    /// <see cref="ReferenceClrNames"/>.
     /// A rule that names only one kind takes the single name it means instead, §2023:13.18.60.4 GR22d.1.b:
     /// "If the FACTORY phrase is not specified, the object referenced by this data item shall be an instance
     /// object of the specified class or of a subclass of the specified class" (so an OBJECT REFERENCE without
@@ -435,10 +452,23 @@ public sealed class OoClassSymbol
     /// (<see cref="FactoryOrInstanceClrNames"/>), and, when the class is <see cref="IsCarried"/>, its class and factory interfaces
     /// (<see cref="NamingConvention.ClassInterfaceName"/>, <see cref="NamingConvention.FactoryInterfaceName"/>), which a reference that admits a
     /// subclass names. The one census of them, for a class of the group and an imported one alike (an imported
-    /// carried class's reference is its library's interface, which the emit tree must admit as it admits the class).</summary>
+    /// carried class's reference is its library's interface, which the emit tree must admit as it admits the class).
+    /// <para>So an object is "a factory object or instance object of" this class "or of a subclass of" it (§2023:14.9.49.4 GR14 a)) exactly
+    /// when it is of one of these types: a subclass whose type does not derive from this one's implements its interfaces.</para></summary>
     public IReadOnlyList<ClrTypeName> ReferenceClrNames => IsCarried
         ? [ClrName, FactoryClrName, NamingConvention.ClassInterfaceName(ClrName), NamingConvention.FactoryInterfaceName(ClrName)]
         : FactoryOrInstanceClrNames;
+
+    /// <summary>The types of <see cref="ReferenceClrNames"/> an instance object of this class or of a subclass is of, or, for
+    /// <paramref name="factory"/>, a factory object of one of them: what a rule that names one kind of object tests (the FACTORY phrase of a
+    /// RAISING phrase, §2023:14.2.1).</summary>
+    public IReadOnlyList<ClrTypeName> ObjectClrNames(bool factory) => (factory, IsCarried) switch
+    {
+        (false, false) => [ClrName],
+        (true, false) => [FactoryClrName],
+        (false, true) => [ClrName, NamingConvention.ClassInterfaceName(ClrName)],
+        (true, true) => [FactoryClrName, NamingConvention.FactoryInterfaceName(ClrName)],
+    };
 
     /// <summary>Every CLR type another module may name of this class, as they are named when the class itself is <paramref name="name"/>: those a reference to it
     /// may be typed by (<see cref="ReferenceClrNames"/>) and both halves of the copy types of its derivation (<see cref="CopiedSuperclasses"/>,
@@ -593,6 +623,7 @@ public sealed class OoClassSymbol
     public bool InheritsStandardBase => Lineage().Any(c => c.Origin is OoSymbolOrigin.Standard);
 
     /// <summary>True when <paramref name="other"/> is this class or one of its superclasses, the object-view /
-    /// RETURNING-receiver conformance direction (§2023:14.8: a subclass object conforms to its superclass).</summary>
-    public bool ConformsTo(OoClassSymbol other) => Lineage().Any(c => ReferenceEquals(c, other));
+    /// RETURNING-receiver conformance direction (§2023:14.8: a subclass object conforms to its superclass). The copy source of an imported
+    /// class is that class (<see cref="CopyOf"/>), which is what its own name means in its text.</summary>
+    public bool ConformsTo(OoClassSymbol other) => Lineage().Any(c => ReferenceEquals(c.CopyOf ?? c, other.CopyOf ?? other));
 }

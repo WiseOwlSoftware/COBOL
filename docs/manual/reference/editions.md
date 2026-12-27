@@ -180,6 +180,7 @@ each by name:
 | the boolean operators B-AND/B-OR/B-XOR/B-NOT (boolean expressions) | [COBOL0900](../diagnostics/cobol0900/) |
 | the CALL ... AS phrase (program-prototype format) | [COBOL0900](../diagnostics/cobol0900/) |
 | the CALL BY VALUE phrase | [COBOL0900](../diagnostics/cobol0900/) |
+| the class condition BOOLEAN | [COBOL0900](../diagnostics/cobol0900/) |
 | the CODE-SET national phrases (alphabet-name-2 / FOR) | [COBOL0900](../diagnostics/cobol0900/) |
 | the CONTROL ARE / CONTROLS IS spelling of the CONTROL clause (report description) | [COBOL0900](../diagnostics/cobol0900/) |
 | the END-DISPLAY scope terminator | [COBOL0816](../diagnostics/cobol0816/) |
@@ -234,6 +235,7 @@ each by name:
 | the SELECT WHEN clause | [COBOL0900](../diagnostics/cobol0900/) |
 | the SHARING clause / OPEN SHARING phrase | [COBOL0900](../diagnostics/cobol0900/) |
 | the SOURCE phrase of the RECORD KEY or ALTERNATE RECORD KEY clause | [COBOL0900](../diagnostics/cobol0900/) |
+| the SPECIAL-NAMES CRT STATUS or CURSOR clause | [COBOL0900](../diagnostics/cobol0900/) |
 | the SPECIAL-NAMES LOCALE clause | [COBOL0900](../diagnostics/cobol0900/) |
 | the START KEY … WITH LENGTH phrase | [COBOL0900](../diagnostics/cobol0900/) |
 | the SUPPRESS phrase of the COPY statement | [COBOL0900](../diagnostics/cobol0900/) |
@@ -271,6 +273,7 @@ each by name:
 | Element | Refused below it with |
 |---|---|
 | &gt;&gt;FLAG-02 directive | [COBOL0900](../diagnostics/cobol0900/) |
+| a class condition on the content of a numeric item (FARTHEST-FROM-ZERO, NEAREST-TO-ZERO, IN-ARITHMETIC-RANGE and the FLOAT- tests) | [COBOL0900](../diagnostics/cobol0900/) |
 | a literal longer than 160 character positions | [COBOL0814](../diagnostics/cobol0814/) |
 | a PICTURE character-string longer than 50 characters | [COBOL2146](../diagnostics/cobol2146/) |
 | ARITHMETIC IS STANDARD-BINARY | [COBOL0900](../diagnostics/cobol0900/) |
@@ -340,6 +343,7 @@ each by name:
 | RECEIVE/SEND (asynchronous messaging) | [COBOL0900](../diagnostics/cobol0900/) |
 | SET [SIZE OF] dyn-length TO n | [COBOL0900](../diagnostics/cobol0900/) |
 | SYNCHRONIZED on a group item | [COBOL0900](../diagnostics/cobol0900/) |
+| the COMMIT or ROLLBACK statement | [COBOL0900](../diagnostics/cobol0900/) |
 | the Format-3 (exception-checking) PERFORM | [COBOL0900](../diagnostics/cobol0900/) |
 | the logical XOR/EXCLUSIVE-OR operator | [COBOL0900](../diagnostics/cobol0900/) |
 | the PICTURE EDITING phrase | [COBOL0900](../diagnostics/cobol0900/) |

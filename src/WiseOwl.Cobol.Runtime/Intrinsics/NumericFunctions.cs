@@ -142,9 +142,8 @@ public static class NumericFunctions
     public static Int128 Floor(Int128 v, int scale)
     {
         if (scale <= 0) return NumericResults.ExactMul(v, Pow10.AsWide(-scale), "INTEGER");   // already an integer (negative scale = P-trailing zeros); the ×10^k is a step on the carrier, so it escapes loud
-        Int128 d = Pow10.AsWide(scale);
-        Int128 q = v / d;
-        return v < 0 && v % d != 0 ? q - 1 : q;
+        Int128 q = CobolNum.WholePart(v, scale);
+        return v < 0 && CobolNum.HasFraction(v, scale) ? q - 1 : q;
     }
 
     /// <summary>§2023:15.44 INTEGER: the greatest integer not greater than the argument (a floor, so −3.5 gives −4).</summary>
@@ -192,7 +191,7 @@ public static class NumericFunctions
     /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
     /// P.</param>
     [GeneratedCodeCallable]
-    public static Int128 Truncate(Int128 v, int scale) => scale <= 0 ? NumericResults.ExactMul(v, Pow10.AsWide(-scale), "INTEGER-PART") : v / Pow10.AsWide(scale);
+    public static Int128 Truncate(Int128 v, int scale) => scale <= 0 ? NumericResults.ExactMul(v, Pow10.AsWide(-scale), "INTEGER-PART") : CobolNum.WholePart(v, scale);
 
     /// <summary>INTEGER (§2023:15.44.4) and INTEGER-PART (§2023:15.49.4) of an unsigned-wide argument at
     /// <paramref name="scale"/> fraction digits: floor and truncation agree on a non-negative value, so one body
@@ -205,7 +204,7 @@ public static class NumericFunctions
     [GeneratedCodeCallable]
     public static UInt128 IntegerPartU(UInt128 v, int scale)
     {
-        if (scale > 0) return v / (UInt128)Pow10.AsWide(scale);
+        if (scale > 0) return CobolNum.WholePart(v, scale);
         try { return checked(v * (UInt128)Pow10.AsWide(-scale)); }
         catch (OverflowException) { throw NumericResults.SizeEscapeError("INTEGER-PART"); }
     }
@@ -244,7 +243,7 @@ public static class NumericFunctions
     /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
     /// P.</param>
     [GeneratedCodeCallable]
-    public static Int128 FractionPart(Int128 v, int scale) => scale <= 0 ? 0 : v % Pow10.AsWide(scale);
+    public static Int128 FractionPart(Int128 v, int scale) => scale <= 0 ? 0 : CobolNum.FractionOf(v, scale);
 
     /// <summary>FRACTION-PART (§2023:15.42.4) of an unsigned-wide argument: <c>argument − INTEGER-PART(argument)</c>,
     /// at the argument's own scale. The fraction is below 10^scale, so it always fits the Int128 carrier: the one
@@ -253,7 +252,7 @@ public static class NumericFunctions
     /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
     /// P.</param>
     [GeneratedCodeCallable]
-    public static Int128 FractionPartU(UInt128 v, int scale) => scale <= 0 ? 0 : (Int128)(v % (UInt128)Pow10.AsWide(scale));
+    public static Int128 FractionPartU(UInt128 v, int scale) => scale <= 0 ? 0 : (Int128)CobolNum.FractionOf(v, scale);
 
     /// <summary>§2023:15.42 FRACTION-PART: argument minus its integer part, keeping the argument's sign.</summary>
     /// <param name="v">Argument-1.</param>

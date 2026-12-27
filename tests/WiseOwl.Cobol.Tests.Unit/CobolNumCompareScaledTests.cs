@@ -114,15 +114,33 @@ public sealed class CobolNumCompareScaledTests
     {
         Int128[] v = [Bigv, 1];
         int[] s = [0, 15];
-        // Receiver-bound (store): MAX into a scale-0 receiver is BIGV exactly; MIN is 1e-15 → 0 by store rules.
-        Assert.Equal(Bigv, SelectionFunctions.MaxAt(0, true, v, s));
-        Assert.Equal((Int128)0, SelectionFunctions.MinAt(0, true, v, s));
-        // Receiverless: MIN at the common scale is exact; MAX cannot represent → LOUD, never a wrong value.
-        Assert.Equal((Int128)1, SelectionFunctions.MinAt(15, false, v, s));
-        Assert.Throws<CobolSizeError>(() => SelectionFunctions.MaxAt(15, false, v, s));
+        // MIN at the common scale is exact; MAX cannot be stated there → the size error, never a cut value.
+        Assert.Equal((Int128)1, SelectionFunctions.MinAt(15, v, s));
+        Assert.Throws<CobolSizeError>(() => SelectionFunctions.MaxAt(15, v, s));
         // Ordinals: pure selection, always defined (§2023:15.71.4/§2023:15.72.4), first-extreme ties.
         Assert.Equal(1, SelectionFunctions.OrdMaxAt(v, s));
         Assert.Equal(2, SelectionFunctions.OrdMinAt(v, s));
         Assert.Equal(1, SelectionFunctions.OrdMaxAt([5, 5], [0, 0]));
+    }
+
+    /// <summary>A scale past the carrier's 38 digits (a product of two items with leading P positions): the value is below 1, compares by its value
+    /// (§2023:8.8.4.2.4), has the integer part 0 and is its own fraction part.</summary>
+    [Fact]
+    public void AScalePast38_ComparesAndSplitsByItsValue()
+    {
+        Int128 most = Int128.MaxValue;   // 1.7E+38 at scale 39 is 0.17
+        Assert.True(CobolNum.Compare(most, 39, 0, 0) > 0);
+        Assert.True(CobolNum.Compare(most, 39, 1, 0) < 0);
+        Assert.True(CobolNum.Compare(-most, 39, 0, 0) < 0);
+        Assert.True(CobolNum.Compare(0, 0, 1, 77) < 0);
+        Assert.Equal(0, CobolNum.Compare(0, 0, 0, 77));
+        Assert.Equal((Int128)0, NumericFunctions.Floor(most, 39));
+        Assert.Equal((Int128)(-1), NumericFunctions.Floor(-most, 39));
+        Assert.Equal((Int128)0, NumericFunctions.Truncate(-most, 39));
+        Assert.Equal(most, NumericFunctions.FractionPart(most, 39));
+        Assert.True(CobolNum.HasFraction((Int128)1, 39));
+        Assert.False(CobolNum.HasFraction((Int128)0, 39));
+        Assert.Equal(0, CobolNum.PositionOf(most, 39));
+        Assert.Equal("0." + new string('0', 38) + "7", NumericText.PlainValue((Int128)7, 39));
     }
 }

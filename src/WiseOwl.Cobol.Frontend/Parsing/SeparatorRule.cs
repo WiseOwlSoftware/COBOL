@@ -173,6 +173,22 @@ public static class SeparatorRule
         return top.Parent is Core.ValueClauseOperandContext;
     }
 
+    /// <summary>Is an operand written after the arithmetic operator that is child <paramref name="at"/> of <paramref name="expression"/>? An expression may end only with an operand or a right parenthesis (§2023:8.8.1.2 GR5).
+    /// Where the parse failed at the operand, the tree may hold the operator without it: the missing operand is the fault there, and a hyphen that
+    /// touches the word before it is that word's last character (<c>IF S = 5- DISPLAY S</c>), which <see cref="WordCharacterScreen"/>
+    /// reports. This rule and that screen ask here, so each such character has one reading whatever the recovery left of the tree.</summary>
+    internal static bool HasRightOperand(IParseTree expression, int at)
+    {
+        return at + 1 < expression.ChildCount && HoldsAWrittenToken(expression.GetChild(at + 1));
+
+        static bool HoldsAWrittenToken(IParseTree node)
+        {
+            if (node is ITerminalNode token) return token is not IErrorNode && token.Symbol.StartIndex >= 0;
+            for (int i = 0; i < node.ChildCount; i++) if (HoldsAWrittenToken(node.GetChild(i))) return true;
+            return false;
+        }
+    }
+
     /// <summary>The §2023:8.7.3 / §2023:8.7.4 verdict on a concatenation or invocation operator: null when a separator space
     /// immediately precedes and follows it, otherwise the message naming the side (or sides) that touch.</summary>
     private static string? OperatorSpacingMessage(string text, IToken op, EditionInfo edition)
@@ -232,8 +248,9 @@ public static class SeparatorRule
     /// <c>multiplicativeExpression</c>, <c>powerExpression</c> (binary) and <c>unaryExpression</c> (unary): every
     /// arithmetic expression of every statement, subscript, reference modifier and function argument at once, with no
     /// consumer to forget. A hyphen touching a word that the tree did not make an operator is no operator at all but the
-    /// edge of the word it touches (§2023:8.3.1, a character-string is delimited by separators), which
-    /// <see cref="WordCharacterScreen"/> names by §2023:8.3.2.1. The screen leaves every <c>addOp</c> hyphen
+    /// edge of the word it touches (§2023:8.3.1, a character-string is delimited by separators), as is one the tree gave no right operand
+    /// (<see cref="HasRightOperand"/>), which
+    /// <see cref="WordCharacterScreen"/> names by §2023:8.3.2.1. The screen leaves every other <c>addOp</c> hyphen
     /// to this rule, so no boundary draws both reports; a sign in the VALUE clause's literal slot is neither's (the VALUE
     /// rules refuse <c>-A</c> there as no literal, COBOL1902).</para>
     /// <para>Tokens are judged by their own source indices, so the tree may come from the unit's text or from a
@@ -258,16 +275,11 @@ public static class SeparatorRule
             if (node is ITerminalNode) continue;
             switch (node)
             {
-                case Core.AdditiveExpressionContext add:
-                    foreach (var op in add.addOp()) Judge(op.Start, "binary arithmetic operator", unary: false);
+                case Core.AdditiveExpressionContext or Core.MultiplicativeExpressionContext or Core.PowerExpressionContext:
+                    for (int i = 0; i < node.ChildCount; i++)
+                        if (BinaryOperator(node.GetChild(i)) is { } op && HasRightOperand(node, i)) Judge(op, "binary arithmetic operator", unary: false);
                     break;
-                case Core.MultiplicativeExpressionContext mul:
-                    foreach (var op in mul.mulOp()) Judge(op.Start, "binary arithmetic operator", unary: false);
-                    break;
-                case Core.PowerExpressionContext pow:
-                    foreach (var op in pow.POWER()) Judge(op.Symbol, "binary arithmetic operator", unary: false);
-                    break;
-                case Core.UnaryExpressionContext u when u.addOp() is { } sign && !InLiteralSlot(u)
+                case Core.UnaryExpressionContext u when u.addOp() is { } sign && HasRightOperand(u, 0) && !InLiteralSlot(u)
                         && !ArithmeticFormationRules.SignIsPartOfLiteral(sign.Start, u.unaryExpression()):
                     if (FloatingLiteralWithoutPoint(text, sign.Start, edition) is { } literal)
                     {
@@ -279,6 +291,13 @@ public static class SeparatorRule
             }
             for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(node.GetChild(i));
         }
+        static IToken? BinaryOperator(IParseTree child) => child switch
+        {
+            Core.AddOpContext or Core.MulOpContext => ((ParserRuleContext)child).Start,
+            ITerminalNode { Symbol.Type: CobolLexer.POWER } and not IErrorNode => ((ITerminalNode)child).Symbol,
+            _ => null,
+        };
+
         if (found is null) return [];
         // The sign of the exponent (+1E+2) is no operator of an expression either: the report of its character-string covers it.
         if (malformed is not null)

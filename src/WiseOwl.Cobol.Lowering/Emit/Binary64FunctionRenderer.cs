@@ -5,7 +5,6 @@ using System.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime.Intrinsics;
 using WiseOwl.Cobol.Runtime.Values.Numeric;
@@ -19,9 +18,11 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer num, FunctionArgumentLists lists, FunctionNumericArguments numbers, FunctionSettings settings)
 {
     /// <summary>The §2023:15.4.1 floating-math family: arguments as doubles (through the one scaled→double
-    /// conversion), the result landed by <see cref="RenderFloatNative"/> through the one FromDouble at the landing
-    /// <see cref="ReceiverContext.FloatLanding"/> chooses (a final transfer into a fixed-point resultant: its scale and
-    /// mode; any other shape: the binary64 stays), or converted into an SDIDI under a standard mode.</summary>
+    /// conversion), the result a binary64 whatever takes it, or converted into an SDIDI under a standard mode.
+    /// <para>§2023:15.4.1: "When native arithmetic is in effect, the characteristics and representation of the returned value are defined by the implementor", and
+    /// the determination is a binary64 (docs/conformance DOC-A.1-92). It stays one beside an operator, in a relation, as text and in a MOVE, as a <c>COMP-2</c> item's content does,
+    /// and a receiver's store lands it once in the receiver's mode (<c>FixedPointStore</c>), so every channel reads one value. No §15.x.4 bound on the returned value (ACOS's [0, π],
+    /// RANDOM's [0, 1)) binds what the receiver takes: ACOS(-1) ROUNDED into <c>9V9999</c> is 3.1416, and RANDOM rounded to 1 in <c>V9(4)</c> is a size error.</para></summary>
     internal NumX RenderFloat(BoundIntrinsicCall ic, Binary64Body body, FloatKind kind)
     {
         EmitExpr call = FloatBody(ic, body);
@@ -60,8 +61,6 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         // it is the NaN → EC-ARGUMENT-FUNCTION raise site, so the screen fires identically in every mode and every receiver
         // shape (DomainScreenedResult).
         //
-        // The order is structural, not positional. The native arms live in RenderFloatNative,
-        // which is not given the mode and cannot test it, so an arm added there cannot pre-empt the container rule.
         // num.StandardDecimal is read here and nowhere below (StandardModeReturnedValueContainerDriftTests checks the property
         // over every function of NativeFamily.Binary64, so a new float function is covered automatically).
         // The standard-mode lift is the one operand lift (NumericRenderer.DecOperandNode): an approximation enters by its shortest
@@ -69,12 +68,11 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
         EmitExpr result = DomainScreenedResult(ic, call);
         return num.StandardDecimal
             ? new NumX(num.DecOperandNode(new NumX(result, new Binary64Carrier(kind))), new SdidiCarrier())
-            : RenderFloatNative(result, new Binary64Carrier(kind));
+            : new NumX(result, new Binary64Carrier(kind));
     }
 
     /// <summary>The binary64 call this family computes in: the argument run only, with no container or receiver
-    /// decision in it (those belong to <see cref="RenderFloat"/> and
-    /// <see cref="RenderFloatNative"/> respectively).</summary>
+    /// decision in it (those belong to <see cref="RenderFloat"/> and the receiver's store).</summary>
     private EmitExpr FloatBody(BoundIntrinsicCall ic, Binary64Body body)
     {
         RuntimeBody method = body.Body;
@@ -193,87 +191,6 @@ internal sealed class Binary64FunctionRenderer(EmitContext ctx, NumericRenderer 
     /// therefore not read as a domain breach, which would raise EC-ARGUMENT-FUNCTION and replace it by 0.</summary>
     private static EmitExpr DomainScreenedResult(BoundIntrinsicCall ic, EmitExpr call) =>
         ic.Sig.Domain is IntrinsicDomain.None ? call : Body(IntrinsicBody.RealResult, call);
-
-    /// <summary>The §2023:15.4.1 float family under native arithmetic: the receiver-shape arms, and only those.
-    /// <para>It is a separate method so the arithmetic mode is settled before any of this runs: the container
-    /// question belongs to <see cref="RenderFloat"/>, this one answers whether and how to quantize the binary64.
-    /// Deliberately mode-blind.</para></summary>
-    private NumX RenderFloatNative(EmitExpr result, Binary64Carrier carrier)
-    {
-        // Whether this VALUE lands at all, and at what scale and mode, is one decision taken once on
-        // ReceiverContext (ReceiverContext.FloatLanding carries the derivation):
-        // the final transfer into a fixed-point resultant lands at that identifier's scale with the statement's
-        // ROUNDED mode (§2023:14.7.4.1, "truncation is relative to the size provided for the resultant identifier";
-        // §2023:14.7.4.3 GR2, no ROUNDED phrase IS ROUNDED MODE IS TRUNCATION), which is exactly the landing
-        // `MOVE FUNCTION SQRT(3) TO S` performs (§2023:14.6.8.2 GR4), so §2023:15.4.1's one-returned-value identity
-        // holds across the two channels. Every other shape (a nested intermediate, a float receiver, a
-        // receiver-less render) keeps the binary64, because there is no transfer here to quantize FOR.
-        var landing = num.Receiver.FloatLanding(num.Outermost);
-        // A float receiver keeps the transcendental result in the binary64 pipeline (full precision, SQRT(2) into a
-        // COMP-2 is 1.4142135623730951, not the scale-9 1.414213562); a fixed receiver quantizes through FromDouble
-        // at the landing chosen just above.
-        //
-        // A nested operand also keeps the binary64. A returned value feeding a larger expression is not transferred
-        // anywhere yet, so quantizing it at a ≥9 working scale would truncate it one digit too early and every operation
-        // above it would propagate the loss (`COMPUTE R = FUNCTION SQRT(3) * 2` would differ from the same computation
-        // on a COMP-2 item holding the identical binary64). §2023:15.4.1 forbids the split, "the returned value is the
-        // same for all instances of a given function within a single execution of the runtime element so long as the value
-        // and order of the arguments, the collating sequence, and the locale are unchanged", and the receiver-less relation
-        // channel keeps the binary64 as the COMP-2 item does. So CombineCore's Real lane evaluates the expression
-        // entirely in IEEE binary64. (Guard digits are not the alternative: a landing cannot know how many
-        // multiplications sit above it, and two guarded scale-23 operands multiply into a scale-46 product the Int128
-        // carrier wraps; see ReceiverContext.FloatLanding.)
-        //
-        // A receiver-less context keeps the binary64 too, under native arithmetic (the standard modes are handled by
-        // RenderFloat's SDIDI arm).
-        // §2023:15.4.1: "When native arithmetic is in effect, the characteristics and representation of the returned
-        // value are defined by the implementor", WiseOwl COBOL's determination is that the §2023:15.4.1 float family's
-        // returned value is a binary64, and the quantization exists only to land it in a fixed-point receiver,
-        // whose scale is what defines the quantization. With no receiver there is no scale to quantize to, and a
-        // stand-in scale would be wrong: `IF FUNCTION EXP10(39) = FUNCTION EXP10(40)` would have no values to compare, because
-        // FromDouble's carrier holds neither (the checked landing raises, the unchecked one keeps the low-order digits).
-        // Every consumer of a receiver-less numeric has a Real arm and is more correct on it: a relation
-        // compares natively (§2023:8.8.4.2.4, "comparison proceeds by the rules of native arithmetic", the same arm a
-        // COMP-2 operand takes), the text channel renders through the one CobolFloat.Display a float item uses
-        // (§2023:14.9.11.4 GR1), and a MOVE source lands through CobolFloat.ToScaledUnchecked at the receiver's scale, which is
-        // the form that cannot hide a size error: the checked landing raises past the carrier and
-        // the unchecked one keeps the low-order digits, so no saturation sentinel is ever stored as a value.
-        // This is what makes FUNCTION SQRT(2) and a COMP-2 item holding that value the same value everywhere,
-        // as a numeric intrinsic's value must be.
-        // Every arm takes the one screened result: RenderFloat applies DomainScreenedResult around the call before any arm,
-        // so an out-of-domain argument gives the §2023:15.3 EC-ARGUMENT-FUNCTION default (or the raise, under checking)
-        // whether or not the value is then quantized. A function's returned value does not depend on the
-        // shape of its receiver (§2023:15.4), and FromDouble lands a NaN as the value it is.
-        // The binary64 of the floating-math family that stays is an approximation the engine produced, not a float item's content.
-        // It is the same value a COMP-2 item holding it would carry, so every receiver-less channel (a
-        // relation, the text channel, a MOVE source) still reads one binary64; but as an operand it is flagged
-        // Approximate, and NumericRenderer.CombineCore (the one place the lane is chosen) lifts it to the SDIDI
-        // (its shortest-round-trip decimal) beside fixed-point operands, so `13.2 + FUNCTION SQRT(16)` is 17.2 and not
-        // the 17.1 a truncating store of 13.199999999999999 + 4.0 gives.
-        var value = new NumX(result, carrier);
-        if (!landing.Quantize)
-            return value;
-        // One landing for every function of the family, with no CODOMAIN clamp (a §15.x.4 clamp would be wrong).
-        // A §15.x.4 bound (ACOS's [0, π], ASIN's and ATAN's ±π/2, RANDOM's [0, 1)) is a rule on the returned
-        // value, which the binary64 already satisfies; the value the resultant identifier receives is the returned
-        // value ROUNDED per §2023:14.7.4.3 and checked per §2023:14.7.5 (§2023:14.9.8.4 GR2), so ROUNDED may legitimately land past
-        // the bound (ACOS(-1) ROUNDED into 9V9999 is 3.1416) and a rounded value the receiver cannot hold is a size
-        // error (RANDOM ROUNDED into V9(4)). A clamp would cut those back to 3.1415 and 0.9999 for a bare reference only:
-        // `FUNCTION ACOS(-1) + 0` lands 3.1416, the nested arm above, and so does standard-decimal.
-        // The quantizer's landing form past the carrier is the STATEMENT's: the size error (EC-SIZE-TRUNCATION) under
-        // ON SIZE ERROR / EC-SIZE checking; for the no-phrase store the low-order digits, and zero for an infinity.
-        // The value it lands is the approximation's, the same one the operand lift and the receiver-less landings read:
-        // FromDouble takes the binary64's shortest round-trip decimal (CobolDec.FromApproximation),
-        // as the `Approximate: true` NumX of the keep-the-binary64 arm above does when a store or an alignment lands it
-        // (NumericRenderer.StoreNode / EditedLandingNode / AlignNode read Binary64Carrier.Approximate). Landing the binary
-        // expansion instead would store 0.000000 for `COMPUTE R = FUNCTION EXP10(-6)` where `COMPUTE R = 0 + FUNCTION EXP10(-6)`
-        // stores 0.000001.
-        // A value derived from a float item lands through the landing `COMPUTE R = F` and `MOVE F` take: ABS (DN) of -2.5E+40 stores 73792 in its
-        // low five digits, not the 00000 of its 17-digit shortest decimal.
-        if (!carrier.Approximate)
-            return new NumX(K.FloatToScaled(value.Node, carrier.Kind, landing.Scale, landing.Mode, num.CheckedLanding), landing.Scale);
-        return new NumX(Body(IntrinsicBody.FromDouble, result, Int(landing.Scale), K.Mode(landing.Mode), num.CheckedFlagNode), landing.Scale);
-    }
 
     /// <summary>The row's domain rule as the run-time screen's message cites it: the compilation's edition's, through the one
     /// citation path of an intrinsic argument rule (<see cref="IntrinsicSig.DomainRuleAt"/>), so a

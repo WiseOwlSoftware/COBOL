@@ -51,6 +51,7 @@ public sealed class EmitTreeDumpTests
                           ConstantType: string
                           Value = "hi\n"
                       IsBaseCall = false
+              Resumed = false
 
             """;
         Assert.Equal(expected.ReplaceLineEndings("\n"), EmitTreeDump.Dump(Sample(), Root));

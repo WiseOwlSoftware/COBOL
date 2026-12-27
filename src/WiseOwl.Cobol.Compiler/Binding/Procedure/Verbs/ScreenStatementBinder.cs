@@ -95,7 +95,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
     /// <summary>The overlap warning of a screen statement. The statement references the elementary items
     /// subordinate to screen-name-1 that it transfers (the input items for ACCEPT, the output items for DISPLAY), and "If two or
     /// more of these elementary screen items overlap, the EC-SCREEN-FIELD-OVERLAP exception condition is set to exist"
-    /// (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). When every LINE and COLUMN operand of the record is an integer the positions
+    /// (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). When every LINE and COLUMN operand its positions count from is an integer they
     /// are the same at every execution, so the statement that names an entry holding two such items sets the condition each
     /// time it runs; a record whose overlapping items are shown by statements of their own draws no warning. The positions are
     /// the runtime's own (<see cref="ScreenPlacement"/>), on a screen without an edge; the AT phrase moves every item alike. A record
@@ -103,10 +103,9 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBindCont
     private void OverlapWarning(ScreenItemModel item, ScreenBehavior kind, string statement, ParserRuleContext operand, string rule)
     {
         var layout = item.Record.Items.Select(entry => entry.Spec).ToArray();
-        if (ctx.Edition.IsEntryRefusalReported(item.Record) || !ScreenPlacement.HasConstantPositions(layout)) return;
-        var log = new ScreenConditionLog();
-        var fields = ScreenPlacement.Place(layout, 1, 1, _ => 0, new TerminalSize(int.MaxValue, int.MaxValue), ref log);
-        var (earlier, later) = ScreenPlacement.FindOverlap(layout, fields, item.Index, kind);
+        if (ctx.Edition.IsEntryRefusalReported(item.Record) || !ScreenPlacement.HasConstantPositions(layout, item.Index)) return;
+        var fields = ScreenPlacement.Place(layout, item.Index, 1, 1, _ => 0, new TerminalSize(int.MaxValue, int.MaxValue));
+        var (earlier, later) = ScreenPlacement.FindOverlap(layout, fields, kind);
         if (earlier < 0) return;
         using var _ = ctx.Edition.At(operand);
         string Name(PlacedField field) => item.Record.Items[field.Item].Name ?? "FILLER";

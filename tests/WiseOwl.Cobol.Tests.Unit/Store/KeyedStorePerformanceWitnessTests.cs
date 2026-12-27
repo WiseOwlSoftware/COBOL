@@ -161,7 +161,7 @@ public abstract class KeyedStorePerformanceWitnessTests
     private protected static string Write(FileRegistry reg, string name, Cell cell, int n, string? image = null)
     {
         if (cell.Shape == Shape.Relative) reg.SetRelativeKey(name, n);
-        return reg.WriteShared(name, image ?? Rec(n), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
+        return reg.WriteShared(name, TransferRecord.Undivided(image ?? Rec(n)), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null);
     }
 
     /// <summary>A READ by key: the prime key (key 0), or alternate key <paramref name="key"/> (1-based, in declaration
@@ -170,7 +170,7 @@ public abstract class KeyedStorePerformanceWitnessTests
         FileRecordLock phrase = FileRecordLock.None, FileRetryKind retry = FileRetryKind.None, long retryAmount = 0)
     {
         if (cell.Shape == Shape.Relative) reg.SetRelativeKey(name, n);
-        return reg.ReadKeyedShared(name, key - 1, Rec(n), phrase, ignoringLock: false, retry, retryAmount, out image);
+        return reg.ReadKeyedShared(name, key - 1, TransferRecord.Undivided(Rec(n)), phrase, ignoringLock: false, retry, retryAmount, out image);
     }
 
     private protected static string ReadNext(FileRegistry reg, string name, out string image) =>
@@ -181,13 +181,13 @@ public abstract class KeyedStorePerformanceWitnessTests
         long retryAmount = 0)
     {
         if (cell.Shape == Shape.Relative) reg.SetRelativeKey(name, n);
-        return reg.DeleteShared(name, Rec(n), retry, retryAmount);
+        return reg.DeleteShared(name, TransferRecord.Undivided(Rec(n)), retry, retryAmount);
     }
 
     private protected static string Rewrite(FileRegistry reg, string name, Cell cell, int n, string? image = null)
     {
         if (cell.Shape == Shape.Relative) reg.SetRelativeKey(name, n);
-        return reg.RewriteShared(name, image ?? Rec(n), -1, FileRecordLock.None, FileRetryKind.None, 0);
+        return reg.RewriteShared(name, TransferRecord.Undivided(image ?? Rec(n)), -1, FileRecordLock.None, FileRetryKind.None, 0);
     }
 
     private protected static PagedFile Store(FileRegistry reg, string name) =>
@@ -497,7 +497,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
         // next record in that key's order carries the same value (§2023:14.9.30.4 GR27a).
         if (cell.AlternateKeys > 0)
         {
-            Assert.Equal("00", reader.StartIndexed("R", 0, ">=", Rec(97), StartKeyLength.OfWidth(8)));
+            Assert.Equal("00", reader.StartIndexed("R", 0, ">=", TransferRecord.Undivided(Rec(97)), StartKeyLength.OfWidth(8)));
             store.DropCache();
             var walked = new List<(string Status, string Image)>();
             for (int i = 0; i < 2_000; i++)
@@ -680,7 +680,7 @@ public abstract class KeyedStoreStatementWitnessTests(KeyedStorePerformanceWitne
             Verb.ReadNext => ReadNext(writer, "W", out _),
             Verb.Start => cell.Shape == Shape.Relative
                 ? writer.StartRelative("W", ">=", named)
-                : writer.StartIndexed("W", -1, ">=", Rec(named), StartKeyLength.OfWidth(8)),
+                : writer.StartIndexed("W", -1, ">=", TransferRecord.Undivided(Rec(named)), StartKeyLength.OfWidth(8)),
             Verb.Rewrite => Rewrite(writer, "W", cell, named),
             Verb.Delete => Delete(writer, "W", cell, named),
             _ => throw new ArgumentOutOfRangeException(nameof(verb)),

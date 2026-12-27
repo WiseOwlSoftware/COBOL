@@ -14,6 +14,8 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 /// root), its <see cref="Base"/> is <c>""</c>;</item>
 /// <item>the base tag (before the Unicode locale extension) takes the BCP 47 case conventions: the language lower-case,
 /// a four-letter script title-case, a two-letter or three-digit region upper-case, anything else as written;</item>
+/// <item>a base tag with an empty subtag (<c>_</c>, <c>en--US</c>, an extension with no language before it) is no spelling of
+/// another tag: it is kept as written and is not well formed (<see cref="IsWellFormed"/>);</item>
 /// <item>the Unicode locale extension (<c>-u-</c> and what follows) is case-insensitive and is kept lower-case, its empty
 /// subtags dropped.</item>
 /// </list>
@@ -72,7 +74,7 @@ public sealed class LocaleTag
         if (t.Length == 0) return Root;
         string baseText = t, extension = "";
         int u = t.IndexOf("-u-", StringComparison.OrdinalIgnoreCase);   // not a COBOL word: a locale identification (BCP 47 text)
-        if (u >= 0)
+        if (u > 0)
         {
             baseText = t[..u];
             extension = string.Join('-', t[(u + 3)..].Split('-', StringSplitOptions.RemoveEmptyEntries)).ToLowerInvariant();
@@ -98,8 +100,8 @@ public sealed class LocaleTag
     /// <summary>The base tag in BCP 47 case; "" for the root (<c>root</c> / <c>und</c> as the first subtag).</summary>
     private static string CanonicalBase(string tag)
     {
-        var parts = tag.Split('-', StringSplitOptions.RemoveEmptyEntries);
-        if (parts.Length == 0) return "";
+        var parts = tag.Split('-');
+        if (parts.Contains("")) return tag;
         if (parts[0].Equals("root", StringComparison.OrdinalIgnoreCase) || parts[0].Equals("und", StringComparison.OrdinalIgnoreCase)) return "";   // not a COBOL word: a locale identification (BCP 47 text)
         var outParts = new string[parts.Length];
         outParts[0] = parts[0].ToLowerInvariant();

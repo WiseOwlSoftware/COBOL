@@ -189,7 +189,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
             var sm = MethodRoster.Of(searchRoot, host.OoInFactory).Find(new ExternalizedMethodName(methodName));
             // Not in the definition bound as itself, nor in a written superclass: the method may be the formal
             // superclass's, which each expansion's actual decides (§2023:9.3.9, §2023:9.3.8.2.4).
-            if (sm is null && cur.FormalBaseName is not null)
+            if (sm is null && cur.InheritsFormal)
                 return OoBindDeferredInvoke(site, $"INVOKE {predefined} \"{methodName}\"");
             if (sm is null && ctx.Edition.NoteCauseReportedAtEntry(searchRoot)) return BoundRejected.Reported(ctx.Edition);
             // SR4 h) and i) name every inherited class, and object-class-name-1 only limits the search (§2023:8.4.3.8.4 GR4).
@@ -470,7 +470,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
                     recvName, method, recvIface.DisplayName, DeclaredUnderAnotherName(prototypes, method));
             }
             var ibound = host.MethodSearch.OoBindSearchedInvoke(site, proto, new MethodSearchBinder.MethodSearch(null, recvIface, Factory: false, null), InvokeForm.Instance, receiver, rdesc);
-            return ibound is BoundInvoke ibi ? ibi with { OwnerClrName = recvIface.ClrName, ReceiverInterface = recvIface } : ibound;
+            return ibound is BoundInvoke ibi ? ibi with { ReceiverInterface = recvIface } : ibound;
         }
         if (host.OoClasses?.Names.ClassOf(rdesc) is not { } cls)
         {

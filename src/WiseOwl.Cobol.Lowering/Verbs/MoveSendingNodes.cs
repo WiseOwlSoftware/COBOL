@@ -89,7 +89,9 @@ internal sealed class MoveSendingNodes(EmitContext ctx, NumericRenderer num, Par
             return NewSending(chars, image, deEdit: DeEditOf(item));
         if (!numeric) return NewSending(chars, image, nationalGroup: MoveClassifier.IsNationalGroupSender(op));
         bool computed = op is BoundNumericLiteral { FunctionValue: true };
-        NumX x = NumericRenderer.DeU(num.AsNum(op, ReceiverContext.None, SendingRef.MoveToNumeric));
+        NumX x = num.AsNum(op, ReceiverContext.None, SendingRef.MoveToNumeric);
+        // The record's cell is an Int128: a 16-byte unsigned value enters with the low-order 38 digits an edited receiver, of at most 31, reads.
+        if (x.Carrier is UnsignedWideCarrier) x = new NumX(new NumNodes(b).RescaleStoreU(x.Node, x.Scale, x.Scale, CobolRounding.Truncation, checkedPath: false), x.Scale);
         return x.Carrier is Binary64Carrier real ? NewSending(chars, image, real: ToReal(x.Node), kind: real.Kind, computed: computed)
             : x.Carrier is SdidiCarrier ? NewSending(chars, image, computed: computed)
             : NewSending(chars, image, value: (ToWide(x.Node), x.Scale), computed: computed);

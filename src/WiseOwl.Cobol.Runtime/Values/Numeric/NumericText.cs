@@ -109,8 +109,8 @@ public static class NumericText
         if (scale < 0 && unscaled != 0) return unscaled.ToString() + new string('0', -scale);
         if (scale <= 0) return unscaled.ToString();
         bool neg = unscaled < 0;
-        Int128 mag = neg ? -unscaled : unscaled, div = CobolNum.Pow10Wide(scale);
-        return $"{(neg ? "-" : "")}{mag / div}.{(mag % div).ToString().PadLeft(scale, '0')}";
+        Int128 mag = neg ? -unscaled : unscaled;
+        return $"{(neg ? "-" : "")}{CobolNum.WholePart(mag, scale)}.{CobolNum.FractionOf(mag, scale).ToString().PadLeft(scale, '0')}";
     }
 
     /// <summary><see cref="PlainValue(Int128, int)"/> for an unsigned-wide value (a 16-byte unsigned COMP-5 item's
@@ -119,8 +119,7 @@ public static class NumericText
     {
         if (unscaled <= (UInt128)Int128.MaxValue) return PlainValue((Int128)unscaled, scale);
         if (scale <= 0) return IntegerValueText(unscaled, scale);
-        UInt128 div = CobolNum.Pow10U(scale);
-        return $"{unscaled / div}.{(unscaled % div).ToString().PadLeft(scale, '0')}";
+        return $"{CobolNum.WholePart(unscaled, scale)}.{CobolNum.FractionOf(unscaled, scale).ToString().PadLeft(scale, '0')}";
     }
 
     /// <summary>The integer an unscaled/scale pair denotes, as its plain decimal text: the value truncated toward
@@ -128,12 +127,12 @@ public static class NumericText
     /// the value the program computed when the position it narrowed to is the saturated <c>long</c>
     /// (<see cref="Occurrence"/>).</summary>
     internal static string IntegerValueText(Int128 unscaled, int scale) =>
-        scale > 0 ? (unscaled / CobolNum.Pow10Wide(scale)).ToString(System.Globalization.CultureInfo.InvariantCulture)
+        scale > 0 ? CobolNum.WholePart(unscaled, scale).ToString(System.Globalization.CultureInfo.InvariantCulture)
                   : PlainValue(unscaled, scale);
 
     /// <inheritdoc cref="IntegerValueText(Int128, int)"/>
     internal static string IntegerValueText(UInt128 unscaled, int scale) =>
-        scale > 0 ? (unscaled / CobolNum.Pow10U(scale)).ToString(System.Globalization.CultureInfo.InvariantCulture)
+        scale > 0 ? CobolNum.WholePart(unscaled, scale).ToString(System.Globalization.CultureInfo.InvariantCulture)
         : scale < 0 && unscaled != 0 ? unscaled.ToString(System.Globalization.CultureInfo.InvariantCulture) + new string('0', -scale)
         : unscaled.ToString(System.Globalization.CultureInfo.InvariantCulture);
 

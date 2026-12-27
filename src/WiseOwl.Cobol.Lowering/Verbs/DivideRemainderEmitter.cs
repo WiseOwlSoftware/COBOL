@@ -142,35 +142,36 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
     }
 
     /// <summary>The native lane of <see cref="EmitDivideRemainder"/> for a fixed-point identifier-3: two scaled senders
-    /// (an unsigned-wide read funnels through Widen) divide in the exact Int128 kernel, and the subsidiary quotient is a
+    /// whose quotient the Int128 carrier holds divide in the exact Int128 kernel, and the subsidiary quotient is a
     /// direct kernel call at exactly the receiver scale, not the renderer's working-scale promotion, which yields the
-    /// quotient at the dividend's higher scale and poisons the remainder multiply. A sender on the binary64 or SDIDI
-    /// carrier goes to <see cref="CarriedSubsidiaryQuotient"/> instead, which divides it as it is.
+    /// quotient at the dividend's higher scale and poisons the remainder multiply. Any other pair goes to <see cref="CarriedSubsidiaryQuotient"/> instead, which divides it as it is.
     /// Both senders are materialized (§2023:14.9.12.4 GR5, one item identification/evaluation): each appears in several
     /// emitted expressions (kernel call(s) + the remainder back-multiply), and the quotient stores BEFORE the
     /// remainder is formed, a quotient receiver aliasing a sender must not poison the remainder.</summary>
     private ImmutableArray<EmitStmt> NativeSubsidiaryQuotient(BoundDivideRemainder d, ReceiverContext rcv, bool ise, SubsidiaryShape shape, out Quotients quotients)
     {
         int qs = shape.Scale;
-        // A sender that is an exact wide value (a FUNCTION whose value passed the Int128 carrier) keeps every
-        // digit and goes to the carried arm with the SDIDI and binary64 senders: the quotient is the final transfer's, the
+        // A sender that is an exact wide value (a FUNCTION whose value passed the Int128 carrier) or an unsigned 16-byte item keeps every
+        // digit and goes to the carried arm with the SDIDI and binary64 senders, and so do two scaled senders whose quotient may
+        // have more digits than the Int128 carrier: the quotient is the final transfer's, the
         // exact quotient (NumericRenderer.ExactFinalQuotient), and the remainder is formed from the exact back-multiply.
         var steps = arith.OperandsInOrder(d.Dividend, d.Divisor, d.DivisorFirst, rcv, out var dividendX, out var divisorX);
-        if (dividendX.Carrier is Binary64Carrier or SdidiCarrier or WideCarrier or ExactCarrier || divisorX.Carrier is Binary64Carrier or SdidiCarrier or WideCarrier or ExactCarrier)
+        if (dividendX.Carrier is not ScaledCarrier || divisorX.Carrier is not ScaledCarrier
+            || NumericLanes.QuotientDigitBound(dividendX.Carrier.Facts, divisorX.Carrier.Facts, qs) > PicInfo.ScaledCarrierDigits)
         {
             var heldDividend = arith.Snapshot(dividendX, out var carriedDividend);
             var heldDivisor = arith.Snapshot(divisorX, out var carriedDivisor);
             return [.. steps, heldDividend, heldDivisor, .. CarriedSubsidiaryQuotient(d, carriedDividend, carriedDivisor, ise, shape, out quotients)];
         }
-        var dividendHeld = arith.Snapshot(NumericRenderer.DeU(dividendX), out var dividend);
-        var divisorHeld = arith.Snapshot(NumericRenderer.DeU(divisorX), out var divisor);
+        var dividendHeld = arith.Snapshot(dividendX, out var dividend);
+        var divisorHeld = arith.Snapshot(divisorX, out var divisor);
         // The subsidiary quotient is the quotient truncated at the GIVING receiver's scale (ISO §2023:14.9.12.4 GR6c);
         // (SubsidiaryShape says why it carries no digit cap). It is also the stored quotient under TRUNCATION.
         var qt = NewLocal(ctx.Names.Next(NameStems.Quotient), Wide);
         EmitExpr Quotient(CobolRounding mode) => K.Divide(dividend.Node, dividend.Scale, divisor.Node, divisor.Scale, qs, mode);
         var truncated = B.LocalDecl(qt, Quotient(CobolRounding.Truncation));
         // Its digit bound is the quotient's own, so the back-multiply is decided on it rather than on the carrier's 39.
-        int qDigits = Math.Min(NumericLanes.QuotientDigitBound(dividend.Carrier.Facts, divisor.Carrier.Facts, qs), PicInfo.CarrierDigitBound);
+        int qDigits = NumericLanes.QuotientDigitBound(dividend.Carrier.Facts, divisor.Carrier.Facts, qs);
         quotients = new Quotients(dividend, divisor, new NumX(Load(qt), new ScaledCarrier(qs, Digits: qDigits)), mode => mode == CobolRounding.Truncation
             ? new NumX(Load(qt), qs)
             : new NumX(Quotient(mode), qs));
@@ -256,12 +257,13 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
 
     /// <summary>Does a native sender pair take the exact subsidiary quotient (<see cref="NumericRenderer.ExactSubsidiaryQuotient"/>)?
     /// The pair whose final-transfer quotient is the exact quotient of exact values (<c>NumericRenderer.CombineCore</c>'s exact arm and
-    /// <c>Divide</c>'s last line): one sender on the wide or the run-time-scaled exact form and neither a binary64, whose quotient is a
+    /// <c>Divide</c>): two fixed-point items, or one sender on the wide or the run-time-scaled exact form, and neither a binary64, whose quotient is a
     /// binary64 (the float lane). Never under standard-decimal arithmetic, whose senders are SDIDI values and whose quotient is the
     /// 34-digit SDIDI the standard names (ISO §2023:14.9.12.4 GR1, §2023:8.8.1.5.2); an SDIDI-only native pair keeps the SDIDI lane's 34
     /// digits (DOC-A.1-82).</summary>
     private bool TakesExactSubsidiary(NumX dividend, NumX divisor) =>
-        !num.StandardDecimal && dividend.Carrier is not Binary64Carrier && divisor.Carrier is not Binary64Carrier && (dividend.Carrier is WideCarrier or ExactCarrier || divisor.Carrier is WideCarrier or ExactCarrier);
+        !num.StandardDecimal && dividend.Carrier is not Binary64Carrier && divisor.Carrier is not Binary64Carrier
+        && (dividend.Carrier is WideCarrier or ExactCarrier || divisor.Carrier is WideCarrier or ExactCarrier || (dividend.Carrier is not SdidiCarrier && divisor.Carrier is not SdidiCarrier));
 
     /// <summary>The subsidiary quotient for a fixed-point identifier-3: the quotient truncated at its scale (no digit cap,
     /// <see cref="SubsidiaryShape"/>).</summary>

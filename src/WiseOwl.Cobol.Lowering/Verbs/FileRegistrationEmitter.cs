@@ -306,7 +306,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         // The whole area, every record description of which a condition may name: a record whose size varies has storage of its own (determination D-FRA).
         EmitExpr Image() => b.Load(b.ParamAt(0, "__sw", Str));
         body.Add(b.If(b.IsNull(Image(), negated: true),
-            b.Block(io.EmitRecordAreaStore(file, places.RecordArea(file), Image(), Image(), b.Constant(RuntimeRefs.Types.RecordExtents, null)))));
+            b.Block(io.EmitRecordAreaStore(file, places.RecordArea(file), Image(), RecordAreaImage.Undivided(b, Image())))));
         for (int i = 0; i < records.Count; i++)
         {
             if (selecting[i] is not { } sw) continue;

@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using System.Runtime.CompilerServices;
+
 namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
@@ -65,12 +67,8 @@ public static class CobolNum
     /// widest decimal capacity is 10^38 − 1 and every binary container up to a SIGNED 16-byte one is inside
     /// <see cref="Int128"/>, so a value the carrier cannot form at <paramref name="up"/> exceeds them all.
     /// (The same argument <c>CobolDec.ToUnscaledChecked</c> makes for the SDIDI lane.) The one
-    /// container reaching past the carrier is an UNSIGNED 16-byte <c>COMP-5</c>, whose top half lies above the
-    /// documented native intermediate (<c>docs/conformance</c> DOC-A.1-123: a scaled <see cref="Int128"/>,
-    /// magnitude bound ≈ 1.7 × 10^38). An alignment landing there is the §2023:14.7.5 case-5 INTERMEDIATE range
-    /// condition that item 179 (1) already documents as checked, so false is the right answer there too, and
-    /// it is the answer <see cref="RescaleEscape"/> gives on the value-semantics side. What it must never be is
-    /// a wrap, which would keep |value − 2^128| silently.</para>
+    /// container reaching past the carrier is an UNSIGNED 16-byte <c>COMP-5</c>, whose magnitude
+    /// <see cref="FixedPointStore.TryStore(Int128, int, in NumProfile, CobolRounding, out Int128)"/> then aligns on the unsigned lane (<see cref="WideningFitsU"/>).</para>
     /// <para>MinValue-safe by construction: the bound is written on the SIGNED value, never through
     /// <c>Int128.Abs</c>, which throws on <see cref="Int128.MinValue"/>.</para></summary>
     internal static bool WideningFits(Int128 value, int up)
@@ -317,9 +315,9 @@ public static class CobolNum
         if (aScale == bScale) return a.CompareTo(b);
         if (aScale < bScale)
         {
-            UInt128 f = Pow10U(bScale - aScale);
-            if (a != 0 && a > UInt128.MaxValue / f) return 1;   // a's value overflows the alignment ⇒ a > b
-            return (a * f).CompareTo(b);
+            int up = bScale - aScale;
+            if (!WideningFitsU(a, up)) return 1;   // a's value overflows the alignment ⇒ a > b
+            return (a == 0 ? 0 : a * Pow10U(up)).CompareTo(b);
         }
         return -CompareU(b, bScale, a, aScale);
     }
@@ -338,10 +336,19 @@ public static class CobolNum
         // The exact product exceeds UInt128: reduce modulo the receiver's capacity one decade at a time (each
         // step's operand stays below capacity × 10 ≤ 2^128); modulus 2^128 arrives encoded as 0, where the
         // unchecked multiply is the reduction.
-        UInt128 r = capacityModulus == 0 ? value : value % capacityModulus;
-        for (int i = 0; i < k; i++)
-            r = capacityModulus == 0 ? unchecked(r * 10) : (r * 10) % capacityModulus;
+        if (capacityModulus == 0) return LowOrder128(value, k);
+        UInt128 r = value % capacityModulus;
+        for (int i = 0; i < k; i++) r = r * 10 % capacityModulus;
         return r;
+    }
+
+    /// <summary>The low-order 128 bits of <paramref name="magnitude"/> × 10^<paramref name="zeros"/>, <paramref name="zeros"/> at least 0: what a native binary
+    /// container of any width reads its low-order bits from, since 2^bits divides 2^128.</summary>
+    internal static UInt128 LowOrder128(UInt128 magnitude, int zeros)
+    {
+        if (zeros >= 128) return 0;   // 10^128 is a multiple of 2^128
+        for (; zeros > MaxPlaces; zeros -= MaxPlaces) magnitude = unchecked(magnitude * Pow10U(MaxPlaces));
+        return unchecked(magnitude * Pow10U(zeros));
     }
 
     /// <summary>10^n as a <see cref="UInt128"/> (n in 0..38, every capacity bound below 2^128).</summary>
@@ -355,6 +362,20 @@ public static class CobolNum
     /// <inheritdoc cref="IsInexactAtScale(Int128, int, int)"/>
     internal static bool IsInexactAtScale(UInt128 value, int fromScale, int toScale) =>
         toScale < fromScale && (fromScale - toScale > MaxPlaces ? value != 0 : value % Pow10U(fromScale - toScale) != 0);
+
+    /// <summary>The integer part, toward zero, of <paramref name="unscaled"/> at <paramref name="scale"/> fraction digits (at least 0). A product of two items with
+    /// leading P positions has a scale past the 38 digits of the carrier (<c>PIC VP(2)9(19)</c> squared: 42); 10^39 is greater than every 128-bit magnitude, so its
+    /// integer part is 0.</summary>
+    internal static Int128 WholePart(Int128 unscaled, int scale) => scale > MaxPlaces ? 0 : unscaled / Pow10Wide(scale);
+
+    /// <inheritdoc cref="WholePart(Int128, int)"/>
+    internal static UInt128 WholePart(UInt128 unscaled, int scale) => scale > MaxPlaces ? 0 : unscaled / Pow10U(scale);
+
+    /// <summary>What <see cref="WholePart(Int128, int)"/> leaves of the value, unscaled at the same scale.</summary>
+    internal static Int128 FractionOf(Int128 unscaled, int scale) => scale > MaxPlaces ? unscaled : unscaled % Pow10Wide(scale);
+
+    /// <inheritdoc cref="FractionOf(Int128, int)"/>
+    internal static UInt128 FractionOf(UInt128 unscaled, int scale) => scale > MaxPlaces ? unscaled : unscaled % Pow10U(scale);
 
     // ── The ORDINAL-POSITION integrality rule (ISO §2023:8.4.2.3.4 GR1b · §2023:8.4.3.3.4 GR5)c)) ──────
     // A subscript and a reference-modifier leftmost-position/length are the VALUE of an arithmetic expression, and
@@ -372,7 +393,7 @@ public static class CobolNum
     /// <param name="unscaled">The value without its decimal point.</param>
     /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
     public static bool HasFraction(Int128 unscaled, int scale) =>
-        scale > 0 && unscaled % Pow10Wide(scale) != 0;
+        IsInexactAtScale(unscaled, scale, 0);
 
     /// <summary>The integer ordinal position <paramref name="unscaled"/> at <paramref name="scale"/> denotes:
     /// the value, de-scaled, truncating toward zero. The caller has already raised its position's exception
@@ -386,7 +407,7 @@ public static class CobolNum
     /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
     public static long PositionOf(Int128 unscaled, int scale) => scale switch
     {
-        > 0 => Position(unscaled / Pow10Wide(scale)),
+        > 0 => Position(WholePart(unscaled, scale)),
         < 0 when unscaled == 0 => 0,
         // |unscaled| ≤ long.MaxValue and at most 18 places keep the product inside Int128 (< 10^37); beyond
         // either bound the value is past every table's range, so it saturates by sign.
@@ -404,7 +425,7 @@ public static class CobolNum
     /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
     public static long PositionOf(UInt128 unscaled, int scale)
     {
-        if (scale > 0) return Position(unscaled / Pow10U(scale));
+        if (scale > 0) return Position(WholePart(unscaled, scale));
         if (scale == 0 || unscaled == 0) return Position(unscaled);
         // |unscaled| ≤ long.MaxValue and at most 18 places keep the product inside UInt128; beyond either bound
         // the value is past every table's range, so it saturates.
@@ -489,7 +510,7 @@ public static class CobolNum
     /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
     public static Int128 PositionOfWide(Int128 unscaled, int scale)
     {
-        if (scale >= 0) return ClampToTemp(scale == 0 ? unscaled : unscaled / Pow10Wide(scale));
+        if (scale >= 0) return ClampToTemp(WholePart(unscaled, scale));
         if (unscaled == 0) return 0;
         // |unscaled| ≥ 1 and at most 37 places keep the product inside Int128; beyond either bound the value is
         // past the temporary's capacity, so it saturates by sign.
@@ -555,7 +576,7 @@ public static class CobolNum
 
     /// <summary><see cref="HasFraction(Int128, int)"/> for an unsigned-wide value.</summary>
     internal static bool HasFraction(UInt128 unscaled, int scale) =>
-        scale > 0 && unscaled % Pow10U(scale) != 0;
+        IsInexactAtScale(unscaled, scale, 0);
 
     /// <summary>The guard digits a nested native quotient carries past its precision: rounding happens
     /// once, at the final transfer, so a nested quotient keeps fraction headroom for the operations above it. 14
@@ -581,10 +602,12 @@ public static class CobolNum
     /// Divide two fixed-point operands and return the quotient as an unscaled integer at <paramref name="resultScale"/>
     /// fractional digits, rounding with <paramref name="mode"/>. Operands are given as unscaled integers with their
     /// own scales (<c>a/10^aScale ÷ b/10^bScale</c> rendered at <paramref name="resultScale"/>). The radix alignment
-    /// (<c>a × 10^exp</c>) runs in <see cref="Int128"/>, an 18-significant-digit dividend scaled by the receiver's
-    /// fraction digits exceeds the long range MID-computation even though the quotient fits (ISO §2023:8.8.1: arithmetic
-    /// operates on the algebraic values; intermediate width is the implementor's problem, not the program's), and an
-    /// alignment that would leave Int128 is formed on the SDIDI instead (see the body).
+    /// (<c>a × 10^exp</c>) runs in <see cref="Int128"/> where it fits, as it does for every ordinary shape. An alignment that leaves the carrier says nothing about the
+    /// quotient (<c>PIC 9(10)</c> over a <c>PIC 9V9(20)</c> divisor into <c>PIC 9(10)V9(10)</c> aligns 1.2e9 × 10^30), so the exact quotient is then
+    /// formed on the wider forms and rounded once by its true remainder (<see cref="CobolExact.QuotientAtScale"/>).
+    /// <para>The quotient lands as every value does (<see cref="FixedPointStore"/>): one past the carrier is a size error of the statement under a checked
+    /// transfer (§2023:14.7.5 case 3), and otherwise its low-order digits, or its low-order bits for a native binary receiver. The digit bound of a nested quotient
+    /// proves that it fits.</para>
     /// <para>A zero divisor raises <see cref="CobolSizeError.ZeroDivide"/>, §2023:14.7.5 case 2, checked or not: the
     /// condition exists either way, and checking decides only its disposition (the SIZE ERROR phrase, an EC-SIZE
     /// declarative or PERFORM WHEN, else abnormal termination, docs/conformance DOC-A.1-70's determination for the
@@ -596,47 +619,34 @@ public static class CobolNum
     /// <param name="bScale">The number of fraction digits of <paramref name="b"/>.</param>
     /// <param name="resultScale">The number of fraction digits of the quotient.</param>
     /// <param name="mode">The rounding of the digits that are dropped.</param>
+    /// <param name="checkedTransfer">Whether a quotient too large for the result is a size error; otherwise its low-order digits are kept.</param>
+    /// <param name="lowOrderBits">The number of bits of a native binary receiver, whose low-order bits an unchecked transfer keeps; 0 for every other.</param>
     [GeneratedCodeCallable]
-    public static Int128 Divide(Int128 a, int aScale, Int128 b, int bScale, int resultScale, CobolRounding mode)
+    public static Int128 Divide(Int128 a, int aScale, Int128 b, int bScale, int resultScale, CobolRounding mode,
+        bool checkedTransfer = true, int lowOrderBits = 0)
     {
         if (b == 0) throw CobolSizeError.ZeroDivide();
+        if (a == 0) return 0;
         int exp = bScale + resultScale - aScale;     // quotient_unscaled = round(a × 10^exp / b)
-        // the radix alignment never wraps (the DIVIDE sibling of the product's rule). The alignment multiplies the
-        // dividend (or the divisor) by 10^|exp|, and a 31-digit dividend scaled by a receiver's fraction digits is
-        // past Int128 although the quotient is not: `PIC 9(10)` over a `PIC 9V9(20)` divisor into
-        // `PIC 9(10)V9(10)` needs 1.2e9 × 10^30. An unchecked multiply would wrap modulo 2^128 and the quotient of the
-        // wrapped value would be stored silently. When the alignment fits the carrier (every ordinary shape) it is the
-        // plain Int128 divide; when it does not, the quotient is formed on the SDIDI, which owns its exponent
-        // (the same carrier a product past 38 digits takes, NumericRenderer.Multiply): 34 significant digits by
-        // round-to-odd (CobolDec.DivToOdd, an inexact quotient keeps an odd last digit, so the one rounding to the
-        // result scale below, in any mode, equals rounding the exact quotient; a receiver holds ≤ 31 digit positions,
-        // far inside the 34). A quotient the carrier cannot hold at that scale is the §2023:14.7.5 case-5 size error, never
-        // a wrapped digit string.
-        if (a == 0) return 0;                        // 0 ÷ b at any scale (b ≠ 0, checked above)
-        bool fits = exp >= 0 ? WideningFits(a, exp) : WideningFits(b, -exp);
-        // A dividend that scales up past the carrier: the exact quotient is formed on the 256-bit numerator and rounded
-        // once by its true remainder (DecUnscaled.QuotientAtScale), so a receiver that holds more than the SDIDI's 34 digits
-        // (a 16-byte COMP-5 item, 38) still gets every digit. Only a scale-down
-        // alignment (a divisor scaled past the carrier, whose quotient is below one unit of the carrier's own range) or
-        // an exponent past 10^38 takes the SDIDI.
-        if (!fits)
+        if (exp >= 0 ? WideningFits(a, exp) : WideningFits(b, -exp))
         {
-            if (exp is >= 0 and <= 38) return DecUnscaled.QuotientAtScale(a, b, exp, mode);
-            // ROUNDED MODE IS PROHIBITED asks the exact quotient (§2023:14.7.4.3 GR7), which the SDIDI's 34 digits below
-            // may not show: a scale-down alignment leaves the whole (nonzero) dividend as the remainder, and past 10^38
-            // the 256-bit remainder answers.
-            if (mode == CobolRounding.Prohibited && (exp < 0 || DecUnscaled.QuotientHasRemainder(a, b, exp)))
-                throw CobolSizeError.ProhibitedInexact();
-            return CobolDec.DivToOdd(CobolDec.From(a, aScale), CobolDec.From(b, bScale))
-                .ToUnscaledIntermediate(resultScale, mode);
+            Int128 num = a, den = b;
+            if (exp >= 0) num *= Pow10Wide(exp); else den *= Pow10Wide(-exp);
+            // RoundDiv requires a positive divisor, and Int128.MinValue has no signed negation: it takes the exact quotient below.
+            if (den < 0) { num = -num; den = -den; }
+            if (num != Int128.MinValue && den > 0) return RoundDiv(num, den, mode);
         }
-        Int128 num = a, den = b;
-        if (exp >= 0) num *= Pow10Wide(exp); else den *= Pow10Wide(-exp);
-        // Int128.MinValue has no signed negation (-MinValue is MinValue), so the sign-normalising step below would leave
-        // a negative divisor or a wrong-signed dividend: both go through the magnitudes.
-        if (num == Int128.MinValue || den == Int128.MinValue) return DivideByMagnitude(num, den, mode);
-        if (den < 0) { num = -num; den = -den; }     // RoundDiv requires a positive divisor
-        return RoundDiv(num, den, mode);
+        return DivideExactly(a, aScale, b, bScale, resultScale, mode, checkedTransfer, lowOrderBits);
+    }
+
+    /// <summary><see cref="Divide"/> past the <see cref="Int128"/> alignment: the exact quotient, rounded once and landed.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static Int128 DivideExactly(Int128 a, int aScale, Int128 b, int bScale, int resultScale, CobolRounding mode, bool checkedTransfer, int lowOrderBits)
+    {
+        CobolExact dividend = CobolExact.From(a, aScale), divisor = CobolExact.From(b, bScale);
+        return lowOrderBits > 0 && !checkedTransfer
+            ? CobolExact.QuotientBitsAtScale(dividend, divisor, resultScale, mode, lowOrderBits)
+            : CobolExact.QuotientAtScale(dividend, divisor, resultScale, mode, checkedTransfer);
     }
 
     /// <summary>
@@ -656,35 +666,6 @@ public static class CobolNum
         return RoundingRule.Bumps(mode, neg, q % (T.One + T.One) != T.Zero, T.Abs(rem), divisor)
             ? (neg ? q - T.One : q + T.One)
             : q;
-    }
-
-    /// <summary>The landing of a quotient formed on UNSIGNED magnitudes rounds the
-    /// truncated magnitude <paramref name="q"/> once by its true remainder (<see cref="RoundingRule"/>) and returns it
-    /// as an <see cref="Int128"/> with the sign applied. Signs are applied after the magnitude arithmetic because the
-    /// magnitude of <c>Int128.MinValue</c> is 2^127, which no <see cref="Int128"/> holds: negating the signed value leaves
-    /// it negative, so <c>Int128.MinValue ÷ −3</c> would come out negative and <c>Int128.MinValue ÷ −1</c> would come out
-    /// <c>Int128.MinValue</c>. The one value only a negative quotient can hold is that 2^127; any other quotient past
-    /// <c>Int128.MaxValue</c> is the §2023:14.7.5 case-5 size error (EC-SIZE-OVERFLOW), never a wrapped digit string.
-    /// PROHIBITED and a nonzero remainder raise <see cref="CobolSizeError.ProhibitedInexact"/> from the one rounding
-    /// decision (§2023:14.7.4.3 GR7).</summary>
-    internal static Int128 LandQuotient(UInt128 q, UInt128 rem, UInt128 divisor, bool negative, CobolRounding mode)
-    {
-        if (rem != 0 && RoundingRule.Bumps(mode, negative, !UInt128.IsEvenInteger(q), rem, divisor))
-        {
-            if (q == UInt128.MaxValue) throw CobolSizeError.QuotientOverflow();
-            q++;
-        }
-        UInt128 limit = negative ? (UInt128)1 << 127 : (UInt128)Int128.MaxValue;
-        if (q > limit) throw CobolSizeError.QuotientOverflow();
-        return negative ? unchecked((Int128)(UInt128.Zero - q)) : (Int128)q;
-    }
-
-    /// <summary><see cref="Divide"/>'s aligned division when either operand is <c>Int128.MinValue</c>: the one signed
-    /// value whose magnitude has no signed twin, so the sign-normalising negation <c>RoundDiv</c> needs is not total.</summary>
-    private static Int128 DivideByMagnitude(Int128 num, Int128 den, CobolRounding mode)
-    {
-        UInt128 n = DecUnscaled.UAbs(num), d = DecUnscaled.UAbs(den);
-        return LandQuotient(n / d, n % d, d, (num < 0) ^ (den < 0), mode);
     }
 
     /// <summary>10^n as an <see cref="Int128"/> (n in 0..38, the wide intermediate range),

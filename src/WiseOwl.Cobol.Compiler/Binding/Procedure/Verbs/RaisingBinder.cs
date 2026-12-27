@@ -323,7 +323,9 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
             ? $"the class containing it ('{od.Written}', ACTIVE-CLASS)" : $"its declared class '{od.Written}'";
         RaisingTarget? factoryMismatch = null;
         bool exact = od.Kind is ObjectRefKind.ActiveClass && site.ActiveClassNeedsItsOwnClass(edition);
-        foreach (var c in (table?.Names.ClassOf(od)?.Lineage() ?? []).Take(exact ? 1 : int.MaxValue))
+        // ACTIVE-CLASS written in a parameterized class definition bound as itself is that definition, which no name lookup finds.
+        var described = table?.Names.ClassOf(od) ?? table?.Names.SkeletonOf(od);
+        foreach (var c in (described?.Lineage() ?? []).Take(exact ? 1 : int.MaxValue))
             foreach (var t in raising)
             {
                 if (!ReferenceEquals(t.Class, c)) continue;
@@ -342,7 +344,10 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
         if (exact)
             return DiagnosticArms.RaisingObjectOperandRule.ItselfSpecifiedRaisingPhraseProcedureDivision.With(where, what,
                 site.Citation(edition, EcRaiseRule.Object, sub));
-        if (table?.Names.ClassOf(od) is { LineageUndecided: true }) return null;   // a superclass may be one the phrase lists
+        // A superclass may be one the phrase lists: one whose name was refused, or a parameter-name's actual, which each expansion
+        // decides (§2023:9.3.8.2.4) where the phrase lists a class with the same FACTORY presence at all.
+        if (described is { LineageUndecided: true }
+            || described is { InheritsFormal: true } && raising.Any(t => t.Kind is RaisingTargetKind.ObjectClass && t.Factory == od.Factory)) return null;
         return DiagnosticArms.RaisingObjectOperandRule.SuperclassSpecifiedRaisingPhraseProcedureDivision.With(where, what,
             site.Citation(edition, EcRaiseRule.Object, sub));
     }

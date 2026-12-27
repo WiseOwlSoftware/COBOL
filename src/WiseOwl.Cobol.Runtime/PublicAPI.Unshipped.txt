@@ -976,6 +976,9 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.ExternalStore.Cell(string! name, string! initialImage) -> WiseOwl.Cobol.Runtime.Control.StorageCell!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.AddAlternateKey(string! name, WiseOwl.Cobol.Runtime.IO.KeySegment[]! key, bool duplicates, WiseOwl.Cobol.Runtime.Values.Text.CobolCollation? collation = null, bool national = false, string? suppress = null) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.CloseIfOpen(string! name) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.CurrentRecord(string! name) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.CurrentRecordExtents(string! name) -> WiseOwl.Cobol.Runtime.Values.RecordExtents?
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.DeleteShared(string! name, string! keyedRecordImage, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.Values.RecordExtents? areaExtents = null) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.ExceptionFile(string! name) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.IsLockedByOther(string! name, string! recId) -> bool
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.LockRecord(string! name, string! recId) -> string!
@@ -988,19 +991,27 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenShared(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, bool hasSharingOverride, WiseOwl.Cobol.Runtime.IO.FileSharing sharingOverride, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenTape(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenedModeOf(string! name) -> int
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.ReadKeyedShared(string! name, int keyIndex, string! keyedRecordImage, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, bool ignoringLock, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, out string! image, WiseOwl.Cobol.Runtime.Values.RecordExtents? areaExtents = null) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.Register(string! cobolName, string! assignTarget, int recordWidth, bool lineSequential, bool optional, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023, int recordMax = 0) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterIndexed(string! cobolName, string! assignTarget, int recordWidth, bool optional, int accessMode, WiseOwl.Cobol.Runtime.IO.KeySegment[]! primeKey, int varyMin = -1, int varyMax = -1, WiseOwl.Cobol.Runtime.Values.Text.CobolCollation? primeCollation = null, bool primeNational = false, string? selectName = null, int edition = 2023) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRelative(string! cobolName, string! assignTarget, int recordWidth, bool optional, int accessMode, int relativeKeyDigits, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.ReleaseAllForConnector(string! name) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.ReleaseSingle(string! name, string! recId) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.ReleasedRecord(string! image, int length) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.ResolveHostPath(string! assignTarget) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.RewriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.Values.RecordExtents? areaExtents = null, bool nationalRecord = false) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.SelectNameOf(string! cobolName) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.StartIndexed(string! name, int keyIndex, string! op, string! keyedRecordImage, WiseOwl.Cobol.Runtime.IO.StartKeyLength length, WiseOwl.Cobol.Runtime.Values.RecordExtents? areaExtents = null) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.Write(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteAdvancing(string! name, string! image, int lines, bool before, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteKeyed(string! name, string! image, int length = -1) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.LinagePage? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.Values.RecordExtents? areaExtents = null, bool nationalRecord = false) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.FillTo(string! image, int width, bool national, WiseOwl.Cobol.Runtime.Values.RecordExtents? extents = null) -> string!
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.LastReturnedExtents(string! name) -> WiseOwl.Cobol.Runtime.Values.RecordExtents?
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.Release(string! name, string! image, int readSize, int min, int max, WiseOwl.Cobol.Runtime.Values.RecordExtents? extents = null) -> void
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.ReleaseStatement(string! name, string! image, int min, int max, int? size = null, WiseOwl.Cobol.Runtime.Values.RecordExtents? extents = null, object?[]? slots = null, bool rangeFailsStatement = false) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.Return(string! name, out string! image) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolSort.ReturnStatement(string! name, out string! image) -> bool
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.FileCharacterSet.FromChannel(string! channel, WiseOwl.Cobol.Runtime.IO.CodeSetConversion? codeSet) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.FileCharacterSet.HasCharacterWithoutByteImage(System.ReadOnlySpan<char> record) -> bool
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.FileCharacterSet.Medium.get -> System.Text.Encoding!
@@ -1065,6 +1076,7 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.ToScaled(double v, int scale, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding mode) -> System.Int128
 *REMOVED*static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.ToScaledUnchecked(double v, int scale, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding mode) -> System.Int128
 *REMOVED*static WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum.AddChecked(System.Int128 a, System.Int128 b) -> System.Int128
+*REMOVED*static WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum.Divide(System.Int128 a, int aScale, System.Int128 b, int bScale, int resultScale, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding mode) -> System.Int128
 *REMOVED*static WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum.SubChecked(System.Int128 a, System.Int128 b) -> System.Int128
 *REMOVED*static WiseOwl.Cobol.Runtime.Values.Numeric.CobolSizeError.FloatTruncation(bool single) -> WiseOwl.Cobol.Runtime.Values.Numeric.CobolSizeError!
 *REMOVED*static WiseOwl.Cobol.Runtime.Values.Numeric.FloatResultant.FromDecOrRaise(WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec v, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding mode, bool single) -> double
@@ -1532,7 +1544,13 @@ WiseOwl.Cobol.Runtime.Control.ExternalTable.ExternalTable(WiseOwl.Cobol.Runtime.
 WiseOwl.Cobol.Runtime.Control.FunctionLanding
 WiseOwl.Cobol.Runtime.Control.FunctionLanding.FunctionLanding(string! Signature) -> void
 WiseOwl.Cobol.Runtime.Control.FunctionResult
+WiseOwl.Cobol.Runtime.Control.HostFormals
+WiseOwl.Cobol.Runtime.Control.HostFormals.HostFormals(int[]! types, int[]! descriptions, string![]! names) -> void
+WiseOwl.Cobol.Runtime.Control.HostFormals.Variables(int collections, long[]! addresses) -> WiseOwl.Cobol.Runtime.Control.HostVariables?
 WiseOwl.Cobol.Runtime.Control.HostLanding
+WiseOwl.Cobol.Runtime.Control.HostVariables
+WiseOwl.Cobol.Runtime.Control.HostVariables.Land<T>(int parameter, T! storage) -> T!
+WiseOwl.Cobol.Runtime.Control.HostVariables.Landed<T>(int parameter) -> T?
 WiseOwl.Cobol.Runtime.Control.IBaseFactoryInterface
 WiseOwl.Cobol.Runtime.Control.IBaseFactoryInterface.__New() -> WiseOwl.Cobol.Runtime.Control.CobolObject?
 WiseOwl.Cobol.Runtime.Control.IBaseInterface
@@ -2001,6 +2019,16 @@ WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Length.get -> int
 WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Length.init -> void
 WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Offset.get -> int
 WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Offset.init -> void
+WiseOwl.Cobol.Runtime.IO.TransferRecord
+WiseOwl.Cobol.Runtime.IO.TransferRecord.Deconstruct(out string! Image, out WiseOwl.Cobol.Runtime.Values.RecordExtents? Extents) -> void
+WiseOwl.Cobol.Runtime.IO.TransferRecord.Equals(WiseOwl.Cobol.Runtime.IO.TransferRecord other) -> bool
+WiseOwl.Cobol.Runtime.IO.TransferRecord.Extents.get -> WiseOwl.Cobol.Runtime.Values.RecordExtents?
+WiseOwl.Cobol.Runtime.IO.TransferRecord.Extents.init -> void
+WiseOwl.Cobol.Runtime.IO.TransferRecord.Image.get -> string!
+WiseOwl.Cobol.Runtime.IO.TransferRecord.Image.init -> void
+WiseOwl.Cobol.Runtime.IO.TransferRecord.Released(int length) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
+WiseOwl.Cobol.Runtime.IO.TransferRecord.TransferRecord() -> void
+WiseOwl.Cobol.Runtime.IO.TransferRecord.TransferRecord(string! Image, WiseOwl.Cobol.Runtime.Values.RecordExtents? Extents) -> void
 WiseOwl.Cobol.Runtime.IO.UseSelection
 WiseOwl.Cobol.Runtime.IO.UseSelection.End() -> void
 WiseOwl.Cobol.Runtime.IO.UseSelection.UseSelection() -> void
@@ -2629,6 +2657,7 @@ WiseOwl.Cobol.Runtime.Screens.ScreenCell.Foreground.init -> void
 WiseOwl.Cobol.Runtime.Screens.ScreenCell.ScreenCell() -> void
 WiseOwl.Cobol.Runtime.Screens.ScreenCell.ScreenCell(char Character, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes Attributes, int Foreground, int Background) -> void
 WiseOwl.Cobol.Runtime.Screens.ScreenConditionLog
+WiseOwl.Cobol.Runtime.Screens.ScreenConditionLog.Add(WiseOwl.Cobol.Runtime.Screens.PlacedField field) -> void
 WiseOwl.Cobol.Runtime.Screens.ScreenConditionLog.Add(WiseOwl.Cobol.Runtime.Screens.ScreenConditions condition) -> void
 WiseOwl.Cobol.Runtime.Screens.ScreenConditionLog.All.get -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
 WiseOwl.Cobol.Runtime.Screens.ScreenConditionLog.First.get -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
@@ -2760,6 +2789,10 @@ WiseOwl.Cobol.Runtime.Screens.VirtualScreen.ToText() -> string!
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.TryGetChanged(int line, out int firstColumn, out int lastColumn) -> bool
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.VirtualScreen(WiseOwl.Cobol.Runtime.Screens.TerminalSize size) -> void
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.this[int line, int column].get -> WiseOwl.Cobol.Runtime.Screens.ScreenCell
+WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout.Divides(string! record, WiseOwl.Cobol.Runtime.Values.RecordExtents? extents) -> bool
+WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout.DividesAs(WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout! other) -> bool
+WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout.FixedFormExtents(string! record) -> WiseOwl.Cobol.Runtime.Values.RecordExtents!
+WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout.ToContiguous(string! image, WiseOwl.Cobol.Runtime.Values.RecordExtents? extents) -> string!
 WiseOwl.Cobol.Runtime.Values.CobolPosition
 WiseOwl.Cobol.Runtime.Values.CobolPosition<TUse>
 WiseOwl.Cobol.Runtime.Values.CobolStandardData
@@ -2923,6 +2956,8 @@ WiseOwl.Cobol.Runtime.Values.PositionUse.RefMod.RefMod() -> void
 WiseOwl.Cobol.Runtime.Values.PositionUse.Subscript
 WiseOwl.Cobol.Runtime.Values.PositionUse.Subscript.Subscript() -> void
 WiseOwl.Cobol.Runtime.Values.RecordExtents.Describes(int recordLength, System.Collections.Generic.IReadOnlyList<int>! fixedAt, System.Collections.Generic.IReadOnlyList<int>! unit) -> bool
+WiseOwl.Cobol.Runtime.Values.RecordExtents.Padded.get -> bool
+WiseOwl.Cobol.Runtime.Values.RecordExtents.Padded.init -> void
 WiseOwl.Cobol.Runtime.Values.StandardDataPart
 WiseOwl.Cobol.Runtime.Values.StandardDataPart.StandardDataPart(int offset, int width, WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile? profile = null, int count = 1, WiseOwl.Cobol.Runtime.Values.StandardDataPart![]? members = null) -> void
 WiseOwl.Cobol.Runtime.Values.Tables.CobolDynTable<T>.CobolDynTable(System.Func<T>! seed, int min, int? expected, bool initialized) -> void
@@ -3053,6 +3088,7 @@ override WiseOwl.Cobol.Runtime.IO.RecordPart.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.IO.RecordPart.ToString() -> string!
 override WiseOwl.Cobol.Runtime.IO.RecordStep.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.IO.Store.KeySegment.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.IO.TransferRecord.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Messaging.MessageOutcome.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Messaging.MessageWait.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome.GetHashCode() -> int
@@ -3167,6 +3203,8 @@ static WiseOwl.Cobol.Runtime.Control.FunctionResult.IsNegative(WiseOwl.Cobol.Run
 static WiseOwl.Cobol.Runtime.Control.FunctionResult.Parse(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile item) -> System.Int128
 static WiseOwl.Cobol.Runtime.Control.FunctionResult.ParseSelector(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile item) -> System.Int128
 static WiseOwl.Cobol.Runtime.Control.FunctionResult.ParseSending(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile item) -> System.Int128
+static WiseOwl.Cobol.Runtime.Control.HostLanding.Address<T>(ref T variable) -> long
+static WiseOwl.Cobol.Runtime.Control.HostLanding.Collections() -> int
 static WiseOwl.Cobol.Runtime.Control.HostLanding.Dec(System.Int128 unscaled, int scale) -> WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec
 static WiseOwl.Cobol.Runtime.Control.HostLanding.Decimal(System.Int128 unscaled, int scale) -> decimal
 static WiseOwl.Cobol.Runtime.Control.HostLanding.Integer(System.Int128 unscaled, int scale) -> System.Int128
@@ -3179,7 +3217,6 @@ static WiseOwl.Cobol.Runtime.Control.HostLanding.LandText(string? value, int pos
 static WiseOwl.Cobol.Runtime.Control.HostLanding.LandVariable(string? value, int maximum, bool boolean, string! parameter, string? member) -> string!
 static WiseOwl.Cobol.Runtime.Control.HostLanding.LandedOccurrences(string! image, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile depending, int minimum, int maximum, string! parameter, string! member, string! dependingName) -> int
 static WiseOwl.Cobol.Runtime.Control.HostLanding.RequireCapacity<T>(T[]? array, int minimum, string! parameter, string! member) -> T[]!
-static WiseOwl.Cobol.Runtime.Control.HostLanding.RequireDistinct(bool sameVariable, string! first, string! second) -> void
 static WiseOwl.Cobol.Runtime.Control.HostLanding.RequireImage(string? image, int width, string! parameter) -> string!
 static WiseOwl.Cobol.Runtime.Control.HostLanding.RequireOccurrences<T>(T[]? array, long occurrences, int minimum, int maximum, string! parameter, string! member) -> T[]!
 static WiseOwl.Cobol.Runtime.Control.HostLanding.TryDec(System.UInt128 unscaled, int scale, string! name, ref System.FormatException? failure, out WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec value) -> bool
@@ -3214,11 +3251,14 @@ static WiseOwl.Cobol.Runtime.Control.ReturningConformance.CallReturningViolation
 static WiseOwl.Cobol.Runtime.Control.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.Control.ActivationDescription! sending, WiseOwl.Cobol.Runtime.Control.ConformanceClauses? clauses = null) -> string?
 static WiseOwl.Cobol.Runtime.Control.RunUnit.TryRunAmbientFree(System.Action! body) -> bool
 static WiseOwl.Cobol.Runtime.Control.RuntimeAbi.CallAbi.get -> int
-static WiseOwl.Cobol.Runtime.Control.Signals.SortTerminationSignal.EndsActivation(ref bool ended) -> bool
+static WiseOwl.Cobol.Runtime.Control.StorageCell.LayoutOf(int width, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynMax, System.ReadOnlySpan<int> dynStructure, System.ReadOnlySpan<int> dynTable, WiseOwl.Cobol.Runtime.Values.OdoTail tail) -> WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout!
 static WiseOwl.Cobol.Runtime.Control.SwitchStore.IsVariableName(string! variableName) -> bool
 static WiseOwl.Cobol.Runtime.Control.SwitchStore.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static WiseOwl.Cobol.Runtime.Control.TextViews.DynamicSliceArea(WiseOwl.Cobol.Runtime.Control.CellPointer? area, int bytes, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> WiseOwl.Cobol.Runtime.Control.CellPointer?
 static WiseOwl.Cobol.Runtime.Control.TextViews.Positions(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal) -> int
+static WiseOwl.Cobol.Runtime.Control.TextViews.RecordArea(WiseOwl.Cobol.Runtime.Control.CellPointer? area, int bits, bool component, WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! item) -> WiseOwl.Cobol.Runtime.Control.CellPointer?
 static WiseOwl.Cobol.Runtime.Control.TextViews.Slice(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> string!
+static WiseOwl.Cobol.Runtime.Control.TextViews.SliceArea(WiseOwl.Cobol.Runtime.Control.CellPointer? area, int bits, WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! item, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> WiseOwl.Cobol.Runtime.Control.CellPointer?
 static WiseOwl.Cobol.Runtime.Control.TextViews.SliceAt(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength, out int size) -> int
 static WiseOwl.Cobol.Runtime.Control.TextViews.SliceCarrier(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! item, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
 static WiseOwl.Cobol.Runtime.Control.TextViews.StoreSlice(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) -> void
@@ -3262,6 +3302,8 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.BeginOpen(string! name, WiseOwl.Cobol.
 static WiseOwl.Cobol.Runtime.IO.CobolFile.ChangeAddress(WiseOwl.Cobol.Runtime.Control.ManagedPointer? from, int width, WiseOwl.Cobol.Runtime.Control.ManagedPointer! to) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer!
 static WiseOwl.Cobol.Runtime.IO.CobolFile.CheckedInModes(string! name, int modes, int mask) -> int
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Commit() -> string?
+static WiseOwl.Cobol.Runtime.IO.CobolFile.CurrentRecord(string! name) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
+static WiseOwl.Cobol.Runtime.IO.CobolFile.DeleteShared(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord keyedRecord, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount) -> string!
 static WiseOwl.Cobol.Runtime.IO.CobolFile.EndAtCondition(string! name, int before, bool positions) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolFile.EndModeScope(string! name) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.FilledBeyond(string! image, long length, bool national) -> string!
@@ -3273,6 +3315,7 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenInput(string! name, string! assign
 static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenOutput(string! name, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenShared(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, bool hasSharingOverride, WiseOwl.Cobol.Runtime.IO.FileSharing sharingOverride, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenTape(string! name, WiseOwl.Cobol.Runtime.IO.FileOpenMode mode, WiseOwl.Cobol.Runtime.IO.OpenTapePhrase tape, string! assign, bool assignDynamic, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolFile.ReadKeyedShared(string! name, int keyIndex, WiseOwl.Cobol.Runtime.IO.TransferRecord keyedRecord, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, bool ignoringLock, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, out string! image) -> string!
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RecordReadLength(string! name) -> int
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Register(string! cobolName, string! assignTarget, int recordWidth, bool lineSequential, bool optional, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023, int recordMax = 0, bool printFile = false) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterIndexed(string! cobolName, string! assignTarget, int recordWidth, bool optional, WiseOwl.Cobol.Runtime.IO.FileAccessMode accessMode, WiseOwl.Cobol.Runtime.IO.Store.KeySegment[]! primeKey, int varyMin = -1, int varyMax = -1, WiseOwl.Cobol.Runtime.Values.Text.CobolCollation? primeCollation = null, bool primeNational = false, string? selectName = null, int edition = 2023) -> void
@@ -3282,22 +3325,29 @@ static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRecordSelector(string! name, S
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRelative(string! cobolName, string! assignTarget, int recordWidth, bool optional, WiseOwl.Cobol.Runtime.IO.FileAccessMode accessMode, int relativeKeyDigits, int varyMin = -1, int varyMax = -1, string? selectName = null, int edition = 2023) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RegisterRerunRecords(string! name, long every, string! device, string! file) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RetireApplyCommit(object! owner) -> void
-static WiseOwl.Cobol.Runtime.IO.CobolFile.RewriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, WiseOwl.Cobol.Runtime.Values.RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = -1, bool implicitRecord = false) -> string!
+static WiseOwl.Cobol.Runtime.IO.CobolFile.RewriteShared(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord record, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, bool nationalRecord = false, int namedEntry = -1, bool implicitRecord = false) -> string!
 static WiseOwl.Cobol.Runtime.IO.CobolFile.Rollback() -> string?
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RollbackDueOnFatal(string! name, bool checkingEnabled) -> string?
 static WiseOwl.Cobol.Runtime.IO.CobolFile.RollbackOnFatal(string! name, string! status) -> void
-static WiseOwl.Cobol.Runtime.IO.CobolFile.SelectedRecordIsNational(string! name, string! internalImage) -> bool
+static WiseOwl.Cobol.Runtime.IO.CobolFile.SelectedRecordIsNational(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord record) -> bool
+static WiseOwl.Cobol.Runtime.IO.CobolFile.StartIndexed(string! name, int keyIndex, string! op, WiseOwl.Cobol.Runtime.IO.TransferRecord keyedRecord, WiseOwl.Cobol.Runtime.IO.StartKeyLength length) -> string!
 static WiseOwl.Cobol.Runtime.IO.CobolFile.StatusUpdates(string! name) -> int
 static WiseOwl.Cobol.Runtime.IO.CobolFile.TerminateOnRefusalWithoutStatusItem(string! name, string! statement) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolFile.UseSelected(string! name) -> WiseOwl.Cobol.Runtime.IO.UseSelection
-static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteShared(string! name, string! image, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), WiseOwl.Cobol.Runtime.Values.RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = -1, bool implicitRecord = false) -> string!
+static WiseOwl.Cobol.Runtime.IO.CobolFile.WriteShared(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord record, int length, WiseOwl.Cobol.Runtime.IO.FileRecordLock phrase, WiseOwl.Cobol.Runtime.IO.FileRetryKind retryKind, long retryAmount, System.Func<WiseOwl.Cobol.Runtime.IO.LinagePage>? page, WiseOwl.Cobol.Runtime.IO.WriteAdvance advance = default(WiseOwl.Cobol.Runtime.IO.WriteAdvance), bool nationalRecord = false, int namedEntry = -1, bool implicitRecord = false) -> string!
 static WiseOwl.Cobol.Runtime.IO.CobolReport.NumericControlEqual(string! a, string! b, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile item) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolSort.AfterActivationReturn() -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.AfterUseProcedure(object! useScope, int action) -> int
+static WiseOwl.Cobol.Runtime.IO.CobolSort.FillTo(WiseOwl.Cobol.Runtime.IO.TransferRecord record, int width, bool national) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
+static WiseOwl.Cobol.Runtime.IO.CobolSort.FixedFormRecord(string! file, WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout![]! layouts) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
+static WiseOwl.Cobol.Runtime.IO.CobolSort.GivingForm(WiseOwl.Cobol.Runtime.IO.TransferRecord record, WiseOwl.Cobol.Runtime.Values.CobolContiguousLayout![]! layouts, int width, bool national) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
 static WiseOwl.Cobol.Runtime.IO.CobolSort.GivingRefused(string! name, string! file, string! status, bool hasStatusItem) -> void
-static WiseOwl.Cobol.Runtime.IO.CobolSort.LastReturnedImage(string! name) -> string!
+static WiseOwl.Cobol.Runtime.IO.CobolSort.LastReturned(string! name) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
 static WiseOwl.Cobol.Runtime.IO.CobolSort.RegisterFormat1Sort(string! name, object? useScope) -> void
-static WiseOwl.Cobol.Runtime.IO.CobolSort.Release(string! name, string! image, int readSize, int min, int max, WiseOwl.Cobol.Runtime.Values.RecordExtents? extents = null, object?[]? slots = null) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolSort.Release(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord record, int readSize, int min, int max, object?[]? slots = null) -> void
+static WiseOwl.Cobol.Runtime.IO.CobolSort.ReleaseStatement(string! name, WiseOwl.Cobol.Runtime.IO.TransferRecord record, int min, int max, int? size = null, object?[]? slots = null, bool rangeFailsStatement = false) -> bool
+static WiseOwl.Cobol.Runtime.IO.CobolSort.Return(string! name, out WiseOwl.Cobol.Runtime.IO.TransferRecord record) -> bool
+static WiseOwl.Cobol.Runtime.IO.CobolSort.ReturnStatement(string! name, out WiseOwl.Cobol.Runtime.IO.TransferRecord record) -> bool
 static WiseOwl.Cobol.Runtime.IO.CobolSort.TakeActivationReturnTermination() -> string?
 static WiseOwl.Cobol.Runtime.IO.CobolSort.TerminateAfterActivation(string? terminated) -> void
 static WiseOwl.Cobol.Runtime.IO.CobolSort.TransferOpened(string! name, string! file) -> void
@@ -3322,6 +3372,9 @@ static WiseOwl.Cobol.Runtime.IO.ReportLinePlacement.SubsequentLine(WiseOwl.Cobol
 static WiseOwl.Cobol.Runtime.IO.StartKeyLength.OfDec(WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec value, int unitWidth) -> WiseOwl.Cobol.Runtime.IO.StartKeyLength
 static WiseOwl.Cobol.Runtime.IO.Store.KeySegment.operator !=(WiseOwl.Cobol.Runtime.IO.Store.KeySegment left, WiseOwl.Cobol.Runtime.IO.Store.KeySegment right) -> bool
 static WiseOwl.Cobol.Runtime.IO.Store.KeySegment.operator ==(WiseOwl.Cobol.Runtime.IO.Store.KeySegment left, WiseOwl.Cobol.Runtime.IO.Store.KeySegment right) -> bool
+static WiseOwl.Cobol.Runtime.IO.TransferRecord.Undivided(string! image) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
+static WiseOwl.Cobol.Runtime.IO.TransferRecord.operator !=(WiseOwl.Cobol.Runtime.IO.TransferRecord left, WiseOwl.Cobol.Runtime.IO.TransferRecord right) -> bool
+static WiseOwl.Cobol.Runtime.IO.TransferRecord.operator ==(WiseOwl.Cobol.Runtime.IO.TransferRecord left, WiseOwl.Cobol.Runtime.IO.TransferRecord right) -> bool
 static WiseOwl.Cobol.Runtime.Intrinsics.CobolLocale.HeldTag(WiseOwl.Cobol.Runtime.Control.ManagedPointer? held, WiseOwl.Cobol.Runtime.Globalization.LocaleCategory category) -> string!
 static WiseOwl.Cobol.Runtime.Intrinsics.ConversionFunctions.BaseConvert(string! value, long fromBase, long toBase, bool integerSource) -> string!
 static WiseOwl.Cobol.Runtime.Intrinsics.ConversionFunctions.BaseConvertDigitViolation(string! value, long fromBase) -> string?
@@ -3483,7 +3536,6 @@ static WiseOwl.Cobol.Runtime.Intrinsics.NumericFunctions.Truncate(System.Int128 
 static WiseOwl.Cobol.Runtime.Intrinsics.NumericFunctions.TruncateExact(WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact v) -> WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact
 static WiseOwl.Cobol.Runtime.Intrinsics.NumericFunctions.TruncateReal(double v) -> double
 static WiseOwl.Cobol.Runtime.Intrinsics.NumericFunctions.TruncateWide(WiseOwl.Cobol.Runtime.Values.Numeric.CobolWide v, int scale) -> WiseOwl.Cobol.Runtime.Values.Numeric.CobolWide
-static WiseOwl.Cobol.Runtime.Intrinsics.NumericResults.FromDouble(double d, int scale, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding mode, bool checkedLanding = false) -> System.Int128
 static WiseOwl.Cobol.Runtime.Intrinsics.NumericResults.RealResult(double d) -> double
 static WiseOwl.Cobol.Runtime.Intrinsics.NumvalFunctions.CurrencyStringViolatesContentRules(string! currency) -> bool
 static WiseOwl.Cobol.Runtime.Intrinsics.NumvalFunctions.NumvalCDec(string! text, string! currency, bool commaMode = false, bool anycase = false, int digitCap = 31, WiseOwl.Cobol.Runtime.Globalization.LocaleFacts? classification = null, bool contentUnrestricted = false) -> WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec
@@ -3496,14 +3548,14 @@ static WiseOwl.Cobol.Runtime.Intrinsics.NumvalFunctions.TestNumval(string! text,
 static WiseOwl.Cobol.Runtime.Intrinsics.NumvalFunctions.TestNumvalC(string! text, string! currency, bool commaMode = false, bool anycase = false, int digitCap = 31, WiseOwl.Cobol.Runtime.Globalization.LocaleFacts? classification = null, bool contentUnrestricted = false) -> long
 static WiseOwl.Cobol.Runtime.Intrinsics.NumvalFunctions.TestNumvalCLocale(string! text, string? localeTag, bool anycase = false, int digitCap = 31) -> long
 static WiseOwl.Cobol.Runtime.Intrinsics.NumvalFunctions.TestNumvalF(string! text, bool commaMode = false, int digitCap = 31, int exponentDigits = 4, bool embeddedSpacesIgnored = true, int? capacityExponent = null) -> long
-static WiseOwl.Cobol.Runtime.Intrinsics.SelectionFunctions.MaxAt(int toScale, bool store, System.ReadOnlySpan<System.Int128> v, System.ReadOnlySpan<int> s) -> System.Int128
+static WiseOwl.Cobol.Runtime.Intrinsics.SelectionFunctions.MaxAt(int toScale, System.ReadOnlySpan<System.Int128> v, System.ReadOnlySpan<int> s) -> System.Int128
 static WiseOwl.Cobol.Runtime.Intrinsics.SelectionFunctions.MaxDec(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec> xs) -> WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec
 static WiseOwl.Cobol.Runtime.Intrinsics.SelectionFunctions.MaxExact(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact> xs) -> WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact
 static WiseOwl.Cobol.Runtime.Intrinsics.SelectionFunctions.MaxReal(params System.ReadOnlySpan<double> xs) -> double
 static WiseOwl.Cobol.Runtime.Intrinsics.SelectionFunctions.MaxString(WiseOwl.Cobol.Runtime.Values.Text.CobolCollation! collation, params System.ReadOnlySpan<string!> xs) -> string!
 static WiseOwl.Cobol.Runtime.Intrinsics.SelectionFunctions.MaxString(params System.ReadOnlySpan<string!> xs) -> string!
 static WiseOwl.Cobol.Runtime.Intrinsics.SelectionFunctions.MaxWide(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.Values.Numeric.CobolWide> xs) -> WiseOwl.Cobol.Runtime.Values.Numeric.CobolWide
-static WiseOwl.Cobol.Runtime.Intrinsics.SelectionFunctions.MinAt(int toScale, bool store, System.ReadOnlySpan<System.Int128> v, System.ReadOnlySpan<int> s) -> System.Int128
+static WiseOwl.Cobol.Runtime.Intrinsics.SelectionFunctions.MinAt(int toScale, System.ReadOnlySpan<System.Int128> v, System.ReadOnlySpan<int> s) -> System.Int128
 static WiseOwl.Cobol.Runtime.Intrinsics.SelectionFunctions.MinDec(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec> xs) -> WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec
 static WiseOwl.Cobol.Runtime.Intrinsics.SelectionFunctions.MinExact(params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact> xs) -> WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact
 static WiseOwl.Cobol.Runtime.Intrinsics.SelectionFunctions.MinReal(params System.ReadOnlySpan<double> xs) -> double
@@ -3649,10 +3701,9 @@ static WiseOwl.Cobol.Runtime.Screens.ScreenCell.operator !=(WiseOwl.Cobol.Runtim
 static WiseOwl.Cobol.Runtime.Screens.ScreenCell.operator ==(WiseOwl.Cobol.Runtime.Screens.ScreenCell left, WiseOwl.Cobol.Runtime.Screens.ScreenCell right) -> bool
 static WiseOwl.Cobol.Runtime.Screens.ScreenOperand.operator !=(WiseOwl.Cobol.Runtime.Screens.ScreenOperand left, WiseOwl.Cobol.Runtime.Screens.ScreenOperand right) -> bool
 static WiseOwl.Cobol.Runtime.Screens.ScreenOperand.operator ==(WiseOwl.Cobol.Runtime.Screens.ScreenOperand left, WiseOwl.Cobol.Runtime.Screens.ScreenOperand right) -> bool
-static WiseOwl.Cobol.Runtime.Screens.ScreenPlacement.EndOf(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout, int item) -> int
-static WiseOwl.Cobol.Runtime.Screens.ScreenPlacement.FindOverlap(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout, System.ReadOnlySpan<WiseOwl.Cobol.Runtime.Screens.PlacedField> fields, int item, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior kind) -> (int Earlier, int Later)
-static WiseOwl.Cobol.Runtime.Screens.ScreenPlacement.HasConstantPositions(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout) -> bool
-static WiseOwl.Cobol.Runtime.Screens.ScreenPlacement.Place(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout, long line, long column, System.Func<int, long>! operand, WiseOwl.Cobol.Runtime.Screens.TerminalSize size, ref WiseOwl.Cobol.Runtime.Screens.ScreenConditionLog log) -> WiseOwl.Cobol.Runtime.Screens.PlacedField[]!
+static WiseOwl.Cobol.Runtime.Screens.ScreenPlacement.FindOverlap(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout, System.ReadOnlySpan<WiseOwl.Cobol.Runtime.Screens.PlacedField> fields, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior kind) -> (int Earlier, int Later)
+static WiseOwl.Cobol.Runtime.Screens.ScreenPlacement.HasConstantPositions(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout, int item) -> bool
+static WiseOwl.Cobol.Runtime.Screens.ScreenPlacement.Place(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout, int item, long line, long column, System.Func<int, long>! operand, WiseOwl.Cobol.Runtime.Screens.TerminalSize size) -> WiseOwl.Cobol.Runtime.Screens.PlacedField[]!
 static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.Characters(string! text, int size) -> string!
 static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.CursorLocator(WiseOwl.Cobol.Runtime.Screens.ScreenOutcome! outcome) -> long
 static WiseOwl.Cobol.Runtime.Screens.ScreenStatement.CursorLocatorOf(string! locator) -> long
@@ -3759,6 +3810,8 @@ static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.Multiply(WiseOwl.Cobol.Ru
 static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.Multiply(double a, WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact b, WiseOwl.Cobol.Runtime.Values.Numeric.SizeChecks taken) -> double
 static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.OperandChecked(WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec value, WiseOwl.Cobol.Runtime.Values.Numeric.SizeChecks taken) -> double
 static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.OperandChecked(WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact value, WiseOwl.Cobol.Runtime.Values.Numeric.SizeChecks taken) -> double
+static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.ScaledMagnitudeToDouble(System.UInt128 magnitude, int scale) -> double
+static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.ScaledMagnitudeToSingle(System.UInt128 magnitude, int scale) -> float
 static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.SendersSign(double stored, bool senderNegative) -> double
 static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.SendersSignSingle(float stored, bool senderNegative) -> float
 static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.SignalInvalid(double v) -> double
@@ -3770,6 +3823,7 @@ static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.ToScaledIntermediate(doub
 static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.ToScaledUnchecked(double v, WiseOwl.Cobol.Runtime.Values.Numeric.FloatKind kind, int scale, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding mode) -> System.Int128
 static WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloat.WidenContent(float v) -> double
 static WiseOwl.Cobol.Runtime.Values.Numeric.CobolLocaleEdit.ConformsToPicture(string! content, string! picture, string? localeTag, bool blankWhenZero = false) -> bool
+static WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum.Divide(System.Int128 a, int aScale, System.Int128 b, int bScale, int resultScale, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding mode, bool checkedTransfer = true, int lowOrderBits = 0) -> System.Int128
 static WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum.NestedQuotientScale(int receiverScale, int precision) -> int
 static WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum.PositionOfWide(System.Int128 unscaled, int scale) -> System.Int128
 static WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum.PositionOfWide(WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec value) -> System.Int128
@@ -3800,6 +3854,9 @@ static WiseOwl.Cobol.Runtime.Values.Numeric.DeviceNumber.DisplayDecimal(System.I
 static WiseOwl.Cobol.Runtime.Values.Numeric.DeviceNumber.DisplayDecimal(string! image, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile receiver, bool commaMode) -> string!
 static WiseOwl.Cobol.Runtime.Values.Numeric.DeviceNumber.DisplayDecimalU(System.UInt128 unscaled, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile receiver, bool commaMode) -> string!
 static WiseOwl.Cobol.Runtime.Values.Numeric.DeviceNumber.ParseDeviceDecimal(string! window, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile receiver, bool commaMode) -> System.Int128
+static WiseOwl.Cobol.Runtime.Values.Numeric.FixedPointStore.StoreReal(double value, WiseOwl.Cobol.Runtime.Values.Numeric.FloatKind kind, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile receiver, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding mode) -> System.Int128
+static WiseOwl.Cobol.Runtime.Values.Numeric.FixedPointStore.StoreRealOrRaise(double value, WiseOwl.Cobol.Runtime.Values.Numeric.FloatKind kind, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile receiver, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding mode) -> System.Int128
+static WiseOwl.Cobol.Runtime.Values.Numeric.FixedPointStore.TryStoreReal(double value, WiseOwl.Cobol.Runtime.Values.Numeric.FloatKind kind, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile receiver, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding mode, out System.Int128 stored) -> bool
 static WiseOwl.Cobol.Runtime.Values.Numeric.FloatEdit.DeEditFloat(string! image, WiseOwl.Cobol.Runtime.Values.Numeric.FloatEdit.FloatMask! mask) -> WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec
 static WiseOwl.Cobol.Runtime.Values.Numeric.FloatEdit.FloatConformsToPicture(string! image, WiseOwl.Cobol.Runtime.Values.Numeric.FloatEdit.FloatMask! mask) -> bool
 static WiseOwl.Cobol.Runtime.Values.Numeric.FloatEdit.FormatFloatStore(System.Int128 value, int valueScale, WiseOwl.Cobol.Runtime.Values.Numeric.FloatEdit.FloatMask! mask, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding mode) -> string!
@@ -3877,6 +3934,7 @@ static WiseOwl.Cobol.Runtime.Values.Text.CobolBool.FromCharacters(string? v) -> 
 static WiseOwl.Cobol.Runtime.Values.Text.CobolBool.MoveSending(string? v) -> string!
 static WiseOwl.Cobol.Runtime.Values.Text.CobolBool.Selected(string! bits, int count) -> string!
 static WiseOwl.Cobol.Runtime.Values.Text.CobolBool.Store(string? value, int width, bool justifiedRight) -> string!
+static WiseOwl.Cobol.Runtime.Values.Text.LiteralPhraseCollation.Values(params int[]! runs) -> ushort[]!
 static WiseOwl.Cobol.Runtime.Values.Text.NationalImage.Bytes(string! s) -> string!
 static WiseOwl.Cobol.Runtime.Values.Text.NationalImage.FromStorage(string! image) -> string!
 static WiseOwl.Cobol.Runtime.Values.Text.NationalImage.ReadWindow(string? image, int startByte, int positions) -> string!
@@ -3927,6 +3985,8 @@ virtual WiseOwl.Cobol.Runtime.Control.ExternalDescriptor.PrintMembers(System.Tex
 ~override WiseOwl.Cobol.Runtime.IO.RecordStep.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.IO.Store.KeySegment.ToString() -> string
+~override WiseOwl.Cobol.Runtime.IO.TransferRecord.Equals(object obj) -> bool
+~override WiseOwl.Cobol.Runtime.IO.TransferRecord.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Messaging.MessageOutcome.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Messaging.MessageOutcome.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Messaging.MessageWait.Equals(object obj) -> bool

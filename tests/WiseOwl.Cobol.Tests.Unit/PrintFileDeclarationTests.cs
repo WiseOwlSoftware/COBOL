@@ -26,7 +26,7 @@ public sealed class PrintFileDeclarationTests
             reg.OpenStatic(key, FileOpenMode.Output);
             Assert.Equal("00", reg.Status(key));
             foreach (string image in new[] { "AAA", "BBB" })
-                Assert.Equal("00", reg.WriteShared(key, image, -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+                Assert.Equal("00", reg.WriteShared(key, TransferRecord.Undivided(image), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.CloseAll();
             return Encoding.Latin1.GetString(File.ReadAllBytes(host)).Replace("\n", "/");
         }

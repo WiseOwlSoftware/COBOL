@@ -507,7 +507,7 @@ public sealed class ReservedWordPositionConformanceTests
     [InlineData("MOVE W-X TO", "ADD 1 TO", "MOVE W-X TO W-Y.", "ADD", "COBOL5506: unexpected 'MOVE'")]
     [InlineData("MOVE W-X TO", "DISPLAY W-Y UPON", "DISPLAY W-Y.", "DISPLAY", "COBOL5506: unexpected 'DISPLAY'")]
     [InlineData("MOVE W-X TO", "SEND TO W-X", "DISPLAY W-Y.", "SEND", "COBOL5506")]
-    [InlineData("IF W-N = 1 MOVE W-X TO", "ADD 1 TO", "END-IF.", "ADD", "COBOL0306")]
+    [InlineData("IF W-N = 1 MOVE W-X TO", "ADD 1 TO", "END-IF.", "ADD", "COBOL0001: unexpected 'END-IF'")]
     [InlineData("IF W-N = 1 MOVE W-X TO", "ADD 1 TO", "ELSE DISPLAY W-Y.", "ADD", "COBOL5506: unexpected 'ELSE'")]
     [InlineData("PERFORM UNTIL W-N = 1 MOVE W-X TO", "ADD 1 TO", "END-PERFORM.", "ADD", "COBOL0001: unexpected 'END-PERFORM'")]
     // A stray word of the statement's own: ADD 1 parses as a prefix and FROM follows no statement, and no reading of the sentence

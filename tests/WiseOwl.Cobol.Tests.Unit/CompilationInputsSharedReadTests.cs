@@ -44,7 +44,7 @@ public sealed class CompilationInputsSharedReadTests : IDisposable
         if (OperatingSystem.IsWindows()) Assert.Throws<IOException>(() => File.ReadAllBytes(path));   // a read-only share is refused
 
         var inputs = new CompilationInputs();
-        Assert.Equal(Text, inputs.ReadSourceText(path).Text);
+        Assert.Equal(Text, inputs.ReadSourceText("the source file", path).Text);
         Assert.Equal([Path.GetFullPath(path)], inputs.FilesRead);
     }
 
@@ -57,6 +57,6 @@ public sealed class CompilationInputsSharedReadTests : IDisposable
             FileOptions.DeleteOnClose);
         if (OperatingSystem.IsWindows()) Assert.Throws<IOException>(() => File.ReadAllBytes(path));
 
-        Assert.Equal(Text, new CompilationInputs().ReadSourceText(path).Text);
+        Assert.Equal(Text, new CompilationInputs().ReadSourceText("the source file", path).Text);
     }
 }

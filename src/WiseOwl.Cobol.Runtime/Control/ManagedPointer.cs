@@ -96,6 +96,9 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// <summary>The pointer to <paramref name="result"/>'s image.</summary>
     internal static ManagedPointer<T> OverResult(FunctionResult result, Func<T> get, Action<T> set) => new(get, set) { Result = result };
 
+    /// <summary>The record this pointer is the carrier of, when it is a detached record of characters (<see cref="Cell"/>); null for every other carrier.</summary>
+    internal TextRecord? Record { get; private init; }
+
     /// <summary>The store of a view over storage that a store through the formal can grow (<see cref="OverStorage"/>),
     /// which takes the receiving references the activated element made; null for every other carrier.</summary>
     private readonly Action<T, ReceivingReferences?>? _overStorage;
@@ -172,6 +175,11 @@ public sealed class ManagedPointer<T> : ManagedPointer
     [GeneratedCodeCallable]
     public static ManagedPointer<T> Cell(T initial)
     {
+        if (typeof(T) == typeof(string))
+        {
+            var record = new TextRecord((string)(object)initial!);
+            return (ManagedPointer<T>)(object)new ManagedPointer<string>(() => record.Content, v => record.Content = v) { Record = record };
+        }
         var box = new T[1] { initial };
         return new(() => box[0], v => box[0] = v);
     }
