@@ -1248,7 +1248,7 @@ public sealed class ExternalRepositoryExpansionTests
 
     [Theory]   // the AS literal of the actual's own specifier (§2023:12.3.8.4 GR2) goes into the expansion with the actual, and is screened where it is written.
     [InlineData("X\"ABC\"", "COBOL1635")]   // §2023:8.3.3.2.3 SR6
-    [InlineData("\"\"", "COBOL1761")]         // §2023:12.3.8.3 SR2: "neither a figurative constant nor a zero-length literal"
+    [InlineData("\"\"", "COBOL1761")]         // §2023:12.3.8.3 SR2: "neither figurative constants nor zero-length literals"
     public void AnIllegalExternalizedNameOfAnActual_IsReportedWhereItIsWritten_NotInTheExpansion(string literal, string code)
     {
         WithDirectory("expansion-client-actual-as", dir =>
