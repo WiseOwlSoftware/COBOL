@@ -19,6 +19,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// or a literal its edition gate refused (<see cref="BoundStringLiteral.IsRefused"/>): its <paramref name="Category"/> is not
 /// a category the program's edition gives it, so it is no heading of the table and no MOVE involving it is refused by
 /// Table 16.</param>
+/// <param name="IsIndex">The operand is of class index, which §2023:14.9.25.3 SR1 bars from a MOVE and the table has no
+/// heading for.</param>
 public readonly record struct Table16Operand(
     PicCategory Category, bool IsAlphabetic = false, bool IsEdited = false, bool IsNonInteger = false, bool IsRefused = false,
     bool IsIndex = false)

@@ -3,7 +3,7 @@
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
-/// <summary>Why <see cref="PlaceForItem(DataItem, IReadOnlyList{string}, out PlaceGap)"/> built no place:
+/// <summary>Why <see cref="PlaceBuilder.PlaceForItem(DataItem, IReadOnlyList{Position}, out PlaceGap)"/> built no place:
 /// the <see cref="DeferredShape"/> it has not built, or (when <paramref name="Deferred"/> is null) the
 /// item whose declaration was refused. That item is carried rather than assumed because it need not be the
 /// item asked about: a level-66 RENAMES alias builds no place when data-name-2 (its no-THROUGH target) or one
@@ -40,12 +40,15 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// Returns <see langword="null"/> for a form this builder has no place for: a subscript-count mismatch (an
     /// unsubscripted reference to an OCCURS table included), a Rejected (Tier D) view, a RENAMES entry that was refused,
     /// or an access path that cannot be built, so the caller fails loud.
-    /// This is the one item→<see cref="Place"/> builder: both the syntactic <see cref="Resolve"/> path and the by-item
+    /// This is the one item→<see cref="Place"/> builder: both the syntactic path (<c>ReferenceResolver</c>) and the by-item
     /// <see cref="ResolveItem"/> path go through it, so every consumer (verb operands, level-88 / SET conditional
     /// variables, FD record areas) sees identical view resolution.
     /// </summary>
     internal Place? PlaceForItem(DataItem item, IReadOnlyList<Position> indexExprs) => PlaceForItem(item, indexExprs, out _);
 
+    /// <param name="item">The item referenced; a view or a level-66 entry is resolved here, never by the caller.</param>
+    /// <param name="indexExprs">The 1-based occurrence number of each OCCURS level over <paramref name="item"/>, outermost
+    /// first; empty for an item in no table.</param>
     /// <param name="gap">On a null return, the <see cref="DeferredShape"/> this builder has not built, or none,
     /// with the entry whose declaration was refused: a rejected (Tier D) REDEFINES view, or a
     /// level-66 RENAMES entry or the refused entry behind it.</param>
@@ -135,7 +138,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         return WrapIfOdoGroup(new MemberPlace(path, item), item);
     }
 
-    /// <summary>The place of a level-66 RENAMES entry (ISO §2023:13.18.45): the <see cref="PlaceForItem"/> arm for an
+    /// <summary>The place of a level-66 RENAMES entry (ISO §2023:13.18.45): the <see cref="PlaceForItem(DataItem, IReadOnlyList{Position}, out PlaceGap)"/> arm for an
     /// item that owns no storage of its own. The no-THROUGH form forwards to data-name-2's place (GR1); the
     /// THROUGH form composes a <see cref="RenamesPlace"/> over the spanned storage parts (GR2): string-valued leaves
     /// as they are and every numeric leaf through its storage image (<see cref="SpanLeafPlace"/>).</summary>
@@ -259,7 +262,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             : place;
 
     /// <summary>A <see cref="Place"/> for an already-resolved item with no subscripts (e.g. a level-88's conditional
-    /// variable, a SET condition's variable, or an FD record area): view-aware via <see cref="PlaceForItem"/>, so a
+    /// variable, a SET condition's variable, or an FD record area): view-aware via <see cref="PlaceForItem(DataItem, IReadOnlyList{Position})"/>, so a
     /// REDEFINES view resolves to its window / canonical exactly as a verb operand does. <see langword="null"/> if the
     /// item is within an OCCURS table (a subscripted reference is then required) or is an unhandled view form.</summary>
     public Place? ResolveItem(DataItem item) => PlaceForItem(item, []);
@@ -338,7 +341,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// <summary>The places an input-output statement stores into through its file connector, which the statement names
     /// by its file and never by the item: <paramref name="store"/> of <paramref name="file"/>. Asked by
     /// <c>BoundStores.StoresInto</c>, whose I-O arms say which of them each verb stores. Empty where the file has no such
-    /// item. The FILE STATUS and RELATIVE KEY items are the occurrence the clause wrote (<see cref="ResolveOccurrence"/>).</summary>
+    /// item. The FILE STATUS and RELATIVE KEY items are the occurrence the clause wrote (<see cref="ResolveOccurrence(DataItem, ClauseOccurrence)"/>).</summary>
     public IEnumerable<Place> ConnectorStores(FileModel file, FileConnectorStore store)
     {
         switch (store)
@@ -473,10 +476,9 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
             segs.Add(FieldRoot(root, guard));
     }
 
-    /// <summary>The one choice of a storage root's KIND: a local of the generated method when the storage
-    /// has a local's identity (<paramref name="local"/>: a method's data root, <see cref="DataItem.ActivationLocal"/>, or its
-    /// Tier-B class backing, <see cref="RedefinesClass.BackingLocal"/>), else the program class's member named
-    /// <paramref name="memberClrName"/> (a local is referenced by its identity, never its
+    /// <summary>The one choice of a storage root's KIND: a local of the generated method when
+    /// <paramref name="root"/> has a local's identity (<see cref="DataItem.ActivationLocal"/>: a method's data root), else the program
+    /// class's member that holds it (a local is referenced by its identity, never its
     /// name).</summary>
     private static RootSegment FieldRoot(DataItem root, OmittedFormalGuard? guard) =>
         root.ActivationLocal is { } local ? LocalRootSegment.ForField(local, root, guard) : RootFieldSegment.ForField(root, guard);
@@ -528,7 +530,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// this sending-count model does not ask. <see langword="null"/> when the count
     /// cannot be addressed (an unresolvable data-name-1, or a dynamic table with no reachable register): the caller
     /// reports it in its own words.
-    /// <para>The three-way switch itself is <see cref="Procedure.OccurrenceCounts.Current"/>: the one reading INITIALIZE and the
+    /// <para>The three-way switch itself is <see cref="OccurrenceCounts.Current"/>: the one reading INITIALIZE and the
     /// §2023:14.6.9.2 element moves also take; this entry only supplies the whole-table path a dynamic level's capacity
     /// register needs.</para></summary>
     internal AllCount? CurrentOccurrenceCount(DataItem table, IReadOnlyList<Position> outerIndexExprs) =>

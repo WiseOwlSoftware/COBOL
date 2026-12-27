@@ -164,8 +164,8 @@ public sealed record BoundOdoExtent(Place Depending, int MinOccurs, int MaxOccur
 
 /// <summary>An operand the binder could not give a meaning to: the backend emits a loud runtime guard.
 /// The wrong use cannot be written: the constructor is private, and the node is obtainable
-/// only as a <see cref="Refused"/> (the SOURCE is wrong and the site reported the rule, the one statement funnel
-/// fails the compile with COBOL2362 if the statement drew no error) or as an <see cref="Unbuilt"/> shape
+/// only as a <see cref="BoundFailure.Refused"/> (the SOURCE is wrong and the site reported the rule, the one statement funnel
+/// fails the compile with COBOL2362 if the statement drew no error) or as an <see cref="BoundFailure.Unbuilt"/> shape
 /// (WiseOwl COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile silently into a
 /// run-time abort.</summary>
 public sealed record BoundExprError : BoundExpr, IBoundErrorNode<BoundExprError>
@@ -250,7 +250,7 @@ public sealed record BoundIntrinsicCall(
     }
 
     /// <summary>The catalog facts that decide the call's carrier, decided once with its type: the data the
-    /// bound layer's carrier prediction (<see cref="FunctionValueLane"/>) and lane rule (<see cref="NumericLanes.LaneOf"/>) read of a call,
+    /// bound layer's carrier prediction (<see cref="FunctionValueLane"/>) and lane rule (<see cref="NumericLanes.LaneOf(BoundExpr, LaneContext)"/>) read of a call,
     /// from the arguments as written (a frozen argument's temporary keeps them, as it keeps <see cref="ResultType"/>).</summary>
     internal IntrinsicCarrierFacts CarrierFacts => _carrierFacts
         ?? throw new InvalidOperationException($"FUNCTION {Sig.Name} was bound without the arithmetic in force, so its carrier facts are undecided");

@@ -154,7 +154,7 @@ internal static class IntrinsicArgumentRules
         return EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, rule.Clause));
     }
 
-    /// <summary>Why this operand is inadmissible for an argument declaring <paramref name="kind"/>, or
+    /// <summary>Why this operand is inadmissible for an argument <paramref name="rule"/> governs, or
     /// <see langword="null"/> when it is admissible or not statically decidable.</summary>
     /// <remarks>
     /// The test is an intersection, not an equality, and that is what admits a figurative constant. An operand

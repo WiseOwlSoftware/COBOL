@@ -20,8 +20,11 @@ internal static class ValueClauseImage
     /// fixed-point one through <c>CobolEdit.Format</c>, the same runtime the MOVE uses, so the baked
     /// image is what MOVE literal TO item would store (BLANK WHEN ZERO included, NOTE 2).</summary>
     /// <param name="dialectLevel">The compilation's edition (<c>EditionContext.DialectLevel</c>).</param>
-    /// <param name="decimalPointIsComma">ISO §2023:12.3.7.4 GR14a's DECIMAL-POINT IS COMMA.</param>
-    /// <remarks>The parameters are the two facts the rule needs, not an <c>EmitContext</c>, and that is
+    /// <param name="item">The numeric-edited item, or the conditional variable of a level-88 entry.</param>
+    /// <param name="pic">The analyzed picture of <paramref name="item"/>; its DECIMAL-POINT IS COMMA mode is the one the
+    /// image is written in.</param>
+    /// <param name="raw">The VALUE operand as the source writes it, a literal or a figurative word.</param>
+    /// <remarks>The parameters are the facts the rule needs, not an <c>EmitContext</c>, and that is
     /// deliberate. §2023:13.18.63.3 SR6 is not only a code-generation rule: SR26 and SR27 compare
     /// "<i>the value of</i>" two VALUE-clause operands, and on a numeric-edited subject that value is this
     /// edited image, so <c>DataBinder</c> has to ask the same question during binding, where no

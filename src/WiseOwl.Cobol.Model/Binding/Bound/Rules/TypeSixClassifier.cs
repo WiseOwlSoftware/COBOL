@@ -259,7 +259,7 @@ internal static class TypeSixClassifier
         public readonly List<PolynomialAtom> Atoms = [];
         public readonly int? Cap = ArithmeticModes.IntermediateSignificantDigits(arithmetic);
 
-        /// <summary>The lanes the code generator may evaluate <paramref name="e"/> on: <see cref="NumericLanes.LaneOf"/>, the one function
+        /// <summary>The lanes the code generator may evaluate <paramref name="e"/> on: <see cref="NumericLanes.LaneOf(BoundExpr, LaneContext)"/>, the one function
         /// of the bound node the renderer asserts its carrier against, for an argument (no receiver).</summary>
         public IReadOnlySet<NumericLane> LanesOf(BoundExpr e) => NumericLanes.LaneOf(e, LaneContext.Argument(arithmetic)).Lanes;
 

@@ -368,6 +368,10 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// expression because the item's own in-class position is already carried in bits by
     /// <see cref="DataItem.ClassBitOffset"/>, re-deriving it from the byte expression would round a sub-byte
     /// member down to its containing byte.</para></summary>
+    /// <param name="backing">The path to the class's character area, which the window reads and writes.</param>
+    /// <param name="item">The member the window shows, whose own description types it.</param>
+    /// <param name="byteOffset">The window's 0-based first byte in <paramref name="backing"/>, every subscript of the
+    /// reference included.</param>
     /// <param name="runtimeBitDisplacement">How many bits past its static in-class position the window lies, apart from
     /// <paramref name="occursBitTerms"/>, a BASED class's pointer displacement (<see cref="BitsOfBytes"/>), or what the window a group
     /// cursor was entered at is displaced by (<see cref="FirstBit"/>). Null when there is none.</param>

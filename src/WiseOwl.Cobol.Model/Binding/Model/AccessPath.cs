@@ -77,7 +77,7 @@ public closed record AccessSegment
 /// <summary>The root of an access path, its first segment: storage named by an allocated CLR name
 /// (<see cref="RootFieldSegment"/>) or a local of the generated method named by its identity
 /// (<see cref="LocalRootSegment"/>). The two kinds
-/// share what a root carries whichever storage it names: <paramref name="Guard"/> is non-null when the root is a formal
+/// share what a root carries whichever storage it names: <see cref="Guard"/> is non-null when the root is a formal
 /// parameter's storage whose reference can raise its *-ARG-OMITTED condition, and the backend then
 /// renders the root through the runtime guard. A path step that asks "is this a root" asks this type, so a third kind of
 /// root is answered everywhere at once.</summary>
@@ -91,7 +91,7 @@ public closed record RootSegment : AccessSegment
 
 /// <summary>A root named by an allocated CLR name: a static or instance member of the
 /// program class, a data item's storage, a Tier-B class's backing or cell, a program's formal carrier.
-/// <paramref name="MemberClrName"/> is never an access expression and never the name of a local of the
+/// <see cref="MemberClrName"/> is never an access expression and never the name of a local of the
 /// generated method: a statement's local, a method's carrier and a METHOD's data root or Tier-B backing are each a
 /// <see cref="LocalRootSegment"/>.
 /// A containing program's member is the contained program's own by a GLOBAL bridge of the same name
@@ -196,7 +196,7 @@ public sealed record LocalRootSegment : RootSegment
     public static LocalRootSegment HoistedFrom(RootSegment root, MethodLocal local, OmittedFormalGuard? guard) => new(local, root.Source, guard);
 }
 
-/// <summary>A <c>.Member</c> access on the accumulated path: <paramref name="MemberClrName"/> is the CLR name of a
+/// <summary>A <c>.Member</c> access on the accumulated path: <see cref="MemberClrName"/> is the CLR name of a
 /// nested <c>record struct</c> member or a class's backing member, never a runtime type's member (a cell's backing is
 /// a <see cref="CellBackingSegment"/>).</summary>
 public sealed record MemberSegment : AccessSegment
@@ -214,8 +214,8 @@ public sealed record MemberSegment : AccessSegment
 }
 
 /// <summary>A FIXED OCCURS subscript: the accumulated path is wrapped in <c>CobolTable.At(path, index)</c>
-/// (ISO §2023:8.4.2.3.4 GR2, benign out-of-range). <paramref name="OneBasedIndex"/> is the typed occurrence number.
-/// <paramref name="Odo"/>, when present, is the level's OCCURS DEPENDING bound that the reference itself must test
+/// (ISO §2023:8.4.2.3.4 GR2, benign out-of-range). <see cref="OneBasedIndex"/> is the typed occurrence number.
+/// <see cref="Odo"/>, when present, is the level's OCCURS DEPENDING bound that the reference itself must test
 /// (<see cref="OdoReferenceCheck"/>).</summary>
 public sealed record FixedTableSegment : AccessSegment
 {
@@ -249,7 +249,7 @@ public sealed record OdoReferenceCheck(Place Depending, int MinOccurs, int MaxOc
 
 /// <summary>An OCCURS DYNAMIC subscript (§2023:8.5.1.9.2/.9.3): the accessor is direction-specific
 /// (<c>RefSending</c> on a read, <c>RefReceiving</c> on a write), chosen at render time from the operation.
-/// <paramref name="OneBasedIndex"/> is the typed occurrence number.</summary>
+/// <see cref="OneBasedIndex"/> is the typed occurrence number.</summary>
 public sealed record DynTableSegment : AccessSegment
 {
     /// <summary>The typed occurrence number.</summary>

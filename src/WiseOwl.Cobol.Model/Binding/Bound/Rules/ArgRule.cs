@@ -5,6 +5,8 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 
 /// <summary>One argument position's requirement: the §15.x.3 rule for that ordinal, with the clause it was read
 /// from. <paramref name="Class"/> is the member <see cref="IntrinsicArgumentRules.Admissible"/> resolves.</summary>
+/// <param name="Class">The classes the position admits.</param>
+/// <param name="Clause">The §15.x.3 rule that states them, which a violation cites.</param>
 /// <param name="NoZeroLengthClause">
 /// The clause reference for "argument-N shall not be a zero-length literal" when this position carries that
 /// rule, else null. Six §15 clauses state it: §2023:15.59.3 AR3 (MAX), §2023:15.63.3 AR3 (MIN), §2023:15.66.3

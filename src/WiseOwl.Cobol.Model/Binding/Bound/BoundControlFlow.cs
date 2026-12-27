@@ -44,17 +44,20 @@ public sealed record BoundInlinePerform(BoundPerformControl Control, IReadOnlyLi
 /// program-counter dispatcher (a recursive bounded <c>Dispatch(Range.Start, Range.End)</c>). The control phrase is carried in
 /// every case, the empty range included: an empty specified set (a zero-paragraph section, §2023:14.4.2) still runs
 /// GR13 a)'s initialization, GR9's count and GR10's tests, it just has no body and no transfer of control
-/// (GR5), so the emitter emits the scaffold and never calls the dispatcher.</summary>
-// SourceLine (on the transfer nodes below): the source line of the transferring statement, the X3.23-1985
-// DEBUG-LINE value when the transfer reaches a debug subject (the causing statement's line, on every iteration). 0
-// when the debug facility is inactive (never read then).
+/// (GR5), so the emitter emits the scaffold and never calls the dispatcher.
 /// <para><paramref name="EntersDeclarative"/> - this PERFORM is written in the nondeclarative portion and its
 /// range is a declarative procedure (§2023:14.9.49.3 SR4 admits exactly this reference). It is then the landing of
 /// §2023:14.9.33.4 GR2b: "If the declarative was not executed because of an exception condition but was executed
 /// instead by a PERFORM statement in the nondeclarative portion of the source element that referenced the
 /// declarative procedure, the implicit CONTINUE statement immediately follows the last statement of the terminating
 /// procedure referenced in that PERFORM statement", the other arm of the one resume signal, whose exception arm
-/// lands in <c>__RunUse</c>.</para>
+/// lands in <c>__RunUse</c>.</para></summary>
+/// <param name="Range">The specified set of statements, as a range of program-counter values; empty when no paragraph lies in it.</param>
+/// <param name="Control">The TIMES, UNTIL or VARYING phrase, or the one execution of a PERFORM without a phrase.</param>
+/// <param name="SourceLine">The 1-based source line of the PERFORM statement, the X3.23-1985 DEBUG-LINE value when the transfer
+/// reaches a debug subject, on every iteration. 0 when the debug facility is inactive, and then never read. The other transfer
+/// nodes of this file carry the same line.</param>
+/// <param name="EntersDeclarative">Whether a RESUME can end the range as GR2b describes.</param>
 public sealed record BoundOutOfLinePerform(PcRange Range, BoundPerformControl Control, int SourceLine = 0,
     bool EntersDeclarative = false) : BoundStatement;
 
