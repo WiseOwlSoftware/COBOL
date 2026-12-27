@@ -23,7 +23,6 @@
 
   The behavior is the same at every edition. `UseTierEmitter#EmitScopeTiers` tries a program's file-name tier before its
   open-mode tier; the outward GLOBAL walk (`ProgramClassEmitter#EmitRunGlobalUse`) excepts from a container's GLOBAL
-  open-mode tier only that container's own named files. The refuter's probe
-  `E:/COBOL-coord/scratch/reread-1985-r75/out/refute-1985-r75-d/runs/x5nestgr4-001/x5nestgr4.cob` (a contained program's
-  `USE ... ON INPUT` beside its container's `USE GLOBAL ... ON FG`; OPEN INPUT of a missing FG) prints
+  open-mode tier only that container's own named files. A contained
+  program's `USE ... ON INPUT` beside its container's `USE GLOBAL ... ON FG` (OPEN INPUT of a missing FG) prints
   `INNER-INPUT-USE SG=35` at `--std 85` and at `--std 2023`.

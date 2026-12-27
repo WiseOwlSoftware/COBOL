@@ -164,6 +164,7 @@ jobs:
           set -euo pipefail
           # in the order prove_release.py states; a package pushed by an earlier attempt is skipped
           files="$(python scripts/release/prove_release.py --packages release/release-packages --push-order)"
+          ls release/release-docs/*.zip release/release-suites/*.zip   # nothing is pushed when the GitHub release could not be made
           while IFS= read -r file; do
             dotnet nuget push "$file" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
           done <<< "$files"

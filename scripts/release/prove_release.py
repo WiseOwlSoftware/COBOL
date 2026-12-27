@@ -7,7 +7,8 @@
 The packages are what `dotnet pack WiseOwl.Cobol.sln -c Release -p:ContinuousIntegrationBuild=true -o DIR` makes, and the suites what
 `python conformance-suite/harness/archive.py --out DIR` makes. In a directory of its own, on the platform it runs on, this
 
-  * holds DIR to the release's packages, each once and all at one version;
+  * holds DIR to the release's packages, each once and all at one version, and their documents to the check of every file of a
+    release: no e-mail address and no path of somebody's machine;
   * installs the tool WiseOwl.COBOL from DIR and requires `cobol --version` to print that version;
   * compiles and runs proof/ledger.cob, which writes and reads a file, calls proof/addtax.cob, compiled apart from it, and
     writes a report, and compares its output and the report with what the standard requires;
@@ -36,7 +37,8 @@ from pathlib import Path
 from xml.sax.saxutils import quoteattr
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path[:0] = [str(HERE.parent), str(HERE)]
+from release_files import private  # noqa: E402  (this directory's: the check of what a published file must not hold)
 from standard_streams import ensure_utf8  # noqa: E402
 
 PROOF = HERE / "proof"
@@ -68,6 +70,12 @@ def release_version(names: list[str]) -> str:
     if len(versions) != 1:
         raise NotProven(f"the packages have several versions: {', '.join(sorted(versions))}")
     return versions.pop()
+
+
+def documents(package: Path) -> dict[str, bytes]:
+    """What a package holds for a person to read, or states about itself: all but its programs."""
+    with zipfile.ZipFile(package) as z:
+        return {n: z.read(n) for n in z.namelist() if n == "LICENSE" or n.endswith((".md", ".txt", ".nuspec", ".xml", ".json"))}
 
 
 def lines(text: str) -> list[str]:
@@ -112,6 +120,9 @@ class Proof:
 
     def prove(self, suites: list[Path], sample: int) -> str:
         version = release_version(sorted(p.name for p in self.packages.iterdir()))
+        for package in sorted(self.packages.iterdir()):
+            if found := private(documents(package)):
+                raise NotProven(f"{package.name} holds {len(found)} private text(s): {'; '.join(found[:5])}")
         # The run's own directories stand under this file, so the packages come from DIR alone whatever the user's configuration says.
         (self.work / "nuget.config").write_text(
             f"<configuration><packageSources><clear /><add key=\"release\" value={quoteattr(str(self.packages))} />"
