@@ -77,9 +77,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// and ends in a set of relative lines, or groups of relative lines, they shall not cause the report group's lower
     /// limit to be exceeded unless each of them is subject to a different PRESENT WHEN clause, in which case this rule
     /// applies only to the vertically largest of them." The tail is every line after the group's last absolute one
-    /// (itself unconditional), judged whole unless <see cref="EachDifferentPresentWhen"/>, and then by the one that
-    /// ends lowest when it alone of the tail is present; the placement is <see cref="MinimumLastLine"/>, the one walk,
-    /// asked for a chosen set of present lines.</item>
+    /// (itself unconditional), judged one alternative at a time (<see cref="ReportPresence.EachAlternative"/>).</item>
     /// <item>e) "If the description of any absolute line appears later than that of a relative line, they shall each
     /// be subject to a different PRESENT WHEN clause."</item>
     /// </list>
@@ -91,13 +89,20 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// ("sufficient to prevent the overlapping of any line … of any two consecutive repetitions"), as two items that share a column
     /// are (<see cref="ScreenReportColumnArrangement"/>). Repetitions whose lines interleave without sharing one do not overlap:
     /// relative lines may, and absolute lines are out of order all the same (a). e) is about the description, so an absolute line
-    /// that merely prints after a relative one of the repetition before is no violation. Each fault is reported once per pair of
+    /// that merely prints after a relative one of the repetition before is no violation. Two lines that a PRESENT WHEN clause of
+    /// a third moves apart overlap in some presentations only, and are not refused (<see cref="ReportPresence.InEvery"/>). Each fault is reported once per pair of
     /// written entries, and an integer-3 once per repeating entry, however many lines they define.</summary>
     internal void ScreenReportGroupLines(ReportModel model)
     {
         foreach (var g in model.Groups)
         {
-            var placed = LinePlacements(g, model, _ => true, model.Paged ? null : 1);
+            int? seed = model.Paged ? null : 1;
+            var placed = LinePlacements(g, model, _ => true, seed);
+            var links = LinksOf(g.Lines, Edition.DialectLevel);
+            var index = new Dictionary<ReportLineModel, int>(ReferenceEqualityComparer.Instance);
+            for (int i = 0; i < g.Lines.Count; i++) index.Add(g.Lines[i], i);
+            List<(ReportLineModel Line, long At)> Placed(IReadOnlyCollection<object> hold, int? from) =>
+                LinePlacements(g, model, l => ReportPresence.Present(links[index[l]].Conditions, hold), from);
             var reported = new HashSet<(object?, object?)>();
 
             void Violation(ReportLineModel l, string rule) =>
@@ -127,6 +132,11 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                         if (apart is { First.Spec.FromMultipleLine: true }) continue;   // the operands' order is SR10 c)'s
                         if (apart is null && (li.Kind != ReportLineKindModel.Absolute || lj.Kind != ReportLineKindModel.Absolute)) continue;
                         if (reported.Contains((apart?.First.Entry, null)) || reported.Contains((li.Entry, lj.Entry)) || Excused(li, lj)) continue;
+                        if (!ReportPresence.InEvery(links, [index[li], index[lj]], hold =>
+                            {
+                                var held = Placed(hold, seed);
+                                return held.Find(p => ReferenceEquals(p.Line, li)).At == held.Find(p => ReferenceEquals(p.Line, lj)).At;
+                            })) continue;
                         if (apart is { } step && StepSetsApart(step))
                         {
                             reported.Add((step.First.Entry, null));
@@ -202,7 +212,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                 int? preceding = Cobol85FinalLineCounter(g, model, Edition.DialectLevel);
                 var bound = RelativeGroupLowerLimit(g, model, Edition.DialectLevel, lower);
                 if (!g.Lines.Exists(l => l.Kind == ReportLineKindModel.Absolute)
-                    && LinePlacements(g, model, AlwaysPresent, preceding) is [.., (var bottom, var relativeEnd)] && relativeEnd > bound.Limit)
+                    && LinePlacements(g, model, PresentWithGroup(g, Edition.DialectLevel), preceding) is [.., (var bottom, var relativeEnd)] && relativeEnd > bound.Limit)
                 {
                     using var at = Edition.At(bottom.Entry);
                     Violation(bottom, $"the relative lines of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} report group "
@@ -212,17 +222,18 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                         + $", past {bound.Words}");
                 }
 
-                // The candidates for the group's first line: a relative line is first when every line above it may be
-                // absent (PRESENT WHEN, or a repetition guard), so the walk stops at the first unconditional line.
+                // The group's first line: a relative line that no combination puts below another line of the group. One that
+                // is first only when a line above it is absent leaves its region in those presentations alone.
                 foreach (var l in g.Lines)
                 {
                     if (l.Kind != ReportLineKindModel.Absolute && !l.NextPage
                         && MinimumLastLine(g, model, only => ReferenceEquals(only, l)) is { } first
-                        && first < RelativeFirstLineFloor(g, model))
+                        && first < RelativeFirstLineFloor(g, model)
+                        && ReportPresence.InEvery(links, [index[l]], hold => ReferenceEquals(Placed(hold, null)[0].Line, l)))
                     {
                         using var at = Edition.At(l.Entry);
                         bool heading = g.Kind is ReportGroupKindModel.ReportHeading or ReportGroupKindModel.PageHeading;
-                        Violation(l, $"the relative {LineWords(l)} can be the first line of "
+                        Violation(l, $"the relative {LineWords(l)} is the first line of "
                             + $"{ReportGroupTypeWords(g.Kind).ToLowerInvariant()} report group '{g.Name ?? "FILLER"}', and "
                             + $"{Edition.Edition.Cite("§1985:XIII.3.15.4 GR4", "§2023:13.18.35.4 GR5b", y2002: "§2002:13.16.33.3 GR5b", y2014: "§2014:13.18.35.3 GR5b")} prints it on line {first}, "
                             + (heading ? $"above the HEADING integer {model.Heading}, the first line position on which a heading "
@@ -231,7 +242,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                                 + $"{EditionInfo.Designated(Edition.Edition.Cite("§1985:XIII.3.8.3 SR8)", "§2023:13.18.39.4 GR2g)", y2002: "§2002:13.16.37.3 GR2g)", y2014: "§2014:13.18.39.3 GR2g)"))}")
                             + Edition.Edition.Cite("", "; limits per §2023:13.18.57.4 GR7)", y2002: "; limits per §2002:13.16.55.3 GR7)", y2014: "; limits per §2014:13.18.57.3 GR7)"));
                     }
-                    if (AlwaysPresent(l)) break;
+                    if (links[index[l]].Conditions.Count == 0) break;
                 }
             }
 
@@ -254,31 +265,20 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             }
 
             // d): a group of unconditional absolute lines that ends in relative lines. The tail is every line after
-            // the group's last absolute one; the rule is asked of all of it, unless each tail line carries a PRESENT
-            // WHEN clause the others do not, and then of the vertically largest alone: each in turn, with the
-            // unconditional lines, as the only one present. The report stands at the line the rule is applied to: the
-            // largest of those, or the last line of a tail judged whole.
+            // the group's last absolute one, and it is asked of its lines one alternative at a time (ReportPresence.EachAlternative).
+            // The report stands at the lowest line.
             int lastAbsolute = g.Lines.FindLastIndex(l => l.Kind == ReportLineKindModel.Absolute);
-            if (lastAbsolute >= 0 && lastAbsolute < g.Lines.Count - 1
-                && AlwaysPresent(g.Lines[lastAbsolute]))
+            if (lastAbsolute >= 0 && AlwaysPresent(g.Lines[lastAbsolute]))
             {
-                var tail = g.Lines.Skip(lastAbsolute + 1).ToList();
-                var upToAbsolute = new HashSet<ReportLineModel>(g.Lines.Take(lastAbsolute + 1), ReferenceEqualityComparer.Instance);
-                var tailClauses = tail.Select(l => (IReadOnlyList<object>)PresentWhenClausesOf(l, Edition.DialectLevel)).ToList();
-                bool eachAlone = EachDifferentPresentWhen(tailClauses);
-                var (lowest, reach) = eachAlone
-                    ? tail.Select(only => LinePlacements(g, model, l => upToAbsolute.Contains(l) || ReferenceEquals(l, only))[^1]).MaxBy(p => p.At)
-                    : LinePlacements(g, model, _ => true)[^1];
-                if (reach > lower)
+                (ReportLineModel Line, long At, int With)? lowest = null;
+                foreach (var (with, hold) in placed[^1].At > lower ? ReportPresence.EachAlternative(links, lastAbsolute + 1) : [])
+                    if (Placed(hold, seed)[^1] is var (tailLine, reach) && reach > lower && !(lowest?.At >= reach)) lowest = (tailLine, reach, with);
+                if (lowest is { } line)
                 {
-                    using var at = Edition.At(lowest.Entry);
-                    Violation(lowest, $"the relative lines at the end of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} "
-                        + $"report group '{g.Name ?? "FILLER"}' "
-                        + (eachAlone
-                            ? $"are each subject to a different PRESENT WHEN clause, and the vertically largest of them, {LineWords(lowest)}, "
-                                + $"carries the group's last line to line {reach}, past its lower limit {lower} ("
-                            : $"carry its last line to line {reach}, past the group's lower limit {lower}, and are not each subject to a "
-                                + "different PRESENT WHEN clause (")
+                    using var at = Edition.At(line.Line.Entry);
+                    Violation(line.Line, $"the relative lines at the end of {ReportGroupTypeWords(g.Kind).ToLowerInvariant()} "
+                        + $"report group '{g.Name ?? "FILLER"}' carry its last line to line {line.At}, past the group's lower limit {lower}, "
+                        + (line.With < 0 ? "in every presentation of the group (" : $"when {LineWords(g.Lines[line.With])} is present (")
                         + $"{Edition.Edition.CiteRule("§1985:XIII.3.8.3 SR9", "§2023:13.18.35.3 SR6d", y2002: "§2002:13.16.33.2 SR6d", y2014: "§2014:13.18.35.2 SR6d")})");
                 }
             }
@@ -302,8 +302,9 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
 
     /// <summary>The printable items of one report line, taken as a set (ISO §2023:13.18.14.3 SR7, SR8), asked
     /// of each line after the whole source element is described, because the printable-size is a picture's. The
-    /// walk is the NOMINAL one (<see cref="NominalPlacements"/>), so a rule is judged on what the entries as
-    /// written place, never on one presentation's presence pattern:
+    /// walk is the NOMINAL one (<see cref="NominalPlacements"/>). Where a relative item stands depends on which of the
+    /// items before it are present, so what a rule says of the place of an item, or of two, is refused when it is wrong in every
+    /// combination that holds them (<see cref="ReportPresence.InEvery"/>):
     /// <list type="bullet">
     /// <item>SR7, "Within a given report line, any two or more absolute items defined using column numbers that are
     /// not in increasing numerical order shall be subject to a different PRESENT WHEN clause."</item>
@@ -319,10 +320,9 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// <item>SR8 c), "If the report line ends in a set of relative printable items or consists only of such, they shall
     /// not cause the page width to be exceeded unless each of them is subject to a different PRESENT WHEN clause, in
     /// which case this rule applies only to the largest of them." The tail is the placements after the last absolute
-    /// one, judged whole (every item present) unless <see cref="EachDifferentPresentWhen"/>, and then by the one that
-    /// ends furthest right when it alone of the tail is present. Items under different clauses may all be present at
-    /// run time, which is what the run-time EC-REPORT-PAGE-WIDTH (§2023:13.18.14.4 GR5) and EC-REPORT-COLUMN-OVERLAP (GR4)
-    /// are left to report.</item>
+    /// one, judged one alternative at a time (<see cref="ReportPresence.EachAlternative"/>). Items under different clauses may all be
+    /// present at run time, which is what the run-time EC-REPORT-PAGE-WIDTH (§2023:13.18.14.4 GR5) and
+    /// EC-REPORT-COLUMN-OVERLAP (GR4) are left to report.</item>
     /// </list>
     /// Reported once per pair of written entries (<paramref name="reported"/>), however many lines and repetitions
     /// the entries are bound into.</summary>
@@ -331,6 +331,12 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     {
         var all = NominalPlacements(ln);
         if (all.Count == 0) return;
+        var links = LinksOf(all, Edition.DialectLevel);
+        // The placement of the items judged when some conditions hold.
+        NominalPlacement In(IReadOnlyCollection<object> hold, NominalPlacement item) =>
+            NominalPlacements(ln, (f, op) => ReportPresence.Present(ReportPresence.ConditionsOf(f, Edition.DialectLevel, op), hold))
+                .Find(p => ReferenceEquals(p.Field, item.Field) && p.Operand == item.Operand);
+        static bool Share(NominalPlacement a, NominalPlacement b) => a.Left <= b.Right && b.Left <= a.Right;
         const int Sr26 = 26, Sr7 = 7, Sr8a = 81, Sr8b = 82, Sr8c = 83;
         string EntryName(ReportFieldModel f) => f.PrintItem.DisplayName;
         bool Report(NominalPlacement a, NominalPlacement? b, int rule, string message)
@@ -354,7 +360,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             for (int i = 0; i < j; i++)
             {
                 var pi = all[i];
-                bool sameClause = ReferenceEquals(pi.Field, pj.Field), share = pj.Left <= pi.Right && pi.Left <= pj.Right;
+                bool sameClause = ReferenceEquals(pi.Field, pj.Field);
                 // Two operands of one multiple COLUMN clause that are not in increasing order are SR10 b)'s, said once
                 // by ScreenReportColumnClauses; only increasing operands that overlap are left for SR8 a).
                 if (sameClause && pi.Spec.Kind == ReportColumnKindModel.Absolute && pj.Spec.Kind == ReportColumnKindModel.Absolute
@@ -362,6 +368,8 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                 var clausesI = PresentWhenClausesOf(pi.Field, Edition.DialectLevel);
                 var clausesJ = PresentWhenClausesOf(pj.Field, Edition.DialectLevel);
                 if (DifferentPresentWhen(clausesI, clausesJ)) continue;
+                bool share = Share(pi, pj)
+                    && ReportPresence.InEvery(links, [i, j], hold => Share(In(hold, pi), In(hold, pj)));
                 // SR26: said instead of SR7 and SR8 a), whose violation it is the cause of.
                 if (share && RepetitionsApart(pi.Field.Repetitions, pj.Field.Repetitions) is { } apart && StepSetsApart(apart))
                 {
@@ -393,24 +401,22 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
             }
         }
 
-        // SR8 c), the relative tail: the placements after the last absolute one, judged as a whole unless each carries
-        // a different PRESENT WHEN clause, and then by the largest alone: the item that, with every item before the
-        // tail present and no other tail item, ends furthest right.
+        // SR8 c), the relative tail: the placements after the last absolute one, asked of its items one alternative at a time
+        // (ReportPresence.EachAlternative). The report stands at the item that ends furthest right.
         int lastAbsolute = all.FindLastIndex(p => p.Spec.Kind == ReportColumnKindModel.Absolute);
         if (lastAbsolute == all.Count - 1 || model.PageWidth is not { } pageWidth) return;   // no page width at COBOL-85
-        var tail = all.Skip(lastAbsolute + 1).ToList();
-        int prefixEnd = lastAbsolute >= 0 ? all[lastAbsolute].Right : 0;
-        bool eachAlone = EachDifferentPresentWhen(tail.Select(p => (IReadOnlyList<object>)PresentWhenClausesOf(p.Field, Edition.DialectLevel)).ToList());
-        int EndOf(NominalPlacement p) => eachAlone && p.Spec.Kind is (ReportColumnKindModel.Relative or ReportColumnKindModel.AnchorSeed)
-            ? prefixEnd + p.Spec.Value + p.Size - 1 : p.Right;
-        var widest = tail.MaxBy(EndOf)!;
-        int extent = EndOf(widest);
-        if (extent > pageWidth)
+        (NominalPlacement Item, int Right, int With)? widest = null;
+        foreach (var (with, hold) in all[^1].Right > pageWidth ? ReportPresence.EachAlternative(links, lastAbsolute + 1) : [])
         {
-            Report(widest, null, Sr8c, $"the report line ends in relative items, and they reach column {extent}, past the page "
+            var last = NominalPlacements(ln, (f, op) => ReportPresence.Present(ReportPresence.ConditionsOf(f, Edition.DialectLevel, op), hold))[^1];
+            if (last.Right > pageWidth && !(widest?.Right >= last.Right)) widest = (last, last.Right, with);
+        }
+        if (widest is { } w)
+        {
+            Report(w.Item, null, Sr8c, $"the report line ends in relative items, and '{EntryName(w.Item.Field)}' reaches column {w.Right}, past the page "
                 + $"width {pageWidth}" + (model.PageWidthWritten ? "" : " (assumed 999, §2023:13.18.39.4 GR5)")
-                + " although they are not each subject to a different PRESENT WHEN clause, or the largest of those that "
-                + "are is itself too wide; relative printable items at the end of a report line shall not cause the "
+                + (w.With < 0 ? ", whichever items are present" : $", when '{EntryName(all[w.With].Field)}' is present")
+                + "; relative printable items at the end of a report line shall not cause the "
                 + "page width to be exceeded (ISO §2023:13.18.14.3 SR8 c)" + NotInCobol85("a page width") + ")");
         }
     }
