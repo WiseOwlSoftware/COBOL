@@ -226,10 +226,10 @@ program that writes a second file is graded with no change anywhere.
   because a line sequential file ends its records with the host's newline (DOC-A.1-114; ISO §2023:12.4.5.10.3 GR2, "an
   implementor-defined line delimiter") — RW101A to RW104A's report files are CR LF on Windows and LF on Linux, and the
   goldens hold LF — while a lone CR is record data and still counts, and a BINARY file is never normalized, so a
-  newline translation in a record file is a difference. And `(stdout)` is compared on the acceptance basis (the
-  console's line ends are the host's too: carriage returns dropped, per-line trailing spaces stripped, trailing
-  newlines ignored, and a console of only blanks printed nothing and is no written file). `NistOutputs.Canonical`,
-  `NistOutputs.StdoutBasis` and `guard-verdict.sh#guard_canonical_into` are the one rule in its two arms.
+  newline translation in a record file is a difference. And `(stdout)` is compared on the acceptance basis the report is
+  compared on (`NistRunner.Normalize` and `guard-verdict.sh#guard_normalize_into`; the console's line ends are the host's too, and
+  a console of only blanks printed nothing and is no written file). `NistOutputs.Canonical` and
+  `guard-verdict.sh#guard_canonical_into` are the one rule for a written file in its two arms.
   `guard_files_apply` has its own failure modes, each a `FILES NO-VERDICT` and never a pass or a difference: a missing
   run directory or marker, a `find` that fails, a canonicalization that fails.
 - **The population includes the 15 guard-asserted `pending` rows.** `OBSQ1A` and `SQ106A` … `SQ227A` have a golden and

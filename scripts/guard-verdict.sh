@@ -70,7 +70,7 @@ guard_first_line() {
 # NistRunner.Normalize (tests/WiseOwl.Cobol.Tests.Conformance/NistRunner.cs), each held to every case of
 # tests/nist/normalization-cases.json (guard-verify.sh's parity witness and NistWrittenFilesTests).
 #   's/ *\r//g' FIRST: it drops every CR together with the spaces before it (CRLF golden vs LF program output on
-#   Linux; and a print stream's OVERPRINT, `marker   \rtext`, whose record sequential records are written whole, kb/Work
+#   Linux; and a print stream's OVERPRINT, `marker   \rtext`, whose record sequential records are written whole;
 #   the spaces before the return strike nothing, as the trailing spaces of any line). It must precede
 #   's/ *$//', which is a no-op while a trailing \r remains. Idempotent on Windows.
 #   's/ *\f/\f/g': the spaces before a FORM FEED go, for the same reason: a whole record's padding precedes the page
@@ -84,7 +84,7 @@ guard_normalize_into() {
     set +e -o pipefail
     [ -f "$1" ] || return 2
     local last
-    sed 's/ *\r//g; s/ *\f/\f/g; s/ *$//; s/COMPUTED=  [0-9]*/COMPUTED=  XXXXXXXXX/' < "$1" \
+    sed 's/ *\r//g; s/ *\f/\f/g; s/ *$//; s/COMPUTED=  [0-9]*/COMPUTED=  XXXXXXXXX/g' < "$1" \
         | sed -e ':a' -e '/^\n*$/{$d;N;ba' -e '}' > "$2" || return
     [ -s "$2" ] || return 0
     last="$(tail -c 1 "$2" | od -An -tx1)" || return
@@ -252,8 +252,8 @@ guard_report_file() {
 # host newline aside, guard_canonical_into) with
 # GOLDEN_DIR/<name> (tests/nist/valid-files/<TEST>/), and the two sets must be EQUAL: a file written with no golden,
 # and a golden the program does not write, are as red as a different byte. The program's stdout counts as a written
-# file named `(stdout)` beside a print file and after an abnormal end (no report), compared on the acceptance basis (drop CR and the spaces before it, strip per-line
-# trailing spaces, ignore trailing newlines) because a console's line ends are the host's.
+# file named `(stdout)` beside a print file and after an abnormal end (no report), compared on the acceptance basis (guard_normalize_into)
+# because a console's line ends are the host's.
 # This is the shell arm of NistOutputs.Grade (tests/WiseOwl.Cobol.Tests.Conformance/NistRunner.cs); scripts/guard-verify.sh
 # holds the two to the same cases. Every problem is listed in PROBLEMS_FILE (kept as evidence by guard_preserve).
 # Applies only to a verdict already scored `match`, and rewrites it: a clean files arm leaves MATCH untouched.
@@ -324,14 +324,27 @@ guard_files_apply() {
         done
     fi
     # The console output, beside a print file or after an abnormal end (a normally ended DISPLAY-only program's stdout IS its report).
-    sout=""
-    if { [ -z "$report" ] || [ -f "$rundir/$report" ]; } && [ -f "$stdoutfile" ]; then sout="$(tr -d '\r' < "$stdoutfile" | sed 's/ *$//')"; fi
-    if [ -n "$sout" ]; then
+    sout="$scratch/stdout.actual.basis"; gout="$scratch/stdout.golden.basis"
+    : > "$sout"
+    if { [ -z "$report" ] || [ -f "$rundir/$report" ]; } && [ -f "$stdoutfile" ]; then
+        guard_normalize_into "$stdoutfile" "$sout"; rc=$?
+        if [ "$rc" -ne 0 ]; then
+            GUARD_CLASS="no-verdict"
+            GUARD_VERDICT="FILES NO-VERDICT (normalizing the console output for the comparison failed) — NOT SCORED"
+            return 0
+        fi
+    fi
+    if [ -s "$sout" ]; then
         if [ ! -f "$gdir/(stdout)" ]; then
-            guard_files_problem "(stdout)" "the program printed ${#sout} characters and it has no golden in $gdir" "has no golden"
+            guard_files_problem "(stdout)" "the program printed $(wc -c < "$sout") bytes and it has no golden in $gdir" "has no golden"
         else
-            gout="$(tr -d '\r' < "$gdir/(stdout)" | sed 's/ *$//')"
-            [ "$gout" = "$sout" ] || guard_files_problem "(stdout)" "differs from its golden" "differs"
+            guard_normalize_into "$gdir/(stdout)" "$gout"; rc=$?
+            if [ "$rc" -ne 0 ]; then
+                GUARD_CLASS="no-verdict"
+                GUARD_VERDICT="FILES NO-VERDICT (normalizing the golden of the console output failed) — NOT SCORED"
+                return 0
+            fi
+            cmp -s "$gout" "$sout" || guard_files_problem "(stdout)" "differs from its golden: $(cmp "$gout" "$sout" 2>&1 | head -1)" "differs"
         fi
     elif [ -f "$gdir/(stdout)" ]; then
         guard_files_problem "(stdout)" "it has a golden in $gdir but the program printed nothing" "not written"
