@@ -102,17 +102,16 @@ internal sealed class RecordArea
     /// record of the area (a dynamic-length record or a variable-length group, docs/conformance/7
     /// determination D-FRA) has no window over that image and receives this instead, so its
     /// dynamic members are not truncated to the character area nor padded with the area's filler.</summary>
-    public string CurrentRecord { get; private set; } = "";
+    public string CurrentRecord => Current.Image;
 
-    /// <summary>The extent table the current record was sent with (determination D-FRA (v)),
-    /// where each variable-length component of the variable-length group that wrote it ended, or null when the
+    /// <summary>The current record with its division: the extent table it was sent with (determination D-FRA (v)),
+    /// where each variable-length component of the variable-length group that wrote it ended, or none when the
     /// record carries none (it was written through a record with no variable-length components, or the
     /// organization frames no table, a LINE SEQUENTIAL line, a fixed-length block). An out-of-line
-    /// variable-length group record decomposes <see cref="CurrentRecord"/> by it. Written only through
-    /// <see cref="NoteRecordRead"/>, beside the record it describes.</summary>
-    public RecordExtents? CurrentRecordExtents { get; private set; }
+    /// variable-length group record decomposes the record by it. Written only by <see cref="NoteRecordRead"/>.</summary>
+    public TransferRecord Current { get; private set; } = TransferRecord.Undivided("");
 
-    /// <summary>The one writer of <see cref="CurrentRecord"/> and <see cref="RecordReadLength"/>: every
+    /// <summary>The one writer of <see cref="Current"/> and <see cref="RecordReadLength"/>: every
     /// organization's successful READ reports the record it made available here.</summary>
     /// <param name="record">The record, not yet truncated to the RECORD IS VARYING maximum.</param>
     /// <param name="extents">The extent table it was sent with, or null.</param>
@@ -124,9 +123,8 @@ internal sealed class RecordArea
         // A record longer than the RECORD IS VARYING maximum is delivered truncated on the right to it (§1985:VIII.4.5.4 GR16,
         // §1985:IX.4.5.4 GR18, §1985:VII.4.4.4 GR13), so "the number of character positions in the record just read" that the
         // DEPENDING ON item indicates (§1985:VII.3.8.4 GR11) is the delivered record's, never above the maximum.
-        bool truncated = IsVarying && record.Length > VaryMax;
-        CurrentRecord = truncated ? record[..VaryMax] : record;
-        CurrentRecordExtents = extents?.Of(CurrentRecord.Length);
+        string delivered = IsVarying && record.Length > VaryMax ? record[..VaryMax] : record;
+        Current = new TransferRecord(delivered, extents?.Of(delivered.Length));
     }
 
     // ── Record-area shaping ──────────────────────────────────────────────────────────────────────────────────────────

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.Values;
 using Xunit;
 
@@ -107,5 +108,45 @@ public sealed class FixedFormRecordTests
         var fromFrame = new RecordExtents([0, 3], [3, 4]);
         Assert.Null(fromFrame.Layout);
         Assert.Same(Pb1562, Pb1562.ExtentsOf(new CobolVarGroup("KEY", ["AAA", "CCCC"])).Layout);
+    }
+
+    /// <summary>A record a SORT or MERGE read from a file of fixed-length records keeps its size, and its table says that the spaces at the ends of the members are padding.</summary>
+    [Fact]
+    public void ARecordOfTheFixedForm_IsDividedByItsTable_AndDropsThePadding()
+    {
+        const string form = "AAA      KEYCCCC    ";
+        var table = Pb1562.FixedFormExtents(form);
+        Assert.True(table.Padded);
+        Assert.Equal([9, 8], table.Lengths);
+        Assert.Equal(9, Pb1562.Position(form, 0, table));   // the key follows the member at its largest size
+        var read = Pb1562.Decompose(form, table);
+        Assert.Equal(("AAA", "KEY", "CCCC"), (read.Dyn(0), read.Fixed, read.Dyn(1)));
+        Assert.Equal(form, Pb1562.ToFixedForm(form, table));
+        Assert.Equal("AAAKEYCCCC", Pb1562.ToContiguous(form, table));
+        Assert.Equal("AB KEYC ", Pb1562.ToContiguous("AB KEYC ", Pb1562.ExtentsOf(new CobolVarGroup("KEY", ["AB ", "C "]))));   // not padding: content
+    }
+
+    /// <summary>The fixed form a receiving description gives a record of another one: each member at the place it has there, cut to its own largest size (§2023:8.5.1.10.4).</summary>
+    [Fact]
+    public void TheReceivingLayout_GivesTheFixedFormItsPlaces()
+    {
+        var receiving = new CobolContiguousLayout(3, [0, 3], [1, 1], [4L, 10L]);
+        var (image, extents) = Sent("ABCDEF", "KEY", "CC");
+        Assert.True(receiving.Divides(image, extents));
+        Assert.False(receiving.DividesAs(Pb1562));
+        Assert.Equal("ABCDKEYCC        ", receiving.ToFixedForm(image, extents));
+        Assert.False(new CobolContiguousLayout(3, [1, 3], [1, 1], [9L, 8L]).Divides(image, extents));
+    }
+
+    /// <summary>A GIVING file takes the record by its own layout when that divides it, filled to its size; a line takes it without the padding.</summary>
+    [Fact]
+    public void AGivingFile_TakesTheRecordInItsOwnForm()
+    {
+        var wider = new CobolContiguousLayout(3, [0, 3], [1, 1], [10L, 8L]);
+        var (image, extents) = Sent("AAA", "KEY", "CCCC");
+        Assert.Equal("AAA       KEYCCCC      ", CobolSort.GivingForm(new TransferRecord(image, extents), [wider, Pb1562], 23, national: false).Image);
+        const string form = "AAA      KEYCCCC    ";
+        Assert.Equal("AAAKEYCCCC", CobolSort.GivingForm(new TransferRecord(form, Pb1562.FixedFormExtents(form)), [Pb1562], -1, national: false).Image);
+        Assert.Equal("plain     ", CobolSort.GivingForm(TransferRecord.Undivided("plain"), [], 10, national: false).Image);
     }
 }

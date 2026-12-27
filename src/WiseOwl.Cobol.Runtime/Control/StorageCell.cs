@@ -943,7 +943,17 @@ public sealed class StorageCell
     /// one builder a declared group's emitted layout calls too): its fixed run is the window less the
     /// tables' reservations, each component sits at its fixed-run position, and <paramref name="dynMax"/> /
     /// <paramref name="dynStructure"/> are the constant data the compiler read off the same items.</summary>
-    private static CobolContiguousLayout LayoutOf(int width, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynMax,
+    /// <param name="width">The size of the group's window, in characters, one element's extent for each table
+    /// included.</param>
+    /// <param name="dynFixedAt">The position of each component in the group, 0-based.</param>
+    /// <param name="dynMax">The maximum size of each component: characters of a dynamic-length item, occurrences of a
+    /// table.</param>
+    /// <param name="dynStructure">The layout code of each component, as <see cref="CellGroupShape"/> describes it.</param>
+    /// <param name="dynTable">The table element width of each component, <see cref="CellGroupShape.DynamicLengthItem"/> for
+    /// a dynamic-length item.</param>
+    /// <param name="tail">The group's OCCURS DEPENDING table; its default for a group without one.</param>
+    [GeneratedCodeCallable]
+    public static CobolContiguousLayout LayoutOf(int width, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynMax,
                                                   ReadOnlySpan<int> dynStructure, ReadOnlySpan<int> dynTable, OdoTail tail) =>
         CobolContiguousLayout.Of(width - VarGroupRunCodec.Reserved(dynTable), RunPositions(dynFixedAt, dynTable), dynMax, dynStructure, dynTable, tail);
 

@@ -60,7 +60,7 @@ public sealed class FileRemovedMeanwhileTests
         seed.OpenStatic("F", FileOpenMode.Output);
         Assert.Equal("00", seed.Status("F"));
         if (org == FileOrg.Relative) seed.SetRelativeKey("F", 1);
-        Assert.Equal("00", seed.WriteShared("F", "0001AAAA", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+        Assert.Equal("00", seed.WriteShared("F", TransferRecord.Undivided("0001AAAA"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
         seed.Close("F");
         Assert.Equal("00", seed.Status("F"));
         Assert.True(File.Exists(host));

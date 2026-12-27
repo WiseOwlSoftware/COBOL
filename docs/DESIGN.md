@@ -1012,7 +1012,7 @@ value of the typed RECORD KEY / RELATIVE KEY field.
   over `FileModel.RecordSizeRange` (§2023:14.9.40.3 SR5 / SR11, §2023:14.9.24.3 SR3 / SR12: a variable-length file bounds both ends
   of the other's records, a fixed-length file only the upper one; USING bounded by the SD, the SD bounded by GIVING). **A fixed-length SD's record is the largest record description's** (the implied Format 1,
   §2023:13.18.43.4 GR5a), so a RELEASE of a shorter record description sends the record area's image like WRITE does
-  (D-WRT1; `ReleasedRecordEmitter.SentRecordImage`). **WHICH items may be a key is ONE predicate** — `SortKeyAdmission.Violation(key, rules)`,
+  (D-WRT1; `ReleasedRecordEmitter.SentRecord`). **WHICH items may be a key is ONE predicate** — `SortKeyAdmission.Violation(key, rules)`,
  asked of the data description by all three key-naming statements (SORT Format 1 §2023:14.9.40.3
   SR6, Format 2 SR14, MERGE §2023:14.9.24.3 SR4): a key subject to OCCURS (file verbs; Format 2's own is SR14 e) over the walk
   to data-name-2), of class boolean / object / pointer (message-tag has no representation yet), a dynamic-length

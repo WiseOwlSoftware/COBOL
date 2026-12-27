@@ -91,8 +91,8 @@ public sealed class PhysicalFileIdentityDriftTests
             reg.OpenStatic("L", FileOpenMode.Output);
             Assert.Equal("00", reg.Status("U"));
             Assert.Equal("00", reg.Status("L"));
-            Assert.Equal("00", reg.WriteShared("U", "0001UUUU", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
-            Assert.Equal("00", reg.WriteShared("L", "0001LLLL", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            Assert.Equal("00", reg.WriteShared("U", TransferRecord.Undivided("0001UUUU"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            Assert.Equal("00", reg.WriteShared("L", TransferRecord.Undivided("0001LLLL"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("U");
             reg.Close("L");
         }

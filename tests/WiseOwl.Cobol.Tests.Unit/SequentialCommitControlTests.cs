@@ -61,13 +61,13 @@ public abstract class SequentialCommitControlHarness
         }
 
         internal string Write(string record, FileRetryKind retry = FileRetryKind.None, long amount = 0) =>
-            Reg.WriteShared(N, record, -1, FileRecordLock.None, retry, amount, page: null);
+            Reg.WriteShared(N, TransferRecord.Undivided(record), -1, FileRecordLock.None, retry, amount, page: null);
 
         internal string Read(out string image, FileRetryKind retry = FileRetryKind.None, long amount = 0, bool ignoringLock = false) =>
             Reg.ReadShared(N, previous: false, FileRecordLock.None, advancingOnLock: false, ignoringLock, retry, amount, out image);
 
         internal string Rewrite(string record, FileRetryKind retry = FileRetryKind.None, long amount = 0) =>
-            Reg.RewriteShared(N, record, -1, FileRecordLock.None, retry, amount);
+            Reg.RewriteShared(N, TransferRecord.Undivided(record), -1, FileRecordLock.None, retry, amount);
 
         internal string Close()
         {
@@ -792,15 +792,15 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             }
             reg.Transactions.RegisterCommitControl("F");
             reg.OpenStatic("F", FileOpenMode.Extend);
-            Ok(reg.WriteShared("F", "X3", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            Ok(reg.WriteShared("F", TransferRecord.Undivided("X3"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.OpenStatic("G", FileOpenMode.Extend);
             Ok(reg.Status("G"));
             RetryDiscipline.PauseObserver.Value = _ => pauses++;
-            Assert.Equal("51", reg.WriteShared("G", "G3", -1, FileRecordLock.None, FileRetryKind.Times, 3, page: null));
-            Assert.Equal("52", reg.WriteShared("G", "G3", -1, FileRecordLock.None, FileRetryKind.Forever, 0, page: null));
+            Assert.Equal("51", reg.WriteShared("G", TransferRecord.Undivided("G3"), -1, FileRecordLock.None, FileRetryKind.Times, 3, page: null));
+            Assert.Equal("52", reg.WriteShared("G", TransferRecord.Undivided("G3"), -1, FileRecordLock.None, FileRetryKind.Forever, 0, page: null));
             Assert.Equal(0, pauses);
             Assert.Null(reg.Transactions.Commit());
-            Ok(reg.WriteShared("G", "G3", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            Ok(reg.WriteShared("G", TransferRecord.Undivided("G3"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.CloseAll();
             Assert.Equal("C1C2X3G3", File.ReadAllText(f, Encoding.Latin1));
             AssertNoLitter(f);
@@ -841,7 +841,7 @@ public sealed class SequentialCommitControlTests : SequentialCommitControlHarnes
             reg.Sharing.RegisterSharing("H", FileSharing.AllOther, LockModeRequiredBy(FileSharing.AllOther), multiple: false);
             reg.OpenStatic("F", replaced ? FileOpenMode.Output : FileOpenMode.Extend);
             Ok(reg.Status("F"));
-            Ok(reg.WriteShared("F", "X2", -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
+            Ok(reg.WriteShared("F", TransferRecord.Undivided("X2"), -1, FileRecordLock.None, FileRetryKind.None, 0, page: null));
             reg.Close("F");
             Ok(reg.Status("F"));
             RetryDiscipline.PauseObserver.Value = _ =>

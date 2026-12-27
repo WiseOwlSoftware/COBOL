@@ -466,7 +466,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// <summary>The record-length argument of a WRITE, REWRITE or RELEASE of <paramref name="record"/> whose file sends it no shorter than
     /// <see cref="FileModel.ReleaseFloor"/> (--std 85, a format 3 clause of an indexed or sort-merge file): the larger of the
     /// record's current size (its OCCURS DEPENDING ON occurrences, §1985:II.2.1.4.2) and the floor. The image sent with it is the record AREA's
-    /// (<see cref="ReleasedRecordEmitter.SentRecordImage"/>, <see cref="FileModel.TransfersPastRecord"/>), so the runtime's cut keeps the area's content past the record.
+    /// (<see cref="ReleasedRecordEmitter.SentRecord"/>, <see cref="FileModel.TransfersPastRecord"/>), so the runtime's cut keeps the area's content past the record.
     /// Null when the floor does not apply.</summary>
     public static EmitExpr? FloorLength(TreeEmission tree, FileModel file, Place record)
     {
@@ -482,11 +482,11 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// the CHARACTER half, <paramref name="area"/>, the largest character-window record, whose
     /// view spans the shared backing, takes the area image <paramref name="areaImage"/>; each out-of-line
     /// record (<see cref="FileModel.OutOfLineRecords"/>, or the area itself when every record is out of line)
-    /// takes the CURRENT RECORD <paramref name="currentRecord"/> at its own length, with the extent table it was
-    /// sent with (<paramref name="currentExtents"/>, D-FRA (v)), through
+    /// takes the CURRENT RECORD <paramref name="current"/> (a <c>TransferRecord</c>) at its own length, with the extent table it was
+    /// sent with (D-FRA (v)), through
     /// <see cref="ReadEmitter.OutOfLineInto"/>. Every READ organization and the sort RETURN route here, so no transfer
     /// can reach one half of the area and not the other.</summary>
-    public ImmutableArray<EmitStmt> EmitRecordAreaStore(FileModel file, Place? area, EmitExpr areaImage, EmitExpr currentRecord, EmitExpr currentExtents)
+    public ImmutableArray<EmitStmt> EmitRecordAreaStore(FileModel file, Place? area, EmitExpr areaImage, EmitExpr current)
     {
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var b = ctx.RequiredTree("an input-output statement").Builder;
@@ -497,18 +497,18 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         {
             if (RecordLayout.IsOutOfLineRecord(area.Item))
             {
-                body.AddRange(Read.OutOfLineInto(area, currentRecord, currentExtents, fixedForm));
+                body.AddRange(Read.OutOfLineInto(area, current, fixedForm));
                 // A file whose every record is out of line has no character window of its own, but a file of its
                 // SAME RECORD AREA clause may: the shared character area holds the record too (§2023:12.4.6.4.4 GR2;
                 // the READ twin of the released-record rule). It takes the CURRENT RECORD, not the
                 // area image: an out-of-line file's area image is cut to its own character width, which is not the record.
-                if (AreaCharacterViewFor(file, area.Item) is { } peerChars) body.Add(ImageInto(b, peerChars, currentRecord, storesIntoOwnItem: false));
+                if (AreaCharacterViewFor(file, area.Item) is { } peerChars) body.Add(ImageInto(b, peerChars, RecordAreaImage.ImageOf(b, current), storesIntoOwnItem: false));
             }
             else body.Add(ImageInto(b, area, areaImage, storesIntoOwnItem: file.AreaHasOneDescription));
         }
         foreach (var record in file.OutOfLineRecords)
             if (places.Of(record) is { } place)
-                body.AddRange(Read.OutOfLineInto(place, currentRecord, currentExtents, fixedForm));
+                body.AddRange(Read.OutOfLineInto(place, current, fixedForm));
         return body.ToImmutable();
     }
 

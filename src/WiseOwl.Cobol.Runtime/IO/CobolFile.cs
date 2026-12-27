@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Runtime.IO.Store;
-using WiseOwl.Cobol.Runtime.Values;
 using WiseOwl.Cobol.Runtime.Values.Text;
 
 namespace WiseOwl.Cobol.Runtime.IO;
@@ -295,17 +294,11 @@ public static class CobolFile
     public static int RecordReadLength(string name) => _reg.RecordReadLength(name);
 
     /// <summary>The record the most recent successful READ made available, at its own length: what an
-    /// out-of-line record of the area receives (docs/conformance/3 D-FRA).</summary>
+    /// out-of-line record of the area receives (docs/conformance/3 D-FRA), with the extent table it was sent with,
+    /// where each variable-length component of the variable-length group that wrote it ended (D-FRA (v)).</summary>
     /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
-    public static string CurrentRecord(string name) => _reg.CurrentRecord(name);
-
-    /// <summary>The extent table <see cref="CurrentRecord"/> was sent with, where each variable-length component of
-    /// the variable-length group that wrote it ended (docs/conformance/3 D-FRA (v)); null when
-    /// the record carries none. An out-of-line variable-length group record decomposes the current record by it.</summary>
-    /// <param name="name">The key of the file connector in the run unit's registry.</param>
-    [GeneratedCodeCallable]
-    public static RecordExtents? CurrentRecordExtents(string name) => _reg.CurrentRecordExtents(name);
+    public static TransferRecord CurrentRecord(string name) => _reg.CurrentRecord(name);
 
     /// <summary>A READ whose just-landed record has an OCCURS DEPENDING ON item that makes it exceed the file
     /// description's maximum is unsuccessful with '34' (§2023:9.1.13.6 item 4 b)), see
@@ -313,19 +306,6 @@ public static class CobolFile
     /// <param name="name">The key of the file connector in the run unit's registry.</param>
     [GeneratedCodeCallable]
     public static string ReadExceedsRecordMaximum(string name) => _reg.ReadExceedsRecordMaximum(name);
-
-    /// <summary>The logical record a WRITE, REWRITE or RELEASE releases, at its released length, what the
-    /// "also available as a record of other files referenced in the same SAME RECORD AREA clause" rule makes
-    /// available in the other records of the area (§2023:14.9.51.4 GR4, §2023:14.9.35.4 GR6, §2023:14.9.32.4 GR3):
-    /// the record-area image cut to the §2023:13.18.43.4 GR13a length when a DEPENDING ON item names one
-    /// (<paramref name="length"/> ≥ 0), else the image itself (GR13 b)/c), a record of its own size). A length past
-    /// the image releases the image: a record cannot be longer than the area it was released from, so there is
-    /// nothing to pad (and a byte-level pad would be wrong for a national area).</summary>
-    /// <param name="image">The image of the record area.</param>
-    /// <param name="length">The record's length in bytes, or below 0 when no DEPENDING ON item gives it.</param>
-    [GeneratedCodeCallable]
-    public static string ReleasedRecord(string image, int length) =>
-        length < 0 || length >= image.Length ? image : image[..length];
 
     /// <summary>The file's current FILE STATUS two-character code (ISO §2023:9.1.13). A name that was never registered throws.</summary>
     /// <param name="name">The key of the file connector in the run unit's registry.</param>
@@ -444,18 +424,16 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static string StartRelative(string name, string op, long rrn) => _reg.StartRelative(name, op, rrn);
 
-    /// <summary>START on an indexed file (§2023:14.9.41.4 GR13-GR17); <paramref name="keyedRecordImage"/> is the RECORD
+    /// <summary>START on an indexed file (§2023:14.9.41.4 GR13-GR17); <paramref name="keyedRecord"/> is the RECORD
     /// AREA, which GR17 a) makes the source of the search key.</summary>
     /// <param name="name">The key of the file connector in the run unit's registry.</param>
     /// <param name="keyIndex">The 0-based index of the alternate key, or -1 for the prime key.</param>
     /// <param name="op">The relation, one of <c>==</c>, <c>&gt;</c>, <c>&gt;=</c>, <c>&lt;</c> and <c>&lt;=</c>.</param>
-    /// <param name="keyedRecordImage">The image of the record area, which holds the key.</param>
+    /// <param name="keyedRecord">The record of the record area, which holds the key.</param>
     /// <param name="length">How much of the key is compared.</param>
-    /// <param name="areaExtents">The extent table of the record image when it is a variable-length group's, or null.</param>
     [GeneratedCodeCallable]
-    public static string StartIndexed(string name, int keyIndex, string op, string keyedRecordImage, StartKeyLength length,
-        RecordExtents? areaExtents = null)
-        => _reg.StartIndexed(name, keyIndex, op, keyedRecordImage, length, areaExtents);
+    public static string StartIndexed(string name, int keyIndex, string op, TransferRecord keyedRecord, StartKeyLength length)
+        => _reg.StartIndexed(name, keyIndex, op, keyedRecord, length);
 
     /// <summary>START FIRST/LAST (COBOL-2002+; §2023:14.9.41.4 GR11/GR12), either keyed organization.</summary>
     /// <param name="name">The key of the file connector in the run unit's registry.</param>
@@ -600,9 +578,9 @@ public static class CobolFile
 
     /// <summary>Whether the record description entry a file's SELECT WHEN clauses select for an image is national (<see cref="FileRegistry.SelectedRecordIsNational"/>).</summary>
     /// <param name="name">The key of the file connector in the run unit's registry.</param>
-    /// <param name="internalImage">The image of the record.</param>
+    /// <param name="record">The record, as the program holds it.</param>
     [GeneratedCodeCallable]
-    public static bool SelectedRecordIsNational(string name, string internalImage) => _reg.SelectedRecordIsNational(name, internalImage);
+    public static bool SelectedRecordIsNational(string name, TransferRecord record) => _reg.SelectedRecordIsNational(name, record);
 
     /// <summary>Declare a file's SELECT WHEN selector (<see cref="FileRegistration.RegisterRecordSelector"/>).</summary>
     /// <param name="name">The key of the file connector in the run unit's registry.</param>
@@ -648,23 +626,20 @@ public static class CobolFile
     /// <paramref name="phrase"/> is the retention bracket (WITH LOCK / WITH NO LOCK) and
     /// <paramref name="ignoringLock"/> the independent IGNORING lock phrase (§2023:14.9.30.2's other bracket, GR12).
     /// A Format-1 read of any organization uses <see cref="ReadShared"/> instead.
-    /// <para><paramref name="areaExtents"/> (here and on every entry below that takes a record-area image) is the
-    /// record area's extent table when the record is a variable-length group (D-FRA (v)): what
+    /// <para>Every entry that takes a record of the record area takes it with its division (<see cref="TransferRecord"/>, D-FRA (v)): what
     /// frames the written record, and what locates a key the record's variable-length members precede.</para></summary>
     /// <param name="name">The key of the file connector in the run unit's registry.</param>
     /// <param name="keyIndex">The 0-based index of the alternate key, or -1 for the prime key.</param>
-    /// <param name="keyedRecordImage">The image of the record area, which holds the key.</param>
+    /// <param name="keyedRecord">The record of the record area, which holds the key.</param>
     /// <param name="phrase">The LOCK phrase of the statement.</param>
     /// <param name="ignoringLock">Whether the statement has the IGNORING LOCK phrase.</param>
     /// <param name="retryKind">The RETRY phrase of the statement.</param>
     /// <param name="retryAmount">The number in the phrase: attempts, or milliseconds for a time.</param>
     /// <param name="image">The record read, for the record area.</param>
-    /// <param name="areaExtents">The extent table of the record image when it is a variable-length group's, or null.</param>
     [GeneratedCodeCallable]
-    public static string ReadKeyedShared(string name, int keyIndex, string keyedRecordImage, FileRecordLock phrase,
-        bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image, RecordExtents? areaExtents = null)
-        => _reg.ReadKeyedShared(name, keyIndex, keyedRecordImage, phrase, ignoringLock, retryKind, retryAmount, out image,
-            areaExtents);
+    public static string ReadKeyedShared(string name, int keyIndex, TransferRecord keyedRecord, FileRecordLock phrase,
+        bool ignoringLock, FileRetryKind retryKind, long retryAmount, out string image)
+        => _reg.ReadKeyedShared(name, keyIndex, keyedRecord, phrase, ignoringLock, retryKind, retryAmount, out image);
 
     /// <summary>The one governed FORMAT-1 READ: sequential, relative and indexed (§2023:9.1.16 / §2023:14.9.30.4 GR9-GR12
     /// and the GR22 ADVANCING ON LOCK skip-scan). Returns the I-O status; a record was made available iff it
@@ -691,11 +666,11 @@ public static class CobolFile
     /// (§2023:14.9.51.4 GR21 / GR22: record-name-1 "implicitly or explicitly as national"), which only a LINE SEQUENTIAL
     /// file's rules key on. <paramref name="namedEntry"/> is the record description entry record-name-1 names, for a file
     /// whose records are translated by entry (<see cref="RecordFormat.BySelectWhen"/>: the statement selects the entry by its SELECT WHEN clauses).
-    /// <paramref name="implicitRecord"/> says that <paramref name="image"/> is the FILE phrase's implicit-record-1, identifier-1 or literal-1
+    /// <paramref name="implicitRecord"/> says that <paramref name="record"/> is the FILE phrase's implicit-record-1, identifier-1 or literal-1
     /// itself, whose own size §2023:14.9.51.4 GR14 bounds beside the <paramref name="length"/> of the record written
     /// (<see cref="FileConnector.ImplicitRecord"/>).</summary>
     /// <param name="name">The key of the file connector in the run unit's registry.</param>
-    /// <param name="image">The image of the record to write.</param>
+    /// <param name="record">The record to write.</param>
     /// <param name="length">The record's length in bytes, or -1 for the image's own.</param>
     /// <param name="phrase">The LOCK phrase of the statement.</param>
     /// <param name="retryKind">The RETRY phrase of the statement.</param>
@@ -703,48 +678,43 @@ public static class CobolFile
     /// <param name="page">Reads the element's LINAGE operands; null when its file description entry has no LINAGE
     /// clause.</param>
     /// <param name="advance">The ADVANCING phrases of the statement; the default for none.</param>
-    /// <param name="areaExtents">The extent table of the record image when it is a variable-length group's, or null.</param>
     /// <param name="nationalRecord">Whether the record sent is of class national.</param>
     /// <param name="namedEntry">The 0-based index of the record description entry record-name-1 names, or one of the
     /// constants of <see cref="RecordFormat"/>.</param>
-    /// <param name="implicitRecord">Whether <paramref name="image"/> is the operand of the FILE phrase itself.</param>
+    /// <param name="implicitRecord">Whether <paramref name="record"/> is the operand of the FILE phrase itself.</param>
     [GeneratedCodeCallable]
-    public static string WriteShared(string name, string image, int length, FileRecordLock phrase,
-        FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance = default,
-        RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen, bool implicitRecord = false)
-        => _reg.WriteShared(name, image, length, phrase, retryKind, retryAmount, page, advance, areaExtents, nationalRecord, namedEntry, implicitRecord);
+    public static string WriteShared(string name, TransferRecord record, int length, FileRecordLock phrase,
+        FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance = default, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen, bool implicitRecord = false)
+        => _reg.WriteShared(name, record, length, phrase, retryKind, retryAmount, page, advance, nationalRecord, namedEntry, implicitRecord);
 
     /// <summary>Governed REWRITE for a sharing-active connector, any organization (§2023:14.9.35.4 GR11/GR12).
     /// <paramref name="nationalRecord"/> is the category of the record the statement sends, as for
     /// <see cref="WriteShared"/> (§2023:14.9.35.4 GR17c's space fill), and <paramref name="implicitRecord"/> its FILE phrase's
     /// (§2023:14.9.35.4 GR16, GR17 b) and GR20 measure identifier-1 or literal-1).</summary>
     /// <param name="name">The key of the file connector in the run unit's registry.</param>
-    /// <param name="image">The image of the record to write.</param>
+    /// <param name="record">The record to write.</param>
     /// <param name="length">The record's length in bytes, or -1 for the image's own.</param>
     /// <param name="phrase">The LOCK phrase of the statement.</param>
     /// <param name="retryKind">The RETRY phrase of the statement.</param>
     /// <param name="retryAmount">The number in the phrase: attempts, or milliseconds for a time.</param>
-    /// <param name="areaExtents">The extent table of the record image when it is a variable-length group's, or null.</param>
     /// <param name="nationalRecord">Whether the record sent is of class national.</param>
     /// <param name="namedEntry">The 0-based index of the record description entry record-name-1 names, or one of the
     /// constants of <see cref="RecordFormat"/>.</param>
-    /// <param name="implicitRecord">Whether <paramref name="image"/> is the operand of the FILE phrase itself.</param>
+    /// <param name="implicitRecord">Whether <paramref name="record"/> is the operand of the FILE phrase itself.</param>
     [GeneratedCodeCallable]
-    public static string RewriteShared(string name, string image, int length, FileRecordLock phrase,
-        FileRetryKind retryKind, long retryAmount, RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen,
+    public static string RewriteShared(string name, TransferRecord record, int length, FileRecordLock phrase,
+        FileRetryKind retryKind, long retryAmount, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen,
         bool implicitRecord = false)
-        => _reg.RewriteShared(name, image, length, phrase, retryKind, retryAmount, areaExtents, nationalRecord, namedEntry, implicitRecord);
+        => _reg.RewriteShared(name, record, length, phrase, retryKind, retryAmount, nationalRecord, namedEntry, implicitRecord);
 
     /// <summary>Governed DELETE RECORD for a sharing-active connector (§2023:14.9.10.4 GR6/GR7).</summary>
     /// <param name="name">The key of the file connector in the run unit's registry.</param>
-    /// <param name="keyedRecordImage">The image of the record area, which holds the key.</param>
+    /// <param name="keyedRecord">The record of the record area, which holds the key.</param>
     /// <param name="retryKind">The RETRY phrase of the statement.</param>
     /// <param name="retryAmount">The number in the phrase: attempts, or milliseconds for a time.</param>
-    /// <param name="areaExtents">The extent table of the record image when it is a variable-length group's, or null.</param>
     [GeneratedCodeCallable]
-    public static string DeleteShared(string name, string keyedRecordImage, FileRetryKind retryKind, long retryAmount,
-        RecordExtents? areaExtents = null)
-        => _reg.DeleteShared(name, keyedRecordImage, retryKind, retryAmount, areaExtents);
+    public static string DeleteShared(string name, TransferRecord keyedRecord, FileRetryKind retryKind, long retryAmount)
+        => _reg.DeleteShared(name, keyedRecord, retryKind, retryAmount);
 
     /// <summary>DELETE FILE with a RETRY phrase (§2023:14.9.10.4 GR15, the '62' file-sharing conflict re-attempt) and
     /// the GR18 OVERRIDE flag.</summary>

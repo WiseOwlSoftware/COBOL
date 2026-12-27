@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>The record-type layouts one SORT/MERGE statement's run files refer to, interned by identity.
 /// <see cref="RecordExtents.Layout"/> is an object, the fixed form of a GIVING file of fixed-length records
-/// is asked of it (<see cref="CobolSort.FillTo"/>), so a run file records the layout's index here and the record
+/// is asked of it (<see cref="CobolSort.GivingForm"/>), so a run file records the layout's index here and the record
 /// comes back with the very object it was released with. A statement has as many layouts as its SD has record
 /// types, so the table stays small.</summary>
 internal sealed class SortLayouts
@@ -57,6 +57,12 @@ internal sealed class SortRunFile : IDisposable
 
     private readonly FileStream _fs;
     private readonly string _directory;
+    /// <summary>The count word of a record without an extent table.</summary>
+    private const int NoTable = -1;
+
+    /// <summary>The bit of the count word that says the table is that of a padded record (<see cref="RecordExtents.Padded"/>).</summary>
+    private const int PaddedTable = 1 << 30;
+
     private readonly SortLayouts _layouts;
     private byte[] _head = new byte[64];
     private long _written;
@@ -95,7 +101,7 @@ internal sealed class SortRunFile : IDisposable
             if (headBytes > _head.Length) _head = new byte[headBytes];
             Span<byte> head = _head.AsSpan(0, headBytes);
             BinaryPrimitives.WriteInt32LittleEndian(head, carried ? image.Length | int.MinValue : image.Length);
-            BinaryPrimitives.WriteInt32LittleEndian(head[4..], extents?.Count ?? -1);
+            BinaryPrimitives.WriteInt32LittleEndian(head[4..], extents is null ? NoTable : extents.Count | (extents.Padded ? PaddedTable : 0));
             if (extents is not null)
             {
                 BinaryPrimitives.WriteInt32LittleEndian(head[8..], _layouts.IndexOf(extents.Layout));
@@ -138,10 +144,11 @@ internal sealed class SortRunFile : IDisposable
             int rawChars = BinaryPrimitives.ReadInt32LittleEndian(head);
             bool carried = rawChars < 0;
             int chars = rawChars & int.MaxValue;
-            int components = BinaryPrimitives.ReadInt32LittleEndian(head[4..]);
+            int counted = BinaryPrimitives.ReadInt32LittleEndian(head[4..]);
             RecordExtents? extents = null;
-            if (components >= 0)
+            if (counted != NoTable)
             {
+                int components = counted & ~PaddedTable;
                 int tableBytes = 4 + (8 * components);
                 if (tableBytes > _head.Length) _head = new byte[tableBytes];
                 Span<byte> table = _head.AsSpan(0, tableBytes);
@@ -153,7 +160,7 @@ internal sealed class SortRunFile : IDisposable
                     fixedAt[k] = BinaryPrimitives.ReadInt32LittleEndian(table[(4 + (8 * k))..]);
                     lengths[k] = BinaryPrimitives.ReadInt32LittleEndian(table[(8 + (8 * k))..]);
                 }
-                extents = new RecordExtents(fixedAt, lengths, _layouts.At(BinaryPrimitives.ReadInt32LittleEndian(table)));
+                extents = new RecordExtents(fixedAt, lengths, _layouts.At(BinaryPrimitives.ReadInt32LittleEndian(table))) { Padded = (counted & PaddedTable) != 0 };
             }
             int ticket = StoredFrame.NotCarried;
             if (carried)
