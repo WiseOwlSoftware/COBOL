@@ -232,7 +232,7 @@ public sealed class StopGobackExitCodeTests
         Assert.Equal(expectedExit, exit);
     }
 
-    /// <summary>⛔ EVERY CATEGORY OF DATA ITEM §2023:14.9.42.3 SR2 ADMITS IS A STATUS, a boolean item among them (kb/Work PB8137): "an integer
+    /// <summary>⛔ EVERY CATEGORY OF DATA ITEM §2023:14.9.42.3 SR2 ADMITS IS A STATUS, a boolean item among them: "an integer
     /// data item or a data item with usage display or usage national" (§2002:14.8.38.2 SR2, §2014:14.9.38.2 SR2 and, for GOBACK,
     /// §2023:14.9.18.3 SR6 say the same) names no category but the first. The contents are passed to the operating system
     /// (§2002:14.8.38.3 GR5, §2014:14.9.38.3 GR5, §2023:14.9.42.4 GR5, §2023:14.9.18.4 GR10), and by docs/CONFORMANCE.md DOC-A.1-192 (2) a non-numeric

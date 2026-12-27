@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// cleanly and <c>AS +5</c> displays '+5'. It does not hold the evaluator's normalized text ('1.5', '5'):
 /// every reference would re-check that as a literal, and '1.5' is refused under the comma mode.</para>
 /// <paramref name="IntegerText"/> is the constant's value as a canonical integer (no '+', no separator) when the
-/// constant is an integer (§2023:13.10.3 SR2, an integer literal-1, or GR3-GR6), else null: the form the integer
+/// constant is an integer (an integer literal-1, §2023:13.10.4 GR1, or GR3-GR6), else null: the form the integer
 /// positions read (an OCCURS bound, a PICTURE repetition, a subscript). <paramref name="RawText"/> is the
 /// equivalent literal as raw source text (re-quoted per class): the currency of the text-plumbed paths (the
 /// DATA-division VALUE capture), mirroring <c>ConcatFolder.Folded.RawText</c>. <paramref name="Specification"/>

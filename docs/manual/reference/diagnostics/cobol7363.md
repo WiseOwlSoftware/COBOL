@@ -40,7 +40,7 @@ statement does not reach yet.
 ## Example
 
 <!-- hand:example -->
-<!-- example: none: no known source draws it; every operand form the compiler accepts is validated (kb/Work PB7235) -->
+<!-- example: none: no known source draws it; every operand form the compiler accepts is validated -->
 
 The page shows no program: every operand form that the compiler accepts is validated.
 <!-- /hand:example -->

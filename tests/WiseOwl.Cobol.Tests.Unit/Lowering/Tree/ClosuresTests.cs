@@ -13,7 +13,7 @@ using static WiseOwl.Cobol.Tests.Unit.Lowering.Tree.EmitTreeSamples;
 namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 
 /// <summary>
-/// ⛔ A LAMBDA READS THE VARIABLE IT NAMES, WHEREVER THE VARIABLE IS DECLARED (<see cref="Closures"/>, kb/Work PB8590; ECMA-334 §12.21.6.2). Each program here is built as an emitter builds it, of
+/// ⛔ A LAMBDA READS THE VARIABLE IT NAMES, WHEREVER THE VARIABLE IS DECLARED (<see cref="Closures"/>; ECMA-334 §12.21.6.2). Each program here is built as an emitter builds it, of
 /// ordinary locals and parameters, converted as <see cref="Lowerer"/> converts a module, checked, compiled as C# and run as each IL writer's image. The value is computed by hand from the program its
 /// summary states. A tree that skipped the conversion is refused by the IL printer.
 /// </summary>

@@ -1100,7 +1100,7 @@ public sealed record PicInfo(
         // Fixed-point numerics (DISPLAY/COMP/COMP-3/COMP-5) are stored as a native integer holding the unscaled
         // value (all digits; the decimal point is implied by Scale, compile-time metadata): Int64 up to 18 digits,
         // Int128 for the 19-31-digit 2002+ tier. COMP-1/COMP-2 are hardware floats. (No decimal/BigInteger.)
-        // An UNSIGNED BinaryCapacity item owns its full container range (§2023:13.18.60.4 GR12 / DOC-A.1-208), so its carrier is the container's own unsigned type wherever a signed
+        // An UNSIGNED BinaryCapacity item owns its full container range (§2023:13.18.60.4 GR12 for the BINARY-CHAR family, DOC-A.1-208 for COMP-5), so its carrier is the container's own unsigned type wherever a signed
         // carrier cannot hold that range: an 8-byte container holds [0, 2^64) → UInt64 (Int64 tops out at 2^63−1),
         // a 16-byte container holds [0, 2^128) → UInt128. Containers of
         // 4 bytes and below fit Int64 exactly and keep the common carrier.

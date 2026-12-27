@@ -27,7 +27,7 @@ internal sealed class FunctionTextArguments(EmitContext ctx, NumericRenderer num
     /// for exactly the functions whose §15.x.3 argument rules admit a numeric literal: BASECONVERT argument-1
     /// (§2023:15.12.3 AR1, "a usage display or national data item or literal, and, if the base … is less than 11,
     /// … an unsigned integer data item or literal"), CONCAT (§2023:15.18.3 AR1, class numeric is in its list) and CONVERT's
-    /// character source formats (§2023:15.19.3 names no class, and §2023:15.3 Table 21 lists Num1 for CONVERT).
+    /// character source formats (§2023:15.19.3 names no class, and §2023:15.6 Table 21 lists Num1 for CONVERT).
     /// The literal renders through the one <c>OperandCharacters.AsString</c> image (raw source text, correct for
     /// §2023:15.18.4 RV1; r3's value conditions are not the renderer's to enforce). Never a blanket route.</summary>
     internal EmitExpr StrNum(BoundOperand op) => op.Accept(_strArgNum ??= new StrArgVisitor(num, admitNumeric: true));

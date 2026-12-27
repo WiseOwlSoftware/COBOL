@@ -48,7 +48,7 @@ public sealed class TurnStateTests
     }
 
     /// <summary>§2023:14.9.28.4 GR14: the implicit TURN enables what is "not enabled for imperative-statement-1 by a TURN directive", so of a level-2 name of which one exception is turned
-    /// off, that one is enabled and the others keep the TURN directive's LOCATION (kb/Work PB9228).</summary>
+    /// off, that one is enabled and the others keep the TURN directive's LOCATION.</summary>
     [Fact]
     public void AnImplicitTurn_EnablesTheMissingNamesOfAPartlyEnabledFamily()
     {
@@ -62,8 +62,7 @@ public sealed class TurnStateTests
         Assert.False(imp1.WithLocation("EC-BOUND-SUBSCRIPT", null, 10));
     }
 
-    /// <summary>Two exception-checking PERFORMs that begin on one line: the inner statement has both implicit TURNs, and the handler of the inner has neither (GR14's TURN OFF ALL)
-    /// (kb/Work PB9228).</summary>
+    /// <summary>Two exception-checking PERFORMs that begin on one line: the inner statement has both implicit TURNs, and the handler of the inner has neither (GR14's TURN OFF ALL).</summary>
     [Fact]
     public void NestedImplicitTurnsOfOneLine_HoldTogether()
     {
@@ -77,7 +76,7 @@ public sealed class TurnStateTests
         Assert.False(handler.Enabled("EC-SIZE-OVERFLOW", null, 10));
     }
 
-    /// <summary>What a compilation group can enable counts the names of the WHEN phrases as it counts those of the TURN directives; an unnamed exception stays out (kb/Work PB9228).</summary>
+    /// <summary>What a compilation group can enable counts the names of the WHEN phrases as it counts those of the TURN directives; an unnamed exception stays out.</summary>
     [Theory]
     [InlineData("EC-ALL", true, true, true)]
     [InlineData("EC-BOUND", true, false, false)]
@@ -99,7 +98,7 @@ public sealed class TurnStateTests
     /// <summary>A hierarchy name expands to the exception-names of the edition the group is compiled for (§2002:7.2.19.3 GR2/GR3
     /// over §2002:14.5.12.1's list; §2014:7.3.20.3 GR3 over §2014:14.6.12.1's): the EC-DATA level-3 names of 2002 are
     /// CONVERSION, IMP, INCOMPATIBLE and PTR-NULL, and §2014 adds NOT-FINITE and OVERFLOW; EC-BOUND-OVERFLOW and
-    /// EC-I-O-RECORD-CONTENT are later names too. The compile-time fold and the run-time profile answer alike (kb/Work PB7675).</summary>
+    /// EC-I-O-RECORD-CONTENT are later names too. The compile-time fold and the run-time profile answer alike.</summary>
     [Theory]
     [InlineData(2002, "EC-DATA", "EC-DATA-INCOMPATIBLE", true)]
     [InlineData(2002, "EC-DATA", "EC-DATA-CONVERSION", true)]
@@ -167,7 +166,7 @@ public sealed class TurnStateTests
     }
 
     /// <summary>§2023:14.9.28.4 GR14: a WHEN phrase that names an open mode names no exception-name, so it enables EC-I-O for the files in that mode alone, and what the mode is the
-    /// run time knows (kb/Work PB9242). A directive that enables the name, or turns it off nearer to the statement, decides for every mode.</summary>
+    /// run time knows. A directive that enables the name, or turns it off nearer to the statement, decides for every mode.</summary>
     [Fact]
     public void ImplicitEnable_OfAnOpenMode_EnablesNoFileWhateverItsMode()
     {

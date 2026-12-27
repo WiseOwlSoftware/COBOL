@@ -899,7 +899,7 @@ The interpreter used for `VtWriter` is the same one the real-terminal tests use 
 
 ### 6.2 The conformance suite, on WiseOwl COBOL and on GnuCOBOL
 
-The suite already has what a screen test needs (DESIGN-conformance-suite.md section 3.3; kb/Work PB9019): a `stdin` file per test, the
+The suite already has what a screen test needs (DESIGN-conformance-suite.md section 3.3): a `stdin` file per test, the
 `result-lines` comparison for a program that holds a screen statement, and the one-operand result line after `DISPLAY RESULT-GAP`.
 
 - **Input.** A test's `stdin` file is the operator. Both compilers read printable characters and a line end as typing and Enter (GnuCOBOL
@@ -912,14 +912,14 @@ The suite already has what a screen test needs (DESIGN-conformance-suite.md sect
   tests are not applicable to WiseOwl, as today. Tests of the implementor's choices (function keys, the key table, the dump) are
   implementor-only cases under `conformance-suite/wiseowl/cases/`.
 
-### 6.3 What a portable test can and cannot observe (kb/Work PB9017)
+### 6.3 What a portable test can and cannot observe
 
 | Observable through the program, on any conforming compiler | Not observable by an output comparison |
 |---|---|
 | A data item's value after ACCEPT (TO, USING; the NUMVAL and MOVE transfer; OCCURS correspondence; the initial value passed through unchanged) | What is drawn: characters, position, BLANK, ERASE, every attribute and color, BELL |
 | CRT status 0000 and 8000; that a status is set before the phrases run | The cursor's place and visibility; the cursor locator's value after typing (it depends on the implementor's keys) |
 | Which of ON EXCEPTION and NOT ON EXCEPTION ran; EXCEPTION-STATUS under TURN, for conditions that do not depend on the terminal's real size | SECURE (no echo); HIGHLIGHT against LOWLIGHT by level |
-| That an item at line 0 or line 999 does not participate (its data item is unchanged, PB9084) | Truncation at the end of a line, a starting column beyond the line (they depend on the size) |
+| That an item at line 0 or line 999 does not participate (its data item is unchanged) | Truncation at the end of a line, a starting column beyond the line (they depend on the size) |
 | AUTO through values (`ABCDE` into AUTO fields of 3 and 2 gives `ABC` and `DE`) | FULL and REQUIRED refusing a key (the refusal has no result; only that the ACCEPT did not end) |
 | Every syntax rule (a refused program) | Function keys, context-dependent keys, the cursor keys (implementor-defined) |
 

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil;
 
 /// <summary>
 /// ⛔ A COBOL PROGRAM'S EMIT TREE, PRINTED AS IL: a program of the pilot's constructs (elementary DISPLAY data, MOVE, DISPLAY, STOP RUN) lowers
-/// to a module of nodes only, which <see cref="Admission"/> admits because the pilot's families are Converted (kb/Work PB6939), and
+/// to a module of nodes only, which <see cref="Admission"/> admits because the pilot's families are Converted, and
 /// <see cref="IlEmitter"/> prints for each IL writer: the image verifies, runs, and writes what the Roslyn image of the same program writes. The DISPLAY after STOP RUN is
 /// no IL (C# compiles no unreachable statement).
 /// </summary>

@@ -321,7 +321,7 @@ public sealed class DefinitionNameUniquenessTests : WiseOwlCobolTestBase
     }
 
     /// <summary>The clash stands at the word that names the later definition, for every kind: a CLASS-ID's, and an expansion's in the
-    /// REPOSITORY entry that makes it, never the parameterized definition's IDENTIFICATION DIVISION (kb/Work PB7958).</summary>
+    /// REPOSITORY entry that makes it, never the parameterized definition's IDENTIFICATION DIVISION.</summary>
     [Fact]
     public void AClassNameClashIsReportedAtTheWordThatNamesTheClass()
     {

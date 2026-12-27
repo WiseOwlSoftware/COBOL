@@ -48,7 +48,7 @@ public sealed class CompileStateDriftTests
         Assert.Equal(before with { DirectiveFolds = after.DirectiveFolds }, after);
     }
 
-    /// <summary>⛔ EVERY COMPILE OPTION THAT CHANGES HOW DATA IS STORED IS STATED BY THE MODULE (DESIGN-external-repository §15.4; kb/Work PB9175). Two modules
+    /// <summary>⛔ EVERY COMPILE OPTION THAT CHANGES HOW DATA IS STORED IS STATED BY THE MODULE (DESIGN-external-repository §15.4). Two modules
     /// of a run unit read each other's storage, so an option that chose another representation of an item than the source describes would let one read a wrong
     /// value: such an option is a fact <see cref="ModuleRepresentation"/> compares and the generated module registers. Each option is classified here once; a new
     /// one fails this test until it is, and the answer is "stored" exactly when two modules that differ in it alone hold different characters for one value.</summary>

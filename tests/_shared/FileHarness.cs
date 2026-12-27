@@ -36,7 +36,7 @@ public static partial class FileHarness
     /// <summary>A fresh path under this test process's temporary root (<see cref="ScratchDirectory.Root"/>), unique per
     /// call (the file is not created). What <see cref="TryDelete"/> does not take — a file a test could not delete, the
     /// runtime's <c>.wolk-</c> lock directory a fault-injecting test leaves beside it for the next run unit to settle —
-    /// goes with the root (kb/Work PB7255).</summary>
+    /// goes with the root.</summary>
     public static string Tmp(string tag) => Path.Combine(ScratchDirectory.Root, $"file-{tag}-{Guid.NewGuid():N}.dat");
 
     /// <summary>Delete the physical file. ONE artifact per physical file (kb/Work PB802): a keyed file's §2023:9.1.6 fixed file

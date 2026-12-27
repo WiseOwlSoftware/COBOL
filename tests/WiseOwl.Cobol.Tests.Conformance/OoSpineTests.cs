@@ -238,7 +238,7 @@ public sealed class OoSpineTests
             END CLASS OTHER7.
             """), "COBOL2793");
 
-    /// <summary>D9 (v1) — method names unique per class; §12063 overloading is optional and deferred.</summary>
+    /// <summary>D9 (v1) — method names unique per class; overloading, §2023:9.3.5.3, is an optional element (docs/conformance/5) and is not provided.</summary>
     [Fact]
     public void DuplicateMethodName_0822()
         => EditionHarness.AssertHasDiagnostic(ErrorsOf("""

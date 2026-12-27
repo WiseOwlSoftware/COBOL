@@ -216,7 +216,7 @@ public static class FixedPointStore
     /// <summary>Whether a value aligned at the receiver's scale is within the receiver's capacity: the §2023:14.7.5 GR3
     /// test ("further from zero than permitted for the associated resultant data item"). A BinaryCapacity receiver
     /// (COMP-5 / the BINARY-CHAR family) is bounded by the native two's-complement range of its byte width
-    /// (§2023:13.18.60.4 GR12 / DOC-A.1-208, <see cref="InBinaryRange"/>); every other by its digit count, 10^Digits.
+    /// (§2023:13.18.60.4 GR12 for the BINARY-CHAR family, DOC-A.1-208 for COMP-5, <see cref="InBinaryRange"/>); every other by its digit count, 10^Digits.
     /// MinValue-safe: the digit bound is taken on <see cref="DecUnscaled.UAbs"/>, never <c>Int128.Abs</c>.</summary>
     internal static bool Fits(Int128 aligned, in NumProfile receiver) =>
         receiver.Truncation == NumericTruncation.BinaryCapacity
@@ -276,7 +276,7 @@ public static class FixedPointStore
     /// storage width: the deterministic no-ON-SIZE-ERROR truncation for COMP-5 / the BINARY-CHAR family (the
     /// width analog of the DigitCount path's <c>%= 10^Digits</c>). A signed receiver folds by modulo 2^bits into
     /// [-2^(bits-1), 2^(bits-1)) (exactly a native sbyte/short/int/long cast); an unsigned receiver stores the
-    /// magnitude (ISO §2023:14.9.25.4 GR6d.2.b) reduced modulo 2^bits into [0, 2^bits). §2023:13.18.60.4 GR12/GR21 / DOC-A.1-208.
+    /// magnitude (ISO §2023:14.9.25.4 GR6d.2.b) reduced modulo 2^bits into [0, 2^bits). §2023:13.18.60.4 GR12 and GR21 for the BINARY-CHAR family, DOC-A.1-208 for COMP-5.
     /// <para>The 16-byte tier returns container bits and is handled apart: a C# <c>Int128</c> shift count is
     /// masked to 7 bits, so <c>1 &lt;&lt; 128</c> would give modulus 1. At bits = 128 the container range equals (unsigned: doubles) the <c>Int128</c> domain, so
     /// the residue is returned as the container's two's-complement bits: an unsigned 16-byte receiver's stored
@@ -298,7 +298,7 @@ public static class FixedPointStore
 
     /// <summary>Whether a value fits the native two's-complement range of a BinaryCapacity receiver's storage
     /// width, the SIZE ERROR test for COMP-5 / the BINARY-CHAR family: signed [-2^(bits-1), 2^(bits-1));
-    /// unsigned magnitude [0, 2^bits) (§2023:13.18.60.4 GR12 / DOC-A.1-208; §2023:14.9.25.4 GR6d.2.b for the unsigned-magnitude rule).
+    /// unsigned magnitude [0, 2^bits) (§2023:13.18.60.4 GR12 for the BINARY-CHAR family, DOC-A.1-208 for COMP-5; §2023:14.9.25.4 GR6d.2.b for the unsigned-magnitude rule).
     /// At bits = 128 every <c>Int128</c> value is in range, signed because the domains coincide, unsigned
     /// because every magnitude ≤ 2^127 &lt; 2^128. That case returns early, since a masked
     /// <c>1 &lt;&lt; 128</c> shift would give a modulus of 1.</summary>

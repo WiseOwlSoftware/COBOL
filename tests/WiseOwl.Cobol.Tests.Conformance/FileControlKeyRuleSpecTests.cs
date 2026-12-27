@@ -63,7 +63,7 @@ public sealed class FileControlKeyRuleSpecTests
     };
 
     /// <summary>The key rules 2002 and 2014 print in the same words as 2023 under their own numbers (each checked with
-    /// <c>cite.py --check</c> in its edition), which a diagnostic cites there (kb/Work PB7540): the file control entry's syntax
+    /// <c>cite.py --check</c> in its edition), which a diagnostic cites there: the file control entry's syntax
     /// rules are §2002:12.3.4.2 and §2014:12.4.4.2, the ALTERNATE RECORD KEY clause's §2002:12.3.4.5.2 and §2014:12.4.4.5.2, the
     /// RECORD KEY clause's §2002:12.3.4.12.2 and §2014:12.4.4.11.2, the RELATIVE KEY clause's §2002:12.3.4.13.2 and
     /// §2014:12.4.4.12.2, the START statement's §2002:14.8.37.2 and §2014:14.9.37.2. Null where that edition words the rule
@@ -306,7 +306,7 @@ public sealed class FileControlKeyRuleSpecTests
                 ? "§2002:8.4.1.2.2 SR3, SR5"
                 : name is "ix-record-key-occurs" or "ix-alternate-key-occurs" ? OccursBanCitationAt(citation2023, edition) : CitationAt(citation2023, edition);
             // Below COBOL-2014 a DYNAMIC LENGTH key is no key of the edition: the clause's gate is the entry's one report and
-            // no rule about a dynamic-length key is asked (the gate first and alone; kb/Work PB7430).
+            // no rule about a dynamic-length key is asked (the gate first and alone).
             if (edition < 2014 && name.EndsWith("-dynamic-length", StringComparison.Ordinal))
             {
                 foreach (string body in (string[])[EntryOnlyBody, WithKeyedVerbBody])

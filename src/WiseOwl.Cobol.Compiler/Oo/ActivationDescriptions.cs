@@ -19,10 +19,10 @@ namespace WiseOwl.Cobol.Compiler.Oo;
 /// same code. The relations themselves (§2023:9.3.6 match, §2023:14.8.2 / §2023:14.8.3 conformance) are
 /// <see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/> and <see cref="ReturningConformance"/>, in the runtime.
 /// <para>It is no string compared for equality, which could not express
-/// either relation: a group keyed like a <c>PIC X(n)</c> of its width would match one (§2023:9.3.6 3 e) says it does not), a
+/// either relation: a group keyed like a <c>PIC X(n)</c> of its width would match one (§2023:9.3.6 3) e) says it does not), a
 /// smaller formal group would not match a larger argument (§2023:14.8.2.2 SR1 admits it), a national, boolean or
 /// numeric-edited operand would have no key at all and be refused at bind (COBOL0866), and an ACTIVE-CLASS formal would be keyed
-/// by its containing class where §2023:9.3.6 3 d) 4. asks a question of the argument's run-time object.</para>
+/// by its containing class where §2023:9.3.6 3) d) 4. asks a question of the argument's run-time object.</para>
 /// </summary>
 public static class ActivationDescriptions
 {

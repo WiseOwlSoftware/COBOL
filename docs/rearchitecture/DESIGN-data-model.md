@@ -535,7 +535,7 @@ points and nothing else:
   corresponding pair carrying the same ALIGNED / BLANK WHEN ZERO / DYNAMIC LENGTH / JUSTIFIED / PICTURE / SIGN /
   SYNCHRONIZED / USAGE clauses. The STRONG / EXTERNAL conjunct is COBOL-2023's: §2002:8.5.3 p6 and §2014:8.5.3 state the
   equivalence without it, so the relation takes the edition and asks `IdentityPhrases`, the conjunct's one home, which
-  `TypeIdentityKey` (the run-time identity of an activation description) asks too (kb/Work PB7660). It takes a declaration in EITHER form the model holds one: a TYPE-clause SUBJECT
+  `TypeIdentityKey` (the run-time identity of an activation description) asks too. It takes a declaration in EITHER form the model holds one: a TYPE-clause SUBJECT
   (whose subtree `ExpandType` cloned through the ONE `DescriptionCopier`, so it IS the declaration) or a
   `TypeDecls` TEMPLATE (also fully expanded — `ExpandTypes` completes every declaration first). Geometry comes from
   `BitLayout.StartBitWithin`, the ONE §2023:8.5.1.6.3 cursor walk; the clause list is §2023:8.5.3.1's own, one conjunct each;
@@ -778,19 +778,19 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   inherited-usage one included, bind the recovery profile) and a digit-position count SR14 refuses
   (`ScreenPictureDigitCapacity`). `ParseUsage` lives in `UsageKeywords`, its constant-false `out bool skeleton`
   overload deleted.)*
-  **A recovery profile is never read as a description** (kb/Work PB7360): its category is a storage placeholder, so the
+  **A recovery profile is never read as a description**: its category is a storage placeholder, so the
   §2023:8.5.2.1 category readers ask `PicInfo.AnalyzedCategory` (null for it), the VALUE screen
   (`ValueLiteralScreen.ValidateValueCategory`, the step every VALUE format takes) does not screen its literals, and its
   Table 16 position (`Table16Operand.IsRefused`) is no heading, so no MOVE is refused for it. One refused declaration
   draws one diagnostic, at its own entry.
-  **Nor is it read as a size** (kb/Work PB7383): its length is a storage placeholder (one position when the PICTURE gave
+  **Nor is it read as a size**: its length is a storage placeholder (one position when the PICTURE gave
   nothing usable), and a group that contains one has no declared size either. `RecordTree.HasRefusedDescription` is the one
   walk, and every size rule asks it: the reference-modification range (`RefModBinder.FixedPositionCount`,
   `RefModPlace.StaticInnerPositions`), an operand's compile-time width (`OperandWidth.KnownWidth`), a group VALUE's
   size (`ValueSubject.ForGroup`), REDEFINES SR8, a STRING pointer's capacity and the external-record agreement. The
   category screens that are not Table 2 readers stand down for it too (the INSPECT counter, the OCCURS DEPENDING object,
   the PERFORM TIMES count), and an undecidable class is no class index to SET's SR3 (`OperandClassScreen.IsDecidable`).
-  **A description its edition gate refuses is a refused description** (kb/Work PB7384, PB7430). Below the edition that
+  **A description its edition gate refuses is a refused description**. Below the edition that
   introduced a national or boolean PICTURE, the floating-point edited PICTURE or a 2002/2014 usage, the entry is no
   description of the targeted edition, so its introduction gate (COBOL0900) is its one report.
   `DataDescriptionGates` holds the one mapping from a description to its construct (read by
@@ -802,16 +802,16 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
   (`DataDescriptionGates.UsageRefused`), the floating-point shape rules, and the own rules of a 2002 clause (ANY LENGTH,
   DYNAMIC LENGTH, SAME AS, TYPE, ALIGNED, PROPERTY, the constant entry's operand), each guarded by
   `EditionContext.GateRefuses`.
-  **A usage WiseOwl does not provide is a refused description** (kb/Work PB8596). FLOAT-DECIMAL-16, FLOAT-DECIMAL-34 and
+  **A usage WiseOwl does not provide is a refused description**. FLOAT-DECIMAL-16, FLOAT-DECIMAL-34 and
   FLOAT-BINARY-128 (`UsageFamilies.IsNotProvided`) are reported by COBOL1564 at the USAGE clause, and
   `DataDescriptionGates.RefuseIfUnavailable`, the one step that also binds an edition-gated description, binds them as
   `PicInfo.NotProvided`: the analysed profile marked `IsRecovery`.
   **A storage area that holds a refused description has no layout, and neither its layout report nor a reference to it is a
-  second diagnostic** (kb/Work PB8596). The reports that an area cannot be laid out (a file's shared record area, a file
+  second diagnostic**. The reports that an area cannot be laid out (a file's shared record area, a file
   record, an EXTERNAL record's or a BASED item's cell) ask `RecordTree.AreaHasRefusedDescription` first. A reference that finds
   no place asks `EditionContext.IsEntryRefusalReported`, which the `IsRecovery` marker itself answers, so a refused
   description needs no ledger entry and the internal-error net (COBOL2362) stays for a refusal nobody reported.
-  **A statement has no place for an item whose description tells nothing** (kb/Work PB9122). `PicInfo.IsPlaceholder` is a refused description that gives
+  **A statement has no place for an item whose description tells nothing**. `PicInfo.IsPlaceholder` is a refused description that gives
   neither a category nor a usage: a refused PICTURE, an unknown TYPE or SAME AS, a missing PICTURE. A committed reference to such an item answers
   `RefOutcome.Reported` at the one chokepoint (`ReferenceResolver.Described`), and `Probe` answers null, so no statement binder holds a `Place` whose category it could
   read. `RefResolution.DescriptionRefused` says why, and `ReferenceResolver.NamedItem` answers a question about the name alone (which kind of thing it is, whether two references name
@@ -821,28 +821,28 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
     when one of the pair is refused; a rule about one operand is asked of the others. `SET` selects no format from a refused operand and blames no valid one.
   - `RefusedOperandSweepTests` holds the rule over every operand position the grammar gives a statement. It reads the positions from the parser's contexts, so a new statement or operand
     fails there until it has a form.
-  **The rules that compare two declarations stand down for a refused side.** Parameter, returning-item and override conformance ask `ActivationDescriptions` whether a side is refused
-  (kb/Work PB9121), and RELATIVE KEY and RECORD DEPENDING ON ask the item (kb/Work PB9123). A SEARCH ALL reads no keys from a refused KEY phrase (kb/Work PB9126).
-  **An entry with a refused level-number keeps a place in its record** (kb/Work PB9120, PB9221). `LevelNumberCst` holds the numbers §2023:13.18.33.3 admits. The entry's name is defined and its
+  **The rules that compare two declarations stand down for a refused side.** Parameter, returning-item and override conformance ask `ActivationDescriptions` whether a side is refused,
+ and RELATIVE KEY and RECORD DEPENDING ON ask the item. A SEARCH ALL reads no keys from a refused KEY phrase.
+  **An entry with a refused level-number keeps a place in its record**. `LevelNumberCst` holds the numbers §2023:13.18.33.3 admits. The entry's name is defined and its
   own clauses are judged (`DataItem.LevelRefused`), and `DataEntryBinder.BindEntries` places it by what it is:
   - An entry that describes an elementary item, or that has no entry below it, stands beside its neighbours: it opens no level and closes none, so the entry before it gains no subordinate.
   - The header of subordinate entries stands where the entry written after it can be subordinate to it (`HeaderLevel`), so its subordinates keep their group, their table and their record.
   - A record whose first entry is not at level 1 or 77 is reported once, at that entry (COBOL2771), and is read as a record.
 
   A clause whose placement depends on the level is not judged. The report section places a refused elementary entry the same way.
-  **What a refused clause leaves undecided is asked at one place each** (kb/Work PB9221), and `EditionContext.IsEntryRefusalReported` answers for all of them:
+  **What a refused clause leaves undecided is asked at one place each**, and `EditionContext.IsEntryRefusalReported` answers for all of them:
   - `DataItem.DescriptionRefused`: two clauses of an entry contradict each other (a PICTURE beside a usage that has none, a PICTURE and subordinate entries, a SIGN or JUSTIFIED clause the PICTURE has
     no use for). `DataItem.IsUndescribed` joins it to the refused PICTURE, and no rule reads a category or a size of the item.
   - `DataItem.OccursRefused`: the item is bound as no table, and how many subscripts a reference to it or to a subordinate has is not known (`OccurrencesUndecidedBy`).
   - `FileModel.KindUndecided`: no file control entry specifies the file, or its clauses belong to entries of different organizations. A statement that names the file is rejected without a
     report of its own.
   - `FileModel.RecordClauseRefused`: no record description is compared with a size the clause does not state.
-  **What a class inherits is undecided when its INHERITS clause was refused** (kb/Work PB9124). `OoClassSymbol.LineageUndecided` and `OoInterfaceSymbol.ClosureUndecided` answer for the
+  **What a class inherits is undecided when its INHERITS clause was refused**. `OoClassSymbol.LineageUndecided` and `OoInterfaceSymbol.ClosureUndecided` answer for the
   class and for every one that inherits from it, and a rule that would report a method missing asks first.
-  **A function whose type follows its arguments has none when they are refused** (kb/Work PB9125): `IntrinsicResultType.KnownWithRefusedArguments` states what is still known, and
+  **A function whose type follows its arguments has none when they are refused**: `IntrinsicResultType.KnownWithRefusedArguments` states what is still known, and
   where nothing is, the call is a refused operand. The rule that all arguments be of one class leaves out an argument its own rule refused.
 
-  **A literal its edition gate refuses is a refused literal** (kb/Work PB7431). Below COBOL-2002 a national or boolean
+  **A literal its edition gate refuses is a refused literal**. Below COBOL-2002 a national or boolean
   literal (`N"…"`, `NX"…"`, `B"…"`, `BX"…"`) is no literal of the edition (§1985:IV.4.2.2.2), and its format gate
   (`LiteralScreen.GateFormat`, COBOL0900) is its one report. The mechanism is the description's, one level out.
   - **Bound operands.** A bound literal built from a written one carries `IsRefused`
@@ -922,7 +922,7 @@ usage — its own clause, else the nearest enclosing one (a `GROUP-USAGE` clause
    COMP-1 with FLOAT-SHORT, COMP-2 with FLOAT-LONG and this implementation's BINARY identification) and the phrase in
    effect (SIGNED or UNSIGNED, WITH NO SIGN, the byte order), written or the clause's default. The activation descriptions
    compare the same value; REDEFINES classes and group moves ask `PicInfo.SameStoredForm`, whether two items hold the same
-   bytes for the same value. No comparison of two usages reads the `Usage` member alone (kb/Work PB7880, PB7881). The fold of
+   bytes for the same value. No comparison of two usages reads the `Usage` member alone. The fold of
    COMPUTATIONAL into BINARY for SR2's "same usage" is the register's determination, at every edition
    (`docs/conformance/7/DOC-A.1-208.md`: one manner of representation is one usage; `§1985:VI.5.14.3 SR2`; kb/Work PB5849).
 4. **the clause's PHRASES** — `ApplyEffectiveNoSign`, the §2023:13.18.60.2 `PACKED-DECIMAL [ WITH NO SIGN ]` phrase.

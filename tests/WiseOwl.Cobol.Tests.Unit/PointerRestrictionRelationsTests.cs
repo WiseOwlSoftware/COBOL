@@ -50,7 +50,7 @@ public sealed class PointerRestrictionRelationsTests
     {
         // One prototype, one type: every relation admits.
         { "TO p1", "SIG s", "ta", "TO p1", "SIG s", "ta", true, true },
-        // Two prototypes of ONE signature: the SET admits, the identity rules refuse (§2023:9.3.6 3 e), §2023:14.8.3.3).
+        // Two prototypes of ONE signature: the SET admits, the identity rules refuse (§2023:9.3.6 3) e), §2023:14.8.3.3).
         { "TO p2", "SIG s", "tb", "TO p1", "SIG s", "ta", true, false },
         // Two prototypes of two signatures: neither admits.
         { "TO p2", "SIG t", "tb", "TO p1", "SIG s", "ta", false, false },

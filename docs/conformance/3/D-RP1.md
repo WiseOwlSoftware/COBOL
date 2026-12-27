@@ -9,7 +9,7 @@
   whose details the external repository supplies (§2023:12.3.8.4 GR10c) is as much a name as one whose details the group
   does. The signature relation (§2023:8.13;
   §2023:13.18.60.4 GR25 / GR26: what a restricted pointer may CONTAIN) governs only SET (§2023:14.9.39.3 SR19 / SR20 / SR22),
-  CALL SR14 and the rules that send to SET (§2023:14.8.2.3.3; §2023:9.3.6 4 c), 5 c), 6). So two pointers restricted to two prototypes
+  CALL SR14 and the rules that send to SET (§2023:14.8.2.3.3; §2023:9.3.6 4) c), 5 c), 6). So two pointers restricted to two prototypes
   of one signature, or alike under two type-names, are admitted by a SET or a BY CONTENT pass and refused BY REFERENCE
   (a compile-time COBOL1688 / COBOL0828 when the formal is known, else EC-PROGRAM-ARG-MISMATCH or EC-OO-UNIVERSAL at the
   activation), and a returning pair of two names is refused by §2023:14.8.3.3 — as an object reference of a subclass is
@@ -28,7 +28,7 @@
   strong-group formals differ so have two signatures (§2023:9.3.8.2.3 GR7).
   The pair-mode conformance of §2023:9.3.8.2.3 asks the same identity of an ELEMENTARY pointer: rule 3 (a
   formal) and rule 6 (a returning item) require "the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH,
-  JUSTIFIED, PICTURE, SIGN, and USAGE clauses" — the very words §2023:9.3.6 3 e) and §2023:14.8.3.3 use, and those of the
+  JUSTIFIED, PICTURE, SIGN, and USAGE clauses" — the very words §2023:9.3.6 3) e) and §2023:14.8.3.3 use, and those of the
   2002 and 2014 lists but for ALIGNED (and, in 2002, DYNAMIC LENGTH), which they lack — and a restricted
   program- or function-pointer's USAGE clause is `USAGE PROGRAM-POINTER TO program-prototype-name`, so an override
   (§2023:11.7.3 SR9, COBOL0829), an IMPLEMENTS pair (§2023:9.3.11, COBOL0841), an interface-to-interface pair and a property

@@ -13,14 +13,14 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// ⛔ A DEBUGGER STOPS ONCE PER REACHABLE STATEMENT, AT THE STATEMENT'S TEXT (kb/Work PB6834, PB6867; DESIGN-listing section 6.9). For each accepted witness:
+/// ⛔ A DEBUGGER STOPS ONCE PER REACHABLE STATEMENT, AT THE STATEMENT'S TEXT (DESIGN-listing section 6.9). For each accepted witness:
 /// <list type="bullet">
 /// <item>the portable PDBs srm and cecil write hold, in the types that define the program's code, a visible sequence point at the span of every statement of the bound program that does not follow an
 /// unconditional STOP RUN or GOBACK in its paragraph, a statement nested in another's phrase (ON OVERFLOW's DISPLAY, a WHEN's or an inline PERFORM's
 /// statements) included, and exactly one point at that span; the two PDBs' points are equal. Every other visible point resumes a statement that encloses
 /// another, spanning its verb (<see cref="StatementSpan.ResumedPointEnd"/>): the statement's code after the nested one (a WHEN's test after the previous
 /// WHEN's statements, an inline PERFORM's step and test) is its own, so the debugger never shows the nested statement's line while it runs. A statement after an
-/// unconditional STOP RUN or GOBACK in its paragraph is unreachable, has no code and so no point (kb/Work PB6867: the IL emitter emits no statement after an unconditional transfer, as the C# compiler
+/// unconditional STOP RUN or GOBACK in its paragraph is unreachable, has no code and so no point (the IL emitter emits no statement after an unconditional transfer, as the C# compiler
 /// compiles none). A copy a class carries of a superclass's definitions (<c>__COPY_n_</c>, §2002:9.3.9 NOTE) renders that superclass's statements again, so its methods'
 /// points are the same statements' second points: they are compared with the C# back end's and between the writers, never counted as statements of their own;</item>
 /// <item>the C# back end's PDB is a comparison, not the authority (Roslyn is a guide): the set of its distinct visible spans is exactly the CIL points.</item>
@@ -126,7 +126,7 @@ public sealed class CilPdbTests
 
     private static void EachPointOfTheDispatcher(CilCompilation c, string who, BoundUnit unit)
     {
-        // a statement after an unconditional STOP RUN or GOBACK in its paragraph has no code and no point (kb/Work PB6867)
+        // a statement after an unconditional STOP RUN or GOBACK in its paragraph has no code and no point
         HashSet<BoundStatement> unreachable = [.. StatementReachability.Of(unit.Bound).Where(r => r.AfterUnconditionalEnd).Select(r => r.Statement)];
         List<List<BoundStatement>> paragraphs = [.. unit.Bound.Paragraphs
             .Select(p => p.Statements.Where(st => !unreachable.Contains(st)).SelectMany(Preorder).ToList())];
@@ -213,7 +213,7 @@ public sealed class CilPdbTests
     private static Point VerbPointOf(StatementSpan span) => new(span.File, span.Line, span.Column, span.ResumedPointEnd.Line, span.ResumedPointEnd.Column);
 
     /// <summary>The alphanumeric literals of <paramref name="display"/> as its code loads them, in the order written: each run of adjacent literal operands is one string
-    /// of their characters (the concatenation's constant operands are folded once, kb/Work PB6864), and an empty one loads nothing this test reads.</summary>
+    /// of their characters (the concatenation's constant operands are folded once), and an empty one loads nothing this test reads.</summary>
     private static IEnumerable<string> Literals(BoundDisplay display)
     {
         var run = new System.Text.StringBuilder();

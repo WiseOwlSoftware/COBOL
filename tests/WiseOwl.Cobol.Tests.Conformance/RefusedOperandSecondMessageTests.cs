@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// An operand refused by the rule it breaks draws that rule's message alone: the statement or entry that holds it adds no
-/// message about an operand it never had (kb/Work PB7831). Each program breaks one rule once, and the test asserts the exact
+/// message about an operand it never had. Each program breaks one rule once, and the test asserts the exact
 /// error codes in report order, so a second check of the same operand fails it.
 /// </summary>
 public sealed partial class RefusedOperandSecondMessageTests
@@ -106,7 +106,7 @@ public sealed partial class RefusedOperandSecondMessageTests
 
     /// <summary>§2023:13.15.3 SR16: a PRESENT WHEN condition shall not reference another report section data item. ITEM-A is also a
     /// WORKING-STORAGE item, and its qualifier makes the reference one to the report's: the message names the reference, not the
-    /// qualifier (kb/Work PB7832).</summary>
+    /// qualifier.</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2014)]

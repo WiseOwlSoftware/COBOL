@@ -114,7 +114,7 @@ C# (the pc-variable + bounded-while shape — as implemented in DispatchEmitter.
       bool __atExit = __pc == __exitPc;                                       // captured BEFORE the body overwrites __pc
       switch (__pc) {
         case 0: Console.WriteLine("A"); __pc = 1; break;                      // A: fall through
-        case 1: if (CobolNum.Cmp(d_X, 1) == 0) { __pc = 3; break; }           // B: GO TO D
+        case 1: if (d_X == 1L) { __pc = 3; break; }                           // B: GO TO D
                 __pc = 2; break;
         case 2: Console.WriteLine("C"); __pc = 3; break;                      // C
         case 3: Console.WriteLine("D"); throw new StopRun();                  // D

@@ -7,7 +7,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The NaN of standard-decimal arithmetic (kb/Work PB7742). §2014:8.8.1.5 and §2023:8.8.1.5.1 evaluate "in a manner consistent with"
+/// The NaN of standard-decimal arithmetic. §2014:8.8.1.5 and §2023:8.8.1.5.1 evaluate "in a manner consistent with"
 /// ISO/IEC 60559 decimal128 arithmetic: an operation with a quiet NaN operand gives a quiet NaN and signals nothing, an ordering relation
 /// with one signals the 'invalid operation' state, and so does any operation with a signaling NaN. That state is EC-DATA-INCOMPATIBLE and
 /// no size error (§2014:14.7.4, §2023:14.7.5).

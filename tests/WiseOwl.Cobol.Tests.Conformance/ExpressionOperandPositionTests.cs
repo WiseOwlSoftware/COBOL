@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>A refusal of a function-identifier, an arithmetic or boolean expression or an address-identifier stands at the operand its rule is about,
-/// not at the statement (kb/Work PB9225). Every statement here is written over lines so that the operand at fault begins one, and a place is
+/// not at the statement. Every statement here is written over lines so that the operand at fault begins one, and a place is
 /// <c>code@line,column</c> within the statement.</summary>
 public sealed class ExpressionOperandPositionTests
 {

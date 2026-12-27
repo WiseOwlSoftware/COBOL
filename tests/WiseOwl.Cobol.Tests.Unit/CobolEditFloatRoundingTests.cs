@@ -111,7 +111,7 @@ public sealed class CobolEditFloatRoundingTests
         Assert.Equal("+1.24E+00", r);
     }
 
-    /// <summary>An infinity is farther from zero than the picture permits, through every carrier of a floating-point sender (kb/Work PB8250).
+    /// <summary>An infinity is farther from zero than the picture permits, through every carrier of a floating-point sender.
     /// §2023:14.9.25.4 GR6d 4 a: a MOVE of it is EC-DATA-OVERFLOW and the content is undefined, the saturated image with the value's sign here
     /// (docs/conformance D-FLOAT-EDITED-RECEIVER). §2023:14.7.5 case 3: an arithmetic store of it is the size error condition, never an
     /// exception from the conversion.</summary>

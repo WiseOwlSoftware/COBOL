@@ -4,7 +4,7 @@ namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
 /// The one landing of an exact value in the <see cref="Int128"/> carrier: a value the carrier holds, from
-/// <see cref="Int128.MinValue"/> (the least value of a signed 16-byte binary item, §2023:13.18.60.4 GR12) to
+/// <see cref="Int128.MinValue"/> (the least value of a signed 16-byte COMP-5 item, DOC-A.1-208) to
 /// <see cref="Int128.MaxValue"/>, lands as itself; one past it raises the §2023:14.7.5 case-3
 /// size error under a checked transfer (EC-SIZE-TRUNCATION, <see cref="CobolSizeError.BeyondCarrier"/>: no fixed-point receiver
 /// can hold what the carrier cannot) and otherwise keeps its low-order 38 decimal digits, the most a native store can use, to

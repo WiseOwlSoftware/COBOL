@@ -542,10 +542,10 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBindContext ho
         // ambiguity is one fact about one reference, not one per asker.
         // A switch condition-name declared in the 88's own source element is one more candidate: it is
         // the same type of user-defined word as a level-88 (§2023:8.3.2.2.4) and takes no qualifier, so an unqualified
-        // reference to a spelling both declare is non-unique (§2023:8.4.2.2.1 1, §2023:8.4.2.2.3 SR1), the 88 must not win silently
+        // reference to a spelling both declare is non-unique (§2023:8.4.2.2.1 1), §2023:8.4.2.2.3 SR1), the 88 must not win silently
         // (NC211A), or `IF S-ON` would read the level-88 for an OFF switch. A qualified reference names the
         // 88 alone (SR5). "The same element" is a tier (a container's switch beside a container's GLOBAL 88 is the same
-        // pair), and an 88 of a nearer element is the item the reference names (§2023:8.4.6.2.1 3 a,
+        // pair), and an 88 of a nearer element is the item the reference names (§2023:8.4.6.2.1 3) a,
         // §2023:8.4.6.1): both in the one predicate.
         bool switchCompetes = ctx.Data.Uniqueness.SwitchConditionCompetes(dref, matches);
         // At COBOL-85 a data item of the tier is one more candidate: condition-names, data-names and record-names

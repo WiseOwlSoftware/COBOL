@@ -159,7 +159,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// (<see cref="WiseOwl.Cobol.Runtime.CobolFloatClass"/>), which are the same extremes AlgebraicRanges states for it.</para>
     /// <para>determination: "whether that value is positive or negative" is read as either direction's extreme
     /// (the positive one and, when the item can hold a sign, the negative one) not only the single value of
-    /// greatest magnitude. The readings differ only for a two's-complement container (DOC-A.1-208 / §2023:13.18.60.4 GR12: PIC S9(4)
+    /// greatest magnitude. The readings differ only for a two's-complement container (DOC-A.1-208: PIC S9(4)
     /// COMP-5 spans −32768..32767), and the either-direction reading is the one that keeps SET CONTENT … TO
     /// FARTHEST-FROM-ZERO SIGN POSITIVE (GR32 a)'s value "in the direction the SIGN phrase selects") answering TRUE
     /// here.</para>

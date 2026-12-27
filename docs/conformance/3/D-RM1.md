@@ -1,5 +1,5 @@
-- **D-RM1 — the description of a reference-modified item opposite a formal parameter or a returning item**
-  (kb/Work PB9146, PB8110, PB8112). §2023:8.4.3.3.4 GR5 and GR6 (§2014:8.4.2.3.3, §2002:8.4.2.3.3) say what the unique data item is: "The unique data item is considered to be
+- **D-RM1 — the description of a reference-modified item opposite a formal parameter or a returning item**.
+ §2023:8.4.3.3.4 GR5 and GR6 (§2014:8.4.2.3.3, §2002:8.4.2.3.3) say what the unique data item is: "The unique data item is considered to be
   an elementary data item without the JUSTIFIED clause", of the class, category and usage of identifier-1 (an edited or numeric item reads as alphanumeric or national) and of
   the evaluated length. They do not say what its PICTURE clause is, and §2023:14.8.2.3.2 rule 2, §2023:14.8.3.3 and §2023:9.3.6 match rule 3 e) ask for "the same … PICTURE …
   clauses" (§2014:14.8.1.2.1, §2014:14.8.2.2, §2014:9.3.6; §2002:14.7.1.2.1, §2002:14.7.2.2). **WiseOwl COBOL's reading**: the item is described as a whole

@@ -10,7 +10,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 
 /// <summary>
-/// ⛔ AN IL IMAGE DEBUGS AS THE C# BACK END'S DOES (kb/Work PB7250). The C# back end's image is the comparison: what a debugger reads of it, Roslyn wrote, and a program
+/// ⛔ AN IL IMAGE DEBUGS AS THE C# BACK END'S DOES. The C# back end's image is the comparison: what a debugger reads of it, Roslyn wrote, and a program
 /// compiled by default (<c>auto</c>) must debug the same whichever back end it was handed to. For each admitted witness, the srm and the cecil image against the C# one:
 /// <list type="bullet">
 /// <item>the assembly's <c>DebuggableAttribute</c> is the C# image's: the same constructor and the same value (the JIT's optimization and sequence-point modes);</item>

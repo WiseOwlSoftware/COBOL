@@ -34,7 +34,7 @@ public sealed class StatementDeferralAnnounceDriftTests
 {
     /// <summary>INSPECT … FOR ALL LINAGE-COUNTER OF file WAS this class's job-1 exemplar: the INSPECT binder resolved the
     /// register through the reference resolver, which defers a special register (<c>DeferredShape.UnroutedSpecialRegister</c>),
-    /// and lowering the reached statement crashed the compiler (kb/Work PB7370). The register is now bound by the one
+    /// and lowering the reached statement crashed the compiler. The register is now bound by the one
     /// bare-reference classifier, as every other verb binds it, so the program compiles clean and runs (§2023:14.9.22.3 SR2
     /// admits an elementary item of usage display; §2023:8.4.3.14.4 GR1 makes LINAGE-COUNTER "a temporary unsigned integer data item"
     /// whose usage is implicitly display, §2023:13.18.60.3 SR13).

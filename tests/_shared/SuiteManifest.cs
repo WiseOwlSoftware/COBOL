@@ -96,7 +96,7 @@ internal sealed record SuiteTest(
 }
 
 /// <summary>How a runner compares an accepted test's output with the expected one: the manifest's <c>comparison</c>, which
-/// <c>conformance-suite/harness/requires.py#comparison</c> decides (DESIGN-conformance-suite.md §3.3, kb/Work PB9019).</summary>
+/// <c>conformance-suite/harness/requires.py#comparison</c> decides (DESIGN-conformance-suite.md §3.3).</summary>
 internal enum OutputComparison
 {
     /// <summary><c>exact</c>: the two normalized texts are equal.</summary>

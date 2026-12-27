@@ -35,7 +35,7 @@ public sealed class WrittenKindRefusalTests
         + "word of its statement name, which a literal is not (ISO §2023:14.5.3.1; the names are Table 12's, §2023:14.5.1).";
     private const string AStatementIsNoWord = "a statement may begin at this position, and a statement begins with the first "
         + "word of its statement name, which a user-defined word is not (ISO §2023:14.5.3.1; the names are Table 12's, §2023:14.5.1).";
-    // The same sentence at COBOL-2002 and COBOL-2014, each citing its own edition (kb/Work PB7495): a statement's scope "begins with
+    // The same sentence at COBOL-2002 and COBOL-2014, each citing its own edition: a statement's scope "begins with
     // the first word of the statement name" (§2002:14.4.2, §2014:14.5.2), and the statement names are each edition's Table 13.
     private const string AStatementIsNoLiteral2002 = "a statement may begin at this position, and a statement begins with the first "
         + "word of its statement name, which a literal is not (ISO §2002:14.4.2; the names are Table 13's, §2002:14.4).";
@@ -218,7 +218,7 @@ public sealed class WrittenKindRefusalTests
         }
     }
 
-    /// <summary>⛔ A SYNTAX DIAGNOSTIC CITES THE CLAUSE OF THE EDITION IN FORCE (kb/Work PB6488, PB7495). A second WHEN OTHER in
+    /// <summary>⛔ A SYNTAX DIAGNOSTIC CITES THE CLAUSE OF THE EDITION IN FORCE. A second WHEN OTHER in
     /// an EVALUATE is refused at every edition; the sentence cites EVALUATE's general format and the ellipsis rule of the edition
     /// compiled at: §2002:14.8.12.1 and §2002:5.1.6, §2014:14.9.12.1 and §2014:5.2.6, §2023:14.9.13.2 and §2023:5.2.7 (each
     /// checked with <c>cite.py</c>). At 2002 and 2014 it names EVALUATE alone: PERFORM's exception-checking format, 2023's other
@@ -406,7 +406,7 @@ public sealed class WrittenKindRefusalTests
         Assert.Contains(Compile(Head + Table + $"       PROCEDURE DIVISION.\n       MAIN-P.\n           DISPLAY FUNCTION {call}.\n           STOP RUN.\n", edition),
             e => e.ToString().Contains(expected, StringComparison.Ordinal));
 
-    /// <summary>⛔ AN EXPECTED LIST OFFERS WHAT THE POSITION TAKES AT THE EDITION (kb/Work PB9231). Where a user-defined word is due, the
+    /// <summary>⛔ AN EXPECTED LIST OFFERS WHAT THE POSITION TAKES AT THE EDITION. Where a user-defined word is due, the
     /// parser's token set holds every word of a later edition that is no reserved word there, so that a program of the older edition may
     /// use it as a name: such a word is a user-defined word, never an element of its own. After PROGRAM-ID only the
     /// program-name is due (§1985:X.2.3.2, §2002:11.9.1), and where an operand is due at 85 the words offered are 1985's.</summary>

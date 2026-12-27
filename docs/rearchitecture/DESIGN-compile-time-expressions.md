@@ -90,7 +90,7 @@ conditional-compilation arms ask the same functions of an operand in an omitted 
 reads no names, below) and *effect* (what a name stands for, which WHEN matches, what a DEFINE assigns and a DISPLAY transfers — a
 compiled branch only, because an omitted branch's `Q` need not be a compilation variable).
 
-**The rules of an omitted operand's written form (kb/Work PB8237).** The rules of §2023:7.3.3 SR10, §2023:7.3.6.2, §2023:7.3.7.2, §2023:7.3.8.2,
+**The rules of an omitted operand's written form.** The rules of §2023:7.3.3 SR10, §2023:7.3.6.2, §2023:7.3.7.2, §2023:7.3.8.2,
 §2023:7.3.13.3 SR11 and SR12 and §2023:7.3.12.2 are of the initial source text, so the evaluator that reports them for a compiled operand
 walks an omitted one too: `Run._omittedEvaluator`, the evaluator with `ReadsNoNames`. A name there is unread: it has no value
 (`CtValue.HasValue`) and, alone or in parentheses, the category `CtCategory.Unread`; an arithmetic expression that holds one is numeric and

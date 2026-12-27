@@ -40,7 +40,7 @@ To fix it, add `IS GLOBAL` to the file description entry of the report's file.
 ## Example
 
 <!-- hand:example -->
-<!-- example: none: the page's "At --std 85" line cites COBOL-85 rules for a check that begins at COBOL-2002 (kb/Work PB7381) -->
+<!-- example: none: the page's "At --std 85" line cites COBOL-85 rules for a check that begins at COBOL-2002 -->
 
 A contained program that writes INITIATE, GENERATE or TERMINATE for a report of its containing program draws the code
 at `--std 2002` and later when the report's file description entry has no GLOBAL clause and the report description

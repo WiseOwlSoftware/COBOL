@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// ⛔ A REFERENCE-MODIFIED ARGUMENT OF A PROGRAM, A FUNCTION AND A METHOD ANOTHER COMPILATION DEFINED (ISO §2023:14.8.2.3.2, §2023:8.4.3.3.4
-/// GR5 and GR6; docs/conformance D-RM1; kb/Work PB9146). The definitions reach the caller's compilation through the external
+/// GR5 and GR6; docs/conformance D-RM1). The definitions reach the caller's compilation through the external
 /// repository (§2023:12.3.8.4 GR6), so the formal parameter's description is the one the library's compilation published. The rule is
 /// the one a formal parameter of the same compilation has: a slice conforms to an elementary formal of its category, usage and length
 /// and to an ANY LENGTH one of any length; the suite's cases state it for one compilation.

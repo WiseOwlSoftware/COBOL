@@ -61,8 +61,8 @@ public sealed class SendingRefDriftTests
     private static readonly PicInfo FixedPoint = new(PicCategory.Numeric, Usage.Display, Length: 4, Digits: 4, Scale: 0, Signed: false);
 
     /// <summary>§2023:14.6.13.2 GR2 is about "the content of a numeric sending item that is not described with a standard floating-point usage".
-    /// An index data item is of class index (§2023:13.18.60.4 GR10), though its profile's storage category is numeric, so no context checks it
-    /// (kb/Work PB8595); a floating-point item is rule 3's.</summary>
+    /// An index data item is of class index (§2023:13.18.60.4 GR10), though its profile's storage category is numeric, so no context checks it;
+    /// a floating-point item is rule 3's.</summary>
     [Fact]
     public void FixedPointChecked_IsFalseForAnItemThatIsNotClassNumericFixedPoint()
     {
@@ -101,7 +101,7 @@ public sealed class SendingRefDriftTests
     }
 
     /// <summary>§2023:14.9.17.4 GR2 states what an unchecked selector that is not numeric does ("no transfer occurs"); every other reference keeps the undefined result of
-    /// §2023:14.6.13.2 GR2 (kb/Work PB8100).</summary>
+    /// §2023:14.6.13.2 GR2.</summary>
     [Fact]
     public void IncompatibleSelectsNothing_IsTrueForExactlyTheGoToSelector()
     {

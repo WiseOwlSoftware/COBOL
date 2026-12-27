@@ -106,7 +106,7 @@ pointer leaf across the boundary; no leaf vector is on the program ABI (§21).
 10. **Mechanisms:** `--repository-update on|off` (default `on`), `--repository-check on|off` (default `on`;
     compares the previous build of this output AND every published prototype/definition of the same name in the
     search space), `--repository-definitions on|off` (default `off`: whether a published class that is not FINAL
-    carries its definition, so a later module may copy it, kb/Work PB6969), `--repository DIR`, `--reference FILE.dll` (§9).
+    carries its definition, so a later module may copy it), `--repository DIR`, `--reference FILE.dll` (§9).
     A skeleton always carries its source (an expansion cannot be built without it); a class carries its own only
     when its publisher asks, because the carried definition is the publisher's source text. A module that copies an
     imported class into a subclass of several superclasses binds that definition again as the copy's source and records
@@ -1171,7 +1171,7 @@ the group.
   program with the same signature as that identified by the specified program-prototype-name" (`cite.py --check` OK,
   25)), and GR26 is its function-pointer twin, so the SET relation (and the rules that send to it) admits two pointers
   restricted to two differently named prototypes of one signature. Every other relation —
-  §2023:14.8.2.3.2's "of the same type", §2023:9.3.6 3 e), §2023:14.8.3.3, §2023:8.5.3.1's type-declaration equivalence, the pair-mode
+  §2023:14.8.2.3.2's "of the same type", §2023:9.3.6 3) e), §2023:14.8.3.3, §2023:8.5.3.1's type-declaration equivalence, the pair-mode
   conformance of §2023:9.3.8.2.3 rules 3 and 6 and the signature itself (§2023:8.13 "the description of the
   parameters", §2023:13.7.3 SR2) — compares the USAGE clause's TO phrase by the prototype it NAMES, its folded
   externalized name (`PointerRestrictions.NamedRestriction`; docs/CONFORMANCE.md D-RP1). So the §2023:8.5.3.1

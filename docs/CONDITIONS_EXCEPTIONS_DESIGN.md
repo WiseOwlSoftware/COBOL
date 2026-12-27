@@ -350,13 +350,13 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
     the activating statement carries its element's edition and §2023:7.3.25 directive prefix as one interned literal
     (`2023:+EC-USER;-EC-SIZE`), and the runtime folds it with `ExceptionCatalog.DirectiveCovers` — the GR2/GR3/GR4
     expansion, written ONCE and shared with `TurnState`'s compile-time fold, so the two answers are equal. The edition
-    travels because a hierarchy name expands to that edition's names only (§2002:7.2.19.3 GR3; kb/Work PB7675). `TurnState.ProfileAt(line)` builds it; `EcNameSetBinder.EcWrap` stamps it on every
+    travels because a hierarchy name expands to that edition's names only (§2002:7.2.19.3 GR3). `TurnState.ProfileAt(line)` builds it; `EcNameSetBinder.EcWrap` stamps it on every
     `IProfiledStatement` at the one `BindStatement` exit, recursing into a desugar sequence, so a new
     activating node inherits it by implementing the interface. Whether the pickup is EMITTED still gates on the
     group's EC participation (zero scaffolding); whether it RAISES gates on the profile. The participation is what an element
     of the group DOES with a condition (an enabling TURN, a USE, RAISE, RESUME or RAISING, an EXCEPTION-* function, an
     exception-checking PERFORM, `>>PROPAGATE ON`), never whether one can reach it: the activated element can be another
-    compilation's, and an exception object it propagates needs no TURN here (§2023:14.6.13.1.5; kb/Work PB9154).
+    compilation's, and an exception object it propagates needs no TURN here (§2023:14.6.13.1.5).
   - **An OPERAND-EVALUATION step — a function reference, an inline method invocation, an object-property
     accessor, a D18 function-bearing subscript's §2023:15.4 temporary store, a sending-value temp — has no statement of
     its own, and ONE landing gives it one**. §2023:14.9.33.4 GR2a.2 makes the applicable
@@ -539,7 +539,7 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   clause (COBOL1574). Covered by `pb63_exception_file_select_names` and the `pb63-exception-file-*` negatives.
   A condition handed to the activator by RAISING LAST EXCEPTION or PROPAGATE ON is the one raised (§2023:14.9.18.4 GR1b3a), so it
   crosses with its file and I-O status (`ExceptionEngine.StagedCondition`); the activator's EXCEPTION-FILE gives them, and its selector is
-  asked with that file (`ExceptionState.AssociatedFile`; kb/Work PB7731). A condition the RAISING phrase names has no file (RV1b).
+  asked with that file (`ExceptionState.AssociatedFile`). A condition the RAISING phrase names has no file (RV1b).
 
 **Automatic propagation — `>>PROPAGATE` (ISO §2023:7.3.21).** The directive stage
 (`PropagateDirectiveProcessor`) collects ON/OFF toggles into a `DirectiveTimeline` like every line-scoped directive
@@ -1011,7 +1011,7 @@ RELATIONAL: numeric (both operands numeric) → render as scaled longs, align to
 
 SIGN: `op IS [NOT] POSITIVE|NEGATIVE|ZERO` → `(<num> > 0)` / `(<num> < 0)` / `(<num> == 0)`, NOT wraps in !(…). (NOT POSITIVE = ≤0, includes zero — the !(…) handles it.)
 
-CLASS: `IF X IS NUMERIC` → `if (CobolClass.IsNumeric(X))`; `IS ALPHABETIC`→`CobolClass.IsAlphabetic(X)` ({A-Z,a-z,space} closed set). Numeric long item: folds to `if (true)` (COBOL0706). User CLASS HEX → `CobolClass.IsUserClass(X, "0123456789ABCDEF")` (THRU ranges expanded). NOT wraps in !(…).
+CLASS: `IF X IS NUMERIC` → `if (CobolClass.IsNumeric(X))`; `IS ALPHABETIC`→`CobolClass.IsAlphabetic(X)` ({A-Z,a-z,space} closed set). Numeric long item: folds to `if (true)` (COBOL0706). User CLASS HEX → `CobolClass.IsInClass(X, "0123456789ABCDEF")` (THRU ranges expanded). NOT wraps in !(…).
 New runtime: `static class CobolClass { bool IsNumeric(string); bool IsNumericDisplay(string,NumProfile); bool IsAlphabetic(string); bool IsAlphabeticLower(string); bool IsAlphabeticUpper(string); bool IsUserClass(string, ReadOnlySpan<char>); }` — ported verbatim from PicRuntime.IsNumericClass/IsAlphabeticClass (legacy 2379–2464) but over UTF-16 chars, sign-aware (overpunch {,A-I,},J-R / separate +,-).
 
 LOGICAL: AND→`(a && b)`, OR→`(a || b)`, XOR→`(a ^ b)`, NOT→`(!(p))` — all fully parenthesized; `&&` and `||` short-circuit, `^` evaluates both operands, left to right. What evaluating a non-first operand of ANY of the three activates (a user-defined function, an inline invocation, a property GET) travels inside that operand (`ConditionBinder.BindFlatSequence`, `BoundPerEvaluation`), so it runs after the operands to its left (ISO §2023:8.8.4.13 GR1, GR2).
@@ -1052,7 +1052,7 @@ DOC-A.1-70 follows GnuCOBOL there (any `[NOT] SIZE ERROR` phrase keeps an overfl
 NC programs expect, except a COMP-5, COMP-X or COMP-N receiver of a NOT-only statement, which GnuCOBOL stores as if no phrase were written (its `build_store_option` sets the flag for those usages only with ON SIZE ERROR): GnuCOBOL's error, by the owner's decision, so WiseOwl keeps those too, kb/Work PB3989; kb/Work
 retired).
 
-AT END / INVALID KEY / ON OVERFLOW / ON EXCEPTION: status flag from the op drives a branch; NOT form = the else (success). `var _st = CobolFile.ReadShared(f,…); if (CobolStatus.IsAtEnd(_st)) {AT END} else {NOT AT END}` (the ONE governed READ entry — there is no ungoverned one). AT END↔EC-I-O-AT-END↔status 1x; INVALID KEY↔2x; ON OVERFLOW↔EC-OVERFLOW-STRING/UNSTRING; ON EXCEPTION (CALL)↔EC-PROGRAM-NOT-FOUND.
+AT END / INVALID KEY / ON OVERFLOW / ON EXCEPTION: status flag from the op drives a branch; NOT form = the else (success). `if (CobolFile.ReadShared(f,…)) {NOT AT END} else if (CobolFile.Status(f)[0] == '1') {AT END}` (the ONE governed READ entry — there is no ungoverned one). AT END↔EC-I-O-AT-END↔status 1x; INVALID KEY↔2x; ON OVERFLOW↔EC-OVERFLOW-STRING/UNSTRING; ON EXCEPTION (CALL)↔EC-PROGRAM-NOT-FOUND.
 
 EC RUNTIME (WiseOwl.Cobol.Runtime.Exceptions), as built: `ExceptionCatalog` holds ISO Table 13 as string-keyed rows (name, level, level-2 parent, fatality `EcFatality` {Fatal, Nonfatal, Imp}, introducing edition) with the level3→level2→EC-ALL hierarchy predicates (`UnderLevel2`, `DirectiveCovers`) — there is no `ExceptionCondition` enum. `ExceptionState` is the run-unit register (last name + fatality + file / I-O status / statement / location, `ExceptionObject`, the propagation slots, the per-EC checking flags of `CheckingFlags`) written through `Set` / `SetIo` / `SetObject` / `Clear`. RAISE EXCEPTION ec with checking enabled → emitted `ExceptionState.Set(name, fatal, …)` followed by `ConditionRaiseEmitter.Select` (the §2023:14.9.49 selection, RESUME landing and fatal default); with checking NOT enabled a nonfatal name emits nothing, so no status is set and EXCEPTION-OBJECT is not nulled (§2023:14.6.13.1.1 "it is raised only if checking for that exception condition is enabled", §2023:14.6.13.1.4; kb/Work PB867, golden `conformance:cases/14.9.29-RAISE/pb867_raise_checking_not_enabled`), and a fatal one terminates (the §2023:14.6.13.1.3 GR8 implementor arm) through `throw ExceptionState.RaiseNotEnabled(name)`, the runtime's one unchecked abort, a `CobolImplementorFatalException` that names no condition, so no enclosing or activating statement guard selects it; RAISE identifier → `ExceptionState.SetObject` + the generated `__EcObjDispatch`; an unhandled fatal condition → `CobolFatalException`, caught at the run-unit boundary (`ProgramTable.RunModule`; a host's `ProgramTable.CallFromHost`) as abnormal termination. The EXCEPTION-* functions read the register through `EcFunctions` (§2023:15.28/§2023:15.30/§2023:15.32/§2023:15.33).
 
@@ -1203,7 +1203,7 @@ is unreachable. Nothing else in the compiler constructs a bound error node.
 - WHEN with no match and no WHEN OTHER → EVALUATE does nothing (no final else emitted).
 - ON SIZE ERROR leaves the receiver UNCHANGED; without the phrase, overflow silently truncates to the PICTURE low-order digits — UNLESS EC-SIZE is >>TURNed on (the bridge between the phrase and the EC mechanisms).
 - ROUNDED happens BEFORE the size-error test (round to scale, then check integer-part capacity).
-- AT END/INVALID KEY phrase, when present and the condition exists, suppresses all OTHER applicable exception processing (ISO §11409) — the phrase wins over declaratives.
+- AT END/INVALID KEY phrase, when present and the condition exists, suppresses all OTHER applicable exception processing (ISO §2023:9.1.12: the applicable statements "are the default that happen when the explicit phrases AT END, AT EOP, AT END-OF-PAGE, ON EXCEPTION, or INVALID KEY are not specified or applicable") — the phrase wins over declaratives.
 - Pointer relations support only = / NOT = (ISO §2023:8.8.4.2.2 Format 3 — the message-tag-object-or-pointer-reference general format admits only the EQUAL/=/<> operators; comparison rule §2023:8.8.4.2.16) → ReferenceEquals / is null on ManagedPointer.
 - EC-I-O-WARNING can only be turned on/off explicitly in a >>TURN or PERFORM WHEN (§2023:7.3.25.4 GR4); EC-ALL does not include it.
 - Whole-group comparison routes through the record struct's AsImage() character image into CobolString.Compare.

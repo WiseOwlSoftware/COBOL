@@ -1046,8 +1046,8 @@ makes FILE STATUS *the same* external item — so two programs may legally hold 
 case ignored, no host-path mapping — and the USING data-name-1 by spelling: `docs/CONFORMANCE.md` §7, `DOC-A.1-72`). A
 RECURSIVE non-INITIAL unit's internal connector is unit-scoped last-used state across activations (§2023:8.6.4,
 §2023:14.6.2.3.3) while its LOCAL-STORAGE is per-activation. An installed closure therefore answers with whichever
-element/activation installed it LAST, which is the executing one only by accident: the earlier
-`CobolFile.SetAssignUsing(key, () => <data-name-1>)` install (unguarded) would open the
+element/activation installed it LAST, which is the executing one only by accident: an unguarded
+install of `() => <data-name-1>` under the file's key would open the
 wrong physical file with status '00'. Rendering the operand at the statement makes the right answer structural —
 the emitting unit IS the executing element and the emitted expression reads the LIVE activation's storage — and the
 runtime entry points take the operands with NO DEFAULT, so an emitter path that forgets them is a compile error.
@@ -1078,7 +1078,7 @@ data-name-1 shall reference an alphanumeric data item (`COBOL1810`) and shall no
 description entry for file-name-1 (`COBOL1811`). The second half is the dangerous one — an operand inside the
 file's own record area is overwritten by every READ of that file.
 
-**Rejected alternatives.** Emitting a `CobolFile.Assign(key, expr)` statement before every OPEN (spreads one rule
+**Rejected alternatives.** Emitting a statement that assigns the file's name before every OPEN (spreads one rule
 across every OPEN site, and misses SORT/MERGE unless each is remembered); re-resolving inside
 `FileConnector.Open` (too late — `OpenStatement.Attempt` consults the physical-file table on the OLD path before
 calling it); keeping the registration-time resolve and adding a second dynamic path (two mechanisms for one job).
@@ -2235,7 +2235,7 @@ capture is `DataNameOperands.ClauseDataNameSubscripted`, which keeps the subscri
 fixed, §2002:12.3.4.12.3 GR3; COBOL7354 otherwise; docs/conformance/3/D-CLAUSE-SUBSCRIPT.md), and `DataNameOccurrences.ScreenOperandOccurrence` judges them
 against the resolved item (§2002:8.4.1.2.2 SR2/SR3/SR5, §2002:8.4.1.2.3 GR2). FILE STATUS, RELATIVE KEY, ASSIGN USING, RECORD DEPENDING ON
 and PADDING CHARACTER take any subscript form, because the statement that uses the item identifies it when it executes: an input-output
-statement stores the status or reads and sets the key (§2002:12.3.4.7.3 GR1, §2002:12.3.4.13.3 GR2; kb/Work PB7510), an OPEN, SORT or MERGE
+statement stores the status or reads and sets the key (§2002:12.3.4.7.3 GR1, §2002:12.3.4.13.3 GR2), an OPEN, SORT or MERGE
 associates the file with the USING item's content (§2002:12.3.4.3 GR3b), a WRITE, REWRITE or RELEASE reads and a READ or RETURN sets the
 record length (§2002:13.16.41.3 GR13a, GR15), and the OPEN that creates the file reads the padding character (§2002:12.3.4.10.3 GR3; kb/Work
 PB7522). `DataNameOccurrences.ResolveClauseOccurrence` binds the written subscripts through the one subscript reading into the positions of a
@@ -3160,7 +3160,7 @@ of the file's records, so `FileModel.TransfersPastRecord` is false and the image
 (§2023:14.9.51.4 GR14; §2023:14.9.35.4 GR16, GR17 b), GR20) beside the number of bytes in the record, which a DEPENDING ON item gives
 (§2023:13.18.43.4 GR13 a)): the statement tells the runtime that its image is an implicit record (`ReleasedRecordEmitter.ImplicitRecordArg`),
 `FileConnector.ImplicitRecord` holds it while the statement runs, and `FileConnector.RecordOutsideRange` (every organization) and
-`SequentialConnector.NotSizeOfReplaced` test both (kb/Work PB8135). An operand that IS one of the file's
+`SequentialConnector.NotSizeOfReplaced` test both. An operand that IS one of the file's
 records (§2023:14.9.51.4 GR7) takes the record's own path, the area image past a shorter record (D-WRT1), exactly as `WRITE record-name-1`.
 
 **One binder site, both formats and both verbs.** `SequentialIoBinder.BindFileFormat` (file-name-1 through `FileOperandResolution.ResolveFile`,
@@ -3456,7 +3456,7 @@ No selected entry is I-O status 45 (`FileStatusCode.RecordIdentificationFailure`
 (`RecordFormat.KeepsSizes`) changes no length: a converted character is one character. Its record has the size any other file's has, the
 DEPENDING ON item's value, record-name-1's size or the FILE phrase's operand (§2023:13.18.43.4 GR13), so `SequentialConnector.ExternalRecord`
 hands that size to the size rules of WRITE and REWRITE, and the bytes past the selected entry travel with the record in both directions
-(`RecordFormat.AtSize`; kb/Work PB8136). With a FORMAT clause the length is the formatted record's (§2023:14.9.51.4 GR14).
+(`RecordFormat.AtSize`). With a FORMAT clause the length is the formatted record's (§2023:14.9.51.4 GR14).
 
 **Which statements select (review round 2).** §2023:13.18.51.4 GR2 (and §2014:13.18.51.3 GR2) gives the file section's SELECT WHEN clauses no effect "for statements other than READ statements, REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase", so from 2014 a WRITE or REWRITE that names record-name-1 is formatted and converted by the entry it names and answers no 45; §2002:13.16.49.3 GR1 evaluates them for every READ, REWRITE and WRITE, so at `--std 2002` it selects. The edition axis is `DialectBehavior.SelectWhenOnlyForFilePhraseStatements` (VCR row 7.78); `FileRegistrationEmitter.NamedRecordEntry` renders the named entry's index when it is active and the statement has no FILE phrase (`BoundWrite.FilePhrase`, `BoundRewrite.FilePhrase`), the registry sets `FileConnector.NamedRecordEntry` around the statement, and `RecordFormat.EntryToWrite(namedEntry)` formats by that entry instead of evaluating the selector. READ, the FILE phrase, and SORT and MERGE always select.
 

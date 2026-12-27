@@ -255,7 +255,7 @@ public sealed class RelativeEngineTests
             Assert.Equal("00", FileHarness.Delete(b, "B", FileOrg.Relative, 1));
             Assert.Equal("00", FileHarness.Read(a, "A", FileOrg.Relative, 3, out image)); // A's entry adopts B's page 2 after B's fence
             Assert.Equal("0003DDDD", image);
-            Assert.Equal("23", FileHarness.Read(a, "A", FileOrg.Relative, 1, out _));      // §2023:9.1.13.5 3 a): B deleted it
+            Assert.Equal("23", FileHarness.Read(a, "A", FileOrg.Relative, 1, out _));      // §2023:9.1.13.5 3) a): B deleted it
             Assert.Equal("23", FileHarness.Delete(a, "A", FileOrg.Relative, 1));
             var c = new FileRegistry();                       // an INPUT OPEN beside two writers
             FileHarness.Register(c, "C", host, FileOrg.Relative, FileSharing.AllOther, access: FileAccessMode.Sequential);
@@ -359,7 +359,7 @@ public sealed class RelativeEngineTests
             }
             Assert.Equal("10", status);
             Assert.Equal(Enumerable.Range(1, 800), seen);
-            Assert.Equal("46", FileHarness.ReadNext(reader, "R", out _));   // §2023:9.1.13.7 6 b): "The preceding READ statement ... was unsuccessful"
+            Assert.Equal("46", FileHarness.ReadNext(reader, "R", out _));   // §2023:9.1.13.7 6) b): "The preceding READ statement ... was unsuccessful"
             reader.Close("R");
             writer.Close("W");
         }
@@ -405,7 +405,7 @@ public sealed class RelativeEngineTests
                 Assert.Equal(ext?.Lengths, r.Area.CurrentRecordExtents?.Lengths);
             }
             r.SetPendingKey(5);
-            Assert.Equal("23", r.ReadRandom(out _));                // a gap: §2023:9.1.13.5 3 a)
+            Assert.Equal("23", r.ReadRandom(out _));                // a gap: §2023:9.1.13.5 3) a)
             Assert.Equal("00", r.Close());
         }
         finally { FileHarness.TryDelete(host); }
@@ -470,7 +470,7 @@ public sealed class RelativeEngineTests
 
     /// <summary>The rows of 2.2.1.12's tree cases through the connector: a WRITE of a present record number is
     /// declined ('22', §2023:14.9.51.4 GR33a) and an absent one released ('00'); a READ, REWRITE and DELETE of a key the tree
-    /// does not hold answer '23' (§2023:9.1.13.5 3 a)); and a record statement whose tree read meets a TORN page answers '30'
+    /// does not hold answer '23' (§2023:9.1.13.5 3) a)); and a record statement whose tree read meets a TORN page answers '30'
     /// (§2023:9.1.13.6 GR1, 2.2.1.6 R3) with the file unchanged and §2023:9.1.13.1's permanent error in effect until the CLOSE.</summary>
     [Fact]
     public void Present_and_absent_keys_and_a_torn_page_answer_the_general_rules_statuses()

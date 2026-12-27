@@ -131,10 +131,10 @@ WORKING-STORAGE and FILE SECTION, §2023:13.5.4 GR1) are "one copy in a run unit
 one object that the module's registrar creates when the run unit registers the module (INTERPROGRAM_DESIGN.md D4, "The static storage object"), reachable only from that
 run unit's program table. A run unit of the same process therefore starts in the initial state (§2023:14.6.2.3.2 1)) and cannot see or reset another's, whether they are
 active one after another or together. `RunUnit.Terminate`, the ONE termination epilogue `ProgramTable.RunMain` and `RunUnit.Run` both call, closes every file
-(§2023:14.6.11 GR2); what a POINTER, OBJECT REFERENCE or dynamic item held (§2023:14.6.11 3, 4, 6) is released with the run unit object, because every COBOL item belongs to an
+(§2023:14.6.11 GR2); what a POINTER, OBJECT REFERENCE or dynamic item held (§2023:14.6.11 3), 4, 6) is released with the run unit object, because every COBOL item belongs to an
 object of it.
 
-**What the end of a run unit reports, and where it ended** (kb/Work PB9226). `RunUnitReport.Write` is the one way the runtime writes to standard error what no statement of the
+**What the end of a run unit reports, and where it ended**. `RunUnitReport.Write` is the one way the runtime writes to standard error what no statement of the
 program can say: the abnormal termination (§2023:14.6.12), the records an implicit CLOSE or commit, a SORT or MERGE transfer, an unconditional ROLLBACK or a RELEASE lost (`IO/LostRecords`, D-LOST-RECORDS), and a failure of the close at process exit. An abnormal
 termination's report is the condition's line and then the place, from `Control/TerminationPlace`: the exception's own stack, read against the portable PDB every back end writes with one
 sequence point for each statement (DESIGN-listing.md section 6.9). It is read at the outermost boundary (`ProgramTable.RunOnThisThread`, `CallFromHost`) and never before, so a run that does

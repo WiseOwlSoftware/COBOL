@@ -11,7 +11,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// kb/Work PB6379: an invocation through a formal-typed receiver of a parameterized class selects its method in each expansion, so the binder
+/// An invocation through a formal-typed receiver of a parameterized class selects its method in each expansion, so the binder
 /// asks only the rules that do not read the method, among them that each identifier argument resolves: an undefined name is §2023:8.4.2.2.3
 /// SR1's refusal in every expansion. §2023:8.4.3.4.4 GR1 makes the inline form's arguments those of an INVOKE statement, so
 /// <c>X :: "M" (NO-SUCH-NAME)</c> is refused exactly as <c>INVOKE X "M" USING NO-SUCH-NAME</c> is. The inline reader never reduced a sole

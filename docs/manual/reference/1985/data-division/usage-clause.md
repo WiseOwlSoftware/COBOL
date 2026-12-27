@@ -108,7 +108,7 @@ clause is written ([§1985:XIII.3.21.4 GR4](../../../../standard/1985/section-xi
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **D-EXPLICIT-REFERENCE** (determination): where a pointer or index item may be named: the omitted-argument condition, and the RETURNING phrase of INVOKE (PB7882)
+- **D-EXPLICIT-REFERENCE** (determination): where a pointer or index item may be named: the omitted-argument condition, and the RETURNING phrase of INVOKE
 - **DOC-A.1-208** (Annex A.1, implementor-defined): USAGE COMPUTATIONAL clause — alignment and representation of data
 - **DRV-1985-GR-XIII.3.21.4-1** (signed derivation): indistinguishable-consequent
 

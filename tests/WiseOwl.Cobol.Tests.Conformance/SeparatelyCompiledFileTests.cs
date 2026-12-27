@@ -154,7 +154,7 @@ public sealed class SeparatelyCompiledFileTests
     }
 
     /// <summary>The run unit ends abnormally at an INVOKE of a class of another module, which fails in its method, is not deployed, or has a damaged file. In the last case the
-    /// program runs in a load context of its own (kb/Work PB8495) and the called program does not, and the external file is still one.</summary>
+    /// program runs in a load context of its own and the called program does not, and the external file is still one.</summary>
     [Theory]
     [MemberData(nameof(Compilations))]
     public void AnAbnormalEndAtAnInvokeOfAnotherModule_LeavesEveryRecordInTheFile(int edition, BackendId backend)

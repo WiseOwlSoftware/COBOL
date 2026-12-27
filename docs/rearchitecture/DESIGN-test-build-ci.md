@@ -868,7 +868,7 @@ downloads the crossgen2 pack and the two runtime packs once. A no-op `dotnet bui
 back to back on the shared host) takes a median of 5.38 s with every step under a record, against 6.21 s with crossgen's
 alone: no hook calls in it.
 
-#### 3.17.4 Sources in the tree, views rendered (kb/Work PB3025, PB3026, PB3029)
+#### 3.17.4 Sources in the tree, views rendered (kb/Work PB3025)
 
 A change adds or edits files that are ITS OWN; anything derived is rendered on demand and not committed, so two changes
 collide only where they edit the same source.

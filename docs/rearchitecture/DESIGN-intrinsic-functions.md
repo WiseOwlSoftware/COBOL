@@ -95,7 +95,7 @@ With the runtime's messages the name literals number 1,027 in 46 files.
 | The carriers a function has a body on | `NumericProfile.Columns`; the bodies of its `NumericRecipe` | `FunctionRecipe.Checked`, when the recipe table is built |
 | "A binary64 argument makes the call a binary64" | `CarrierColumns.Binary64` | `IntrinsicFloatLaneArgumentRunDriftTests`: only a function whose every argument position is numeric declares the column |
 | An argument position is an integer position | the schema; `IntrinsicCarrierFacts.IntegerPositions`; the choice of `IntArg`, `IntArgWide` or `IntArgWideSaturating` in each emission arm | nothing for the third |
-| The type of a call | `BoundIntrinsicCall.ResultType` and `ResultCategory` | nothing (kb/Work PB4125) |
+| The type of a call | `BoundIntrinsicCall.ResultType` and `ResultCategory` | nothing |
 | A phrase a function accepts | the bespoke binder; the message of a refused word | nothing |
 | Which operand forms a position admits | the binder's screen; the renderer's intake for that position | nothing; the renderer has 8 run-time "loud" backstops for a form it has no arm for |
 | The receiver's context | `ReceiverContext` (lowering) and `LaneContext` (bound) | `AssertLane` |
@@ -500,7 +500,7 @@ removes the second home of the fact it guards. Three that carry "drift" in their
 | The row names no runtime member; lowering names bodies through `nameof` constants | the same, (5) | Kept |
 | Runtime types per family, both arms of a function adjacent | the same, (3); `DESIGN-runtime-library.md` §2.7 | Kept, not designed further here |
 | The closed carrier's cases are the bound layer's `NumericLane`; `FunctionValueLane` has no second walk | the same, §8.5 | Extended: the function-level decision also has one statement (§5.4) |
-| The rule families an emitter reads move to `compiler.bound` (kb/Work PB2405) | the register | Narrowed for intrinsics: the definition moves to `Editions`, the profile and the law are in `compiler.bound`; nothing of the intrinsic family is left for PB2405 to move |
+| The rule families an emitter reads move to `compiler.bound` | the register | Narrowed for intrinsics: the definition moves to `Editions`, the profile and the law are in `compiler.bound`; nothing of the intrinsic family is left for PB2405 to move |
 | The edition window of a function is the registry's kind of window | `DESIGN-edition-framework.md` §2.5 | Kept and extended to elements of a function (§5.3) |
 
 ## 6. The hard functions, worked
@@ -689,7 +689,7 @@ Steps 6 and 7 are worth doing only together with other work in the same files.
    arithmetic mode and the receiver's headroom.
 2. **Prediction and rendering may differ beyond the exact family.** Settled by step 1: the family is decided from
    `ArgumentCarrier.Lane`, which both callers hold.
-3. **The two contexts.** `ReceiverContext` and `LaneContext` stay two types that must say the same thing (PB8006).
+3. **The two contexts.** `ReceiverContext` and `LaneContext` stay two types that must say the same thing.
    This design does not unify them; it belongs to the numeric lanes. If most lane defects after step 1 are context
    disagreements, the next design to write is that one, not steps 4 to 7 of this.
 4. **A derivation may not equal its set.** Settled by step 3: every name set is a function of `Shape` and `Columns` but one, the

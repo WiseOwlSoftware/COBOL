@@ -18,7 +18,7 @@ internal static class PointerRestrictions
     /// (<c>PrototypeSignatures.CanonicalPrefix</c>) can equal. Null for an unrestricted pointer and for any other item. It answers the
     /// SET relation's question only: §2023:14.9.39.3 SR20 / SR22, through <c>ActivationDescription.ContentRestriction</c>, and
     /// the rules that send to it. It is not the pointer's type, not its USAGE clause and not its description in a signature:
-    /// §2023:14.8.2.3.2's "of the same type", §2023:9.3.6 3 e), §2023:14.8.3.3, the pair-mode checks of §2023:9.3.8.2.3, §2023:8.5.3.1's
+    /// §2023:14.8.2.3.2's "of the same type", §2023:9.3.6 3) e), §2023:14.8.3.3, the pair-mode checks of §2023:9.3.8.2.3, §2023:8.5.3.1's
     /// type-declaration equivalence and the signature graph itself (<c>PrototypeSignatures.Same</c>, §2023:13.7.3 SR2) compare the TO phrase by
     /// the prototype it names (<see cref="NamedRestriction(DataItem)"/>).</summary>
     public static string? SignatureRestriction(DataItem pointer) =>

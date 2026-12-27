@@ -1983,7 +1983,7 @@ public static partial class DiagnosticCatalog
         "COBOL4268", "invoke-by-value-literal-not-numeric", DiagnosticSeverity.Error,
         "ISO §2023:14.9.23.3 syntax rule 16: \"If literal-2 or its corresponding formal parameter is specified with the BY "
         + "VALUE phrase, literal-2 shall be a numeric literal.\" A constant-name or symbolic-character that stands for a "
-        + "nonnumeric literal is that literal (§2023:13.10.3 SR2). The predicate is the one the CALL statement's "
+        + "nonnumeric literal is that literal (§2023:13.10.4 GR1). The predicate is the one the CALL statement's "
         + "§2023:14.9.4.3 SR23 asks.",
         "ISO §2023:14.9.23.3 SR16",
         No1985Rule: No1985Oo);

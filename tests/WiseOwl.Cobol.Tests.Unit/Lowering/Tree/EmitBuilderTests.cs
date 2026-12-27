@@ -33,7 +33,7 @@ public sealed class EmitBuilderTests
     }
 
     /// <summary>A builder that outlives a unit makes nodes and allocates no identity: an environment of its numbering has, in some compilation, the id of one of the body its node
-    /// stands in, and that compilation is refused by the CIL back ends (kb/Work PB8001).</summary>
+    /// stands in, and that compilation is refused by the CIL back ends.</summary>
     [Fact]
     public void ABuilderWithoutIdentities_BuildsNodes_AndRefusesEveryIdentity()
     {
@@ -89,7 +89,7 @@ public sealed class EmitBuilderTests
         Assert.Equal(EmitFamily.Arithmetic, b.Stamp(handBuilt).Origin);
     }
 
-    // ── a concatenation's constant operands (kb/Work PB6864) ──────────────────────────────────────────────────────────────────────────────────
+    // ── a concatenation's constant operands ──────────────────────────────────────────────────────────────────────────────────
 
     [Fact]
     public void AConcatenationOfConstantsAlone_IsOneConstantOfTheirCharactersInOrder()

@@ -6,7 +6,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// The compile-channel witnesses of two Annex A.4 optional facilities this implementation provides: VALIDATE
-/// (A.4.14, kb/Work PB5577) and commit and rollback (A.4.3, kb/Work PB3338).
+/// (A.4.14) and commit and rollback (A.4.3).
 ///
 /// <para>⛔ WHY THESE ARE xUnit FACTS. The negative corpus can only assert a FAILING compile
 /// (<c>ConformanceSuiteTestsBase{TSlot}.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic</c> asserts the refusal
@@ -30,7 +30,7 @@ public sealed class OptionalFacilityTests
     /// beside a statement that validates. The runtime half is <c>conformance:cases/14.9.50-VALIDATE</c>.
     /// <para>At COBOL-2023 the facility is an obsolete element ("The VALIDATE facility has not been implemented as of the
     /// writing of this revision", §2023:F.2 item 5), so the one warning there is the obsolete-element flag COBOL0903, which
-    /// the warning mechanism of §2023:4.2.13 issues (kb/Work PB7315).</para></summary>
+    /// the warning mechanism of §2023:4.2.13 issues.</para></summary>
     [Theory]
     [InlineData(2002, false)]
     [InlineData(2014, false)]

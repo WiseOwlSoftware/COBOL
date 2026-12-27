@@ -121,7 +121,7 @@ public sealed class PointerImageTests
         Assert.Equal("ab" + PointerImage.NullImage + "cd", area.Ref);
     }
 
-    /// <summary>The positions are the item's storage, whichever description of the area wrote them (kb/Work PB9350): positions no value was stored in decode, zero
+    /// <summary>The positions are the item's storage, whichever description of the area wrote them: positions no value was stored in decode, zero
     /// positions to NULL and any other content to a value that is not NULL (DOC-A.1-212, DOC-A.1-216); a slot answers only while its positions hold its image.</summary>
     [Fact]
     public void SlotRead_DecodesThePositions_WhenTheyDoNotHoldTheImageOfTheSlot()

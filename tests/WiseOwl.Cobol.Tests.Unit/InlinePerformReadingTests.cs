@@ -11,7 +11,7 @@ using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 
-/// <summary><see cref="InlinePerformReading"/> (kb/Work PB8562). §2023:14.9.28.2 prints END-PERFORM of the inline formats outside brackets, so
+/// <summary><see cref="InlinePerformReading"/>. §2023:14.9.28.2 prints END-PERFORM of the inline formats outside brackets, so
 /// it is required (§2023:5.2.6.2), and §2023:8.3.2.1 SR1 leaves a reserved word no reading as a procedure-name. So a PERFORM without
 /// its END-PERFORM is the fault, whatever word the PERFORM inside it begins with, and the word that is right is not.</summary>
 public sealed class InlinePerformReadingTests

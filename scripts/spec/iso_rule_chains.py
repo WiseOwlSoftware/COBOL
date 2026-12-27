@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """THE CITATION OF A 2023 RULE AT COBOL-2002 AND COBOL-2014, DERIVED FROM THE TRANSCRIPTIONS
-(docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a, "an edition with no such rule"; kb/Work PB7540).
+(docs/VERSION_TEST_MATRIX_DESIGN.md P2.3a, "an edition with no such rule").
 
     python scripts/spec/iso_rule_chains.py --write     # regenerate the compiler's map and the run time's
     python scripts/spec/iso_rule_chains.py --check     # both are what the transcriptions derive (doc_audits.py runs it)
@@ -19,7 +19,7 @@ retitled) has no derived counterpart: the message that cites it chooses its word
 to the edition's own when every one of them has a derived counterpart, so a message names its 2023 rule once and
 cites the edition in force wherever the words are the same.
 
-THE RUN TIME'S MESSAGES (kb/Work PB7733) are restated by the same maps, in the edition of the element that is running
+THE RUN TIME'S MESSAGES are restated by the same maps, in the edition of the element that is running
 (`IsoCitations.InForce`). The run time ships with every program, so its table holds only the rules its own texts and the texts
 the lowering hands it cite: the derived counterparts, and those `run-time-citation-arms.json` states where the words differ. A
 rule with neither is refused, so no run-time message keeps a 2023 number at COBOL-2002 or COBOL-2014 unnoticed.

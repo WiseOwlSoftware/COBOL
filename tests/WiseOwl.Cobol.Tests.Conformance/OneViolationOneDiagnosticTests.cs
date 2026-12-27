@@ -6,7 +6,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// One mistake draws one diagnostic, under the code of the rule it breaks (kb/Work PB7390 to PB7397, found writing the
+/// One mistake draws one diagnostic, under the code of the rule it breaks (found writing the
 /// diagnostics reference). Each program below breaks ONE rule once; the test asserts the exact set of error codes the
 /// compile reports, so a second check reporting the same violation, a cascade at a later reference, a crash, or the
 /// wrong rule's code each fails it. The expected code is the one whose rule the program breaks, cited at each test.
@@ -256,7 +256,7 @@ public sealed partial class OneViolationOneDiagnosticTests
     /// <summary>§2023:11.7.3 SR6 (a get property method has no USING parameters and a single RETURNING phrase) and SR7 (a
     /// set property method has a single USING parameter and no RETURNING phrase). The header is reported once, as
     /// COBOL2790 at its METHOD-ID; the client's sending and receiving references to the property are its consequence, so
-    /// the compile neither crashes (it read the missing RETURNING item, kb/Work PB7391) nor reports them again.</summary>
+    /// the compile neither crashes (it read the missing RETURNING item) nor reports them again.</summary>
     [Theory]
     [InlineData("GET", "USING LS-BALANCE", 2002)]
     [InlineData("GET", "USING LS-BALANCE", 2023)]
@@ -270,7 +270,7 @@ public sealed partial class OneViolationOneDiagnosticTests
     /// specify neither a symbolic-character figurative constant nor a zero-length literal." A symbolic-character as
     /// literal-9 (ORDER TABLE) is COBOL5988, never "names no constant entry" (COBOL5987), whichever clause is written
     /// first. §2023:12.3.7.2 prints the symbolic-characters-clause before ORDER TABLE and §2023:5.2.1 binds that sequence,
-    /// so the reverse order draws COBOL2987 too, at the clause written late (kb/Work PB7482), and still COBOL5988.</summary>
+    /// so the reverse order draws COBOL2987 too, at the clause written late, and still COBOL5988.</summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -418,7 +418,7 @@ public sealed partial class OneViolationOneDiagnosticTests
     public void AReadWithoutIntoOfAPermittedRecordLessEntry_IsSr3c(int edition) =>
         AssertOnly(RecordLessRead(""), edition, "COBOL3983");
 
-    // ── A REFERENCE TO A REFUSED DECLARATION (kb/Work PB7440) ─────────────────────────────────────────────────────────
+    // ── A REFERENCE TO A REFUSED DECLARATION ─────────────────────────────────────────────────────────
     // The declaration breaks one rule and draws its error; each later reference to the name is that error's consequence
     // and reports nothing (no per-reference cascade, no COBOL2362 internal net). Every program references the refused
     // name more than once, in a sending and a receiving position, so a per-reference report cannot hide.

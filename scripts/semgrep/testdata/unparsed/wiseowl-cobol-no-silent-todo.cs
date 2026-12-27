@@ -1,4 +1,4 @@
-// Negative control for kb/Work PB4462 and PB4474 -- NOT compiled (outside every .csproj).
+// A negative control, not compiled (outside every .csproj).
 //
 // The class header below carries a C# 13 `allows ref struct` anti-constraint, which semgrep's C# grammar cannot read: it
 // reports the line as a PartialParsing span and skips it. That one line carries a violation of ONE rule, wiseowl-cobol-no-silent-todo.

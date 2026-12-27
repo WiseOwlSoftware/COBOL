@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ A MESSAGE STANDS ON THE NAME IT OPENS WITH (kb/Work PB9225). A message that begins by quoting a name written in the statement, or in the
+/// ⛔ A MESSAGE STANDS ON THE NAME IT OPENS WITH. A message that begins by quoting a name written in the statement, or in the
 /// entry, it stands in is about that name, so its line and column are that name's; or it opens with the operand its statement is known by and then
 /// names the operand or the clause at fault (<c>SEARCH ALL 'T': 'V (IX)' is not referenced …</c>), and stands on that one. It stands on the first
 /// word of the statement only when its sentence is about the statement (<c>a RETURN statement of 'S' stands outside …</c>). The rule is asked of

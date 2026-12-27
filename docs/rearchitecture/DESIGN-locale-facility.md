@@ -152,7 +152,7 @@ SET p TO LOCALE LC_ALL ──────────────► BoundSaveLo
 IF a > b  (PCS is locale-based) ─────► BoundRelation ─┴─ carries CollationSpec ────► CobolCollation.Compare
 FUNCTION LOCALE-DATE(d fr) ──────────► BoundIntrinsicCall(ResultRule=RuntimeLength)► CobolLocale.Date(d, ref)
 PIC … LOCALE … SIZE                 ─► BoundEditedStore ──────────────────────────► CobolLocaleEdit.Format
-FUNCTION LOWER-CASE(x LOCALE fr) ────► BoundIntrinsicCall(+LocaleRef) ────────────► CobolLocale.Lower(x, ref)
+FUNCTION LOWER-CASE(x LOCALE fr) ────► BoundIntrinsicCall(+LocaleRef) ────────────► CobolLocale.LowerCase(x, ref)
 ```
 
 The **five seams**, each singular:
@@ -838,7 +838,7 @@ Three consequences the design must carry:
    of the runtime element, §2023:14.6.6 GR2), the collating functions under an alphabet of the current locale ("the
    locale current at the time the collating sequence is used at runtime", §2023:12.3.6.4 GR12) and the editing and
    de-editing of a LOCALE picture (§2023:14.6.6 GR6). Witnesses: `cases/14.6-Execution/pb7609-locale-identified-before-arguments`
-   and `pb7990-numval-c-locale-identified-before-argument` (kb/Work PB7609, PB7990).
+   and `pb7990-numval-c-locale-identified-before-argument`.
 
 **⚖ DETERMINATION L10 — `d_fmt` and `t_fmt`.** ISO 9945's `d_fmt` is the culture's short date and `t_fmt` its
 `%H:%M:%S` time. WiseOwl COBOL maps `d_fmt` → `CultureInfo.DateTimeFormat.ShortDatePattern` and `t_fmt` →
@@ -893,7 +893,7 @@ design is small and complete:
   (§2023:15.85.4 RV1).
 - **⚖ OWNER DECISION (Q4) — Unicode CLDR + UCA as the base implementation, realized (the
   owner's collation guidance) by WiseOwl COBOL's OWN derived engine.** Each edition names its own default ordering table, and the
-  runtime holds one per name (`Collation/DefaultOrderingTable.cs`; kb/Work PB7768): `ISO14651_2002_TABLE1` (§2002:15.69.2 AR4) has
+  runtime holds one per name (`Collation/DefaultOrderingTable.cs`): `ISO14651_2002_TABLE1` (§2002:15.69.2 AR4) has
   the weights of the DUCET of UCA 3.1.1, `ISO14651_2010_TABLE1` (§2014:15.79.2 AR5) those of UCA 6.0.0, and `ISO 14651_2020_TABLE1`
   (§2023:15.85.3 AR5) those of UCA 13.0.0, the versions UTS #10 pairs with those editions of ISO/IEC 14651 (`docs/conformance/3/D-ORDERING-TABLES.md`).
   One generator (`scripts/collation/generate-collation-table.py`) derives them and the CLDR root from the versioned Unicode files under
@@ -903,8 +903,8 @@ design is small and complete:
   the ISO/IEC 14651 DEFAULT treatment (`CollationOptions.Standard`): four levels, variable characters (space, punctuation, and
   symbols other than currency signs) ignored through level 3 and weighed at level 4 (UTS #10 "shifted", `MaxVariable.Ducet`). In a
   DUCET table that set is the table's own marking; in the CLDR root, whose own marking covers space and punctuation only, it is the
-  DUCET's of the same version, which gives `+ < = ^ ~ |` the treatment of `-`, and `$` a primary weight
-  (kb/Work PB7767). The ordering LEVEL (argument-4: 1 primary, 2 secondary, 3
+  DUCET's of the same version, which gives `+ < = ^ ~ |` the treatment of `-`, and `$` a primary weight.
+ The ordering LEVEL (argument-4: 1 primary, 2 secondary, 3
   tertiary, 4 the full four-level ordering) is `CollationEngine.OrderingAtLevel(table, n)` — a `Collator` at that
   strength; absent, level 4 (§2023:15.85.4 RV1: "the highest level defined in the ordering table"); 0 or > 4 is
   `EC-ORDER-NOT-SUPPORTED` (r2). `ORDER TABLE ordering-name-1 IS literal-9` (§2023:12.3.7.2 — ONE clause, the last of the
