@@ -43,9 +43,11 @@ public readonly record struct Table16Operand(
 
     /// <summary>The Table-16 position of a described item, its own picture, or a bit / national group's as-if
     /// picture (§2023:13.18.29.4 GR1b/GR2b: a national group is Table 16's NATIONAL row, never the GR4 group
-    /// exemption); an alphanumeric group is the GR4 conversion-free copy.</summary>
+    /// exemption); an alphanumeric group is the GR4 conversion-free copy. A level-66 THROUGH item is one of those groups
+    /// (§2023:13.18.45.4 GR2: "data-name-1 defines an alphanumeric group item"), although its entry carries the composed PICTURE of the
+    /// characters it spans.</summary>
     public static Table16Operand Of(DataItem item) =>
-        item.OperandPic is not { } p ? new Table16Operand(PicCategory.Group) : Of(p);
+        item.Renames is { IsAlias: false } || item.OperandPic is not { } p ? new Table16Operand(PicCategory.Group) : Of(p);
 
     /// <summary>The Table-16 position of a PICTURE: the one reading of its axes, for an item (<see cref="Of(DataItem)"/>)
     /// and for the entry whose description exists only as an analysed PICTURE (a report group entry's subject,
