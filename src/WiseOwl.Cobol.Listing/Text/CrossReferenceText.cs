@@ -75,6 +75,8 @@ public static class CrossReferenceText
         ListingSymbolKind.CapacityRegister => "CAPACITY",
         ListingSymbolKind.ObjectClass => "OBJ-CLASS",
         ListingSymbolKind.Interface => "INTERFACE",
+        ListingSymbolKind.Method => "METHOD",
+        ListingSymbolKind.Property => "PROPERTY",
         ListingSymbolKind.ParameterName => "PARAMETER",
         ListingSymbolKind.CopyMember => "COPY",
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "not a symbol kind"),

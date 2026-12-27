@@ -103,8 +103,8 @@ internal sealed class ObjectClassNames
     /// <summary>Whether an interface of the group carries the name <paramref name="word"/>.</summary>
     internal bool NamesInterface(string word) => _interfaces.ContainsKey(NameKeys.Key(word));
 
-    /// <summary>Declare a class of the group under its object-class-name, written at <paramref name="word"/> (its CLASS-ID's), where
-    /// its entry stands; false (and no entry) when one is already declared. <paramref name="endMarker"/>, the name of its END CLASS
+    /// <summary>Declare a class of the group under its object-class-name, written at <paramref name="word"/> (its CLASS-ID's, or the
+    /// specifier's that asks for an expansion, <see cref="SourceMap.NameOf(OoClassSymbol)"/>), where its entry stands; false (and no entry) when one is already declared. <paramref name="endMarker"/>, the name of its END CLASS
     /// marker, is a reference to it when it repeats the name (§2023:10.7.3 SR4).</summary>
     internal bool TryDeclareClass(OoClassSymbol symbol, IToken word, ParserRuleContext? endMarker)
     {
@@ -121,8 +121,8 @@ internal sealed class ObjectClassNames
             _elements.Entries.Record(declared, NameKeys.PositionOf(endMarker.Start), endMarker.Start.Text.Length);
     }
 
-    /// <summary>Declare an interface of the group under its interface-name, written at <paramref name="word"/> (its INTERFACE-ID's),
-    /// where its entry stands (the caller has refused a duplicate). <paramref name="endMarker"/>, the name of its END INTERFACE marker, is a
+    /// <summary>Declare an interface of the group under its interface-name, written at <paramref name="word"/> (its INTERFACE-ID's, or
+    /// the specifier's that asks for an expansion), where its entry stands (the caller has refused a duplicate). <paramref name="endMarker"/>, the name of its END INTERFACE marker, is a
     /// reference to it when it repeats the name (§2023:10.7.3 SR6).</summary>
     internal void DeclareInterface(OoInterfaceSymbol symbol, IToken word, ParserRuleContext? endMarker)
     {
@@ -132,15 +132,93 @@ internal sealed class ObjectClassNames
         RecordEndMarker(id, symbol.Name, endMarker);
     }
 
-    /// <summary>Declare the parameter-names of a parameterized class or interface definition bound as itself (§2023:11.3.2 /
-    /// §2023:11.6.2 <c>USING parameter-name-1</c>): each is an entry at its word, which a reference to the formal answers
-    /// (<see cref="Lookup"/>'s third outcome).</summary>
-    internal void DeclareParameterNames(IEnumerable<Core.OoParameterNameContext> formals)
+    /// <summary>Declare a parameterized class or interface definition the group writes: its own name at <paramref name="word"/>, which its
+    /// END marker and the EXPANDS phrases refer to (<see cref="RecordExpands"/>), and its parameter-names (§2023:11.3.2 / §2023:11.6.2
+    /// <c>USING parameter-name-1</c>), each an entry at its word, which a reference to the formal answers (<see cref="Lookup"/>'s third
+    /// outcome). An expansion binds the definition's text with each formal replaced (§2023:12.3.8.4 GR5, GR8), so the words that name a
+    /// formal are recorded here, as they are written, before any expansion resolves the actual parameter at their positions.</summary>
+    internal void DeclareParameterized(ParserRuleContext definition, NameClass @class, ParserRuleContext word, Core.OoParameterNameContext[] formals,
+        ParserRuleContext? endMarker)
     {
+        var id = _elements.Entries.Enter(null, @class, word.GetText(), NameKeys.PositionOf(word.Start), definition,
+            Frontend.Common.CobolWordRule.WrittenSpelling(word, word.GetText()));
+        RecordEndMarker(id, word.GetText(), endMarker);
         foreach (var formal in formals)
             if (!_elements.Entries.IdOf(formal).IsSet)
                 _elements.Entries.Enter(null, NameClass.ParameterName, formal.GetText(), new(formal.Start.Line, formal.Start.Column), formal,
                     Frontend.Common.CobolWordRule.WrittenSpelling(formal, formal.GetText()));
+        if (!_elements.Entries.RecordsReferences) return;
+        foreach (var reference in OoExpansion.FormalReferences(definition, formals))
+        {
+            var formal = formals.First(f => NameKeys.Key(f.GetText()) == NameKeys.Key(reference.Text));
+            _elements.Entries.Record(_elements.Entries.IdOf(formal), NameKeys.PositionOf(reference), reference.Text.Length);
+        }
+    }
+
+    /// <summary>Record the references of the group's EXPANDS phrases (§2023:12.3.8.2): the parameterized definition each names, and each
+    /// actual parameter, which its own specifier of the same REPOSITORY paragraph resolves (§2023:12.3.8.3 SR4, SR7). Asked once every
+    /// element has bound, so each specifier has its answer. A parameterized definition another group published is entered here, at no
+    /// position.</summary>
+    internal void RecordExpands()
+    {
+        var entries = _elements.Entries;
+        if (!entries.RecordsReferences) return;
+        foreach (var (entry, of) in _table.Expands)
+        {
+            var phrase = entry.expandsPhrase();
+            var target = phrase.expandsTarget();
+            var definition = entries.IdOf(of.Ctx);
+            if (!definition.IsSet) definition = entries.Enter(null, of.IsInterface ? NameClass.Interface : NameClass.ObjectClass, of.Name, default, of.Ctx);
+            entries.Record(definition, NameKeys.PositionOf(target.Start), target.Start.Text.Length);
+            var paragraph = ((Core.RepositoryParagraphContext)entry.Parent).repositoryEntry();
+            foreach (var actual in phrase.expandsActual())
+            {
+                if (ExpansionNames.SpecifierDeclaring(paragraph, actual.GetText()) is not { } specifier) continue;
+                var (cls, ifc) = ResolveSpecifier(specifier);
+                if ((cls ?? (object?)ifc) is { } named) entries.Record(entries.IdOf(named), NameKeys.PositionOf(actual.Start), actual.Start.Text.Length);
+            }
+        }
+    }
+
+    /// <summary>The entry of each property-name the group's property methods define, by the class or interface, its half and the name.</summary>
+    private readonly Dictionary<(object Definition, bool Factory, CobolName Name), SymbolId> _properties = [];
+
+    /// <summary>Declare the method-name of <paramref name="method"/>, which a METHOD-ID paragraph of <paramref name="definition"/> writes at
+    /// <paramref name="word"/>. <paramref name="endMarker"/>, the name of its END METHOD marker, is a reference to it when it repeats the name
+    /// (§2023:10.7.3 SR5). The GET and the SET PROPERTY method of one property-name define one property (§2023:11.7.4 GR6, GR7): the first
+    /// makes its entry and the other refers to it.</summary>
+    internal void DeclareMethod(object definition, OoMethodSymbol method, ParserRuleContext word, ParserRuleContext? endMarker)
+    {
+        var entries = _elements.Entries;
+        if (method.PropertyName is not { } property)
+        {
+            var id = entries.Enter(null, NameClass.Method, method.Name, NameKeys.PositionOf(word.Start), method, method.WrittenName);
+            RecordEndMarker(id, method.Name, endMarker);
+            return;
+        }
+        var key = (definition, method.IsFactory, NameKeys.Key(property));
+        if (_properties.TryGetValue(key, out var known))
+        {
+            entries.Answer(method, known);
+            entries.Record(known, NameKeys.PositionOf(word.Start), word.Start.Text.Length);
+            return;
+        }
+        _properties.Add(key, entries.Enter(null, NameClass.Property, property, NameKeys.PositionOf(word.Start), method, method.WrittenName));
+    }
+
+    /// <summary>Record the reference <paramref name="written"/> to <paramref name="method"/>: literal-1 of an INVOKE statement or of an inline
+    /// method invocation, or the property-name of an object property. The property-name of a PROPERTY clause is its data item's
+    /// (§2023:13.18.42.4 GR1). A method no METHOD-ID of the group writes (the standard class BASE's, an imported class's) is entered
+    /// where its first reference is identified, at no position.</summary>
+    internal void RecordMethod(OoMethodSymbol method, IToken written)
+    {
+        var entries = _elements.Entries;
+        if (!entries.RecordsReferences) return;
+        var id = entries.IdOf((object?)method.PropertySubject ?? method);
+        if (!id.IsSet)
+            id = entries.Enter(null, method.PropertyName is null ? NameClass.Method : NameClass.Property, method.PropertyName ?? method.Name, default, method,
+                method.WrittenName);
+        entries.Record(id, NameKeys.PositionOf(written), written.Text.Length);
     }
 
     // ---- the external repository's identities ------------------------------------------------------------------------

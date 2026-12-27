@@ -112,6 +112,13 @@ internal enum NameClass
     ObjectClass,
     /// <summary>An interface-name: an interface definition's INTERFACE-ID name or an imported interface (§2023:8.4.6.4).</summary>
     Interface,
+    /// <summary>A method-name: a METHOD-ID's of a class or interface definition (§2023:11.7), or a method of the standard class BASE or of
+    /// an imported class, whose entry stands at no position. The literal of an INVOKE statement or of an inline method invocation refers to
+    /// the method the binder selects for the described object.</summary>
+    Method,
+    /// <summary>A property-name a GET or SET PROPERTY method defines (§2023:11.7.2), one entry for the two. The property-name of a PROPERTY
+    /// clause is its data item's, class <see cref="Data"/>.</summary>
+    Property,
     /// <summary>A parameter-name of a parameterized class or interface definition (§2023:11.3.2, §2023:11.6.2 <c>USING
     /// parameter-name-1</c>), written where an object-class-name or interface-name is permitted.</summary>
     ParameterName,

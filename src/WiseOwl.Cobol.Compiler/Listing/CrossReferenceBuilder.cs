@@ -32,7 +32,9 @@ internal static class CrossReferenceBuilder
             var defined = DataMapBuilder.Place(entry.DeclaredAt, index, frontend, drafts);
             drafted.Add(new Draft(entry.Fold, defined.Line, entry.Name, KindOf(entry.Class), defined.Program,
                 dataItems is not null && dataItems.TryGetValue(entry.Id, out int item) ? item : null, entry, null,
-                entry.DeclaredAt.IsSet && entry.Occurrences.Count == 0, drafted.Count));
+                // An INVOKE statement can name its method by the content of an identifier, and it can select a method that implements a
+                // prototype or overrides the method it names, so a method without a written reference is not one nothing invokes.
+                entry.DeclaredAt.IsSet && entry.Occurrences.Count == 0 && entry.Class is not (NameClass.Method or NameClass.Property), drafted.Count));
         }
         // The copy members: a library text each COPY statement names, its references the COPY lines.
         // A member is the library text the compiler read (its file), or, when none was found, the text-name and library as written.
@@ -125,6 +127,8 @@ internal static class CrossReferenceBuilder
         NameClass.CapacityRegister => ListingSymbolKind.CapacityRegister,
         NameClass.ObjectClass => ListingSymbolKind.ObjectClass,
         NameClass.Interface => ListingSymbolKind.Interface,
+        NameClass.Method => ListingSymbolKind.Method,
+        NameClass.Property => ListingSymbolKind.Property,
         NameClass.ParameterName => ListingSymbolKind.ParameterName,
         _ => throw new ArgumentOutOfRangeException(nameof(@class), @class, "a name class with no cross-reference kind"),
     };

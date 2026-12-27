@@ -312,6 +312,151 @@ public sealed class ListingCrossReferenceTests : IDisposable
         IEnumerable<(int?, int?, ListingUse)> References(string name) => Uses(Symbol(xref, name)).Where(u => u.Use != ListingUse.Defined);
     }
 
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void MethodNames_PropertyNames_AndTheNamesOfAParameterizedClass_AreListedWithTheReferencesTheCompilationResolves(int edition)
+    {
+        string[] classes =
+        [
+            "       IDENTIFICATION DIVISION.",
+            "       CLASS-ID. ITM INHERITS FROM BASE.",
+            "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.",
+            "       REPOSITORY.",
+            "           CLASS BASE.",
+            "       IDENTIFICATION DIVISION.",
+            "       OBJECT.",
+            "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.",
+            "       01 QTY PIC 99 PROPERTY.",
+            "       01 TAG PIC 99.",
+            "       PROCEDURE DIVISION.",
+            "       IDENTIFICATION DIVISION.",
+            "       METHOD-ID. SETUP.",
+            "       PROCEDURE DIVISION.",
+            "           MOVE 7 TO QTY.",
+            "       END METHOD SETUP.",
+            "       IDENTIFICATION DIVISION.",
+            "       METHOD-ID. GET PROPERTY TAGP.",
+            "       DATA DIVISION.",
+            "       LINKAGE SECTION.",
+            "       01 G PIC 99.",
+            "       PROCEDURE DIVISION RETURNING G.",
+            "           MOVE TAG TO G.",
+            "       END METHOD.",
+            "       IDENTIFICATION DIVISION.",
+            "       METHOD-ID. SET PROPERTY TAGP.",
+            "       DATA DIVISION.",
+            "       LINKAGE SECTION.",
+            "       01 V PIC 99.",
+            "       PROCEDURE DIVISION USING V.",
+            "           MOVE V TO TAG.",
+            "       END METHOD.",
+            "       END OBJECT.",
+            "       END CLASS ITM.",
+            "       IDENTIFICATION DIVISION.",
+            "       CLASS-ID. HOLDER INHERITS FROM BASE USING ELEM.",
+            "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.",
+            "       REPOSITORY.",
+            "           CLASS BASE",
+            "           CLASS ELEM.",
+            "       IDENTIFICATION DIVISION.",
+            "       OBJECT.",
+            "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.",
+            "       01 HELD OBJECT REFERENCE ELEM.",
+            "       PROCEDURE DIVISION.",
+            "       IDENTIFICATION DIVISION.",
+            "       METHOD-ID. KEEP.",
+            "       DATA DIVISION.",
+            "       LINKAGE SECTION.",
+            "       01 X OBJECT REFERENCE ELEM.",
+            "       PROCEDURE DIVISION USING X.",
+            "           SET HELD TO X.",
+            "       END METHOD KEEP.",
+            "       END OBJECT.",
+            "       END CLASS HOLDER.",
+            "       IDENTIFICATION DIVISION.",
+            "       PROGRAM-ID. MAINP.",
+            "       ENVIRONMENT DIVISION.",
+            "       CONFIGURATION SECTION.",
+            "       REPOSITORY.",
+            "           CLASS ITM",
+            "           CLASS HOLDER",
+            "           CLASS IHOLD EXPANDS HOLDER USING ITM",
+            "           PROPERTY QTY",
+            "           PROPERTY TAGP.",
+            "       DATA DIVISION.",
+            "       WORKING-STORAGE SECTION.",
+            "       01 O OBJECT REFERENCE ITM.",
+            "       01 H OBJECT REFERENCE IHOLD.",
+            "       01 U OBJECT REFERENCE.",
+            "       01 N PIC 99.",
+            "       PROCEDURE DIVISION.",
+            "       MAIN-P.",
+            "           INVOKE ITM \"NEW\" RETURNING O.",
+            "           INVOKE O \"SETUP\".",
+            "           MOVE QTY OF O TO N.",
+            "           MOVE 3 TO TAGP OF O.",
+            "           ADD TAGP OF O TO N.",
+            "           SET U TO O.",
+            "           INVOKE U \"SETUP\".",
+            "           INVOKE IHOLD \"NEW\" RETURNING H.",
+            "           INVOKE H \"KEEP\" USING O.",
+            "           STOP RUN.",
+            "       END PROGRAM MAINP.",
+        ];
+        var listing = CompileOf("classes", classes, edition, permissive: false);
+        var xref = Assert.IsType<ListingCrossReference>(listing.CrossReference);
+
+        // A METHOD-ID defines the method-name, and its END METHOD marker repeats it (§2023:10.7.3 SR5). The literal of an INVOKE through a
+        // described object names it. Through a universal object reference the method is found when the statement runs, so that literal refers to
+        // no name, and no method is called unreferenced.
+        var setup = Symbol(xref, "SETUP");
+        Assert.Equal(ListingSymbolKind.Method, setup.Kind);
+        Assert.Equal([At("METHOD-ID. SETUP.", "SETUP", ListingUse.Defined), At("END METHOD SETUP.", "SETUP", ListingUse.Read),
+            At("INVOKE O \"SETUP\".", "\"SETUP\"", ListingUse.Read)], Uses(setup));
+        Assert.DoesNotContain(xref.Symbols, s => s.Kind is ListingSymbolKind.Method or ListingSymbolKind.Property && s.Unreferenced);
+        // The method New is the standard class BASE's (§2023:16.2.1), which no line of the source defines.
+        var created = Assert.Single(xref.Symbols, s => s.Kind == ListingSymbolKind.Method && s.References.All(r => r.Use != ListingUse.Defined));
+        Assert.Equal([Line("INVOKE ITM"), Line("INVOKE IHOLD")], created.References.Select(r => r.Line ?? 0));
+
+        // The GET and the SET PROPERTY method of one property-name define one property (§2023:11.7.4 GR6, GR7); an object property refers to
+        // it, and as a receiving operand it is stored into. The property of a PROPERTY clause is its data item.
+        var property = Symbol(xref, "TAGP");
+        Assert.Equal(ListingSymbolKind.Property, property.Kind);
+        Assert.Equal([At("METHOD-ID. GET PROPERTY TAGP.", "TAGP", ListingUse.Defined), At("METHOD-ID. SET PROPERTY TAGP.", "TAGP", ListingUse.Read),
+            At("MOVE 3 TO TAGP OF O.", "TAGP", ListingUse.Written), At("ADD TAGP OF O TO N.", "TAGP", ListingUse.Read)], Uses(property));
+        Assert.Contains(At("MOVE QTY OF O TO N.", "QTY", ListingUse.Read), Uses(Symbol(xref, "QTY")));
+
+        // The parameterized class is defined by its CLASS-ID and named by its END CLASS marker and the EXPANDS phrase; the expansion is defined by
+        // the specifier that creates it (§2023:12.3.8.4 GR5), and the actual parameter refers to its class. Within the definition the
+        // parameter-name is what the source writes, so the references are the parameter-name's.
+        Assert.Equal([At("CLASS-ID. HOLDER INHERITS FROM BASE USING ELEM.", "HOLDER", ListingUse.Defined), At("END CLASS HOLDER.", "HOLDER", ListingUse.Read),
+            At("CLASS IHOLD EXPANDS HOLDER USING ITM", "HOLDER", ListingUse.Read)], Uses(Symbol(xref, "HOLDER")));
+        Assert.Equal([At("CLASS IHOLD EXPANDS HOLDER USING ITM", "IHOLD", ListingUse.Defined), At("01 H OBJECT REFERENCE IHOLD.", "IHOLD", ListingUse.Read),
+            At("INVOKE IHOLD \"NEW\" RETURNING H.", "IHOLD", ListingUse.Read)], Uses(Symbol(xref, "IHOLD")));
+        Assert.Equal([At("CLASS-ID. HOLDER INHERITS FROM BASE USING ELEM.", "ELEM", ListingUse.Defined), At("01 HELD OBJECT REFERENCE ELEM.", "ELEM", ListingUse.Read),
+            At("01 X OBJECT REFERENCE ELEM.", "ELEM", ListingUse.Read)], Uses(Symbol(xref, "ELEM")));
+        Assert.Equal([At("CLASS-ID. ITM INHERITS FROM BASE.", "ITM", ListingUse.Defined), At("END CLASS ITM.", "ITM", ListingUse.Read),
+            At("CLASS IHOLD EXPANDS HOLDER USING ITM", "ITM", ListingUse.Read), At("01 O OBJECT REFERENCE ITM.", "ITM", ListingUse.Read),
+            At("INVOKE ITM \"NEW\" RETURNING O.", "ITM", ListingUse.Read)], Uses(Symbol(xref, "ITM")));
+
+        var text = File.ReadAllLines(Path.Combine(_dir, "classes.lst"));
+        Assert.Contains(text, row => row.Contains("METHOD     SETUP", StringComparison.Ordinal));
+        Assert.Contains(text, row => row.Contains("PROPERTY   TAGP", StringComparison.Ordinal));
+
+        int Line(string content) => Array.FindIndex(classes, row => row.Contains(content, StringComparison.Ordinal)) + 1;
+        (int?, int?, ListingUse) At(string content, string word, ListingUse use)
+        {
+            int line = Array.FindIndex(classes, row => row.Trim() == content) + 1;
+            return (line, classes[line - 1].LastIndexOf(word, StringComparison.Ordinal) + 1, use);
+        }
+    }
+
     [Fact]
     public void ARegisterOfAFileInAnotherProgram_IsTheRegisterThatFileDescribes()
     {

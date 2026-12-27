@@ -1983,15 +1983,26 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     written, RELATIVE KEY, RECORD DEPENDING ON, CONTROL and CURSOR modified; a screen item's TO written and USING modified, FROM read.
     The items an ACCEPT or DISPLAY screen statement transfers are its implicit operands (`IBoundImplicitOperands`): the screen's
     description writes them, so the pairing check asks no occurrence of them in the statement.
+  - *Method-names and property-names.* `ObjectClassNames.DeclareMethod` enters a METHOD-ID's name (class `Method`), which its END METHOD
+    marker refers to; the GET and the SET PROPERTY method of one property-name share one entry (class `Property`), made by the first and
+    referred to by the other. `RecordMethod` records literal-1 of an INVOKE statement or inline invocation where `MethodSearchBinder` has
+    selected the method, and the property-name of an object property where its accessor is chosen; the property of a PROPERTY clause is its data
+    item's entry. A method of BASE or of an imported class is entered at no position by its first reference. A method-name that is only known
+    when the statement runs (a universal object reference, an identifier that holds the name) refers to nothing, and a statement can
+    activate a method through the prototype or method it implements or overrides, so `CrossReferenceBuilder` flags no method or property as unreferenced.
+  - *Parameterized classes and interfaces.* `ObjectClassNames.DeclareParameterized` enters the definition's own name and its parameter-names,
+    and records each word of the definition that names a parameter before any expansion binds the text with the actual parameter at that
+    position. An expansion's entry stands at the specifier that asks for it (`SourceMap.NameOf`), and `RecordExpands` records the EXPANDS
+    phrase's target and actual parameters once every specifier has its answer. What the definition declares inside it is entered once for each expansion.
   - *A question asked ahead of the statement records nothing.* The storage-claim pass resolves the operands of statements before they
     bind; an occurrence it recorded would stand before the statement's mark, and the statement's store would be listed as a read.
   - *The corpus of the occurrence check* is the NIST programs at COBOL-85 and the conformance-suite programs of
     `tests/WiseOwl.Cobol.Tests.Unit/Listing/occurrence-corpus.tsv` at 2002, 2014 and 2023, each in the reference format its case block is
-    written in: 105 compilations that together write the 308 name slots and statements for which some program of the suite binds clean and
+    written in: 110 compilations that together write the 351 name slots and statements for which some program of the suite binds clean and
     holds both invariants, every slot of the screen section and of the screen statements at each of the three editions among them. The check has no
-    exemption list. What it cannot ask is either a gap (section 11) or a form its grammar labels do not describe: a qualifier of a register or of
-    an object property and an alphabet-name after IN record an occurrence at a word no `ref` label marks; a `dataReference` that proves to be
-    an object property or a function written without FUNCTION identifies no data-name; VALIDATE, INSPECT and the communication
+    exemption list. An occurrence is admitted at a `qual` label (a qualifier of a register or of an object property, an alphabet-name after IN).
+    What the check cannot ask is either a gap (section 11) or a form its grammar labels do not describe: a `dataReference` that proves to be
+    a function written without FUNCTION identifies no data-name; a method literal of a universal object reference names no method; VALIDATE, INSPECT and the communication
     statements store into items the statement does not write.
 
 #### 6.7.2 The mechanism
@@ -2717,9 +2728,10 @@ that can close, ten of the twelve) take these tests as witnesses.
 Every part of this design is built except the list below. Each item is a kb/Work item, never a silent gap:
 - Section 2.2's two 2002 DOC rows (`2002-DOC-B.1-90`, `-165`): documented in DOC-A.1-117 and DOC-A.1-200 but held at GAP.
 - Section 7's `IListingRenderer`: not built by decision (section 7; kb/Work PB5954).
-- Method-names and property-names have no entry: INVOKE names a method by a literal or by the content of an identifier, so a list of
-  methods with the references the source shows would call a method unreferenced that the program invokes (sections 6.7 and 6.7.1).
-- The names of a parameterized class or interface and its EXPANDS phrase have no entry of their own: the table enters each expansion.
+- A second expansion of a parameterized definition has its entries but not its references: an occurrence is keyed by the position it is
+  written at, which every expansion shares, so the references inside the definition are the first expansion's (section 6.7.1).
+- The word a class-, interface- or property-specifier declares with another externalized name (`CLASS BOXY AS "BOX"`) has no entry of its own:
+  a reference to it is listed under the name of the class, interface or property it means.
 
 ## 12. Documents and records that change with the listing
 

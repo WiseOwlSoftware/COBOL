@@ -24,7 +24,9 @@ public sealed record ListingCrossReference(IReadOnlyList<ListingSymbol> Symbols,
 /// <param name="DataItem">The <see cref="ListingDataItem.Id"/> of its data map entry, when the data map holds it.</param>
 /// <param name="References">Its definition (<see cref="ListingUse.Defined"/>, absent for a name the standard declares implicitly) and
 /// every reference, by listing line and column.</param>
-/// <param name="Unreferenced">The name is defined and the program never references it.</param>
+/// <param name="Unreferenced">The name is defined and the program never references it; never true of a method-name or a property-name, whose
+/// method a statement can activate without writing the name (by the content of an identifier, or through the prototype or method it implements
+/// or overrides).</param>
 public sealed record ListingSymbol(int Id, string Name, ListingSymbolKind Kind, int? Program, int? DataItem,
     IReadOnlyList<ListingReference> References, bool Unreferenced);
 
@@ -129,6 +131,10 @@ public enum ListingSymbolKind
     ObjectClass,
     /// <summary>An interface-name.</summary>
     Interface,
+    /// <summary>A method-name. The literal of an INVOKE statement or of an inline method invocation refers to it.</summary>
+    Method,
+    /// <summary>A property-name a GET or SET PROPERTY method defines; an object property refers to it.</summary>
+    Property,
     /// <summary>A parameter-name of a parameterized class or interface definition.</summary>
     ParameterName,
     /// <summary>A library text a COPY statement names: its definition is none, each COPY statement that names it a reference.</summary>

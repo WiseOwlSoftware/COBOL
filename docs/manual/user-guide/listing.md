@@ -488,8 +488,16 @@ With `xref` in the sections, the listing holds every name the program declares: 
 constants, files, record-key-names, screen-names, reports, CDs, paragraphs and sections, programs, the CONFIGURATION SECTION and REPOSITORY names, classes and
 interfaces, and each library text a COPY statement names. A LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER the program refers to
 is listed as a `REGISTER` defined on the line of the LINAGE clause or report description entry that describes it, and
-EXCEPTION-OBJECT as an `OBJECT` with no definition line. Method-names and property-names are not listed, because an INVOKE
-statement can name its method at run time. Each row gives the name's kind, the listing line it is defined on and
+EXCEPTION-OBJECT as an `OBJECT` with no definition line.
+
+A method-name is listed as a `METHOD` and the property-name of a GET or SET PROPERTY method as a `PROPERTY`; the property of a PROPERTY
+clause is its data item. A method the source does not define, such as `New` of the class BASE, has no definition line. The references are
+the ones the compiler resolves: an INVOKE through a universal object reference, or one that names its method by an identifier, finds the
+method at run time and is not listed, so no method or property is flagged `UNREFERENCED`. A parameterized class or interface is defined by its
+CLASS-ID or INTERFACE-ID, and each expansion by the REPOSITORY entry whose EXPANDS phrase creates it. The names declared inside a
+parameterized definition are listed once for each expansion, and the references inside it under the first.
+
+Each row gives the name's kind, the listing line it is defined on and
 every line that references it, sorted by name:
 
 ```

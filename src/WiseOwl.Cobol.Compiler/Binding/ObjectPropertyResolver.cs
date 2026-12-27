@@ -295,6 +295,8 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             data.Edition.Error(DiagnosticArms.ObjectPropertyNotInRepository.RequiresPropertySpecifier, name,
                 objWritten);
 
+        if (reference.Head is { } propertyName) table.Names.RecordMethod(get ?? set!, propertyName.Start);
+
         // identifier-3's own evaluation (a view's conformance check, a function's activation, a subscript's) travels
         // with the property, ahead of its accessor (OoPendingPropertyOp.Prelude). The one pre-op hand-off outside the
         // operand-evaluation window: it stamps nothing, and these steps
