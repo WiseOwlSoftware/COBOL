@@ -245,7 +245,7 @@ internal sealed class DividedBody
                     || uses.Parameters.Keys.Any(p => _parameters[p].RefKind == EmitRefKind.Out)
                     || uses.Leaves.OfType<Return>().Any(r => r.Value is not (null or Constant or Load { Place: ParamPlace }) && !(r.Value is Load { Place: LocalPlace l } && !declared.Contains(l.Local.Id)));
                 if (!remains) continue;
-                if (end == asked) stays = i;
+                if (end == asked && i > first) stays = i;   // one that stays at the start says nothing of the runs after it
                 end = i;
                 moved = true;
                 break;

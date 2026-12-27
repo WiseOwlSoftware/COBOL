@@ -1544,7 +1544,13 @@ WiseOwl.Cobol.Runtime.Control.ExternalTable.ExternalTable(WiseOwl.Cobol.Runtime.
 WiseOwl.Cobol.Runtime.Control.FunctionLanding
 WiseOwl.Cobol.Runtime.Control.FunctionLanding.FunctionLanding(string! Signature) -> void
 WiseOwl.Cobol.Runtime.Control.FunctionResult
+WiseOwl.Cobol.Runtime.Control.HostFormals
+WiseOwl.Cobol.Runtime.Control.HostFormals.HostFormals(int[]! types, int[]! descriptions, string![]! names) -> void
+WiseOwl.Cobol.Runtime.Control.HostFormals.Variables(int collections, long[]! addresses) -> WiseOwl.Cobol.Runtime.Control.HostVariables?
 WiseOwl.Cobol.Runtime.Control.HostLanding
+WiseOwl.Cobol.Runtime.Control.HostVariables
+WiseOwl.Cobol.Runtime.Control.HostVariables.Land<T>(int parameter, T! storage) -> T!
+WiseOwl.Cobol.Runtime.Control.HostVariables.Landed<T>(int parameter) -> T?
 WiseOwl.Cobol.Runtime.Control.IBaseFactoryInterface
 WiseOwl.Cobol.Runtime.Control.IBaseFactoryInterface.__New() -> WiseOwl.Cobol.Runtime.Control.CobolObject?
 WiseOwl.Cobol.Runtime.Control.IBaseInterface
@@ -3197,6 +3203,8 @@ static WiseOwl.Cobol.Runtime.Control.FunctionResult.IsNegative(WiseOwl.Cobol.Run
 static WiseOwl.Cobol.Runtime.Control.FunctionResult.Parse(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile item) -> System.Int128
 static WiseOwl.Cobol.Runtime.Control.FunctionResult.ParseSelector(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile item) -> System.Int128
 static WiseOwl.Cobol.Runtime.Control.FunctionResult.ParseSending(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile item) -> System.Int128
+static WiseOwl.Cobol.Runtime.Control.HostLanding.Address<T>(ref T variable) -> long
+static WiseOwl.Cobol.Runtime.Control.HostLanding.Collections() -> int
 static WiseOwl.Cobol.Runtime.Control.HostLanding.Dec(System.Int128 unscaled, int scale) -> WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec
 static WiseOwl.Cobol.Runtime.Control.HostLanding.Decimal(System.Int128 unscaled, int scale) -> decimal
 static WiseOwl.Cobol.Runtime.Control.HostLanding.Integer(System.Int128 unscaled, int scale) -> System.Int128
@@ -3209,7 +3217,6 @@ static WiseOwl.Cobol.Runtime.Control.HostLanding.LandText(string? value, int pos
 static WiseOwl.Cobol.Runtime.Control.HostLanding.LandVariable(string? value, int maximum, bool boolean, string! parameter, string? member) -> string!
 static WiseOwl.Cobol.Runtime.Control.HostLanding.LandedOccurrences(string! image, in WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile depending, int minimum, int maximum, string! parameter, string! member, string! dependingName) -> int
 static WiseOwl.Cobol.Runtime.Control.HostLanding.RequireCapacity<T>(T[]? array, int minimum, string! parameter, string! member) -> T[]!
-static WiseOwl.Cobol.Runtime.Control.HostLanding.RequireDistinct(bool sameVariable, string! first, string! second) -> void
 static WiseOwl.Cobol.Runtime.Control.HostLanding.RequireImage(string? image, int width, string! parameter) -> string!
 static WiseOwl.Cobol.Runtime.Control.HostLanding.RequireOccurrences<T>(T[]? array, long occurrences, int minimum, int maximum, string! parameter, string! member) -> T[]!
 static WiseOwl.Cobol.Runtime.Control.HostLanding.TryDec(System.UInt128 unscaled, int scale, string! name, ref System.FormatException? failure, out WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec value) -> bool
