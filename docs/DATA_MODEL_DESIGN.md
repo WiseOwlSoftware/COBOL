@@ -1334,7 +1334,7 @@ BY); `ExceptionCatalog` registers EC-BOUND-OVERFLOW(nonfatal)/-TABLE-LIMIT(fatal
 
 **Storage (decided).** A dynamic table is NOT an inline record run (the spec permits non-contiguous occurrences and
 adjacent fixed record fields keep their positions, §2023:8.5.1.9.1 :8197). A new runtime class
-**`WiseOwl.Cobol.Runtime.CobolDynTable<T>`** (out-of-line, referenced by a field on the owning `record struct`): a growable
+**`WiseOwl.Cobol.Runtime.Values.Tables.CobolDynTable<T>`** (out-of-line, referenced by a field on the owning `record struct`): a growable
 `T[] _store`, `int _count` (= current capacity, §2023:8.5.1.9.1 :8189), a `Func<T> _seed`, immutable `_min`/`_expected`
 limits; it exposes `ref T` element access (rejected `List<T>` — its value-copy indexer breaks the `ref T` write
 contract; rejected `Array.Resize`+a loose counter — no home for the grow/EC/register/seed policy). `T` stays a value

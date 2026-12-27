@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Tables;
 
 /// <summary>
 /// A dynamic-capacity table (ISO/IEC 1989:2023 §2023:13.18.38 Format 4 / §2023:8.5.1.9). Out-of-line

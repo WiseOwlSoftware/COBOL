@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Runtime.InteropServices;
-using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Globalization;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>
 /// NUMVAL-C / TEST-NUMVAL-C, the LOCALE arm (ISO/IEC 1989:2023 §2023:15.68.3 AR5, imported whole into

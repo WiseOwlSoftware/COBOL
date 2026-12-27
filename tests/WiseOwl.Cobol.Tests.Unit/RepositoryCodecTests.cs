@@ -320,7 +320,7 @@ public sealed class RepositoryCodecTests
         Assert.Equal(["OT", "MT"], cls.TypeDeclarations.Select(t => t.Name!));
         Assert.Equal(0, fill.Formals[0].Description.TypeDeclaration);   // OT, the object's
         Assert.Equal(1, fill.Formals[1].Description.TypeDeclaration);   // MT, the method's own
-        Assert.Equal(WiseOwl.Cobol.Runtime.ObjectReferenceKind.ObjectClass, c.Methods.Single(m => m.Name == "MAKE").Returning!.Pic!.ObjectRefKind);
+        Assert.Equal(WiseOwl.Cobol.Runtime.Control.ObjectReferenceKind.ObjectClass, c.Methods.Single(m => m.Name == "MAKE").Returning!.Pic!.ObjectRefKind);
         Assert.Equal("RO-CLASS", c.Methods.Single(m => m.Name == "MAKE").Returning!.Pic!.ObjectRefIdentity);
 
         Assert.Equal(["ROMAIN", "ROI", "ROC"], RoundTripAll(comp));

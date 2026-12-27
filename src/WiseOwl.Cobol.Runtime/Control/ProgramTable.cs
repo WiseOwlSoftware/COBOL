@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control.Signals;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  The inter-program runtime (ISO/IEC 1989:2023 §2023:14.9.4 CALL / §2023:14.9.5 CANCEL /
@@ -559,7 +561,7 @@ public sealed class ProgramTable
         //   activator mask for its ExternalTable.Describe gate, so a nested activation never sees its activator's;
         // - the activating element's EC-FLOW-APPLY-COMMIT checking (§2023:12.4.6.3.4 GR3/GR4).
         // The exception-checking PERFORM's WHEN frames need nothing here: this push is their boundary
-        // (ExceptionEngine.RunTopFrame stops at a frame another activation pushed).
+        // (PerformFrameStack.RunTopFrame stops at a frame another activation pushed).
         _owner.Modules.Push(n.Name, _catalog.OutermostName(n), n.ParentPath is not null, n.Recursive || n.IsFunction,
             new ActivationContext(inst, inst.Edition, activatingExternalMask, activatingApplyCommit));
         var exc = excState;

@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
+
 namespace WiseOwl.Cobol.Runtime.Communication;
 
 /// <summary>The three formats of a communication description entry (§2002:A.1.2.1).</summary>

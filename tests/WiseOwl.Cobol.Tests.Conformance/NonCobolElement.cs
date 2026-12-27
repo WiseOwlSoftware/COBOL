@@ -48,7 +48,7 @@ internal static class NonCobolElement
         // host with CS0012.
         var refs = AssemblyPackager.ReferenceAssemblyPaths
             .Select(p => (MetadataReference)MetadataReference.CreateFromFile(p))
-            .Append(MetadataReference.CreateFromFile(typeof(WiseOwl.Cobol.Runtime.ProgramTable).Assembly.Location))
+            .Append(MetadataReference.CreateFromFile(typeof(WiseOwl.Cobol.Runtime.Control.ProgramTable).Assembly.Location))
             .Concat(cobolModules.Select(m => MetadataReference.CreateFromFile(Path.Combine(dir, m + ".dll"))))
             .ToList();
         var compilation = CSharpCompilation.Create(assemblyName, [CSharpSyntaxTree.ParseText(source)], refs,

@@ -1,7 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Values;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The description identities and statement validities the four activation relations share, one copy each:

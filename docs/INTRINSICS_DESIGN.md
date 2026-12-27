@@ -72,7 +72,7 @@ The row now carries `IntrinsicResultRule` — seven spec-derived shapes covering
 
 ### D5. HIGH-VALUE/LOW-VALUE on the UTF-16 string substrate = U+FFFF/U+0000 for BOTH classes (owner decision kb/Work R52).
 
-**Rationale.** §2023:8.3.3.6.4 GR6/GR7 define them as the characters with the highest/lowest ordinal position in the collating sequence, and the native alphanumeric and national sequences are both the 65,536 UTF-16 code units in code-unit order (DOC-A.1-31/-188), so `FUNCTION ORD(HIGH-VALUE)` is 65536 and no character compares above HIGH-VALUE. One member answers it everywhere: `WiseOwl.Cobol.Runtime.NativeCollatingSequence`. On a one-byte medium, and in a byte-form leaf's image, HIGH-VALUE is the byte 0xFF by the storage-byte law (`StorageByte`, design WISEOWL_COBOL_FILES D29).
+**Rationale.** §2023:8.3.3.6.4 GR6/GR7 define them as the characters with the highest/lowest ordinal position in the collating sequence, and the native alphanumeric and national sequences are both the 65,536 UTF-16 code units in code-unit order (DOC-A.1-31/-188), so `FUNCTION ORD(HIGH-VALUE)` is 65536 and no character compares above HIGH-VALUE. One member answers it everywhere: `WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence`. On a one-byte medium, and in a byte-form leaf's image, HIGH-VALUE is the byte 0xFF by the storage-byte law (`StorageByte`, design WISEOWL_COBOL_FILES D29).
 
 **Rejected alternatives.** U+00FF for alphanumeric HIGH-VALUE (the former pin) — left U+0100..U+FFFF ordered above "the highest character". Storing a byte sentinel — reintroduces the byte substrate.
 
@@ -1051,7 +1051,7 @@ Golden `pb638_unsigned_wide_item_as_integer_argument`.
 **ONE ANSWER TO EVERY BROKEN ARGUMENT RULE, KEYED BY THE ACTIVATION'S EDITION.** Every run-time value check of every
 intrinsic (a negative FACTORIAL argument, a zero MOD or REM divisor, a date or day out of range, an ACOS argument past 1, a CHAR
 ordinal outside the collating sequence, a NUMVAL text that is not a number, an integer argument that is not an integer, an ALL subscript
-over no occurrences) calls `ExceptionEngine.ArgumentError` or one of its two text twins, and that one place decides what the breach does.
+over no occurrences) calls `ArgumentExceptions.ArgumentError` or one of its two text twins, and that one place decides what the breach does.
 It reads `ExceptionEngine.IsCobol85`, the answer of `ExceptionEngine.Edition`, which the activation boundary (`ProgramTable.ActivateMain` / `CallProgram`)
 installs from `ICobolProgram.Edition` and restores on return, exactly as it installs the nonfatal selector. A program
 class compiled for an edition before COBOL-2023 overrides it with that edition (`ProgramClassEmitter`): at COBOL-85 the result "of such a reference is undefined" (§1989:A.2.2

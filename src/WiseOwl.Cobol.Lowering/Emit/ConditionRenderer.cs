@@ -5,7 +5,8 @@ using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Lowering.Verbs;
@@ -202,7 +203,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
 
     // An alphabet-name class (§2023:8.8.4.4.4 GR3a): membership of the alphabet's coded character set.
     public EmitExpr Visit(BoundCodedSetClassCondition n) =>
-        K.Negated(K.InCodedSet(new OperandCharacters(num).AsString(n.Operand, sending: SendingRef.ClassCondition), (int)Enum.Parse<WiseOwl.Cobol.Runtime.CobolClass.CodedSetKind>(n.Kind)), n.Negated);
+        K.Negated(K.InCodedSet(new OperandCharacters(num).AsString(n.Operand, sending: SendingRef.ClassCondition), (int)Enum.Parse<WiseOwl.Cobol.Runtime.Values.Text.CobolClass.CodedSetKind>(n.Kind)), n.Negated);
 
     // VALIDATE's format check of an edited or mixed alphanumeric item (§2023:13.18.40.4 GR15, GR19): the content is one its PICTURE admits. Read as a class
     // condition reads its operand, so the check itself raises no EC-DATA-INCOMPATIBLE (§2023:14.6.13.2: the content is inspected to classify it).

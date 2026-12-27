@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Tables;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values;
 
 /// <summary>Which ordinal-position rule a position read answers to: the Table 13 exception condition a non-integer
 /// position sets. The integrality test is one rule in two clauses: §2023:8.4.2.3.4 GR1b names EC-BOUND-SUBSCRIPT

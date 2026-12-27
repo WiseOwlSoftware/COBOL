@@ -2,9 +2,10 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
 using System.Text;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
 /// The floating-point numeric-edited form (ISO/IEC 1989:2023 §2023:13.18.40.4 GR13 b, a PICTURE whose two parts are

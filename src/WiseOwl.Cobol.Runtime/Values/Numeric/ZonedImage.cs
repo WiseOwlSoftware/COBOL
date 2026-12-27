@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
 /// The DISPLAY image of a fixed-point value and its decode: the digits at the picture's positions with the sign where the item's

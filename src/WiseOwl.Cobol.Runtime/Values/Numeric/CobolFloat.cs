@@ -3,9 +3,10 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Numerics;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
 /// The floating-point (COMP-1/COMP-2/FLOAT-SHORT/-long/-extended) value helpers. A float

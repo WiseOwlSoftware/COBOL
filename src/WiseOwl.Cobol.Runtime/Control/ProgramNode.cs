@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>One registered program or function unit of a run unit (<see cref="ProgramCatalog"/>, which registers it): its identity and attributes, its instance factory and cached instance, its activation state and its registered
 /// boundary descriptions. <see cref="ProgramTable"/> activates and cancels it.</summary>

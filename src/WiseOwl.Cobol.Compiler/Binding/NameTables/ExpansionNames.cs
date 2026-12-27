@@ -73,7 +73,7 @@ internal sealed class ExpansionNames
     /// <summary>The written parameterized class (or, <paramref name="isInterface"/>, interface) whose externalized name is
     /// <paramref name="identity"/>, or null.</summary>
     internal OoExpansion.Skeleton? SkeletonExternalized(string identity, bool isInterface) =>
-        _skeletons.Values.FirstOrDefault(s => s.IsInterface == isInterface && s.Source is { } source && Runtime.ExternalizedNames.Same(source.Identity, identity));
+        _skeletons.Values.FirstOrDefault(s => s.IsInterface == isInterface && s.Source is { } source && Runtime.Control.ExternalizedNames.Same(source.Identity, identity));
 
     /// <summary>What a class-specifier or interface-specifier names: the <paramref name="Unit"/> determination D-R3 selects, and whether it
     /// is a parameterized definition, which only an EXPANDS phrase of the REPOSITORY paragraph may use (§2023:12.3.8.4 GR1, GR7).</summary>
@@ -99,8 +99,8 @@ internal sealed class ExpansionNames
         // Whether the class or interface externalized `name` is parameterized: the group's, then the repository's; null: none is.
         // A name the standard gives a class is looked for without the findings a search that must answer reports (IOoImporter.Publishes).
         bool? IsParameterized(string name) =>
-            _written.Values.FirstOrDefault(w => w.IsInterface == isInterface && Runtime.ExternalizedNames.Same(w.Identity, name)) is { } written ? written.IsParameterized
-            : _expansionIdentities.Any(e => e.IsInterface == isInterface && Runtime.ExternalizedNames.Same(e.Identity, name)) ? false
+            _written.Values.FirstOrDefault(w => w.IsInterface == isInterface && Runtime.Control.ExternalizedNames.Same(w.Identity, name)) is { } written ? written.IsParameterized
+            : _expansionIdentities.Any(e => e.IsInterface == isInterface && Runtime.Control.ExternalizedNames.Same(e.Identity, name)) ? false
             : OoStandardClasses.IdentityOf(name, isInterface) is not null && importer?.Publishes(name, isInterface) != true ? null
             : importer?.Published(name, isInterface, entry) is { } kind ? kind is RepositoryUnitKind.ParameterizedClass or RepositoryUnitKind.ParameterizedInterface
             : null;
@@ -160,8 +160,8 @@ internal sealed class ExpansionNames
     /// word spells (<see cref="OoClassSymbol.ImportedKey"/>). So a specifier that writes only a word finds the class of that externalized name,
     /// and never an expansion another source element gave the word to.</summary>
     internal string GroupNameOf(OoExpansion.Expansion expansion) =>
-        Runtime.ExternalizedNames.Same(expansion.Name, expansion.Identity)
-            && (WrittenIdentity(expansion.Name) is not { } written || Runtime.ExternalizedNames.Same(written, expansion.Identity)) ? expansion.Name
+        Runtime.Control.ExternalizedNames.Same(expansion.Name, expansion.Identity)
+            && (WrittenIdentity(expansion.Name) is not { } written || Runtime.Control.ExternalizedNames.Same(written, expansion.Identity)) ? expansion.Name
         : expansion.Of.IsInterface ? OoInterfaceSymbol.ImportedKey(expansion.Identity)
         : OoClassSymbol.ImportedKey(expansion.Identity);
 
@@ -169,7 +169,7 @@ internal sealed class ExpansionNames
     /// its emitted type has the word's name (<c>OoClassTableBuilder</c>), so a written definition of the word takes another.</summary>
     internal bool ExpansionTakesTypeNameOf(string word) =>
         _expansions.Count != 0 && _expansions.TryGetValue(NameKeys.Key(word), out var expansion)
-        && !Runtime.ExternalizedNames.Same(GroupNameOf(expansion), word);
+        && !Runtime.Control.ExternalizedNames.Same(GroupNameOf(expansion), word);
 
     /// <summary>Record that the EXPANDS phrase of the specifier <paramref name="entry"/> names <paramref name="of"/>.</summary>
     internal void DeclareExpands(Core.RepositoryEntryContext entry, OoExpansion.Skeleton of) => _expands.Add((entry, of));

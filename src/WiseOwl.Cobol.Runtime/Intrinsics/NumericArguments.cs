@@ -1,6 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>
 /// The arguments of the numeric functions, one rule for every carrier (ISO §2023:15.3): the landing of an integer argument (type 6) on the
@@ -329,7 +333,7 @@ public static class NumericArguments
     // the Correction Amendment's clarification "allows an implementation of amended third Standard COBOL to terminate processing"
     // (§1993:p.B-46), so there the run unit is terminated (docs/conformance D-INTEGER-ARGUMENT-SCREEN). Which of the two a breach
     // takes is not this check's to decide: it is the activation's edition, read by the one answer to every broken argument rule,
-    // ExceptionEngine.ArgumentError. The emitter renders the check only for an undecided argument
+    // ArgumentExceptions.ArgumentError. The emitter renders the check only for an undecided argument
     // (TypeSixClassifier.NeedsRunTimeIntegerCheck), so a proven or literal argument carries no test it cannot fail.
 
     /// <summary>The check of an undecided fixed-point integer argument at its own scale; the value is returned unchanged.</summary>

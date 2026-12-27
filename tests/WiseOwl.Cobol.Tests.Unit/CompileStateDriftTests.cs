@@ -11,8 +11,9 @@ using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Pipeline;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 using WiseOwl.Cobol.Tests.Shared;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Repository;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;

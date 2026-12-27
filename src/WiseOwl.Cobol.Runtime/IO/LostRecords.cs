@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Runtime.Control;
+
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>Records are never lost silently: where no I-O status can say it, standard error does (docs/conformance/3/D-LOST-RECORDS.md).

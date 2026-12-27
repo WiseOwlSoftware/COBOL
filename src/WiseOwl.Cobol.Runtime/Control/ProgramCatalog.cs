@@ -2,8 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The run unit's program catalog: every registered program and
 /// function unit by its path, the outermost ones by their externalized names, and the set of modules registered, filled only

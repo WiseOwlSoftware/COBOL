@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Collation;
-using WiseOwl.Cobol.Runtime.Globalization;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Values.Text;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>
 /// The functions of characters and strings (ISO §2023:15): CHAR, CHAR-NATIONAL, ORD, UPPER-CASE, LOWER-CASE, REVERSE, LENGTH, BYTE-LENGTH, CONCAT,
@@ -22,7 +24,7 @@ public static class TextFunctions
     /// the function (§2023:15.15.4 / §2023:15.16.4 each return "the character in ordinal position argument-1"), never by
     /// the argument. That is what puts a rejected CHAR / CHAR-NATIONAL in docs/conformance row
     /// <c>DOC-A.1-90</c>'s general "spaces" clause rather than in its zero-length class, and it is the length
-    /// the four §2023:15.15.3 / §2023:15.16.3 guards hand to <see cref="Exceptions.ExceptionEngine.ArgumentErrorSpaces"/>
+    /// the four §2023:15.15.3 / §2023:15.16.3 guards hand to <see cref="Exceptions.ArgumentExceptions.ArgumentErrorSpaces"/>
     /// (the guards pass it rather than spelling <c>" "</c> themselves).</summary>
     private const int CharPositions = 1;
 

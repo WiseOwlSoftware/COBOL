@@ -3,8 +3,9 @@
 using System.Globalization;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Intrinsics;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// A LOCALE as COBOL sees it: a value per category (ISO §2023:8.2.1, "a locale specifies a set of cultural elements"

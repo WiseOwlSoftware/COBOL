@@ -16,7 +16,7 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 /// <summary>

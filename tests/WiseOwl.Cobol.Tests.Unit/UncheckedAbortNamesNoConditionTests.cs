@@ -5,8 +5,10 @@ using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Intrinsics;
+using WiseOwl.Cobol.Runtime.Values.Text;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 

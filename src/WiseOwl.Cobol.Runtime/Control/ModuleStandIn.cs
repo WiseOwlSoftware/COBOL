@@ -5,7 +5,7 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The assembly that stands in for a module that is not deployed (ISO
 /// §2023:14.9.23.4 GR7b): the types and members of the absent module that other modules name, and nothing else, each member with

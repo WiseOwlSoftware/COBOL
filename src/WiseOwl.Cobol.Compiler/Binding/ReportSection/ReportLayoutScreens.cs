@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
 using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry;
 
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The screens over the bound report groups that the resolve loop asks: the §2023:13.18.57.3

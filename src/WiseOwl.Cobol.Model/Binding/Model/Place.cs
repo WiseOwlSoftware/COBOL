@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using CellGroupShape = WiseOwl.Cobol.Runtime.CellGroupShape;
-using OdoTail = WiseOwl.Cobol.Runtime.OdoTail;
+using CellGroupShape = WiseOwl.Cobol.Runtime.Control.CellGroupShape;
+using OdoTail = WiseOwl.Cobol.Runtime.Values.OdoTail;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -762,7 +762,7 @@ public sealed record VarGroupWindow(AccessPath Cell, Position DynBase, IReadOnly
     /// (§2023:8.5.1.11.2: the contiguous image is the data alone) but still counts a national component in whole positions
     ///.</summary>
     public IReadOnlyList<int> DynUnitCodes =>
-        [.. DynStructure.Select(static c => WiseOwl.Cobol.Runtime.CobolDynStructure.PlainCode(WiseOwl.Cobol.Runtime.CobolDynStructure.UnitOf(c)))];
+        [.. DynStructure.Select(static c => WiseOwl.Cobol.Runtime.Values.CobolDynStructure.PlainCode(WiseOwl.Cobol.Runtime.Values.CobolDynStructure.UnitOf(c)))];
 
     /// <summary>The coding for <paramref name="group"/> when it has components under it, else null. The layout is
     /// read off the class walk (<see cref="CellComponents.Of"/> over <see cref="DataItem.ClassOffset"/>), never
@@ -1056,7 +1056,7 @@ public sealed record NatImagePlace(Place Inner) : PlaceDecorator(Inner);
 /// <summary>
 /// The CAPACITY register of an OCCURS DYNAMIC table (ISO/IEC 1989:2023 §2023:13.18.38.4 GR15 / §2023:8.5.1.9.1):
 /// a view over the table's current capacity, not its own storage. Reading renders <c>{table-path}.Capacity</c>: the
-/// runtime <see cref="WiseOwl.Cobol.Runtime.CobolDynTable{T}.Capacity"/> (a native <c>long</c>, an unsigned integer per
+/// runtime <see cref="WiseOwl.Cobol.Runtime.Values.Tables.CobolDynTable{T}.Capacity"/> (a native <c>long</c>, an unsigned integer per
 /// SR31), so <see cref="RegisterItem"/> carries a native-binary <see cref="PicInfo"/> (scale 0) and the numeric
 /// pipeline reads it as a scale-0 integer with no profile. The register is set only by SET Format 14 (which emits
 /// <c>SetCapacity</c>/<c>CapacityUpBy</c>/<c>CapacityDownBy</c> directly); an ordinary store receiver is rejected
@@ -1162,7 +1162,7 @@ public enum DebugRegisterMember { Item, Line, Name, Sub1, Sub2, Sub3, Contents }
 /// The X3.23-1985 <c>DEBUG-ITEM</c> special register (and its members DEBUG-LINE / DEBUG-NAME / DEBUG-SUB-1/2/3 /
 /// DEBUG-CONTENTS): the '85 debug module, deleted 2002 and absent ISO 2023, so modeled only at <c>--std 85</c>. It is implicitly described (no DATA DIVISION entry) and referenced only inside debugging
 /// declaratives, so it is a view, never its own storage: a read and a write go to the program-instance
-/// <c>__dbgItem</c> member selected by <paramref name="Member"/> (<see cref="WiseOwl.Cobol.Runtime.DebugItem"/>), which
+/// <c>__dbgItem</c> member selected by <paramref name="Member"/> (<see cref="WiseOwl.Cobol.Runtime.Control.DebugItem"/>), which
 /// the injected debug trigger populates, the C# is built by <c>Lowering.Roslyn.PlaceTree</c>, not stored here
 /// (backend-neutral, like <see cref="CapacityRegisterPlace"/>).
 /// <see cref="RegisterItem"/> carries the member's <see cref="PicInfo"/> (its fixed width) so
@@ -1393,13 +1393,13 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
     /// value declared in the LIMIT phrase", …, "the maximum permitted by the implementor"), of which a reference-modified one's
     /// current length (§2023:8.5.1.10.4) is never more. An ANY LENGTH item's description fixes none: §2023:13.18.2.4 GR1b gives it
     /// "n repetitions of the picture symbol … where n is the length of the corresponding argument", so its bound is the
-    /// largest character string the run time holds, <see cref="WiseOwl.Cobol.Runtime.CobolDynString.MaxLength"/> (the
+    /// largest character string the run time holds, <see cref="WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.MaxLength"/> (the
     /// carrier's own ceiling, the implementor maximum a dynamic-length item without a LIMIT takes). Never
     /// <see cref="PositionCount"/> of an ANY LENGTH item, which is the one position its PICTURE spells: a slice of one
     /// would measure one position, so <c>MOVE LA(2:5) TO X1 X2</c> would carry one character through its intermediate and
     /// a typed group formal would refuse the slice as zero positions long.</summary>
     public int MaximumInnerPositions =>
-        Inner.Item.IsAnyLength ? WiseOwl.Cobol.Runtime.CobolDynString.MaxLength : PositionCount(Inner.Item);
+        Inner.Item.IsAnyLength ? WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.MaxLength : PositionCount(Inner.Item);
 
     /// <summary>identifier-1's positions when its length is a compile-time quantity (the <c>innerLength</c> a static
     /// reader passes to <see cref="StaticLength"/>) or null for an ANY LENGTH or DYNAMIC LENGTH identifier-1, whose

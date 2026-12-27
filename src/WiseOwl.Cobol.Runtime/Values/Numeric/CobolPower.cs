@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
 /// The arithmetic operator <c>**</c> on the binary64 carrier, and the one §2023:8.8.1.2 rule-6 screen every carrier's power asks.

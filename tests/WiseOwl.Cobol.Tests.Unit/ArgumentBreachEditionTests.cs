@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para><b>The rule.</b> At COBOL-85 a function reference whose arguments "do not have values that comply with the specified
 /// constraints" has an undefined returned value (§1989:A.2.2 p3), and the Correction Amendment's clarification "allows an
 /// implementation of amended third Standard COBOL to terminate processing" (§1993:p.B-46); from COBOL-2002 the breach is
-/// EC-ARGUMENT-FUNCTION (§2002:15.2 AR13, §2014:15.3 AR13, §2023:15.3 AR14). <c>ExceptionEngine.ArgumentError</c> and its two
+/// EC-ARGUMENT-FUNCTION (§2002:15.2 AR13, §2014:15.3 AR13, §2023:15.3 AR14). <c>ArgumentExceptions.ArgumentError</c> and its two
 /// text twins are the one place that answer lives: at 85 every breach terminates the run unit, after it the condition is
 /// raised when checking is enabled and the documented default returned when it is not.</para>
 ///

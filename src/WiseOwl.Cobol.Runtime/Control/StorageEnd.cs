@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// Why a <see cref="StorageCell"/>'s life ended. ISO §2023:13.18.5.4 GR4 makes EC-BOUND-PTR the answer to a

@@ -172,7 +172,7 @@ public enum RedefinesTier
     Alias,
     /// <summary>B, the shared area as one <see cref="string"/> backing of class-max BYTE width under the
     /// Latin-1 char==byte convention; each view a typed (offset, StorageWidth) window whose bytes are the
-    /// leaf's pinned <see cref="WiseOwl.Cobol.Runtime.NumericByteForm"/> representation (zoned, radix-2, BCD, IEEE,
+    /// leaf's pinned <see cref="WiseOwl.Cobol.Runtime.Values.Numeric.NumericByteForm"/> representation (zoned, radix-2, BCD, IEEE,
     /// index bytes; every numeric leaf kind has one). The dominant real case.</summary>
     StringCanonical,
     /// <summary>D: spec-forbidden / unmodelable: a loud diagnostic, which is conformant since these are already

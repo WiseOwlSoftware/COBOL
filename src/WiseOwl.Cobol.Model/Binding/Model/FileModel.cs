@@ -1347,7 +1347,7 @@ public sealed record VaryingRecordInfo(int? Min, int? Max, WrittenDataName? Depe
     /// <summary>Do the clause's integers bound the records a WRITE or REWRITE may send? Always for
     /// Format 2 (§2023:13.18.43.4 GR14; §1985:VII.1.3.5 names "the RECORD IS VARYING clause"). For Format 3
     /// (<c>RECORD CONTAINS integer-4 TO integer-5</c>) only where the edition's text states the rule
-    /// (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.RecordContainsRangeBindsRecordSize"/>: §2023:13.18.43.4 GR19);
+    /// (<see cref="WiseOwl.Cobol.Runtime.Control.DialectBehavior.RecordContainsRangeBindsRecordSize"/>: §2023:13.18.43.4 GR19);
     /// at --std 85 the integers only document the smallest and largest record sizes and "the size of each data record is
     /// completely defined in the record description entry" (§1985:VII.3.8.4 GR14).
     /// <see cref="FileModel.VaryMin"/>/<see cref="FileModel.VaryMax"/> then answer the record descriptions' own range,

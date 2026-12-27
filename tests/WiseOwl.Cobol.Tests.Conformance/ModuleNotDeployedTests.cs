@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Backend;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -438,7 +438,7 @@ public sealed class ModuleNotDeployedTests
             NonCobolElement.CompileCSharp(dir, "P8494X", """
                 namespace Cobol.P8494X
                 {
-                    public class T : WiseOwl.Cobol.Runtime.BASE
+                    public class T : WiseOwl.Cobol.Runtime.Control.BASE
                     {
                         public class Inner { public static T? Make(Inner[] x) => null; }
                         public T(int x) { }
@@ -448,7 +448,7 @@ public sealed class ModuleNotDeployedTests
                         public static U Of<U>(U x, System.Collections.Generic.List<U> y) => x;
                         public static unsafe int Pointers(int* p, void** q, delegate*<T, int> f) => 0;
                         public static void Unnamed() { }
-                        public static void Runtime(WiseOwl.Cobol.Runtime.CobolArg[] a, System.Int128 b, System.DateTime c) { }
+                        public static void Runtime(WiseOwl.Cobol.Runtime.Control.CobolArg[] a, System.Int128 b, System.DateTime c) { }
                     }
                     public interface N { int M(N other); }
                     public static class __CobolModule { public static void EnsureRegistered() { } }
@@ -460,7 +460,7 @@ public sealed class ModuleNotDeployedTests
                     using Cobol.P8494X;
                     public static class __CobolModule
                     {
-                        public static void EnsureRegistered() => WiseOwl.Cobol.Runtime.RunUnit.Current.Programs.RegisterModule("Cobol.P8494L.__CobolModule",
+                        public static void EnsureRegistered() => WiseOwl.Cobol.Runtime.Control.RunUnit.Current.Programs.RegisterModule("Cobol.P8494L.__CobolModule",
                             "{{RuntimeAbi.Version}}", {{RuntimeAbi.CallAbi}}, static () => { }, new System.Action[] { static () => Cobol.P8494X.__CobolModule.EnsureRegistered() });
                         public static void Late() => T.Unnamed();
                     }

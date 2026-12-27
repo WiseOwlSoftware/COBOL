@@ -3,6 +3,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Net.Sockets;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Host;
 using WiseOwl.Cobol.Runtime.Mcs;

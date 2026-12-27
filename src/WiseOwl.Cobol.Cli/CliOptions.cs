@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Cli;
 /// <param name="SignEncoding">The DISPLAY over-punch convention (<c>--sign-encoding</c>) for a signed item whose
 /// sign is not written SEPARATE CHARACTER: Annex A.1 items 177 and 178
 /// (ISO §2023:13.18.52.4 GR4 / GR5 b). A representation axis, orthogonal to <paramref name="Edition"/>: every edition grants the identical latitude. Defaults to
-/// <see cref="WiseOwl.Cobol.Runtime.SignEncoding.Ibm"/>: IBM / Micro Focus compatibility.</param>
+/// <see cref="WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ibm"/>: IBM / Micro Focus compatibility.</param>
 /// <param name="SourceFormat">The reference format the source starts in (<c>--source-format</c>):
 /// fixed form, ISO §2023:7.3.24.3 GR2's default, unless <c>free</c> or <c>auto</c> is selected.</param>
 /// <param name="FlagExtensions">The §2023:4.2.10 warning mechanism (<c>--flag-extensions</c>): name every
@@ -54,7 +54,7 @@ internal sealed record CliOptions(
     WiseOwl.Cobol.Editions.EditionInfo Edition,
     IReadOnlyList<string> CopyPaths,
     bool Run,
-    WiseOwl.Cobol.Runtime.SignEncoding SignEncoding = WiseOwl.Cobol.Runtime.SignEncoding.Ibm,
+    WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding SignEncoding = WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ibm,
     WiseOwl.Cobol.Frontend.Preprocessor.InitialReferenceFormat SourceFormat =
         WiseOwl.Cobol.Frontend.Preprocessor.InitialReferenceFormat.Fixed,
     bool FlagExtensions = false,

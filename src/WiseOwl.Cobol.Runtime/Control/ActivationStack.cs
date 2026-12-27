@@ -3,9 +3,10 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
+using WiseOwl.Cobol.Runtime.Control.Signals;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The run unit's execution stack: the one runtime resource an activation needs that the host can run out of

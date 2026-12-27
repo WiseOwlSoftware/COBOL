@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Globalization;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -33,7 +33,7 @@ public sealed record BoundSetConditions(
 /// <param name="Value">The sending operand.</param>
 /// <param name="ValueIsArithmeticExpression">Whether the sender is arithmetic-expression-1 (§2002:14.8.35.3 GR2a.1), as opposed to
 /// index-name-2 or identifier-2 whose content §2002:14.8.35.3 GR2a.2/GR2a.3 places in the index unchanged: only the first is
-/// "a subscript" tested against the table (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.SetIndexOutsideTableStored"/>).</param>
+/// "a subscript" tested against the table (<see cref="WiseOwl.Cobol.Runtime.Control.DialectBehavior.SetIndexOutsideTableStored"/>).</param>
 public sealed record BoundSetTo(IReadOnlyList<BoundSetTarget> Targets, BoundExpr Value, bool ValueIsArithmeticExpression) : BoundStatement;
 
 /// <summary><c>SET index-name… {UP|DOWN} BY amount</c> (ISO §2023:14.9.39 Format 2): the amount is determined once

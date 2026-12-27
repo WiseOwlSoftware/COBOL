@@ -4,8 +4,10 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Intrinsics;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 

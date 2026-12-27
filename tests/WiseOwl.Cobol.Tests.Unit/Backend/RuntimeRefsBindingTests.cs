@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
+using WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 using WiseOwl.Cobol.Backend.CSharp.Printing;
 using WiseOwl.Cobol.Lowering.Tree;
 using Xunit;
@@ -39,7 +40,7 @@ public sealed class RuntimeRefsBindingTests
     public void EveryShortenedCall_OfTheCatalogue_BindsTheMemberItWasShortenedFrom()
     {
         var members = RuntimeRefs.All.Select(r => r.Reference).Where(r => r is MethodRef { GenericArity: 0, Role: MethodRole.Ordinary } or CtorRef).ToList();
-        (List<string> findings, int shortened) = Shortened(members, "using WiseOwl.Cobol.Runtime;\n");
+        (List<string> findings, int shortened) = Shortened(members, EmitTreeSamples.CoreUsings);
         Assert.True(shortened > 100, $"only {shortened} shortened calls were bound");
         Assert.True(findings.Count == 0, string.Join("\n", findings.Take(20)) + $"\n({findings.Count} findings)");
     }

@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
-using static WiseOwl.Cobol.Runtime.CobolTable;
-namespace WiseOwl.Cobol.Runtime;
+using static WiseOwl.Cobol.Runtime.Values.Tables.CobolTable;
+
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>
 /// The intrinsic-function argument list (ISO §2023:15.3): the <c>table(… ALL …)</c> enumeration, the concatenation of written operands

@@ -1,7 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>
 /// The returned VALUE of a numeric FUNCTION, one rule for every carrier (ISO §2023:15.4): whether the function has a value at all, whether the
@@ -26,7 +29,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// that is an operation over an infinity or a NaN (SUM, MEAN, RANGE, EXP ...).</para>
 /// <para>The words on the returned value are COBOL-2023's. The earlier texts set the condition for "an incorrect value for that argument"
 /// alone (§2014:15.3 AR13, §2002:15.2 AR13), and no argument rule is broken here, so below 2023 the function returns the infinity or the
-/// NaN its operations give (<c>ExceptionEngine.ReturnedValueError</c>). From 2023 the unchecked result is the 0
+/// NaN its operations give (<c>ArgumentExceptions.ReturnedValueError</c>). From 2023 the unchecked result is the 0
 /// of every other argument in error (docs/conformance DOC-A.1-90).</para>
 /// </remarks>
 [GeneratedCodeCallable]

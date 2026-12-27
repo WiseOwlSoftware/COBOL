@@ -4,6 +4,7 @@ using System.Text;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using static WiseOwl.Cobol.Tests.Shared.FileHarness;

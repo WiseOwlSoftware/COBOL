@@ -5,6 +5,8 @@ using System.Reflection;
 using System.Reflection.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Intrinsics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 

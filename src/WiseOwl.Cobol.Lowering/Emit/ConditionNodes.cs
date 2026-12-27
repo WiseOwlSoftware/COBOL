@@ -217,12 +217,12 @@ internal readonly struct ConditionNodes(EmitBuilder b)
         b.Call(RuntimeRefs.CobolClass.IsInCodedSet, null, operand, b.Constant(RuntimeRefs.Types.CobolClass_CodedSetKind, kind));
 
     /// <summary><c>CobolFloatClass.Is(carrier, test)</c> over a binary32 or binary64 carrier, never a widened value.</summary>
-    public EmitExpr FloatClass(EmitExpr carrier, WiseOwl.Cobol.Runtime.FloatClassTest test) =>
+    public EmitExpr FloatClass(EmitExpr carrier, WiseOwl.Cobol.Runtime.Values.Numeric.FloatClassTest test) =>
         b.Call(carrier.Type is PrimitiveType { Kind: Primitive.Single } ? RuntimeRefs.CobolFloatClass.Is_Single_FloatClassTest : RuntimeRefs.CobolFloatClass.Is_Double_FloatClassTest,
             null, carrier, b.Constant(RuntimeRefs.Types.FloatClassTest, (int)test));
 
     /// <summary><c>CobolFloatClass.IsImage(image, profile, test)</c>: a float stored as its IEEE window image.</summary>
-    public EmitExpr FloatClassImage(EmitExpr image, EmitExpr profile, WiseOwl.Cobol.Runtime.FloatClassTest test) =>
+    public EmitExpr FloatClassImage(EmitExpr image, EmitExpr profile, WiseOwl.Cobol.Runtime.Values.Numeric.FloatClassTest test) =>
         b.Call(RuntimeRefs.CobolFloatClass.IsImage, null, image, profile, b.Constant(RuntimeRefs.Types.FloatClassTest, (int)test));
 
     /// <summary><c>NumericImage.IsNumericImage(image, profile)</c>: the one NUMERIC class predicate over a numeric item's stored image (§2023:8.8.4.4.4 GR3 n.1).</summary>

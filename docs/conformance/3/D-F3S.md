@@ -20,7 +20,7 @@
   only where checking is enabled at that paragraph's text; an I-O statement there whose EC-I-O checking is off raises
   nothing, and §2023:14.9.49.4 GR6 then runs its USE AFTER STANDARD EXCEPTION procedure. Realized by one mechanism: each WHEN
   frame carries the activation that pushed it, and the frame walk stops at the first frame of another activation
-  (`ExceptionEngine.RunTopFrame`), so every activation mechanism is bounded by the run unit's one activation record.
+  (`PerformFrameStack.RunTopFrame`), so every activation mechanism is bounded by the run unit's one activation record.
   Witnesses `conformance:cases/14.9.28-PERFORM/pb442_f3_when_activation_scope` (the PERFORMed paragraph, a CALLed program holding an
   exception-checking PERFORM of its own, GOBACK … RAISING), `conformance:cases/9.1.12-Input-output-exception-processing/pb442_f3_when_method_scope` (an I-O
   raise in an INVOKEd method of a class holding such a PERFORM) and `conformance:cases/9.1.12-Input-output-exception-processing/pb442_f3_when_io_enablement`

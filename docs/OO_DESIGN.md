@@ -157,7 +157,7 @@ Positive conformance tests live in `conformance:cases/*/oo_*`; the rejected-at-8
 by the implementation. It may be used as the root of a class hierarchy to provide standard object life-cycle
 function. This use is not required". Its two interfaces, BaseInterface and BaseFactoryInterface (§2023:16.2), are built-in
 interface symbols its two halves implement (`OoStandardClasses.BuildInterface`), the runtime's `IBaseInterface` and
-`IBaseFactoryInterface`; a REPOSITORY interface-specifier finds them unless the group defines an interface of the name. Its implementation is the runtime pair `WiseOwl.Cobol.Runtime.BASE` (object half —
+`IBaseFactoryInterface`; a REPOSITORY interface-specifier finds them unless the group defines an interface of the name. Its implementation is the runtime pair `WiseOwl.Cobol.Runtime.Control.BASE` (object half —
 BaseInterface's `FactoryObject`, §2023:16.2.2.2 GR1, a virtual `__FactoryObject()` returning the virtual
 `__FactoryOfClass` every BASE-derived class overrides with its own singleton) and `__FACTORY_BASE` (factory half —
 BaseFactoryInterface's `New`: the VIRTUAL body `CobolObject? __New()` wrapping the covariant virtual `__Create()` every

@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The rules over the written report group entries: each is asked once per written entry over

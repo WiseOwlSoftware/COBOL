@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
 /// How a numeric item's capacity (the SIZE ERROR boundary) is defined. COBOL distinguishes three
@@ -157,7 +157,7 @@ public readonly record struct NumProfile
     /// over-punched sign (<see cref="NumericSign.TrailingOverpunch"/> / <see cref="NumericSign.LeadingOverpunch"/>)
     /// since §2023:13.18.52.4 GR6b pins the SEPARATE signs to '+'/'-' with no latitude. Orthogonal to
     /// <see cref="SignKind"/>, which is the sign's POSITION: the four combinations are all reachable.
-    /// <para><see cref="Runtime.SignEncoding.Ibm"/> (value 0) is the default and the documented one, so a profile
+    /// <para><see cref="SignEncoding.Ibm"/> (value 0) is the default and the documented one, so a profile
     /// that does not state it (including the runtime's own hand-built decoders, which are all unsigned) is the
     /// IBM/Micro Focus convention.</para></summary>
     [GeneratedCodeCallable]

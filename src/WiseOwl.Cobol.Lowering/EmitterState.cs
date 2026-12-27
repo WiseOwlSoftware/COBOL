@@ -2,9 +2,11 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Control.Signals;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Lowering.Tree;
 using System.Collections.Immutable;
@@ -23,7 +25,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// <summary>The lexical region governing what an <c>EXIT PERFORM</c> compiles to (ISO §2023:14.9.14.4 GR4/GR5 /
 /// §2023:14.9.28.4 GR16). For a Format-3 (exception-checking) PERFORM: a plain <c>goto</c> to the PERFORM's
 /// implicit-CONTINUE-before-FINALLY label in imperative-statement-1 (<see cref="Imp1"/>), a thrown
-/// <see cref="Runtime.Exceptions.HandlerExitSignal"/> from a handler pc-range (<see cref="Handler"/>, imp-2/3/4,
+/// <see cref="Runtime.Control.Signals.HandlerExitSignal"/> from a handler pc-range (<see cref="Handler"/>, imp-2/3/4,
 /// which runs in a nested dispatcher a goto cannot leave), or a <c>goto</c> to the end label in FINALLY
 /// (<see cref="Finally"/>, imp-5). For an ordinary inline PERFORM (<see cref="Inline"/>): a <c>goto</c> to the
 /// per-PERFORM <c>__pexit</c> label just past the loop (EXIT PERFORM) or the <c>__pcont</c> label at the
@@ -47,7 +49,7 @@ internal sealed partial class DispatchState
     /// <summary>The <c>PerformId</c> of the exception-checking PERFORM whose WHEN, WHEN OTHER or WHEN COMMON phrase the pc case being
     /// emitted is, or null in a paragraph of the program. Such a case is no paragraph: an EXIT PARAGRAPH or EXIT SECTION
     /// written anywhere in it, at whatever nesting, leaves the paragraph or section the PERFORM is
-    /// written in, so it signals the PERFORM's boundary (<see cref="Runtime.Exceptions.HandlerExitSignal"/>). Written per pc
+    /// written in, so it signals the PERFORM's boundary (<see cref="Runtime.Control.Signals.HandlerExitSignal"/>). Written per pc
     /// case by the dispatch-method emission, beside <see cref="CurrentPc"/>.</summary>
     public int? HandlerOwner { get; set; }
 

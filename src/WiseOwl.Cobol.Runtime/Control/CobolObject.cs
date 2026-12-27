@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Exceptions;
-using System.Reflection;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.Repository;
+using System.Reflection;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The runtime base class of every emitted COBOL class (<c>class Foo : CobolObject</c>, or

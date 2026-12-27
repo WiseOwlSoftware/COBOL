@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>
 /// NUMVAL, NUMVAL-C, NUMVAL-F and their validators TEST-NUMVAL, TEST-NUMVAL-C and TEST-NUMVAL-F (ISO §2023:15.67 to §2023:15.69, §2023:15.93 to

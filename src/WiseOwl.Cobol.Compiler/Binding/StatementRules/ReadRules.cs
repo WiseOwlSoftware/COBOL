@@ -7,8 +7,8 @@ using WiseOwl.Cobol.Runtime.IO;
 
 namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
-using DialectBehavior = WiseOwl.Cobol.Runtime.DialectBehavior;
-using DialectBehaviors = WiseOwl.Cobol.Runtime.DialectBehaviors;
+using DialectBehavior = WiseOwl.Cobol.Runtime.Control.DialectBehavior;
+using DialectBehaviors = WiseOwl.Cobol.Runtime.Control.DialectBehaviors;
 
 /// <summary>The syntax rules of the READ statement (§2023:14.9.30.3) over the file's organization and access mode.</summary>
 internal sealed class ReadRules(EditionContext edition, StatementPhraseRules phrases)

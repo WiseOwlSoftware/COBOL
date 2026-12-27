@@ -55,7 +55,7 @@ internal sealed record BoundCompilation(
     bool EcActive,
     bool AnyFiles,
     int Edition,
-    WiseOwl.Cobol.Runtime.SignEncoding SignEncoding,
+    WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding SignEncoding,
     ExpansionPlacements Expansions,
     IReadOnlyList<BoundUnit> EntryUnits,
     bool PublishesSignatures,

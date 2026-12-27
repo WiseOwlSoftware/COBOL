@@ -327,17 +327,12 @@ no `compiler.bound → frontend.*` row remains; and `BoundUnit`, `OoClassUnit`, 
 
 **Cycles dissolved by placement.** `WiseOwl.Cobol.Compiler.Oo ↔ WiseOwl.Cobol.Compiler.Binding` is one layer, and the
 generated parser and `CobolParserCoreBase` share `WiseOwl.Cobol.Frontend.Parsing`, for the reasons given above. The
-runtime is one layer here because its root namespace is a bag (the files under `Values/`, `Intrinsics/` and `Verbs/`, and
-all but three under `Control/`, declare `namespace WiseOwl.Cobol.Runtime`), and the cycles between that root and
-`Runtime.IO`, `Runtime.Exceptions` and `Runtime.Globalization` cannot be read until the bag has namespaces; the Move
-changes of §8.2 give it them, and the runtime's own layer table then joins the list (values ← exceptions ← control ←
-I-O, verbs and intrinsics, the order `DESIGN-runtime-library.md` §2 already states), with its own tolerated rows. The
-text subsystems' start-up hook is not one of those cycles: `CollationRuntime` (the per-run-unit initialization and the
+runtime is one layer: `Control.RunUnit` owns the parts of a run unit (files, exceptions, locale, screens, messages), and a value kernel, a
+function or a connector that needs one asks the run unit (§8.3 (7)), so `Values`, `Intrinsics`, `Exceptions`, `IO` and `Control` name each other and no
+order of them holds. What does hold is pinned where it matters: the collation core names no locale and no CLDR type (below). The
+text subsystems' start-up hook, `CollationRuntime` (the per-run-unit initialization and the
 eager warm-up over the collation engine, the CLDR loader, the key cache, the normalizer, the grapheme table and the run
-unit's default locale) lives in `Control/` in `WiseOwl.Cobol.Runtime`, beside `RunUnit`. One edge remains to place:
-`.Collation.Locale` reads the run unit's locale state (`LocaleManager` → `RunUnit.Current.Locale`), and the control
-layer's warm-up resolves the default locale through `LocaleManager`, so `Runtime ↔ Runtime.Collation.Locale` is one
-layer, control, by placement, until the Move waves give `Control/` its namespace. The locale resolution sits above the
+unit's default locale), lives in `Control/` beside `RunUnit`. The locale resolution sits above the
 table and collator core: `Collation.Locale.LocaleCollationResolver` turns a tag or an `ORDER TABLE` name into a
 `ResolvedLocaleCollation` through the CLDR loader and builder and asks `CollationEngine.For` for its collator, and the key
 cache is reached from above (`CollationKeyCache.For(collator)`). The `.tailor` lookup, which walks the CLDR inheritance
@@ -347,15 +342,9 @@ type names a CLDR or a locale type; `CollationLayerDriftTests` pins that directi
 ### 8.2 Layout and naming rules
 
 The rules, each listed with the measure that shows today's distance from it:
-1. **Folder equals namespace**, the project's root namespace plus its folder path. Measured: 19 folder–namespace disagreements covering 187 authored files (*text scan,
-   provisional*), of which 83 are the runtime's `Control/`, `Control/Signals/`, `Values/`, `Values/Numeric/`,
-   `Values/Tables/`, `Values/Text/`, `Intrinsics/` and `Verbs/` folders declaring the root namespace, 74 are the
-   compiler's `Binding/Procedure/Verbs/` (40), `Lowering/Verbs/` (20) and `Lowering/Roslyn/` and `Lowering/DataDivision/`
-   (7 each) declaring their parent's namespace, 13 are `Oo/` declaring `WiseOwl.Cobol.Compiler.Oo` under a root of
-   `WiseOwl.Cobol`, and the rest are the front end's `Common/` (2, in `WiseOwl.Cobol.Common`), `Parsing/` (3, in
-   `WiseOwl.Cobol.Frontend.Generated`) and `Pipeline/` (2, in `WiseOwl.Cobol.Frontend`) and the runtime's `Collation/CLDR/`
-   (4, `Cldr`), `IO/Sharing/` (3) and `Control/Signals/` (2, in `Runtime.Exceptions`) and `IO/` (1). The 19 notes are the first
-   Move/rename waves. A folder whose name is not a namespace segment (`CLDR` versus `Cldr`) renames to the segment.
+1. **Folder equals namespace**, the project's root namespace plus its folder path, in every project, the tests' included. The build enforces it:
+   IDE0130 is an error (`WiseOwl.Cobol.globalconfig`). A folder whose name is not a namespace segment (`CLDR` versus `Cldr`) renames to the
+   segment. The runtime follows the rule as every other assembly does (`DESIGN-runtime-library.md` §2.8 has what a host and generated code see).
 2. **One public type per file.** Measured at `ea506a02d2de`: 186 of 1,075 authored files
    declare a second public top-level type outside their family (the `multi-type-file` finding; the text scan
    it replaced had counted 178 of 553 with more than one top-level type). The exception, stated once: **a closed node
@@ -1864,7 +1853,7 @@ layer):
   open inclusion blocks, the link memo). It takes what it reads at construction and holds no reference to the renderer.
 - `HtmlObjectCodeBlock`: a stretch's heading and instructions, which the object-code section and the source section both print.
 
-**(16) `WiseOwl.Cobol.Runtime.DialectBehavior`** (`Control/DialectBehavior.cs`, with `DialectBehaviors`). **Not a god class.**
+**(16) `WiseOwl.Cobol.Runtime.Control.DialectBehavior`** (`Control/DialectBehavior.cs`, with `DialectBehaviors`). **Not a god class.**
 The candidate is an `enum`: one member per behaviour change between editions, and its length is the members' documentation,
 each stating the rule of both editions it is written against. `DialectBehaviors` beside it is the table the enum indexes (one
 `Row` per member, checked at type initialization), its enumeration (`All`, `Of`, which the documentation generators read) and one predicate, `IsActive(behavior, editionYear)`. It has one responsibility and nothing to extract: a

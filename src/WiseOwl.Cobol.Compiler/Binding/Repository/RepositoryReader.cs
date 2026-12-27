@@ -3,8 +3,9 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using System.Collections.Immutable;
 using System.Reflection.Metadata;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Repository;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Repository;
 

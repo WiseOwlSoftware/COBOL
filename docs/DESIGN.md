@@ -861,7 +861,7 @@ battle-tested 364-NIST oracle; .NET format strings — can't express floating in
 
 Alphanumeric/national elementary items are `string` at rest; every mutating op takes the value in and returns the new
 value; the emitter assigns ONCE: `FIELD = CobolInspect.Replace(FIELD, …);`. **`CobolInspect`
-and `CobolStringOps`** (`WiseOwl.Cobol.Runtime`) hold the INSPECT/STRING/UNSTRING algorithms (mined verbatim from the legacy
+and `CobolStringOps`** (`WiseOwl.Cobol.Runtime.Verbs`) hold the INSPECT/STRING/UNSTRING algorithms (mined verbatim from the legacy
 `InspectRuntime`/`StorageArea` — proven over 364 NIST tests; only the I/O type changes from `(byte[],offset,len)` to
 `string`). *(Rejected: `Span<char>` mutable view — `System.String` is immutable; a byte[] scratch — reintroduces the
 banned substrate.)* See §14.8 for the `CobolString` and `CobolInspect`/`CobolStringOps` roster split.
@@ -1699,8 +1699,8 @@ a `RefMod` beside the multi-operand verbs — RefMod/SpliceInto live on `CobolSt
 
 - **HIGH-VALUE → U+FFFF, LOW-VALUE → U+0000, in both classes** (owner decision kb/Work R52): the extremes of the native
   sequence, which is the 65,536 UTF-16 code units for alphanumeric and national alike (§2023:8.3.3.6.4 GR6/GR7), read from
-  ONE member, `WiseOwl.Cobol.Runtime.NativeCollatingSequence`.
-- **The storage-byte law is the ONE byte↔char mapping** (`WiseOwl.Cobol.Runtime.StorageByte`; FILES_DESIGN D29):
+  ONE member, `WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence`.
+- **The storage-byte law is the ONE byte↔char mapping** (`WiseOwl.Cobol.Runtime.Values.Text.StorageByte`; FILES_DESIGN D29):
   byte 0xFF is U+FFFF (HIGH-VALUE), every other byte k is U+00kk, a character's byte is its low byte. Every byte-form
   image (binary, IEEE, pointer, bit, national pairs), the whole-group image (§14.4) and the one-byte record medium
   (§8) use it, so U+00FF and U+FFFF share the byte 0xFF (the accepted cost, DOC-A.1-31). A LINE SEQUENTIAL file is
@@ -1908,8 +1908,8 @@ ISO-conforming output under the `LEGACY_DIVERGENT` protocol (`tests/nist/corpus.
 ### G8 — Cut over
 G8 runs as THREE serial cuts (`docs/COMPLETION_ROADMAP_COUNCIL.md` Phase 9). Cuts 1 and 2 are done (R69): the legacy
 engine is in neither the test graph (its differential files are committed goldens, Q13 resolved) nor `main`, and is preserved
-at a git tag (`docs/rearchitecture/LEGACY-ARCHIVE.md`); one guard drives `cobol`. Cut 3 (the static runtime façades'
-deletion, the final architecture/doc pass and the ISO §4.2 conformance document) remains; the runtime's root namespace is
+at a git tag (`docs/rearchitecture/LEGACY-ARCHIVE.md`); one guard drives `cobol`. Of Cut 3 the static runtime façades are gone, and the final
+architecture/doc pass and the ISO §4.2 conformance document remain; the runtime's root namespace is
 its assembly's, `WiseOwl.Cobol.Runtime` (kb/Work PB3837) (`docs/REARCHITECTURE_PLAN.md` PHASE-15).
 **Checkpoint:** full guard green on WiseOwl COBOL alone; the architecture doc + this SSOT reconciled.
 
@@ -1987,8 +1987,8 @@ src/WiseOwl.Cobol.Cli/
   Program.cs                         (Main + arg orchestration)
   CliOptions.cs                      (the parsed-options record — extracted from Program.cs)
 
-src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime-library §2; namespaces stay
-  WiseOwl.Cobol.Runtime.csproj             WiseOwl.Cobol.Runtime[.IO|.Exceptions] until the G8 flip)
+src/WiseOwl.Cobol.Runtime/                (role-based folders — DESIGN-runtime-library §2; a type's
+  WiseOwl.Cobol.Runtime.csproj             namespace is its folder's, §2.8)
   Values/
     Numeric/   CobolNum.cs, FixedPointStore.cs, NumericImage.cs, ZonedImage.cs, NumericText.cs, DeviceNumber.cs, CobolDec.cs, CobolFloat.cs, CobolEdit.cs, EditMask.cs, FloatEdit.cs, CobolRounding.cs, CobolSizeError.cs,
                NumProfile.cs, Pow10.cs (the ONE power-of-ten table)
@@ -2104,13 +2104,13 @@ identical stdout; now the committed goldens, R69). The remaining items below sta
 12. **Pointer carrier.** A typed `ManagedRef<T>` (managed reference; NOT the abandoned `byte[]`+offset+length form);
     keep the public name **`ManagedPointer`** (owner preference). The `feedback_one_mechanism_per_job` memory note
     describes the abandoned byte form (pre-rewrite) and is updated.
-13. **Boundary codec.** The storage-byte law (`WiseOwl.Cobol.Runtime.StorageByte`: byte 0xFF ↔ U+FFFF, every other byte
+13. **Boundary codec.** The storage-byte law (`WiseOwl.Cobol.Runtime.Values.Text.StorageByte`: byte 0xFF ↔ U+FFFF, every other byte
     k ↔ U+00kk) is the ONE byte↔char mapping — used by every byte-form image, REDEFINES Tier C, the whole-group
     image and the one-byte record medium (`FileCharacterSet`, which encodes the channel as strict ISO/IEC 8859-1). A
     LINE SEQUENTIAL file is UTF-8 text (`LineSequentialEncoding`). Design WISEOWL_COBOL_FILES D29.
 14. **Figurative HIGH/LOW-VALUE + collating.** No PCS ⇒ `HIGH-VALUE`=U+FFFF / `LOW-VALUE`=U+0000 in BOTH classes —
     the extremes of the 65,536-position native sequence (§2023:8.3.3.6.4 GR6/GR7; owner decision kb/Work R52;
-    `WiseOwl.Cobol.Runtime.NativeCollatingSequence`). With a
+    `WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence`). With a
     PROGRAM COLLATING SEQUENCE they are the sequence's EXTREME characters (ISO §2023:8.3.3.6.4 GR6/7 +
     §2023:12.3.7.4 GR8/9 — character identity, ties: highest→last-specified, lowest→first-specified). An identity sequence
     over fewer characters than the native set — STANDARD-1 / STANDARD-2 (ISO/IEC 646, GR7 c) and the ASCII code-name — has

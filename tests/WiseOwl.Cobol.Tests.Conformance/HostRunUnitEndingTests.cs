@@ -88,7 +88,7 @@ public sealed class HostRunUnitEndingTests
     private const string Host = """
         using System;
         using System.IO;
-        using WiseOwl.Cobol.Runtime;
+        using WiseOwl.Cobol.Runtime.Control;
 
         public static class R48HostProgram
         {
@@ -314,7 +314,7 @@ public sealed class HostRunUnitEndingTests
                 Task.Run(() =>
                 {
                     Cobol.PB4946K.PB4946K.Call();
-                    weak = new WeakReference(WiseOwl.Cobol.Runtime.RunUnit.Current);
+                    weak = new WeakReference(WiseOwl.Cobol.Runtime.Control.RunUnit.Current);
                 }).Wait();
                 return weak;
             }

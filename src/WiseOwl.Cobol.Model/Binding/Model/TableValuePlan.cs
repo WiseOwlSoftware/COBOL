@@ -89,7 +89,7 @@ public sealed record TableValueDim(DataItem Owner, int? Max, bool Dynamic)
     /// OCCURS clause gives only the expected capacity, "which may be exceeded" (§2023:8.5.1.9.1), and §2023:13.18.63.4 GR16 a) says what a
     /// subscript-2 above it does ("If the value of subscript-2 lies outside this range, the initial capacity is unchanged"), so a subscript above
     /// the expected capacity breaks no rule. This implementation's number is <c>CobolDynTable.MaxOccurrences</c> (DOC-A.1-60).</summary>
-    public int Ceiling => Dynamic ? WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences
+    public int Ceiling => Dynamic ? WiseOwl.Cobol.Runtime.Values.Tables.CobolDynTable<byte>.MaxOccurrences
         : Max ?? throw new InvalidOperationException($"'{Owner.DisplayName}': a table that is not dynamic-capacity has no maximum number of occurrences");
 }
 

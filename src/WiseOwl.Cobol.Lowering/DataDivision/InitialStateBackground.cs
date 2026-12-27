@@ -138,12 +138,12 @@ internal sealed class InitialStateBackground(EmitContext ctx)
         // below answers it (an INDEX has an image byte form), exactly as for every other byte-form numeric.
         if (pic.Usage is Usage.Index && item.IsPlainMember)
         {
-            ulong bytes = WiseOwl.Cobol.Runtime.StorageByte.ToByte(fill) * 0x0101010101010101UL;
+            ulong bytes = WiseOwl.Cobol.Runtime.Values.Text.StorageByte.ToByte(fill) * 0x0101010101010101UL;
             return b.Constant(SeedNodes.LongType, unchecked((long)bytes));
         }
         // A numeric item's storage takes the fill too: DISPLAY storage holds the fill
         // CHARACTER, a byte form holds the fill character's BYTE (the storage-byte law, HIGH-VALUES is 0xFF).
-        char unit = pic.Usage is Usage.Display ? fill : WiseOwl.Cobol.Runtime.StorageByte.ToChar(WiseOwl.Cobol.Runtime.StorageByte.ToByte(fill));
+        char unit = pic.Usage is Usage.Display ? fill : WiseOwl.Cobol.Runtime.Values.Text.StorageByte.ToChar(WiseOwl.Cobol.Runtime.Values.Text.StorageByte.ToByte(fill));
         // Image storage: promoted by StorageFormPass for exactly these items, or a Tier-B REDEFINES window.
         if (item.StoreAsImage || (!item.IsPlainMember && !pic.IsFloat && pic.HasImageByteForm))
             return SeedNodes.FillRunOrEmpty(b, unit, item.ImageWidth);

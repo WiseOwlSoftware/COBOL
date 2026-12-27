@@ -329,7 +329,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
                     "this method's USE selection for a runtime-site nonfatal raise (§2023:14.9.49.4 GR4 a))"));
             }
             // No frame-stack floor here: the method's ModuleStack push is the boundary the exception-checking
-            // PERFORM's WHEN frames stop at, for every method (ExceptionEngine.RunTopFrame).
+            // PERFORM's WHEN frames stop at, for every method (PerformFrameStack.RunTopFrame).
             // the activation runs the method's statements through its local function __MDispatch, as a direct call (its __direct argument true)
             EmitStmt Run() => b.Do(b.CallLocal(mdispatch, b.Constant(Int, m.Binding!.EntryPc), b.Constant(Int, m.Binding!.EndPc), b.Constant(Bool, true)));
             const string returnsHere = "GOBACK / falling off the last paragraph returns HERE (§2023:14.9.18.4 GR4; deep-dive D8)";

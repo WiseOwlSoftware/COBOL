@@ -56,7 +56,7 @@ public sealed class ReportSumModel : IReportPresence
 
     /// <summary>The rounding mode the ROUNDED phrase selects (§2023:14.7.4.3), resolved in the procedure phase
     /// through the one <c>ArithmeticReceiverBinder.RoundingOf</c>.</summary>
-    public WiseOwl.Cobol.Runtime.CobolRounding Rounding { get; set; } = WiseOwl.Cobol.Runtime.CobolRounding.Truncation;
+    public WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding Rounding { get; set; } = WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding.Truncation;
     /// <summary>The resolved RESET control level; −1 = no RESET phrase (reset where printed, GR2).</summary>
     public int ResetLevel { get; set; } = -1;
     /// <summary>The group whose processing end resets the counter when no RESET phrase is given (GR2).</summary>

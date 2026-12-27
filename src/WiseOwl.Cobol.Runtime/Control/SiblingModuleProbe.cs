@@ -3,7 +3,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The run-time locate step for a name no registered module carries (the
 /// implementor-defined part of ISO §2023:14.9.4.4 GR3b and §2023:8.4.3.2.4 GR6b): the one reader of

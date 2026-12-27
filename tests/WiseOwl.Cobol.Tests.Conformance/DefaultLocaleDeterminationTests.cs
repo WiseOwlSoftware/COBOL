@@ -73,8 +73,8 @@ public sealed class DefaultLocaleDeterminationTests
     private const string SpanishSystem = "CURRENT N-TILDE-FIRST\nSYSTEM  NZ-FIRST\nUSER    N-TILDE-FIRST";
     private const string RootThroughout = "CURRENT N-TILDE-FIRST\nSYSTEM  N-TILDE-FIRST\nUSER    N-TILDE-FIRST";
 
-    private static readonly string UserVariable = WiseOwl.Cobol.Runtime.LocaleState.UserDefaultVariable;
-    private static readonly string SystemVariable = WiseOwl.Cobol.Runtime.LocaleState.SystemDefaultVariable;
+    private static readonly string UserVariable = WiseOwl.Cobol.Runtime.Control.LocaleState.UserDefaultVariable;
+    private static readonly string SystemVariable = WiseOwl.Cobol.Runtime.Control.LocaleState.SystemDefaultVariable;
 
     /// <summary>Each environment at each edition: §2002:8.2 asks for the same two defaults (docs/CONFORMANCE.md 2002-DOC-B.1-91), and
     /// so does COBOL-2014 (§2014:A.1 item 107, 2014-DOC-A.1-107).</summary>
@@ -208,7 +208,7 @@ public sealed class DefaultLocaleDeterminationTests
     private const string Host = """
         using System;
         using System.Globalization;
-        using WiseOwl.Cobol.Runtime;
+        using WiseOwl.Cobol.Runtime.Control;
 
         public static class A120Host
         {

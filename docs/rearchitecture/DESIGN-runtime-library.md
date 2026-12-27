@@ -1,6 +1,6 @@
 # DESIGN — Target Runtime Library Organization (`WiseOwl.Cobol.Runtime`)
 
-Status: §2 is the as-built runtime. What is not done is at §3: the sub-namespaces of §2.8. §1 records the problems the design answers; §6 records the decisions. Scope: the organization and
+Status: §2 is the as-built runtime. §1 records the problems the design answers; §6 records the decisions. Scope: the organization and
 API of the runtime `src/WiseOwl.Cobol.Runtime` that WiseOwl COBOL-generated C# programs call. Upholds the hard invariants
 (typed-native only; spec-first; one mechanism per job; four editions in one; JSON/XML out of scope).
 
@@ -3566,6 +3566,7 @@ the `Pow10` dedup change. (The compiler-side "force everything through Int128 ev
 Verbs/                          namespace WiseOwl.Cobol.Runtime.Verbs
   CobolStringOps  (STRING / UNSTRING)
   CobolInspect    (INSPECT)
+  VaryingCounters (the VARYING clause's counters)
 ```
 These implement *statements*, not elementary values — role-grouped away from the `Values/Text/` value types they were
 arbitrarily filed beside. (`CobolSort`/`ReportWriter` are verb-runtime too but stay in `IO/` because they are file/
@@ -3705,19 +3706,29 @@ Roslyn with CS0117, while the dispatch asked only whether SOME argument was floa
 The old "'s' and 'b' reject a float at bind time" reasoning held under strict conformance only —
 `CheckArgumentClasses` warns and binds under `--permissive`, which is exactly the lane these bodies live in.
 
-### 2.8 Namespace / assembly rename (G8)
-The assembly and the root namespace are both `WiseOwl.Cobol.Runtime`: the product rename (kb/Work PB3837) made them
-one name in one change. The generated module's `using`s come from one list, `CsNames.ImportedNamespaces`, and every
-runtime member a lowering names is a `RuntimeRefs` reference. Realizing the sub-namespaces above is a separate change
-through that list; until it is made the reorg below is **folder-only** (namespaces unchanged) to keep the emitted
-surface byte-stable.
+### 2.8 Namespaces
+**A type's namespace is `WiseOwl.Cobol.Runtime` plus the folder its file is in**, for every folder, as in every other assembly
+(DESIGN-architecture-review §8.2 rule 1); the build refuses a file that departs from it (IDE0130). The folders are the roles of §2.2 to §2.7, so the
+namespace of a type says what it is for. The files in the project's own folder are in the root namespace: the name rules every part uses (`CobolNames`)
+and the marks (`GeneratedCodeCallableAttribute`, `EditionDerivedAttribute`, `CorrectlyRoundedAttribute`).
+
+One flat public namespace was the other choice. It would spare a host the choice of a `using`, but it would put some 400 types, most of them called
+only by generated code, before a host that needs `RunUnit` and the pointer types; it would hide from a reader and from the analyzers which part of the
+runtime a file depends on (IDE0005 keeps the `using` list to what is used); and it would make the runtime the one assembly with another rule.
+What each reader sees:
+- *A C# host* writes `using WiseOwl.Cobol.Runtime.Control;` for `RunUnit`, `RunUnitEndedException` and the pointers; a generated host entry
+  takes and returns .NET types, and `CobolDec` (`…Values.Numeric`) only beyond the range of `decimal`.
+- *Generated C#* imports the namespaces whose types it names in nearly every program, `CsNames.CoreRuntimeNamespaces`, and writes a type of these by its
+  simple name; a type of any other namespace is written in full. `CsNames.ImportedNamespaces` is the list no COBOL word may take a type name of.
+- *Generated IL* has no `using`; every member is a `RuntimeRefs` reference, generated from the compiled runtime.
+- *A name the product publishes is no CLR name*: the standard class's externalized name is `WiseOwl.Cobol.Runtime.BASE` (`OoStandardClasses`),
+  whatever namespace its implementation has.
 
 ---
 
 ## 3. What is not done
 
-- **The sub-namespaces of §2.8.** The folders already mirror them; the namespaces are those the generated module imports
-  (`CsNames.ImportedNamespaces`), so the change is that one list and `RuntimeRefs`.
+Nothing of this design is open.
 
 ---
 
@@ -3749,8 +3760,7 @@ not claimed: it is opt-in until every consumer of shared state is audited.
    repeated on hot paths, by a run unit captured once in the generated code. It is not captured: each call reads `RunUnit.Current`
    as the facade did, which the measurement of §2.1 shows to be a small part of the cheapest statement that makes such a call, and
    the unchecked arithmetic, MOVE and PERFORM paths make none.
-4. **Namespace granularity:** deferred to G8 with the flip itself (§2.8's sub-namespaced layout remains the
-   plan of record; the folders already mirror it).
+4. **Namespace granularity:** one namespace per folder (§2.8).
 5. **`Values/` nesting:** ACCEPTED — `Values/{Numeric,Text,Tables}/` landed.
 6. **Sequential connector split:** line- and record-sequential stay in one `SequentialConnector` (the shared
    position/framing state); the LINAGE logical page is its own type, `LinageControl`, which the connector owns and which

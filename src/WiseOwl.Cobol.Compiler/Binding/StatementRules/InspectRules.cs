@@ -9,8 +9,8 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
-using DialectBehavior = WiseOwl.Cobol.Runtime.DialectBehavior;
-using DialectBehaviors = WiseOwl.Cobol.Runtime.DialectBehaviors;
+using DialectBehavior = WiseOwl.Cobol.Runtime.Control.DialectBehavior;
+using DialectBehaviors = WiseOwl.Cobol.Runtime.Control.DialectBehaviors;
 
 /// <summary>The syntax rules of the INSPECT statement (§2023:14.9.22.3).</summary>
 internal sealed class InspectRules(EditionContext edition, ProcedureBindState procedure)

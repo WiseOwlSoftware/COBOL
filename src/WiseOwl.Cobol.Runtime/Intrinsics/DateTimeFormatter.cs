@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
-using static WiseOwl.Cobol.Runtime.DateTimeFormat;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using static WiseOwl.Cobol.Runtime.Intrinsics.DateTimeFormat;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>The image of a date, of a time of day or of both in a §2023:15.3 format: what FORMATTED-DATE, FORMATTED-TIME, FORMATTED-DATETIME and
 /// FORMATTED-CURRENT-DATE return (§2023:15.38 to §2023:15.41). Its reverse is <see cref="DateTimeParser"/>.</summary>

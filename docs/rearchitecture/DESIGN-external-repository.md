@@ -735,7 +735,7 @@ legally share one. Generated code roots every name outside the unit's own namesp
 `System`, `Cobol` or `WiseOwl` makes `Cobol.System` (…) a member of `Cobol`, which would otherwise capture a written
 prefix (CS0234 on legal source), and an assembly named after a runtime type (`CobolNum`) would capture that simple name
 (CS0118). Two mechanisms root them, both in `ProgramEmitter.Emit`: the file's using directives sit INSIDE the
-module's namespace and name their namespaces from `global::` (`using global::WiseOwl.Cobol.Runtime;`), so a simple name is
+module's namespace and name their namespaces from `global::` (`using global::WiseOwl.Cobol.Runtime.Control;`), so a simple name is
 found in the runtime before C# searches the enclosing `Cobol` namespace; and every QUALIFIED name the code generator
 writes is `global::`-qualified (`global::System.Math.Max`, `global::WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition`). The record precedes the namespace
 (`[assembly: global::WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute(…)]`, C# requires it). `__CobolModule`'s one

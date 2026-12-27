@@ -3,7 +3,7 @@
 
 using System.Text.Json;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;

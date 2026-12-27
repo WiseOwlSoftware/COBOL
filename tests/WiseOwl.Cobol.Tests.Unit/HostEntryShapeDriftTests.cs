@@ -84,7 +84,7 @@ public sealed class HostEntryShapeDriftTests : WiseOwlCobolTestBase
         var initializer = seed.Declaration.Variables.Single().Initializer!.Value;
         string factory = (initializer is ParenthesizedExpressionSyntax parenthesized ? parenthesized.Expression : initializer).ToString();
         Assert.StartsWith("static () => new StorageCell(", factory);
-        Assert.Contains(WiseOwl.Cobol.Runtime.PointerImage.NullImage.Replace("\0", "\\0"), factory);   // the const prints as its literal: eight NUL positions
+        Assert.Contains(WiseOwl.Cobol.Runtime.Control.PointerImage.NullImage.Replace("\0", "\\0"), factory);   // the const prints as its literal: eight NUL positions
         Assert.Contains(both.Members.OfType<FieldDeclarationSyntax>(), f => f.Declaration.Variables.Any(v => factory.Contains(v.Identifier.Text) && v.Identifier.Text.StartsWith("_P_", StringComparison.Ordinal)));
 
         // (2) the area: fresh cell, the carrier distributed into it, then the references

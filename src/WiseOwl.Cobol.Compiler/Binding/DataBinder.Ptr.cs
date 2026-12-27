@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// cell-backing mechanism (<see cref="ForceStringCanonical"/>, which EXTERNAL records use too): a BASED 01/77
 /// becomes a storage template whose cell is a pointer-deref bridge (<c>CobolPtr.Deref(__addr_X, w)</c>,
 /// every reference windows the addressed cell at the pointer's runtime offset); an ADDRESS-OF-taken item's
-/// record moves onto a per-instance <see cref="WiseOwl.Cobol.Runtime.StorageCell"/> so a
-/// <see cref="WiseOwl.Cobol.Runtime.CellPointer"/> can alias its storage with structural (§2023:8.8.4.2) equality.
+/// record moves onto a per-instance <see cref="WiseOwl.Cobol.Runtime.Control.StorageCell"/> so a
+/// <see cref="WiseOwl.Cobol.Runtime.Control.CellPointer"/> can alias its storage with structural (§2023:8.8.4.2) equality.
 /// </summary>
 public sealed partial class DataBinder
 {

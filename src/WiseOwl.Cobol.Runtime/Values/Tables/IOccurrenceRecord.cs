@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Tables;
 
 /// <summary>The generated record of a group that is, or is part of, a table occurrence and is not well formed at its default: it
 /// holds a table, or a field held as characters (a character item, or a number held as its image).

@@ -14,7 +14,7 @@ using WiseOwl.Cobol.Frontend.Preprocessor;
 namespace WiseOwl.Cobol.Compiler.Oo;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// Parameterized classes and interfaces are expanded, not generic.
@@ -181,7 +181,7 @@ internal static class OoExpansion
             {
                 names.DeclareExpands(e, x.Of);
                 if (names.DeclareExpansion(x) is not { } prior) order.Add(x);
-                else if (!SameDefinition(prior.Of, x.Of) || !prior.ActualIdentities.SequenceEqual(x.ActualIdentities, Runtime.ExternalizedNames.Comparer))
+                else if (!SameDefinition(prior.Of, x.Of) || !prior.ActualIdentities.SequenceEqual(x.ActualIdentities, Runtime.Control.ExternalizedNames.Comparer))
                 {
                     using var _ = edition.At(e);
                     edition.Error(DiagnosticArms.ExpandsPhraseInvalid.ExternalizedNameAlreadyGivenExpansionUsing, Kind(x.Of), x.Name,
@@ -331,7 +331,7 @@ internal static class OoExpansion
             if (names.WrittenSkeleton(DeclaredWord(e)) is not { } named) return null;
             string word = DeclaredName(e)!;
             return e.externalizedNamePhrase() is not { } asPhrase
-                || Runtime.ExternalizedNames.Same(StatedIdentity(asPhrase, word), named.Source!.Identity)
+                || Runtime.Control.ExternalizedNames.Same(StatedIdentity(asPhrase, word), named.Source!.Identity)
                 || EndMarkerNames.Agrees(DeclaredWord(e)!, e.expandsPhrase().expandsTarget())
                 ? named : null;
         }
@@ -484,7 +484,7 @@ internal static class OoExpansion
 
     /// <summary>The actuals of <paramref name="x"/> as its entry writes them, each with its externalized name where the word is not it.</summary>
     private static string ActualsOf(Expansion x) => string.Join(" ", x.Actuals.Zip(x.ActualIdentities,
-        (word, identity) => Runtime.ExternalizedNames.Same(word, identity) ? word : $"{word} AS \"{identity}\""));
+        (word, identity) => Runtime.Control.ExternalizedNames.Same(word, identity) ? word : $"{word} AS \"{identity}\""));
 
     private static string Kind(Skeleton s) => s.IsInterface ? "interface" : "class";
 
@@ -760,7 +760,7 @@ internal static class OoExpansion
                         foreach (var asToken in Terminals(actualAs)) result.Add(new ExpansionToken(asToken, region) { ClientWritten = true, Ordinal = ordinal });
                     // An actual that is an expansion of its own word, where a definition of the group has the word and another
                     // externalized name: the specifier in the expansion's text states the name, which its word alone does not.
-                    else if (ofActual.expandsPhrase() is not null && names.WrittenIdentity(text) is { } other && !Runtime.ExternalizedNames.Same(other, text))
+                    else if (ofActual.expandsPhrase() is not null && names.WrittenIdentity(text) is { } other && !Runtime.Control.ExternalizedNames.Same(other, text))
                         foreach (var (type, spelling) in new[] { (CobolLexer.AS, "AS"), (CobolLexer.STRINGLIT, $"\"{text}\"") })
                             result.Add(new ExpansionToken(tok, region) { Type = type, Text = spelling, ClientWritten = true, Ordinal = ordinal, Line = copy.Line });
                 }

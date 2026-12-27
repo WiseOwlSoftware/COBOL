@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class DynamicTableMaximumTests
 {
-    private const int ImplementorMaximum = WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences;
+    private const int ImplementorMaximum = WiseOwl.Cobol.Runtime.Values.Tables.CobolDynTable<byte>.MaxOccurrences;
 
     private static DataBindResult Bind(string ws)
     {

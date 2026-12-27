@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
@@ -74,7 +74,7 @@ public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand
     /// program is not a definition this compilation group compiles (<see cref="BoundCallProgram.CalleeCompiledHere"/>
     /// false), or when the argument is the address of a function located at run time (<see cref="BoundAddressOperand.LocatesFunctionAtRunTime"/>), whose signature no
     /// compilation can compare: what §2023:14.9.4.4 GR3d compares with the activated program's registered formal at call initiation. Null otherwise, and for an omitted argument.</summary>
-    public WiseOwl.Cobol.Runtime.ActivationDescription? Description { get; init; }
+    public WiseOwl.Cobol.Runtime.Control.ActivationDescription? Description { get; init; }
 
     /// <summary>The argument with <paramref name="held"/>, its operand as <c>OperandOrder</c> holds it against a later argument's activation
     /// (§2023:14.6.4 GR7, §2023:8.4.3.2.4 GR2), in the place of the one written. Holding an operand changes when it is evaluated and not what it is:
@@ -174,13 +174,13 @@ public sealed record BoundCallProgram(
     /// <summary>The RETURNING item's §2023:14.8.3 description (<c>ActivationDescriptions.OfPlace</c>) when
     /// <see cref="CalleeCompiledHere"/> is false, for §2023:14.9.4.4 GR3d's run-time comparison with the activated program's
     /// registered returning item; null otherwise.</summary>
-    public WiseOwl.Cobol.Runtime.ActivationDescription? ReturningDescription { get; init; }
+    public WiseOwl.Cobol.Runtime.Control.ActivationDescription? ReturningDescription { get; init; }
 }
 
 /// <summary><c>CANCEL {literal|identifier}…</c> (ISO §2023:14.9.5): each target's next CALL finds its initial state
 /// (GR3); contained programs cascade in reverse source order (GR4); open files close implicitly (GR9).
 /// <paramref name="RefusesEveryActiveProgram"/> is which edition's GR5 the statement obeys
-/// (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.CancelRefusesEveryActiveProgram"/>): from 2002 a CANCEL of
+/// (<see cref="WiseOwl.Cobol.Runtime.Control.DialectBehavior.CancelRefusesEveryActiveProgram"/>): from 2002 a CANCEL of
 /// any active program raises EC-PROGRAM-CANCEL-ACTIVE; at 85 only one of a program called and not exited does, and a
 /// CANCEL of the run unit's main program, never called, takes no action (§1985:X.5.3.4 GR8).
 /// A target's <c>ScopePath</c> is <see cref="BoundCallProgram.ScopePath"/>'s fact, set for a target written as a

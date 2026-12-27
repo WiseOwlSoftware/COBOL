@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 // The type names are a WIRE contract. The compiler emits a COBOL class-name as its sanitized, uppercased
 // spelling (ObjectRefDescriptor.Class) and a factory object's type as that name behind the prefix "__FACTORY_"

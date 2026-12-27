@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The §2023:14.8.4.1 EC-EXTERNAL "enabled in both" pairing at the activation boundaries. The ACTIVATING element's half is
 /// the statement guard's checking flags (<see cref="ExceptionEngine.ExternalActivatingMask"/>), read by the boundary
-/// BEFORE the activated element's own checking scope opens, and latched as <see cref="ExceptionEngine.ActivatorExternalMask"/>
+/// BEFORE the activated element's own checking scope opens, and latched as <see cref="ActivationContext.ActivatorExternalMask"/>
 /// for the activated element's registrations. There is no pending CALL-site mask register that every failure path
 /// would have to zero by hand: the flags are a saved-and-restored scope, so a failed attempt has nothing to leak.
 /// </summary>

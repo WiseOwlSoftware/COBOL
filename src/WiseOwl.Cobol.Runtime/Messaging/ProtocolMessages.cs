@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Values;
+
 namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>What <c>mcs.json</c> defines for one server name: its <c>maxLength</c>, and its <c>start</c> command as the program and its arguments, or null when it has none.</summary>
