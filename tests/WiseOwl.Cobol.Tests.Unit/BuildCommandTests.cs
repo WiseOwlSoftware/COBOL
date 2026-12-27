@@ -83,7 +83,7 @@ public sealed class BuildCommandTests : IDisposable
     public void AListingPageThatIsNoNumber_IsAnErrorOfTheCommandLine(string text)
     {
         foreach (string option in new[] { "--listing-page-length", "--listing-page-width" })
-            Assert.Contains(option, Assert.Single(Program.Parse(["a.cob", option, text]).Errors).Message, StringComparison.Ordinal);
+            Assert.StartsWith(option + ": ", Assert.Single(Program.Parse(["a.cob", option, text]).Errors).Message, StringComparison.Ordinal);
     }
 
     /// <summary>Compilations that write one listing at the same time write it one after the other.</summary>

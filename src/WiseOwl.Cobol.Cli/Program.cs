@@ -455,29 +455,27 @@ internal static class Program
             if (result.GetValueOrDefault<string?>() is { } list && !WiseOwl.Cobol.Listing.ListingSections.TryParse(list, out _, out string? problem))
                 result.AddError($"--listing-sections: {problem}.");
         });
-        // The number an option is given, or null for a text that is none, which is an error the parser reports itself.
-        static int? NumberOf(System.CommandLine.Parsing.OptionResult result) =>
-            result.Tokens is [{ Value: var text }] && int.TryParse(text, out int n) ? n : null;
+        // The number an option is given; a text that is none and a number the listing cannot use are errors.
+        static int? PageNumber(System.CommandLine.Parsing.ArgumentResult result, string option, Func<int, string?> problemOf)
+        {
+            string text = result.Tokens[0].Value;
+            string? problem = int.TryParse(text, out int n) ? problemOf(n) : $"'{text}' is not a whole number, or is too large";
+            if (problem is null) return n;
+            result.AddError($"{option}: {problem}.");
+            return null;
+        }
         var listingPageLengthOption = new Option<int?>("--listing-page-length")
         {
             Description = $"Listing lines per page, the heading included; 0 starts a page only where a section, a page-eject line or a program does (default {WiseOwl.Cobol.Listing.ListingRequest.DefaultPageLength}). Implies --listing on.",
             HelpName = "N",
+            CustomParser = result => PageNumber(result, "--listing-page-length", WiseOwl.Cobol.Listing.ListingRequest.PageLengthProblem),
         };
-        listingPageLengthOption.Validators.Add(result =>
-        {
-            if (NumberOf(result) is { } n && WiseOwl.Cobol.Listing.ListingRequest.PageLengthProblem(n) is { } problem)
-                result.AddError($"--listing-page-length: {problem}.");
-        });
         var listingPageWidthOption = new Option<int?>("--listing-page-width")
         {
             Description = $"Listing columns, {WiseOwl.Cobol.Listing.ListingRequest.MinimumPageWidth} to {WiseOwl.Cobol.Listing.ListingRequest.MaximumPageWidth} (default {WiseOwl.Cobol.Listing.ListingRequest.DefaultPageWidth}). Implies --listing on.",
             HelpName = "N",
+            CustomParser = result => PageNumber(result, "--listing-page-width", WiseOwl.Cobol.Listing.ListingRequest.PageWidthProblem),
         };
-        listingPageWidthOption.Validators.Add(result =>
-        {
-            if (NumberOf(result) is { } n && WiseOwl.Cobol.Listing.ListingRequest.PageWidthProblem(n) is { } problem)
-                result.AddError($"--listing-page-width: {problem}.");
-        });
 
         // The batch check and --explain are separate trees (Parse), so this description is where the compile's help names them.
         var root = new RootCommand("cobol — translate a COBOL source unit to typed-native .NET (by default C# compiled by Roslyn; --backend selects another). "
