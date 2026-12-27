@@ -92,7 +92,7 @@ internal sealed record BuildReport(int Version, string Compiler, int ExitCode, b
 
     private static string DigestOf(string path)
     {
-        try { return Convert.ToHexStringLower(SHA256.HashData(Frontend.Common.CompilationInputs.ReadShared(path))); }
+        try { return Convert.ToHexStringLower(SHA256.HashData(Frontend.Common.CompilationInputs.ReadShared(path))); }   // not a compilation input: a file the compilation has written or read already
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return ""; }
     }
 

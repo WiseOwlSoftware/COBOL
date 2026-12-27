@@ -71,6 +71,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         }
         foreach (var reference in space.References)
         {
+            if (reference.Length > 0 && RepositoryLocator.SameFile(reference, _output)) continue;   // the output's own earlier build is no part of the repository
             string full = reference.Length == 0 ? "" : Path.GetFullPath(reference);
             if (full.Length > 0 && space.Inputs.FileExists(full)) _locations.Add(new Location(full, IsDirectory: false));
             else

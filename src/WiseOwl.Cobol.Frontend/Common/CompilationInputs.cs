@@ -38,6 +38,20 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// then each copybook as COPY incorporates it).</summary>
     public IReadOnlyList<string> FilesRead => _filesRead;
 
+    private readonly List<InputFile> _reads = [];
+
+    /// <summary>Every file opened for reading here, by the command and by the compilation, in read order, each with what it is: the files no output may replace. It
+    /// holds more than <see cref="FilesRead"/>: what the output depends on of a file of the command line's words is the words, which are the options.</summary>
+    public IReadOnlyList<InputFile> Reads => _reads;
+
+    /// <summary>Read a file of words of the command line (<c>@FILE</c>), before there is a compilation.</summary>
+    public string ReadCommandWords(string path)
+    {
+        _reads.Add(new InputFile("the response file", Path.GetFullPath(path)));
+        using var text = new StreamReader(new MemoryStream(ReadShared(path)));
+        return text.ReadToEnd();
+    }
+
     /// <summary>Every existence probe and its answer, including the ones that found nothing. A copybook search
     /// that missed <c>dir1/X.cpy</c> and found <c>dir2/X.cpy</c> resolves differently the moment the first file
     /// appears, so an absent answer is as much an input as a present one.</summary>
@@ -85,7 +99,7 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// <summary>Whether <see cref="ReadSourceText"/> records the SHA-256 digest of every file it reads
     /// (<see cref="FileDigests"/>): set by a compilation that writes a listing, which names each file it lists by its digest;
     /// no other compilation pays for the hash.</summary>
-    public bool DigestsFiles { get; init; }
+    public bool DigestsFiles { get; set; }
 
     private readonly Dictionary<string, string> _digests = new(StringComparer.Ordinal);
 
@@ -104,6 +118,7 @@ public sealed class CompilationInputs : IRepositoryInputs
     public DecodedSourceText ReadSourceText(string path)
     {
         if (_texts.TryGetValue(path, out var known)) return known;
+        _reads.Add(new InputFile("the library text", Path.GetFullPath(path)));   // the driver has named each source already
         byte[] bytes = ReadShared(path);
         var decoded = SourceTextDecoder.Decode(bytes);
         _filesRead.Add(Path.GetFullPath(path));
@@ -112,8 +127,11 @@ public sealed class CompilationInputs : IRepositoryInputs
     }
 
     /// <summary>Read the bytes of a file that is no text of the source (a resource the assembly carries), recording its full path.</summary>
-    public byte[] ReadFile(string path)
+    /// <param name="what">What the file is, as a message names it (<c>the resource file</c>).</param>
+    /// <param name="path">The file.</param>
+    public byte[] ReadFile(string what, string path)
     {
+        _reads.Add(new InputFile(what, Path.GetFullPath(path)));
         byte[] bytes = ReadShared(path);
         _filesRead.Add(Path.GetFullPath(path));
         return bytes;
@@ -239,6 +257,11 @@ public sealed class CompilationInputs : IRepositoryInputs
         return CompilationTime ??= clock();
     }
 }
+
+/// <summary>One file read (<see cref="CompilationInputs.Reads"/>).</summary>
+/// <param name="What">What it is, as a message names it.</param>
+/// <param name="Path">Its full path.</param>
+public readonly record struct InputFile(string What, string Path);
 
 /// <summary>One existence probe of a compilation (<see cref="CompilationInputs.Probes"/>).</summary>
 /// <param name="Path">The full path probed.</param>

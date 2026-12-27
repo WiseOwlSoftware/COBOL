@@ -201,12 +201,28 @@ public sealed class UnreadableSettingStopsTheRunTests
         END PROGRAM PB5918SI.
         """;
 
-    /// <summary>An I-O status trace that cannot be written stops the run wherever its first event is, at the end of the run unit included, with the one report and the status of an
+    /// <summary>A trace whose only event is the end of the run unit: the program has ended, so the failure is no termination of it. It is reported once, and the status is
+    /// that of a run unit that ends in error, or the one its STOP RUN gave.</summary>
+    [Theory]
+    [InlineData("MOVE 1 TO A.", 1)]
+    [InlineData("STOP RUN.", 1)]
+    [InlineData("STOP RUN WITH ERROR STATUS 7.", 7)]
+    [InlineData("STOP RUN WITH NORMAL STATUS 0.", 0)]
+    public void ATraceThatCannotBeWrittenAtTheEnd_IsReportedOnce(string ending, int status)
+    {
+        string path = Path.Combine("no-such-directory", "trace.txt");
+        var (exit, stdout, detail) = Run("PB5918SI", SilentProgram.Replace("MOVE 1 TO A.", ending, StringComparison.Ordinal), "WISEOWL_COBOL_IO_TRACE", path);
+        Assert.True(exit == status, detail);
+        Assert.Equal(2, detail.Split($"WiseOwl COBOL: the end of the run unit failed: WISEOWL_COBOL_IO_TRACE='{path}': the I-O status trace cannot be written: ").Length);
+        Assert.DoesNotContain(Report, detail, StringComparison.Ordinal);
+        Assert.Equal("", stdout);
+    }
+
+    /// <summary>An I-O status trace that cannot be written stops the run at its first event, with the one report and the status of an
     /// abnormal termination: the end of the run unit, which traces too, does not fail a second time and no exception leaves the process.</summary>
     [Theory]
     [InlineData("PB5918KC", KeyedProgram)]
     [InlineData("PB5918CO", PlainProgram)]
-    [InlineData("PB5918SI", SilentProgram)]
     public void ATraceThatCannotBeWritten_StopsTheRunWithOneReport(string programId, string program)
     {
         string path = Path.Combine("no-such-directory", "trace.txt");

@@ -632,9 +632,8 @@ These reports say that records may be missing, where no I-O status can say it. T
 <!-- generated:reports -->
 | Report | What follows |
 |---|---|
-| abnormal run-unit termination: *ending text* | Exit status 1. The program itself had ended. |
-| abnormal run-unit termination: the end of the run unit failed: *fault* | Exit status 1. The program itself had ended. |
-| WiseOwl COBOL: the run unit's implicit CLOSE at process exit failed: *reason* | The process is already ending, and its exit status is unchanged. |
+| WiseOwl COBOL: the end of the run unit failed: *ending text* | Exit status 1, unless the program ended with a status of its own. A .NET program that runs the COBOL program is told how that ended, as without the report. |
+| WiseOwl COBOL: the end of the run unit failed: *fault* | Exit status 1, unless the program ended with a status of its own. A .NET program that runs the COBOL program is told how that ended, as without the report. |
 | WiseOwl COBOL: the SORT or MERGE of *sort file* did not write *records* of its records to the GIVING file *file name*: an implicit WRITE had I-O status *status*, and no USE procedure applies | The program goes on and its exit status is unchanged. |
 | WiseOwl COBOL: the SORT or MERGE of *sort file* did not take the last records of the USING file *file name*: an implicit READ had I-O status *status*, a relative record number with more digits than the RELATIVE KEY item holds | The program goes on and its exit status is unchanged. |
 | WiseOwl COBOL: a RELEASE for the sort file *sort file* released no record: *reason*; others for the same reason are not reported | The program goes on and its exit status is unchanged. |

@@ -170,6 +170,33 @@ public sealed class LocaleStateTests
     [InlineData("de_DE@phonebook", "de-DE-u-co-phonebook")]
     [InlineData("zh@pinyin", "zh-u-co-pinyin")]
     [InlineData("de-u-kf-upper@phonebk", "de-u-kf-upper-co-phonebook")]
+    [InlineData("de_DE@euro", "de-DE")]
+    [InlineData("de_DE.ISO-8859-15@euro", "de-DE")]
+    [InlineData("sr_RS@latin", "sr-Latn-RS")]
+    [InlineData("sr_RS.UTF-8@Latin", "sr-Latn-RS")]
+    [InlineData("sr@latin", "sr-Latn")]
+    [InlineData("sr_Latn_RS@latin", "sr-Latn-RS")]
+    [InlineData("sr_Cyrl_RS@latin", "sr-Cyrl-RS@latin")]   // two scripts: no locale
+    [InlineData("uz_UZ@cyrillic", "uz-Cyrl-UZ")]
+    [InlineData("ks_IN@devanagari", "ks-Deva-IN")]
+    [InlineData("be_BY@latin", "be-BY")]
+    [InlineData("tt_RU@iqtelif", "tt-RU")]
+    [InlineData("ca_ES@valencia", "ca-ES")]
+    [InlineData("de-DE-EURO", "de-DE")]                    // what .NET makes of LANG=de_DE@euro
+    [InlineData("sr-RS-LATIN", "sr-Latn-RS")]
+    [InlineData("ca-ES-VALENCIA", "ca-ES")]
+    [InlineData("de-DE-EURO-u-kf-upper", "de-DE-u-kf-upper")]
+    [InlineData("de_DE@valencia", "de-DE@valencia")]
+    [InlineData("de_DE@nonsense", "de-DE@nonsense")]
+    [InlineData("German_Germany.1252", "de-DE")]
+    [InlineData("english_united states.1252", "en-US")]
+    [InlineData("English_United Kingdom.utf8", "en-GB")]
+    [InlineData("French_Canada", "fr-CA")]
+    [InlineData("German", "de")]
+    [InlineData("Bosnian (Latin)_Bosnia and Herzegovina.1250", "bs-Latn-BA")]
+    [InlineData("German_Nowhere.1252", "german-Nowhere")]
+    [InlineData("zh-CHS", "zh-Hans")]
+    [InlineData("zh-CHT", "zh-Hant")]
     [InlineData("INVARIANT", "")]
     [InlineData("root", "")]
     [InlineData("C", "")]
@@ -179,6 +206,19 @@ public sealed class LocaleStateTests
     {
         Assert.Equal(tag, LocaleIdentification.Normalize(external));
     }
+
+    /// <summary>The names an operating system sets itself are of locales that are here.</summary>
+    [Theory]
+    [InlineData("de_DE@euro")]
+    [InlineData("sr_RS@latin")]
+    [InlineData("uz_UZ@cyrillic")]
+    [InlineData("be_BY@latin")]
+    [InlineData("ca_ES@valencia")]
+    [InlineData("German_Germany.1252")]
+    [InlineData("English_United States.1252")]
+    [InlineData("Chinese (Simplified)_China.936")]
+    [InlineData("zh-CHS")]
+    public void ANameOfAnOperatingSystem_IsAvailable(string external) => Assert.True(LocaleIdentification.IsAvailable(external));
 
     [Fact]
     public void Availability_IsTheOneKnownLocaleRule()

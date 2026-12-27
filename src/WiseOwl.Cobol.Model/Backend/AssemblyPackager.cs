@@ -195,6 +195,10 @@ public static class AssemblyPackager
         return dest;
     }
 
+    /// <summary>Whether <paramref name="path"/> is where the runtime is deployed and holds this compiler's already, so that a compilation leaves it as it is.</summary>
+    internal static bool IsRuntimeInPlace(string path) =>
+        Path.GetFileName(path) == RuntimeFileName && (string.Equals(RuntimePath, path, StringComparison.OrdinalIgnoreCase) || IsDeployed(path));   // not a COBOL word: two file-system paths
+
     /// <summary>Whether <paramref name="dest"/> already is this compiler's runtime image: the same length, which tells the
     /// ReadyToRun image from the portable assembly of one build, and the same module version id, which tells one build
     /// from the next. Read from the two files' metadata through the repository's one build-identity reader

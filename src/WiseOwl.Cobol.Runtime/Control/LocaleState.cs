@@ -117,7 +117,9 @@ public sealed class LocaleState
     /// <summary>A default locale the environment names has to be one that is available (<see cref="LocaleIdentification.IsAvailable"/>, the rule of §2023:14.9.39.4 GR24): one that is not
     /// stops the run, as every setting the runtime cannot use does (<see cref="EnvironmentSetting"/>), and never becomes the root's order under another name. §2023:8.2.1 has the implementor specify how the
     /// defaults are defined, and no statement names the locale, so EC-LOCALE-MISSING is not the answer. Called at the activation boundary of a run unit, and not from the
-    /// constructor, which no boundary encloses; the variable is judged as it was read there.</summary>
+    /// constructor, which no boundary encloses; the variable is judged as it was read there.
+    /// <para>Only a name the user gave in one of the two variables is judged. One the operating system's environment gave (<c>LANG</c>, <c>LC_ALL</c>, the settings of Windows) is no
+    /// setting of this runtime: a program runs under any, and one that uses the locale has the root's data where the system has none for the name.</para></summary>
     internal void RefuseAnUnavailableDefault()
     {
         if (_defaultsJudged) return;
@@ -283,7 +285,7 @@ public sealed class LocaleState
     {
         string? env = Environment.GetEnvironmentVariable(variable);
         if (env is not null) return LocaleIdentification.Normalize(env);
-        try { return LocaleTag.Parse(fallback().Name).Canonical; }
+        try { return LocaleIdentification.Normalize(fallback().Name); }   // which has a modifier of LANG or LC_ALL as its last subtag
         catch (Exception) { return ""; }   // a host without culture data (invariant globalization): the root
     }
 }

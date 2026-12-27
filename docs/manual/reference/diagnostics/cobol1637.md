@@ -33,6 +33,10 @@ VARYING phrase of PERFORM or SEARCH, in a SET statement and in a relation condit
 
 To fix it, SET a numeric data item to the index-name (`SET SLOT-NUMBER TO CITY-IDX`), which stores the occurrence
 number the index refers to, and use that item.
+
+With `--permissive` the code is a warning where the program computes with the index-name (an arithmetic statement or
+expression, a subscript, a reference modification), and the occurrence number is used. Everywhere else it stays an error, for an
+argument of a CALL too, `BY CONTENT` included: the standard gives an index-name no content that could be passed.
 <!-- /hand:cause -->
 
 ## Example

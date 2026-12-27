@@ -233,3 +233,20 @@ rules:
         - "src/WiseOwl.Cobol.Compiler/**"
         - "src/WiseOwl.Cobol.Model/**"
     pattern-regex: '(?m)^(?:[^\n"\x27/@]|/(?!/)|@(?!")|"(?:[^"\\\n]|\\.)*"|@"(?:[^"\n]|"")*"|\x27(?:[^\x27\\\n]|\\.)*\x27)*?\bnew\s+(?:[A-Za-z_]\w*\.)*(?:DataReference|DataReferenceSuffix|Qualification|PropertyObject|FunctionCall)Context\('
+  # -- A file is read through the compilation's gateway ---------------------------------------------------------
+  - id: wiseowl-cobol-file-read-outside-gateway
+    languages: [csharp]
+    severity: ERROR
+    message: >-
+      A file the command or the compilation opens is read through CompilationInputs, which records it: a file read past it can be replaced by an
+      output (CompilationFiles) and is seen by no build tool and no cache. A read of what is no file of the user's says so on its line,
+      `// not a compilation input: ...`.
+    paths:
+      include:
+        - "src/WiseOwl.Cobol.Cli/"
+        - "src/WiseOwl.Cobol.Frontend/"
+        - "src/WiseOwl.Cobol.Compiler/"
+        - "src/WiseOwl.Cobol.Model/"
+      exclude:
+        - "src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs"
+    pattern-regex: '(?m)^(?:[^\n"\x27/@]|/(?!/)|@(?!")|"(?:[^"\\\n]|\\.)*"|@"(?:[^"\n]|"")*"|\x27(?:[^\x27\\\n]|\\.)*\x27)*?\b(?:File\.(?:ReadAll\w+|ReadLines\w*|Open\w*)|new\s+FileStream|CompilationInputs\.ReadShared)\((?![^\n]*// not a compilation input: )'

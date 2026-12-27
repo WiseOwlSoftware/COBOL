@@ -21,7 +21,9 @@ compiler looks in the repository:
 
 In a directory, the assembly named after the unit (`PAY.dll` for `PROGRAM PAY`) is read first; when it does not
 publish the unit, every assembly of the directory is. The first entry found is used. The assembly being produced is
-never searched: its previous build is the information this compilation updates.
+never searched, whether `--repository` holds it or `--reference` names it: its previous build is the information this compilation
+updates, and the compilation replaces it. Every other assembly you name with `--reference` is a file the compilation reads, so no
+output may be written over it (exit status 73).
 
 `pay.cob` is a program compiled on its own:
 

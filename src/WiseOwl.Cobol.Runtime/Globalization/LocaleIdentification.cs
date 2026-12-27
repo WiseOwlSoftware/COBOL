@@ -16,7 +16,9 @@ namespace WiseOwl.Cobol.Runtime.Globalization;
 /// normalized before lookup: <c>ll_CC[.codeset][@modifier]</c> → <c>ll-CC</c>; the <c>.codeset</c> suffix is
 /// ignored (the repertoire is UTF-16, D-N1, so a codeset cannot change it); an <c>@modifier</c> that is a CLDR
 /// collation type (<c>@phonebook</c>, <c>@pinyin</c>, <c>@stroke</c>, <c>@trad</c> …) becomes the BCP-47 extension
-/// <c>-u-co-&lt;type&gt;</c>, any other modifier makes the locale unavailable (EC-LOCALE-MISSING at use).
+/// <c>-u-co-&lt;type&gt;</c>, one of the GNU C library's says the script or the currency (<c>sr_RS@latin</c> is <c>sr-Latn-RS</c>, <c>de_DE@euro</c> is <c>de-DE</c>), and any
+/// other makes the locale unavailable (EC-LOCALE-MISSING at use). Windows' own names (<c>German_Germany.1252</c>, <c>zh-CHS</c>) are read too
+/// (<see cref="OperatingSystemLocaleNames"/>).
 /// <c>fr_FR</c>, <c>fr_FR.UTF-8</c> and <c>fr-FR</c> therefore select the same locale, which matters because
 /// <c>fr_FR</c> is a legal COBOL word (§2023:8.3.2.1 admits the underscore) and appears in the external-locale-name
 /// branch while <c>"fr_FR.UTF-8"</c> appears in the literal branch. Selecting the same locale is not having
@@ -58,6 +60,7 @@ public static class LocaleIdentification
         if (s.Equals("INVARIANT", StringComparison.OrdinalIgnoreCase)   // not a COBOL word: a locale identification (.NET / POSIX text)
             || s.Equals("C", StringComparison.OrdinalIgnoreCase) || s.Equals("POSIX", StringComparison.OrdinalIgnoreCase))   // not a COBOL word: a locale identification (BCP 47 / POSIX text)
             return "";
+        if (OperatingSystemLocaleNames.OfWindows(s) is { } windows) return LocaleTag.Parse(windows).Canonical;
         string? modifier = null;
         int at = s.IndexOf('@');
         if (at >= 0) { modifier = s[(at + 1)..].Trim(); s = s[..at]; }
@@ -69,12 +72,17 @@ public static class LocaleIdentification
             // appended to any -u- keys the tag already carries ("de-u-kf-upper@phonebook" → "de-u-kf-upper-co-phonebook").
             // Any other modifier stays in the tag as written, no locale of that name exists, so the locale is
             // unavailable (EC-LOCALE-MISSING at use), never silently the plain locale.
+            if (OperatingSystemLocaleNames.WithModifier(LocaleTag.Parse(s), modifier) is { } modified) return modified.Canonical;
             if (!Collation.Cldr.CldrLocaleLoader.IsCollationType(modifier)) return LocaleTag.Parse(s + "@" + modifier).Canonical;
             var tag = LocaleTag.Parse(s);
             string type = Collation.Cldr.CldrCollation.CanonicalType(modifier);
             return LocaleTag.Parse(tag.Canonical + (tag.Extension.Length == 0 ? "-u-co-" : "-co-") + type).Canonical;   // not a COBOL word: a locale identification (BCP 47 / POSIX text)
         }
-        return LocaleTag.Parse(s).Canonical;
+        var plain = LocaleTag.Parse(s);
+        int last = plain.Base.LastIndexOf('-');
+        if (last < 0) return plain.Canonical;
+        var before = LocaleTag.Parse(plain.Base[..last] + (plain.Extension.Length == 0 ? "" : "-u-" + plain.Extension));
+        return (OperatingSystemLocaleNames.WithModifier(before, plain.Base[(last + 1)..]) ?? plain).Canonical;
     }
 
     /// <summary>Is the locale available in this operating environment (§2023:14.9.39.4 GR24, "If the locale specified by
