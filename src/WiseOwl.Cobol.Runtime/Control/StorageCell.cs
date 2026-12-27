@@ -1,8 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values;
+using WiseOwl.Cobol.Runtime.Values.Tables;
+using WiseOwl.Cobol.Runtime.Values.Text;
+using WiseOwl.Cobol.Runtime.Verbs;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// One shared, aliasable character-storage cell: a heap object whose storage is held as characters,
@@ -519,12 +523,12 @@ public sealed class StorageCell
         if (ordinal < 0) return DynTableAt(~ordinal, min, elementWidth).CopyOf(static e => e).WithoutOccurrences();
         if (SlotAt(TableKey(ordinal)) is CobolDynTable<StorageCell> table)
         {
-            if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && Disagreement(table, min, elementWidth) is { } why)
-                ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, $"a dynamic-capacity table {why} (ISO §2023:14.6.13.2 GR6)");
+            if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) && Disagreement(table, min, elementWidth) is { } why)
+                RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible, $"a dynamic-capacity table {why} (ISO §2023:14.6.13.2 GR6)");
             return table;
         }
-        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible,
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible))
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 $"the storage area holds no dynamic-capacity table at component {ordinal}: the area was created by a "
                 + "description that does not agree with this one (ISO §2023:14.6.13.2 GR6)");
         var formed = new CobolDynTable<StorageCell>(() => new StorageCell(new string(' ', elementWidth)), min, null, initialized: false);

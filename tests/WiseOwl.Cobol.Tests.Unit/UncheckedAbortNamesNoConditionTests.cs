@@ -5,8 +5,10 @@ using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Intrinsics;
+using WiseOwl.Cobol.Runtime.Values.Text;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -42,14 +44,14 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
         var stop = Assert.Throws<CobolImplementorFatalException>(() => violation(off));
         Assert.Contains(ec, stop.Message);
         Assert.Contains("no exception condition is raised", stop.Message);
-        Assert.Null(off.LastName);   // nothing recorded: the condition does not exist
+        Assert.Null(off.Last.Name);   // nothing recorded: the condition does not exist
 
         var on = new ExceptionEngine(new ModuleStack());
         enable(on);
         var raised = Assert.Throws<CobolFatalException>(() => violation(on));
         Assert.Equal(ec, raised.EcName);
-        Assert.Equal(ec, on.LastName);
-        Assert.True(on.LastFatal);
+        Assert.Equal(ec, on.Last.Name);
+        Assert.True(on.Last.IsFatal);
     }
 
     [Fact]
@@ -67,7 +69,7 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
     [Fact]
     public void ArgumentFunctionViolation_UncheckedNamesNoCondition_CheckedRaisesIt() =>
         AssertTheTwoArms(ArgumentFunction, e => e.SetChecking(CheckedCondition.ArgumentFunction, true),
-            e => throw e.ArgumentFunctionViolation("empty argument list"));
+            e => throw e.Arguments.ArgumentFunctionViolation("empty argument list"));
 
     /// <summary>The three callers of the shared path outside the engine, through the ambient run unit: the reference-modification
     /// evaluator (<c>CobolString.RefMod</c>), the table(ALL) enumeration (<c>IntrinsicArguments.RequireOccurrences</c>) and the variadic
@@ -78,16 +80,16 @@ public sealed class UncheckedAbortNamesNoConditionTests : WiseOwlCobolTestBase
         Assert.Contains(RefMod, Assert.Throws<CobolImplementorFatalException>(() => CobolString.RefMod("AB", 1, 5)).Message);
         Assert.Contains(ArgumentFunction, Assert.Throws<CobolImplementorFatalException>(() => IntrinsicArguments.RequireOccurrences(0)).Message);
         Assert.Contains(ArgumentFunction, Assert.Throws<CobolImplementorFatalException>(() => IntrinsicArguments.RequireArguments(0, "SUM")).Message);
-        Assert.Null(ExceptionState.LastName);
+        Assert.Null(RunUnit.Current.Exceptions.Last.Name);
 
-        ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, true);
         try
         {
             Assert.Equal(ArgumentFunction, Assert.Throws<CobolFatalException>(() => IntrinsicArguments.RequireOccurrences(0)).EcName);
             Assert.Equal(ArgumentFunction, Assert.Throws<CobolFatalException>(() => IntrinsicArguments.RequireArguments(0, "SUM")).EcName);
-            Assert.Equal(ArgumentFunction, ExceptionState.LastName);
+            Assert.Equal(ArgumentFunction, RunUnit.Current.Exceptions.Last.Name);
         }
-        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, false); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, false); }
     }
 
     /// <summary>A named raise in the EMITTED C#: the text form only (the printer spells every node construction that way).</summary>

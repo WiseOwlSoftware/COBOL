@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime.Exceptions;
+namespace WiseOwl.Cobol.Runtime.Control.Signals;
 
 /// <summary>The statement that leaves a WHEN, WHEN OTHER or WHEN COMMON phrase of an exception-checking PERFORM
 /// (<see cref="HandlerExitSignal.Exit"/>), and so where the owning PERFORM sends control.</summary>

@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Text;
 
 /// <summary>The storage-byte law: the one mapping between a BYTE and the character that stands for it, applied
 /// wherever a byte becomes a character or a character becomes a byte: a byte-form leaf's image (binary, IEEE, pointer,
@@ -62,7 +63,7 @@ public static class StorageByte
     private static byte ImageByteBeyondLatin1(char c)
     {
         if (c == NativeCollatingSequence.HighValue) return 0xFF;
-        Exceptions.ExceptionState.RaiseIfEnabled(CheckedCondition.DataConversion, NoImage);
+        RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataConversion, NoImage);
         return SubstituteByte;
     }
 
@@ -71,7 +72,7 @@ public static class StorageByte
     internal static byte ReturnedByte(char c)
     {
         if (HasByte(c)) return ToByte(c);
-        Exceptions.ExceptionState.ReturnedValueConversionError(NoImage);
+        RunUnit.Current.Exceptions.ReturnedValueConversionError(NoImage);
         return SubstituteByte;
     }
 

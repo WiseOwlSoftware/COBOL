@@ -109,7 +109,7 @@ internal static class OoClassTableBuilder
         // word (what ObjectRefDescriptor.Class gives a description with no type name of its own), or, when an expansion of that
         // externalized name takes the word's, by the word and a space, which no externalized name ends in (ExternalizedNames.Form).
         ClrTypeName TypeName(Antlr4.Runtime.ParserRuleContext definition, string word, string externalized) =>
-            (expansionAssembly || expanded.Origins.ContainsKey(definition)) && Runtime.ExternalizedNames.Form(externalized) is { Length: > 0 } identity
+            (expansionAssembly || expanded.Origins.ContainsKey(definition)) && Runtime.Control.ExternalizedNames.Form(externalized) is { Length: > 0 } identity
                 ? new(CsNames.WordIdentifier(identity))
                 : new(CsNames.WordIdentifier(expansionNames.ExpansionTakesTypeNameOf(word) ? word + " " : word));
 

@@ -1,6 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Text;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The argument adapter of a formal held as CHARACTERS: an elementary item of a character class, a numeric item held as its
 /// image, an ANY LENGTH or DYNAMIC LENGTH item, and a fixed-length group.</summary>

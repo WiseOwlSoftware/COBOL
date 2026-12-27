@@ -77,8 +77,8 @@ public sealed class OperandActivationDriftTests
         var lambda = Regex.Match(cs, @"new (?:global::System\.)?Func<bool>\(\(\) => \{(?<b>.*?)\breturn [^;]*;\s*\}\)\.Invoke\(\)", RegexOptions.Singleline);
         Assert.True(lambda.Success, cs);
         string body = lambda.Groups["b"].Value;
-        Assert.Contains("ProgramRegistry.CallProgram(", body);
-        Assert.Contains("ExceptionState.TakeRaisedPropagation(", body);
+        Assert.Contains("RunUnit.Current.Programs.CallProgram(", body);
+        Assert.Contains("RunUnit.Current.Exceptions.Propagation.TakeRaisedPropagation(", body);
         Assert.Matches(@"throw new (?:global::[\w.]+\.)?RaiseResumeSignal\(", body);
         Assert.DoesNotContain("goto ", body);
         // Two landings — the PERFORM's and the COMPUTE's — and every operand selection throws rather than falls

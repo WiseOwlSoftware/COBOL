@@ -4,9 +4,9 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Frontend.Preprocessor;
-using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
 
@@ -80,7 +80,7 @@ public sealed class ReferencedModuleVersionTests
             {
                 public static class __CobolModule
                 {
-                    public static void EnsureRegistered() => WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule(
+                    public static void EnsureRegistered() => WiseOwl.Cobol.Runtime.Control.RunUnit.Current.Programs.RegisterModule(
                         "Cobol.{{name}}.__CobolModule", "{{RuntimeAbi.Version}}", {{RuntimeAbi.CallAbi - 1}}, static () => { });
                 }
             }

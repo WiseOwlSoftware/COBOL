@@ -3,7 +3,7 @@
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Compiler;
 
@@ -36,7 +36,7 @@ public static class CompilerDriver
     /// SEPARATE CHARACTER (CLI <c>--sign-encoding</c>). ISO §2023:13.18.52.4
     /// GR4 leaves the representation to the implementor and GR5 b) the valid-sign set, Annex A.1 items 177 and
     /// 178. Both conventions are offered behind one option, defaulting to
-    /// <see cref="Runtime.SignEncoding.Ibm"/> (IBM / Micro Focus compatibility). Orthogonal to
+    /// <see cref="Runtime.Values.Numeric.SignEncoding.Ibm"/> (IBM / Micro Focus compatibility). Orthogonal to
     /// <paramref name="Edition"/>: every edition grants the same latitude.</param>
     /// <param name="SourceFormat">The reference format the compilation group starts in (CLI <c>--source-format</c>):
     /// fixed form, ISO §2023:7.3.24.3 GR2's default, unless free form or the documented auto-detection

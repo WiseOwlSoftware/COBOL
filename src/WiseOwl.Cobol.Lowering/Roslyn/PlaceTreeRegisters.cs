@@ -23,7 +23,7 @@ internal sealed partial class PlaceTree
         LinageCounterPlace l => new NumNodes(_b).LinageCounter(UseTierEmitter.FileKey(_b, l.File, _self)),
         CapacityRegisterPlace c => Capacity(Walk(c.Table, AccessDir.Sending)),
         DebugRegisterPlace d => DebugRead(d.Member),
-        ExceptionObjectPlace => _b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null),
+        ExceptionObjectPlace => _b.Call(RuntimeRefs.LastExceptionStatus.get_ExceptionObject, RunUnitNodes.LastException(_b)),
         RenamesPlace n => n.Leaves.Count == 1 ? Read(n.Leaves[0]) : _b.Concat([.. n.Leaves.Select(Read)]),
         // an OdoGroupPlace read plainly is the struct lvalue, its inner member place
         OdoGroupPlace o => Read(o.Inner),

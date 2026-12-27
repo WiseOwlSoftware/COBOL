@@ -161,7 +161,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // An EXTERNAL type declaration's effect lands on its references (ISO §2023:13.18.22):
         // GR2 (a data description containing an external type shall be
         // at level-number 1; GR3) such a record is itself EXTERNAL (marked here; CallBindExternalAndGlobal
-        // re-bases it onto the run-unit ExternalStore cell exactly like an explicitly-EXTERNAL record).
+        // re-bases it onto the run-unit ExternalTable cell exactly like an explicitly-EXTERNAL record).
         if (template.IsExternalTypedef) AcquireExternalFromType(item, subject, $"references EXTERNAL type '{typeName}'", $"TYPE '{typeName}'");
         // §2023:13.18.22.3 SR5: "When a record description is an external item, any associated type declaration that is
         // strongly typed shall also be external." The predicate is "the record IS an external item", its own EXTERNAL

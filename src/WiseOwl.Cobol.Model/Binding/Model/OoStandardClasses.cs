@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
@@ -50,10 +49,10 @@ public static class OoStandardClasses
     /// <c>AS "WiseOwl.Cobol.Runtime.BASE"</c>, a repository record and a run-time description name it by.</summary>
     public const string BaseIdentity = ReservedIdentityPrefix + BaseName;
 
-    /// <summary>The runtime type of BASE's objects, <c>WiseOwl.Cobol.Runtime.BASE</c>.</summary>
+    /// <summary>The runtime type of BASE's objects, <c>WiseOwl.Cobol.Runtime.Control.BASE</c>.</summary>
     public static ClrTypeName BaseClrName { get; } = new(BaseName, ModuleNamespace.Runtime);
 
-    /// <summary>The runtime type of BASE's factory object, <c>WiseOwl.Cobol.Runtime.__FACTORY_BASE</c>: the emitted-type
+    /// <summary>The runtime type of BASE's factory object, <c>WiseOwl.Cobol.Runtime.Control.__FACTORY_BASE</c>: the emitted-type
     /// convention's name for <see cref="BaseClrName"/>, never a second spelling of it.</summary>
     public static ClrTypeName BaseFactoryClrName { get; } = NamingConvention.FactoryClassName(BaseClrName);
 
@@ -71,7 +70,7 @@ public static class OoStandardClasses
     public const string NewClrName = "__New";
 
     /// <summary>The runtime member that implements FactoryObject: the virtual <c>__FactoryObject()</c> of
-    /// <c>WiseOwl.Cobol.Runtime.BASE</c>, which a COBOL <c>METHOD-ID. FactoryObject OVERRIDE.</c> adopts as a C#
+    /// <c>WiseOwl.Cobol.Runtime.Control.BASE</c>, which a COBOL <c>METHOD-ID. FactoryObject OVERRIDE.</c> adopts as a C#
     /// <c>override</c> (its slot is named by <c>OverrideResolver.NameMethodSlots</c>). It is not the uppercase method-name,
     /// for the reason <see cref="NewClrName"/> is not: a class named FactoryObject may override it, and a C# member may not
     /// be named like its enclosing type (CS0542), so the slot's name is one no class-name spells.</summary>
@@ -97,10 +96,10 @@ public static class OoStandardClasses
     /// <summary>The interface-name of BASE's object interface, as §2023:16.2 prints it.</summary>
     public const string BaseInterfaceName = "BaseInterface";
 
-    /// <summary>The runtime type of BaseFactoryInterface, <c>WiseOwl.Cobol.Runtime.IBaseFactoryInterface</c>.</summary>
+    /// <summary>The runtime type of BaseFactoryInterface, <c>WiseOwl.Cobol.Runtime.Control.IBaseFactoryInterface</c>.</summary>
     public static ClrTypeName BaseFactoryInterfaceClrName { get; } = new("IBaseFactoryInterface", ModuleNamespace.Runtime);
 
-    /// <summary>The runtime type of BaseInterface, <c>WiseOwl.Cobol.Runtime.IBaseInterface</c>.</summary>
+    /// <summary>The runtime type of BaseInterface, <c>WiseOwl.Cobol.Runtime.Control.IBaseInterface</c>.</summary>
     public static ClrTypeName BaseInterfaceClrName { get; } = new("IBaseInterface", ModuleNamespace.Runtime);
 
     /// <summary>The identity of the class, or with <paramref name="isInterface"/> the interface, the implementation provides that a specifier states as
@@ -109,7 +108,7 @@ public static class OoStandardClasses
     {
         ReadOnlySpan<string> standard = isInterface ? [BaseInterfaceName, BaseFactoryInterfaceName] : [BaseName];
         foreach (string own in standard)
-            if (Runtime.ExternalizedNames.Same(name, own) || Runtime.ExternalizedNames.Same(name, ReservedIdentityPrefix + own))
+            if (Runtime.Control.ExternalizedNames.Same(name, own) || Runtime.Control.ExternalizedNames.Same(name, ReservedIdentityPrefix + own))
                 return ReservedIdentityPrefix + own;
         return null;
     }

@@ -107,7 +107,7 @@ public sealed class NonCobolActivatorLinkageTests
     /// <summary>The non-COBOL activating element: a .NET host calling the program's generated host entry.</summary>
     private const string Host = """
         using System;
-        using WiseOwl.Cobol.Runtime;
+        using WiseOwl.Cobol.Runtime.Control;
         using Cobol.A116LNK;
 
         public static class A116Host

@@ -6,7 +6,9 @@ using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Text;
 using static WiseOwl.Cobol.Lowering.Emit.EmitText;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;

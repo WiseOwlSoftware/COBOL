@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control.Signals;
 
 /// <summary>
 /// The direct form of a source element's return to its activator (ISO §2023:14.9.18.4 GR2/GR4, §2023:14.9.14.4 GR3): the value a dispatch frame returns, instead of throwing <see cref="ProgramReturn"/> or <see cref="MethodReturn"/>,

@@ -3,7 +3,7 @@
 using System.Runtime.CompilerServices;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The kind of the activated runtime element whose formal parameter a reference names, the key of the
 /// *-ARG-OMITTED rule, which the standard writes once per kind:

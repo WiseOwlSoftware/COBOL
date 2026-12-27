@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -408,7 +408,7 @@ public sealed record PicInfo(
     public bool HasSeparateSign => Signed && SignKind is NumericSign.LeadingSeparate or NumericSign.TrailingSeparate;
 
     /// <summary>The item is stored as characters and its operational sign shares a position with a digit, so what it holds is read by the
-    /// module's <c>--sign-encoding</c> (ISO §2023:13.18.52.4 GR4; <see cref="WiseOwl.Cobol.Runtime.ModuleRepresentation"/>).</summary>
+    /// module's <c>--sign-encoding</c> (ISO §2023:13.18.52.4 GR4; <see cref="WiseOwl.Cobol.Runtime.Control.ModuleRepresentation"/>).</summary>
     public bool HasOverpunchedSign => Category is PicCategory.Numeric && Signed && UsageFamilies.IsDisplayOrNational(Usage)
         && SignKind is NumericSign.LeadingOverpunch or NumericSign.TrailingOverpunch;
 
@@ -597,7 +597,7 @@ public sealed record PicInfo(
     /// quotient can ask whether the receiver is coarse enough for a 34-digit round-to-odd quotient.</summary>
     public int FloatSignificandDigits() =>
         IsFloatEdited && EditMask is { } mask
-            ? new WiseOwl.Cobol.Runtime.FloatEdit.FloatMask(mask, commaMode: DecimalPointIsComma).SigDigits : 0;
+            ? new WiseOwl.Cobol.Runtime.Values.Numeric.FloatEdit.FloatMask(mask, commaMode: DecimalPointIsComma).SigDigits : 0;
 
     /// <summary>PICTURE format 2, the LOCALE phrase (ISO §2023:13.18.40.2): the item is fixed-point
     /// numeric-edited (§2023:13.18.40.4 GR16) whose length is the SIZE phrase's integer-1 (GR17, <see cref="Length"/>
@@ -671,7 +671,7 @@ public sealed record PicInfo(
     /// position in <see cref="EditMask"/>, the simple-insertion (IS) form and the single-occurrence sign-control
     /// (FOR) form. Threaded to <c>CobolEdit.Format</c>/<c>DeEdit</c>. Null on every non-editing item and where the
     /// phrases drew a syntax-rule error.</summary>
-    public IReadOnlyList<WiseOwl.Cobol.Runtime.CobolEdit.EditRule>? EditingRules { get; init; }
+    public IReadOnlyList<WiseOwl.Cobol.Runtime.Values.Numeric.CobolEdit.EditRule>? EditingRules { get; init; }
 
     /// <summary>The one "is this an edited character item?" predicate: category alphanumeric-edited
     /// (ISO §2023:8.5.2.4 / §2023:13.18.40.4 GR7) or category national-edited (§2023:8.5.2.11 / GR10), the two categories
@@ -922,7 +922,7 @@ public sealed record PicInfo(
     public int ReceiverScale() =>
         LocaleEdit is not null ? Scale
         : this is { Category: PicCategory.NumericEdited, EditMask: { } mask }
-            ? new WiseOwl.Cobol.Runtime.EditMask(mask, EditingRules as WiseOwl.Cobol.Runtime.CobolEdit.EditRule[], commaMode: DecimalPointIsComma).Scale
+            ? new WiseOwl.Cobol.Runtime.Values.Numeric.EditMask(mask, EditingRules as WiseOwl.Cobol.Runtime.Values.Numeric.CobolEdit.EditRule[], commaMode: DecimalPointIsComma).Scale
         : Scale;
 
     /// <summary>The one fold of "what a set of resultants can hold": the widest
@@ -1274,7 +1274,7 @@ public sealed record PicInfo(
     /// <summary><see cref="BytesPerPosition"/> for a usage that is known without a picture: a national GROUP's
     /// as-if usage (§2023:13.18.29.4 GR2b), which <c>RecordLayout</c> asks before usage propagation has run.</summary>
     public static int BytesPerPositionOf(Usage usage) =>
-        usage is Usage.National ? WiseOwl.Cobol.Runtime.NationalImage.BytesPerNational : 1;
+        usage is Usage.National ? WiseOwl.Cobol.Runtime.Values.Text.NationalImage.BytesPerNational : 1;
 
     /// <summary>The item's storage width in BYTES for every usage that has one of its own: the width its
     /// <see cref="ByteForm"/> lays out, the width <c>FUNCTION BYTE-LENGTH</c> reports, and the width it
@@ -1333,7 +1333,7 @@ public sealed record PicInfo(
     /// <summary>The runtime profile itself, for the binder to ask at compile time what a typed field would hold
     /// (<see cref="GroupValueLeaves"/>). <see cref="ProfileValues"/> states this value member by member for the back ends, so the two
     /// cannot differ.</summary>
-    public WiseOwl.Cobol.Runtime.NumProfile Profile(SignEncoding signEncoding) => new()
+    public WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile Profile(SignEncoding signEncoding) => new()
     {
         Digits = Digits, FractionDigits = Scale, Signed = Signed, SignKind = SignKind, Truncation = Truncation, ByteForm = ByteForm,
         StorageLength = StorageWidth, FloatLittleEndian = FloatLittleEndian, SignEncoding = signEncoding,

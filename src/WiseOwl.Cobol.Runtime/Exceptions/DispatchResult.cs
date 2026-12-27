@@ -1,12 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
 /// The declarative dispatch-result protocol, as one named type. Every selection
 /// path, <c>__RunUse</c>, <c>__EcDispatch</c>, <c>__EcPerform</c>, <c>__EcObjDispatch</c>, <c>__IoCheck</c>,
 /// <c>__IoCheckEc</c>, <c>__RunGlobalUse</c>, <c>INonfatalSelector.NonfatalDispatch</c>, and the exception-checking
-/// PERFORM's <see cref="PerformFrame.Matcher"/> and <see cref="ExceptionEngine.RunTopFrame"/>, answers the raise site with
+/// PERFORM's <see cref="PerformFrame.Matcher"/> and <see cref="PerformFrameStack.RunTopFrame"/>, answers the raise site with
 /// one <see cref="int"/>, and the emitters never spell its values as bare literals (<c>-1</c> … <c>-4</c>) at a
 /// dozen sites, which would make adding a value a hunt for every literal. The emitters render the names below and the
 /// questions the consumers ask are the predicates, so a new result value lands in one file; the

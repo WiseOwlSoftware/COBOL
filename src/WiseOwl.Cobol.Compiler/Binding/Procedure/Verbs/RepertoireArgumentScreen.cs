@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Editions.Intrinsics;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Intrinsics;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 

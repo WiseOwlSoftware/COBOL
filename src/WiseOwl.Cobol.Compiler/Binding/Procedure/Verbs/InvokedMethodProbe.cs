@@ -134,6 +134,6 @@ internal sealed class InvokedMethodProbe(BinderContext ctx, StatementBindContext
     /// zero-length name. A concatenation is folded by <see cref="ConcatFolder.Peek"/>, which reports nothing.</summary>
     private string? ProbedMethodName(LiteralOperandBinder.LiteralAlias? alias, Core.LiteralContext? literal) =>
         (alias is { } spelled ? host.InvokeOperand.OoMethodNameOf(spelled) : host.InvokeOperand.OoMethodNameOf(literal, probe: true)) is { Length: > 0 } name
-            ? WiseOwl.Cobol.Runtime.ExternalizedNames.Form(name)
+            ? WiseOwl.Cobol.Runtime.Control.ExternalizedNames.Form(name)
             : null;
 }

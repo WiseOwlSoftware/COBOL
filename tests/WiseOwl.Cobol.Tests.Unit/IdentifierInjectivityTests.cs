@@ -84,13 +84,13 @@ public sealed class IdentifierInjectivityTests
     [Fact]
     public void TheRuntimeBaseFactory_IsTheConventionsNameForBase()
     {
-        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.CobolObject).FullName, ObjectRefDescriptor.UniversalClrName.FullName);
-        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.BASE).FullName, OoStandardClasses.BaseClrName.FullName);
-        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.__FACTORY_BASE).FullName, OoStandardClasses.BaseFactoryClrName.FullName);
-        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.__FACTORY_BASE).Name,
+        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.Control.CobolObject).FullName, ObjectRefDescriptor.UniversalClrName.FullName);
+        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.Control.BASE).FullName, OoStandardClasses.BaseClrName.FullName);
+        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.Control.__FACTORY_BASE).FullName, OoStandardClasses.BaseFactoryClrName.FullName);
+        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.Control.__FACTORY_BASE).Name,
             ObjectRefDescriptor.ActiveClass(OoStandardClasses.BaseName, factory: true).Class.Name);
-        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.IBaseInterface).FullName, OoStandardClasses.BaseInterfaceClrName.FullName);
-        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.IBaseFactoryInterface).FullName, OoStandardClasses.BaseFactoryInterfaceClrName.FullName);
+        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.Control.IBaseInterface).FullName, OoStandardClasses.BaseInterfaceClrName.FullName);
+        Assert.Equal(typeof(WiseOwl.Cobol.Runtime.Control.IBaseFactoryInterface).FullName, OoStandardClasses.BaseFactoryInterfaceClrName.FullName);
         foreach (string name in new[] { OoStandardClasses.BaseInterfaceClrName.Name, OoStandardClasses.BaseFactoryInterfaceClrName.Name })
             Assert.NotEqual(name, CsNames.WordIdentifier(name));
     }

@@ -451,12 +451,12 @@ off-by-one through every later counter check.
   each — a GENERATE or TERMINATE whose line enables EC-SIZE-OVERFLOW sets `CheckedCondition.SizeOverflow`,
   EC-SIZE-UNDERFLOW `SizeUnderflow`, EC-SIZE-TRUNCATION `SizeTruncation`, around its engine call
   (`ReportWriterEmitter.EmitPresenting` → `CheckingScopeEmitter.GateScope`, so a USE BEFORE REPORTING procedure the engine
-  runs starts from its own baseline). `ExceptionState.SizeChecksEnabled` reads them back as the `SizeChecks` value the
+  runs starts from its own baseline). `ExceptionEngine.SizeChecksEnabled` reads them back as the `SizeChecks` value the
   checked operators take.
   (1) **The checked kernels** (§2023:14.7.5 no-phrase rule 3): each numeric render the compose or the presence probe makes is
   rendered twice — as no statement's checking, and under `EcState.ComposeSizeChecking`, where every receiver-less
   render takes the checked operators exactly as inside a statement with EC-SIZE checking, but handing each the
-  presenting statement's enablement AT RUN TIME (`NumericRenderer.RangeChecks` → `ExceptionState.SizeChecksEnabled`,
+  presenting statement's enablement AT RUN TIME (`NumericRenderer.RangeChecks` → `ExceptionEngine.SizeChecksEnabled`,
   and `NumericRenderer.CheckedFlag` → `IsChecked(CheckedCondition.SizeTruncation)`) — and `ReportClauseEmitter.UnderPresentingChecking`
   selects on `SizeChecksEnabled != SizeChecks.None`; two equal renders (nothing arithmetic in them) emit once. So an
   intermediate past its range raises EC-SIZE-OVERFLOW under EC-SIZE-OVERFLOW checking alone (not only under EC-SIZE-TRUNCATION) and ONLY there: a range condition whose checking the

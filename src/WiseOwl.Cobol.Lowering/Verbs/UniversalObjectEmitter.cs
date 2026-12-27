@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -62,7 +62,7 @@ internal sealed class UniversalObjectEmitter(EmitContext ctx, NumericRenderer nu
             ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, facts.DescribedItem(u.Returning, rd))
             : b.Constant(new NullableType(argType), null)));
         EmitExpr selector, written;
-        if (u.MethodLiteral is { } lit) (selector, written) = (b.Constant(Str, WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(lit)), b.Constant(Str, lit));
+        if (u.MethodLiteral is { } lit) (selector, written) = (b.Constant(Str, WiseOwl.Cobol.Runtime.Control.CobolObject.NormalizeMethodName(lit)), b.Constant(Str, lit));
         else
         {
             // identifier-2's CHARACTER VALUE (§2023:14.9.23.4 GR2a: "the content of the data item referenced by identifier-2"), formed in the edition's spelling as the literal's

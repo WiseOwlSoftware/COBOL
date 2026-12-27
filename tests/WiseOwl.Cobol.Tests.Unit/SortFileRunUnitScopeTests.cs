@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.IO;
 using Xunit;
@@ -53,7 +53,7 @@ public sealed class SortFileRunUnitScopeTests
         var b = Task.Run(() => RunUnit.Run(unit =>
         {
             aInInput.Wait();
-            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, true);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeActive, true);
             try
             {
                 CobolSort.Init(sd, OneCharKey);                               // would be -ACTIVE if A's phase were visible
@@ -89,8 +89,8 @@ public sealed class SortFileRunUnitScopeTests
         });
         RunUnit.Run(unit =>
         {
-            ExceptionState.SetChecking(CheckedCondition.SortMergeActive, true);
-            ExceptionState.SetChecking(CheckedCondition.FlowRelease, true);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.SortMergeActive, true);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.FlowRelease, true);
             CobolSort.Init("PB1570-OTHER", OneCharKey);                       // no -ACTIVE: the first run unit's phase is gone
             CobolSort.Close("PB1570-OTHER");
             Assert.Equal("EC-FLOW-RELEASE",

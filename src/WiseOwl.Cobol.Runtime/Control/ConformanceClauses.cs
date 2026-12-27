@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The clauses a conformance reason cites, as the edition in force numbers them: the one table the reasons of
@@ -216,7 +218,7 @@ public sealed class ConformanceClauses
     /// <summary>The table of the running element's edition (<see cref="Exceptions.ExceptionEngine.Edition"/>), which the reasons a
     /// run-time activation check gives cite.</summary>
     internal static ConformanceClauses InForce =>
-        Exceptions.IsoCitations.OfEdition(Exceptions.ExceptionState.Edition, Iso2002, Iso2014, Iso2023);
+        Exceptions.IsoCitations.OfEdition(RunUnit.Current.Exceptions.Edition, Iso2002, Iso2014, Iso2023);
 
     /// <summary>COBOL-2023, §2023:14.8.2 and §2023:14.8.3: "the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN,
     /// and USAGE clauses" (§2023:14.8.2.3.2).</summary>

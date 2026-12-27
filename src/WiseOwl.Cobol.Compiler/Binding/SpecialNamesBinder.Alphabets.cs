@@ -558,8 +558,8 @@ public sealed partial class SpecialNamesBinder
     /// U+FFFF.</para></summary>
     private static string? AlphabetFigurative(string word) => FigurativeConstants.KindOf(word) switch
     {
-        'H' => WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue.ToString(),
-        'L' => WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue.ToString(),
+        'H' => WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence.HighValue.ToString(),
+        'L' => WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence.LowValue.ToString(),
         'S' => " ",
         'Q' => "\"",
         'Z' => "0",

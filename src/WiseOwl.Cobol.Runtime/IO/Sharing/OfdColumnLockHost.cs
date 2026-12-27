@@ -3,7 +3,7 @@
 using Microsoft.Win32.SafeHandles;
 using WiseOwl.Cobol.Runtime.IO.Host;
 
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>
 /// The linux host of <see cref="RunUnitFileLock"/>: each column is one byte of the physical file,

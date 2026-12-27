@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The operands of an entry's SOURCE, SUM and VALUE clauses as the walk binds them: the SUM

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -23,10 +23,10 @@ public sealed class ObjectViewConformanceTests
 
     private static T? View<T>(object? value, bool exact, bool checking) where T : class
     {
-        bool saved = ExceptionState.IsChecked(CheckedCondition.OoConformance);
-        ExceptionState.SetChecking(CheckedCondition.OoConformance, checking);
+        bool saved = RunUnit.Current.Exceptions.IsChecked(CheckedCondition.OoConformance);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoConformance, checking);
         try { return CobolObject.ObjectView<T>(value, exact, "the probe's view"); }
-        finally { ExceptionState.SetChecking(CheckedCondition.OoConformance, saved); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoConformance, saved); }
     }
 
     /// <summary>A NULL reference references no object, so GR2–GR6 find nothing non-conforming.</summary>

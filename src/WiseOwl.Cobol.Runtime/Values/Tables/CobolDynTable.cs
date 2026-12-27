@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Tables;
 
 /// <summary>
 /// A dynamic-capacity table (ISO/IEC 1989:2023 §2023:13.18.38 Format 4 / §2023:8.5.1.9). Out-of-line
@@ -148,7 +149,7 @@ public sealed class CobolDynTable<T>
     private void RaiseImplicitOverflow(Int128 newCapacity, string operation, string? shown = null)
     {
         if (_expected is { } exp && newCapacity > exp && _count <= exp)
-            ExceptionState.RaiseIfEnabled(CheckedCondition.BoundOverflow,
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.BoundOverflow,
                 $"OCCURS DYNAMIC {operation} to {shown ?? newCapacity.ToString()} exceeds the expected capacity {exp} (ISO §2023:8.5.1.9.6 GR1)");
     }
 
@@ -195,7 +196,7 @@ public sealed class CobolDynTable<T>
     /// than an unconditional throw that would abort the run unit; with checking on it throws the fatal
     /// condition for the statement's EC dispatch.</summary>
     private static void TableLimit(string requested, string limit) =>
-        ExceptionState.RaiseIfEnabled(CheckedCondition.BoundTableLimit,
+        RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.BoundTableLimit,
             $"OCCURS DYNAMIC growth to {requested} exceeds {limit} — ISO §2023:8.5.1.9.6 GR2");
 
     /// <summary>A store at least <paramref name="target"/> long holding <paramref name="store"/>'s occurrences,
@@ -224,7 +225,7 @@ public sealed class CobolDynTable<T>
             // §2023:14.9.39.4 GR31 states the outcome outright ("the EC-FLOW-SEARCH exception condition is set to
             // exist AND THE SET STATEMENT IS NOT EXECUTED") so with checking off this returns having done
             // nothing, rather than an unconditional throw that would abort the run unit.
-            ExceptionState.RaiseIfEnabled(CheckedCondition.FlowSearch,
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.FlowSearch,
                 "SET of a dynamic-capacity table's capacity during a SEARCH of that same table "
                 + "(ISO §2023:14.9.39.4 GR31)");
             return;   // GR31: the SET statement is not executed
@@ -250,7 +251,7 @@ public sealed class CobolDynTable<T>
         // (§2023:14.6.13.1.4 GR3) or one that executes RESUME AT NEXT STATEMENT, the change is made; RESUME AT
         // procedure-name abandons it with the rest of the statement. Nonfatal (Table 13): it records the status only while checking is enabled.
         if (n <= MaxOccurrences && _expected is { } exp && n > exp)
-            ExceptionState.RaiseIfEnabled(CheckedCondition.BoundSet,
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.BoundSet,
                 $"SET of an OCCURS DYNAMIC capacity to {n} exceeds the expected capacity {exp} (ISO §2023:14.9.39.4 GR30)");
         if (n > _count) { GrowTo(n); return; }               // grow: n > _count ≥ _min, so no clamp can apply
         // GR30's minimum clamp ("If the new capacity of the table is less than the minimum capacity defined in

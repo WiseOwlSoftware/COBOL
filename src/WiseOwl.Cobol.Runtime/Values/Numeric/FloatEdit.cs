@@ -2,9 +2,10 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Numerics;
 using System.Text;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
 /// The floating-point numeric-edited form (ISO/IEC 1989:2023 §2023:13.18.40.4 GR13 b, a PICTURE whose two parts are
@@ -178,7 +179,7 @@ public static class FloatEdit
         // exactly is never stored (a truncated landing would be wrong), one farther from zero than the picture permits included.
         if (outcome == FloatStoreOutcome.Inexact || (outcome == FloatStoreOutcome.Overflow && mode == CobolRounding.Prohibited)) throw CobolSizeError.ProhibitedInexact();
         if (outcome == FloatStoreOutcome.Overflow)
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataOverflow, $"the value {sig}E{exp10} is farther from zero than the picture {mask.Picture} permits");
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataOverflow, $"the value {sig}E{exp10} is farther from zero than the picture {mask.Picture} permits");
         return mask.CommaMode ? CobolEdit.SwapSeparators(image) : image;
     }
 
@@ -393,9 +394,9 @@ public static class FloatEdit
     [GeneratedCodeCallable]
     public static CobolDec DeEditFloat(string image, FloatMask mask)
     {
-        CobolDec value = DeEditFloatCore(image, mask, verify: ExceptionState.IsChecked(CheckedCondition.DataIncompatible),
+        CobolDec value = DeEditFloatCore(image, mask, verify: RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible),
             out string? incompatible);
-        if (incompatible is not null) ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, incompatible);
+        if (incompatible is not null) RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible, incompatible);
         return value;
     }
 

@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// The STOP RUN / GOBACK termination-STATUS phrase → process exit-code wiring (ISO §2023:14.9.42 STOP statement /
 /// §2023:14.9.18 GOBACK statement). §2023:14.9.42.4 GR5 and §2023:14.9.18.4 GR10 pass the status VALUE to the operating system;
 /// GR2/GR3 (STOP) and GR7/GR8 (main-program GOBACK) select an error-vs-normal termination indication. On .NET the
-/// single observable is the process exit code (<see cref="Runtime.RunUnit.ExitStatus"/> → <c>Environment.ExitCode</c>),
+/// single observable is the process exit code (<see cref="Runtime.Control.RunUnit.ExitStatus"/> → <c>Environment.ExitCode</c>),
 /// so this compiler's documented implementor mapping (Annex A required-behavior items 192/193; docs/CONFORMANCE.md
 /// §2023:4.2.16) collapses both into ONE integer: the STATUS value when present, else ERROR ⇒ 1 / NORMAL ⇒ 0.
 /// These facts assert the NUMERIC exit code (the manifest golden harness only checks <c>ExitCode == 0</c> as a bool,
@@ -661,7 +661,7 @@ public sealed class StopGobackExitCodeTests
     /// <c>STOP RUN … WITH STATUS</c> ends the whole run unit (ISO §2023:14.9.42.4 GR6). STOP RUN passes its status
     /// regardless of whether it runs in the main or a called program (unlike GOBACK, GR2/GR3 — see
     /// <see cref="CalledSubprogramGobackStatus_IsInert"/>). Locks that the runtime-side delivery (the
-    /// run unit's <see cref="Runtime.RunUnit.ExitStatus"/>, written to the exit code by <c>ProgramTable.RunModule</c> when
+    /// run unit's <see cref="Runtime.Control.RunUnit.ExitStatus"/>, written to the exit code by <c>ProgramTable.RunModule</c> when
     /// the run unit ends) — not a compile-time parse-tree scan — carries the status to the exit code (§2023:14.9.42.4 GR5).</summary>
     [Fact]
     public void CalledSubprogram_StopRunWithStatus_SetsExitCode()
@@ -701,7 +701,7 @@ public sealed class StopGobackExitCodeTests
     /// STATUS</c> executes in a SEPARATELY-COMPILED CALLed module, the status is the RUN UNIT's, not the main
     /// program's — it must reach the process exit code even though the main program's own compilation group carries
     /// no status phrase (so a compile-time parse-tree scan of the main group can never see it). The exit-code delivery
-    /// is runtime-side (<c>ProgramTable.RunModule</c> reads <see cref="Runtime.RunUnit.ExitStatus"/> of the shared ambient
+    /// is runtime-side (<c>ProgramTable.RunModule</c> reads <see cref="Runtime.Control.RunUnit.ExitStatus"/> of the shared ambient
     /// run unit when it ends), so the sub's status crosses the assembly boundary. Regression lock for the pre-fix silent discard-to-0.</summary>
     [Fact]
     public void SeparatelyCompiledModule_StopRunWithStatus_CrossesAssemblyBoundary()

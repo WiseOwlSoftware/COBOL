@@ -29,9 +29,9 @@ internal sealed class RaiseStatementEmitter(EmitContext ctx, DispatchState dispa
         if (!r.Enabled)
         {
             if (!r.Fatal) return Lowered.Through([]);
-            return Lowered.Transfer([b.Commented(b.Throw(b.Call(RuntimeRefs.ExceptionState.RaiseNotEnabled, null, b.Constant(Str, r.EcName))), "checking not enabled: no condition is raised (ISO §2023:14.6.13.1.1)")]);
+            return Lowered.Transfer([b.Commented(b.Throw(b.Call(RuntimeRefs.ExceptionEngine.RaiseNotEnabled, null, b.Constant(Str, r.EcName))), "checking not enabled: no condition is raised (ISO §2023:14.6.13.1.1)")]);
         }
-        var set = b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.Set, null, b.Constant(Str, r.EcName), b.Constant(Bool, r.Fatal),
+        var set = b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionEngine.Set, RunUnitNodes.Exceptions(b), b.Constant(Str, r.EcName), b.Constant(Bool, r.Fatal),
             b.Constant(Str, r.WithLocation ? "RAISE" : null), b.Constant(Str, r.WithLocation ? r.Location : null))), "§2023:14.9.29.4 GR1 — raise + EXCEPTION-OBJECT null");
         // Nonfatal: handled-or-not, execution continues after the RAISE (§2023:14.6.13.1.4 #3/#4).
         var selection = raises.Select(() => b.Constant(Str, r.EcName), r.Fatal
@@ -63,7 +63,7 @@ internal sealed class RaiseStatementEmitter(EmitContext ctx, DispatchState dispa
         if (ctx.Tree is not { } tree || TerminationNodes.InGlobalDeclarativeRange(b, tree, dispatch, ctx.Element) is not { } inGlobalRange)
             return Lowered.Transfer(Unwind());
         return Lowered.Through([b.If(b.Unary(UnaryOp.Not, inGlobalRange), b.Block(Unwind()),
-            b.Block(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.MarkDeclarativesNotNormal, null, b.Convert(dispatch.UseGuards(b, tree.Self), ObjectT, ConversionKind.Reference, isImplicit: false))),
+            b.Block(b.Commented(b.Do(b.Call(RuntimeRefs.DeclarativeActivations.MarkDeclarativesNotNormal, RunUnitNodes.Declaratives(b), b.Convert(dispatch.UseGuards(b, tree.Self), ObjectT, ConversionKind.Reference, isImplicit: false))),
                 "GR1: within a global declarative's scope of execution RESUME ≡ CONTINUE — executed, so not normal completion (§2023:14.6.13.1.2 GR1)")))]);
     }
 
@@ -75,10 +75,10 @@ internal sealed class RaiseStatementEmitter(EmitContext ctx, DispatchState dispa
         using var family = b.Family(EmitFamily.ExceptionStatements);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         int id = ctx.Names.Ordinal(NameSequence.Exception);
-        body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, b.Convert(ctx.Tree!.Places.Read(ro.Source), RuntimeRefs.Types.CobolObject, ConversionKind.Reference))),
+        body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionEngine.SetObject, RunUnitNodes.Exceptions(b), b.Convert(ctx.Tree!.Places.Read(ro.Source), RuntimeRefs.Types.CobolObject, ConversionKind.Reference))),
             "§2023:14.6.13.1.5 (1)/(2) — EXCEPTION-OBJECT + the status sentinel"));
         var r = b.NewLocal(NameStems.RaiseResult.At(id), Int);
-        body.Add(b.LocalDecl(r, raises.ObjectDispatch(b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null))));
+        body.Add(b.LocalDecl(r, raises.ObjectDispatch(b.Call(RuntimeRefs.LastExceptionStatus.get_ExceptionObject, RunUnitNodes.LastException(b)))));
         body.Add(dispatch.ResumeLandingNode(b, b.Load(b.LocalAt(r))));
         // Normal/ResumeNext/NoHandler: declarative completed / RESUME NEXT / no match: continue after RAISE (§2023:14.9.29.4 GR2); the continue-after-RAISE path is the normal exit
         // (GR2: never fatal by itself).

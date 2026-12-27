@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Text;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
 /// Numeric-edited PICTURE formatting (ISO §2023:13.18.40.4 editing rules): simple insertion (<c>B 0 / ,</c>), special
@@ -494,8 +496,8 @@ public static class CobolEdit
     [GeneratedCodeCallable]
     public static Int128 DeEdit(string image, EditMask mask)
     {
-        Int128 value = DeEditCore(image, mask, verify: ExceptionState.IsChecked(CheckedCondition.DataIncompatible), out string? incompatible);
-        if (incompatible is not null) ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, incompatible);
+        Int128 value = DeEditCore(image, mask, verify: RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible), out string? incompatible);
+        if (incompatible is not null) RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible, incompatible);
         return value;
     }
 

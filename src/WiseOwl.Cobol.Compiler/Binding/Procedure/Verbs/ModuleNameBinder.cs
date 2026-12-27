@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -16,7 +16,7 @@ internal sealed class ModuleNameBinder(BinderContext ctx, StatementBindContext h
     /// <summary>MODULE-NAME (§2023:15.65): one mandatory phrase keyword selecting a runtime element of the running
     /// COBOL hierarchy (§2023:15.65.2: ACTIVATING/CURRENT/NESTED/STACK/TOP-LEVEL; <c>TOP-LEVEL</c> is one hyphenated
     /// word). The selector rides on <see cref="BoundIntrinsicCall.ModuleNameKeyword"/>; the value resolves at
-    /// runtime from the module call-name stack (<c>CobolModule</c>). NESTED requires a contained program
+    /// runtime from the module call-name stack (<c>ModuleStack</c>). NESTED requires a contained program
     /// (§2023:15.65.3 argument rule 1): a compile-time conformance check.</summary>
     internal BoundExpr BindModuleName(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {

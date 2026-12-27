@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The COMPUTE of ISO §2023:14.2.3 GR9 and GR10: the value of a numeric argument landed into a record of the formal's
 /// description. The activating element, the activation boundary (<see cref="CarrierLanding{T}"/>) and the activated element's

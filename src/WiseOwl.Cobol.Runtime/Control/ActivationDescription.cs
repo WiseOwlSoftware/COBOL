@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>Whether an <see cref="ActivationDescription"/> describes the unique data item reference modification creates (ISO §2023:8.4.3.3.4
 /// GR5, GR6), and what its <see cref="ActivationDescription.Positions"/> then are (docs/conformance D-RM1).</summary>

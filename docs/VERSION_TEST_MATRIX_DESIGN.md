@@ -441,14 +441,14 @@ the edition in force has no such rule, the message cites the edition where the r
 - **A run-time message cites its edition**. `EditionCitationNet` reads the rendered compile-time diagnostics of
   the refusals the manifest runs, so it never sees a message the run time builds. The run time knows the edition of the element that is
   running: a program class compiled for an edition before COBOL-2023 says so (`ICobolProgram.Edition`), and each activation frame
-  installs it (`ActivationContext.Edition`, read as `ExceptionState.Edition`). At COBOL-2002 and COBOL-2014 the constructors of the three
+  installs it (`ActivationContext.Edition`, read as `ExceptionEngine.Edition`). At COBOL-2002 and COBOL-2014 the constructors of the three
   exceptions a program can end with (`CobolFatalException`, `CobolImplementorFatalException`, `CobolCallException`) restate their message in that
   edition's numbers, by the compiler's algorithm (`IsoCitations.Restate`, all or nothing) over a table of the run time's
   own: `IsoCitations.g.cs`, which `scripts/spec/iso_rule_chains.py --write` fills with every 2023 rule a text of `src/WiseOwl.Cobol.Runtime` or
   `src/WiseOwl.Cobol.Lowering` cites. A counterpart is derived where the words are the same and stated in
   `scripts/spec/run-time-citation-arms.json`, read by hand, where they differ (null where the edition has no such rule). `--check` (a step of
   `build-local`) refuses a citation of the run time that has neither, and a clause named without its edition. So a site writes its 2023
-  citation once, in the canonical form. Only COBOL-85, which has its own words, is chosen at the site, which asks the executing element's edition through `ExceptionState.EditionRule` (an intrinsic
+  citation once, in the canonical form. Only COBOL-85, which has its own words, is chosen at the site, which asks the executing element's edition through `ExceptionEngine.EditionRule` (an intrinsic
   argument breach, the uncovered fatal I-O status, which cites its module's I-O status paragraph, `§1985:VII.1.3.5 p3`). Where the
   call site knows a rule the boundary that raises the message does not, it hands the citation over: a CALL's
   failed activation (`ProgramTable.CallProgram`'s `notFoundRule`, `resourcesRule` and `recursiveCallRule`, read through `CallSiteRules`,

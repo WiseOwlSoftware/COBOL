@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>
@@ -51,14 +50,14 @@ public sealed class OoMethodBinding
     /// builder the invoking side's descriptions come from too, at the end of the bind (<c>BackendAnswers</c>)
     /// for a method of one of the group's class units, or one a class of the group asks in its own switch
     /// (<see cref="OoClassSymbol.UniversalSearches"/>); null for any other method.</summary>
-    public IReadOnlyList<WiseOwl.Cobol.Runtime.ActivationDescription?>? FormalDescriptions { get; set; }
+    public IReadOnlyList<WiseOwl.Cobol.Runtime.Control.ActivationDescription?>? FormalDescriptions { get; set; }
 
     /// <summary>What each formal holds of a literal passed to it (§2023:9.3.6 match rules 4 d) and 5 d)), written with <see cref="FormalDescriptions"/>.</summary>
-    public IReadOnlyList<WiseOwl.Cobol.Runtime.LiteralCapacity>? FormalCapacities { get; set; }
+    public IReadOnlyList<WiseOwl.Cobol.Runtime.Control.LiteralCapacity>? FormalCapacities { get; set; }
 
     /// <summary>The §2023:9.3.6 description of the <see cref="Returning"/> item, written with <see cref="FormalDescriptions"/>; null
     /// when the method has none, the item has no crossing form, or the method is not described.</summary>
-    public WiseOwl.Cobol.Runtime.ActivationDescription? ReturningDescription { get; set; }
+    public WiseOwl.Cobol.Runtime.Control.ActivationDescription? ReturningDescription { get; set; }
 
     /// <summary>The method's LINKAGE roots (all of them, formals, the RETURNING item, and any unattached
     /// entry): each becomes a capturable C# local of the emitted method.</summary>

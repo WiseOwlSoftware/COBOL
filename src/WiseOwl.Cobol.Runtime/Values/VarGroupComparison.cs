@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Text;
+
+namespace WiseOwl.Cobol.Runtime.Values;
 
 /// <summary>The §2023:8.8.4.2.17 comparison of two compatible groups, one or both of which is a variable-length group,
 /// each operand its <see cref="CobolVarGroup"/> carrier in its own shape.</summary>

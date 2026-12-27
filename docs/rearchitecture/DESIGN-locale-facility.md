@@ -517,7 +517,7 @@ sealed class LocaleCollation(string? localeTag) : CobolCollation     // null = t
     {
         string a = TrimForLocale(l), b = TrimForLocale(r2);            // §2023:8.8.4.2.11 sentence 1 — no padding
         if (!Collator.IsWellFormed(a) || !Collator.IsWellFormed(b))
-            ExceptionState.Set("EC-LOCALE-INCOMPATIBLE", fatal: true);   // L6, re-derived below
+            ExceptionEngine.Set("EC-LOCALE-INCOMPATIBLE", fatal: true);   // L6, re-derived below
         return Resolve().Compare(a, b);                                   // sentence 2 — the derived CLDR/UCA engine
     }
 }
@@ -824,7 +824,7 @@ Three consequences the design must carry:
    on §2023:15.30.3 RV1's answer for an alphanumeric function whose length is content-derived and whose
    content is absent, since L10's culture patterns fix no width once the value is gone. The four guards
    read `CobolLocale.LocaleSubstitutePositions` and raise-and-substitute in one expression
-   (`ExceptionState.ArgumentErrorSpaces`); `conformance:cases/A.1-Implementor-defined-language-element-list/pb470_locale_argument_substitute` and its 2002 twin are
+   (`ArgumentExceptions.ArgumentErrorSpaces`); `conformance:cases/A.1-Implementor-defined-language-element-list/pb470_locale_argument_substitute` and its 2002 twin are
    the witnesses, and they read the reference DIRECTLY because §2023:14.6.8.5 makes a MOVE unable to tell
    the two answers apart — which is how a wrong one can survive.
 5. **The current locale is the one identified before the arguments are evaluated.** Item identification of a
@@ -937,7 +937,7 @@ individually). This design supplies the **raise sites**, which is what turns the
 | `EC-LOCALE-SIZE` | format-2 editing truncates a significant character | §2023:13.18.40.5 GR14b |
 | `EC-LOCALE-IMP` | reserved; no WiseOwl COBOL use — documented as such | §2023:14.6.13.1.6 |
 
-Each is a one-line `ExceptionState.Set(name, fatal: true)` at the site, using the existing engine. Every one
+Each is a one-line `ExceptionEngine.Set(name, fatal: true)` at the site, using the existing engine. Every one
 gets a golden that **observes** it (a `>>TURN … CHECKING ON` + declarative program, the shape probe
 `PB64EC13` already proves works) — a registered-but-never-raised condition is exactly the
 zero-fan-out result the project has been bitten by before.
@@ -1230,7 +1230,7 @@ The facility is built in seven increments; the table names what each one is.
 
 | # | Increment | Closes |
 |---|---|---|
-| T1 | `LocaleSymbol` + `LocaleRef` (`Binding/Model/LocaleSymbol.cs`; `LocaleCollatingSpec(LocaleRef)`); `LocaleState` on `RunUnit` in its full form (`LocaleValue` per category, `LocaleCategorySet`, the saved-locale `SavedLocalePointer` handle, `SetFrom*` / `SetUserDefaultFrom*` / `Save`); `LocaleIdentification.Normalize` (L1); the SPECIAL-NAMES LOCALE clause declares (`SpecialNamesBinder.LocaleBind`, SR10/SR11 through the ONE text-literal rule shared with ORDER TABLE, COBOL4250 duplicates, §2023:12.3.7.4 GR1 inheritance); `SET` formats 11/12 (`SetLocaleBinder.BindSetLocale` / `BindSaveLocale` → `BoundSetLocale` / `BoundSaveLocale` → `SetEmitter`); the NAMED `IS LOCALE locale-name-2` alphabet (T3's remainder); the EC-LOCALE ambient gates (MISSING / INVALID-PTR / INCOMPATIBLE — `CheckingFlags`, `ExceptionState.Locale*Error`, `EcBinder`, `EcCheckingEmitter.Gates`; the EC-LOCALE names legal again); the SORT/MERGE snapshot (§2023:14.6.6 GR5 — `CobolCollation.Snapshot`, `CobolSort.Init(name, keys, collation, national)` — both GR5 sequences, and the key descriptors); COBOL1664–1668; construct rows `special-names-locale-2002` / `set-locale-2002` / `set-save-locale-2002`; goldens `conformance:cases/*/pb64t1_*` + eight negatives; the harness sets `WISEOWL_COBOL_USER_LOCALE` / `WISEOWL_COBOL_SYSTEM_LOCALE` to the root (T-F). `LocaleFacts` (S5) is NOT part of T1 — it is the LC_CTYPE / LC_MONETARY / LC_TIME snapshot the T4–T6 consumers need and lands with T4. | item 9, 10 (clause half) |
+| T1 | `LocaleSymbol` + `LocaleRef` (`Binding/Model/LocaleSymbol.cs`; `LocaleCollatingSpec(LocaleRef)`); `LocaleState` on `RunUnit` in its full form (`LocaleValue` per category, `LocaleCategorySet`, the saved-locale `SavedLocalePointer` handle, `SetFrom*` / `SetUserDefaultFrom*` / `Save`); `LocaleIdentification.Normalize` (L1); the SPECIAL-NAMES LOCALE clause declares (`SpecialNamesBinder.LocaleBind`, SR10/SR11 through the ONE text-literal rule shared with ORDER TABLE, COBOL4250 duplicates, §2023:12.3.7.4 GR1 inheritance); `SET` formats 11/12 (`SetLocaleBinder.BindSetLocale` / `BindSaveLocale` → `BoundSetLocale` / `BoundSaveLocale` → `SetEmitter`); the NAMED `IS LOCALE locale-name-2` alphabet (T3's remainder); the EC-LOCALE ambient gates (MISSING / INVALID-PTR / INCOMPATIBLE — `CheckingFlags`, `ExceptionEngine.Locale*Error`, `EcBinder`, `EcCheckingEmitter.Gates`; the EC-LOCALE names legal again); the SORT/MERGE snapshot (§2023:14.6.6 GR5 — `CobolCollation.Snapshot`, `CobolSort.Init(name, keys, collation, national)` — both GR5 sequences, and the key descriptors); COBOL1664–1668; construct rows `special-names-locale-2002` / `set-locale-2002` / `set-save-locale-2002`; goldens `conformance:cases/*/pb64t1_*` + eight negatives; the harness sets `WISEOWL_COBOL_USER_LOCALE` / `WISEOWL_COBOL_SYSTEM_LOCALE` to the root (T-F). `LocaleFacts` (S5) is NOT part of T1 — it is the LC_CTYPE / LC_MONETARY / LC_TIME snapshot the T4–T6 consumers need and lands with T4. | item 9, 10 (clause half) |
 | T2 | `CobolCollation` collapse; ordinary programs' generated text unchanged | (enables T3) |
 | T3 | `LocaleCollation` + `ALPHABET … IS LOCALE [locale-name-2]` + PCS + SORT/MERGE + indexed keys + MAX/MIN + HIGH/LOW-VALUE + ORD/CHAR; the named form is the sequence of THAT locale (its L1-normalized tag in the carrier; EC-LOCALE-MISSING at use when unavailable); the SORT/MERGE sequence is snapshotted at statement start (§2023:14.6.6 GR5) | items 10 (alphabet half), §2023:8.8.4.2.11 |
 | T4 | `Runtime/Intrinsics/CobolLocale.cs` (`Compare` over the ONE `LocaleCollation` carrier + the sign map; `Date` / `Time` / `TimeFromSeconds` over `LocaleFacts` — `Runtime/Globalization/LocaleFacts.cs`, the ONE place a `CultureInfo` is read, L10: `d_fmt` = ShortDatePattern, `t_fmt` = LongTimePattern, rendered over the pattern's tokens so §2023:15.53.3 AR3's hour 24 / seconds 99 and a scaled argument's fraction render); the catalog rows bind Runtime with the `'l'` locale-name kind (`IntrinsicArgumentRules.NonOperandArgumentKinds['l']`, `LocaleFunctionBinder.BindLocaleFunction`, `BoundIntrinsicCall.Locale` — the ONE `LocaleRef`), the Verified schemas screen the operands (the 8/6-position widths); EC-LOCALE-MISSING at use, **EC-LOCALE-INVALID** (§2023:8.2.1 — no culture data; a new ambient gate) ; `RuntimeDetermined` needed no enum member: the dynamic-length string every §15 string function already returns IS the run-time-determined length | items 2–5 |

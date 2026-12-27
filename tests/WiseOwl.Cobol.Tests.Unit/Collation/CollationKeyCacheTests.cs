@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cache;
-using WiseOwl.Cobol.Runtime.IO;
-using Xunit;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
+using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.Values.Text;
+using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 

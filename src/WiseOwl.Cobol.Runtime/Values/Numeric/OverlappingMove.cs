@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary><b>ISO §2023:14.6.10 GR1 (an overlapping MOVE's receiver is written while its sender is still being read):
 /// what WiseOwl COBOL does, written once</b> (docs/conformance D-OVL2).

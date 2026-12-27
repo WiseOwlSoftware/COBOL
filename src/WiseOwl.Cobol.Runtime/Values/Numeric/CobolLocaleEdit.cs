@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.Globalization;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
 /// PICTURE format 2: locale editing and de-editing (ISO/IEC 1989:2023 §2023:13.18.40.2 format 2, §2023:13.18.40.4
@@ -179,7 +180,7 @@ public static class CobolLocaleEdit
         for (int i = 0; i < cut; i++)
             if (!(h[i] == '0' || suppressed[i]))
             {
-                ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleSize,
+                RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.LocaleSize,
                     $"PICTURE LOCALE editing: the edit produced {h.Length} character positions and the item's SIZE is "
                     + $"{size}; the truncated character '{h[i]}' is neither a zero nor a space caused by a "
                     + "suppressed zero (ISO §2023:13.18.40.5 GR14b)");
@@ -242,7 +243,7 @@ public static class CobolLocaleEdit
     public static Int128 DeEdit(string content, string picture, string? localeTag, bool blankWhenZero = false)
     {
         Int128 value = DeEditCore(content, picture, localeTag, blankWhenZero, out string? incompatible);
-        if (incompatible is not null) ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, incompatible);
+        if (incompatible is not null) RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible, incompatible);
         return value;
     }
 

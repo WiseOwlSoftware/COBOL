@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>The mask of a fixed-point numeric-edited or character-edited item, analyzed once. It holds the expanded PICTURE, the item's PICTURE EDITING
 /// rules, currency string, BLANK WHEN ZERO and DECIMAL-POINT IS COMMA, and the edit, the de-edit, the size-error bound and the scale are all read from it. A

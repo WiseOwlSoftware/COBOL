@@ -5,7 +5,6 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
-
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
 using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
@@ -14,7 +13,7 @@ using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry;
 using Core = CobolParserCore;
 using ReportNextGroup = WiseOwl.Cobol.Runtime.IO.ReportNextGroup;
 using ReportNextGroupKind = WiseOwl.Cobol.Runtime.IO.ReportNextGroupKind;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The next group clause: §2023:13.18.37.1, "The NEXT GROUP clause specifies additional

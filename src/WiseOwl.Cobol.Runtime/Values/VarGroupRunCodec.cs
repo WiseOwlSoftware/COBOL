@@ -1,7 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values.Text;
+
+namespace WiseOwl.Cobol.Runtime.Values;
 
 /// <summary>The cell-window run codec of a variable-length group: its fixed run
 /// (<see cref="CobolVarGroup.Fixed"/>) cut out of the storage window that holds each dynamic-capacity table's one-element

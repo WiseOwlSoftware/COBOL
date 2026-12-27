@@ -9,7 +9,9 @@ using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Text;
 using WiseOwl.Cobol.Tests.Shared;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -193,7 +195,7 @@ public sealed class RuntimeAbiPinDriftTests
         string cs = EmitFixture();
         Assert.Contains($"({WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute.CurrentSchemaVersion}, \"{RuntimeAbi.Version}\", {RuntimeAbi.CallAbi}, Registrar = \"Cobol.ABIFIXTURE.__CobolModule\"", cs, StringComparison.Ordinal);
         Assert.Contains($"RegisterModule(\"Cobol.ABIFIXTURE.__CobolModule\", \"{RuntimeAbi.Version}\", {RuntimeAbi.CallAbi}, Register, new global::System.Action[] {{  }}, SignEncoding.Ibm)", cs, StringComparison.Ordinal);
-        Assert.Contains("SignEncoding = global::WiseOwl.Cobol.Runtime.SignEncoding.Ibm", cs, StringComparison.Ordinal);   // the fixture holds a signed DISPLAY item (ModuleRepresentation)
+        Assert.Contains("SignEncoding = global::WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ibm", cs, StringComparison.Ordinal);   // the fixture holds a signed DISPLAY item (ModuleRepresentation)
     }
 
     /// <summary>The runtime half: the shipped public surface, and the codecs' image of sample values for every byte
@@ -236,7 +238,7 @@ public sealed class RuntimeAbiPinDriftTests
         var root = CSharpSyntaxTree.ParseText(EmitFixture()).GetRoot();
         // Each CALL's argument array and RETURNING carrier: the crossing arm, carrier type and description per argument.
         foreach (var call in root.DescendantNodes().OfType<InvocationExpressionSyntax>()
-                     .Where(i => i.Expression.ToString() is "ProgramRegistry.CallProgram" or "ProgramRegistry.Register"))
+                     .Where(i => i.Expression.ToString() is "RunUnit.Current.Programs.CallProgram" or "RunUnit.Current.Programs.Register"))
             yield return Tokens(call);
         // The callee's formal adapters: how each formal is carried and landed (ActivationCrossing.Of / FormalCarrierTreeType).
         foreach (var method in root.DescendantNodes().OfType<MethodDeclarationSyntax>()

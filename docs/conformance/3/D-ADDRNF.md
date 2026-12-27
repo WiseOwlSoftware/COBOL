@@ -23,7 +23,7 @@
   elements do not both check EC-PROGRAM-ARG-MISMATCH, the activation goes on to the SET that fills the parameter's record, and
   GR14 decides: EC-FUNCTION-PTR-INVALID, or, unchecked, a record that keeps its NULL.
   Code sites: `PtrEmitter.EmitSetEntry` and `PtrEmitter.EmitSetFunctionAddress` (the `_ = nf` lines),
-  `PtrEmitter.ScreenedStores` and `ProgramRegistry.SentFunctionPointer`, `FunctionLanding.Land` and
+  `PtrEmitter.ScreenedStores` and `ProgramAddresses.SentFunctionPointer`, `FunctionLanding.Land` and
   `ActivationMatch.RequireFunction`; pinned by
   `conformance-test:FatalRaiseSelectionTests` (the checking-off case) and
   `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-unchecked-function`,

@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Text;
 
 /// <summary>
 /// COBOL boolean-expression value semantics over the D-B1 '0'/'1' character representation (ISO/IEC 1989:2023
@@ -49,8 +51,8 @@ public static class CobolBool
     [GeneratedCodeCallable]
     public static string Sending(string? v)
     {
-        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && CobolClass.HasNonBooleanPosition(v))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible,
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) && CobolClass.HasNonBooleanPosition(v))
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 "the content of a boolean sending item is not valid for its data description "
                 + "(ISO §2023:14.6.13.2 GR1 — it would evaluate to false in a boolean class condition)");
         return v ?? "";
@@ -148,8 +150,8 @@ public static class CobolBool
     [GeneratedCodeCallable]
     public static string MoveSending(string? v)
     {
-        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && CobolClass.HasNonBooleanPosition(v))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible,
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) && CobolClass.HasNonBooleanPosition(v))
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 "the content of the sending operand of a MOVE to a boolean item is not boolean "
                 + "(ISO §2002:14.8.24.3 GR4 d) — it would result in a false value in a boolean class condition)");
         return v ?? "";

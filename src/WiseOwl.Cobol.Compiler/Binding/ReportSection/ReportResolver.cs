@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Compiler.Symbols;
 using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
 using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportPageGeometry;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 

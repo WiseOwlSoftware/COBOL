@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -31,10 +31,10 @@ public sealed class DeclarativeActivationRecordTests
     public void FatalRaiseWithinTheScope_MarksTheOpenDeclarative()
     {
         var e = Engine();
-        int tok = e.EnterDeclarative(OwnerA);
-        Assert.False(e.DeclarativeNotNormal(tok));
+        int tok = e.Declaratives.EnterDeclarative(OwnerA);
+        Assert.False(e.Declaratives.DeclarativeNotNormal(tok));
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
-        Assert.True(e.DeclarativeNotNormal(tok));
+        Assert.True(e.Declaratives.DeclarativeNotNormal(tok));
     }
 
     /// <summary>COBOL-2002 and COBOL-2014 list statements only (§2002:14.5.12.1.1 GR1, §2014:14.6.12.1.1 GR1): a declarative
@@ -45,11 +45,11 @@ public sealed class DeclarativeActivationRecordTests
     public void BeforeCobol2023_AFatalRaiseDoesNotMark_AndAResumeDoes(int edition)
     {
         var e = Engine(edition);
-        int tok = e.EnterDeclarative(OwnerA);
+        int tok = e.Declaratives.EnterDeclarative(OwnerA);
         e.Set("EC-SIZE-TRUNCATION", fatal: true);
-        Assert.False(e.DeclarativeNotNormal(tok));
-        e.MarkDeclarativesNotNormal(OwnerA);
-        Assert.True(e.DeclarativeNotNormal(tok));
+        Assert.False(e.Declaratives.DeclarativeNotNormal(tok));
+        e.Declaratives.MarkDeclarativesNotNormal(OwnerA);
+        Assert.True(e.Declaratives.DeclarativeNotNormal(tok));
     }
 
     /// <summary>Each declarative is judged by its own element's edition: a fatal raised in a COBOL-2014 program CALLed by a
@@ -60,21 +60,21 @@ public sealed class DeclarativeActivationRecordTests
         var activations = new ModuleStack();
         activations.PushMain("MAIN", recursive: false, new ActivationContext { Edition = 2023 });
         var e = new ExceptionEngine(activations);
-        int newer = e.EnterDeclarative(OwnerA);
+        int newer = e.Declaratives.EnterDeclarative(OwnerA);
         activations.Push("SUB", "SUB", isNested: false, recursive: false, new ActivationContext { Edition = 2014 });
-        int older = e.EnterDeclarative(OwnerB);
+        int older = e.Declaratives.EnterDeclarative(OwnerB);
         e.Set("EC-SIZE-TRUNCATION", fatal: true);
-        Assert.True(e.DeclarativeNotNormal(newer));
-        Assert.False(e.DeclarativeNotNormal(older));
+        Assert.True(e.Declaratives.DeclarativeNotNormal(newer));
+        Assert.False(e.Declaratives.DeclarativeNotNormal(older));
     }
 
     [Fact]
     public void NonfatalRaise_DoesNotMark()
     {
         var e = Engine();
-        int tok = e.EnterDeclarative(OwnerA);
+        int tok = e.Declaratives.EnterDeclarative(OwnerA);
         e.Set("EC-DATA-TRUNCATION", fatal: false);
-        Assert.False(e.DeclarativeNotNormal(tok));
+        Assert.False(e.Declaratives.DeclarativeNotNormal(tok));
     }
 
     /// <summary>"Within the scope of the declarative" is dynamic: a fatal raised while a NESTED declarative runs is
@@ -83,13 +83,13 @@ public sealed class DeclarativeActivationRecordTests
     public void FatalRaisedInANestedDeclarative_MarksEveryOpenOne_AndSurvivesTheInnerLeaving()
     {
         var e = Engine();
-        int outer = e.EnterDeclarative(OwnerA);
-        int inner = e.EnterDeclarative(OwnerA);
+        int outer = e.Declaratives.EnterDeclarative(OwnerA);
+        int inner = e.Declaratives.EnterDeclarative(OwnerA);
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
-        Assert.True(e.DeclarativeNotNormal(inner));
-        e.LeaveDeclarative(inner);
-        Assert.True(e.DeclarativeNotNormal(outer));
-        Assert.False(e.DeclarativeNotNormal(inner));   // a closed record answers false
+        Assert.True(e.Declaratives.DeclarativeNotNormal(inner));
+        e.Declaratives.LeaveDeclarative(inner);
+        Assert.True(e.Declaratives.DeclarativeNotNormal(outer));
+        Assert.False(e.Declaratives.DeclarativeNotNormal(inner));   // a closed record answers false
     }
 
     /// <summary>The raise that SELECTS a declarative happens before it opens, so it must not mark its own record.</summary>
@@ -98,8 +98,8 @@ public sealed class DeclarativeActivationRecordTests
     {
         var e = Engine();
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
-        int tok = e.EnterDeclarative(OwnerA);
-        Assert.False(e.DeclarativeNotNormal(tok));
+        int tok = e.Declaratives.EnterDeclarative(OwnerA);
+        Assert.False(e.Declaratives.DeclarativeNotNormal(tok));
     }
 
     /// <summary>§2023:14.6.13.1.2 GR1's RESUME is one "specified in this … program": a RESUME that GR1 made a CONTINUE marks
@@ -108,11 +108,11 @@ public sealed class DeclarativeActivationRecordTests
     public void ResumeContinue_MarksOnlyItsOwnPrograms()
     {
         var e = Engine();
-        int a = e.EnterDeclarative(OwnerA);
-        int b = e.EnterDeclarative(OwnerB);
-        e.MarkDeclarativesNotNormal(OwnerA);
-        Assert.True(e.DeclarativeNotNormal(a));
-        Assert.False(e.DeclarativeNotNormal(b));
+        int a = e.Declaratives.EnterDeclarative(OwnerA);
+        int b = e.Declaratives.EnterDeclarative(OwnerB);
+        e.Declaratives.MarkDeclarativesNotNormal(OwnerA);
+        Assert.True(e.Declaratives.DeclarativeNotNormal(a));
+        Assert.False(e.Declaratives.DeclarativeNotNormal(b));
     }
 
     /// <summary>The −1 token of an invoker that is not running a declarative (an exception-checking PERFORM's WHEN
@@ -121,24 +121,24 @@ public sealed class DeclarativeActivationRecordTests
     public void ANonDeclarativeToken_IsInert()
     {
         var e = Engine();
-        int tok = e.EnterDeclarative(OwnerA);
-        e.LeaveDeclarative(-1);
-        Assert.False(e.DeclarativeNotNormal(-1));
+        int tok = e.Declaratives.EnterDeclarative(OwnerA);
+        e.Declaratives.LeaveDeclarative(-1);
+        Assert.False(e.Declaratives.DeclarativeNotNormal(-1));
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
-        Assert.False(e.DeclarativeNotNormal(-1));
-        Assert.True(e.DeclarativeNotNormal(tok));   // and it did not close the real record
+        Assert.False(e.Declaratives.DeclarativeNotNormal(-1));
+        Assert.True(e.Declaratives.DeclarativeNotNormal(tok));   // and it did not close the real record
     }
 
     [Fact]
     public void LeavingAnOuterRecord_ClosesAnyRecordAboveIt()
     {
         var e = Engine();
-        int outer = e.EnterDeclarative(OwnerA);
-        int inner = e.EnterDeclarative(OwnerA);
-        e.LeaveDeclarative(outer);
+        int outer = e.Declaratives.EnterDeclarative(OwnerA);
+        int inner = e.Declaratives.EnterDeclarative(OwnerA);
+        e.Declaratives.LeaveDeclarative(outer);
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
-        Assert.False(e.DeclarativeNotNormal(inner));
-        Assert.False(e.DeclarativeNotNormal(outer));
+        Assert.False(e.Declaratives.DeclarativeNotNormal(inner));
+        Assert.False(e.Declaratives.DeclarativeNotNormal(outer));
     }
 
     /// <summary>A rule keyed on NORMAL completion tells <c>NotNormal</c> from <c>Normal</c>; every other consumer

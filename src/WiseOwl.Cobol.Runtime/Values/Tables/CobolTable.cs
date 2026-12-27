@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
-namespace WiseOwl.Cobol.Runtime;
+
+namespace WiseOwl.Cobol.Runtime.Values.Tables;
 
 /// <summary>
 /// Table-element access (ISO §2023:8.4.2.3 subscripting). Every emitted subscripted reference routes through
@@ -74,7 +76,7 @@ public static class CobolTable
                                              string? range = null, string? clause = null)
     {
         string outside = highest is { } h ? $"is outside 1..{h}{(range is null ? "" : ", " + range)}" : "is not a positive integer";
-        ExceptionState.RaiseIfEnabled(CheckedCondition.BoundSubscript,
+        RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.BoundSubscript,
             $"{(subject is null ? "" : subject + " ")}subscript {occurrence} {outside} (ISO {(clause is null ? "" : clause + ", ")}§2023:8.4.2.3.4 GR2)");
     }
 
@@ -117,7 +119,7 @@ public static class CobolTable
     private static void TestOdoBounds(Occurrence depending, int min, int max, string? where = null)
     {
         if (depending.Value < min || depending.Value > max)
-            ExceptionState.RaiseIfEnabled(CheckedCondition.BoundOdo,
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.BoundOdo,
                 $"OCCURS DEPENDING value {depending} is outside {min}..{max}{(where is null ? "" : " " + where)} (ISO §2023:13.18.38.4 GR7)");
     }
 

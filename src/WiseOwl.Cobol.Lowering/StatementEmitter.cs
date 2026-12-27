@@ -174,7 +174,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundStop n)
     {
         // STOP RUN … WITH {NORMAL|ERROR} STATUS [value] (§2023:14.9.42.4 GR5): pass the status to the OS (the process
-        // exit code) before unwinding. No status phrase ⇒ no SetExitStatus (exit stays 0).
+        // exit code) before unwinding. No status phrase ⇒ no assignment of the exit status (it stays 0).
         return Lowered.Transfer(TerminationNodes.StopRun(_ctx, _num, n));
     }
 

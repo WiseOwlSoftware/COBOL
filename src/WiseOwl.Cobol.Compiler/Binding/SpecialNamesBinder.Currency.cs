@@ -11,8 +11,8 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using Core = CobolParserCore;
-using DialectBehavior = WiseOwl.Cobol.Runtime.DialectBehavior;
-using DialectBehaviors = WiseOwl.Cobol.Runtime.DialectBehaviors;
+using DialectBehavior = WiseOwl.Cobol.Runtime.Control.DialectBehavior;
+using DialectBehaviors = WiseOwl.Cobol.Runtime.Control.DialectBehaviors;
 
 /// <summary>The CURRENCY SIGN clause and the unit's currency-sign set (ISO §2023:12.3.7.2; §2023:12.3.7.3 SR18-SR28; §2023:12.3.7.4 GR13).
 /// A partial of <see cref="SpecialNamesBinder"/>.</summary>

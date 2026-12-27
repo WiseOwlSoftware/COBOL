@@ -15,6 +15,7 @@ using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
 using Core = CobolParserCore;
 using ReportEntryLocation = WiseOwl.Cobol.Compiler.Binding.DataBinder.ReportEntryLocation;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The walk of one RD's report group entries: the entries in source order, the constant

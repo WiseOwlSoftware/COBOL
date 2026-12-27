@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Repository;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -54,7 +54,7 @@ public sealed class RunTimeLocateFaultTests
                 public static class __CobolModule
                 {
                     public static void EnsureRegistered() =>
-                        WiseOwl.Cobol.Runtime.ProgramRegistry.RegisterModule("Cobol.{{ns}}.__CobolModule", "{{version ?? Version}}", {{RuntimeAbi.CallAbi}}, Register);
+                        WiseOwl.Cobol.Runtime.Control.RunUnit.Current.Programs.RegisterModule("Cobol.{{ns}}.__CobolModule", "{{version ?? Version}}", {{RuntimeAbi.CallAbi}}, Register);
                     private static void Register()
                     {
                         {{register}}
@@ -67,15 +67,15 @@ public sealed class RunTimeLocateFaultTests
 
     /// <summary>Register the program <paramref name="unit"/> whose instance is made by <c>new Fixture()</c>.</summary>
     private static string RegisterFixture(string unit) =>
-        $"WiseOwl.Cobol.Runtime.ProgramRegistry.Register(WiseOwl.Cobol.Runtime.ProgramTable.OutermostPath(\"{unit}\"), \"{unit}\", null, false, false, false, _ => new Fixture());";
+        $"WiseOwl.Cobol.Runtime.Control.RunUnit.Current.Programs.Register(WiseOwl.Cobol.Runtime.Control.ProgramTable.OutermostPath(\"{unit}\"), \"{unit}\", null, false, false, false, _ => new Fixture());";
 
     /// <summary>The program class: an <c>ICobolProgram</c> whose members do nothing. <paramref name="body"/> is the class body's
     /// first lines (a field or a static initializer).</summary>
     private static string ProgramClass(string body) => $$"""
-        public sealed class Fixture : WiseOwl.Cobol.Runtime.ICobolProgram
+        public sealed class Fixture : WiseOwl.Cobol.Runtime.Control.ICobolProgram
         {
             {{body}}
-            public void Call(WiseOwl.Cobol.Runtime.CobolArg[] args, WiseOwl.Cobol.Runtime.CobolArg? returning) { }
+            public void Call(WiseOwl.Cobol.Runtime.Control.CobolArg[] args, WiseOwl.Cobol.Runtime.Control.CobolArg? returning) { }
             public void Activate() { }
             public void CloseFiles() { }
         }
@@ -121,10 +121,10 @@ public sealed class RunTimeLocateFaultTests
             {
                 public static int Main()
                 {
-                    WiseOwl.Cobol.Runtime.RunUnit.Run(_ =>
+                    WiseOwl.Cobol.Runtime.Control.RunUnit.Run(_ =>
                     {
                         try { Cobol.P5398H.__CobolModule.EnsureRegistered(); Console.WriteLine("REGISTERED"); }
-                        catch (WiseOwl.Cobol.Runtime.CobolCallException e) { Console.WriteLine(e.EcName + ": " + e.Message); }
+                        catch (WiseOwl.Cobol.Runtime.Control.CobolCallException e) { Console.WriteLine(e.EcName + ": " + e.Message); }
                     });
                     Console.WriteLine("HOST DONE");
                     return 0;

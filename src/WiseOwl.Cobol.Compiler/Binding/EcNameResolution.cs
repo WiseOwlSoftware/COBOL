@@ -74,7 +74,7 @@ internal static class EcNameResolution
     /// FUNCTION EXCEPTION-STATUS's value at 31 characters while COBOL-2023 words run to 63 (§2023:8.3.2.1) and the
     /// §2023:14.6.13.1.1 open-family suffixes are unbounded, so a level-3 name of 32..63 characters is legal and
     /// indistinguishable from anything sharing its first 31 characters through that one function, checking,
-    /// declarative selection and WHEN matching all use the full name (ExceptionState.LastName). The r1 width is
+    /// declarative selection and WHEN matching all use the full name (LastExceptionStatus.Name). The r1 width is
     /// implemented as written (EcFunctions.Status); this makes the collision visible at compile time instead of
     /// a silent truncation. Below 2023 the word itself cannot reach here (the 31-char
     /// COBOL-2002 word limit rejects it first), so no edition guard is needed. One advisory per spelling:

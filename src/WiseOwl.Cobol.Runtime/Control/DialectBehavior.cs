@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The named behaviour changes between ISO COBOL editions: the behaviour twin of
@@ -837,7 +838,7 @@ public enum DialectBehavior
     /// <summary>§2023:15.3 AR14: an argument that "results in an incorrect value for that argument or for the returned value according to the
     /// rules specified in the function definition" sets EC-ARGUMENT-FUNCTION. §2014:15.3 AR13 and §2002:15.2 AR13 say "for that argument" alone, so
     /// SIN of an infinity, which breaks no argument rule, sets no condition there. The consumer is
-    /// <c>ExceptionEngine.ReturnedValueError</c>, asked by <c>NumericResults.NoReturnedValue</c>.</summary>
+    /// <c>ArgumentExceptions.ReturnedValueError</c>, asked by <c>NumericResults.NoReturnedValue</c>.</summary>
     IncorrectReturnedValueIsArgumentError = 90,
     /// <summary>§2014:15.62.2 AR2: NUMVAL: "Leading and trailing spaces in argument-1 are ignored. Embedded spaces in argument-1
     /// are ignored only if they appear before the first digit" (§2023:15.67.3 AR2 the same). §2002:15.54.2 AR1 and §1985:A.2.29.3
@@ -881,7 +882,7 @@ public enum DialectBehavior
     NumericComparandIsSizedInDigits = 97,
     /// <summary>§2023:14.6.13.1.2 GR1: a declarative procedure does not complete normally when "a fatal exception occurs within the scope of the declarative".
     /// §2002:14.5.12.1.1 GR1 and §2014:14.6.12.1.1 GR1 list only the statements that leave it. The consumer is
-    /// <c>ExceptionEngine.EnterDeclarative</c>.</summary>
+    /// <c>DeclarativeActivations.EnterDeclarative</c>.</summary>
     FatalExceptionEndsDeclarativeAbnormally = 98,
     /// <summary>§2023:13.18.63.3 SR6 with §2023:E.2 item 28: the figurative constant ZERO in the VALUE clause of a numeric-edited item is the numeric literal zero,
     /// edited by the item's picture. Before, "the VALUE for an edited item must be specified in an edited form" (§1985:VI.5.15.4 GR1b), so the constant is not

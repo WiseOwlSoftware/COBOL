@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Collation.Locale;
-using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Control;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Globalization;
 
 /// <summary>
 /// The external identification of a locale (ISO §2023:12.3.7.4 GR5, "locale-name-1 references a locale identified by

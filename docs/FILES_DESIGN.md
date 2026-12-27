@@ -727,7 +727,7 @@ container's GLOBAL item needs the instance's parent chain whole, so `ProgramTabl
 transient container instance where a RECURSIVE container has none (`CancelCascadeOrderTests`). The run unit's own
 implicit CLOSE at STOP RUN stays `FileRegistry.CloseAll` (§2023:14.6.11 GR2: no program's status item is observable
 after it. The implicit CLOSE reads the report-active state of §2023:14.9.6.4 GR5 before it closes and notes a completed close of a file
-with an active report (`ProgramRegistry.NoteReportNotTerminated`); the CANCEL that executed it raises the condition (docs/CONDITIONS_EXCEPTIONS_DESIGN.md).
+with an active report (`ProgramTable.NoteReportNotTerminated`); the CANCEL that executed it raises the condition (docs/CONDITIONS_EXCEPTIONS_DESIGN.md).
 
 ### D26. The per-file-name TAPE PHRASE is ONE enum end to end, with a ROW per phrase — never a bool per phrase.
 
@@ -2401,7 +2401,7 @@ BYTES. The two meet at exactly one law and one per-file encoding:
 | layer | rule | where it lives |
 |---|---|---|
 | in memory | alphanumeric / national items hold characters; a byte-form leaf (binary, packed, IEEE, pointer, bit, a national item's UTF-16BE pairs in a record image) holds BYTES, imaged one character per byte | the record structs and REDEFINES backings |
-| the storage-byte law | **byte 0xFF is the character U+FFFF (the native HIGH-VALUE, R52); every other byte b is U+00bb; a character's byte is its low-order byte**, so U+00FF and U+FFFF share 0xFF | `WiseOwl.Cobol.Runtime.StorageByte` — every byte-form encoder (`NumericImage`, `PointerImage`, `CobolBits`) and decoder, the item-209 byte reduction (`ConversionFunctions.RawBytes`) and the fixed-record medium |
+| the storage-byte law | **byte 0xFF is the character U+FFFF (the native HIGH-VALUE, R52); every other byte b is U+00bb; a character's byte is its low-order byte**, so U+00FF and U+FFFF share 0xFF | `WiseOwl.Cobol.Runtime.Values.Text.StorageByte` — every byte-form encoder (`NumericImage`, `PointerImage`, `CobolBits`) and decoder, the item-209 byte reduction (`ConversionFunctions.RawBytes`) and the fixed-record medium |
 | the file encoding | fixed-record organizations (sequential, relative, indexed, report): one byte per position through the law, a character with no byte (above U+00FF, not U+FFFF) refused `'91'` (R47); LINE SEQUENTIAL: UTF-8; a CODE-SET clause converts the native one-byte channel (§2023:13.18.13.4 GR6) | `FileCharacterSet.ToChannel` / `FromChannel` (the two medium sites: `FileConnector.ToMedium`/`FromMedium`, `RecordFraming.EncodeFrame`/`DecodeFrame`, the keyed store engine's leaf value) |
 
 **Why one law and no per-leaf medium codec (the correction).** The first version of this decision gave every record
@@ -3031,7 +3031,7 @@ rows; derive 85↔2002 gating from the 2002 standard / the ISO2023_CONFORMANCE_P
   assertion — plus `conformance:cases/9.1.12-Input-output-exception-processing/pb344_use_f3_perform_preempt` for GR6's leading exception-checking-PERFORM
   clause.
 
-**The two mechanisms behind those rows.** (1) **`WiseOwl.Cobol.Runtime.DialectBehaviors` is the named register of
+**The two mechanisms behind those rows.** (1) **`WiseOwl.Cobol.Runtime.Control.DialectBehaviors` is the named register of
 per-edition BEHAVIOUR changes** — the behaviour twin of `WiseOwl.Cobol.Editions.ConstructRegistry`. A construct row
 answers *does this edition HAVE this construct?* and yields a DIAGNOSTIC; a `DialectBehavior` member answers
 *which edition's RULE does this construct obey?* and yields an ANSWER, which is why it can never be a

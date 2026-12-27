@@ -67,7 +67,7 @@ public sealed class RunUnitHostExitCodeTests
 
     private const string Host = """
         using System;
-        using WiseOwl.Cobol.Runtime;
+        using WiseOwl.Cobol.Runtime.Control;
 
         public static class HxHost
         {

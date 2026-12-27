@@ -3,7 +3,8 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Text;
+
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>

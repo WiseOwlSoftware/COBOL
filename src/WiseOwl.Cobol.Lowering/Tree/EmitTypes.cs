@@ -274,7 +274,7 @@ public enum TypeTextParts
 /// <summary>The one place a type is rendered as canonical text and two types compared: one formatter, whose <see cref="TypeTextParts"/> say which facts the text states.</summary>
 public static class EmitTypeText
 {
-    /// <summary>The canonical text of <paramref name="type"/> with the parts <paramref name="parts"/> states, such as <c>System.Runtime:WiseOwl.Cobol.Runtime.CobolNum</c>,
+    /// <summary>The canonical text of <paramref name="type"/> with the parts <paramref name="parts"/> states, such as <c>System.Runtime:WiseOwl.Cobol.Runtime.Values.Numeric.CobolNum</c>,
     /// <c>int[]</c> or <c>ref long</c>; by default everything (<see cref="TypeTextParts.Dump"/>).</summary>
     public static string Format(EmitType type, TypeTextParts parts = TypeTextParts.Dump) => type.Accept(Formatter.Of(parts));
 

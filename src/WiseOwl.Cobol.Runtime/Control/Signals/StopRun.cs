@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+
+namespace WiseOwl.Cobol.Runtime.Control.Signals;
 
 /// <summary>
 /// Control-flow signal for <c>STOP RUN</c> (and a main program's <c>GOBACK</c>): it terminates the run unit,
