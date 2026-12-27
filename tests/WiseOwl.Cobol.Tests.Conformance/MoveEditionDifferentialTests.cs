@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class MoveEditionDifferentialTests
 {
-    private static readonly WiseOwlCobolCompiler WiseOwlCobol85 = new();   // dialect 85 (default)
+    private static readonly WiseOwlCobolCompiler WiseOwlCobol85 = new(85);
 
     private static string Program(string id, string ws, string proc) => $"""
         IDENTIFICATION DIVISION.

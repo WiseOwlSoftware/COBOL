@@ -9,10 +9,10 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// CCVS-85's CM module against the communication facility. The programs read their symbolic names from the X-cards NistPreprocessor maps, and tests/nist/data/mcs.json
-/// defines those names to the MCS. Every program compiles at COBOL-85. CM102M, CM103M, CM105M and CM201M run: CCVS's own checks are the oracle, so a program reporting a failure, or none of its
-/// tests, is a failure here. CM102M waits 90 s on its own clock, which its budget states. CM101M, CM104M and CM202M measure wall-clock delays of 15 and 30 seconds and wait on an operator's terminal, so they are compiled only: the report's records of
-/// CM101M's and CM104M's status legs are ones these goldens witness (conformance-suite/wiseowl/cases/_unassigned/pb4677_mcs_*). CM303M and CM401M test the federal flagging layer, which is outside
-/// the ISO suite (the federal flagging layer), and compile clean.
+/// defines those names to the MCS. CM102M, CM103M, CM105M and CM201M run: CCVS's own checks are the oracle, so a program reporting a failure, or none of its
+/// tests, is a failure here. CM102M waits 90 s on its own clock, which its budget states. CM101M, CM104M and CM202M measure wall-clock delays of 15 and 30 seconds and wait for an operator at a terminal, so they are compiled only;
+/// the cases conformance-suite/wiseowl/cases/_unassigned/pb4677_mcs_* witness the status keys CM101M and CM104M report. CM303M and CM401M test the federal flagging layer, which is outside
+/// the ISO suite, and compile clean.
 /// </summary>
 public sealed class CommunicationCcvsTests(ITestOutputHelper output)
 {
@@ -28,17 +28,14 @@ public sealed class CommunicationCcvsTests(ITestOutputHelper output)
         return dir;
     }
 
+    /// <summary>The programs that no test here runs compile at COBOL-85; the tests below compile those they run.</summary>
     [Theory]
     [InlineData("CM101M")]
-    [InlineData("CM102M")]
-    [InlineData("CM103M")]
     [InlineData("CM104M")]
-    [InlineData("CM105M")]
-    [InlineData("CM201M")]
     [InlineData("CM202M")]
     [InlineData("CM303M")]
     [InlineData("CM401M")]
-    public void CmProgram_CompilesAtCobol85(string program)
+    public void AProgramNoTestRuns_CompilesAtCobol85(string program)
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Cm_");
         try

@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class Ansi85AcceptanceTests
 {
-    private static readonly WiseOwlCobolCompiler WiseOwlCobol85 = new();   // dialect 85 (default)
+    private static readonly WiseOwlCobolCompiler WiseOwlCobol85 = new(85);
 
     private static void AssertRuns(string source, string expected)
     {

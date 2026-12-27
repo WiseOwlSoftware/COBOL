@@ -196,8 +196,11 @@ def exit_example_findings(page: str, examples: list[dict]) -> list[str]:
     """THE USER MANUAL'S EXIT STATUS EXAMPLES ARE THE PRODUCT'S: each example the page prints is also
     run by the Conformance test, so neither the page nor DOC-A.1-192's mapping can move without the other."""
     flat = page.replace("\r\n", " ").replace("\n", " ").replace("  ", " ")
-    return [f"{RUN_UNITS_PAGE} no longer prints `{e['pageSpan']}`, the exit-status example the Conformance test runs"
-            for e in examples if e["pageSpan"] not in flat] + ([] if examples else ["no exit-status example: the data file is empty"])
+    return [f"{RUN_UNITS_PAGE} does not print `{e['pageSpan']}`, the exit-status example the Conformance test runs"
+            for e in examples if not re.search(re.escape(e["pageSpan"]) + r"(?!\d)", flat)] + [
+            f"the exit-status example `{e['pageSpan']}` does not end with its exit {e['exit']}, so the page's number is not held"
+            for e in examples if not re.search(rf"\D{e['exit']}$", e["pageSpan"])] + (
+            [] if examples else ["no exit-status example: the data file is empty"])
 
 
 def obsolete_85_findings(page: str, constructs: dict[str, dict]) -> list[str]:
@@ -295,8 +298,10 @@ def self_test() -> list[str]:
         ("a program equal to its page is fresh", program_findings({"a.cob": "x"}, {"a.cob": "x"}), []),
         ("a stale program is a finding", len(program_findings({"a.cob": "x"}, {"a.cob": "y"})), 1),
         ("a program the page dropped is a finding", len(program_findings({"a.cob": "x"}, {"a.cob": "x", "b.cob": "z"})), 1),
-        ("a printed exit example is clean", exit_example_findings("a `STOP RUN`\nb", [{"pageSpan": "`STOP RUN` b"}]), []),
-        ("an unprinted exit example is a finding", len(exit_example_findings("a", [{"pageSpan": "gone"}])), 1),
+        ("a printed exit example is clean", exit_example_findings("a `STOP RUN`\nends with 7.", [{"pageSpan": "`STOP RUN` ends with 7", "exit": 7}]), []),
+        ("an unprinted exit example is a finding", len(exit_example_findings("a", [{"pageSpan": "gone 0", "exit": 0}])), 1),
+        ("a page that prints another number is a finding", len(exit_example_findings("ends with 70", [{"pageSpan": "ends with 7", "exit": 7}])), 1),
+        ("an exit example that does not state its exit is a finding", len(exit_example_findings("`GOBACK`", [{"pageSpan": "`GOBACK`", "exit": 4}])), 1),
         ("a documented obsolete-85 row is clean",
          obsolete_85_findings(OBSOLETE_85_HEADING + "\n| `a-b` |\n## next", {"a-b": {"obsoleteIn": 85}, "c-d": {"obsoleteIn": 2023}}), []),
         ("an undocumented obsolete-85 row is a finding",

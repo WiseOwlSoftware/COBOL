@@ -423,6 +423,9 @@ golden-adding change red once the suite crossed it.
 - **A row is the smallest unit of work the theory can judge alone.** The share check balances rows, so it balances time only
   when rows cost about the same: the optional-word sweep's row is one SPELLING, not a whole format (a format of seven
   optional words is 128 compiles, 41–59 s).
+- **The check is of row counts, never of measured time.** `PartitionCoverageTests` (Unit and Conformance) runs the audit. A limit on a
+  partition's time would be a stopwatch in a test, and it would fail on a loaded host with nothing wrong. The stride interleaves the
+  rows, so an even share of rows is an even share of the cost unless the slicing is broken, and that is what the count shows.
 - **The partition classes are written, not generated.** The count changes only with the host, and the suite's rows exist
   only at test time (`SuiteManifest` runs `generate.py` in the test process), while xUnit v2 makes a collection of a
   compile-time class.

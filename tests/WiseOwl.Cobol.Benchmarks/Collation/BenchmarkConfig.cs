@@ -6,6 +6,7 @@ using BenchmarkDotNet.Diagnosers;
 using BenchmarkDotNet.Engines;
 using BenchmarkDotNet.Jobs;
 using BenchmarkDotNet.Reports;
+using BenchmarkDotNet.Toolchains.InProcess.Emit;
 using Perfolizer.Horology;
 
 namespace WiseOwl.Cobol.Benchmarks.Collation;
@@ -15,8 +16,8 @@ namespace WiseOwl.Cobol.Benchmarks.Collation;
 /// <c>[Config(typeof(BenchmarkConfig))]</c>:
 /// <list type="bullet">
 /// <item><b>Runtime</b> — the host runtime, i.e. the project's TFM (net11.0, from the repository-root
-/// Directory.Build.props). To pin another runtime, add <c>.WithRuntime(CoreRuntime.Core90)</c> (etc.) to the job;
-/// the referenced runtime assembly must be buildable for it.</item>
+/// Directory.Build.props), in the benchmark process itself: the toolchain that builds a project per benchmark needs a
+/// BenchmarkDotNet that knows the runtime's name, and 0.15.8 stops at net11.0.</item>
 /// <item><b>Counts</b> — 3 warm-up + 12 measured iterations, at least 250 ms of work per iteration, 1 launch.
 /// Enough for a stable median on the sub-microsecond collation paths, quick enough for an ad-hoc run.</item>
 /// <item><b>Diagnosers</b> — <see cref="MemoryDiagnoser"/>: allocated bytes per operation plus Gen0/1/2 counts, so
@@ -43,6 +44,7 @@ public sealed class BenchmarkConfig : ManualConfig
             .WithIterationCount(12)
             .WithMinIterationTime(TimeInterval.FromMilliseconds(250))
             .WithLaunchCount(1)
+            .WithToolchain(InProcessEmitToolchain.Instance)
             .WithId("collation"));
 
         AddDiagnoser(MemoryDiagnoser.Default);

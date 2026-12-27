@@ -27,10 +27,8 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// The share check is what bounds a partition, and it bounds it RELATIVELY: a partition holds 1/P of its family
 /// whatever the family's size, so a family that grows grows every partition alike, and no absolute row bound exists
 /// to be crossed by growth alone (DESIGN-test-build-ci.md section 3.11).
-/// ⚠ The slot and empty-partition checks have been fired deliberately (a partition class commented out; a slice count
-/// desynced from the const) rather than trusted silent, the share check by a planted count
-/// (<c>TestPartitionCoverageDriftTests</c> in the Unit assembly) — and the discovery filter itself went RED on its
-/// first real run, on Roslyn's compiler-generated <c>&lt;&gt;O</c> type.
+/// Each assembly with partitioned families runs the audit as one test (<c>PartitionCoverageTests</c>); the Unit assembly's also gives it
+/// families with a missing slot, a doubled slot and an uneven slice.
 /// It is deliberately shape-driven rather than registered: a new family is covered with no edit here, which is
 /// what keeps "automatic" true.
 /// </remarks>
@@ -94,7 +92,7 @@ internal static class TestPartitionAudit
                      .Where(IsFamilyBaseDefinition)
                      .OrderBy(t => t.Name, StringComparer.Ordinal))
         {
-            families.Add(AuditFamily(assembly, baseDefinition, violations));
+            families.Add(AuditFamily(assembly.GetTypes(), baseDefinition, violations));
         }
 
         return new Report(families, violations);
@@ -115,7 +113,8 @@ internal static class TestPartitionAudit
            && t.GetGenericArguments() is [{ } p]
            && p.GetGenericParameterConstraints().Contains(typeof(ITestPartitionSlot));
 
-    private static Family AuditFamily(Assembly assembly, Type baseDefinition, List<string> violations)
+    /// <summary>Audit the family of <paramref name="baseDefinition"/>, whose partition classes are among <paramref name="types"/>.</summary>
+    internal static Family AuditFamily(IReadOnlyList<Type> types, Type baseDefinition, List<string> violations)
     {
         string name = baseDefinition.Name;
 
@@ -132,7 +131,7 @@ internal static class TestPartitionAudit
         }
 
         // The concrete partitions: every non-abstract class whose immediate base is this definition, closed.
-        var partitions = assembly.GetTypes()
+        var partitions = types
             .Where(t => t is { IsClass: true, IsAbstract: false }
                         && t.BaseType is { IsGenericType: true } b
                         && b.GetGenericTypeDefinition() == baseDefinition)
@@ -157,15 +156,18 @@ internal static class TestPartitionAudit
                 + "is unstated, so coverage cannot be proved. Mark the unpartitioned source.");
         }
 
-        // ① The slot indices must be EXACTLY {0 .. declared-1}.
-        var slots = partitions.Select(SlotIndexOf).ToList();
-        if (declared >= 0 && (slots.Distinct().Count() != slots.Count
-                              || !slots.Order().SequenceEqual(Enumerable.Range(0, declared))))
-        {
-            violations.Add($"{name}: {PartitionCountMember} = {declared} but the concrete partition classes carry "
-                + $"slots [{string.Join(", ", slots.Order())}] — expected exactly [0 … {declared - 1}], each once. "
-                + $"Classes: {string.Join(", ", partitions.Select(t => t.Name))}.");
-        }
+        // ① The slot indices must be EXACTLY {0 .. declared-1}. Every slice divides by the declared count, so a missing or doubled slot
+        //    also breaks the shares and the coverage below: the slot is the cause, and the family is reported for it alone.
+        if (declared < 0) return new Family(baseDefinition, declared, partitions, [.. rowSources.Select(m => m.Name)]);
+        var bySlot = partitions.ToLookup(SlotIndexOf);
+        var missing = Enumerable.Range(0, declared).Where(i => !bySlot.Contains(i)).ToList();
+        var wrong = bySlot.Where(g => g.Key >= declared || g.Count() > 1).ToList();
+        if (missing.Count > 0) violations.Add($"{name}: {PartitionCountMember} = {declared}, and no partition class has slot {string.Join(", ", missing)}: "
+            + "the rows of that slot are never run.");
+        foreach (var slot in wrong)
+            violations.Add($"{name}: {PartitionCountMember} = {declared}, and slot {slot.Key} is that of {string.Join(" and ", slot.Select(t => t.Name))}: "
+                + (slot.Key >= declared ? "there is no such partition." : "its rows are run more than once."));
+        if (missing.Count > 0 || wrong.Count > 0) return new Family(baseDefinition, declared, partitions, [.. rowSources.Select(m => m.Name)]);
 
         foreach (var source in rowSources)
         {

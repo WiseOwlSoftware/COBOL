@@ -111,16 +111,11 @@ GUARD_TERMINATES="$(guard_terminating)" || exit 1
 export GUARD_TERMINATES
 export GUARD_RUNTIME_DLL
 
-OUT="tests/nist/output"
+# The compiled programs of this run, in its own scratch directory: two runs in one tree never read or remove each
+# other's programs, and a compile that fails leaves no program of an earlier run to be measured in its place.
+OUT="$TMP/compiled"
 mkdir -p "$OUT"
-# Clear stale compiled output first so a compile FAILURE leaves NO .dll -> the run reports COMPILE FAILED instead
-# of silently running a previous run's binary (a stale-dll false green).
-# ⚠ `*.g.cs` is a greenfield artefact and must be cleaned with everything else: `cobol` writes the generated
-# C# next to each output assembly, where a stale copy would mislead a post-mortem. (No `*.cbattr` sidecar needs
-# sweeping: owner decision, kb/Work PB802, puts a keyed file's §2023:9.1.6 attributes in the store's own header, so
-# nothing outlives the data file the `*.txt` sweep removes.)
-rm -f "$OUT"/*.dll "$OUT"/*.runtimeconfig.json "$OUT"/*.txt "$OUT"/*.compile.log "$OUT"/*.compile.rc \
-      "$OUT"/*.g.cs
+export GUARD_COMPILED="$OUT"
 cp "$GUARD_RUNTIME_DLL" "$OUT/"
 
 # (1) Parallel compile — fully independent (distinct .dll/.runtimeconfig.json per test, no shared run state).

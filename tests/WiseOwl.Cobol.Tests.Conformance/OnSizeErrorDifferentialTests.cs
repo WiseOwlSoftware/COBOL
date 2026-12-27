@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 public sealed class OnSizeErrorDifferentialTests
 {
-    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new();
+    private static readonly WiseOwlCobolCompiler WiseOwlCobol = new(85);
 
     // ROUNDED MODE IS is an ISO-2014+ phrase (§2023:14.7.4) — the PROHIBITED facts compile at 2014.
     private static readonly WiseOwlCobolCompiler WiseOwlCobol2014 = new(dialectLevel: 2014);

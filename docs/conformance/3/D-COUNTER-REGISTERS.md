@@ -57,7 +57,8 @@
   `CounterRegisterByteLength` / `CounterRegisterIsUsageDisplay` / `IsCounterRegister` are the one reader every consumer
   asks (`OperandText.AsString`, `OperandClass.IsIntegerOperand`, `RelationComparability`, the STRING / UNSTRING
   and INSPECT binders, the LENGTH / BYTE-LENGTH folds). Witnesses: `conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image`,
-  `conformance:cases/_unassigned/algebraic_counter_registers`, `wiseowl:cases/8.4.3.15-Report-counters/pb1746_report_counter_description`,
+  `conformance:cases/_unassigned/algebraic_counter_registers`, `wiseowl:cases/8.4.3.15-Report-counters/highest_algebraic_of_the_counter_registers`,
+  `wiseowl:cases/8.4.3.15-Report-counters/pb1746_report_counter_description`,
   `wiseowl:cases/8.4.3.15-Report-counters/pb1746_page_counter_advance_wraps` and the `pb1746-*`, `pb9101-*`,
   `wiseowl:cases/8.4.3.14-LINAGE-COUNTER/linage-counter-reference-modified`, the `linage-counter-reference-modified-*`,
   `page-counter-reference-modified-*` and `line-counter-reference-modified-in-source-clause` refusals.

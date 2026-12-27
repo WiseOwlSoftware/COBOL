@@ -208,6 +208,57 @@ public sealed class MessagingSyntaxRuleTests
         EditionHarness.AssertNoDiagnostic(diagnostics, MessageArea);
     }
 
+    /// <summary>The other two identifiers that are no data reference: a function-identifier without the word FUNCTION, of an intrinsic function the
+    /// REPOSITORY paragraph names (§2023:8.4.3.2.3), and an inline method invocation (§2023:8.4.3.1.2 Format 4). Both are legal FROM operands.</summary>
+    [Theory]
+    [InlineData("FROM UPPER-CASE(WS-MSG)")]
+    [InlineData("FROM CURRENT-DATE")]
+    [InlineData("FROM O :: \"TEXT-OF\" (WS-MSG)")]
+    public void SendFrom_AnIdentifierThatIsNoDataReference_IsLegal(string from)
+    {
+        string source = $"""
+            IDENTIFICATION DIVISION.
+            CLASS-ID. SENDFRMC INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS BASE.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            IDENTIFICATION DIVISION.
+            METHOD-ID. TEXT-OF.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 A PIC X(8).
+            01 R PIC X(8).
+            PROCEDURE DIVISION USING A RETURNING R.
+                MOVE A TO R.
+            END METHOD TEXT-OF.
+            END OBJECT.
+            END CLASS SENDFRMC.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. SENDFRMP.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS SENDFRMC
+                FUNCTION UPPER-CASE CURRENT-DATE INTRINSIC.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 MT USAGE MESSAGE-TAG.
+            01 WS-MSG PIC X(8).
+            01 O USAGE OBJECT REFERENCE SENDFRMC.
+            PROCEDURE DIVISION.
+            MAIN-P.
+                SEND TO "SRV" {from} RETURNING MT END-SEND.
+                STOP RUN.
+            END PROGRAM SENDFRMP.
+            """;
+        var (ok, diagnostics) = EditionHarness.Compile(source, 2023);
+        Assert.True(ok, string.Join("\n", diagnostics));
+    }
+
     /// <summary>⛔ A REFERENCE-MODIFIED identifier-1 is asked its base item's own data description entry (§2023:8.4.3.3.4 GR5, GR6), so a slice of
     /// a BASED or DYNAMIC LENGTH item is refused as the whole item is.</summary>
     [Theory]

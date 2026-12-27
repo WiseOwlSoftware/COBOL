@@ -50,7 +50,7 @@ public sealed class NumericEditedDifferentialTests
     [Fact]
     public void FixedCurrency_AndCreditDebit()
     {
-        var (ok, output, detail) = new WiseOwlCobolCompiler().CompileAndRun(Program(
+        var (ok, output, detail) = new WiseOwlCobolCompiler(85).CompileAndRun(Program(
             "01 E1 PIC $ZZ9.99CR.\n01 N1 PIC S9(3)V99 VALUE -72.10.", """
                 MOVE N1 TO E1.
                 DISPLAY ">" E1 "<".
