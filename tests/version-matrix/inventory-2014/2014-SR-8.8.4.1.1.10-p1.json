@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.1.10-p1",
+ "rule-digest": "c6e0d3161830",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach; src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#IndexNameAgainstNumeric",
+ "test-ref": "conformance:cases/8.8.4.2.13-Comparisons-involving-index-names-or-index/index-name-related-to-alphanumeric; conformance:cases/8.8.4.2.13-Comparisons-involving-index-names-or-index/index-item-related-to-numeric; conformance:cases/8.8.4.2.13-Comparisons-involving-index-names-or-index/index-relation-pairs-control; conformance-test:RelationComparabilityTests.EveryPair_MatchesTheComparisonsDefinedList",
+ "notes": "§2014:8.8.4.1.1.10: \"Relation tests may be made only between\" the three pairs its items list. An index-name beside an alphanumeric item and an index data item beside a numeric item are refused (COBOL2533); each listed pair is accepted, either way round, and compares by occurrence number."
+}

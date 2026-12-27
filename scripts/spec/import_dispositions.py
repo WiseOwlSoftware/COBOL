@@ -41,12 +41,13 @@ record that names no whole disposition makes the block `pending`, outside the co
 refused from then on.
 
 IDENTITY (`--carry <editions>`): a unit or a block with no disposition whose words (its digest) are a decided unit's or
-block's of a named edition, in a clause of the same subject (`subject`), takes that disposition, its entry naming the
-source as `same-as` (text_units.SAME_AS; a source that was itself carried passes on the unit IT names, so every entry
-names the one that was decided by reading and holds the refuter's record), which the dispositions audit re-checks (`text_units.same_as_refusal`). Taken
-only when every source of the same words agrees, and a `restates` only when each rule it names has a row of the same
-words, kind and subject here; what is not taken is printed with why, and is decided by reading. The blocks are carried
-first, since a block's disposition decides which of its text is units.
+block's of a named edition, in the same clause (`clause_identity`: never two clauses of one title alone), takes that
+disposition, its entry naming the source as `same-as` (text_units.SAME_AS; a source that was itself carried passes on
+the unit IT names, so every entry names the one that was decided by reading and holds the refuter's record), which the
+dispositions audit re-checks (`text_units.same_as_refusal`). Taken only when every source of the same words agrees, and a
+`restates` only when each rule it names has one row of the same words and kind in the same clause here. What is not taken,
+an ambiguous pair among it, is printed with why, and is decided by reading. The blocks are carried first, since a block's
+disposition decides which of its text is units.
 
 A READING BEFORE ITS REFUTER (`--awaiting-refuter`): the readers' `restates` and `not-a-rule` records enter without a
 refuter record, each with its reason as `why`, and the manifest says so (`extract_rule_catalog.AWAITING_REFUTER`); an
@@ -80,6 +81,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import clause_identity  # noqa: E402  (is a clause of one edition the clause of another)
 import text_units  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -458,51 +460,38 @@ def declared_with(declared: dict[str, dict], measured: dict[str, dict]) -> dict[
                        for c, m in measured.items() if c not in declared}
 
 
-#: The titles a clause shares with every construct's: its subject is its own title under its parent's.
-_BLOCK_TITLES = ("general", "general format", "syntax rule", "general rule", "argument", "returned value", "rule")
-#: What §2023:15 titles the two blocks the earlier editions title "Arguments" and "Returned values".
-_TITLED_ALSO = {"argument rule": "argument", "returned value rule": "returned value"}
-
-
-def subject(titles: dict[str, str], clause: str) -> tuple[str, ...]:
-    """THE SUBJECT of a clause, by which two editions' clauses are the same: its title, or, for a title every construct
-    has ("Syntax rules", "Arguments"), its parent's subject with it. A clause headed "General" is its parent's text."""
-    from extract_rule_catalog import canonical_title  # noqa: PLC0415
-    title = canonical_title(titles.get(clause, "").replace("\\", ""))
-    title = _TITLED_ALSO.get(title, title)
-    parent = clause.rpartition(".")[0]
-    if title not in _BLOCK_TITLES or not parent:
-        return (title,)
-    return subject(titles, parent) + (() if title == "general" else (title,))
-
-
 @dataclasses.dataclass
 class Edition:
     """What the carry reads of one edition: its units by clause (each as `text_units.keyed` gives it), its content-keyed
-    blocks as measured, its dispositions of both, its catalog rows by id and its clause titles."""
+    blocks as measured, its dispositions of both, its catalog rows by id and its clauses."""
     year: int
     units: dict[str, list]
     measured: dict[str, dict]
     blocks: dict[str, dict]
     decided: dict[str, dict[tuple[str, int], dict]]
     rows: dict[str, dict]
-    titles: dict[str, str]
+    clauses: clause_identity.Clauses
+
+    def refusal(self, clause: str, other: Edition, theirs: str) -> str | None:
+        """Why `theirs` of `other` is not this edition's `clause` (`clause_identity.refusal`), or None."""
+        return clause_identity.refusal(self.clauses, clause, other.clauses, theirs)
 
 
 def carry_blocks(new: Edition, sources: list[Edition]) -> tuple[dict[str, dict], list[str]]:
-    """THE BLOCKS CARRIED BY IDENTITY, pure: `new`'s blocks with each pending one that has the words and subject of a
-    decided block of `sources`, every such block agreeing, disposed as it is; and why each other pending one is not."""
+    """THE BLOCKS CARRIED BY IDENTITY, pure: `new`'s blocks with each pending one that has the words of a decided block of
+    the same clause of `sources`, every such block agreeing, disposed as it is; and why each other pending one is not."""
     blocks, left = declared_with(new.blocks, new.measured), []
     for clause, info in blocks.items():
         if clause.startswith("_") or info.get("disposition") != text_units.PENDING:
             continue
         dg = new.measured[clause]["digest"]
-        found = [(s.year, c, s.blocks[c]) for s in sources for c, m in s.measured.items()
-                 if m["digest"] == dg and subject(s.titles, c) == subject(new.titles, clause)
-                 and s.blocks.get(c, {}).get("disposition") not in (None, text_units.PENDING)]
+        worded = [(s, c, s.blocks[c]) for s in sources for c, m in s.measured.items()
+                  if m["digest"] == dg and s.blocks.get(c, {}).get("disposition") not in (None, text_units.PENDING)]
+        other = [why for s, c, _b in worded if (why := new.refusal(clause, s, c))]
+        found = [(s.year, c, b) for s, c, b in worded if new.refusal(clause, s, c) is None]
         said = {json.dumps([b["disposition"], b.get("kind")], sort_keys=True) for _y, _c, b in found}
         if len(said) != 1:
-            left.append(f"{clause} '{info['title']}': " + ("no decided block of the same words and subject" if not found else
+            left.append(f"{clause} '{info['title']}': " + ("; ".join(other) or "no decided block of the same words" if not found else
                                                            "the same words are disposed differently: " + "; ".join(
                 f"§{y}:{c} {b['disposition']} {b.get('kind', '')}".strip() for y, c, b in found)))
             continue
@@ -513,11 +502,16 @@ def carry_blocks(new: Edition, sources: list[Edition]) -> tuple[dict[str, dict],
     return blocks, left
 
 
+def _times(units: list, unit) -> int:
+    """How many of a clause's `units` have the shape and words of `unit`."""
+    return sum((x.shape, x.digest) == (unit.shape, unit.digest) for x in units)
+
+
 def carry(new: Edition, sources: list[Edition], row_id) -> tuple[dict[str, dict[tuple[str, int], dict]], list[str]]:
-    """THE UNITS CARRIED BY IDENTITY, pure: the entry of each pending unit of `new` that has the words, shape and subject
-    of a decided unit of `sources` (every such unit agreeing), and why each other one that has those words is not. A
-    `restates` maps each rule it names to `new`'s row of the same words, kind and subject (one in the unit's own clause
-    first), where the rows are the catalog's and the units this carry makes rows."""
+    """THE UNITS CARRIED BY IDENTITY, pure: the entry of each pending unit of `new` that has the words and shape of a
+    decided unit of the same clause of `sources` (every such unit agreeing), and why each other one that has those words
+    is not. A `restates` maps each rule it names to `new`'s row of the same words and kind in the same clause, where the
+    rows are the catalog's and the units this carry makes rows."""
     index: dict[tuple[str, str], list[tuple[Edition, str, int, dict]]] = {}
     for s in sources:
         for clause, us in s.units.items():
@@ -539,10 +533,20 @@ def carry(new: Edition, sources: list[Edition], row_id) -> tuple[dict[str, dict[
         for u, order in text_units.keyed(us):
             if (kept := new.decided.get(clause, {}).get((u.digest, order))) and kept["disposition"] != text_units.PENDING:
                 continue
-            found = [f for f in index.get((u.shape, u.digest), []) if subject(f[0].titles, f[1]) == subject(new.titles, clause)]
-            found = [f for f in found if f[2] == order] or found
+            worded = [(f, new.refusal(clause, f[0], f[1])) for f in index.get((u.shape, u.digest), [])]
+            found = [f for f, why in worded if why is None]
             if not found:
+                # Words in a clause of another subject are another text's; a clause of this title is refused by name.
+                mine = clause_identity.subject(new.clauses.titles, clause)
+                left += dict.fromkeys(f"{clause} {u.label}: {why}" for f, why in worded
+                                      if clause_identity.subject(f[0].clauses.titles, f[1]) == mine)
                 continue
+            here = _times(us, u)
+            if uneven := [(s, c) for s, c, _o, _e in found if _times(s.units[c], u) != here]:
+                left.append(f"{clause} {u.label} is ambiguous: the clause prints its words {here} time(s), "
+                            + ", ".join(sorted({f"§{s.year}:{c} {_times(s.units[c], u)}" for s, c in uneven})))
+                continue
+            found = [f for f in found if f[2] == order]
             said = {(f[3]["disposition"], f[3].get("class")) for f in found}
             if len(said) != 1:
                 left.append(f"{clause} {u.label}: the same words are disposed differently: "
@@ -560,18 +564,21 @@ def carry(new: Edition, sources: list[Edition], row_id) -> tuple[dict[str, dict[
     for clause, u, order, found in restated:
         why = []
         for s, c, at, e in found:
-            named, missing = [], []
+            named, missing, several = [], [], []
             for rid in e["rules"]:
                 r = s.rows[rid]
                 same = [(i, sec) for i, sec in by_words.get((r["kind"], text_units.digest(r["text"])), [])
-                        if subject(new.titles, sec) == subject(s.titles, r["section"])]
-                same = [x for x in same if x[1] == clause] or same
-                named += [i for i, _ in same[:1]]
+                        if new.refusal(sec, s, r["section"]) is None]
+                named += [i for i, _ in same]
                 missing += [] if same else [rid]
-            if not missing:
+                several += [f"{rid} ({', '.join(i for i, _ in same)})"] if len(same) > 1 else []
+            if not missing and not several:
                 out.setdefault(clause, {})[u.digest, order] = entry(u, order, s, c, at, e, rules=named)
                 break
-            why.append(f"§{s.year}:{c} restates {', '.join(missing)}, whose words no rule here has")
+            if missing:
+                why.append(f"§{s.year}:{c} restates {', '.join(missing)}, whose words no rule of the same clause here has")
+            if several:
+                why.append(f"§{s.year}:{c} restates {'; '.join(several)}, ambiguous: several rules here have its words")
         else:
             left.append(f"{clause} {u.label}: " + "; ".join(why))
     return out, left
@@ -579,7 +586,6 @@ def carry(new: Edition, sources: list[Edition], row_id) -> tuple[dict[str, dict[
 
 def read_edition(year: int) -> Edition:
     """`year` as the carry reads it: its text, its committed manifest and its committed catalog."""
-    import citation  # noqa: PLC0415
     import extract_rule_catalog as erc  # noqa: PLC0415
     import spec_pdf  # noqa: PLC0415
     lines = spec_pdf.markdown(year).read_text(encoding="utf-8").splitlines()
@@ -587,7 +593,7 @@ def read_edition(year: int) -> Edition:
     blocks, paragraph_blocks = erc.manifest_of(erc.ISO[year])
     rows = json.loads(erc.catalog_path(year).read_text(encoding="utf-8"))["rules"]
     return Edition(year, units, measured, blocks, text_units.decided(paragraph_blocks), {r["id"]: r for r in rows},
-                   {c: t for c, t, _s, _e in citation.iso_regions(lines)})
+                   clause_identity.held(year))
 
 
 def main_carry(year: int, sources: list[int], write: bool) -> int:

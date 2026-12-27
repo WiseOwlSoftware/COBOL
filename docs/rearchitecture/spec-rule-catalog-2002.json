@@ -1,6 +1,6 @@
 {
  "generated_from": "specs/ISO_COBOL_2002.md",
- "rule_count": 4872,
+ "rule_count": 4878,
  "blocks": 638,
  "parse_gaps": [],
  "rules": [
@@ -44308,6 +44308,19 @@
    "status": "normal"
   },
   {
+   "id": "2002-SR-8.3.2-p1",
+   "citation": "§2002:8.3.2 p1",
+   "section": "8.3.2",
+   "kind": "SR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Lexical elements",
+   "shape": "paragraph",
+   "text": "A separator is one of the following, except when appearing in a literal or picture character-string:",
+   "page": 103,
+   "status": "normal"
+  },
+  {
    "id": "2002-GR-8.4-p1",
    "citation": "§2002:8.4 p1",
    "section": "8.4",
@@ -44408,6 +44421,19 @@
    "subject": "References",
    "shape": "paragraph",
    "text": "The level-number 88 identifies a condition-name and a specific value, set of values, or range of values. This condition-name is associated with the data item to which it is subordinate, called a conditional variable. Referencing this condition-name in a condition, as described in 8.8.4.1.4, Condition-name condition (conditional variable), is an abbreviation for the conditional expression that posits that the value of the associated conditional variable is equal to one of the set of values identified with condition-name. This kind of condition-name is defined in 13.14, Data description entry. This kind of condition-name can be used in a SET statement to move a value to the associated conditional variable to make the condition-name either 'true' or 'false'.",
+   "page": 123,
+   "status": "normal"
+  },
+  {
+   "id": "2002-GR-8.4.3-p3",
+   "citation": "§2002:8.4.3 p3",
+   "section": "8.4.3",
+   "kind": "GR",
+   "ordinal": 3,
+   "sublist": 1,
+   "subject": "References",
+   "shape": "paragraph",
+   "text": "Within the SPECIAL-NAMES paragraph, a condition-name identifies the on status or off status of an implementor-defined switch. Referencing this condition-name, as described in 8.8.4.1.5, Switch-status condition, in a condition posits that the associated switch has the 'on' or 'off' status that is associated with the condition-name. This condition-name can also be used in a SET statement to set the associated switch to the 'on' or 'off' status.",
    "page": 123,
    "status": "normal"
   },
@@ -46700,6 +46726,19 @@
    "status": "normal"
   },
   {
+   "id": "2002-SR-8.8.4.1.1.10-p1",
+   "citation": "§2002:8.8.4.1.1.10 p1",
+   "section": "8.8.4.1.1.10",
+   "kind": "SR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Relation conditions",
+   "shape": "paragraph",
+   "text": "Relation tests may be made only between",
+   "page": 153,
+   "status": "normal"
+  },
+  {
    "id": "2002-GR-8.8.4.1.1.11-p2",
    "citation": "§2002:8.8.4.1.1.11 p2",
    "section": "8.8.4.1.1.11",
@@ -46917,6 +46956,19 @@
    "subject": "Complex conditions",
    "shape": "table-row",
    "text": ") | No | Yes | simple-condition, ) | OR, AND, )",
+   "page": 158,
+   "status": "normal"
+  },
+  {
+   "id": "2002-SR-8.8.4.2.4-p1",
+   "citation": "§2002:8.8.4.2.4 p1",
+   "section": "8.8.4.2.4",
+   "kind": "SR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Complex conditions",
+   "shape": "paragraph",
+   "text": "When simple or negated simple relation conditions are combined with logical connectives in a consecutive sequence such that a succeeding relation condition contains a subject or subject and relational operator that is common with the preceding relation condition, and no parentheses are used within such a consecutive sequence, any relation condition except the first may be abbreviated by:",
    "page": 158,
    "status": "normal"
   },
@@ -50886,6 +50938,19 @@
    "status": "normal"
   },
   {
+   "id": "2002-GR-14.5.12.1.2-p1",
+   "citation": "§2002:14.5.12.1.2 p1",
+   "section": "14.5.12.1.2",
+   "kind": "GR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Exception conditions",
+   "shape": "paragraph",
+   "text": "If a fatal exception condition exists, processing of the statement is interrupted and one of the following occurs in the order specified:",
+   "page": 414,
+   "status": "normal"
+  },
+  {
    "id": "2002-GR-14.5.12.1.2-p2",
    "citation": "§2002:14.5.12.1.2 p2",
    "section": "14.5.12.1.2",
@@ -52950,6 +53015,19 @@
    "shape": "paragraph",
    "text": "If either the argument or the formal parameter is of class pointer, the corresponding formal parameter or argument shall be of class pointer and the corresponding items shall be of the same category. If either is a restricted pointer, both shall be restricted and of the same type.",
    "page": 427,
+   "status": "normal"
+  },
+  {
+   "id": "2002-SR-14.7.1.2.2-p1",
+   "citation": "§2002:14.7.1.2.2 p1",
+   "section": "14.7.1.2.2",
+   "kind": "SR",
+   "ordinal": 1,
+   "sublist": 1,
+   "subject": "Elementary items",
+   "shape": "paragraph",
+   "text": "If the formal parameter is an object reference described with the ACTIVE-CLASS phrase, one of the following conditions shall be true:",
+   "page": 428,
    "status": "normal"
   },
   {
