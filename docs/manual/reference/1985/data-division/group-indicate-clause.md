@@ -56,7 +56,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **REPORT-LAYOUT-SCREENS** (documented non-support): the compile-time screens of the report layout rules refuse what no presentation can excuse &gt; ([§2023:13.18.14.3 SR7](../../../../standard/2023/clause-13-18-14/#13-18-14-3-sr7)/SR8, [§2023:13.18.35.3 SR6](../../../../standard/2023/clause-13-18-35/#13-18-35-3-sr6), [§2023:13.18.57.4 GR7](../../../../standard/2023/clause-13-18-57/#13-18-57-4-gr7)/GR8)
+- **REPORT-LAYOUT-SCREENS** (determination): the compile-time screens of the report layout rules refuse what no presentation can excuse ([§2023:13.18.14.3 SR7](../../../../standard/2023/clause-13-18-14/#13-18-14-3-sr7)/SR8, [§2023:13.18.35.3 SR6](../../../../standard/2023/clause-13-18-35/#13-18-35-3-sr6), [§2023:13.18.57.4 GR7](../../../../standard/2023/clause-13-18-57/#13-18-57-4-gr7)/GR8)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

@@ -940,7 +940,8 @@ def headings(page):
                 continue
             if max(s["size"] for s in spans) < body + HEADING_STEP:
                 continue
-            text = re.sub(r"\s+", " ", "".join(s["text"] for s in spans)).strip()
+            # every span, the blank ones too: `15.11 ATAN function` is set as number, blank, title
+            text = re.sub(r"\s+", " ", "".join(s["text"] for s in line["spans"])).strip()
             if CLAUSE_HEADING.match(text):
                 out.append((round(y, 1), text))   # rounded as `extract` rounds a word's top, so a heading row is never inside its own region
     return sorted(out)

@@ -1,6 +1,6 @@
 """docchecks/reference.py — the language and diagnostics reference (docs/manual/reference/) agree with their sources.
 
-The reference is written by generators (scripts/docs/ref_language_85.py, ref_diagnostics.py) into pages whose hand
+The reference is written by generators (scripts/docs/ref_language.py, ref_language_85.py, ref_diagnostics.py) into pages whose hand
 regions writers fill. These checks hold it true:
 
   * the generated pages are what their generator writes now, and every 1985 catalog rule is on exactly one page and
@@ -345,6 +345,11 @@ def report_coverage(root: Path, strict: bool) -> int:
     return 1 if strict and total else 0
 
 
+def _current_language_findings(root: Path) -> list[str]:
+    import ref_language
+    return ref_language.findings(root)
+
+
 def _language_findings(root: Path) -> list[str]:
     import ref_language_85
     return ref_language_85.findings(root)
@@ -381,6 +386,7 @@ def _citations(root: Path) -> list[str]:
 
 
 CHECKS = (
+    Check("REFERENCE LANGUAGE PAGES are the generator's, every rule of a page mentioned there", _current_language_findings),
     Check("REFERENCE 1985 PAGES are the generator's, every catalog rule on exactly one", _language_findings),
     Check("REFERENCE DIAGNOSTIC PAGES are the generator's, one per code", _diagnostic_findings),
     Check("REFERENCE COMMAND-LINE and EDITION MATRIX pages are the generator's", _compiler_findings),
@@ -406,10 +412,11 @@ def _generator_self_tests() -> list[str]:
     """The generators' own self-tests: the page format, the appendix and its anchors, the two references."""
     import ref_compiler
     import ref_diagnostics
+    import ref_language
     import ref_language_85
     import ref_runtime
     out: list[str] = []
-    for module in (ref_pages, ref_standard, ref_compiler, ref_runtime, ref_diagnostics, ref_language_85):
+    for module in (ref_pages, ref_standard, ref_compiler, ref_runtime, ref_diagnostics, ref_language_85, ref_language):
         out += [f"{module.__name__}: {f}" for f in module.self_test()]
     return out
 
