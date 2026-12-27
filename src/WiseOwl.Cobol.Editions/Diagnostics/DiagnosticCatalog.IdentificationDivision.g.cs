@@ -200,7 +200,7 @@ public static partial class DiagnosticCatalog
     /// of a CLASS-ID paragraph, §2023:11.3.3 SR3 (the class names itself), SR4 (object-class-name-2
     /// inherits from the class being defined, directly or indirectly, which is a cycle), SR5 (object-class-name-2 is FINAL) or
     /// SR7 (a class name written twice); of an INTERFACE-ID paragraph, §2023:11.6.3 SR3 (a cycle) or SR6 (an interface-name
-    /// written twice). It is one rule shape for both paragraphs, keyed on the written name (docs/conformance D-INH1).
+    /// written twice, from COBOL-2014: §2002:11.5.2 has no such rule). It is one rule shape for both paragraphs, keyed on the written name (docs/conformance D-INH1).
     /// Asked of every definition, the parameterized skeletons <c>OoExpansion</c> keeps out of the class table included,
     /// by <c>OoClassTableBuilder.Build</c>. SR6 (two different inherited methods of one name, one of them FINAL) and §2002:11.2.2 SR7
     /// (two inherited methods of one name whose prototypes no single method conforms to, and no method of that name in the
@@ -214,7 +214,7 @@ public static partial class DiagnosticCatalog
         + "object-class-name-2 shall not be the name of a class defined with the FINAL clause; SR7 — a given class "
         + "name shall not appear more than once in an INHERITS clause; §2023:11.6.3 SR3 — interface-name-2 shall not "
         + "inherit directly or indirectly from interface-name-1; SR6 — a given interface-name shall not appear more "
-        + "than once in an INHERITS clause; and of a class that inherits from several classes, §2023:11.3.3 SR6 — two different "
+        + "than once in an INHERITS clause (from COBOL-2014); and of a class that inherits from several classes, §2023:11.3.3 SR6 — two different "
         + "inherited methods of one name shall not be FINAL, and §2002:11.2.2 SR7 — two inherited methods of one name whose "
         + "prototypes no one method conforms to require a method of that name in the class. The site names the rule it caught.",
         "ISO §2023:11.6.3 SR3, SR6 / §2023:11.3.3 SR3, SR4, SR5, SR6, SR7 / §2023:11.3.4 GR3 / §2002:11.2.2 SR7",

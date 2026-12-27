@@ -269,6 +269,12 @@
    ],
    "why": "the CLASS-ID paragraph, §2002:11.2, and the INTERFACE-ID paragraph, §2002:11.5, whose syntax rules carry no rule against a repeated parameter-name in the USING clause at 2002 (GR5 / GR3: the name given to the formal parameter), where §2014:11.3.2 SR9 and §2014:11.6.2 SR7 refuse one (kb/Work PB5753, VCR row 7.129)"
   },
+  "interface-name-appears-once-in-inherits-clause": {
+   "sections": [
+    "11.5"
+   ],
+   "why": "the INTERFACE-ID paragraph, §2002:11.5, whose syntax rules carry no rule against a repeated interface-name in the INHERITS clause at 2002, where §2014:11.6.2 SR6 refuses one (VCR row 7.163)"
+  },
   "turn-directive-repeats-only-name-file-combination": {
    "sections": [
     "7.2.19.2"
