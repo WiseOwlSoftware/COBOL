@@ -149,8 +149,8 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-`ADDRESS OF FUNCTION` is an identifier that you may write wherever an operand of class pointer is allowed
-(**D-FUNCTION-ADDRESS-POSITION**).
+From `--std 2014`, `ADDRESS OF FUNCTION` is an identifier that you may write wherever a sending operand of class
+pointer is allowed. It is refused as a receiving operand (**D-FUNCTION-ADDRESS-POSITION**).
 <!-- /hand:specifics -->
 
 ## Editions
