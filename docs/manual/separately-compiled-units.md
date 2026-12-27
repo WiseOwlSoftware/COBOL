@@ -109,6 +109,11 @@ a repository assembly publishes, else the standard class. A program therefore me
 names the standard class whatever else is there. Externalized names that begin with `WiseOwl.Cobol.Runtime.` belong to the standard class and its interfaces, and a CLASS-ID
 or INTERFACE-ID that takes one is an error (COBOL1794).
 
+## Projects
+
+In a [project](../msbuild/) that `dotnet build` builds, the search space is the assemblies of its project and package references. The build
+orders the projects, and compiles a project again when an assembly it references has changed.
+
 ## The order of definitions
 
 A specifier that names a definition that follows the REPOSITORY paragraph in the same compilation group is not

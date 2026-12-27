@@ -78,6 +78,7 @@ terminal. The compile stops with exit status 65 and writes no assembly.
 ## Next
 
 - [The `cobol` command](../user-guide/command-line/) describes every option.
+- [Building with MSBuild](../msbuild/) makes a project of your sources, which `dotnet build` and `dotnet run` build.
 - [Editions](../user-guide/editions/) explains `--std`, which selects COBOL 1985, 2002, 2014 or 2023.
 - [Source format and COPY libraries](../user-guide/source-format/) covers free-form source and copybooks.
 - [.NET interoperability](../dotnet-interop/) shows how to call a COBOL program from a C# program.

@@ -14,6 +14,7 @@ The packages are what `dotnet pack WiseOwl.Cobol.sln -c Release -p:ContinuousInt
     writes a report, and compares its output and the report with what the standard requires;
   * does the same with the portable compiler of WiseOwl.COBOL.any, which the platforms without a package of their own install;
   * builds and runs proof/consumer/, a C# program that references the package WiseOwl.COBOL.Runtime and calls ADDTAX;
+  * builds COBOL projects with the package WiseOwl.COBOL.Sdk and the templates of WiseOwl.COBOL.Templates (prove_msbuild.py);
   * unpacks each suite archive where no repository is above it and runs a sample of its tests (N at each edition, evenly
     spread over the suite; 0 is every test) with its own harness on the installed compiler, and requires that none fails.
 
@@ -28,30 +29,25 @@ import argparse
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
-from xml.sax.saxutils import quoteattr
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
+from prove_msbuild import SDK, TEMPLATES, NotProven, nuget_config, proof_environment, prove as prove_projects  # noqa: E402  (this directory's)
 from release_files import private  # noqa: E402  (this directory's: the check of what a published file must not hold)
 from standard_streams import ensure_utf8  # noqa: E402
 
 PROOF = HERE / "proof"
 TOOL, RUNTIME, PORTABLE = "WiseOwl.COBOL", "WiseOwl.COBOL.Runtime", "WiseOwl.COBOL.any"
-#: Every package of a release, in the order they are pushed: the one that names the others last, so nobody meets it before them.
-PACKAGES = (RUNTIME, "WiseOwl.COBOL.win-x64", "WiseOwl.COBOL.linux-x64", PORTABLE, TOOL)
+#: Every package of a release, in the order they are pushed: one that names others after them, so nobody meets it before them.
+PACKAGES = (RUNTIME, "WiseOwl.COBOL.win-x64", "WiseOwl.COBOL.linux-x64", PORTABLE, TOOL, SDK, TEMPLATES)
 OUTPUT = ["PAPER    000108.00", "INK      000270.54", "TAPE     000021.58", "STATUS 10"]
 REPORT = ["PAPER        108.00", "INK          270.54", "TAPE          21.58", "TOTAL        400.12"]
 _FILE = re.compile(r"(?P<id>[A-Za-z][A-Za-z0-9.-]*?)\.(?P<version>\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.(?P<kind>nupkg|snupkg)")
-
-
-class NotProven(Exception):
-    """A step that did not do what a user of the packages needs."""
 
 
 def release_version(names: list[str]) -> str:
@@ -86,14 +82,7 @@ def lines(text: str) -> list[str]:
 class Proof:
     def __init__(self, packages: Path, work: Path):
         self.packages, self.work = packages, work
-        dotnet = shutil.which("dotnet")
-        if dotnet is None:
-            raise NotProven("no dotnet command is on the PATH")
-        # A tool's launcher finds the runtime by DOTNET_ROOT where the SDK is not in the platform's own place, as every tool's does.
-        self.environment = {"DOTNET_ROOT": str(Path(dotnet).resolve().parent)} | os.environ | {
-            "DOTNET_CLI_HOME": str(work / "home"), "NUGET_PACKAGES": str(work / "package-cache"),
-            "DOTNET_ADD_GLOBAL_TOOLS_TO_PATH": "0", "DOTNET_GENERATE_ASPNET_CERTIFICATE": "0", "DOTNET_NOLOGO": "1",
-            "DOTNET_CLI_TELEMETRY_OPTOUT": "1", "MSBUILDDISABLENODEREUSE": "1", "UseSharedCompilation": "false"}
+        self.environment = proof_environment(work)
 
     def run(self, *command: str | Path, cwd: Path) -> str:
         done = subprocess.run([str(c) for c in command], cwd=cwd, env=self.environment, capture_output=True, text=True,
@@ -124,9 +113,7 @@ class Proof:
             if found := private(documents(package)):
                 raise NotProven(f"{package.name} holds {len(found)} private text(s): {'; '.join(found[:5])}")
         # The run's own directories stand under this file, so the packages come from DIR alone whatever the user's configuration says.
-        (self.work / "nuget.config").write_text(
-            f"<configuration><packageSources><clear /><add key=\"release\" value={quoteattr(str(self.packages))} />"
-            "</packageSources><packageSourceMapping><clear /></packageSourceMapping></configuration>\n", encoding="utf-8")
+        (self.work / "nuget.config").write_text(nuget_config(self.packages), encoding="utf-8")
         tools = self.work / "tools"
         self.run("dotnet", "tool", "install", TOOL, "--version", version, "--tool-path", tools,
                  "--configfile", self.work / "nuget.config", cwd=self.work)
@@ -155,6 +142,7 @@ class Proof:
         if answer != "108.00":
             raise NotProven(f"the C# program printed {answer!r}, and 100.00 with 8 per cent is 108.00")
         print(f"  a C# program built on {RUNTIME} calls ADDTAX")
+        prove_projects(self.work / "msbuild", self.packages, version)
         for archive in suites:
             self.suite(archive, cobol, sample)
         return version

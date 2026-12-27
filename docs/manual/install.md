@@ -9,7 +9,8 @@ sidebar:
 ## Not released yet
 
 WiseOwl COBOL is not released yet. It will ship on NuGet as the .NET global tool `WiseOwl.COBOL`, which installs the
-`cobol` command. This page will give the install command when the package is published.
+`cobol` command, and as the project SDK `WiseOwl.COBOL.Sdk`, with which `dotnet build` builds COBOL projects. This page will give
+the install command when the packages are published; [Building with MSBuild](../msbuild/) says how to use the packages before that.
 
 ## What you need
 
@@ -47,6 +48,9 @@ dotnet tool uninstall --global WiseOwl.COBOL
 
 To give one project its own version of the compiler, install it as a local tool, without `--global`, in a folder with a
 [tool manifest](https://learn.microsoft.com/dotnet/core/tools/local-tools-how-to-use), and run it as `dotnet cobol`.
+
+A project that `dotnet build` builds needs no installed compiler: its project file names the version, and the build fetches it
+([Building with MSBuild](../msbuild/)).
 
 -->
 ## Check the install

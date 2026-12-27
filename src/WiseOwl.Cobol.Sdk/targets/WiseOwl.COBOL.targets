@@ -147,19 +147,24 @@
   </Target>
 
   <!--
-    A generic class whose expansion is compiled apart has an assembly of its own beside the project's (ISO 2023:9.3.12). The program needs
-    it wherever the project's assembly goes: the output, a referencing project's output, a published folder and a package.
+    A parameterized class whose expansion is compiled apart has an assembly of its own beside the project's (ISO 2023:9.3.12). The program
+    needs it wherever the project's assembly goes: the output, a published folder and a package. A project that references this one finds
+    it in the output, as a dependency of the assembly there.
   -->
   <Target Name="_CobolFurtherAssemblies" Condition="'$(_CobolCompiles)' == 'true'">
     <CobolReport File="$(_CobolReportFile)" Assembly="$(TargetFileName)">
       <Output TaskParameter="FurtherAssemblies" ItemName="_CobolFurtherAssembly" />
     </CobolReport>
   </Target>
-  <Target Name="_CobolDeployFurtherAssemblies" DependsOnTargets="_CobolFurtherAssemblies"
-          BeforeTargets="GetCopyToOutputDirectoryItems;GetCopyToPublishDirectoryItems;ComputeResolvedFilesToPublishList">
+  <Target Name="_CobolCopyFurtherAssemblies" AfterTargets="CopyFilesToOutputDirectory" DependsOnTargets="_CobolFurtherAssemblies"
+          Condition="'$(_CobolCompiles)' == 'true'">
+    <Copy SourceFiles="@(_CobolFurtherAssembly)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true">
+      <Output TaskParameter="DestinationFiles" ItemName="FileWrites" />
+    </Copy>
+  </Target>
+  <Target Name="_CobolPublishFurtherAssemblies" AfterTargets="ComputeResolvedFilesToPublishList" DependsOnTargets="_CobolFurtherAssemblies">
     <ItemGroup>
-      <ContentWithTargetPath Include="@(_CobolFurtherAssembly)" TargetPath="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"
-                             CopyToPublishDirectory="PreserveNewest" />
+      <ResolvedFileToPublish Include="@(_CobolFurtherAssembly)" RelativePath="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
   </Target>
   <Target Name="_CobolPackFurtherAssemblies" DependsOnTargets="_CobolFurtherAssemblies">

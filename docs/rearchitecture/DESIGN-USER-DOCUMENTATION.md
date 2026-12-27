@@ -269,7 +269,7 @@ interface (`RuntimeAbi.Version`) is not it: that is the runtime project's `Assem
 **The release workflow** (`.github/workflows/release.yml`) is started by hand. It packs the packages, makes the docs bundle and
 the conformance suite archives (DESIGN-conformance-suite.md §7), and proves them on Linux and on Windows with
 `scripts/release/prove_release.py`: the tool installed from the packages compiles and runs programs, a C# program uses
-the runtime package, and every suite archive runs outside a repository. All of it is workflow artifacts. Publishing needs a
+the runtime package, COBOL projects are built (§6.1), and every suite archive runs outside a repository. All of it is workflow artifacts. Publishing needs a
 second, deliberate act: the input `publish`, and then the approval of a reviewer of the GitHub environment `release`. Before
 that approval is even asked for, `scripts/release/may_publish.py` refuses the release unless the owner's license decision
 (kb/Work PB3159) is closed, the manual's pages say that the release exists, and the environment asks for the
@@ -302,7 +302,7 @@ the two targets a language owes it, `CoreCompile` and `CreateManifestResourceNam
 | The project extension is `.cobproj` | The .NET SDK takes a project file whose extension ends in `proj`. Visual COBOL uses `.cblproj`, and one extension with two meanings would open the wrong project system. |
 | One assembly for a project | A project's output is one assembly everywhere in .NET: a project reference, `run` and `pack` take one. The compiler therefore takes several sources (§6.2). |
 | The compiler comes from its own package | The SDK adds a `PackageDownload` of `WiseOwl.COBOL.<platform>`, or `WiseOwl.COBOL.any` elsewhere, at exactly its own version. One copy of the compiler per platform exists, and no tool is installed. |
-| The compiler is a process of its own | The task starts `dotnet cobol.dll`. A compilation needs .NET 11 while MSBuild in Visual Studio runs on .NET Framework; in the build's process its working directory and environment would be shared with every other project building there, and the build nodes that stay alive would hold the package's files open. |
+| The compiler is a process of its own | The task starts `dotnet cobol.dll`. A compilation needs .NET 11 while MSBuild in Visual Studio runs on .NET Framework; in the build's process its working directory and environment would be shared with every other project building there, and the build nodes that stay alive would hold the package's files open. The price is the start of the process: a compilation of a small program takes 1.2 s, and 30 ms in a process that has compiled before. |
 | The build reads one report, not text | `--build-report FILE` writes what the compilation read, looked for and did not find, and every diagnostic with its place and page. The task turns it into MSBuild errors and warnings with a help link, and into the record of inputs the next build compares. |
 | The main program is named or evident | `StartupObject` names it, as it does for C#. Without it, the only source's first program is, or the first program of the source named as the project is; else the build stops and asks. The order of a wildcard decides nothing. |
 
@@ -314,6 +314,17 @@ line's values. Where .NET has a property for the same thing the SDK uses that on
 `obj/` holds the options), when a copybook the last compilation read changed, or when a file it looked for and did not find
 is there now. The record of those is in `obj/` too. A compilation that read the clock is not repeated for that: a build
 that recompiled every program that uses WHEN-COMPILED would never be up to date.
+
+**Clean** removes the files the last report names, wherever they are; the .NET SDK's own Clean looks in `bin/` and `obj/` alone.
+
+**Editors.** A design-time build resolves references and compiles nothing. Visual Studio's targets for the managed project system are
+imported where they are installed, and `CompileDesignTime`, which they ask of each language, has nothing to answer. The project type
+`dotnet sln add` writes is the common project system's. No editor service for COBOL exists.
+
+**The proof** is `scripts/release/prove_msbuild.py`: it writes projects outside the repository, builds them with the packages alone and
+compares what they print, report and rebuild with the manual's page `docs/manual/msbuild.md`, whose own examples it builds too. The
+release runs all of it. On every change the unit test `MsBuildSdkTests` runs the proofs of the compilation itself with the compiler of the
+build, because the compiler's packages take minutes to make.
 
 ### §6.2 Several sources, one module
 

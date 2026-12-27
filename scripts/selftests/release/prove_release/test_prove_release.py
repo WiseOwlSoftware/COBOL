@@ -23,7 +23,8 @@ def _refusal(names) -> str:
 
 def case_01_the_packages_of_a_release(expect):
     expect.equal("the version they share", pr.release_version(NAMES), "1.2.3-preview.4")
-    expect.equal("the package that names the others is pushed last", pr.PACKAGES[-1], pr.TOOL)
+    expect("a package that names others is pushed after them", [pr.PACKAGES.index(p) for p in (pr.RUNTIME, pr.PORTABLE, pr.TOOL, pr.SDK, pr.TEMPLATES)]
+           == sorted(pr.PACKAGES.index(p) for p in (pr.RUNTIME, pr.PORTABLE, pr.TOOL, pr.SDK, pr.TEMPLATES)))
 
 
 def case_02_what_is_no_release(expect):

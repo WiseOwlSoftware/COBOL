@@ -26,7 +26,8 @@ These are the determinations for Annex A.1 items 13, 15, 141 and 167 in the conf
 
 ## Calling a WiseOwl COBOL program from .NET
 
-Reference the COBOL assembly and `WiseOwl.Cobol.Runtime.dll`, and deploy both beside your host. The compiler wrote a
+The shortest way is a COBOL project that the C# project references ([Building with MSBuild](../msbuild/#cobol-and-c-together)). To use an
+assembly the `cobol` command compiled, reference the COBOL assembly and `WiseOwl.Cobol.Runtime.dll`, and deploy both beside your host. The compiler wrote a
 copy of the runtime library next to the assembly it produced; use that copy, which is the one the program was built
 against.
 
@@ -156,6 +157,8 @@ application that keeps the switch on must keep the whole runtime and deploy the 
 ```
 
 ## Building a host project
+
+This section is about an assembly that the `cobol` command compiled. A host that references a COBOL project needs none of it.
 
 The compiler builds a program against the framework's reference assemblies, the same ones an SDK project compiles
 against, so the emitted assembly refers to `System.Runtime` and a host project references it like any other library: a

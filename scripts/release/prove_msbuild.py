@@ -21,6 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -31,6 +32,8 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
 from standard_streams import ensure_utf8  # noqa: E402
 
+#: The manual's page, whose examples the proof `manual` builds.
+MANUAL = HERE.parents[1] / "docs" / "manual" / "msbuild.md"
 SDK, TEMPLATES = "WiseOwl.COBOL.Sdk", "WiseOwl.COBOL.Templates"
 #: One line of a build: file(line,column): severity CODE: message [project].
 _DIAGNOSTIC = re.compile(r"^\s*(?P<file>.+?)(?:\((?P<line>\d+),(?P<column>\d+)\))?\s*: (?P<severity>error|warning) (?P<code>[A-Za-z]+\d+)?\s*: (?P<text>.*?)(?: \[[^\]]*\])?$")
@@ -264,6 +267,71 @@ def references(p: Projects) -> None:
             raise NotProven(f"the {kind} build did not bring taxes.dll to its caller")
 
 
+BOX = """identification division.
+class-id. box inherits from base.
+environment division.
+configuration section.
+repository.
+class base.
+object.
+data division.
+working-storage section.
+01 v pic 9(3) value 42.
+procedure division.
+method-id. show.
+procedure division.
+display "BOX " v.
+end method show.
+end object.
+end class box.
+"""
+HOLD = """identification division.
+class-id. hold inherits from base using elem.
+environment division.
+configuration section.
+repository.
+class base
+class elem.
+object.
+data division.
+working-storage section.
+01 item usage object reference elem.
+procedure division.
+method-id. put.
+data division.
+linkage section.
+01 x usage object reference elem.
+procedure division using x.
+set item to x.
+end method put.
+method-id. show-it.
+procedure division.
+invoke item "show".
+end method show-it.
+end object.
+end class hold.
+"""
+
+
+def further_assemblies(p: Projects) -> None:
+    """An expansion of a parameterized class is an assembly of its own, and it goes wherever the project's assembly goes."""
+    p.cobol("holds", FREE, files={"box.cob": BOX, "hold.cob": HOLD})
+    p.cobol("boxes", FREE, "<ProjectReference Include=\"../holds/holds.cobproj\" />", {"boxes.cob": program(
+        "boxes1", "invoke box \"new\" returning b", "invoke hold-box \"new\" returning hb", "invoke hb \"put\" using b", "invoke hb \"show-it\".",
+        data="data division.\nworking-storage section.\n01 b usage object reference box.\n01 hb usage object reference hold-box.",
+        repository="class box class hold class hold-box expands hold using box")})
+    at = p.cobol("user", EXE + FREE, "<ProjectReference Include=\"../boxes/boxes.cobproj\" />", {"user.cob": program("user1", "call \"boxes1\".")})
+    expect("a program two projects away uses it", lines(p.dotnet(at, "run")), ["BOX 042"])
+    p.dotnet(at, "publish", "-o", at / "out")
+    expect("and so does the published one", lines(p.dotnet(at, "out/user.dll")), ["BOX 042"])
+    p.dotnet(p.work / "boxes", "publish", "-o", p.work / "published")
+    expect("the library published with it", sorted(f.lower() for f in files(p.work / "published") if f.endswith(".dll")),
+           ["boxes.dll", "hold-box.dll", "holds.dll", "wiseowl.cobol.runtime.dll"])
+    p.dotnet(p.work / "boxes", "pack", "-o", p.work / "feed")
+    with zipfile.ZipFile(p.work / "feed" / "boxes.1.0.0.nupkg") as z:
+        expect("the package holds", sorted(n.lower() for n in z.namelist() if n.startswith("lib/")), ["lib/net11.0/boxes.dll", "lib/net11.0/hold-box.dll"])
+
+
 def packed(p: Projects) -> None:
     """A library is packed as a C# one is, with the runtime as its dependency, and a project that references the package calls it."""
     at = p.cobol("taxlib", FREE, files={"addtax.cob": ADDTAX})
@@ -362,9 +430,30 @@ def templates(p: Projects) -> None:
     p.dotnet(p.work / "freshlib", "build")
 
 
+def manual(p: Projects) -> None:
+    """The examples of the manual's page print what the page says."""
+    text = MANUAL.read_text(encoding="utf-8")
+    versions = set(re.findall(rf"{re.escape(SDK)}/([0-9][^\"]*)\"", text)) | set(re.findall(rf"\"{re.escape(SDK)}\": \"([^\"]+)\"", text)) | set(re.findall(rf"{re.escape(TEMPLATES)}::(\S+)", text))
+    expect("the page's version of the SDK", versions, {p.version})
+    blocks = re.findall(r"```(\w+)\n(.*?)```", text, re.S)
+    project = next(b for k, b in blocks if k == "xml" and SDK in b)
+    outputs = [b for k, b in blocks if k == "text"]
+    p.write({"hello/hello.cobproj": project, "hello/hello.cob": next(b for k, b in blocks if k == "cobol")})
+    expect("the first project prints", lines(p.dotnet(p.work / "hello", "run")), lines(outputs[0]))
+    named = {f"shop/{name}": body for name, body in re.findall(r"^`(\w+/[\w.]+)`:\n\n```\w+\n(.*?)```", text, re.S | re.M)}
+    expect("the solution's files", len(named), 6)
+    p.write(named)
+    shop = p.work / "shop"
+    p.dotnet(shop, "new", "sln", "-n", "shop")
+    p.dotnet(shop, "sln", "add", "taxes/taxes.cobproj", "invoice/invoice.cobproj", "web/web.csproj")
+    p.dotnet(shop, "build")
+    printed = [ln for name in ("invoice", "web") for ln in lines(p.dotnet(shop, "run", "--no-build", "--project", name))]
+    expect("the solution's programs print", printed, lines(outputs[2]))
+
+
 #: Every proof, by the name --only takes.
 PROOFS: dict[str, Callable[[Projects], None]] = {f.__name__.replace("_", "-"): f for f in (
-    one_program, several_sources, options, references, packed, errors_and_warnings, up_to_date, design_time, templates)}
+    one_program, several_sources, options, references, further_assemblies, packed, errors_and_warnings, up_to_date, design_time, templates, manual)}
 
 
 def prove(work: Path, packages: Path, version: str, compiler: Path | None = None, only: list[str] | None = None) -> None:
@@ -373,11 +462,12 @@ def prove(work: Path, packages: Path, version: str, compiler: Path | None = None
     chosen = {name: PROOFS[name] for name in only or PROOFS}
 
     def one(name: str) -> str | None:
+        start = time.monotonic()
         try:
             chosen[name](Projects(work / name, packages, version, environment, compiler))
         except NotProven as e:
             return f"{name}: {e}"
-        print(f"  MSBuild, {name}: proven", flush=True)
+        print(f"  MSBuild, {name}: proven in {time.monotonic() - start:.0f} s", flush=True)
         return None
 
     # The packages are fetched once, before the proofs ask for them all at the same time.

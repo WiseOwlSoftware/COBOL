@@ -20,6 +20,7 @@ answered.
 | install the compiler | [Install](install/) |
 | compile and run a first program | [Getting started](getting-started/) |
 | use the `cobol` command, its options and its editions | [User guide](user-guide/command-line/) |
+| build a project of several COBOL sources, or COBOL and C# together, with `dotnet build` | [Building with MSBuild](msbuild/) |
 | look up a command-line option | [Command-line reference](reference/command-line/) |
 | see what each edition introduces, removes or calls obsolete | [Edition matrix](reference/editions/) |
 | change how the compiler or a compiled program runs, without compiling again | [Environment variables](user-guide/environment-variables/) |

@@ -1,0 +1,282 @@
+---
+title: Building with MSBuild
+description: COBOL projects for the .NET SDK, with dotnet build, run, publish, pack and test, several sources in a project, references between COBOL and C# projects, and a property for every compiler option.
+sidebar:
+  order: 3
+---
+
+A COBOL project is a file `name.cobproj` that names the project SDK `WiseOwl.COBOL.Sdk`. The .NET SDK builds it as it builds a
+C# project: `dotnet build`, `run`, `publish`, `pack`, `clean`, `watch` and `test` work, and so do solutions and references between
+projects. The build fetches the compiler and the runtime library from NuGet, so the `cobol` command need not be installed.
+
+You need the .NET 11 SDK, on Windows or Linux.
+
+<!-- before the first release -->
+## Get the packages
+
+WiseOwl COBOL is not released yet, so its packages are not on nuget.org. Build them from the source tree, in a folder of your choice:
+
+```bash
+dotnet pack WiseOwl.Cobol.sln -c Release -o /path/to/packages
+```
+
+Tell NuGet where they are with a file `nuget.config` in the folder that holds your projects:
+
+```xml
+<configuration>
+  <packageSources>
+    <add key="wiseowl-cobol" value="/path/to/packages" />
+  </packageSources>
+</configuration>
+```
+
+NuGet keeps every package version it has fetched. When you build the packages again at the same version, delete the folders
+`wiseowl.cobol*` from the package cache (`dotnet nuget locals global-packages --list` prints its place).
+
+<!-- end -->
+## A first project
+
+Save this as `hello.cobproj` in a folder of its own:
+
+```xml
+<Project Sdk="WiseOwl.COBOL.Sdk/1.0.0-preview.1">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+</Project>
+```
+
+and this beside it as `hello.cob`:
+
+```cobol
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HELLO.
+       PROCEDURE DIVISION.
+           DISPLAY "Hello from COBOL"
+           STOP RUN.
+```
+
+```bash
+dotnet run
+```
+
+```text
+Hello from COBOL
+```
+
+The program is in `bin/Debug/net11.0/`. The number after the slash is the version of the SDK package, and the compiler and the
+runtime library are used at the same version. To state it once for many projects, leave it out of the project files and write it in
+`global.json`:
+
+```json
+{ "msbuild-sdks": { "WiseOwl.COBOL.Sdk": "1.0.0-preview.1" } }
+```
+
+The package `WiseOwl.COBOL.Templates` makes such projects:
+
+```bash
+dotnet new install WiseOwl.COBOL.Templates::1.0.0-preview.1
+dotnet new cobol-console -o hello
+dotnet new cobol-library -o taxes
+```
+
+## Sources and the main program
+
+Every `.cob` and `.cbl` file in the project's folder and its subfolders is compiled, all into one assembly
+([Several sources](../user-guide/command-line/#several-sources) says how they work together). To choose the files yourself, set
+`EnableDefaultCompileItems` to `false` and list them as `Compile` items.
+
+A project is a library unless `OutputType` is `Exe`. The program that an `Exe` starts is
+
+1. the one whose `PROGRAM-ID` the property `StartupObject` names;
+2. else, when the project has one source, the first program in it;
+3. else the first program of the source named as the project is, `payroll.cob` in `payroll.cobproj`.
+
+If none of these gives one, the build stops with the error COBOLSDK03.
+
+## COBOL and C# together
+
+This solution has a COBOL library, a COBOL program that calls it and a C# program that calls it:
+
+```text
+shop/
+  taxes/taxes.cobproj     taxes/addtax.cob
+  invoice/invoice.cobproj invoice/invoice.cob
+  web/web.csproj          web/Program.cs
+```
+
+`taxes/taxes.cobproj`:
+
+```xml
+<Project Sdk="WiseOwl.COBOL.Sdk/1.0.0-preview.1">
+</Project>
+```
+
+`taxes/addtax.cob`:
+
+```cobol
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ADDTAX.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  AMOUNT      PIC 9(6)V99.
+       01  RATE        PIC V999.
+       01  TOTAL       PIC 9(6)V99.
+       PROCEDURE DIVISION USING BY VALUE AMOUNT RATE RETURNING TOTAL.
+           COMPUTE TOTAL ROUNDED = AMOUNT * (1 + RATE)
+           GOBACK.
+       END PROGRAM ADDTAX.
+```
+
+`invoice/invoice.cobproj`:
+
+```xml
+<Project Sdk="WiseOwl.COBOL.Sdk/1.0.0-preview.1">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../taxes/taxes.cobproj" />
+  </ItemGroup>
+</Project>
+```
+
+`invoice/invoice.cob`:
+
+```cobol
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. INVOICE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           PROGRAM ADDTAX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  NET         PIC 9(6)V99 VALUE 100.
+       01  TAX-RATE    PIC V999 VALUE 0.08.
+       01  GROSS       PIC 9(6)V99.
+       PROCEDURE DIVISION.
+           CALL ADDTAX USING NET TAX-RATE RETURNING GROSS
+           DISPLAY "Total " GROSS
+           STOP RUN.
+```
+
+`web/web.csproj`:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../taxes/taxes.cobproj" />
+  </ItemGroup>
+</Project>
+```
+
+`web/Program.cs`:
+
+```csharp
+using WiseOwl.Cobol.Runtime.Control;
+
+RunUnit.Run(_ =>
+{
+    decimal total = Cobol.taxes.ADDTAX.Call(100.00m, 0.08m);
+    System.Console.WriteLine(total);
+});
+```
+
+```bash
+dotnet new sln -n shop
+dotnet sln add taxes/taxes.cobproj invoice/invoice.cobproj web/web.csproj
+dotnet build
+dotnet run --project invoice
+dotnet run --project web
+```
+
+```text
+Total 000108.00
+108.00
+```
+
+- A **COBOL project that references another project or package** finds its programs, functions, classes and interfaces through the
+  `REPOSITORY` paragraph, and a `CALL` with a literal or an identifier finds its programs at run time.
+- A **C# project that references a COBOL project** calls its programs as [.NET interoperability](../dotnet-interop/) describes. The
+  namespace is `Cobol.` and the project's assembly name. The runtime library comes with the reference. A test project is a C# project
+  that does the same.
+- `dotnet pack` makes a NuGet package of a COBOL library, which names the runtime library as its dependency.
+
+## Compiler options
+
+Each option of the [`cobol` command](../reference/command-line/) that says how a program is compiled is a property. Its name is
+`Cobol` and the option's name without hyphens, and it takes the values the option takes. A list is separated by semicolons.
+
+| Property | Option |
+|---|---|
+| `CobolStd` | `--std`, the edition: `85`, `2002`, `2014` or `2023` |
+| `CobolSourceFormat` | `--source-format`: `fixed`, `free` or `auto` |
+| `CobolCopy` | `--copy`, the folders of the copybooks (a list) |
+| `CobolPermissive` | `--permissive` |
+| `CobolBackend` | `--backend` |
+| `CobolSignEncoding`, `CobolNumericDisplay` | `--sign-encoding`, `--numeric-display` |
+| `CobolSuppress` | `--suppress` (a list) |
+| `CobolFlagExtensions`, `CobolConformanceChecking` | `--flag-extensions`, `--conformance-checking` |
+| `CobolListing`, `CobolListingOutput`, `CobolListingFormat`, `CobolListingSections`, `CobolListingPageLength`, `CobolListingPageWidth` | the [listing](../user-guide/listing/) options; without `CobolListingOutput` the listing is in `obj/` |
+| `CobolRepository`, `CobolRepositoryUpdate`, `CobolRepositoryCheck`, `CobolRepositoryDefinitions` | the [repository](../separately-compiled-units/) options |
+| `CobolEmitCSharp`, `CobolTimings` | `--emit-csharp`, `--timings` |
+| `CobolAdditionalOptions` | any further options, as they are written on a command line |
+
+Relative paths start from the project's folder. An option that is on or off takes `true` and `false` too, and one that takes no value
+is given by `true`:
+
+```xml
+<PropertyGroup>
+  <CobolStd>85</CobolStd>
+  <CobolCopy>copybooks;../shared/copybooks</CobolCopy>
+  <CobolListing>on</CobolListing>
+</PropertyGroup>
+```
+
+Where .NET has a property for something, that one is used:
+
+| Property | Effect |
+|---|---|
+| `OutputType` | `Exe` for a program, `Library` (the default) for programs that others call |
+| `StartupObject` | the `PROGRAM-ID` of the main program |
+| `NoWarn` | the diagnostic codes not to report; the C# and NuGet codes in it are not the compiler's |
+| `TreatWarningsAsErrors`, `WarningsAsErrors`, `WarningsNotAsErrors` | which warnings are errors |
+| `DebugType` | `none` leaves the `.pdb` file out of the output |
+| `AssemblyName` | the name of the assembly, and so of its .NET namespace |
+
+`CobolCompilerPath` names the `cobol.dll` of another compiler to build with.
+
+## Errors and warnings
+
+The compiler's diagnostics are the build's errors and warnings, with the file, line and column, those of a copybook too. An editor
+that shows a help link for an error opens the code's page in the [diagnostics reference](../reference/diagnostics/). A build with an
+error makes no assembly.
+
+The SDK has errors of its own:
+
+| Code | Meaning |
+|---|---|
+| COBOLSDK01 | the project has no COBOL source |
+| COBOLSDK02 | the compiler is not there: run `dotnet restore`, or correct `CobolCompilerPath` |
+| COBOLSDK03 | nothing says which program starts, no source defines one, or a property has a value that cannot be given to the compiler |
+| COBOLSDK04 | the project has an `EmbeddedResource`, which a COBOL assembly cannot hold |
+| COBOLSDK05 | the compiler does not take an option, or failed; the message holds what it printed |
+
+## When a build compiles again
+
+A build compiles when a source, a copybook, a referenced assembly, an option or the compiler has changed, and when a copybook appears
+in a folder that is searched before the one it was found in. Otherwise it is up to date and compiles nothing. An environment variable
+that a `>>DEFINE ... AS PARAMETER` directive reads counts too. The clock does not: a program that uses `WHEN-COMPILED` keeps the time it
+was last compiled.
+
+`dotnet clean` removes everything the compiler wrote. `dotnet watch` watches the sources and the copybooks they use.
+
+## Visual Studio and Visual Studio Code
+
+Visual Studio's MSBuild builds COBOL projects as the `dotnet` command does, alone and in solutions. There is no COBOL editor
+service: the editors show COBOL as plain text unless you install an extension that colors it.
