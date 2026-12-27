@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -91,7 +92,7 @@ public sealed class NativeExactPowerAndPositionBoundTests
     [InlineData("9(9)P(10)", true)]
     public void TrailingPItem_ExceedsLongExactlyWhereItsValueDoes(string picture, bool exceeds)
     {
-        var pic = PictureAnalyzer.Analyze(picture, Usage.Display, new EditionContext(2023), "data item 'I'",
+        var pic = PictureAnalyzer.Analyze(picture, Usage.Display, new EditionContext(EditionInfo.Of(2023)), "data item 'I'",
             currencies: new Dictionary<char, CurrencyDefinition>(), decimalPointIsComma: false);
         Assert.False(pic.IsRecovery);
         var item = new DataItem { Level = 1, CobolName = "I", ClrName = "I", Pic = pic, PictureText = picture };
