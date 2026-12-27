@@ -258,8 +258,9 @@ The decisions and their reasons are in kb/Work PB9982.
 | `WiseOwl.COBOL.win-x64`, `WiseOwl.COBOL.linux-x64` | the compiler precompiled for the platform | the two platforms CI tests |
 | `WiseOwl.COBOL.any` | the portable compiler, for every other platform | runs wherever .NET does; CI tests it on the two above only |
 | `WiseOwl.COBOL.Runtime` | the runtime library, for a .NET project that uses it; its symbols beside it | the compiler's version, always |
+| `WiseOwl.COBOL.Sdk` | the MSBuild project SDK: a `.cobproj` names it, and `dotnet build` compiles its COBOL sources (§6.1) | fetches the compiler package of the build's platform, at its own version |
+| `WiseOwl.COBOL.Templates` | the `dotnet new` templates `cobol-console` and `cobol-library` | each writes a project that names the SDK package at the templates' version |
 
-There is no MSBuild package: a .NET project references a compiled program's assembly and the runtime package.
 
 **One version.** `VersionPrefix` and `VersionSuffix` in the root `Directory.Build.props` are the version of every package, of
 `cobol --version` and of the documentation. The number by which a run unit refuses a module that was compiled against another
@@ -288,3 +289,48 @@ also packs the repository's `LICENSE` at the root of every package whose project
 `PackageLicenseExpression`: nuget.org accepts an expression only for an OSI- or FSF-approved license, and the SPDX id
 `BUSL-1.1` would drop the license's parameters (the Additional Use Grant, the Change Date and the Change License).
 Each package's README is the `PACKAGE.md` of its project: what it is, how to install it and where the manual is.
+
+### §6.1 The MSBuild SDK
+
+**The shape.** `WiseOwl.COBOL.Sdk` is a project SDK package layered on `Microsoft.NET.Sdk`: its `Sdk.props` and `Sdk.targets`
+import the .NET SDK's, and it sets `LanguageTargets` to targets of its own that import `Microsoft.Common.targets` and supply
+the two targets a language owes it, `CoreCompile` and `CreateManifestResourceNames`. Restore, references, copying, `run`,
+`publish`, `pack` and `clean` are the .NET SDK's own. The source is `src/WiseOwl.Cobol.Sdk`.
+
+| Decision | Reason |
+|---|---|
+| The project extension is `.cobproj` | The .NET SDK takes a project file whose extension ends in `proj`. Visual COBOL uses `.cblproj`, and one extension with two meanings would open the wrong project system. |
+| One assembly for a project | A project's output is one assembly everywhere in .NET: a project reference, `run` and `pack` take one. The compiler therefore takes several sources (§6.2). |
+| The compiler comes from its own package | The SDK adds a `PackageDownload` of `WiseOwl.COBOL.<platform>`, or `WiseOwl.COBOL.any` elsewhere, at exactly its own version. One copy of the compiler per platform exists, and no tool is installed. |
+| The compiler is a process of its own | The task starts `dotnet cobol.dll`. A compilation needs .NET 11 while MSBuild in Visual Studio runs on .NET Framework; in the build's process its working directory and environment would be shared with every other project building there, and the build nodes that stay alive would hold the package's files open. |
+| The build reads one report, not text | `--build-report FILE` writes what the compilation read, looked for and did not find, and every diagnostic with its place and page. The task turns it into MSBuild errors and warnings with a help link, and into the record of inputs the next build compares. |
+| The main program is named or evident | `StartupObject` names it, as it does for C#. Without it, the only source's first program is, or the first program of the source named as the project is; else the build stops and asks. The order of a wildcard decides nothing. |
+
+**Properties.** An option of the command line is a property whose name is `Cobol` and the option's, and it takes the command
+line's values. Where .NET has a property for the same thing the SDK uses that one: `StartupObject`, `OutputType`, `NoWarn`,
+`TreatWarningsAsErrors`, `WarningsAsErrors`, `WarningsNotAsErrors`, `DebugType`.
+
+**Incremental builds.** `CoreCompile` runs when a source, a referenced assembly, the compiler or an option changed (a file in
+`obj/` holds the options), when a copybook the last compilation read changed, or when a file it looked for and did not find
+is there now. The record of those is in `obj/` too. A compilation that read the clock is not repeated for that: a build
+that recompiled every program that uses WHEN-COMPILED would never be up to date.
+
+### §6.2 Several sources, one module
+
+`cobol a.cob b.cob -o app.dll` compiles both into one assembly. They are one compilation group, whose compilation units are
+those of every source, and each source is read as though it were compiled alone:
+
+* **Text.** The text stages and their directives run for each source apart: each starts in the initial reference format with
+  no directive in force, and nothing a source sets reaches another. The texts are then joined and parsed as one group, with
+  the END PROGRAM or END FUNCTION marker that a source's last unit may omit.
+* **Order.** A REPOSITORY specifier takes its details from a unit "specified previously" in the group (§2023:12.3.8). The
+  compiler puts each source after the sources that define what its REPOSITORY paragraphs name, so the order on the command
+  line does not matter to it.
+* **Prototypes** precede the other units of their own source (§2023:10.6.2 SR1, asked of each source).
+* **`>>COBOL-WORDS`** changes the words of the whole group (§2023:7.3.10), so sources with different ones are refused.
+* **The main program** is the one `--main` names, else the first program of the first source given; `--library` makes a
+  module with none.
+
+One module for each source was the alternative. It needs an order of compilation and a repository directory between the
+modules, gives a referencing C# project several assemblies to reference, and leaves `dotnet run` and `pack` to guess the
+main one. What it offers, replacing one program of an application alone, a project per program offers too.
