@@ -352,6 +352,7 @@ TOTAL 0900
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL0872](../../../../reference/diagnostics/cobol0872/) (error): COLLATING SEQUENCE alphabet-name-2 / FOR forms
 - [COBOL0874](../../../../reference/diagnostics/cobol0874/) (error): A SORT or MERGE key can reach past the minimum record size of a file with variable-length records.
 - [COBOL1572](../../../../reference/diagnostics/cobol1572/) (error): At COBOL-2023 a MERGE statement is prohibited in the output procedure of another MERGE, or the input or output…
 - [COBOL1615](../../../../reference/diagnostics/cobol1615/) (error): A MERGE statement is specified in imperative-statement-1 of an exception-checking PERFORM.

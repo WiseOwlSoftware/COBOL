@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error at an edition before 2002 (`--std` below 2002)
 - **Reported by:** the version-matrix construct `sort-collating-national-2002`
-- **Rule:** ISO [§2023:14.9.40.3 SR2](../../../standard/2023/clause-14-9-40/#14-9-40-3-sr2) (alphabet-name-2 orders NATIONAL keys; the national class is 2002+)
+- **Rule:** ISO [§2023:14.9.40.3 SR2](../../../standard/2023/clause-14-9-40/#14-9-40-3-sr2) / [§2023:14.9.24.2](../../../standard/2023/clause-14-9-24/#14-9-24-2) (alphabet-name-2 orders NATIONAL keys; the national class is 2002+)
 
 COLLATING SEQUENCE alphabet-name-2 / FOR forms
 <!-- /generated:summary -->

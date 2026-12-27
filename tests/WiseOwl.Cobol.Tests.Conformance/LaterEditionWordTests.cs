@@ -58,6 +58,48 @@ public class LaterEditionWordTests
     public void AScreenClauseOfSpecialNames_NamesItsEdition(string clause)
         => AssertIntroducedIn(2002, [85], Header + "environment division.\nconfiguration section.\nspecial-names.\n" + clause + Work + "    stop run.\n");
 
+    /// <summary>The class conditions on the content of a numeric item (§2023:8.8.4.4.2), words of COBOL-2014.</summary>
+    [Theory]
+    [InlineData("farthest-from-zero")]
+    [InlineData("nearest-to-zero")]
+    [InlineData("in-arithmetic-range")]
+    [InlineData("float-infinity")]
+    [InlineData("float-not-a-number")]
+    [InlineData("float-not-a-number-quiet")]
+    [InlineData("float-not-a-number-signaling")]
+    public void ANumericContentClassCondition_NamesItsEdition(string word)
+        => AssertIntroducedIn(2014, [85, 2002], Header + Work + $"    if w is not {word} display \"x\".\n    evaluate true when w is {word} display \"y\" end-evaluate\n    stop run.\n", 2);
+
+    /// <summary>The class condition BOOLEAN (§2002:8.8.4.1.3).</summary>
+    [Fact]
+    public void ABooleanClassCondition_NamesItsEdition()
+        => AssertIntroducedIn(2002, [85], Header + Work + "    if x is boolean display \"x\".\n    stop run.\n");
+
+    /// <summary>A class the program declares by one of these words is the class tested.</summary>
+    [Theory]
+    [InlineData("boolean", 85)]
+    [InlineData("float-infinity", 85)]
+    [InlineData("in-arithmetic-range", 2002)]
+    public void AClassOfTheProgramNamedByALaterWord_IsTested(string word, int edition)
+    {
+        var result = EditionHarness.CompileFull(Header + $"environment division.\nconfiguration section.\nspecial-names.\n    class {word} is \"A\" thru \"C\".\n" + Work
+            + $"    if x is {word} display \"x\".\n    stop run.\n", edition);
+        Assert.True(result.Ok, string.Join('\n', result.Errors));
+    }
+
+    /// <summary>The PHYSICAL argument of LENGTH and of BYTE-LENGTH: the message cites the general format of each (§2014:15.46.1, §2014:15.13.1).</summary>
+    [Theory]
+    [InlineData("length")]
+    [InlineData("byte-length")]
+    public void ThePhysicalArgument_CitesBothFunctions(string function)
+    {
+        string source = Header + Work + $"    display function {function}(x physical)\n    stop run.\n";
+        AssertIntroducedIn(2014, [2002], source);
+        string error = Assert.Single(EditionHarness.CompileFull(source, 2002).Errors).ToString();
+        Assert.Contains("§2014:15.46.1", error, StringComparison.Ordinal);
+        Assert.Contains("§2014:15.13.1", error, StringComparison.Ordinal);
+    }
+
     /// <summary>The LOCATION phrase of the exception-checking PERFORM (§2023:14.9.28.2 format 3), with and without its optional word.</summary>
     [Theory]
     [InlineData("    perform location display w when other exception display \"x\" end-perform.\n")]

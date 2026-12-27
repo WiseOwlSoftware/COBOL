@@ -1129,4 +1129,12 @@ public static partial class DiagnosticArms
             + "as it was compiled: {3}; the copy would not run the class its module published ({cite0})",
             new ArmCitation("§2002:9.3.9", "§2023:9.3.9", "§2002:9.3.9", "§2014:9.3.9"));
     }
+
+    /// <summary>The messages of <see cref="DiagnosticCatalog.ValueLiteralNotEditedForm"/>.</summary>
+    public static class ValueLiteralNotEditedForm
+    {
+        public static readonly DiagnosticArm ValueLiteralIsNoEditedForm = new(DiagnosticCatalog.ValueLiteralNotEditedForm,
+            "{0}: the VALUE literal {1} is not a possible edited form of the item's PICTURE. The item holds it as written. Write the "
+            + "characters the editing would give, or a numeric literal, which is edited (ISO §2023:E.2 items 27 and 29)");
+    }
 }

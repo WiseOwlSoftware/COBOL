@@ -519,6 +519,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             if (lit is LiteralClass.National && subject.SizePositions is { } natLimit
                 && CobolLiteral.Decode(raw).Length > natLimit)
                 Edition.Error(DiagnosticArms.ValueNationalLiteralRule.ValueNationalLiteralExceedsNumericEdited, where, natLimit);
+            else if (lit is not null) WarnOfUneditedContent(pic, raw, where, subject);
             return;
         }
         // COBOL-2002 and 2014 have no rule of their own for a numeric-edited item: the rule of the class its usage
@@ -527,6 +528,20 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             isNatLit ? "national" : "alphanumeric",
             isNatItem ? "NATIONAL and therefore of class national" : "DISPLAY and therefore of class alphanumeric",
             isNatItem ? "SR5" : "SR4", isNatItem ? "SR5" : "SR4", isNatItem ? "SR5" : "SR4");
+    }
+
+    /// <summary>An alphanumeric or national literal that initializes a numeric-edited item and is no possible edited form of its PICTURE. COBOL-2023 says
+    /// that such a literal is checked and that its editing symbols are required (§2023:E.2 items 27 and 29) and prints no syntax rule that
+    /// refuses it, so it is a warning (D-EDITED-VALUE-FORM) and the item holds the literal as written (§2023:13.18.63.4 GR7). It begins with the edition
+    /// that edits a numeric literal of the clause, the other half of item 29. The values of a condition-name initialize nothing: they name
+    /// contents to test for. Spaces are no attempt at an edited form.</summary>
+    private void WarnOfUneditedContent(PicInfo pic, string raw, string where, ValueSubject subject)
+    {
+        if (subject.Kind is ValueSubjectKind.ConditionName || subject.SizePositions is not { } positions
+            || !ConstructRegistry.IsAvailable(Edition.Edition, Constructs.ValueNumericLiteralNumericEdited2023)) return;
+        string content = CobolLiteral.Decode(raw);
+        if (content.Length > positions || CobolEdit.IsBlanked(content) || ValueClauseImage.IsPossibleEditedForm(pic, positions, content)) return;
+        Edition.Warning(DiagnosticArms.ValueLiteralNotEditedForm.ValueLiteralIsNoEditedForm, where, raw);
     }
 
     /// <summary>ISO §2023:13.18.63.3 SR2/SR3: a numeric VALUE literal on a fixed-point numeric subject shall be a
