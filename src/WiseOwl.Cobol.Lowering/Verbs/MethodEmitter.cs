@@ -234,7 +234,7 @@ internal sealed class MethodEmitter(EmitContext ctx, PlaceTable places, MethodBo
             foreach (var idx in IndexDeclaration.Under(root))
             {
                 var cell = b.NewLocal(idx.Cell, Long);
-                tree.Places.Declare(new IndexCellLocal(idx.Cell), cell);
+                tree.Places.Declare(new IndexCellLocal(idx), cell);
                 activation.Add(b.Commented(b.LocalDecl(cell, b.Constant(Long, 1L)), $"INDEX-NAME {idx.Name} (LOCAL/LINKAGE table cell, §2023:8.6.4)"));
             }
         // The method is its own selection scope. §2023:14.9.49.4 GR3 selects

@@ -40,7 +40,7 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
     /// <para>The lane split across rule 7's sites is written down once, on
     /// <c>PositionBinder.IndexNameInPositionError</c>: an arithmetic position takes this
     /// method's two lanes, an identifier slot takes the single one.</para></summary>
-    internal BoundExpr IndexNameExpr(Core.DataReferenceContext dref, string ix, OperandContext context)
+    internal BoundExpr IndexNameExpr(Core.DataReferenceContext dref, IndexDeclaration? ix, OperandContext context)
     {
         using var _ = ctx.Edition.At(dref);
         var written = WrittenSource.Of(dref);
@@ -117,7 +117,7 @@ internal sealed class ArithmeticOperandScreen(BinderContext ctx, StatementBindCo
     /// condition (§2023:14.9.13.3 SR8): the very body the written <c>IF IX IS POSITIVE</c> runs
     /// (<see cref="IndexNameExpr"/>, under <see cref="OperandContext.Arithmetic"/>), so the verdict has no second copy.</summary>
     internal BoundExpr ScreenIndexNameSignOperand(BoundIndexRef ix, Core.DataReferenceContext dref) =>
-        IndexNameExpr(dref, ix.IndexField, OperandContext.Arithmetic);
+        IndexNameExpr(dref, ix.Index, OperandContext.Arithmetic);
 
     /// <summary>A human-readable description of why a place is not a numeric operand: the description half only.
     /// <para>

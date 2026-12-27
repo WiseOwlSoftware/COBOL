@@ -17,11 +17,11 @@ internal sealed partial class PlaceTree
     /// (<see cref="DeclareParameters"/>), read as the local its body names the parameter by.</summary>
     public EmitExpr MethodPresence(OmittedProbe.MethodFlag flag) => Presence(flag);
 
-    /// <summary>The local of the method being built that holds the index cell <paramref name="cell"/> (its <see cref="IndexCellLocal"/>), or null when the cell is the class's
-    /// member. A cell is its table's own (<see cref="IndexDeclaration"/>), so only the method that declares the table names it.</summary>
-    private EmitPlace? MethodIndexCell(string cell) => TryLocal(new IndexCellLocal(cell), out var local) ? _b.LocalAt(local) : null;
+    /// <summary>The local of the method being built that holds the cell of <paramref name="index"/> (its <see cref="IndexCellLocal"/>), or null when the cell is the class's
+    /// member. A cell is its table's own, so only the method that declares the table names it.</summary>
+    private EmitPlace? MethodIndexCell(IndexDeclaration index) => TryLocal(new IndexCellLocal(index), out var local) ? _b.LocalAt(local) : null;
 }
 
-/// <summary>The identity of a method's index-name cell (<see cref="IndexDeclaration.Cell"/>), the local each activation holds the occurrence number of a LOCAL-STORAGE or
+/// <summary>The identity of a method's index-name cell, the declaration of the index-name: the local each activation holds the occurrence number of a LOCAL-STORAGE or
 /// LINKAGE table's index-name in (ISO §2023:8.6.4): a local the Roslyn backend declares of its own, so a kind of its own (<see cref="MethodLocal"/>).</summary>
-internal sealed record IndexCellLocal(string Cell) : MethodLocal;
+internal sealed record IndexCellLocal(IndexDeclaration Index) : MethodLocal;

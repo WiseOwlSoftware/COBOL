@@ -8,8 +8,8 @@ the same backend-neutral input; the type every back end derives from; how every 
 lowering (`WiseOwl.Cobol.Lowering`) turns the bound tree into the one emit tree (DESIGN-emit-tree.md, kb/Work PB6838);
 the C# printer prints the tree as source; the IL emitter translates it to an IL module, which the Cecil or SRM writer
 writes as an assembly. Every construct family is `Converted`, so an explicit `--backend srm|cecil` compiles every
-program the C# back end compiles, a class another assembly declares included (§3.6); no family
-is `Lowered` yet, so `auto`, the default, compiles every program as C#.
+program the C# back end compiles, a class another assembly declares included (§3.6). `auto`, the default, compiles every
+program as C#: no family is `Lowered`. IL as the default is a new decision that needs a measured benefit for users.
 
 **Related designs.**
 - `DESIGN-emit-tree.md`: the tree every back end prints or emits, the families and their admission.
@@ -118,8 +118,8 @@ present in a **target-independent** form, and no fact presupposes C#.
 |---|---|---|---|
 | L1 | **`Place.Read()` / `Place.Write(rhs)`, a C#-string contract on the lvalue (REMOVED).** | A C# string is nothing a CIL back end can lower. | **Removed.** `Place` is structural (`Binding/Model/Place.cs`, `AccessPath.cs`: an `AccessPath` of `AccessSegment`s with `BoundExpr` subscripts) and declares no render member; the lowering builds every read and store as emit-tree nodes (`PlaceTree`), which the C# printer prints and the IL emitter emits. |
 | L2 | **A dynamic table's two pre-rendered C# paths (REMOVED).** | Two C# strings, with the read/write polarity baked in as text. | **Removed.** `DynTablePlace(AccessPath Path, DataItem ElementItem)`; the direction of a reference is a segment of the path (`RefSending`, `RefReceiving`), chosen by `AccessDir` when the place is built. |
-| L3 | **Bound statement nodes carrying C# table paths (REMOVED).** | The bound tree itself, not only `Place`, would presuppose a C# path. | **Removed.** `CapacityRegisterPlace(AccessPath Table, DataItem RegisterItem)`, `BoundSetCapacity(AccessPath Table, …)` and `BoundSearch`'s `DynTable` (an `AccessPath`) and `DependItem` (a `Place`) are structure. `BoundSearch.IndexField` is an index cell, row L4. |
-| L4 | **Storage-member names on bound and model nodes (ALLOCATED CLR NAMES)** — the index cells `BoundIndexRef.IndexField`, `SetIndexTarget.IndexField`, `BoundSearch.IndexField` (`Binding/Bound/`), `IndexDeclaration.Cell` and `PositionIndexCell.Cell` (`Binding/Model/Position.cs`); the data-address pointers `PositionPointerOffset.PointerField`, `PositionPointerDynBase.PointerField`, `RedefinesClass.BasedPointerField` and `BoundOdoExtent.BasedAddress`; the ALTER fields `BoundAlterEntry.AlterField` and `BoundGoToAlterable.AlterField`; a factory class's `BoundSetObjectRef.SourceFactoryCs`; and the storage tier's channels, cell backings and bridges (`StorageTierSlice.StaticRootFields`, `.StaticBasedBridgeAddrs`, `.StaticAddressableCells`, `.StaticIndexCells`, `.AddressableBackings`, `.BasedBridges`, `.AddressableCellOf`), the cell lifetimes keyed by cell field (`DataBindResult.CellLifetimes`, `.CellFieldsOf`) and the linkage root fields the emitter does not declare (`LinkageFacts.SuppressedRootFields`); and a formal parameter's carrier and argument area, which the binder formats as member text (`LinkageFormal.CarrierField`, `LinkageFormal.ArgumentAreaField`, `FormalCarrier.AreaPointerName`, `OoFormal.AreaPointerClrName`) and the backend declares from that text (which formal owns an area class's pointer is already the reference `RedefinesClass.AreaFormal`, never a name comparison). (`BoundMethod` is not a leak: its `ClrName` is the method's allocated CLR name, §1.1.) | Nothing: each is the CLR name of one field or property the module emits, allocated at bind time (§1.1, `NamingConvention`, `CsNames.Allocate`), never an access text. The lowering declares the member and builds every reference to it from that one name, and both back ends write the same emit tree, so no back end lowers the storage differently or spells the name a second time. | None owed. A member that holds an access text, a C# spelling or the name of a C# local is a leak of row L7 or L8. |
+| L3 | **Bound statement nodes carrying C# table paths (REMOVED).** | The bound tree itself, not only `Place`, would presuppose a C# path. | **Removed.** `CapacityRegisterPlace(AccessPath Table, DataItem RegisterItem)`, `BoundSetCapacity(AccessPath Table, …)` and `BoundSearch`'s `DynTable` (an `AccessPath`) and `DependItem` (a `Place`) are structure. `BoundSearch.SearchIndex` is the declaration of an index-name, row L4. |
+| L4 | **Storage-member names on bound and model nodes (ALLOCATED CLR NAMES)** — an index-name's cell, `IndexDeclaration.Cell` (`Binding/Model/IndexDeclaration.cs`), which no bound node or position repeats: `BoundIndexRef.Index`, `SetIndexTarget.Index`, `BoundSearch.SearchIndex` and `PositionIndexCell.Index` carry the declaration, and `PlaceTree.IndexCellPlace` is the one reader that makes a class member of its name, or the method's local declared for it (`IndexCellLocal`); the data-address pointers `PositionPointerOffset.PointerField`, `PositionPointerDynBase.PointerField`, `RedefinesClass.BasedPointerField` and `BoundOdoExtent.BasedAddress`; the ALTER fields `BoundAlterEntry.AlterField` and `BoundGoToAlterable.AlterField`; a factory class's `BoundSetObjectRef.SourceFactoryCs`; and the storage tier's channels, cell backings and bridges (`StorageTierSlice.StaticRootFields`, `.StaticBasedBridgeAddrs`, `.StaticAddressableCells`, `.StaticIndexCells`, `.AddressableBackings`, `.BasedBridges`, `.AddressableCellOf`), the cell lifetimes keyed by cell field (`DataBindResult.CellLifetimes`, `.CellFieldsOf`) and the linkage root fields the emitter does not declare (`LinkageFacts.SuppressedRootFields`); and a formal parameter's carrier and argument area, which the binder formats as member text (`LinkageFormal.CarrierField`, `LinkageFormal.ArgumentAreaField`, `FormalCarrier.AreaPointerName`, `OoFormal.AreaPointerClrName`) and the backend declares from that text (which formal owns an area class's pointer is already the reference `RedefinesClass.AreaFormal`, never a name comparison). (`BoundMethod` is not a leak: its `ClrName` is the method's allocated CLR name, §1.1.) | Nothing: each is the CLR name of one field or property the module emits, allocated at bind time (§1.1, `NamingConvention`, `CsNames.Allocate`), never an access text. The lowering declares the member and builds every reference to it from that one name, and both back ends write the same emit tree, so no back end lowers the storage differently or spells the name a second time. | None owed. A member that holds an access text, a C# spelling or the name of a C# local is a leak of row L7 or L8. |
 | L5 | **The backend seam (IN PLACE).** `CodeGenBackend` (`Compiler/Backend/CodeGenBackend.cs`) is the ONE seam; every back end consumes the immutable `BoundCompilation` and performs no binding; `CompilationGroupBinder` produces the tree; `Lowerer.Lower` (`WiseOwl.Cobol.Lowering`) turns it into an `EmitModule`, which `CSharpPrinter` prints and `IlEmitter` emits. | A back end implements `CodeGenBackend` against `BoundCompilation` and nothing else. | **Done.** Binding is the Binder phase (`CompilationGroupBinder` → `BoundCompilation`), and the driver hands the `BoundCompilation` to the selected back end. |
 | L6 | **The backend input carrying the binder or the parse tree (DONE).** | A back end that must drive the binder and the ANTLR tree to form a `Place` or read a data fact is not independent of the front end; §1.1 lists neither. | **Done.** `PlaceBuilder` (`Binding/Model/PlaceBuilder.cs`) builds every `Place` from the model and `IPlaceFacts` at bind time, and `PlaceTablePass` fills each unit's `PlaceTable` (`BoundUnit.Places`, `OoClassUnit.Places`/`FactoryPlaces`) and every report CONTROL operand's `ReportControlModel.Place`; the Format-2 table SORT windows its elements and keys at its comparator's run-time element numbers (`PlaceTable.Window`), the one place a position is not known at bind time. `DataBindResult` (`Binding/Bound/DataBindResult.cs`), frozen once per element by `DataBinder.Result`, is what `BoundUnit.Data`, `OoClassUnit.Data` / `FactoryData`, `BoundCompilation.InterfaceData` and `EmitContext.Data` carry; the binders and resolvers stay on the bind session (`BindSession.Binders`). The parse contexts are binder-side: `BoundUnit.Ctx` is the bind session's `SourceMap`, which also records each OO class's, interface's and method's definition. The repository records are model data written at the end of `CompilationGroupBinder.Bind` (`RepositoryPublication.Publish`: `BoundUnit.Record`, `OoClassUnit.Record`, `BoundCompilation.InterfaceRecords`), and the OO answers are bound data written there too (`BackendAnswers.Write`: the activation descriptions, the host entry's one-description formal pairs, the RAISING phrase's resolved classes and interfaces, an external file's identity). The external item identity is a model member, `DataItem.ExternalItemIdentity`. The bound layer declares no binder: `StatementBinder` is in `Binding/Procedure/StatementBinder.cs`. |
 | L7 | **C# access text built from names in the binder (DONE)** — the binder composing C# member-access text from CLR names: a carrier-resident formal's name with `.Value`, `__outer.` or a container's class name joined onto a root field, a GLOBAL bridge's `anchor + member`, nested class names joined with `.`, a runtime member's name on a member segment, a sort key's member names joined with `.`. | Each would be a C# member-access expression, or a runtime member's spelling, in a field that should hold a name; a CIL back end has no `.Value` property access to lower from text. | **Removed.** A carrier-resident formal keeps its name and carries its carrier as a fact (`DataItem.ResidentCarrier`); its access path is the carrier root then a `CarrierValueSegment`, and the guard's carrier pass-through is a flag (`OmittedFormalGuard.PassesCarrier`), not a prefix searched for in root text. A containing program's member is the contained class's own by a bridge, which carries the member's CLR name and its `ContainerAnchor` (`Instance(depth)` or `Static(depth)`, the container's depth either way, decided by `BoundUnit.AnchorOf`; `CallBridge.MemberClrName`, `.Anchor`), so a root segment names no program. A cell-backed area's step to its backing string is a `CellBackingSegment`, so a `MemberSegment` holds only a member's CLR name (`MemberSegment.MemberClrName`). A sort key carries its member chain of items (`BoundTableSortKey.MemberChain`). The lowering builds each access as nodes (`PlaceTree`'s path, `PlaceFacts.RootStorage`, `ProgramClassEmitter.Anchored` for a bridge, the class reference in `ProgramEmitter`). The §6 contract holds no L7 leak row. |
@@ -323,8 +323,8 @@ backend's `LocalNames.Of` spells each `MethodLocal`) and the access text a rende
 ## 3. The three back ends
 
 The owner's decision: three back ends, each in a DLL of its own, separate from each other
-and from the compiler. All three are built. `auto`, the default, is the C# back end while no family is `Lowered`; the C#
-back end compiles every program; each CIL back end compiles every `Converted` family §3.6 lists and REFUSES the rest by name.
+and from the compiler. All three are built and each compiles every program; CI runs the whole Conformance population under
+each. `auto`, the default, is the C# back end.
 
 ### 3.1 The assemblies
 
@@ -479,6 +479,13 @@ a writer's doing; only heap order and identifiers may differ, and one module giv
   - `CilDebuggerTests` stops each back end's image at a statement under the CLR's debugging engine (ICorDebug through
     dbgshim) and reads COBOL items there by name.
 
+- **The nullable metadata is in the module.** The emit tree states each annotation (`Nullability` on a declaration,
+  `NullableType` on a type argument), and `IlNullability` derives from them the `NullableContextAttribute` and
+  `NullableAttribute` rows Roslyn writes for source under `#nullable enable`: a type, its base and interfaces, a field, a
+  property, a parameter and a return value. The attribute types are the base library's own. A C# program that references
+  the assembly reads the same annotations from every image; `CilMetadataSurfaceTests` compares the rows with the C#
+  image's on every admitted witness.
+
 ### 3.6 Construct families, coverage as data, and refusal
 
 `EmitFamilies.All` (`WiseOwl.Cobol.Lowering/Tree/EmitFamilies.cs`) is the coverage of the lowering as data: one row per
@@ -492,12 +499,13 @@ expressions). The table is the one place that says what is lowered; the refusal 
 admission of the tree and the cache key's fingerprint (`EmitFamilyStatuses.Fingerprint`) all come from it. The CIL back
 ends read it and keep no table of their own (kb/Work PB6855).
 
-**`auto`, the default back end (kb/Work PB6838 plan section 3, kb/Work PB6855).** `AutoBackend` (`WiseOwl.Cobol.Lowering`)
-composes the C# printer and the IL emitter over the one emit tree:
+**`auto`, the default back end (kb/Work PB6838, kb/Work PB6855).** `AutoBackend` (`WiseOwl.Cobol.Lowering`) is the C# back
+end: a user reads and debugs the C#, and a measured benefit of IL for users is what a change of the default needs. It can
+compose the C# printer and the IL emitter over the one emit tree:
 
-- With no family `Lowered` it is the C# back end exactly: no tree is walked for admission and no IL emitter is
+- With no family `Lowered`, the state of the table, it is the C# back end exactly: no tree is walked for admission and no IL emitter is
   constructed, so a default compile loads no `Backend.Cil*` assembly and no Mono.Cecil. `BackendArtifact.Chosen` names `csharp` and `ChosenReason` says no family is lowered yet.
-- Otherwise it lowers once, asks `Admission.Decide` of the tree (a walk of the emit tree by the generated shape sink: every
+- With a family `Lowered` it lowers once, asks `Admission.Decide` of the tree (a walk of the emit tree by the generated shape sink: every
   node is judged by its `Origin`, and a node of a family that is not `Lowered` or a node of no origin each declines with a
   reason), and translates that SAME module with the one IL emitter. A decline is
   a reason, not a diagnostic: the program compiles by C#. An explicit `--backend srm|cecil` takes every family, and its own
@@ -512,8 +520,7 @@ composes the C# printer and the IL emitter over the one emit tree:
   the loader finds the inherited override (`IlReferences.BaseMethod`, ECMA-334 12.8.15). A class's base type is set in a
   pass after every type is defined, and a MethodImpl row (an explicit implementation, a covariant override) after every
   member is, so a class may derive from, and override, a class or copy declared after it.
-- Which IL writer `auto` uses is a measurement of the IL emitter (plan amendment 12, PB6838 P3). The current default is
-  Cecil, `Backends.Create(BackendId.Auto)`.
+- The host names Cecil as the IL writer `auto` would use (`Backends.Create(BackendId.Auto)`).
 - `CodeGenBackend.Composition` and `.ClosureAssemblies` feed the compiled-program cache key (`CompiledProgramCache`
   format 8): auto's composition names its writer, the status it admits (`lowered`) and the fingerprint of the family statuses, so
   promoting or demoting one family is a different key; its closure is the C# part's, plus the IL part's once a family
@@ -552,8 +559,8 @@ Every concrete bound statement type belongs to exactly one family (`EmitFamilies
 that compiles under both writers, runs, and gives the C# back end's output (`CilWitnesses`); the frontier witnesses
 (`CilRefusalWitnesses`) each name the families a program waits on, and the test holds the refusal to exactly that set;
 none waits on one today, so each compiles under both writers and runs as its C# image runs.
-The node set has no text node, so no family can write C# text (DESIGN-emit-tree.md section 9). Promoting a family to
-`auto` is: change its status to `Lowered` in `EmitFamilies.All` on the evidence of its witnesses.
+The node set has no text node, so no family can write C# text (DESIGN-emit-tree.md section 9). A family
+`auto` would print as IL is one whose status is `Lowered` in `EmitFamilies.All`.
 
 ---
 
@@ -630,7 +637,7 @@ same tree, the same number of nodes), and twice that as the pessimistic case.
 | N warm | 754 ms | 754 - 419 + 6.8 + 22 to 44 = 364 to 386 ms | -49 to -52 % |
 | N cold, process CPU | 4,594 ms | 4,594 - about 3,300 (Roslyn's CPU, the Roslyn row of the writer table less the baseline) + 60 + 124 to 248 = about 1.5 to 1.6 s | about -66 % |
 
-These are projections; promoting a family to `Lowered` (§3.6) is the point at which they are measured on the product.
+These are projections. A measurement of the product comes before a decision to make IL the default (kb/Work PB6838).
 
 ---
 

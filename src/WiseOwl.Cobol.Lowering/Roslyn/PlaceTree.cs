@@ -1303,7 +1303,7 @@ internal sealed partial class PlaceTree
     {
         PositionConstant c => LongConstant(c.Value),
         PositionWideConstant w => _b.Call(OccurrenceOfLiteral, null, _b.Constant(new PrimitiveType(Primitive.String), w.Value.ToString())),
-        PositionIndexCell ix => IndexCell(ix.Cell),
+        PositionIndexCell ix => _b.Load(IndexCellPlace(ix.Index)),
         PositionItemRead r => PositionOfItem(Value(Walk(r.Path, AccessDir.Sending)), r.Item, r.Form),
         PositionLocal l => LocalPosition(l),
         PositionLocalElement e => _b.Load(_b.ElementAt(_b.Load(VariableAt(e.Vector.Local)), _b.Constant(Int, e.Index))),
@@ -1362,11 +1362,12 @@ internal sealed partial class PlaceTree
         ? _b.Convert(_b.Constant(Int, (int)value), Long, ConversionKind.NumericWiden)
         : _b.Constant(Long, value);
 
-    private EmitExpr IndexCell(string cell) => _b.Load(IndexCellPlace(cell));
-
     /// <summary>The <c>long</c> occurrence-number cell of an index-name (§2023:3.5: an index is its 1-based occurrence number), as a place: the field a position reads
-    /// (<see cref="PositionIndexCell"/>) and a SET of the index-name stores into; the cell of an OO method's own table is a local of the method (<see cref="MethodIndexCell"/>).</summary>
-    public EmitPlace IndexCellPlace(string cell) => MethodIndexCell(cell) ?? Member(cell, Long);
+    /// (<see cref="PositionIndexCell"/>) and a SET of the index-name stores into; the cell of an OO method's own table is a local of the method (<see cref="MethodIndexCell"/>).
+    /// A reference that identifies no declaration is reported when it is bound, so none reaches the lowering.</summary>
+    public EmitPlace IndexCellPlace(IndexDeclaration? index) =>
+        index is null ? throw new InvalidOperationException("an index-name reference that identifies no declaration reached the lowering")
+        : MethodIndexCell(index) ?? Member(index.Cell, Long);
 
     /// <summary>The member <paramref name="name"/> of the program class, of type <paramref name="type"/>, as a place: a static field on the class, an instance field on
     /// <c>this</c>, or the variable a by-reference bridge returns, as the class declares it.</summary>

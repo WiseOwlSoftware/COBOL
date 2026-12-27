@@ -926,7 +926,7 @@ bit-alignment proof of §2023:14.9.4.3 SR6.
 ```csharp
 public abstract record Position;                                    // an integer-valued run-time address term
 public sealed record PositionConstant(long Value) : Position;       // an integer literal, an integer constant-name
-public sealed record PositionIndexCell(string Cell) : Position;     // an index-name: its occurrence cell (IndexDeclaration.Cell)
+public sealed record PositionIndexCell(IndexDeclaration Index) : Position;   // an index-name: the occurrence number its cell holds
 public sealed record PositionItemRead(AccessPath Path, DataItem Item, PositionReadForm Form) : Position;
         // a data item read as an ordinal position through its own profile (CobolPosition<PositionUse.Subscript>.Read / CobolPosition<PositionUse.RefMod>.Read)
 public sealed record PositionLocal(MethodLocal Local, bool AsLong = false) : Position;   // a statement local: a hoisted

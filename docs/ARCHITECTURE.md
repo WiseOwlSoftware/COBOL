@@ -25,8 +25,8 @@ The compiler translates COBOL to **idiomatic, readable C# source** and compiles 
 output is a feature: it is inspectable, debuggable, trustworthy, and optimized by the C# compiler + JIT. Codegen is
 behind a `CodeGenBackend` (three back ends, each its own assembly; DESIGN-backend-abstraction §3): the bound tree is lowered
 once to the back-end-neutral emit tree (`EmitModule`, §2), which feeds the **Roslyn** back end (`WiseOwl.Cobol.Backend.CSharp`,
-idiomatic C# source — the v1 deliverable) or one of two **CIL** back ends, selected by `--backend srm|cecil` and refusing by
-name what they do not print yet (typed-native IL written with System.Reflection.Metadata or Mono.Cecil — no C#-compile step /
+idiomatic C# source — the v1 deliverable) or one of two **CIL** back ends, selected by `--backend srm|cecil`, which compile
+every program too (typed-native IL written with System.Reflection.Metadata or Mono.Cecil — no C#-compile step /
 no Roslyn dependency, for AOT/direct-IL). See
 `DESIGN.md` §1.1/§18.
 
@@ -63,8 +63,7 @@ source.cob
                               is private to it (IlBodyEmitter and IlExprEmitter, finished by IlBodyBuilder)
                WriteIl        the Mono.Cecil writer (Backend.Cil.Cecil) or the System.Reflection.Metadata
                               writer (Backend.Cil.Srm) → PE + portable PDB
-      auto     AutoBackend: equals csharp while no construct family is Lowered (EmitFamilies); once one
-               is, it lowers once and hands the tree to the IL emitter when Admission takes it, else to C#
+      auto     AutoBackend: csharp
   → Write        the .g.cs (csharp) and the runtime packaged beside the assembly (AssemblyPackager)
   → Listing      the source listing, when asked for (WiseOwl.Cobol.Compiler.Listing, WiseOwl.Cobol.Listing)
 Runtime: WiseOwl.Cobol.Runtime — CobolNum (numeric), CobolString (character), ManagedPointer, format/file helpers

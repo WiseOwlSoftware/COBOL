@@ -18,16 +18,15 @@ using Core = CobolParserCore;
 /// index-name, a special register, a literal's name, a function), the operand it binds to, and the screens of an operand's class.</summary>
 internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host)
 {
-    /// <summary>The C# <c>long</c> index cell when <paramref name="reference"/> is an INDEXED BY index-name reference,
-    /// bare or qualified (§2023:8.4.2.2.2 Format 3; §2023:8.4.2.2.3 SR6, <c>SET IX OF T TO 1</c>), else
-    /// <see langword="null"/>. Index-names are a separate name class (<see cref="ForestSlice.IndexNames"/>), not the
+    /// <summary>Whether <paramref name="reference"/> is an INDEXED BY index-name reference,
+    /// bare or qualified (§2023:8.4.2.2.2 Format 3; §2023:8.4.2.2.3 SR6, <c>SET IX OF T TO 1</c>). Index-names are a separate name class (<see cref="ForestSlice.IndexNames"/>), not the
     /// data-item tree; the one resolution <see cref="NameResolution.ResolveIndexName"/> counts the candidates, so
     /// a duplicated spelling written without the qualifiers that settle it is §2023:8.4.2.2.3 SR1's error: reported
-    /// there, and still answered with an (inert) cell so the caller keeps the index-name shape instead of
+    /// there, and still an index-name reference, so the caller keeps the index-name shape instead of
     /// re-resolving the word as a data-name.</summary>
-    public string? IndexFieldOf(WrittenReference reference) => IndexRefOf(reference)?.Cell;
+    public bool IsIndexName(WrittenReference reference) => IndexRefOf(reference) is not null;
 
-    /// <summary>The resolved index-name reference behind <see cref="IndexFieldOf"/> (cell and declaring table), or
+    /// <summary>The index-name reference <paramref name="reference"/> is, with the declaration it identifies, or
     /// <see langword="null"/> when <paramref name="reference"/> is no index-name reference.</summary>
     private IndexRef? IndexRefOf(WrittenReference reference)
     {
@@ -42,12 +41,12 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
 
     /// <summary>The receiver an INDEXED BY index-name written as <paramref name="dref"/> is (SET, PERFORM VARYING, SEARCH VARYING), linked to
     /// the index-name's occurrence so the cross-reference finds the store (<see cref="ReferenceResolver.Linked(Bound.SetIndexTarget, Antlr4.Runtime.IToken)"/>);
-    /// <see langword="null"/> when it is no index-name (<see cref="IndexFieldOf"/>).</summary>
+    /// <see langword="null"/> when it is no index-name (<see cref="IsIndexName"/>).</summary>
     public SetIndexTarget? IndexTargetOf(Core.DataReferenceContext dref) =>
-        IndexRefOf(dref) is { } ix ? ctx.Refs.Linked(new SetIndexTarget(ix.Cell, ix.Decl?.Table.Occurs), dref.Start) : null;
+        IndexRefOf(dref) is { } ix ? ctx.Refs.Linked(new SetIndexTarget(ix.Decl), dref.Start) : null;
 
     /// <summary>A Format-1 / Format-2 SET receiving operand or a PERFORM VARYING induction variable: an INDEXED BY
-    /// index-name (<see cref="IndexTargetOf"/>, its <c>long</c> field) or a resolvable data item (an index data item or an
+    /// index-name (<see cref="IndexTargetOf"/>) or a resolvable data item (an index data item or an
     /// integer item, the emitter dispatches on its usage).
     /// <para>It applies no class screen, and that is deliberate: SET's receiver and PERFORM VARYING's induction
     /// variable take different class rules. Each caller asks the one operand-class screen for its own position:
@@ -73,7 +72,7 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
             BareDataReference.LinageCounter l => BoundFailure.Refused<BoundOperandError>(ctx.Edition, l.Refusal),
             // A register read inside the computed wrapper; a BoundExprError there stays an error.
             BareDataReference.ReportRegister rr => new BoundComputedOperand(rr.Value) { CounterRegisterValue = AlgebraicRanges.IsCounterRegister(rr.Value) },
-            BareDataReference.IndexName ix => new BoundComputedOperand(new BoundIndexRef(ix.Field)),
+            BareDataReference.IndexName ix => new BoundComputedOperand(new BoundIndexRef(ix.Index)),
             BareDataReference.LiteralAlias a => host.Literal.AliasOperand(a.Alias),
             BareDataReference.Resolved { Resolution: var r } => r.Place is { } p ? new BoundFieldOperand(p) : r.OperandError(ctx.Edition),
         }).PlacedAt(reference.Node);
@@ -99,7 +98,7 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
         : reference.Whole is { } linage && linage.LINAGE_COUNTER() is not null && !reference.IsReferenceModified ? new BareDataReference.LinageCounter(ctx.Refs.Counters.LinageFileOf(linage), reference.Text)
         : reference.Whole is { } whole && host.Rw.CounterExpr(whole) is { } rcx ? new BareDataReference.ReportRegister(rcx)
         : host.Rw.VaryingExpr(reference) is { } rvx ? new BareDataReference.ReportRegister(rvx)
-        : IndexFieldOf(reference) is { } ix ? new BareDataReference.IndexName(ix)
+        : IndexRefOf(reference) is { } ix ? new BareDataReference.IndexName(ix.Decl)
         : host.Literal.LiteralAliasOf(reference) is { } alias ? new BareDataReference.LiteralAlias(alias)
         : new BareDataReference.Resolved(ctx.Refs.Resolve(reference));
 
@@ -107,7 +106,7 @@ internal sealed class OperandBinder(BinderContext ctx, StatementBindContext host
     /// report's VARYING counter, an index-name, a constant-name or a symbolic-character. Such a declared word is no intrinsic function's name unless the REPOSITORY
     /// paragraph makes it one (ISO §2023:8.3.2.1 SR5: "Intrinsic-function-names may be used as user-defined words").</summary>
     internal bool NamesAnotherForm(WrittenReference reference) =>
-        host.Rw.VaryingExpr(reference) is not null || IndexFieldOf(reference) is not null || host.Literal.LiteralAliasOf(reference) is not null;
+        host.Rw.VaryingExpr(reference) is not null || IsIndexName(reference) || host.Literal.LiteralAliasOf(reference) is not null;
 
     /// <summary>The §2023:13.18.38.3 SR7 screen for an operand slot outside the five contexts that may reference an
     /// index-name (a subscript, PERFORM VARYING, SEARCH VARYING, SET, a relation-condition operand).

@@ -311,7 +311,7 @@ internal sealed class EntryStore
                 _unpaired.Add((NameKeys.PositionOf(statement), verb, site switch
                 {
                     Place place => place.NamedItem?.CobolName ?? place.GetType().Name,
-                    SetIndexTarget index => index.IndexField,
+                    SetIndexTarget index => index.Index?.DisplayName ?? "an index-name that identifies no declaration",
                     _ => site.GetType().Name,
                 }));
     }

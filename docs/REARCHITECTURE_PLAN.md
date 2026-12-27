@@ -186,12 +186,12 @@ Tracks: **F**=foundation · **R**=rearchitecture · **I**=feature/ISO · **C**=c
 | ◐ | 13 | I | HIGH | 11,12 | M4 (COBOL-2023) deltas + EC remnants + behavior rows; the open work is in `kb/Work/` (`work.py next`) | `kb/Work/` |
 | ◐ | 14 | I | HIGH | 03,13 | **Step 0: the FOUR-EDITION SPEC-TRACEABILITY INVENTORY (the D13 definition-of-done instrument: every clause/statement/function/directive/format × edition mapped LIVE/STAGED/DISPOSED/GAP; + Step 0a authority-sufficiency + Step 0b SR-enforcement)** + **the D17 OO MANDATORY-SURFACE OPENING WAVE** → matrix closure (VCR zero-todo); §11 analyses A4/A6 run here | Part II §PHASE-14 |
 | ◐ | 15 | C | MED/HIGH | 14 | **= v1.0 (D14: 100% conforming across four editions).** G8 legacy retirement (Cuts 1, 2 and 2.5 are decoupled from v1.0) + §2023:4.2.16 conformance docs + runtime namespace flip (Cut 3) + **§"CUT 2.5" D10 SUBSCRIPT-mode removal** | Part II §PHASE-15 |
-| ◐ | 16 | R/I | HIGH | 07 (seam) ; 08 (full) | **= v2 (D14: off the conformance critical path). CIL/Cecil backend + backend-neutrality proof.** Every construct family lowers to emit-tree nodes, and the C# printer and both IL writers (`--backend csharp`, `cecil`, `srm`) take every program; CI runs the Conformance population under each (kb/Work PB7251). Open: promoting families to `Lowered` so `--backend auto` writes IL (kb/Work PB6838), the IL image's debuggability and nullable metadata | Part II §PHASE-16 |
+| ◐ | 16 | R/I | HIGH | 07 (seam) ; 08 (full) | **= v2 (D14: off the conformance critical path). CIL/Cecil backend + backend-neutrality proof.** Every construct family lowers to emit-tree nodes, and the C# printer and both IL writers (`--backend csharp`, `cecil`, `srm`) take every program; CI runs the Conformance population under each (kb/Work PB7251). The IL images debug as the C# image does and carry its nullable metadata; `--backend auto` stays the C# back end (kb/Work PB6838) | Part II §PHASE-16 |
 
 > **Phase 16 sequencing:** the emit tree is complete: the lowering builds only nodes (`DESIGN-emit-tree.md`), and every family's
-> status in `EmitFamilies` is `Converted`, so an explicit `cecil` or `srm` writes IL for every program while `auto` is still the
-> C# back end exactly. A family becomes `Lowered`, and `auto` writes IL for it, when the tests and CI show its programs behave
-> through the IL emitter as through C# (kb/Work PB6838). See `PHASE-16` for the milestone breakdown.
+> status in `EmitFamilies` is `Converted`, so an explicit `cecil` or `srm` writes IL for every program while `auto` is the
+> C# back end. IL as the default needs a measured benefit for users and is a new decision (kb/Work PB6838). See `PHASE-16` for
+> the milestone breakdown.
 
 > **Version-conformance pipeline (cross-cutting driver, `DESIGN-version-conformance-pipeline.md`).** The
 > `VersionConformancePass` over the bound tree funnels every compiler-embedded `ConstructRegistry.Check` call site and is the SOLE edition
@@ -1057,7 +1057,7 @@ lowering **privately**, and the tree it prints is the SAME emit tree the C# prin
 | The `CodeGenBackend` seam (CIL adds a sibling impl) | `Compiler/Backend/CodeGenBackend.cs`; `Backend.CSharp/RoslynBackend.cs:16` (`RoslynBackend : CodeGenBackend`; refs cached `:95-98`) |
 | Bind/emit split (P6-extracted) | `CompilationGroupBinder.cs` → `BoundCompilation`; `Backend.CSharp/RoslynBackend.cs` lowers it through `Lowerer.Lower` and prints it (emit lives in `ProgramEmitter`/`DispatchEmitter`/`Verbs/*Emitter`; no bind-host facade remains) |
 | `Place.Read()/Write()` C# strings (P7 Step 11 removes) | `Binding/Model/Place.cs:22-25` + every subtype |
-| C#-path node fields (P6 L3/L4 de-C#, `DESIGN-backend-abstraction §1.3`) | `BoundIndexRef.IndexField` (`BoundExpr.cs`), `SetIndexTarget.IndexField` (`BoundSetTarget.cs`), `BoundSearch.IndexField` (`BoundSearch.cs`); `BoundSetCapacity` now carries an `AccessPath`, and `BoundMethod.ClrName` is a CLR name both backends emit, not a leak |
+| C#-path node fields (P6 L3/L4 de-C#, `DESIGN-backend-abstraction §1.3`) | `BoundIndexRef`, `SetIndexTarget` and `BoundSearch` carry the index-name's `IndexDeclaration`; `BoundSetCapacity` now carries an `AccessPath`, and `BoundMethod.ClrName` is a CLR name both backends emit, not a leak |
 | Shared `WriteRuntimeConfig` JSON (share with CIL) | `Compiler/Backend/AssemblyPackager.cs:40-54` |
 | The PC dispatcher (Roslyn `while`/`switch(__pc)` → CIL branch table) | `Backend.CSharp/DispatchEmitter.cs:76-104` |
 | Exhaustive visitor interfaces (CIL visitors inherit exhaustiveness) | P7 Step 6 (`Binding/Bound/`, `[BoundNode]`) |
