@@ -986,7 +986,7 @@ changes are hygiene:
    semantic predicate or lexer action propagates as an internal compiler error (surfaced by the driver's top-level
    boundary, DESIGN-driver.md) instead of being retried under LL.
 3a. **The ANTLR runtime is our fork's build of 4.13.2.** The tool jar is 4.13.2, and so is the C#
-   runtime: `Antlr4.Runtime.Standard 4.13.2-wiseowl.1`, restored from the repo-local feed `nuget-feed/` (package source
+   runtime: `Antlr4.Runtime.Standard 4.13.2-wiseowl.2`, restored from the repo-local feed `nuget-feed/` (package source
    mapping in `nuget.config` sends that one package there), built from the fork WiseOwlSoftware/antlr4 = upstream
    `4.13.2` plus one fix. Upstream never published a 4.13.2 C# runtime, and 4.13.1 and 4.13.2 both carry the defect
    the fix removes: `PredictionMode.HasSLLConflictTerminatingPrediction` copied the predicated configurations WITHOUT
