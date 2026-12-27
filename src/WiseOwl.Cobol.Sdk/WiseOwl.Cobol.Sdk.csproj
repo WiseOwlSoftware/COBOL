@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WiseOwl.Cobol.Sdk: the MSBuild project SDK, the package WiseOwl.COBOL.Sdk (docs/rearchitecture/DESIGN-USER-DOCUMENTATION.md section 6.1).
+    A .cobproj names it. Sdk/ is what MSBuild imports at the project's two ends, targets/ how COBOL is compiled, and the assembly of this
+    project the tasks the targets run. MSBuild loads tasks in Visual Studio's .NET Framework process and in the dotnet command, so the
+    assembly is netstandard2.0 and needs nothing but MSBuild's own assemblies, which the host supplies.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <RootNamespace>WiseOwl.Cobol.Sdk</RootNamespace>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>true</IsPackable>
+    <PackageId>WiseOwl.COBOL.Sdk</PackageId>
+    <PackageType>MSBuildSdk</PackageType>
+    <Title>WiseOwl COBOL MSBuild SDK</Title>
+    <Description>Builds COBOL projects with the .NET SDK: a .cobproj file that names this SDK is built, run, published, packed and referenced by dotnet build, dotnet run and Visual Studio's MSBuild as a C# project is.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <CobolPackageCarriesConformanceStatement>false</CobolPackageCarriesConformanceStatement>
+    <!-- NU5128: the package has no lib folder, because no project references it as a library, and NU5100: its assembly
+         is the build's, not a project's. -->
+    <NoWarn>$(NoWarn);NU5100;NU5128</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Build.Utilities.Core" ExcludeAssets="runtime" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Sdk/*;targets/*" Pack="true" PackagePath="%(Identity)" />
+  </ItemGroup>
+
+  <!-- The package's own files that a build makes: the tasks, the version of the compiler and runtime packages the SDK fetches, which is
+       its own, and the page nuget.org shows, whose example names that version. -->
+  <PropertyGroup>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);CobolPackSdkFiles</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <Target Name="CobolPackSdkFiles">
+    <PropertyGroup>
+      <_CobolSdkVersionFile>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)WiseOwl.COBOL.Version.props</_CobolSdkVersionFile>
+      <_CobolSdkReadme>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)README.md</_CobolSdkReadme>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_CobolSdkVersionFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="&lt;Project&gt;;  &lt;PropertyGroup&gt;;    &lt;WiseOwlCobolVersion&gt;$(PackageVersion)&lt;/WiseOwlCobolVersion&gt;;  &lt;/PropertyGroup&gt;;&lt;/Project&gt;" />
+    <WriteLinesToFile File="$(_CobolSdkReadme)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="$([MSBuild]::Escape($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/PACKAGE.md').Replace('%24version%24', '$(PackageVersion)'))))" />
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(_CobolSdkReadme)" PackagePath="README.md" />
+      <TfmSpecificPackageFile Include="$(_CobolSdkVersionFile)" PackagePath="targets/WiseOwl.COBOL.Version.props" />
+      <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="tasks/$(TargetFileName)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

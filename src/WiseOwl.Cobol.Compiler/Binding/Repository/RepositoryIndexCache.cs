@@ -64,15 +64,15 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         // decides nothing that a compilation asking no question produces, and the compilation itself creates it.
         foreach (var directory in space.Directories)
         {
-            string full = Path.GetFullPath(directory);
-            if (!space.DirectoriesNamed || space.Inputs.DirectoryExists(full)) _locations.Add(new Location(full, IsDirectory: true));
+            string full = directory.Length == 0 ? "" : Path.GetFullPath(directory);   // an empty path is no place
+            if (!space.DirectoriesNamed || full.Length > 0 && space.Inputs.DirectoryExists(full)) _locations.Add(new Location(full, IsDirectory: true));
             else
                 edition.Error(DiagnosticArms.RepositoryLocationUnavailable.NoSuchDirectoryExternalRepositoryCannot, directory);
         }
         foreach (var reference in space.References)
         {
-            string full = Path.GetFullPath(reference);
-            if (space.Inputs.FileExists(full)) _locations.Add(new Location(full, IsDirectory: false));
+            string full = reference.Length == 0 ? "" : Path.GetFullPath(reference);
+            if (full.Length > 0 && space.Inputs.FileExists(full)) _locations.Add(new Location(full, IsDirectory: false));
             else
                 edition.Error(DiagnosticArms.RepositoryLocationUnavailable.NoSuchFileExternalRepositoryCannot, reference);
         }
@@ -227,6 +227,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
         if (_consulted) return;
         _consulted = true;
         _space.Inputs.RecordRepositoryRead();
+        foreach (var location in _locations) _space.Inputs.RecordRepositoryPlace(location.Path, location.IsDirectory);
     }
 
     /// <summary>ISO §2023:12.3.8.4 GR10 c) / GR11 c): the first entry of the search space publishing the name, decoded; REPO-2 for a later
@@ -295,7 +296,13 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     /// <summary>Every unit <paramref name="location"/> publishes, the build this compilation replaces excluded: one listing for the word
     /// searches and the comparison of the group (<see cref="Publishing"/>) together.</summary>
     private IReadOnlyList<RepositoryEntry> Listed(Location location) =>
-        _listed.TryGetValue(location, out var entries) ? entries : _listed[location] = location.Entries(_output);
+        _listed.TryGetValue(location, out var entries) ? entries : _listed[location] = List(location);
+
+    private IReadOnlyList<RepositoryEntry> List(Location location)
+    {
+        _space.Inputs.RecordRepositoryPlace(location.Path, location.IsDirectory);
+        return location.Entries(_output);
+    }
 
     /// <summary>D-R3's repository arm: every unit of <paramref name="family"/> whose recorded
     /// word, the one its identification division declares, is <paramref name="word"/>, in search order: place by place, a

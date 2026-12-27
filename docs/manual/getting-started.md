@@ -145,6 +145,7 @@ lists the statuses.
 
 - The [tutorial](../tutorial/data-file/) builds a small application: a data file, a report and a C# caller.
 - [The `cobol` command](../user-guide/command-line/) describes every option.
+- [Building with MSBuild](../msbuild/) makes a project of your sources, which `dotnet build` and `dotnet run` build.
 - [Editions](../user-guide/editions/) explains `--std`, which selects COBOL 1985, 2002, 2014 or 2023, and how to choose one. The programs on
   this page are COBOL 2023, the default. COBOL 1985 needs a paragraph-name before the first statement, so `--std 85` refuses `hello.cob`.
 - [Source format and COPY libraries](../user-guide/source-format/) covers free-form source and copybooks.

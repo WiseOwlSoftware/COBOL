@@ -6,8 +6,9 @@
   -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
-  <!-- TWO PROJECTS ARE PACKAGES (docs/rearchitecture/DESIGN-USER-DOCUMENTATION.md section 6): the command, WiseOwl.Cobol.Cli, as the
-       tool WiseOwl.COBOL, and the runtime, WiseOwl.Cobol.Runtime, as the library WiseOwl.COBOL.Runtime. Each says so itself;
+  <!-- FOUR PROJECTS ARE PACKAGES (docs/rearchitecture/DESIGN-USER-DOCUMENTATION.md section 6): the command, WiseOwl.Cobol.Cli, as the
+       tool WiseOwl.COBOL; the runtime, WiseOwl.Cobol.Runtime, as the library WiseOwl.COBOL.Runtime; WiseOwl.Cobol.Sdk as the MSBuild
+       SDK WiseOwl.COBOL.Sdk; and WiseOwl.Cobol.Templates as WiseOwl.COBOL.Templates. Each says so itself;
        every other project is a part of the command and no package. -->
   <PropertyGroup>
     <IsPackable>false</IsPackable>

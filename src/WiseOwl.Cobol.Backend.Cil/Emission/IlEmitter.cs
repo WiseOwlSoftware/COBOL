@@ -71,7 +71,12 @@ internal static class IlEmitter
             [new IlAttributeNamedArgument(false, nameof(System.Runtime.CompilerServices.RuntimeCompatibilityAttribute.WrapNonExceptionThrows),
                 new IlAttributePrimitive(IlPrimitive.Boolean, true))]));
         module.AddAssemblyAttribute(Debuggable(imports));
-        foreach (AttributeUse attribute in tree.Declaration.AssemblyAttributes) module.AddAssemblyAttribute(printer.Attribute(attribute));
+        // The version is the assembly's own datum, which the C# compiler too reads from the attribute and writes in its place.
+        module.AssemblyVersion = AssemblyAttributeOption.VersionIn(options.Attributes ?? []);
+        foreach (AttributeUse attribute in tree.Declaration.AssemblyAttributes)
+            if (attribute.Ctor != RuntimeRefs.AssemblyVersionAttribute.New) module.AddAssemblyAttribute(printer.Attribute(attribute));
+        module.StrongName = options.StrongName;
+        foreach (AssemblyResource resource in options.Resources ?? []) module.AddResource(resource);
 
         var types = new List<(TypeDecl Decl, IlTypeDef Def)>();
         foreach (TypeDecl type in tree.Declaration.Types) printer.DefineType(type, null, "", types);

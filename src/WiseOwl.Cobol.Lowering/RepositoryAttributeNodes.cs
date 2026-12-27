@@ -28,6 +28,16 @@ internal static class RepositoryAttributeNodes
             [.. application.Named.Select(n => b.Stamp(new NamedArg(n.Key, IsField: false, Argument(b, n.Value))))]));
     }
 
+    /// <summary>An attribute the compilation states of its assembly: the base library's constructor that takes its strings.</summary>
+    internal static AttributeUse Node(EmitBuilder b, AssemblyAttributeValue stated)
+    {
+        int dot = stated.AttributeType.LastIndexOf('.');
+        var type = new RuntimeType(new TypeRef("System.Runtime", stated.AttributeType[..dot], stated.AttributeType[(dot + 1)..], 0));
+        if (!Constructors.TryGetValue((type, stated.Arguments.Length), out var ctor))
+            throw new InvalidOperationException($"RepositoryAttributeNodes: the base-library manifest has no constructor of {stated.AttributeType} taking {stated.Arguments.Length} string(s)");
+        return b.Stamp(new AttributeUse(ctor, [.. stated.Arguments.Select(a => Argument(b, a))], []));
+    }
+
     /// <summary>One argument value: a number, a flag, a string, a character, a member of a persisted enum (its underlying integer, typed by the enum, as ECMA-335 II.23.3
     /// encodes it), or a one-dimensional array of those (the only values an attribute argument of the schema holds).</summary>
     private static EmitExpr Argument(EmitBuilder b, object value) => value switch

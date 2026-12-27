@@ -33,7 +33,8 @@ internal static class ListingBuilder
         var fileIds = new Dictionary<string, int>(StringComparer.Ordinal) { [frontend.SourcePath] = 1 };
         foreach (var inclusion in inclusions)
             if (inclusion.File is { } file) fileIds.TryAdd(file, fileIds.Count + 1);
-        var files = fileIds.Select(f => new ListingFile(f.Value, f.Key, f.Value == 1 ? ListingFileRole.Source : ListingFileRole.Library,
+        var sources = inclusions.Where(i => i.IsSource).Select(i => i.File!).ToHashSet(StringComparer.Ordinal);
+        var files = fileIds.Select(f => new ListingFile(f.Value, f.Key, f.Value == 1 || sources.Contains(f.Key) ? ListingFileRole.Source : ListingFileRole.Library,
             facts.Inputs.FileDigests.TryGetValue(Path.GetFullPath(f.Key), out var digest) ? digest
                 : throw new InvalidOperationException($"the compilation recorded no digest of '{f.Key}', which it read"))).ToList();
         // Each listed file by its full path: what a PDB's document name and a backend diagnostic's file resolve to
@@ -77,13 +78,16 @@ internal static class ListingBuilder
         // The object-code map, read from the assembly and its PDB only when a section asks for it.
         var objectCode = ListingFacts.ReadsObjectCode(facts.Request) && facts.ObjectCode is (var assembly, string pdb)
             ? ObjectCodeMapBuilder.Build(ObjectCodeMapReader.Read(assembly, pdb, wanted.Contains(ListingSection.ObjectCode),
-                    SourceDocuments.RootOf(frontend.SourcePath)), assembly,
+                    SourceDocuments.RootOf([frontend.SourcePath, .. sources])), assembly,
                 index, frontend, filesByFullPath, inclusions)
             : null;
         if (wanted.Contains(ListingSection.Diagnostics))
             foreach (var diagnostic in diagnostics)
                 if (diagnostic.Line is { } placed) drafts[placed - 1].AddDiagnostic(diagnostic.Id);
-        var copyLines = inclusions.Select(i => new ListingInclusion(i.Id, i.Parent, i.Depth,
+        // A further source is no inclusion of the document: its lines and COPY statements stand in no other text.
+        var sourceIds = inclusions.Where(i => i.IsSource).Select(i => i.Id).ToHashSet();
+        int? InText(int? inclusion) => inclusion is { } id && sourceIds.Contains(id) ? null : inclusion;
+        var copyLines = inclusions.Where(i => !i.IsSource).Select(i => new ListingInclusion(i.Id, InText(i.Parent), i.Depth,
             CopyLine(index, i, i.CopyFirst.Line), CopyLine(index, i, i.CopyLast.Line), i.TextName,
             i.LibraryName, i.File is { } f ? fileIds[f] : null, i.Outcome switch
             {
@@ -93,15 +97,15 @@ internal static class ListingBuilder
             }, i.Suppress)).ToList();
         // The cross-reference, a view of the finished table's occurrences, and its joins onto the lines.
         var crossReference = wanted.Contains(ListingSection.CrossReference) && facts.Symbols is { } referenced
-            ? CrossReferenceBuilder.Build(referenced, copyLines, inclusions.ToDictionary(static i => i.Id, static i => (i.MemberName, i.MemberFold)),
+            ? CrossReferenceBuilder.Build(referenced, copyLines, inclusions.Where(i => !i.IsSource).ToDictionary(static i => i.Id, static i => (i.MemberName, i.MemberFold)),
                 index, frontend, drafts,
                 dataMap?.ItemIds, programs)
             : null;
         if (crossReference is not null) CrossReferenceBuilder.MarkLines(crossReference, drafts);
-        List<ListingLine> lines = [.. drafts.Select(d => d.ToLine())];
+        List<ListingLine> lines = [.. drafts.Select(d => d.ToLine() with { Inclusion = InText(d.Inclusion) })];
 
         var edition = facts.Edition;
-        var header = new ListingHeader(CompilerVersion, edition.Year, edition.StandardName, instant, frontend.SourcePath, outcome,
+        var header = new ListingHeader(CompilerVersion, edition.Year, edition.StandardName, instant, facts.SourcePath, outcome,
             ParseOf(units), backend);
         return new ListingDocument(header, files, copyLines,
             wanted.Contains(ListingSection.Source) ? lines : [],

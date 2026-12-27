@@ -31,6 +31,9 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="PACKAGE.md" Pack="true" PackagePath="README.md" />
+    <!-- In a folder of the framework: NuGet takes a package with a file in buildTransitive/ itself as one for every framework, and an application of an
+         older one would restore and not start. -->
+    <None Include="buildTransitive/WiseOwl.COBOL.Runtime.targets" Pack="true" PackagePath="buildTransitive/$(TargetFramework)/" />
   </ItemGroup>
 
   <ItemGroup>

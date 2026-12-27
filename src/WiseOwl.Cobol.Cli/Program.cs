@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.CommandLine;
+using System.CommandLine.Parsing;
 using System.Diagnostics;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
@@ -19,11 +20,11 @@ namespace WiseOwl.Cobol.Cli;
 /// WiseOwl.Cobol.Compiler library (so it is testable without an exe).
 /// </summary>
 /// <remarks>
-/// Usage: <c>cobol &lt;source.cob&gt; [-o out.dll] [--nist [NAME]] [--std YEAR] [--permissive]
+/// Usage: <c>cobol &lt;source.cob&gt;... [-o out.dll] [--main NAME] [--library] [--nist [NAME]] [--std YEAR] [--permissive]
 /// [--copy DIR] [--run] [--sign-encoding ibm|ascii] [--numeric-display decimal|digits] [--source-format fixed|free|auto] [--flag-extensions] [--repository-update on|off]
 /// [--repository DIR] [--reference FILE.dll] [--repository-check on|off] [--repository-definitions on|off] [--listing [on|off]] [--listing-output BASE]
 /// [--listing-format text|json|html]... [--listing-sections LIST] [--listing-page-length N] [--listing-page-width N]
-/// [--backend NAME] [--emit-csharp] [--suppress NAME]... [--conformance-checking on|off] [--timings]</c>. Every value option accepts both
+/// [--backend NAME] [--emit-csharp] [--suppress NAME]... [--warning-as-error NAME]... [--warning-not-as-error NAME]... [--build-report FILE] [--conformance-checking on|off] [--timings]</c>. Every value option accepts both
 /// <c>--opt value</c> and <c>--opt=value</c>; no option can swallow a following flag. A compile that prints C# writes it next to the output assembly
 /// (<c>&lt;name&gt;.g.cs</c>) so the translation is directly inspectable. The other verbs are <c>check-batch</c>, <c>points-batch</c>, <c>serve</c>, <c>mcs</c>, <c>vscode</c> and
 /// <c>--explain</c> (<see cref="Parse"/>).
@@ -122,6 +123,9 @@ internal static class Program
     /// <summary>The name of the parse-reading batch command, the other such verb.</summary>
     internal const string PointsBatchName = "points-batch";
 
+    /// <summary>The words that choose another command tree when they stand first (<see cref="Parse"/>).</summary>
+    private static readonly string[] Verbs = [CheckBatchName, PointsBatchName, CompileWorker.Name, McsCommand.Name];
+
     /// <summary>The one route from a command line to its parse. The compile and the other verbs (the batch commands,
     /// <c>serve</c>, <c>mcs</c>, <c>vscode</c>, <c>--explain</c>) are not a command and its children: <c>System.CommandLine</c> writes a parent command's arguments before
     /// a subcommand, both in the subcommand's usage line and in its grammar, so as a subcommand of the compile root
@@ -136,7 +140,7 @@ internal static class Program
         [McsCommand.Name, ..] => McsCommand.BuildParser().Parse(args),
         [VsCodeCommand.Name, ..] => VsCodeCommand.BuildParser().Parse(args),
         [DiagnosticHelp.ExplainName, ..] => DiagnosticHelp.BuildParser().Parse(args),
-        _ => BuildParser().Command.Parse(args),
+        _ => ResponseFile.Parse(BuildParser().Command, args),
     };
 
     /// <summary>Build the argument parser (exposed for unit testing the grammar without spawning a process):
@@ -148,15 +152,46 @@ internal static class Program
     {
         environment ??= Environment.GetEnvironmentVariable;
         string? backendVariable = environment(BackendSelection.EnvironmentVariable);
-        var sourceArgument = new Argument<string>("source")
+        var sourceArgument = new Argument<string[]>("source")
         {
-            Description = "The COBOL source file to compile.",
+            Description = "The COBOL source file to compile. Several are compiled into one assembly, whose main program is the first "
+                + "program of the first source that has one (see --main).",
+            Arity = ArgumentArity.OneOrMore,
         };
+        // An argument of several values takes every word that is no option, so a misspelled option, or a verb that does not stand first, would be
+        // looked for as a file.
+        sourceArgument.Validators.Add(result =>
+        {
+            foreach (var token in result.Tokens)
+                if (token.Value.StartsWith('-') && token.Value.Length > 1)
+                    result.AddError($"Unrecognized option '{token.Value}' (a source file whose name begins with a hyphen is written ./{token.Value}).");
+                else if (Verbs.Contains(token.Value))
+                    result.AddError($"'{token.Value}' is a command of its own, not a source file: write it first.");
+        });
         var outputOption = new Option<string?>("-o", "--output")
         {
-            Description = "Output assembly path (default: the source path with a .dll extension).",
+            Description = "Output assembly path (default: the first source's path with a .dll extension).",
             HelpName = "out.dll",
         };
+        var mainOption = new Option<string?>("--main")
+        {
+            Description = "The program the assembly starts, by its PROGRAM-ID (default: the first program of the first source that has one).",
+            HelpName = "NAME",
+        };
+        var libraryOption = new Option<bool>("--library")
+        {
+            Description = "Make a library: the assembly starts no program, and its programs are called.",
+        };
+        var buildReportOption = new Option<string?>("--build-report")
+        {
+            Description = "Write what the compilation read, wrote and found to FILE as JSON, for a build tool.",
+            HelpName = "FILE",
+        };
+        buildReportOption.Validators.Add(result =>
+        {
+            if (result.GetValueOrDefault<string?>() is { } report && (Path.GetFileName(report).Length == 0 || Directory.Exists(report)))
+                result.AddError($"--build-report: '{report}' names no file.");
+        });
         var nistOption = new Option<string?>("--nist")
         {
             Description = "Enable NIST CCVS placeholder preprocessing; the optional test name defaults to the "
@@ -259,20 +294,40 @@ internal static class Program
         // ISO §2023:4.2.2's warning mechanism is one "that optionally may be invoked by the user
         // at compile time", and this is the user's choice of which of its warnings to see. A name no diagnostic answers to is a CLI
         // argument error (WarningSuppression.Problem): a misspelling that muted nothing would pass for a warning the compiler kept.
-        var suppressOption = new Option<string[]>("--suppress")
-        {
-            Description = "Do not report a warning (repeatable): NAME is a diagnostic code (COBOL2187), a diagnostic id or a suppress "
+        var suppressOption = WarningNames("--suppress",
+            "Do not report a warning (repeatable): NAME is a diagnostic code (COBOL2187), a diagnostic id or a suppress "
                 + "key (recognized-not-implemented), as the diagnostics reference lists them. An error is never suppressed.",
-            Arity = ArgumentArity.OneOrMore,
-            AllowMultipleArgumentsPerToken = false,   // `--suppress A --suppress B`, never grabbing the source positional
-            HelpName = "NAME",
-        };
-        suppressOption.Validators.Add(result =>
+            WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression.Problem);
+
+        // The warnings a user wants refused: the one way of a build that must be clean. The names are --suppress's, and an unknown one is refused
+        // as --suppress refuses it. The compiler decides, not the caller, so that a refused compilation writes nothing.
+        var warningAsErrorOption = WarningNames("--warning-as-error",
+            "Treat a warning as an error (repeatable): NAME is a name --suppress takes, or all for every warning.",
+            WiseOwl.Cobol.Frontend.Diagnostics.WarningPromotion.Problem);
+        var warningNotAsErrorOption = WarningNames("--warning-not-as-error",
+            "Keep a warning a warning whatever --warning-as-error names (repeatable).",
+            WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression.Problem);
+
+        // What the assembly says of itself and carries: a .NET assembly's identity and files, which no COBOL source states.
+        var assemblyAttributeOption = Listed("--assembly-attribute", "NAME=VALUE",
+            $"State an attribute of the assembly (repeatable). NAME is one of {AssemblyAttributeOption.Spellings}; Version is the assembly's version (default 0.0.0.0).",
+            AssemblyAttributeOption.Problem);
+        var resourceOption = Listed("--resource", "[NAME=]FILE",
+            "Put a file into the assembly as a managed resource (repeatable), under its own name unless NAME gives one.", ResourceOption.Problem);
+
+        var keyFileOption = new Option<string?>("--key-file")
         {
-            foreach (string v in result.GetValueOrDefault<string[]>() ?? [])
-                if (WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression.Problem(v) is { } problem)
-                    result.AddError($"--suppress: {problem}.");
-        });
+            Description = "Give the assembly the strong name of the key pair in FILE and sign it.",
+            HelpName = "FILE",
+        };
+        var publicSignOption = new Option<bool>("--public-sign")
+        {
+            Description = "With --key-file, state the public key and write no signature.",
+        };
+        var delaySignOption = new Option<bool>("--delay-sign")
+        {
+            Description = "With --key-file, state the public key and leave room for the signature, which another tool writes.",
+        };
 
         // ISO §2023:4.2.2: the warning mechanism "shall provide a suboption for selection or suppression of
         // checking for violations of the set of conformance rules specified in 14.8.2, Parameters and 14.8.3, Returning items, and in
@@ -423,27 +478,46 @@ internal static class Program
             + $"`cobol {DiagnosticHelp.ExplainName} <code>` prints a diagnostic's reference page. "
             + $"`cobol {McsCommand.Name} status` and `cobol {McsCommand.Name} reset` show and empty the message control system (`cobol {McsCommand.Name} --help`).")
         {
-            sourceArgument, outputOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
-            signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, conformanceCheckingOption, timingsOption, repositoryUpdateOption,
+            sourceArgument, outputOption, mainOption, libraryOption, nistOption, stdOption, permissiveOption, copyOption, runOption,
+            signEncodingOption, numericDisplayOption, sourceFormatOption, backendOption, emitTreeOption, emitCSharpOption, flagExtensionsOption, suppressOption, warningAsErrorOption, warningNotAsErrorOption,
+            assemblyAttributeOption, resourceOption, keyFileOption, publicSignOption, delaySignOption,
+            conformanceCheckingOption, timingsOption, buildReportOption, repositoryUpdateOption,
             repositoryOption, referenceOption, repositoryCheckOption, repositoryDefinitionsOption,
             listingOption, listingOutputOption, listingFormatOption, listingSectionsOption, listingPageLengthOption,
             listingPageWidthOption,
         };
+        // A rule over several options reads their values, so it waits for a command line whose every option has as many as it takes: one given twice,
+        // or without its value, is an error of its own, which the parser reports.
+        void TogetherRule(Action<CommandResult> rule) => root.Validators.Add(result =>
+        {
+            if (result.Children.OfType<OptionResult>().All(o => o.Tokens.Count >= o.Option.Arity.MinimumNumberOfValues && o.Tokens.Count <= o.Option.Arity.MaximumNumberOfValues))
+                rule(result);
+        });
+        TogetherRule(result =>
+        {
+            if (result.GetValue(libraryOption) && result.GetValue(mainOption) is not null)
+                result.AddError("--library makes an assembly that starts no program, and --main names one to start: give one of them.");
+        });
+        TogetherRule(result =>
+        {
+            bool @public = result.GetValue(publicSignOption), delayed = result.GetValue(delaySignOption);
+            if (@public && delayed) result.AddError("--public-sign and --delay-sign are two ways to sign: give one of them.");
+            else if ((@public || delayed) && result.GetValue(keyFileOption) is null)
+                result.AddError($"{(@public ? "--public-sign" : "--delay-sign")} needs --key-file, which names the key.");
+        });
         // Two options together: a listing written to standard output is written in one format.
-        root.Validators.Add(result =>
+        TogetherRule(result =>
         {
             if (result.GetValue(listingFormatOption) is { Length: > 0 } named
                 && WiseOwl.Cobol.Listing.ListingRequest.FormatsProblem(result.GetValue(listingOutputOption), ListingFormatsOf(named)) is { } problem)
                 result.AddError($"--listing-format: {problem}.");
         });
 
-        root.Validators.Add(result =>
+        TogetherRule(result =>
         {
             // The one judge of the selection: the option when it is given, else the variable. A name that is no back end is an error naming its
-            // source, whichever it is: an invalid WISEOWL_COBOL_BACKEND is never a silent default. An option with no argument is the option's own error, and the
-            // variable is judged in its place.
-            var named = result.GetResult(backendOption);
-            BackendId? chosen = BackendSelection.Resolve(named is null || named.Tokens.Count == 0 ? null : named.GetValueOrDefault<string?>(), backendVariable, out string? problem);
+            // source, whichever it is: an invalid WISEOWL_COBOL_BACKEND is never a silent default.
+            BackendId? chosen = BackendSelection.Resolve(result.GetValue(backendOption), backendVariable, out string? problem);
             if (chosen is null)
             {
                 result.AddError(problem!);
@@ -458,7 +532,8 @@ internal static class Program
 
         CliOptions Resolve(ParseResult parse)
         {
-            string source = parse.GetValue(sourceArgument)!;
+            if (parse.GetValue(sourceArgument) is not [var source, .. var further])
+                throw new InvalidOperationException("a command line with no source is refused by the parser, never resolved");
             // The NIST test name is OPTIONAL: `--nist` present means NIST mode (GetResult is non-null even with
             // no value); an absent name is derived from the source file's base name (the CCVS convention).
             bool nistEnabled = parse.GetResult(nistOption) is not null;
@@ -519,7 +594,13 @@ internal static class Program
                 signEncoding, sourceFormat, parse.GetValue(flagExtensionsOption), numericDisplay, repositoryUpdate,
                 repositories, parse.GetValue(referenceOption) ?? [], repositoryCheck, listing,
                 parse.GetValue(suppressOption) is { Length: > 0 } suppress ? suppress : null, conformanceChecking,
-                parse.GetValue(timingsOption), backend, parse.GetValue(emitTreeOption), repositoryDefinitions);
+                parse.GetValue(timingsOption), backend, parse.GetValue(emitTreeOption), repositoryDefinitions,
+                further.Length > 0 ? further : null, parse.GetValue(mainOption), parse.GetValue(libraryOption),
+                parse.GetValue(warningAsErrorOption) is { Length: > 0 } asErrors ? asErrors : null,
+                parse.GetValue(warningNotAsErrorOption) is { Length: > 0 } notAsErrors ? notAsErrors : null, parse.GetValue(buildReportOption),
+                parse.GetValue(assemblyAttributeOption) is { Length: > 0 } attributes ? attributes : null,
+                parse.GetValue(resourceOption) is { Length: > 0 } resources ? resources : null, parse.GetValue(keyFileOption),
+                parse.GetValue(publicSignOption) ? StrongNameSigning.Public : parse.GetValue(delaySignOption) ? StrongNameSigning.Delayed : StrongNameSigning.Full);
         }
 
         // The root's own action: a bare `cobol <source>` compiles.
@@ -723,6 +804,28 @@ internal static class Program
         return option;
     }
 
+    /// <summary>A repeatable option whose values name warnings; <paramref name="problem"/> says why a value names none. A misspelling that did nothing
+    /// would pass for a warning the compiler treats otherwise, so it is a command-line argument error.</summary>
+    private static Option<string[]> WarningNames(string name, string description, Func<string, string?> problem) =>
+        Listed(name, "NAME", description, values => values.Select(problem).FirstOrDefault(p => p is not null));
+
+    /// <summary>An option that is given once for each of its values; <paramref name="problem"/> judges them together.</summary>
+    private static Option<string[]> Listed(string name, string helpName, string description, Func<IReadOnlyList<string>, string?> problem)
+    {
+        var option = new Option<string[]>(name)
+        {
+            Description = description,
+            Arity = ArgumentArity.OneOrMore,
+            AllowMultipleArgumentsPerToken = false,   // `--suppress A --suppress B`, never grabbing the source positional
+            HelpName = helpName,
+        };
+        option.Validators.Add(result =>
+        {
+            if (problem(result.GetValueOrDefault<string[]>() ?? []) is { } why) result.AddError($"{name}: {why}.");
+        });
+        return option;
+    }
+
     /// <summary>Parse an on/off option's value (case-insensitive); an absent value is the default, on, and answers
     /// false.</summary>
     internal static bool TryParseOnOff(string? value, out bool on)
@@ -756,7 +859,10 @@ internal static class Program
         FlagExtensions: options.FlagExtensions, NumericDisplay: options.NumericDisplay,
         RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryPaths,
         ReferencePaths: options.ReferencePaths, RepositoryCheck: options.RepositoryCheck, Listing: options.Listing,
-        Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking, RepositoryDefinitions: options.RepositoryDefinitions);
+        Suppress: options.Suppress, ConformanceChecking: options.ConformanceChecking, RepositoryDefinitions: options.RepositoryDefinitions,
+        AdditionalSourcePaths: options.AdditionalSourcePaths, MainProgram: options.MainProgram, Library: options.Library,
+        AssemblyAttributes: options.AssemblyAttributes, Resources: options.Resources, KeyFile: options.KeyFile, Signing: options.Signing,
+        WarningsAsErrors: options.WarningsAsErrors, WarningsNotAsErrors: options.WarningsNotAsErrors, BuildReportPath: options.BuildReportPath);
 
     /// <summary>What a compile prints, and the exit code it ends with: the one rendering of a <see cref="CompilerDriver.Result"/> as the
     /// command's standard output and error (the lines of the compilation's own DISPLAY directives, ISO §2023:7.3.12.4 GR1, DOC-A.1-53,
@@ -791,11 +897,12 @@ internal static class Program
     {
         var timings = options.Timings ? WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Start() : null;
         var result = CompilerDriver.Compile(ToDriverOptions(options), Backends.Create(options.Backend, options.EmitTree));
+        string table = "";
         if (timings is not null)
         {
             timings.Stop();
-            Console.Error.Write(timings.Render());
-            if (BackendLine(result) is { } line) Console.Error.WriteLine(line);
+            table = timings.Render() + (BackendLine(result) is { } line ? line + Environment.NewLine : "");
+            Console.Error.Write(table);
         }
 
         // `--listing-output -`: the one format requested goes to standard output, before the
@@ -806,6 +913,16 @@ internal static class Program
             WiseOwl.Cobol.Listing.ListingOutput.Write(request.Formats, document, request, Console.Out);
 
         int exit = Report(result, Console.Out, Console.Error);
+        if (options.BuildReportPath is { } reportPath && !result.OutputsRefused)
+            try
+            {
+                BuildReport.Of(result, exit, table).Write(reportPath);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Console.Error.WriteLine($"  cannot write the build report '{reportPath}': {e.Message}");
+                return exit != 0 ? exit : ExitCode(CompilerDriver.Outcome.OutputNotWritable);
+            }
         if (exit != 0) return exit;
 
         if (options.Run && result.Library)

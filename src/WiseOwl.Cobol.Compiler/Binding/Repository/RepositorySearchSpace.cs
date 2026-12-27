@@ -37,5 +37,7 @@ internal sealed record RepositorySearchSpace(
         public bool DirectoryExists(string path) => throw new InvalidOperationException("the empty search space names no directory");
 
         public void RecordRepositoryRead() { }
+
+        public void RecordRepositoryPlace(string path, bool isDirectory) { }
     }
 }

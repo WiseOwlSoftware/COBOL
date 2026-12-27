@@ -23,7 +23,9 @@ def _refusal(names) -> str:
 
 def case_01_the_packages_of_a_release(expect):
     expect.equal("the version they share", pr.release_version(NAMES), "1.2.3-preview.4")
-    expect.equal("the package that names the others is pushed last", pr.PACKAGES[-1].id, pr.TOOL)
+    order = [p.id for p in pr.PACKAGES]
+    naming = [pr.RUNTIME, pr.PORTABLE, pr.TOOL, "WiseOwl.COBOL.Sdk", "WiseOwl.COBOL.Templates"]
+    expect.equal("a package that names others is pushed after them", sorted(naming, key=order.index), naming)
 
 
 def case_02_what_is_no_release(expect):

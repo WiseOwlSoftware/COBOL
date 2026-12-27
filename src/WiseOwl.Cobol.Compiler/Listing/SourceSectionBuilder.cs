@@ -88,7 +88,8 @@ internal static class ListingLineKinds
 
 /// <summary>
 /// The source section's lines in listing order: the main source's physical lines in order and,
-/// after the last physical line of a COPY statement, that inclusion's lines (recursively), each one level deeper. Every line's
+/// after the last physical line of a COPY statement, that inclusion's lines (recursively), each one level deeper; then each further
+/// source of the compilation the same way. Every line's
 /// text and kind is the front end's (<see cref="ReferenceFormatMap.PhysicalText"/>, <see cref="ReferenceFormatMap.KindAt"/>):
 /// nothing here reads a column of a line.
 /// </summary>
@@ -100,8 +101,9 @@ internal static class SourceSectionBuilder
         IReadOnlyDictionary<string, int> fileIds)
     {
         var drafts = new List<LineDraft>();
-        var children = inclusions.ToLookup(i => i.Parent ?? 0);
+        var children = inclusions.Where(i => !i.IsSource).ToLookup(i => i.Parent ?? 0);
         Emit(facts.SourcePath, inclusion: 0, depth: 0);
+        foreach (var source in inclusions.Where(i => i.IsSource)) Emit(source.File!, source.Id, depth: 0);
         return drafts;
 
         void Emit(string file, int inclusion, int depth)

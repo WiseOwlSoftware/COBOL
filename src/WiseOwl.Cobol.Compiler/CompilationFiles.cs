@@ -40,6 +40,7 @@ internal sealed class CompilationFiles
 
     private void Add(Named file)
     {
+        if (file.Path.Length == 0) return;   // no file: the use of it says so
         string place = FilePlace.KeyOf(file.Path);
         if (_files.TryAdd(place, file)) return;
         var other = _files[place];

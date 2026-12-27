@@ -41,6 +41,9 @@ internal static partial class DiagnosticHelp
     /// <summary>Every code that has a page.</summary>
     internal static IEnumerable<string> Codes => Resources.Value.Keys;
 
+    /// <summary>Whether <paramref name="code"/> has a page (a back end's own code has none, and a fault of the host has no code).</summary>
+    internal static bool HasPage(string code) => Resources.Value.ContainsKey(code);
+
     /// <summary>The address of <paramref name="code"/>'s page (<c>COBOL1639</c> → <c>…/diagnostics/cobol1639/</c>).</summary>
     internal static string UrlOf(string code) => BaseUrl + code.ToLowerInvariant() + "/";
 
@@ -134,5 +137,5 @@ internal static partial class DiagnosticHelp
     /// address of its code's page when it has one: <c>hello.cob(7,12): error COBOL1639: … (https://…/diagnostics/cobol1639/)</c>. A
     /// code with no page (a backend's own) and a fault with no code are printed as they are.</summary>
     internal static IEnumerable<string> Annotate(IEnumerable<Diagnostic> diagnostics) =>
-        diagnostics.Select(d => Resources.Value.ContainsKey(d.Code) ? $"{d} ({UrlOf(d.Code)})" : d.ToString());
+        diagnostics.Select(d => HasPage(d.Code) ? $"{d} ({UrlOf(d.Code)})" : d.ToString());
 }

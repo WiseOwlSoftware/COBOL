@@ -82,6 +82,48 @@
    ]
   },
   {
+   "section": "msbuild.md#a-first-project",
+   "files": [
+    {
+     "file": "global.json",
+     "text": "{ \"msbuild-sdks\": { \"WiseOwl.COBOL.Sdk\": \"1.0.0-preview.1\" } }\n"
+    }
+   ],
+   "programs": [
+    {
+     "file": "hello.cob",
+     "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. HELLO.\n       PROCEDURE DIVISION.\n           DISPLAY \"Hello from COBOL\"\n           STOP RUN.\n",
+     "edition": 2023,
+     "format": "fixed",
+     "stdout": "Hello from COBOL\n"
+    }
+   ]
+  },
+  {
+   "section": "msbuild.md#cobol-and-c-together",
+   "files": [],
+   "programs": [
+    {
+     "file": "addtax.cob",
+     "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ADDTAX.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  AMOUNT      PIC 9(6)V99.\n       01  RATE        PIC V999.\n       01  TOTAL       PIC 9(6)V99.\n       PROCEDURE DIVISION USING BY VALUE AMOUNT RATE RETURNING TOTAL.\n           COMPUTE TOTAL ROUNDED = AMOUNT * (1 + RATE)\n           GOBACK.\n       END PROGRAM ADDTAX.\n",
+     "edition": 2023,
+     "format": "fixed"
+    },
+    {
+     "file": "invoice.cob",
+     "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. INVOICE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           PROGRAM ADDTAX.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  NET         PIC 9(6)V99 VALUE 100.\n       01  TAX-RATE    PIC V999 VALUE 0.08.\n       01  GROSS       PIC 9(6)V99.\n       PROCEDURE DIVISION.\n           CALL ADDTAX USING NET TAX-RATE RETURNING GROSS\n           DISPLAY \"Total \" GROSS\n           STOP RUN.\n",
+     "edition": 2023,
+     "format": "fixed",
+     "stdout": "Total 000108.00\n"
+    },
+    {
+     "file": "Program.cs",
+     "source": "using WiseOwl.Cobol.Runtime.Control;\n\nRunUnit.Run(_ =>\n{\n    decimal total = Cobol.addtax.ADDTAX.Call(100.00m, 0.08m);\n    System.Console.WriteLine(total);\n});\n",
+     "stdout": "108.00\n"
+    }
+   ]
+  },
+  {
    "section": "separately-compiled-units.md#the-repository-is-the-compiled-assembly",
    "files": [],
    "programs": [

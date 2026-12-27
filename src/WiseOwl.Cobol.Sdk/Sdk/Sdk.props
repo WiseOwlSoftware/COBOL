@@ -1,0 +1,31 @@
+<Project>
+
+  <!--
+    The first import of a .cobproj. A COBOL project is a .NET project whose language is COBOL: everything but the compilation is
+    Microsoft.NET.Sdk's, which this file and Sdk.targets import.
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)../targets/WiseOwl.COBOL.Version.props" />
+  <PropertyGroup>
+    <UsingWiseOwlCobolSdk>true</UsingWiseOwlCobolSdk>
+    <Language>COBOL</Language>
+    <DefaultLanguageSourceExtension>.cob</DefaultLanguageSourceExtension>
+    <!-- The kind of project `dotnet sln add` writes into a solution: one of Visual Studio's common project system, of no language it knows. -->
+    <DefaultProjectTypeGuid>{13B669BE-BB05-4DDF-9536-439F39A36129}</DefaultProjectTypeGuid>
+    <!-- No C# analyzer reads a COBOL source. -->
+    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+  </PropertyGroup>
+
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <!--
+    The sources are every .cob and .cbl file of the project's folders. The .NET SDK takes .cob (DefaultLanguageSourceExtension). MSBuild compares a
+    pattern with a file's name without regard to case on every platform, so one pattern finds .CBL too.
+  -->
+  <ItemGroup Condition="'$(EnableDefaultItems)' == 'true' and '$(EnableDefaultCompileItems)' == 'true'">
+    <Compile Include="**/*.cbl" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(EnableDefaultItems)' == 'true' and '$(EnableDefaultNoneItems)' == 'true'">
+    <None Remove="**/*.cbl" />
+  </ItemGroup>
+
+</Project>

@@ -45,6 +45,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <paramref name="PublishesSignatures"/>; empty otherwise.</param>
 /// <param name="CopyUnits">The bound copy sources of the imported classes a class of the group carries as copies (<c>OoClassTable.CopySources</c>):
 /// rendered only as those copies, never as a type of their own, and published nowhere.</param>
+/// <param name="MainUnit">The run-unit main of the compilation group (<c>MainProgramRule</c>), or null for a group with none: a library, which
+/// every back end builds with no entry point and no <c>runtimeconfig.json</c>, reached through its host entries
+/// (DESIGN-external-repository §4.3) and, by a COBOL CALL, through <c>EnsureRegistered()</c> from the sibling probe. One answer, read by every
+/// back end for its entry point and its output kind, so those two cannot disagree and neither can two back ends.</param>
 internal sealed record BoundCompilation(
     IReadOnlyList<BoundUnit> Units,
     IReadOnlyList<OoClassUnit> ClassUnits,
@@ -60,14 +64,5 @@ internal sealed record BoundCompilation(
     IReadOnlyList<BoundUnit> EntryUnits,
     bool PublishesSignatures,
     IReadOnlyDictionary<OoInterfaceSymbol, RepositoryRecord> InterfaceRecords,
-    IReadOnlyList<OoClassUnit> CopyUnits)
-{
-    /// <summary>The run-unit main of the compilation group: its first top-level PROGRAM definition (§2023:8.3.1), or null for a
-    /// group with none, a library, which every back end builds with no entry point and no
-    /// <c>runtimeconfig.json</c>, reached through its host entries (DESIGN-external-repository §4.3) and, by a COBOL CALL, through
-    /// <c>EnsureRegistered()</c> from the sibling probe. A prototype precedes every other unit (§2023:10.6.2 SR1), so the first
-    /// unit may be a prototype; a PROGRAM prototype (§2023:11.10.2 Format 2) is not a program definition and has
-    /// no body (§2023:10.6.2 SR4f), so it is never the main, the same exclusion the registration applies. One answer, read by
-    /// every back end for its entry point and its output kind, so those two cannot disagree and neither can two back ends.</summary>
-    public BoundUnit? MainUnit => Units.FirstOrDefault(static u => u is { Parent: null, IsFunction: false, IsPrototype: false });
-}
+    IReadOnlyList<OoClassUnit> CopyUnits,
+    BoundUnit? MainUnit);

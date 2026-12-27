@@ -77,9 +77,14 @@ public static class BackendNames
 /// classes and interfaces of the external repository were imported from, then those of the expansions, imported or written for this
 /// compilation; the backend references them beside the framework and the runtime. Not the framework reference set,
 /// which every back end reads from <see cref="AssemblyPackager.ReferenceAssemblyPaths"/>. Null: none.</param>
+/// <param name="Attributes">What the assembly states of itself, its version among it. The lowering gives the module the attributes, and
+/// <see cref="VersionResource"/> repeats them in the image. Null: nothing, and the version is 0.0.0.0.</param>
+/// <param name="Resources">The files the assembly carries. Null: none.</param>
+/// <param name="StrongName">The assembly's strong name. Null: it has none.</param>
 public sealed record BackendOptions(string OutputPath, string AssemblyName, EditionInfo Edition,
     bool EmitPdb = true, WiseOwl.Cobol.Frontend.Common.CompilationInputs? Inputs = null,
-    IReadOnlyList<string>? RepositoryReferences = null, string? DocumentRoot = null);
+    IReadOnlyList<string>? RepositoryReferences = null, string? DocumentRoot = null,
+    IReadOnlyList<AssemblyAttributeValue>? Attributes = null, IReadOnlyList<AssemblyResource>? Resources = null, StrongName? StrongName = null);
 
 /// <summary>The outcome of one backend emission.</summary>
 /// <param name="Success">True iff the assembly was produced.</param>

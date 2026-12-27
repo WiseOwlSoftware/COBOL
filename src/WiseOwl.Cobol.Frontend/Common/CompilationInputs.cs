@@ -63,6 +63,25 @@ public sealed class CompilationInputs : IRepositoryInputs
     /// <summary>Record that the compilation consulted the external repository (<see cref="ReadsRepository"/>).</summary>
     public void RecordRepositoryRead() => ReadsRepository = true;
 
+    private readonly Dictionary<string, IReadOnlyList<string>> _repositoryDirectories = new(StringComparer.Ordinal);
+    private readonly List<string> _repositoryAssemblies = [];
+
+    /// <summary>Every directory of the external repository the compilation looked in, with the assemblies in it then, all by full path. Any of them, and one
+    /// that comes to be there, can change what the compilation finds.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> RepositoryDirectories => _repositoryDirectories;
+
+    /// <summary>Every assembly of the external repository the compilation named by its file, by full path.</summary>
+    public IReadOnlyList<string> RepositoryAssemblies => _repositoryAssemblies;
+
+    /// <inheritdoc/>
+    public void RecordRepositoryPlace(string path, bool isDirectory)
+    {
+        path = Path.GetFullPath(path);
+        if (!isDirectory) _repositoryAssemblies.Add(path);
+        else if (!_repositoryDirectories.ContainsKey(path))
+            _repositoryDirectories.Add(path, Directory.Exists(path) ? [.. Directory.GetFiles(path, "*.dll").Order(StringComparer.Ordinal)] : []);
+    }
+
     /// <summary>Whether <see cref="ReadSourceText"/> records the SHA-256 digest of every file it reads
     /// (<see cref="FileDigests"/>): set by a compilation that writes a listing, which names each file it lists by its digest;
     /// no other compilation pays for the hash.</summary>
@@ -92,6 +111,14 @@ public sealed class CompilationInputs : IRepositoryInputs
         return _texts[path] = decoded;
     }
 
+    /// <summary>Read the bytes of a file that is no text of the source (a resource the assembly carries), recording its full path.</summary>
+    public byte[] ReadFile(string path)
+    {
+        byte[] bytes = ReadShared(path);
+        _filesRead.Add(Path.GetFullPath(path));
+        return bytes;
+    }
+
     /// <summary>The bytes of <paramref name="path"/>, read through a handle that shares read, write and delete: a
     /// compilation reads its input as it is when it reads it, so another process's open of the file must not refuse the read.
     /// <c>File.ReadAllBytes</c> shares read only, so a file another handle holds with write or delete access is refused with
@@ -109,9 +136,10 @@ public sealed class CompilationInputs : IRepositoryInputs
         return bytes.ToArray();
     }
 
-    /// <summary>Probe whether a file exists, recording the answer.</summary>
+    /// <summary>Probe whether a file exists, recording the answer. An empty path names none, now or later, so there is nothing to record.</summary>
     public bool FileExists(string path)
     {
+        if (path.Length == 0) return false;
         bool exists = File.Exists(path);
         _probes.Add(new InputProbe(Path.GetFullPath(path), IsDirectory: false, exists));
         return exists;
@@ -163,9 +191,10 @@ public sealed class CompilationInputs : IRepositoryInputs
         return spelledAs;
     }
 
-    /// <summary>Probe whether a directory exists, recording the answer.</summary>
+    /// <summary>Probe whether a directory exists, recording the answer, as <see cref="FileExists"/> does.</summary>
     public bool DirectoryExists(string path)
     {
+        if (path.Length == 0) return false;
         bool exists = Directory.Exists(path);
         _probes.Add(new InputProbe(Path.GetFullPath(path), IsDirectory: true, exists));
         return exists;
