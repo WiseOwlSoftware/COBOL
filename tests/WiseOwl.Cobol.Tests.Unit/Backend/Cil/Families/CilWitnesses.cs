@@ -1247,6 +1247,48 @@ internal static class CilWitnesses
         END PROGRAM SUBR.
         """), "§2023:14.2.3 GR9; §2023:8.4.3.2.4 GR1; §2023:8.6.4", "042\n6\n6\n");
 
+    /// <summary>A RETURNING item of class alphanumeric, of a program and of a function: the value of each is in the activator's receiving item when the activation ends
+    /// (§2023:14.9.4.4 GR4 and §2023:8.4.3.2.4 GR1), <c>PROG</c> and <c>FUNC</c>.</summary>
+    public static readonly CilWitnessProgram LinkageReturning = new("linkreturning", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        FUNCTION-ID. WORD-OF.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 R PIC X(4).
+        PROCEDURE DIVISION RETURNING R.
+        WORD-P.
+            MOVE "FUNC" TO R.
+            GOBACK.
+        END FUNCTION WORD-OF.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. LINKR.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            FUNCTION WORD-OF.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 W PIC X(4) VALUE SPACES.
+        PROCEDURE DIVISION.
+        MAIN-P.
+            CALL "SUBX" RETURNING W.
+            DISPLAY W.
+            MOVE FUNCTION WORD-OF() TO W.
+            DISPLAY W.
+            STOP RUN.
+        END PROGRAM LINKR.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SUBX.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 R PIC X(4).
+        PROCEDURE DIVISION RETURNING R.
+        SUBX-P.
+            MOVE "PROG" TO R.
+            GOBACK.
+        END PROGRAM SUBX.
+        """), "§2023:14.9.4.4 GR4; §2023:8.4.3.2.4 GR1", "PROG\nFUNC\n");
+
     /// <summary>A sequential file written and read back. OPEN OUTPUT and the WRITE complete successfully, I-O status 00 (§2023:9.1.13.2 GR1); the record read back is the
     /// record written, with status 00; the second READ finds no next logical record, so its AT END phrase runs with status 10 (§2023:9.1.13.4 GR1):
     /// <c>00</c>, <c>00</c>, <c>ABCDE00</c>, <c>EOF10</c>.</summary>
@@ -2984,7 +3026,7 @@ internal static class CilWitnesses
          StringForms, UnstringForms, UnstringAllAndContiguous, InspectForms, AcceptForms, SetForms,
          GoToDepending, PerformTimes, PerformVarying, PerformUntil, PerformTestAfter, EvaluateForms, SearchForms, SearchVarying, .. IntrinsicCilWitnesses.All,
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
-         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, GlobalConditionStore, CallForms, CallChecked, CallUsing, PublishedGroup, LinkageFormals,
+         RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, GlobalConditionStore, CallForms, CallChecked, CallUsing, PublishedGroup, LinkageFormals, LinkageReturning,
          SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, NamesTimesAndTableSorts, NamesCallAndTableSort, NamesValidateVarying, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
          OoForms, OoImport, OoMulti, OoLater, GroupsOfASecondSuperclass, PerformFormat3InAMethod, MethodUseDeclarative, ReferenceModifiedArgumentInAMethod, DynamicTableGroupArgument,
          ExternalDataMismatch, OoUniversalBase, OoFinalAndProperty, DynamicTableGroupMove,

@@ -78,6 +78,7 @@ internal static class IlEmitter
         foreach ((TypeDecl decl, IlTypeDef def) in types) printer.DefineBase(decl, def);
         foreach ((TypeDecl decl, IlTypeDef def) in types) printer.DefineMembers(decl, def);
         printer.BindOverrides();
+        foreach (TypeDecl type in tree.Declaration.Types) printer.AnnotateNullability(type);
         foreach ((TypeDecl decl, IlTypeDef def) in types) printer.PrintBodies(decl, def);
         if (main is not null) module.EntryPoint = printer.MethodOf(main);
         module.ImportScope = ImportScopes(tree.Declaration, refs);
@@ -150,7 +151,13 @@ internal static class IlEmitter
         private readonly Dictionary<FieldDecl, IlFieldDef> _fields = new(ReferenceEqualityComparer.Instance);
         private readonly List<(IlTypeDef Def, IlMethodDef Body, MethodRef Declaration)> _overrides = [];
 
+        private readonly IlNullability _nullability = new(refs);
+        private readonly Dictionary<TypeDecl, IlTypeDef> _types = new(ReferenceEqualityComparer.Instance);
+
         public IlMethodDef MethodOf(MethodDecl method) => _methods[method];
+
+        /// <summary>Give the top-level type <paramref name="type"/> and all it holds the nullable metadata the C# compiler gives them (<see cref="IlNullability"/>).</summary>
+        public void AnnotateNullability(TypeDecl type) => _nullability.Annotate(_types[type]);
 
         // ── pass 1: the types ────────────────────────────────────────────────────────────────────────────────────────
 
@@ -186,6 +193,7 @@ internal static class IlEmitter
             string qualified = ModuleTypeKeys.Of(type, outerName.Length == 0 ? null : outerName);
             refs.Declare(qualified, type, def);
             made.Add((type, def));
+            _types.Add(type, def);
             foreach (TypeDecl nested in type.Nested) DefineType(nested, def, qualified, made);
         }
 
@@ -216,6 +224,7 @@ internal static class IlEmitter
             // and every interface those inherit, as C# lists it (ECMA-335 II.12.2), once
             foreach (IlType inherited in refs.InheritedInterfaces(type.Interfaces)) def.AddInterface(inherited);
             foreach (AttributeUse attribute in type.Attributes) def.AddAttribute(Attribute(attribute));
+            _nullability.Type(type, def);
             foreach (EmitMember member in type.Members)
                 switch (member)
                 {
@@ -224,9 +233,11 @@ internal static class IlEmitter
                             refs.Type(f.Type));
                         foreach (AttributeUse attribute in f.Attributes) field.AddAttribute(Attribute(attribute));
                         refs.Declare(def, field);
+                        _nullability.Field(field, f.Type, f.Nullability);
                         _fields.Add(f, field);
                         break;
-                    case ConstDecl:
+                    case ConstDecl constant:
+                        _nullability.Constant(def, constant);
                         break;   // no storage: a body uses the Constant itself (the class remarks)
                     case MethodDecl m:
                         _methods.Add(m, DefineMethod(type, def, m));
@@ -254,7 +265,11 @@ internal static class IlEmitter
                     default:
                         throw new IlModelException($"the IL emitter emits no {member.GetType().Name}");
                 }
-            if (type.Kind == TypeDeclKind.RecordStruct) IlRecordStructMembers.Define(refs, type, def);
+            if (type.Kind == TypeDeclKind.RecordStruct)
+            {
+                IlRecordStructMembers.Define(refs, type, def);
+                _nullability.SynthesizedInterface(def, def.Interfaces.Count - 1);
+            }
             // What C# gives a class that declares no constructor (ECMA-334 clause 15.11.5) and a type whose static fields have initializers (clause 15.12).
             if (type.Kind is TypeDeclKind.SealedClass or TypeDeclKind.Class && type.Constructors.IsEmpty)
             {
@@ -300,6 +315,7 @@ internal static class IlEmitter
             foreach (AttributeUse attribute in m.Attributes) made.AddAttribute(Attribute(attribute));
             foreach (AttributeUse attribute in m.ReturnAttributes) made.AddReturnAttribute(Attribute(attribute));
             ParameterAttributes(made, m.Parameters);
+            _nullability.Return(made, m.Return, m.ReturnNullability);
             return made;
         }
 
@@ -337,7 +353,10 @@ internal static class IlEmitter
             setter.Body = set.Build(setterSignature);
             refs.Declare(def, a.SetterName, [a.Type], setter);
 
-            def.DefineProperty(a.Name, getter, setter);
+            _nullability.Field(backing, a.Type, a.Nullability);
+            _nullability.Return(getter, a.Type, a.Nullability);
+            _nullability.Parameter(setter, 0, a.Type, a.Nullability);
+            _nullability.Property(def.DefineProperty(a.Name, getter, setter), a.Type, a.Nullability);
         }
 
         private IlMethodDef DefineGetter(TypeDecl type, IlTypeDef def, PropertyDecl p)
@@ -347,7 +366,8 @@ internal static class IlEmitter
             {
                 IlMethodDef getter = def.DefineMethod(InterfaceName(face) + "." + p.GetterName, ExplicitFlags | MethodAttributes.SpecialName, signature, []);
                 _overrides.Add((def, getter, new MethodRef(face, p.GetterName, [], p.Type, false, 0)));
-                def.DefineProperty(InterfaceName(face) + "." + p.Name, getter);
+                _nullability.Return(getter, p.Type, p.Nullability);
+                _nullability.Property(def.DefineProperty(InterfaceName(face) + "." + p.Name, getter), p.Type, p.Nullability);
                 return getter;
             }
             MethodAttributes flags = MethodAccess(p.Visibility) | MethodAttributes.HideBySig | MethodAttributes.SpecialName | (p.IsStatic ? MethodAttributes.Static : 0)
@@ -355,7 +375,8 @@ internal static class IlEmitter
             if (!p.IsStatic && p.Slot == MethodSlot.Direct && Implements(type, p.GetterName, [], p.Type))
                 flags |= MethodAttributes.Virtual | MethodAttributes.Final | MethodAttributes.NewSlot;
             IlMethodDef made = def.DefineMethod(p.GetterName, flags, signature, []);
-            def.DefineProperty(p.Name, made);
+            _nullability.Return(made, p.Type, p.Nullability);
+            _nullability.Property(def.DefineProperty(p.Name, made), p.Type, p.Nullability);
             refs.Declare(def, p.GetterName, [], made);
             CovariantOverride(def, made, p.Overridden, p.Type);
             return made;
@@ -393,11 +414,14 @@ internal static class IlEmitter
         private bool Implements(TypeDecl type, string name, ImmutableArray<EmitType> parameters, EmitType returns) =>
             refs.InterfaceDeclares(type.Interfaces, name, parameters, returns);
 
-        /// <summary>Each parameter's custom attributes, on its Param row (ECMA-335 II.22.33).</summary>
+        /// <summary>Each parameter's custom attributes, on its Param row (ECMA-335 II.22.33), and its nullability.</summary>
         private void ParameterAttributes(IlMethodDef method, ImmutableArray<ParameterDecl> parameters)
         {
             for (int i = 0; i < parameters.Length; i++)
+            {
                 foreach (AttributeUse attribute in parameters[i].Attributes) method.AddParameterAttribute(i, Attribute(attribute));
+                _nullability.Parameter(method, i, parameters[i].Type, parameters[i].Nullability);
+            }
         }
 
         private string InterfaceName(EmitType face) => face switch

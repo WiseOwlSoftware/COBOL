@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Backend.Cil.Families;
 /// ⛔ A HOST, OR A LATER COMPILATION, SEES THE SAME MODULE WHICHEVER BACK END WROTE IT (kb/Work PB6834 P6, D5;
 /// DESIGN-external-repository sections 4.3, 6.2 and 11.2). For each accepted witness, the module srm writes and the one
 /// cecil writes have the C# back end's PUBLIC METADATA SURFACE: the same public types, each with the same public
-/// members by name and signature; the same repository attributes (<c>[CobolRepository]</c> on the assembly,
+/// members by name, signature and nullable annotations; the same repository attributes (<c>[CobolRepository]</c> on the assembly,
 /// <c>[CobolUnit]</c> and the other schema attributes on each type), decoded and compared value by value; and
 /// <see cref="RepositoryReader"/> reads the three modules to equal records.
 /// </summary>
@@ -22,20 +22,8 @@ public sealed class CilMetadataSurfaceTests
     /// <summary>The accepted witnesses, by name.</summary>
     public static TheoryData<string> Witnesses => [.. CilWitnesses.Admitted.Select(w => w.Name)];
 
-    /// <summary>⛔ The accepted witnesses whose public surface waits for the CIL back ends' nullable metadata (kb/Work PB7252): a class's public methods take and return
-    /// reference types (an OO method's <c>ManagedPointer&lt;string&gt;</c> parameter, <c>__CobolInvoke</c>'s method name, a class's factory properties, a user function's <c>Call</c>), whose annotations the C# image states and the CIL images
-    /// do not yet; a published record struct's members likewise (the record's string members, its synthesized <c>Equals</c> and operators). Each is held by
-    /// <see cref="AWitnessWaitingOnNullableMetadata_HasTheSamePublicSurface_ButItsAnnotations"/> until PB7252 lands; then it leaves this list.</summary>
-    private static readonly ImmutableHashSet<string> WaitingOnNullableMetadata = ["ooforms", "ooimport", "oomulti", "oolater", "oocopygroup", "pubgroup", "f3method", "methoduse", "refmodarg", "dyngroup", "oouniversalbase", "oofinalproperty", "ispat", "postinc"];
-
-    /// <summary>The accepted witnesses whose whole public surface, annotations included, is compared.</summary>
-    public static TheoryData<string> SurfaceWitnesses => [.. CilWitnesses.Admitted.Select(w => w.Name).Where(n => !WaitingOnNullableMetadata.Contains(n))];
-
-    /// <summary>The accepted witnesses whose surface is compared but for its nullable annotations (<see cref="WaitingOnNullableMetadata"/>).</summary>
-    public static TheoryData<string> NullableWaitingWitnesses => [.. WaitingOnNullableMetadata];
-
     [Theory]
-    [MemberData(nameof(SurfaceWitnesses))]
+    [MemberData(nameof(Witnesses))]
     public void EveryBackEnd_WritesTheSamePublicSurface(string name)
     {
         CilWitnessProgram witness = CilWitnesses.All.Single(w => w.Name == name);
@@ -54,33 +42,35 @@ public sealed class CilMetadataSurfaceTests
         });
     }
 
+    /// <summary>Every nullable attribute of every type and member a source could name, private ones included, is the C# compiler's (<see cref="CilSurface.NullableRows"/>): a C#
+    /// program that references the module, or reflection's <c>NullabilityInfoContext</c>, reads one annotation from every image.</summary>
     [Theory]
-    [MemberData(nameof(NullableWaitingWitnesses))]
-    public void AWitnessWaitingOnNullableMetadata_HasTheSamePublicSurface_ButItsAnnotations(string name)
+    [MemberData(nameof(Witnesses))]
+    public void EveryBackEnd_WritesTheSameNullableMetadata(string name)
     {
-        CilWitnessProgram witness = CilWitnesses.Admitted.Single(w => w.Name == name);
+        CilWitnessProgram witness = CilWitnesses.All.Single(w => w.Name == name);
         CilWitness.WithEach(witness, CilWitness.All, compilations =>
         {
             foreach (CilCompilation c in compilations) Assert.True(c.Result.Success, CilWitness.Describe(c));
-            IReadOnlyList<string> expected = CilSurface.Of(compilations[0].Dll);
-            IReadOnlyList<string> expectedShape = Unannotated(expected);
-            Assert.Contains(expectedShape, line => line.StartsWith("type ", StringComparison.Ordinal));
-            bool anyAnnotationDiffers = false;
+            IReadOnlyList<string> expected = CilSurface.NullableRows(compilations[0].Dll);
+            Assert.NotEmpty(expected);
             foreach (CilCompilation c in compilations.Skip(1))
             {
-                IReadOnlyList<string> actual = CilSurface.Of(c.Dll);
-                IReadOnlyList<string> actualShape = Unannotated(actual);
-                Assert.True(expectedShape.SequenceEqual(actualShape), $"{CilWitness.Describe(c)}: the public surface differs from csharp's beyond its nullable annotations\n"
-                    + $"only csharp:\n  {string.Join("\n  ", expectedShape.Except(actualShape))}\nonly {BackendNames.Of(c.Backend)}:\n  {string.Join("\n  ", actualShape.Except(expectedShape))}");
-                anyAnnotationDiffers |= !expected.SequenceEqual(actual);
+                IReadOnlyList<string> actual = CilSurface.NullableRows(c.Dll);
+                Assert.True(expected.SequenceEqual(actual), $"{CilWitness.Describe(c)}: the nullable attributes differ from csharp's\n"
+                    + $"only csharp:\n  {string.Join("\n  ", expected.Except(actual))}\nonly {BackendNames.Of(c.Backend)}:\n  {string.Join("\n  ", actual.Except(expected))}");
             }
-            Assert.True(anyAnnotationDiffers, $"{name}'s public surface is the same, annotations included: it no longer waits on kb/Work PB7252, so take it out of WaitingOnNullableMetadata");
         });
     }
 
-    /// <summary>A surface without its nullable annotations: each line up to its <c> nullable </c> suffix (<see cref="CilSurface.Of"/>).</summary>
-    private static IReadOnlyList<string> Unannotated(IReadOnlyList<string> surface) =>
-        [.. surface.Select(static line => line.IndexOf(" nullable ", StringComparison.Ordinal) is var at and >= 0 ? line[..at] : line)];
+    /// <summary>The value a host entry returns for an alphanumeric RETURNING item is a <c>string</c>, never null, in every image.</summary>
+    [Fact]
+    public void AHostEntryReturningCharacters_ReturnsANonNullString_InEveryImage() =>
+        CilWitness.WithEach(CilWitnesses.All.Single(w => w.Name == "linkreturning"), CilWitness.All, compilations =>
+        {
+            foreach (CilCompilation c in compilations)
+                Assert.Contains(CilSurface.Of(c.Dll), line => line.Contains(" String (", StringComparison.Ordinal) && line.Contains(" nullable return [1]", StringComparison.Ordinal));
+        });
 
     [Theory]
     [MemberData(nameof(Witnesses))]

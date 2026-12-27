@@ -479,6 +479,13 @@ a writer's doing; only heap order and identifiers may differ, and one module giv
   - `CilDebuggerTests` stops each back end's image at a statement under the CLR's debugging engine (ICorDebug through
     dbgshim) and reads COBOL items there by name.
 
+- **The nullable metadata is in the module.** The emit tree states each annotation (`Nullability` on a declaration,
+  `NullableType` on a type argument), and `IlNullability` derives from them the `NullableContextAttribute` and
+  `NullableAttribute` rows Roslyn writes for source under `#nullable enable`: a type, its base and interfaces, a field, a
+  property, a parameter and a return value. The attribute types are the base library's own. A C# program that references
+  the assembly reads the same annotations from every image; `CilMetadataSurfaceTests` compares the rows with the C#
+  image's on every admitted witness.
+
 ### 3.6 Construct families, coverage as data, and refusal
 
 `EmitFamilies.All` (`WiseOwl.Cobol.Lowering/Tree/EmitFamilies.cs`) is the coverage of the lowering as data: one row per
