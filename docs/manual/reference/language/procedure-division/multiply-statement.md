@@ -52,7 +52,7 @@ Format 2 (giving):
 [ <u>END-MULTIPLY</u> ]
 </pre>
 
-The rounded-phrase is described with the [common phrases](../../../../standard/2023/clause-14-7/#14-7-4).
+The rounded-phrase is described with the [common phrases](../common-phrases/).
 <!-- /hand:syntax -->
 
 ## Rules

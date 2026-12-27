@@ -15,7 +15,7 @@ The ALLOCATE statement obtains storage while the program runs. A program uses it
 is not known at compile time, for example to build a linked list or a buffer. A
 [based item](../../../../standard/2023/clause-13-18-5/#13-18-5), a data description with the BASED clause, serves as a
 template for the storage, and a data-pointer holds its address. The
-[FREE statement](../../../../standard/2023/clause-14-9-15/#14-9-15) releases it.
+[FREE statement](../free-statement/) releases it.
 <!-- /hand:purpose -->
 
 ## Syntax

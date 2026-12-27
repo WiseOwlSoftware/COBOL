@@ -44,7 +44,7 @@ where sharing-phrase is:
              ╰ <u>READ</u> <u>ONLY</u> ╯
 </pre>
 
-The retry-phrase is described with the [common phrases](../../../../standard/2023/clause-14-7/#14-7-9).
+The retry-phrase is described with the [common phrases](../common-phrases/).
 <!-- /hand:syntax -->
 
 ## Rules

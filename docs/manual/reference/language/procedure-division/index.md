@@ -54,14 +54,14 @@ The Procedure Division: expressions, common phrases and every statement.
 - [SEND statement](send-statement/): The SEND statement sends a message from one running program to another through the message control system (MCS).
 - [SET statement](set-statement/): The SET statement changes values that other statements cannot write directly.
 - [SORT statement](sort-statement/): The SORT statement arranges records or table elements in the order of one or more keys.
-- [START statement](start-statement/): The START statement provides a basis for logical positioning within a file, for subsequent sequential retrieval of records.
-- [Statements and sentences](statements-and-sentences/): Statements and sentences: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
-- [STOP statement](stop-statement/): The STOP statement causes termination of the execution of the run unit.
-- [STRING statement](string-statement/): STRING statement: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
-- [SUBTRACT statement](subtract-statement/): The SUBTRACT statement is used to subtract one, or the sum of two or more, numeric data items from one or more items, and set the values of one or more items equal to the results.
-- [SUPPRESS statement](suppress-statement/): The SUPPRESS statement inhibits the printing of a report group.
+- [START statement](start-statement/): The START statement positions a file for the sequential READ statements that follow.
+- [Statements and sentences](statements-and-sentences/): This entry says how the statements of the Procedure Division are grouped into sentences, which kinds of statement there are, and where each statement ends.
+- [STOP statement](stop-statement/): STOP RUN ends the run unit and returns control to the operating system.
+- [STRING statement](string-statement/): The STRING statement joins the contents of one or more data items and literals, in whole or in part, into one receiving data item.
+- [SUBTRACT statement](subtract-statement/): The SUBTRACT statement subtracts one numeric operand, or the sum of several, from one or more items and stores the results.
+- [SUPPRESS statement](suppress-statement/): The SUPPRESS statement, in a USE BEFORE REPORTING procedure, stops the presentation of the report group that the procedure is for, this one time.
 - [TERMINATE statement](terminate-statement/): The TERMINATE statement completes a report.
 - [UNLOCK statement](unlock-statement/): The UNLOCK statement releases the record locks that a file connector holds.
 - [UNSTRING statement](unstring-statement/): The UNSTRING statement splits the contents of one sending item into several receiving items.
 - [VALIDATE statement](validate-statement/): The VALIDATE statement checks a data item against the rules written in its data description, moves its values where the description says, and reports what it found.
-- [WRITE statement](write-statement/): The WRITE statement releases a logical record for an output or input-output file.
+- [WRITE statement](write-statement/): The WRITE statement adds a record to a file.

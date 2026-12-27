@@ -67,7 +67,7 @@ result does not fit its receiving item.
 [ <u>END-ADD</u> ]
 </pre>
 
-The ROUNDED phrase is described with the [common phrases](../../../../standard/2023/clause-14-7/#14-7-4). You can write ON SIZE ERROR, NOT ON SIZE ERROR, or both, in either order. In format 2 the word TO is optional.
+The ROUNDED phrase is described with the [common phrases](../common-phrases/). You can write ON SIZE ERROR, NOT ON SIZE ERROR, or both, in either order. In format 2 the word TO is optional.
 <!-- /hand:syntax -->
 
 ## Rules

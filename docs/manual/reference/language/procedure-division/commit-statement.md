@@ -13,7 +13,7 @@ Defined in [§2023:14.9.7](../../../../standard/2023/clause-14-9-7/#14-9-7).
 <!-- hand:purpose -->
 The COMMIT statement makes permanent all changes to the files that are subject to active APPLY COMMIT clauses in the run
 unit, and releases the record locks on those files. It also saves the contents of the data items that those clauses
-name, so that a later [ROLLBACK](../../../../standard/2023/clause-14-9-36/#14-9-36) can restore them.
+name, so that a later [ROLLBACK](../rollback-statement/) can restore them.
 
 A program uses COMMIT at the end of a logical unit of work, such as an update of several files that must stay
 consistent. The APPLY COMMIT clause of the I-O-CONTROL paragraph names the files and data items. Commit and rollback are
@@ -85,7 +85,7 @@ may use them as names, and it cannot use this statement or the APPLY COMMIT clau
 
 <!-- hand:examples -->
 LEDGER and ENTRY-COUNT are under commit control. The COMMIT keeps the first record and saves ENTRY-COUNT as 1
-([§2023:14.9.7.4 GR3](../../../../standard/2023/clause-14-9-7/#14-9-7-4-gr3), [§2023:14.9.7.4 GR5](../../../../standard/2023/clause-14-9-7/#14-9-7-4-gr5)). The [ROLLBACK](../../../../standard/2023/clause-14-9-36/#14-9-36) then discards the second record and restores the count.
+([§2023:14.9.7.4 GR3](../../../../standard/2023/clause-14-9-7/#14-9-7-4-gr3), [§2023:14.9.7.4 GR5](../../../../standard/2023/clause-14-9-7/#14-9-7-4-gr5)). The [ROLLBACK](../rollback-statement/) then discards the second record and restores the count.
 
 ```cobol edition=2023 format=free
 IDENTIFICATION DIVISION.

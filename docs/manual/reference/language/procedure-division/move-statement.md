@@ -45,7 +45,7 @@ written one MOVE statement for each pair.
 **Operands.** The general formats are shown under Syntax
 ([§2023:14.9.25.2](../../../../standard/2023/clause-14-9-25/#14-9-25-2)). Literal-1, or the data item identifier-1 refers to, is the sending operand
 ([§2023:14.9.25.3 SR3](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr3)). Each identifier-2 is a receiving operand ([§2023:14.9.25.3 SR4](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr4)). Neither identifier-1 nor identifier-2 may be of class
-index, message-tag, object or pointer ([§2023:14.9.25.3 SR1](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr1)); the [SET statement](../../../../standard/2023/clause-14-9-39/#14-9-39)
+index, message-tag, object or pointer ([§2023:14.9.25.3 SR1](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr1)); the [SET statement](../set-statement/)
 assigns those. When identifier-2 is a strongly typed group item, you must write identifier-1, and it must be a group item
 of the same type ([§2023:14.9.25.3 SR2](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr2)).
 
@@ -144,7 +144,7 @@ both is a variable-length group ([§2023:14.9.25.4 GR9](../../../../standard/202
 **MOVE CORRESPONDING.** CORR and CORRESPONDING are equivalent ([§2023:14.9.25.3 SR11](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr11)). Identifier-3 and identifier-4 must be group
 items and cannot be reference-modified ([§2023:14.9.25.3 SR12](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr12)). The corresponding items of identifier-3 are sending operands and those
 of identifier-4 are receiving operands ([§2023:14.9.25.3 SR13](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr13)). The
-[CORRESPONDING phrase](../../../../standard/2023/clause-14-7/#14-7-6) says which items correspond. The result is the same
+[CORRESPONDING phrase](../common-phrases/) says which items correspond. The result is the same
 as one MOVE statement for each pair, except that subscripts on identifier-3 and identifier-4 are evaluated once, at the
 start of the statement ([§2023:14.9.25.4 GR11](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr11)).
 <!-- /hand:rules -->
