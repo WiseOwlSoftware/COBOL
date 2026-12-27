@@ -26,7 +26,7 @@ answered.
 | look up a command-line option | [Command-line reference](reference/command-line/) |
 | see what each edition introduces, removes or calls obsolete | [Edition matrix](reference/editions/) |
 | change how the compiler or a compiled program runs, without compiling again | [Environment variables](user-guide/environment-variables/) |
-| look up a language element, its rules and what WiseOwl COBOL does with them | [COBOL-85 language reference](reference/1985/) |
+| look up a language element, its rules and what WiseOwl COBOL does with them | [Language reference](reference/language/); for COBOL-85, the [COBOL-85 language reference](reference/1985/) |
 | understand a diagnostic and fix its cause | [Diagnostics reference](reference/diagnostics/) |
 | understand the message of a program that ended abnormally | [Run-time messages](reference/run-time-messages/) |
 | look up an exception condition | [Exception conditions](reference/exception-conditions/) |
@@ -47,7 +47,7 @@ answered.
 |---|---|---|
 | 4.2.3 | Interaction with non-COBOL runtime modules | [.NET interoperability](dotnet-interop/) |
 | 4.2.4 | Interaction between COBOL implementations | [Migrating](migrating/#interaction-between-cobol-implementations-clause-424) |
-| 4.2.5 | Implementor-defined language elements | the conformance statement, section 7 (Annex A.1 register); each [language reference](reference/1985/) entry's *WiseOwl COBOL specifics* |
+| 4.2.5 | Implementor-defined language elements | the conformance statement, section 7 (Annex A.1 register); each [language reference](reference/language/) entry's *WiseOwl COBOL specifics* |
 | 4.2.6 | Processor-dependent language elements | the conformance statement, sections 2 and 4 |
 | 4.2.10 | Nonstandard extensions | the conformance statement, section 3.2; [Editions](user-guide/editions/) for `--flag-extensions` |
 | 4.2.12, 4.2.13 | Archaic and obsolete elements | [Edition matrix](reference/editions/#archaic-and-obsolete); [Editions](user-guide/editions/) |
@@ -56,7 +56,7 @@ The conformance statement records every choice the standard leaves to the implem
 with it. It is a document of its own, not a chapter of this manual: the packages of the compiler and of the runtime library hold it, as the file
 `CONFORMANCE.md` in the package's `docs` directory. When a page names a section or an item of the statement, look for that
 number there. Each entry of the
-[COBOL-85 language reference](reference/1985/) prints the statement's entries for its rules under *WiseOwl COBOL
+[language reference](reference/language/) and of the [COBOL-85 language reference](reference/1985/) prints the statement's entries for its rules under *WiseOwl COBOL
 specifics*, and each page of the [diagnostics reference](reference/diagnostics/) names the rule its diagnostic
 enforces.
 

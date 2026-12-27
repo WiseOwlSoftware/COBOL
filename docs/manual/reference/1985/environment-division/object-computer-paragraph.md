@@ -91,7 +91,7 @@ Nucleus rules above ([§1985:XVI.2.2.4 GR2](../../../../standard/1985/section-xv
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **LOCALE** (documented non-support): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
+- **LOCALE** (determination): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
 - **DOC-A.1-126** (Annex A.1, implementor-defined): OBJECT-COMPUTER paragraph — the default object computer
 - **DOC-A.1-127** (Annex A.1, implementor-defined): OBJECT-COMPUTER paragraph — computer-name and implied equipment configuration
 <!-- /generated:specifics -->

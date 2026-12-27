@@ -144,7 +144,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-CALLV** (determination): the USING phrase of a CALL that names no program prototype takes no vendor spelling, under --permissive either
 - **D-INS1** (Annex A.2, undefined): an INSPECT TALLYING counter in the storage of identifier-1, a pattern or a delimiter ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13), [§2014:14.9.21.3 GR13](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr13), Annex A.2 item 21 d) in both editions)
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified
-- **VALIDATE** (documented non-support): facility
+- **VALIDATE** (optional facility): facility
 - **DOC-A.1-214** (Annex A.1, implementor-defined): USAGE OBJECT REFERENCE clause — amount of storage allocated
 - **DOC-A.1-56** (Annex A.1, implementor-defined): DISPLAY statement — conversion of data
 - **DOC-A.1-92** (Annex A.1, implementor-defined): Characteristics and representation of a numeric intrinsic function's returned value, and its text image

@@ -50,7 +50,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **LOCALE** (documented non-support): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
+- **LOCALE** (determination): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

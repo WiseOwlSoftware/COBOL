@@ -64,8 +64,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
 - **D-RW-OR-PAGE-REPEATED-HEADING** (determination): Report Writer: what the repeated printing of an OR PAGE control heading does besides printing its lines, and where the next group goes when the heading's NEXT GROUP clause leaves it no room (2002…
-- **LINE-NEXT-PAGE** (documented non-support): S — three points the LINE clause's NEXT PAGE phrase leaves open
-- **NEXT-GROUP** (documented non-support): S — three points [§2023:13.18.37.4](../../../../standard/2023/clause-13-18-37/#13-18-37-4) (the NEXT GROUP clause) leaves open
+- **LINE-NEXT-PAGE** (determination): S — three points the LINE clause's NEXT PAGE phrase leaves open
+- **NEXT-GROUP** (determination): S — three points [§2023:13.18.37.4](../../../../standard/2023/clause-13-18-37/#13-18-37-4) (the NEXT GROUP clause) leaves open
 - **A.4.11** (Annex A.4, optional module): Report Writer
 <!-- /generated:specifics -->
 

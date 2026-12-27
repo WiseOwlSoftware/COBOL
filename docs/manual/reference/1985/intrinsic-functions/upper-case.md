@@ -45,7 +45,7 @@ are unchanged. The value has the same length as argument-1 ([§1989:A.2.44.4 RV2
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **LOCALE** (documented non-support): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
+- **LOCALE** (determination): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

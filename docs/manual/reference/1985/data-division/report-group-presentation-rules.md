@@ -233,7 +233,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
 - **D-RW-NEXT-GROUP-SUM-SIZE-CONTROL** (determination): Report Writer: the group after a saved NEXT GROUP integer, the time EC-REPORT-SUM-SIZE is raised, and the break test of a numeric CONTROL item
-- **LINE-NEXT-PAGE** (documented non-support): S — three points the LINE clause's NEXT PAGE phrase leaves open
+- **LINE-NEXT-PAGE** (determination): S — three points the LINE clause's NEXT PAGE phrase leaves open
 - **DRV-1985-GR-XIII.3.10.2-p1** (signed derivation): informative
 - **DRV-1985-GR-XIII.3.10.2-p3** (signed derivation): informative
 - **DRV-1985-GR-XIII.3.10.3-p1** (signed derivation): informative
@@ -241,8 +241,8 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-RW-OR-PAGE-REPEATED-HEADING** (determination): Report Writer: what the repeated printing of an OR PAGE control heading does besides printing its lines, and where the next group goes when the heading's NEXT GROUP clause leaves it no room (2002…
-- **NEXT-GROUP** (documented non-support): S — three points [§2023:13.18.37.4](../../../../standard/2023/clause-13-18-37/#13-18-37-4) (the NEXT GROUP clause) leaves open
-- **REPORT-LAYOUT-SCREENS** (documented non-support): the compile-time screens of the report layout rules refuse what no presentation can excuse &gt; ([§2023:13.18.14.3 SR7](../../../../standard/2023/clause-13-18-14/#13-18-14-3-sr7)/SR8, [§2023:13.18.35.3 SR6](../../../../standard/2023/clause-13-18-35/#13-18-35-3-sr6), [§2023:13.18.57.4 GR7](../../../../standard/2023/clause-13-18-57/#13-18-57-4-gr7)/GR8)
+- **NEXT-GROUP** (determination): S — three points [§2023:13.18.37.4](../../../../standard/2023/clause-13-18-37/#13-18-37-4) (the NEXT GROUP clause) leaves open
+- **REPORT-LAYOUT-SCREENS** (determination): the compile-time screens of the report layout rules refuse what no presentation can excuse ([§2023:13.18.14.3 SR7](../../../../standard/2023/clause-13-18-14/#13-18-14-3-sr7)/SR8, [§2023:13.18.35.3 SR6](../../../../standard/2023/clause-13-18-35/#13-18-35-3-sr6), [§2023:13.18.57.4 GR7](../../../../standard/2023/clause-13-18-57/#13-18-57-4-gr7)/GR8)
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure
 <!-- /generated:specifics -->
