@@ -1960,7 +1960,7 @@ src/WiseOwl.Cobol.Compiler/
   Lowering/        (G3/G4: the C#-oriented model — control-flow normalization, CORR expansion, etc.; mirrors legacy Lowering/)
   Emit/            EmissionContext.cs, CSharpProgramEmitter.cs, + one emitter per statement-family (see §2)
     Numerics/      NumericExprRenderer.cs (the NumX machinery), ScaleMath.cs
-    Conditions/    ConditionRenderer.cs, ComparisonRenderer.cs
+    Conditions/    ConditionRenderer.cs
   Lowering/               (the emitters and the emit tree, src/WiseOwl.Cobol.Lowering)
   Backend.CSharp/         CSharpDirectiveWriter.cs, CSharpPrinter.cs, RoslynBackend.cs, ReferenceAssemblies.cs, RuntimeConfigWriter.cs
   CompilerDriver.cs                  (the library entry: source path → result; what Program.Main calls)

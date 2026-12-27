@@ -1,11 +1,11 @@
 """docchecks/manual.py — the user manual (docs/manual/) against the compiler and against itself.
 
-The Unit test UserManualDriftTests and the Conformance test StopGobackExitCodeTests' page arm read the manual's Markdown.
+The Conformance test StopGobackExitCodeTests' page arm reads the manual's Markdown.
 What is about the pages alone (frontmatter, links and headings) is checked here. What is about the compiler is checked
 against `tests/doc-facts/compiler-facts.json`, which the Unit test DocumentedFactsDriftTests writes (the diagnostic codes the
 compiler allocates, and the command line's options, its exit statuses and the environment variables, each with one table row:
-TABLES). And what the compiler tests need FROM the manual is data they now read without the Markdown: the complete
-COBOL programs the pages print are extracted to `tests/doc-facts/manual-programs/*.cob` (the test compiles each file), and
+TABLES). And what the tests and tools need FROM the manual is data they read without the Markdown: the complete
+COBOL programs the pages print are extracted to `tests/doc-facts/manual-programs/*.cob`, and
 the exit-status examples the run-units page prints live in `tests/doc-facts/manual-exit-examples.json` (the test runs each
 program and expects each exit; this module requires the page to print each span). `--write-manual` regenerates the programs.
 """
@@ -128,7 +128,6 @@ def diagnostic_code_findings(page_texts: dict[str, str], allocated: set[str]) ->
 #: THE TABLES A PAGE HOLDS OF A SET THE COMPILER HOLDS: the page, the section the tables stand in (None: the whole page), the
 #: key a row's first cell names, and the fact that lists the keys. A new set is one line here.
 TABLES = (
-    (COMMAND_LINE_PAGE, "## Options", re.compile(r"`(--[a-z][a-z-]*)"), "cliOptions"),
     (COMMAND_LINE_PAGE, "## Exit status", re.compile(r"^(\d+)$"), "cliExitStatuses"),
     (ENVIRONMENT_PAGE, None, re.compile(r"`([A-Z][A-Z_]*(?:<[A-Z-]+>)?)`"), "environmentVariables"),
 )
@@ -243,7 +242,7 @@ CHECKS = (
     Check("MANUAL LINKS reach a page and a heading", lambda r: link_findings(pages(r), reference_pages(r))),
     Check("MANUAL DIAGNOSTIC CODES are allocated",
           lambda r: diagnostic_code_findings(pages(r), set(common.facts(r)["allocatedDiagnosticCodes"]))),
-    Check("MANUAL TABLES hold one row for each option, exit status and environment variable",
+    Check("MANUAL TABLES hold one row for each exit status and environment variable",
           lambda r: table_findings(pages(r), common.facts(r))),
     Check("MANUAL COMMAND-LINE PAGE names the command's options and no other",
           lambda r: option_name_findings(pages(r)[COMMAND_LINE_PAGE], common.facts(r)["cliOptions"], common.facts(r)["cliVerbOptions"])),
@@ -259,10 +258,9 @@ CHECKS = (
 def self_test() -> list[str]:
     good = {"index.md": "---\ntitle: T\ndescription: D\norder: 1\n---\n# Top\nsee [a](user-guide/) and [b](user-guide/#sub-head)\n",
             "user-guide/index.md": "---\ntitle: U\ndescription: D\norder: 2\n---\n## Sub head\nback [i](../)\n```cobol\n  IDENTIFICATION DIVISION.\n```\n```cobol\nMOVE 1 TO X.\n```\n"}
-    command = ("## Options\n| Option | Effect |\n|---|---|\n| `-o`, `--out <a\\|b>` | see `--run` |\n| `--run` | runs |\n"
-               "### More\n| `--out` | What |\n|---|---|\n| `a` | x |\n## Exit status\n| Status | Meaning |\n|---|---|\n| 0 | ok |\n| 2 | bad |\n")
+    command = "## Exit status\n| Status | Meaning |\n|---|---|\n| 0 | ok |\n| 2 | bad |\n"
     variables = "| Variable | Effect |\n|---|---|\n| `W_A` | a |\n| `C_<S-N>` | b |\n"
-    held = {"cliOptions": ["--out", "--run"], "cliExitStatuses": [0, 2], "environmentVariables": ["C_<S-N>", "W_A"]}
+    held = {"cliExitStatuses": [0, 2], "environmentVariables": ["C_<S-N>", "W_A"]}
 
     def tables(command_line: str = command, environment: str = variables, **moved) -> list[str]:
         return table_findings({COMMAND_LINE_PAGE: command_line, ENVIRONMENT_PAGE: environment}, {**held, **moved})
@@ -282,7 +280,6 @@ def self_test() -> list[str]:
         ("an allocated code is clean", diagnostic_code_findings({"a.md": "COBOL0001"}, {f"COBOL{n:04d}" for n in range(1, 600)}), []),
         ("an unallocated code is a finding", len(diagnostic_code_findings({"a.md": "COBOL9999"}, {f"COBOL{n:04d}" for n in range(1, 600)})), 1),
         ("tables with one row a member are clean", tables(), []),
-        ("an option without a row is a finding, though the prose names it", len(tables(command + "`--new`", cliOptions=["--new", "--out", "--run"])), 1),
         ("two rows for one status are a finding", len(tables(command + "| 2 | again |\n")), 1),
         ("a status without a row is a finding", len(tables(cliExitStatuses=[0, 2, 64])), 1),
         ("a variable without a row is a finding", len(tables(environmentVariables=["C_<S-N>", "W_A", "W_B"])), 1),

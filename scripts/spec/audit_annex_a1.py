@@ -16,7 +16,9 @@ documented one are both non-conformance, and the second is worse."
 ⚙ THE KEY IS NOW THE INVENTORY RULE-ID `DOC-A.1-<n>`, not the bare number, because the P14 inventory row for
 item *n* carries `docs/CONFORMANCE.md#DOC-A.1-<n>` as a code-location COMPUTED from its own rule-id
 (`inventory-schema.json` → `kinds.DOC.anchor-template`). Three checks follow from that and are here rather than
-in the C# gate, because they are about THIS document: every key parses as a rule-id of a real A.1 item; the set
+in the C# gate, because they are about THIS document: every key is `DOC-A.1-<n>`, the rule-id of a real A.1 item, or
+`DOC-A.1-<n><letter>` for a further determination of that item (no inventory rule-id: the inventory row's computed
+code-location resolves the bare key, and a lettered key needs a bare row of its item and must be unique); the set
 of `DOC-A.1-<n>` TOKENS in the whole file equals the set of §7 row keys, so a prose mention can never masquerade
 as a filed determination; and each row's `Pinned by` cell AGREES with the inventory row's own spec-derived
 `test-ref`, so a determination and its evidence are one artifact instead of two that drift apart.
@@ -232,7 +234,7 @@ def self_test() -> int:
         # precisely what survives the row it shadows being deleted.
         ('a DOC-A.1 token DUPLICATING an item that does have a row is caught',
          good + '\n\nSee DOC-A.1-2 for the ACCEPT case.', 'appears 2×'),
-        # ⚙ AND THE WIDENING. §8 keys an owner-signed DERIVATION by `DRV-` plus the
+        # ⚙ AND THE WIDENING. §8 keys a signed DERIVATION by `DRV-` plus the
         # inventory rule-id, so a `DOC-A.1-<n>` token now has TWO legitimate homes. The pair below is what
         # proves the widening does not blunt the check: the same §8 row that must be ACCEPTED is present in both
         # cases, and the prose mention beside it is still caught.
@@ -454,7 +456,7 @@ def evaluate(register: dict[int, dict], text: str) -> tuple[list[str], dict[int,
     # item 50's own row key put the same token in the set. A set cannot see a DUPLICATE, and the duplicate is
     # exactly the shape that survives the row it shadows being deleted.
     #
-    # ⚙ AND IT MUST KNOW THE SECOND REGISTER. §8 keys an owner-signed DERIVATION
+    # ⚙ AND IT MUST KNOW THE SECOND REGISTER. §8 keys a signed DERIVATION
     # by the inventory rule-id it closes, so `DRV-DOC-A.1-19` is a second, LEGITIMATE occurrence of the item-19
     # token. The invariant is therefore stated over BOTH registers — a row key here or a row key there — which
     # keeps it exactly as sharp against the thing it is written for: a PROSE mention, which is a key of neither.
@@ -618,7 +620,7 @@ def check_pins(pinned: dict[int, list[str]], inventory: list[dict], schema) -> l
         refs = [r for r in schema.split(row.get('test-ref', '') or '', schema.test_ref_sep)
                 if schema.is_spec_derived(r)]
         # ⚙ KEYED ON "CLOSES", not "has a spec-derived test-ref". A row may
-        # close on an owner-signed DERIVATION instead of a test, and the claim this check exists to hold — that a
+        # close on a signed DERIVATION instead of a test, and the claim this check exists to hold — that a
         # DOC row's evidence and its determination are ONE artifact — is about the closure, not about the form of
         # the evidence. Keyed on the test-ref alone, a derivation-closed item would drop out of the
         # check at the exact moment it starts moving the burn-down.

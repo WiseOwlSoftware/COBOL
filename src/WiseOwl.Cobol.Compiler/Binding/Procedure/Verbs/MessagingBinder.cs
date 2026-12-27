@@ -53,7 +53,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBindContext ho
         if (ScreenName(references[2], "RECEIVE data-name-2", ReceiveClause)) length = order.Receiving(() => Receiving(references[2], ref refusal));
         else refusal ??= BoundRejected.Reported(ctx.Edition);
 
-        // SR1, SR3, then SR2 (the screens' order, §2023:4.3).
+        // SR1, SR3, then SR2 (the screens' order, DESIGN-message-control §4.3).
         if (from is not null && !IsMessageTag(from))
             refusal ??= RefuseOperandClass(references[0], "RECEIVE data-name-1", "a message-tag data item", from,
                 "ISO §2023:14.9.31.3 SR1", "Data-name-1 shall be the name of a message-tag data item.");

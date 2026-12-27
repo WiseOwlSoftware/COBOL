@@ -62,7 +62,7 @@ public sealed class SelectionRuleCarrierAgreementTests
     [Fact]
     public void TheExactValueLane_SelectsByAlgebraicValue_TheLeftmostOnATie()
     {
-        // 1.5 (15 at scale 1), 2 (an SDIDI 20E-1), 1.50 (150 at scale 2), 2 (an integer), -0 and 0: the one kernel
+        // 1.5 (15 at scale 1), 2 (an SDIDI 20E-1), 1.50 (150 at scale 2) and 2 (an integer): the one kernel
         // serves this lane (native MAX / MIN / ORD-MAX / ORD-MIN over exact values).
         CobolExact[] xs = [CobolExact.From(15, 1), CobolExact.FromDec(new CobolDec(20, -1)), CobolExact.From(150, 2), CobolExact.From(2, 0)];
         Assert.Equal(2, SelectionFunctions.OrdMaxExact(xs));                // 2 and 2: the leftmost

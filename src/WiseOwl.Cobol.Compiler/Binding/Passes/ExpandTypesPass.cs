@@ -56,7 +56,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
     public void Run(DataBinder binder)
     {
         // The TYPE declarations first, each completed as a declaration. Every TYPE and SAME AS
-        // reference among a template's members is expanded in the template itself, once, before any storage item copies
+        // reference of a template and of its members is expanded in the template itself, once, before any storage item copies
         // it, so the rules whose subject is the declaration are asked of the declaration, §2023:13.18.58.3 SR2's
         // recursion ("The description of the subject of the entry, including its subordinate items, shall not
         // contain a TYPE clause that directly or indirectly references this type definition") and §2023:13.18.57.3

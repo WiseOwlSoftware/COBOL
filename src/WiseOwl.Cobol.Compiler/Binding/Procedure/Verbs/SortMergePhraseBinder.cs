@@ -93,8 +93,8 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             ? file.Records[0] : null;
 
     /// <summary>An SD RECORD that holds managed slots: the one record description of a sort-merge file,
-    /// a fixed-size strongly-typed group (§2023:13.18.60.3 SR14 confines a message tag, object reference or pointer to one) with a
-    /// message-tag, object-reference or pointer leaf. Such a group has no character image that reads back
+    /// a fixed-size strongly-typed group (§2023:13.18.60.3 SR14 confines a message tag or pointer to one) with a
+    /// message-tag or pointer leaf (the file section admits no object reference, §2023:13.18.60.3 SR15). Such a group has no character image that reads back
     /// (<see cref="ImageCapability.extension(DataItem).IsImageCapable"/>), so the store carries the record as its one-way transfer image (the
     /// positions the keys are windows over) beside its leaf vector (<see cref="ActivationCrossing.LeafCarried"/>), the
     /// carrier the managed slots of D-SLOT (DOC-A.1-210) ride in everywhere else. Two record descriptions would share one area by the

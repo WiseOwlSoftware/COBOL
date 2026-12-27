@@ -244,6 +244,7 @@ recommends fatal). Every Table 13 description is placed:
 | Message-tag size, contents, alignment | §2023:13.18.60.4 GR9; A.1 item 212 | none | unknown | the slot rule of DOC-A.1-210, -214 and -217 (D-SLOT), §4.2; a determination, not an owner question | new DOC-A.1-212 row |
 | EC-MCS-IMP's fatality | Table 13 (Imp) | fatal flag 0 for every -IMP name | unknown | Q4 | DOC-A.1-100: under Q4's recommendation its "each is FATAL" stands and "the implementation itself sets only EC-PROGRAM-IMP" names EC-MCS-IMP too |
 | Argument conformance of a message tag | §2023:14.8.2.3.2 | none | unknown | the pointer rule (§2.3) | new D-MCS-ARG |
+| A message tag as a sort key of a table SORT | §2023:14.9.40.3 SR14 c), which lists only "boolean, object, or pointer"; §2023:8.8.4.2.14 (a comparison and no order) | none | unknown | refused with the code of the file forms (COBOL1757), for a key is ordered | new D-MCS-SORTKEY |
 | NULL's content | §2023:8.4.3.10.4 GR4 | none | unknown | `MessageTag.Null`, no party | DOC-A.1-125 extended |
 | Naming and finding a server; activation | §2023:14.9.38.3 SR2, GR5; §2023:14.9.31.4 GR1 | none | unknown | Q3 | new D-MCS-SERVER |
 | Transport between run units | §2023:3.118: "implementor-defined system that sends and receives messages exchanged between run units" | none | unknown | peer AF_UNIX stream sockets between the run units of one user on one machine (§5) | new D-MCS-TRANSPORT |
@@ -358,11 +359,12 @@ then requires RETURNING (COBOL1850). Format 2's data-name-2 resolves; Format 1's
 "the name of a message server run unit", no data item). The screens, in order:
 
 1. The name shape of every data-name operand (`DataNameOperands.ScreenDataNameShape`, COBOL2024), as today.
-2. SEND SR1: literal-1 is alphanumeric or national.
+2. SEND SR1: literal-1 is alphanumeric or national. A constant-name after TO is screened as literal-1 (§2023:13.10.4 GR1).
 3. SEND SR4, RECEIVE SR1: RETURNING data-name-1, TO data-name-2 and RECEIVE data-name-1 are message-tag items.
 4. RECEIVE SR3: data-name-2 is an integer numeric item.
-5. SEND SR3, RECEIVE SR2: one walk over identifier-1 and its subordinates (`RecordTree.SelfAndDescendantsOf`) asks for each
-   forbidden clause (`MessagingBinder.ForbiddenClause`). A depending-on item outside identifier-1 is found from the
+5. SEND SR3, RECEIVE SR2: one walk over identifier-1 and its subordinates (`RecordTree.SubordinatesOf`) asks for each
+   forbidden clause (`MessagingBinder.ForbiddenClause`). A reference-modified identifier-1 asks only the own entry of its base item
+   (§2023:8.4.3.3.4 GR5, GR6), and a function or method value has no data description entry and is not walked. A depending-on item outside identifier-1 is found from the
    table's `OccursSpec` (`Binding/Model/OdoModel.cs`). RECEIVE's CONSTANT RECORD arm is the receiving funnel's, not the
    walk's: a RECEIVE writes identifier-1, so `ResolveReceiving` has already
    refused every item of a CONSTANT RECORD (COBOL1548, §2023:13.18.15.3 SR2) before the walk sees a place, and an arm in the

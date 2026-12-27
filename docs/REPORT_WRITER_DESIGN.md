@@ -273,7 +273,8 @@ off-by-one through every later counter check.
     operand has no compile-time column, so its first repetition is an `AnchorSeed` — it places as GR8 says
     and remembers the column in a compose-local `__raN` — and the later ones are `AnchorStep`, placing at
     anchor + displacement. The anchor and not the horizontal counter is the datum because GR12 measures from
-    the preceding occurrence's LEFTMOST while §2023:13.18.14.4 GR9's counter holds its RIGHTMOST. With no STEP
+    the preceding occurrence's LEFTMOST while §2023:13.18.14.4 GR9's counter holds its RIGHTMOST. An occurrence
+    that is wholly absent keeps the layout its entry takes when present (D-RW-ABSENT-OCCURRENCE-STEP). With no STEP
     phrase nothing is displaced — GR12's closing sentence gives the interval to the relative COLUMN numbers,
     which the replayed operand reproduces against the counter.
   - **Vertically the same shape, one storage level up**: an absolute LINE clause displaces to
@@ -669,8 +670,9 @@ off-by-one through every later counter check.
   the chain 01→line-entry; a printable field the slice strictly BELOW its line entry (the line's own chain
   already gates the whole line); a SUM entry the FULL chain (the GR3g print/reset suppression). Conditions are
   captured as parse contexts at data bind and bound in the procedure phase through the ONE `ConditionBinder`
-  (`ReportWriterBinder.BindReportGroupClauses`, memoized per distinct context, called at the top of
-  `StatementBinder.Bind`); VARYING FROM/BY bind the same way through the ONE expression binder.
+  (`ReportWriterBinder.BindReportGroupClauses`, memoized per distinct context, called from
+  `ProcedureDivisionBinder.BindDeclaredDataClauses` once the procedure-names are collected, so a paragraph or section name
+  that qualifies a counter in a clause operand is explained as a procedure-name); VARYING FROM/BY bind the same way through the ONE expression binder.
 - **The §2023:13.15.3/§2023:13.18.64.3 SR family = COBOL1559** (`report-group-clause-rule`, one bundled code): SR16 —
   condition-1 shall not reference LINE-/PAGE-COUNTER or a report-section data item (token scan in
   `ResolveReports` — `CheckConditionOperands` — over the PRESENT WHEN clauses the report WRITES, read off

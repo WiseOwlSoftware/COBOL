@@ -577,7 +577,7 @@ public sealed record PicInfo(
 
     /// <summary>The 2002-introduction gate this PICTURE's shape carries, or null when the shape is version-invariant: the
     /// one answer every Analyze site asks (the forest and report printable items, <c>VersionConformancePass.GateDataItem</c>,
-    /// and the report SUM counter's scale picture, <c>ReportSumModel.SkeletonGate</c>, whose PicInfo is otherwise
+    /// and the report SUM counter's scale picture, <c>ReportSumFamily.SkeletonGate</c>, whose PicInfo is otherwise
     /// discarded). The floating-point numeric-edited form (symbol E) keys on
     /// <see cref="IsFloatEdited"/>; NATIONAL-EDITED (§2023:8.5.2.11, §2023:13.18.40.4 GR10) on the
     /// category-national picture's edit mask, which is what the category is in this model (the same
@@ -756,7 +756,7 @@ public sealed record PicInfo(
     /// "of sufficient size to contain a value equal to 1 plus the size of the data item referenced" a STRING / UNSTRING POINTER asks
     /// (§2023:14.9.43.3 SR7, §2023:14.9.48.3 SR6). A DISPLAY / PACKED / plain COMPUTATIONAL item holds the
     /// <see cref="Digits"/> its PICTURE gives; a BinaryCapacity item (COMP-5, BINARY-CHAR ...) holds its whole container range
-    /// (§2023:13.18.60.4 GR12; DOC-A.1-208) and nothing past it. That range contains every value a COMP-5 item's PICTURE describes, and
+    /// (DOC-A.1-208, DOC-A.1-206) and nothing past it. That range contains every value a COMP-5 item's PICTURE describes, and
     /// a BINARY-CHAR, -SHORT, -long or -double item has no PICTURE: its <see cref="Digits"/> count the digits its largest value is
     /// written with (999 for a one-byte item), which is no capacity.</summary>
     public bool CanHoldUnscaledValue(long value)
@@ -834,7 +834,8 @@ public sealed record PicInfo(
     /// <summary>An upper bound on the decimal digits of this item's unscaled VALUE: the fact the native renderer's
     /// carrier decisions are made on (<c>NumX.Digits</c>). A DISPLAY / PACKED / plain
     /// COMPUTATIONAL item holds at most <see cref="Digits"/>; a BinaryCapacity (COMP-5, BINARY-CHAR … -double) item
-    /// owns its whole container range (§2023:13.18.60.4 GR12 / DOC-A.1-208), values past the PICTURE's digits are legal, so its bound
+    /// owns its whole container range (COMP-5 by DOC-A.1-208; the BINARY-* usages by DOC-A.1-206, above the minimum ranges of §2023:13.18.60.4
+    /// GR12), values past the PICTURE's digits are legal, so its bound
     /// is the container's: 2^(8w−1) &lt; 10^3 / 10^5 / 10^10 / 10^19 for the signed 1/2/4/8-byte widths, one more
     /// digit unsigned at 8 bytes (2^64 &lt; 1.85·10^19), and the 16-byte container 39 digits (2^127 ≈ 1.7·10^38, the
     /// Int128 engine's own magnitude; its unsigned-wide lane funnels through <c>CobolNum.Widen</c>, loud beyond

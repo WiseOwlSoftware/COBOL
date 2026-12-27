@@ -634,7 +634,8 @@ only the group's own address is a restricted data-pointer (§2023:8.4.3.11.4 GR2
 therefore from every surface (SET sender, CALL / INVOKE argument, relation operand): SR1 second sentence (object /
 factory working-storage and file section → COBOL2784; and, at COBOL 2002, an operand in the
 communication section, the fifth data section §2002:8.4.2.11.2 SR1 does not list → COBOL2785), SR2/SR3/SR6 (object reference, leaf of a
-strong group, CONSTANT RECORD, dynamic-length / dynamic-capacity shapes → COBOL2785) and SR4 (a bit item's literal
+strong group, CONSTANT RECORD, dynamic-length / dynamic-capacity shapes → COBOL2785; and below 2023 a strongly-typed group with no TYPE clause
+of its own, §2014:8.4.2.11.2 SR5 and §2002:8.4.2.11.2 SR4, COBOL2785, `DialectBehavior.AddressOfSubordinateStrongGroupNeedsNoOwnTypeClause`) and SR4 (a bit item's literal
 subscripts and byte alignment → COBOL2786, through `ParameterConformance.BitStartOf`, the one static-start walk
 CALL, INVOKE and the function-identifier share; the edition's clause and how much of a reference modification must be
 literal — leftmost position and length, as ADDRESS OF and every 2002 / 2014 rule ask, or the leftmost position alone, as

@@ -1121,8 +1121,9 @@ internal abstract class FileConnector
 
     /// <summary>One attempt of <see cref="Open"/>. <paramref name="again"/> is <see cref="OpenAgain.WithOwnedWritesAdmitted"/> when the
     /// attempt answered '61' from the host's share mode with the Table 19 column held and a posture that yields
-    /// (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>) still to try, and <see cref="OpenAgain.FileMadeMeanwhile"/> when its
-    /// creating handle met a file made since the probe; the connector is then exactly as an
+    /// (<see cref="FileLockPosture.WhenOwedWritesAreAdmitted"/>) still to try, <see cref="OpenAgain.FileMadeMeanwhile"/> when its
+    /// creating handle met a file made since the probe, and <see cref="OpenAgain.FileRemovedMeanwhile"/> when the handle of an OPEN that found
+    /// the file present met a path that names none now; the connector is then exactly as an
     /// unsuccessful OPEN leaves it, a file lock its CLOSE under commit control kept back on the kept column
     /// (<see cref="RunUnitFileLock.Revert"/>), which the second attempt replaces again (<see cref="RunUnitFileLock.Amend"/>).</summary>
     private string OpenOnce(FileOpenMode mode, bool ownedWritesAdmitted, out OpenAgain again)

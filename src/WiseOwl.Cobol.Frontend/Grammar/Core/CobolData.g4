@@ -415,7 +415,7 @@ groupUsageClause
 
 // PROPERTY clause (§2023:13.18.42): the data item is a property of the object, with generated GET and/or SET methods
 propertyClause
-    : PROPERTY (WITH? NO (GET | SET))? (IS? FINAL)?   // §2023:13.18.42.2 :21146-21148 (WITH optional per the IS?-style tolerance)
+    : PROPERTY (WITH? NO (GET | SET))? (IS? FINAL)?   // §2023:13.18.42.2 (WITH optional per the IS?-style tolerance)
     ;
 
 // EXTERNAL clause (ISO §2023:13.18.22.2, general format rendered from the printed page, PDF p430/folio 400):

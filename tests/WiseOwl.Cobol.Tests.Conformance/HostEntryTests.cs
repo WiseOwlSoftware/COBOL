@@ -1181,7 +1181,7 @@ public sealed class HostEntryTests
     }
 
     /// <summary>An ELEMENTARY <c>USAGE BIT</c> formal and RETURNING item cross the host
-    /// entry as their boolean POSITIONS (ISO §2023:14.8.2.1's NOTE and §2023:8.5.2.5, cite.py OK), never the storage occupancy
+    /// entry as their boolean POSITIONS, one for each symbol '1' of the PICTURE (ISO §2023:13.18.40.4 GR4; the item is of category boolean, §2023:8.5.2.5), never the storage occupancy
     /// <c>ceil(n/8)</c>: <c>PIC 1(8) USAGE BIT</c> is one storage character but eight positions, so a host lands eight
     /// positions into the formal (the width <c>HostLanding.LandText</c> checks), refuses nine, and reads back an
     /// eight-position RETURNING item; <c>PIC 1(12) USAGE BIT</c> is two storage characters and twelve positions.</summary>
