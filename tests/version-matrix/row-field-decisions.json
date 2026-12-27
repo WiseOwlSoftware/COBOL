@@ -1379,6 +1379,12 @@
    "identified-as": "syntax-rule",
    "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
   },
+  "SR-8.8.4.2.13-p1": {
+   "identified-as": "syntax-rule",
+   "restricts": "yes",
+   "restricts-by": "only between",
+   "why": "stated under 'Comparisons involving index-names or index data items', not a Syntax rules heading; it restricts which operands a relation may pair, which a processor checks without running the program, so it is a rule of syntax"
+  },
   "SR-8.8.4.2.5-p1": {
    "identified-as": "syntax-rule",
    "why": "stated under 'Comparison of a numeric integer operand with an operand of class alphanumeric or national', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
