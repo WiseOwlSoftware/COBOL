@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;

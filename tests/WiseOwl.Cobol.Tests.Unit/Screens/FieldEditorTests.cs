@@ -1,13 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Intrinsics;
 using WiseOwl.Cobol.Runtime.Screens;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using static WiseOwl.Cobol.Runtime.Screens.ScreenBehavior;
 using static WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory;
 
-namespace WiseOwl.Cobol.Tests.Unit;
+namespace WiseOwl.Cobol.Tests.Unit.Screens;
 
 /// <summary>
 /// The field editor of ACCEPT screen (docs/rearchitecture/DESIGN-screen-facility.md section 4.4): each rule is a list of keys and

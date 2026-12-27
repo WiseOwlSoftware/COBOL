@@ -256,10 +256,10 @@ public sealed class GroupMoveTests
             && EmitTreeDump.Dump(scope).Contains("DataIncompatibleDeferEnd", StringComparison.Ordinal));
         string dump = EmitTreeDump.Dump(region);
         string printed = CSharpPrinter.Print(module);
-        int begin = printed.IndexOf("ExceptionState.DataIncompatibleDeferBegin();", StringComparison.Ordinal);
+        int begin = printed.IndexOf("RunUnit.Current.Exceptions.DataIncompatibleDeferBegin();", StringComparison.Ordinal);
         int pair = printed.IndexOf("__corr0t.A = (long)(FixedPointStore.Store(NumericText.FromAlphanumericSending(__corr0s.A), 0, _P_", StringComparison.Ordinal);
-        int end = printed.IndexOf(" = global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.DataIncompatibleDeferEnd();", StringComparison.Ordinal);
-        int raise = printed.IndexOf("ExceptionState.RaiseIfEnabled(global::WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.DataIncompatible, __corrInc", StringComparison.Ordinal);
+        int end = printed.IndexOf(" = RunUnit.Current.Exceptions.DataIncompatibleDeferEnd();", StringComparison.Ordinal);
+        int raise = printed.IndexOf("RunUnit.Current.Exceptions.RaiseIfEnabled(global::WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.DataIncompatible, __corrInc", StringComparison.Ordinal);
         Assert.True(begin >= 0 && pair > begin && end > pair && raise > end, "the region begins, the pairs run, the finally leaves it, then the latched detail is raised");
     }
 

@@ -133,8 +133,8 @@ public sealed class BooleanExpressionFormationTests
     {
         var names = new Dictionary<string, CtValue>(StringComparer.OrdinalIgnoreCase)
         {
-            ["K"] = CtValue.Numeric(new WiseOwl.Cobol.Runtime.CobolDec(2, 0), "2"),
-            ["KF"] = CtValue.Numeric(new WiseOwl.Cobol.Runtime.CobolDec(15, -1), "1.5"),
+            ["K"] = CtValue.Numeric(new WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec(2, 0), "2"),
+            ["KF"] = CtValue.Numeric(new WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec(15, -1), "1.5"),
         };
         var (v, diag) = EvalOperand("B\"1100\" B-SHIFT-RC K", names);
         Assert.Empty(diag.Reports);

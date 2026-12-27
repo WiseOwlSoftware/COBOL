@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Text;
 
 /// <summary>
 /// The <c>USAGE BIT</c> record-image codec (ISO §2023:13.18.60.4 GR5 "bits shall be used"; §2023:8.5.1.6.3 alignment).

@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values.Text;
+
+namespace WiseOwl.Cobol.Runtime.Messaging;
 
 /// <summary>
 /// The one storage-image codec for a message-tag item (docs/conformance/7 DOC-A.1-212). A message tag's

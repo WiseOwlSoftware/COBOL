@@ -1,6 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Tables;
+using WiseOwl.Cobol.Runtime.Verbs;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -538,7 +542,7 @@ public sealed class CobolReport
     public static Int128 VaryingInteger(Int128 unscaled, int scale, string detail)
     {
         Int128 whole = VaryingCounters.Integer(unscaled, scale, out bool integral);
-        if (!integral) ExceptionState.RaiseIfEnabled(CheckedCondition.ReportVarying, detail);
+        if (!integral) RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportVarying, detail);
         return whole;
     }
 
@@ -549,7 +553,7 @@ public sealed class CobolReport
     public static Int128 VaryingInteger(double value, string detail)
     {
         Int128 whole = VaryingCounters.Integer(value, out bool integral);
-        if (!integral) ExceptionState.RaiseIfEnabled(CheckedCondition.ReportVarying, detail);
+        if (!integral) RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportVarying, detail);
         return whole;
     }
 
@@ -560,7 +564,7 @@ public sealed class CobolReport
     public static Int128 VaryingInteger(CobolDec value, string detail)
     {
         Int128 whole = VaryingCounters.Integer(value, out bool integral);
-        if (!integral) ExceptionState.RaiseIfEnabled(CheckedCondition.ReportVarying, detail);
+        if (!integral) RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportVarying, detail);
         return whole;
     }
 
@@ -582,13 +586,13 @@ public sealed class CobolReport
         // whether or not EC-FLOW-REPORT checking is enabled; only the RAISE is gated (§2023:14.6.13.1.1).
         if (RunUnit.Current.ReportFlow.InBeforeReporting)
         {
-            ExceptionState.RaiseIfEnabled(CheckedCondition.FlowReport, $"INITIATE {Name}: executed within the range of a USE BEFORE "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.FlowReport, $"INITIATE {Name}: executed within the range of a USE BEFORE "
                 + "REPORTING declarative procedure (ISO §2023:14.9.49.4 GR10)");
             return;
         }
         if (_state.IsActive)   // §2023:14.9.21.4 GR2: "the execution of the INITIATE statement has no other effect"
         {
-            ExceptionState.RaiseIfEnabled(CheckedCondition.ReportActive, $"INITIATE {Name}: the report is already in the active state "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportActive, $"INITIATE {Name}: the report is already in the active state "
                 + "(ISO §2023:14.9.21.4 GR2)");
             return;
         }
@@ -602,7 +606,7 @@ public sealed class CobolReport
         // mode an OPEN now executing is attempting, and an INITIATE in the USE procedure of an unsuccessful OPEN OUTPUT must not proceed.
         if (CobolFile.OpenModeIfOpen(_fileName) is not (FileOpenMode.Output or FileOpenMode.Extend))
         {
-            ExceptionState.RaiseIfEnabled(CheckedCondition.ReportFileMode, $"INITIATE {Name}: the report's file connector is not open in "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportFileMode, $"INITIATE {Name}: the report's file connector is not open in "
                 + "the output or the extend mode (ISO §2023:14.9.21.4 GR3 / §2023:14.9.27.4 GR7)");
             return;   // "no action is taken on the report" - no counter resets, no activation
         }
@@ -650,7 +654,7 @@ public sealed class CobolReport
         // §2023:14.9.49.4 GR10: see Initiate: unsuccessful, report state unchanged, the raise gated by checking.
         if (RunUnit.Current.ReportFlow.InBeforeReporting)
         {
-            ExceptionState.RaiseIfEnabled(CheckedCondition.FlowReport, $"GENERATE for report {Name}: executed within the range of a USE "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.FlowReport, $"GENERATE for report {Name}: executed within the range of a USE "
                 + "BEFORE REPORTING declarative procedure (ISO §2023:14.9.49.4 GR10)");
             return;
         }
@@ -658,7 +662,7 @@ public sealed class CobolReport
         // condition is set to exist, if it is enabled."
         if (!_state.IsActive)
         {
-            ExceptionState.RaiseIfEnabled(CheckedCondition.ReportInactive, $"GENERATE for report {Name}: the report is not in the active "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportInactive, $"GENERATE for report {Name}: the report is not in the active "
                 + "state (ISO §2023:14.9.16.4 GR7)");
             return;
         }
@@ -775,13 +779,13 @@ public sealed class CobolReport
         // §2023:14.9.49.4 GR10: see Initiate: unsuccessful, report state unchanged, the raise gated by checking.
         if (RunUnit.Current.ReportFlow.InBeforeReporting)
         {
-            ExceptionState.RaiseIfEnabled(CheckedCondition.FlowReport, $"TERMINATE {Name}: executed within the range of a USE BEFORE "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.FlowReport, $"TERMINATE {Name}: executed within the range of a USE BEFORE "
                 + "REPORTING declarative procedure (ISO §2023:14.9.49.4 GR10)");
             return;
         }
         if (!_state.IsActive)   // GR1: "the execution of the statement is unsuccessful"
         {
-            ExceptionState.RaiseIfEnabled(CheckedCondition.ReportInactive, $"TERMINATE {Name}: the report is not in the active state "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportInactive, $"TERMINATE {Name}: the report is not in the active state "
                 + "(ISO §2023:14.9.46.4 GR1)");
             return;
         }
@@ -872,11 +876,11 @@ public sealed class CobolReport
     {
         int start = column >= 1 ? column - 1 : 0;
         if (line.Overlaps(start, image.Length)
-            && ExceptionState.RaiseIfEnabled(CheckedCondition.ReportColumnOverlap, $"report {Name}: the printable item at column {column} uses a "
+            && RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportColumnOverlap, $"report {Name}: the printable item at column {column} uses a "
                 + "column position another printable item of the line already uses (ISO §2023:13.18.14.4 GR4)"))
             return;                               // §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5: resume at the next report item
         if (start + image.Length > _pageWidth)
-            ExceptionState.RaiseIfEnabled(CheckedCondition.ReportPageWidth, $"report {Name}: the printable item at column {column} ends at column "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.ReportPageWidth, $"report {Name}: the printable item at column {column} ends at column "
                 + $"{start + image.Length}, past the page width {_pageWidth} (ISO §2023:13.18.14.4 GR5)");
         line.Write(start, image, _pageWidth);
     }

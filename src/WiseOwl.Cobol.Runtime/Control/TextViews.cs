@@ -1,6 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Tables;
+using WiseOwl.Cobol.Runtime.Values.Text;
+using WiseOwl.Cobol.Runtime.Verbs;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>A fixed-width window over character storage (<see cref="TextViews.Window"/>): <see cref="Base"/> is the
 /// underlying carrier (never itself a window), <see cref="Trunc"/> the number of leading characters of it the

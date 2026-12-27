@@ -3,7 +3,6 @@
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
-
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>An INVOKE's resolved call form (the binder chooses it; code generation renders it).</summary>
@@ -74,7 +73,7 @@ public sealed record BoundInvoke(
         => this with { CheckingProfile = profile };
 
     /// <summary>The same invocation by the name of the METHOD, for an object whose class resolves the name by a search of its own
-    /// (<see cref="WiseOwl.Cobol.Runtime.CobolObject.ResolvesApart"/>; §2023:9.3.6: "it is the class of the actual object referenced at runtime that is used in resolving a method
+    /// (<see cref="WiseOwl.Cobol.Runtime.Control.CobolObject.ResolvesApart"/>; §2023:9.3.6: "it is the class of the actual object referenced at runtime that is used in resolving a method
     /// invocation"). Null when no other class can be the object's, and at COBOL-2002, which binds by the name (§2002:9.3.5).</summary>
     public InvocationByName? ByName { get; init; }
 
@@ -116,7 +115,7 @@ public sealed record BoundInvoke(
 /// <summary>A typed invocation as the search that the class of its object makes reads it (<see cref="BoundInvoke.ByName"/>).</summary>
 /// <param name="Written">How many arguments the statement writes; <see cref="BoundInvoke.Args"/> ends with the omitted trailing ones.</param>
 /// <param name="Returning">The description of the invocation's returning item, or null when it has none.</param>
-public sealed record InvocationByName(int Written, WiseOwl.Cobol.Runtime.ActivationDescription? Returning);
+public sealed record InvocationByName(int Written, WiseOwl.Cobol.Runtime.Control.ActivationDescription? Returning);
 
 /// <summary>An argument for a method whose parameter the statement does not see (<see cref="BoundInvoke.ByName"/>).</summary>
 /// <param name="Description">The operand.</param>
@@ -125,19 +124,19 @@ public sealed record InvocationByName(int Written, WiseOwl.Cobol.Runtime.Activat
 /// <param name="Operand">The operand as a CALL sends it to a formal parameter it does not see, before the statement's evaluation of it was held (<see cref="BoundInvokeArg.Sent"/>);
 /// null for SELF and for one passed by reference.</param>
 /// <param name="Mode">How it is passed.</param>
-public sealed record ArgumentByName(WiseOwl.Cobol.Runtime.ActivationDescription Description, WiseOwl.Cobol.Runtime.ActivationDescription? Equivalent,
-    WiseOwl.Cobol.Runtime.LiteralShape? Literal, BoundCallArg? Operand, WiseOwl.Cobol.Runtime.CobolPassMode Mode);
+public sealed record ArgumentByName(WiseOwl.Cobol.Runtime.Control.ActivationDescription Description, WiseOwl.Cobol.Runtime.Control.ActivationDescription? Equivalent,
+    WiseOwl.Cobol.Runtime.Control.LiteralShape? Literal, BoundCallArg? Operand, WiseOwl.Cobol.Runtime.Control.CobolPassMode Mode);
 
 /// <summary>How an invocation meets the methods of its name that the class of its object can have, which generated code states as a
-/// <see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>: how each argument meets an <paramref name="Elementary"/> parameter and a <paramref name="Group"/> one, the
+/// <see cref="WiseOwl.Cobol.Runtime.Control.MethodInvocation"/>: how each argument meets an <paramref name="Elementary"/> parameter and a <paramref name="Group"/> one, the
 /// <paramref name="Returning"/> item's description when it can decide (<see cref="OoMethodSymbol.ReturningVaries"/>), and why the method the compiler sees does not match
 /// (<paramref name="NoMatch"/>), null when it does.</summary>
-public sealed record InvocationMatch(string Elementary, string Group, WiseOwl.Cobol.Runtime.ActivationDescription? Returning, string? NoMatch)
+public sealed record InvocationMatch(string Elementary, string Group, WiseOwl.Cobol.Runtime.Control.ActivationDescription? Returning, string? NoMatch)
 {
     /// <summary>Whether every argument matches its parameter in a method whose parameters are of <paramref name="kinds"/>
-    /// (<see cref="OoMethodSymbol.ParameterKinds"/>), the question <see cref="WiseOwl.Cobol.Runtime.MethodInvocation.Select"/> asks when the statement runs.</summary>
+    /// (<see cref="OoMethodSymbol.ParameterKinds"/>), the question <see cref="WiseOwl.Cobol.Runtime.Control.MethodInvocation.Select"/> asks when the statement runs.</summary>
     public bool MatchesParameters(string kinds) => !kinds.Where((kind, i) =>
-        (kind is WiseOwl.Cobol.Runtime.MethodInvocation.GroupKind ? Group : Elementary)[i] is WiseOwl.Cobol.Runtime.MethodInvocation.NoMatch).Any();
+        (kind is WiseOwl.Cobol.Runtime.Control.MethodInvocation.GroupKind ? Group : Elementary)[i] is WiseOwl.Cobol.Runtime.Control.MethodInvocation.NoMatch).Any();
 }
 
 /// <summary>One bound INVOKE argument (§2023:14.9.23.4 GR6): the formal it corresponds to
@@ -258,7 +257,7 @@ public sealed record BoundInvokeArg(
 /// <summary>A bound UNIVERSAL-receiver INVOKE: there is no formal roster at compile
 /// time, so the bound facts differ in KIND from <see cref="BoundInvoke"/>, the method selector is a
 /// literal, as the source writes it, or a data-item Place read at runtime (§2023:14.9.23.3 SR7), and every argument
-/// carries its caller-side description (<see cref="WiseOwl.Cobol.Runtime.ActivationDescription"/>, built by
+/// carries its caller-side description (<see cref="WiseOwl.Cobol.Runtime.Control.ActivationDescription"/>, built by
 /// <c>ActivationDescriptions</c>), which the callee's generated switch hands to the run-time
 /// relations: no §2023:9.3.6 match is EC-OO-METHOD after the INHERITS walk, a bound method's §2023:14.8 violation is
 /// §2023:14.9.23.4 GR7c's EC-OO-UNIVERSAL. Every argument is BY REFERENCE (SR6, implicit),
@@ -266,7 +265,7 @@ public sealed record BoundInvokeArg(
 public sealed record BoundInvokeUniversal(
     Place Receiver, string? MethodLiteral, Place? MethodSource,
     IReadOnlyList<BoundUniversalArg> Args, Place? Returning,
-    WiseOwl.Cobol.Runtime.ActivationDescription? ReturningDescription)
+    WiseOwl.Cobol.Runtime.Control.ActivationDescription? ReturningDescription)
     : BoundStatement, IProfiledStatement
 {
     /// <inheritdoc/>
@@ -291,7 +290,7 @@ public sealed record BoundInvokeUniversal(
 public sealed record BoundInvokeNull : BoundStatement;
 
 /// <summary>One universal-dispatch argument: the storage and its description.</summary>
-public sealed record BoundUniversalArg(Place? Source, WiseOwl.Cobol.Runtime.ActivationDescription Description)
+public sealed record BoundUniversalArg(Place? Source, WiseOwl.Cobol.Runtime.Control.ActivationDescription Description)
 {
     /// <summary>An address-identifier argument (ISO §2023:14.9.23.3 SR9): no <see cref="Source"/>, the
     /// pointer value §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1 create crosses in the box under its class-pointer

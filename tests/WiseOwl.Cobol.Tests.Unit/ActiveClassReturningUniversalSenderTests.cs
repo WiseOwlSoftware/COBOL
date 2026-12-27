@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -81,16 +81,16 @@ public sealed class ActiveClassReturningUniversalSenderTests
         var typed = Described(ObjectReferenceKind.ObjectClass, "P");
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
-            ExceptionState.SetChecking(CheckedCondition.OoUniversal, true);
+            RunUnit.Current.Exceptions.Clear();
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoUniversal, true);
             // The activated method's half is off: no exception condition exists (§2023:14.9.23.4 GR7c "both"), the
             // invocation proceeds, and the delivery's class narrowing is the floor.
             Assert.True(UniversalInvocation.Binds(null!, "INVOKE 'M'", false, [], new CobolInvokeArg(typed), [], ActiveInP));
 
-            ExceptionState.SetChecking(CheckedCondition.OoUniversal, false);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoUniversal, false);
             Assert.True(UniversalInvocation.Binds(null!, "INVOKE 'M'", true, [], new CobolInvokeArg(typed), [], ActiveInP));
 
-            ExceptionState.SetChecking(CheckedCondition.OoUniversal, true);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoUniversal, true);
             var raised = Assert.Throws<CobolFatalException>(
                 () => UniversalInvocation.Binds(null!, "INVOKE 'M'", true, [], new CobolInvokeArg(typed), [], ActiveInP));
             Assert.Equal("EC-OO-UNIVERSAL", raised.EcName);

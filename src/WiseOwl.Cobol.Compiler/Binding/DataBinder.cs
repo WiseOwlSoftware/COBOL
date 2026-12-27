@@ -124,7 +124,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// §2023:13.6.4 GR1, LOCAL-STORAGE is AUTOMATIC data → §2023:14.6.2.3.2 "Automatic data and initial data is placed
     /// in the initial state every time the … program … is activated" (a separate copy per activation).
     /// LINKAGE formals are the activator's storage (§2023:13.7.1), per-activation by construction; EXTERNAL data is
-    /// run-unit storage on the ExternalStore (§2023:8.6.7, last-used per §2023:14.6.2.3.3), never the unit's static storage.
+    /// run-unit storage on the ExternalTable (§2023:8.6.7, last-used per §2023:14.6.2.3.3), never the unit's static storage.
     /// An INITIAL program's WS is INITIAL data (§2023:13.5.4 GR2) → per-activation initial state, so the flag keys
     /// on Recursive and not Initial (the two attributes are mutually exclusive anyway, §2023:11.10.3 SR5-6).
     /// A non-recursive, non-initial program's WS is equally static data, but such a program can never be

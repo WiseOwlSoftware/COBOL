@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
@@ -50,10 +50,10 @@ internal readonly struct NumNodes(EmitBuilder b)
         b.Call(dec ? RuntimeRefs.CobolFloat.OperandChecked_CobolDec_SizeChecks : RuntimeRefs.CobolFloat.OperandChecked_CobolExact_SizeChecks, null, value, taken);
     /// <summary>The <see cref="SizeChecks"/> union <paramref name="checks"/>.</summary>
     public EmitExpr Checks(SizeChecks checks) => b.Constant(RuntimeRefs.Types.SizeChecks, (int)checks);
-    /// <summary>The checks the run time enables (<c>ExceptionState.SizeChecksEnabled</c>), read where the statement runs.</summary>
-    public EmitExpr RuntimeChecks() => b.Call(RuntimeRefs.ExceptionState.get_SizeChecksEnabled, null);
-    /// <summary>Whether size-truncation checking is enabled at run time (<c>ExceptionState.IsChecked(CheckedCondition.SizeTruncation)</c>).</summary>
-    public EmitExpr RuntimeTruncationChecking() => b.Call(RuntimeRefs.ExceptionState.IsChecked, null, CheckingScopeEmitter.Condition(b, CheckedCondition.SizeTruncation));
+    /// <summary>The checks the run time enables (<c>ExceptionEngine.SizeChecksEnabled</c>), read where the statement runs.</summary>
+    public EmitExpr RuntimeChecks() => b.Call(RuntimeRefs.ExceptionEngine.get_SizeChecksEnabled, RunUnitNodes.Exceptions(b));
+    /// <summary>Whether size-truncation checking is enabled at run time (<c>ExceptionEngine.IsChecked(CheckedCondition.SizeTruncation)</c>).</summary>
+    public EmitExpr RuntimeTruncationChecking() => b.Call(RuntimeRefs.ExceptionEngine.IsChecked, RunUnitNodes.Exceptions(b), CheckingScopeEmitter.Condition(b, CheckedCondition.SizeTruncation));
 
     /// <summary>The unscaled integer <paramref name="signedDigits"/> as <see cref="EmitText.IntLiteralCore"/> carries it: a <c>long</c> constant up to 18 digits, <c>Int128.Parse</c> of
     /// its digits past them, <c>UInt128.Parse</c> past <c>Int128</c> (the unsigned-wide lane, <paramref name="unsigned"/>).</summary>

@@ -3,7 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Intrinsics;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 
@@ -1630,7 +1630,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// expression becomes a <c>Dec</c> carrier (<see cref="CombineCore"/>, <see cref="Power"/>), so a §2023:15.3 type-10
     /// arithmetic-expression argument (legal at 2014 and 2023) reaches an alignment as a <c>CobolDec</c>, which has no
     /// conversion to <see cref="Int128"/>: passed through, <c>COMPUTE R = FUNCTION MAX(A + B, B)</c> would fail with
-    /// <c>error CS1503: cannot convert from 'WiseOwl.Cobol.Runtime.CobolDec' to 'System.Int128'</c>. A <c>Dec</c> operand
+    /// <c>error CS1503: cannot convert from 'WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec' to 'System.Int128'</c>. A <c>Dec</c> operand
     /// has no compile-time scale (it reports <c>Scale 0</c>), so it is not subject to the <c>toScale == x.Scale</c>
     /// pass-through.</para>
     /// <para>The landing is exact only to <paramref name="toScale"/>. An SDIDI carries its exponent at run

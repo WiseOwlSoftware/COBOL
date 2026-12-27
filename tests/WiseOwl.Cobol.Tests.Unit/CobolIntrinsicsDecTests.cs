@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Intrinsics;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -93,14 +94,14 @@ public sealed class CobolIntrinsicsDecTests
     [InlineData(40)]
     public void AnnuityDec_RateZero_PastLong_IsReciprocal_AndRaisesNothingUnderChecking(int exponent)
     {
-        bool saved = WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
-        WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
+        bool saved = WiseOwl.Cobol.Runtime.Control.RunUnit.Current.Exceptions.IsChecked(CheckedCondition.ArgumentFunction);
+        WiseOwl.Cobol.Runtime.Control.RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, true);
         try
         {
             AssertDec(D(1, exponent),
                 FinancialFunctions.AnnuityDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), D(0, 0), D(1, -exponent)));
         }
-        finally { WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
+        finally { WiseOwl.Cobol.Runtime.Control.RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     /// <summary>§2023:15.9.4 RV1b past <c>long</c> with a rate small enough that <c>(1 + rate) ** n</c> stays in range:

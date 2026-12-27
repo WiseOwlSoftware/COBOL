@@ -282,7 +282,7 @@ public static class ArchOracle
     /// files but the packaged runtime's copy.</summary>
     internal static IReadOnlyList<string> CompiledAssemblies(CompilerDriver.Result r)
     {
-        string runtime = typeof(WiseOwl.Cobol.Runtime.CobolObject).Assembly.GetName().Name + ".dll";
+        string runtime = typeof(WiseOwl.Cobol.Runtime.Control.CobolObject).Assembly.GetName().Name + ".dll";
         return [.. new[] { r.OutputDll! }.Concat(r.OutputFiles)
             .Where(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) && File.Exists(f)
                 && !string.Equals(Path.GetFileName(f), runtime, StringComparison.OrdinalIgnoreCase))

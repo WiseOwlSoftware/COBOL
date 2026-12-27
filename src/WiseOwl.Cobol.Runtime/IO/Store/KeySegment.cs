@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Values;
+
 namespace WiseOwl.Cobol.Runtime.IO.Store;
 
 /// <summary>One contiguous byte window of an indexed file's record key, in the record's character image. A record

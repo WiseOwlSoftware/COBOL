@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Text;
 
 namespace WiseOwl.Cobol.Runtime.IO;
 
@@ -296,7 +298,7 @@ internal sealed class SortWork : IDisposable
     {
         var stream = _streams[^1];
         stream.Count++;
-        if (!ExceptionState.IsChecked(CheckedCondition.SortMergeSequence) || stream.FirstOutOfOrder is not null) return;
+        if (!RunUnit.Current.Exceptions.IsChecked(CheckedCondition.SortMergeSequence) || stream.FirstOutOfOrder is not null) return;
         _orderCheck ??= new SortKeyColumns(_keys, _collation, _national, 2, check: null);   // GR6's test, not the merge's ordering
         int slot = _orderPrev == 0 ? 1 : 0;
         _orderCheck.Set(slot, frame);

@@ -3,7 +3,8 @@
 using System.Globalization;
 using System.Numerics;
 using WiseOwl.Cobol.Lowering.Emit;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Intrinsics;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;

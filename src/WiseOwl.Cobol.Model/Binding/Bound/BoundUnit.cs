@@ -81,10 +81,10 @@ internal sealed class BoundUnit
     /// (<c>ActivationDescriptions</c>) at the end of the bind (<c>BackendAnswers</c>) for a unit a backend
     /// describes: one that checks EC-PROGRAM-ARG-MISMATCH itself (its registration states them) or publishes a host entry
     /// (<see cref="BoundCompilation.EntryUnits"/>, whose arguments state them). Empty for any other unit.</summary>
-    public IReadOnlyList<WiseOwl.Cobol.Runtime.ActivationDescription?> FormalDescriptions = [];
+    public IReadOnlyList<WiseOwl.Cobol.Runtime.Control.ActivationDescription?> FormalDescriptions = [];
     /// <summary>The RETURNING item's description (see <see cref="FormalDescriptions"/>); null when the unit has none or is not
     /// described.</summary>
-    public WiseOwl.Cobol.Runtime.ActivationDescription? ReturningDescription;
+    public WiseOwl.Cobol.Runtime.Control.ActivationDescription? ReturningDescription;
     /// <summary>The pairs of formals (earlier position, later position) whose descriptions are the same in both directions of
     /// §2023:9.3.8.2.3's pair mode (<c>OoConformance.SignatureDifference</c>): the host entry gives one variable passed to both one
     /// storage, and refuses it for any other pair.
@@ -107,8 +107,8 @@ internal sealed class BoundUnit
     /// and "when two or more source elements identify something with the same externalized name, they refer to the same
     /// instance"), so two outermost programs of different externalized names never share one. A run-time datum, never C# text.</summary>
     public string RegistryKey => Parent is null
-        ? WiseOwl.Cobol.Runtime.ProgramTable.OutermostPath(ExternalizedName)
-        : WiseOwl.Cobol.Runtime.ProgramTable.ContainedPath(Parent.RegistryKey, Name);
+        ? WiseOwl.Cobol.Runtime.Control.ProgramTable.OutermostPath(ExternalizedName)
+        : WiseOwl.Cobol.Runtime.Control.ProgramTable.ContainedPath(Parent.RegistryKey, Name);
 
     /// <summary>The one "CONTAINING DEFINITION" SET of the two prototype-name scope rules: this unit, then each program that contains
     /// it, nearest first. ISO §2023:8.4.6.6 admits "the user-function-name of the containing function definition" and §2023:8.4.6.8 "the

@@ -3,7 +3,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Text;
 
 /// <summary>
 /// The <c>USAGE NATIONAL</c> storage-image codec: a national item's characters as the bytes its storage holds, and back

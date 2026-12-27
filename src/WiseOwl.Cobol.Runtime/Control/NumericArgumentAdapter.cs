@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The argument adapter of a NUMERIC formal held in a native cell: the view of §2023:14.2.3 GR8 and the detached record of
 /// GR10.</summary>

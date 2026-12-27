@@ -342,7 +342,7 @@ public sealed class ExitPlacementContextDriftTests
     /// <summary>Every position that is NEITHER a declarative NOR a WHEN phrase — an ordinary paragraph, an
     /// exception-checking PERFORM's imperative-statement-1, and its FINALLY phrase (the frame RESUME's SR1
     /// excludes for the same reason). Each is refused: an accepted EXIT form would compile
-    /// into a live ExceptionState.SetPropagatingLast call.</summary>
+    /// into a live ExceptionPropagation.SetPropagatingLast call.</summary>
     [Theory]
     [InlineData("PBRL03", "GOBACK RAISING LAST EXCEPTION")]
     [InlineData("PBRL04", "EXIT PROGRAM RAISING LAST EXCEPTION")]

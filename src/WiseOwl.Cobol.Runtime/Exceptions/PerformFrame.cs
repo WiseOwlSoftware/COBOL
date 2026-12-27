@@ -1,12 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
+
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
 /// One active Format-3 (exception-checking) PERFORM frame (ISO/IEC 1989:2023 §2023:14.9.28.4 GR17-GR22). The emitted
 /// PERFORM pushes a frame onto <see cref="ExceptionEngine"/>'s ambient stack around imperative-statement-1 and pops
 /// it in a <c>finally</c>; a raise site inside imp-1 consults the top matching frame (via
-/// <see cref="ExceptionEngine.RunTopFrame"/>) before the USE declaratives (GR17, "any USE declarative that would
+/// <see cref="PerformFrameStack.RunTopFrame"/>) before the USE declaratives (GR17, "any USE declarative that would
 /// normally match … is ignored"). The <see cref="Matcher"/> closure performs the tier-ordered WHEN selection
 /// (§2023:14.9.49.4 GR3c-g) and runs the matching imp-2 (+ WHEN COMMON imp-4) as bounded pc-ranges, returning the
 /// per-statement dispatch action the raise site consumes.
@@ -32,15 +34,15 @@ public sealed class PerformFrame
 
     /// <summary>GR21 transparency: set while this frame is the one whose handler bodies (imp-2..5) are running, so
     /// an exception condition raised inside a handler is not re-caught by this same PERFORM (nor by an outer frame
-    /// whose imp-1 is suspended while this handler runs), see <see cref="ExceptionEngine.RunTopFrame"/>.</summary>
+    /// whose imp-1 is suspended while this handler runs), see <see cref="PerformFrameStack.RunTopFrame"/>.</summary>
     public bool Handling { get; set; }
 
     /// <summary>The activation that pushed this frame (<see cref="ModuleStack.CurrentActivation"/> at the push),
-    /// stamped by <see cref="ExceptionEngine.PushPerformFrame"/>, never by the emitted code. A WHEN phrase selects
+    /// stamped by <see cref="PerformFrameStack.PushPerformFrame"/>, never by the emitted code. A WHEN phrase selects
     /// only a condition raised in its own activation: an exception status indicator "exists for each
     /// function, method, or program" (ISO §2023:14.6.13.1.1), and a condition reaches an activator only by propagation,
     /// which raises it "in the activating runtime element" (§2023:14.9.18.4 GR1b, §2023:14.6.13.1.3 GR6) at the activating
-    /// statement (§2023:14.9.33.4 GR2a.2). <see cref="ExceptionEngine.RunTopFrame"/> stops at the first frame of
+    /// statement (§2023:14.9.33.4 GR2a.2). <see cref="PerformFrameStack.RunTopFrame"/> stops at the first frame of
     /// another activation.</summary>
     internal long Activation { get; set; }
 }

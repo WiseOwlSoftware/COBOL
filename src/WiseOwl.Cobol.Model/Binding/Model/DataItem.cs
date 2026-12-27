@@ -390,7 +390,7 @@ public sealed class DataItem
     /// (§2023:13.18.58.4 GR2); the effect is on its REFERENCES: any record description containing that type is itself
     /// EXTERNAL (§2023:13.18.22.4 GR3) and must be level-1 (GR2), <c>ExpandType</c> marks the subject
     /// <see cref="ExternalFromType"/>, and <c>CallBindExternalAndGlobal</c> re-bases it onto the run-unit
-    /// <c>ExternalStore</c> cell like any explicitly-EXTERNAL record.</summary>
+    /// <c>ExternalTable</c> cell like any explicitly-EXTERNAL record.</summary>
     public bool IsExternalTypedef { get; internal set; }
 
     /// <summary>The clauses this item's own entry writes, or null for an item no data description entry of the program describes in its own
@@ -938,13 +938,13 @@ public sealed class DataItem
     /// <summary>The maximum size of this dynamic-length item in characters (ISO §2023:8.5.1.10.1, it "is smallest of"
     /// the LIMIT phrase value, the largest integer storable in the PREFIXED usage, and the maximum permitted by the
     /// implementor). Always a real bound in <c>[0, CobolDynString.MaxLength]</c>, computed by the one producer
-    /// <see cref="WiseOwl.Cobol.Runtime.CobolDynString.MaxSizeOf"/>; an absent LIMIT phrase (§2023:13.18.19.4 GR2) yields the
+    /// <see cref="WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.MaxSizeOf"/>; an absent LIMIT phrase (§2023:13.18.19.4 GR2) yields the
     /// implementor maximum, not "no maximum". Meaningful only when <see cref="IsDynamicLength"/> is set.
     /// <para>It is never the raw LIMIT phrase with <c>-1</c> meaning "no phrase": the receiving/resize helpers would
     /// special-case that sentinel by skipping their clamp, so an unbounded item's SET SIZE request of 2³²+k would wrap
     /// to k and one past <see cref="int.MaxValue"/> would throw out of generated code. "No LIMIT clause" and
     /// "no maximum" are different facts; one field never holds both.</para></summary>
-    public int DynMaxSize { get; set; } = WiseOwl.Cobol.Runtime.CobolDynString.MaxLength;
+    public int DynMaxSize { get; set; } = WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.MaxLength;
 
     /// <summary>The SPECIAL-NAMES dynamic-length structure this item's DYNAMIC LENGTH clause names (ISO §2023:13.18.19.3
     /// SR2, dynamic-length-structure-name-1), or null when the clause names none and the structure is the

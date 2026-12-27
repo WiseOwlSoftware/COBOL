@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Lowering.Emit;
 
@@ -156,7 +156,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     /// FARTHEST-FROM-ZERO / NEAREST-TO-ZERO (§2023:14.9.39.4 GR32a/GR36 a), which Annex D.32 equates), and the class
     /// condition is the third question about the one value, so a SET CONTENT OF X TO FARTHEST-FROM-ZERO followed by
     /// IF X IS FARTHEST-FROM-ZERO is TRUE by construction. A float carrier is asked on its own bits instead
-    /// (<see cref="WiseOwl.Cobol.Runtime.CobolFloatClass"/>), which are the same extremes AlgebraicRanges states for it.</para>
+    /// (<see cref="WiseOwl.Cobol.Runtime.Values.Numeric.CobolFloatClass"/>), which are the same extremes AlgebraicRanges states for it.</para>
     /// <para>determination: "whether that value is positive or negative" is read as either direction's extreme
     /// (the positive one and, when the item can hold a sign, the negative one) not only the single value of
     /// greatest magnitude. The readings differ only for a two's-complement container (DOC-A.1-208: PIC S9(4)

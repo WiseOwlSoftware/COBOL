@@ -101,7 +101,7 @@ internal sealed class DataEmitter
     public EmitExpr FreshArea(DataItem formal, int width, int? firstOrdinal = null) => CellFactory(_images.NewCell(formal, width, useValues: false, firstOrdinal));
 
     /// <summary><c>static () =&gt; cell</c>: the factory of a fresh cell, a <c>Func&lt;StorageCell&gt;</c> the runtime calls when it needs the cell
-    /// (<c>CallAbi</c>'s fresh area, <c>ExternalStore.Cell</c>'s first creation).</summary>
+    /// (<c>CallAbi</c>'s fresh area, <c>ExternalTable.Cell</c>'s first creation).</summary>
     private static Lambda CellFactory(EmitExpr cell)
     {
         var b = new EmitBuilder();
@@ -131,7 +131,7 @@ internal sealed class DataEmitter
     public EmitExpr ValueOf(DataItem item, string raw) => _values.InitializerFrom(item, raw);
 
     /// <summary>The factory of one EXTERNAL record's run-unit cell: the expression handed to
-    /// <c>ExternalStore.Cell(name, width, create)</c>. A factory, never the image: every reference to the record names its cell
+    /// <c>ExternalTable.Cell(name, width, create)</c>. A factory, never the image: every reference to the record names its cell
     /// through that call, and the area is composed once, when the run unit creates the cell, never per reference.
     /// A plain external item seeds with the category
     /// DEFAULT image (§2023:13.18.63.4 GR4a, its VALUE takes effect only during INITIALIZE); a CONSTANT RECORD seeds

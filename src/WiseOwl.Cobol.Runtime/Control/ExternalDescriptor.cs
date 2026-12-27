@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>One runtime element's compile-time description of an external data record or an external file connector:
 /// the facts §2023:14.8.4 compares across the run unit's describers. Every field is a compile-time constant emitted at the

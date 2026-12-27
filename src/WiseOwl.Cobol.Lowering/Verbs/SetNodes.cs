@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Tables;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -40,7 +40,7 @@ internal static class SetNodes
     {
         var b = ctx.RequiredTree("SET mnemonic-name").Builder;
         using var family = b.Family(EmitFamily.Set);
-        return [.. s.Switches.Select(sw => (EmitStmt)b.Do(b.Call(RuntimeRefs.ExternalSwitches.Set, null, b.Constant(Text, sw.Name), b.Constant(Bool, sw.On))))];
+        return [.. s.Switches.Select(sw => (EmitStmt)b.Do(b.Call(RuntimeRefs.SwitchStore.Set, RunUnitNodes.Switches(b), b.Constant(Text, sw.Name), b.Constant(Bool, sw.On))))];
     }
 
     // ── Format 4 ───────────────────────────────────────────────────────────────────────────────
@@ -185,14 +185,14 @@ internal static class SetNodes
     {
         var b = ctx.RequiredTree("SET LAST EXCEPTION TO OFF").Builder;
         using var family = b.Family(EmitFamily.Set);
-        return b.Do(b.Call(RuntimeRefs.ExceptionState.Clear, null));
+        return b.Do(b.Call(RuntimeRefs.ExceptionEngine.Clear, RunUnitNodes.Exceptions(b)));
     }
 
     // ── Formats 11 and 12: the locale ──────────────────────────────────────────────────────────
 
     /// <summary>The run unit's one <c>LocaleState</c>: <c>RunUnit.Current.Locale</c>.</summary>
     private static EmitExpr LocaleStateOf(EmitBuilder b) =>
-        b.Call(RuntimeRefs.RunUnit.get_Locale, b.Call(RuntimeRefs.RunUnit.get_Current, null));
+        b.Call(RuntimeRefs.RunUnit.get_Locale, RunUnitNodes.Current(b));
 
     /// <summary><c>SET LOCALE … TO …</c> (§2023:14.9.39 Format 11): one call on the run unit's locale state per (first operand, source) pair, GR22 sets the user default, GR23 the
     /// categories named from a locale-name, a saved locale or the defaults.</summary>

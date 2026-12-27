@@ -27,3 +27,8 @@ dotnet_diagnostic.IDE0005.severity = warning
 # [SuppressMessage] naming that caller.
 dotnet_diagnostic.IDE0051.severity = warning
 dotnet_diagnostic.IDE0052.severity = warning
+
+# IDE0130 (a namespace that is not the project's root namespace plus the folder path) is a warning, and so an error under
+# TreatWarningsAsErrors: a type is found from its name, and its name from its place (DESIGN-architecture-review section 8.2 rule 1).
+dotnet_style_namespace_match_folder = true
+dotnet_diagnostic.IDE0130.severity = warning

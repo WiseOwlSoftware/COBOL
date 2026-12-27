@@ -2,7 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// Whether a universal invocation binds one method of its name, and whether it then conforms (ISO §2023:14.9.23.4 GR7b and GR7c): the one
@@ -34,7 +34,7 @@ public static class UniversalInvocation
     private const string ByNameRule = " (ISO §2002:14.8.22.3 GR7c)", ByMatchRule = " (ISO §2023:14.9.23.4 GR7c)";
 
     /// <summary>Whether the invocation is one of an element compiled for COBOL-2002.</summary>
-    internal static bool ByName => !DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, ExceptionState.Edition);
+    internal static bool ByName => !DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, RunUnit.Current.Exceptions.Edition);
 
     /// <summary>Whether the invocation binds the method described by <paramref name="formals"/> and <paramref name="returned"/>; false hands the search to
     /// the next method of the name. A bound method that the invocation does not conform to stops it here, before the method runs.</summary>
@@ -72,7 +72,7 @@ public static class UniversalInvocation
         if (violation is null && returned is not null)
             violation = ReturningConformance.ReturningViolation(returning!.Description, returned, ConformanceClauses.InForce);
         if (violation is not null) Stop(enabledInMethod, $"{what}: {violation}{(byName ? ByNameRule : ByMatchRule)}");
-        if (enabledInMethod && ExceptionState.IsChecked(CheckedCondition.OoUniversal) && ActiveClassViolation(args, returning, formals, returned) is { } why)
+        if (enabledInMethod && RunUnit.Current.Exceptions.IsChecked(CheckedCondition.OoUniversal) && ActiveClassViolation(args, returning, formals, returned) is { } why)
             throw new CobolFatalException("EC-OO-UNIVERSAL", $"{what}: {why}{ByMatchRule}");
         // GR7c bans the description, so an omitted argument's formal parameter is refused too: no activation of the method is made.
         if (returned is { AnyLength: true } || Array.Exists(formals, f => f.AnyLength))
@@ -135,6 +135,6 @@ public static class UniversalInvocation
 
     [System.Diagnostics.CodeAnalysis.DoesNotReturn]
     private static void Stop(bool enabledInMethod, string detail) =>
-        throw (enabledInMethod && ExceptionState.IsChecked(CheckedCondition.OoUniversal)
+        throw (enabledInMethod && RunUnit.Current.Exceptions.IsChecked(CheckedCondition.OoUniversal)
             ? new CobolFatalException("EC-OO-UNIVERSAL", detail) : new CobolImplementorFatalException(detail));
 }

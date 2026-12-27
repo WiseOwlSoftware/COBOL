@@ -3,9 +3,10 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Numerics;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
 /// The floating-point (COMP-1/COMP-2/FLOAT-SHORT/-long/-extended) value helpers. A float
@@ -153,7 +154,7 @@ public static class CobolFloat
     public static double Sending(double v)
     {
         if (!double.IsFinite(v))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataNotFinite, "a NaN or infinite standard-float sending operand was referenced (ISO §2023:14.6.13.2 GR3)");
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataNotFinite, "a NaN or infinite standard-float sending operand was referenced (ISO §2023:14.6.13.2 GR3)");
         return v;
     }
 
@@ -162,7 +163,7 @@ public static class CobolFloat
     public static float Sending(float v)
     {
         if (!float.IsFinite(v))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataNotFinite, "a NaN or infinite standard-float sending operand was referenced (ISO §2023:14.6.13.2 GR3)");
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataNotFinite, "a NaN or infinite standard-float sending operand was referenced (ISO §2023:14.6.13.2 GR3)");
         return v;
     }
 
@@ -175,7 +176,7 @@ public static class CobolFloat
     [GeneratedCodeCallable]
     public static double SignalInvalid(double v)
     {
-        if (double.IsNaN(v) && CobolFloatClass.Is(v, FloatClassTest.SignalingNaN)) ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, SignalingOperand);
+        if (double.IsNaN(v) && CobolFloatClass.Is(v, FloatClassTest.SignalingNaN)) RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible, SignalingOperand);
         return v;
     }
 
@@ -198,7 +199,7 @@ public static class CobolFloat
     public static float StoreScaledSingleChecked(float converted)
     {
         if (float.IsInfinity(converted))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataOverflow, "a MOVE algebraic value overflows the single-precision float receiver (ISO §2023:14.9.25.4 GR6d.4.a)");
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataOverflow, "a MOVE algebraic value overflows the single-precision float receiver (ISO §2023:14.9.25.4 GR6d.4.a)");
         return converted;
     }
 
@@ -217,7 +218,7 @@ public static class CobolFloat
     {
         float r = (float)src;
         if (double.IsFinite(src) && float.IsInfinity(r))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataOverflow, "a MOVE algebraic value overflows the single-precision float receiver (ISO §2023:14.9.25.4 GR6d.4.a)");
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataOverflow, "a MOVE algebraic value overflows the single-precision float receiver (ISO §2023:14.9.25.4 GR6d.4.a)");
         return r;
     }
 
@@ -245,7 +246,7 @@ public static class CobolFloat
         // One rounding into the receiver's own format: a binary32 receiver never sees a binary64 detour.
         double r = single ? src.ToSingle() : src.ToDouble();
         if (double.IsInfinity(r))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataOverflow, "a MOVE algebraic value is farther from zero than the "
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataOverflow, "a MOVE algebraic value is farther from zero than the "
                 + (single ? "single" : "double") + "-precision float receiver's usage permits "
                 + "(ISO §2023:14.9.25.4 GR6 d)4.a)");
         return r;

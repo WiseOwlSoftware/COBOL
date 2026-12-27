@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The SUM clause's post-build half: each addend resolved to a data item, a sum counter or a

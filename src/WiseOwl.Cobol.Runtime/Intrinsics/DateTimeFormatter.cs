@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
-using static WiseOwl.Cobol.Runtime.DateTimeFormat;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using static WiseOwl.Cobol.Runtime.Intrinsics.DateTimeFormat;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>The image of a date, of a time of day or of both in a §2023:15.3 format: what FORMATTED-DATE, FORMATTED-TIME, FORMATTED-DATETIME and
 /// FORMATTED-CURRENT-DATE return (§2023:15.38 to §2023:15.41). Its reverse is <see cref="DateTimeParser"/>.</summary>
@@ -19,7 +21,7 @@ internal static class DateTimeFormatter
                                         long offsetMinutes, bool leapSecond = false)
     {
         if (DateTimeFormat.Of(format) is not { } parsed)
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
                 $"'{format}' is not a valid ISO 1989 date/time format (§2023:15.3; docs/conformance row DOC-A.1-90)");
         bool isUtc = parsed.IsUtc, hasDate = parsed.HasDate, hasTime = parsed.HasTime;
 
@@ -55,7 +57,7 @@ internal static class DateTimeFormatter
             // would emit year 1600, violating §2023:15.3.1.3 "greater than 1600"). A rolled date outside the form is EC-ARGUMENT-FUNCTION and the §2023:15.3 default, exactly
             // as an out-of-range argument-2 is; a TIME-ONLY format never reads the day, so it rolls freely.
             if (hasDate && !IntegerDateForm.Contains(day))
-                return Exceptions.ExceptionState.ArgumentErrorZeroLength(
+                return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
                     $"the UTC adjustment (§2023:15.40.4 RV2) moves the date to integer date form {day}, outside "
                     + "1..3,067,671 (§2023:15.5.2) — the year would leave the §2023:15.3.1.3 range 1601..9999");
         }

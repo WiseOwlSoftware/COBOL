@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
-using OdoTail = WiseOwl.Cobol.Runtime.OdoTail;
+using OdoTail = WiseOwl.Cobol.Runtime.Values.OdoTail;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -49,7 +49,7 @@ public sealed class OccursSpec
     /// §2023:13.18.38.4 GR17 makes that only "the expected capacity of the table", and a SET past it sets EC-BOUND-SET and
     /// still grows the table (§2023:14.9.39.4 GR30), so it bounds nothing. <see cref="Max"/> is zero for a dynamic table, so
     /// it does not answer the question there.</summary>
-    public int MaxCapacity => IsDynamic ? WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences : Max;
+    public int MaxCapacity => IsDynamic ? WiseOwl.Cobol.Runtime.Values.Tables.CobolDynTable<byte>.MaxOccurrences : Max;
 
     /// <summary>The <c>DEPENDING ON data-name-1</c> operand as written, or <see langword="null"/> for a fixed (Format 1) table.
     /// data-name-1 is a qualified-data-name (ISO §2023:8.4.2.2.2 Format 1), so the operand keeps its IN/OF qualifiers: a capture

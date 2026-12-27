@@ -3,6 +3,7 @@
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Microsoft.Win32.SafeHandles;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 
 namespace WiseOwl.Cobol.Runtime.IO.Host;
 

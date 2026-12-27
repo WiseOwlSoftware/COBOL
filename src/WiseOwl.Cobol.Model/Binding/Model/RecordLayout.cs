@@ -553,7 +553,7 @@ internal static class RecordLayout
     /// is not dynamic-length. The record-image codec's component table, the size accounting
     /// (<see cref="StructureOverhead"/>) and the elementary-record WRITE / READ arms all ask it, so what an item
     /// occupies is written once.</summary>
-    internal static WiseOwl.Cobol.Runtime.CobolDynStructure? StructureOf(DataItem item) =>
+    internal static WiseOwl.Cobol.Runtime.Values.CobolDynStructure? StructureOf(DataItem item) =>
         item is { IsDynamicLength: true, DynStructure: { } s } ? s.Layout(item.ImageUnit) : null;
 
     /// <summary>The layout code of one variable-length component of a cell-backed group's window
@@ -564,8 +564,8 @@ internal static class RecordLayout
     /// each component's unit off it (<c>CobolContiguousLayout.Of</c>, the one layout builder); a declared group's
     /// layout passes this same code for every variable-length component, a table included (<c>GroupImageCodec.ContiguousLayout</c>).</summary>
     internal static int LayoutCodeOf(DataItem component) =>
-        component.IsDynamicTable ? WiseOwl.Cobol.Runtime.CobolDynStructure.PlainCode(component.ImageUnit)
-        : StructureOf(component)?.Code ?? WiseOwl.Cobol.Runtime.CobolDynStructure.PlainCode(component.ImageUnit);
+        component.IsDynamicTable ? WiseOwl.Cobol.Runtime.Values.CobolDynStructure.PlainCode(component.ImageUnit)
+        : StructureOf(component)?.Code ?? WiseOwl.Cobol.Runtime.Values.CobolDynStructure.PlainCode(component.ImageUnit);
 
     /// <summary>The characters <paramref name="item"/>'s DYNAMIC LENGTH STRUCTURE adds around its data in a record
     /// (length field + delimiter): 0 for an item with none. Counted by <see cref="MaxDynamicExtent"/> and

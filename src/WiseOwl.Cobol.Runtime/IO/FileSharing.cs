@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
+using WiseOwl.Cobol.Runtime.IO.Sharing;
+
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>The file-sharing mode of a connector (ISO/IEC 1989:2023 §2023:9.1.15; the SHARING clause §2023:12.4.5.15 / the

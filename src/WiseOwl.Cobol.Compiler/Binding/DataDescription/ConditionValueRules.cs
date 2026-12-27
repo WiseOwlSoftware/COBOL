@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Expressions;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Compiler.Binding.DataDescription;
 /// <summary>
@@ -164,10 +164,10 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
                 var cat = parent.OperandPic?.Category;
                 char fill = FigurativeConstants.FillChar(kind, _d.Forests.State.Configuration.CollatingSequence,
                     cat is PicCategory.National or PicCategory.Boolean ? cat : null, _d.Forests.State.Configuration.NationalCollating);
-                return (null, WiseOwl.Cobol.Runtime.CobolString.FigToWidth(fill.ToString(), width));
+                return (null, WiseOwl.Cobol.Runtime.Values.Text.CobolString.FigToWidth(fill.ToString(), width));
             }
             if (fig.AllLiteral is { } all)
-                return (null, WiseOwl.Cobol.Runtime.CobolString.FigToWidth(CobolLiteral.Decode(all), width));
+                return (null, WiseOwl.Cobol.Runtime.Values.Text.CobolString.FigToWidth(CobolLiteral.Decode(all), width));
         }
         return (NumericLiteralValue(raw), StringValue(raw));
     }
@@ -217,7 +217,7 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     /// otherwise determined at runtime</i>"), the precondition SR26 b) and SR27 b) share.</summary>
     private sealed class ConditionValueOrder(DataBinder owner, Condition88 cond, DataItem parent)
     {
-        private WiseOwl.Cobol.Runtime.CobolCollation? _order;
+        private WiseOwl.Cobol.Runtime.Values.Text.CobolCollation? _order;
         private bool _resolved, _known = true;
 
         /// <summary>§2023:8.8.4.2.7 (alphanumeric) and §2023:8.8.4.2.9 (national) both extend the shorter operand on
@@ -238,8 +238,8 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
         {
             Resolve();
             return _order is { } c
-                ? WiseOwl.Cobol.Runtime.CobolString.Compare(a, b, c)
-                : WiseOwl.Cobol.Runtime.CobolString.Compare(a, b, Pad);
+                ? WiseOwl.Cobol.Runtime.Values.Text.CobolString.Compare(a, b, c)
+                : WiseOwl.Cobol.Runtime.Values.Text.CobolString.Compare(a, b, Pad);
         }
 
         private void Resolve()
@@ -283,7 +283,7 @@ internal sealed class ConditionValueRules(DataBinder host) : DataDescriptionPart
     /// then decline to enforce a rule the standard conditions on knowing it.
     /// <para>A null <c>Order</c> with <c>Known</c> true is the NATIVE (identity) sequence: no carrier exists for
     /// it, and the caller's two-argument <c>CobolString.Compare</c> is exactly its ordering.</para></summary>
-    private (WiseOwl.Cobol.Runtime.CobolCollation? Order, bool Known) RangeOrdering(Condition88 cond, bool national)
+    private (WiseOwl.Cobol.Runtime.Values.Text.CobolCollation? Order, bool Known) RangeOrdering(Condition88 cond, bool national)
     {
         // The clause names a sequence and the name was refused: which order it writes its ranges in is not known, and the refusal is the one report.
         if (cond.CollationRefused) return (null, false);

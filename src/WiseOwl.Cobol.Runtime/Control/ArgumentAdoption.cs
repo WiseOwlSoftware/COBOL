@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>What every argument adapter answers the same way while the activated element adopts its formal parameters: whether the
 /// argument was supplied, the carrier of one that was not, and the failure of an activation whose argument the formal cannot read.

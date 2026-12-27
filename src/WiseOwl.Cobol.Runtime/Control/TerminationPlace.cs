@@ -6,7 +6,7 @@ using System.Globalization;
 using System.Reflection;
 using WiseOwl.Cobol.Runtime.Repository;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// Where in the COBOL SOURCE a run unit ended abnormally (ISO §2023:14.6.12): the statement at fault, its

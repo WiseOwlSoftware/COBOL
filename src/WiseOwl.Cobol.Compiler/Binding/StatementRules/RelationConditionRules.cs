@@ -9,8 +9,8 @@ using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding.StatementRules;
 
-using DialectBehavior = WiseOwl.Cobol.Runtime.DialectBehavior;
-using DialectBehaviors = WiseOwl.Cobol.Runtime.DialectBehaviors;
+using DialectBehavior = WiseOwl.Cobol.Runtime.Control.DialectBehavior;
+using DialectBehaviors = WiseOwl.Cobol.Runtime.Control.DialectBehaviors;
 
 /// <summary>The operand rules of the relation condition (§2023:8.8.4.2) and of the sign condition.</summary>
 internal sealed class RelationConditionRules(EditionContext edition)

@@ -36,8 +36,8 @@ first (runtime values, then editions, the front end, binding and code generation
 has a stable base and renames land before extractions in the same area; it is never a gate. An external-repository
 slice whose RESULT a note needs is named in that note's `blocked_by`.
 
-The plan's earlier phases are history: R0 measured the code and R1 produced §8. The findings already filed are the work
-list, the `kb/Work` notes of the `PB1754` and `PB2119` clusters.
+The review has read the whole tree, and every finding it filed (the `kb/Work` notes of the `PB1754` and `PB2119` clusters) is
+closed. §8 stays the target that binds new code, and a later finding is an ordinary note.
 
 ## 3. Kinds of change
 
@@ -327,17 +327,12 @@ no `compiler.bound → frontend.*` row remains; and `BoundUnit`, `OoClassUnit`, 
 
 **Cycles dissolved by placement.** `WiseOwl.Cobol.Compiler.Oo ↔ WiseOwl.Cobol.Compiler.Binding` is one layer, and the
 generated parser and `CobolParserCoreBase` share `WiseOwl.Cobol.Frontend.Parsing`, for the reasons given above. The
-runtime is one layer here because its root namespace is a bag (the files under `Values/`, `Intrinsics/` and `Verbs/`, and
-all but three under `Control/`, declare `namespace WiseOwl.Cobol.Runtime`), and the cycles between that root and
-`Runtime.IO`, `Runtime.Exceptions` and `Runtime.Globalization` cannot be read until the bag has namespaces; the Move
-changes of §8.2 give it them, and the runtime's own layer table then joins the list (values ← exceptions ← control ←
-I-O, verbs and intrinsics, the order `DESIGN-runtime-library.md` §2 already states), with its own tolerated rows. The
-text subsystems' start-up hook is not one of those cycles: `CollationRuntime` (the per-run-unit initialization and the
+runtime is one layer: `Control.RunUnit` owns the parts of a run unit (files, exceptions, locale, screens, messages), and a value kernel, a
+function or a connector that needs one asks the run unit (§8.3 (7)), so `Values`, `Intrinsics`, `Exceptions`, `IO` and `Control` name each other and no
+order of them holds. What does hold is pinned where it matters: the collation core names no locale and no CLDR type (below). The
+text subsystems' start-up hook, `CollationRuntime` (the per-run-unit initialization and the
 eager warm-up over the collation engine, the CLDR loader, the key cache, the normalizer, the grapheme table and the run
-unit's default locale) lives in `Control/` in `WiseOwl.Cobol.Runtime`, beside `RunUnit`. One edge remains to place:
-`.Collation.Locale` reads the run unit's locale state (`LocaleManager` → `RunUnit.Current.Locale`), and the control
-layer's warm-up resolves the default locale through `LocaleManager`, so `Runtime ↔ Runtime.Collation.Locale` is one
-layer, control, by placement, until the Move waves give `Control/` its namespace. The locale resolution sits above the
+unit's default locale), lives in `Control/` beside `RunUnit`. The locale resolution sits above the
 table and collator core: `Collation.Locale.LocaleCollationResolver` turns a tag or an `ORDER TABLE` name into a
 `ResolvedLocaleCollation` through the CLDR loader and builder and asks `CollationEngine.For` for its collator, and the key
 cache is reached from above (`CollationKeyCache.For(collator)`). The `.tailor` lookup, which walks the CLDR inheritance
@@ -347,15 +342,9 @@ type names a CLDR or a locale type; `CollationLayerDriftTests` pins that directi
 ### 8.2 Layout and naming rules
 
 The rules, each listed with the measure that shows today's distance from it:
-1. **Folder equals namespace**, the project's root namespace plus its folder path. Measured: 19 folder–namespace disagreements covering 187 authored files (*text scan,
-   provisional*), of which 83 are the runtime's `Control/`, `Control/Signals/`, `Values/`, `Values/Numeric/`,
-   `Values/Tables/`, `Values/Text/`, `Intrinsics/` and `Verbs/` folders declaring the root namespace, 74 are the
-   compiler's `Binding/Procedure/Verbs/` (40), `Lowering/Verbs/` (20) and `Lowering/Roslyn/` and `Lowering/DataDivision/`
-   (7 each) declaring their parent's namespace, 13 are `Oo/` declaring `WiseOwl.Cobol.Compiler.Oo` under a root of
-   `WiseOwl.Cobol`, and the rest are the front end's `Common/` (2, in `WiseOwl.Cobol.Common`), `Parsing/` (3, in
-   `WiseOwl.Cobol.Frontend.Generated`) and `Pipeline/` (2, in `WiseOwl.Cobol.Frontend`) and the runtime's `Collation/CLDR/`
-   (4, `Cldr`), `IO/Sharing/` (3) and `Control/Signals/` (2, in `Runtime.Exceptions`) and `IO/` (1). The 19 notes are the first
-   Move/rename waves. A folder whose name is not a namespace segment (`CLDR` versus `Cldr`) renames to the segment.
+1. **Folder equals namespace**, the project's root namespace plus its folder path, in every project, the tests' included. The build enforces it:
+   IDE0130 is an error (`WiseOwl.Cobol.globalconfig`). A folder whose name is not a namespace segment (`CLDR` versus `Cldr`) renames to the
+   segment. The runtime follows the rule as every other assembly does (`DESIGN-runtime-library.md` §2.8 has what a host and generated code see).
 2. **One public type per file.** Measured at `ea506a02d2de`: 186 of 1,075 authored files
    declare a second public top-level type outside their family (the `multi-type-file` finding; the text scan
    it replaced had counted 178 of 553 with more than one top-level type). The exception, stated once: **a closed node
@@ -376,8 +365,7 @@ The rules, each listed with the measure that shows today's distance from it:
    that is the end state for a hand-maintained type: a concern that deserves a partial deserves a type (§8.3), so a
    partial is a transitional seam, allowed while the concern it names is on its way out.
 5. **Names say the responsibility** (§5.3): no `Helper`, `Utils`, `Manager`, `Core` or `State` without the noun that
-   says what; `EmitCore.cs` is the measured offender among the 32 of rule 3 (`ExceptionState.cs` now declares a type of
-   that name, beside `ExceptionEngine`: a rule-2 finding).
+   says what; `EmitCore.cs` is the measured offender among the 32 of rule 3.
 6. **A schema-owned vocabulary has no hand-kept copy in `scripts/`.** The inventory schema
    (`tests/version-matrix/inventory-schema.json`) owns the verdicts and their `resolves` flags, the test-ref forms, the
    list separators and the retired-witness mark; a script reads them through `inventory_schema.load_schema()`
@@ -1183,46 +1171,27 @@ point it always called them, so the diagnostic order is unchanged by constructio
 read per statement, a refused SORT or MERGE's resolved procedures included) built once per program, which `ProcedureReach` reads for
 its SORT/MERGE half too. The bound arm that Extract takes out is then the registry gates alone.
 
-**(7) `src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs`** — one file, three types: `ExceptionEngine`,
-`ArgumentSubstitute`, and the static `ExceptionState` the generated code calls, which is a forwarder today
-(`ExceptionState.cs:1672-1691`: `private static ExceptionEngine E => RunUnit.Current.Exceptions; public static string?
-LastName => E.LastName; …`).
-*Responsibilities, by subject.* Raise and dispatch (`DispatchResult`; the PERFORM-frame and declarative interplay with
-`PerformFrame`); the last-exception record and its readers (the EXCEPTION-STATUS, -STATEMENT, -LOCATION and -FILE
-functions, kb/Work R04–R07 and R14 each fixed one arm here); propagation across activations (CALL, INVOKE and
-function boundaries); the I-O merge (EC-I-O against the file status); argument incompatibility (the EC-ARGUMENT
-family).
-*Target types:* `ExceptionEngine` keeps raise, dispatch and the checking state; `LastExceptionRecord` (the
-status–statement–location–file record and its readers), `ExceptionPropagation`, `IoExceptionMerge`,
-`ArgumentExceptions` (with `ArgumentSubstitute`); one file per type (§8.2 rule 3). **The static `ExceptionState` is
-deleted, not kept** (CLAUDE.md rule 4: no forwarders). The plan already decided its end: P15 Cut 3 item 4a
-(owner-ratified, `DESIGN-runtime-library.md` §6 Q3) deletes the static runtime facades and has emitted code
-reach the instances through the run-unit driver's one captured `RunUnit` local, routed through the runtime façade. So
-the extraction is the same change as that one: this split and Cut 3 (which deletes the facade) land together, and
-emitted calls name the owning type's member through its `RuntimeMembers` handle (9) (`ExceptionState.Set(…)` becomes
-the engine's, `ExceptionState.LastName` the record's); every case that raises, propagates or reads an exception changes
-its emitted call text once, with identical program output (§4). Split after Cut 3, the engine would rewrite the same
-emitted calls a second time (the second rewrite item 4a was ratified to avoid), so neither lands alone. *Seam:* the engine and its parts, reached from the captured `RunUnit` through `RuntimeMembers` handles.
-*Steps:* one, grouped with Cut 3.
+**(7) `WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine`** and its parts, one file per type.
+*Responsibilities.* The engine keeps the checking state, the raise, the nonfatal outcome, the statement context and the deferral of
+MOVE CORRESPONDING. Its parts: `LastExceptionStatus` (name, statement, location, file and I-O status, the exception object),
+`ExceptionPropagation` (the condition or object an activation hands to its activator), `DeclarativeActivations` (the declaratives now
+executing), `PerformFrameStack` (the exception-checking PERFORM statements now active) and `ArgumentExceptions` with `ArgumentSubstitute`
+(§2023:15.3 rule 14 and the value returned). There is no type for the merge of an I-O status: one member, `SetIo`, is all of it.
+*Seam:* the engine creates its parts, and an event that concerns several is one member of the engine. Everything is reached through
+`RunUnit.Current.Exceptions`; there is no static type over it (`DESIGN-runtime-library.md` §2.1).
 *Activation context.* The facts that belong to ONE activation are no engine state:
 `ActivationContext` (`Runtime/Exceptions/ActivationContext.cs`: the nonfatal selector, the COBOL-85 edition answer, the
 activator's EC-EXTERNAL mask and its EC-FLOW-APPLY-COMMIT checking) rides on the activation's `ModuleStack` frame, which the
 engine reads through `IActivationIdentity.Running`. `ProgramTable.RunMain` and `CallProgram` push it with the frame, a method's
 frame inherits it and its prologue installs its own selector (`ModuleStack.InstallSelector`), and the frame's pop restores
 the activator's, so no boundary saves or restores a fact by hand. The one frameless writer is
-`ExternalStore.DescribeAtMethodActivation` (§2023:14.9.23.4 GR7d precedes GR7e: the check runs before the method's frame
+`ExternalTable.DescribeAtMethodActivation` (§2023:14.9.23.4 GR7d precedes GR7e: the check runs before the method's frame
 exists), and no other code writes the context. This split leaves the context where it is.
-*The values layer's raise contract (decided in kb/Work's adjudication).* Deleting the facade leaves the value
-kernels with no route to the engine: 18 files of `Values/` (56 uses) raise through `ExceptionState.…`, and
-`LocaleCollation` reads `RunUnit.Current.Locale`, a value kernel three frames below any emitted call reaching up through
-control. Neither alternative is taken: `RunUnit.Current.Exceptions` at each site is 56 edges from values up into control (and
-the per-access AsyncLocal read on a raise path), and an ad hoc engine argument per kernel is no contract. The route: the
-values layer declares the ONE condition-raising contract it needs, an interface in its own namespace holding exactly the
-members its kernels call (`IsChecked`, `RaiseIfEnabled`, `RefModViolation`, `ReturnedValueConversionError` and `EditionRule`,
-with `CheckedCondition` naming the condition); `ExceptionEngine` implements it from above; a kernel that raises receives
-it from its caller, and the emitted call passes the captured run unit's engine through its `RuntimeMembers` handle, the
-handle Cut 3 introduces, which is why the threading lands with Cut 3 and not before it. `LocaleCollation` takes the current
-LC_COLLATE locale from its caller (`Snapshot` and the current-locale resolve receive the `LocaleState`).
+*The values layer's raise.* A value kernel that raises asks `RunUnit.Current.Exceptions`, the route every other part of the runtime and
+the generated code take. It is not passed the engine, and there is no raising interface in the values layer: operators, conversions
+and indexers cannot take the argument, compile-time folding decides by the ambient read (`RunUnit.TryRunAmbientFree`), and the read is
+cheap against the work it stands before (`DESIGN-runtime-library.md` §2.1 has the measurement). `RunUnit` is thus the one upward
+reference a value kernel has. `LocaleCollation` reads the current locale by the same route.
 
 **(8) The bound tree's files, `Binding/Bound/`.** Each of the seven `[BoundNode]` roots has a file named for it (`BoundExpr.cs`,
 `BoundOperand.cs`, `BoundBoolExpr.cs`, `BoundCondition.cs`, `BoundStatement.cs`, `BoundPerformControl.cs`, `BoundSetTarget.cs`), with the leaves of the six
@@ -1884,7 +1853,7 @@ layer):
   open inclusion blocks, the link memo). It takes what it reads at construction and holds no reference to the renderer.
 - `HtmlObjectCodeBlock`: a stretch's heading and instructions, which the object-code section and the source section both print.
 
-**(16) `WiseOwl.Cobol.Runtime.DialectBehavior`** (`Control/DialectBehavior.cs`, with `DialectBehaviors`). **Not a god class.**
+**(16) `WiseOwl.Cobol.Runtime.Control.DialectBehavior`** (`Control/DialectBehavior.cs`, with `DialectBehaviors`). **Not a god class.**
 The candidate is an `enum`: one member per behaviour change between editions, and its length is the members' documentation,
 each stating the rule of both editions it is written against. `DialectBehaviors` beside it is the table the enum indexes (one
 `Row` per member, checked at type initialization), its enumeration (`All`, `Of`, which the documentation generators read) and one predicate, `IsActive(behavior, editionYear)`. It has one responsibility and nothing to extract: a
@@ -2451,14 +2420,13 @@ reads the value, and a consumer's switch refuses them by name (`NumCarrier.Unset
 
 Not reopened by §8 or by any wave: the owner-approved `DESIGN-external-repository.md` — its slices
 and the legacy delete have all landed, so the file set below is released; its §12 table (all three columns: the type changed, the change, and the callers updated
-in the same change) is the in-flight file set a wave never touches until the slice lands (`ProgramEmitter`, `ProgramTable`, `ProgramRegistry`, `DataBinder.Unique` and `CsNames.Sanitize`,
+in the same change) is the in-flight file set a wave never touches until the slice lands (`ProgramEmitter`, `ProgramTable`, `DataBinder.Unique` and `CsNames.Sanitize`,
 `CallArgumentRenderer.Arg`, `RecordStructEmitter`, `GroupImageCodec`, `BindSession.Repository`, `CompilationGroupBinder.Bind` and
 `BindUnitData`, the program and function tables, `PrototypeSignatures`, `ObjectRefDescriptor`,
 `PicInfo.RestrictedPrototypeName`, `OoClassTable`, `OoClassSymbol`, `OoRepositoryScope`, `OoExpansion`,
 `OoNameResolution`, `RoslynBackend.Compile`, `BackendOptions`, `CompilerDriver.Options`, `Directory.Build.props`,
 `WiseOwl.Cobol.Runtime.csproj`, the 14 characterization snapshots); the text model (R51, R52, R53; `FILES_DESIGN`
-D29); P15 Cut 3 (the runtime namespace flip, done by the product rename, kb/Work PB3837, and its item 4a: the static runtime facades deleted, emitted code
-reaching the instances through the captured `RunUnit`, one reviewed change); the §0.5 deep dives as the subsystem
+D29); P15 Cut 3 (done: the product rename, kb/Work PB3837, and no static runtime facade); the §0.5 deep dives as the subsystem
 SSOTs whose seams §8.1 formalizes (`PIPELINE_DESIGN` D1 and D7; `DESIGN-codegen-backend` §2.2 and §2.3;
 `DESIGN-backend-abstraction` §1 and §2.3 — §8.3 (9) implements §2.3 with its catalogue named `RuntimeMembers`, and
 §1.3's table gains the L6 row (the leak), the two amendments §8 makes to a given; the first because the owner-approved external-repository design, the later decision, owns
@@ -2475,8 +2443,7 @@ the backend's input and for the runtime surface.
 "Drop it"): every change runs between fix-lane changes (§2) unless a NAMED prerequisite holds it, and the named
 prerequisites are the only ones there are: the approval of §8 (satisfied); an external-repository slice whose RESULT a
 note needs (by note: the note names the slice in `blocked_by`; a slice that only edits a file the change shares is no
-prerequisite); the subscript binding wave and the indexed-connector measure where a note's sites need them; and v1.0 for
-Cut 3 (with the `ExceptionEngine` split; R69 §1). "Leaves first" stays as the ORDER to prefer, never a gate:
+prerequisite); and the subscript binding wave and the indexed-connector measure where a note's sites need them. "Leaves first" stays as the ORDER to prefer, never a gate:
 1. **Delete** — the R0-measured items already filed (the test-only judgment below).
 2. **Move and rename** — the runtime's folder-equals-namespace changes (after them the runtime's layer table is written
    into §8.1's list), the front end's three folders, the editions' multi-type files, the CLI root flip, the runtime
@@ -2487,8 +2454,7 @@ Cut 3 (with the `ExceptionEngine` split; R69 §1). "Leaves first" stays as the O
    report-writer extracts; the preprocessor and parser-superclass extracts), then binding's and code generation's by
    the notes' `blocked_by` order: the moves out of `Bound/` and its family split, the parse-arm split of
    §8.3 (6) after the grammar regroup, the `ReferenceResolver` → `DataBinder` hand-off that removes §8.1's largest
-   refusal, the runtime extracts that rename emitted entries (the intrinsic functions, `CobolNum`), Cut 3 with the
-   `ExceptionEngine` split at v1.0, the rest. The tests re-home is a change of this kind too.
+   refusal, the runtime extracts that rename emitted entries (the intrinsic functions, `CobolNum`, `ExceptionEngine`), the rest. The tests re-home is a change of this kind too.
 4. **Modernize** — the SDK decision, then §8.5's order, then §5.5's analyzer changes, one rule each.
 
 Two changes that edit the same member of a file are ordered by git, and the change that lands second resolves the
@@ -2508,8 +2474,7 @@ test only it, as the findings' own target says.
 **The calendar is the prerequisites, not the chains.** A note's successors follow it, and only a blocker in another
 chain costs time (`BoundCompilation`'s move waits for the OO, rule-family and `DataBinder` chains); the calendar is
 therefore set by the named prerequisites: the approval, the external-repository slices (2, 3, 7 and 8 gate `DataBinder`;
-8 gates the OO symbols), the subscript binding wave (the subscript step and `StatementBinder`) and v1.0 (Cut 3 with the
-`ExceptionEngine` split).
+8 gates the OO symbols) and the subscript binding wave (the subscript step and `StatementBinder`).
 
 What this section does not contain, by design: the review's findings, which are the `kb/Work` notes; the Modernize
 changes (§8.5's `closed` changes plus §5.5's analyzer rules); and any wave list.

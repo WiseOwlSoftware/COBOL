@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>
 /// SIN, COS, TAN, ASIN, ACOS and ATAN (ISO §2023:15.82, §2023:15.20, §2023:15.89, §2023:15.10, §2023:15.8, §2023:15.11). The bodies of one function

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Globalization;
 
 /// <summary>A set of locale categories, the operand shape of SET LOCALE format 11 (ISO §2023:14.9.39.2: the LC_ brace
 /// carries choice indicators, so "one or more of the alternatives … each at most once … in any order" per §2023:5.2.6.4; a scalar category would reject legal source).

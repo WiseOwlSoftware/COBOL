@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Intrinsics;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -21,10 +23,10 @@ public sealed class WholeRangeBodiesDriftTests
 
     private static void UnderChecking(bool on, Action body)
     {
-        bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
-        ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, on);
+        bool saved = RunUnit.Current.Exceptions.IsChecked(CheckedCondition.ArgumentFunction);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, on);
         try { body(); }
-        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     [Fact]

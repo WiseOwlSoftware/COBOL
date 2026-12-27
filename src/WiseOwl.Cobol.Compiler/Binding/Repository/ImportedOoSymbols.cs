@@ -4,7 +4,7 @@ using System.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions.Diagnostics;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Repository;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 

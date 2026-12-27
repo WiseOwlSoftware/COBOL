@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
 
@@ -604,7 +605,7 @@ public static class OoConformance
     /// <see cref="ObjectRefAssignmentMismatch(OoClassTable?, PicInfo, PicInfo, string, bool)"/> convention).</summary>
     public static string? ActiveClassFormalMismatch(OoClassTable? table, ObjectRefDescriptor formal,
         ObjectRefDescriptor arg, ObjectRefDescriptor invokedWith, bool byReference, string setRules,
-        WiseOwl.Cobol.Runtime.ConformanceClauses clauses)
+        WiseOwl.Cobol.Runtime.Control.ConformanceClauses clauses)
     {
         string factory = formal.Factory ? "with" : "without";
         string classWord = ObjectReferenceSet.ClassNameWord(setRules), aClassWord = (classWord[0] is 'o' ? "an " : "a ") + classWord;
@@ -665,7 +666,7 @@ public static class OoConformance
     /// (<see cref="ActiveClassFormalMismatch"/>; <paramref name="invokedWith"/> is null for a CALL, whose formals are never
     /// ACTIVE-CLASS). Null when conformant.</summary>
     public static string? ObjectReferenceContentMismatch(OoClassTable? classes, PicInfo formal, PicInfo argument,
-        ObjectRefDescriptor? invokedWith, string setRules, WiseOwl.Cobol.Runtime.ConformanceClauses clauses) =>
+        ObjectRefDescriptor? invokedWith, string setRules, WiseOwl.Cobol.Runtime.Control.ConformanceClauses clauses) =>
         formal.ObjectRef is { Kind: ObjectRefKind.ActiveClass } activeClass && invokedWith is { } invocation
             ? ActiveClassFormalMismatch(classes, activeClass, argument.ObjectRef ?? ObjectRefDescriptor.Universal, invocation,
                 byReference: false, setRules, clauses)

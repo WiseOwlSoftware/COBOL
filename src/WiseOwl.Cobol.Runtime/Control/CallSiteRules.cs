@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The rules a CALL's failed activation cites, at the edition the CALL was compiled under: a message issued for a
 /// program compiled at <c>--std 85</c> cites the 1985 rule. The activation boundary

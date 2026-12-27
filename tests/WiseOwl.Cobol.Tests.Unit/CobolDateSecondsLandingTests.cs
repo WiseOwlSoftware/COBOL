@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Intrinsics;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -74,14 +76,14 @@ public sealed class CobolDateSecondsLandingTests
     {
         Int128 landed = DateTimeFunctions.SecondsOfReal(-1.0E-10, FloatKind.Long);
         Assert.Equal("", DateTimeFunctions.FormattedTime("hhmmss", landed, 9, 0, leapSecond));
-        bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
-        ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
+        bool saved = RunUnit.Current.Exceptions.IsChecked(CheckedCondition.ArgumentFunction);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, true);
         try
         {
             Assert.Throws<CobolFatalException>(() => DateTimeFunctions.FormattedTime("hhmmss", landed, 9, 0, leapSecond));
             Assert.Throws<CobolFatalException>(() => DateTimeFunctions.FormattedDatetime("YYYYMMDDThhmmss", 1, landed, 9, 0, leapSecond));
         }
-        finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, saved); }
     }
 
     /// <summary>§2023:15.54.4 RV2 — "a character-string containing hours, minutes, and seconds of the time specified by

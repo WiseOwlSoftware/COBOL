@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Intrinsics;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
 /// An exact native value, whatever carried it (docs/conformance DOC-A.1-123): an exact
@@ -222,7 +224,7 @@ public readonly struct CobolExact
         if (double.IsInfinity(binary64))
             return CobolSizeError.Overflow("an infinite floating-point operand where an exact numeric value is needed (ISO §2023:14.7.5)");
         const string detail = "a NaN floating-point operand where an exact numeric value is needed (ISO §2023:14.6.13.2)";
-        ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible, detail);
+        RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible, detail);
         return new CobolImplementorFatalException(detail);
     }
 

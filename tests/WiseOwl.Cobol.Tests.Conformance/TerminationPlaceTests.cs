@@ -388,7 +388,7 @@ public sealed class TerminationPlaceTests
                 """, 2023);
             NonCobolElement.CompileCSharp(dir, "HHOST", """
                 using System;
-                using WiseOwl.Cobol.Runtime;
+                using WiseOwl.Cobol.Runtime.Control;
                 public static class P
                 {
                     static void Do(Action call)

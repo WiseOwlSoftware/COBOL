@@ -55,7 +55,7 @@ compiled with `cobol addtax.cob -o addtax.dll`, a C# program calls it as:
 
 ```csharp
 using System;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 public static class Host
 {
@@ -85,6 +85,9 @@ item is the return value.
 | a pointer | `ManagedPointer`, `ProgramPointer` or `FunctionPointer` |
 | an object reference | the class's CLR type |
 | a group | a nested record struct named `<group>_Record`, with `AsImage()` and `FromImage()` for its character image |
+
+`RunUnit` and the pointer types are in the namespace `WiseOwl.Cobol.Runtime.Control`, and `CobolDec` is in
+`WiseOwl.Cobol.Runtime.Values.Numeric`.
 
 A group that holds a DYNAMIC LENGTH item or an OCCURS DYNAMIC table is a variable-length group: its dynamic-length item is
 a `string`, its table is an array as long as the table's current capacity, and the record has no image methods, because

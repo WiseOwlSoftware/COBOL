@@ -11,6 +11,7 @@ using WarningSuppression = WiseOwl.Cobol.Frontend.Diagnostics.WarningSuppression
 using WiseOwl.Cobol.Frontend.Parsing;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -131,7 +132,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// exactly as <see cref="LineMap"/> and <see cref="SourceFile"/> are. It rides here because this is the one
     /// per-compilation object <c>CompilerDriver</c> hands to bind, and <c>DataBinder.Edition</c> carries it on to
     /// the emitter (<c>EmitContext.SignEncoding</c>), which is where a <c>NumProfile</c> and a class-condition call
-    /// are written. Defaults to <see cref="Runtime.SignEncoding.Ibm"/> (the documented default) so every direct
+    /// are written. Defaults to <see cref="Runtime.Values.Numeric.SignEncoding.Ibm"/> (the documented default) so every direct
     /// test construction and every unflagged compile is unchanged.</summary>
     public SignEncoding SignEncoding { get; set; } = SignEncoding.Ibm;
 

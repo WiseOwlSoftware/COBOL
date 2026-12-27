@@ -45,7 +45,7 @@ phase(s) implement or enforce it.** Phases: **Pre** (preprocess), **Lex**, **Par
 | **§2023:13.18** | Report Writer descriptions | Bind · Run | `ReportWriterBinder` → `CobolReport` |
 | **§14** | Procedure division | Parse · Bind · Gen · Run | statements: syntax (Parse) → bound (Bind) → C# (Gen) → runtime |
 | **§2023:14.4 / §2023:14.5** | Procedures / declaratives | Bind · Gen | PC dispatcher (`DispatchEmitter`) → [[kb/IR/Control Flow]] |
-| **§2023:14.6.12/.13** | Exception conditions (EC) | Bind · Run | `EcBinder` → `ExceptionCatalog`/`ExceptionState` |
+| **§2023:14.6.12/.13** | Exception conditions (EC) | Bind · Run | `EcBinder` → `ExceptionCatalog`/`ExceptionEngine` |
 | **§2023:14.7.4 / §2023:14.7.5** | ROUNDED / ON SIZE ERROR | Run | `CobolRounding` / `TryStore` funnel |
 | **§2023:14.9.x** | Individual verbs | Bind · Gen · Run | one binder + emitter + runtime call each → [[kb/Spec/Lookup/IR Mapping]] |
 | **§15** | Intrinsic functions | Bind · Run | `IntrinsicCatalog` (arity/edition) → `NumericFunctions` … `DateTimeFunctions` (one type per family) |

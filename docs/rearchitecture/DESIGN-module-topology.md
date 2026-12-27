@@ -101,7 +101,7 @@ alias noise from every file. Namespace roots:
 |---|---|
 | `WiseOwl.Cobol.Editions` | `WiseOwl.Cobol.Editions` |
 | `WiseOwl.Cobol.Frontend` | `WiseOwl.Cobol.Frontend` (generated parser: `WiseOwl.Cobol.Frontend.Parsing`) |
-| `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` (already partially so) |
+| `WiseOwl.Cobol.Runtime` | `WiseOwl.Cobol.Runtime` with sub-namespaces per folder (DESIGN-runtime-library §2.8) |
 | `WiseOwl.Cobol.Compiler` | `WiseOwl.Cobol.Compiler` with sub-namespaces per folder (below) |
 | `WiseOwl.Cobol.Model` | `WiseOwl.Cobol.Compiler` too: its folders are `Binding/Model`, `Binding/Bound` and `Backend` |
 | `WiseOwl.Cobol.Cli` | `WiseOwl.Cobol.Cli` |

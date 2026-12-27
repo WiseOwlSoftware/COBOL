@@ -3,7 +3,7 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Lowering.DataDivision;
 
@@ -36,15 +36,15 @@ internal static class NumProfileTree
     /// map: <c>NumProfileStatementDriftTests</c> holds the list to the runtime's init members, and a profile of any item states them all.</summary>
     private static readonly Dictionary<string, PropertyRef> Properties = new()
     {
-        [nameof(WiseOwl.Cobol.Runtime.NumProfile.Digits)] = RuntimeRefs.NumProfile.Digits,
-        [nameof(WiseOwl.Cobol.Runtime.NumProfile.FractionDigits)] = RuntimeRefs.NumProfile.FractionDigits,
-        [nameof(WiseOwl.Cobol.Runtime.NumProfile.Signed)] = RuntimeRefs.NumProfile.Signed,
-        [nameof(WiseOwl.Cobol.Runtime.NumProfile.SignKind)] = RuntimeRefs.NumProfile.SignKind,
-        [nameof(WiseOwl.Cobol.Runtime.NumProfile.Truncation)] = RuntimeRefs.NumProfile.Truncation,
-        [nameof(WiseOwl.Cobol.Runtime.NumProfile.ByteForm)] = RuntimeRefs.NumProfile.ByteForm,
-        [nameof(WiseOwl.Cobol.Runtime.NumProfile.StorageLength)] = RuntimeRefs.NumProfile.StorageLength,
-        [nameof(WiseOwl.Cobol.Runtime.NumProfile.FloatLittleEndian)] = RuntimeRefs.NumProfile.FloatLittleEndian,
-        [nameof(WiseOwl.Cobol.Runtime.NumProfile.StandardFloat)] = RuntimeRefs.NumProfile.StandardFloat,
-        [nameof(WiseOwl.Cobol.Runtime.NumProfile.SignEncoding)] = RuntimeRefs.NumProfile.SignEncoding,
+        [nameof(WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile.Digits)] = RuntimeRefs.NumProfile.Digits,
+        [nameof(WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile.FractionDigits)] = RuntimeRefs.NumProfile.FractionDigits,
+        [nameof(WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile.Signed)] = RuntimeRefs.NumProfile.Signed,
+        [nameof(WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile.SignKind)] = RuntimeRefs.NumProfile.SignKind,
+        [nameof(WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile.Truncation)] = RuntimeRefs.NumProfile.Truncation,
+        [nameof(WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile.ByteForm)] = RuntimeRefs.NumProfile.ByteForm,
+        [nameof(WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile.StorageLength)] = RuntimeRefs.NumProfile.StorageLength,
+        [nameof(WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile.FloatLittleEndian)] = RuntimeRefs.NumProfile.FloatLittleEndian,
+        [nameof(WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile.StandardFloat)] = RuntimeRefs.NumProfile.StandardFloat,
+        [nameof(WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile.SignEncoding)] = RuntimeRefs.NumProfile.SignEncoding,
     };
 }

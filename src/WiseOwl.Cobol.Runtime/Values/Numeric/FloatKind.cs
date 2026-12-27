@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>What a binary floating-point value is, which decides the decimal value it has where it is stored in a fixed-point or fixed-point numeric-edited
 /// receiver (<see cref="CobolFloat.ToScaled"/>, docs/conformance/3/D-FLOAT-TO-FIXED.md). Arithmetic and comparison read the binary value and

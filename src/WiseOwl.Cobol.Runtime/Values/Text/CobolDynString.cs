@@ -1,8 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Tables;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Text;
 
 /// <summary>
 /// The store semantics for a DYNAMIC LENGTH elementary item (ISO/IEC 1989:2023 §2023:8.5.1.10 / §2023:13.18.19): a
@@ -86,8 +89,8 @@ public static class CobolDynString
     public static string Agree(string? value, int maxSize)
     {
         value ??= "";
-        if (value.Length > maxSize && ExceptionState.IsChecked(CheckedCondition.DataIncompatible))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible,
+        if (value.Length > maxSize && RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible))
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 $"a dynamic-length item holds {value.Length} characters and its DYNAMIC LENGTH clause allows at most "
                 + $"{maxSize} (ISO §2023:14.6.13.2 GR5)");
         return value;
@@ -190,7 +193,7 @@ public static class CobolDynString
     /// RESUME does not undo it. One raise per statement.</summary>
     [GeneratedCodeCallable]
     public static void SizeNotAvailable() =>
-        ExceptionState.RaiseIfEnabled(CheckedCondition.StorageNotAvail,
+        RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.StorageNotAvail,
             "SET SIZE: the evaluated length is not a nonnegative number, exceeds the item's maximum size, or needs storage "
             + "that is not available (ISO §2023:14.9.39.4 GR37 and GR38, Format 16)");
 

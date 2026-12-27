@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>
 /// The functions whose value is a statistic of an argument list (ISO §2023:15): SUM, RANGE, MEAN, MIDRANGE, MEDIAN, VARIANCE and STANDARD-DEVIATION.

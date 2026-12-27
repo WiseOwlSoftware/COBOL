@@ -95,7 +95,7 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
     }
 
     /// <summary>The §2023:14.7.6 GR6 deferral region as MOVE statement nodes (a CORRESPONDING statement is the Move family's, <c>EmitFamilies</c>): a
-    /// <c>string</c> local named <paramref name="pendingName"/> that latches the first deferred detail, <c>ExceptionState.DataIncompatibleDeferBegin</c>, the implied statements
+    /// <c>string</c> local named <paramref name="pendingName"/> that latches the first deferred detail, <c>ExceptionEngine.DataIncompatibleDeferBegin</c>, the implied statements
     /// <paramref name="pairs"/> in a <c>try</c> whose <c>finally</c> leaves the region (<c>DataIncompatibleDeferEnd</c>), and one raise after it when a detail was latched
     /// (<c>RaiseIfEnabled</c>, behind the <c>brtrue</c> null test the text's <c>is not null</c> compiles to).</summary>
     private static ImmutableArray<EmitStmt> DeferralRegion(EmitBuilder b, string pendingName, ImmutableArray<EmitStmt> pairs)
@@ -105,8 +105,8 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
         return
         [
             b.LocalDecl(pending, b.Constant(Text, null)),
-            b.Do(b.Call(RuntimeRefs.ExceptionState.DataIncompatibleDeferBegin, null)),
-            b.Try(b.Block(pairs), [], b.Block(b.Do(b.Store(b.LocalAt(pending), b.Call(RuntimeRefs.ExceptionState.DataIncompatibleDeferEnd, null))))),
+            b.Do(b.Call(RuntimeRefs.ExceptionEngine.DataIncompatibleDeferBegin, RunUnitNodes.Exceptions(b))),
+            b.Try(b.Block(pairs), [], b.Block(b.Do(b.Store(b.LocalAt(pending), b.Call(RuntimeRefs.ExceptionEngine.DataIncompatibleDeferEnd, RunUnitNodes.Exceptions(b)))))),
             b.If(b.IsNull(b.Load(b.LocalAt(pending)), negated: true),
                 b.Block(b.Do(CheckingScopeEmitter.RaiseIfEnabled(b, CheckedCondition.DataIncompatible, b.Load(b.LocalAt(pending)))))),
         ];

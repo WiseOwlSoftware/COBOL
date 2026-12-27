@@ -1,10 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Text;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Intrinsics;
 
 /// <summary>
 /// The LOCALE intrinsic functions of ISO/IEC 1989:2023 Annex A.4.9 items 2-5:
@@ -85,12 +88,12 @@ public static class CobolLocale
         // with trailing spaces breaks it (the compile-time ExactWidth screen sees only a static width).
         string s = argument ?? "";
         if (IntrinsicArguments.LengthViolation("LOCALE-DATE", 1, s, 8, 8, null, "§2023:15.52.3 AR1") is { } length)
-            return ExceptionState.ArgumentErrorSpaces(length, LocaleSubstitutePositions);
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorSpaces(length, LocaleSubstitutePositions);
         if (!IsDigits(s)
             || !TryDate(int.Parse(s.AsSpan(0, 4), CultureInfo.InvariantCulture), int.Parse(s.AsSpan(4, 2), CultureInfo.InvariantCulture),
                 int.Parse(s.AsSpan(6, 2), CultureInfo.InvariantCulture), out var date))
         {
-            return ExceptionState.ArgumentErrorSpaces(
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorSpaces(
                 $"LOCALE-DATE argument-1 '{argument}' is not a valid date in CURRENT-DATE positions 1-8 form, YYYYMMDD (ISO §2023:15.52.3 AR2)",
                 LocaleSubstitutePositions);
         }
@@ -109,17 +112,17 @@ public static class CobolLocale
         // Every character counts: §2023:15.53.3 AR1 requires exactly 6 character positions (see Date).
         string s = argument ?? "";
         if (IntrinsicArguments.LengthViolation("LOCALE-TIME", 1, s, 6, 6, null, "§2023:15.53.3 AR1") is { } length)
-            return ExceptionState.ArgumentErrorSpaces(length, LocaleSubstitutePositions);
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorSpaces(length, LocaleSubstitutePositions);
         if (!IsDigits(s))
         {
-            return ExceptionState.ArgumentErrorSpaces(
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorSpaces(
                 $"LOCALE-TIME argument-1 '{argument}' is not a time in CURRENT-DATE positions 9-14 form, HHMMSS (ISO §2023:15.53.3 AR2)",
                 LocaleSubstitutePositions);
         }
         int hh = int.Parse(s.AsSpan(0, 2), CultureInfo.InvariantCulture), mm = int.Parse(s.AsSpan(2, 2), CultureInfo.InvariantCulture), ss = int.Parse(s.AsSpan(4, 2), CultureInfo.InvariantCulture);
         if (hh > 24 || mm > 59 || ss > 99)
         {
-            return ExceptionState.ArgumentErrorSpaces(
+            return RunUnit.Current.Exceptions.Arguments.ArgumentErrorSpaces(
                 $"LOCALE-TIME argument-1 '{argument}': hours shall be 00 through 24, minutes 00 through 59, seconds 00 through 99 (ISO §2023:15.53.3 AR3)",
                 LocaleSubstitutePositions);
         }

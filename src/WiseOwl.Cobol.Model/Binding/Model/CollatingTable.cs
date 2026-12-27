@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// the 65,536 UTF-16 code units in this implementation (<c>docs/conformance</c> DOC-A.1-188), so one table shape serves both.
 /// <para>Sparse by design: only the specified characters are tabulated; every unspecified character takes a
 /// distinct ascending position above the highest specified one, in native relative order (GR7 k3), which the
-/// runtime computes arithmetically (<c>WiseOwl.Cobol.Runtime.LiteralPhraseCollation</c>). The table width is the
+/// runtime computes arithmetically (<c>WiseOwl.Cobol.Runtime.Values.Text.LiteralPhraseCollation</c>). The table width is the
 /// whole repertoire. A 256-entry table that masked every operand with <c>&amp; 0xFF</c> would be wrong:
 /// <c>ALPHABET A IS 305 THRU 300</c> (legal source naming U+012B..U+0130) would silently reverse <c>'+'</c>…
 /// <c>'0'</c>.</para>
@@ -46,7 +46,7 @@ public sealed record CollatingTable(ushort[] Codes, ushort[] Positions, ushort[]
 {
     /// <summary>The number of characters in the native character set of either class (the 65,536 UTF-16
     /// code units), §2023:12.3.7.3 SR14 b1/c1's ordinal bound, SR14 b4/c4's count bound, and GR7 k3's tail size.
-    /// The runtime twin is <c>WiseOwl.Cobol.Runtime.LiteralPhraseCollation.Repertoire</c>.</summary>
+    /// The runtime twin is <c>WiseOwl.Cobol.Runtime.Values.Text.LiteralPhraseCollation.Repertoire</c>.</summary>
     public const int Repertoire = 0x10000;
 
     /// <summary>The one builder of a sparse table from a finished position assignment: the array shaping and
@@ -89,7 +89,7 @@ public sealed record CollatingTable(ushort[] Codes, ushort[] Positions, ushort[]
             [.. repByPos.Select(c => (ushort)c)], nextFree, high, low);
     }
 
-    /// <summary>This table as a live <see cref="WiseOwl.Cobol.Runtime.CobolCollation"/>: the same runtime carrier
+    /// <summary>This table as a live <see cref="WiseOwl.Cobol.Runtime.Values.Text.CobolCollation"/>: the same runtime carrier
     /// class the generated program gets (<c>CollationEmit.Node</c> emits its construction; this
     /// materializes it in the compiler's own process), so a compile-time question about the ordering this
     /// sequence gives is answered by the one §2023:12.3.7.4 GR7 k weighting and the one §2023:8.8.4.2.7 comparison, never
@@ -108,10 +108,10 @@ public sealed record CollatingTable(ushort[] Codes, ushort[] Positions, ushort[]
     /// caller drops the screen rather than inventing an ordering.</para></summary>
     /// <param name="national">Which runtime arm, the two differ only in identity and their GR8/GR9 defaults,
     /// both of which this table supplies explicitly, so the ordering is the same either way.</param>
-    public WiseOwl.Cobol.Runtime.CobolCollation Collation(bool national) =>
+    public WiseOwl.Cobol.Runtime.Values.Text.CobolCollation Collation(bool national) =>
         national
-            ? new WiseOwl.Cobol.Runtime.NationalCollation(Codes, Positions, RepByPos, NextFree, HighValue, LowValue)
-            : new WiseOwl.Cobol.Runtime.AlphanumericCollation(Codes, Positions, RepByPos, NextFree, HighValue, LowValue);
+            ? new WiseOwl.Cobol.Runtime.Values.Text.NationalCollation(Codes, Positions, RepByPos, NextFree, HighValue, LowValue)
+            : new WiseOwl.Cobol.Runtime.Values.Text.AlphanumericCollation(Codes, Positions, RepByPos, NextFree, HighValue, LowValue);
 
     /// <summary>The §2023:12.3.7.4 GR8/GR9 extremes of a non-identity sequence: the characters at the highest and
     /// lowest positions, a tie going to the last (GR8) / first (GR9) character specified.
@@ -122,14 +122,14 @@ public sealed record CollatingTable(ushort[] Codes, ushort[] Positions, ushort[]
     /// Unspecified characters sit above every specified one (GR7 k3), so GR8's character is the largest unspecified
     /// code unit: U+FFFF unless the definition specified it. A 256-entry single-byte code-name page (EBCDIC)
     /// specifies only U+0000-U+00FF, so its HIGH-VALUE is U+FFFF too, which crosses a byte medium as 0xFF by the
-    /// storage-byte law (<c>WiseOwl.Cobol.Runtime.StorageByte</c>). Only a definition that specifies every code unit
+    /// storage-byte law (<c>WiseOwl.Cobol.Runtime.Values.Text.StorageByte</c>). Only a definition that specifies every code unit
     /// falls through to GR8's own tie rule over the specified positions.</para></summary>
     private static (char High, char Low) Extremes(Dictionary<char, int> pos, List<char> specOrder,
         ushort[] positions)
     {
         char low = specOrder[0];
-        char high = WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue;
-        while (pos.ContainsKey(high) && high > WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue) high--;
+        char high = WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence.HighValue;
+        while (pos.ContainsKey(high) && high > WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence.LowValue) high--;
         if (pos.ContainsKey(high))               // the whole block is specified: GR8's tie rule over it
         {
             ushort maxPos = positions.Max();

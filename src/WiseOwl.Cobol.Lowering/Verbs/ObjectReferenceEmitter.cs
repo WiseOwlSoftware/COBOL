@@ -40,7 +40,7 @@ internal sealed class ObjectReferenceEmitter(EmitContext ctx, OtherModules modul
             // The register is a universal object reference (§2023:8.4.3.6.3 SR2), so every receiver is one too (§2023:14.9.39.3 SR10, SR12 and SR14, screened by
             // the binder) and takes a copy of the reference.
             foreach (var tp in s.Targets)
-                body.Add(b.Commented(tree.Places.Write(tp, ObjectNodes.AsObjectOf(b, b.Call(RuntimeRefs.ExceptionState.get_ExceptionObject, null), tp)), "SET universal TO EXCEPTION-OBJECT (§2023:8.4.3.6)"));
+                body.Add(b.Commented(tree.Places.Write(tp, ObjectNodes.AsObjectOf(b, b.Call(RuntimeRefs.LastExceptionStatus.get_ExceptionObject, RunUnitNodes.LastException(b)), tp)), "SET universal TO EXCEPTION-OBJECT (§2023:8.4.3.6)"));
             return body.ToImmutable();
         }
         // §2023:14.9.39.4 GR9: the reference is stored in each receiver "in the order specified", so the sender is

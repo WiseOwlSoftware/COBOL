@@ -67,9 +67,9 @@ injectable clock (`IClock`/`SystemClock`) makes CURRENT-DATE/WHEN-COMPILED deter
 One managed-reference carrier — **`ManagedPointer<T>`** (accessor-over-native-field or standalone cell, plus Null) —
 serves BY REFERENCE, LINKAGE, POINTER, ADDRESS OF, BASED, ALLOCATE. Two layers: a typed fast path (`_SUB.Run(...)`)
 for same-assembly conforming calls, and the opaque ABI `ICobolProgram.Call(CobolArgs)` for dynamic/cross-assembly CALL
-via `ProgramRegistry`/`CobolModule`. USING BY REFERENCE/CONTENT/VALUE thread as pass modes; RETURNING → C# return
-value. Each program is an instantiable class (singleton for last-used, fresh for INITIAL/RECURSIVE); `ExternalStore`/
-`ExternalTable` hold EXTERNAL data across CANCEL; `StopRun`/`ProgramReturn` signals separate run-unit vs called-program
+via `ProgramTable`/`ModuleStack`. USING BY REFERENCE/CONTENT/VALUE thread as pass modes; RETURNING → C# return
+value. Each program is an instantiable class (singleton for last-used, fresh for INITIAL/RECURSIVE); `ExternalTable`
+holds EXTERNAL data across CANCEL; `StopRun`/`ProgramReturn` signals separate run-unit vs called-program
 termination. See [[kb/IR/Control Flow]].
 
 ## OO Runtime
@@ -82,7 +82,7 @@ PROPERTY and EC-OO ride the same engine.
 ## Conditions & Exceptions
 Conditions bind to backend-neutral nodes rendered as pure, short-circuiting, fully-parenthesized C# booleans
 (NOT>AND>XOR>OR); level-88 → bool properties; class conditions → `CobolClass`. The **EC model** is OFF by default
-(zero scaffolding): `ExceptionCatalog` (ISO Table 13 hierarchy + fatality), `ExceptionEngine`/`ExceptionState`
+(zero scaffolding): `ExceptionCatalog` (ISO Table 13 hierarchy + fatality), `ExceptionEngine` and its parts
 (last-exception register, EXCEPTION-OBJECT, `PerformFrame` stack), `EcFunctions` (EXCEPTION-STATUS/-LOCATION),
 `CobolFatalException`, `ResumeSignal`. `>>TURN` folds at compile time; USE declaratives run as bounded pc-ranges
 returning a resume action; the Format-3 exception-checking PERFORM is a per-statement interceptor. See

@@ -25,8 +25,8 @@ public sealed class PointerAddressingTests
         """;
 
     /// <summary>ADDRESS OF an EXTERNAL record (the design test plan's named case): the item is ALREADY
-    /// cell-backed by the run-unit ExternalStore — the increment-2 unification means the emitter's
-    /// <c>ManagedPointer.At(ExternalStore.Cell(...), offset)</c> leg compiles with no special case.</summary>
+    /// cell-backed by the run-unit ExternalTable — the increment-2 unification means the emitter's
+    /// <c>ManagedPointer.At(ExternalTable.Cell(...), offset)</c> leg compiles with no special case.</summary>
     [Fact]
     public void AddressOf_ExternalRecord_Compiles()
     {

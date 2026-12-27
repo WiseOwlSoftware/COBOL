@@ -1,5 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+
 namespace WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
@@ -21,7 +24,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 public enum CheckedCondition
 {
     /// <summary>EC-ARGUMENT-FUNCTION: an argument of an intrinsic function breaks the function's argument rules (§2023:15.3 AR14). Raised through
-    /// <see cref="ExceptionEngine.ArgumentError"/> alone, which knows what COBOL-85 does instead. Ambient, not an argument of each call: a
+    /// <see cref="ArgumentExceptions.ArgumentError"/> alone, which knows what COBOL-85 does instead. Ambient, not an argument of each call: a
     /// function reference renders inline inside an arbitrary expression. Unchecked: the function's defined substitute (docs/conformance
     /// DOC-A.1-90).</summary>
     ArgumentFunction,

@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Lowering.Verbs;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Lowering;
@@ -296,18 +296,18 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
                 {
                     var token = b.NewLocal("__tok", Int);
                     var action = b.NewLocal("__act", Int);
-                    var enter = b.Call(RuntimeRefs.ExceptionState.EnterDeclarative, null, Scope());
+                    var enter = b.Call(RuntimeRefs.DeclarativeActivations.EnterDeclarative, RunUnitNodes.Declaratives(b), Scope());
                     body.Add(b.Commented(b.LocalDecl(token, handlers ? b.Conditional(IsDeclarative(decls), enter, b.Constant(Int, -1)) : enter),
                         "the declarative's activation record (§2023:14.6.13.1.2 GR1)"));
                     body.Add(b.LocalDecl(action));
-                    var fellOff = b.Conditional(b.Call(RuntimeRefs.ExceptionState.DeclarativeNotNormal, null, b.Load(b.LocalAt(token))),
+                    var fellOff = b.Conditional(b.Call(RuntimeRefs.DeclarativeActivations.DeclarativeNotNormal, RunUnitNodes.Declaratives(b), b.Load(b.LocalAt(token))),
                         b.Constant(Int, DispatchResult.NotNormal), normal);
                     body.Add(b.Try(
                         b.Block(Dispatch(), b.Commented(Set(b, b.LocalAt(action), fellOff),
                             "fell off its end: normal completion unless its record says otherwise (§2023:14.6.13.1.2 GR1)")),
                         [
                             b.Catch(RuntimeRefs.Types.ResumeSignal, signal, null, b.Block(
-                                b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.MarkDeclarativesNotNormal, null, Scope())),
+                                b.Commented(b.Do(b.Call(RuntimeRefs.DeclarativeActivations.MarkDeclarativesNotNormal, RunUnitNodes.Declaratives(b), Scope())),
                                     "a RESUME of this element was executed, so a declarative of it that this one interrupted does not complete normally either (§2023:14.6.13.1.2 GR1)"),
                                 b.Commented(Set(b, b.LocalAt(action), Resumed()), "RESUME (§2023:14.9.33) — the resume action"))),
                             // EXIT PROGRAM / GOBACK (and an automatic propagation's return) leave the declarative by the element's
@@ -316,7 +316,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
                             // another element's active SORT is then terminated once this activation has returned.
                             UseProcedureExitFilter(b, Scope, inMethod, handlers ? IsDeclarative(decls) : null),
                         ],
-                        b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.LeaveDeclarative, null, b.Load(b.LocalAt(token)))), Release(), Restore())));
+                        b.Block(b.Do(b.Call(RuntimeRefs.DeclarativeActivations.LeaveDeclarative, RunUnitNodes.Declaratives(b), b.Load(b.LocalAt(token)))), Release(), Restore())));
                     // §2023:14.9.40.4 GR17: "If a USE procedure invoked while a format 1 SORT statement is
                     // active does not complete normally, the SORT statement is terminated." A declarative invoked by a
                     // statement of the SORT's INPUT or OUTPUT PROCEDURE is in that procedure's range (GR10, GR13) and runs
@@ -348,8 +348,8 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
                 // §2023:14.6.13.1.2 GR1; an EC-free group opens it too, so the I-O status trace (IoStatusTrace) knows whether the run
                 // unit is inside a USE procedure when it goes on, whatever the edition. Every id of an EC-free group is a declarative.
                 var token = b.NewLocal("__tok", Int);
-                body.Add(b.Commented(b.LocalDecl(token, b.Call(RuntimeRefs.ExceptionState.EnterDeclarative, null, Scope())), "the declarative's activation record"));
-                var leave = b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.LeaveDeclarative, null, b.Load(b.LocalAt(token)))), Release());
+                body.Add(b.Commented(b.LocalDecl(token, b.Call(RuntimeRefs.DeclarativeActivations.EnterDeclarative, RunUnitNodes.Declaratives(b), Scope())), "the declarative's activation record"));
+                var leave = b.Block(b.Do(b.Call(RuntimeRefs.DeclarativeActivations.LeaveDeclarative, RunUnitNodes.Declaratives(b), b.Load(b.LocalAt(token)))), Release());
                 // An EC-FREE group's declarative completes not normally only by EXIT PROGRAM / GOBACK / STOP (RESUME and
                 // the fatal-in-scope mark are EC-model facts) and the first two are §2023:14.9.40.4 GR17's question when another
                 // element's SORT is active. GR17 arrives with the 2002 exception model, so a 1985 program's
@@ -529,7 +529,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
             // §2023:15.32.3 RV1 / §2023:15.30.3 RV1 are PER-CONDITION: the location operands record only when the raised
             // name's own TURN carried WITH LOCATION (__locMask shares __mask's bit positions).
             b.LocalDecl(wlLocal, Enabled(5, "__locMask")),
-            b.If(En(), b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.SetIo, null, Ec(), Fatal(), File(), St(), Location(6, "__stmt"), Location(7, "__loc"))))),
+            b.If(En(), b.Block(b.Do(b.Call(RuntimeRefs.ExceptionEngine.SetIo, RunUnitNodes.Exceptions(b), Ec(), Fatal(), File(), St(), Location(6, "__stmt"), Location(7, "__loc"))))),
         };
         // A DELETE file that writes an on exception phrase selects no other procedure, whatever its status. §2023:9.1.13.1: "If the
         // statement is a DELETE FILE statement with the ON EXCEPTION phrase specified, then the only exception processing statements to
@@ -559,7 +559,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
             b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(1, "__atEnd", Bool), b.Call(RuntimeRefs.ExceptionCatalog.IsEndOfPage, null, Ec())), b.Block(ReturnNormal())),
                 "GR27 b) — the END-OF-PAGE phrase takes it"),
             SelectWarning(),
-            b.Commented(b.Return(b.Call(RuntimeRefs.ExceptionState.HandledWarning, null, b.Load(b.LocalAt(warning)))), "handled → §2023:14.6.13.1.4 GR2/GR3: no NOT phrase"))));
+            b.Commented(b.Return(b.Call(RuntimeRefs.ExceptionEngine.HandledWarning, RunUnitNodes.Exceptions(b), b.Load(b.LocalAt(warning)))), "handled → §2023:14.6.13.1.4 GR2/GR3: no NOT phrase"))));
         body.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(1, "__atEnd", Bool), IoStatusClass.AtEnd(b, St())), b.Block(ReturnNormal())),
             "the statement's AT END phrase covers the family (§2023:9.1.13.1)"));
         body.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(2, "__invKey", Bool), IoStatusClass.InvalidKey(b, St())), b.Block(ReturnNormal())),
@@ -595,7 +595,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
         if (ctx.Element.UnitHasF3Perform)
         {
             // GR17: a matching WHEN preempts the USE declaratives; a condition whose checking is not enabled is not raised (§2023:14.6.13.1.1), so no WHEN sees it
-            body.Add(b.Do(b.Store(b.LocalAt(selLocal), b.Conditional(En(), b.Call(RuntimeRefs.ExceptionState.RunTopFrame, null, Ec(), File()), K(DispatchResult.NoHandler)))));
+            body.Add(b.Do(b.Store(b.LocalAt(selLocal), b.Conditional(En(), b.Call(RuntimeRefs.PerformFrameStack.RunTopFrame, RunUnitNodes.PerformFrames(b), Ec(), File()), K(DispatchResult.NoHandler)))));
             body.Add(b.Commented(b.If(NoHandlerYet(), b.Block([.. UseTiers()])), "no WHEN matched → the USE tiers"));
         }
         else body.AddRange(UseTiers());
@@ -605,7 +605,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
         if (ctx.Element.Propagation is { } propagation)
         {
             var unhandled = b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, NoHandlerYet(), En()), NotVerbRule()), Fatal());
-            EmitExpr staged = b.Call(RuntimeRefs.ExceptionState.StageAutomaticPropagation, null, Ec());
+            EmitExpr staged = b.Call(RuntimeRefs.ExceptionPropagation.StageAutomaticPropagation, RunUnitNodes.Propagation(b), Ec());
             EmitStmt propagate = propagation.InMethod
                 ? b.If(staged, b.Block(b.Throw(b.New(RuntimeRefs.MethodReturn.New))))
                 : b.If(b.Logical(LogicalOp.AndAlso, b.Load(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, DispatchState.AsCalledField, Bool, false))), staged),
@@ -641,7 +641,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
     /// <summary>Generate <c>__EcPerform</c>, the raise-site funnel of the exception-checking (Format-3) PERFORM (ISO §2023:14.9.28.4 GR17: a matching WHEN preempts the USE declaratives),
     /// emitted only for a unit that contains an F3 PERFORM (<see cref="ElementEmissionScope.UnitHasF3Perform"/>). It consults the ambient F3-frame stack first (GR17: a matching WHEN
     /// preempts, and ignores, the USE declaratives) and falls to <c>__EcDispatch</c> (or the no-declarative <c>NoHandler</c>) only when no frame handled the condition. Always a class
-    /// member: it reaches a handler only through <see cref="ExceptionEngine.RunTopFrame"/> → the frame's Matcher (never <c>__RunF3</c> directly), so it is class-callable even when the F3
+    /// member: it reaches a handler only through <see cref="PerformFrameStack.RunTopFrame"/> → the frame's Matcher (never <c>__RunF3</c> directly), so it is class-callable even when the F3
     /// PERFORM (and hence <c>__RunF3</c>/<c>__RunUse</c>) is method-local (an OO method's F3 PERFORM). Emitted once per program (the interceptor) and once per class that has
     /// any method-F3 (<see cref="ClassUnitEmitter"/>, gated on <c>bound.Ec.HasF3Perform</c>). The declaration is a program class's or class half's member, or an OO method's local
     /// function.</summary>
@@ -652,7 +652,7 @@ internal sealed class DeclarativeDispatchEmitter(EmitContext ctx, EcState ecStat
         EmitExpr Ec() => b.Load(b.ParamAt(0, "__ec", Str));
         EmitExpr File() => b.Load(b.ParamAt(1, "__f", Str));
         // __f.Length == 0 ? null : __f
-        EmitExpr TopFrame() => b.Call(RuntimeRefs.ExceptionState.RunTopFrame, null, Ec(),
+        EmitExpr TopFrame() => b.Call(RuntimeRefs.PerformFrameStack.RunTopFrame, RunUnitNodes.PerformFrames(b), Ec(),
             b.Conditional(b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.String.get_Length, File()), b.Constant(Int, 0)), b.Constant(Str, null), File()));
         Block block;
         if (ctx.Element.UnitHasF3)

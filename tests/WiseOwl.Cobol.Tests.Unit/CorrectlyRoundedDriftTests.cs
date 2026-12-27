@@ -5,6 +5,8 @@ using System.Reflection;
 using System.Reflection.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Intrinsics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -20,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// non-virtual member of any type, a static, a constructor or a struct method, names exactly the code that runs). Each of these is a finding, with no tracing and no exception: a delegate member of any kind (<c>Invoke</c>, <c>DynamicInvoke</c>, <c>BeginInvoke</c>, a
 /// delegate constructor), an <c>ldftn</c> or <c>ldvirtftn</c>, a <c>calli</c>, a constrained call, a call to a virtual, abstract or interface method (an override the IL cannot fix),
 /// and a token the walk cannot resolve. A body that needs a delegate or an overridable member is simply not marked and keeps its run-time call. The one allowance outside the list is
-/// <see cref="AllowedPairs"/>. The run unit and <c>ExceptionState</c> are a stated boundary.</para>
+/// <see cref="AllowedPairs"/>. The run unit, <c>ExceptionEngine</c> and its <c>ArgumentExceptions</c> are a stated boundary.</para>
 /// <para>Contraction: the .NET runtime gives no guarantee that the JIT will never fuse <c>a * b + c</c> into one fused multiply-add (ECMA-335 §I.12.1.3 lets an implementation keep
 /// extra precision in an intermediate); RyuJIT on x64 and arm64 does not do so today and uses a fused operation only where the source calls <c>Math.FusedMultiplyAdd</c>, which is
 /// itself correctly rounded. The decision recorded in PB6898 is to rely on that observed behavior.</para></summary>
@@ -229,7 +231,7 @@ public sealed class CorrectlyRoundedDriftTests
         }
         else if (callee.IsAbstract || type.IsInterface || callee.IsVirtual && call.Code != OpCodes.Call)
             return $"calls a virtual, abstract or interface method ({Describe(callee)}) whose override the IL does not fix, in {Describe(caller)}";
-        if (type == typeof(RunUnit) || type == typeof(WiseOwl.Cobol.Runtime.Exceptions.ExceptionState))
+        if (type == typeof(RunUnit) || type == typeof(WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine) || type == typeof(WiseOwl.Cobol.Runtime.Exceptions.ArgumentExceptions))
             return null;   // BOUNDARY: a read of the run unit or a raise decides WHETHER a body answers or answers a default, never the bits of a value it returns; ConstantFold runs a body with no run unit (RunUnit.TryRunAmbientFree) and declines one that touches it
         if (type.Assembly == Runtime || IsPlant(type)) return FirstFinding(callee, seen, path);
         string key = Key(callee);

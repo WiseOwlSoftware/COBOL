@@ -3,6 +3,7 @@
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.IO.Host;
+using WiseOwl.Cobol.Runtime.IO.Sharing;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -502,7 +503,7 @@ public sealed class RegionLocksDriftTests
             SidecarLockFiles.RaceInjector.Value = null;
             Assert.Equal(RegionLockResult.Ok, a.Hold(Byte1, exclusive: false, wait: false));
             SidecarLockFiles.RaceInjector.Value = _ => true;
-            Assert.Equal(RegionLockResult.Unavailable, b.Hold(Byte1, exclusive: false, wait: false));
+            Assert.Equal(RegionLockResult.Unavailable, site.Endpoint().Hold(Byte1, exclusive: false, wait: false));   // a new endpoint: b keeps the file it released and need not publish
         }
         finally
         {

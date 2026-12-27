@@ -15,7 +15,7 @@ public sealed record SetIndexTarget(IndexDeclaration? Index) : BoundSetTarget
 {
     /// <summary>The highest permissible occurrence number of the table the index-name is declared for: the OCCURS
     /// count, or the maximum of an OCCURS DEPENDING ON (§2002:8.4.1.2.3 GR2). The 2002 SET rules test an occurrence number against it
-    /// (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.SetIndexOutsideTableStored"/>).</summary>
+    /// (<see cref="WiseOwl.Cobol.Runtime.Control.DialectBehavior.SetIndexOutsideTableStored"/>).</summary>
     public int? Highest => Index?.Table.Occurs;
 }
 /// <summary>A data-item receiver: an index data item (USAGE INDEX, receives the value unchanged, §2023:14.9.39.4 GR2b)

@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Tables;
+using WiseOwl.Cobol.Runtime.Values.Text;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
 /// The text of a numeric value that no data item describes: the literal form of a function's returned value or of a value a
@@ -257,8 +260,8 @@ public static class NumericText
     [GeneratedCodeCallable]
     public static Int128 FromAlphanumericSending(string image)
     {
-        if (ExceptionState.IsChecked(CheckedCondition.DataIncompatible) && !CobolClass.IsNumeric(image))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataIncompatible,
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) && !CobolClass.IsNumeric(image))
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 "the content of an alphanumeric or national sending operand is not numeric "
                 + "(ISO §2023:14.9.25.4 GR6 d) 1 — it would result in a false value in a numeric class condition)");
         return FromAlphanumeric(image);

@@ -1,6 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Tables;
+using WiseOwl.Cobol.Runtime.Values.Text;
+using WiseOwl.Cobol.Runtime.Verbs;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The one form of a storage area several descriptions share: the characters every view of the area windows (ISO §2023:13.18.44.4 GR1). A class of

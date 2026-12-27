@@ -203,10 +203,10 @@ public sealed class CliParserTests
     [Fact]
     public void SignEncoding_BothValues_DefaultsToIbm_AndRejectsAnythingElse()
     {
-        Assert.Equal(WiseOwl.Cobol.Runtime.SignEncoding.Ibm, Resolve("a.cob").SignEncoding);
-        Assert.Equal(WiseOwl.Cobol.Runtime.SignEncoding.Ibm, Resolve("a.cob", "--sign-encoding", "ibm").SignEncoding);
-        Assert.Equal(WiseOwl.Cobol.Runtime.SignEncoding.Ascii, Resolve("a.cob", "--sign-encoding=ascii").SignEncoding);
-        Assert.Equal(WiseOwl.Cobol.Runtime.SignEncoding.Ascii, Resolve("a.cob", "--sign-encoding", "ASCII").SignEncoding);
+        Assert.Equal(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ibm, Resolve("a.cob").SignEncoding);
+        Assert.Equal(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ibm, Resolve("a.cob", "--sign-encoding", "ibm").SignEncoding);
+        Assert.Equal(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ascii, Resolve("a.cob", "--sign-encoding=ascii").SignEncoding);
+        Assert.Equal(WiseOwl.Cobol.Runtime.Values.Numeric.SignEncoding.Ascii, Resolve("a.cob", "--sign-encoding", "ASCII").SignEncoding);
         Assert.Contains(Errors("a.cob", "--sign-encoding", "ebcdic"),
             m => m.Contains("--sign-encoding must be one of"));
         // The option must not swallow a following flag, the defect the whole file exists for.

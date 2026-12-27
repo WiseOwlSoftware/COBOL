@@ -3,6 +3,15 @@
 using System.Collections.Frozen;
 using System.Globalization;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Control.Signals;
+using WiseOwl.Cobol.Runtime.Intrinsics;
+using WiseOwl.Cobol.Runtime.Messaging;
+using WiseOwl.Cobol.Runtime.Values;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Tables;
+using WiseOwl.Cobol.Runtime.Values.Text;
+using WiseOwl.Cobol.Runtime.Verbs;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -47,7 +56,7 @@ public static class CsNames
     ], StringComparer.Ordinal);
 
     /// <summary>The members a program class carries that are not its records: the <c>ICobolProgram</c> surface the
-    /// emitter implements (<c>ProgramClassEmitter</c>; <c>WiseOwl.Cobol.Runtime.ICobolProgram</c> and its base <c>INonfatalSelector</c>).</summary>
+    /// emitter implements (<c>ProgramClassEmitter</c>; <c>WiseOwl.Cobol.Runtime.Control.ICobolProgram</c> and its base <c>INonfatalSelector</c>).</summary>
     public static readonly FrozenSet<string> ProgramClassMembers = FrozenSet.ToFrozenSet(
         ["Call", "CloseFiles", "EndStorage", "Activate", "DescribeExternals", "Edition", "NonfatalDispatch"], StringComparer.Ordinal);
 
@@ -60,8 +69,15 @@ public static class CsNames
 
     /// <summary>The base library's namespace the generated file imports (<see cref="ImportedNamespaces"/>).</summary>
     public const string SystemNamespace = nameof(System);
-    /// <summary>The runtime's namespace: the substrates and the inter-program ABI (<see cref="ImportedNamespaces"/>).</summary>
-    public static readonly string RuntimeNamespace = typeof(ICobolProgram).Namespace!;
+    /// <summary>The runtime namespaces every generated file imports, whatever the program uses: the value library, the functions, the statement
+    /// runtime and the run unit with its inter-program ABI (<see cref="ImportedNamespaces"/>). The C# printer names a type of these by its simple
+    /// name and a type of any other runtime namespace in full. Each is stated by a type it holds.</summary>
+    public static readonly IReadOnlyList<string> CoreRuntimeNamespaces =
+    [
+        typeof(ICobolProgram).Namespace!, typeof(StopRun).Namespace!, typeof(NumericFunctions).Namespace!,
+        typeof(CobolVarGroup).Namespace!, typeof(CobolNum).Namespace!, typeof(CobolTable).Namespace!, typeof(CobolString).Namespace!,
+        typeof(CobolInspect).Namespace!, typeof(MessageTag).Namespace!,
+    ];
     /// <summary>The file-I/O facade's namespace (<see cref="ImportedNamespaces"/>).</summary>
     public static readonly string RuntimeIoNamespace = typeof(WiseOwl.Cobol.Runtime.IO.CobolFile).Namespace!;
     /// <summary>The EC signal type's namespace (<see cref="ImportedNamespaces"/>).</summary>
@@ -73,7 +89,7 @@ public static class CsNames
     /// <c>using global::&lt;namespace&gt;;</c> inside the module's namespace), so the types of each are named by simple name in the emitted C#. The one list
     /// <see cref="ImportedTypeNames"/> is derived from; the emitter names each by its member above, so it cannot import one that is not here.</summary>
     public static readonly IReadOnlyList<string> ImportedNamespaces =
-        [SystemNamespace, RuntimeNamespace, RuntimeIoNamespace, RuntimeExceptionsNamespace, RuntimeGlobalizationNamespace];
+        [SystemNamespace, .. CoreRuntimeNamespaces, RuntimeIoNamespace, RuntimeExceptionsNamespace, RuntimeGlobalizationNamespace];
 
     /// <summary>The simple name of every type the generated file's using directives import
     /// (<see cref="ImportedNamespaces"/>): the public, non-nested types of those namespaces in the runtime assembly and,
@@ -238,7 +254,7 @@ public sealed record ModuleNamespace(string ClrName)
 {
     /// <summary>The namespace of the types the runtime declares for the standard classes (§2023:16.1) and for a universal reference. No compiled module has it
     /// (<see cref="CsNames.ModuleNamespaceOf"/>), so a class the group defines under the name BASE is another type.</summary>
-    public static ModuleNamespace Runtime { get; } = new(CsNames.RuntimeNamespace);
+    public static ModuleNamespace Runtime { get; } = new(typeof(BASE).Namespace!);
 
     /// <summary>The module's registrar type, as metadata names it: what <c>[assembly: CobolRepository(Registrar = …)]</c>
     /// records and <c>RegisterModule</c> keys the run unit's registration set on.</summary>

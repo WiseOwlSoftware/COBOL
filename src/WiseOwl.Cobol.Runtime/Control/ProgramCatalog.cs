@@ -2,8 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>The run unit's program catalog: every registered program and
 /// function unit by its path, the outermost ones by their externalized names, and the set of modules registered, filled only
@@ -16,7 +17,7 @@ internal sealed class ProgramCatalog(RunUnit owner)
     /// <summary>The run unit's outermost programs and functions by <see cref="ProgramNode.CallName"/> (§2023:8.4.6.3 SR3, the
     /// outermost-program rule; one dictionary per kind: a program-name is not a function-name, §2023:8.4.6.3's first paragraph),
     /// filled where <see cref="RegisterModule"/> commits a module's nodes and never otherwise.
-    /// The outermost lookup, <see cref="ProgramTable.EntryOf"/> and <see cref="ProgramTable.FunctionAddressOf"/> are lookups,
+    /// The outermost lookup, <see cref="ProgramAddresses.EntryOf"/> and <see cref="ProgramAddresses.FunctionAddressOf"/> are lookups,
     /// not scans of every registered unit.</summary>
     private readonly Dictionary<string, ProgramNode> _programs = new(ExternalizedNames.Comparer);
     private readonly Dictionary<string, ProgramNode> _functions = new(ExternalizedNames.Comparer);

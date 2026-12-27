@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Values;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The data-pointer runtime operations (ADDRESS OF / BASED / SET ADDRESS OF /
@@ -12,7 +14,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// character-image cell (never a byte substrate). Fatal exception conditions throw
 /// <see cref="CobolFatalException"/> (the documented runtime raise-point channel; §2023:14.6.13.1.3 #7/#8
 /// loud-failure doctrine); nonfatal ones report through out-parameters for the emitter's TurnState-gated
-/// <c>ExceptionState.Set</c> block.
+/// <c>ExceptionEngine.Set</c> block.
 /// </summary>
 [GeneratedCodeCallable]
 public static class CobolPtr
@@ -40,12 +42,12 @@ public static class CobolPtr
         // reference reads blank storage (CellPointer.OmittedArgument).
         if (p is null || p.IsNull && p is not CellPointer)
         {
-            throw ExceptionState.Violation(CheckedCondition.DataPtrNull,
+            throw RunUnit.Current.Exceptions.Violation(CheckedCondition.DataPtrNull,
                 "reference to a based item whose data-address pointer is NULL (ISO §2023:13.18.5.4 GR3)");
         }
         if (p is not CellPointer w)
         {
-            throw ExceptionState.Violation(CheckedCondition.BoundPtr,
+            throw RunUnit.Current.Exceptions.Violation(CheckedCondition.BoundPtr,
                 "reference to a based item whose data-address pointer does not address data storage (ISO §2023:13.18.5.4 GR4)");
         }
         if (w.Generation != w.Cell.Generation)
@@ -54,7 +56,7 @@ public static class CobolPtr
             // or a CANCEL, §2023:13.18.5.4 GR4's "not a valid address of storage", with §2023:8.6.5 naming the ways the
             // association ceases ("the actual data no longer exists, as specified 8.6.4 … and in 14.9.3").
             string ended = DanglingDetail(w.Cell.LastEnd);
-            throw ExceptionState.Violation(CheckedCondition.BoundPtr, ended);
+            throw RunUnit.Current.Exceptions.Violation(CheckedCondition.BoundPtr, ended);
         }
         // The subtraction is on the cell side, and that is the whole point. The obvious
         // `w.Offset + positions > w.Cell.Length` wraps at 2^63, and an offset that high is a reachable
@@ -70,7 +72,7 @@ public static class CobolPtr
 
     /// <summary>The violation of a reference that takes <paramref name="width"/> positions from the zero-based <paramref name="offset"/> on of a storage area of
     /// <paramref name="length"/> positions, one or more of which are past its ends (ISO §2023:13.18.5.4 GR4).</summary>
-    internal static CobolImplementorFatalException OutsideStorage(long offset, long width, int length) => ExceptionState.Violation(CheckedCondition.BoundPtr,
+    internal static CobolImplementorFatalException OutsideStorage(long offset, long width, int length) => RunUnit.Current.Exceptions.Violation(CheckedCondition.BoundPtr,
         $"reference to a based item outside its addressed storage (offset {offset} + width {width} over {length} positions — ISO §2023:13.18.5.4 GR4)");
 
     /// <summary>The EC-BOUND-PTR detail of a dereference through a pointer whose storage ended for <paramref name="why"/>.</summary>
@@ -138,7 +140,7 @@ public static class CobolPtr
         // unchanged rather than terminating. Unlike Deref there is a defined thing to return.
         if (p is null || p.IsNull)
         {
-            ExceptionState.RaiseIfEnabled(CheckedCondition.DataPtrNull,
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataPtrNull,
                 "SET pointer UP/DOWN BY with a NULL pointer operand (ISO §2023:14.9.39.4 GR18)");
             // `ManagedPointer.Null` IS the unchanged value here: the operand already held the predefined
             // address NULL (that is the condition), and the C#-null carrier normalises to the same thing.
@@ -146,7 +148,7 @@ public static class CobolPtr
         }
         if (p is not CellPointer w)
         {
-            ExceptionState.RaiseIfEnabled(CheckedCondition.BoundPtr,
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.BoundPtr,
                 "SET pointer UP/DOWN BY over a pointer that does not address data storage (ISO §2023:14.9.39.4 GR20)");
             return p;   // unchanged: a non-null carrier that simply does not address storage
         }
@@ -181,7 +183,7 @@ public static class CobolPtr
     /// abort run units on legal COBOL.</summary>
     private static ManagedPointer Unrepresentable(ManagedPointer? p)
     {
-        ExceptionState.RaiseIfEnabled(CheckedCondition.RangePtr,
+        RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.RangePtr,
             "a data-pointer displaced outside the implementor range of data-pointer values "
             + "(ISO §2023:14.9.39.4 GR20; the range is DOC-A.1-216 in docs/conformance)");
         return p ?? ManagedPointer.Null;   // GR20 verbatim: identifier-9 is unchanged
@@ -233,7 +235,7 @@ public static class CobolPtr
     /// to exist (Table 13 Fatal), the SET is unsuccessful, and identifier-9 is unchanged.</summary>
     private static ManagedPointer NotAnInteger(ManagedPointer? p)
     {
-        ExceptionState.RaiseIfEnabled(CheckedCondition.SizeAddress,
+        RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.SizeAddress,
             "SET pointer UP/DOWN BY an amount that does not evaluate to an integer (ISO §2023:14.9.39.4 GR19)");
         return p ?? ManagedPointer.Null;   // GR19 verbatim: unsuccessful; identifier-9 unchanged
     }

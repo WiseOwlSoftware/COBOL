@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -38,19 +38,19 @@ public sealed class StandardClassBaseNewResourceTests
     [Fact]
     public void New_WhenResourcesAreUnavailable_AndCheckingIsOff_ReturnsNull()
     {
-        ExceptionState.SetChecking(CheckedCondition.OoResource, false);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoResource, false);
         Assert.Null(new ThingFactory(exhausted: true).__New());
     }
 
     [Fact]
     public void New_WhenResourcesAreUnavailable_AndCheckingIsOn_RaisesEcOoResource()
     {
-        ExceptionState.SetChecking(CheckedCondition.OoResource, true);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoResource, true);
         try
         {
             var ex = Assert.Throws<CobolFatalException>(() => new ThingFactory(exhausted: true).__New());
             Assert.Equal("EC-OO-RESOURCE", ex.EcName);
         }
-        finally { ExceptionState.SetChecking(CheckedCondition.OoResource, false); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoResource, false); }
     }
 }
