@@ -51,7 +51,8 @@ the value is not edited a second time. For any other item, it copies with MOVE.
 **The SET method.** Unless you write `NO SET`, the clause defines a SET method that stores the value it receives in the
 item ([§2023:13.18.42.4 GR2](../../../../standard/2023/clause-13-18-42/#13-18-42-4-gr2)). It copies the same three ways: SET for the classes above, a MOVE into the reference-modified item for an
 edited item, and MOVE otherwise. The sender of the client's statement is first converted to the description of the
-property, so a numeric value moved to an edited property is edited once.
+property, so a numeric value moved to an edited property is edited once
+([§2023:8.4.3.9.4 GR2](../../../../standard/2023/clause-8-4/#8-4-3-9-4-gr2)).
 
 **FINAL.** With `IS FINAL`, the generated methods have the FINAL phrase, so a subclass cannot override them ([§2023:13.18.42.4 GR3](../../../../standard/2023/clause-13-18-42/#13-18-42-4-gr3)).
 <!-- /hand:rules -->

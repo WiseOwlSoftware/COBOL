@@ -33,13 +33,16 @@ The general format is [§2023:13.18.10.2](../../../../standard/2023/clause-13-18
 
 **The integers.** When you write integer-1, integer-2 is greater than integer-1 ([§2023:13.18.10.3 SR1](../../../../standard/2023/clause-13-18-10/#13-18-10-3-sr1)).
 
+**Line sequential files.** The file description entry of a file with ORGANIZATION LINE SEQUENTIAL cannot have the clause
+([§2023:13.4.5.3 SR4](../../../../standard/2023/clause-13-4/#13-4-5-3-sr4), since COBOL 2023).
+
 **When the clause is needed.** The clause is required unless a physical record holds exactly one complete logical record,
 the device has only one physical record size, or the operating environment states the number of records or characters in
 a block ([§2023:13.18.10.4 GR1](../../../../standard/2023/clause-13-18-10/#13-18-10-4-gr1)).
 
 **Stating the size.** You can state the size in records. Do not use RECORDS when logical records of a mass storage file may
 extend across physical records, when a physical record contains padding, or when the records are grouped so that a count
-of records would imply the wrong size ([§2023:13.18.10.4 GR2](../../../../standard/2023/clause-13-18-10/#13-18-10-4-gr2)). With CHARACTERS, the size is the number of bytes needed to
+of records would imply the wrong size ([§2023:13.18.10.4 GR2](../../../../standard/2023/clause-13-18-10/#13-18-10-4-gr2)). With CHARACTERS, or with neither word, the size is the number of bytes needed to
 store the physical record, whatever kinds of characters represent its items ([§2023:13.18.10.4 GR3](../../../../standard/2023/clause-13-18-10/#13-18-10-4-gr3)).
 
 Integer-2 alone is the exact size of the physical record. With integer-1 as well, integer-1 is the minimum size and

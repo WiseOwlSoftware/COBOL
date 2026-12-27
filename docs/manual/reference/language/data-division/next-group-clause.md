@@ -42,6 +42,8 @@ pages ([§2023:13.18.37.3 SR1](../../../../standard/2023/clause-13-18-37/#13-18-
 
 **Where the clause may appear.**
 
+- Only the level 01 entry of a report group has the clause
+  ([§2023:13.15.3 SR6](../../../../standard/2023/clause-13-15/#13-15-3-sr6)).
 - A report that is not divided into pages allows only the relative form
   ([§2023:13.18.37.3 SR3](../../../../standard/2023/clause-13-18-37/#13-18-37-3-sr3)).
 - A page heading or report footing has no NEXT GROUP clause

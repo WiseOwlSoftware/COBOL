@@ -119,7 +119,7 @@ No record description entry or constant entry follows it
   ([§2023:13.4.5.3 SR6](../../../../standard/2023/clause-13-4/#13-4-5-3-sr6)).
 
 **Report files.** The Procedure Division names a report file only in a USE statement, the WHEN phrase of a PERFORM
-statement, a CLOSE statement, or an OPEN statement with the OUTPUT or EXTEND phrase
+statement (since COBOL 2023), a CLOSE statement, or an OPEN statement with the OUTPUT or EXTEND phrase
 ([§2023:13.4.5.3 SR9](../../../../standard/2023/clause-13-4/#13-4-5-3-sr9)). The implementor defines the logical record
 structure that the report writer writes to the file
 ([§2023:13.4.5.4 GR4](../../../../standard/2023/clause-13-4/#13-4-5-4-gr4)).

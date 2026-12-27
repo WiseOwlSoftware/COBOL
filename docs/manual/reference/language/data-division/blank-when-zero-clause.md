@@ -29,7 +29,8 @@ uses it to leave a column empty instead of printing `000` or `0.00`.
 The general format is [§2023:13.18.8.2](../../../../standard/2023/clause-13-18-8/#13-18-8-2) (see Syntax).
 
 **Where the clause may appear.** You write BLANK WHEN ZERO only on an elementary item whose PICTURE makes it numeric
-edited, or numeric without the symbol `S` ([§2023:13.18.8.3 SR1](../../../../standard/2023/clause-13-18-8/#13-18-8-3-sr1)). The item's usage is display or national, whether you write
+edited, or numeric without the symbol `S` ([§2023:13.18.8.3 SR1](../../../../standard/2023/clause-13-18-8/#13-18-8-3-sr1)). The PICTURE cannot contain
+`*` either ([§2023:13.18.40.3 SR22](../../../../standard/2023/clause-13-18-40/#13-18-40-3-sr22)). The item's usage is display or national, whether you write
 it or leave it to the default ([§2023:13.18.8.3 SR2](../../../../standard/2023/clause-13-18-8/#13-18-8-3-sr2)).
 
 **What the clause does.** When the item receives a value of zero, it is filled with spaces ([§2023:13.18.8.4 GR1](../../../../standard/2023/clause-13-18-8/#13-18-8-4-gr1)). A numeric

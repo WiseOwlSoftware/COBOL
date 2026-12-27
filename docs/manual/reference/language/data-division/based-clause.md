@@ -28,7 +28,8 @@ address, with SET or ALLOCATE, and then reads and writes the storage through the
 <!-- hand:rules -->
 The general format is [§2023:13.18.5.2](../../../../standard/2023/clause-13-18-5/#13-18-5-2) (see Syntax).
 
-**The entry.** The item described with BASED is not of class object ([§2023:13.18.5.3 SR1](../../../../standard/2023/clause-13-18-5/#13-18-5-3-sr1)), and it is not a dynamic-length
+**The entry.** You write BASED only on a level 1 or level 77 entry of the linkage, working-storage or local-storage section
+([§2023:13.16.3 SR16](../../../../standard/2023/clause-13-16/#13-16-3-sr16)). The item described with BASED is not of class object ([§2023:13.18.5.3 SR1](../../../../standard/2023/clause-13-18-5/#13-18-5-3-sr1)), and it is not a dynamic-length
 elementary item or a variable-length group ([§2023:13.18.5.3 SR2](../../../../standard/2023/clause-13-18-5/#13-18-5-3-sr2), since COBOL 2014).
 
 **The implicit pointer.** A based entry is a template that is attached to storage at run time through an implicit

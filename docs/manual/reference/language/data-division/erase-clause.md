@@ -72,8 +72,8 @@ The 2014 and 2002 editions state the same rules for the elements they have.
 ## Examples
 
 <!-- hand:examples -->
-The second line of this screen clears the rest of line 5 and then shows the message, so no characters of a longer,
-earlier message remain to its right. The third entry clears the screen from line 6 downward
+The first entry of the group clears line 5 and then shows the message, so no characters of a longer, earlier message
+remain to its right. The second entry clears the screen from line 6 downward
 ([§2023:13.18.21.4 GR1](../../../../standard/2023/clause-13-18-21/#13-18-21-4-gr1)).
 
 ```cobol
