@@ -64,11 +64,6 @@
       "reason": "The record description breaks no rule: the message warns that a line, which holds its record's characters alone, does not say where one item of varying size ends and the next begins.",
       "edition": "2014",
       "witness": "pb1563-line-sequential-dynamic-members-below-2023"
-    },
-    "COBOL9821": {
-      "reason": "The warning names the two items of Annex E of COBOL-2023 that announce the check; no syntax rule of the VALUE clause carries it out.",
-      "edition": "2023",
-      "witness": "edited_value_not_an_edited_form"
     }
   }
 }
