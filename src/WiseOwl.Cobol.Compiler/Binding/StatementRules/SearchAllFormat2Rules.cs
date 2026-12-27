@@ -51,7 +51,9 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// 2023, so all four editions get the same verdict (the negative goldens carry all four in their
 /// <c>reject-at</c> headers).</para>
 /// </summary>
+/// <param name="data">The binder of the statement's source element, whose tables name the keys and index-names.</param>
 /// <param name="refs">Reads the raw subscript segments SR8 and SR9 are about.</param>
+/// <param name="phrases">Reports a WHEN phrase whose shape is not Format 2.</param>
 /// <param name="conditions">Answers which level-88 a WHEN operand names (SR9, SR11), which is ISO §2023:8.4.2.2 Format 2's question
 /// and is answered in one place, <see cref="ConditionBinder.ConditionOf"/>.</param>
 internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolver refs, StatementPhraseRules phrases,

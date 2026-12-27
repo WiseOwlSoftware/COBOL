@@ -170,7 +170,7 @@ internal sealed class DataForests(DataBinder data)
     /// items bind into it too, so <see cref="LinkageBinder.Roots"/> is a subset of it and is not walked again) and the TYPEDEF
     /// templates (<see cref="ForestSlice.TypeDeclarations"/>, kept off <c>Roots</c>), pre-order DFS, declaration order. It excludes the products of post-bind expansion, which the binder
     /// never re-analyzed and so never gated: a <c>TYPE IS type-name</c> clone subtree (its items carry a non-null
-    /// <see cref="DataItem.TypeAnchor"/>; the once-per-source gate fired on the template in <see cref="ForestSlice.TypeDeclarations"/>) and the
+    /// <see cref="StrongTypeModel.TypeAnchor"/>; the once-per-source gate fired on the template in <see cref="ForestSlice.TypeDeclarations"/>) and the
     /// OO/UDF compiler temps (recorded in <see cref="CompilerTemps.Clones"/>). A clone and its source can share one
     /// <c>PicInfo</c> instance, so the items must not be de-duplicated by <c>PicInfo</c> identity. The result is exactly
     /// the set of items the binder's per-entry <c>UsageKeywords.ParseUsage</c>/<c>Analyze</c> gates fired for, once each.
@@ -183,7 +183,7 @@ internal sealed class DataForests(DataBinder data)
 
     /// <summary>Is <paramref name="item"/> an entry the programmer wrote, no TYPE clone (its <c>TypeAnchor</c> is
     /// null)? The one filter <see cref="ConformanceForest"/> applies, asked of a single subtree by
-    /// <see cref="SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder"/>.</summary>
+    /// <see cref="Passes.SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder"/>.</summary>
     internal static bool IsWrittenEntry(DataItem item) => StrongTypeModel.TypeAnchor(item) is null;
 
     /// <summary>

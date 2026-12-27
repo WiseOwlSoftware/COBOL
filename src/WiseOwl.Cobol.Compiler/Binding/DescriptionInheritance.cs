@@ -455,6 +455,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
     /// §2023:13.18.60.3's USAGE × PICTURE screen changes nothing, exactly as the diagnosed usage requires. A recovery
     /// profile is left alone: its PICTURE was already rejected, so SR31 would report an invented second defect
     /// on one entry.</para></summary>
+    /// <param name="item">The packed-decimal entry the phrase reaches; an entry of another usage is left as it is.</param>
     /// <param name="fromGroupName">The group entry whose clause supplied the phrase, for the §2023:13.18.60.4 GR1
     /// provenance in the message, or <see langword="null"/> when this entry wrote it itself.</param>
     private void ApplyEffectiveNoSign(DataItem item, string? fromGroupName)

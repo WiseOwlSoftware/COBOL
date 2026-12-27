@@ -248,7 +248,7 @@ internal static class PrototypeSignatures
     /// <summary><see cref="Identity(RestrictedPrototype)"/> of a program (<paramref name="function"/> false) or function
     /// prototype whose signature is <paramref name="signature"/>.</summary>
     /// <remarks>The LOCALE phrases' external identifications stand after the digest, not in it, because
-    /// <see cref="TypeIdentityText.Same"/> compares them by a relation of their own.</remarks>
+    /// <see cref="TypeIdentityText.Same(string?, string?)"/> compares them by a relation of their own.</remarks>
     public static string Identity(bool function, CalleeSignature signature)
     {
         string key = TypeIdentityText.WithoutLocales((function ? "FUNCTION" : "PROGRAM") + SignatureKey(signature), out string locales);
@@ -284,7 +284,7 @@ internal static class PrototypeSignatures
     /// (a pointer's TO phrase by the prototype or type it names, never what it may contain), a typed
     /// restricted pointer's type declaration (<c>PointerTypeOf</c>, §2023:8.13) and the LOCALE external identification.</item>
     /// </list>
-    /// The keys are compared by <see cref="TypeIdentityText.Same"/>, which compares the LOCALE identifications by §2023:8.5.3.1's relation.
+    /// The keys are compared by <see cref="TypeIdentityText.Same(string?, string?)"/>, which compares the LOCALE identifications by §2023:8.5.3.1's relation.
     /// Two facts cannot key exactly, and both answer the relation's false of an item even against itself, so no two
     /// prototypes share a class through them: an item with no crossing form, and a group whose items cannot be placed, each
     /// keyed by its name.</summary>

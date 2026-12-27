@@ -62,6 +62,11 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     /// <see cref="VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup"/>. The operand may be described after
     /// the entry (§2023:13.10.3 SR4 forbids only a length that depends on the constant): see
     /// <see cref="LengthOperandItem"/>.</summary>
+    /// <param name="name">Constant-name-1, which the operand's length may not depend on.</param>
+    /// <param name="isGlobal">Whether the entry has the GLOBAL phrase.</param>
+    /// <param name="spec">The AS or FROM phrase as written, which the constant keeps.</param>
+    /// <param name="dref">The data reference written after LENGTH OF or BYTE-LENGTH OF.</param>
+    /// <param name="where">The entry as the message names it.</param>
     /// <param name="bytes">True for BYTE-LENGTH OF data-name-1 (GR5), false for LENGTH OF data-name-2 (GR6).</param>
     /// <param name="demanded">False when the section walk reached the entry; true when a reference needs its value.</param>
     /// <param name="waits">Set when the operand is described later and nothing needs the value yet.</param>
@@ -284,7 +289,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     /// the operand may be described later:
     /// <list type="bullet">
     /// <item>already bound and complete → it. An item whose description is still open (a group whose subordinates are
-    /// being described, <see cref="DescriptionDemand.IsDescriptionOpen"/>) is measured only through its own description, which is what
+    /// being described, <see cref="DescriptionDemand.IsDescriptionOpen(DataItem)"/>) is measured only through its own description, which is what
     /// referenced this constant: the SR4 cycle.</item>
     /// <item>described later, entry reached in order → <paramref name="waits"/>: nothing needs the value yet.</item>
     /// <item>described later, value demanded now → its record is bound now, out of source order

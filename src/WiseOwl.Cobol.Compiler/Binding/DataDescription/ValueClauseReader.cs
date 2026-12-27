@@ -72,8 +72,10 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
     /// <para>§2023:13.18.63.3 SR39 states the identical pairing for Format 5, the one format that detaches the
     /// connective, which is the standard confirming, for the format where it had to be said in words, exactly
     /// what the other four say with a brace.</para></summary>
+    /// <param name="value">The clause as written.</param>
     /// <param name="pairedConnective">True for Formats 2, 3 and 4 (the <c>VALUE IS</c> / <c>VALUES ARE</c>
     /// choice); false for Format 1, which prints only <c>VALUE</c> and only <c>IS</c>.</param>
+    /// <param name="where">The entry as the message names it.</param>
     internal void CheckValueConnective(Core.ValueClauseContext value, bool pairedConnective, string where)
     {
         bool values = value.VALUES() is not null, are = value.ARE() is not null;
@@ -174,7 +176,7 @@ internal sealed class ValueClauseReader(DataBinder host) : DataDescriptionPart(h
     /// one, so a legal report entry would print <c>XX"YY</c>.</para>
     /// <para>Null when the clause is not a bare literal list at all (a THRU range, §2023:13.18.63.3 SR30 keeps the
     /// condition-name and content-validation formats out of the report section, or a Format-2 table phrase,
-    /// which <see cref="Core.ValueClauseContext.valueClauseTablePhrase"/> carries) or when any operand failed the
+    /// which <see cref="Core.ValueClauseContext.valueClauseTablePhrase()"/> carries) or when any operand failed the
     /// literal-position screen and has been reported: nothing is stored rather than a partial list.</para></summary>
     internal List<string>? ExtractValueOperandList(Core.ValueClauseContext value, string where)
     {

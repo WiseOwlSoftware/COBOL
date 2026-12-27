@@ -189,7 +189,6 @@ internal sealed record FilePhraseCites(EditionCite From, EditionCite Literal, Ed
 /// case is itself obsolete at 2023 (the SR5 NOTE; Annex F.2 item 2): row "move-all-digit-integer-obsolete-2023",
 /// a 0903 warning at 2023 and later and silent below.
 /// </remarks>
-/// </remarks>
 internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, CorrespondingBinder corr)
 {
     private readonly IntoReceiverRules _intoRules = new(ctx.Edition);
@@ -257,6 +256,10 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
     /// by construction rather than by an edit. <paramref name="implicitOf"/> is null for the explicit statement
     /// and names the phrase otherwise, so each screen's diagnostic reports the statement that was written.</para>
     /// </summary>
+    /// <param name="source">The sending operand.</param>
+    /// <param name="targets">The receivers, in the order they are written.</param>
+    /// <param name="implicitOf">The FROM or INTO phrase, or the REPLACING category, whose rules define the move; null for a
+    /// MOVE statement.</param>
     /// <param name="senderPreOpsEnd">The pending pre-op count when the written sending operand finished binding,
     /// before any receiving operand was resolved (<see cref="Bind"/>); <see langword="null"/> for an implicit move,
     /// whose receivers the carrying statement resolved before its sender existed.</param>

@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// The procedure bind pass then runs <see cref="BridgeScreenTemps"/> for the temporaries that exist only once a container's procedure
 /// phase has run.
 /// Every inherited name joins the unit's tables with its container's distance, and which one a reference names is decided at the
-/// reference (<see cref="SymbolTable.NearerNameHides"/>, §2023:8.4.6.2.1 GR3), so this step drops nothing. Its slice is
+/// reference (<see cref="NameTables.SymbolTable.NearerNameHides"/>, §2023:8.4.6.2.1 GR3), so this step drops nothing. Its slice is
 /// <see cref="InheritedGlobals"/>; a lookup reads the unit's own declarations first and that slice after.
 /// </summary>
 internal static class InheritStep

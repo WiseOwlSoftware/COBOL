@@ -15,7 +15,7 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class ProcedureDivisionBinder(BinderContext ctx, StatementBindContext host)
 {
-    /// <summary>The procedure phase of the data division's clause operands. The one guard in front of <see cref="ReportWriterBinder.BindReportGroupClauses"/>: bind the report-section
+    /// <summary>The procedure phase of the data division's clause operands. The one guard in front of <see cref="Verbs.ReportWriterBinder.BindReportGroupClauses"/>: bind the report-section
     /// clause expressions of the reports this unit declares, when it declares any. A program unit and a class's method
     /// roster both ask it, so no unit kind can forget the procedure phase of its own reports or of its DEFAULT and DESTINATION clauses.</summary>
     private void BindDeclaredDataClauses()

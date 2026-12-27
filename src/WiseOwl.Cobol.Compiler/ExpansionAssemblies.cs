@@ -38,7 +38,7 @@ internal static class ExpansionAssemblies
     /// <summary>Compile every expansion <paramref name="expansions"/> places in an assembly of its own, dependency order, and return the files
     /// written; the first failure stops the run and is returned as the group's result, under the outcome that compilation reached (`Written.Failure`), with the generated C# of the compilation that
     /// failed. Every diagnostic of such a compilation, error or warning, is reported where the expansion was asked for, the EXPANDS entry's
-    /// file, line and column (<see cref="AtTheEntry"/>), where the group's own report prints a diagnostic about the text of an expansion of a
+    /// file, line and column (<see cref="AtTheEntry(Diagnostic, string, string, SourceLocation)"/>), where the group's own report prints a diagnostic about the text of an expansion of a
     /// skeleton it read from the repository (<c>DiagnosticRegion.ReportedAt</c>), and never at the throw-away file its text was compiled from,
     /// which is gone by the time the user reads it. Who answers for the text's warnings is the region's rule
     /// (<c>DiagnosticRegion</c>): for a skeleton read from the repository this compilation does, under the state the

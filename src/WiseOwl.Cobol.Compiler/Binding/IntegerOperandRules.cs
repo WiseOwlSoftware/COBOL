@@ -128,7 +128,7 @@ internal static class IntegerOperandRules
     /// <item>the DYNAMIC LENGTH clause's LIMIT integer-1, read as an <see cref="Int128"/> and bounded by
     /// §2023:8.5.1.10.1 ("The maximum size of a dynamic-length elementary item is smallest of") against the implementor maximum.</item>
     /// </list>
-    /// Every other rule's operand is bound through <see cref="HostValue"/>. A rule added here must read its
+    /// Every other rule's operand is bound through <see cref="HostValue(Core.IntegerLiteralContext)"/>. A rule added here must read its
     /// operand wide.</summary>
     internal static readonly IReadOnlySet<Type> FullValueSlots = new HashSet<Type>
     {

@@ -78,7 +78,7 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
         ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.22.3 GR8", "§2023:14.9.23.4 GR8", "§2014:14.9.22.3 GR8");
 
     /// <summary>The one resolution of an INVOKE's RETURNING operand (identifier-4), which the typed, the universal and the NULL receiver share: the
-    /// receiving chokepoint (<see cref="ReceivingOperandBinder.ResolveReceiving"/>) and then <see cref="OoScreenReturning"/>'s SR11 and SR12. Null having
+    /// receiving chokepoint (<see cref="ReceivingOperandBinder.ResolveReceiving(Core.DataReferenceContext)"/>) and then <see cref="OoScreenReturning"/>'s SR11 and SR12. Null having
     /// reported: the chokepoint returns null only once it has reported, so a refused operand draws its one diagnostic and never a
     /// second one that names no rule.</summary>
     internal Place? OoResolveReturning(Core.DataReferenceContext retRef, string? methodName) =>
@@ -157,7 +157,7 @@ internal sealed class InvokeOperandRules(BinderContext ctx, StatementBindContext
         (alias is { } spelled ? host.Literal.AliasOperand(spelled) : host.Literal.PeekNonNumericLiteralOperand(lit?.nonNumericLiteral()))
             is BoundStringLiteral { NoValue: true } or BoundAllLiteral { NoValue: true };
 
-    /// <summary>The literal's decoded value, before <see cref="OoMethodNameOf"/> writes it in the edition's spelling.</summary>
+    /// <summary>The literal's decoded value, before <see cref="OoMethodNameOf(Core.LiteralContext?, bool)"/> writes it in the edition's spelling.</summary>
     private string? OoMethodNameValueOf(Core.LiteralContext? lit, bool probe)
     {
         if (lit?.nonNumericLiteral() is not { } nn) return null;

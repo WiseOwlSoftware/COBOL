@@ -26,7 +26,7 @@ internal sealed record PositionSegment(List<IToken> Tokens, Core.FunctionArgumen
 /// rule, and differ only in the Table 13 condition a non-integer value sets:
 /// §2023:8.4.2.3.4 GR1b names EC-BOUND-SUBSCRIPT for a subscript, §2023:8.4.3.3.4 GR5)c) names EC-BOUND-REF-MOD for a
 /// leftmost-position/length. Carried by parameter rather than a field: the walk is
-/// re-entrant through <see cref="RefModBinder.ReadRefMod(CobolParserCore.RefModPartContext)"/>, and ambient
+/// re-entrant through <see cref="RefModBinder.ReadRefMod(CobolParserCore.RefModPartContext, out bool)"/>, and ambient
 /// state goes stale across a re-entrant descent.</summary>
 internal enum SegmentPosition
 {
@@ -70,6 +70,8 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// returns a position; every reroute discards the queue, so <c>MOVE E(XE ** 2) TO R</c> reports the operand once.</para></summary>
     /// <param name="indexNames">§2023:8.4.2.3.3 SR4's collector, see
     /// <see cref="ResolveSubscriptName"/>.</param>
+    /// <param name="seg">The tokens of one subscript, or of a reference modifier's position or length.</param>
+    /// <param name="position">Which of these it is, and so which exception condition a non-integer value sets.</param>
     /// <param name="deferred">Whether a null answer is a deferral, not a refusal: an operand of the position is itself a deferred shape
     /// (the statement site answered <see cref="SegmentValue.Unbuilt"/>), and the reference it is written in is deferred with it.</param>
     internal Position? BindPosition(PositionSegment seg, SegmentPosition position, out bool deferred, List<IndexUse>? indexNames = null)
@@ -340,11 +342,15 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     /// (<see cref="PositionItemRead"/>); <see langword="null"/> if unresolvable or not directly readable.
     /// An item stored as its character image (<see cref="DataItem.StoreAsImage"/>) is admitted too; which overload
     /// reads it is the code generator's business (<see cref="HasDirectRead"/>).</summary>
+    /// <param name="dref">The name's reference, where a report about it stands.</param>
+    /// <param name="written">The name and its qualifiers, read off the subscript's tokens.</param>
+    /// <param name="position">Which position the name stands in.</param>
+    /// <param name="pending">The screens held until the walk returns a position; null while none is held.</param>
     /// <param name="scaled">Set when the resolved operand carries a nonzero PICTURE scale, so the caller can send a
     /// compound segment to the materializer instead (the §2023:8.4.2.3.4 GR1b result-vs-operand distinction).</param>
     /// <param name="nameToken">The name's own token, and the collector it is recorded into when it resolves to an
     /// index-name in a subscript position: the caller is the only frame that knows which table is being
-    /// referenced, so §2023:8.4.2.3.3 SR4 is applied there (<see cref="ScreenIndexNameAssociation"/>). Threaded rather
+    /// referenced, so §2023:8.4.2.3.3 SR4 is applied there (<see cref="SubscriptBinder.ScreenIndexNameAssociation"/>). Threaded rather
     /// than kept on the resolver because the materializer can re-enter this resolver for a nested
     /// reference.</param>
     private Position? ResolveSubscriptName(Core.DataReferenceContext dref, WrittenQualifiedName written, SegmentPosition position,

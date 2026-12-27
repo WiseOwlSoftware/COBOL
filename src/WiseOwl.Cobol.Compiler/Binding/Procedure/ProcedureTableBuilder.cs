@@ -250,6 +250,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// written; the head word is still returned and declared so the one error is not followed by a "not defined" for
     /// every reference to the procedure. Reading the node's text instead would glue the words into one name
     /// (<c>P1OFS1</c>) that <c>PERFORM P1OFS1</c> would then run.</summary>
+    /// <param name="pn">The name the header writes, which the grammar lets carry a qualifier.</param>
     /// <param name="kind">"paragraph" or "section", for the message.</param>
     private string HeaderName(Core.ProcedureNameContext pn, string kind)
     {
@@ -343,7 +344,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
     /// <summary>A statement's procedure-name, resolved from where it is written: its method and the CURRENT section.</summary>
     private ProcedureResolution Resolve(Core.ProcedureNameContext pn, bool report) => Identified(pn, ctx.CurrentSection, report);
 
-    /// <summary>The one §2023:8.4.2.2 procedure-name resolution, <see cref="SymbolTable.Identify"/>: one body for
+    /// <summary>The one §2023:8.4.2.2 procedure-name resolution, <see cref="SymbolTable.IdentifyProcedure"/>: one body for
     /// every scope (a METHOD body's own procedure-names when one is current, since a method definition is a contained source unit
     /// and so its own source element, §2023:11.7.1, §2023:3.165, §2023:3.164, to which §2023:8.4.6.1 confines its paragraph-names and
     /// section-names; the program's otherwise), the qualifier, rule 6's containing section and rule 1's count over paragraphs and

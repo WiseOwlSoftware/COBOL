@@ -24,7 +24,8 @@ public sealed class OoClassTable
     /// <summary>A table over the group's per-source-element tier (<paramref name="elements"/>; <see cref="SourceElementScopes"/>), which
     /// the table's name tier resolves in and which learns from the table which method a method definition declares
     /// (<see cref="MethodDefinedBy"/>).</summary>
-    /// <param name="expansionNames">the parameterized definitions' names (<see cref="IsParameterized"/>).</param>
+    /// <param name="elements">The scopes and censuses of the group's source elements.</param>
+    /// <param name="expansionNames">the parameterized definitions' names (<see cref="ExpansionNames.SpecifiedClass.IsParameterized"/>).</param>
     /// <param name="importer">the external repository's importer, null when the compilation names none.</param>
     /// <param name="sources">the bind session's source map, where <see cref="OoClassTableBuilder.Build"/> records each symbol's definition.</param>
     /// <param name="skeletons">the skeletons the group publishes (<see cref="Skeletons"/>).</param>

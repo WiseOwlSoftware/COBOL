@@ -64,7 +64,7 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
         ctx.Edition.Error(DiagnosticArms.CallByValueLiteralKind.Literal2NumericLiteral, spelling, subject,
         CallSyntaxRules.Rule(ctx.Edition.Edition, 23));
 
-    /// <summary>The <see cref="Sr23LiteralIsNumeric"/> twin for a literal-alias argument. A
+    /// <summary>The <see cref="Sr23LiteralIsNumeric(Core.LiteralContext, string)"/> twin for a literal-alias argument. A
     /// constant-name is literal-2 by substitution (§2023:13.10.4 GR1) with the substituted literal's class and category
     /// (GR2), so SR23 is a question about that literal and never about the name (§2023:13.10.3 SR2 is the admission, a
     /// constant-name "may be used anywhere that a format specifies a literal of [its] class and category"); a
@@ -115,8 +115,10 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     /// SR3/SR7 rejection at bind time, which distinguishes "declared in an unsupported section"
     /// from "not defined" (a BoundUnsupported would put the answer off to run time, the wrong stage).
     /// Everything else gets the resolver's refusal, or a rejection already reported.</summary>
+    /// <param name="dref">The operand as written.</param>
+    /// <param name="role">What the operand is in the statement, as the message names it.</param>
     /// <param name="answer">The sending resolver's closed answer; absent for a receiving operand,
-    /// whose chokepoint (<see cref="ReceivingOperandBinder.ResolveReceiving"/>) reports every null it returns.</param>
+    /// whose chokepoint (<see cref="ReceivingOperandBinder.ResolveReceiving(Core.DataReferenceContext)"/>) reports every null it returns.</param>
     internal BoundStatement OperandUnresolved(Core.DataReferenceContext dref, string role, RefResolution? answer = null)
     {
         using var atOperand = ctx.Edition.At(dref);
@@ -189,8 +191,12 @@ internal sealed class CallOperandScreens(BinderContext ctx, StatementBindContext
     /// <summary>The CALL operand chokepoint, ISO §2023:14.9.4.3 SR3/SR6/SR7/SR8/SR10/SR11/SR12/SR18
     /// over the resolved mode (after GR5's transitivity or GR9's formal derivation), for every Place-carrying
     /// USING argument and the RETURNING item, so both arms of every dispatch meet the same law.</summary>
+    /// <param name="p">The operand's place.</param>
     /// <param name="written">The operand's reference as written, the storage-section screen's object-property
     /// test and its diagnostic text.</param>
+    /// <param name="mode">How the argument is passed, once GR5 or GR9 has decided it.</param>
+    /// <param name="formatTwo">Whether the statement is Format 2, which names a program-prototype.</param>
+    /// <param name="isReturning">Whether the operand is the RETURNING item, not a USING argument.</param>
     internal void ScreenCallOperand(Place p, Core.DataReferenceContext written, CobolPassMode mode, bool formatTwo,
                                    bool isReturning)
     {

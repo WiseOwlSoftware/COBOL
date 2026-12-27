@@ -85,6 +85,9 @@ internal static class ExceptionRegionLayout
     /// next stretch, before its first instruction, or after the last stretch's last instruction when none follows. So every line prints
     /// once, in each stretch in the order <see cref="Marks"/> gave, and each stretch begins at the depth the lines of the stretches before
     /// it leave: the number of blocks that contain its start when the stretch before it ends there.</summary>
+    /// <param name="stretches">The start, inclusive, and the end, exclusive, of each stretch, as IL offsets in the method's
+    /// body.</param>
+    /// <param name="marks">The opening and closing lines of the method's exception blocks, in print order.</param>
     /// <param name="codeSize">The size of the body, which bounds every offset.</param>
     public static (List<ListingRegionMark>[] Lines, int[] Depths) Place(IReadOnlyList<(int Start, int End)> stretches,
         IReadOnlyList<ListingRegionMark> marks, int codeSize)

@@ -281,6 +281,11 @@ public static class OoConformance
     /// interface-to-interface relation (<see cref="InterfaceConformsTo"/>), which GOBACK §2023:14.9.18.3 SR4b asks. One rule set serves
     /// them all.</para>
     /// </summary>
+    /// <param name="table">The group's classes and interfaces, which the object-reference descriptions name.</param>
+    /// <param name="edition">The edition in force, which decides which RAISING rules there are.</param>
+    /// <param name="m1">The method of interface-1.</param>
+    /// <param name="m2">The method of interface-2, whose name is the same.</param>
+    /// <param name="counterpart">How the messages name <paramref name="m2"/>.</param>
     /// <param name="interface1">The name of the class or interface whose interface is interface-1 (the conforming side).</param>
     /// <param name="interface2">The name of the class or interface whose interface is interface-2.</param>
     internal static IEnumerable<string> MethodConformanceMismatches(OoClassTable table, EditionInfo edition, OoMethodSymbol m1,

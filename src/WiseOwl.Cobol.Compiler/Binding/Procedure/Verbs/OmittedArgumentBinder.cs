@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// the three names applies:</para>
 /// <list type="number">
 /// <item>the REFERENCE: every formal parameter's root item carries an <see cref="OmittedFormalGuard"/>
-/// (<see cref="MarkFormals"/>), so every access path rooted at it renders through the runtime guard
+/// (<see cref="MarkFormals(IReadOnlyList{LinkageFormal}, SourceElementKind, GroupChecking, int)"/>), so every access path rooted at it renders through the runtime guard
 /// <see cref="OmittedFormal"/>, the raise site.</item>
 /// <item>the checking scope: every statement of the element queries >>TURN for the kind's name
 /// (the per-element-kind rows of <see cref="StatementRaiseDeclarations.AmbientRaises"/>), so the statement's §2023:7.3.25.4 scope sets the

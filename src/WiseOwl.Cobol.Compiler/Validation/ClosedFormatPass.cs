@@ -45,7 +45,7 @@ namespace WiseOwl.Cobol.Compiler.Validation;
 /// CONFIGURATION SECTION or IDENTIFICATION DIVISION paragraph binds nothing by construction. A walk over the
 /// parse tree sees the written syntax whether or not anything binds it.</para>
 ///
-/// <para>Severity. Error at every edition and every strictness, through <see cref="EditionContext.Error"/> and
+/// <para>Severity. Error at every edition and every strictness, through <see cref="EditionContext.Error(DiagnosticMessage)"/> and
 /// not the declined/removed seam: this is not an optional element this implementation declines (§2023:4.2.7) nor a
 /// construct of another edition (§2023:8.9), it is source no edition of the standard admits, and there is no
 /// permissive reading of it that is not "compile something the programmer did not write".</para>

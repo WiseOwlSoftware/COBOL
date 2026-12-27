@@ -46,7 +46,7 @@ internal readonly record struct ProgramNameOperand(BoundOperand? Operand, string
 /// a literal of the class and category of constant-name-1" (ISO §2023:13.10.3 SR2), and its effect "is as if literal-1 …
 /// were written where constant-name-1 is written" (§2023:13.10.4 GR1). The grammar spells each position
 /// <c>literal | dataReference</c>, so the word arrives as a data reference and is
-/// recognized by the one literal-alias resolution, <see cref="LiteralOperandBinder.LiteralAliasOf"/>, before the data
+/// recognized by the one literal-alias resolution, <see cref="LiteralOperandBinder.LiteralAliasOf(WrittenReference)"/>, before the data
 /// reference is resolved as an identifier or read as a program-prototype-name. Going straight
 /// to the identifier resolver would refuse <c>CALL K</c> as "'K' is not defined".</para></summary>
 internal static class ProgramNameLiteral

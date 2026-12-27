@@ -74,6 +74,10 @@ internal sealed class InspectRules(EditionContext edition, ProcedureBindState pr
     /// GR22 size it to the pattern at run time. An identifier on either side is no literal, so from 2002 the size check
     /// is GR14 / GR22's run-time EC-RANGE-INSPECT-SIZE; at --std 85 it is the syntax rule it is there
     /// (§1985:VI.6.18.3 SR7 and SR9), asked of the data item's static size.</summary>
+    /// <param name="pattern">Literal-1 or literal-4, the characters searched for, and whether it is a figurative
+    /// constant.</param>
+    /// <param name="replacement">Literal-3 or literal-5, the characters put in their place, and whether it is a figurative
+    /// constant.</param>
     /// <param name="converting">False for a REPLACING pair (SR6; SR7 at --std 85), true for the CONVERTING pair (SR9).</param>
     public bool CheckInspectLiteralSizes((BoundOperand Op, bool Figurative) pattern,
         (BoundOperand Op, bool Figurative) replacement, bool converting)

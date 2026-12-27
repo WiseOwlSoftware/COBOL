@@ -259,7 +259,7 @@ internal sealed class ValueOperandReader(DataBinder host) : DataDescriptionPart(
     private string? SymbolicValueRawText(WrittenReference? word) =>
         word is { } written ? SymbolicRaw(_d.SpecialNames.SymbolicNamedBy(written)) : null;
 
-    /// <summary>The raw ALL-literal text of the symbolic character named <paramref name="word"/>, or null: the
+    /// <summary>The raw ALL-literal text of the character <paramref name="symbolic"/> holds, or null when it is null: the
     /// class-prefixed re-quoted one-character literal (embedded delimiters doubled per §2023:8.3.3.2.3 SR3). A
     /// resolution of the written word, recorded as a use (§2023:8.3.2.2).</summary>
     private string? SymbolicRaw((string Value, bool National)? symbolic) =>

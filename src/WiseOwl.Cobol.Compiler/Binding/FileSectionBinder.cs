@@ -37,7 +37,7 @@ internal sealed class FileSectionBinder(DataBinder host, EditionContext edition)
     internal Core.ReportNameContext WrittenReportName(ReportClauseName clause) => _reportNamesWritten[clause];
 
     /// <summary>Each file's RECORD DEPENDING ON operand as written: its subscripts, which any subscript form may write
-    /// (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), are bound by <see cref="DataBinder.ResolveClauseOccurrence"/>
+    /// (<see cref="SubscriptedClauseOperand.IdentifiedAtReference"/>), are bound by <see cref="DataDescription.DataNameOccurrences.ResolveClauseOccurrence"/>
     /// once the operand resolves.</summary>
     private readonly Dictionary<FileModel, Core.DataReferenceContext> _dependingWritten = new(ReferenceEqualityComparer.Instance);
 

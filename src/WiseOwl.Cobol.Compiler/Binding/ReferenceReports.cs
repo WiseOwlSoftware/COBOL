@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// resolved), and each such ask must reach the same answer while the reference is reported once. The ledger is keyed by
 /// the written node's identity (a <see cref="ParserRuleContext"/> or a token) and by the rule the report is about, so a
 /// reference refused under one rule is still asked the next. A <see cref="ReferenceResolver"/> and its prober share one;
-/// the resolver's <see cref="ReferenceResolver.ReportOnce"/> is the one way to ask it, and a probe is never granted a
+/// the resolver's <see cref="ReferenceResolver.ReportOnce(WrittenReference, ReferenceReportRule)"/> is the one way to ask it, and a probe is never granted a
 /// report.
 /// </summary>
 internal sealed class ReferenceReports

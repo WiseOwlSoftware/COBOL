@@ -53,7 +53,7 @@ internal static class RedefinesClassLayout
 
     /// <summary>The one byte-window carriage gate: the single answer to "may this LEAF ride a shared
     /// byte-window storage area?", returning null when it may and the residue clause naming why not when it
-    /// may not. Both surfaces that ask the question ask it here: <see cref="ClassifyRedefinesClassesPass.ComputeTier"/> (a REDEFINES class
+    /// may not. Both surfaces that ask the question ask it here: <see cref="Passes.ClassifyRedefinesClassesPass.ComputeTier"/> (a REDEFINES class
     /// over one string canonical, §2023:13.18.44.4 GR1, "Storage association for the subject of the entry starts
     /// at the first bit of the data item referenced by data-name-2 and continues over an area sufficient to
     /// contain the number of bits required") and <c>ForceStringCanonical</c> (the EXTERNAL run-unit cell, the
@@ -69,7 +69,7 @@ internal static class RedefinesClassLayout
     /// <para>The allow-list direction is deliberate and must stay: a category added to the model with no
     /// pinned byte image has to be denied by default, never silently laid out as a zero-width alias.
     /// <c>ByteWindowResidueDriftTests</c> pins that the callers route through here.</para>
-    /// <para>The third caller is <see cref="GateFileRecordByteSurfacePass.Run"/>, the FD/SD record gate. It screens with this predicate, with no
+    /// <para>The third caller is <see cref="Passes.GateFileRecordByteSurfacePass.Run"/>, the FD/SD record gate. It screens with this predicate, with no
     /// message or hand-written population of its own; national rides (the record codec lays a national position
     /// out as its two UTF-16BE bytes), and a pointer leaf in a file record, which is not image-capable (every WRITE and
     /// READ of it would fail at run time), draws a bind diagnostic that names the

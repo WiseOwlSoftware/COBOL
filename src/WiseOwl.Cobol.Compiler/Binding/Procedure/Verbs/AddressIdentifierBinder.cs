@@ -300,7 +300,13 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
     /// the REPOSITORY paragraph (<paramref name="prototypeRule"/>: §2023:8.4.3.12.3 SR2, §2023:8.4.3.13.3 SR3) or identifier-1 (SR1). The resolver
     /// is not asked, because "'X' is not defined … declare the item" would name the second reading alone. A reference that can only be
     /// identifier-1, and one to a data item, is the resolver's to refuse (<see cref="NameResolution.NamesNoDataItem"/>). True having reported.</summary>
+    /// <param name="operand">The word after ADDRESS OF PROGRAM or ADDRESS OF FUNCTION.</param>
+    /// <param name="site">The statement as the message names it.</param>
+    /// <param name="word">The operand as written.</param>
     /// <param name="kind">The word of the format before the operand, PROGRAM or FUNCTION.</param>
+    /// <param name="code">The diagnostic of the address-identifier's format.</param>
+    /// <param name="prototypeRule">The rule that asks for a prototype specified in the REPOSITORY paragraph, as the message
+    /// cites it.</param>
     private bool RefusedAsNeither(Core.DataReferenceContext operand, string site, string word, string kind, DiagnosticDescriptor code, string prototypeRule)
     {
         if (!ctx.Refs.Names.NamesNoDataItem(operand)) return false;
@@ -357,7 +363,11 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBindCo
     /// refused as "category (none)") and which reads PIC A (category alphabetic, outside SR1's list) as
     /// alphanumeric, accepting it. A reference-modified operand takes §2023:8.4.3.3.4 GR6's category through the same
     /// predicate. Returns false having reported.</summary>
+    /// <param name="name">The data item that holds the program's or function's name.</param>
     /// <param name="prefix">The statement as the message opens it, ending before the colon.</param>
+    /// <param name="word">The operand as written.</param>
+    /// <param name="code">The diagnostic of the address-identifier's format.</param>
+    /// <param name="rule">SR1 of that format, as the message cites it.</param>
     private bool ScreenAddressName(Place name, string prefix, string word, DiagnosticDescriptor code, string rule)
     {
         using var _ = ctx.Edition.On(name);

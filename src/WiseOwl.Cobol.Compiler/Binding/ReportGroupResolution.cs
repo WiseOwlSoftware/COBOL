@@ -94,8 +94,11 @@ internal static class ReportGroupResolution
     /// <c>NameClass.ReportGroup</c>: a qualified reference restricts the candidate reports to the named one), and the one verdict
     /// (<see cref="ReferenceUniqueness.UniqueOrReportAmbiguous{T}"/>) reports COBOL1920 when more than one declaration of the name survives,
     /// §2023:8.4.2.2.3 SR1.</summary>
+    /// <param name="binder">The binder of the source element the reference stands in.</param>
     /// <param name="written">The reference as written: a <c>reportGroupReference</c> or an UPON operand's <c>dataReference</c>.</param>
     /// <param name="where">The reference site for the diagnostic, e.g. <c>"GENERATE 'DET-A'"</c>.</param>
+    /// <param name="report">The report the group belongs to, null unless the reference names exactly one group.</param>
+    /// <param name="group">The group, null unless the reference names exactly one.</param>
     /// <param name="reach"><see cref="NameReach.Visible"/> for a procedure division reference, whose reports include the GLOBAL
     /// ones inherited from containers: candidates from more than one source element are narrowed to the nearest one before
     /// ambiguity is asked (§2023:8.4.6.2.1 GR3, <see cref="ReportScope.NearestInScope"/>). <see cref="NameReach.Own"/> for the

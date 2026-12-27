@@ -353,7 +353,7 @@ public sealed partial class SpecialNamesBinder
     /// physical-structure-name-1 alternative, whose allowable names §2023:12.3.7.3 SR32 leaves to the implementor and
     /// this implementor provides NONE of (docs/conformance/3 D-DL3), so that alternative is refused by name.
     /// A second declaration of one name in the same source element is refused by the declaration funnel
-    /// (<see cref="UserWordDeclarations.DeclareUserWord"/>): every reference to it would fail §2023:8.4.2.1's "a reference that
+    /// (<see cref="UserWordDeclarations.DeclareUserWord(Antlr4.Runtime.ParserRuleContext, UserWordKind)"/>): every reference to it would fail §2023:8.4.2.1's "a reference that
     /// uniquely identifies that resource". A containing element's inherited names may be re-declared (§2023:8.4.6.1).</summary>
     private void DynamicLengthStructureBind(Core.DynamicLengthStructureClauseContext dls)
     {

@@ -139,9 +139,15 @@ public sealed partial class SpecialNamesBinder
         return null;
     }
 
+    /// <param name="definition">The alphabet's definition, or the program collating sequence's; by identity, it has one
+    /// carrier.</param>
+    /// <param name="name">The alphabet-name the carrier is named after.</param>
     /// <param name="known">The program collating sequence this alphabet IS, whose field the unit already declares, or
     /// null when a fresh carrier is needed. An identity alphabet takes neither, and is recognised here (from both
     /// components being absent) rather than at each caller.</param>
+    /// <param name="table">The ordinal positions of a literal alphabet, null for one that has none.</param>
+    /// <param name="locale">The locale that collates, null for an alphabet without a LOCALE phrase.</param>
+    /// <param name="National">Whether the sequence is one of national characters.</param>
     private RangeCollationId Register(object definition, string name, RangeCollationSequence? known, CollatingTable? table,
         LocaleCollatingSpec? locale, bool National)
     {

@@ -225,6 +225,7 @@ public static class CompilerDriver
     /// of the compilation) deposits each fact into a collector as its phase finishes, and the listing is built from whatever the
     /// collector holds, whichever return was taken. Without <see cref="Options.Listing"/> there is no collector and no listing
     /// work: the body alone.</remarks>
+    /// <param name="options">What to compile and where the outputs go.</param>
     /// <param name="backend">The back end that renders the bound program (<see cref="CodeGenBackend"/>): the host
     /// composes it, since the compiler references no back end. A check-only compilation never calls it.</param>
     public static Result Compile(Options options, CodeGenBackend backend)

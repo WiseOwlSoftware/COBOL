@@ -21,11 +21,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <c>BindEntry</c> through <see cref="EntryClausePlacement.ScreenClausePlacement"/>, where the level-number, the entry-name, the
 /// section and the written clause set (<see cref="DataClauseKind"/>) are all known. The
 /// <see cref="ClausePlacementKind.ElementaryOnly"/> rows run over the finished forest
-/// (<see cref="CheckElementaryOnlyClauses"/>), because whether an entry has subordinates is not known until
+/// (<see cref="Passes.CheckPictureRequiredPass.CheckElementaryOnlyClauses"/>), because whether an entry has subordinates is not known until
 /// the entries after it are bound.</para>
 ///
 /// <para><b>Recovery is refusal of the clause, and the refusal is load-bearing.</b> A refused EXTERNAL or GLOBAL
-/// clause never reaches the entry's written clauses (<see cref="DataItem.Written"/>), which
+/// clause never reaches the entry's written clauses (<see cref="Model.DataItem.Written"/>), which
 /// are the ONLY input of the run-unit re-basing and the global-name registration
 /// (<c>CallBindExternalAndGlobal</c>). That keeps an EXTERNAL clause on a
 /// REDEFINES entry from folding the redefines anchor onto the external cell and discarding the anchor's VALUE.</para>

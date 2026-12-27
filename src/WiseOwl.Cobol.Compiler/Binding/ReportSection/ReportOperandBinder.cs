@@ -36,7 +36,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// <summary>
     /// The <see cref="ReportSumFamily"/> of SUM entry <paramref name="ge"/>: created at the entry's FIRST replay and
     /// found again by every later one. Creating it reserves the family's counter-id block (the next
-    /// <see cref="ReportSumFamily.Count"/> ids after the previous family's), builds the register the counter is as
+    /// <see cref="ReportEntryFamily.Count"/> ids after the previous family's), builds the register the counter is as
     /// a data item (GR1), and publishes the counter's name (GR5).
     /// <para><b>The extents</b> are §2023:13.15.4 GR3's repetition vehicles, outermost first: one per enclosing
     /// repeating entry (<see cref="ReportGroupBuild.Repetitions"/>, an OCCURS clause, or a multiple LINE clause by
@@ -390,7 +390,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     /// <summary>The one capture of an <c>UPON data-name-2</c> operand. ISO §2023:13.18.54.3 SR7:
     /// "Data-name-2 shall be the name of a detail. It may be qualified only by a report-name." The operand is
     /// therefore a report-group reference exactly as <c>GENERATE data-name-1</c> writes one, and it resolves
-    /// through the one funnel (<see cref="ReportGroupResolution"/>) in <see cref="ResolveReports"/>, once every
+    /// through the one funnel (<see cref="ReportGroupResolution"/>) in <see cref="ReportResolver.ResolveReports"/>, once every
     /// group is described. Here only the shape is screened: a data-name-n position admits no reference
     /// modification (§2023:8.4.3.3.3 SR5 NOTE) and no subscript (§2023:8.4.2.3.3 SR2 permits one only for an item that has
     /// an OCCURS clause, which a report group never does), and SR7 allows at most one qualifier.

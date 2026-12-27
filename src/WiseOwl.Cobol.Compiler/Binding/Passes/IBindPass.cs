@@ -74,7 +74,7 @@ public enum PassPhase
     /// promoted-leaf union from the collected image facts → classify → the negative-zero receiver promotion). <c>StoreAsImage</c> is a projection
     /// of the form, never a flag settled before it. A group pass.</summary>
     StorageComputed,
-    /// <summary>Every <see cref="Place"/> the code generator asks of an item rather than of a written reference is built
+    /// <summary>Every <see cref="Model.Place"/> the code generator asks of an item rather than of a written reference is built
     /// (<c>PlaceTablePass</c>: the per-source-element <c>PlaceTable</c> and the report CONTROL operands' places).
     /// A group pass.</summary>
     PlacesBuilt,

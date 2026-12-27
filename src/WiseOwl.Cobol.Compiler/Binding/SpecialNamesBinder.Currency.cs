@@ -28,9 +28,14 @@ public sealed partial class SpecialNamesBinder
     /// characters by <see cref="SwitchBindCurrency"/>; everything here is about what the operand is as written).</summary>
     /// <param name="Name">The standard's name for the operand.</param>
     /// <param name="Rule">The syntax rule, "SR18" / "SR26".</param>
+    /// <param name="Rule2002">The number of the same rule in COBOL-2002.</param>
+    /// <param name="Rule2014">The number of the same rule in COBOL-2014.</param>
     /// <param name="Rule1985">The COBOL-85 rule that states the same requirement (§1985:VI.4.5.3 SR12 for literal-6, the one
     /// literal the 1985 clause has), or null for an operand the 1985 clause does not have: literal-8 is COBOL-2002's PICTURE
     /// SYMBOL phrase, so below 2002 it is an edition gate and cites where it begins.</param>
+    /// <param name="Requirement2002">The rule's words where COBOL-2002 has others, null where they are the same.</param>
+    /// <param name="Name1985">The operand's name in the 1985 clause, null where the clause has no such operand.</param>
+    /// <param name="Requirement1985">The 1985 rule's words, null where the clause has no such operand.</param>
     /// <param name="Requirement">The rule's own words, for the diagnostic.</param>
     /// <param name="RefusesHexadecimal">True when a literal in hexadecimal format is refused outright (SR26, from the 2014 text). A
     /// hexadecimal literal-7 is the opposite: SR19 requires the PICTURE SYMBOL phrase for it and NOTE 1 exempts its
@@ -171,7 +176,7 @@ public sealed partial class SpecialNamesBinder
     /// single-character form): literal-7 is the currency string ("may have any length", r23, at least one
     /// non-space character, none of <c>0-9 + - , . *</c>), literal-8 the one-character symbol (r26/r27; a
     /// hexadecimal literal-7 requires this form, r19). r21: two clauses may not give equivalent symbols
-    /// different strings. r25's implied '$' is added by <see cref="FinalizeCurrencySigns"/>.
+    /// different strings. r25's implied '$' is added by <see cref="ConfigurationSlice.FinalizeCurrencySigns"/>.
     /// <para>A clause refused for its CURRENCY STRING still names its PICTURE SYMBOL. In the PICTURE
     /// SYMBOL form the symbol is literal-8 and the string literal-7, two operands with rules of their own: each is
     /// judged, and a valid literal-8 is registered even when literal-7 broke SR18, SR23 a) or SR23 b)

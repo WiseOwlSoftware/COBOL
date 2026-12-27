@@ -22,6 +22,9 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// occurrence number (valid in SET/SEARCH/relations, ISO §2023:13.18.38); the LINAGE-COUNTER register reads its
     /// file's runtime counter (ISO §2023:8.4.3.14.4 GR1, an unsigned integer); otherwise the resolved item's value.
     /// The one dataReference→<see cref="BoundExpr"/> mapping, used by every expression path.</summary>
+    /// <param name="dref">The reference as written.</param>
+    /// <param name="context">The position the expression stands in, which says whether an index-name or an index data item
+    /// is an operand there.</param>
     /// <param name="statement">The rule the operand is refused by when it is written directly in an arithmetic statement
     /// (<see cref="BindArithmeticStatementOperand"/>); null in an arithmetic expression, whose rule is §2023:8.8.1.1.</param>
     private BoundExpr RefExpr(Core.DataReferenceContext dref, OperandContext context, ArithmeticStatementRule? statement = null)
@@ -67,6 +70,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// asked the placement rule of COBOL-85 ("may be used only in an arithmetic expression", §1985:IV.4.3.8.3.3 SR4;
     /// <see cref="IntrinsicBinder.ScreenIdentifierPlacement"/>). Not <see cref="BindExpr"/> itself: the wrapper
     /// walk also serves relation and EVALUATE operands, where a function is an arithmetic expression.</summary>
+    /// <param name="wrapper">The <c>sendingOperand</c> or <c>arithmeticPhraseOperand</c> node.</param>
     /// <param name="statement">The statement's own rules, which refuse an operand that is not numeric.</param>
     public BoundExpr BindArithmeticStatementOperand(Antlr4.Runtime.ParserRuleContext wrapper, ArithmeticStatementRule statement)
     {
@@ -155,10 +159,13 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// in a numeric context is a loud error rather than the raw word rendered as an identifier. A national or
     /// boolean literal is not a numeric operand (§2023:8.8.1.1, arithmetic operands shall be numeric): COBOL0844
     /// at bind, never raw literal text spliced into the generated expression.</summary>
+    /// <param name="lit">The literal as written.</param>
     /// <param name="positionRule">See <see cref="ArithmeticOperandScreen.NonNumericInNumericContext"/>. Threaded so the wrapped literal
     /// form (<c>literal : numericLiteral | nonNumericLiteral</c>) names the same position clause the bare
     /// <c>nonNumericLiteral</c> arm does. The delegating arms of <c>BindExprCore</c> and <c>RefExpr</c>
     /// pass no position clause, so they cite §2023:8.8.1.1 alone.</param>
+    /// <param name="statement">The arithmetic statement whose operand the literal is, null inside an arithmetic
+    /// expression.</param>
     private BoundExpr NumLiteral(Core.LiteralContext lit, string? positionRule = null, ArithmeticStatementRule? statement = null)
     {
         using var _ = ctx.Edition.At(lit);   // the literal's own position, for the range screen
@@ -237,7 +244,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// a temporary data item with the same class, category, and content as the temp-identifier"), so §2023:8.8.1.1
     /// ("An arithmetic expression may be an identifier referencing a numeric data item") asks of both the question
     /// <see cref="ArithmeticOperandScreen.OperandRef"/> asks of a data item, through the one classifier
-    /// (<see cref="OperandClass.IsArithmeticOperandClass"/> over <see cref="IntrinsicBinder.OperandOf"/>),
+    /// (<see cref="OperandClass.IsArithmeticOperandClass(BoundOperand)"/> over <see cref="IntrinsicBinder.OperandOf"/>),
     /// with the same dialect gate (strict rejects; --permissive decodes the digit characters).
     /// </para>
     /// <para>
@@ -284,6 +291,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// arithmetic expression", so a sign condition's operand is the whole expression (NC250A IF--TEST-55/56),
     /// which a first-data-reference grab would silently truncate.
     /// </para></summary>
+    /// <param name="node">The operand's wrapper, at any depth above the expression.</param>
     /// <param name="positionRule">See <see cref="ArithmeticOperandScreen.NonNumericInNumericContext"/>: the clause closing this
     /// position's operand list, named in the diagnostic when the wrapper holds a non-numeric literal.</param>
     public BoundExpr BindOperandExpr(IParseTree node, string? positionRule = null) =>
@@ -297,6 +305,7 @@ internal sealed class ArithmeticExpressionBinder(BinderContext ctx, StatementBin
     /// <see cref="BindIndexNameWindowExpr"/> would reach <see cref="BindOperandExprCore"/> through
     /// <see cref="BindExprCore"/>'s default arm but could not thread <paramref name="positionRule"/>, so a
     /// non-numeric literal there would cite §2023:8.8.1.1 alone instead of the rule that closes that operand list.</summary>
+    /// <param name="node">The operand's wrapper, at any depth above the expression.</param>
     /// <param name="positionRule">See <see cref="ArithmeticOperandScreen.NonNumericInNumericContext"/>.</param>
     public BoundExpr BindIndexNameWindowOperandExpr(IParseTree node, string? positionRule = null) =>
         BindOperandExprCore(node, OperandContext.ArithmeticIndexNameWindow, positionRule);

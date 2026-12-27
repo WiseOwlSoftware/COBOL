@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// by rule 6, "the section containing the reference also contains the named paragraph"). The first declaration lives in
 /// <see cref="_first"/>; a repeated spelling also lands in <see cref="_duplicated"/>, which is empty for every well-formed source
 /// unit, so the ordinary path costs one probe and <see cref="Definitions"/> allocates nothing until a program collides.</summary>
-/// <typeparam name="T">What a declaration denotes: a <see cref="ParagraphDefinition"/> for a paragraph, a <see cref="SectionInfo"/>
+/// <typeparam name="T">What a declaration denotes: a <see cref="ParagraphDefinition"/> for a paragraph, a <see cref="Procedure.SectionInfo"/>
 /// for a section; each is its entry's symbol.</typeparam>
 internal sealed class ProcedureDefinitions<T> where T : class
 {

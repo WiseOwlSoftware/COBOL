@@ -48,7 +48,7 @@ using Core = CobolParserCore;
 ///         part holds: <see cref="Probe"/> and every other speculative ask go to the prober, and a COMMIT asked while
 ///         probing goes back to the committer, no flag is ever saved, set or restored.</item>
 ///   <item>One report per written reference is one ledger (<see cref="ReferenceReports"/>), and a probe reports
-///         nothing by construction (<see cref="ReportOnce"/> answers false on the prober).</item>
+///         nothing by construction (<see cref="ReportOnce(WrittenReference, ReferenceReportRule)"/> answers false on the prober).</item>
 /// </list>
 /// </summary>
 public sealed class ReferenceResolver
@@ -303,7 +303,7 @@ public sealed class ReferenceResolver
         : deferred ? RefResolution.Deferred(DeferredShape.DeferredSegmentOperand, written)
         : RefResolution.Refused(written);
 
-    /// <summary>The non-place answer when <see cref="PlaceForItem"/> built no place: its deferred shape, or
+    /// <summary>The non-place answer when <see cref="PlaceBuilder.PlaceForItem(DataItem, IReadOnlyList{Position}, out PlaceGap)"/> built no place: its deferred shape, or
     /// (when it names none) the entry whose declaration was refused (a rejected REDEFINES view, Tier D
     /// <see cref="RedefinesTier.Rejected"/>, or a subordinate of one; a level-66 RENAMES entry whose operands did not
     /// resolve). One mistake, one diagnostic: the refusal was reported at the declaration, and the
@@ -343,8 +343,8 @@ public sealed class ReferenceResolver
 
     /// <summary>What <see cref="Identify"/> concluded about a written data reference: either a final
     /// <paramref name="Answer"/> (the name is no storage data item, a register, a sum counter, a refused reference,
-    /// or the reference was refused) OR the data <paramref name="Item"/> the name identifies, with the reference
-    /// <paramref name="Written"/> and its subscripts rendered to <paramref name="IndexExprs"/> (every OCCURS level
+    /// or the reference was refused) OR the data <paramref name="Item"/> the name identifies, with the
+    /// reference's subscripts bound to <paramref name="IndexExprs"/> (every OCCURS level
     /// bound, §2023:8.4.2.3.3 SR3; empty for a property temp, whose subscripts were identifier-3's). Never both.</summary>
     private readonly record struct Identified(
         RefResolution? Answer, DataItem? Item, List<Position>? IndexExprs, Place? ImplicitPlace = null);
@@ -635,7 +635,7 @@ public sealed class ReferenceResolver
 
     /// <summary>Build the <see cref="Place"/> for a by-name reference with ALREADY-RENDERED C# index expressions
     /// (one per OCCURS level, outermost first). A level-66 RENAMES entry is built by the same
-    /// <see cref="PlaceBuilder.PlaceForItem"/> as every other item; it is never a table element, so a written
+    /// <see cref="PlaceBuilder.PlaceForItem(DataItem, IReadOnlyList{Position})"/> as every other item; it is never a table element, so a written
     /// subscript on one builds no place.</summary>
     internal Place? ResolveByName(WrittenQualifiedName written, IReadOnlyList<Position> indexExprs) =>
         Names.DataItemNamed(written) is { } item ? Linked(Places.PlaceForItem(item, indexExprs), written.Head) : null;
@@ -667,7 +667,7 @@ public sealed class ReferenceResolver
     /// of its subscripts: the <c>(idx − 1) × width</c> character-position terms (<see cref="OffsetTerm"/>) within
     /// the item's storage class, or a null displacement for an unsubscripted (possibly OF/IN-qualified) reference. The
     /// address of occurrence k is the class cell displaced by the same in-class occurrence law the Tier-B view
-    /// window uses (<see cref="PlaceBuilder.PlaceForItem"/>, a table lays its occurrences end-to-end in the one cell
+    /// window uses (<see cref="PlaceBuilder.PlaceForItem(DataItem, IReadOnlyList{Position})"/>, a table lays its occurrences end-to-end in the one cell
     /// image), so the two share one formula, <see cref="PositionOffset"/>.
     /// <para>A reference-modified operand is legal: §2023:8.4.3.11.3 SR4a itself speaks of
     /// "subscripting and reference modification in identifier-1", and identifier-1 is a general identifier. It goes

@@ -107,9 +107,10 @@ public sealed partial class DataBinder
     /// constant-name-1 is written". The constant entry stands later, in the DATA DIVISION; it was declared before this
     /// paragraph binds (DeclareDataEntries), so <c>SymbolTable.Identify</c> binds it now, on demand. The caller holds the
     /// returned literal-1 to its own operand's rules (class, form, length), exactly as it holds a written literal.
-    /// Null, reported through the caller's <paramref name="report"/>, when the word names no constant entry; null
+    /// Null, reported under <paramref name="code"/>, when the word names no constant entry; null
     /// silently when it names one whose own entry was refused (that entry was reported).</summary>
-    /// <param name="report">The caller's clause diagnostic, for the no-constant report.</param>
+    /// <param name="word">The word at the literal position.</param>
+    /// <param name="code">The clause's own diagnostic, for a word that names no constant entry.</param>
     /// <param name="what">The clause as the caller names it, for the diagnostic.</param>
     /// <param name="operand">The standard's name for the operand ("literal-7").</param>
     internal ConstantDef? SpecialNamesConstant(Core.CobolWordContext word, DiagnosticDescriptor code, string what, string operand)

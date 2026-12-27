@@ -426,6 +426,9 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBindContext
     /// <summary>COBOL2112: the residual arm of §2023:14.9.39.2: no printed general format's
     /// receiving brace admits these operands, so the statement is refused rather than executed as Format 1/2
     /// arithmetic (for example <c>SET WS-N UP BY 4</c> over <c>PIC 9(4)</c>).</summary>
+    /// <param name="receivers">The receiving operands as written, at least one.</param>
+    /// <param name="kinds">What each receiver is, in the same order.</param>
+    /// <param name="dir">The shape the statement is written in: TO, or UP BY or DOWN BY.</param>
     /// <param name="amount">The sending/amount operand as written. Never a U+2026 ellipsis: the diagnostic
     /// renderer transliterates it to ASCII, and the user then reads a statement nobody wrote.</param>
     public void ReportNoFormat(IReadOnlyList<Core.DataReferenceContext> receivers,

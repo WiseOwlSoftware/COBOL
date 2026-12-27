@@ -113,6 +113,11 @@ internal static class OoExpansion
     private static readonly IReadOnlyDictionary<ParserRuleContext, ExpansionOrigin> NoOrigins =
         new Dictionary<ParserRuleContext, ExpansionOrigin>(ReferenceEqualityComparer.Instance);
 
+    /// <param name="tree">The compilation group, to which each expansion's definition is added.</param>
+    /// <param name="classes">The class definitions of the group, parameterized ones included.</param>
+    /// <param name="interfaces">The interface definitions of the group, parameterized ones included.</param>
+    /// <param name="edition">The edition in force, and where a refused expansion is reported.</param>
+    /// <param name="words">The words the COBOL-WORDS directives of the group change.</param>
     /// <param name="importer">Where a skeleton another group published comes from (ISO §2023:12.3.8.3 SR4 / SR7: the parameterized
     /// definition "shall be defined in the same REPOSITORY paragraph", and §2023:12.3.8.3 SR6 b requires information in the external
     /// repository for a class a group does not define), or null when there is no repository.</param>

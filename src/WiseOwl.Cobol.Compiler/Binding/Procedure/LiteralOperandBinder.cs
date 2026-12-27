@@ -62,7 +62,7 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     internal BoundOperand? PeekNonNumericLiteralOperand(Core.NonNumericLiteralContext? nn) => NonNumericLiteralOperand(nn, report: false);
 
     /// <summary>A <c>literal</c> node as an operand: the non-numeric forms through the one
-    /// <see cref="NonNumericLiteralOperand"/> mapping, else a numeric literal (its digit capacity is asked by
+    /// <see cref="NonNumericLiteralOperand(Core.NonNumericLiteralContext?)"/> mapping, else a numeric literal (its digit capacity is asked by
     /// LiteralScreen, ISO §2023:8.3.3.3.2).</summary>
     public BoundOperand LiteralOperand(Core.LiteralContext lit)
     {
@@ -91,7 +91,7 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     /// a SET statement; as an argument in a program-prototype format CALL statement, a function-prototype format
     /// function activation, or a method invocation; or in a pointer-or-object-reference relation condition" (SR1
     /// a; SR1 b's message-tag relation condition is the same relation slot). Every other slot binds through
-    /// <see cref="NonNumericLiteralOperand"/>, which refuses NULL (COBOL2576), so a slot nobody thought about is
+    /// <see cref="NonNumericLiteralOperand(Core.NonNumericLiteralContext?)"/>, which refuses NULL (COBOL2576), so a slot nobody thought about is
     /// refused by construction instead of running NULL as LOW-VALUE.
     /// <para>Admission is not acceptance: each caller still decides NULL against its other operand or formal,
     /// the relation checkpoint's §2023:8.8.4.2.3 SR5 band (COBOL0869), the §2023:14.8.2 argument conformance
@@ -240,6 +240,8 @@ internal sealed class LiteralOperandBinder(BinderContext ctx)
     /// whenever 'literal' appears in a format" (§2023:8.3.3.6.3 SR1). Exactly one of <paramref name="Constant"/> and
     /// <paramref name="Symbolic"/> is set.</summary>
     /// <param name="Word">The word as written, for diagnostics.</param>
+    /// <param name="Constant">The constant a constant-name stands for, else null.</param>
+    /// <param name="Symbolic">The character a symbolic-character stands for and whether it is national, else null.</param>
     internal sealed record LiteralAlias(string Word, ConstantDef? Constant, (string Value, bool National)? Symbolic)
     {
         /// <summary>A numeric constant-name: the one alias a numeric-literal position admits (a symbolic-character is

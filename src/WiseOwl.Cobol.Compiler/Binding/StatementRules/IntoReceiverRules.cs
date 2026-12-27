@@ -116,7 +116,7 @@ internal sealed class IntoReceiverRules(EditionContext edition)
         p is RenamesPlace || ItemCategory.IsAlphanumericOrNational(p, edition);
 
     /// <summary>Arm b) applied to one record-name, "an alphanumeric group item or an elementary item of category
-    /// alphanumeric or category national", which is exactly <see cref="ItemCategory.IsAlphanumericOrNational"/>:
+    /// alphanumeric or category national", which is exactly <see cref="ItemCategory.IsAlphanumericOrNational(DataItem, EditionInfo)"/>:
     /// its group arm IS §2023:13.18.29.4 GR3's alphanumeric group item and its national arm covers both the elementary
     /// national item and the GR2 b) national group. Never a second category walk.</summary>
     private static bool AdmitsIntoRecord(DataItem item, EditionInfo edition) => ItemCategory.IsAlphanumericOrNational(item, edition);
@@ -135,7 +135,7 @@ internal sealed class IntoReceiverRules(EditionContext edition)
     /// Asked by <c>MoveBinder.BindFromPhrase</c> (WRITE, REWRITE, RELEASE: the sender) and by <see cref="CheckIntoReceiver"/>
     /// (READ, RETURN: the receiver), the two funnels every FROM and INTO phrase passes through, so the next phrase of
     /// the family inherits it. The decision is <see cref="StorageSharing.IsRecordAreaOf"/>; the edition scope is
-    /// <see cref="RecordAreaRule.InForce"/> (COBOL-2014 dropped the rule, §2014:E.3, for the overlapping-operand rules
+    /// <see cref="EditionInfo.PhraseOperandIsOutsideRecordArea"/> (COBOL-2014 dropped the rule, §2014:E.3, for the overlapping-operand rules
     /// COBOL-2023 keeps, §2023:14.6.10).
     /// Returns true when the operand is acceptable; false after reporting.</summary>
     public bool CheckPhraseOperandIsNotRecordArea(FileModel file, Place operand, RecordAreaVerb verb, string statement)
