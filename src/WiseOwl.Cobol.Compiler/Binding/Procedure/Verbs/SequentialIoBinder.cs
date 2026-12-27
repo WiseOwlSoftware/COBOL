@@ -158,9 +158,9 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
     /// the organization's own binder like any record-name-1's. The implicit record has the description of identifier-1, not the
     /// largest record's view (§2023:14.9.51.4 GR8), so the whole record area is not written.</para></summary>
     private bool BindFileFormat(Core.FileNameContext fileName, Core.RecordFromPhraseContext? from, string verb,
-        FromPhraseRules rules, out FileModel file, out Place record)
+        FromPhraseRules rules, out FileModel file, out Place record, out Place formatted)
     {
-        record = null!;
+        record = formatted = null!;
         string statementRule = verb == "WRITE"
             ? ctx.Edition.Edition.Cite("", "ISO §2023:14.9.51.3 SR12", y2002: "ISO §2002:14.8.47.2 SR12", y2014: "ISO §2014:14.9.47.2 SR12")
             : ctx.Edition.Edition.Cite("", "ISO §2023:14.9.35.3 SR11", y2002: "ISO §2002:14.8.33.2 SR11", y2014: "ISO §2014:14.9.33.2 SR10");
@@ -168,20 +168,22 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
         if (host.Move.BindFilePhraseRecord(rules, file, from, out var sending) is not { } implicitRecord) return false;
         ScreenFormatFromOperand(file, sending, verb);
         record = implicitRecord;
+        formatted = FormattedOperand(sending, implicitRecord);
         return true;
     }
 
     /// <summary>The write file and record of a WRITE: the <c>FILE file-name-1</c> alternative's implicit record
     /// (<see cref="BindFileFormat"/>) or record-name-1's own (§2023:14.9.51.3 SR5), with the FROM phrase's implicit MOVE as a
-    /// deferred bind (<paramref name="bindFrom"/>: the record-name arm's, null for the FILE arm, whose record is identifier-1).
+    /// deferred bind (<paramref name="formatted"/> is the operand whose entry a FORMAT clause without record description entries formats, <see cref="FormattedOperand"/>;
+    /// <paramref name="bindFrom"/>: the record-name arm's, null for the FILE arm, whose record is identifier-1).
     /// Returns the statement that refuses the operand, or null. Resolved before the sequential/keyed reroute so both organizations
     /// are under every rule here.</summary>
     private BoundStatement? ResolveWriteRecord(Core.WriteStatementContext w, out FileModel file, out Place record,
-        out Func<BoundMove?> bindFrom)
+        out Place formatted, out Func<BoundMove?> bindFrom)
     {
-        file = null!; record = null!; bindFrom = () => null;
+        file = null!; record = formatted = null!; bindFrom = () => null;
         if (w.fileName() is { } fileName)   // Annex A.4.13 item 2
-            return BindFileFormat(fileName, w.recordFromPhrase(), "WRITE", FromPhraseRules.WriteFile, out file, out record)
+            return BindFileFormat(fileName, w.recordFromPhrase(), "WRITE", FromPhraseRules.WriteFile, out file, out record, out formatted)
                 ? null : BoundRejected.Reported(ctx.Edition);
         // The record-name-1 identity rule is the shared one: §2023:14.9.51.3 SR5 is RELEASE's
         // §2023:14.9.32.3 SR1 and REWRITE's §2023:14.9.35.3 SR1 written a third time, so all three ask
@@ -205,7 +207,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
                 + "contained program, the file description entry for the file-name associated with record-name-1 shall "
                 + "contain a GLOBAL clause.\"", out file!))
             return BoundRejected.Reported(ctx.Edition);   // ResolveRecordName reported; a refused operand is not an unbuilt one
-        record = resolved;
+        record = formatted = resolved;
         var (f, r) = (file, resolved);
         bindFrom = () => host.Move.BindFromPhrase(FromPhraseRules.Write, f, r, w.recordFromPhrase()?.sendingOperand());
         return null;
@@ -214,7 +216,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
     public BoundStatement BindWrite(Core.WriteStatementContext w)
     {
         using var atFile = ctx.Edition.At((ParserRuleContext?)w.fileName() ?? w.recordName());
-        if (ResolveWriteRecord(w, out var file, out var record, out var bindFrom) is { } refused) return refused;
+        if (ResolveWriteRecord(w, out var file, out var record, out var formatted, out var bindFrom) is { } refused) return refused;
         // §2023:14.9.51.3 SR12's report-file half (its sort-merge half is UnsupportedOrg's).
         if (!ctx.FileOperands.ScreenReportFileReference(file, "WRITE", ctx.Edition.Edition.Cite("", "ISO §2023:14.9.51.3 SR12 — \"The file description "
                 + "entry associated with the write file shall not contain the REPORT clause\"",
@@ -297,7 +299,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
         }
         // The file's positioning is a property of the program (any WRITE of it names ADVANCING), not of the history of the run.
         if (advancing is not null) file.WrittenWithAdvancing = true;
-        int? writeEntry = NameFormatEntry(file, record, "WRITE");
+        int? writeEntry = NameFormatEntry(file, formatted, "WRITE");
         return new BoundWrite(file, record, fromMove,
             advancing, UnsupportedOrg(file, "WRITE"), atEop, notAtEop)
         { Lock = wlock, Retry = wretry, InvalidKey = winvalid, FilePhrase = w.fileName() is not null, FormatEntry = writeEntry };
@@ -360,11 +362,11 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
     /// <summary>The rewrite file and record of a REWRITE, the twin of <see cref="ResolveWriteRecord"/>: the <c>FILE file-name-1</c>
     /// alternative's implicit record (<see cref="BindFileFormat"/>) or record-name-1's own (§2023:14.9.35.3 SR1).</summary>
     private BoundStatement? ResolveRewriteRecord(Core.RewriteStatementContext rw, out FileModel file, out Place record,
-        out Func<BoundMove?> bindFrom)
+        out Place formatted, out Func<BoundMove?> bindFrom)
     {
-        file = null!; record = null!; bindFrom = () => null;
+        file = null!; record = formatted = null!; bindFrom = () => null;
         if (rw.fileName() is { } fileName)   // Annex A.4.13 item 1
-            return BindFileFormat(fileName, rw.recordFromPhrase(), "REWRITE", FromPhraseRules.RewriteFile, out file, out record)
+            return BindFileFormat(fileName, rw.recordFromPhrase(), "REWRITE", FromPhraseRules.RewriteFile, out file, out record, out formatted)
                 ? null : BoundRejected.Reported(ctx.Edition);
         // §2023:14.9.35.3 SR1 is WRITE's §2023:14.9.51.3 SR5 word for word, but they are two rules that happen to share a
         // sentence, not one rule, so each site quotes its own clause and the shared mechanism is the helper, not
@@ -383,7 +385,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
                 + "contained program, the file description entry for the file associated with record-name-1 shall "
                 + "contain a GLOBAL clause.\"", out file!))
             return BoundRejected.Reported(ctx.Edition);   // ResolveRecordName reported; a refused operand is not an unbuilt one
-        record = resolved;
+        record = formatted = resolved;
         var (f, r) = (file, resolved);
         bindFrom = () => host.Move.BindFromPhrase(FromPhraseRules.Rewrite, f, r, rw.recordFromPhrase()?.sendingOperand());
         return null;
@@ -392,7 +394,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
     public BoundStatement BindRewrite(Core.RewriteStatementContext rw)
     {
         using var atFile = ctx.Edition.At((ParserRuleContext?)rw.fileName() ?? rw.recordName());
-        if (ResolveRewriteRecord(rw, out var file, out var record, out var bindFrom) is { } refused) return refused;
+        if (ResolveRewriteRecord(rw, out var file, out var record, out var formatted, out var bindFrom) is { } refused) return refused;
         // §2023:14.9.35.3 SR11's report-file half, asked of the record's file (the FILE format asks it in ResolveFile).
         if (!ctx.FileOperands.ScreenReportFileReference(file, "REWRITE", ctx.Edition.Edition.Cite("", "ISO §2023:14.9.35.3 SR11 — \"File-name-1 shall "
                 + "not reference a report file or a sort-merge file description entry\"",
@@ -424,7 +426,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
         }
         var rewriteFrom = bindFrom();
         ScreenFormatFromOperand(file, rewriteFrom?.Source, "REWRITE");
-        int? rewriteEntry = NameFormatEntry(file, record, "REWRITE");
+        int? rewriteEntry = NameFormatEntry(file, formatted, "REWRITE");
         return new BoundRewrite(file, record, rewriteFrom,
             UnsupportedOrg(file, "REWRITE"))
         { Lock = rlock, Retry = rretry, InvalidKey = rinvalid, FilePhrase = rw.fileName() is not null, FormatEntry = rewriteEntry };
@@ -463,59 +465,51 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBindContext
     /// <summary>The items a statement formats when the file has no record description entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c; §2023:13.18.24.4 GR2c): "the data
     /// description entry of the identifier that is specified in the INTO phrase" of a READ, and of the identifier specified in the FROM phrase of a WRITE or REWRITE
     /// (a literal's implicit description entry, GR2c3, is the held operand's: <see cref="MoveBinder.BindFilePhraseRecord"/>). The entry is recorded on the file
-    /// (<see cref="FileModel.StatementFormatEntries"/>) for the registration to plan, and refused by name when no plan describes it (COBOL7344).</summary>
-    private int? NameFormatEntry(FileModel file, Place operand, string verb)
+    /// (<see cref="FileModel.StatementFormatEntries"/>) for the registration to plan.</summary>
+    /// <param name="file">The file the statement names.</param>
+    /// <param name="operand">The INTO operand, or what <see cref="FormattedOperand"/> answers for a FROM operand.</param>
+    /// <param name="verb">READ, WRITE or REWRITE.</param>
+    private static int? NameFormatEntry(FileModel file, Place operand, string verb)
     {
-        if (file.ConvertsByStatementOperand && verb != "READ") return NameConvertedEntry(file, operand, verb);
-        if (!file.FormatsByStatementOperand) return null;
-        var edition = ctx.Edition;
-        string phrase = verb == "READ" ? "INTO" : "FROM";
-        var entry = FormatEntryOf(operand);
-        string why = entry is null
-            ? $"a reference-modified item of usage bit has no data description entry of its own, only a part of the description of '{operand.Item.DisplayName}', and its positions are bits"
-            : RecordPlans.UnplannableReason(entry) is { } reason ? $"'{entry.DisplayName}' {reason}" : "";
-        if (why.Length > 0)
-        {
-            edition.Error(DiagnosticArms.RecordFormatLayoutUnsupported.NamesOperandNoPlanItemsFormat, verb, phrase, file.DisplayName,
-                RecordFormatCitations.FormatGeneral(edition.DialectLevel, "GR2c"), why);
-            return null;
-        }
-        return file.StatementFormatEntryIndex(entry!);
+        if (file.ConvertsByStatementOperand && verb != "READ") return NameConvertedEntry(file, operand);
+        return file.FormatsByStatementOperand ? file.StatementFormatEntryIndex(FormatEntryOf(operand)) : null;
     }
+
+    /// <summary>The operand whose entry a WRITE FILE or REWRITE FILE formats: the implicit record, which is the FROM operand or holds its content, except that a slice of a usage bit
+    /// item is asked itself, because it says how many of the bits of the held bytes are its own.</summary>
+    private static Place FormattedOperand(BoundOperand? from, Place implicitRecord) =>
+        from is BoundFieldOperand { Place: RefModPlace slice } && ItemCategory.UsageOf(slice.Inner.Item) is Usage.Bit ? slice : implicitRecord;
 
     /// <summary>The description a WRITE or REWRITE statement's record is converted by when the file has a CODE-SET clause and no record description entry (ISO
     /// §2023:13.18.13.4 GR4): the from operand's, whose items of usage display alphabet-name-1 converts and no other. Null when every item is of usage display: the
-    /// record is then converted whole, whatever its layout. An operand that mixes usages and has an item with no fixed place is refused by name (COBOL7344).</summary>
-    private int? NameConvertedEntry(FileModel file, Place operand, string verb)
+    /// record is then converted whole, whatever its layout.</summary>
+    private static int? NameConvertedEntry(FileModel file, Place operand)
     {
-        var entry = FormatEntryOf(operand) ?? RefModEntry(PicCategory.National, Usage.National);   // positions of a usage bit item: like a national item's, bytes no alphabet converts
-        if (RecordPlans.HoldsOnlyDisplayItems(entry)) return null;
-        if (RecordPlans.UnplaceableReason(entry) is not { } why) return file.StatementFormatEntryIndex(entry);
-        ctx.Edition.Error(DiagnosticArms.RecordFormatLayoutUnsupported.NamesFromOperandItemUsageOther, verb, file.DisplayName,
-            RecordFormatCitations.CodeSetGeneral(ctx.Edition.DialectLevel, "GR4"), entry.DisplayName, why);
-        return null;
+        var entry = FormatEntryOf(operand);
+        return RecordPlans.HoldsOnlyDisplayItems(entry) ? null : file.StatementFormatEntryIndex(entry);
     }
 
     /// <summary>The data description entry GR2c selects for a statement's INTO or FROM operand: the item the operand denotes, or, for a reference-modified operand, the
     /// unique data item reference modification creates (§2023:8.4.3.3.4 GR5, GR6: "the same class, category, and usage as that defined for identifier-1", with the numeric and
-    /// edited categories alphanumeric, or national under usage national), held as an elementary item of run-time length, which is what the operand's slice is. Null for the
-    /// slice of a usage bit item, whose positions are bits and whose class a FORMAT clause formats.</summary>
-    private static DataItem? FormatEntryOf(Place operand)
+    /// edited categories alphanumeric, or national under usage national), held as an elementary item of run-time length, which is what the operand's slice is. The slice of a
+    /// usage bit item is an elementary usage bit item of its positions, which are bits (GR5a): of as many as the compiler knows, which is every WRITE FILE and REWRITE FILE operand
+    /// (§2023:14.9.51.3 SR9, §2023:14.9.35.3 SR7), or of run-time length for a READ INTO.</summary>
+    private static DataItem FormatEntryOf(Place operand)
     {
         if (operand is RefModPlace rm)
         {
             var usage = ItemCategory.UsageOf(rm.Inner.Item) ?? Usage.Display;
-            if (usage is Usage.Bit) return null;
+            if (usage is Usage.Bit) return RefModEntry(PicCategory.Boolean, Usage.Bit, rm.StaticLength(rm.StaticInnerPositions));
             return RefModEntry(rm.Category, usage is Usage.National ? Usage.National : Usage.Display);
         }
-        return operand.DenotedItem;
+        return operand.DenotedItem ?? throw new InvalidOperationException($"the INTO or FROM operand '{operand.Item.DisplayName}' denotes no data item");
     }
 
-    /// <summary>An elementary item of run-time length, which is what a reference-modified operand's slice is.</summary>
-    private static DataItem RefModEntry(PicCategory category, Usage usage) => new()
+    /// <summary>The elementary item a reference-modified operand's slice is: of run-time length, or of the <paramref name="length"/> the compiler knows.</summary>
+    private static DataItem RefModEntry(PicCategory category, Usage usage, int? length = null) => new()
     {
-        Level = 1, CobolName = "__REFMOD-ENTRY", ClrName = "__refModEntry", IsDynamicLength = true,
-        Pic = new PicInfo(category, usage, Length: 0, Digits: 0, Scale: 0, Signed: false),
+        Level = 1, CobolName = "__REFMOD-ENTRY", ClrName = "__refModEntry", IsDynamicLength = length is null,
+        Pic = new PicInfo(category, usage, Length: length ?? 0, Digits: 0, Scale: 0, Signed: false),
     };
 
     /// <summary>The §2023:14.9.51.3 SR18 test: does this WRITE's print-control phrase name the PAGE operand?

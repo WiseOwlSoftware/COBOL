@@ -83,7 +83,7 @@ internal sealed partial class PlaceTree
         ComposeVarGroup(group, transfer ? VarGroupUse.TransferImage : VarGroupUse.Image) switch
         {
             VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } => _b.Call(RuntimeRefs.StorageCell.ContiguousExtentsAt, Value(Walk(g.Cell, AccessDir.Sending)),
-                _b.Constant(Int, v.Width), Int32Of(g.DynBase), CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynMax), CellLayoutNodes.Span(_b, g.DynStructure), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo), CellCount(count)),
+                _b.Constant(Int, v.Width), Int32Of(g.DynBase), CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynMax), CellLayoutNodes.Span(_b, g.DynStructure), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo), CellCount(count), CellLayoutNodes.Shapes(_b, g.DynElem)),
             VarGroupComposition.Loud => _b.Constant(RuntimeRefs.Types.RecordExtents, null),
             VarGroupComposition.Struct { Inner: var inner, Odo: var odo } =>
                 StructCall(inner, AccessDir.Sending, t => RecordStructMembers.CurrentExtents(t, odo is not OdoCount.NoTable), [.. StructCount(odo)]),

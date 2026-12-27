@@ -197,8 +197,6 @@ its §2 dispositions every processor-dependent element of Annex A.3, its §5 eve
 §4 the facilities declined whole. Every element those two tables do not claim in full is named below by its Annex
 item, and a documentation audit (`scripts/doc_audits.py`, `scripts/docchecks/register.py`) fails when this list and the tables disagree:
 
-- The FORMAT and SELECT WHEN clauses (A.4.8) are supported for every record shape but the three that the statement's §5 names, which are
-  refused by name.
 - ARITHMETIC IS STANDARD-BINARY (A.3 item 2) is refused (COBOL0806).
 - FLOAT-BINARY-128 (A.3 item 17) and the standard decimal floating-point usages (A.3 items 19, 20 and 21) have no conforming .NET type and are refused (COBOL1564); the
   FLOAT-DECIMAL clause (A.3 item 13) compiles with a warning (COBOL2424).

@@ -985,7 +985,7 @@ public static partial class DiagnosticCatalog
         ExternalRecordNameNotUnique,
         FormatClauseViolation,
         SelectWhenClauseViolation,
-        RecordFormatLayoutUnsupported,
+        RecordFormatTransferWithoutEntry,
         FilePhraseRequiresFrom,
         FilePhraseOperand,
         FilePhraseBitAlignment,

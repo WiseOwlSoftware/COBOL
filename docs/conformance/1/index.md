@@ -9,7 +9,7 @@ optional-element dispositions are §5 (only Claimed/Partial rows there are claim
 implementation need not implement processor-dependent elements for which support is not claimed; per §2023:4.2.7, an
 optional element is implemented only when support is claimed. The **documented non-support facilities**
 (§4; the asynchronous messaging facility is provided and is not one of them) are recognized at compile time with a NAMED diagnostic.
-The VALIDATE facility (A.4.14) is built and claimed; §4 item 3 documents it. **Screen handling (A.4.2) is claimed whole** at 2002, 2014 and 2023 (§5). The A.4.13 module (WRITE / REWRITE FILE, **Claimed**) is provided. The A.4.8 module (FORMAT / SELECT WHEN) is **Partial**: provided except for the three record shapes §5 names. Commit and rollback (A.4.3, **Claimed**) is
+The VALIDATE facility (A.4.14) is built and claimed; §4 item 3 documents it. **Screen handling (A.4.2) is claimed whole** at 2002, 2014 and 2023 (§5). The A.4.13 module (WRITE / REWRITE FILE, **Claimed**) is provided. The A.4.8 module (FORMAT / SELECT WHEN) is **Claimed** (§5). Commit and rollback (A.4.3, **Claimed**) is
 **provided for every organization §2023:9.1.18.2 admits** — RELATIVE and INDEXED files in the keyed store engine, SEQUENTIAL
 and LINE SEQUENTIAL files (the print stream included) in a transaction journal — complete for the sequential
 and keyed organizations alike: an OPEN OUTPUT that replaces a RELATIVE or INDEXED file, a DELETE FILE that removes one and an OPEN that creates one are journaled in the same transaction journal, so a ROLLBACK restores such a file as at the last COMMIT (§2023:14.9.36.4 GR3; the NOTE under §2023:14.9.10.4 GR15) and a DELETE FILE after a CLOSE under commit control proceeds (§5, A.4.3; §4 item 2).
