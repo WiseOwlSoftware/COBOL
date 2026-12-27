@@ -331,7 +331,6 @@ internal sealed class LinkageBinder(DataBinder data)
             _formals.Add(new LinkageFormal(f.Item, f.Position, carrier, f.CarrierResident, f.ByValue, f.Optional));
         }
         Returning = header.Returning;
-        if (Returning is { IsAnyLength: true }) Returning.ResidentCarrier = new FormalCarrier.Own();
 
         SealLinkageRules(_roots, _formals.ConvertAll(f => f.Item), Returning, data.UnitIsFunction, header.OperandRefused);
         // The ANY LENGTH placement sweep of this unit's forest, once its sections AND its header are bound but no method data

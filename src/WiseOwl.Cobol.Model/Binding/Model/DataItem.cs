@@ -837,7 +837,7 @@ public sealed class DataItem
     /// its own. Every access path rooted here starts at the carrier's root and steps through
     /// <see cref="CarrierValueSegment"/> (<c>PlaceBuilder.AddRoot</c>), so the access is structure,
     /// <see cref="ClrName"/> stays a name and no C# local's name sits on the model. Set by <c>LinkageBinder.CallBindLinkage</c>,
-    /// <c>OoDataBinder.BindMethodData</c> and <c>CompilerTemps.ForFunction</c>.</summary>
+    /// <c>OoDataBinder.BindMethodData</c>, <c>CompilerTemps.ForFunction</c> and <c>PtrBindBasedAndAddressablesPass</c>.</summary>
     public FormalCarrier? ResidentCarrier { get; set; }
 
     /// <summary>The local of the generated METHOD that holds a METHOD's level-1 data root's own storage
