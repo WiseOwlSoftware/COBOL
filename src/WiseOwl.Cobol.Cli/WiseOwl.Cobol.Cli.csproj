@@ -70,6 +70,21 @@
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
   </ItemGroup>
 
+  <!-- THE EXTENSION FOR VISUAL STUDIO CODE stands beside the command (VsCodeCommand; DESIGN-USER-DOCUMENTATION section 6), so every build
+       and the tool package carry the one of this version. One file serves every configuration and platform: its bytes depend on its
+       sources and the version alone. -->
+  <PropertyGroup>
+    <CobolVsCodeExtension>$(MSBuildProjectDirectory)/obj/vscode/wiseowl-cobol.vsix</CobolVsCodeExtension>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(CobolVsCodeExtension)" Link="vscode\wiseowl-cobol.vsix" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <_CobolVsCodeSource Include="..\..\editors\vscode\**;..\..\scripts\vscode\package.py;..\..\LICENSE;..\..\Directory.Build.props" />
+  </ItemGroup>
+  <Target Name="CobolVsCodeExtension" BeforeTargets="AssignTargetPaths" Inputs="@(_CobolVsCodeSource)" Outputs="$(CobolVsCodeExtension)">
+    <Exec Command="python &quot;$(MSBuildThisFileDirectory)../../scripts/vscode/package.py&quot; --version $(VersionPrefix) --out &quot;$(CobolVsCodeExtension)&quot;"
+          StdOutEncoding="utf-8" StdErrEncoding="utf-8" />
+  </Target>
+
   <!-- THE PUBLISH SHIPS EVERY READYTORUN RUNTIME IMAGE (kb/Work PB2528; DESIGN-test-build-ci §3.16). The CLI's publish
        output is what the WiseOwl.COBOL tool package of DESIGN-USER-DOCUMENTATION section 6 packs. The runtime project lays one image per platform of $(CobolRuntimeReadyToRunIdentifiers) at
        ReadyToRun/<rid>/ in every referencing project's output; a publish that would ship without one of them fails here

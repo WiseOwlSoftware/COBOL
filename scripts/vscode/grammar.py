@@ -45,8 +45,8 @@ NAME = rf"[\p{{L}}\p{{N}}]{W}*"
 BEFORE, AFTER = f"(?<!{W})", f"(?!{W})"
 
 #: Fewer words than this and a source has another shape than the one read here.
-LEAST = {"statements": 60, "figurative": 11, "reserved": 300, "context": 50, "functions": 90, "directives": 15, "sections": 8,
-         "commentEntries": 6, "identifications": 5}
+LEAST = {"statements": 60, "figurative": 11, "reserved": 300, "context": 50, "functions": 90, "directives": 15, "divisions": 4,
+         "sections": 8, "commentEntries": 6, "identifications": 5}
 
 
 # ── the word lists ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -102,6 +102,7 @@ def words() -> dict[str, list[str]]:
         "context": context - reserved - statements - figurative,
         "functions": functions,
         "directives": directives,
+        "divisions": spelled(re.findall(r"([A-Z_]+) DIVISION\b", grammar)),
         "sections": spelled(re.findall(r"([A-Z_]+) SECTION DOT", grammar)),
         "commentEntries": spelled(re.findall(r"([A-Z_]+) DOT commentEntry", grammar)),
         "identifications": {w for w in reserved if w.endswith("-ID")},
@@ -183,7 +184,7 @@ def grammar() -> dict[str, Any]:
     names_free, names_fixed = named % "FREE", named % "FIXED"
     number = r"(?:[0-9]{6}| {6}|(?= *[0-9]+[ */Dd-])[ 0-9]{6}|(?=[A-Za-z]*[0-9])[A-Za-z0-9]{6})"
     looks_fixed = rf"^(?={number}(?:[ */-]|[Dd] )| {{0,5}}\t)"
-    is_free = r"^(?=[^\t]{6}(?:[^\s*/Dd-]|[Dd][\p{L}\p{N}-]))(?![0-9]{6})"
+    is_free = r"^(?=[^\t]{6}(?:[^\s*/Dd-]|[Dd][\p{L}\p{N}-]))(?![0-9]{6})|^(?=[0-9]{1,2} {1,3}\p{L})"
     is_fixed = r"^(?=[0-9]{6}[ */-]| {6}[*/](?!>))"
 
     # A level-number and the name it describes. A number before one of these words is an operand the statement goes on with.
@@ -197,7 +198,7 @@ def grammar() -> dict[str, Any]:
     def opening(start: str, paragraph: str) -> list[dict[str, Any]]:
         """The rules of the first word of a line: a level-number with the name it describes, a section and a paragraph."""
         return [
-            _match(rf"(?i){start}(\s*){name}(?=\s+SECTION{AFTER})", {2: "entity.name.section"}),
+            _match(rf"(?i){start}(\s*){name}(?=\s+SECTION{AFTER})", {2: "entity.name.function.section"}),
             _match(rf"(?i){start}(\s*){level}", level_scopes),
             _match(rf"(?i){start}({paragraph}){name}(?=\s*\.(?:\s|$))", {2: "entity.name.function.paragraph"}),
             {"include": "#code"},
@@ -218,6 +219,8 @@ def grammar() -> dict[str, Any]:
         ],
         "repository": {
             "fixed-line": {"patterns": [
+                # The directive that ends free form stands where free form lets it, in the columns of the sequence area too.
+                _match(r"(?i)^( {0,6})(>>\s*SOURCE\b.*)$", {2: _rules("directive")}),
                 {   # A paragraph whose text is a comment-entry, which goes on until a line has text in area A (§1985:IV.4.2.2).
                     "begin": rf"(?i)^(.{{6}})( )( {{0,3}})({entries})(\s*)(\.)((?:(?!(?<=^.{{72}})).)*)(.*)$",
                     "beginCaptures": _groups({1: SEQUENCE, 4: "keyword.other.paragraph", 6: PERIOD, 7: ENTRY, 8: IDENTIFICATION}),
@@ -256,7 +259,7 @@ def grammar() -> dict[str, Any]:
                 _match(rf"(?i){BEFORE}(FUNCTION)(\s+){name}", {1: "keyword.other.function", 3: "entity.name.function.user"}),
             ]},
             "heading": {"patterns": [
-                _match(rf"(?i){BEFORE}({NAME})(\s+)(DIVISION){AFTER}", {1: "keyword.other.division", 3: "keyword.other.division"}),
+                _match(rf"(?i){BEFORE}({_any(w['divisions'])})(\s+)(DIVISION){AFTER}", {1: "keyword.other.division", 3: "keyword.other.division"}),
                 _match(rf"(?i){BEFORE}({_any(w['sections'])})(\s+)(SECTION){AFTER}", {1: "keyword.other.section", 3: "keyword.other.section"}),
                 _match(rf"(?i){BEFORE}({_any(w['identifications'])})(\s*)(\.)(\s*){name}",
                        {1: "keyword.other.paragraph", 3: PERIOD, 5: "entity.name.type.program"}),

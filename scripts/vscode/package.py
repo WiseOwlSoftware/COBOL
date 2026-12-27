@@ -14,7 +14,9 @@ the same text to different bytes.
 from __future__ import annotations
 
 import argparse
+import io
 import json
+import os
 import re
 import sys
 import zipfile
@@ -96,13 +98,21 @@ def write(out: Path, version: str) -> None:
         entries[f"extension/{name}"] = path.read_text(encoding="utf-8")
     entries["extension/package.json"] = json.dumps(package, indent=2, ensure_ascii=False) + "\n"
 
-    out.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_STORED) as z:
+    packed = io.BytesIO()
+    with zipfile.ZipFile(packed, "w", compression=zipfile.ZIP_STORED) as z:
         for name, text in entries.items():
             info = zipfile.ZipInfo(name, date_time=TIME)
             info.create_system = 3   # the platform the script runs on otherwise
             info.external_attr = 0o100644 << 16
             z.writestr(info, text.encode("utf-8"))
+    # The builds of several platforms run side by side and each asks for the file: one that is right already is only touched.
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if out.is_file() and out.read_bytes() == packed.getvalue():
+        os.utime(out)
+        return
+    whole = out.with_name(f"{out.name}.{os.getpid()}")
+    whole.write_bytes(packed.getvalue())
+    os.replace(whole, out)
 
 
 def main() -> int:

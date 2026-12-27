@@ -274,6 +274,30 @@ that approval is even asked for, `scripts/release/may_publish.py` refuses the re
 (kb/Work PB3159) is closed, the manual's pages say that the release exists, and the environment asks for the
 approval. nuget.org gets the packages through Trusted Publishing, so the repository holds no key.
 
+**The extension for Visual Studio Code** (`editors/vscode/`, id `wiseowlsoftware.wiseowl-cobol`) colors COBOL source and holds no
+program. Neither NuGet nor `dotnet tool install` runs a step of a package, so the extension is a file of the compiler's
+package, `vscode/wiseowl-cobol.vsix` beside `cobol.dll`, and the user asks for it with `cobol vscode install`
+(`VsCodeCommand`), which runs the editor's own `--install-extension`. Nothing else starts it and it changes no setting.
+
+- *The words.* `scripts/vscode/grammar.py` writes the TextMate grammar; its word lists are the edition tables' sources and the parser's
+  grammar, and `doc_audits.py --check` holds the written file current. The word lists are the union of the editions: a grammar
+  cannot see `--std`.
+- *The package file.* `scripts/vscode/package.py` writes the .vsix in the build of `src/WiseOwl.Cobol.Cli`, without Node, the same bytes on
+  every platform. An extension's version is three numbers, so it is `VersionPrefix`; the command installs with `--force`, which
+  replaces the same version.
+- *Beside another COBOL extension.* Visual Studio Code reads the extensions in the order of their folder names and the last one wins, for a
+  file name's language and for a language's grammar alike (`extensionDescriptionRegistry.ts`, `languagesAssociations.ts`, `TMGrammarFactory.ts`). This
+  one would win over nearly every other and take its files from it, so the command refuses to install beside one unless
+  the user says `--force`. The language id is the usual `cobol`, so settings for `[cobol]` hold, and the scope name
+  `source.cobol.wiseowl` is this grammar's own, so it replaces no other grammar file.
+- *The proof.* `VsCodeExtensionTests` runs the grammar with an engine of its own over two programs and compares every stretch of text with the
+  class the compiler's listing gives it (`ListingSpanClass`). The same comparison with the editor's engine
+  (npm `vscode-textmate`, `vscode-oniguruma`) over the suites' programs is a measurement made by hand after a change of the grammar.
+- *The Marketplace* is the owner's: it needs an account. Create the publisher `wiseowlsoftware` (display name Wise Owl Software) at
+  marketplace.visualstudio.com/manage, choose New extension, Visual Studio Code, and upload the .vsix of the released package. If that id is
+  taken, `publisher` in `editors/vscode/package.json` and `VsCodeCommand.ExtensionId` change together. The Marketplace takes a version
+  once, so a second preview of the same `VersionPrefix` cannot be uploaded. Open VSX, which VSCodium reads, has an account of its own.
+
 **The tool ships the ReadyToRun runtime (owner decision, kb/Work PB2528; DESIGN-test-build-ci §3.16).**
 The `WiseOwl.COBOL` package is the CLI's publish output, and that output already carries
 `ReadyToRun/<rid>/WiseOwl.Cobol.Runtime.dll` for every platform of `CobolRuntimeReadyToRunIdentifiers` (`win-x64`,

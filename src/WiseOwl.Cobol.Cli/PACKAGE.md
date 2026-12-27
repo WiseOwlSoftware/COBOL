@@ -35,6 +35,8 @@ dotnet hello.dll
 `cobol hello.cob --run` compiles and runs in one step, `--std 85` selects an edition, and `cobol --help` lists every
 option. `cobol --explain COBOL1639` prints the manual's page of a diagnostic.
 
+`cobol vscode install` adds syntax coloring of COBOL source to Visual Studio Code.
+
 ## Call a COBOL program from C#
 
 A compiled program is an ordinary .NET assembly. Add the package `WiseOwl.COBOL.Runtime`, at the version of the compiler,

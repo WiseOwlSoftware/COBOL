@@ -104,7 +104,7 @@ public sealed class DocumentedFactsDriftTests
             .OrderBy(o => o.ToJsonString(), StringComparer.Ordinal);
         var compile = LongOptions([Program.BuildParser().Command]);
         var verbs = LongOptions([DiagnosticHelp.BuildParser(), .. Program.BuildCheckBatchParser().Subcommands, .. Program.BuildPointsBatchParser().Subcommands,
-            .. McsCommand.BuildParser().Subcommands.SelectMany(c => c.Subcommands)]);
+            .. McsCommand.BuildParser().Subcommands.SelectMany(c => c.Subcommands), .. VsCodeCommand.BuildParser().Subcommands.SelectMany(c => c.Subcommands)]);
         var codes = DiagnosticCatalog.All.Select(d => d.Code)
             .Concat(typeof(FrontendDescriptors).GetFields().Where(f => f.FieldType == typeof(FrontendDescriptor)).Select(f => ((FrontendDescriptor)f.GetValue(null)!).Code))
             .Concat(TestRepo.ConstructRows().Select(c => c.GetProperty("diagnosticCode").GetString()!));

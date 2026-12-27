@@ -41,7 +41,10 @@
       {
         "language": "cobol",
         "scopeName": "source.cobol.wiseowl",
-        "path": "./syntaxes/cobol.tmLanguage.json"
+        "path": "./syntaxes/cobol.tmLanguage.json",
+        "unbalancedBracketScopes": [
+          "support.type.picture.cobol"
+        ]
       }
     ]
   }

@@ -61,6 +61,8 @@ cobol --help
 `cobol --help` lists every option. If `cobol` prints its usage and `dotnet --list-runtimes` shows a
 `Microsoft.NETCore.App 11.` line, the install is complete. Continue with [Getting started](../getting-started/).
 
+For syntax coloring of COBOL source in Visual Studio Code, run `cobol vscode install` ([its page](../user-guide/command-line/#vscode)).
+
 ## What a compile deploys
 
 Each compile writes the program's assembly, its debugging symbols (`.pdb`), its `.runtimeconfig.json` (a library, which has no main program, gets

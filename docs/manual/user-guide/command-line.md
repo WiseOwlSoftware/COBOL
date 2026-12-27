@@ -13,6 +13,8 @@ cobol points-batch <manifest> --frames <rules> --operands <rules> [--flat <rules
 cobol serve
 cobol mcs status [--mcs <directory>]
 cobol mcs reset [--mcs <directory>]
+cobol vscode install [--editor <file>] [--force]
+cobol vscode uninstall [--editor <file>]
 ```
 
 `cobol` compiles one COBOL compilation group, the source file named by `<source>`, to a .NET assembly. The default
@@ -100,7 +102,7 @@ Warnings print whether or not the compile succeeds, so a migration warning is vi
 | 64 | `--run` was given for a library, which has no main program to run; or `--explain` was given a code that has no page; or a `serve` worker refused the request |
 | 65 | the source is wrong: a parse error or a conformance or binding diagnostic |
 | 66 | the source file was not found; or `cobol mcs` was given a directory that does not exist |
-| 69 | the selected back end does not compile a construct the program uses (`--backend srm` or `--backend cecil`; diagnostic `CIL0001`, which names the construct): the source is correct, and `--backend csharp` compiles it |
+| 69 | the selected back end does not compile a construct the program uses (`--backend srm` or `--backend cecil`; diagnostic `CIL0001`, which names the construct): the source is correct, and `--backend csharp` compiles it; or `cobol vscode` found no editor, or did not change one it found |
 | 70 | an internal error, a fault of the compiler and not of the source: the C# the compiler generated was refused by Roslyn, or a compiler pass threw an exception (the output begins `internal compiler error:`, names the pass and prints the exception with its stack) |
 | 72 | the compiler's own files are not whole: its runtime library or a reference assembly is missing or damaged. The message names the file; install the compiler again |
 | 73 | the output cannot be written: the path names no file in a directory (a device such as `NUL`, which `/dev/null` becomes in a Windows POSIX shell, or a volume root), or the file system refuses a file the compile writes |
@@ -169,3 +171,21 @@ streams that process would have produced, as bytes, and the files it would have 
 each under its own directory and environment, and the worker ends at the end of its input. A request with `--run`, a nested
 `serve`, or a line that is not a request is refused with status 64. The conformance harness's `run.py` uses it for the compiles of
 the WiseOwl adapter; a worker that crashes or hangs ends only the request it was serving.
+
+## vscode
+
+`cobol vscode install` gives Visual Studio Code the syntax coloring of COBOL source, an extension that comes with the
+compiler: files named `.cob`, `.cbl`, `.cobol` and `.cpy`, in fixed and free form, at every edition. It finds Visual Studio Code,
+its Insiders edition and VSCodium on `PATH` or in their usual folders and gives each one the extension; `--editor` names the
+command of another installation. Your settings stay as they are. `cobol vscode uninstall` removes the extension. After
+an update of the compiler, `cobol vscode install` brings the extension of the new version.
+
+When no editor is found, the message names the extension's file, `wiseowl-cobol.vsix`: in the editor's Extensions view, choose
+*Install from VSIX...* and that file.
+
+An editor that already has another COBOL extension is not changed, because the two compete for the same files and the
+editor lets one of them win. `--force` installs this one beside the other.
+
+The form of a source needs no setting: its first line that is not blank decides, and `>>SOURCE FORMAT` decides from its line
+on. The coloring knows neither the edition nor the options of a compile, so a word that only some editions reserve
+is colored as a keyword everywhere.
