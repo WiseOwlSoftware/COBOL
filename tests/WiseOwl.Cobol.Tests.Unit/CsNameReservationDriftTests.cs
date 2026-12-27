@@ -66,6 +66,17 @@ public sealed class CsNameReservationDriftTests
         Assert.Equal("AsImage", CsNames.Allocate("AsImage", program));   // a record struct's member, not the class's
     }
 
+    /// <summary>The next name of a repeated base is sought from its last suffix, and is still the smallest free one: a suffix taken by a word of the source is passed over.</summary>
+    [Fact]
+    public void Allocate_OfARepeatedBase_PassesOverTheSuffixesTaken()
+    {
+        var scope = CsNameScope.RecordStruct();
+        Assert.Equal("F_3", CsNames.Allocate("F_3", scope));   // a written F-3
+        Assert.Equal(["F", "F_2", "F_4", "F_5"], Enumerable.Range(0, 4).Select(_ => CsNames.Allocate("F", scope)));
+        Assert.Equal("F_6", CsNames.Allocate("F_6", scope));
+        Assert.Equal(["F_7", "F_8"], Enumerable.Range(0, 2).Select(_ => CsNames.Allocate("F", scope)));
+    }
+
     /// <summary>⛔ AN ALLOCATED NAME IS NEVER A C# KEYWORD, AND NO NAME CARRIES A C#-ONLY <c>@</c>. The
     /// model's names are CLR names, the same for every backend (DESIGN-backend-abstraction §1.2, §2.4); the <c>@int</c>
     /// escape <see cref="CsNames.Sanitize"/> would append is a C# spelling stored on the model, and every name built

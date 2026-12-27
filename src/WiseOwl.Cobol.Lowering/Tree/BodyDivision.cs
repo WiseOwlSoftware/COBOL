@@ -32,6 +32,10 @@ internal sealed class BodyDivision
     /// is itself a loop.</summary>
     private const int ClauseWeight = 500;
 
+    /// <summary>The levels of statements inside statements that cost no more than their nodes. A block that holds deeper ones weighs the levels past these too: for each local and each label the C# compiler
+    /// walks the scopes from it out to the method, so the time of a nest grows with more than the square of its depth.</summary>
+    private const int FreeLevels = 64;
+
     /// <summary>The environment variable that replaces <see cref="DefaultBound"/>, for a test: under a small bound a small program runs divided.</summary>
     public const string BoundVariable = "WISEOWL_COBOL_BODY_BOUND";
 
@@ -40,6 +44,7 @@ internal sealed class BodyDivision
         int.TryParse(Environment.GetEnvironmentVariable(BoundVariable), NumberStyles.None, CultureInfo.InvariantCulture, out int bound) && bound > 0 ? bound : DefaultBound;
 
     private readonly int _bound;
+    private readonly Dictionary<EmitStmt, int> _levels = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<EmitStmt, int> _weights = new(ReferenceEqualityComparer.Instance);
 
     private BodyDivision(int bound) => _bound = bound;
@@ -140,13 +145,14 @@ internal sealed class BodyDivision
     /// <summary>The weight of <paramref name="body"/> (<see cref="Weight"/>).</summary>
     internal static int WeightOf(Block body) => new BodyDivision(DefaultBound).Weight(body);
 
-    /// <summary>What a statement contributes to its method: a node counts 1 and an exception clause <see cref="ClauseWeight"/>. A jump, a return without a value and a
+    /// <summary>What a statement contributes to its method: a node counts 1, an exception clause <see cref="ClauseWeight"/> and a block also the levels in it past <see cref="FreeLevels"/>. A jump, a return without a value and a
     /// declaration without one count 2, what each weighs as the pass rewrites it (<see cref="DividedBody"/>), so a move makes no body heavier. The body of a lambda or a local function is a method of its own and
     /// counts nothing here; neither does a comment.</summary>
     internal int Weight(EmitStmt statement)
     {
         if (_weights.TryGetValue(statement, out int known)) return known;
         int weight = 1 + statement switch { Try { Finally: not null } => ClauseWeight, Goto or Return { Value: null } or LocalDecl { Init: null } => 1, _ => 0 };
+        int levels = 0;
         if (statement is not LocalFunctionDecl)
             EmitWalk.Walk(statement, node =>
             {
@@ -154,12 +160,14 @@ internal sealed class BodyDivision
                 switch (node)
                 {
                     case Comment: return false;
-                    case EmitStmt inner: weight += Weight(inner); return false;
+                    case EmitStmt inner: weight += Weight(inner); levels = Math.Max(levels, _levels[inner]); return false;
                     case Lambda: weight++; return false;
                     case CatchClause: weight += ClauseWeight; return true;
                     default: weight++; return true;
                 }
             });
+        if (statement is Block) weight += Math.Max(0, levels++ - FreeLevels);
+        _levels[statement] = levels;
         return _weights[statement] = weight;
     }
 }
