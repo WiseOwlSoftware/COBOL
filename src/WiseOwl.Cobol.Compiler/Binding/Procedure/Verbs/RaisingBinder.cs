@@ -323,8 +323,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBindContext host
             ? $"the class containing it ('{od.Written}', ACTIVE-CLASS)" : $"its declared class '{od.Written}'";
         RaisingTarget? factoryMismatch = null;
         bool exact = od.Kind is ObjectRefKind.ActiveClass && site.ActiveClassNeedsItsOwnClass(edition);
-        // ACTIVE-CLASS written in a parameterized class definition bound as itself is that definition, which no name lookup finds.
-        var described = table?.Names.ClassOf(od) ?? table?.Names.SkeletonOf(od);
+        var described = table?.Names.ClassOf(od);
         foreach (var c in (described?.Lineage() ?? []).Take(exact ? 1 : int.MaxValue))
             foreach (var t in raising)
             {
