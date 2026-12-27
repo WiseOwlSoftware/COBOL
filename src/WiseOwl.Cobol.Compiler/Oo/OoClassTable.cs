@@ -182,6 +182,13 @@ public sealed class OoClassTable
     /// it is what the table's own later question about a definition (<see cref="MethodDefinedBy"/>) reads.</summary>
     private readonly SourceMap _sources;
 
+    /// <summary>The class symbol made from the CLASS-ID <paramref name="definition"/>, a copy source (<see cref="CopySources"/>) and a
+    /// parameterized definition included; null when none is.</summary>
+    internal OoClassSymbol? ClassOf(Antlr4.Runtime.ParserRuleContext? definition) => definition is Core.ClassDefinitionContext cd ? _sources.SymbolOf(cd) : null;
+
+    /// <summary>The interface twin of <see cref="ClassOf"/>.</summary>
+    internal OoInterfaceSymbol? InterfaceOf(Antlr4.Runtime.ParserRuleContext? definition) => definition is Core.InterfaceDefinitionContext id ? _sources.SymbolOf(id) : null;
+
     /// <summary>The one writer of the §2023:11.6.3 SR5 PRESENTED-PROTOTYPE choice. For each method-name, the externalized one, an interface
     /// inherits from several interfaces and does not declare itself, the prototype every other one conforms to (<see cref="OoConformance.InheritedPrototypeMismatches"/>)
     /// is what the interface presents (<see cref="ObjectClassNames.ChooseInheritedPrototype"/>): <see cref="ObjectClassNames.AllPrototypes"/>
@@ -194,7 +201,8 @@ public sealed class OoClassTable
     internal void ResolveInheritedPrototypes(Editions.EditionInfo edition) =>
         _inheritedPrototypeConflicts = [.. InterfaceDefinitions.SelectMany(isym => ChooseInheritedPrototypes(isym, edition))];
 
-    /// <summary>What an imported class or interface is told by, beside its record: the resolution signature of each of its methods
+    /// <summary>What an imported class or interface is told by, beside its record: the methods its OVERRIDE methods override
+    /// (<see cref="OverrideResolver.LinkImportedOverrides"/>), the resolution signature of each of its methods
     /// (<see cref="OverrideResolver.DescribeSignatures(IEnumerable{OoMethodSymbol}, Binding.EditionContext)"/>), without which every method of one name is the first
     /// superclass's, and the prototype an interface presents of several it inherits (<see cref="ResolveInheritedPrototypes"/>). Asked by <c>CompilationGroupBinder.Bind</c>
     /// where it describes the group's own, whatever the group defines, and by the name tier at the end of an import that comes later (a class a
@@ -203,7 +211,10 @@ public sealed class OoClassTable
     {
         _importsDescribedUnder = edition;
         for (; _classesDescribed < _importedList.Count; _classesDescribed++)
+        {
+            OverrideResolver.LinkImportedOverrides(_importedList[_classesDescribed]);   // of a superclass this group defines, whose methods are named now
             OverrideResolver.DescribeSignatures(OverrideResolver.MethodsOf(_importedList[_classesDescribed]), edition);
+        }
         for (; _interfacesDescribed < _importedInterfaceList.Count; _interfacesDescribed++)
         {
             OverrideResolver.DescribeSignatures(_importedInterfaceList[_interfacesDescribed].Prototypes, edition);

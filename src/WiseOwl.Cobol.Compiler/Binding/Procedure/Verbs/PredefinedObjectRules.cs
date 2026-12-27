@@ -31,7 +31,7 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
     /// positioned: the unreserved word, SR1, SR5 and a root class's SUPER. SR4 is a rule of object-class-name-1, so its refusal
     /// is positioned at <paramref name="qualifier"/>.
     /// <para>A null <c>SearchRoot</c> is SUPER (or <c>parameter-name OF SUPER</c>) in a parameterized definition bound
-    /// as itself whose INHERITS clause names a parameter-name (<see cref="OoClassSymbol.FormalBaseName"/>): the search
+    /// as itself whose INHERITS clause names a parameter-name (<see cref="OoClassSymbol.FormalBases"/>): the search
     /// starts in each expansion's actual, so the caller defers what it selects.</para></summary>
     internal (OoClassSymbol Current, OoClassSymbol? SearchRoot)? OoPredefinedSearchRoot(bool isSuper, Antlr4.Runtime.IToken word,
         Core.CobolWordContext? qualifier, string position, bool report = true)
@@ -66,25 +66,25 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
                 if (report)
                     ctx.Edition.Error(DiagnosticArms.SuperQualifierNotInherited.NameClassSpecifiedInheritsClauseContaining, position,
                         written, WrittenSource.Of(qualifier), named is null ? "not a class this source element may reference"
-                        : cur.Base is null ? $"not inherited — class '{cur.DisplayName}' has no INHERITS clause"
-                        : $"not a class the INHERITS clause of '{cur.DisplayName}' names ({string.Join(", ", cur.Superclasses.Select(s => $"'{s.DisplayName}'"))})",
+                        : cur.Bases.Count == 0 ? $"not inherited — class '{cur.DisplayName}' has no INHERITS clause"
+                        : $"not a class the INHERITS clause of '{cur.DisplayName}' names ({string.Join(", ", InheritedNames(cur).Select(static n => $"'{n}'"))})",
                         host.InvokeOperand.ClassOperand);
                 return null;
             }
             return (cur, named);
         }
-        if (cur.Superclasses.Count > 1)
+        if (cur.Superclasses.Count + cur.FormalBases.Count > 1)
         {
-            // §2023:8.4.3.8.3 SR5 (§2002:8.4.2.8.2 SR5): with several superclasses the search has no one place to start, so
-            // the qualifier names it.
+            // §2023:8.4.3.8.3 SR5 (§2002:8.4.2.8.2 SR5): with several superclasses, a parameter-name among them or not, the search has no
+            // one place to start, so the qualifier names it.
             if (report)
                 ctx.Edition.Error(DiagnosticArms.SuperQualifierRequired.IfInheritsClauseContainingClassDefinition, position,
-                    cur.DisplayName, string.Join(", ", cur.Superclasses.Select(s => s.DisplayName)), ctx.Edition.Edition.ObjectClassName,
+                    cur.DisplayName, string.Join(", ", InheritedNames(cur)), ctx.Edition.Edition.ObjectClassName,
                     host.InvokeOperand.ClassOperand);
             return null;
         }
         if (cur.Base is { } b) return (cur, b);   // GR3: the restricted search starts at the base class
-        if (cur.FormalBaseName is not null) return (cur, null);   // … at the actual of a formal superclass
+        if (cur.InheritsFormal) return (cur, null);   // … at the actual of a formal superclass
         if (cur.LineageUndecided)   // the class has an INHERITS clause, and what it names was refused there
         {
             if (report) ctx.Edition.NoteCauseReportedAtEntry(cur);
@@ -96,6 +96,11 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
             ctx.Edition.Error(DiagnosticArms.PredefinedObjectReferencePlacement.SuperClassInheritsFromNoClass, position, cur.DisplayName);
         return null;
     }
+
+    /// <summary>The classes the INHERITS clause of <paramref name="cls"/> names, as a message prints them, in the order written: its
+    /// superclasses or, where a parameter-name stands for one (<see cref="OoClassSymbol.FormalBases"/>), the words of the clause.</summary>
+    private static IEnumerable<string> InheritedNames(OoClassSymbol cls) =>
+        cls.InheritsFormal ? cls.Bases : cls.Superclasses.Select(static s => s.DisplayName);
 
     /// <summary>§2023:8.4.3.8.3 SR1 ("This identifier format may be specified only in a method definition") for SELF / SUPER
     /// written outside one, as an INVOKE receiver or an object-view's identifier-1: the one spelling of
@@ -142,10 +147,11 @@ internal sealed class PredefinedObjectRules(BinderContext ctx, StatementBindCont
     internal IEnumerable<string> SelfSenderRefusals(ObjectRefDescriptor rd, OoClassSymbol cur)
     {
         // Whether the class containing the statement is, or implements, what the receiver names turns on an actual when
-        // the receiver names a parameter-name or the class inherits from one: those relations are each
+        // the receiver names a parameter-name, the class inherits from one or, for an interface, implements one: those relations are each
         // expansion's (§2023:9.3.8.2.4), and only the ONLY and FACTORY axes below are asked here.
         // A refused INHERITS clause leaves them undecided too.
-        bool relationTurnsOnFormal = rd.Formal || cur.FormalBaseName is not null || cur.LineageUndecided;
+        bool relationTurnsOnFormal = rd.Formal || cur.LineageUndecided
+            || (rd.Kind is ObjectRefKind.Interface ? cur.ImplementsFormal(host.OoInFactory) : cur.InheritsFormal);
         switch (rd.Kind)
         {
             case ObjectRefKind.Universal:

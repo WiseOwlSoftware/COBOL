@@ -180,9 +180,8 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
             if (!(dm.Record.IsFactory ? symbol.TryAddFactoryMethod(m) : symbol.TryAddMethod(m)))
                 _cache.Edition.Error(DiagnosticArms.RepositoryEntryMalformed.ClassRecordsTwoMethodsExternalized, hit.Origin.Path,
                     hit.Record.ExternalizedName, dm.Record.IsFactory ? "factory " : "", m.ExternalizedName);
-            else if (dm.Record.Override)
-                m.OverrideOf = symbol.Lineage().Skip(1).Select(c => c.OwnMethod(m.RosterKey, m.IsFactory)).FirstOrDefault(b => b?.ClrName == m.ClrName);   // an override has the member of what it overrides
         }
+        OverrideResolver.LinkImportedOverrides(symbol);
 
         void Implemented(List<OoInterfaceSymbol> into, RecordList<string> identities)
         {
