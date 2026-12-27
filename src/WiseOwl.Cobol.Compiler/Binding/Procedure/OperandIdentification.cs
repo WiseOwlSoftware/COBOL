@@ -55,15 +55,15 @@ internal sealed class OperandIdentification(DataBinder data) : IIdentificationHo
     /// occupies the same storage area as the argument"). Every activation passes its by reference arguments here, whatever its written
     /// form, and the argument's storage must be the cell the two elements share. That was decided before the procedure division was bound, from the
     /// parse (<see cref="StorageClaimScan"/>); an argument it did not claim would cross as a copy evaluated only when the formal is used, a
-    /// wrong answer with no diagnostic, so the compilation stops. Not asked of a formal, whose storage is its own argument's, of a compiler
-    /// temporary, or of an area no cell can carry.
+    /// wrong answer with no diagnostic, so the compilation stops. Not asked of a formal its carrier holds, whose storage is its own argument's, of a compiler
+    /// temporary, or of an item no cell can carry.
     /// <para>The bounds the argument's identification tests besides its subscripts (<see cref="ItemIdentification.TestsBounds"/>) are tested here too: "Each
     /// argument-1 is evaluated at the beginning of the evaluation of the function-identifier. If an exception condition exists, no function is
     /// activated" (§2023:8.4.3.2.4 GR6a; CALL §2023:14.9.4.4 GR3a, INVOKE §2023:14.9.23.4 GR7a).</para></summary>
     public Place IdentifyShared(Place place)
     {
         var root = place.Item.Root;
-        if (root.Section is not (null or EntrySection.Linkage) && root.Class is not { IsCellBacked: true } && DataBinder.CellCanCarry(root))
+        if (root.Section is not null && root.ResidentCarrier is null && !root.IsAnyLength && root.Class is not { IsCellBacked: true } && DataBinder.CellCanCarry(root))
             throw new InvalidOperationException($"'{place.Item.DisplayName}' is passed BY REFERENCE and its storage is no cell: the storage-claim "
                 + "scan does not read this form of an activation (StorageClaimScan)");
         var identified = Freeze(place);

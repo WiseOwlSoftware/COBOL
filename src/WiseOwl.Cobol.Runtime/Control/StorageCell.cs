@@ -521,7 +521,12 @@ public sealed class StorageCell
         var copy = new StorageCell(Ref);
         if (_slots is { } m)
             foreach (var (key, slot) in m)
-                copy.SetSlotAt(key, slot.Value is CobolDynTable<StorageCell> table ? table.CopyOf(static e => e.CopyWhole()) : slot.Value, slot.Image);
+                copy.SetSlotAt(key, slot.Value switch
+                {
+                    CobolDynTable<StorageCell> table => table.CopyOf(static e => e.CopyWhole()),
+                    SharedContent shared => shared.Content,
+                    var value => value,
+                }, slot.Image);
         return copy;
     }
 
@@ -529,16 +534,16 @@ public sealed class StorageCell
     /// immutable, so it is its own copy) or a copy of a dynamic-capacity table; null when the cell holds neither.</summary>
     private object? CopiedComponent(int ordinal) =>
         SlotAt(TableKey(ordinal)) is CobolDynTable<StorageCell> table ? table.CopyOf(static e => e.CopyWhole())
-        : SlotAt(DynKey(ordinal));
+        : ContentAt(ordinal);
 
     /// <summary>Make component <paramref name="ordinal"/> <paramref name="value"/> (a <see cref="CopiedComponent"/>
     /// result) replacing whatever the component held; null leaves the component in its empty state.</summary>
     private void SetComponent(int ordinal, object? value)
     {
-        _slots?.Remove(DynKey(ordinal));
         _slots?.Remove(TableKey(ordinal));
+        if (value is string content) SetDynAt(ordinal, content);
+        else _slots?.Remove(DynKey(ordinal));
         if (value is CobolDynTable<StorageCell>) SetSlotAt(TableKey(ordinal), value);
-        else if (value is string content) SetSlotAt(DynKey(ordinal), content);
     }
 
     /// <summary>The receiving twin of <see cref="CopyArea"/>: make the positions of this cell from
@@ -561,7 +566,7 @@ public sealed class StorageCell
             foreach (var (key, slot) in s)
                 if (key >= 0) SetSlotAt(key + at, slot.Value, slot.Image);
         for (int k = 0; k < components; k++)
-            SetComponent(dynBase + k, source.SlotAt(TableKey(k)) ?? source.SlotAt(DynKey(k)));
+            SetComponent(dynBase + k, source.SlotAt(TableKey(k)) ?? source.ContentAt(k));
     }
 
     // ── The variable-length half of the same area ──────────────────────────────────────
@@ -596,7 +601,44 @@ public sealed class StorageCell
     /// An ordinal below zero is an item of an occurrence out of range, no storage (<see cref="CobolString.Window(string?, int, int)"/>).</summary>
     /// <param name="ordinal">The 0-based ordinal of the component.</param>
     [GeneratedCodeCallable]
-    public string DynAt(int ordinal) => ordinal < 0 ? "" : SlotAt(DynKey(ordinal)) as string ?? "";
+    public string DynAt(int ordinal) => ordinal < 0 ? "" : ContentAt(ordinal) ?? "";
+
+    /// <summary>The content of a dynamic-length component, or null when the cell holds none of that ordinal.</summary>
+    private string? ContentAt(int ordinal) => SlotAt(DynKey(ordinal)) switch
+    {
+        string content => content,
+        SharedContent shared => shared.Content,
+        _ => null,
+    };
+
+    /// <summary>The storage of the <paramref name="ordinal"/>-th dynamic-length item's content, for a part of the item that is passed by reference (ISO §2023:14.2.3 GR8: the
+    /// formal parameter "occupies the same storage area as the argument"). From then on the item's content stands in that cell (§2023:8.5.1.10.3).</summary>
+    internal StorageCell DynContentCell(int ordinal)
+    {
+        if (SlotAt(DynKey(ordinal)) is not SharedContent shared)
+            SetSlotAt(DynKey(ordinal), shared = new SharedContent(DynAt(ordinal)));
+        return shared.Cell;
+    }
+
+    /// <summary>A dynamic-length item's content in a cell of its own. The cell never gets smaller, so a formal laid over a part of the item keeps its storage when the item
+    /// gets shorter.</summary>
+    private sealed class SharedContent(string content)
+    {
+        private int _length = content.Length;
+
+        public StorageCell Cell { get; } = new(content);
+
+        public string Content
+        {
+            get => _length == 0 ? "" : Cell.Window(1, _length);
+            set
+            {
+                if (value.Length > Cell.Length) Cell.Ref = value;
+                else if (value.Length > 0) Cell.StoreWindow(1, value.Length, value);
+                _length = value.Length;
+            }
+        }
+    }
 
     /// <summary>Store the <paramref name="ordinal"/>-th dynamic-length item's new content. The caller has already
     /// applied §2023:8.5.1.10.4's receiving rule (<c>CobolDynString.Store</c>), exactly as it does for a declared
@@ -606,7 +648,9 @@ public sealed class StorageCell
     [GeneratedCodeCallable]
     public void SetDynAt(int ordinal, string content)
     {
-        if (ordinal >= 0) SetSlotAt(DynKey(ordinal), content);   // a store into no storage is lost
+        if (ordinal < 0) return;   // a store into no storage is lost
+        if (SlotAt(DynKey(ordinal)) is SharedContent shared) shared.Content = content;
+        else SetSlotAt(DynKey(ordinal), content);
     }
 
     /// <summary>Seed a dynamic-length item's INITIAL content (its VALUE clause, §2023:8.6.4) and return this cell: the
