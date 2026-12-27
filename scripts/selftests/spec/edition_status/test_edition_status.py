@@ -96,9 +96,11 @@ def case_05_the_real_readers_of_the_held_editions(expect):
     expect("2014's inventory is measured, a lower bound while units await their refuter", parts[0].measured
            and parts[0].data["rows"] > 0 and parts[0].data["bound"] == C.inventory_view.pending(
                C.inventory_schema.load_schema().edition(2014)))
-    open_parts = ([parts[0].text] if parts[0].count else []) + ["catalog prose holes not measured"]
-    expect.equal("2014's verdict names each part that is open, the inventory only while it has a GAP or a bound",
-                 C.verdict(2014, parts)[1], f"=== EDITION 2014: NOT COMPLETE — {' · '.join(open_parts)} ===")
+    expect("2014's prose holes are measured", parts[2].measured)
+    open_parts = [p.text for p in parts if p.count]
+    expect.equal("2014's verdict names each part that is open, and only those", C.verdict(2014, parts)[1],
+                 f"=== EDITION 2014: NOT COMPLETE — {' · '.join(open_parts)} ===" if open_parts
+                 else "=== EDITION 2014: COMPLETE ===")
 
 
 def case_05b_a_bounded_inventory_is_never_zero(expect):
@@ -119,8 +121,8 @@ def case_05b_a_bounded_inventory_is_never_zero(expect):
 
 def case_05c_the_zero_cases_say_so_plainly(expect):
     expect.equal("an edition no reader reads says what the check reads",
-                 C.status(2014)[2].why,
-                 "this check reads only the 1985 and 2002 texts")
+                 C.holes_part(1974).why,
+                 "this check reads only the 1985, 2002, 2014 and 2023 texts")
     none = C.inventory_count([{"state": "OK"}], {})
     expect.equal("no GAP states none, not a zero count", none.lines, ("none of the 1 rule rows is in state GAP",))
 
@@ -251,14 +253,26 @@ def case_07c_an_examples_clause_is_units_and_its_code_is_no_prose(expect):
 
 
 def case_08_an_edition_no_reader_reads_is_refused(expect):
-    expect.equal("the per-edition table reads 1985 and 2002 (kb/Work PB6775)", sorted(C.catalog_prose_holes.READERS),
-                 [1985, 2002])
-    for year in (2014, 2023):
-        try:
-            C.catalog_prose_holes.holes(year)
-            expect.equal(f"{year} refused", "measured", "refused")
-        except C.catalog_prose_holes.NotMeasured:
-            expect(f"{year} refused", True)
+    expect.equal("the per-edition table reads every held edition", sorted(C.catalog_prose_holes.READERS),
+                 sorted(C.catalog_prose_holes.extract_rule_catalog.UNHARVESTED_OF))
+    try:
+        C.catalog_prose_holes.holes(1974)
+        expect.equal("1974 refused", "measured", "refused")
+    except C.catalog_prose_holes.NotMeasured:
+        expect("1974 refused", True)
+
+
+def case_08a_the_2014_and_2023_texts_are_measured_in_their_own_region(expect):
+    # Annex D is normative in 2002 and informative in 2014 and 2023 (`IsoEdition.normative`).
+    H = C.catalog_prose_holes
+    annex = "\n### D.1 Annex clause\n\nThis paragraph of the annex states something the catalog does not hold.\n"
+    for year, counted in ((2002, True), (2014, False), (2023, False)):
+        root = F.planted_text(year, scratch_dir(f"edition-status-holes{year}-"), F.ROWS_2002,
+                              F.TRANSCRIPTION_2002 + annex)
+        h = H.holes(year, root)
+        expect.equal(f"{year}: the prose of 6.1 and 6.3 is counted", [u.line for u in h.uncovered if u.locator != "D.1"],
+                     [9, 11, 13, 41, 43, 45])
+        expect.equal(f"{year}: Annex D in the region", any(u.locator == "D.1" for u in h.uncovered), counted)
 
 
 def case_08b_the_prose_holes_of_a_planted_2002_transcription(expect):

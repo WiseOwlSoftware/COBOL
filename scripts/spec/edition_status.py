@@ -16,8 +16,8 @@ It measures three parts and prints a verdict line. An edition is COMPLETE only w
      MEASURED, naming it: a note the measure cannot place is never read as blocking nothing (a false COMPLETE).
   3. CATALOG PROSE HOLES: the printed paragraphs of the transcription's normative region in no catalog row at or under
      their locator and in no unit or block disposed on its UPHELD refuter record, with the deontic sentences among them
-     as a labelled floor and, while any is counted, why each is (`catalog_prose_holes`; its
-     per-edition table `READERS` reads 1985 and 2002).
+     as a labelled floor and, while any is counted, why each is (`catalog_prose_holes`,
+     whose per-edition table `READERS` has one row per edition).
 
 A part that cannot be measured (an edition the inventory does not hold, a transcription the hole reader does not read) is
 NOT a zero: it prints `not measured` with why, and the verdict is NOT COMPLETE with that reason. Exit status 0 when

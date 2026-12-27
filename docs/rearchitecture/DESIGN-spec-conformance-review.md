@@ -1224,10 +1224,10 @@ segmentation makes no unit of code, and an "Examples" paragraph is text like any
 prose and its result-table rows are 19 units, disposed on their own records.
   **One measure, one per-edition table**: `READERS` holds each edition's walk, the field of a row that
   holds its locator and the no-prose classes its text prints; the row test, the covers, the floor and the lead are one
-  code. 2002's walk is the clauses of `citation.iso_regions`, each body read by `extract_rule_catalog.iso_body` (the
+  code. An ISO edition's walk is the clauses of `citation.iso_regions`, each body read by `extract_rule_catalog.iso_body` (the
   reading `iso_units` takes: a correction note, page furniture, a heading and a group label are no text), its region
-  `IsoEdition.normative` (clause 6 on, Annexes A to D), its units `iso_units` over the committed catalog's numbered rows,
-  its blocks the 2002 manifest's (a `not-rules` block's record keyed by the bare clause number, as the manifest and the
+  `IsoEdition.normative` (clause 6 on, and the normative annexes: A to D in 2002, A to C in 2014 and 2023), its units `iso_units` over the committed catalog's numbered rows,
+  its blocks the edition's manifest's (a `not-rules` block's record keyed by the bare clause number, as the manifest and the
   ISO audit key it, held to the block key: `extract_rule_catalog.manifest_units`). Its own no-prose class
   is a table's or figure's caption (`text_units.caption_number`, `text_units.figure_caption`); an informative
   NOTE is no class: it is text of the unit it follows, and leaves the count by that unit's disposition. Each counted
