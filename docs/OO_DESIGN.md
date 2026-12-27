@@ -208,7 +208,7 @@ argument (the typed INVOKE's arm chain states the read, `InvokeArgumentStore` th
 caller's LIVE `CobolInvokeArg` box), and the area is the cell the argument lives in (every BY REFERENCE operand is claimed onto
 a cell — `PtrBindBasedAndAddressablesPass`). In the body a RESIDENT formal (`LinkageBinder.FormalIsCarrierResident`, the
 program arm's test) reads and writes through its carrier on every access — its access path is the carrier and its value step (`DataItem.ResidentCarrier`, `CarrierValueSegment`; rendered `__lnk{Uid}.Value`) — and an AREA
-formal (group / REDEFINED / addressed) is described as a BASED item whose per-activation pointer `CobolArgAdapt.Area` sets to
+formal (group / REDEFINED / addressed / passed on BY REFERENCE) is described as a BASED item whose per-activation pointer `CobolArgAdapt.Area` sets to
 the argument's area; only an argument with no area gives it a fresh cell, filled from the carrier and, BY REFERENCE, stored
 back at return. A variable-length group formal is an area formal too: it is laid over an argument of the
 same storage, its components numbered from the area's component ordinal (`CellPointer.DynBase`), and a fresh area is its
