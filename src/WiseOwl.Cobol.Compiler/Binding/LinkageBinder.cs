@@ -304,8 +304,8 @@ internal sealed class LinkageBinder(DataBinder data)
         // cells from (a GLOBAL formal can be addressed from a contained program).
         var header = program.procedureDivision() is { } pd
             ? ProcedureHeaderBinder.Bind(data, pd, _roots,
-                () => LinkageNames.AddressedBy(data.ClaimScans.AddressTargets(pd)
-                    .Concat(program.nestedProgram().SelectMany(data.ClaimScans.AddressTargets))),
+                () => LinkageNames.AddressedBy(StorageClaimScan.DivisionsOf(program.environmentDivision(), program.dataDivision(), pd)
+                    .SelectMany(data.ClaimScans.AddressTargets).Concat(program.nestedProgram().SelectMany(data.ClaimScans.AddressTargets))),
                 new ProcedureHeaderScreen(data.Edition, "PROCEDURE DIVISION"), method: false)
             : ProcedureHeader.None;
         foreach (var f in header.Formals)

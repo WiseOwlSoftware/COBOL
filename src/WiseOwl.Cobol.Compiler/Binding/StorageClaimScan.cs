@@ -33,9 +33,11 @@ internal readonly record struct PartReference(WrittenQualifiedName Written, bool
 /// re-walk every contained program's whole subtree from every container above it (N×(N+1)/2 program walks for a chain of N
 /// nested programs).
 /// <para>So this walks the tree once, with an explicit stack, and records the operands in document order together with the span of
-/// them under every <c>dataDivision</c>, <c>procedureDivision</c> and <c>nestedProgram</c> (the regions anything asks about; a data
-/// division holds activations too, in a report's SOURCE, SUM and PRESENT WHEN clauses and in the VALIDATE clauses) so a
-/// question is a slice. The tree is found from the region (its root is the top of its parent chain, and every
+/// them under every <c>environmentDivision</c>, <c>dataDivision</c>, <c>procedureDivision</c> and <c>nestedProgram</c> (the regions anything
+/// asks about) so a question is a slice. Every division but the identification division holds references, so every one of them can hold an activation:
+/// the data division in a report's SOURCE, SUM and PRESENT WHEN clauses, a screen's operands and the VALIDATE clauses, the environment division in the
+/// subscripts of a FILE-CONTROL clause's operand (§2023:8.4.2.3.2). An element's own regions are <see cref="DivisionsOf"/>'s.</para>
+/// <para> The tree is found from the region (its root is the top of its parent chain, and every
 /// region of one compilation shares it), so no element needs to be told which walk is its own.</para>
 /// <para>The walk reads every form of an activation through the reader its binder uses, so the two cannot take different operands
 /// for its arguments: a CALL's modes are <see cref="CallArgumentModes"/>'s, an INVOKE argument and an inline method invocation's
@@ -49,7 +51,17 @@ internal sealed class StorageClaimScan
 {
     private readonly Dictionary<IParseTree, TreeScan> _byRoot = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>The data-address-identifier heads under <paramref name="region"/>, a <c>dataDivision</c>, a <c>procedureDivision</c> or a
+    /// <summary>The regions of one source element that hold references of its own, in document order: its environment, data and procedure divisions, those
+    /// it has.</summary>
+    public static IEnumerable<ParserRuleContext> DivisionsOf(Core.EnvironmentDivisionContext? environment, Core.DataDivisionContext? data,
+        Core.ProcedureDivisionContext? procedure)
+    {
+        if (environment is not null) yield return environment;
+        if (data is not null) yield return data;
+        if (procedure is not null) yield return procedure;
+    }
+
+    /// <summary>The data-address-identifier heads under <paramref name="region"/>, a division (<see cref="DivisionsOf"/>) or a
     /// <c>nestedProgram</c> (a contained program's whole subtree), in document order. SET Format 7's receiving
     /// <c>ADDRESS OF data-name-1</c> (the grammar's <c>setToReceiver</c> rule, not a <c>dataAddressIdentifier</c>) is never yielded:
     /// it names a BASED item.</summary>
@@ -133,7 +145,7 @@ internal sealed class StorageClaimScan
         if (!_byRoot.TryGetValue(root, out var scan)) _byRoot[root] = scan = TreeScan.Walk(root);
         if (!scan.Spans.TryGetValue(region, out span))
             throw new InvalidOperationException(
-                $"StorageClaimScan was asked about a {region.GetType().Name}; only a data division, a procedure division or a contained program is a region");
+                $"StorageClaimScan was asked about a {region.GetType().Name}; only an environment, data or procedure division or a contained program is a region");
         return scan;
     }
 
@@ -189,7 +201,7 @@ internal sealed class StorageClaimScan
                         frame.CommitStart, scan.Commits.Count, frame.PartStart, scan.Parts.Count);
                     continue;
                 }
-                if (node is Core.DataDivisionContext or Core.ProcedureDivisionContext or Core.NestedProgramContext)
+                if (node is Core.EnvironmentDivisionContext or Core.DataDivisionContext or Core.ProcedureDivisionContext or Core.NestedProgramContext)
                     pending.Push(new Frame(node, true, scan.Addresses.Count, scan.Operands.Count, scan.Commits.Count, scan.Parts.Count));
                 scan.Record(node);
                 for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(new Frame(node.GetChild(i), false));

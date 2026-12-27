@@ -71,6 +71,19 @@ public static class ImageCapability
                 ? item.Pic is { IsStringCarrier: true } or { HasImageByteForm: true }
                 : item.IsGroup && item.Children.All(c => c.IsImageCapable);
 
+        /// <summary>The image capability of what a REFERENCE to this item denotes. A reference to an item subject to OCCURS denotes one occurrence
+        /// (§2023:8.4.2.3.3 SR3), and the dynamic axis of an OCCURS DYNAMIC entry is the table's and not the occurrence's (§2023:8.5.1.12.1), so
+        /// such an entry answers for its element (<see cref="extension(DataItem).ElementImageCapable"/>) and every other item for itself. Everything that handles
+        /// an operand, an activation argument or a table SORT key asks this one; <see cref="extension(DataItem).IsImageCapable"/> is the question of
+        /// an item as a member of its group.</summary>
+        public bool OccurrenceImageCapable => item.IsDynamicTable ? item.ElementImageCapable : item.IsImageCapable;
+
+        /// <summary><see cref="extension(DataItem).OccurrenceImageCapable"/> for the one-way transfer image.</summary>
+        public bool OccurrenceTransferImageCapable => item.IsDynamicTable ? item.ElementTransferImageCapable : item.TransferImageCapable;
+
+        /// <summary><see cref="extension(DataItem).OccurrenceImageCapable"/> for the file record image.</summary>
+        public bool OccurrenceRecordImageCapable => item.IsDynamicTable ? item.ElementRecordImageCapable : item.RecordImageCapable;
+
         /// <summary>The one-way transfer image capability: true when this item's storage can be
         /// rendered as characters for a consumer that sends them out and never reads them back into the group nor
         /// compares them, the DISPLAY transfer (ISO §2023:14.9.11.4 GR1/GR4/GR6) and a MOVE's sending group (§2023:14.9.25.4
@@ -187,9 +200,10 @@ public static class ImageCapability
         /// a fixed-length group through its <c>AsImage</c>/<c>FromImage</c> record codec, a variable-length group
         /// through its <c>AsVarImage</c>/<c>FromVarImage</c> current-extent codec. §2023:14.8.2.2 / §2023:14.8.3.2 admit both
         /// (the second subject to §2023:8.5.1.12 compatibility, <see cref="VariableLengthCompatibility"/>), so a screen
-        /// that asks only <see cref="extension(DataItem).IsImageCapable"/> rejects legal source; every CALL / INVOKE / RETURNING screen
-        /// and emit guard asks this.</summary>
-        public bool BoundaryImageCapable => item.IsImageCapable || item.CurrentExtentImageCapable;
+        /// that asks only the first rejects legal source; every CALL / INVOKE / RETURNING screen
+        /// and emit guard asks this. What crosses is an operand, so an element of a dynamic-capacity table answers for its own shape
+        /// (<see cref="extension(DataItem).OccurrenceImageCapable"/>).</summary>
+        public bool BoundaryImageCapable => item.OccurrenceImageCapable || item.CurrentExtentImageCapable;
     }
 
     /// <summary>The one member law of <see cref="extension(DataItem).CurrentExtentImageCapable"/> and, with <paramref name="transfer"/>, of
