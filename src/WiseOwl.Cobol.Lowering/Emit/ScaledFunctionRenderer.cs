@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Lowering.Tree;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Intrinsics;
 
 using static WiseOwl.Cobol.Lowering.Emit.FunctionNodes;
 

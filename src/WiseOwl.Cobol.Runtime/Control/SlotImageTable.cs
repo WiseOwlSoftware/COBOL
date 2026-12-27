@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Messaging;
+
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// What one run unit has imaged: the inverse of the slot-image tokens <see cref="PointerImage"/> and

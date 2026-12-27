@@ -405,7 +405,7 @@ internal sealed class PrototypeNames(ElementEntries entries)
         var keys = _containingAreFunctions ? _functionWords.Keys.Union(_containingDefinitions.Keys) : _functionWords.Keys;
         return [.. keys
             .Select(key => new FunctionPrototypeExternalName(key.Word, _userFunctions.GetValueOrDefault(key)?.Externalized ?? key.Word))
-            .Where(static p => !Runtime.ExternalizedNames.Same(p.Word, p.Externalized))];
+            .Where(static p => !Runtime.Control.ExternalizedNames.Same(p.Word, p.Externalized))];
     }
 
     /// <summary>The REPOSITORY entry of the function-specifier in scope declaring <paramref name="key"/> (refused or not), or null when

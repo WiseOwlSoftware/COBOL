@@ -3,8 +3,9 @@
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Intrinsics;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
 using WiseOwl.Cobol.Backend.CSharp;
@@ -28,10 +29,10 @@ public sealed class StandardCompareTests
     /// the flag is ambient run-unit state, so a leak would silently arm every later test in this class.</summary>
     private static void UnderChecking(Action body)
     {
-        bool saved = ExceptionState.IsChecked(CheckedCondition.OrderNotSupported);
-        ExceptionState.SetChecking(CheckedCondition.OrderNotSupported, true);
+        bool saved = RunUnit.Current.Exceptions.IsChecked(CheckedCondition.OrderNotSupported);
+        RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OrderNotSupported, true);
         try { body(); }
-        finally { ExceptionState.SetChecking(CheckedCondition.OrderNotSupported, saved); }
+        finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OrderNotSupported, saved); }
     }
 
     // ── §2023:15.85.4 RV1 / r2 — the ordering LEVEL ────────────────────────────────────────────────────────────────
@@ -180,12 +181,12 @@ public sealed class StandardCompareTests
     {
         RunUnit.Run(_ => UnderChecking(() =>
         {
-            ExceptionState.Clear();
+            RunUnit.Current.Exceptions.Clear();
             var ex = Assert.Throws<CobolFatalException>(
                 () => TextFunctions.StandardCompare("a", "b", table, level));
             Assert.Equal("EC-ORDER-NOT-SUPPORTED", ex.EcName);
-            Assert.Equal("EC-ORDER-NOT-SUPPORTED", ExceptionState.LastName);
-            Assert.True(RunUnit.Current.Exceptions.LastFatal);
+            Assert.Equal("EC-ORDER-NOT-SUPPORTED", RunUnit.Current.Exceptions.Last.Name);
+            Assert.True(RunUnit.Current.Exceptions.Last.IsFatal);
             Assert.Contains("15.85.4 RV2", ex.Message);
         }));
     }
@@ -197,7 +198,7 @@ public sealed class StandardCompareTests
     {
         RunUnit.Run(_ => UnderChecking(() =>
         {
-            ExceptionState.Clear();
+            RunUnit.Current.Exceptions.Clear();
             var ex = Assert.Throws<CobolFatalException>(
                 () => TextFunctions.StandardCompare("a", "b", table, level));
             Assert.EndsWith(expected, ex.Message);
@@ -217,17 +218,17 @@ public sealed class StandardCompareTests
     {
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
+            RunUnit.Current.Exceptions.Clear();
             Assert.Equal(" ", TextFunctions.StandardCompare("a-b", "ab", Default, level));
-            Assert.Null(ExceptionState.LastName);                                  // checking off: nothing recorded
-            bool saved = ExceptionState.IsChecked(CheckedCondition.ArgumentFunction);
-            ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, true);
+            Assert.Null(RunUnit.Current.Exceptions.Last.Name);                                  // checking off: nothing recorded
+            bool saved = RunUnit.Current.Exceptions.IsChecked(CheckedCondition.ArgumentFunction);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, true);
             try
             {
                 var ex = Assert.Throws<CobolFatalException>(() => TextFunctions.StandardCompare("a-b", "ab", Default, level));
                 Assert.Equal("EC-ARGUMENT-FUNCTION", ex.EcName);
             }
-            finally { ExceptionState.SetChecking(CheckedCondition.ArgumentFunction, saved); }
+            finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.ArgumentFunction, saved); }
         });
     }
 
@@ -243,16 +244,16 @@ public sealed class StandardCompareTests
     {
         RunUnit.Run(_ =>
         {
-            bool saved = ExceptionState.IsChecked(CheckedCondition.OrderNotSupported);
-            ExceptionState.SetChecking(CheckedCondition.OrderNotSupported, false);
+            bool saved = RunUnit.Current.Exceptions.IsChecked(CheckedCondition.OrderNotSupported);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OrderNotSupported, false);
             try
             {
-                ExceptionState.Clear();
+                RunUnit.Current.Exceptions.Clear();
                 Assert.Equal("=", TextFunctions.StandardCompare("a", "b", "NO SUCH TABLE", null));
                 Assert.Equal("=", TextFunctions.StandardCompare("a", "b", Default, 5));
-                Assert.Null(ExceptionState.LastName);
+                Assert.Null(RunUnit.Current.Exceptions.Last.Name);
             }
-            finally { ExceptionState.SetChecking(CheckedCondition.OrderNotSupported, saved); }
+            finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OrderNotSupported, saved); }
         });
     }
 

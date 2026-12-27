@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime.Collation.Cldr;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
 using WiseOwl.Cobol.Runtime.IO;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// One environment variable the runtime reads: its name (or, for a family, its pattern), what it configures, the

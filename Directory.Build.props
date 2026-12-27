@@ -17,9 +17,9 @@
          bare SPDX id would drop the parameters (the Additional Use Grant, the Change Date and the Change License). -->
     <PackageLicenseFile>LICENSE</PackageLicenseFile>
     <!-- THE PRODUCT VERSION, written here and nowhere else (kb/Work PB1613): the version of the packages WiseOwl.COBOL and
-         WiseOwl.COBOL.Runtime, which are always released together at one version, of the manual's bundle, and what
-         `cobol -version` prints (with two hyphens, which a comment of this file cannot hold). A version once published is never used again: the change that follows a
-         release raises VersionSuffix (preview.2), and 1.0.0 is the prefix with no suffix.
+         WiseOwl.COBOL.Runtime, which are always released together, of the manual's bundle, and what the command's version
+         option prints. A version once published is never used again: the change that follows a release raises VersionSuffix
+         (preview.2), and 1.0.0 is the prefix with no suffix.
          It is not the version by which a run unit refuses a compiled module: that is the runtime's AssemblyVersion
          (src/WiseOwl.Cobol.Runtime/WiseOwl.Cobol.Runtime.csproj), which counts the changes of the runtime's interface. From
          1.0.0 on a change that raises that number raises VersionPrefix's major too. -->

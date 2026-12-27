@@ -3,10 +3,12 @@
 using System.Collections.Concurrent;
 using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cache;
-using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Globalization;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Values.Text;
 
 /// <summary>
 /// The LOCALE-based collating sequence (ISO/IEC 1989:2023 §2023:8.8.4.2.11): an <c>ALPHABET … IS LOCALE [locale-name]</c> made the program collating sequence, a SORT/MERGE or file
@@ -138,7 +140,7 @@ public sealed class LocaleCollation : CobolCollation
             if (named is null || named.Generation != generation)
                 _named = named = new NamedResolution(generation, LocaleCollationResolver.ResolveLocale(LocaleIdentification.Normalize(tag)));
             if (!named.Locale.IsAvailable)
-                ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleMissing, $"the locale '{tag}' of the IS LOCALE collating sequence is not available in this operating environment ({_missingRule})");
+                RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.LocaleMissing, $"the locale '{tag}' of the IS LOCALE collating sequence is not available in this operating environment ({_missingRule})");
             return named.Locale.Collator;
         }
         return LocaleCollationResolver.ResolveLocale(RunUnit.Current.Locale.Current(LocaleCategory.Collate)).Collator;
@@ -161,7 +163,7 @@ public sealed class LocaleCollation : CobolCollation
     internal override void RequireOrdered(ReadOnlySpan<char> operand)
     {
         if (!Collator.IsWellFormed(TrimForLocale(operand)))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleIncompatible, $"a record key the locale's collating sequence does not order — an ill-formed UTF-16 operand ({_incompatibleRule})");   // L6
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.LocaleIncompatible, $"a record key the locale's collating sequence does not order — an ill-formed UTF-16 operand ({_incompatibleRule})");   // L6
     }
 
     /// <inheritdoc/>
@@ -169,7 +171,7 @@ public sealed class LocaleCollation : CobolCollation
     {
         ReadOnlySpan<char> a = TrimForLocale(left.AsSpan()), b = TrimForLocale(right.AsSpan());
         if (_checksOperands && (!Collator.IsWellFormed(a) || !Collator.IsWellFormed(b)))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleIncompatible, $"a locale-based comparison over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand ({_incompatibleRule})");   // L6
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.LocaleIncompatible, $"a locale-based comparison over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand ({_incompatibleRule})");   // L6
         return Resolve().Compare(a, b);
     }
 
@@ -226,7 +228,7 @@ public sealed class LocaleCollation : CobolCollation
     {
         var trimmed = TrimForLocale(value);
         if (incompatibleRule is not null && !Collator.IsWellFormed(trimmed))
-            ExceptionState.RaiseIfEnabled(CheckedCondition.LocaleIncompatible, $"a locale-based key over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand ({incompatibleRule})");   // L6
+            RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.LocaleIncompatible, $"a locale-based key over an operand the locale's collating sequence does not order — an ill-formed UTF-16 operand ({incompatibleRule})");   // L6
         return cache.GetKey(trimmed);
     }
 

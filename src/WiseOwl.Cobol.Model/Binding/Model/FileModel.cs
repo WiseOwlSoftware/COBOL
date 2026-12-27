@@ -735,7 +735,7 @@ public sealed class FileModel
     /// EXTERNAL file connector (one per run unit, shared by every program describing it) and the record data
     /// is external (one record area per run unit). The connector keys the run-unit registry by
     /// <see cref="FileRegistryKey.ExternalFileBand"/> + <see cref="ExternalName"/> instead of the per-program qualification (<see cref="ConnectorKey"/>), and the record
-    /// area re-bases onto a run-unit <c>ExternalStore</c> cell (the WS-EXTERNAL Tier-B machinery). FILE STATUS
+    /// area re-bases onto a run-unit <c>ExternalTable</c> cell (the WS-EXTERNAL Tier-B machinery). FILE STATUS
     /// items stay per-program (§2023:13.18.22 is about the connector and record data, not the status item).</summary>
     public bool IsExternal { get; set; }
 
@@ -1347,7 +1347,7 @@ public sealed record VaryingRecordInfo(int? Min, int? Max, WrittenDataName? Depe
     /// <summary>Do the clause's integers bound the records a WRITE or REWRITE may send? Always for
     /// Format 2 (§2023:13.18.43.4 GR14; §1985:VII.1.3.5 names "the RECORD IS VARYING clause"). For Format 3
     /// (<c>RECORD CONTAINS integer-4 TO integer-5</c>) only where the edition's text states the rule
-    /// (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.RecordContainsRangeBindsRecordSize"/>: §2023:13.18.43.4 GR19);
+    /// (<see cref="WiseOwl.Cobol.Runtime.Control.DialectBehavior.RecordContainsRangeBindsRecordSize"/>: §2023:13.18.43.4 GR19);
     /// at --std 85 the integers only document the smallest and largest record sizes and "the size of each data record is
     /// completely defined in the record description entry" (§1985:VII.3.8.4 GR14).
     /// <see cref="FileModel.VaryMin"/>/<see cref="FileModel.VaryMax"/> then answer the record descriptions' own range,

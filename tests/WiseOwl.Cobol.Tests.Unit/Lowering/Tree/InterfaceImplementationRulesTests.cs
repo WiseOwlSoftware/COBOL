@@ -18,9 +18,9 @@ namespace WiseOwl.Cobol.Tests.Unit.Lowering.Tree;
 /// </summary>
 public sealed class InterfaceImplementationRulesTests
 {
-    private static readonly RuntimeType Program = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "ICobolProgram", 0));
+    private static readonly RuntimeType Program = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime.Control", "ICobolProgram", 0));
     private static readonly RuntimeType Selector = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime.Exceptions", "INonfatalSelector", 0));
-    private static readonly RuntimeType Arg = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "CobolArg", 0));
+    private static readonly RuntimeType Arg = new(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime.Control", "CobolArg", 0));
     private static readonly RuntimeType Disposable = new(new TypeRef("System.Runtime", "System", "IDisposable", 0));
     private static readonly EmitType ArgArray = new ArrayType(Arg);
     /// <summary>The parameter <c>CobolArg? returning</c> of <c>ICobolProgram.Call</c>: CobolArg is a record struct, so the annotation is <c>Nullable&lt;CobolArg&gt;</c>, another type.</summary>
@@ -95,7 +95,7 @@ public sealed class InterfaceImplementationRulesTests
     [Fact]
     public void AnInterfaceWithAStaticAbstractMember_IsRefusedLoudly()
     {
-        var module = Module(b => [TypeOf(b, "C", interfaces: [new RuntimeType(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime", "IPositionUse", 0))])]);
+        var module = Module(b => [TypeOf(b, "C", interfaces: [new RuntimeType(new TypeRef("WiseOwl.Cobol.Runtime", "WiseOwl.Cobol.Runtime.Values", "IPositionUse", 0))])]);
         Assert.Contains(EmitTreeChecker.Check(module), f => f.Message.StartsWith("D17:", StringComparison.Ordinal) && f.Message.Contains("static abstract", StringComparison.Ordinal));
     }
 
@@ -122,10 +122,10 @@ public sealed class InterfaceImplementationRulesTests
         { "D16-access", "has an access of its own", null },
         { "D16-twice", "is implemented explicitly twice", "CS0111" },
         { "D16-property", "declares no property Nothing()", "CS0539" },
-        { "D17-missing", "implements neither WiseOwl.Cobol.Runtime.ICobolProgram.CloseFiles", "CS0535" },
+        { "D17-missing", "implements neither WiseOwl.Cobol.Runtime.Control.ICobolProgram.CloseFiles", "CS0535" },
         { "D17-private", "is implemented by a member that is not public (CS0737)", "CS0737" },
         { "D17-unresolved", "is declared by no runtime assembly the checker reads", null },
-        { "D17-return", "implements neither WiseOwl.Cobol.Runtime.ICobolProgram.CloseFiles", "CS0738" },
+        { "D17-return", "implements neither WiseOwl.Cobol.Runtime.Control.ICobolProgram.CloseFiles", "CS0738" },
         { "D18-type", "the initializer of field '__limit' is string, expected int", "CS0029" },
         { "D18-this", "this is used where there is no instance", "CS0236" },
         { "D18-local", "used outside the scope that declares it", null },

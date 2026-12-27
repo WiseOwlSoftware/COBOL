@@ -5,10 +5,10 @@ using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
-using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime.Communication;
-using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 

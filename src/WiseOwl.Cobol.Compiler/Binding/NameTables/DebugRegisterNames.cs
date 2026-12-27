@@ -22,7 +22,7 @@ internal sealed class DebugRegisterNames(ElementEntries entries, ImplicitRegiste
     /// <summary>Activates the DEBUG-ITEM register family, or widens DEBUG-CONTENTS to <paramref name="contentsWidth"/>
     /// (<see cref="ImplicitRegisters.ActivateDebugRegisters"/>), and keys its names here, where a reference finds them
     /// (§1985:XV.3.2.4 GR10: "DEBUG-ITEM has the following implicit description").</summary>
-    internal void Activate(int contentsWidth = Runtime.DebugItem.MinContentsWidth)
+    internal void Activate(int contentsWidth = Runtime.Control.DebugItem.MinContentsWidth)
     {
         registers.ActivateDebugRegisters(takeUid, contentsWidth);
         _debugRegisters.Clear();

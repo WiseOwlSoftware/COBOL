@@ -4,7 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Runtime.IO;
 using Xunit;
-using CobolClass = WiseOwl.Cobol.Runtime.CobolClass;
+using CobolClass = WiseOwl.Cobol.Runtime.Values.Text.CobolClass;
 
 namespace WiseOwl.Cobol.Tests.Unit;
 

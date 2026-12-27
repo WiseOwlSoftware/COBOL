@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Exceptions;
-using System.Reflection;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Runtime.Repository;
+using System.Reflection;
 
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control;
 
 /// <summary>
 /// The runtime base class of every emitted COBOL class (<c>class Foo : CobolObject</c>, or
@@ -47,7 +47,7 @@ public abstract class CobolObject
 
     /// <summary>§2023:9.3.6's step 6: no method of the name <paramref name="written"/> matches.</summary>
     internal Exception NoMethod(string written) =>
-        ExceptionState.Violation(CheckedCondition.OoMethod,
+        RunUnit.Current.Exceptions.Violation(CheckedCondition.OoMethod,
             !UniversalInvocation.ByName
                 ? $"INVOKE: {ClassOf(this)} implements no method named '{written.Trim()}' that matches "
                   + "the invocation (ISO §2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b)"
@@ -124,7 +124,7 @@ public abstract class CobolObject
     /// with no condition raised (<see cref="ExceptionEngine.Violation"/>).</summary>
     [GeneratedCodeCallable]
     public static T RequireNonNull<T>(T? receiver) where T : class =>
-        receiver ?? throw ExceptionState.Violation(CheckedCondition.OoNull,
+        receiver ?? throw RunUnit.Current.Exceptions.Violation(CheckedCondition.OoNull,
             "INVOKE: the object reference used as the receiver is null (ISO §2023:14.9.23.4 GR5)");
 
     /// <summary>The object <paramref name="reference"/> of another module's class as the class or interface <typeparamref name="T"/> that its class conformed to when the module executing this was compiled
@@ -169,7 +169,7 @@ public abstract class CobolObject
         if (value is null or T) return (T?)value;
         string detail = $"{what}: the object delivered is {ClassOf(value)}, which does not conform "
             + $"to the receiving item's class '{DeclaredName(typeof(T))}' ({rule})";
-        if (ExceptionState.IsChecked(CheckedCondition.OoUniversal)) throw new CobolFatalException("EC-OO-UNIVERSAL", detail);
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.OoUniversal)) throw new CobolFatalException("EC-OO-UNIVERSAL", detail);
         throw new CobolImplementorFatalException(detail);
     }
 
@@ -191,7 +191,7 @@ public abstract class CobolObject
         if (value is T conforming && (!exactClass || value.GetType() == typeof(T))) return conforming;
         string detail = $"{what}: the object referenced is {ClassOf(value)}, which does not conform to "
             + $"the object-view's description ('{DeclaredName(typeof(T))}'{(exactClass ? " ONLY" : "")}) (ISO §2023:8.4.3.5.4)";
-        ExceptionState.RaiseIfEnabled(CheckedCondition.OoConformance, detail);
+        RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.OoConformance, detail);
         if (value is T lenient) return lenient;
         throw new CobolImplementorFatalException(detail);
     }

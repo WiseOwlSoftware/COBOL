@@ -80,7 +80,7 @@ public sealed class ReportModel
     /// 999 is assumed for the page width"). It is the bound of the COLUMN clause's own operands (§2023:13.18.14.3 SR6,
     /// COBOL2710) and of the line the engine places printable items in (§2023:13.18.14.4 GR5, EC-REPORT-PAGE-WIDTH).
     /// Independent of <see cref="Paged"/>: a PAGE clause may give the width alone. Null when the edition gives a report no page
-    /// width (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.ReportPageWidth"/>: ANSI X3.23-1985, whose line is bounded only by the
+    /// width (<see cref="WiseOwl.Cobol.Runtime.Control.DialectBehavior.ReportPageWidth"/>: ANSI X3.23-1985, whose line is bounded only by the
     /// report file's record, §1985:XIII.3.2.4 GR2): no column rule measures against it then.</summary>
     public int? PageWidth { get; set; }
 

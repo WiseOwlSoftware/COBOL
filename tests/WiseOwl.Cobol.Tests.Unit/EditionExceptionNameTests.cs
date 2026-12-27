@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -101,7 +101,7 @@ public sealed class EditionExceptionNameTests
     {
         string cs = Emit(FunctionAndCaller, edition);
         // CallProgram(name, caller, args, returning, notFoundEc, siteArgMismatchChecking, programSpecifiers, siteSizeTruncationChecking, asFunction, …)
-        Assert.Matches($@"ProgramRegistry\.CallProgram\(""PB6107F"", [^;]*?, ""{expected}"", (false|true), null, (false|true), true\b", cs);
+        Assert.Matches($@"RunUnit\.Current\.Programs\.CallProgram\(""PB6107F"", [^;]*?, ""{expected}"", (false|true), null, (false|true), true\b", cs);
     }
 
     private static string Emit(string source, int edition)

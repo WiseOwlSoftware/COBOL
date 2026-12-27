@@ -104,7 +104,7 @@ public sealed class ClassHierarchyTests
             Assert.Equal(typeof(Type), property.PropertyType);
             Assert.Equal(getter, property.GetMethod);
             Assert.Null(property.SetMethod);
-            MethodInfo runtimeGetter = typeof(WiseOwl.Cobol.Runtime.CobolObject).GetMethod("get___FactoryClassType", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            MethodInfo runtimeGetter = typeof(WiseOwl.Cobol.Runtime.Control.CobolObject).GetMethod("get___FactoryClassType", BindingFlags.Instance | BindingFlags.NonPublic)!;
             Assert.Same(factory, runtimeGetter.Invoke(saver, null));
             // the runtime's New calls __Create through __FACTORY_BASE's slot; the covariant override (newslot, .override, PreserveBaseOverrides) is what it reaches
             object made = factory.GetMethod("__New")!.Invoke(Activator.CreateInstance(factory)!, null)!;

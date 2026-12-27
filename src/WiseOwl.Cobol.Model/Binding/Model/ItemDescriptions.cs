@@ -4,6 +4,11 @@
 using System.Globalization;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Globalization;
+using WiseOwl.Cobol.Runtime.Values;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Text;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 

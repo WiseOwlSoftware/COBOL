@@ -100,10 +100,10 @@ public sealed record AlphabetDef(CodedSetClass Class, CollatingTable? Table, Loc
     /// identity sequence the character at its last position (U+007F, DEL, under STANDARD-1); else U+FFFF (a LOCALE
     /// sequence's maximum and the native pin of both classes alike).</summary>
     public char HighValue => Table?.HighValue
-        ?? (BoundedIdentityPositions is int positions ? (char)(positions - 1) : WiseOwl.Cobol.Runtime.NativeCollatingSequence.HighValue);
+        ?? (BoundedIdentityPositions is int positions ? (char)(positions - 1) : WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence.HighValue);
 
     /// <summary>The sequence's LOW-VALUE character (§2023:12.3.7.4 GR9 / §2023:8.3.3.6.4 GR7): the table's, else U+0000.</summary>
-    public char LowValue => Table?.LowValue ?? WiseOwl.Cobol.Runtime.NativeCollatingSequence.LowValue;
+    public char LowValue => Table?.LowValue ?? WiseOwl.Cobol.Runtime.Values.Text.NativeCollatingSequence.LowValue;
 
     /// <summary>The coded character set this alphabet defines (ISO §2023:12.3.7.4 GR7 Table 6), or null
     /// for a LOCALE alphabet: Table 6's one blank coded-character-set row (the reference sites raise COBOL1669

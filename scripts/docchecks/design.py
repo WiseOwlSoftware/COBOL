@@ -145,7 +145,7 @@ CHECKS = (
 
 def self_test() -> list[str]:
     ok = {"a": "x " + BOOLEAN_STORE_DETERMINATION.replace(" ", "\n  ") + " y"}
-    pattern = re.compile(r"\bProgramRegistry\s*\.\s*CallProgram\b")
+    pattern = re.compile(r"\.Programs\s*\.\s*CallProgram\b")
     members = [{"name": "Init", "parameters": [{"name": "name", "optional": False}, {"name": "keys", "optional": False}, {"name": "collation", "optional": True}]},
                {"name": "Sort", "parameters": [{"name": "a", "optional": False}, {"name": "b", "optional": True}]}]
     code = "\n".join(f'        new("{r}", "x", "y", "z"),' for r in ("D1", "D2", "D3", "D4", "B1"))
@@ -167,7 +167,7 @@ def self_test() -> list[str]:
          ["no design doc writes a CobolSort call with arguments: the sweep is vacuous"]),
         ("an optional parameter may be omitted", takes(members[1]["parameters"], ["a"]), True),
         ("too many arguments is not a shape", takes(members[1]["parameters"], ["a", "b", "c"]), False),
-        ("a route in a user document is a finding with its line", route_findings({"README.md": "ok\nProgramRegistry.CallProgram(x)"}, pattern),
-         ["README.md:2: ProgramRegistry.CallProgram: the user documentation describes one host interface, the generated host "
+        ("a route in a user document is a finding with its line", route_findings({"README.md": "ok\nRunUnit.Current.Programs.CallProgram(x)"}, pattern),
+         ["README.md:2: .Programs.CallProgram: the user documentation describes one host interface, the generated host "
           "entry (DESIGN-external-repository §4.4, §9.4), and this line names an untyped route"]),
     ])

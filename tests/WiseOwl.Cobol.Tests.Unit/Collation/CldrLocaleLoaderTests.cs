@@ -3,9 +3,9 @@
 using System.Diagnostics;
 using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
+using WiseOwl.Cobol.Runtime.Collation.Locale;
 using Xunit;
 using Xunit.Abstractions;
-using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 

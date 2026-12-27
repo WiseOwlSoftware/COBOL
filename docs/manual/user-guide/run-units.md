@@ -62,7 +62,7 @@ A .NET program that calls a COBOL program begins its run unit with `RunUnit.Run`
 without ending the host. In a host, a `STOP RUN`, and a fatal condition that terminates the run unit, end the run unit
 only. The compiler's runtime performs the section 14.6.11 actions (every file of the run unit is closed), starts a new
 run unit as the host's current one, and throws one documented, catchable exception,
-`WiseOwl.Cobol.Runtime.RunUnitEndedException`. Its `ExitStatus` is the `STOP RUN` status, or 1 for an abnormal
+`WiseOwl.Cobol.Runtime.Control.RunUnitEndedException`. Its `ExitStatus` is the `STOP RUN` status, or 1 for an abnormal
 termination, and its `Abnormal` property says which kind of ending it was. The runtime never calls `Environment.Exit`,
 and no other exception type reaches the host for a run-unit ending. This is the determination for Annex A.1 item 167
 in the conformance statement. Section 14.9.42.4 general rule 6 says that "control is transferred to the operating
@@ -89,7 +89,7 @@ this C# host
 
 ```csharp
 using System;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 try
 {

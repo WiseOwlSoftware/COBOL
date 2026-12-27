@@ -45,7 +45,7 @@ internal sealed class UniversalInvokeBinder(BinderContext ctx, StatementBindCont
             // formal known until runtime, §2023:14.9.23.3 SR18's OPTIONAL requirement is the callee switch's GR7c check.
             if (a.Omitted)
             {
-                args.Add(new BoundUniversalArg(null, WiseOwl.Cobol.Runtime.ActivationDescription.Omitted));
+                args.Add(new BoundUniversalArg(null, WiseOwl.Cobol.Runtime.Control.ActivationDescription.Omitted));
                 continue;
             }
             if (a.ByValueWritten || a.ByContentWritten)
@@ -113,7 +113,7 @@ internal sealed class UniversalInvokeBinder(BinderContext ctx, StatementBindCont
         }
 
         Place? retPlace = null;
-        WiseOwl.Cobol.Runtime.ActivationDescription? retDesc = null;
+        WiseOwl.Cobol.Runtime.Control.ActivationDescription? retDesc = null;
         if (argumentRefused)
         {
             if (site.ReturningRef is { } returningBeside) _ = host.Receiving.ResolveReceiving(returningBeside);

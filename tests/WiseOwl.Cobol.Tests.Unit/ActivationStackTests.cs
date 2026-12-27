@@ -2,7 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Control.Signals;
 using WiseOwl.Cobol.Runtime.Exceptions;
 using Xunit;
 
@@ -89,9 +90,9 @@ public sealed class ActivationStackTests
 
         var escaped = OnSmallStack(() =>
         {
-            ExceptionState.SetChecking(CheckedCondition.OoMethod, checking);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoMethod, checking);
             try { Method(); }
-            finally { ExceptionState.SetChecking(CheckedCondition.OoMethod, false); }
+            finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.OoMethod, false); }
         });
 
         if (checking)

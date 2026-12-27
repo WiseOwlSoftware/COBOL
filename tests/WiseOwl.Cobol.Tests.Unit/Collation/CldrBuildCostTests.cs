@@ -2,8 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
-using Xunit;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
+using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 

@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Reflection;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Globalization;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.Intrinsics;
+using WiseOwl.Cobol.Runtime.Values.Text;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
@@ -64,22 +67,22 @@ public sealed class CobolCollationTests
         // flag makes it a fatal CobolFatalException the USE declarative can observe (LocaleStateTests pins the flag path).
         RunUnit.Run(_ =>
         {
-            ExceptionState.Clear();
+            RunUnit.Current.Exceptions.Clear();
             int c = Loc.Compare("a\uD800", "a");
-            Assert.Null(ExceptionState.LastName);                 // checking off: no condition (§2023:14.6.13.1.1)
+            Assert.Null(RunUnit.Current.Exceptions.Last.Name);                 // checking off: no condition (§2023:14.6.13.1.1)
             Assert.Equal(c, Loc.Compare("a\uD800", "a"));        // deterministic
-            ExceptionState.SetChecking(CheckedCondition.LocaleIncompatible, true);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleIncompatible, true);
             try
             {
                 var ex = Assert.Throws<CobolFatalException>(() => Loc.Compare("a\uD800", "a"));
                 Assert.Equal("EC-LOCALE-INCOMPATIBLE", ex.EcName);
-                Assert.Equal("EC-LOCALE-INCOMPATIBLE", ExceptionState.LastName);
-                Assert.True(RunUnit.Current.Exceptions.LastFatal);
-                ExceptionState.Clear();
+                Assert.Equal("EC-LOCALE-INCOMPATIBLE", RunUnit.Current.Exceptions.Last.Name);
+                Assert.True(RunUnit.Current.Exceptions.Last.IsFatal);
+                RunUnit.Current.Exceptions.Clear();
                 Loc.Compare("a\U0001F600", "a");                // a well-formed supplementary character: no condition
-                Assert.Null(ExceptionState.LastName);
+                Assert.Null(RunUnit.Current.Exceptions.Last.Name);
             }
-            finally { ExceptionState.SetChecking(CheckedCondition.LocaleIncompatible, false); }
+            finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleIncompatible, false); }
         });
     }
 
@@ -162,17 +165,17 @@ public sealed class CobolCollationTests
             Assert.True(Loc.ThruMember("a", "a", "z"));
             Assert.True(Loc.ThruMember("z", "a", "z"));
             Assert.False(Loc.ThruMember("Z", "a", "y"));         // Z sorts after y under the locale order
-            ExceptionState.Clear();
+            RunUnit.Current.Exceptions.Clear();
             Assert.False(Loc.ThruMember("m", "z", "a"));         // lo collates after hi — checking OFF
-            Assert.Null(ExceptionState.LastName);                // §2023:14.6.13.1.1 — not enabled ⇒ not raised
-            ExceptionState.SetChecking(CheckedCondition.RangeInvalid, true);
+            Assert.Null(RunUnit.Current.Exceptions.Last.Name);                // §2023:14.6.13.1.1 — not enabled ⇒ not raised
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.RangeInvalid, true);
             try
             {
                 Assert.False(Loc.ThruMember("m", "z", "a"));     // the same inverted range, checking ON
-                Assert.Equal("EC-RANGE-INVALID", ExceptionState.LastName);
-                Assert.False(RunUnit.Current.Exceptions.LastFatal);
+                Assert.Equal("EC-RANGE-INVALID", RunUnit.Current.Exceptions.Last.Name);
+                Assert.False(RunUnit.Current.Exceptions.Last.IsFatal);
             }
-            finally { ExceptionState.SetChecking(CheckedCondition.RangeInvalid, false); }
+            finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.RangeInvalid, false); }
             Assert.True(CobolString.ThruMember("m", "a", "z", Loc));
         });
         var reversed = Reversed();

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime.IO;
+namespace WiseOwl.Cobol.Runtime.IO.Sharing;
 
 /// <summary>
 /// The hold a statement takes on the record it is about to change (§2023:9.1.16, <i>"While locked by a given file connector, a record is not

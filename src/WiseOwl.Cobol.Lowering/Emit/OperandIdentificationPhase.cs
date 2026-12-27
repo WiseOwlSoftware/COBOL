@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// inline invocation) stand ahead of the statement already.
 /// <para>What the statement evaluates outside those steps is its operation. One nonfatal condition arises there: EC-DATA-CONVERSION, of the storage image of an operand's own
 /// content (docs/conformance DOC-A.1-31). It is no condition of identification, so it does not end the statement (§2023:14.6.13.1.4 3) and 4)): where it is checked
-/// (<paramref name="contentCanRaise"/>) the run time's <c>ExceptionState.IdentificationEndsStatement</c> stands while the statement identifies and not while it operates
+/// (<paramref name="contentCanRaise"/>) the run time's <c>ExceptionEngine.IdentificationEndsStatement</c> stands while the statement identifies and not while it operates
 /// (<see cref="Operating"/>).</para>
 /// <para>COBOL-85 has no item identification and no such paragraph: its phrase takes every size error (<c>DialectBehavior.SizeErrorPhraseExcludesItemIdentification</c>), and
 /// the statement has no phase.</para>
@@ -69,7 +69,7 @@ internal sealed class OperandIdentificationPhase(EmitBuilder b, NameAllocator na
     }
 
     private ImmutableArray<EmitStmt> Ends(bool value) =>
-        contentCanRaise ? [b.Do(b.Call(RuntimeRefs.ExceptionState.IdentificationEndsStatement.Setter!, null, b.Constant(Bool, value)))] : [];
+        contentCanRaise ? [b.Do(b.Call(RuntimeRefs.ExceptionEngine.IdentificationEndsStatement.Setter!, RunUnitNodes.Exceptions(b), b.Constant(Bool, value)))] : [];
 
     private EmitStmt Set(bool value) => b.Do(b.Store(b.LocalAt(Running!), b.Constant(Bool, value)));
 

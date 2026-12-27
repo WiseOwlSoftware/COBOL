@@ -34,7 +34,7 @@ public sealed record EcStatementInfo(
 
     /// <summary>A condition raised while the STATEMENT identifies its operands ends it (<see cref="Identification"/>). A fatal condition ends every statement; this is what a
     /// nonfatal one needs, whose raise otherwise returns to the statement (§2023:14.6.13.1.4 3) and 4)); an exception object is one, and no TURN enables it
-    /// (§2023:14.6.13.1.5). The raise sites that read it are <c>ExceptionState.IdentificationEndsStatement</c>'s.</summary>
+    /// (§2023:14.6.13.1.5). The raise sites that read it are <c>ExceptionEngine.IdentificationEndsStatement</c>'s.</summary>
     public bool IdentificationEndsStatement => Identification is not IdentificationRule.StatementGoesOn;
 }
 
@@ -95,7 +95,7 @@ public interface IProfiledStatement
 /// is enabled): <paramref name="Enabled"/> false + nonfatal ⇒ the statement is a no-op (§2023:14.6.13.1.4 first
 /// sentence, "execution continues as if the exception did not occur"); false + fatal ⇒ the implementor-defined
 /// §2023:14.6.13.1.3 GR8 case, this implementation terminates loudly through the runtime's one unchecked abort, which
-/// names no condition (<c>ExceptionState.RaiseNotEnabled</c>). The RAISE identifier-1 (exception object)
+/// names no condition (<c>ExceptionEngine.RaiseNotEnabled</c>). The RAISE identifier-1 (exception object)
 /// form is <see cref="BoundRaiseObject"/>.</summary>
 public sealed record BoundRaise(
     string EcName, bool Fatal, bool Enabled, bool WithLocation, string Location) : BoundStatement;

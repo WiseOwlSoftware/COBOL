@@ -6,12 +6,13 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
-using WiseOwl.Cobol.Runtime;
 /// <summary>
 /// The RAISE statement (ISO §2023:14.9.29) and the RAISING phrase of GOBACK and EXIT (§2023:14.9.18, §2023:14.9.14)
 /// with the procedure division header's RAISING list (§2023:14.2.1) that phrase is checked against. One of the

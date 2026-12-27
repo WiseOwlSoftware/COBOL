@@ -27,9 +27,9 @@ The typed-native runtime kernel (`WiseOwl.Cobol.Runtime`) that generated COBOL p
 | Strings | `CobolInspect`, `CobolStringOps`, `CobolString` |
 | Files & I/O | `CobolFile`, `SequentialConnector`, `RelativeConnector`, `IndexedConnector`, `CobolSort`, `FileStatus` |
 | Intrinsics | `NumericFunctions` … `DateTimeFunctions` (one type per family), `IntrinsicCatalog` |
-| Interprogram | `ManagedPointer<T>`, `ICobolProgram`, `ProgramRegistry`, `CobolModule`, `RunUnit` |
+| Interprogram | `ManagedPointer<T>`, `ICobolProgram`, `ProgramTable`, `ModuleStack`, `RunUnit` |
 | OO | `CobolObject`, `__CobolInvoke`, `CobolInvokeArg` |
-| Conditions & EC | `ExceptionCatalog`, `ExceptionState`, `EcFunctions`, `CobolFatalException`, `ResumeSignal` |
+| Conditions & EC | `ExceptionCatalog`, `ExceptionEngine`, `EcFunctions`, `CobolFatalException`, `ResumeSignal` |
 | Report Writer | `CobolReport` |
 
 ## See also

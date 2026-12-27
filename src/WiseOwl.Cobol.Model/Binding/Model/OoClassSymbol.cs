@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -545,7 +545,7 @@ public sealed class OoClassSymbol
     /// <summary>Record one search (see <see cref="UniversalSearches"/>).</summary>
     internal void RecordUniversalSearch(MethodSearchByName search) => _universalSearches.Add(search);
 
-    /// <summary>The keys whose search an object of this class makes itself, for a typed invocation too (<see cref="WiseOwl.Cobol.Runtime.CobolObject.ResolvesApart"/>), each with whether it does:
+    /// <summary>The keys whose search an object of this class makes itself, for a typed invocation too (<see cref="WiseOwl.Cobol.Runtime.Control.CobolObject.ResolvesApart"/>), each with whether it does:
     /// the CLR member the described class's method has does not lead to all its methods (<see cref="MethodSearchByName.IsApart"/>). A class that declares the method itself where its
     /// superclass inherits several overrides them all, and does not.</summary>
     public IEnumerable<(string Key, bool Apart)> SearchedApart(bool factory) =>

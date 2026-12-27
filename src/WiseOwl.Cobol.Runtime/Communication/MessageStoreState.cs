@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+
 namespace WiseOwl.Cobol.Runtime.Communication;
 
 /// <summary>What a queue, source, destination or terminal has in common: the logical path ENABLE and DISABLE act on, and the COBOL-85 password.</summary>

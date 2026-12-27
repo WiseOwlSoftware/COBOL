@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
 
-using CobolPassMode = WiseOwl.Cobol.Runtime.CobolPassMode;
+using CobolPassMode = WiseOwl.Cobol.Runtime.Control.CobolPassMode;
 
 /// <summary>One argument of an invocation, bound against the formal parameter at its position. The rule it conforms by is the passing mode's
 /// (ISO §2023:14.9.23.4 GR6), so the mode is settled first, then what the operand is: it can be written in a parse node that is not its
@@ -79,7 +79,7 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
 
     /// <summary>A literal-2, boolean or arithmetic-expression argument as the shared §2023:14.8.2.3.3 verdict reads one: a BY
     /// CONTENT value with no storage (<see cref="ParameterConformance.ContentConformanceReason"/>). A boolean value rides <see cref="BoundCallArg.ContentBool"/> beside a null <paramref name="value"/>.</summary>
-    private static BoundCallArg LiteralArg(BoundOperand? value) => new(WiseOwl.Cobol.Runtime.CobolPassMode.Content, null, value);
+    private static BoundCallArg LiteralArg(BoundOperand? value) => new(WiseOwl.Cobol.Runtime.Control.CobolPassMode.Content, null, value);
 
     /// <summary>An omitted argument's slot: spelled OMITTED or trailing-omitted; no source, no
     /// write-back (§2023:14.9.23.4 GR9: the omitted-argument condition is true in the invoked method).</summary>
@@ -491,7 +491,7 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
         // over the run-time relation, a reference-modified operand included, described as the unique
         // data item §2023:8.4.3.3.4 GR5 creates.
         var contentVerdict = host.ArgumentVerdicts.ContentArgumentVerdict(oof,
-            new BoundCallArg(WiseOwl.Cobol.Runtime.CobolPassMode.Content, place, null), invokedWith);
+            new BoundCallArg(WiseOwl.Cobol.Runtime.Control.CobolPassMode.Content, place, null), invokedWith);
         if (contentVerdict.Refusal is { } cerr)
         {
             ctx.Edition.Error(DiagnosticArms.InvokeArgumentNotConforming.ContentArgumentDoesNotConformFormal, verb, methodName, argText,

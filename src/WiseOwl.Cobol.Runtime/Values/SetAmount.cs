@@ -1,6 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
+using WiseOwl.Cobol.Runtime.Values.Tables;
+
+namespace WiseOwl.Cobol.Runtime.Values;
 
 /// <summary>How a SET-family amount landed: the answer to §2023:14.9.39.4's single recurring question, "does
 /// arithmetic-expression-n evaluate to an integer", plus the one extra answer a typed carrier has to be able to

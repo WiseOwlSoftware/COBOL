@@ -214,14 +214,14 @@ public sealed class HostEntryTests
                 catch (ArgumentOutOfRangeException e) { Console.WriteLine($"SIGN {e.ParamName}"); }
 
                 // A .NET null for a data pointer is the pointer NULL, never a null reference in the program.
-                WiseOwl.Cobol.Runtime.ManagedPointer p = null!;
+                WiseOwl.Cobol.Runtime.Control.ManagedPointer p = null!;
                 H1PTR.Call(ref p);
-                Console.WriteLine($"PTR {ReferenceEquals(p, WiseOwl.Cobol.Runtime.ManagedPointer.Null)}");
+                Console.WriteLine($"PTR {ReferenceEquals(p, WiseOwl.Cobol.Runtime.Control.ManagedPointer.Null)}");
 
                 // One variable for formals of one description, OPTIONAL and not, lands as distinct variables would
                 // (DESIGN-external-repository §4.3): a null one omits each OPTIONAL formal, a non-OPTIONAL data
                 // pointer lands it as NULL, and a non-OPTIONAL text refuses it.
-                string? s = "ABCD"; WiseOwl.Cobol.Runtime.ManagedPointer? q = null;
+                string? s = "ABCD"; WiseOwl.Cobol.Runtime.Control.ManagedPointer? q = null;
                 H1OPT.Call(ref s, ref s, ref q, ref q, ref q, ref q);
                 try { s = null; H1OPT.Call(ref s, ref s, ref q, ref q, ref q, ref q); Console.WriteLine("ACTIVATED"); }
                 catch (ArgumentNullException e) { Console.WriteLine($"OPTNULL {e.ParamName}"); }
@@ -803,7 +803,6 @@ public sealed class HostEntryTests
 
     private const string SlotHost = """
         using System;
-        using WiseOwl.Cobol.Runtime;
         using Cobol.H4PROGS;
 
         public static class H4HostProgram
@@ -920,7 +919,6 @@ public sealed class HostEntryTests
 
     private const string AreaHost = """
         using System;
-        using WiseOwl.Cobol.Runtime;
         using Cobol.H6PROGS;
 
         public static class H6HostProgram
@@ -1055,7 +1053,6 @@ public sealed class HostEntryTests
 
     private const string NestedAreaHost = """
         using System;
-        using WiseOwl.Cobol.Runtime;
         using Cobol.H7PROGS;
 
         public static class H7HostProgram

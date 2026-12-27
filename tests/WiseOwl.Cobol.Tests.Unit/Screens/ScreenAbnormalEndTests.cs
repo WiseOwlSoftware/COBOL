@@ -1,10 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Screens;
 using Xunit;
 
-namespace WiseOwl.Cobol.Tests.Unit;
+namespace WiseOwl.Cobol.Tests.Unit.Screens;
 
 /// <summary>
 /// The end of a run unit that is showing a screen (docs/rearchitecture/DESIGN-screen-facility.md section 4.2). The report of an

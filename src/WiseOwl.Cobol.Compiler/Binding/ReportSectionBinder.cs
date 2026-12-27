@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-namespace WiseOwl.Cobol.Runtime;
+namespace WiseOwl.Cobol.Runtime.Control.Signals;
 
 /// <summary>
 /// Raised at run time when a generated program reaches a COBOL construct the compiler bound but could not yet

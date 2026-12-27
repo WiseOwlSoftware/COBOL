@@ -50,7 +50,7 @@ namespace WiseOwl.Cobol.Benchmarks.Collation;
 /// </list>
 /// <para>
 /// The COBOL layer is measured too: <see cref="Compare_ShortStrings_LocaleCollation"/> drives
-/// <see cref="WiseOwl.Cobol.Runtime.LocaleCollation.Current"/> — the <c>CobolCollation</c> carrier a program's
+/// <see cref="WiseOwl.Cobol.Runtime.Values.Text.LocaleCollation.Current"/> — the <c>CobolCollation</c> carrier a program's
 /// <c>ALPHABET … IS LOCALE</c> comparisons reach (DESIGN-locale-facility §4.4): the §2023:8.8.4.2.11 trailing-space
 /// trim, the well-formedness check, the per-use resolution of the run unit's current locale, then the engine — so
 /// the carrier's dispatch overhead is separable from the engine's cost.
@@ -257,7 +257,7 @@ public class CollationBenchmarks
 
     /// <summary>
     /// The same corpus through the COBOL layer's LOCALE-based collating sequence
-    /// (<see cref="WiseOwl.Cobol.Runtime.LocaleCollation.Current"/> → the current locale's collator): what a relation
+    /// (<see cref="WiseOwl.Cobol.Runtime.Values.Text.LocaleCollation.Current"/> → the current locale's collator): what a relation
     /// condition, a SORT key or an indexed-file key costs under <c>ALPHABET … IS LOCALE</c>. The difference to
     /// <see cref="Compare_ShortStrings"/> is the carrier — trailing-space trim, well-formedness scan, locale
     /// resolution (two dictionary lookups per call) — and it must stay small and allocation-free.
@@ -267,7 +267,7 @@ public class CollationBenchmarks
     {
         int acc = 0;
         var pairs = ShortPairs;
-        var loc = WiseOwl.Cobol.Runtime.LocaleCollation.Current;
+        var loc = WiseOwl.Cobol.Runtime.Values.Text.LocaleCollation.Current;
         for (int i = 0; i < pairs.Length; i++)
             acc += loc.Compare(pairs[i].A, pairs[i].B);
         return acc;

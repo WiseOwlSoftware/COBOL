@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
+using WiseOwl.Cobol.Runtime.Control;
 
 namespace WiseOwl.Cobol.Runtime.Collation.Cache;
 

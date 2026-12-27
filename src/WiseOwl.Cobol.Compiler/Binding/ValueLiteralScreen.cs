@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Values.Numeric;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -405,7 +405,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                 if (isAllQuoted && content.Length > 0 && content.All(char.IsAsciiDigit))
                     // ALL "digits" repeats to the receiver's digit positions: §2023:8.3.3.6.4 GR2, through the one
                     // fold, the runtime's CobolString.FigToWidth, so the two cannot drift.
-                    content = WiseOwl.Cobol.Runtime.CobolString.FigToWidth(content, Math.Max(pic.Digits, 1));
+                    content = WiseOwl.Cobol.Runtime.Values.Text.CobolString.FigToWidth(content, Math.Max(pic.Digits, 1));
                 if (IsNumericLiteralForm(content))
                 {
                     Edition.Removed(DiagnosticCatalog.ValueLiteralClass.Code, $"{where}: the VALUE literal "
@@ -634,7 +634,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
         // (COMP-5: DOC-A.1-208, BINARY-*: §2023:13.18.60.4 GR12) has its VALUE range from the container too: the PICTURE's digit
         // count bounds only the TRAILING side (the scale), and the LEADING side is the band, asked once below. So
         // `PIC 9(4) COMP-5 VALUE 65535`, a value MOVE, arithmetic and SET store, is admitted.
-        var band = !edited && pic.Truncation == WiseOwl.Cobol.Runtime.NumericTruncation.BinaryCapacity ? AlgebraicRanges.Of(pic) : null;
+        var band = !edited && pic.Truncation == WiseOwl.Cobol.Runtime.Values.Numeric.NumericTruncation.BinaryCapacity ? AlgebraicRanges.Of(pic) : null;
         // The numeric literal on a numeric-edited item is COBOL-2023's (Annex E.3.3 item 43): below 2023 its
         // gate speaks first, and a message that also speaks names the rule of the edition that has it.
         if (lowLitExp < lowStoredExp || (band is null && highLitExp > highStoredExp))

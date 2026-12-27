@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Control;
+using WiseOwl.Cobol.Runtime.Intrinsics;
 using WiseOwl.Cobol.Runtime.Screens;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using static WiseOwl.Cobol.Runtime.Screens.ScreenBehavior;
 using static WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory;
 
-namespace WiseOwl.Cobol.Tests.Unit;
+namespace WiseOwl.Cobol.Tests.Unit.Screens;
 
 /// <summary>
 /// The engine of a screen record over the scripted terminal (docs/rearchitecture/DESIGN-screen-facility.md sections 4.3 and 6.1): a

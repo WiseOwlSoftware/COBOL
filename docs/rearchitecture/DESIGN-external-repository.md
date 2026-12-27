@@ -75,10 +75,10 @@ pointer leaf across the boundary; no leaf vector is on the program ABI (§21).
    for a program, a `Cancel` method. `Call` lands each host value EXACTLY or refuses it with an
    `ArgumentOutOfRangeException` before anything is activated (owner decision: every loss is refused), renders the
    `CobolArg`s a COBOL CALL renders for arguments of the formals' own descriptions, calls
-   `ProgramRegistry.CallProgram`, and decodes the results by ONE validity rule. That method IS the repository anchor
+   `ProgramTable.CallProgram`, and decodes the results by ONE validity rule. That method IS the repository anchor
    of the unit's signature (its parameters carry the formal attributes). It performs no activation step: GR3 b)–i)
    are the boundary's. It is a generated CALLER, not a layer over an older API, and the untyped host route
-   (`ProgramRegistry.CallProgram` / `ICobolProgram.Call` named as a host API) is retired in the change that lands it
+   (`ProgramTable.CallProgram` / `ICobolProgram.Call` named as a host API) is retired in the change that lands it
    (owner decision; §4.4).
 5. **Identities, not words; signatures, not names.** Every fact in a record that names something outside the unit — a
    class or interface in an object-reference description, a RAISING object class, a skeleton's own REPOSITORY
@@ -133,7 +133,7 @@ against. Without one, `REPOSITORY. PROGRAM NOSUCHPG. FUNCTION NOSUCHFN. CLASS NO
 REPO-1, COBOL5962, at each specifier): each consumer
 would read the clause its own way (a program prototype with a null signature, COBOL1505 at a function's use,
 COBOL0813/0821/0859 at a class's use, a silent property). And a .NET program could reach a COBOL program only through
-the untyped `ProgramRegistry.CallProgram(name, callerPath, CobolArg[])`, which `docs/CONFORMANCE.md`
+the untyped `ProgramTable.CallProgram(name, callerPath, CobolArg[])`, which `docs/CONFORMANCE.md`
 DOC-A.1-65/-116/-141/-167 document as the host API. This design gives the clause one reading and every program a typed
 .NET entry over the one boundary, and makes that entry the only host surface.
 
@@ -239,7 +239,7 @@ Each quotation was run through `cite.py --check`. **(group)** marks a row the in
   (`USING LK-AMOUNT PIC S9(7)V99, LK-REC (LK-ID PIC 9(4), LK-NAME PIC X(10)), BY VALUE LK-FLAG PIC S9(4) COMP-5, BY
   REFERENCE OPTIONAL LK-NOTE PIC X(8) RETURNING LK-RESULT PIC S9(9)`) compiled by the current compiler, called from a C#
   host through a hand-written entry of exactly §4.3's shape (`Call(ref decimal, ref LK_REC, long, ref string?)` →
-  `CobolArg[]` → `ProgramRegistry.CallProgram(…, callerPath: null, …, siteArgMismatchChecking: true)` → write-back):
+  `CobolArg[]` → `ProgramTable.CallProgram(…, callerPath: null, …, siteArgMismatchChecking: true)` → write-back):
   call 1 `amt=20.51 id=42 name='CHANGED   ' note='NOTED   ' result=1` (10.25 × 2 + 0.01 through a scaled `decimal`;
   the group through the record struct's `AsImage`/`FromImage`; the BY VALUE `1` landed by `CobolArgAdapt.LandForFormal`
   into the COMP-5 formal; RETURNING decoded); call 2 with `null` for the OPTIONAL formal prints `HSUB: NOTE OMITTED`
@@ -370,8 +370,7 @@ other reasons costs that backend's slices, not these.
 A PROGRAM-ID becomes `internal sealed class {ClassName} : ICobolProgram` whose CALL entry is `void Call(CobolArg[]
 args, CobolArg? returning)` (`ActivatedFormalEmitter.EmitCallMethod`), adopting each positional carrier into a `__lnk{Uid}`
 field (`FormalAdopt`; `ManagedPointer<T>`, the accessor carrier of `INTERPROGRAM_DESIGN` D1). Activation is
-`ProgramRegistry.CallProgram(name, callerPath, args, returning, notFoundEc, siteArgMismatchChecking)` →
-`ProgramTable.CallProgram`, which performs the whole §2023:14.9.4.4 GR3 boundary around `inst.Call`: locate b) (the §2023:8.4.6.3
+`ProgramTable.CallProgram(name, callerPath, args, returning, notFoundEc, siteArgMismatchChecking)`, which performs the whole §2023:14.9.4.4 GR3 boundary around `inst.Call`: locate b) (the §2023:8.4.6.3
 scope rules, then the sibling-module probe), recursion f), count/description/RETURNING d) over the registered
 `BoundaryItem`s "if checking for it is enabled in both the activated program and activating runtime element",
 `DescribeExternals` e), the instance model, `Modules.Push`, the checking-flag scope, the nonfatal dispatcher,
@@ -456,13 +455,13 @@ public static class ACCT_UPDATE
         // 1. HostLanding: every host value landed EXACTLY into a detached storage of its formal's description, or
         //    ArgumentException — before anything is activated; one storage for one variable passed twice
         // 2. one CobolArg per formal from the CALL lane's argument renderer over that storage
-        // 3. global::WiseOwl.Cobol.Runtime.ProgramRegistry.CallProgram("ACCT-UPDATE", callerPath: null, args, returning,
+        // 3. RunUnit.Current.Programs.CallProgram("ACCT-UPDATE", callerPath: null, args, returning,
         //        siteArgMismatchChecking: true)
         // 4. finally: every BY REFERENCE variable decoded back by the validity rule; then the RETURNING value decoded
     }
 
     /// <summary>CANCEL ACCT-UPDATE (ISO §2023:14.9.5) for this run unit.</summary>
-    public static void Cancel();   // ProgramRegistry.Cancel("ACCT-UPDATE", callerPath: null)
+    public static void Cancel();   // ProgramTable.Cancel("ACCT-UPDATE", callerPath: null)
 }
 ```
 - **Names.** The class, the record structs, their members and the `Call` parameters are named by the ONE allocator of
@@ -548,9 +547,9 @@ public static class ACCT_UPDATE
 - **Scaled numerics are never presented unscaled.** The host type is a function of the description (below); no member
   anywhere on the host surface exposes a fixed-point item's unscaled integer.
 - **CANCEL.** A program's class has `Cancel()`, which performs §2023:14.9.5's CANCEL of that program in the current run unit
-  through `ProgramRegistry.Cancel(name, callerPath: null)` — the one boundary's CANCEL (EC-PROGRAM-CANCEL-ACTIVE for
+  through `ProgramTable.Cancel(name, callerPath: null)` — the one boundary's CANCEL (EC-PROGRAM-CANCEL-ACTIVE for
   an active program, §2023:14.9.5.4 GR5). A function has none: CANCEL names programs. With it the host has no reason to name
-  `ProgramRegistry` (r7-brk: `Cancel()` resets WORKING-STORAGE).
+  `ProgramTable` (r7-brk: `Cancel()` resets WORKING-STORAGE).
 - **The boundary is the registry's.** The entry passes `callerPath: null` — an activator outside every program, so
   only §2023:8.4.6.3's outermost-program rule applies — and `siteArgMismatchChecking: true`, so the ACTIVATING half of GR3
   d)'s "enabled in both" is always on. GR3 d)'s comparison then runs when the activated program enables EC-PROGRAM-ARG-
@@ -581,7 +580,7 @@ public static class ACCT_UPDATE
   Nothing else: a host that catches these four has seen every outcome.
 - **What the entry body contains** (§17.3): `__CobolModule.
   EnsureRegistered()` (definitions only); per formal one `HostLanding` landing call and the alias grouping; one
-  `CobolArg` per formal from the CALL lane's renderer; exactly one `ProgramRegistry.CallProgram`; a `finally` of
+  `CobolArg` per formal from the CALL lane's renderer; exactly one `ProgramTable.CallProgram`; a `finally` of
   `HostLanding` decodes; the RETURNING decode. No `catch` clause, no `ICobolProgram`, `ProgramTable` or instance
   member, no test or mapping of an EC condition.
 
@@ -666,13 +665,13 @@ are the same, §2023:13.7.3 SR2), which REPO-9 compares (§9.2) and both of whic
 
 **ONE host surface (owner decision).** The change that lands the host entry retires every other host
 route: `docs/CONFORMANCE.md` DOC-A.1-65, -116, -141 and -167 stop telling a host to activate a program through
-`ProgramRegistry.CallProgram` or `ICobolProgram.Call` and describe the entry instead (§9.4, §20);
-`NonCobolActivatorReturnTests` — today a host through `ProgramRegistry.CallProgram(…, "", …)` — calls the generated
+`ProgramTable.CallProgram` or `ICobolProgram.Call` and describe the entry instead (§9.4, §20);
+`NonCobolActivatorReturnTests` — today a host through `ProgramTable.CallProgram(…, "", …)` — calls the generated
 entries; a module is reached only through `EnsureRegistered()`, its one public registration member (`Register` is
-private, §11.2, from §21's first slice on); and `ProgramRegistry`'s members carry `[EditorBrowsable(Never)]` with XML documentation stating that
+private, §11.2, from §21's first slice on); and `ProgramTable`'s members carry `[EditorBrowsable(Never)]` with XML documentation stating that
 they are the generated code's ABI, which generated code in other assemblies must be able to call and which carries
 no contract for a hand-written caller. No test, sample or document outside the generated
-code and the runtime names `ProgramRegistry.CallProgram`, `ProgramRegistry.Cancel` or `__CobolModule.Register` as a
+code and the runtime names `ProgramTable.CallProgram`, `ProgramTable.Cancel` or `__CobolModule.Register` as a
 host route (§17.3).
 
 **It is not a wrapper, shim, forwarder, alias or compatibility layer (CLAUDE.md rule 4).** Rule 4 forbids keeping an
@@ -684,9 +683,8 @@ in `ProgramTable.CallProgram`, the ONE boundary. (3) The job it does — convert
 formal's description and back — is the job the generated code of a COBOL CALL statement does for a COBOL caller, done
 by the same renderer; its refusals and its validity rule are GR13's restrictions, which exist only at this door, and
 one runtime function (`HostLanding`) states them once. It is a generated CALLER, the .NET counterpart of a CALL
-statement. (4) `ProgramRegistry.CallProgram` and `CobolArg` stay public only because generated code in other
-assemblies calls them: an ABI, not a second host surface. `ProgramRegistry`'s own XML remarks that call it a "shim"
-and a "facade" that "forwards" are rewritten to that statement in the same change (§12).
+statement. (4) `ProgramTable.CallProgram` and `CobolArg` stay public only because generated code in other
+assemblies calls them: an ABI, not a second host surface, and `ProgramTable`'s XML remarks say so (§12).
 
 ### 4.5 Namespaces and `__CobolModule`
 Every emitted type lives in the namespace `Cobol.<S>`, where `<S>` is the assembly simple name made ONE identifier by
@@ -737,9 +735,9 @@ legally share one. Generated code roots every name outside the unit's own namesp
 `System`, `Cobol` or `WiseOwl` makes `Cobol.System` (…) a member of `Cobol`, which would otherwise capture a written
 prefix (CS0234 on legal source), and an assembly named after a runtime type (`CobolNum`) would capture that simple name
 (CS0118). Two mechanisms root them, both in `ProgramEmitter.Emit`: the file's using directives sit INSIDE the
-module's namespace and name their namespaces from `global::` (`using global::WiseOwl.Cobol.Runtime;`), so a simple name is
+module's namespace and name their namespaces from `global::` (`using global::WiseOwl.Cobol.Runtime.Control;`), so a simple name is
 found in the runtime before C# searches the enclosing `Cobol` namespace; and every QUALIFIED name the code generator
-writes is `global::`-qualified (`global::System.Math.Max`, `global::WiseOwl.Cobol.Runtime.Exceptions.ExceptionState`). The record precedes the namespace
+writes is `global::`-qualified (`global::System.Math.Max`, `global::WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition`). The record precedes the namespace
 (`[assembly: global::WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute(…)]`, C# requires it). `__CobolModule`'s one
 public member is `EnsureRegistered()`, which registers this assembly's programs into the current run unit once
 (§11.2); its `Register` body is private. A class-only or interface-only module emits a `__CobolModule` with nothing to
@@ -1351,7 +1349,7 @@ is split once, by what each half needs:
   stale scan) and `RepositoryLocator` (§7.4 over `RepositoryIndex`). `System.Reflection.Metadata` is part of the shared
   framework, so this adds no package. Both are public — the runtime grants no `InternalsVisibleTo` to the compiler —
   and carry `[EditorBrowsable(Never)]` with the remark that they are the compiler's and the probe's ABI, as
-  `ProgramRegistry` does (§4.4). Slice 4 lands `RepositoryIndex` (the slice
+  `ProgramTable` does (§4.4). Slice 4 lands `RepositoryIndex` (the slice
   that writes `Units`); slice 5 lands `RepositoryLocator` and moves the probe onto both. 
   `RepositoryLocator.Find(directory, kind, externalizedName)` answers a
   `RepositoryFind` — the `RepositoryEntry` (path, MVID, schema, runtime version, call ABI, registrar, the unit's row), or
@@ -2211,8 +2209,8 @@ work edits the same member.
 | `ModuleRegistrarEmitter.EmitEntryWrapper` | The one-segment `namespace Cobol.<S>` (§4.5); `[assembly: CobolRepository(schema, runtimeVersion, callAbi, Registrar)]` (`RepositoryAttributes.ModuleAttribute`, a node by `RepositoryAttributeNodes`); `Register` private, `EnsureRegistered()` the one public member (through `RegisterModule`; the emitted `Main` calls it, so no path registers a module twice); `Main` only with a main unit (`ModuleRegistrarEmitter.MainUnit`), a library otherwise; `global::` on every foreign name | `ProgramTable.ProbeSiblingModule`, `RoslynBackend.Compile`, `AssemblyPackager.Package` |
 | `RepositoryAttributes.ModuleAttribute` | The one place the module record is decided (§3.9). The assembly record carries `Units` (`HostEntryEmitter.EntryUnits`), `CompilerVersion` and `Edition` (`BoundCompilation.Edition`), and every host entry its `[CobolUnit]` (`RepositoryAttributes.UnitAttribute`); with `--repository-update on` it carries `HasSignatures` and the signature attributes of every host entry: `UnitRecord` with the unit facts, `TableRecords` (type declarations, structures, referenced prototypes) on the class, `FormalRecord` on each `Call` parameter and `ReturningRecord` on its return value, each a transcription of `RepositoryCodec.Of`. For the OO arm, `[CobolUnit]` sits on every class and interface (and their rows in `Units`, `IndexOf`), and with signatures `UnitRecord`'s class facts, `MethodRecord` on each method, accessor and interface prototype (`OoSignatureNodes.WithRecord`; the formals on the carriers through `OoSignatureNodes`) and `PropertyRecords` on the type of the accessors | `ProgramEmitter` (its one caller), `HostEntryEmitter`, `ClassUnitEmitter` |
 | `CobolRepositoryAttribute` and the schema attributes | The schema version (§6.6) and the named properties `Units`, `HasSignatures`, `CompilerVersion`, `Edition` (§6.6); the schema enums of §6.2 rule 1 (`RepositoryEnums.cs`); `CobolUnitAttribute`; `RepositoryIndex` (§7.4: the header, the `Units` rows and the `AssemblyRef` names read without loading the assembly, the 65,536-unit cap as a typed `RepositoryReadFailure`). The signature attributes of programs, functions and prototypes (`CobolSignatureAttributes.cs`: `CobolFormalAttribute`, `CobolReturningAttribute`, `CobolDescriptionAttribute`, `CobolTypeDeclarationAttribute`, `CobolStructureAttribute`, `CobolPrototypeAttribute`, `CobolPrototypeFormalAttribute`, `CobolPrototypeDescriptionAttribute`, over the two never-applied field bases `CobolDescriptionFieldsAttribute` and `CobolFormalFieldsAttribute`), `CobolUnitAttribute`'s signature properties, `RepositoryReadFailure.NoSignatures` / `OtherSchemaVersion`, and `RepositoryIndex.SchemaAttributeName` / `DecodeSchemaAttribute` (the one decoding provider the compiler's `RepositoryReader` shares). The OO arm: `CobolMethodAttribute`, `CobolPropertyAttribute`, `CobolUnitAttribute`'s `Final`, `Superclasses`, `Carried`, `Implements`, `FactoryImplements` and `FactoryType`, and `RepositoryAccessor` | `PublicAPI.Unshipped.txt` |
-| `ProgramTable` | `ProbeSiblingModule` over `RepositoryLocator` / `RepositoryIndex` (§11.2: no case-insensitive scan, no reflection read of the record); the per-kind `CallName` dictionaries (`_programs`, `_functions`, filled where `RegisterModule` commits); `RuntimeFeatures.DynamicProbe`; the §11.2 classification (`RegisterModule` makes every registrar fault EC-PROGRAM-NOT-FOUND; `Create` classifies a registered program whose class or a dependency cannot be loaded or initialized as EC-PROGRAM-NOT-FOUND with the loader's message, as DOC-A.1-14 / -89 classify a module that cannot be loaded). `RegisterModule(registrar, runtimeVersion, callAbi, register)` is one registration set per run unit, with the version refusal and the staged commit refusing a duplicate outermost name (§11.2); `_probedNames` / `_probeFailure` are keyed by `ProbeKey` (the kind letter and the name); the probe reads `Registrar` from the record. `callerPath` is `string?` in `CallProgram` and `Cancel`, and the null arm (`CallFromHost`) is the outermost boundary that turns a STOP RUN or a run-unit-terminating fatal condition into the run-unit-ended result `RunUnitEndedException(ExitStatus, Abnormal)` after the §2023:14.6.11 actions | `ProgramRegistry`, `RuntimeFeatures`, `RunUnit` |
-| `ProgramRegistry` | `[EditorBrowsable(Never)]` on the type; its remarks state that it is the generated code's ABI over the ambient run unit, callable from generated code in other assemblies, with no contract for a hand-written caller (§4.4) | — |
+| `ProgramTable` | `ProbeSiblingModule` over `RepositoryLocator` / `RepositoryIndex` (§11.2: no case-insensitive scan, no reflection read of the record); the per-kind `CallName` dictionaries (`_programs`, `_functions`, filled where `RegisterModule` commits); `RuntimeFeatures.DynamicProbe`; the §11.2 classification (`RegisterModule` makes every registrar fault EC-PROGRAM-NOT-FOUND; `Create` classifies a registered program whose class or a dependency cannot be loaded or initialized as EC-PROGRAM-NOT-FOUND with the loader's message, as DOC-A.1-14 / -89 classify a module that cannot be loaded). `RegisterModule(registrar, runtimeVersion, callAbi, register)` is one registration set per run unit, with the version refusal and the staged commit refusing a duplicate outermost name (§11.2); `_probedNames` / `_probeFailure` are keyed by `ProbeKey` (the kind letter and the name); the probe reads `Registrar` from the record. `callerPath` is `string?` in `CallProgram` and `Cancel`, and the null arm (`CallFromHost`) is the outermost boundary that turns a STOP RUN or a run-unit-terminating fatal condition into the run-unit-ended result `RunUnitEndedException(ExitStatus, Abnormal)` after the §2023:14.6.11 actions | `ProgramTable`, `RuntimeFeatures`, `RunUnit` |
+| `ProgramTable`, as an ABI | `[EditorBrowsable(Never)]` on the type; its remarks state that it is the generated code's ABI, callable from generated code in other assemblies, with no contract for a hand-written caller (§4.4) | — |
 | `ProgramEmitter.Emit` | Every outermost program, function and prototype yields its host-entry class (§4.3) through `HostEntryEmitter` and `PublishedRecordEmitter`; the OO arm's records (classes, factory types, methods, accessors, interfaces; `ClassUnitEmitter` transcribes `OoClassUnit.Record` and `BoundCompilation.InterfaceRecords`); each host entry's record attributes when the unit carries its record (`BoundUnit.Record`, written at bind time under `--repository-update on`); the assembly attribute's index and the `[CobolUnit]`s always; `HostEntryEmitter.EntryUnits` pairs a prototype with its definition by DOC-A.1-68's one mapping rule, the Annex C fold (§7.2). A skeleton is a `[CobolSkeleton]` class and an expansion follows §10.5's steps | `HostEntryEmitter`, `RepositoryAttributeRenderer`, `CompilerDriver` (an expansion assembly is a second emission) |
 | `CsNames.Allocate(baseName, scope)` | The ONE allocator for internal and published names: the Sanitized base, then the smallest free `_n`, over a scope seeded with the emitter's own members in that scope and the imported type names (§4.5). `NameAllocator` (the `__`-prefixed temporaries, which no COBOL word can spell) is a separate mechanism | `DataBinder` (every caller), `RecordStructEmitter`, `HostEntryEmitter`, `PublishedRecordEmitter`, `ClassUnitEmitter` |
 | `CallArgumentRenderer.Arg` | The one argument renderer is callable for "an argument of description D passed by CONTENT over a detached value" (`CallArgumentRenderer.Described`, `ArgumentLength`), so the host entry renders through it | `HostEntryEmitter` |
@@ -2362,7 +2360,7 @@ guarded on both sides of the boundary, each by a recorded version.**
   paragraph range. So the absence is found by the same walk, before that code is compiled: the reference to the module's registration
   member fails with `FileNotFoundException`, and `ModuleStandIns.Supply` loads, in the load context of the module that names it, an assembly
   of the absent one's identity (`ModuleStandIn`). It holds the types and methods the deployed modules name, read from their
-  metadata with their exact signatures, and each method's body throws what `ProgramRegistry.ModuleNotAvailable` answers, EC-OO-METHOD.
+  metadata with their exact signatures, and each method's body throws what `ProgramTable.StandInReached` answers, EC-OO-METHOD.
   The program then runs as compiled: a USE procedure and RESUME work as for any other fatal condition of the statement, a null reference
   to the class and the test of an exception object against it have their ordinary values, and a deployed module pays nothing.
   - *What it holds.* The needs of every COBOL module loaded or in the directory the probe reads (`DeployedModules`), not of the
@@ -2630,9 +2628,9 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   one `[CobolUnit]` on its type, and the module's `Units` index lists the units in emission order.
 - **The host entry is a caller:** every host-entry `Call` body consists of exactly the parts §4.3 lists —
   `EnsureRegistered` (definitions only), one `HostLanding` landing per formal and the alias grouping, one `CobolArg` per
-  formal from the CALL lane's renderer, exactly one `ProgramRegistry.CallProgram`, a `finally` of `HostLanding` decodes
+  formal from the CALL lane's renderer, exactly one `ProgramTable.CallProgram`, a `finally` of `HostLanding` decodes
   and the RETURNING decode — with no `catch` clause, no `ICobolProgram` or `ProgramTable` member, no instance and no
-  EC-name test; `Cancel` is one `ProgramRegistry.Cancel`; and its parameter types equal `HostSurface.TypeOf` of the
+  EC-name test; `Cancel` is one `ProgramTable.Cancel`; and its parameter types equal `HostSurface.TypeOf` of the
   recorded descriptions.
 - **The door rules are one function:** every landing, alias and validity decision in emitted code is a `HostLanding`
   call (no inline range test); `HostLanding.Land` refuses every row of a loss fixture (high order, low order, sign, P
@@ -2709,8 +2707,8 @@ expansion assembly from two different expanding groups (slice 8).
 | Decoding an invalid RETURNING image to a number | a REDEFINES alias can leave `[ABC      ]` in a numeric RETURNING item; returning `0` for it is a wrong answer (r7-brk) |
 | One storage for one variable passed to formals of different descriptions | one storage cannot be both a `9(4)` and a `9(8)`; the last write-back would silently win (r7-brk) |
 | A compile-time module reference so a COBOL main composes its callees under AOT | overrides §7.3 (a caller never references its callee's assembly) and binds a CALL by name to an assembly at compile time; owner decision: AOT is host-composed |
-| Keeping `ProgramRegistry.CallProgram` / `ICobolProgram.Call` documented as a host API beside the entry | two host surfaces for one job (CLAUDE.md rule 4); owner decision retires it |
-| Moving `ProgramRegistry` to a `CompilerServices` namespace to retire it | churns every emitted line and enforces nothing a public type does not already allow; the documentation, `[EditorBrowsable(Never)]` and the one-surface scan (§17.3) retire the route |
+| Keeping `ProgramTable.CallProgram` / `ICobolProgram.Call` documented as a host API beside the entry | two host surfaces for one job (CLAUDE.md rule 4); owner decision retires it |
+| Moving `ProgramTable` to a `CompilerServices` namespace to retire the untyped route | churns every emitted line and enforces nothing a public type does not already allow; the documentation, `[EditorBrowsable(Never)]` and the one-surface scan (§17.3) retire the route |
 | A dotted namespace `Cobol.<simple name>` | `PAY.V2.dll` meets a type `V2` of `PAY.dll` (CS0434/CS0437 on legal source, r7-ns) |
 | Including data-names or intermediate grouping in signature identity | §2023:13.7.3 SR2 asks the descriptions to match, and §2023:8.5.3.1's essential characteristics do not include names or grouping; pb1115's prototype and definition differ in both and are one signature |
 | Fixing the emitter until the corpus compiles with zero Roslyn warnings | CS1718 is reported on legal `IF B = B` (r6-warn); a warning-free corpus is not reachable by emitter changes alone, and surfacing warnings would change every `.diag.txt` |
@@ -2742,7 +2740,7 @@ expansion assembly from two different expanding groups (slice 8).
   decode per formal per host call.
 - **Retire the untyped host path when the typed host entry lands** (owner decision): ONE host surface. The slice
   that lands the entry rewrites DOC-A.1-65/-116/-141/-167, rewrites `NonCobolActivatorReturnTests` onto the entries,
-  makes `__CobolModule.Register` private and marks `ProgramRegistry` as the generated code's ABI (§4.4, §17.3). Cost: those rewrites; nothing is kept alive beside the entry.
+  makes `__CobolModule.Register` private and marks `ProgramTable` as the generated code's ABI (§4.4, §17.3). Cost: those rewrites; nothing is kept alive beside the entry.
 - **AOT scope: host-composed only** (owner decision): with the probe switched off, the application's .NET host
   registers every COBOL assembly it composes through `__CobolModule.EnsureRegistered()`, the one registration member;
   the probe stays for dynamic CALLs when the switch is on; no compile-time module reference overrides §7.3 (§11.4,
@@ -2847,7 +2845,7 @@ and 6 stand alone; 3 needs 1, 2 and the boundary's cell carrier; 4 needs 3; 5 ne
 piece that finds this list incomplete makes the restructuring and corrects the list (CLAUDE.md rule 5).
 
 1. **Namespace, registration and the version guard.** `CsNames.ModuleNamespaceOf`;
-   `RepositoryAttributes.ModuleAttribute` (built as a node by `RepositoryAttributeNodes`) / `ProgramRegistry.RegisterModule`; `ModuleRegistrarEmitter.EmitModuleRegistrar`; `RuntimeAbi`
+   `RepositoryAttributes.ModuleAttribute` (built as a node by `RepositoryAttributeNodes`) / `ProgramTable.RegisterModule`; `ModuleRegistrarEmitter.EmitModuleRegistrar`; `RuntimeAbi`
    (`Version`, `CallAbi`, `Skew`); `WiseOwl.Cobol.Runtime.Repository.CobolRepositoryAttribute`; `ProgramTable.RegisterModule`
    and the attribute-reading `ProbeSiblingModule` (over the locator), whose failure reasons the not-found messages carry;
    the tests `ModuleRegistrationTests` and `ModuleRegistrationHostTests`. The shape: the one-segment `namespace Cobol.<S>` and `global::` on every emitted type;

@@ -1,9 +1,11 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
+using WiseOwl.Cobol.Runtime.Control;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Globalization;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.Values.Text;
 using Xunit;
 using WiseOwl.Cobol.Tests.Shared;
 
@@ -96,19 +98,19 @@ public sealed class LocaleStateTests
             st.SetFromSaved(LocaleCategorySet.Collate, foreign);
             st.SetUserDefaultFromSaved(null);
             Assert.Equal("es-ES", st.Current(LocaleCategory.Collate));
-            Assert.Null(ExceptionState.LastName);
-            ExceptionState.SetChecking(CheckedCondition.LocaleInvalidPtr, true);
+            Assert.Null(RunUnit.Current.Exceptions.Last.Name);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleInvalidPtr, true);
             try
             {
                 var ex = Assert.Throws<CobolFatalException>(() => st.SetFromSaved(LocaleCategorySet.All, cell));
                 Assert.Equal("EC-LOCALE-INVALID-PTR", ex.EcName);
-                Assert.Equal("EC-LOCALE-INVALID-PTR", ExceptionState.LastName);
+                Assert.Equal("EC-LOCALE-INVALID-PTR", RunUnit.Current.Exceptions.Last.Name);
                 Assert.Throws<CobolFatalException>(() => st.SetFromSaved(LocaleCategorySet.All, foreign));
                 Assert.Throws<CobolFatalException>(() => st.SetUserDefaultFromSaved(ManagedPointer.Null));
                 Assert.Equal("es-ES", st.Current(LocaleCategory.Collate));                  // GR21 — unsuccessful
                 st.SetFromSaved(LocaleCategorySet.All, st.Save(false));                      // a live handle: fine
             }
-            finally { ExceptionState.SetChecking(CheckedCondition.LocaleInvalidPtr, false); }
+            finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleInvalidPtr, false); }
         });
     }
 
@@ -123,7 +125,7 @@ public sealed class LocaleStateTests
             Assert.Equal(before, st.Current(LocaleCategory.Collate));
             st.SetUserDefaultFromLocale("xx-NOWHERE");
             Assert.Equal(LocaleValue.Of(before).Collate, st.UserDefault.Collate);
-            ExceptionState.SetChecking(CheckedCondition.LocaleMissing, true);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleMissing, true);
             try
             {
                 var ex = Assert.Throws<CobolFatalException>(() => st.SetFromLocale(LocaleCategorySet.Collate, "xx-NOWHERE"));
@@ -135,7 +137,7 @@ public sealed class LocaleStateTests
                 Assert.True(new LocaleCollation("").Compare("a", "b") < 0);
                 Assert.True(new LocaleCollation("es_ES.UTF-8").Compare("ñu", "nz") > 0);   // L1-normalized at use
             }
-            finally { ExceptionState.SetChecking(CheckedCondition.LocaleMissing, false); }
+            finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleMissing, false); }
         });
     }
 
@@ -148,7 +150,7 @@ public sealed class LocaleStateTests
             string lone = "a\uD800";                                                         // an unpaired surrogate
             int off = seq.Compare(lone, "a");                                                // checking off: an order, no raise
             Assert.NotEqual(0, off);
-            ExceptionState.SetChecking(CheckedCondition.LocaleIncompatible, true);
+            RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleIncompatible, true);
             try
             {
                 var ex = Assert.Throws<CobolFatalException>(() => seq.Compare(lone, "a"));
@@ -156,7 +158,7 @@ public sealed class LocaleStateTests
                 Assert.Throws<CobolFatalException>(() => seq.KeyOf(lone));
                 Assert.True(seq.Compare("a", "b") < 0);                                      // well-formed: no raise
             }
-            finally { ExceptionState.SetChecking(CheckedCondition.LocaleIncompatible, false); }
+            finally { RunUnit.Current.Exceptions.SetChecking(CheckedCondition.LocaleIncompatible, false); }
         });
     }
 
