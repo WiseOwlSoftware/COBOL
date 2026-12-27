@@ -99,7 +99,7 @@ File-name-2 (USING) and file-name-3 (GIVING) are described by file description e
 those of report files ([§2023:14.9.40.3 SR8](../../../../standard/2023/clause-14-9-40/#14-9-40-3-sr8)). A relative or indexed USING file has sequential or dynamic access ([§2023:14.9.40.3 SR12](../../../../standard/2023/clause-14-9-40/#14-9-40-3-sr12)). No two files
 of one SORT statement may be named in one SAME SORT AREA or SAME SORT-MERGE AREA clause, and the GIVING files must not
 be named in one SAME AREA clause ([§2023:14.9.40.3 SR10](../../../../standard/2023/clause-14-9-40/#14-9-40-3-sr10)). The ASSIGN clause of each file determines its physical file when SORT
-executes ([§2023:14.9.40.4 GR6](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr6); [§2023:12.4.5.3 GR3](../../../../standard/2023/clause-12-4/#12-4-5-3-gr3)).
+executes ([§2023:14.9.40.4 GR6](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr6); [§2023:12.4.5.3 GR3](../../../../standard/2023/clause-12/#12-4-5-3-gr3)).
 
 **Record sizes.** With USING and a sort file of variable-length records, the records of a USING file must be neither
 smaller than the smallest nor larger than the largest record of the sort file. With a sort file of fixed-length
@@ -193,7 +193,7 @@ statement is terminated ([§2023:14.9.40.4 GR17](../../../../standard/2023/claus
 ### Format 2: sorting a table
 
 SORT sorts the table that data-name-2 names and leaves the sorted elements in that table ([§2023:14.9.40.4 GR18](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr18), [§2023:14.9.40.4 GR24](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr24)). Data-name-2
-has an OCCURS clause and is subscripted as [Subscripts](../../concepts/subscripting/) requires ([§2023:14.9.40.3 SR13](../../../../standard/2023/clause-14-9-40/#14-9-40-3-sr13)). In a table
+has an OCCURS clause and is subscripted as [Subscripts](../../../../standard/2023/clause-8-4/#8-4-2-3-2) requires ([§2023:14.9.40.3 SR13](../../../../standard/2023/clause-14-9-40/#14-9-40-3-sr13)). In a table
 with more than one dimension, the subscripts select the outer occurrences. The rightmost subscript is omitted or written
 as ALL ([§2023:8.4.2.3.3 SR5](../../../../standard/2023/clause-8-4/#8-4-2-3-3-sr5)). The OCCURS clause determines how
 many elements there are ([§2023:14.9.40.4 GR20](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr20)).

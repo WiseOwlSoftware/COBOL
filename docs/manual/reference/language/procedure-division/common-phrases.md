@@ -108,21 +108,21 @@ phrase, and neither PERFORM WHEN statements nor EC-SIZE declaratives run ([§202
 **When the condition exists and the phrase is written:**
 
 - If it arose during the arithmetic operations, every receiving item keeps the value it had
-  ([§2023:14.7.5 GRL2.1](../../../../standard/2023/clause-14-7/#14-7-5-grl2.1)).
+  ([§2023:14.7.5 GRL2.1](../../../../standard/2023/clause-14-7/#14-7-5-grl2-1)).
 - If a result is too large for one receiving item, only that item is unchanged. The others get the values they would
-  have had ([§2023:14.7.5 GRL2.2](../../../../standard/2023/clause-14-7/#14-7-5-grl2.2)).
+  have had ([§2023:14.7.5 GRL2.2](../../../../standard/2023/clause-14-7/#14-7-5-grl2-2)).
 - Control then goes to the SIZE ERROR statement, and after it to the end of the arithmetic statement
-  ([§2023:14.7.5 GRL2.3](../../../../standard/2023/clause-14-7/#14-7-5-grl2.3)).
+  ([§2023:14.7.5 GRL2.3](../../../../standard/2023/clause-14-7/#14-7-5-grl2-3)).
 
 **When the condition exists and no SIZE ERROR phrase is written** ([§2023:14.7.5 p5](../../../../standard/2023/clause-14-7/#14-7-5-p5)), the standard names the exception
 condition that is set:
 
-- EC-SIZE-EXPONENTIATION for an exponentiation violation ([§2023:14.7.5 GRL3.1](../../../../standard/2023/clause-14-7/#14-7-5-grl3.1));
-- EC-SIZE-ZERO-DIVIDE for a zero divisor ([§2023:14.7.5 GRL3.2](../../../../standard/2023/clause-14-7/#14-7-5-grl3.2));
+- EC-SIZE-EXPONENTIATION for an exponentiation violation ([§2023:14.7.5 GRL3.1](../../../../standard/2023/clause-14-7/#14-7-5-grl3-1));
+- EC-SIZE-ZERO-DIVIDE for a zero divisor ([§2023:14.7.5 GRL3.2](../../../../standard/2023/clause-14-7/#14-7-5-grl3-2));
 - EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW when an intermediate value is too far from or too near to zero
-  ([§2023:14.7.5 GRL3.3](../../../../standard/2023/clause-14-7/#14-7-5-grl3.3));
-- EC-SIZE-TRUNCATION when a result is too far from zero for its receiving item ([§2023:14.7.5 GRL3.4](../../../../standard/2023/clause-14-7/#14-7-5-grl3.4)), or is nearer
-  to zero than permitted while rounding is PROHIBITED ([§2023:14.7.5 GRL3.5](../../../../standard/2023/clause-14-7/#14-7-5-grl3.5)).
+  ([§2023:14.7.5 GRL3.3](../../../../standard/2023/clause-14-7/#14-7-5-grl3-3));
+- EC-SIZE-TRUNCATION when a result is too far from zero for its receiving item ([§2023:14.7.5 GRL3.4](../../../../standard/2023/clause-14-7/#14-7-5-grl3-4)), or is nearer
+  to zero than permitted while rounding is PROHIBITED ([§2023:14.7.5 GRL3.5](../../../../standard/2023/clause-14-7/#14-7-5-grl3-5)).
 
 Processing then follows the rules for fatal exception conditions, and a NOT SIZE ERROR phrase is ignored.
 
@@ -259,13 +259,13 @@ For COBOL-85, see [Common phrases and rules for statements](../../../../referenc
 
 <!-- hand:editions -->
 - `--std 2002` has ROUNDED without a MODE phrase. It rounds to the nearest value, and away from zero when two are equally
-  near ([§2002:14.6.3 p1](../../../../standard/2002/clause-14/#14-6-3-p1)). ROUNDED MODE IS and DEFAULT ROUNDED are COBOL 2014:
+  near ([§2002:14.6.3 p1](../../../../standard/2002/clause-14-6/#14-6-3-p1)). ROUNDED MODE IS and DEFAULT ROUNDED are COBOL 2014:
   [COBOL0803](../../../../reference/diagnostics/cobol0803/).
 - In 2002 and 2014 a result that is too near zero raises the size error condition in fewer cases: only for
   floating-point receivers in 2014 (and for fixed-point ones under standard-binary or standard-decimal arithmetic), and
-  never in 2002 ([§2014:14.7.4 GR4](../../../../standard/2014/clause-14-7/#14-7-4-gr4), [§2014:14.7.4 GR5](../../../../standard/2014/clause-14-7/#14-7-4-gr5), [§2002:14.6.4 GR3](../../../../standard/2002/clause-14/#14-6-4-gr3)).
+  never in 2002 ([§2014:14.7.4 GR4](../../../../standard/2014/clause-14-7/#14-7-4-gr4), [§2014:14.7.4 GR5](../../../../standard/2014/clause-14-7/#14-7-4-gr5), [§2002:14.6.4 GR3](../../../../standard/2002/clause-14-6/#14-6-4-gr3)).
 - COBOL 2002 has no standard-decimal or standard-binary arithmetic. Its ARITHMETIC IS STANDARD stores a standard
-  intermediate value into the receiving items by the rules of the MOVE statement ([§2002:14.6.6 GR3](../../../../standard/2002/clause-14/#14-6-6-gr3)).
+  intermediate value into the receiving items by the rules of the MOVE statement ([§2002:14.6.6 GR3](../../../../standard/2002/clause-14-6/#14-6-6-gr3)).
 <!-- /hand:editions -->
 
 ## Examples
@@ -309,8 +309,8 @@ SHOW.
 -2.35 -2.35 -2.34 -2.34 -2.35 -2.34
 ```
 
-60 * 2 is 120, which does not fit SMALL, so SMALL keeps 7 and LARGE takes 120 ([§2023:14.7.5 GRL2.2](../../../../standard/2023/clause-14-7/#14-7-5-grl2.2)). A zero divisor
-arises during the arithmetic, so neither item changes ([§2023:14.7.5 GRL2.1](../../../../standard/2023/clause-14-7/#14-7-5-grl2.1)). PROHIBITED turns an inexact result into a
+60 * 2 is 120, which does not fit SMALL, so SMALL keeps 7 and LARGE takes 120 ([§2023:14.7.5 GRL2.2](../../../../standard/2023/clause-14-7/#14-7-5-grl2-2)). A zero divisor
+arises during the arithmetic, so neither item changes ([§2023:14.7.5 GRL2.1](../../../../standard/2023/clause-14-7/#14-7-5-grl2-1)). PROHIBITED turns an inexact result into a
 size error ([§2023:14.7.4.3 GR7](../../../../standard/2023/clause-14-7/#14-7-4-3-gr7)).
 
 ```cobol edition=2023 format=free
@@ -349,7 +349,7 @@ size error
 
 ADD CORRESPONDING pairs APPLES with APPLES and PEARS with PEARS. LABEL-TEXT is not numeric and PLUMS has no partner, so
 neither takes part ([§2023:14.7.6 GR1](../../../../standard/2023/clause-14-7/#14-7-6-gr1), [§2023:14.7.6 GR3](../../../../standard/2023/clause-14-7/#14-7-6-gr3)). 95 + 10 does not fit APPLES, which keeps 95, while PEARS
-becomes 25 ([§2023:14.7.5 GRL2.2](../../../../standard/2023/clause-14-7/#14-7-5-grl2.2)).
+becomes 25 ([§2023:14.7.5 GRL2.2](../../../../standard/2023/clause-14-7/#14-7-5-grl2-2)).
 
 ```cobol edition=2023 format=free
 IDENTIFICATION DIVISION.

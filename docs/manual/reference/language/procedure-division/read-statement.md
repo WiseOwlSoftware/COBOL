@@ -71,7 +71,7 @@ Format 2 (random):
 [ <u>END-READ</u> ]
 </pre>
 
-Retry-phrase is described in [§2023:14.7.9](../../../../standard/2023/clause-14-7-9/#14-7-9). The bars inside the
+Retry-phrase is described in [§2023:14.7.9](../../../../standard/2023/clause-14-7/#14-7-9). The bars inside the
 brackets mean that you may write neither phrase, either one, or both, in any order. NEXT is an optional word.
 <!-- /hand:syntax -->
 

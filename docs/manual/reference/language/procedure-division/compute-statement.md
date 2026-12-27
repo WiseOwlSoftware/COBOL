@@ -49,24 +49,24 @@ rounded-phrase is the [ROUNDED phrase](../common-phrases/).
 
 <!-- hand:rules -->
 **What COMPUTE does.** The COMPUTE statement assigns to one or more data items the value of an arithmetic or boolean
-expression ([§2023:14.9.8.1 p1](../../../../standard/2023/clause-14-9/#14-9-8-1-p1)). The general formats are shown under Syntax ([§2023:14.9.8.2](../../../../standard/2023/clause-14-9/#14-9-8-2)).
+expression ([§2023:14.9.8.1 p1](../../../../standard/2023/clause-14-9-8/#14-9-8-1-p1)). The general formats are shown under Syntax ([§2023:14.9.8.2](../../../../standard/2023/clause-14-9-8/#14-9-8-2)).
 
 **The receiving items.** In format 1 each identifier-1 is an elementary numeric item or elementary numeric-edited item
-([§2023:14.9.8.3 SR1](../../../../standard/2023/clause-14-9/#14-9-8-3-sr1)). In format 2 each identifier-2 is an elementary boolean data item ([§2023:14.9.8.3 SR2](../../../../standard/2023/clause-14-9/#14-9-8-3-sr2)), and the
-expression cannot be only the figurative constant ALL literal ([§2023:14.9.8.3 SR3](../../../../standard/2023/clause-14-9/#14-9-8-3-sr3)).
+([§2023:14.9.8.3 SR1](../../../../standard/2023/clause-14-9-8/#14-9-8-3-sr1)). In format 2 each identifier-2 is an elementary boolean data item ([§2023:14.9.8.3 SR2](../../../../standard/2023/clause-14-9-8/#14-9-8-3-sr2)), and the
+expression cannot be only the figurative constant ALL literal ([§2023:14.9.8.3 SR3](../../../../standard/2023/clause-14-9-8/#14-9-8-3-sr3)).
 
-**Numeric values.** COMPUTE determines a numeric value and then stores it ([§2023:14.9.8.4 GR1](../../../../standard/2023/clause-14-9/#14-9-8-4-gr1)).
+**Numeric values.** COMPUTE determines a numeric value and then stores it ([§2023:14.9.8.4 GR1](../../../../standard/2023/clause-14-9-8/#14-9-8-4-gr1)).
 
 - When the expression is a single fixed-point numeric literal or data item, under native or standard-decimal
   arithmetic, the value is exact. Rounding, truncation and alignment rules do not apply to producing it.
 - Otherwise the expression is evaluated by the rules of [arithmetic expressions](../arithmetic-expressions/).
 
 The value is stored in each identifier-1 under the rules for alignment, the ROUNDED phrase and the size error
-condition ([§2023:14.9.8.4 GR2](../../../../standard/2023/clause-14-9/#14-9-8-4-gr2)). Each receiving item has its own ROUNDED phrase.
+condition ([§2023:14.9.8.4 GR2](../../../../standard/2023/clause-14-9-8/#14-9-8-4-gr2)). Each receiving item has its own ROUNDED phrase.
 
 **Boolean values.** The expression is evaluated by the rules of [boolean expressions](../boolean-expressions/). The
 result has as many boolean positions as the largest boolean item in the expression, and it is stored in each
-identifier-2 ([§2023:14.9.8.4 GR3](../../../../standard/2023/clause-14-9/#14-9-8-4-gr3)). A receiving boolean item is filled from the left; it is padded with zeros or
+identifier-2 ([§2023:14.9.8.4 GR3](../../../../standard/2023/clause-14-9-8/#14-9-8-4-gr3)). A receiving boolean item is filled from the left; it is padded with zeros or
 truncated on the right ([§2023:14.6.8.6 p1](../../../../standard/2023/clause-14-6/#14-6-8-6-p1)).
 
 **Rules shared with the other arithmetic statements.** SIZE ERROR, multiple receiving items and overlapping operands
@@ -99,16 +99,16 @@ For COBOL-85, see [COMPUTE statement](../../../../reference/1985/procedure-divis
 
 <!-- hand:editions -->
 - `--std 2002` has ROUNDED without a MODE phrase ([COBOL0803](../../../../reference/diagnostics/cobol0803/)). Its rule
-  for a boolean value stores it by the rules of the MOVE statement ([§2002:14.8.7.3 GR3](../../../../standard/2002/clause-14/#14-8-7-3-gr3)).
+  for a boolean value stores it by the rules of the MOVE statement ([§2002:14.8.7.3 GR3](../../../../standard/2002/clause-14-8-7/#14-8-7-3-gr3)).
 - The 2002 and 2014 editions also have ARITHMETIC IS STANDARD; under it, too, a single literal or item gives its exact
-  value ([§2014:14.9.7.3 GR1](../../../../standard/2014/clause-14-9/#14-9-7-3-gr1)).
+  value ([§2014:14.9.7.3 GR1](../../../../standard/2014/clause-14-9-7/#14-9-7-3-gr1)).
 <!-- /hand:editions -->
 
 ## Examples
 
 <!-- hand:examples -->
 The expression (7 + 3) * 2 / 3 is evaluated once and its value, 6.666…, is stored in both receiving items
-([§2023:14.9.8.4 GR2](../../../../standard/2023/clause-14-9/#14-9-8-4-gr2)). EXACT has ROUNDED and becomes 6.67. WHOLE does not, so it is truncated to 6.
+([§2023:14.9.8.4 GR2](../../../../standard/2023/clause-14-9-8/#14-9-8-4-gr2)). EXACT has ROUNDED and becomes 6.67. WHOLE does not, so it is truncated to 6.
 
 ```cobol edition=2023 format=free
 IDENTIFICATION DIVISION.
@@ -130,7 +130,7 @@ EXACT= 6.67 WHOLE= 6
 ```
 
 250.00 * 5 is 1250, too large for `ZZ9.99`, so TOTAL keeps its value. The two SIZE ERROR phrases may be written in
-either order ([§2023:14.9.8.2](../../../../standard/2023/clause-14-9/#14-9-8-2)).
+either order ([§2023:14.9.8.2](../../../../standard/2023/clause-14-9-8/#14-9-8-2)).
 
 ```cobol edition=2023 format=free
 IDENTIFICATION DIVISION.

@@ -26,7 +26,7 @@ The Data Division: its sections, entries and clauses, the screen and report clau
 - [CONSTANT RECORD clause](constant-record-clause/): The CONSTANT RECORD clause makes a whole record a constant (since COBOL 2014).
 - [CONTROL clause](control-clause/): The CONTROL clause, in a report description entry, names the control data items of a report and so sets up its control hierarchy.
 - [Data description entry](data-description-entry/): A data description entry specifies the characteristics of one item of data: its level in a record, its name, and the clauses that give its size, form, position and initial value.
-- [Data Division structure](data-division-structure/): Data Division structure: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [Data Division structure](data-division-structure/): The Data Division describes every data item a program uses: the records it reads and writes, the items it works on internally, the items another program passes to it, and the reports and screens it produces.
 - [DEFAULT clause](default-clause/): The DEFAULT clause gives a data item an alternative value for the VALIDATE statement to use when the item holds only spaces or fails its format check (since COBOL 2002).
 - [DESTINATION clause](destination-clause/): The DESTINATION clause names the items that receive an input field when a VALIDATE statement distributes it (since COBOL 2002).
 - [DYNAMIC LENGTH clause](dynamic-length-clause/): The DYNAMIC LENGTH clause declares an elementary item whose length can change while the program runs (since COBOL 2014).
@@ -54,3 +54,8 @@ The Data Division: its sections, entries and clauses, the screen and report clau
 - [NEXT GROUP clause](next-group-clause/): The NEXT GROUP clause specifies additional blank lines following the printing of the last line of a report group.
 - [OCCURS clause](occurs-clause/): The OCCURS clause defines repeated items: one entry in the Data Division stands for a number of occurrences, each referenced by a subscript or an index.
 - [PAGE clause](page-clause/): The PAGE clause defines the maximum length and width of a page of a report and the vertical subdivisions within which its report groups shall be printed.
+- [PICTURE clause](picture-clause/): The PICTURE clause describes the General characteristics, editing requirements, and format validation profile of an elementary item.
+- [PRESENT WHEN clause](present-when-clause/): 1\) The PRESENT WHEN clause specifies a condition under which a report section entry will be processed. 2\) The PRESENT WHEN clause also enables conditional selection of data description entries by the VALIDATE statement.
+- [PROPERTY clause](property-clause/): The PROPERTY clause indicates that this data item is a property of the object and that GET and/or SET methods are to be generated accordingly.
+- [RECORD clause](record-clause/): The RECORD clause specifies the number of bytes in a fixed length record, or specifies the range of bytes in a variable-length record.
+- [Record description entry](record-description-entry/): A record description entry consists of a set of data description entries, the first of which shall have level-number 1, that describe the characteristics of a particular record.
