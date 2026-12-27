@@ -1927,7 +1927,7 @@ target:
   win. `Recover` consumes a fault's own phrase word with it (the ELSE `IF B ELSE` faulted at: the failed statement is
   "the most-recently preceding unterminated statement" the phrase may associate with, §2023:14.5.3.3 GR4), as it consumes the
   terminator the fault stood at. And `Sync`, which the generated parser calls before every optional END-x and every loop
-  decision, consumes a scope terminator as a left statement's own (`ConsumesALeftStatementsTerminator`) where a statement
+  decision, consumes a scope terminator as a left statement's own (`TakesTheTerminatorAhead`) where a statement
   of its kind is OPEN on the parser's stack and a record due began AFTER it: the newer statement owns the terminator, so
   the open one never sees it, and the statements between go on as written. Where no statement of the kind is open the
   terminator is unowned, which `EndsAStatementTheRecoveryLeft` answers at its report.
@@ -1935,8 +1935,8 @@ target:
   b): a conditional statement contained within another is terminated by "the next phrase of any containing statement"):
   `IF A IF B ELSE DISPLAY X ELSE DISPLAY Y END-IF END-IF.` The left IF B took the one ELSE its format prints, so the
   second is the open IF A's; the parse takes it without a failure, and B's record would then take the first END-IF
-  (`ConsumesALeftStatementsTerminator`) and leave A the second, hiding the true stray. So `Sync` first runs
-  `EndsLeftStatementsAtAContainingStatementsPhrase`: where the token is a phrase word an OPEN statement takes
+  (`TakesTheTerminatorAhead`) and leave A the second, hiding the true stray. So `Sync` first runs
+  `TakesThePhraseAhead`: where the token is a phrase word an OPEN statement takes
   (`OpenStatementTaking`: the first rule invocation outward from the parser's position whose own next tokens hold it,
   and the nearest terminated statement at or above), the records begun after that statement are decided newest first:
   the word is the next phrase of the first whose format permits it (recorded in its `Phrases`, so a second occurrence
@@ -1947,6 +1947,13 @@ target:
   record. **Not covered, a lead:** an open statement the parse let take a phrase that the ideal
   reading gives the left one (`IF A IF B NOT <> 1 DISPLAY C ELSE D ELSE E END-IF END-IF`: the parse's A took the first
   ELSE) has no phrase left for the second, which is reported where the ideal reading has none to report.
+  **A conditional phrase after a faulted statement ends the fault** (`APhraseFollowsTheFaultedStatement`): between two
+  statements of a list, a conditional phrase that a statement around the parser prints (`BeginsAPhraseAround`) is read on
+  its own. An open statement that may take it does; one left by the recovery takes it there, words and all, and the list
+  goes on with the phrase's statement; and a phrase whose permitted occurrences are spent is a second fault with its own
+  COBOL2269. The resynchronization stops at such a phrase and at no other ON, AT or NOT, which the one
+  `conditionalPhrases` rule puts in every recovery set. A repeated ELSE, WHEN OTHER or FINALLY after a faulted statement is
+  discarded with the fault's tail and is reported once the first fault is corrected.
   **A fault deep inside a statement ends every list around it early**: the SLL prediction that died inside the
   innermost malformed statement ended the preceding statement of EACH enclosing list before the statement that holds it
   (`IF A DISPLAY "Z" IF B IF C ELSE … END-IF END-IF ELSE DISPLAY "Y" END-IF`: IF A ended before IF B), so `NoteLeftBefore`
@@ -1972,9 +1979,9 @@ target:
   OTHER, is then taken by no record and reported as the same word is after a statement the parse did not leave (COBOL2269,
   COBOL2073), naming the IF or EVALUATE (`NameOfALeftStatementPrinting`), not the statement before it. The word is the one
   fault re-met, not a tail to discard: the recovery goes on, so a genuine later fault in the sentence is still reported.
-  Not covered: the paired conditional phrases (`NOT ON SIZE ERROR` twice after a left ADD, READ, …) are one
-  `conditionalPhrases` loop whose occurrences a PREDICATE counts (`ConditionalPhraseAssociation`), which a walk does not
-  evaluate, so a repeat of one after a left statement is still silent.
+  The paired conditional phrases (`NOT ON SIZE ERROR` twice after a left ADD, READ, …) are one `conditionalPhrases` loop
+  whose occurrences a predicate counts, which a walk does not evaluate, so that count is asked of
+  `ConditionalPhraseAssociation.TakesAnother`.
 - ⛔ **COBOL2073 names a WHEN OTHER phrase only where it IS misplaced** (ISO §2023:14.9.13.2, §2023:14.9.28.2
   Format 3, §2023:5.2.7). Hint 0b decides from the construct around the parser (`WhenOtherPlacement`: the innermost rule that
   calls a WHEN OTHER rule, both read from the ATN): a phrase is misplaced where the construct already holds one (the

@@ -431,9 +431,10 @@ public static class ConditionalPhraseAssociation
         return null;
     }
 
-    /// <summary>Whether some general format of the owning rule, at some edition, prints the phrase <paramref name="kind"/>.</summary>
+    /// <summary>Whether some general format of the rule, at some edition, prints the phrase <paramref name="kind"/>; false for a rule
+    /// that owns no conditional phrase.</summary>
     public static bool Prints(int ownerRule, ConditionalPhraseKind kind) =>
-        FormatsOf(ownerRule).Any(f => f.Phrases.Contains(kind));
+        Owners.TryGetValue(ownerRule, out var formats) && formats.Any(f => f.Phrases.Contains(kind));
 
     /// <summary>A written phrase that follows a phrase its general format prints after it: <paramref name="Phrase"/> is
     /// the late one (<paramref name="Kind"/>), <paramref name="PrintedAfter"/> the phrase written before it that the
