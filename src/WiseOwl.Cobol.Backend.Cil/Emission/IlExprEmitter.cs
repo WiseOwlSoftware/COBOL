@@ -318,7 +318,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
         else PushConstant(omitted.ParameterType, declared.Value);
     }
 
-    /// <summary>An omitted argument is pushed by its call (<see cref="Arguments"/>), which reads the parameter's default; anywhere else it is a defect of the tree.</summary>
+    /// <summary>An omitted argument is pushed by its call (<see cref="Arguments(MethodRef, ImmutableArray{EmitExpr})"/>), which reads the parameter's default; anywhere else it is a defect of the tree.</summary>
     public Unit Visit(OmittedArgument n) => throw new IlModelException("an omitted argument stands outside a call's argument list (rule B20)");
 
     public Unit Visit(ObjectInit n)

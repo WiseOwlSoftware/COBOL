@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Backend.CSharp.Printing;
 /// <see cref="MethodTarget"/> and positional arguments; whether the C# prints its method type arguments or names an argument is the printer's, and it
 /// comes from here, never from a flag on the node. A call prints its type arguments when the target is a <see cref="MethodInstance"/>, unless the member's type arguments are
 /// left to inference (<c>Array.ConvertAll</c>, <c>Enumerable.Select</c> and <c>ToArray</c> among them), and passes every argument positionally but the options
-/// <see cref="NamedArguments"/> names. Leaving a trailing defaulted argument out is <see cref="CSharpExprPrinter"/>'s rule.
+/// <see cref="NamedArguments(MethodRef)"/> and <see cref="NamedArguments(CtorRef)"/> name. Leaving a trailing defaulted argument out is <see cref="CSharpExprPrinter"/>'s rule.
 /// </summary>
 internal static class CallStyle
 {
