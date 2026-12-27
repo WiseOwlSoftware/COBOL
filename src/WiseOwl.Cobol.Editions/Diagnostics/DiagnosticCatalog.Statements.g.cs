@@ -530,9 +530,9 @@ public static partial class DiagnosticCatalog
         + "§2023:14.9.4.3 SR22: \"If identifier-4 or its corresponding formal parameter is specified with a BY VALUE "
         + "phrase, identifier-4 shall be of class numeric, object, or pointer.\" An alphanumeric, national or "
         + "boolean operand is therefore rejected — GnuCOBOL accepts one as an extension, assuming BY CONTENT, "
-        + "which is a different passing mode and not what the source asked for. --permissive accepts it with a "
-        + "warning. CLASS, not category (§2023:8.5.2.1 Table 2): a numeric-edited item is class ALPHANUMERIC when "
-        + "its usage is display, so it is excluded however numeric it looks.",
+        + "which is a different passing mode and not what the source asked for. CLASS, not category (§2023:8.5.2.1 "
+        + "Table 2): a numeric-edited item is class ALPHANUMERIC when its usage is display, so it is excluded "
+        + "however numeric it looks.",
         "ISO §2023:14.9.4.3 SR22 / §2023:8.5.2.1 Table 2",
         No1985Rule: No1985Arguments);
 

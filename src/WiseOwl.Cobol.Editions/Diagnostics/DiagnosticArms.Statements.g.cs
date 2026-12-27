@@ -712,11 +712,8 @@ public static partial class DiagnosticArms
     /// <summary>The messages of <see cref="DiagnosticCatalog.CallByValueOperandClass"/>.</summary>
     public static class CallByValueOperandClass
     {
-        public static readonly DiagnosticArm AcceptedUnderPermissive = new(DiagnosticCatalog.CallByValueOperandClass,
-            "{0}; accepted under --permissive");
-
-        public static readonly DiagnosticArm PermissiveAcceptsExtension = new(DiagnosticCatalog.CallByValueOperandClass,
-            "{0}. --permissive accepts it as an extension");
+        public static readonly DiagnosticArm OperandClassRequires = new(DiagnosticCatalog.CallByValueOperandClass,
+            "{0}");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.FunctionIdentifierReceiving"/>.</summary>
