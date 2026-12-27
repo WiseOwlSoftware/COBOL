@@ -26,7 +26,9 @@ gives the rules of the Inter-Program Communication module for the header and for
 ## Syntax
 
 <!-- hand:syntax -->
-This entry has no general format of its own.
+<pre>
+<u>PROCEDURE</u> <u>DIVISION</u> [ <u>USING</u> { data-name-1 } … ] .
+</pre>
 <!-- /hand:syntax -->
 
 ## Rules
