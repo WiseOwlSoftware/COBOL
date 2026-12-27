@@ -16,12 +16,12 @@ The concepts the rest of the language is defined in: character-strings, data des
 - [Data description concepts](data-description-concepts/): These are the concepts that the Data Division's clauses build on: how data is described apart from its storage, how records and files relate, how level-numbers organize a record into groups and elementary items, how tables and characters occupy positions, what signs are, where items are aligned and which attributes an item has without saying so.
 - [Dynamic-capacity tables and variable-length data](variable-length-data/): Most data items have a size that is fixed when the program is compiled.
 - [Explicit and implicit specifications](explicit-and-implicit-specifications/): A statement may use a data item whose name it does not write.
-- [External repository](external-repository/): External repository: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [External repository](external-repository/): The external repository holds what a compiler needs to know about a program, function, class or interface that the current source does not contain: its name, its parameters and returning item and the types they need.
 - [Files: organization, access and sharing](files/): A file holds records outside your program's storage.
 - [Function-identifier](function-identifier/): A function-identifier is how a statement refers to the value a function returns.
 - [I-O status](io-status/): Every CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK and WRITE sets a two-character *I-O status* that says how it ended.
 - [Identifier](identifier/): An identifier is how a statement names one data item, or a value such as the result of a function, without ambiguity.
-- [Language structure and separators](language-structure/): Language structure and separators: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [Language structure and separators](language-structure/): The text of a COBOL program is a sequence of character-strings (words, literals and PICTURE strings) and the separators between them.
 - [Literals](literals/): Literals: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
 - [Locales](locales/): Locales: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
 - [Notation, syntax rules and general rules](notation/): Notation, syntax rules and general rules: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.

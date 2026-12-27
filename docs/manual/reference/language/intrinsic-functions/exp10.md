@@ -55,7 +55,7 @@ The 2014 and 2002 editions state the same rules for the elements they have.
 ## Examples
 
 <!-- hand:examples -->
-10 to the power 3 is 1000, and 10 to the power -2 is 0.01. 10 to the power 0.5 is the square root of 10, 3.1622776601..., which the receiving item truncates to six decimal places ([§2023:15.35.4 RV1](../../../../standard/2023/clause-15/#15-35-4-rv1)).
+10 to the power 3 is 1000, and 10 to the power -2 is 0.01. 10 to the power 0.5 is the square root of 10, 3.1622776601..., which ROUNDED rounds to six decimal places ([§2023:15.35.4 RV1](../../../../standard/2023/clause-15/#15-35-4-rv1)).
 
 ```cobol edition=2023 format=free
 IDENTIFICATION DIVISION.
@@ -65,11 +65,11 @@ WORKING-STORAGE SECTION.
 01 R      PIC 9(4).9(6).
 PROCEDURE DIVISION.
 MAIN-PARA.
-    COMPUTE R = FUNCTION EXP10(3)
+    COMPUTE R ROUNDED = FUNCTION EXP10(3)
     DISPLAY R
-    COMPUTE R = FUNCTION EXP10(-2)
+    COMPUTE R ROUNDED = FUNCTION EXP10(-2)
     DISPLAY R
-    COMPUTE R = FUNCTION EXP10(0.5)
+    COMPUTE R ROUNDED = FUNCTION EXP10(0.5)
     DISPLAY R
     STOP RUN.
 ```
@@ -77,7 +77,7 @@ MAIN-PARA.
 ```text title="Output"
 1000.000000
 0000.010000
-0003.162277
+0003.162278
 ```
 <!-- /hand:examples -->
 
