@@ -256,6 +256,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-164** (Annex A.1, implementor-defined): RESERVE clause — the number of input-output areas when the clause is not specified
 - **DOC-A.1-173** (Annex A.1, implementor-defined): SELECT WHEN clause — whether it takes effect for READ, and for REWRITE or WRITE with the FILE phrase, without a CODE-SET or FORMAT clause
 - **DOC-A.1-218** (Annex A.1, implementor-defined): USE statement — action taken after the USE procedure when the I-O status value indicates a fatal exception condition
+- **DOC-A.1-84** (Annex A.1, implementor-defined): FORMAT clause — the representation produced
 
 These rules of the entry are documented as not supported (the traceability inventory records why):
 

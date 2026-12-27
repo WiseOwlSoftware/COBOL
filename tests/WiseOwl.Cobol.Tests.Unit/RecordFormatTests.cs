@@ -608,7 +608,9 @@ public sealed class RecordFormatTests
             Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image[..1], out external));
             Assert.Equal(1, external.Length);
             Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image[..2], out external));
-            Assert.Equal(1 + 2, external.Length);   // the number the record ends in is written with all its digits
+            Assert.Equal(image[..2], external);   // an unsigned number is its own characters, so the record ends among them (GR13)
+            Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out restored));
+            Assert.Equal(image[..2], restored);
             Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image + "33XY", out external));
             Assert.Equal(image + "33XY", external);
         }
@@ -626,17 +628,78 @@ public sealed class RecordFormatTests
     }
 
     [Theory]
-    [InlineData("+1+02+345", 7, 3)]    // the text of the second number is whole, that of the third is not
-    [InlineData("+1+02", 7, 3)]
-    [InlineData("+1+0", 7, 1)]
-    [InlineData("+", 7, 0)]
-    public void ARecordReadThatIsShorterThanItsEntry_HasTheItemsWhoseTextIsWhole(string external, int width, int held)
+    [InlineData("+1+02", 3)]
+    [InlineData("+1", 1)]
+    [InlineData("", 0)]
+    [InlineData("+1+02+345", -1)]   // the text of the last number is not whole
+    [InlineData("+1+0", -1)]
+    [InlineData("+", -1)]
+    public void ARecordReadThatIsShorterThanItsEntry_HasTheItemsItReaches_AndNoPartOfAReformattedOne(string external, int held)
     {
-        // §2002:14.8.29.3 GR13: "the portion of the record area that is to the right of the last valid character read is undefined"; the READ is successful.
-        var format = new RecordFormat(RecordFormatKinds.Character, [new RecordPlan(width, new RecordStep(RecordStepKind.Zoned, 0, 1, Zoned(1, signed: true)),
-            new RecordStep(RecordStepKind.Zoned, 1, 2, Zoned(2, signed: true)), new RecordStep(RecordStepKind.Zoned, 3, 4, Zoned(4, signed: true)))], -1);
+        // §2023:14.9.30.4 GR14: "the portion of the record area that is to the right of the last valid character read is undefined"; §2023:13.18.24.4 GR9: the items are restored,
+        // and a part of the text of a signed number is the text of none (docs/conformance/7/DOC-A.1-84.md).
+        var format = new RecordFormat(RecordFormatKinds.Character, [SignedNumbers()], -1);
+        Assert.Equal(held < 0 ? RecordFormat.Failure.NotRepresentable : RecordFormat.Failure.None, format.ToInternal(external, out string restored));
+        Assert.Equal(Math.Max(held, 0), restored.Length);
+    }
+
+    /// <summary>Three signed DISPLAY numbers of one, two and four digits.</summary>
+    private static RecordPlan SignedNumbers() => new(7, new RecordStep(RecordStepKind.Zoned, 0, 1, Zoned(1, signed: true)),
+        new RecordStep(RecordStepKind.Zoned, 1, 2, Zoned(2, signed: true)), new RecordStep(RecordStepKind.Zoned, 3, 4, Zoned(4, signed: true)));
+
+    [Theory]
+    [InlineData(0, "")]
+    [InlineData(1, "+1")]
+    [InlineData(2, null)]
+    [InlineData(3, "+1+02")]
+    [InlineData(6, null)]
+    [InlineData(7, "+1+02+3456")]
+    public void ARecordWrittenThatEndsInsideAReformattedItem_HasNoText(int size, string? text)
+    {
+        // §2023:13.18.43.4 GR13: the record has the size its RECORD clause gives; no part of a signed number has a representation (GR10, DOC-A.1-84).
+        var format = new RecordFormat(RecordFormatKinds.Character, [SignedNumbers()], -1);
+        string image = Image(1, Zoned(1, signed: true)) + Image(2, Zoned(2, signed: true)) + Image(3456, Zoned(4, signed: true));
+        Assert.Equal(text is null ? RecordFormat.Failure.PartOfItem : RecordFormat.Failure.None, format.ToExternal(image[..size], out string external));
+        Assert.Equal(text ?? "", external);
+    }
+
+    [Theory]
+    [InlineData(0, "")]
+    [InlineData(1, "10110011")]
+    [InlineData(2, null)]          // the second item is twelve bits
+    [InlineData(3, "10110011111000001111")]
+    public void ARecordThatEndsBetweenTheItemsOfABitRun_HasTheItemsBeforeItsEnd(int size, string? text)
+    {
+        var format = new RecordFormat(RecordFormatKinds.Bit, [new RecordPlan(3, new RecordStep(RecordStepKind.BitRun, 0, 3, Bits: [0, 8, 8, 12]))], -1);
+        string image = Bytes([0b1011_0011, 0b1110_0000, 0b1111_0000]);
+        Assert.Equal(text is null ? RecordFormat.Failure.PartOfItem : RecordFormat.Failure.None, format.ToExternal(image[..size], out string external));
+        Assert.Equal(text ?? "", external);
+        if (text is null) return;
         Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
+        Assert.Equal(image[..size], restored);
+        if (text.Length > 0) Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToInternal(text[..^1], out _));
+    }
+
+    [Theory]
+    [InlineData(1, "+1", 1)]             // the maximum falls in the first number: its text is whole in the record
+    [InlineData(4, "+1+02", 3)]
+    [InlineData(5, "+1+02", 3)]
+    public void ARecordCutAtTheMaximumSize_HasTheItemsItReaches(int maximum, string read, int held)
+    {
+        // §2023:14.9.30.4 GR14: the record "is truncated on the right to the maximum size", and the READ is successful.
+        var plan = SignedNumbers();
+        var format = new RecordFormat(RecordFormatKinds.Character, [plan], -1);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(plan, read + "+3456", maximum, spacesLost: false, out string restored));
         Assert.Equal(held, restored.Length);
+    }
+
+    [Fact]
+    public void ALineThatLostSpaces_HasTheCharactersItHolds()
+    {
+        // §2023:14.9.30.4 GR15: the record area is padded with spaces; the record is what the line holds, as in a file without a FORMAT clause.
+        var format = new RecordFormat(RecordFormatKinds.Character, [new RecordPlan(6, new RecordStep(RecordStepKind.Zoned, 0, 2, Zoned(2)), new RecordStep(RecordStepKind.Display, 2, 4))], -1);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal("12ab", out string restored, spacesLost: true));
+        Assert.Equal("12ab", restored);
     }
 }
 
@@ -655,6 +718,6 @@ file static class TranslatedRecord
     {
         image = "";
         return format.EntryRead(external, operandEntry, out var entry) is not RecordFormat.Failure.None and var refused ? refused
-            : format.ToInternal(entry, external, spacesLost, out image);
+            : format.ToInternal(entry, external, external.Length, spacesLost, out image);
     }
 }

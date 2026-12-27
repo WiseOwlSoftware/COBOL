@@ -35,8 +35,7 @@ internal sealed record RecordPlanModel(int Width, IReadOnlyList<PlanStep> Steps,
 /// <para><b>Occurrences.</b> A table's every occurrence is a step of its own (GR3 reads the elementary entries; each occurrence is
 /// a data item, §2023:8.5.1.8), at the first occurrence's offset plus the occurrence stride. The occurrences of a table whose size depends
 /// on a data item (OCCURS DEPENDING ON, §2002:13.16.36) are planned at the table's maximum, each step guarded by the occurrence it is in
-/// (<see cref="PlanGuard"/>): the record holds the occurrences its size reaches, and the runtime asks the guard of
-/// a line that lost the spaces at its end. A record whose layout has no such plan, a dynamic table or a dynamic-length item or an OCCURS DEPENDING ON table
+/// (<see cref="PlanGuard"/>): the record holds the occurrences its size reaches. A record whose layout has no such plan, a dynamic table or a dynamic-length item or an OCCURS DEPENDING ON table
 /// the guard cannot be asked of, is what <see cref="UnplannableReason"/> names and the binder refuses.</para>
 /// <para><b>Overlap.</b> Under FORMAT no item redefines another (SR2), so no two items overlap. A SELECT WHEN record under a CODE-SET
 /// clause may redefine; its bytes are converted once, as the item that comes first in memory order and then in the order written.</para>

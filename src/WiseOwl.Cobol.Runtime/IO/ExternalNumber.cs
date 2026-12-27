@@ -56,11 +56,14 @@ internal static class ExternalNumber
     /// character already, and an unsigned item has no sign.</summary>
     private static bool HasSignPosition(in NumProfile item) => item.Signed && !new ZonedLayout(item.SignKind).AlwaysSeparate;
 
+    /// <summary>Whether the text of a display or national item is the item's image, character for character: an unsigned item, and one whose separate sign character leads.</summary>
+    public static bool IsItsImage(in NumProfile item) => !item.Signed || new ZonedLayout(item.SignKind) is { AlwaysSeparate: true, Leading: true };
+
     private static string ZonedText(string image, in NumProfile item)
     {
-        if (!item.Signed) return image;
+        if (IsItsImage(item)) return image;
         var layout = new ZonedLayout(item.SignKind);
-        if (layout.AlwaysSeparate) return layout.Leading ? image : image[^1] + image[..^1];   // the character of its own, in front
+        if (layout.AlwaysSeparate) return image[^1] + image[..^1];   // the character of its own, in front
         return StoredSign(image, layout, item.SignEncoding) is { } sign
             ? (sign.Negative ? "-" : "+") + WithSignPosition(image, sign.Index, (char)('0' + sign.Digit))
             : " " + image;
@@ -79,9 +82,9 @@ internal static class ExternalNumber
 
     private static string ZonedImage(string text, in NumProfile item)
     {
-        if (!item.Signed) return text;
+        if (IsItsImage(item)) return text;
         var layout = new ZonedLayout(item.SignKind);
-        if (layout.AlwaysSeparate) return layout.Leading ? text : text[1..] + text[0];
+        if (layout.AlwaysSeparate) return text[1..] + text[0];
         string rest = text[1..];
         if (text[0] == ' ') return rest;
         if (text[0] is not ('+' or '-') || !layout.Overpunch) throw new FormatException("a signed item's external text opens with its sign");
