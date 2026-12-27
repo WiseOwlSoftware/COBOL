@@ -1,7 +1,6 @@
 # DESIGN — Target Runtime Library Organization (`WiseOwl.Cobol.Runtime`)
 
-Status: §2 is the as-built runtime. What is not done is at §3: the sub-namespaces of §2.8 and the retirement of the
-static facades of §2.1. §1 records the problems the design answers; §6 records the decisions. Scope: the organization and
+Status: §2 is the as-built runtime. What is not done is at §3: the sub-namespaces of §2.8. §1 records the problems the design answers; §6 records the decisions. Scope: the organization and
 API of the runtime `src/WiseOwl.Cobol.Runtime` that WiseOwl COBOL-generated C# programs call. Upholds the hard invariants
 (typed-native only; spec-first; one mechanism per job; four editions in one; JSON/XML out of scope).
 
@@ -95,10 +94,10 @@ public sealed class RunUnit
     private static readonly AsyncLocal<RunUnit?> _current = new();
     public static RunUnit Current => _current.Value ?? throw new InvalidOperationException("no active run unit");
 
-    public ProgramTable   Programs   { get; }   // was static ProgramRegistry
-    public ExceptionState Exceptions { get; }   // was static ExceptionState
-    public ExternalStore  External   { get; }   // was static ExternalStore
-    public ModuleStack    Modules    { get; }   // was [ThreadStatic] CobolModule
+    public ProgramTable   Programs   { get; }   // the registered units, CALL and CANCEL
+    public ExceptionEngine Exceptions { get; }  // checking, the raise, and the parts it owns
+    public ExternalTable  External   { get; }   // the EXTERNAL records
+    public ModuleStack    Modules    { get; }   // the activations now executing
     internal FileRegistry Files      { get; }   // was static CobolFile registries
     public IClock         Clock      { get; set; } = SystemClock.Instance;   // was AcceptSource.Now
     public RandomSequence Random     { get; }   // was static CobolIntrinsics._random (§2023:15.75.3 AR4)
@@ -115,8 +114,8 @@ public sealed class RunUnit
     }
 }
 ```
-**A new run unit is a new `RunUnit` object — on every path.** `RunUnit.Begin()` (the emitted driver's
-`ProgramRegistry.Reset()`) and `RunUnit.Run` both construct one, so every member — program table, EXTERNAL store,
+**A new run unit is a new `RunUnit` object — on every path.** `RunUnit.Begin()` (the emitted driver's first
+statement) and `RunUnit.Run` both construct one, so every member — program table, EXTERNAL store,
 MODULE-NAME stack, files, switches, locale, RANDOM sequence, sort-merge file stores, report flow, exception status, the per-class FACTORY
 OBJECTS (`RunUnit.FactoryObject<F>()`, ISO §2023:9.3.14.2: created before the first reference "by a run unit") and the
 termination status — is fresh by construction. Only the declared HOST CONFIGURATION (`RunUnit.HostConfiguration`:
@@ -198,13 +197,34 @@ off — costs 1.2 to 4.3 KB per activation for the same four programs.) A recurs
 activation and is not checked: §2023:14.9.28.4 GR2 makes it undefined, and its NOTE 1 names the stack overflow.
 
 Rationale: `AsyncLocal` (not `ThreadStatic`) because the correct scope is the *logical* run-unit activation, and it
-subsumes `CobolModule`'s existing thread-locality while also being correct across `await`/thread-pool hops. Hot
-facades cache `RunUnit.Current` in a local at entry to avoid repeated `AsyncLocal` reads.
+is correct across `await`/thread-pool hops. Hot
+members read `RunUnit.Current` once and keep it in a local.
 
-**The static facades are the emitted surface.** Generated code calls static members (`ProgramRegistry.CallProgram(...)`,
-`ExceptionState.Set(...)`, `CobolFile.Open(...)`, `CobolModule.Name(...)`, `ExternalStore.Cell(...)`, `ExternalSwitches`,
-`AcceptSource`), and each forwards to the instance that `RunUnit.Current` owns (`ProgramTable`, `ExceptionEngine`,
-`FileRegistry`, `ModuleStack`, `ExternalTable`, `SwitchStore`). They hold no state of their own. Their retirement is §3.
+**One route to the run unit's parts, and no static type that repeats them.** Generated code and the runtime both name a part of
+the run unit through the run unit: `RunUnit.Current.Programs.CallProgram(...)`, `RunUnit.Current.Exceptions.Set(...)`,
+`RunUnit.Current.External.Cell(...)`, `RunUnit.Current.Modules.Name(...)`, `RunUnit.Current.Switches.Get(...)`. A static class that
+forwards to a part is not written: it is a second name for every member, and each new member needs two declarations. The lowering
+takes the receiver of every such call from `RunUnitNodes` (`Lowering/Emit/RunUnitNodes.cs`).
+
+What the exception engine holds is divided by what it answers. `ExceptionEngine` decides whether a condition is checked, raises it
+and keeps the statement context; `Exceptions.Last` (`LastExceptionStatus`) is the last exception status the EXCEPTION functions read;
+`Exceptions.Propagation` (`ExceptionPropagation`) is what crosses to an activator; `Exceptions.Declaratives` (`DeclarativeActivations`)
+the declaratives now executing; `Exceptions.PerformFrames` (`PerformFrameStack`) the active exception-checking PERFORM statements; and
+`Exceptions.Arguments` (`ArgumentExceptions`) the argument rules of the functions and the value returned when one is not met. The
+engine writes the parts together where one event concerns several (`Set`, `SetIo`, `SetObject`, `Clear`). The I-O status needs no part
+of its own: `SetIo` is the whole of it. `ProgramTable.Addresses` (`ProgramAddresses`) is the same division for the program table: a
+program's or function's address, apart from its activation.
+
+`CobolFile` stays a static class, and so do the statement runtimes `AcceptSource`, `CobolSort`, `MessageControl`, `CobolScreen` and
+`AsyncMessaging`. They are no such second name: `FileRegistry` and what lies under it are internal, so `CobolFile` is the public
+boundary of the file system, and the others hold the statement's own logic and use several parts.
+
+**The value library reads the run unit through the same route.** A numeric, text or table kernel that finds an EC condition asks
+`RunUnit.Current.Exceptions`; it takes no engine argument. A kernel is often a C# operator, a conversion or an indexer
+(`CobolDec`, `CobolTable.At`), which cannot take one, and compile-time folding depends on the read being ambient: a body that asks the
+run unit is not folded, because it is evaluated under `RunUnit.TryRunAmbientFree`. The cost was measured (@@MEASURE@@). Nearly every such
+read is on the path that raises; the ones on the successful path (`IsChecked(DataIncompatible)` before a numeric image or an edited
+picture is decoded) stand before the decoding of a whole character image.
 
 ### 2.2 IO — one `FileConnector` base, three organization subclasses, one registry
 ```csharp
@@ -853,7 +873,7 @@ the store for the statement's life:
   and F head records in the return phase. There is no record collection in the store
   but the chunk.
 
-The static `CobolFile` facade (kept for the emitted surface) becomes a pure delegator to `RunUnit.Current.Files`.
+The static `CobolFile` is the public boundary over the internal `RunUnit.Current.Files` (§2.1).
 The `Keyed*` static methods at `IndexedFile.cs:570-707` are **deleted**; their callers in `CobolFile.cs` collapse to a
 single `Files[name]` polymorphic call. `RecordFraming` (today `KeyedFrames`) becomes the ONE framing helper used by all
 three (sequential varying framing folds into it — same 4-byte LE prefix). File **sharing/locking**
@@ -3556,7 +3576,7 @@ report-connector-bound; noted, not moved.)
 Control/                        namespace WiseOwl.Cobol.Runtime.Control
   RunUnit · ProgramTable · ExternalTable · ModuleStack
   ManagedPointer / StorageCell / CellPointer · CobolArg / ICobolProgram / CobolArgAdapt
-  CobolObject · CobolPtr · ExternalSwitches · CobolInvokeArg
+  CobolObject · CobolPtr · SwitchStore · CobolInvokeArg
   RuntimeAbi (the runtime version and call ABI a compiled module records and RegisterModule checks)
   Signals/  StopRun · ProgramReturn · MethodReturn · ResumeSignal · NotImplemented
 Repository/                     namespace WiseOwl.Cobol.Runtime.Repository
@@ -3571,7 +3591,7 @@ unless emitted code calls it (`[GeneratedCodeCallable]`), a signature of such a 
 plumbing under `CobolFile` and `CobolSort` is therefore internal: `FileRegistry`, the connectors, `FileStatusCode`, the character sets of
 the medium, Tables 14 and 19, the sharing posture and `IO/Host`. Of `CodeSetConversion` only `ChannelUnits`, which the binder reads, is public.
 The standalone executable's generated `Main` registers its own module INSIDE the run-unit boundary: it calls
-`ProgramRegistry.RunModule(__CobolModule.EnsureRegistered, mainPath)` (`ProgramTable.RunModule`), which
+`RunUnit.Current.Programs.RunModule(__CobolModule.EnsureRegistered, mainPath)`, which
 runs the registration and then the main program under the §2023:14.6.12 abnormal-termination surface and the §2023:14.6.11
 epilogue, so a registration the run unit refuses (another runtime major or call ABI, or an already-registered
 outermost name) ends the run unit through that surface and never escapes as an unhandled .NET exception. A .NET host
@@ -3589,14 +3609,14 @@ exit code and console as it found them. Each process-owned write is made by its
 owner; `RunUnitHostExitCodeTests` and `RunUnitHostConsoleTests` (Conformance) are the host-side witnesses, and
 `WindowsConsoleDeviceTests` (Conformance, on a windowless Windows pseudoconsole) witnesses the process-entry side.
 **`ProgramTable`** (an instance owned by `RunUnit`) holds the name resolution, the program state model, CANCEL and the
-sibling-module probe; `ProgramRegistry` is its static facade (§2.1). `ExternalTable` and `ModuleStack` are the other
+sibling-module probe, and `ProgramAddresses` the addresses. `ExternalTable` and `ModuleStack` are the other
 instances `RunUnit` owns here. The CALL-ABI types (`ManagedPointer`, `CobolArg`, `ICobolProgram`, `CobolArgAdapt`,
 `StorageCell`) are one type per file under `Control/`.
 
 ### 2.6 Exceptions — EC engine (instance-owned)
 ```
 Exceptions/                     namespace WiseOwl.Cobol.Runtime.Exceptions
-  ExceptionEngine (instance on RunUnit) · ExceptionState (its facade) · ExceptionCatalog (static, immutable table) · EcFunctions
+  ExceptionEngine (on RunUnit) · LastExceptionStatus · ExceptionPropagation · DeclarativeActivations · PerformFrameStack · ArgumentExceptions (its parts) · ExceptionCatalog (static, immutable table) · EcFunctions
   Signals moved to Control/Signals/ (CobolFatalException stays here — it is an EC condition carrier)
 ```
 `ExceptionEngine` holds the run unit's exception state; its `CheckingFlags` are the ambient gates. `ExceptionCatalog` is an immutable lookup
@@ -3698,16 +3718,13 @@ surface byte-stable.
 
 - **The sub-namespaces of §2.8.** The folders already mirror them; the namespaces are those the generated module imports
   (`CsNames.ImportedNamespaces`), so the change is that one list and `RuntimeRefs`.
-- **The static facades of §2.1.** Their retirement is the v1.0 item of REARCHITECTURE_PLAN.md (PHASE-15, exit criterion 3):
-  the generated run-unit driver captures the run unit once and every statement calls the instance through the captured
-  local, never a `RunUnit.Current` read on a hot path, and the facades are deleted, every caller changed (§6, question 3).
 
 ---
 
 ## 4. Risks
 
-- **`AsyncLocal` per-access cost.** Small but nonzero; hot members (`CobolFile.*`, `ExceptionState` raise sites) read
-  `RunUnit.Current` once on entry. The numeric hot path does not touch `RunUnit`, so the cost is confined to I-O, CALL and raise sites.
+- **`AsyncLocal` per-access cost.** Small but nonzero (§2.1 has the measurement). Arithmetic on native fields does not touch
+  `RunUnit`, so the cost is confined to I-O, CALL, raise sites and the decoding of a character image.
 - **The `FileConnector` base and a per-organization difference.** The base holds only what is true of every organization;
   what one organization tunes by itself (sequential REWRITE's prior-READ rule against the indexed key rules) is an override.
 
@@ -3726,15 +3743,12 @@ not claimed: it is opt-in until every consumer of shared state is audited.
    the supported contract. The `RunUnit`/`AsyncLocal` design enables concurrency later (the harness-throughput
    win), but it is opt-in/untested until every consumer is audited — no capability claim is made.
 2. **Ambient mechanism:** `AsyncLocal<RunUnit>` (the recommendation), with a LAZY `Current` so the unchanged
-   emitted driver (`ProgramRegistry.Reset(); …`) establishes the ambient unit implicitly. Threading `RunUnit`
+   emitted driver (`RunUnit.Begin(); …`) establishes the ambient unit implicitly. Threading `RunUnit`
    through the `ICobolProgram` ABI was rejected — it would change every generated entry point pre-G8.
-3. **Static-facade lifetime — OWNER-RATIFIED:** kept pre-G8 as the emitted surface (the
-   byte-stability proof discipline — NOT back-compat; nothing has shipped); the facades RETIRE at **G8 Cut 3**
-   together with the namespace flip, which already forces an emitted-surface change (one re-baseline instead of
-   two). G8 design input recorded with the decision: the replacement must resolve the AsyncLocal-read cost —
-   the generated run-unit driver should CAPTURE the run unit once (`var ru = RunUnit.Current;`) and route
-   statement-level calls through the captured local (or an equivalent cached path), never a per-statement
-   `RunUnit.Current` read on hot paths.
+3. **Static facades — OWNER-RATIFIED:** retired; there is none (§2.1). The decision asked that the `AsyncLocal` read not be
+   repeated on hot paths, by a run unit captured once in the generated code. It is not captured: each call reads `RunUnit.Current`
+   as the facade did, which the measurement of §2.1 shows to be a small part of the cheapest statement that makes such a call, and
+   the unchecked arithmetic, MOVE and PERFORM paths make none.
 4. **Namespace granularity:** deferred to G8 with the flip itself (§2.8's sub-namespaced layout remains the
    plan of record; the folders already mirror it).
 5. **`Values/` nesting:** ACCEPTED — `Values/{Numeric,Text,Tables}/` landed.
