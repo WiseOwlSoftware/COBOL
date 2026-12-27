@@ -143,7 +143,7 @@ internal sealed class ClassMemberCounts : IDisposable
         var modules = new Dictionary<string, MetadataReader>(StringComparer.OrdinalIgnoreCase);   // not a COBOL word: an assembly's simple name
         foreach (string path in _repositoryReferences.Prepend(AssemblyPackager.RuntimePath))
         {
-            var module = Open(new PEReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete)));
+            var module = Open(new PEReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete)));   // not a compilation input: the repository has named it
             modules.TryAdd(module.GetString(module.GetAssemblyDefinition().Name), module);
         }
         return modules;

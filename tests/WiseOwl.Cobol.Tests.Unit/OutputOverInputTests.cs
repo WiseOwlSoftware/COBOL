@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Cli;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 using WiseOwl.Cobol.Listing;
 using WiseOwl.Cobol.Runtime.Repository;
@@ -131,14 +132,109 @@ public sealed class OutputOverInputTests : WiseOwlCobolTestBase
             Listing: listing is null ? null : new ListingRequest(OutputBase: Path.Combine(folder, listing))), "is the library text", text);
     }
 
+    /// <summary>A file of the command line's words, and one it names, is read before there is a compilation, and no output of the compilation replaces it.</summary>
+    [Theory]
+    [InlineData("-o", "outer.dll")]
+    [InlineData("-o", "inner.dll")]
+    [InlineData("-o", "x.dll", "--listing-output", "inner")]
+    [InlineData("-o", "x.dll", "--build-report", "inner.lst")]
+    [InlineData("-o", "x.dll", "--build-report", "outer.lst")]
+    public void AnOutputThatIsAResponseFile_IsRefused(params string[] outputs)
+    {
+        string folder = Folder("rsp-" + string.Join('-', outputs));
+        string source = Write(Path.Combine(folder, "m.cob"), Hello);
+        string inner = Write(Path.Combine(folder, "inner.lst"), "--listing on\n");
+        string outer = Write(Path.Combine(folder, "outer.lst"), $"\"{source}\"\n@{inner}\n");
+        var before = Contents(folder);
+        int status = Program.Parse(["@" + outer, .. outputs.Select((word, i) => i % 2 == 0 ? word : Path.Combine(folder, word))]).Invoke();
+        Assert.Equal(73, status);
+        Assert.Equal(before, Contents(folder));
+    }
+
+    /// <summary>The gateway names every file it opens, so an input nothing named before is known as well.</summary>
     [Fact]
-    public void AnOutputThatIsAReferencedAssembly_IsRefused()
+    public void EveryFileTheGatewayOpens_IsAnInput()
+    {
+        string folder = Path.GetFullPath(Folder("gateway"));
+        string words = Write(Path.Combine(folder, "w"), "x"), data = Write(Path.Combine(folder, "d"), "x"), text = Write(Path.Combine(folder, "t"), "x");
+        var inputs = new CompilationInputs();
+        inputs.ReadCommandWords(words);
+        inputs.ReadFile("the key file", data);
+        inputs.ReadSourceText(text);
+        Assert.Equal([("the response file", words), ("the key file", data), ("the library text", text)], inputs.Reads.Select(r => (r.What, r.Path)));
+        foreach (var (what, path) in inputs.Reads)
+        {
+            var files = new CompilationFiles(inputs);
+            Assert.Null(files.Conflict);
+            files.Writes("the listing", path);
+            Assert.Contains($"(the listing) is {what} '{path}'", files.Conflict, StringComparison.Ordinal);
+        }
+        Assert.Equal([words, data, text], inputs.FilesRead);
+    }
+
+    /// <summary>An earlier build of the output is no part of the external repository its compilation reads, whichever option names it, so the compilation replaces it; no other output
+    /// may be written over a referenced assembly.</summary>
+    [Fact]
+    public void TheOutputsEarlierBuild_IsReplaced_ButNoOtherReferencedAssembly()
     {
         string folder = Folder("ref");
         string source = Write(Path.Combine(folder, "m.cob"), Hello);
-        string reference = Path.Combine(folder, "lib.dll");
-        File.Copy(typeof(OutputOverInputTests).Assembly.Location, reference);
-        Refused(folder, new CompilerDriver.Options(source, EditionInfo.Latest, reference, ReferencePaths: [reference]), "is the referenced assembly");
+        string assembly = Path.Combine(folder, "m.dll");
+        var options = new CompilerDriver.Options(source, EditionInfo.Latest, assembly, SourceFormat: TestSourceFormat.Inline);
+        foreach (var again in new[] { options, options with { RepositoryPaths = [folder] }, options with { ReferencePaths = [assembly] },
+                     options with { ReferencePaths = [assembly], RepositoryPaths = [folder] } })
+        {
+            var made = CompilerDriver.Compile(again, new RoslynBackend());
+            Assert.True(made.Success, string.Join("\n", made.Diagnostics.Errors()));
+        }
+        Refused(folder, options with { OutputPath = Path.Combine(folder, "other.dll"), ReferencePaths = [assembly], BuildReportPath = assembly },
+            "the build report", "is the referenced assembly");
+    }
+
+    /// <summary>The runtime library beside the output is left as it is when it is this compiler's, so naming it as a reference is no conflict; one that would be replaced is.</summary>
+    [Fact]
+    public void ARuntimeThatStaysAsItIs_MayBeReferenced()
+    {
+        string folder = Folder("runtime");
+        string source = Write(Path.Combine(folder, "m.cob"), Hello);
+        string runtime = Path.Combine(folder, "WiseOwl.Cobol.Runtime.dll");
+        var options = new CompilerDriver.Options(source, EditionInfo.Latest, Path.Combine(folder, "m.dll"), SourceFormat: TestSourceFormat.Inline);
+        Assert.True(CompilerDriver.Compile(options, new RoslynBackend()).Success);
+        var made = CompilerDriver.Compile(options with { ReferencePaths = [runtime] }, new RoslynBackend());
+        Assert.True(made.Success, string.Join("\n", made.Diagnostics.Errors()));
+        File.WriteAllText(runtime, "another");
+        Refused(folder, options with { ReferencePaths = [runtime] }, "(the runtime library) is the referenced assembly");
+    }
+
+    /// <summary>An assembly's name is its file's: one that the metadata cannot hold or the .NET host cannot start is refused before the source is compiled.</summary>
+    [Theory]
+    [InlineData(".dll")]
+    [InlineData(".exe")]
+    [InlineData(" .dll")]
+    [InlineData(" a.dll")]
+    [InlineData("a:b.dll")]
+    [InlineData("a;b.dll")]
+    public void AnAssemblyWithoutAUsableName_IsRefused(string output)
+    {
+        string folder = Folder("name-" + string.Join('-', output.Select(c => (int)c)));
+        string source = Write(Path.Combine(folder, "m.cob"), Hello);
+        var result = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Latest, folder + "/" + output, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+        Assert.Equal(CompilerDriver.Outcome.OutputNotWritable, result.Status);
+        Assert.Contains($"gives the assembly the name '{output[..^4]}'", Assert.Single(result.Diagnostics.Errors()).ToString(), StringComparison.Ordinal);
+        Assert.Equal([source], Directory.GetFiles(folder));
+    }
+
+    [Theory]
+    [InlineData(".a.dll")]
+    [InlineData("a b.dll")]
+    [InlineData("a,b=c.dll")]
+    [InlineData("a..dll")]
+    public void AnUnusualNameTheHostAccepts_IsAccepted(string output)
+    {
+        string folder = Folder("odd-" + output);
+        string source = Write(Path.Combine(folder, "m.cob"), Hello);
+        var made = CompilerDriver.Compile(new CompilerDriver.Options(source, EditionInfo.Latest, Path.Combine(folder, output), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+        Assert.True(made.Success, string.Join("\n", made.Diagnostics.Errors()));
     }
 
     /// <summary>The assembly of the external repository that a definition the source names was read from.</summary>

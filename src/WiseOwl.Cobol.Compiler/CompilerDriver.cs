@@ -190,6 +190,10 @@ public static class CompilerDriver
             if (FileInTheWay(directory) is { } file)
                 return $"output path '{dll}' cannot be written: '{file}' is a file, so the directory the assembly "
                     + "is written in cannot be created there";
+            // The assembly's own name is the file's. One the metadata of an assembly cannot hold ends the back end after the whole compilation, and the .NET host, which joins
+            // the paths of a program's assemblies with a semicolon (a colon on Unix), starts nothing from a folder that holds one with that character.
+            if (Path.GetFileNameWithoutExtension(dll) is var name && (string.IsNullOrWhiteSpace(name) || char.IsWhiteSpace(name[0]) || name.AsSpan().IndexOfAny(':', ';', '\\') >= 0))
+                return $"output path '{dll}' gives the assembly the name '{name}': a name is not empty, does not begin with a space and has no colon, semicolon or backslash";
             // The .NET host starts a file with one of two extensions (`dotnet noext` is a command of the SDK to it), and a CALL and the external
             // repository look for a .dll, so an assembly of another name is one nothing can use.
             if (Path.GetExtension(dll).ToLowerInvariant() is not (".dll" or ".exe"))
@@ -211,12 +215,14 @@ public static class CompilerDriver
         }
 
         /// <summary>The files the options have the compilation read (<see cref="CompilationFiles"/>), with the host's report, which is written however
-        /// the compilation ends; the driver adds those it learns of later, the library texts and the assemblies of the external repository.</summary>
-        internal CompilationFiles FilesRead()
+        /// the compilation ends; the driver adds those it learns of later, and <paramref name="inputs"/> those that are read.
+        /// <para>The assembly itself is no reference, though <c>--reference</c> names it: an earlier build of the output is never part of the external repository the
+        /// compilation reads (<see cref="Binding.Repository.RepositorySearchSpace"/>), whichever option holds it, so nothing of it is needed.</para></summary>
+        internal CompilationFiles FilesRead(Frontend.Common.CompilationInputs inputs)
         {
-            var files = new CompilationFiles();
+            var files = new CompilationFiles(inputs);
             foreach (string source in SourcePaths()) files.Reads("the source file", source);
-            foreach (string reference in ReferencePaths ?? []) files.Reads("the referenced assembly", reference);
+            foreach (string reference in (ReferencePaths ?? []).Where(r => !Runtime.Repository.RepositoryLocator.SameFile(r, OutputDll()))) files.Reads("the referenced assembly", reference);
             foreach (string resource in Resources ?? []) files.Reads("the resource file", ResourceOption.Read(resource).File);
             if (KeyFile is { } key) files.Reads("the key file", key);
             if (BuildReportPath is { } report) files.Writes("the build report", report);
@@ -305,24 +311,26 @@ public static class CompilerDriver
     /// <param name="options">What to compile and where the outputs go.</param>
     /// <param name="backend">The back end that renders the bound program (<see cref="CodeGenBackend"/>): the host
     /// composes it, since the compiler references no back end. A check-only compilation never calls it.</param>
-    public static Result Compile(Options options, CodeGenBackend backend)
+    /// <param name="begun">The record of what the command has read before the compilation (its response files), which the compilation goes on with; null for a host
+    /// that has read nothing.</param>
+    public static Result Compile(Options options, CodeGenBackend backend, Frontend.Common.CompilationInputs? begun = null)
     {
         ArgumentNullException.ThrowIfNull(backend);
-        var result = DeepStack.Run(() => CompileHere(options, backend));
+        var result = DeepStack.Run(() => CompileHere(options, backend, begun ?? new()));
         var unknown = WarningSuppression.Unknown([.. options.Suppress ?? [], .. options.WarningsAsErrors ?? [], .. options.WarningsNotAsErrors ?? []])
             .Distinct(StringComparer.OrdinalIgnoreCase).Select(name => Diagnostic.OfTheCommandLine($"no warning of this compiler is named {name}"));   // not a COBOL word: a diagnostic's name
         return result with { Diagnostics = [.. result.Diagnostics, .. unknown] };
     }
 
     /// <summary><see cref="Compile"/>, on the stack it runs on.</summary>
-    private static Result CompileHere(Options options, CodeGenBackend backend)
+    private static Result CompileHere(Options options, CodeGenBackend backend, Frontend.Common.CompilationInputs inputs)
     {
         // The one ambient-input record of this compilation: every read below that is not the
         // options themselves (the source-existence probe, the default-library probe, the front end's source and
         // copybook reads, a directive's environment read, the emitter's WHEN-COMPILED clock) goes through it. A listing names
         // each file it lists by its digest, so only a compilation that writes one hashes what it reads.
-        if (options.Listing is not { } request) return CompileCore(options, backend, new Frontend.Common.CompilationInputs(), listing: null).Promoted(options);
-        var inputs = new Frontend.Common.CompilationInputs { DigestsFiles = true };
+        if (options.Listing is not { } request) return CompileCore(options, backend, inputs, listing: null).Promoted(options);
+        inputs.DigestsFiles = true;
         var facts = new WiseOwl.Cobol.Compiler.Listing.ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
             options.Edition, Frontend.Common.CompilationInputs.CompileClock);
         var result = CompileCore(options, backend, inputs, facts).Promoted(options);
@@ -391,7 +399,7 @@ public static class CompilerDriver
         // No output is a file the compilation reads, nor two outputs one file: asked of the files the options name before the source is
         // compiled, and again as the compilation learns of more, always before it writes one. The host's report comes first: it is written of a
         // compilation that ends at once too.
-        var files = options.FilesRead();
+        var files = options.FilesRead(inputs);
         Result? OutputsRefused(IReadOnlyList<Frontend.Diagnostics.CompileOutputLine> compileOutput) =>
             files.Conflict is not { } conflict ? null
                 : new Result(Outcome.OutputNotWritable, "", null)
@@ -408,7 +416,7 @@ public static class CompilerDriver
         if (options.KeyFile is { } keyFile)
         {
             string? why = "there is no such file";
-            if (inputs.FileExists(keyFile)) strongName = StrongName.Read(inputs.ReadFile(keyFile), options.Signing, out why);
+            if (inputs.FileExists(keyFile)) strongName = StrongName.Read(inputs.ReadFile("the key file", keyFile), options.Signing, out why);
             if (strongName is null)
                 return new Result(Outcome.SourceNotFound, "", null) { Inputs = inputs, Diagnostics = [Diagnostic.OfTheHost($"the key file '{keyFile}' cannot sign the assembly: {why}")] };
         }
@@ -427,7 +435,6 @@ public static class CompilerDriver
         var diagnostics = new DiagnosticBag { Suppression = suppression, Edition = options.Edition };
         var frontend = NewFrontend(options, inputs, recordsListing: listing is not null);
         var parsed = frontend.Parse(options.SourcePaths(), diagnostics);
-        foreach (string text in inputs.FilesRead) files.Reads("the library text", text);   // a source, a resource and the key have their names already
         if (OutputsRefused(diagnostics.CompileOutput) is { } overLibraryText) return overLibraryText;
         var tree = parsed.Tree;
         listing?.DepositFrontend(parsed);   // the listed pass
@@ -592,7 +599,7 @@ public static class CompilerDriver
                     RepositoryReferences: [.. bound.Imported.Assemblies, .. bound.Expansions.ReferencedAssemblies],
                     DocumentRoot: SourceDocuments.RootOf(options.SourcePaths()),
                     Attributes: AssemblyAttributeOption.Read(options.AssemblyAttributes ?? []),
-                    Resources: [.. resources.Select(r => new AssemblyResource(r.Name, [.. inputs.ReadFile(r.File)]))],
+                    Resources: [.. resources.Select(r => new AssemblyResource(r.Name, [.. inputs.ReadFile("the resource file", r.File)]))],
                     StrongName: strongName));
             if (!artifact.Success)
                 return new Result(artifact.BeyondLimit ? Outcome.BindError : artifact.Refused ? Outcome.BackendRefused : Outcome.BackendError, outputDll, artifact.GeneratedSourcePath)

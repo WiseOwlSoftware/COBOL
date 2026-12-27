@@ -188,8 +188,8 @@ public static class RepositoryLocator
 
     /// <summary>Whether <paramref name="path"/> names the file <paramref name="excluding"/> names (full paths; a file system
     /// that folds case folds them).</summary>
-    private static bool SameFile(string path, string? excluding) =>
-        excluding is not null && string.Equals(System.IO.Path.GetFullPath(path), System.IO.Path.GetFullPath(excluding),
+    public static bool SameFile(string path, string? excluding) =>
+        excluding is not null && path.Length > 0 && string.Equals(System.IO.Path.GetFullPath(path), System.IO.Path.GetFullPath(excluding),
             OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);   // not a COBOL word: a file path
 
     /// <summary>The answer <paramref name="file"/> gives when it is an entry that carries the unit, else null.</summary>

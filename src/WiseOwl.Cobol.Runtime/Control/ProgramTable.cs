@@ -308,8 +308,7 @@ public sealed class ProgramTable
             // is RunUnit.Terminate, the one epilogue the RunUnit.Run embedding boundary runs too (idempotent, so
             // nesting them is harmless). StopRun unwinding from Activate passes THROUGH here on its way to the entry
             // wrapper's catch.
-            try { _owner.Terminate(); }
-            catch (Exception failure) { ReportFailedEnd(failure, reported); }
+            _owner.EndAfter(reported);
         }
     }
 
@@ -373,18 +372,6 @@ public sealed class ProgramTable
         _owner.ExitStatus = RunUnit.ErrorTerminationStatus;
     }
 
-    /// <summary>What the run unit's end (<see cref="RunUnit.Terminate"/>) could not do. The end has run whole by then, and no caller is left to hand the failure to, so it is
-    /// an abnormal termination like a failure before it: a report on standard error and the ERROR status, never an exception that leaves the process. A failure
-    /// that says what <paramref name="reported"/>, the ending already reported, said is not said again. One no condition and no setting explains is a defect of the
-    /// runtime, and its report has the whole exception.</summary>
-    private void ReportFailedEnd(Exception failure, string? reported)
-    {
-        IEnumerable<Exception> failures = failure is AggregateException several ? several.Flatten().InnerExceptions : [failure];
-        foreach (string text in failures.Select(f => EndsRunUnitAbnormally(f) ? EndingText(f) : $"the end of the run unit failed: {f}").Distinct(StringComparer.Ordinal))
-            if (text != reported) RunUnitReport.Write("abnormal run-unit termination: " + text);
-        _owner.ExitStatus = RunUnit.ErrorTerminationStatus;
-    }
-
     /// <summary>The one wording of an abnormal run-unit termination's report, on stderr for a standalone run unit and as
     /// the <see cref="RunUnitEndedException"/> message for a host: the condition's report on the first line, and below it the statement at
     /// fault and the statements that activated its source element, when the module's PDB is there to say (<see cref="TerminationPlace"/>).</summary>
@@ -405,10 +392,10 @@ public sealed class ProgramTable
     /// trace is not a diagnostic a COBOL programmer can act on. So does the CLR's report that code names what a deployed module does not have
     /// (<see cref="CodeLoadFaults.IsAnotherVersion"/>). A <see cref="CobolCallException"/> is not one of them:
     /// each boundary decides it itself.</summary>
-    private static bool EndsRunUnitAbnormally(Exception e) => e is CobolFatalException or CobolImplementorFatalException || CodeLoadFaults.IsAnotherVersion(e);
+    internal static bool EndsRunUnitAbnormally(Exception e) => e is CobolFatalException or CobolImplementorFatalException || CodeLoadFaults.IsAnotherVersion(e);
 
     /// <summary>What the report of the ending <paramref name="e"/> says.</summary>
-    private static string EndingText(Exception e) => e is BadImageFormatException
+    internal static string EndingText(Exception e) => e is BadImageFormatException
         ? $"the file of a module that is deployed is damaged, so its code cannot be executed ({CodeLoadFaults.FaultText(e)})"
         : CodeLoadFaults.IsAnotherVersion(e)
         ? $"a module that is deployed is not the one another module of the run unit was compiled with, so the code that names it cannot be executed ({CodeLoadFaults.FaultText(e)})"
@@ -512,12 +499,7 @@ public sealed class ProgramTable
         if (ending is null) return;
         bool abnormal = ending is not StopRun;
         _owner.NoteEnding(ending);   // §2023:14.6.12's file-only ROLLBACK for an abnormal ending (RunUnit.Terminate)
-        try { _owner.EndForHost(); }
-        catch (Exception failure) when (EndsRunUnitAbnormally(failure))
-        {
-            // The end failed after a normal ending (a trace that cannot be written): the host is told that, by the exception that says the run unit is over.
-            if (!abnormal) (ending, abnormal) = (failure, true);
-        }
+        _owner.EndForHost();
         throw new RunUnitEndedException(abnormal ? RunUnit.ErrorTerminationStatus : _owner.ExitStatus, abnormal, abnormal
             ? AbnormalTerminationReport(ending)
             : $"STOP RUN ended the run unit during the host's activation of '{ExternalizedNames.Form(name)}' (ISO §2023:14.9.42.4 GR6)");

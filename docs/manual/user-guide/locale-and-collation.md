@@ -71,7 +71,12 @@ and WiseOwl COBOL defines them this way:
 | system default | the environment variable `WISEOWL_COBOL_SYSTEM_LOCALE`; else the installed UI culture of the host; else the root locale |
 
 A variable's value is a locale name such as `es-ES`, `de-DE` or `es_ES.UTF-8`; surrounding spaces are ignored, and `C`
-names the root locale. A name that is not available ends the run unit with exit status 1 before its first statement. Compiling the program above and running it with different values shows the effect:
+names the root locale. A name that is not available ends the run unit with exit status 1 before its first statement.
+
+The names operating systems give their locales are read as well: `de_DE@euro` is `de-DE`, `sr_RS@latin` is `sr-Latn-RS`,
+`German_Germany.1252` is `de-DE` and `zh-CHS` is `zh-Hans`. The culture of the process comes from the operating system's settings,
+which are `LANG` and `LC_ALL` on Linux. A name found there never ends a program: when no locale of that name is available, a
+program that uses the locale has the conventions of the language alone, or those of the root locale. Compiling the program above and running it with different values shows the effect:
 
 ```text title="Terminal"
 $ dotnet loc.dll                              (no variables set)

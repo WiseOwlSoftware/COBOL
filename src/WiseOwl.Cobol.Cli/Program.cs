@@ -134,7 +134,7 @@ internal static class Program
     /// is therefore its own command tree, and the first word chooses the tree.</summary>
     internal static ParseResult Parse(IReadOnlyList<string> args)
     {
-        List<string> responseFiles = [];   // those read, for the compilation's report
+        var inputs = new Frontend.Common.CompilationInputs();   // the record of what the command reads, which the compilation goes on with
         return args switch
         {
             [CheckBatchName, ..] => BuildCheckBatchParser().Parse(args),
@@ -143,7 +143,7 @@ internal static class Program
             [McsCommand.Name, ..] => McsCommand.BuildParser().Parse(args),
             [VsCodeCommand.Name, ..] => VsCodeCommand.BuildParser().Parse(args),
             [DiagnosticHelp.ExplainName, ..] => DiagnosticHelp.BuildParser().Parse(args),
-            _ => ResponseFile.Parse(BuildParser(responseFiles: responseFiles).Command, args, responseFiles),
+            _ => ResponseFile.Parse(BuildParser(inputs: inputs).Command, args, inputs),
         };
     }
 
@@ -152,7 +152,9 @@ internal static class Program
     /// <see cref="CliOptions"/> DTO (the <c>--nist</c>/<c>--std</c> defaulting is here, testable in isolation).
     /// <paramref name="environment"/> reads an environment variable (the process's when null): the one the parser reads is
     /// <see cref="BackendSelection.EnvironmentVariable"/>, so a test states it instead of setting the process's.</summary>
-    internal static (RootCommand Command, Func<ParseResult, CliOptions> Resolve) BuildParser(Func<string, string?>? environment = null, IReadOnlyList<string>? responseFiles = null)
+    /// <param name="environment">The reader of an environment variable; null for the process's.</param>
+    /// <param name="inputs">What the command has read, for the compilation it runs; null for a parser that runs none.</param>
+    internal static (RootCommand Command, Func<ParseResult, CliOptions> Resolve) BuildParser(Func<string, string?>? environment = null, Frontend.Common.CompilationInputs? inputs = null)
     {
         environment ??= Environment.GetEnvironmentVariable;
         string? backendVariable = environment(BackendSelection.EnvironmentVariable);
@@ -609,7 +611,7 @@ internal static class Program
         }
 
         // The root's own action: a bare `cobol <source>` compiles.
-        root.SetAction(parse => RunCompile(Resolve(parse), responseFiles ?? []));
+        root.SetAction(parse => RunCompile(Resolve(parse), inputs));
 
         return (root, Resolve);
     }
@@ -689,7 +691,7 @@ internal static class Program
             Console.Error.WriteLine($"error: manifest not found: {manifestPath}");
             return 66;
         }
-        string[] entries = File.ReadAllLines(manifestPath).Where(l => l.Trim().Length > 0).ToArray();
+        string[] entries = File.ReadAllLines(manifestPath).Where(l => l.Trim().Length > 0).ToArray();   // not a compilation input: a batch writes no file
         var lines = new string[entries.Length];
         Parallel.For(0, entries.Length, i => lines[i] = PointsBatchLine(entries[i], selection));
         foreach (string line in lines) Console.Out.WriteLine(line);
@@ -740,7 +742,7 @@ internal static class Program
             Console.Error.WriteLine($"error: manifest not found: {manifestPath}");
             return 66;
         }
-        string[] entries = File.ReadAllLines(manifestPath).Where(l => l.Trim().Length > 0).ToArray();
+        string[] entries = File.ReadAllLines(manifestPath).Where(l => l.Trim().Length > 0).ToArray();   // not a compilation input: a batch writes no file
         var results = new System.Collections.Concurrent.ConcurrentBag<string>();
         Parallel.ForEach(entries, line => results.Add(CheckBatchVerdict(line)));
         foreach (string line in results)
@@ -898,10 +900,10 @@ internal static class Program
         result.Backend is { } used ? $"back end: {BackendNames.Of(used)}" : null;
 
     /// <summary>Compile per the resolved options, print diagnostics, and map the outcome to a POSIX exit code.</summary>
-    private static int RunCompile(CliOptions options, IReadOnlyList<string> responseFiles)
+    private static int RunCompile(CliOptions options, Frontend.Common.CompilationInputs? begun)
     {
         var timings = options.Timings ? WiseOwl.Cobol.Frontend.Diagnostics.PhaseTimings.Start() : null;
-        var result = CompilerDriver.Compile(ToDriverOptions(options), Backends.Create(options.Backend, options.EmitTree));
+        var result = CompilerDriver.Compile(ToDriverOptions(options), Backends.Create(options.Backend, options.EmitTree), begun);
         string table = "";
         if (timings is not null)
         {
@@ -921,7 +923,7 @@ internal static class Program
         if (options.BuildReportPath is { } reportPath && !result.OutputsRefused)
             try
             {
-                BuildReport.Of(result, exit, table, responseFiles).Write(reportPath);
+                BuildReport.Of(result, exit, table).Write(reportPath);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {

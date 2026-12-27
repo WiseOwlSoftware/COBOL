@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.CommandLine;
 using System.Text;
+using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Cli;
 
@@ -20,16 +21,14 @@ internal static class ResponseFile
         internal string? File => !Quoted && Text.Length > 1 && Text[0] == '@' ? Text[1..] : null;
     }
 
-    /// <summary>Parse <paramref name="args"/>, with the words of each response file in the file's place. A file that cannot be read is the one error.</summary>
-    /// <param name="command">The command.</param>
-    /// <param name="args">Its arguments.</param>
-    /// <param name="read">Takes each file read, by full path.</param>
-    internal static ParseResult Parse(Command command, IReadOnlyList<string> args, List<string> read)
+    /// <summary>Parse <paramref name="args"/>, with the words of each response file in the file's place, read through <paramref name="inputs"/>. A file that cannot be read is
+    /// the one error.</summary>
+    internal static ParseResult Parse(Command command, IReadOnlyList<string> args, CompilationInputs inputs)
     {
         var words = new List<string>();
         // The parser would read a file for a word that is meant as it is written, so it reads none; it reports the one that failed, beside a source, whose absence
         // would be an error too.
-        return Expand([.. args.Select(a => new Word(a, Quoted: false))], [], words, read) is not { } problem
+        return Expand([.. args.Select(a => new Word(a, Quoted: false))], [], words, inputs) is not { } problem
             ? command.Parse(words, new ParserConfiguration { ResponseFileTokenReplacer = null })
             : command.Parse(["@problem", "source"], new ParserConfiguration
             {
@@ -42,7 +41,7 @@ internal static class ResponseFile
     }
 
     /// <summary>Add <paramref name="given"/> to <paramref name="words"/>, those of the files it names in their place; why a file has none, or null.</summary>
-    private static string? Expand(IReadOnlyList<Word> given, IReadOnlyList<string> within, List<string> words, List<string> read)
+    private static string? Expand(IReadOnlyList<Word> given, IReadOnlyList<string> within, List<string> words, CompilationInputs inputs)
     {
         foreach (var word in given)
         {
@@ -55,9 +54,7 @@ internal static class ResponseFile
             if (within.Contains(path)) return $"The response file '{file}' names itself.";
             try
             {
-                string text = System.IO.File.ReadAllText(path);
-                read.Add(path);
-                if (Expand(Words(text), [.. within, path], words, read) is { } problem) return problem;
+                if (Expand(Words(inputs.ReadCommandWords(path)), [.. within, path], words, inputs) is { } problem) return problem;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {

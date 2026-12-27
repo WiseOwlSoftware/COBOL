@@ -162,6 +162,77 @@ public sealed class HostRunUnitEndingTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    private const string TraceHost = """
+        using System;
+        using WiseOwl.Cobol.Runtime.Control;
+
+        public static class R48TraceProgram
+        {
+            private static void Told(string what, Action call)
+            {
+                try { call(); Console.WriteLine(what + ": returned"); }
+                catch (RunUnitEndedException ended) { Console.WriteLine($"{what}: ended {ended.ExitStatus} {ended.Abnormal}"); }
+                catch (Exception e) { Console.WriteLine($"{what}: {e.GetType().Name}"); }
+            }
+
+            public static int Main()
+            {
+                Told("stop", Cobol.R48S7.R48S7.Call);
+                Told("stop in Run", () => RunUnit.Run(_ => Cobol.R48S7.R48S7.Call()));
+                Told("stop in Run in Run", () => RunUnit.Run(_ => RunUnit.Run(_ => Cobol.R48S7.R48S7.Call())));
+                Told("stop caught in Run", () => RunUnit.Run(_ => { Told("inner", Cobol.R48S7.R48S7.Call); }));
+                Told("missing", Cobol.R48NO.R48NO.Call);
+                Told("missing in Run", () => RunUnit.Run(_ => Cobol.R48NO.R48NO.Call()));
+                Told("own", () => RunUnit.Run(_ => { Cobol.R48S0.R48S0.Call(); throw new FormatException(); }));
+                Told("plain in Run", () => RunUnit.Run(_ => Cobol.R48S0.R48S0.Call()));
+                Told("nothing in Run", () => RunUnit.Run(_ => { }));
+                Told("file in Run", () => RunUnit.Run(_ => Cobol.R48STP.R48STP.Call()));
+                Told("plain", Cobol.R48S0.R48S0.Call);
+                return 0;
+            }
+        }
+        """;
+
+    /// <summary>The first ending of a run unit is the one its host is told, by whichever way the host runs it: what the end of the run unit then cannot do (here an event of an I-O
+    /// status trace that cannot be written) goes to standard error, once for each run unit, and replaces no exception. A trace that fails while the program still runs
+    /// is itself the ending, and the host goes on after every one.</summary>
+    [Fact]
+    public void AnEndThatFails_DoesNotReplaceTheEnding()
+    {
+        string dir = ScratchDirectory.Create("r48trace");
+        static string Program(string name, string statement) =>
+            $"IDENTIFICATION DIVISION.\nPROGRAM-ID. {name}.\nPROCEDURE DIVISION.\nP1.\n    {statement}.\n    GOBACK.\nEND PROGRAM {name}.\n";
+        try
+        {
+            NonCobolElement.CompileCobol(dir, "R48S7", Program("R48S7", "STOP RUN WITH ERROR STATUS 7"));
+            NonCobolElement.CompileCobol(dir, "R48NO", Program("R48NO", "CALL \"NOSUCH\""));
+            NonCobolElement.CompileCobol(dir, "R48S0", Program("R48S0", "CONTINUE"));
+            NonCobolElement.CompileCobol(dir, "R48STP", Stopper);
+            NonCobolElement.CompileCSharp(dir, "R48TRACE", TraceHost, "R48S0", "R48S7", "R48NO", "R48S0", "R48STP");
+            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, "R48TRACE.dll"), dir, null,
+                new Dictionary<string, string?> { ["WISEOWL_COBOL_IO_TRACE"] = Path.Combine("no-such-directory", "trace.txt") });
+            Assert.Equal(
+                "stop: ended 7 False\n" +
+                "stop in Run: ended 7 False\n" +
+                "stop in Run in Run: ended 7 False\n" +
+                "inner: ended 7 False\n" +
+                "stop caught in Run: returned\n" +
+                "missing: CobolCallException\n" +
+                "missing in Run: CobolCallException\n" +
+                "own: FormatException\n" +
+                "plain in Run: returned\n" +
+                "nothing in Run: returned\n" +
+                "file in Run: ended 1 True\n" +
+                "plain: returned", stdout);
+            Assert.Equal(0, exit);
+            // four run units ended by STOP RUN, "missing in Run", "own" and "plain in Run"; the ambient run unit of "missing" and "plain", which has no file open, ends with the process untold
+            string[] told = stderr.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            Assert.Equal(7, told.Length);
+            Assert.All(told, t => Assert.StartsWith("WiseOwl COBOL: the end of the run unit failed: WISEOWL_COBOL_IO_TRACE=", t, StringComparison.Ordinal));
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
     /// <summary>Opens a file, writes a record and GOBACKs without closing it: nothing in the program closes the file.</summary>
     private const string Leaver = """
         IDENTIFICATION DIVISION.

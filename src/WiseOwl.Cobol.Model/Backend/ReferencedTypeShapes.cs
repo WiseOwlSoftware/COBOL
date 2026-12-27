@@ -67,7 +67,7 @@ internal sealed class ReferencedTypeShapes(IReadOnlyDictionary<string, string> a
 
         public AssemblyIndex(string path)
         {
-            _pe = new PEReader(File.ReadAllBytes(path).ToImmutableArray());
+            _pe = new PEReader(File.ReadAllBytes(path).ToImmutableArray());   // not a compilation input: the framework's, or the repository has named it
             string assembly = Metadata.GetString(Metadata.GetAssemblyDefinition().Name);
             _text = new ReferencedAssemblyCatalog.SignatureText(Metadata, assembly);
             foreach (TypeDefinitionHandle handle in Metadata.TypeDefinitions)

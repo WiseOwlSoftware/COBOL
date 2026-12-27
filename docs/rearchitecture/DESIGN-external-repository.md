@@ -1664,6 +1664,7 @@ publishes a compared name, so the cache replays a stored result only into a dire
 directory and a `--reference` file are probed through the record (`IRepositoryInputs`, the binder's view of it).
 
 ### 9.3 Naming the repository
+The output's own earlier build is excluded from both options (`RepositoryLocator.SameFile`), so `--reference` may name it and the compilation replaces it.
 `--repository DIR` (repeatable, in order; default: the output directory); `--reference FILE.dll` (repeatable, after the
 directories). The output being produced is never consulted for RESOLUTION (its previous build only by §9.2). Spelling
 precedent: A.1 item 66's own words; Micro Focus `REPOSITORY` directive family (spelling only).

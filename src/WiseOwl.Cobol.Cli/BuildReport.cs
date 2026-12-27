@@ -62,9 +62,8 @@ internal sealed record BuildReport(int Version, string Compiler, int ExitCode, b
         WriteIndented = true,
     };
 
-    /// <summary>The report of <paramref name="result"/>, which ends the command with <paramref name="exitCode"/> and printed <paramref name="timings"/>;
-    /// <paramref name="responseFiles"/> held arguments of the command.</summary>
-    internal static BuildReport Of(CompilerDriver.Result result, int exitCode, string timings, IReadOnlyList<string> responseFiles)
+    /// <summary>The report of <paramref name="result"/>, which ends the command with <paramref name="exitCode"/> and printed <paramref name="timings"/>.</summary>
+    internal static BuildReport Of(CompilerDriver.Result result, int exitCode, string timings)
     {
         string[] outputs = [.. result.OutputFiles.Select(Path.GetFullPath).Distinct()];
         string[] assemblies = [.. result.Inputs.RepositoryAssemblies.Concat(result.Inputs.RepositoryDirectories.Values.SelectMany(f => f))
@@ -74,7 +73,7 @@ internal sealed record BuildReport(int Version, string Compiler, int ExitCode, b
         typeof(BuildReport).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion,
         exitCode,
         result.Library,
-        [.. result.Inputs.FilesRead.Select(Path.GetFullPath).Except(outputs).Union(assemblies).Union(responseFiles)],
+        [.. result.Inputs.FilesRead.Select(Path.GetFullPath).Except(outputs).Union(assemblies)],
         [.. assemblies.Concat(outputs).Select(f => new FileDigest(f, DigestOf(f)))],
         [.. result.Inputs.RepositoryDirectories.Select(d => new DirectoryListing(d.Key, d.Value))],
         [.. result.Inputs.Probes.Where(p => !p.Exists).Select(p => Path.GetFullPath(p.Path)).Distinct()],
@@ -94,7 +93,7 @@ internal sealed record BuildReport(int Version, string Compiler, int ExitCode, b
 
     private static string DigestOf(string path)
     {
-        try { return Convert.ToHexStringLower(SHA256.HashData(Frontend.Common.CompilationInputs.ReadShared(path))); }
+        try { return Convert.ToHexStringLower(SHA256.HashData(Frontend.Common.CompilationInputs.ReadShared(path))); }   // not a compilation input: a file the compilation has written or read already
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return ""; }
     }
 
