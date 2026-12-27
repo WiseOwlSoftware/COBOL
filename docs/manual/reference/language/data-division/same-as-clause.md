@@ -82,7 +82,11 @@ This entry's rules began with COBOL 2002.
 <!-- /generated:editions -->
 
 <!-- hand:editions -->
-The 2014 and 2002 editions state the same rules for the elements they have.
+The 2014 edition states the same rules. With `--std 2002` a program sees one difference:
+
+- Data-name-1 can be an item subordinate to an entry with an OCCURS clause. You write it with its subscripts, as in
+  `SAME AS CELL (1)`. The 2002 text prohibits only an OCCURS clause in the description of data-name-1 itself
+  ([§2002:13.16.47.2 SR5](../../../../standard/2002/clause-13-16-47/#13-16-47-2-sr5)).
 <!-- /hand:editions -->
 
 ## Examples

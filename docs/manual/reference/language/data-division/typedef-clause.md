@@ -48,6 +48,8 @@ makes the records that use it external (see the [EXTERNAL clause](../external-cl
 
 ### What you cannot write
 
+- TYPEDEF at a level other than 1, or in an entry without a data-name
+  ([§2023:13.16.3 SR15](../../../../standard/2023/clause-13-16/#13-16-3-sr15)).
 - STRONG on an elementary item ([§2023:13.18.58.3 SR1](../../../../standard/2023/clause-13-18-58/#13-18-58-3-sr1)).
 - A TYPE clause in the declaration, or in a subordinate entry, that refers to this type directly or indirectly
   ([§2023:13.18.58.3 SR2](../../../../standard/2023/clause-13-18-58/#13-18-58-3-sr2)).

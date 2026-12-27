@@ -68,7 +68,7 @@ arithmetic-expression-1 can refer to any section except the report section
   entry.
 - The maximum numbers of repetitions of data-name-1 and the entry are equal at each corresponding level, counted from the
   lowest. Levels above those can repeat any number of times.
-- A chain of references ends at an entry whose SUM clause does not refer to a data-name-1 of the report section.
+- A chain of references ends at an entry that has no SUM clause referring to a data-name-1 of the report section.
 - When data-name-1 is in another report group of the same report, only these pairs are allowed: a control footing adds
   from a detail or from a control footing of a lower level of control; a detail adds from another detail; a report
   footing adds from any group except a report heading; a page footing adds from any body group.
@@ -170,6 +170,8 @@ The 2014 edition states the same rules for the elements it has. With `--std 2002
 
 - The format has the word ROUNDED alone, without the MODE phrase
   ([§2002:13.16.52.1](../../../../standard/2002/clause-13-16-52/#13-16-52-1)).
+- ROUNDED is allowed in an entry without a COLUMN clause. The syntax rules of 2002 do not limit it
+  ([§2002:13.16.52.2](../../../../standard/2002/clause-13-16-52/#13-16-52-2)).
 - A size error in an addition sets only the size error indicator, and the EC-REPORT-SUM-SIZE condition is raised when the
   entry is printed ([§2002:13.16.52.3 GR3](../../../../standard/2002/clause-13-16-52/#13-16-52-3-gr3),
   [§2002:13.16.52.3 GR4](../../../../standard/2002/clause-13-16-52/#13-16-52-3-gr4)).
@@ -181,8 +183,8 @@ The 2014 edition states the same rules for the elements it has. With `--std 2002
 Each region footing prints two counters. `REGION-TOTAL` is reset when the footing is printed. The second counter has
 RESET ON FINAL, so it runs on across the regions
 ([§2023:13.18.54.4 GR2](../../../../standard/2023/clause-13-18-54/#13-18-54-4-gr2)). The final footing adds the region
-totals, which it names by data-name. It also sums `AMOUNT` into an entry of one digit: 35 does not fit, so that item prints
-as spaces ([§2023:13.18.54.4 GR4](../../../../standard/2023/clause-13-18-54/#13-18-54-4-gr4)).
+totals, which it names by data-name. It also sums `AMOUNT` into an entry of one digit: the first amount, 10, does not fit. The
+addition sets the size error indicator, so that item prints as spaces ([§2023:13.18.54.4 GR4](../../../../standard/2023/clause-13-18-54/#13-18-54-4-gr4)).
 
 ```cobol edition=2023 format=free
 IDENTIFICATION DIVISION.

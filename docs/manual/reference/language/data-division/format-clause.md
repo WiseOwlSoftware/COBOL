@@ -45,6 +45,9 @@ names the file:
 - no data item of class index, message-tag, object or pointer may appear
   ([§2023:13.18.24.3 SR3](../../../../standard/2023/clause-13-18-24/#13-18-24-3-sr3)).
 
+The file must have variable-length records, for example with RECORD IS VARYING in the file description entry of a record
+sequential file ([§2023:13.4.5.3 SR6](../../../../standard/2023/clause-13-4/#13-4-5-3-sr6)).
+
 A file with more than one record description entry has a SELECT WHEN clause on each of them
 ([§2023:13.18.24.3 SR1](../../../../standard/2023/clause-13-18-24/#13-18-24-3-sr1)).
 
