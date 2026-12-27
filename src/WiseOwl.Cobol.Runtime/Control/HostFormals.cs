@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.ComponentModel;
+using System.Numerics;
 
 namespace WiseOwl.Cobol.Runtime.Control;
 
@@ -29,20 +30,22 @@ public sealed class HostFormals(int[] types, int[] descriptions, string[] names)
     {
         if (HostLanding.Collections() != collections) return null;
         var variables = new int[addresses.Length];
-        var last = new Dictionary<(int Type, long Address), int>(addresses.Length);
+        // the parameters by a hash of their addresses: a list's last one, and the one before each in its list, each plus one
+        var last = new int[BitOperations.RoundUpToPowerOf2((uint)addresses.Length + 1)];
+        var before = new int[addresses.Length];
+        int shift = 64 - BitOperations.Log2((uint)last.Length);
         for (int i = 0; i < addresses.Length; i++)
         {
-            var variable = (types[i], addresses[i]);
-            variables[i] = i;
-            if (last.TryGetValue(variable, out int earlier))
-            {
-                if (descriptions[earlier] != descriptions[i])
-                    throw new ArgumentException(
-                        $"The parameters '{names[earlier]}' and '{names[i]}' refer to one variable, and their formals have different "
-                        + "descriptions, which one storage cannot be (ISO §2023:14.2.3 GR8).", names[i]);
-                variables[i] = variables[earlier];
-            }
-            last[variable] = i;
+            ref int end = ref last[(ulong)addresses[i] * 0x9E3779B97F4A7C15 >> shift];
+            int earlier = end - 1;
+            while (earlier >= 0 && (addresses[earlier] != addresses[i] || types[earlier] != types[i])) earlier = before[earlier] - 1;
+            (before[i], end) = (end, i + 1);
+            if (earlier < 0) variables[i] = i;
+            else if (descriptions[earlier] == descriptions[i]) variables[i] = variables[earlier];
+            else
+                throw new ArgumentException(
+                    $"The parameters '{names[earlier]}' and '{names[i]}' refer to one variable, and their formals have different "
+                    + "descriptions, which one storage cannot be (ISO §2023:14.2.3 GR8).", names[i]);
         }
         return new HostVariables(variables);
     }

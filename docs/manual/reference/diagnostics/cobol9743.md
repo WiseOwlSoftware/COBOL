@@ -22,7 +22,7 @@ A limit of this compiler is passed: {0}.
 ## Cause and fix
 
 <!-- hand:cause -->
-The standard sets no limit on the length of an expression, on the number of arguments or on the depth of nested statements; WiseOwl COBOL sets the
+The standard sets no limit on the length of an expression, on the number of arguments or parameters or on the depth of nested statements; WiseOwl COBOL sets the
 limits that [Limits of the compiler](../../../user-guide/limits/) lists. The message says which one the source passes, and
 the position is where the compiler stopped reading: it reports the syntax errors before that place, and the other errors
 of the source when this one is gone.

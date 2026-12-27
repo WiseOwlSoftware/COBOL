@@ -244,7 +244,7 @@ Each quotation was run through `cite.py --check`. **(group)** marks a row the in
   into the COMP-5 formal; RETURNING decoded); call 2 with `null` for the OPTIONAL formal prints `HSUB: NOTE OMITTED`
   (the callee's `IS OMITTED` true), `result=2` (one WORKING-STORAGE across two host activations — the boundary's
   instance model), `id=40` (BY VALUE `-2`); `HALIAS.Call(ref x, ref x)` with the callee's `MOVE 5 TO LK-A` / `DISPLAY
-  LK-B` prints `LK-B=0005` and the host's `x=5` (one storage for one host variable, `Unsafe.AreSame`); two distinct
+  LK-B` prints `LK-B=0005` and the host's `x=5` (one storage for one host variable, `HostFormals`); two distinct
   variables print `LK-B=0009`, `y=5 z=9`.
 - **Measured — the host door's refusals and validity rule (scratchpad `r7/brk/`, the same build; entries written to
   §4.3's revised shape):** `HRET` (`PROCEDURE DIVISION RETURNING LK-R PIC S9(9)`, `LK-RX REDEFINES LK-R PIC X(9)`,
