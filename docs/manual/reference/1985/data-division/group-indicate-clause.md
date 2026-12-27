@@ -208,6 +208,7 @@ advances the page, and the first detail after the page advance prints `S` again
 - `conformance-suite/cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-no-column-ok`
 - `conformance-suite/cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-not-detail`
 - `conformance-suite/cases/13.18.28-GROUP-INDICATE/pb1245-group-indicate-not-detail-ok`
+- `conformance-suite/cases/13.18.28-GROUP-INDICATE/pb5246_group_indicate_suppressed_generate`
 - `conformance-suite/cases/13.18.28@2014-GROUP-INDICATE-clause/2014-SR-13_18_28_2-1`
 - `conformance-suite/cases/13.18.28@2014-GROUP-INDICATE-clause/2014-SR-13_18_28_2-1-ok`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/1985-GR-XIII_3_13_4-1`
@@ -217,7 +218,6 @@ advances the page, and the first detail after the page advance prints `S` again
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/group-indicate-of-two-details-85`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/group_indicate_minor_and_major_break_85`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/group_indicate_page_without_control_85`
-- `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/pb5246_group_indicate_suppressed_generate_85`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/pb5495_group_indicate_only_line_85`
 - `conformance-suite/cases/XIII.3.13@1985-GROUP-INDICATE-CLAUSE/pb5806-group-indicate-no-column-85`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/c13d-rgd-group-indicate-not-detail`
