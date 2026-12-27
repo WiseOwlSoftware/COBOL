@@ -108,7 +108,7 @@ public static class CobolTokenStream
         // reading its source on demand would show them an end where the text goes on.
         if (tokens is BufferedTokenStream onDemand) onDemand.Fill();
         var parser = new CobolParserCore(tokens) { Edition = edition, CobolWords = words };
-        parser.PredictContainedPrograms();
+        parser.PredictAsCobol();
         parser.RemoveErrorListeners();
         if (errors is not null) parser.AddErrorListener(errors);
         if (IReadingObserver.Current.Value is { } observer) parser.AddParseListener(observer.ParseListener(parser));

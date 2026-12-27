@@ -125,7 +125,7 @@ public static class ReservationGateRewriter
             var tree = CobolTokenStream.ParseWithinLimits(parser, tokens, listener(passDiagnostics), witness);
             // The words the recovery of this pass read as names are the pass's own repair: put back before
             // the gate looks for the keyword tokens it retypes, and before another pass reads the stream.
-            parser.RestoreWordsReadAsNames();
+            parser.RestoreWordsReread();
             // A refused user-word reading is settled first: what the pass found after it may be its consequence. `OPTIONS.`
             // read as an unknown paragraph leaves `DEFAULT ROUNDED MODE …` no paragraph to sit in, and the syntax error at
             // DEFAULT would free DEFAULT too, so the restored OPTIONS paragraph would lose its clause. A
@@ -221,7 +221,7 @@ public static class ReservationGateRewriter
 
     /// <summary>Does <paramref name="rule"/> itself match <paramref name="tokenType"/> (a token edge of one of its own ATN
     /// states, a NOT set's excluded tokens no spelling)? The terminal of a keyword the format spells sits in the rule that spells it; a word the error recovery read
-    /// as a name and then gave back its keyword type (<see cref="CobolParserCoreBase.RestoreWordsReadAsNames"/>) sits in a name rule that spells no such token, and is no keyword read (<c>DISPLAY SCREEN.</c> at 2002 under
+    /// as a name and then gave back its keyword type (<see cref="CobolParserCoreBase.RestoreWordsReread"/>) sits in a name rule that spells no such token, and is no keyword read (<c>DISPLAY SCREEN.</c> at 2002 under
     /// <c>--permissive</c>).</summary>
     internal static bool RuleSpells(int rule, int tokenType)
     {

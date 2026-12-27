@@ -16,6 +16,15 @@ internal sealed class RecoveryLedger
     /// <summary>Does the ledger hold any statement the recovery left?</summary>
     public bool HasLeft => _left.Count > 0;
 
+    /// <summary>The number of statements the ledger holds.</summary>
+    public int Count => _left.Count;
+
+    /// <summary>Forgets the statements recorded since the ledger held <paramref name="count"/>.</summary>
+    public void ForgetFrom(int count)
+    {
+        if (_left.Count > count) _left.RemoveRange(count, _left.Count - count);
+    }
+
     /// <summary>The index of the terminator the last report was suppressed for as a left statement's own
     /// (<see cref="EndsAStatementTheRecoveryLeft"/>), or -1: the resynchronization that follows consumes that token and
     /// stops (<c>CobolErrorStrategy.ConsumeUntil</c>), and a unit that ends at its period forgets it
