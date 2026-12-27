@@ -56,6 +56,9 @@ public sealed class MethodInvocation(string elementary, string group, Activation
 
     /// <summary>This invocation when its <paramref name="parameter"/>-th argument, a reference-modified item whose length is a run-time value, has the
     /// <paramref name="matching"/> positions at which it matches an elementary parameter (§2023:9.3.6 match rule 3 e)); else one whose argument matches none.</summary>
+    /// <param name="parameter">The 0-based position of the argument.</param>
+    /// <param name="positions">The evaluated length of the argument, in positions.</param>
+    /// <param name="matching">The length the parameter has, in positions.</param>
     [GeneratedCodeCallable]
     public MethodInvocation ForSlice(int parameter, int positions, int matching) => positions == matching ? this
         : new(string.Concat(_elementary.AsSpan(0, parameter), [NoMatch], _elementary.AsSpan(parameter + 1)), _group, _returning,
@@ -64,6 +67,10 @@ public sealed class MethodInvocation(string elementary, string group, Activation
     /// <summary>The carrier of a BY CONTENT argument whose value the kind of the parameter decides (§2023:14.2.3 GR9: the record the activating element
     /// allocates is the activated method's parameter's): <paramref name="other"/> when the bound method's <paramref name="parameter"/>-th
     /// parameter is of the kind <paramref name="otherKind"/>, else <paramref name="described"/>.</summary>
+    /// <param name="parameter">The 0-based position of the argument.</param>
+    /// <param name="described">The value for a parameter described as the compiler saw it.</param>
+    /// <param name="otherKind">The other kind of parameter, as <see cref="Select"/> codes it.</param>
+    /// <param name="other">The value for that kind.</param>
     [GeneratedCodeCallable]
     public ManagedPointer<string> Content(int parameter, string described, char otherKind, string other)
     {
@@ -78,6 +85,11 @@ public sealed class MethodInvocation(string elementary, string group, Activation
     /// makes no match exact, because "a method invocation is considered to match exactly if all parameters match exactly". The compiler asks
     /// the same steps of the described class (<c>MethodRoster.Resolve</c>). An invocation that states nothing (COBOL-2002 binds by
     /// name, §2002:9.3.5, and so does a .NET caller) binds the first.</summary>
+    /// <param name="invocation">What the invocation told the object; null for one that binds the first candidate.</param>
+    /// <param name="method">The method-name, for the message.</param>
+    /// <param name="kinds">The kind of every parameter, one character each.</param>
+    /// <param name="candidates">How many methods have the name.</param>
+    /// <param name="returning">The returning item of each candidate, or null when they are described alike.</param>
     [GeneratedCodeCallable]
     public static int Select(MethodInvocation? invocation, string method, string kinds, int candidates, ActivationDescription[]? returning)
     {

@@ -353,6 +353,10 @@ public static class CobolWordsDirectiveProcessor
         diag.ReportError(DiagnosticCatalog.CobolWordsDirectiveInvalid.Code, message, loc, default);
 
     // ── operand tokenizer ────────────────────────────────────────────────────────────────────────────────────
+    /// <param name="Text">The word as written, or a literal's content without its prefix and quotation symbols.</param>
+    /// <param name="IsLiteral">True for a quoted literal, false for a word.</param>
+    /// <param name="Prefix">What is written directly before the opening quotation symbol (<c>X</c>, <c>N</c>), empty for a
+    /// plain literal and for a word.</param>
     /// <param name="Defect">Null for a well-formed token; otherwise why a literal is not an alphanumeric literal at all
     /// (§2023:8.3.3.2.3, §2023:8.3.5 SR5): SR2 requires each operand literal to be one.</param>
     private readonly record struct Tok(string Text, bool IsLiteral, string Prefix, string? Defect = null)

@@ -20,7 +20,7 @@ using Core = CobolParserCore;
 /// skeletons; the §2023:8.3.2.2 censuses and the scopes are the group's <see cref="SourceElementScopes"/>. Every table here is
 /// keyed by <see cref="CobolName"/> and private:
 /// <list type="bullet">
-/// <item>a written object-class-name or interface-name resolves through <see cref="Resolve"/> or its non-diagnosing half
+/// <item>a written object-class-name or interface-name resolves through <see cref="Compiler.Oo.OoNameResolution.Resolve"/> or its non-diagnosing half
 /// <see cref="Lookup"/>, in the referring source element's §2023:8.4.6.4 scope (<see cref="RepositoryScope"/>);</item>
 /// <item>a name a SYMBOL carries as text (an object-reference description's class) is resolved here from the
 /// carrier (<see cref="ClassOf"/> and its siblings); a RAISING element carries the symbol itself (<see cref="RaisingTarget"/>);</item>
@@ -400,7 +400,10 @@ internal sealed class ObjectClassNames
     /// at COBOL-2002, whose text gives an unexpanded name no meaning (§2002:9.3.12, §2002:9.3.13), the refusal is the
     /// determination D-PARAMETERIZED-UNEXPANDED (<c>docs/conformance/3/</c>). Every reference site asks it: the funnel
     /// (<see cref="Compiler.Oo.OoNameResolution.Resolve"/>) and the INVOKE receiver's class-name-1 reading.</summary>
+    /// <param name="edition">The edition whose rule the ground cites.</param>
     /// <param name="site">The reference: the specifier in force there says what the word names.</param>
+    /// <param name="name">The word to look up.</param>
+    /// <param name="nameWritten">The same word as the message shows it.</param>
     /// <param name="ruleCitation">The referencing construct's own rule, or null when the ground alone is cited.</param>
     internal string? ParameterizedGround(EditionInfo edition, RuleContext? site, string name, string nameWritten, string? ruleCitation) =>
         !NamesParameterized(site, name) ? null

@@ -265,7 +265,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
     /// loads one. Only §2023:8.4.3.13.4 GR3's prototype arm gives a program-address-identifier a restriction, so an
     /// identifier-1 or literal-1 sender is an unrestricted program-pointer: SR22 requires "the program-prototypes
     /// associated with identifier-7 and identifier-8" to have the same signature, and an unrestricted pointer is
-    /// associated with none, the same reading <see cref="BindSetProgramPointer"/> enforces.
+    /// associated with none, the same reading <see cref="SetPointerBinder.BindSetProgramPointer"/> enforces.
     /// Returns true having reported.
     /// <para>Both spellings reach it. The ISO literal-1 / identifier-1 arms of
     /// <see cref="BindSetProgramAddress"/> pass the SR22 / GR3 wording; the vendor <c>SET pp TO ENTRY</c> form
@@ -273,6 +273,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
     /// SR22 has no identifier-8 to name there, but GR25 binds the receiving item whatever loads it. The
     /// load of a restricted program-pointer that conforms is <c>ADDRESS OF PROGRAM program-prototype-name-1</c>.</para>
     /// </summary>
+    /// <param name="receivers">The program-pointers the statement stores into.</param>
     /// <param name="statement">The statement as written up to and including its sender, e.g. <c>SET PP TO ENTRY "X"</c>.</param>
     /// <param name="why">The rule sentence that follows the receiver's restriction in the message, citations included.</param>
     private bool RestrictedReceiverNeedsPrototype(IReadOnlyList<Place> receivers, string statement, string why)
@@ -296,6 +297,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBindContext h
     /// the first): <see cref="PrototypeSignatures.Differ"/> raises nothing for an unrestricted receiver (or one
     /// whose prototype name was refused where it was declared), so a representative of that kind would hide a clash
     /// between the rest. Returns the first disagreeing pair in source order, or null.</summary>
+    /// <param name="receivers">The pointers of one statement, in the order they are written.</param>
     /// <param name="signatureOf">The restricted pointer → compile-time signature of the prototype its USAGE TO phrase names
     /// (program or function), null for an unrestricted pointer or a name with none.</param>
     private static (Place A, Place B)? ReceiversDisagreeing(IReadOnlyList<Place> receivers,

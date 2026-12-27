@@ -20,12 +20,16 @@ public static class CobolValueClass
     /// representation for the usage". A computed operand's content is a value its carrier holds (there is no
     /// stored image that could hold anything else, and no PICTURE clause whose range it could exceed) so the
     /// answer is true once the operand has been evaluated; the argument is taken so it is.</summary>
+    /// <param name="value">The value of the operand.</param>
     [GeneratedCodeCallable]
     public static bool IsNumeric(CobolDec value) => true;
 
     /// <summary>GR3 g) / m), FARTHEST-FROM-ZERO / NEAREST-TO-ZERO over a computed operand: the value is one of the
     /// description's extremes (<paramref name="positive"/> and, when the description can hold a sign,
     /// <paramref name="negative"/>), compared algebraically in the one decimal form.</summary>
+    /// <param name="value">The value of the operand.</param>
+    /// <param name="positive">The extreme value above zero.</param>
+    /// <param name="negative">The extreme value below zero, or null when the description holds no sign.</param>
     [GeneratedCodeCallable]
     public static bool IsExtreme(CobolDec value, CobolDec positive, CobolDec? negative) =>
         CobolDec.Compare(value, positive) == 0 || negative is { } n && CobolDec.Compare(value, n) == 0;
@@ -35,6 +39,9 @@ public static class CobolValueClass
     /// mode of arithmetic in effect". <paramref name="farthest"/> and <paramref name="nearest"/> are that form's
     /// extreme magnitudes; zero is permitted (the intermediate holds zero exactly, so "closer to zero than is
     /// permitted" cannot describe zero itself).</summary>
+    /// <param name="value">The value of the operand.</param>
+    /// <param name="farthest">The largest magnitude the intermediate data item holds.</param>
+    /// <param name="nearest">The smallest magnitude above zero it holds.</param>
     [GeneratedCodeCallable]
     public static bool IsInArithmeticRange(CobolDec value, CobolDec farthest, CobolDec nearest)
     {

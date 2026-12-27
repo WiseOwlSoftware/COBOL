@@ -76,6 +76,8 @@ public sealed class LocaleCollation : CobolCollation
     /// a locale like any other, e.g. <c>LOCALE INV IS "INVARIANT"</c>; any spelling L1 accepts selects it); null = the
     /// current locale at each use. "" and null differ: a sequence bound to the root stays the root after a SET
     /// LOCALE; the current-locale form follows it.</summary>
+    /// <param name="localeTag">The locale as a language tag, an empty string for the root locale, or null for the current
+    /// locale at each use.</param>
     public LocaleCollation(string? localeTag) : this(localeTag, null, null, pins: false) { }
 
     /// <summary>A sequence as a compiled program declares it (<see cref="LocaleCollation(string?)"/>), with the citations its edition
@@ -186,6 +188,7 @@ public sealed class LocaleCollation : CobolCollation
     /// <summary>The engine's key of the operand (§2023:8.8.4.2.11-trimmed) through the <see cref="CollationKeyCache"/> of the
     /// collator in effect: what SORT/MERGE and the indexed-file connector compare instead of walking the elements
     /// again for every comparison. An ill-formed operand sets EC-LOCALE-INCOMPATIBLE like <see cref="Compare"/> does.</summary>
+    /// <param name="value">The characters of the operand; null counts as empty.</param>
     public override CollationKey KeyOf(string? value) => KeyOf(value.AsSpan(), CollationKeyCache.For(Resolve()), OperandRule);
 
     /// <summary>Two operands' keys built by one resolution of the sequence (<see cref="CobolCollation.CompareByKeys"/>):

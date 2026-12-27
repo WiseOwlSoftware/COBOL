@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// WHEN TWO TYPE DECLARATIONS OF ONE NAME ARE ONE TYPE (ISO §2023:8.5.3.1, §2014:8.5.3, §2002:8.5.3): a table of pairs, each one declaration
 /// written twice or two that differ in one thing. Every pair is asked in both directions of the relation a MOVE reads
 /// (<see cref="StrongTypeModel.SameType"/>) and of the identities an argument, a returning item and an external record carry from one
-/// compilation to another (<see cref="StrongTypeModel.TypeIdentityKey(DataItem, EditionInfo)"/>, compared by <see cref="TypeIdentityText.Same"/>),
+/// compilation to another (<see cref="StrongTypeModel.TypeIdentityKey(DataItem)"/>, compared by <see cref="TypeIdentityText.Same(string?, string?, ConformanceClauses)"/>),
 /// so the two statements of the rule cannot part. The expected answers are the text's: equal type-names, "for each elementary item in one
 /// type declaration there is a corresponding elementary item in the other type declaration, starting at the same relative byte position
 /// and having the same length in bytes", each pair with "the same BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN,

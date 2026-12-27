@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Emit;
 
 /// <summary>How much of an OCCURS DEPENDING group an operation uses of its record area: the one vocabulary of the callers of
-/// <see cref="RecordAreaImage.Of"/>. <see cref="Sending"/> is §1985:VI.5.8.4 GR3's sending reading (and
+/// <see cref="RecordAreaImage.Expr"/>. <see cref="Sending"/> is §1985:VI.5.8.4 GR3's sending reading (and
 /// §2023:13.18.38.4 GR8): the part the DEPENDING item's value at the start of the operation specifies.
 /// <see cref="Receiving"/> is the area the operation fills: the part so specified when the DEPENDING item lies outside the
 /// group (GR3a), the group's maximum length when it lies inside (GR3b - "If the group is a receiving item, the maximum length of
@@ -31,7 +31,7 @@ internal static class RecordAreaImage
     };
 
     /// <summary>The record-area image: what a WRITE / REWRITE / RELEASE sends to a connector and what a
-    /// READ / RETURN distributes back. It IS <see cref="StorageImage.Of"/>, because a file record
+    /// READ / RETURN distributes back. It IS the item's storage image (<see cref="PlaceTree.StorageImage"/>), because a file record
     /// is the record area's storage: ISO §2023:14.9.30.4 GR14/GR15 state the short/long-record rules over "the number
     /// of BYTES in the record" and §2023:9.1.6 records the record size as a fixed file attribute in bytes. These sites
     /// must not send the operand's character image, which agrees with storage for every leaf shape

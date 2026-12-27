@@ -25,6 +25,8 @@ public static class ScreenStatement
     /// alone, "If the EC-DATA-INCOMPATIBLE exception condition exists, execution continues as specified in 14.6.13.1.3, Fatal
     /// exception conditions" (§2023:14.9.1.4 GR25 c). Then the condition detected first when checking enables it, else the first
     /// of <see cref="Order"/> that happened and is enabled.</summary>
+    /// <param name="outcome">What the screen statement did.</param>
+    /// <param name="enabled">The conditions whose checking is on at the statement.</param>
     [GeneratedCodeCallable]
     public static int Raised(ScreenOutcome outcome, ScreenConditions enabled)
     {
@@ -43,6 +45,8 @@ public static class ScreenStatement
     /// key terminated, which is every CRT status but 0000 (§2023:9.2.3), or a statement in which a condition of
     /// <paramref name="enabled"/> exists (§2023:14.9.1.4 GR25, §2023:14.9.11.4 GR18 and GR19). The caller leaves
     /// EC-SIZE-TRUNCATION out of <paramref name="enabled"/>: the phrase does not take it.</summary>
+    /// <param name="outcome">What the screen statement did.</param>
+    /// <param name="enabled">The conditions whose checking is on at the statement.</param>
     [GeneratedCodeCallable]
     public static bool IsException(ScreenOutcome outcome, ScreenConditions enabled)
     {
@@ -52,6 +56,8 @@ public static class ScreenStatement
 
     /// <summary>The characters of a field as the content of an alphanumeric or national item of <paramref name="size"/> positions:
     /// aligned at the left, filled with spaces, the excess dropped.</summary>
+    /// <param name="text">The characters of the field.</param>
+    /// <param name="size">The number of positions of the receiving item.</param>
     [GeneratedCodeCallable]
     public static string Characters(string text, int size)
     {
@@ -60,6 +66,7 @@ public static class ScreenStatement
     }
 
     /// <summary>Whether the cursor locator is stored (§2023:14.9.1.4 GR23).</summary>
+    /// <param name="outcome">What the screen statement did.</param>
     [GeneratedCodeCallable]
     public static bool StoresCursor(ScreenOutcome outcome)
     {
@@ -68,6 +75,7 @@ public static class ScreenStatement
     }
 
     /// <summary>The cursor locator of the outcome as a number: the line, then the column in three digits (§2023:9.2.5).</summary>
+    /// <param name="outcome">What the screen statement did.</param>
     [GeneratedCodeCallable]
     public static long CursorLocator(ScreenOutcome outcome)
     {
@@ -76,11 +84,13 @@ public static class ScreenStatement
     }
 
     /// <summary>The cursor locator of the outcome as the six characters of a group of two three-digit items.</summary>
+    /// <param name="outcome">What the screen statement did.</param>
     [GeneratedCodeCallable]
     public static string CursorLocatorText(ScreenOutcome outcome) =>
         CursorLocator(outcome).ToString("D6", System.Globalization.CultureInfo.InvariantCulture);
 
     /// <summary>The number six characters of a cursor locator stand for; 0, which is no position, when one of them is not a digit.</summary>
+    /// <param name="locator">The characters of the cursor item.</param>
     [GeneratedCodeCallable]
     public static long CursorLocatorOf(string locator)
     {

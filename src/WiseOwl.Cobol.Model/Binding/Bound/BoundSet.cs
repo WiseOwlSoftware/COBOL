@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary><c>SET {{ condition-name-1 } … TO { TRUE | FALSE }} …</c> (ISO §2023:14.9.39 Format 4): each names a
 /// level-88 whose selected VALUE literal is stored into its (already-resolved) parent place.
-/// <para><paramref name="ToTrue"/> selects which literal §2023:14.9.39.4 places there, and nothing else: GR6 takes
+/// <para><c>ToTrue</c> selects which literal §2023:14.9.39.4 places there, and nothing else: GR6 takes
 /// "<i>the literal in the VALUE clause</i>" (the FIRST, when the clause writes several) and GR7 "<i>the literal
 /// in the FALSE phrase of the VALUE clause</i>" (§2023:13.18.63.4 GR20's literal-4), both "<i>according to the rules
 /// for the VALUE clause</i>" with the same group-length and zero-length provisos. One node, one store path,
@@ -62,8 +62,8 @@ public sealed record BoundSetCapacity(AccessPath Table, BoundExpr Amount, SetCap
 
 /// <summary>SET [SIZE OF] data-name TO n (ISO §2023:14.9.39 Format 16, COBOL-2023): set the current length of the
 /// dynamic-length elementary item at <paramref name="Target"/> to <paramref name="Amount"/> characters. Growing
-/// space-fills the added positions (GR39); shrinking drops the trailing ones; a value above <paramref name="Limit"/>
-/// (the LIMIT character count, −1 = unbounded) clamps, a negative value yields 0 (GR37/GR38). The clamp/negative
+/// space-fills the added positions (GR39); shrinking drops the trailing ones; a value above <paramref name="MaxSize"/>
+/// (the item's maximum length in characters, <see cref="DataItem.DynMaxSize"/>) clamps, a negative value yields 0 (GR37/GR38). The clamp/negative
 /// legs also raise the nonfatal EC-STORAGE-NOT-AVAIL: through the runtime's one raise
 /// (<c>ExceptionEngine.RaiseIfEnabled</c>), which the statement's own EC wrapper arms, so the raise
 /// runs the §2023:14.6.13.1.4 #3 declarative selection like every other ambient-gated condition. (The node carries no bind-time

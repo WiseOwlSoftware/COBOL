@@ -4,6 +4,8 @@
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>The lines and columns of a terminal.</summary>
+/// <param name="Lines">The number of lines.</param>
+/// <param name="Columns">The number of columns.</param>
 public readonly record struct TerminalSize(int Lines, int Columns);
 
 /// <summary>A key the field editor knows.</summary>
@@ -48,12 +50,17 @@ public enum TerminalKeyKind
 }
 
 /// <summary>One key: a character (one UTF-16 code unit) or a named key.</summary>
+/// <param name="Kind">What key it is.</param>
+/// <param name="Character">The character of a character key, else NUL.</param>
+/// <param name="Number">The number of a function key, from 1, else 0.</param>
 public readonly record struct TerminalKey(TerminalKeyKind Kind, char Character = '\0', int Number = 0)
 {
     /// <summary>A character key.</summary>
+    /// <param name="character">The character, one UTF-16 code unit.</param>
     public static TerminalKey Of(char character) => new(TerminalKeyKind.Character, character);
 
     /// <summary>A function key.</summary>
+    /// <param name="number">The number of the key, from 1.</param>
     public static TerminalKey Function(int number) => new(TerminalKeyKind.Function, '\0', number);
 }
 
@@ -73,9 +80,11 @@ public interface ITerminal
 
     /// <summary>The first screen statement on the terminal since it last left screen mode. <paramref name="screen"/> is the
     /// terminal's screen until <see cref="LeaveScreenMode"/>.</summary>
+    /// <param name="screen">The screen the terminal shows from now on.</param>
     void EnterScreenMode(VirtualScreen screen);
 
     /// <summary>Make the device show the screen.</summary>
+    /// <param name="screen">The screen to show.</param>
     void Present(VirtualScreen screen);
 
     /// <summary>The next key; null when the input has ended. Blocks.</summary>

@@ -42,9 +42,8 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
     /// which also realizes GR3a's once-only evaluation for those modes.</summary>
     public EmitExpr Arg(BoundCallArg a, bool describe, bool landsAtRunTime)
     {
-        bool approximateReal = false;
-        var built = Described(a, LandedForFormal(a, ArgCarrier(a, ref approximateReal)), describe);
-        return landsAtRunTime ? sending.WithMoveSending(a, built, approximateReal) : built;
+        var built = Described(a, LandedForFormal(a, ArgCarrier(a)), describe);
+        return landsAtRunTime ? sending.WithMoveSending(a, built) : built;
     }
 
     /// <summary><c>new CobolArg(mode, carrier, num, atoms, Length, Description, Area, Sending)</c>, every argument stated (the C# printer leaves out the trailing ones at their defaults).</summary>
@@ -75,10 +74,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
     private EmitExpr LoudText(string feature) => new NumNodes(B).Loud(Text, feature);
 
     /// <summary>The argument's <c>CobolArg</c> before the §2023:14.2.3 GR9/GR10 landing <see cref="LandedForFormal"/> wraps around it.</summary>
-    /// <param name="a">The argument.</param>
-    /// <param name="approximateReal">Set when the argument is an expression whose binary64 value is an engine's approximation (a function's returned value;
-    /// <c>Binary64Carrier.Approximate</c>): the cell cannot say so, and the MOVE that sends it must read it by its shortest round-trip decimal (<c>MoveSending.Approximate</c>).</param>
-    private EmitExpr ArgCarrier(BoundCallArg a, ref bool approximateReal)
+    private EmitExpr ArgCarrier(BoundCallArg a)
     {
         var b = B;
         // §2023:14.9.4.4 GR11: the omitted argument crosses as the NULL carrier, CobolArgAdapt.Present answers false, the formal's adapters hand out the omitted carrier
@@ -100,7 +96,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
             var argument = NewArg(a.Mode, address.Data is null ? Cell(value.Type, value) : Cell(Pointer, AsPointer(value)));
             return address.LocatesFunctionAtRunTime && a.IsSetFunctionPointer ? ptr.SentByActivation(argument) : argument;
         }
-        return ValueArg(a, ref approximateReal);
+        return ValueArg(a);
     }
 
     /// <summary>The <c>CobolArg</c> of an argument that is a data item (<see cref="ArgCarrier"/>), with the argument's carried description (<see cref="ArgumentFacts.PlaceDescription"/>):
@@ -190,7 +186,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
 
     /// <summary>The <c>CobolArg</c> of an argument that is no data item (<see cref="ArgCarrier"/>) and whose record no MOVE fills: a literal, a figurative constant, an arithmetic
     /// expression, a function value or NULL.</summary>
-    private EmitExpr ValueArg(BoundCallArg a, ref bool approximateReal)
+    private EmitExpr ValueArg(BoundCallArg a)
     {
         var b = B;
         switch (a.Value)
@@ -200,7 +196,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
             // The greatest or lowest value of a floating-point item (BoundNumLiteral.Carrier) is that binary value, not the decimal its text shows, so it crosses as the
             // function's value it is.
             case BoundNumericLiteral { Carrier: { } carrier } extreme:
-                return ComputedArg(a, new BoundComputedOperand(new BoundNumLiteral(extreme.Text, carrier)), ref approximateReal);
+                return ComputedArg(a, new BoundComputedOperand(new BoundNumLiteral(extreme.Text, carrier)));
             case BoundNumericLiteral n:
                 return NumericLiteralArg(a.Mode, n.Text);
             // A character-valued intrinsic function-identifier crosses as a string: §2023:15.4 puts the returned value in "a temporary elementary data item" of the
@@ -208,7 +204,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
             case BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } } sc:
                 return NewArg(a.Mode, Cell(Text, new OperandCharacters(num).AsString(sc)));
             case BoundComputedOperand expr:
-                return ComputedArg(a, expr, ref approximateReal);
+                return ComputedArg(a, expr);
             // NULL is an identifier, not a fill (§2023:8.4.3.1.2 Format 8, §2023:8.4.3.10.3 SR1a): it crosses in its own mode as the storage-free NULL carrier whose value the
             // formal's own slot adapter supplies (§2023:14.8.2.3.3 hands it to a pointer or object-reference formal by a SET).
             case BoundPredefinedNull:
@@ -233,7 +229,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
     ///   <item>The float lane crosses as a float (`01 F FLOAT-LONG VALUE 1.5` to a PIC S9(3)V99 formal is 001.50, GR10), and the fixed-point lane as an Int128 cell, the
     ///     conversion widening: a narrowing would cross an argument beyond 18 digits as its modular low-order bits.</item>
     /// </list></summary>
-    private EmitExpr ComputedArg(BoundCallArg a, BoundComputedOperand expr, ref bool approximateReal)
+    private EmitExpr ComputedArg(BoundCallArg a, BoundComputedOperand expr)
     {
         var b = B;
         ReceiverContext rcv = !a.Omitted && a.Mode is CobolPassMode.Content or CobolPassMode.Value && a.Formal is { } formal && ParameterRecord.FillOf(formal) is RecordFill.Compute
@@ -254,7 +250,7 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
             return SdidiArg(a.Mode, b.Call(RuntimeRefs.CobolDec.FromNativeApproximation, null, rendered.Node));   // a standard mode's value is an SDIDI already
         NumX x = rendered;
         // An engine's approximation that reaches the transfer still a binary64 (a sum over a function's value, a held one) lands at a fixed-point formal's scale as the
-        // COMPUTE lands it, by its shortest round-trip decimal; a float item's content crosses as itself.
+        // COMPUTE lands it, by its shortest round-trip decimal; a float item's content crosses as itself, of its kind, which the landing at the boundary asks.
         if (x is { Carrier: Binary64Carrier { Approximate: true } } && rcv.RoundsAtItsScale)
         {
             using var landing = NumNodes.Shared.B.Family(EmitFamily.NumericExpressions);
@@ -262,8 +258,8 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
         }
         if (x.Carrier is Binary64Carrier real)
         {
-            approximateReal = real.Approximate;
-            return NewArg(a.Mode, Cell(Real, sending.ToReal(x.Node)));
+            var argument = NewArg(a.Mode, Cell(Real, sending.ToReal(x.Node)));
+            return real.Kind == FloatKind.Long ? argument : b.CloneWith(argument, b.PropertyInit(RuntimeRefs.CobolArg.ExpressionKind, new NumNodes(b).Kind(real.Kind)));
         }
         return NewArg(a.Mode, Cell(Wide, sending.ToWide(x.Node)), ValueProfile(38, x.Scale, signed: true));
     }

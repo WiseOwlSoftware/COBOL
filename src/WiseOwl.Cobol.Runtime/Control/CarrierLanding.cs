@@ -24,6 +24,9 @@ public abstract class CarrierLanding
 
     /// <summary>Fill a record of the formal's description from <paramref name="arg"/>; <paramref name="formal"/> is the
     /// formal's numeric profile (<see cref="BoundaryItem.Num"/>), null for a non-numeric formal.</summary>
+    /// <param name="arg">The argument as the activating element passes it.</param>
+    /// <param name="formal">The formal's numeric profile.</param>
+    /// <param name="checking">Whether checking for EC-SIZE-TRUNCATION is on at the CALL.</param>
     public abstract CobolArg Land(in CobolArg arg, NumProfile? formal, bool checking);
 }
 

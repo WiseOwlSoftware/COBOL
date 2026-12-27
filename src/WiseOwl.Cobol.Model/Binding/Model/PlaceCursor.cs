@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// builder.</para></summary>
 internal closed record PlaceCursor(DataItem Item)
 {
-    /// <summary>Where the group the cursor was built over is written; every place reached from it stands there (<see cref="WrittenPositions"/>).</summary>
+    /// <summary>Where the group the cursor was built over is written; every place reached from it stands there (<c>WrittenPositions</c>).</summary>
     public WrittenAt WrittenAt { get; init; }
 
     /// <summary>The cursor at <paramref name="child"/>, an immediate subordinate of <see cref="Item"/>, or null for
@@ -150,6 +150,10 @@ internal sealed record DynElementCursor(AccessPath Path, DataItem Item) : PlaceC
 /// width for each OCCURS level crossed (ISO §2023:13.18.44, a redefined table lays its occurrences end-to-end in the one
 /// backing). Where the window lives and the displacements of the levels crossed are its <paramref name="Scope"/>, stepped by
 /// the one per-level law a resolved reference takes too (<see cref="WindowScope.Cross"/>).</summary>
+/// <param name="Base">The offset of the entry place's window in the scope's area, subscripts included.</param>
+/// <param name="BaseOffset">The entry item's static offset in the scope, which the offset of each member reached is measured
+/// from.</param>
+/// <param name="Item">The item the cursor stands on.</param>
 /// <param name="Scope">The cursor's scope: the class backing and, for the three cell-backed surfaces, its <c>StorageCell</c>,
 /// what a pointer-class member's managed slot and a variable-length component's slot address
 /// (<see cref="SlotWindow"/>, <see cref="CellComponents"/>), or a dynamic-capacity table's element cell.</param>

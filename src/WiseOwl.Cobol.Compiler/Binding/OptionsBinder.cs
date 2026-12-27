@@ -33,6 +33,9 @@ internal static class OptionsBinder
     /// apply. The later clauses (DEFAULT ROUNDED, INTERMEDIATE ROUNDING, ENTRY-CONVENTION, FLOAT-BINARY/-decimal,
     /// INITIALIZE; the STANDARD-BINARY/-decimal keywords) carry per-clause edition rows in the pass
     /// (a strict compile below a clause's edition fails on those diagnostics before the bound model matters).</summary>
+    /// <param name="options">The element's paragraph, null when it writes none, which leaves the baseline.</param>
+    /// <param name="edition">The edition in force, and where the paragraph's rules report; null asks no edition question and
+    /// reports nothing.</param>
     /// <param name="baseline">The model the element's clauses override: the containing element's model (ISO
     /// §2023:11.9.4 GR1: the container's clauses apply "unless overridden by a clause in an OPTIONS paragraph in a
     /// contained source element"), null for an outermost element (the all-defaults model).</param>

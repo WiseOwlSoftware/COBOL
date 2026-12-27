@@ -92,6 +92,7 @@ public static class AcceptSource
     /// The standard input is the device for both the FROM-omitted default (GR5) and the CONSOLE / SYSIN
     /// mnemonics (§2023:12.3.7, the implementor's device set; stdin redirection is the process-level seam).
     /// </summary>
+    /// <param name="width">The size of the receiver, in characters.</param>
     [GeneratedCodeCallable]
     public static string Device(int width)
     {
@@ -143,6 +144,8 @@ public static class AcceptSource
     /// and "all the characters of the transferred data are ignored"; any other keeps the leftmost characters, which the dynamic-length store cuts at the maximum
     /// (<c>CobolDynString.Store</c>).
     /// </summary>
+    /// <param name="length">The receiver's current length, in characters.</param>
+    /// <param name="maximum">The receiver's maximum length, in characters.</param>
     [GeneratedCodeCallable]
     public static string DeviceContent(int length, int maximum)
     {
@@ -157,6 +160,9 @@ public static class AcceptSource
     /// characters of a longer record are converted and the rest ignored; the size is the characters in standard data
     /// format, §1985:IV.4.3.4: the digit positions plus a SIGN SEPARATE position, a binary or packed item's included).
     /// GR1 leaves the conversion to the implementor, never which characters are converted. Returns the item's unscaled value.</summary>
+    /// <param name="receiver">The description of the receiver.</param>
+    /// <param name="size">The size of the receiver, in characters.</param>
+    /// <param name="commaMode">Whether DECIMAL-POINT IS COMMA is in effect.</param>
     [GeneratedCodeCallable]
     public static Int128 DeviceNumeric(in NumProfile receiver, int size, bool commaMode) =>
         DeviceNumber.ParseDeviceDecimal(Device(size), receiver, commaMode);
@@ -179,6 +185,9 @@ public static class AcceptSource
     /// rounded binary64 <see cref="NumvalFunctions.NumvalFDouble"/> returns, or for a binary32 receiver
     /// (<paramref name="single"/>) the correctly rounded binary32 <see cref="NumvalFunctions.NumvalFSingle"/> returns,
     /// widened exactly so the emitter's <c>(float)</c> cast is not a second rounding.</summary>
+    /// <param name="single">Whether the receiver is a binary32 item; otherwise it is binary64.</param>
+    /// <param name="exponentDigits">The most digits an exponent can have.</param>
+    /// <param name="embeddedSpacesIgnored">Whether spaces inside the number are ignored.</param>
     [GeneratedCodeCallable]
     public static double DeviceFloat(bool single, int exponentDigits, bool embeddedSpacesIgnored)
     {
@@ -195,6 +204,7 @@ public static class AcceptSource
     /// boolean zero, so the receiver's §2023:13.18.40.4 GR14 <c>'0'</c>/<c>'1'</c> representation invariant holds
     /// for any input. SR1 does not exclude a boolean receiver, so this path is conforming source. The conversion is
     /// the one rule of <see cref="CobolBool.FromCharacters"/> (D-B5), the one every other store into a boolean item applies.</summary>
+    /// <param name="width">The number of boolean positions of the receiver.</param>
     [GeneratedCodeCallable]
     public static string DeviceBoolean(int width) => CobolBool.FromCharacters(Device(width));
 }

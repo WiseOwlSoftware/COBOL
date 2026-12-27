@@ -40,6 +40,7 @@ public static class LocaleCollationResolver
     /// parse. Null/empty/"root"/"und" is the root order. Collation data that cannot be used (a malformed or stale site
     /// file) is never a silent fallback and never an exception: the resolution carries it as
     /// <see cref="ResolvedLocaleCollation.Failure"/> over the root order.</summary>
+    /// <param name="localeTag">The tag in any spelling; null is the root order.</param>
     public static ResolvedLocaleCollation ResolveLocale(string? localeTag) =>
         localeTag is not null && s_locales.TryGetValue(localeTag, out var resolved) ? resolved
             : s_locales.GetOrAdd(LocaleTag.Parse(localeTag).Canonical, static t => Resolve(t));
@@ -104,6 +105,8 @@ public static class LocaleCollationResolver
     /// root order); a <c>-u-co-</c> type is honored. Anything else is not a supported ordering table (→ EC-ORDER-NOT-SUPPORTED at the reference, §2023:15.85.4 RV2),
     /// and so is a locale whose site collation data cannot be used, whose reason is
     /// <c>ResolveLocale(name).</c><see cref="ResolvedLocaleCollation.Failure"/>.</summary>
+    /// <param name="name">The literal's value, trailing spaces removed; null or blank names no table.</param>
+    /// <param name="table">The ordering table; the root table when the answer is false.</param>
     public static bool TryGetOrderingTable(string? name, out CollationTable table)
     {
         table = CollationTable.Root;
@@ -132,5 +135,6 @@ public static class LocaleCollationResolver
     /// locale by its resolution (<see cref="ResolvedLocaleCollation.IsAvailable"/>); a <c>-u-</c> extension is ignored
     /// for the test and honored by the resolution. Null/empty/"root" is known (the root order). A locale whose own site
     /// data cannot be read is not known: it is not available in this operating environment.</summary>
+    /// <param name="localeTag">The tag in any spelling; null is the root, which is known.</param>
     public static bool IsKnownLocale(string? localeTag) => ResolveLocale(localeTag).IsAvailable;
 }

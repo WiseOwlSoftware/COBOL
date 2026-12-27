@@ -24,6 +24,7 @@ public static class TailoringSearch
 
     /// <summary>The tailoring for a locale tag ("es-ES", "es_ES", "es"), searched as the class summary describes;
     /// null when the locale collates by the root order. A malformed file is an error, not a silent fallback.</summary>
+    /// <param name="localeTag">The tag in either spelling; null or blank has no tailoring.</param>
     public static TailoringRules? ForLocale(string? localeTag)
     {
         if (string.IsNullOrWhiteSpace(localeTag)) return null;
@@ -50,12 +51,14 @@ public static class TailoringSearch
     }
 
     /// <summary>The tailoring names (file names without the <c>.tailor</c> extension) a directory holds.</summary>
+    /// <param name="directory">The directory to list; one that does not exist holds none.</param>
     public static IEnumerable<string> TailoringsIn(string directory) =>
         Directory.Exists(directory)
             ? Directory.EnumerateFiles(directory, "*" + FileExtension).Select(f => Path.GetFileNameWithoutExtension(f) ?? "").Where(n => n.Length > 0)
             : [];
 
     /// <summary>A one-line description of where <see cref="ForLocale"/> looked for a tag, for diagnostics.</summary>
+    /// <param name="localeTag">The tag that was searched for.</param>
     public static string DescribeSearch(string localeTag)
     {
         var dirs = SearchDirectories().ToList();

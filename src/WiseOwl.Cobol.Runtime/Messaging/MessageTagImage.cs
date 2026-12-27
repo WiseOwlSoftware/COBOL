@@ -21,6 +21,7 @@ namespace WiseOwl.Cobol.Runtime.Messaging;
 public static class MessageTagImage
 {
     /// <summary>The storage image of a message-tag value (<see cref="MessageTag.Null"/> → <see cref="PointerImage.NullImage"/>).</summary>
+    /// <param name="tag">The value of the message-tag item.</param>
     [GeneratedCodeCallable]
     public static string Of(MessageTag tag)
     {
@@ -34,6 +35,7 @@ public static class MessageTagImage
     }
 
     /// <summary>The message-tag value an image stands for: the inverse of <see cref="Of"/>.</summary>
+    /// <param name="image">The item's 8 character positions; any other content is a tag that names no party.</param>
     [GeneratedCodeCallable]
     public static MessageTag TagOf(string image)
     {

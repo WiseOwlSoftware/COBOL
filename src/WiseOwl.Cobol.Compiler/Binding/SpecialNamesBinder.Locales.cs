@@ -102,6 +102,8 @@ public sealed partial class SpecialNamesBinder
     /// diagnostic, with the citing site named.</summary>
     /// <param name="written">The reference as written, identified through <see cref="SymbolTable.Identify{T}(Antlr4.Runtime.ParserRuleContext, NameClassOf{T}, bool, NameReach, ReportSite)"/>, whose source element's §2023:8.3.2.2 census records the use.</param>
     /// <param name="name">The name as the diagnostic prints it.</param>
+    /// <param name="site">The clause or statement as the diagnostic names it.</param>
+    /// <param name="rule">The rule of that site that asks for a locale-name, as the diagnostic cites it.</param>
     internal LocaleSymbol? ResolveLocaleName(Antlr4.Runtime.ParserRuleContext written, string name, string site, string rule)
     {
         using var atName = Edition.At(written);

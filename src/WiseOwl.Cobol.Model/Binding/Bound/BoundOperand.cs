@@ -28,7 +28,7 @@ public closed record BoundOperand
     public WrittenAt WrittenAt { get; init; }
 }
 
-/// <summary>A non-numeric literal, already decoded to its character value. <paramref name="Category"/> carries
+/// <summary>A non-numeric literal, already decoded to its character value. <see cref="Category"/> carries
 /// the literal's data category, Alphanumeric for a plain <c>"…"</c>, National for <c>N"…"</c> (§2023:8.3.3.5),
 /// Boolean for <c>B"…"</c> (§2023:8.3.3.4), the one literal node for all three; the
 /// category drives MOVE legality (§2023:14.9.25.3 Table 16), relation-class checks, and store fills.</summary>
@@ -271,8 +271,8 @@ public sealed record BoundAllLiteral(string Literal) : BoundOperand
 
 /// <summary>An operand the binder could not give a meaning to: the backend emits a loud runtime guard.
 /// The wrong use cannot be represented: the constructor is private, and the node is obtainable
-/// only as a <see cref="Refused"/> (the SOURCE is wrong and the site reported the rule, the one statement funnel
-/// fails the compile with COBOL2362 if the statement drew no error) or as an <see cref="Unbuilt"/> shape
+/// only as a <see cref="BoundFailure.Refused"/> (the SOURCE is wrong and the site reported the rule, the one statement funnel
+/// fails the compile with COBOL2362 if the statement drew no error) or as an <see cref="BoundFailure.Unbuilt"/> shape
 /// (WiseOwl COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile silently into a
 /// run-time abort.</summary>
 public sealed record BoundOperandError : BoundOperand, IBoundErrorNode<BoundOperandError>

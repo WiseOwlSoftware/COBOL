@@ -27,6 +27,8 @@ internal static class AcceptNodes
     private static readonly PrimitiveType Double = new(Primitive.Double);
 
     /// <summary>The Format 1 transfer into <paramref name="target"/> as one statement.</summary>
+    /// <param name="ctx">The unit being emitted.</param>
+    /// <param name="target">The receiving item of the ACCEPT statement.</param>
     /// <param name="form">The <c>--numeric-display</c> form (<see cref="EmitContext.NumericDisplay"/>), read by <see cref="AcceptDisplayEmitter"/> alone.</param>
     /// <param name="comma">The unit's decimal separator mode (DECIMAL-POINT IS COMMA).</param>
     public static EmitStmt BuildDevice(EmitContext ctx, Place target, NumericDisplayForm form, bool comma)

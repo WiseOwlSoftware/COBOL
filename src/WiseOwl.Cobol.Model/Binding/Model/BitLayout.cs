@@ -670,7 +670,7 @@ internal static class BitLayout
     /// (§2023:13.18.38.4 GR8 read through §2023:8.5.1.6.3), and it is NOT <c>ExtentBits(ancestor) − elem × max</c>: rule 4's
     /// trailing filler belongs AFTER the variable tail, so subtracting the tail from a byte-rounded total charges
     /// the filler to the prefix. The group's own filler is recovered by taking the ceiling of the current extent
-    /// (<see cref="Characters"/>), which is what rule 4 says it is.</para></summary>
+    /// (<see cref="Characters(int)"/>), which is what rule 4 says it is.</para></summary>
     public static int StartBitOf(DataItem ancestor, DataItem item)
     {
         int off = 0;

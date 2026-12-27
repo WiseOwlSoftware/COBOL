@@ -25,6 +25,10 @@ public sealed class StreamTerminal : ITerminal
     /// <summary>A terminal over a reader and a writer. A null <paramref name="input"/> is no keyboard: ACCEPT of a screen completes
     /// with CRT status 9001. A null <paramref name="output"/> is no screen device: nothing is written.
     /// <paramref name="color"/> false leaves the colors out of what is written.</summary>
+    /// <param name="input">The keys, or null for no keyboard. The caller keeps and closes it.</param>
+    /// <param name="output">Receives the control sequences, or null for no device. The caller keeps and closes it.</param>
+    /// <param name="size">The size of the terminal, at least one line and one column.</param>
+    /// <param name="color">Whether colors are written.</param>
     public StreamTerminal(TextReader? input, TextWriter? output, TerminalSize size, bool color = true)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(size.Lines, 1, nameof(size));

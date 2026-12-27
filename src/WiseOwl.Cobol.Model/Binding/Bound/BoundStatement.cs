@@ -67,7 +67,7 @@ public closed record BoundStatement : PositionStep
 }
 
 /// <summary>A deferral, and nothing else: a statement whose construct WiseOwl COBOL has not built. The backend
-/// emits a loud runtime guard and <see cref="StatementBinder.BindStatement"/> reports COBOL1756 at
+/// emits a loud runtime guard and <c>StatementBinder.BindStatement</c> reports COBOL1756 at
 /// compile time, so the gap is visible before the program is run.
 /// <para>It is not the carrier for an ILL-FORMED operand or an illegal placement. The emitter could not tell
 /// those from a gap, so a violated syntax rule would reach the programmer as
@@ -78,7 +78,7 @@ public closed record BoundStatement : PositionStep
 /// come here. If you are about to construct one of these while holding a §/SR citation for why the SOURCE is
 /// wrong, that citation is telling you this is the wrong node: build a <see cref="BoundRejected"/> instead. A
 /// deferral's message never carries the vocabulary of a violated rule (a syntax-rule number, "shall", "extension",
-/// "general format").
+/// "general format").</para>
 /// <para>An operand the reference resolver could not bind is the one case a site cannot classify, the null means
 /// "reported" (an undefined name, a subscript on a non-table) or "a shape the resolver has not built", so the
 /// funnel classifies it: a <c>BoundUnsupported</c> from a statement whose bind already drew an error is a
@@ -104,8 +104,9 @@ public sealed record BoundDeferredToExpansion(string Construct, BoundStatement? 
 /// general format prints, or with an operand its syntax rules exclude. It is the other half of the split with
 /// <see cref="BoundUnsupported"/>: an ungrammatical statement and an unbuilt feature must not
 /// compile to the same COBOL1756 warning and the same run-time abort.
-/// <para>The wrong use cannot be represented: the constructor is private and <see cref="Report"/> is the only way to
-/// obtain one, and it records the error (ISO §2023:4.2.2 ¶2's compile-time indication) before it returns, so a refusal
+/// <para>The wrong use cannot be represented: the constructor is private and the overloads of
+/// <see cref="Report(IRefusalLedger, Editions.Diagnostics.DiagnosticMessage)"/> are the only way to
+/// obtain one, and each records the error (ISO §2023:4.2.2 ¶2's compile-time indication) before it returns, so a refusal
 /// can never be silent, and since any error fails the compile before code generation, a refusal can never be
 /// compiled into a program either (<c>StatementEmitter</c> throws if one ever arrives).</para></summary>
 public sealed record BoundRejected : BoundStatement

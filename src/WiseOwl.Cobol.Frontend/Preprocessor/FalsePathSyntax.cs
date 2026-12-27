@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <item>COPY statements, by the parse of an included one, without their library text
 /// (<see cref="CopyProcessor.CheckOmittedCopyStatements"/>);</item>
 /// <item>literal text-words (§2002:7.1.1.4 2)): closed, of a format the edition has, their content within the literal rules, and the separators required
-/// before and after them written (<see cref="InitialTextLiterals.Of(in TextWord, EditionInfo)"/>); the text of an embedded
+/// before and after them written (<see cref="InitialTextLiterals.Of(in TextWord, EditionInfo, bool)"/>); the text of an embedded
 /// precompiler block is another language and holds none;</item>
 /// <item>constant entries specifying a FROM phrase: compilation-variable-name-1 written after FROM, then the separator period
 /// (§2002:13.9.1; §2014:13.10.1; §2023:13.10.2; <see cref="ConstantEntryFromPhrase"/>).</item>

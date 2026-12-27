@@ -20,6 +20,9 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// the argument's own storage on every access, the callee's formal is a converting view over it, and its
 /// <see cref="Area"/> is the cell an area formal is laid over. A box built from a value (a RETURNING slot) holds it.
 /// </summary>
+/// <param name="description">The invocation's description of the operand.</param>
+/// <param name="value">The content of an argument that is a value and not an item.</param>
+/// <param name="omitted">Whether the argument is the word OMITTED.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed class CobolInvokeArg(ActivationDescription description, object? value = null, bool omitted = false)
@@ -30,6 +33,10 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
 
     /// <summary>A live identifier argument: <paramref name="get"/> / <paramref name="set"/> read and write
     /// the argument's own storage in its canonical box form, and <paramref name="area"/> is the cell it lives in.</summary>
+    /// <param name="description">The invocation's description of the operand.</param>
+    /// <param name="get">Reads the item's content.</param>
+    /// <param name="set">Stores into the item.</param>
+    /// <param name="area">The storage the item is in, or null for an item that has no addressable storage.</param>
     [GeneratedCodeCallable]
     public CobolInvokeArg(ActivationDescription description, Func<object?> get, Action<object?> set, CellPointer? area)
         : this(description)
@@ -53,6 +60,10 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
     /// evaluated length (GR5 c) "The evaluation of length specifies the number of bit positions or character positions
     /// of the data item"), so its description carries the evaluated slice's own positions, a non-literal reference
     /// modifier's length is known only here, and §2023:9.3.6 match rule 3 e) and §2023:14.8.2.2 SR1 compare it with the formal's.</summary>
+    /// <param name="description">The invocation's description of the operand.</param>
+    /// <param name="get">Reads the item's content.</param>
+    /// <param name="set">Stores into the item.</param>
+    /// <param name="area">The storage the item is in, or null for an item that has no addressable storage.</param>
     [GeneratedCodeCallable]
     public static CobolInvokeArg ReferenceModified(ActivationDescription description, Func<object?> get, Action<object?> set,
         CellPointer? area) =>
@@ -136,6 +147,11 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
     /// <summary>The end of a search among several members of one name (<see cref="CobolObject.ResolvesApart"/>): the class of <paramref name="receiver"/> has asked every method an
     /// invocation of it can bind, its inherited ones too, and none met it. A typed invocation takes the next step of §2023:9.3.6's search in the same class, or raises EC-OO-METHOD
     /// after the last; false for a universal one, which goes on to the inherited class as every other does.</summary>
+    /// <param name="receiver">The object the method is invoked on.</param>
+    /// <param name="name">The method-name folded to its one spelling.</param>
+    /// <param name="written">The method-name as the statement gives it, for the message.</param>
+    /// <param name="args">The arguments in the order of the USING phrase.</param>
+    /// <param name="returning">The RETURNING item, or null when the phrase is absent.</param>
     [GeneratedCodeCallable]
     public static bool Searched(CobolObject receiver, string name, string written, CobolInvokeArg[] args, CobolInvokeArg? returning)
     {
@@ -156,17 +172,24 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
 
     /// <summary>The argument in a record of the bound method's parameter <paramref name="formal"/>, filled as §2023:14.2.3 GR9 and GR10 say
     /// (<see cref="BoundaryItem.Land"/>), as the one argument the parameter's adapter reads.</summary>
+    /// <param name="formal">The bound method's formal parameter.</param>
     [GeneratedCodeCallable]
     public CobolArg[] Landed(BoundaryItem formal) =>
         [formal.Land(Sent ?? throw new InvalidOperationException("an argument passed by reference is landed in no record"), SizeTruncationChecking)];
 
     /// <summary>A result <paramref name="sent"/> moved into a record of the description of the invocation's returning item <paramref name="item"/> (§2023:9.3.6 match rule 7), as the one
     /// argument the item's adapter reads. A MOVE has no size error to check.</summary>
+    /// <param name="item">The RETURNING item of the invocation.</param>
+    /// <param name="sent">The method's result as a sending operand.</param>
     [GeneratedCodeCallable]
     public static CobolArg[] LandedResult(BoundaryItem item, CobolArg sent) => [item.Land(sent, checking: false)];
 
     /// <summary>Deliver <paramref name="result"/>, the bound method's returning item in its canonical box form, to this one (§2023:14.9.23.4 GR8): in this item's form when the two
     /// conform, else by the MOVE of §2023:9.3.6 match rule 7, whose sender <paramref name="sending"/>, <paramref name="profile"/> and <paramref name="deEdit"/> describe.</summary>
+    /// <param name="result">The content of the method's returning item.</param>
+    /// <param name="sending">The description of the method's returning item.</param>
+    /// <param name="profile">Its numeric profile, or null when it is not numeric.</param>
+    /// <param name="deEdit">How its characters are read as a number, for a numeric-edited item; null for any other.</param>
     [GeneratedCodeCallable]
     public void Deliver(object? result, ActivationDescription sending, NumProfile? profile, Func<string, CobolDec>? deEdit)
     {
@@ -226,6 +249,10 @@ public static class UniversalGroupCarrier
 {
     /// <summary>The fixed record image a FIXED-length group formal of <paramref name="formal"/> sees of the argument
     /// box <paramref name="box"/> (described by <paramref name="argument"/>).</summary>
+    /// <param name="box">The argument's content: a <see cref="CobolVarGroup"/> for a variable-length group, else its
+    /// characters.</param>
+    /// <param name="argument">The description of the argument.</param>
+    /// <param name="formal">The description of the method's formal parameter.</param>
     [GeneratedCodeCallable]
     public static string FixedImage(object? box, ActivationDescription argument, ActivationDescription formal) =>
         box is CobolVarGroup v
@@ -236,6 +263,12 @@ public static class UniversalGroupCarrier
     /// <summary>The argument box after the FIXED-length group formal's image <paramref name="image"/> is stored back
     /// over it: the formal's positions replace the argument's leading ones and the rest survives. <paramref name="received"/>
     /// is the receiving references the method made through the formal (<see cref="VarGroupConversion.Overlay"/>).</summary>
+    /// <param name="box">The argument's content: a <see cref="CobolVarGroup"/> for a variable-length group, else its
+    /// characters.</param>
+    /// <param name="argument">The description of the argument.</param>
+    /// <param name="formal">The description of the method's formal parameter.</param>
+    /// <param name="image">The formal's record image after the method.</param>
+    /// <param name="received">Which components the method stored into.</param>
     [GeneratedCodeCallable]
     public static object WriteBackFixed(object? box, ActivationDescription argument, ActivationDescription formal,
         string image, ReceivingReferences? received)
@@ -250,6 +283,10 @@ public static class UniversalGroupCarrier
     /// <summary>The variable-length carrier a VARIABLE-length group formal sees of the argument box, with the whole of the
     /// argument's last run: <paramref name="formal"/> is the method's whose dispatch case bound the invocation, and an override of
     /// it may describe a longer group (<see cref="VarGroupConversion.ArgumentView"/>).</summary>
+    /// <param name="box">The argument's content: a <see cref="CobolVarGroup"/> for a variable-length group, else its
+    /// characters.</param>
+    /// <param name="argument">The description of the argument.</param>
+    /// <param name="formal">The description of the method's formal parameter.</param>
     [GeneratedCodeCallable]
     public static CobolVarGroup VariableCarrier(object? box, ActivationDescription argument,
         ActivationDescription formal) =>
@@ -260,6 +297,12 @@ public static class UniversalGroupCarrier
     /// <summary>The argument box after the VARIABLE-length group formal's carrier <paramref name="carrier"/> is stored
     /// back: a variable-length argument takes the carrier, a fixed one the record image it rebuilds.
     /// <paramref name="received"/> is <see cref="WriteBackFixed"/>'s.</summary>
+    /// <param name="box">The argument's content: a <see cref="CobolVarGroup"/> for a variable-length group, else its
+    /// characters.</param>
+    /// <param name="argument">The description of the argument.</param>
+    /// <param name="formal">The description of the method's formal parameter.</param>
+    /// <param name="carrier">The formal's content after the method.</param>
+    /// <param name="received">Which components the method stored into.</param>
     [GeneratedCodeCallable]
     public static object WriteBackVariable(object? box, ActivationDescription argument, ActivationDescription formal,
         CobolVarGroup carrier, ReceivingReferences? received) =>
@@ -273,6 +316,9 @@ public static class UniversalGroupCarrier
     /// <paramref name="sending"/>) in the form of the invocation's receiving item (<paramref name="receiving"/>): the
     /// fixed / variable-length pair §2023:14.8.3.2 admits subject to §2023:8.5.1.12 compatibility; every other pair already has the
     /// receiving item's form.</summary>
+    /// <param name="value">The content of the method's returning item.</param>
+    /// <param name="receiving">The description of the invocation's RETURNING item.</param>
+    /// <param name="sending">The description of the method's returning item.</param>
     [GeneratedCodeCallable]
     public static object? Deliver(object? value, ActivationDescription receiving, ActivationDescription sending) =>
         value switch

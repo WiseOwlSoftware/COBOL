@@ -137,7 +137,7 @@ public sealed record BoundConditionError : BoundCondition, IBoundErrorNode<Bound
     static string IBoundErrorNode<BoundConditionError>.RefusalNote(string feature) => $"the condition form {feature}";
 }
 
-/// <summary>A condition carrying the user-defined-function <paramref name="Activations"/> its
+/// <summary>A condition carrying the user-defined-function <paramref name="Steps"/> its
 /// <paramref name="Inner"/> predicate consumes, for a conditionally or repeatedly evaluated window: each
 /// activation runs once per evaluation of this condition, a function-identifier "references a temporary data
 /// item whose value is determined when the function is referenced at runtime" (ISO §2023:8.4.3.2.4 GR1) and its

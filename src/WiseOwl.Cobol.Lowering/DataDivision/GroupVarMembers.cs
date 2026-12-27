@@ -263,7 +263,7 @@ internal sealed partial class GroupImageCodec
         return b.Stamp(new MethodDecl(RecordStructMembers.AsVarImageName, parameters, VarGroup, Nullability.Oblivious, false, Visibility.Public, b.Block([.. statements]), []) { IsReadOnly = true });
     }
 
-    /// <summary>A string as a <see cref="VarComponent"/> (its implicit conversion).</summary>
+    /// <summary>A string as a <c>VarComponent</c> (its implicit conversion).</summary>
     private static EmitExpr Component(EmitBuilder b, EmitExpr content) =>
         b.Convert(content, VarComponentType, ConversionKind.UserDefined, isImplicit: true, userMethod: RuntimeRefs.VarComponent.op_Implicit);
 

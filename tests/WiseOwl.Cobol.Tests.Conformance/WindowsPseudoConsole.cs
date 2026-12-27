@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <c>CreateNoWindow</c> gave <c>CliDiagnosticEncodingTests</c>) and no window opens.
 /// </summary>
 /// <remarks>
-/// The child's keyboard is the <paramref name="input"/> text, written to the pseudoconsole's input pipe as UTF-8 (the
+/// The child's keyboard is the input text of <see cref="Run"/>, written to the pseudoconsole's input pipe as UTF-8 (the
 /// pseudoconsole's own wire format, whatever the console's code pages are) before the child reads it; what the child
 /// writes to its console comes back as the host's VT stream, with the escape sequences removed by <see cref="Plain"/>.
 /// The run is bounded by <see cref="ObservationBudget"/> like every observed process, and a run that

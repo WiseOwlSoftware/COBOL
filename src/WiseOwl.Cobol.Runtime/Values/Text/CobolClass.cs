@@ -25,6 +25,7 @@ public static class CobolClass
     /// constant <c>true</c>, since such a leaf can only hold digits. This method is reached for a numeric-category
     /// item only as n)1.a's zoned delegate.</para>
     /// </summary>
+    /// <param name="s">The characters of the operand; null counts as empty.</param>
     [GeneratedCodeCallable]
     public static bool IsNumeric(string? s)
     {
@@ -44,12 +45,14 @@ public static class CobolClass
     /// incompatible data in that operand is not detected"), and a zero-length boolean operand is ordinary
     /// (§2023:8.5.4; §2023:8.8.2 NOTE 2 combines two of them into a zero-length result). So the scan is written once and the
     /// two callers put their own zero-length answer on it, rather than one of them inheriting the other's.</para></summary>
+    /// <param name="s">The characters of the operand; null counts as empty.</param>
     [GeneratedCodeCallable]
     public static bool IsBoolean(string? s) => !string.IsNullOrEmpty(s) && !HasNonBooleanPosition(s);
 
     /// <summary>Does the value carry a position that is neither <c>'0'</c> nor <c>'1'</c>? The scan behind
     /// <see cref="IsBoolean"/> and behind <see cref="CobolBool.Sending"/>'s §2023:14.6.13.2 GR1 test, see the
     /// zero-length note there. A null value has no positions.</summary>
+    /// <param name="s">The characters of the operand; null counts as empty.</param>
     public static bool HasNonBooleanPosition(string? s)
     {
         if (s is null) return false;
@@ -65,6 +68,8 @@ public static class CobolClass
     /// <c>alpha</c> (b2, the coded-character-set case, lists space explicitly; b1 does not), documented in
     /// docs/conformance/4 item 5. <paramref name="facts"/> null (no classification, or the coded character set's) is the
     /// closed Latin set of <see cref="IsAlphabetic(string?)"/>.</summary>
+    /// <param name="s">The characters of the operand; null counts as empty.</param>
+    /// <param name="facts">The locale in effect for character classification, or null when there is none.</param>
     [GeneratedCodeCallable]
     public static bool IsAlphabetic(string? s, Globalization.LocaleFacts? facts)
     {
@@ -78,6 +83,8 @@ public static class CobolClass
 
     /// <summary>ALPHABETIC-UPPER under a classification locale (§2023:8.8.4.4.4 GR3 d1, "uppercase alphabetic in LC_CTYPE",
     /// the POSIX <c>upper</c> class): every character <see cref="IsOfCase"/> finds uppercase; null facts → the Latin set.</summary>
+    /// <param name="s">The characters of the operand; null counts as empty.</param>
+    /// <param name="facts">The locale in effect for character classification, or null when there is none.</param>
     [GeneratedCodeCallable]
     public static bool IsAlphabeticUpper(string? s, Globalization.LocaleFacts? facts)
     {
@@ -87,6 +94,8 @@ public static class CobolClass
 
     /// <summary>ALPHABETIC-LOWER under a classification locale (§2023:8.8.4.4.4 GR3 c1, the POSIX <c>lower</c> class): every
     /// character <see cref="IsOfCase"/> finds lowercase; null facts → the Latin set.</summary>
+    /// <param name="s">The characters of the operand; null counts as empty.</param>
+    /// <param name="facts">The locale in effect for character classification, or null when there is none.</param>
     [GeneratedCodeCallable]
     public static bool IsAlphabeticLower(string? s, Globalization.LocaleFacts? facts)
     {
@@ -139,6 +148,8 @@ public static class CobolClass
 
     /// <summary>The GR3 a class condition: true iff <paramref name="s"/> consists entirely of characters of the
     /// coded character set (a zero-length operand is false, GR1, enforced like the other class tests).</summary>
+    /// <param name="s">The characters of the operand; null counts as empty.</param>
+    /// <param name="kind">The coded character set the characters have to belong to.</param>
     [GeneratedCodeCallable]
     public static bool IsInCodedSet(string? s, CodedSetKind kind)
     {
@@ -164,6 +175,7 @@ public static class CobolClass
     }
 
     /// <summary>True if every character is A-Z, a-z, or space (ISO §2023:8.8.4.4).</summary>
+    /// <param name="s">The characters of the operand; null counts as empty.</param>
     [GeneratedCodeCallable]
     public static bool IsAlphabetic(string? s)
     {
@@ -174,6 +186,7 @@ public static class CobolClass
     }
 
     /// <summary>True if every character is A-Z or space.</summary>
+    /// <param name="s">The characters of the operand; null counts as empty.</param>
     [GeneratedCodeCallable]
     public static bool IsAlphabeticUpper(string? s)
     {
@@ -184,6 +197,7 @@ public static class CobolClass
     }
 
     /// <summary>True if every character is a-z or space.</summary>
+    /// <param name="s">The characters of the operand; null counts as empty.</param>
     [GeneratedCodeCallable]
     public static bool IsAlphabeticLower(string? s)
     {
@@ -203,6 +217,9 @@ public static class CobolClass
     /// makes it a compile option, so the answer comes from <see cref="ZonedSign.IsSignCharacter"/> over the
     /// program's <paramref name="encoding"/>, the same tables <c>ZonedImage</c> encodes and decodes with. A
     /// literal range pattern would be a second copy of those tables and could only ever answer for one convention.</para></summary>
+    /// <param name="s">The characters of the operand; null counts as empty.</param>
+    /// <param name="signMode">Where the sign is: 1 in the zone of a digit, 2 in a character position of its own.</param>
+    /// <param name="leading">Whether the sign stands at the first character and not at the last.</param>
     /// <param name="encoding">The compiled program's over-punch convention (Annex A.1 items 177/178). Consulted
     /// only when <paramref name="signMode"/> is 1: a SEPARATE sign has no latitude to consult.</param>
     public static bool IsNumericZoned(string? s, int signMode, bool leading, SignEncoding encoding)
@@ -228,6 +245,8 @@ public static class CobolClass
     /// literals/THRU ranges expanded at compile time). Spaces are members only if listed; a zero-length item is
     /// false (ISO §2023:8.8.4.4.4 GR1, every class condition on a zero-length operand is false; zero-length items are
     /// 2002+, reachable via a dynamic-length item, an ODO group with count 0, or ref-mod X(1:0)).</summary>
+    /// <param name="s">The characters of the operand; null counts as empty.</param>
+    /// <param name="members">Every character that belongs to the class.</param>
     [GeneratedCodeCallable]
     public static bool IsInClass(string? s, string members)
     {

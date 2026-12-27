@@ -38,6 +38,7 @@ public readonly struct Occurrence
     public long Value { get; }
 
     /// <summary>An occurrence that is exactly <paramref name="value"/>.</summary>
+    /// <param name="value">The occurrence number, or the position or length of a reference modifier.</param>
     public Occurrence(long value)
     {
         Value = value;
@@ -61,10 +62,12 @@ public readonly struct Occurrence
     internal Occurrence AtLeast(long floor) => Value >= floor ? this : new Occurrence(floor, ToString());
 
     /// <summary>A native <c>long</c> subscript, as the occurrence it is.</summary>
+    /// <param name="value">The occurrence number, or the position or length of a reference modifier.</param>
     [GeneratedCodeCallable]
     public static implicit operator Occurrence(long value) => new(value);
 
     /// <summary>The position every non-raising consumer takes (saturated if the value left <c>long</c>).</summary>
+    /// <param name="occurrence">The occurrence number, or the position or length of a reference modifier.</param>
     [GeneratedCodeCallable]
     public static implicit operator long(Occurrence occurrence) => occurrence.Value;
 
@@ -74,6 +77,7 @@ public readonly struct Occurrence
     /// <summary>The same position as an <see cref="Int128"/>: the host narrowings (<c>CobolNum.Position32</c>) take one,
     /// and <c>long</c> → <see cref="Int128"/> is itself a user-defined conversion, which C# does not chain after the
     /// conversion to <c>long</c> above.</summary>
+    /// <param name="occurrence">The occurrence number, or the position or length of a reference modifier.</param>
     [GeneratedCodeCallable]
     public static implicit operator Int128(Occurrence occurrence) => occurrence.Value;
 
@@ -94,6 +98,7 @@ public readonly struct Occurrence
     /// <paramref name="integer"/>, optional sign and decimal digits (at most 38: the compiler saturates a longer literal at
     /// <see cref="Int128.MaxValue"/>), which is what the program wrote. Saturated like every other carrier, and carrying
     /// the literal's value for the diagnostic.</summary>
+    /// <param name="integer">The literal: an optional sign and up to 38 digits.</param>
     [GeneratedCodeCallable]
     public static Occurrence OfLiteral(string integer)
     {

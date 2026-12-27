@@ -36,6 +36,8 @@ internal static class IntrinsicAvailability
     /// <summary>Report <paramref name="sig"/> when the edition in force lies outside its edition window: COBOL1502 for a function a
     /// later edition introduced, COBOL1503 for one an earlier edition removed, at the window's severity. The report reads
     /// "<paramref name="subject"/> was introduced by ISO/IEC 1989:yyyy …". True when a verdict was reported.</summary>
+    /// <param name="sig">The function's catalog row, whose window is asked.</param>
+    /// <param name="edition">The edition in force, and where the report goes.</param>
     /// <param name="subject">The reference as the message leads with it (<c>FUNCTION TRIM</c>).</param>
     internal static bool ReportOutsideWindow(IntrinsicSig sig, EditionContext edition, string subject)
     {

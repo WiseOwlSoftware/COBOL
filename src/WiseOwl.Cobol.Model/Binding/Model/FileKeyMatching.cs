@@ -38,7 +38,7 @@ internal static class FileKeyMatching
     /// record type's runtime layout (<c>CobolContiguousLayout.Position</c>) starts from, and its
     /// <see cref="KeyWindow.MaxEnd"/> charges every preceding member its maximum extent (§2023:13.18.43.4 GR8b): the
     /// furthest byte the key can occupy in any record, which is what "contained within the first n bytes" has to
-    /// hold for. Every other key keeps <see cref="RecordLayout.OffsetInRecord"/>'s fixed window.</para>
+    /// hold for. Every other key keeps <see cref="RecordLayout.OffsetInRecord(DataItem, DataItem, IReadOnlyList{int})"/>'s fixed window.</para>
     /// <para>Null when the key does not lie in <paramref name="root"/>'s area, or is subject to OCCURS.</para></summary>
     public static KeyWindow? KeyWindowOf(DataItem root, DataItem key, int bytes, IReadOnlyList<int> occurrence)
     {
@@ -66,7 +66,7 @@ internal static class FileKeyMatching
     /// <paramref name="root"/>'s fixed run (every variable-length member contributing zero, the §2023:8.5.1.12.3
     /// accounting the emitted layout's <c>FixedAt</c> uses, flattened through nested variable-length groups the
     /// same way), how many variable-length members precede it, and their summed maximum byte extents. The fixed
-    /// members advance by <see cref="RecordLayout.ExactPhysicalAdvance"/>, as <see cref="RecordLayout.OffsetOf"/> does (the codec basis), so the offset is the one the
+    /// members advance by <see cref="RecordLayout.ExactPhysicalAdvance"/>, as <see cref="RecordLayout.OffsetOf(DataItem)"/> does (the codec basis), so the offset is the one the
     /// layout's take step starts from.</summary>
     private static (int FixedOffset, int Preceding, long PrecedingMaxBytes)? ContiguousPlaceOf(DataItem root, DataItem key)
     {
@@ -182,7 +182,7 @@ internal static class FileKeyMatching
 
     /// <summary>The index of the record key whose leftmost byte position is <paramref name="off"/> and which
     /// satisfies the caller's rule (−1 = prime, i = the i-th alternate, null = none). Positions are the physical
-    /// codec layout via <see cref="RecordLayout.OffsetOf"/>: the basis §2023:12.4.5.12.4 GR4 states the correspondence on.</summary>
+    /// codec layout via <see cref="RecordLayout.OffsetOf(DataItem, IReadOnlyList{int})"/>: the basis §2023:12.4.5.12.4 GR4 states the correspondence on.</summary>
     private static int? KeyIndexAtOffset(FileModel file, int off, Func<DataItem, bool> admits)
     {
         // Only data-name-1 keys: a SOURCE-form key (Item null) is no data item, so no operand's byte positions are

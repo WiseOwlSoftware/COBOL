@@ -425,6 +425,8 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBindConte
     /// split <see cref="ReturningConformanceReason"/> makes.</para>
     /// Null when conformant, and when the argument is a shape no description names (its binder has already reported
     /// whatever refused to bind).</summary>
+    /// <param name="formal">The formal parameter's description.</param>
+    /// <param name="arg">The argument as bound: the place of an identifier, or a value with no storage.</param>
     /// <param name="invokedWith">INVOKE only: how the method is invoked (§2023:14.8.2.3.3's ACTIVE-CLASS alternatives).</param>
     internal string? ContentConformanceReason(DataItem formal, BoundCallArg arg, ObjectRefDescriptor? invokedWith = null)
     {

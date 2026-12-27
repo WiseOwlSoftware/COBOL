@@ -16,6 +16,8 @@ namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 /// Pictures wider than 18 digits (COBOL-2002+ allows 31-38) use the <c>Int128</c> value type (far cheaper than
 /// <c>BigInteger</c>); <c>COMP-1</c>/<c>COMP-2</c> are <c>float</c>/<c>double</c> and bypass this engine.</para>
 /// <para>COBOL arithmetic operates on the algebraic value of operands regardless of representation (ISO §2023:8.8.1):
+/// the compiler aligns the scales of the operands and does the native integer operation, and the result is rescaled and
+/// rounded here. <see cref="FixedPointStore"/> then stores it by the receiver's PICTURE and USAGE.</para>
 /// </remarks>
 [GeneratedCodeCallable]
 public static class CobolNum
@@ -24,6 +26,11 @@ public static class CobolNum
     /// Rescale an unscaled integer from <paramref name="fromScale"/> to <paramref name="toScale"/> fractional
     /// digits: widening multiplies by a power of ten (exact); narrowing divides, rounding with <paramref name="mode"/>.
     /// </summary>
+    /// <param name="value">The value, unscaled: the digits without the decimal point.</param>
+    /// <param name="fromScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="toScale">The number of fraction digits of the result.</param>
+    /// <param name="mode">The rounding of the digits that are dropped.</param>
     public static Int128 Rescale(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
         if (toScale == fromScale) return value;
@@ -76,6 +83,8 @@ public static class CobolNum
 
     /// <summary>The exact power <paramref name="value"/>^<paramref name="n"/> of an unscaled value, for <paramref name="n"/> ≥ 1: square-and-multiply. The
     /// compiler chooses it where base digits × <paramref name="n"/> is at most the 38 digits an <c>Int128</c> holds, so no factor leaves the range.</summary>
+    /// <param name="value">The value whose power is wanted, unscaled: the digits without the decimal point.</param>
+    /// <param name="n">The exponent, 1 or more.</param>
     [GeneratedCodeCallable]
     public static Int128 Pow(Int128 value, int n)
     {
@@ -99,6 +108,11 @@ public static class CobolNum
     /// <para>A plain <see cref="Rescale"/> here would let the alignment wrap and
     /// <c>CobolEdit.TryFormat</c> would then capacity-check the wrapped value, a no-op guard on exactly the
     /// magnitudes it exists to catch.</para></summary>
+    /// <param name="value">The value, unscaled: the digits without the decimal point.</param>
+    /// <param name="fromScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="toScale">The number of fraction digits of the result.</param>
+    /// <param name="mode">The rounding of the digits that are dropped.</param>
     [GeneratedCodeCallable]
     public static Int128 RescaleChecked(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
@@ -121,6 +135,7 @@ public static class CobolNum
     /// the documented §2023:8.8.1.3 native technique). A value beyond <see cref="Int128.MaxValue"/> cannot enter the
     /// intermediate: it raises the size-error condition (EC-SIZE-OVERFLOW; ON SIZE ERROR catches it, without the
     /// phrase it surfaces loud), never a silent two's-complement wrap to a negative operand.</summary>
+    /// <param name="value">The content of an unsigned item.</param>
     [GeneratedCodeCallable]
     public static Int128 Widen(UInt128 value) =>
         value <= (UInt128)Int128.MaxValue
@@ -141,6 +156,10 @@ public static class CobolNum
     /// silently, so <c>IF BIGV &gt; SMLV</c> over a <c>PIC 9(24)</c> and a <c>PIC 9V9(15)</c>, two legal in-range
     /// items, would evaluate FALSE. A comparison has a defined answer for every pair of legal operands, so it must
     /// never widen at all.</summary>
+    /// <param name="a">The first operand, unscaled: the digits without the decimal point.</param>
+    /// <param name="aScale">The number of fraction digits of <paramref name="a"/>.</param>
+    /// <param name="b">The second operand, unscaled: the digits without the decimal point.</param>
+    /// <param name="bScale">The number of fraction digits of <paramref name="b"/>.</param>
     [GeneratedCodeCallable]
     public static int Compare(Int128 a, int aScale, Int128 b, int bScale)
     {
@@ -158,6 +177,11 @@ public static class CobolNum
     /// arguments). Narrowing rounds exactly as <see cref="Rescale"/> does. Value-semantics consumers (intrinsic
     /// argument alignment, subscripts, comparisons that still align) ride this; the arithmetic store path keeps
     /// <see cref="Rescale"/>'s documented wrap-without-phrase determination (docs/conformance DOC-A.1-179).</summary>
+    /// <param name="value">The value, unscaled: the digits without the decimal point.</param>
+    /// <param name="fromScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="toScale">The number of fraction digits of the result.</param>
+    /// <param name="mode">The rounding of the digits that are dropped.</param>
     [GeneratedCodeCallable]
     public static Int128 RescaleEscape(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
@@ -182,6 +206,11 @@ public static class CobolNum
     /// <c>keep = max(0, 38 − shift)</c>, "<c>mag</c> has more than <c>keep</c> digits" IS
     /// <c>mag &gt;= 10^keep</c>, so the test is a table lookup and a compare on what is now a per-access ABI
     /// path (<c>CobolArgAdapt.Num</c>'s §2023:14.2.3 GR8 view re-lands on every reference to the formal).</para></summary>
+    /// <param name="value">The value, unscaled: the digits without the decimal point.</param>
+    /// <param name="fromScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="toScale">The number of fraction digits of the result.</param>
+    /// <param name="mode">The rounding of the digits that are dropped.</param>
     [GeneratedCodeCallable]
     public static Int128 RescaleStoreCap(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
@@ -216,6 +245,11 @@ public static class CobolNum
     /// its low-order 38 digits, which fit the <see cref="Int128"/>, and hands it to <see cref="RescaleStoreCap"/>'s
     /// decimal high-order truncation. (Not <see cref="RescaleU"/>: its decade loop needs capacity × 10 ≤ 2^128, and
     /// 10^39 is past it.) Distinctly named, never an overload (see <see cref="FixedPointStore.StoreUOrRaise"/>).</summary>
+    /// <param name="value">The value, unscaled: the digits without the decimal point.</param>
+    /// <param name="fromScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="toScale">The number of fraction digits of the result.</param>
+    /// <param name="mode">The rounding of the digits that are dropped.</param>
     [GeneratedCodeCallable]
     public static Int128 RescaleStoreCapU(UInt128 value, int fromScale, int toScale, CobolRounding mode)
     {
@@ -233,6 +267,11 @@ public static class CobolNum
     /// statement's machinery catches, leaving the receiver unchanged; an in-range value returns exact, and the
     /// edit's TryFormat then makes the receiver's own capacity test.
     /// Distinctly named, never an overload (see <see cref="FixedPointStore.StoreUOrRaise"/>).</summary>
+    /// <param name="value">The value, unscaled: the digits without the decimal point.</param>
+    /// <param name="fromScale">The number of fraction digits of <paramref name="value"/>; below zero for the positions of a
+    /// trailing P.</param>
+    /// <param name="toScale">The number of fraction digits of the result.</param>
+    /// <param name="mode">The rounding of the digits that are dropped.</param>
     [GeneratedCodeCallable]
     public static Int128 RescaleCheckedU(UInt128 value, int fromScale, int toScale, CobolRounding mode)
     {
@@ -249,17 +288,29 @@ public static class CobolNum
     /// <summary>Compare an unsigned wide operand against an Int128-lane operand by algebraic VALUE at their own
     /// scales (ISO §2023:8.8.4.2.4). Returns &lt;0 / 0 / &gt;0. A negative right side is always the lesser; the
     /// non-negative compare rides the both-unsigned overload.</summary>
+    /// <param name="a">The first operand, unscaled: the digits without the decimal point.</param>
+    /// <param name="aScale">The number of fraction digits of <paramref name="a"/>.</param>
+    /// <param name="b">The second operand, unscaled: the digits without the decimal point.</param>
+    /// <param name="bScale">The number of fraction digits of <paramref name="b"/>.</param>
     [GeneratedCodeCallable]
     public static int CompareU(UInt128 a, int aScale, Int128 b, int bScale) =>
         b < 0 ? 1 : CompareU(a, aScale, (UInt128)b, bScale);
 
     /// <summary>The mirrored operand order (an Int128-lane left side against an unsigned wide right side).</summary>
+    /// <param name="a">The first operand, unscaled: the digits without the decimal point.</param>
+    /// <param name="aScale">The number of fraction digits of <paramref name="a"/>.</param>
+    /// <param name="b">The second operand, unscaled: the digits without the decimal point.</param>
+    /// <param name="bScale">The number of fraction digits of <paramref name="b"/>.</param>
     [GeneratedCodeCallable]
     public static int CompareU(Int128 a, int aScale, UInt128 b, int bScale) => -CompareU(b, bScale, a, aScale);
 
     /// <summary>Both sides unsigned wide: align the smaller-scale side up by a power of ten and compare. When the
     /// scale-up would overflow <see cref="UInt128"/>, that side's algebraic value strictly exceeds the other
     /// (which fits), no wider intermediate is needed.</summary>
+    /// <param name="a">The first operand, unscaled: the digits without the decimal point.</param>
+    /// <param name="aScale">The number of fraction digits of <paramref name="a"/>.</param>
+    /// <param name="b">The second operand, unscaled: the digits without the decimal point.</param>
+    /// <param name="bScale">The number of fraction digits of <paramref name="b"/>.</param>
     [GeneratedCodeCallable]
     public static int CompareU(UInt128 a, int aScale, UInt128 b, int bScale)
     {
@@ -318,17 +369,21 @@ public static class CobolNum
     /// <summary>True when <paramref name="unscaled"/> at <paramref name="scale"/> carries a nonzero fraction:
     /// i.e. the ordinal position it denotes is not an integer (ISO §2023:8.4.2.3.4 GR1b / §2023:8.4.3.3.4 GR5)c)).
     /// A scale of zero is the ordinary integer item and can never be fractional.</summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
     public static bool HasFraction(Int128 unscaled, int scale) =>
         scale > 0 && unscaled % Pow10Wide(scale) != 0;
 
     /// <summary>The integer ordinal position <paramref name="unscaled"/> at <paramref name="scale"/> denotes:
     /// the value, de-scaled, truncating toward zero. The caller has already raised its position's exception
-    /// condition for a fractional value (<see cref="HasFraction"/>); with that condition's checking OFF the
+    /// condition for a fractional value (<see cref="HasFraction(Int128, int)"/>); with that condition's checking OFF the
     /// truncated position is the lenient continue, matching the surrounding out-of-range scratch policy.
     /// <para>A negative scale is a trailing-P item (<c>PIC 9P</c> stores <c>2</c> for the value 20, the signed
     /// scale of <see cref="NumProfile.FractionDigits"/>), whose value is the stored digits times 10^|scale|; reading
     /// the storage instead would position occurrence 2 for the subscript 20. A
     /// product past <c>long</c>'s range saturates by sign, as <see cref="Position(Int128)"/> does.</para></summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
     public static long PositionOf(Int128 unscaled, int scale) => scale switch
     {
         > 0 => Position(unscaled / Pow10Wide(scale)),
@@ -345,6 +400,8 @@ public static class CobolNum
     /// wrapped, since the <c>(Int128)</c> cast of a value at or above 2^127 is negative, and a huge unsigned
     /// interval or position would read as "less than one". A positive scale divides (exact);
     /// a negative scale multiplies by 10^|scale| and saturates once the product leaves the <c>long</c> range.</summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
     public static long PositionOf(UInt128 unscaled, int scale)
     {
         if (scale > 0) return Position(unscaled / Pow10U(scale));
@@ -363,6 +420,7 @@ public static class CobolNum
     /// answer. Reachable from every wide carrier: a &gt;18-digit
     /// item, an unsigned BINARY-CAPACITY container, and an alphanumeric image decoded by
     /// <see cref="NumericText.FromAlphanumeric"/>, which returns up to 38 digits.</summary>
+    /// <param name="value">The integer to narrow.</param>
     [GeneratedCodeCallable]
     public static long Position(Int128 value) =>
         value > long.MaxValue ? long.MaxValue : value < long.MinValue ? long.MinValue : (long)value;
@@ -382,6 +440,7 @@ public static class CobolNum
     /// equals its own truncation (COMP-2 <c>2.0</c> is, <c>2 + 1.0E-10</c> is not). ±∞ and NaN are not fractional,
     /// they are out of every range, which each consumer's range test answers. The one binary64 integrality
     /// predicate: the §2023:15.3 type-6 intrinsic intake and the two position intakes ask it.</summary>
+    /// <param name="value">The value of the position.</param>
     public static bool HasFraction(double value) => double.IsFinite(value) && value != Math.Truncate(value);
 
     /// <summary>The integer ordinal position an SDIDI value denotes, truncated toward zero and saturated to
@@ -389,6 +448,7 @@ public static class CobolNum
     /// caller has already raised its position's condition for a fractional value (<see cref="CobolDec.HasFraction"/>).
     /// A magnitude past the <c>long</c> range (which the Int128 truncation could not even form for a large exponent)
     /// saturates by sign before it is truncated.</summary>
+    /// <param name="value">The value of the position.</param>
     public static long PositionOf(CobolDec value)
     {
         double approx = value.ToDouble();
@@ -400,6 +460,7 @@ public static class CobolNum
     /// <summary>The integer ordinal position a binary64 value denotes, truncated toward zero and saturated to
     /// <c>long</c>; NaN denotes no position and reads as 0, which every table and every reference modification
     /// rejects as "less than one" (§2023:8.4.2.3.4 GR2, §2023:8.4.3.3.4 GR5)c)).</summary>
+    /// <param name="value">The value of the position.</param>
     public static long PositionOf(double value) =>
         double.IsNaN(value) ? 0
         : value >= 9.2e18 ? long.MaxValue
@@ -424,6 +485,8 @@ public static class CobolNum
     /// and saturated to the 38-digit position temporary. The caller has already raised its position's condition for
     /// a fractional value (<see cref="HasFraction(Int128, int)"/>). A negative scale is a trailing-P value, its
     /// storage times 10^|scale| (<see cref="PositionOf(Int128, int)"/>'s reading).</summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
     public static Int128 PositionOfWide(Int128 unscaled, int scale)
     {
         if (scale >= 0) return ClampToTemp(scale == 0 ? unscaled : unscaled / Pow10Wide(scale));
@@ -439,6 +502,7 @@ public static class CobolNum
     /// double nearest 10^38 is 99999999999999997748809823456034029568, below it, so a pre-check written at 1e38
     /// would saturate values the temporary holds exactly. An exponent more than 38 places below the
     /// point leaves no integer digit of an Int128 significand.</summary>
+    /// <param name="value">The value of the position.</param>
     public static Int128 PositionOfWide(CobolDec value) =>
         value.Exp < -38 ? 0 : PositionOfWide(value.Sig, -value.Exp);
 
@@ -449,6 +513,7 @@ public static class CobolNum
 
     /// <summary><see cref="PositionOfWide(Int128, int)"/> for a binary64 value; NaN denotes no position and reads as
     /// 0, as <see cref="PositionOf(double)"/> reads it.</summary>
+    /// <param name="value">The value of the position.</param>
     public static Int128 PositionOfWide(double value) =>
         double.IsNaN(value) ? 0
         : value >= Int128Safe ? PositionTempMax
@@ -466,6 +531,7 @@ public static class CobolNum
     /// <c>int.MaxValue</c> positions, so a saturated value is still out of range; and the sign survives, so a
     /// negative value stays negative. A VALUE a consumer keeps (an ADVANCING count) is bounded at the carrier:
     /// docs/conformance/3 "Integer operands and host carriers" documents it.</summary>
+    /// <param name="value">The integer to narrow.</param>
     [GeneratedCodeCallable]
     public static int Position32(Int128 value) => int.CreateSaturating(value);
 
@@ -474,6 +540,7 @@ public static class CobolNum
     /// narrow differently. A fixed-point literal has at most 31 digits (ISO §2023:8.3.3.3.2) and 10^31 &lt; 2^127, so
     /// every legal integer literal is exact here. A function's value folded to a literal can be past the carrier
     /// (<c>HIGHEST-ALGEBRAIC</c> of a 16-byte unsigned item is 2^128 - 1) and saturates at it, as both narrowings do.</summary>
+    /// <param name="literal">The literal: an optional sign and its digits.</param>
     public static Int128 IntegerLiteralValue(string literal)
     {
         if (Int128.TryParse(literal, System.Globalization.NumberStyles.AllowLeadingSign,
@@ -504,6 +571,9 @@ public static class CobolNum
     /// to an operand whose precision only the run time knows (a NUMVAL value, a power, a function's result: the places it
     /// is held at, written or formed, <see cref="CobolDec.FractionDigits"/>): `NUMVAL ("0.000000000000001")` has 15
     /// fraction digits, so its half is never truncated to zero at a scale chosen without them. <paramref name="receiverScale"/> is 0 for a receiver-less expression (a relation).</summary>
+    /// <param name="receiverScale">The number of fraction digits of the item the whole expression goes to, 0 when there is
+    /// none.</param>
+    /// <param name="precision">The largest number of fraction digits the operands of the division carry.</param>
     public static int NestedQuotientScale(int receiverScale, int precision) =>
         Math.Max(receiverScale, precision) + NestedQuotientGuardDigits;
 
@@ -520,7 +590,12 @@ public static class CobolNum
     /// declarative or PERFORM WHEN, else abnormal termination, docs/conformance DOC-A.1-70's determination for the
     /// unchecked §2023:14.6.13.1.3 GR8 case).</para>
     /// </summary>
-    /// </summary>
+    /// <param name="a">The dividend, unscaled: the digits without the decimal point.</param>
+    /// <param name="aScale">The number of fraction digits of <paramref name="a"/>.</param>
+    /// <param name="b">The divisor, unscaled: the digits without the decimal point.</param>
+    /// <param name="bScale">The number of fraction digits of <paramref name="b"/>.</param>
+    /// <param name="resultScale">The number of fraction digits of the quotient.</param>
+    /// <param name="mode">The rounding of the digits that are dropped.</param>
     [GeneratedCodeCallable]
     public static Int128 Divide(Int128 a, int aScale, Int128 b, int bScale, int resultScale, CobolRounding mode)
     {
@@ -571,7 +646,6 @@ public static class CobolNum
     /// implementation rather than a hand-synced copy (the negative-value arms are simply unreachable for an
     /// unsigned carrier), and <see cref="System.Numerics.BigInteger"/> for exact values past the 256-bit form and
     /// binary64 ratios (<c>CobolBig</c>) and the floating-point edit. <paramref name="divisor"/> is positive.
-    /// </summary>
     /// </summary>
     internal static T RoundDiv<T>(T value, T divisor, CobolRounding mode) where T : System.Numerics.INumber<T>
     {

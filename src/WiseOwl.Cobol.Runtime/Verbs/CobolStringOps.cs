@@ -31,6 +31,11 @@ public static class CobolStringOps
     /// statement, not just the current operand. A sending operand with nothing to move performs no pointer check
     /// (GR8 guards each character move, zero moves, zero checks, no overflow).
     /// </summary>
+    /// <param name="image">The characters of the receiving item, changed in place.</param>
+    /// <param name="source">The characters of the sending operand; null counts as empty.</param>
+    /// <param name="delimiter">The DELIMITED BY operand, or null for DELIMITED BY SIZE.</param>
+    /// <param name="pointer">The 1-based position of the receiving item the next character goes to.</param>
+    /// <param name="overflow">Whether the statement has overflowed.</param>
     [GeneratedCodeCallable]
     public static void StringTransfer(char[] image, string? source, string? delimiter, ref long pointer, ref bool overflow)
     {
@@ -61,6 +66,9 @@ public static class CobolStringOps
 
     /// <summary>Can a character of the next STRING sending operand be moved into a receiver of <paramref name="size"/> positions (§2023:14.9.43.4 GR8)? False once the statement has
     /// overflowed, and where <paramref name="pointer"/> is below 1 or past the receiver: GR8 a) then moves no further data, so the content of that operand is not referenced.</summary>
+    /// <param name="size">The number of character positions of the receiving item.</param>
+    /// <param name="pointer">The 1-based position of the receiving item the next character goes to.</param>
+    /// <param name="overflow">Whether the statement has overflowed.</param>
     [GeneratedCodeCallable]
     public static bool StringAccepts(int size, long pointer, bool overflow) => !overflow && pointer >= 1 && pointer <= size;
 
@@ -92,6 +100,17 @@ public static class CobolStringOps
     /// <para>On return <paramref name="pointer"/> has advanced by every character examined including the one
     /// consumed delimiter occurrence (GR13).</para>
     /// </summary>
+    /// <param name="source">The characters of the sending item; null counts as empty.</param>
+    /// <param name="delimiters">The delimiters in the order written.</param>
+    /// <param name="receiverSize">The number of characters the receiving area holds, a separate sign not counted.</param>
+    /// <param name="pointer">The 1-based position of the sending item where the examination starts; moved past what was
+    /// examined.</param>
+    /// <param name="field">The characters examined, without the delimiter.</param>
+    /// <param name="delimiter">The delimiter that ended the examination, or an empty string when the sender ended
+    /// first.</param>
+    /// <param name="matched">The 0-based index of the delimiter that ended the examination, or -1 when the sender ended
+    /// first.</param>
+    /// <param name="initiating">Whether this is the first receiving area of the statement.</param>
     [GeneratedCodeCallable]
     public static int UnstringExtract(
         string? source, string[] delimiters, int receiverSize,
@@ -112,6 +131,13 @@ public static class CobolStringOps
     /// delimiter that is not an ALL delimiter (<paramref name="matched"/> −1, or its flag false) or one that is now
     /// zero-length: an empty delimiter would match without end.
     /// </summary>
+    /// <param name="source">The characters of the sending item; null counts as empty.</param>
+    /// <param name="delimiters">The delimiters in the order written.</param>
+    /// <param name="allFlags">Whether the ALL phrase is written for each delimiter.</param>
+    /// <param name="matched">The 0-based index of the delimiter that ended the examination, or -1 when the sender ended
+    /// first.</param>
+    /// <param name="pointer">The 1-based position after the first occurrence of the delimiter; moved past the
+    /// repeats.</param>
     [GeneratedCodeCallable]
     public static void UnstringSkipRun(string? source, string[] delimiters, bool[] allFlags, int matched, ref long pointer)
     {

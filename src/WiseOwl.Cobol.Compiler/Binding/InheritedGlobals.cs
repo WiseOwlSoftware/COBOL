@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// producer is <see cref="InheritStep"/>,
 /// which writes it before the unit's first data phase from its containers, nearest container first. Empty for an outermost
 /// program and for every OO source element.
-/// <para>A lookup reads the unit's own declarations first and this slice after (<see cref="FileNames.VisibleFiles"/>,
+/// <para>A lookup reads the unit's own declarations first and this slice after (<see cref="NameTables.FileNames.VisibleFiles"/>,
 /// <c>TypeNames.TypeDeclarationOf</c>), which is the §2023:8.4.6.2.1 GR3a rule ("if the name is declared in source
 /// element B, the item in source element B is the referenced item") made structural: an own declaration never has to
 /// displace an inherited one.</para>
@@ -37,7 +37,7 @@ public sealed class InheritedGlobals
     public IReadOnlyDictionary<DataItem, FileModel> RecordAreas => _recordAreas;
 
     /// <summary>Every file of every containing program that is not a global name here: its FD has no GLOBAL clause
-    /// (§2023:13.18.27.3 SR1d), so its file-name is not among the inherited file-names (<see cref="FileNames.InheritFiles"/>). It is still reachable through a record: a
+    /// (§2023:13.18.27.3 SR1d), so its file-name is not among the inherited file-names (<see cref="NameTables.FileNames.InheritFiles"/>). It is still reachable through a record: a
     /// file-section level-1 entry may carry its own GLOBAL clause (SR1b), and the record-name is then visible here.
     /// Read by <c>FileOperandResolution.ResolveRecordName</c>, to refuse WRITE / REWRITE of such a record by §2023:14.9.51.3 SR21
     /// / §2023:14.9.35.3 SR3, and by the APPLY COMMIT screen (§2023:12.4.6.3.3 SR1).</summary>

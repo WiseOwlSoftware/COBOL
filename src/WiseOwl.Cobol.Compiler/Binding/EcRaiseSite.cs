@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>The ordinals are pinned to the standard by <c>EcRaiseSiteDriftTests</c>, which re-derives each one
 /// from the catalog of the standard's rules by matching the rule text, so an edition that renumbers §2023:14.9.14.3 fails
 /// a test instead of silently misdirecting a reader.</para>
-/// <para>A message cites the rule of the edition compiled at: <see cref="Cite"/> takes the edition and
+/// <para>A message cites the rule of the edition compiled at: <see cref="Citation"/> takes the edition and
 /// a <see cref="EcRaiseRule"/>, never an ordinal of one edition. COBOL-2002 (§2002:14.8.13.2, 14.8.17.2, 14.8.28.2) and COBOL-2014
 /// (§2014:14.9.13.2, 14.9.17.2, 14.9.28.2) number these rules as COBOL-2023 does, in clauses of their own; the one exception is
 /// GOBACK at COBOL-2002, whose clause states only the GLOBAL-declarative rule (§2002:14.8.17.2 SR1) and whose general rules have it

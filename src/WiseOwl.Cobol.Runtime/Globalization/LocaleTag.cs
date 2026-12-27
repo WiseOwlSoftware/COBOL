@@ -65,6 +65,7 @@ public sealed class LocaleTag
     }
 
     /// <summary>Parse any spelling of a tag into its canonical form (the class summary's rules). Never throws.</summary>
+    /// <param name="text">The tag in any spelling; null or blank is the root.</param>
     public static LocaleTag Parse(string? text)
     {
         string t = (text ?? "").Trim().Replace('_', '-');
@@ -84,6 +85,7 @@ public sealed class LocaleTag
     /// not know it, the one culture probe of the runtime: whether a locale is a culture .NET recognizes
     /// (<see cref="Collation.Locale.LocaleCollationResolver.IsKnownLocale"/>) and which culture a locale's LC_CTYPE / LC_MONETARY /
     /// LC_TIME facts come from (<see cref="LocaleFacts"/>) both ask it.</summary>
+    /// <param name="baseTag">The tag in canonical form, without its extension.</param>
     public static CultureInfo? PredefinedCulture(string baseTag)
     {
         try { return CultureInfo.GetCultureInfo(baseTag, predefinedOnly: true); }

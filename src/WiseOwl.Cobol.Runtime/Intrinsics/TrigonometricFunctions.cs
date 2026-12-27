@@ -23,13 +23,16 @@ public static class TrigonometricFunctions
 {
     // ── SIN ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>§2023:15.82 SIN of a floating-point argument: its sine.</summary>
+    /// <param name="x">Argument-1: the angle in radians.</param>
     [GeneratedCodeCallable]
     public static double Sin(double x) => NumericResults.Returned(Math.Sin(x), "SIN", "§2023:15.82.4 RV1");       // §2023:15.82
 
     /// <summary>§2023:15.82 SIN of an exact argument: sin(q·π/2 + r) by quadrant over the residue r formed exactly
-    /// (<see cref="QuarterTurnReduction.ReduceQuarterTurns"/>), sin(10^400) is an ordinary value in [−1, +1], not sin(+∞), sin(10^40) is
+    /// (<see cref="QuarterTurnReduction.ReduceQuarterTurns(CobolDec)"/>), sin(10^400) is an ordinary value in [−1, +1], not sin(+∞), sin(10^40) is
     /// sin of 10^40, not of the binary64 nearest it, and sin(3.14159265358979323) is the 8.46·10^−18 its residue
     /// makes it.</summary>
+    /// <param name="x">Argument-1: the angle in radians.</param>
     [GeneratedCodeCallable]
     public static double Sin(CobolDec x)
     {
@@ -38,18 +41,22 @@ public static class TrigonometricFunctions
     }
 
     /// <summary>§2023:15.82 SIN of an exact argument of any form (<see cref="NumericArguments.OfExact"/>).</summary>
+    /// <param name="x">Argument-1: the angle in radians.</param>
     [GeneratedCodeCallable]
     public static double Sin(CobolExact x) => NumericArguments.OfExact(x, Sin, Sin, SinWide);
 
     /// <summary>§2023:15.82 SIN of an exact wide argument: sin(q·π/2 + r) over the residue r of the 39-to-77-digit magnitude itself
     /// (<see cref="QuarterTurnReduction.ReduceQuarterTurns(CobolWide, int)"/>); below π/4 the double body.</summary>
+    /// <param name="x">Argument-1: the angle in radians, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static double SinWide(CobolWide x, int scale)
     {
         return NumericArguments.IsBinary64(x, scale, out double d) || Math.Abs(d) <= QuarterPi ? Math.Sin(d) : SinReduced(QuarterTurnReduction.ReduceQuarterTurns(x, scale), x.Sign < 0);
     }
 
-    /// <summary>sin of an argument already reduced to quadrant and residue (<see cref="QuarterTurnReduction.ReduceQuarterTurns"/>), the argument's
+    /// <summary>sin of an argument already reduced to quadrant and residue (<see cref="QuarterTurnReduction.ReduceQuarterTurns(CobolDec)"/>), the argument's
     /// sign applied by the function's parity: the one place SIN's quadrant rule is written, for every carrier.</summary>
     private static double SinReduced((int Quadrant, double Hi, double Lo) r, bool negative)
     {
@@ -62,10 +69,13 @@ public static class TrigonometricFunctions
 
     // ── COS ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>§2023:15.20 COS of a floating-point argument: its cosine.</summary>
+    /// <param name="x">Argument-1: the angle in radians.</param>
     [GeneratedCodeCallable]
     public static double Cos(double x) => NumericResults.Returned(Math.Cos(x), "COS", "§2023:15.20.4 RV1");       // §2023:15.20
 
-    /// <summary>§2023:15.20 COS of an exact argument (<see cref="QuarterTurnReduction.ReduceQuarterTurns"/>).</summary>
+    /// <summary>§2023:15.20 COS of an exact argument (<see cref="QuarterTurnReduction.ReduceQuarterTurns(CobolDec)"/>).</summary>
+    /// <param name="x">Argument-1: the angle in radians.</param>
     [GeneratedCodeCallable]
     public static double Cos(CobolDec x)
     {
@@ -74,10 +84,14 @@ public static class TrigonometricFunctions
     }
 
     /// <summary>§2023:15.20 COS of an exact argument of any form (<see cref="NumericArguments.OfExact"/>).</summary>
+    /// <param name="x">Argument-1: the angle in radians.</param>
     [GeneratedCodeCallable]
     public static double Cos(CobolExact x) => NumericArguments.OfExact(x, Cos, Cos, CosWide);
 
     /// <summary>§2023:15.20 COS of an exact wide argument.</summary>
+    /// <param name="x">Argument-1: the angle in radians, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static double CosWide(CobolWide x, int scale)
     {
@@ -98,12 +112,15 @@ public static class TrigonometricFunctions
 
     // ── TAN ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>§2023:15.89 TAN of a floating-point argument: its tangent.</summary>
+    /// <param name="x">Argument-1: the angle in radians.</param>
     [GeneratedCodeCallable]
     public static double Tan(double x) => NumericResults.Returned(Math.Tan(x), "TAN", "§2023:15.89.4 RV1");       // §2023:15.89
 
     /// <summary>§2023:15.89 TAN of an exact argument: tan r in an even quadrant, −cot r in an odd one, TAN of an argument
     /// just below π/2 is the reciprocal of its residue, not tan of the binary64 nearest π/2
-    /// (<see cref="QuarterTurnReduction.ReduceQuarterTurns"/>).</summary>
+    /// (<see cref="QuarterTurnReduction.ReduceQuarterTurns(CobolDec)"/>).</summary>
+    /// <param name="x">Argument-1: the angle in radians.</param>
     [GeneratedCodeCallable]
     public static double Tan(CobolDec x)
     {
@@ -112,10 +129,14 @@ public static class TrigonometricFunctions
     }
 
     /// <summary>§2023:15.89 TAN of an exact argument of any form (<see cref="NumericArguments.OfExact"/>).</summary>
+    /// <param name="x">Argument-1: the angle in radians.</param>
     [GeneratedCodeCallable]
     public static double Tan(CobolExact x) => NumericArguments.OfExact(x, Tan, Tan, TanWide);
 
     /// <summary>§2023:15.89 TAN of an exact wide argument.</summary>
+    /// <param name="x">Argument-1: the angle in radians, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static double TanWide(CobolWide x, int scale)
     {
@@ -134,11 +155,14 @@ public static class TrigonometricFunctions
 
     // ── ASIN ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>§2023:15.10 ASIN of a floating-point argument: its arcsine in radians.</summary>
+    /// <param name="x">Argument-1: the sine, from -1 to +1.</param>
     [GeneratedCodeCallable]
     public static double Asin(double x) => Math.Asin(x);     // §2023:15.10.4 RV1: arcsin in [−π/2, π/2]
 
     /// <summary>§2023:15.10 ASIN of an exact argument: past |x| = ½ it is ±(π/2 − arccos |x|) over the exact 1 − |x|
     /// (<see cref="AcosOfMagnitude"/>). <c>null</c> = rejected by §2023:15.10.3 r2.</summary>
+    /// <param name="x">Argument-1: the sine, from -1 to +1, or null when its value was refused.</param>
     [GeneratedCodeCallable]
     public static double Asin(CobolDec? x)
     {
@@ -149,10 +173,14 @@ public static class TrigonometricFunctions
     }
 
     /// <summary>§2023:15.10 ASIN of an exact argument of any form (<see cref="NumericArguments.OfExact"/>). <c>null</c> = rejected by §2023:15.10.3 r2.</summary>
+    /// <param name="x">Argument-1: the sine, from -1 to +1, or null when its value was refused.</param>
     [GeneratedCodeCallable]
     public static double Asin(CobolExact? x) => NumericArguments.OfExact(x, Asin, v => Asin(v), (v, scale) => AsinWide(v, scale));
 
     /// <summary>§2023:15.10 ASIN of an exact wide argument. <c>null</c> = rejected by §2023:15.10.3 r2.</summary>
+    /// <param name="x">Argument-1: the sine, unscaled, or null when its value was refused.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static double AsinWide(CobolWide? x, int scale)
     {
@@ -166,12 +194,15 @@ public static class TrigonometricFunctions
 
     // ── ACOS ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>§2023:15.8 ACOS of a floating-point argument: its arccosine in radians.</summary>
+    /// <param name="x">Argument-1: the cosine, from -1 to +1.</param>
     [GeneratedCodeCallable]
     public static double Acos(double x) => Math.Acos(x);     // §2023:15.8.4 RV1: arccos in [0, π]
 
     /// <summary>§2023:15.8 ACOS of an exact argument: past |x| = ½ it is 2·asin(√((1 − |x|)/2)) (π minus that for a
     /// negative x) over the exact 1 − |x|: at ±1 the arccosine is ill-conditioned, and ACOS(1 − 10^−26) is
     /// 1.414·10^−13, where the arccosine of its binary64, 1.0, is 0. <c>null</c> = rejected by §2023:15.8.3 r2.</summary>
+    /// <param name="x">Argument-1: the cosine, from -1 to +1, or null when its value was refused.</param>
     [GeneratedCodeCallable]
     public static double Acos(CobolDec? x)
     {
@@ -182,11 +213,15 @@ public static class TrigonometricFunctions
     }
 
     /// <summary>§2023:15.8 ACOS of an exact argument of any form (<see cref="NumericArguments.OfExact"/>). <c>null</c> = rejected by §2023:15.8.3 r2.</summary>
+    /// <param name="x">Argument-1: the cosine, from -1 to +1, or null when its value was refused.</param>
     [GeneratedCodeCallable]
     public static double Acos(CobolExact? x) => NumericArguments.OfExact(x, Acos, v => Acos(v), (v, scale) => AcosWide(v, scale));
 
     /// <summary>§2023:15.8 ACOS of an exact wide argument (<see cref="Acos(CobolDec?)"/>'s half-angle identity over the exact wide
     /// 1 − |x|). <c>null</c> = rejected by §2023:15.8.3 r2.</summary>
+    /// <param name="x">Argument-1: the cosine, unscaled, or null when its value was refused.</param>
+    /// <param name="scale">The number of fraction digits of the argument; below zero for the positions of a trailing
+    /// P.</param>
     [GeneratedCodeCallable]
     public static double AcosWide(CobolWide? x, int scale)
     {
@@ -213,6 +248,8 @@ public static class TrigonometricFunctions
 
     // ── ATAN ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
+    /// <summary>§2023:15.11 ATAN of a floating-point argument: its arctangent in radians.</summary>
+    /// <param name="x">Argument-1: the tangent.</param>
     [GeneratedCodeCallable]
     public static double Atan(double x) => NumericResults.Returned(Math.Atan(x), "ATAN", "§2023:15.11.4 RV1");     // §2023:15.11: arctan in (−π/2, π/2)
 }

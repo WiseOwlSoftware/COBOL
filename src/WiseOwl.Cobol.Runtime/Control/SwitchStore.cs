@@ -40,10 +40,12 @@ public sealed class SwitchStore
 
     /// <summary>The environment variable that supplies an implementor switch-name's initial status:
     /// <see cref="Prefix"/> + the name with hyphens as underscores, upper-cased (<c>SWITCH-1</c> → <c>WISEOWL_COBOL_SWITCH_1</c>).</summary>
+    /// <param name="implementorName">The switch-name, <c>SWITCH-0</c> and the others of <see cref="Names"/>.</param>
     public static string VariableNameFor(string implementorName) => Prefix + implementorName.Replace("-", "_").ToUpperInvariant();
 
     /// <summary>True when <paramref name="variableName"/> is a variable this store reads: <see cref="VariableNameFor"/>
     /// of one of <see cref="Names"/>, not every <c>WISEOWL_COBOL_</c>-prefixed word (<c>WISEOWL_COBOL_TYPO</c> is read by nothing).</summary>
+    /// <param name="variableName">The name of an environment variable.</param>
     public static bool IsVariableName(string variableName) => VariableNames.Contains(variableName);
 
     /// <summary>The current status of the switch (true = ON). The first interrogation of a switch probes the
@@ -51,6 +53,7 @@ public sealed class SwitchStore
     /// to the implementor; DOC-A.1-191 defines it as read at the first interrogation). An absent or empty variable
     /// means OFF (the all-conditions-default of an uninitialized external switch) and is cached too, so the
     /// environment changing afterwards never changes a switch-status condition.</summary>
+    /// <param name="implementorName">The switch-name, <c>SWITCH-0</c> and the others of <see cref="Names"/>.</param>
     [GeneratedCodeCallable]
     public bool Get(string implementorName)
     {
@@ -67,6 +70,8 @@ public sealed class SwitchStore
 
     /// <summary>Alter the switch's status (ISO §2023:14.9.39 Format 3 GR5: the switch is modified so that a
     /// condition-name associated with it evaluates per the ON/OFF phrase; §2023:12.3.7.4 GR3).</summary>
+    /// <param name="implementorName">The switch-name, one of <see cref="Names"/>.</param>
+    /// <param name="isOn">The new status, true for ON.</param>
     [GeneratedCodeCallable]
     public void Set(string implementorName, bool isOn) => _states[implementorName] = isOn;
 }

@@ -34,7 +34,7 @@ internal sealed class SpeculativeReadings(CobolParserCoreBase parser)
     /// word an edition added as a user word, but a source conforming to the targeted edition has one reading, and
     /// <c>--permissive</c> never changes the meaning of conforming source (`05 BIT PIC 1(8).` under --permissive at
     /// 2023 must not become an 8-byte item named BIT).</para>
-    /// <para>The clause reading is asked of the grammar itself (<see cref="ReadingParses"/>), never of a list,
+    /// <para>The clause reading is asked of the grammar itself (<see cref="ReadingParses(int, IToken?)"/>), never of a list,
     /// so a context-sensitive word that begins a clause of the entry (<c>05 BELL LINE 1 …</c>, a screen item with no name) is the
     /// clause by §2023:8.10, and every gated word that begins a clause, every USAGE keyword (BINARY-LONG, FLOAT-LONG, PROGRAM-POINTER …),
     /// ALIGNED, BASED, GROUP-USAGE, is covered by construction. It runs only for a context-sensitive word or a gated word

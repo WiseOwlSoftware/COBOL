@@ -1438,6 +1438,8 @@ public static class DialectBehaviors
     /// <paramref name="editionYear"/> is the ISO edition the program was compiled for (the CLI's <c>--std</c>,
     /// 85 / 2002 / 2014 / 2023). Every per-edition behaviour gate (emitter-side or runtime-side) asks this
     /// and never an inline year comparison, so the edition a change landed in is written down exactly once.</summary>
+    /// <param name="behavior">The rule that changed between editions.</param>
+    /// <param name="editionYear">The edition as its year.</param>
     public static bool IsActive(DialectBehavior behavior, int editionYear) =>
         HasBegun(Table[(int)behavior].ChangedIn, editionYear);
 

@@ -100,6 +100,10 @@ public static class ReservationGateRewriter
     /// of such a token fails (<see cref="NameReadingsRefused"/>) gives it its keyword type again
     /// (<see cref="TokenRetypes.KeptKeywords"/>), and the source is parsed again. Each such round keeps at least one more
     /// token of a finite set, so the loop still ends.</para></summary>
+    /// <param name="parser">The parser over <paramref name="tokens"/>, reset by every pass.</param>
+    /// <param name="tokens">The whole group's filled stream, retyped in place as the rounds decide.</param>
+    /// <param name="retypes">The decisions an earlier attempt took, which this one's are added to.</param>
+    /// <param name="diagnostics">Receives the last pass's diagnostics.</param>
     /// <param name="listener">The caller's diagnosing listener of one round, built over that round's bag; null for a reading
     /// that only asks whether the text parses.</param>
     public static GatedParse ParseToFixpoint(CobolParserCore parser,

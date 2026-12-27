@@ -34,6 +34,10 @@ public static class ActivationMatch
     /// an ACTIVE-CLASS formal 3 d) 4./5., a condition on the argument's VALUE: "the corresponding parameter shall
     /// evaluate to an object reference of the same class specified in the invocation" / "to the factory of the class
     /// specified in the invocation".</summary>
+    /// <param name="argument">The description of the argument at the invocation.</param>
+    /// <param name="value">The argument's content at run time, read for an ACTIVE-CLASS formal only.</param>
+    /// <param name="formal">The description of the method's formal parameter.</param>
+    /// <param name="receiver">The object the method is invoked on.</param>
     [GeneratedCodeCallable]
     public static bool Matches(ActivationDescription argument, object? value, ActivationDescription formal,
         CobolObject receiver) =>
@@ -54,6 +58,9 @@ public static class ActivationMatch
     /// through §2023:14.8.2.3.2 "Additionally" d) / e) (docs/conformance D-RM1 b)): an ANY LENGTH formal's length is
     /// considered to match the argument's, so the argument is compared as if it too were described with ANY LENGTH
     /// (<see cref="ActivationDescription.AnyLengthClauses"/>), and an ANY LENGTH argument needs an ANY LENGTH formal.</para></summary>
+    /// <param name="argument">The description of the argument at the invocation.</param>
+    /// <param name="formal">The description of the method's formal parameter.</param>
+    /// <param name="clauses">The edition's clause numbers, which the reason cites.</param>
     public static string? MatchViolation(ActivationDescription argument, ActivationDescription formal, ConformanceClauses clauses)
     {
         // 3 a) "is specified with the BY REFERENCE phrase": a BY VALUE formal never matches.
@@ -93,6 +100,8 @@ public static class ActivationMatch
     /// (§2023:9.3.6 6); §2023:14.9.23.4 GR7b "the method invocation is not successful"). Raised when checking for it is enabled at the INVOKE;
     /// unchecked, the run unit terminates with no condition raised (<see cref="ExceptionEngine.Violation"/>), as the universal
     /// switch's root (<see cref="CobolObject.__CobolInvoke"/>) answers the same pair. It never returns.</summary>
+    /// <param name="method">The method-name of the invocation, for the message.</param>
+    /// <param name="reason">Why the method of that name does not match, as the message gives it.</param>
     [GeneratedCodeCallable]
     public static void NoMatchingMethod(string method, string reason) =>
         throw RunUnit.Current.Exceptions.Violation(CheckedCondition.OoMethod,
@@ -102,6 +111,9 @@ public static class ActivationMatch
     /// (§2023:9.3.6 match rule 3 e)): it matches when the slice has the <paramref name="matching"/> positions of the parameter, else no method does. Where the methods
     /// can differ the object's class asks <see cref="MethodInvocation.ForSlice"/>. A pair whose length is unknown at compile time is refused there
     /// (§2023:14.9.23.3 SR5c), so this runs only for source compiled with the conformance checking off.</summary>
+    /// <param name="method">The method-name of the invocation, for the message.</param>
+    /// <param name="positions">The evaluated length of the slice, in positions.</param>
+    /// <param name="matching">The one length that matches, in positions.</param>
     [GeneratedCodeCallable]
     public static void RequireSlice(string method, int positions, int matching)
     {
@@ -112,6 +124,10 @@ public static class ActivationMatch
     /// parameter, asked when the function is located (§2023:9.3.6 match rules 4 c) and 5): a SET of the address into the parameter
     /// needs the signature of its prototype (§2023:14.9.39.3 SR20, <see cref="ProgramAddresses.FunctionSignatureMatches"/>), and an address of
     /// another signature matches no method of the name.</summary>
+    /// <param name="method">The method-name of the invocation, for the message.</param>
+    /// <param name="address">The function's address as the argument holds it.</param>
+    /// <param name="signature">The signature of the parameter's function-prototype, or null for a parameter without
+    /// one.</param>
     [GeneratedCodeCallable]
     public static void RequireFunction(string method, FunctionPointer address, string? signature)
     {
@@ -145,6 +161,9 @@ public static class ActivationMatch
     /// which the method search asks apart (steps 3 to 5; <c>LiteralTruncation</c>).
     /// The a) phrase agreement and the b) OMITTED rule are syntax rules of a typed INVOKE (§2023:14.9.23.3 SR5a / SR5b and
     /// SR18), asked before this. Null when <paramref name="argument"/> matches, else the reason.</summary>
+    /// <param name="argument">The description of the argument at the invocation.</param>
+    /// <param name="formal">The description of the method's formal parameter.</param>
+    /// <param name="clauses">The edition's clause numbers, which the reason cites.</param>
     public static string? ContentMatchViolation(ActivationDescription argument, ActivationDescription formal, ConformanceClauses clauses)
     {
         (string set, string move) = formal.ByValue ? ("GRL3.5c", "GRL3.5d")
@@ -163,6 +182,9 @@ public static class ActivationMatch
     /// <summary>Why no statement at all can take <paramref name="sending"/> to <paramref name="receiving"/>, or null: a SET takes two items of one class of index, object or pointer
     /// (the predefined NULL is of the class of the pointer or object item it meets, §2023:8.4.3.10.4) and a MOVE two items of none of them (§2023:14.9.25.3 SR1), and a boolean item has
     /// no numeric value for a numeric one. It asks less than the validity of the SET or the MOVE (<see cref="ContentMatchViolation"/>), whose other refusals still have a value to transfer.</summary>
+    /// <param name="sending">The description of the item the value is in.</param>
+    /// <param name="receiving">The description of the item the value goes to.</param>
+    /// <param name="clauses">The edition's clause numbers, which the reason cites.</param>
     public static string? Untransferable(ActivationDescription sending, ActivationDescription receiving, ConformanceClauses clauses)
     {
         string? setClass = ActivationClauses.SetClass(receiving);
@@ -177,6 +199,9 @@ public static class ActivationMatch
     /// relation is asked, with one difference: rule 3 e) reads the ANY LENGTH clause of a parameter as one that takes an argument of any length (docs/conformance D-RM1 a)), because an
     /// argument passed by reference would else have no such parameter to match. Criterion 3 only prefers one of several methods that match, and asks "the same ANY LENGTH ... clauses"
     /// as it says: an item without the clause is described otherwise than a parameter with it.</summary>
+    /// <param name="argument">The description of the argument at the invocation.</param>
+    /// <param name="formal">The description of the method's formal parameter.</param>
+    /// <param name="clauses">The edition's clause numbers, which the reason cites.</param>
     public static bool DescribedAlike(ActivationDescription argument, ActivationDescription formal, ConformanceClauses clauses) =>
         argument.AnyLength == formal.AnyLength && MatchViolation(argument, formal with { ByValue = false }, clauses) is null;
 
@@ -212,6 +237,8 @@ public static class ActivationMatch
     /// applies: a method returning <c>PIC 9V99</c> does not match an invocation returning <c>PIC X(4)</c> (Table 16:
     /// Numeric Noninteger → Alphanumeric is "No"), so the search goes on up the INHERITS chain and ends in EC-OO-METHOD
     /// (§2023:9.3.6 6)) rather than binding the method and failing its §2023:14.8.3 conformance.</summary>
+    /// <param name="receiving">The description of the invocation's RETURNING item.</param>
+    /// <param name="sending">The description of the method's own returning item.</param>
     [GeneratedCodeCallable]
     public static bool ReturningMatches(ActivationDescription receiving, ActivationDescription sending) =>
         ActivationClauses.SetClass(receiving) is { } setClass

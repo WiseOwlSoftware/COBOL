@@ -5,7 +5,7 @@ using WiseOwl.Cobol.Frontend.Common;
 namespace WiseOwl.Cobol.Compiler.Binding.Model;
 
 /// <summary>The §2023:13.18.63.4 GR5 group-value area, <b>in the unit the group's own storage is measured in</b>:
-/// <paramref name="Text"/> is the area's contents and <paramref name="Bits"/> says whether those are boolean
+/// <paramref name="Bits"/> says whether the area's contents are boolean
 /// positions (a bit group, §2023:13.18.29.4 GR1b) or character positions (every other group).
 ///
 /// <para>The unit travels with the area rather than being re-derived by each consumer, because the two consumers,

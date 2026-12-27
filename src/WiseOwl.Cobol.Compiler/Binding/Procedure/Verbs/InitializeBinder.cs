@@ -192,6 +192,9 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
     /// subscripts), then walk its subtree in
     /// definition order (GR8) collecting the per-elementary stores. identifier-1 itself may have / sit under a
     /// REDEFINES (GR5a3's exclusion applies only below it).</summary>
+    /// <param name="dref">Identifier-1 as written.</param>
+    /// <param name="spec">The statement's phrases, which are the same for every identifier-1.</param>
+    /// <param name="actions">The statement's stores so far, which this operand's are added to.</param>
     /// <param name="written">identifier-1 as the statement wrote it (the place <c>ResolveReceiving</c> answered), null when it
     /// resolved to none. It is the one
     /// operand the statement explicitly references; every store the expansion adds below it is the statement's meaning
@@ -606,6 +609,11 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBindContext h
     /// <summary>One elementary receiver's action under ISO §2023:14.9.20.4 GR4/GR5c/GR6 at one occurrence, or null when
     /// GR5c leaves it unchanged. <paramref name="effectiveValue"/> is the VALUE-clause literal applying to that
     /// occurrence (<see cref="DataItem.ValueAt"/>).</summary>
+    /// <param name="cur">The place of the receiver and its current occurrence.</param>
+    /// <param name="item">The elementary receiver.</param>
+    /// <param name="cat">The category the REPLACING and VALUE phrases select it by.</param>
+    /// <param name="spec">The statement's phrases.</param>
+    /// <param name="effectiveValue">The VALUE literal of this occurrence, null when it has none.</param>
     /// <param name="receiver">The place the sender is stored into when it is not the cursor's own (a gap of a stored
     /// table pad, <see cref="PadPositions"/>); null for the cursor's.</param>
     private InitializeAction? ElementaryAction(PlaceCursor cur, DataItem item, InitializeCategory cat,

@@ -39,6 +39,8 @@ public abstract class ManagedPointer
     /// <summary>Data-pointer equality (ISO §2023:8.8.4.2.16 / §2023:8.8.4.2, "equal if they reference the same
     /// address"): structural over (storage cell, byte offset) for window pointers; two NULLs are equal; an
     /// accessor carrier compares by instance (the CALL-ABI closures carry no address identity).</summary>
+    /// <param name="a">One pointer; null is the address NULL.</param>
+    /// <param name="b">The other pointer; null is the address NULL.</param>
     [GeneratedCodeCallable]
     public static bool SameTarget(ManagedPointer? a, ManagedPointer? b)
     {
@@ -52,6 +54,8 @@ public abstract class ManagedPointer
 
     /// <summary>A window pointer at <paramref name="offset"/> character positions into <paramref name="cell"/>
     /// (the ADDRESS OF / ALLOCATE value shape).</summary>
+    /// <param name="cell">The storage area.</param>
+    /// <param name="offset">The 0-based character position in the area.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer At(StorageCell cell, long offset) => new CellPointer(cell, offset);
 
@@ -109,6 +113,8 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// capacity creates it (ISO §2023:8.5.1.9.3; §2023:14.2.3 GR8). <paramref name="store"/> receives the value and the receiving
     /// references the activated element made in the fresh area the value was copied into (<see cref="Watch"/>), or null
     /// when nothing recorded them (the view stored into directly).</summary>
+    /// <param name="get">Reads the value from the argument's storage.</param>
+    /// <param name="store">Writes the value into it.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer<T> OverStorage(Func<T> get, Action<T, ReceivingReferences?> store) =>
         new(get, v => store(v, null), overStorage: store);
@@ -117,6 +123,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// §2023:14.2.3 GR8 realized by a copy): from now on the area records the receiving references made through it, and the
     /// store back hands them to the view. A no-op for a view that cannot create storage: every carrier but
     /// <see cref="OverStorage"/>'s.</summary>
+    /// <param name="area">The fresh area, as <c>CobolArgAdapt.Area</c> returned it.</param>
     [GeneratedCodeCallable]
     public void Watch(ManagedPointer area)
     {
@@ -138,6 +145,8 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// <summary>An accessor carrier over a native field: reads/writes go straight through to the owner's storage,
     /// the BY REFERENCE "same storage area" semantics (ISO §2023:14.2.3 GR8) with zero indirection on the owner's
     /// own accesses.</summary>
+    /// <param name="get">Reads the field.</param>
+    /// <param name="set">Writes the field.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer<T> OverField(Func<T> get, Action<T> set) => new(get, set);
 
@@ -154,6 +163,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     /// (ISO §2023:14.2.3 GR9: "a record allocated by the activating element"). Not the ALLOCATE backing: dynamic
     /// storage lives in <see cref="StorageCell"/> behind a <see cref="CellPointer"/> window, because
     /// closures carry no address identity for §2023:8.8.4.2 structural equality and no byte offset for SET Format 10.</summary>
+    /// <param name="initial">The content the cell starts with.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer<T> Cell(T initial)
     {

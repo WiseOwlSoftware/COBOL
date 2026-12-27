@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Runtime.Intrinsics;
 /// <summary>
 /// The intrinsic-function argument list (ISO §2023:15.3): the <c>table(… ALL …)</c> enumeration, the concatenation of written operands
 /// and enumerations into the one array a <c>params</c> body receives, the single-evaluation binding and the empty-list rule. It
-/// belongs to the intrinsics layer (values <- exceptions <- control <- I/O, verbs and intrinsics), which
-/// may use the value library; <see cref="CobolTable"/> keeps only the subscript law and the whole-table walk it shares.
+/// belongs to the intrinsics layer (values &lt;- exceptions &lt;- control &lt;- I/O, verbs and intrinsics), which
+/// may use the value library; <see cref="Values.Tables.CobolTable"/> keeps only the subscript law and the whole-table walk it shares.
 /// </summary>
 [GeneratedCodeCallable]
 public static class IntrinsicArguments
@@ -35,6 +35,11 @@ public static class IntrinsicArguments
     /// Which element is first is known only here (an inner ALL level may range over nothing for the first outer
     /// occurrence) so the choice is made by the walk, not by the caller's subscripts.</para>
     /// </summary>
+    /// <param name="counts">One function for each ALL subscript, the leftmost first. It gets the subscripts chosen so far
+    /// and answers how many occurrences its level has.</param>
+    /// <param name="element">Answers the argument the given subscripts select; they count from 1.</param>
+    /// <param name="lead">Answers the first argument in place of <paramref name="element"/>, or null when the first is like
+    /// the others.</param>
     [GeneratedCodeCallable]
     public static T[] AllArgs<T>(Func<long[], long>[] counts, Func<long[], T> element, Func<long[], T>? lead = null)
     {
@@ -49,6 +54,7 @@ public static class IntrinsicArguments
     /// USE-dispatchable) ending the reference either way - raised by the enumeration that ranged over nothing (<see cref="AllArgs{T}"/>)
     /// and by the held form of the argument (<c>BoundHoldTableAll</c>) when its copy found nothing, which is the same evaluation, at the
     /// argument's place in the list (§2023:8.4.3.2.4 GR2), before a later argument's activation.</summary>
+    /// <param name="count">The number of arguments the ALL subscript gave.</param>
     [GeneratedCodeCallable]
     public static void RequireOccurrences(long count)
     {
@@ -103,6 +109,7 @@ public static class IntrinsicArguments
 
     /// <summary>The intrinsic argument list assembled from written operands and <see cref="AllArgs{T}"/> enumerations,
     /// in source order: the one array a <c>params T[]</c> body receives.</summary>
+    /// <param name="parts">The arguments, each written operand as an array of one element.</param>
     [GeneratedCodeCallable]
     public static T[] ArgConcat<T>(params T[][] parts)
     {
@@ -117,6 +124,8 @@ public static class IntrinsicArguments
     /// <summary>Bind an evaluated argument list to a name inside an expression (the C# analogue of <c>let</c>): the
     /// intrinsic renderers use it when a body needs the same enumerated list twice (MEAN's sum and its count, a
     /// leading positional argument and the tail) so a runtime table(ALL) enumeration is evaluated exactly once.</summary>
+    /// <param name="value">The evaluated argument list.</param>
+    /// <param name="body">What to compute from it.</param>
     [GeneratedCodeCallable]
     public static R With<T, R>(T value, Func<T, R> body) => body(value);
 }

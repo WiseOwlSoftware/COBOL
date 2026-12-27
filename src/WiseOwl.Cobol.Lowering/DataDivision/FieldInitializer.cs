@@ -25,6 +25,8 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
     /// the caller knowing which entry in the chain wrote the clause. Threading it is what lets a
     /// table VALUE live on an entry subordinate to the OCCURS (§2023:13.18.63.3 SR18) and span several dimensions (the
     /// odometer of §2023:13.18.63.4 GR12).</para></summary>
+    /// <param name="item">The entry the field is of.</param>
+    /// <param name="outer">The occurrence context above <paramref name="item"/>, empty for a level-01 or 77 entry.</param>
     /// <param name="recipe">The rule this seed is composed by (<see cref="SeedRecipe"/>): the initial state
     /// everywhere except inside a dynamic-capacity table that writes INITIALIZED.</param>
     public EmitExpr FieldInit(DataItem item, Subscripts outer = default, SeedRecipe recipe = SeedRecipe.InitialState)
@@ -54,6 +56,7 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
     private EmitExpr ElementInit(DataItem item, Subscripts subs, SeedRecipe recipe) =>
         item.IsGroup ? ComposedInit(item, subs, recipe) : vals.InitializerFor(item, subs, recipe);
 
+    /// <param name="group">The group whose record struct is composed, one occurrence of it when it is a table.</param>
     /// <param name="subs">The occurrence context: the subscripts of every OCCURS level entered on the way down
     /// from the record root (see <see cref="FieldInit"/>). It selects which occurrence's
     /// group-level VALUE this composition deposits (§2023:13.18.63.4 GR12-GR15 through <see cref="DataItem.ValueAt"/>)

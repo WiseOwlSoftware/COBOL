@@ -30,7 +30,7 @@ internal sealed record OoPendingPropertyOp(
     /// <summary>The class the accessors are searched in, for SUPER the class its search starts in (§2023:8.4.3.8.4 GR3, GR4); null for an interface.</summary>
     public OoClassSymbol? Searched { get; init; }
 
-    /// <summary>The object-property reference, where a rule about its accessors stands (<see cref="Bound.WrittenPositions"/>).</summary>
+    /// <summary>The object-property reference, where a rule about its accessors stands (<see cref="WrittenPositions"/>).</summary>
     public Antlr4.Runtime.ParserRuleContext? Written { get; init; }
 
     /// <summary>The superclass <see cref="Get"/> is a method of when the class named before OF SUPER has none, so that no GET is located when

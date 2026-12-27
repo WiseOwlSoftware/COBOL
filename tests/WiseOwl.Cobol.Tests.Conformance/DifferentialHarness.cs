@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
 /// The conformance harness's smoke: the greenfield compiler driver compiles a trivial program through the
-/// compiled-program cache. The NIST corpus runs in <see cref="NistDifferentialTests"/> against
+/// compiled-program cache. The NIST corpus runs in <see cref="NistDifferentialTestsBase{TSlot}"/> against
 /// <c>tests/nist/valid/*.txt</c>, and the differential cases in the <c>*DifferentialTests</c> classes against
 /// <c>tests/differential/</c> (<see cref="DifferentialGolden"/>).
 /// </summary>

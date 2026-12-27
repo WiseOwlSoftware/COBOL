@@ -171,8 +171,8 @@ internal static class DecUnscaled
     }
 
     /// <summary>The integer quotient and remainder of <paramref name="num"/> × 10^<paramref name="up"/> by
-    /// <paramref name="den"/>, for any <paramref name="up"/> from 0 to <see cref="QuotientPlan"/>'s pre-scale (the quotient then has at
-    /// most 36 digits, inside <see cref="CobolWide.DivRem"/>'s bound).</summary>
+    /// <paramref name="den"/>, for any <paramref name="up"/> from 0 to <c>CobolDec.QuotientPlan</c>'s pre-scale (the quotient then has at
+    /// most 36 digits, inside <see cref="CobolWide.DivRem(UInt128, UInt128, UInt128)"/>'s bound).</summary>
     public static (UInt128 Quotient, UInt128 Remainder) ScaledQuotient(UInt128 num, int up, UInt128 den)
     {
         // The scale is applied in two exact steps: first inside the numerator's own Int128 headroom

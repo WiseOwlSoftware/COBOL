@@ -31,7 +31,7 @@ internal sealed class SortMergeRules(EditionContext edition, SymbolTable symbols
     /// <summary>ISO §2023:14.9.34.3 SR1: "File-name-1 shall be described by a sort-merge file description entry in
     /// the data division." The RETURN twin of <see cref="CheckReleaseRecord"/>. The
     /// "not declared at all" case is not this rule and never reaches here: it is
-    /// <see cref="FileOperandResolution.ResolveFile"/>'s §2023:8.4.2.1 verdict; conflating the two would tell a user whose file simply has
+    /// <see cref="FileOperandResolution.ResolveFile(Core.FileNameContext, string, out FileModel?, bool, string?)"/>'s §2023:8.4.2.1 verdict; conflating the two would tell a user whose file simply has
     /// an FD that the name is undefined.</summary>
     public bool CheckReturnFile(FileModel file)
     {

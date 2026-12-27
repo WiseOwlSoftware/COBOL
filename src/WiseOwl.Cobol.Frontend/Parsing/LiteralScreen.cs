@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// (<see cref="EditionInfo.DigitCapacityExcess"/> → <c>COBOL0801</c> / <c>COBOL0802</c>), asked of the
 /// literal node (<see cref="NumericLiteralOf"/>) because a comma-decimal literal is several tokens.</item>
 /// <item>the closing delimiter, a literal its line ends inside, not continued (§2023:6.3.5 SR1), §2023:6.4.2;
-/// <see cref="ReportUnterminated(IEnumerable{IToken}, Action{IToken, DiagnosticDescriptor, string})"/> →
+/// <see cref="ReportUnterminated(IEnumerable{IToken}, EditionInfo, Action{ScreenViolation})"/> →
 /// <c>COBOL5563</c>). Asked of the tokens before the parse rather than by this walk, for the reason given
 /// there.</item>
 /// </list>

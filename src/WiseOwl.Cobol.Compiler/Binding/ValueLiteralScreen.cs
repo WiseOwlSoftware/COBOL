@@ -247,6 +247,9 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
     /// arms below stay dark for it (the derivation is on
     /// <see cref="ValueSubject.ForConditionName"/>). Passing the conditional variable's size here would reject
     /// legal source: `01 XV PIC X. 88 XC VALUE "cd".`</para></summary>
+    /// <param name="pic">The subject's category and size: its PICTURE, or the one a group has by §2023:8.5.2.1.</param>
+    /// <param name="raw">The literal as written, its delimiters and class prefix included.</param>
+    /// <param name="where">The entry as the message names it.</param>
     /// <param name="subject">Which of §2023:13.18.63.3's three subjects this VALUE clause has, and the size (if any)
     /// its SR4/SR5/SR10 size sentences measure the literal against. Built only by
     /// <see cref="ValueSubject.ForElementary"/>, <see cref="ValueSubject.ForGroup"/> or

@@ -38,6 +38,9 @@ internal ref struct CollationElementIterator
     // Pending elements of a numeric run: 0 = none; 1 = the lead; 2 = the digit count; 3 = the digits from _numPos to _numEnd.
     private int _numStage, _numPos, _numEnd, _numCount;
 
+    /// <param name="text">The text to walk, already in NFD where it holds a combining mark; it must outlive the
+    /// iterator.</param>
+    /// <param name="table">The table that maps code points and contractions to elements.</param>
     /// <param name="numeric">Read each maximal run of decimal digits as one number (UTS #35 <c>numericOrdering</c>).</param>
     public CollationElementIterator(ReadOnlySpan<char> text, CollationTable table, bool numeric = false)
     {

@@ -26,6 +26,9 @@ public static class SetIndexTableRange
     /// outcome is implementor-defined (§2002:B.1 item 51; determination D-SET-INDEX-UNCHECKED): the value is stored, so this
     /// returns <see langword="true"/> there. Emitted only where <see cref="DialectBehavior.SetIndexOutsideTableStored"/> is not active;
     /// later editions state the implementor index range alone (<see cref="CobolIndex.Accept"/>).</summary>
+    /// <param name="occurrence">The occurrence number the SET statement gives.</param>
+    /// <param name="highest">The highest permissible occurrence number of the table.</param>
+    /// <param name="detail">The words that name the statement and the index in the message.</param>
     [GeneratedCodeCallable]
     public static bool WithinTable(long occurrence, long highest, string detail)
     {
@@ -40,6 +43,11 @@ public static class SetIndexTableRange
     /// so with checking enabled this returns <paramref name="index"/> itself on that leg. With checking not enabled the outcome is
     /// implementor-defined and this is <see cref="CobolIndex.Augment"/> (D-SET-INDEX-UNCHECKED). PERFORM VARYING and SEARCH, which the
     /// 2002 text gives no such rule, keep calling <see cref="CobolIndex.Augment"/> alone.</summary>
+    /// <param name="index">The occurrence number the index has.</param>
+    /// <param name="amount">The number of occurrences to move by.</param>
+    /// <param name="down">True for DOWN BY, false for UP BY.</param>
+    /// <param name="highest">The highest permissible occurrence number of the table.</param>
+    /// <param name="detail">The words that name the statement and the index in the message.</param>
     [GeneratedCodeCallable]
     public static long AugmentWithinTable(long index, Int128 amount, bool down, long highest, string detail)
     {

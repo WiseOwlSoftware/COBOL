@@ -66,6 +66,8 @@ public readonly struct MessageTag
     /// <summary>ISO §2023:8.8.4.2.14: "The operands are equal if they reference the same message requestor or message server
     /// of the same name or one is NULL and the other is NULL". Two server tags of one MCS and one server name, two
     /// requestor tags of one MCS and one requestor run unit, or two NULLs; the message number takes no part.</summary>
+    /// <param name="a">One tag.</param>
+    /// <param name="b">The other tag; the order does not matter.</param>
     [GeneratedCodeCallable]
     public static bool SameParty(MessageTag a, MessageTag b) =>
         a.Party == b.Party

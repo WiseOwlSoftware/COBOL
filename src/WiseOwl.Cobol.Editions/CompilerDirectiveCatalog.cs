@@ -79,6 +79,9 @@ public static class CompilerDirectiveCatalog
     /// </summary>
     /// <param name="word">The compiler-directive word, from <see cref="CompilerDirectiveLine"/>.</param>
     /// <param name="operand">The operand text, trimmed, inline comment already removed by that same parse.</param>
+    /// <param name="edition">The edition in force at the line: it decides whether the directive is available and which
+    /// operand words it has.</param>
+    /// <param name="sink">Receives the <c>COBOL1911</c> report, if any.</param>
     /// <remarks>The report's cursor names the word of the operand it is about, by its 1-based number as the column of line 1, and is the
     /// caller's own for a report about the directive as a whole: this library reads an operand and holds no source position.</remarks>
     public static void CheckOperand(string word, string operand, EditionInfo edition, IDiagnosticSink sink)

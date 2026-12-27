@@ -76,18 +76,23 @@ public static class GraphemeBreaker
     public static int RangeCount => s_table.Value.RangeCount;
 
     /// <summary>The Grapheme_Cluster_Break property of a code point.</summary>
+    /// <param name="codePoint">The character as its Unicode code point.</param>
     public static GraphemeBreakProperty GetBreakProperty(int codePoint) => (GraphemeBreakProperty)(s_table.Value.Get(codePoint) & GcbMask);
 
     /// <summary>True for an Extended_Pictographic code point (an emoji base for the ZWJ-sequence rule).</summary>
+    /// <param name="codePoint">The character as its Unicode code point.</param>
     public static bool IsExtendedPictographic(int codePoint) => (s_table.Value.Get(codePoint) & ExtendedPictographicBit) != 0;
 
     /// <summary>The Indic_Conjunct_Break property of a code point.</summary>
+    /// <param name="codePoint">The character as its Unicode code point.</param>
     public static IndicConjunctBreak GetIndicConjunctBreak(int codePoint) => (IndicConjunctBreak)((s_table.Value.Get(codePoint) >> IncbShift) & IncbMask);
 
     /// <summary>The clusters of <paramref name="text"/>, in order (a <c>foreach</c>-able value; also <see cref="IEnumerable{T}"/>).</summary>
+    /// <param name="text">The text to segment; null counts as empty.</param>
     public static GraphemeEnumerator Enumerate(string text) => new(text ?? "");
 
     /// <summary>The clusters of <paramref name="text"/> as strings.</summary>
+    /// <param name="text">The text to segment.</param>
     public static string[] Split(string text)
     {
         text ??= "";
@@ -97,6 +102,7 @@ public static class GraphemeBreaker
     }
 
     /// <summary>The number of grapheme clusters in <paramref name="text"/>: the number of user-perceived characters.</summary>
+    /// <param name="text">The text to segment.</param>
     public static int Count(ReadOnlySpan<char> text)
     {
         int n = 0, i = 0;
@@ -106,6 +112,8 @@ public static class GraphemeBreaker
 
     /// <summary>The first <paramref name="maxClusters"/> clusters of <paramref name="text"/>: a cluster-safe truncation
     /// that never cuts a base from its marks, a surrogate pair, a Hangul syllable, an emoji sequence.</summary>
+    /// <param name="text">The text to segment.</param>
+    /// <param name="maxClusters">The largest number of clusters the result may have.</param>
     public static string Truncate(string text, int maxClusters)
     {
         ArgumentNullException.ThrowIfNull(text);
@@ -120,6 +128,8 @@ public static class GraphemeBreaker
     /// text (the rules carry state, regional-indicator parity, emoji sequences, conjuncts, that no bounded look-behind
     /// can recover in general), so it costs O(index); walk with <see cref="Enumerate"/> or <see cref="NextBoundary"/>
     /// when every boundary is wanted.</summary>
+    /// <param name="text">The text to segment.</param>
+    /// <param name="index">The position between two UTF-16 code units, from 0 to the length of the text.</param>
     public static bool IsBoundary(ReadOnlySpan<char> text, int index)
     {
         if ((uint)index > (uint)text.Length) throw new ArgumentOutOfRangeException(nameof(index));
@@ -132,6 +142,8 @@ public static class GraphemeBreaker
     /// <summary>The end (exclusive) of the cluster that starts at code unit <paramref name="start"/>: the next
     /// boundary after it; <c>text.Length</c> for the last cluster. <paramref name="start"/> must be a boundary (the walk
     /// starts fresh there).</summary>
+    /// <param name="text">The text to segment.</param>
+    /// <param name="start">The 0-based index of the code unit the cluster starts at.</param>
     public static int NextBoundary(ReadOnlySpan<char> text, int start)
     {
         if ((uint)start >= (uint)text.Length) return text.Length;
@@ -288,6 +300,7 @@ public static class GraphemeBreaker
     }
 
     /// <summary>Decode a table blob (a regenerated file) and report its version and range count, for the drift test.</summary>
+    /// <param name="blob">The bytes of the table file.</param>
     public static (string Version, int RangeCount) Inspect(ReadOnlySpan<byte> blob)
     {
         var t = Table.Decode(blob);

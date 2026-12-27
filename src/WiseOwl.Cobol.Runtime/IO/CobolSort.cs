@@ -64,6 +64,13 @@ public static class CobolSort
     /// <para><paramref name="StandardFloat"/>: the key's usage is a standard floating-point one, whose NaN or infinite
     /// content sets EC-DATA-NOT-FINITE to exist when it is compared (§2023:14.6.13.2 GR3); the profile states the item's
     /// bytes, which FLOAT-BINARY-64 and COMP-2 share.</para></summary>
+    /// <param name="Offset">The first byte of the window, 0-based.</param>
+    /// <param name="Length">The size of the window, in bytes.</param>
+    /// <param name="Descending">Whether the phrase is DESCENDING KEY.</param>
+    /// <param name="Class">How the key is compared.</param>
+    /// <param name="Profile">The description of a numeric key; not read for another class.</param>
+    /// <param name="Layout">The layout of the record type when a variable-length member precedes the key, or null.</param>
+    /// <param name="StandardFloat">Whether the key is an item of a standard floating-point usage.</param>
     [method: GeneratedCodeCallable]
     [GeneratedCodeCallable]
     public readonly record struct Key(int Offset, int Length, bool Descending, KeyClass Class, NumProfile Profile,
@@ -81,13 +88,15 @@ public static class CobolSort
         /// <summary>The key's first byte position in <paramref name="image"/>: located through the record's own
         /// extent table when it was released with one that describes it (D-FRA (v)), exactly where a
         /// RETURN of the record decomposes it.</summary>
+        /// <param name="image">The record's characters.</param>
+        /// <param name="extents">The extent table of the record when it is a variable-length group's, or null.</param>
         public int At(string image, RecordExtents? extents = null) =>
             Layout is { } l ? l.Position(image, Offset, extents) : Offset;
     }
 
     /// <summary>The SORT/MERGE statement's own raises are marked here. The six entries the
     /// statement itself executes, <see cref="Init(string, Key[], CobolCollation?, CobolCollation?)"/>, <see cref="FileNotOpen"/>,
-    /// the implicit <see cref="Release(string, string, int, int, int, RecordExtents?)"/>, <see cref="Sort"/>,
+    /// the implicit <see cref="Release"/>, <see cref="Sort"/>,
     /// <see cref="Merge"/> and the implicit <see cref="Return"/>, run their bodies under this exception filter, which
     /// sets <see cref="CobolFatalException.RaisedBySortMerge"/> and declines the catch, so the condition unwinds with its
     /// stack intact. ISO §2023:14.6.13.1.3 GR2) ("If the executed statement is a MERGE or SORT statement, then the rules for
@@ -129,6 +138,11 @@ public static class CobolSort
     /// output procedure's MERGE, RELEASE or format 1 SORT) all forbid a SORT/MERGE while any procedure of an
     /// executing SORT/MERGE runs, whatever file it names, in this run unit. A raise therefore leaves an enclosing statement on the
     /// same file intact. With checking off the results are undefined (GR10) and the statement runs.</para></summary>
+    /// <param name="name">The key of the sort-merge file.</param>
+    /// <param name="keys">The keys, the most significant first.</param>
+    /// <param name="collation">The collating sequence of alphabetic and alphanumeric keys, or null for the native
+    /// one.</param>
+    /// <param name="national">The collating sequence of national keys, or null for the native one.</param>
     [GeneratedCodeCallable]
     public static void Init(string name, Key[] keys, CobolCollation? collation = null, CobolCollation? national = null)
     {
@@ -144,6 +158,8 @@ public static class CobolSort
     /// or a containing program's GLOBAL one) whatever declaratives the SORT's own scope has. A MERGE registers none: its
     /// rules (§2023:14.9.24.4) carry no such sentence. <see cref="Init(string, Key[], CobolCollation?, CobolCollation?)"/> clears
     /// the registration, so a store reused by the next statement on the file starts with none.</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
+    /// <param name="useScope">The guard array of the program instance or method invocation, or null.</param>
     [GeneratedCodeCallable]
     public static void RegisterFormat1Sort(string name, object? useScope) =>
         Get(name).Format1 = new Format1SortRegistration(useScope, Stores.NextOrdinal());
@@ -168,6 +184,8 @@ public static class CobolSort
     /// <summary>Enter the SORT's INPUT PROCEDURE (<paramref name="output"/> false) or the SORT/MERGE's OUTPUT
     /// PROCEDURE (true): emitted immediately before the bounded dispatch of the procedure range. The input phase
     /// ends when <see cref="Sort"/> begins the sequence phase; the output phase ends at <see cref="Close"/>.</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
+    /// <param name="output">Whether the procedure is the OUTPUT PROCEDURE.</param>
     [GeneratedCodeCallable]
     public static void EnterProcedure(string name, bool output)
     {
@@ -193,6 +211,8 @@ public static class CobolSort
     /// SORT's own declaratives (the registered scope). Another element's RESUME AT procedure-name names a procedure of an
     /// activation the termination has ended, so it lands as <see cref="DispatchResult.NotNormal"/>, at the statement's
     /// end. Otherwise (no SORT active, or a normal completion) the action goes back to the raise site unchanged.</para></summary>
+    /// <param name="useScope">The guard array of the element the declarative belongs to.</param>
+    /// <param name="action">The <see cref="DispatchResult"/> the declarative ended with.</param>
     [GeneratedCodeCallable]
     public static int AfterUseProcedure(object useScope, int action)
     {
@@ -210,6 +230,7 @@ public static class CobolSort
     /// through its <c>finally</c>, which ends it, nothing to record. When it is another element's (one whose range
     /// CALLed or INVOKEd this one) the return goes back to the activator inside that range, so the SORT is terminated
     /// when the activation has returned (<c>SortFileTable.AfterActivationReturn</c>).</summary>
+    /// <param name="useScope">The guard array of the element the declarative belongs to.</param>
     [GeneratedCodeCallable]
     public static bool UseProcedureExited(object useScope)
     {
@@ -230,6 +251,7 @@ public static class CobolSort
     public static string? TakeActivationReturnTermination() => Stores.TakeActivationReturnTermination();
 
     /// <summary>Terminate the SORT a <see cref="TakeActivationReturnTermination"/> request names; nothing for null.</summary>
+    /// <param name="terminated">The key of the sort file, or null.</param>
     [GeneratedCodeCallable]
     public static void TerminateAfterActivation(string? terminated) => SortFileTable.TerminateAfterActivation(terminated);
 
@@ -263,6 +285,12 @@ public static class CobolSort
     /// <param name="rangeFailsStatement">True when a record outside <paramref name="min"/>..<paramref name="max"/>
     /// makes the statement unsuccessful with checking off as well, the compile edition's rule, decided by the binder
     /// (<c>BoundRelease.RangeFailsStatement</c>).</param>
+    /// <param name="name">The key of the sort-merge file.</param>
+    /// <param name="image">The record's characters.</param>
+    /// <param name="min">The fewest bytes a record of the sort file can have.</param>
+    /// <param name="max">The most bytes a record of the sort file can have.</param>
+    /// <param name="size">The record's length in bytes when a DEPENDING ON item gives it, or null for the image's
+    /// own.</param>
     /// <param name="extents">The record's extent table when a variable-length group record is released
     /// (determination D-FRA (v)), it travels with the record through the sort, as a file frame
     /// carries it.</param>
@@ -337,6 +365,8 @@ public static class CobolSort
     /// <para>EC-SORT-MERGE-ACTIVE is tested first: a RETURN within the range of any executing
     /// input procedure (§2023:14.9.40.4 GR10), the same determination as <see cref="ReleaseStatement"/>'s, the rule
     /// written for that range wins over GR1's general "any other time" (docs/conformance/3 D-SMA).</para></summary>
+    /// <param name="name">The key of the sort-merge file.</param>
+    /// <param name="image">The record; empty when the answer is false.</param>
     [GeneratedCodeCallable]
     public static bool ReturnStatement(string name, out string image)
     {
@@ -362,6 +392,7 @@ public static class CobolSort
 
     /// <summary>Mark the start of the next USING stream (MERGE only): records released after this call belong to
     /// the next file-name-2/-3 in statement order, the tie-break order ISO §2023:14.9.24.4 GR4 prescribes.</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
     [GeneratedCodeCallable]
     public static void NextInput(string name) => Get(name).Work.NextStream();
 
@@ -371,6 +402,10 @@ public static class CobolSort
     /// descriptions). A record carrying an extent table is a variable-length group whose fixed form
     /// (<c>CobolContiguousLayout.ToFixedForm</c>, D-FRA (vi)) places and pads each member itself, so it is returned
     /// unchanged: padding its contiguous image would stop the table from describing it.</summary>
+    /// <param name="image">The record's characters.</param>
+    /// <param name="width">The fixed length of the receiving file's records, in bytes.</param>
+    /// <param name="national">Whether the fill is the national space.</param>
+    /// <param name="extents">The extent table of the record when it is a variable-length group's, or null.</param>
     [GeneratedCodeCallable]
     public static string FillTo(string image, int width, bool national, RecordExtents? extents = null) =>
         extents?.Layout is not null ? image : RecordFill.Fit(image, width, national);
@@ -389,6 +424,13 @@ public static class CobolSort
     /// record's extent table when a variable-length group record is released (D-FRA (v)). <paramref name="slots"/> are the
     /// managed-slot values of a record that holds a pointer or message tag (<see cref="ReleaseStatement"/>): the
     /// transfer decoded them from the file record's tokens.</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
+    /// <param name="image">The record's characters.</param>
+    /// <param name="readSize">The size the record was read with, in bytes.</param>
+    /// <param name="min">The fewest bytes a record of the sort file can have, 0 for fixed-length records.</param>
+    /// <param name="max">The most bytes a record of the sort file can have.</param>
+    /// <param name="extents">The extent table of the record when it is a variable-length group's, or null.</param>
+    /// <param name="slots">The values of the record's pointers and message tags, or null when it has none.</param>
     [GeneratedCodeCallable]
     public static void Release(string name, string image, int readSize, int min, int max, RecordExtents? extents = null,
         object?[]? slots = null)
@@ -428,6 +470,8 @@ public static class CobolSort
     /// statement" (§2023:14.9.24.4 GR7 / GR12). The test precedes the implicit OPEN, so a raise leaves the program's
     /// own connector exactly as it was. With checking off the results are undefined (SORT GR9) and the transfer
     /// proceeds: its implicit OPEN answers '41', which the transfer rule disposes of.</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
+    /// <param name="file">The key of the USING or GIVING file.</param>
     [GeneratedCodeCallable]
     public static void FileNotOpen(string name, string file)
     {
@@ -447,6 +491,8 @@ public static class CobolSort
     /// realizes GR3's DUPLICATES IN ORDER (equal keys keep USING-file / RELEASE order); without the phrase the relative
     /// order is undefined (GR4), so the stable result is conformant there too: <paramref name="duplicatesInOrder"/> is
     /// accepted for the call-site's traceability.</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
+    /// <param name="duplicatesInOrder">Whether the statement has the DUPLICATES phrase; it changes nothing.</param>
     [GeneratedCodeCallable]
     public static void Sort(string name, bool duplicatesInOrder)
     {
@@ -478,6 +524,7 @@ public static class CobolSort
     /// still-open USING files as this raise unwinds (<c>SortEmitter.EmitMerge</c>). With checking
     /// off the check is skipped and the merge yields a deterministic stream-merge order, conformant within
     /// "undefined".</para></summary>
+    /// <param name="name">The key of the sort-merge file.</param>
     [GeneratedCodeCallable]
     public static void Merge(string name)
     {
@@ -500,6 +547,8 @@ public static class CobolSort
     /// transfer uses; the RETURN statement's GR1 / GR3 tests live in <see cref="ReturnStatement"/>. A post-end
     /// call deterministically reports at-end again (a conformant refinement of GR3's "undefined"). Reading the merge of
     /// runs is the statement's own sequencing, so it runs under the statement's mark (<see cref="RaisedByTheStatement"/>).</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
+    /// <param name="image">The record; empty when the answer is false.</param>
     [GeneratedCodeCallable]
     public static bool Return(string name, out string image)
     {
@@ -528,28 +577,33 @@ public static class CobolSort
 
     /// <summary>The length of the most recently RETURNed record, the value a varying SD's RECORD VARYING
     /// DEPENDING ON item receives (ISO §2023:13.18.43.4 GR15: each returned record restores its own length).</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
     [GeneratedCodeCallable]
     public static int LastReturnedLength(string name) => Get(name).LastReturnedLength;
 
     /// <summary>The most recently RETURNed record's image at its own length: the current record a RETURN … INTO
     /// sends when the SD's RECORD clause sizes the record larger than every record description (§2023:13.18.43.4 GR6/GR7, GR16).</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
     [GeneratedCodeCallable]
     public static string LastReturnedImage(string name) => Get(name).LastReturnedImage;
 
     /// <summary>The extent table the most recently RETURNed record was released with (docs/conformance/3 D-FRA
     /// (v)): what an out-of-line variable-length group record decomposes it by, and what the
     /// implicit GIVING WRITE frames it with. Null when the record carries none.</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
     [GeneratedCodeCallable]
     public static RecordExtents? LastReturnedExtents(string name) => Get(name).LastReturnedExtents;
 
     /// <summary>The managed-slot values the most recently RETURNed record was released with: what the
     /// record area's slot leaves take, since a message tag or pointer has no character image to
     /// carry them. Null when the record held none.</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
     [GeneratedCodeCallable]
     public static object?[]? LastReturnedSlots(string name) => Get(name).LastReturnedSlots;
 
     /// <summary>Rewind the return phase to the first record: emitted before each GIVING file's write-out, so
     /// every file-name-3/-4 receives the full sorted/merged result (ISO §2023:14.9.40.4 GR15 / §2023:14.9.24.4 GR12).</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
     [GeneratedCodeCallable]
     public static void Rewind(string name)
     {
@@ -562,6 +616,9 @@ public static class CobolSort
     /// <summary>An as-if WRITE of a GIVING transfer was unsuccessful and no USE procedure ran. §2023:9.1.14 GR4 ends that WRITE and nothing else, and the as-if CLOSE
     /// (§2023:14.9.40.4 GR15c, §2023:14.9.24.4 GR12c) then sets its own I-O status, normally '00': the FILE STATUS item says nothing of the record. The loss is kept
     /// here and reported when the file's processing ends (<see cref="ReportGivingLoss"/>).</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
+    /// <param name="file">The key of the GIVING file.</param>
+    /// <param name="status">The two characters of the I-O status the WRITE ended with.</param>
     /// <param name="hasStatusItem">The file has a FILE STATUS item, which tells the program while it holds an unsuccessful status.</param>
     [GeneratedCodeCallable]
     public static void GivingRefused(string name, string file, string status, bool hasStatusItem)
@@ -583,6 +640,8 @@ public static class CobolSort
     /// <summary>The as-if READs of a relative USING file have ended. I-O status 14 is an at end condition before the end of the file (§2023:9.1.13.4 GR2): the as-if READ's AT END phrase
     /// takes it (§2023:14.9.40.4 GR12b, §2023:14.9.24.4 GR7b), so no USE procedure runs, and the as-if CLOSE replaces the status. The records that were not read are
     /// reported.</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
+    /// <param name="file">The key of the USING file.</param>
     [GeneratedCodeCallable]
     public static void UsingEnded(string name, string file)
     {
@@ -594,6 +653,7 @@ public static class CobolSort
     /// holds (the sort file has no persistent storage, ISO §9 sort-merge file model: only RELEASE/RETURN/SORT/MERGE
     /// ever reference it; docs/conformance/3 D-SWK (b)). A USING or GIVING file the SORT opened and a terminated transfer left open is closed
     /// first (<see cref="TransferOpened"/>), whichever way the statement ends.</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
     [GeneratedCodeCallable]
     public static void Close(string name)
     {
@@ -612,6 +672,8 @@ public static class CobolSort
     /// (<see cref="FileRegistry.CloseLeftOpen"/>). A file the program itself had open is not the statement's to close: its as-if OPEN is unsuccessful.
     /// One file is kept: each transfer closes its file before the next one opens. The sequence phase forgets it (<see cref="Sort"/>), so a USING file
     /// that the output procedure opens stays the program's.</summary>
+    /// <param name="name">The key of the sort-merge file.</param>
+    /// <param name="file">The key of the USING or GIVING file.</param>
     [GeneratedCodeCallable]
     public static void TransferOpened(string name, string file)
     {

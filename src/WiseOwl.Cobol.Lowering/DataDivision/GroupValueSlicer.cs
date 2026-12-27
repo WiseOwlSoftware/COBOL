@@ -52,6 +52,7 @@ internal sealed class GroupValueSlicer(EmitContext ctx, ImageInitializer images)
     ///     COBOL1702), SR3 makes every leaf under a national one usage NATIONAL and SR2 every member of a bit
     ///     group a bit item. So it throws, naming the item, it does not take the member's own default.</item>
     /// </list></summary>
+    /// <param name="b">The builder of the group's initializer.</param>
     /// <param name="c">The member.</param>
     /// <param name="slice">The positions of the area over <paramref name="c"/> (one occurrence of it).</param>
     /// <param name="sliceGroup">Composes a NESTED record-struct member from its slice (the caller's own walk:

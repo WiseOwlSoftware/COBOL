@@ -37,6 +37,16 @@ public readonly struct UnstringSender
     private static int Positions(int stored, bool national) => national ? stored / NationalImage.BytesPerNational : stored;
 
     /// <summary>Examine the sender for one receiving area (<see cref="CobolStringOps.UnstringExtract"/>).</summary>
+    /// <param name="delimiters">The delimiters in the order written.</param>
+    /// <param name="receiverSize">The number of characters the receiving area holds, a separate sign not counted.</param>
+    /// <param name="pointer">The 1-based position of the sending item where the examination starts; moved past what was
+    /// examined.</param>
+    /// <param name="field">The characters examined, without the delimiter.</param>
+    /// <param name="delimiter">The delimiter that ended the examination, or an empty string when the sender ended
+    /// first.</param>
+    /// <param name="matched">The 0-based index of the delimiter that ended the examination, or -1 when the sender ended
+    /// first.</param>
+    /// <param name="initiating">Whether this is the first receiving area of the statement.</param>
     [GeneratedCodeCallable]
     public int Extract(string[] delimiters, int receiverSize, ref long pointer, out string field, out string delimiter, out int matched, bool initiating) =>
         Extract(_storage.Span, _national, delimiters, receiverSize, ref pointer, out field, out delimiter, out matched, initiating);
@@ -90,6 +100,12 @@ public readonly struct UnstringSender
     }
 
     /// <summary>Consume the repeats of an ALL delimiter (<see cref="CobolStringOps.UnstringSkipRun"/>).</summary>
+    /// <param name="delimiters">The delimiters in the order written.</param>
+    /// <param name="allFlags">Whether the ALL phrase is written for each delimiter.</param>
+    /// <param name="matched">The 0-based index of the delimiter that ended the examination, or -1 when the sender ended
+    /// first.</param>
+    /// <param name="pointer">The 1-based position after the first occurrence of the delimiter; moved past the
+    /// repeats.</param>
     [GeneratedCodeCallable]
     public void SkipRun(string[] delimiters, bool[] allFlags, int matched, ref long pointer) => SkipRun(_storage.Span, _national, delimiters, allFlags, matched, ref pointer);
 

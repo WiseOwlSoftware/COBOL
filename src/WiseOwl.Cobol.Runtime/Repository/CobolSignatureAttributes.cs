@@ -30,6 +30,8 @@ namespace WiseOwl.Cobol.Runtime.Repository;
 /// when its presence marker is written: <see cref="Category"/> for the elementary entry's PICTURE / USAGE profile,
 /// <see cref="OccursMax"/> for the OCCURS clause, <see cref="ClauseCharacterString"/> for the PICTURE clause identity,
 /// <see cref="LocalePicture"/> for a format-2 picture, the five <c>EditRule…</c> arrays for the editing rules.</summary>
+/// <param name="ordinal">The entry's preorder index within its tree, 0 at the root.</param>
+/// <param name="parent">The preorder index of the entry's parent, -1 at the root.</param>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public abstract class CobolDescriptionFieldsAttribute(int ordinal, int parent) : Attribute
 {
@@ -313,7 +315,7 @@ public sealed class CobolPrototypeFormalAttribute(int prototype, int position, s
 /// <summary>One entry of a referenced prototype's formal or returning item.</summary>
 /// <param name="prototype">The prototype's row index.</param>
 /// <param name="formal">The position of the formal whose tree holds the entry (its
-/// <see cref="CobolPrototypeFormalAttribute.Position"/>), or <see cref="ReturningItem"/> for the returning item.</param>
+/// <see cref="CobolFormalFieldsAttribute.Position"/>), or <see cref="ReturningItem"/> for the returning item.</param>
 /// <param name="ordinal">The entry's preorder index within its tree.</param>
 /// <param name="parent">The preorder index of the entry's parent, -1 at the root.</param>
 [method: GeneratedCodeCallable]

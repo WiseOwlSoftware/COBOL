@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// </summary>
 public static class LogicalLineConverter
 {
-    /// <summary>Whether a logical line (as <see cref="TextCarrier.DebugLine.Text"/> and the §2023:6.5 conversion leave it) holds no
+    /// <summary>Whether a logical line (as <see cref="TextCarrier.DebugLine"/> and the §2023:6.5 conversion leave it) holds no
     /// program text: it is empty, spaces, or the bare carrier of a blank debugging line (which keeps its slot so
     /// <c>DebuggingLineRewriter</c> can decide it). §2023:6.5 GR2: a blank line is one with nothing but spaces
     /// in its program-text area, whichever indicator it carries, so a stage that asks "is there text on this line" asks it
@@ -67,6 +67,7 @@ public static class LogicalLineConverter
     /// <para>The result carries, per output line, the physical lines and columns of <paramref name="sourcePath"/> it came from, a
     /// fixed-form continuation joins lines and the conversion drops positions 1-7, so without the map every later stage (COPY, the
     /// parser, the binder) would name lines and columns the user cannot find.</para></summary>
+    /// <param name="sourceText">The text of one file, its line terminators and tabs as the file holds them.</param>
     /// <param name="gates">The compilation's reference-format diagnostics, the one instance the main source and every
     /// copybook share. They are also the conversion's EDITION (whether fixed form reads <c>*&gt;</c> as a
     /// comment and a <c>&gt;&gt;</c> line as a directive) so there is no conversion without them. Fixed-form
@@ -74,11 +75,13 @@ public static class LogicalLineConverter
     /// the col-7 hyphen indicator itself is obsolete at 2023 (Annex F.2 item 4 → COBOL0903, once per
     /// compilation), and continuing a COBOL word across lines is removed at 2023 (Annex E.2 item 1 bullet 2
     /// → COBOL0902, error strict / warning permissive, the pre-removal join semantics preserved).</param>
+    /// <param name="sourcePath">The file's path, which the origin of every output line names.</param>
     /// <param name="initialFixed">The format the text starts in: for a compilation group, its
     /// <see cref="InitialReferenceFormat"/> selection (fixed form by default, §2023:7.3.24.3 GR2); for
     /// library text, the format in effect for its COPY statement (§2023:7.3.24.3 GR3). Null detects it
     /// (<see cref="IsFixedForm"/>), the documented <see cref="InitialReferenceFormat.Auto"/> extension, and the library
     /// text of a COPY statement read in a detected-free text (<see cref="ReferenceFormatMap.LibraryTextDefaultAt"/>).</param>
+    /// <param name="formats">The reference format each physical line was read in.</param>
     /// <param name="ccvsIndicators">Honor the NIST CCVS column-7 conventions (S/Y debugging lines, P/J/H/E/U excluded
     /// alternates, any other letter a primary-configuration line), the <c>--nist</c> dialect only;
     /// otherwise a character that is not a fixed indicator (§2023:6.2.2) is diagnosed.</param>
@@ -98,6 +101,8 @@ public static class LogicalLineConverter
     /// did to them, as the run before found them (<see cref="SavedFormatFlow"/>); null for none.</param>
     /// <param name="paragraphWordAsReplaced">For library text a REPLACING phrase will change: the spelling the phrase gives a
     /// word (<see cref="IsCommentEntryParagraph"/>); null for source text and for library text copied unchanged.</param>
+    /// <param name="recordsDiscarded">Whether to record the comments and comment-entries the conversion discards, which a
+    /// source listing prints.</param>
     public static MappedText NormalizeToFreeFormMapped(string sourceText, ReferenceFormatDiagnostics gates, string sourcePath,
         bool? initialFixed, out ReferenceFormatMap formats, bool ccvsIndicators = false,
         IReadOnlyList<DirectiveStackOp>? implicitOps = null, bool? startsInIdentificationDivision = true,

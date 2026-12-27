@@ -16,6 +16,8 @@ public static class ZonedImage
     /// receiver's <see cref="NumProfile.SignKind"/> (over-punch, separate sign, or a binary leading minus); an
     /// unsigned item is the bare magnitude.
     /// </summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="receiver">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string FormatDisplay(Int128 unscaled, in NumProfile receiver) =>
         receiver.Signed
@@ -25,6 +27,8 @@ public static class ZonedImage
     /// <summary>Storage-form bridge (the <c>CobolPosition&lt;PositionUse.Subscript&gt;.Read</c> pattern): a numeric-DISPLAY field whose backing the
     /// post-bind whole-group analysis turned into its character image is already display-formatted, pass through.
     /// Lets the compiler emit one expression for an image view whose field's storage form is decided later.</summary>
+    /// <param name="image">The characters of the item.</param>
+    /// <param name="receiver">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string FormatDisplay(string image, in NumProfile receiver) => image;
 
@@ -40,6 +44,8 @@ public static class ZonedImage
     /// (the constant-expression conversion chains through <c>uint</c>), so a same-name overload pair would make
     /// every emitted <c>Store(0, …)</c>-shaped call a CS0121 ambiguity. The emitter picks the U-named lane from the
     /// operand's static carrier (<c>UnsignedWideCarrier</c>).</summary>
+    /// <param name="value">The content of the item, unscaled: the digits without the decimal point.</param>
+    /// <param name="receiver">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string FormatDisplayU(UInt128 value, in NumProfile receiver) =>
         FormatUnsignedDisplayU(value, receiver.Digits);
@@ -48,6 +54,8 @@ public static class ZonedImage
     /// zero-padded magnitude digits, and for a signed item the sign fused onto the last digit as a DISPLAY item of the same picture
     /// holds it (the S is "not counted in determining the size", §1985:VI.5.9.4 GR8d, so no character is added for it, unlike
     /// <see cref="FormatDisplay(Int128, in NumProfile)"/> whose binary sign is a leading minus).</summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="item">The numeric description of the item.</param>
     public static string FormatStandardData(Int128 unscaled, in NumProfile item) =>
         item.Signed
             ? FormatZoned(unscaled, unscaled < 0, item.Digits, NumericSign.TrailingOverpunch, item.SignEncoding)
@@ -58,6 +66,9 @@ public static class ZonedImage
     /// overload set is the storage-form bridge: the <paramref name="current"/> dummy selects the conversion for
     /// the field's actual storage (native <c>long</c>/<c>Int128</c> → sign-aware decode; an image-stored string
     /// field keeps the image).</summary>
+    /// <param name="image">The characters of the item.</param>
+    /// <param name="receiver">The numeric description of the item.</param>
+    /// <param name="current">Not used: its type names the carrier of the field.</param>
     [GeneratedCodeCallable]
     public static long StoreDisplay(string image, in NumProfile receiver, long current) =>
         (long)ParseDisplay(image, receiver);
@@ -99,6 +110,8 @@ public static class ZonedImage
     ///   <item><see cref="NumericSign.BinaryMinus"/>, a leading <c>-</c> only when negative (positive/zero bare).</item>
     /// </list>
     /// </summary>
+    /// <param name="unscaled">The value without its decimal point.</param>
+    /// <param name="receiver">The numeric description of the item.</param>
     public static string FormatDisplaySigned(Int128 unscaled, in NumProfile receiver) =>
         FormatDisplaySigned(unscaled, unscaled < 0, receiver);
 
@@ -174,19 +187,23 @@ public static class ZonedImage
 
     /// <summary>The DISPLAY image of an unsigned integer with <paramref name="digits"/> digit positions: the
     /// magnitude's low <paramref name="digits"/> digits, zero-padded.</summary>
+    /// <param name="value">The integer.</param>
+    /// <param name="digits">The number of digit positions; 0 or less gives an empty string.</param>
     [GeneratedCodeCallable]
     public static string FormatUnsignedDisplay(Int128 value, int digits) =>
         digits <= 0 ? "" : string.Create(digits, LowDigits(value, digits), static (image, m) => WriteDigits(image, m));
 
     /// <summary>The unsigned-wide sibling of <see cref="FormatUnsignedDisplay(Int128, int)"/> (distinctly
     /// named, see <see cref="FormatDisplayU"/>).</summary>
+    /// <param name="value">The integer.</param>
+    /// <param name="digits">The number of digit positions; 0 or less gives an empty string.</param>
     [GeneratedCodeCallable]
     public static string FormatUnsignedDisplayU(UInt128 value, int digits) =>
         digits <= 0 ? "" : string.Create(digits, value % CobolNum.Pow10U(digits), static (image, m) => WriteDigits(image, m));
 
     /// <summary>
     /// Decode a USAGE DISPLAY numeric item's character image back to its unscaled <see cref="long"/> value: the
-    /// inverse of <see cref="FormatDisplay"/>. The image is the zoned digit run at the item's
+    /// inverse of <see cref="FormatDisplay(Int128, in NumProfile)"/>. The image is the zoned digit run at the item's
     /// scale (no decimal point, the point is implied); the operational sign is decoded per the receiver's
     /// <see cref="NumProfile.SignKind"/> (over-punch, separate <c>+</c>/<c>-</c>, or a leading minus). Non-digit
     /// characters (e.g. the spaces a whole-group MOVE legitimately deposits, ISO/IEC 1989:2023 §2023:14.9.25.4 MOVE GR4 fills
@@ -194,6 +211,8 @@ public static class ZonedImage
     /// using incompatible data in a numeric context is undefined (§2023:14.6.13.2 / the EC-DATA-INCOMPATIBLE condition),
     /// so a deterministic 0 is conformant.
     /// </summary>
+    /// <param name="image">The characters of the item.</param>
+    /// <param name="receiver">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static Int128 ParseDisplay(string image, in NumProfile receiver)
     {
@@ -226,6 +245,8 @@ public static class ZonedImage
     /// zero (there is no negative zero in a value). For a zoned image, the same decode <see cref="ParseDisplay"/> performs, stopped
     /// before the magnitude is signed: an unsigned item, an empty image and a positive or unpunched sign answer
     /// false (ISO §2023:14.9.22.4 GR4d). For a PACKED-DECIMAL one, its sign nibble (DOC-A.1-215).</summary>
+    /// <param name="image">The characters of the item.</param>
+    /// <param name="receiver">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static bool ImageIsNegative(string image, in NumProfile receiver)
     {
@@ -238,6 +259,8 @@ public static class ZonedImage
     /// <summary>The characters INSPECT sees in a signed numeric item's image: "as though it had been moved to an unsigned numeric data item with length equal to the length of
     /// the signed item excluding any separate sign position" (ISO §2023:14.9.22.4 GR4 d). A separate sign is dropped and an over-punched digit is its plain digit; every other
     /// character stands as it is, a character an earlier INSPECT put there included, so <see cref="RetainSign"/> and this are inverses.</summary>
+    /// <param name="image">The characters of the item.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string InspectedDigits(string image, in NumProfile item)
     {
@@ -259,6 +282,9 @@ public static class ZonedImage
     /// are stored as they are, digits or not: each matched occurrence "is replaced by literal-3" (GR17 b). A separate sign keeps its position beside them; an over-punched sign is
     /// written over the character of its position when that is a digit, a zero included, so a negative item whose digits all became zeros stays negative zero (<c>00}</c>), which a
     /// store of the value could not write. A character that is not a digit in that position is stored as it is and no sign is written over it (docs/conformance D-INS5).</summary>
+    /// <param name="digits">The digit positions of the item as INSPECT left them.</param>
+    /// <param name="current">The characters of the item before the INSPECT statement.</param>
+    /// <param name="receiver">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static string RetainSign(string digits, string current, in NumProfile receiver)
     {

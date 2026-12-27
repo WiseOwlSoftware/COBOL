@@ -179,11 +179,18 @@ public static class GroupCompatibility
 {
     /// <summary>Null when <paramref name="a"/> and <paramref name="b"/> are compatible per §2023:8.5.1.12, else the reason.
     /// <paramref name="tally"/>, when not null, receives the pair-relative character lengths.</summary>
+    /// <param name="a">The description of the first group's elements.</param>
+    /// <param name="b">The description of the second group's elements.</param>
+    /// <param name="tally">Receives the character lengths of the two groups as the pair is compared, or null when they are
+    /// not wanted.</param>
     public static GroupMismatch? Walk(GroupAtom[] a, GroupAtom[] b, GroupCharTally? tally = null) =>
         Walk(new Side(a), new Side(b), null, tally, out _, out _);
 
     /// <summary>The correspondence of <paramref name="a"/> and <paramref name="b"/>, in the form the pair takes them; null,
     /// with <paramref name="why"/> the reason, when they are not compatible per §2023:8.5.1.12.</summary>
+    /// <param name="a">The description of the first group's elements.</param>
+    /// <param name="b">The description of the second group's elements.</param>
+    /// <param name="why">The reason the groups are not compatible, or null when they are.</param>
     public static GroupPair? Pair(GroupAtom[] a, GroupAtom[] b, out GroupMismatch? why)
     {
         var (first, second) = (new Side(a), new Side(b));
@@ -499,6 +506,7 @@ public static class GroupCompatibility
     /// its maximum, a dynamic-capacity table one element, a dynamic-length item nothing, and a fixed table of variable-length
     /// elements its occurrences' items. Derived from the atoms, so the layout and the compatibility walk read one
     /// description of the group.</summary>
+    /// <param name="atoms">The description of the group's elements.</param>
     public static int[] Layout(GroupAtom[] atoms)
     {
         var outp = new List<int>(atoms.Length * 3);
@@ -527,6 +535,7 @@ public static class GroupCompatibility
     /// <summary>How a layout reads in a message: each <see cref="Layout"/> triple as its character count, with
     /// <c>D</c> for a dynamic-length item, <c>T</c> plus the element's characters for a dynamic-capacity table, and an
     /// <c>OCCURS</c> / <c>ODO</c> suffix on a fixed / occurs-depending table.</summary>
+    /// <param name="atoms">The description of the group's elements.</param>
     public static string Describe(GroupAtom[] atoms)
     {
         int[] l = Layout(atoms);
@@ -546,6 +555,7 @@ public static class GroupCompatibility
     /// <summary>The atoms of a group that states no layout of its own, one run of plain material of
     /// <paramref name="positions"/> character positions (a group whose description carries no atoms: one with a USAGE
     /// BIT leaf, whose shared-byte runs make a character position non-positional, §2023:8.5.1.6.3).</summary>
+    /// <param name="positions">The size of the group in character positions.</param>
     public static GroupAtom[] FixedRun(int positions) =>
         s_fixedRuns.GetOrAdd(positions, static n => [new GroupAtom(GroupAtomKind.Fixed, n, n)]);
 
@@ -564,6 +574,8 @@ public static class GroupCompatibility
     /// of the formal is the area's component at the same ordinal, so §2023:14.2.3 GR8's "the formal parameter occupies the same
     /// storage area as the argument" holds per component; a shorter formal simply describes fewer of the positions. Unlike
     /// <see cref="SameShape"/> it ignores how fixed material is divided into elementary items: storage, not description.</summary>
+    /// <param name="formal">The description of the elements of the group to be laid over the storage.</param>
+    /// <param name="area">The description of the elements the storage holds.</param>
     public static bool LaysOver(GroupAtom[] formal, GroupAtom[] area) => Overlays(formal, area, prefix: true);
 
     private static bool Overlays(GroupAtom[] formal, GroupAtom[] area, bool prefix)
@@ -585,16 +597,21 @@ public static class GroupCompatibility
 
     /// <summary>True when <paramref name="atoms"/> hold a variable-length component: a dynamic-length item or a
     /// dynamic-capacity table, at any depth (§2023:8.5.1.12.1's definition of a variable-length group).</summary>
+    /// <param name="atoms">The description of the group's elements.</param>
     public static bool HasComponent(GroupAtom[] atoms) =>
         atoms.Any(x => x.IsComponent || x.Element is { } e && HasComponent(e));
 
     /// <summary>A carrier of shape <paramref name="from"/> is the carrier of shape <paramref name="to"/> as it stands: one shape, and a receiver whose
     /// every created or space-filled element takes the space its receiving store knows of (<see cref="VarGroupGeometry.Blanks"/>).</summary>
+    /// <param name="from">The description of the group the carrier was made for.</param>
+    /// <param name="to">The description of the group that receives it.</param>
     [GeneratedCodeCallable]
     public static bool CarriedAlike(GroupAtom[] from, GroupAtom[] to) => SameShape(from, to) && VarGroupGeometry.Of(to).Blanks is null;
 
     /// <summary>True when the two layouts are the same atom for atom (element atoms included): a pair whose carriers
     /// need no reshaping (<see cref="VarGroupConversion.Reshape"/>).</summary>
+    /// <param name="a">The description of the first group's elements.</param>
+    /// <param name="b">The description of the second group's elements.</param>
     public static bool SameShape(GroupAtom[] a, GroupAtom[] b)
     {
         if (ReferenceEquals(a, b)) return true;   // the compiler states each distinct array once

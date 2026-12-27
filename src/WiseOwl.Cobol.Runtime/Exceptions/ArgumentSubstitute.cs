@@ -28,5 +28,6 @@ public static class ArgumentSubstitute
     /// <summary>Row DOC-A.1-90's general alphanumeric/national clause ("the zero value of the type the
     /// function returns") at the <paramref name="positions"/> the call site derives (see
     /// <see cref="ArgumentExceptions.ArgumentErrorSpaces(string, int)"/>).</summary>
+    /// <param name="positions">The length of the result, in positions.</param>
     public static string Spaces(int positions) => positions == 1 ? " " : new string(' ', positions);
 }

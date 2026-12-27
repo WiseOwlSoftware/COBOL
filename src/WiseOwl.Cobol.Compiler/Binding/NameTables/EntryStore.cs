@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// <summary>
 /// An ENTRY of the symbol table: an opaque number, never an entry or a symbol,
 /// made when the binder declares the name (<see cref="EntryStore.Enter"/>) and handed back with every identification of it
-/// (<see cref="IdentifiedName.Id"/>), so an occurrence joins its entry by id for every class. 1-based within the
+/// (<see cref="IdentifiedName{T}.Id"/>), so an occurrence joins its entry by id for every class. 1-based within the
 /// compilation group; <c>default</c> is no entry.
 /// </summary>
 internal readonly record struct SymbolId(int Value)

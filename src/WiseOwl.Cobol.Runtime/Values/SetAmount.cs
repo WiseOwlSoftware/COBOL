@@ -68,6 +68,10 @@ public static class SetAmount
     /// <see cref="Int128"/> carrier, so it is the one way this lane answers
     /// <see cref="SetAmountLanding.BeyondCarrier"/>: decided before the multiply by the shared
     /// <see cref="CobolNum.WideningFits"/>, so the product can never wrap.</para></summary>
+    /// <param name="scaled">The amount, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the amount; below zero for the positions of a trailing
+    /// P.</param>
+    /// <param name="whole">The amount as an integer; 0 when it is none, or is too large.</param>
     public static SetAmountLanding Land(Int128 scaled, int scale, out Int128 whole)
     {
         if (scale < 0)
@@ -92,6 +96,8 @@ public static class SetAmount
     /// landing it first at a fixed working scale would truncate that fraction away and overflow the carrier on
     /// <c>10 ** 40</c>, whose value is an integer past <see cref="Int128"/> and therefore the format's RANGE rule
     /// (<see cref="SetAmountLanding.BeyondCarrier"/>), never a size error.</summary>
+    /// <param name="amount">The amount the SET statement evaluated.</param>
+    /// <param name="whole">The amount as an integer; 0 when it is none, or is too large.</param>
     public static SetAmountLanding Land(CobolDec amount, out Int128 whole)
     {
         whole = Int128.Zero;
@@ -113,6 +119,8 @@ public static class SetAmount
     /// <summary>The native-float lane: the integrality test runs on the <c>double</c> itself. An emitter-side
     /// <c>(long)(double)</c> narrowing truncates the fraction the test is looking for and wraps the magnitude
     /// the range rule rejects, so the double travels intact to here.</summary>
+    /// <param name="amount">The amount the SET statement evaluated.</param>
+    /// <param name="whole">The amount as an integer; 0 when it is none, or is too large.</param>
     public static SetAmountLanding Land(double amount, out Int128 whole)
     {
         whole = Int128.Zero;

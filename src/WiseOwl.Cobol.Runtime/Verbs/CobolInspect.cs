@@ -201,6 +201,14 @@ public static class CobolInspect
     /// <see cref="TallyAll"/>/<see cref="TallyLeading"/>/<see cref="TallyCharacters"/>; a CHARACTERS operand has a
     /// null pattern.
     /// </summary>
+    /// <param name="text">The characters of identifier-1; null counts as empty.</param>
+    /// <param name="kinds">What each operand counts, as one of the constants of this class.</param>
+    /// <param name="patterns">The characters each operand compares, or null for a CHARACTERS operand.</param>
+    /// <param name="befores">The delimiter of each operand's BEFORE phrase, or null without the phrase.</param>
+    /// <param name="afters">The delimiter of each operand's AFTER phrase, or null without the phrase.</param>
+    /// <param name="backward">Whether the BACKWARD phrase is written.</param>
+    /// <param name="beforeFromLeftmost">Whether a BEFORE phrase looks for its delimiter from the leftmost character on, as
+    /// the edition states it, and not from the first position the operand may match.</param>
     [GeneratedCodeCallable]
     public static long[] Tally(
         string? text, int[] kinds, string?[] patterns, string?[] befores, string?[] afters, bool backward = false,
@@ -249,6 +257,16 @@ public static class CobolInspect
     /// deterministic outcome is: the mis-sized operand never matches, and a CHARACTERS replacement contributes its
     /// first character.</para>
     /// </summary>
+    /// <param name="text">The characters of identifier-1; null counts as empty.</param>
+    /// <param name="kinds">What each operand replaces, as one of the constants of this class.</param>
+    /// <param name="patterns">The characters each operand compares, or null for a CHARACTERS operand.</param>
+    /// <param name="replacements">The characters each operand puts in the place of its match.</param>
+    /// <param name="befores">The delimiter of each operand's BEFORE phrase, or null without the phrase.</param>
+    /// <param name="afters">The delimiter of each operand's AFTER phrase, or null without the phrase.</param>
+    /// <param name="backward">Whether the BACKWARD phrase is written.</param>
+    /// <param name="figurative">Whether each operand's replacement is a figurative constant; null when none is.</param>
+    /// <param name="beforeFromLeftmost">Whether a BEFORE phrase looks for its delimiter from the leftmost character on, as
+    /// the edition states it, and not from the first position the operand may match.</param>
     [GeneratedCodeCallable]
     public static string Replace(
         string? text, int[] kinds, string?[] patterns, string?[] replacements,
@@ -327,6 +345,16 @@ public static class CobolInspect
     /// sets EC-RANGE-INSPECT-SIZE (Table 13 fatal) before any character is converted; with checking off the results
     /// are undefined and the deterministic outcome maps only the common prefix.</para>
     /// </summary>
+    /// <param name="text">The characters of identifier-1; null counts as empty.</param>
+    /// <param name="fromSet">The characters to convert.</param>
+    /// <param name="toSet">The characters they become, in the same order.</param>
+    /// <param name="before">The delimiter of the BEFORE phrase, or null without the phrase.</param>
+    /// <param name="after">The delimiter of the AFTER phrase, or null without the phrase.</param>
+    /// <param name="backward">Whether the BACKWARD phrase is written.</param>
+    /// <param name="toFigurative">Whether <paramref name="toSet"/> is a figurative constant, which is repeated to the size
+    /// of <paramref name="fromSet"/>.</param>
+    /// <param name="beforeFromLeftmost">Whether a BEFORE phrase looks for its delimiter from the leftmost character on, as
+    /// the edition states it, and not from the first position the operand may match.</param>
     [GeneratedCodeCallable]
     public static string Convert(
         string? text, string fromSet, string toSet, string? before, string? after, bool backward = false,

@@ -17,6 +17,7 @@ public interface IPositionUse
 {
     /// <summary>Raise this use's condition for a position whose value <paramref name="shown"/> is not an integer.
     /// Returns only where checking is off and the use's posture continues.</summary>
+    /// <param name="shown">The value as the message shows it.</param>
     static abstract void NotAnInteger(string shown);
 }
 
@@ -58,12 +59,14 @@ public static class PositionUse
 public static class CobolPosition
 {
     /// <summary>An index data item's occurrence number, as it is.</summary>
+    /// <param name="value">The occurrence number.</param>
     [GeneratedCodeCallable]
     public static long Digits(long value) => value;
 
-    /// <summary>The digit decode of a non-numeric item's characters: <see cref="NumericText.DigitMagnitude"/>, the
+    /// <summary>The digit decode of a non-numeric item's characters: <see cref="NumericText.DigitMagnitude(string)"/>, the
     /// extension COBOL0844's <c>--permissive</c> message promises. Not a §2023:14.6.13.2 GR2 read: the operand is
     /// not a numeric sending item, so there is no numeric class condition for its content to fail.</summary>
+    /// <param name="image">The characters of the item.</param>
     [GeneratedCodeCallable]
     public static Occurrence Digits(string image) => Occurrence.Of(NumericText.DigitMagnitude(image), 0);
 }
@@ -102,6 +105,8 @@ public static class CobolPosition
 public static class CobolPosition<TUse> where TUse : struct, IPositionUse
 {
     /// <summary>A numeric item held on the native <c>long</c> carrier, as a position.</summary>
+    /// <param name="unscaled">The content of the item, unscaled: the digits without the decimal point.</param>
+    /// <param name="item">The numeric description of the item.</param>
     [GeneratedCodeCallable]
     public static Occurrence Read(long unscaled, in NumProfile item) => Scaled(unscaled, item.FractionDigits);
 
@@ -139,6 +144,8 @@ public static class CobolPosition<TUse> where TUse : struct, IPositionUse
     }
 
     /// <summary>An arithmetic-expression position evaluated on the exact scaled carrier.</summary>
+    /// <param name="unscaled">The value of the position, unscaled: the digits without the decimal point.</param>
+    /// <param name="scale">The number of fraction digits of the value; below zero for the positions of a trailing P.</param>
     [GeneratedCodeCallable]
     public static Int128 Value(Int128 unscaled, int scale)
     {
@@ -148,6 +155,7 @@ public static class CobolPosition<TUse> where TUse : struct, IPositionUse
     }
 
     /// <summary>An arithmetic-expression position evaluated on the standard-decimal carrier.</summary>
+    /// <param name="value">The value of the position.</param>
     [GeneratedCodeCallable]
     public static Int128 ValueDec(CobolDec value)
     {
@@ -156,6 +164,7 @@ public static class CobolPosition<TUse> where TUse : struct, IPositionUse
     }
 
     /// <summary>An arithmetic-expression position (or a floating-point item) evaluated on the binary64 carrier.</summary>
+    /// <param name="value">The value of the position.</param>
     [GeneratedCodeCallable]
     public static Int128 ValueReal(double value)
     {

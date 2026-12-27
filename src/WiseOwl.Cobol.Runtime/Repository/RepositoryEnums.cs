@@ -55,6 +55,7 @@ public enum RepositoryUnitKind
 public static class RepositoryUnitKindWords
 {
     /// <summary>The kind in words: "program", "function prototype", "parameterized class" and so on.</summary>
+    /// <param name="kind">The kind the repository entry states.</param>
     public static string Words(this RepositoryUnitKind kind) => kind switch
     {
         RepositoryUnitKind.Program => "program",

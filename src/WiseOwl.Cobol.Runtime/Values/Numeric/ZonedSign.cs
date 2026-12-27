@@ -38,7 +38,7 @@ public enum SignEncoding
 
 /// <summary>One convention's two sign tables: the character each digit 0-9 becomes when the item's operational sign
 /// is positive, and when it is negative. Positions are the digit, so <c>Positive[d]</c> / <c>Negative[d]</c> is the
-/// punched character for digit <paramref name="d"/>. Both strings are exactly 10 characters.</summary>
+/// punched character for digit <c>d</c>. Both strings are exactly 10 characters.</summary>
 /// <param name="Positive">The ten characters for +0 … +9.</param>
 /// <param name="Negative">The ten characters for −0 … −9.</param>
 public readonly record struct SignPunchTable(string Positive, string Negative);
@@ -71,11 +71,15 @@ public static class ZonedSign
     internal static int TableCount => Tables.Length;
 
     /// <summary>The two tables of <paramref name="encoding"/>.</summary>
+    /// <param name="encoding">The convention for the sign of the compiled program.</param>
     public static SignPunchTable Table(SignEncoding encoding) => Tables[(int)encoding];
 
     /// <summary>The character that digit <paramref name="digit"/> (0-9) becomes when it carries the operational
     /// sign, §2023:13.18.52.4 GR4 / GR5 a): the sign fuses onto an existing digit position and adds no character
     /// position. Callers guarantee the range; a non-digit never reaches here.</summary>
+    /// <param name="encoding">The convention for the sign of the compiled program.</param>
+    /// <param name="digit">The digit, 0 to 9.</param>
+    /// <param name="negative">Whether the sign is negative.</param>
     public static char Punch(SignEncoding encoding, int digit, bool negative)
     {
         var t = Tables[(int)encoding];
@@ -89,6 +93,10 @@ public static class ZonedSign
     /// <para>The positive table is searched first, so under a convention whose positive table is the digits
     /// (<see cref="SignEncoding.Ascii"/>) a plain digit decodes as positive by the table rather than by a fallback:
     /// one path, not two.</para></summary>
+    /// <param name="encoding">The convention for the sign of the compiled program.</param>
+    /// <param name="c">The character.</param>
+    /// <param name="digit">The digit, 0 to 9; 0 when the answer is false.</param>
+    /// <param name="negative">Whether the sign is negative; false when the answer is false.</param>
     public static bool TryUnpunch(SignEncoding encoding, char c, out int digit, out bool negative)
     {
         var t = Tables[(int)encoding];
@@ -107,6 +115,8 @@ public static class ZonedSign
     /// item under <paramref name="encoding"/>, a plain digit (an item whose sign was never punched, e.g. one filled
     /// by a group MOVE), or any character of either table. Every other character position must be a plain digit,
     /// which is the caller's half of n)1.a.</summary>
+    /// <param name="encoding">The convention for the sign of the compiled program.</param>
+    /// <param name="c">The character.</param>
     public static bool IsSignCharacter(SignEncoding encoding, char c) =>
         c is >= '0' and <= '9' || TryUnpunch(encoding, c, out _, out _);
 }

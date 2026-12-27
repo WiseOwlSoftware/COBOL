@@ -160,7 +160,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
 
     /// <summary>A debugging line, the fixed indicator <c>D</c> or the floating indicator <c>&gt;&gt;D</c>, the one
     /// construct in two spellings (<see cref="TryEmitFloatingDebugging"/>), carried as <paramref name="carrier"/> (the
-    /// <see cref="TextCarrier.DebugLine.Text"/> and the line's program text) for <c>DebuggingLineRewriter</c> to keep or hide
+    /// <see cref="TextCarrier.DebugLine"/> and the line's program text) for <c>DebuggingLineRewriter</c> to keep or hide
     /// per source unit (docs/conformance D-DEBUG). Which of the two it is is decided after this
     /// walk, so the walk must read the line so that both readings agree on every other line:
     /// <list type="bullet">
@@ -607,8 +607,8 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         }
     }
 
-    /// <summary>A comment indicator recognized at <paramref name="at"/> of <paramref name="text"/> (whose first
-    /// character is at 0-based <paramref name="column"/> of the physical line): the introduction gate, and §2023:6.2.3.2
+    /// <summary>A comment indicator recognized at <paramref name="at"/> of <paramref name="text"/> (whose place in
+    /// the physical line is <paramref name="site"/>): the introduction gate, and §2023:6.2.3.2
     /// SR2 "The floating comment indicator of an inline comment shall be preceded by a separator space". The start of
     /// the program text is preceded by an implied space: §2023:6.3.5 "If there is no fixed continuation indicator in a
     /// line, a space is implied before the first nonblank character in the line", and in free form §2023:6.4.2 "The last

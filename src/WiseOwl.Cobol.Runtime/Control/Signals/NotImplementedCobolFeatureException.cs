@@ -8,6 +8,7 @@ namespace WiseOwl.Cobol.Runtime.Control.Signals;
 /// unsupported construct emits a guarded call that throws here, never a silent <c>// TODO</c> no-op that would let
 /// a program run <i>silently wrong</i>.
 /// </summary>
+/// <param name="feature">The name of the construct, for the message.</param>
 public sealed class NotImplementedCobolFeatureException(string feature)
     : Exception("WiseOwl COBOL: a COBOL feature that is not yet implemented was reached at run time: " + feature)
 {

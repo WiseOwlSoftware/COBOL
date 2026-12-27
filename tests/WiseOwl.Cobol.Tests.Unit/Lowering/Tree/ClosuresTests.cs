@@ -162,7 +162,7 @@ public sealed class ClosuresTests
         Assert.Contains("is named in a body that does not declare it", refused.Message, StringComparison.Ordinal);
     }
 
-    /// <summary>A lambda under 5,000 nested statements, deeper than the 1,500 levels of an EVALUATE of so many WHEN phrases, is converted: the pass has a stack of its own (<see cref="DeepStack"/>),
+    /// <summary>A lambda under 5,000 nested statements, deeper than the 1,500 levels of an EVALUATE of so many WHEN phrases, is converted: the pass has a stack of its own (<see cref="WiseOwl.Cobol.Frontend.Diagnostics.DeepStack"/>),
     /// where the caller's would overflow and end the process.</summary>
     [Fact]
     public void ALambdaUnderDeepNesting_IsConverted()

@@ -97,11 +97,22 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
     /// <summary>One lettered exclusion of ISO §2023:13.16.3 SR24. <paramref name="Text"/> is the standard's own
     /// sentence; <paramref name="Article"/> is the same shape phrased for a message ("a level 66 entry");
     /// <paramref name="Also"/> carries a second rule stating the same prohibition, empty for most rows.</summary>
+    /// <param name="Letter">The letter of the exclusion in SR24.</param>
+    /// <param name="Text">The sentence of SR24 the letter stands before.</param>
+    /// <param name="Article">The excluded shape as a message words it.</param>
+    /// <param name="Applies">Whether an entry has the excluded shape.</param>
+    /// <param name="Also">The second rule that prohibits the same, empty for a row without one.</param>
     /// <param name="Letter1985">The letter of the same exclusion in §1985:VI.5.3.4 GR2 (a to d), or null where 1985 has no such
     /// exclusion (ANY LENGTH, STRONG types, variable-length groups are later facilities).</param>
     /// <param name="Text1985">The 1985 rule's own sentence for <paramref name="Letter1985"/>.</param>
     /// <param name="Also1985">What the 1985 text adds in <paramref name="Also"/>'s place (§1985:VI.5.14.3 SR7 states the index
     /// prohibition again).</param>
+    /// <param name="Text2002">The sentence where COBOL-2002 words it otherwise, null where it is the same.</param>
+    /// <param name="Also2002">What stands in <paramref name="Also"/>'s place at COBOL-2002.</param>
+    /// <param name="Also2014">What stands in <paramref name="Also"/>'s place at COBOL-2014.</param>
+    /// <param name="Article1985">The shape as COBOL-85 can have it, null where the later wording fits.</param>
+    /// <param name="Article2002">The shape as COBOL-2002 and COBOL-2014 can have it, null where the 2023 wording
+    /// fits.</param>
     internal readonly record struct Sr24Exclusion(char Letter, string Text, string Article,
         Func<DataItem, bool> Applies, string Also = "", char? Letter1985 = null, string? Text1985 = null, string? Also1985 = null,
         string? Text2002 = null, string Also2002 = "", string Also2014 = "", string? Article1985 = null, string? Article2002 = null)

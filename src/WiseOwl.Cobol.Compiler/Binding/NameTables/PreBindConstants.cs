@@ -38,6 +38,7 @@ using Core = CobolParserCore;
 internal static class PreBindConstants
 {
     /// <summary>The constant the word <paramref name="written"/> names where it is written, before any data division binds.</summary>
+    /// <param name="written">The word, whose place in the tree says which source element's constants it can name.</param>
     /// <param name="variables">The compilation group's &gt;&gt;DEFINE timeline, for a FROM constant (§2023:13.10.2).</param>
     internal static ConstantReading Identify(Core.CobolWordContext written,
         DirectiveTimeline<CompilationVariableEvent> variables) => ConstantBeforeBind(written, variables, hops: 0);

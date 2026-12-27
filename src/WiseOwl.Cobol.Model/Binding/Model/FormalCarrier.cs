@@ -16,7 +16,7 @@ public closed record FormalCarrier
 
     /// <summary>The root of every access path through the carrier, carrying the formal's *-ARG-OMITTED
     /// <paramref name="guard"/>; the next step is the storage the carrier designates,
-    /// <see cref="CarrierValueSegment"/>. <paramref name="pointer"/> is the carrier's own type, a <see cref="StorageType.CarrierPointer"/>.</summary>
+    /// <see cref="CarrierValueSegment"/>. The root's type is the carrier's own, a <see cref="StorageType.CarrierPointer"/>.</summary>
     public abstract RootSegment Root(OmittedFormalGuard? guard, DataItem item);
 
     /// <summary>The one name of a formal's carrier and AREA pointer: Uid-keyed, never positional, for the program arm's carrier member (<c>LinkageFormal.CarrierField</c>) and the method arm's area pointer

@@ -16,11 +16,14 @@ public enum MessageWaitKind
     /// <summary>CONTINUE AFTER MESSAGE RECEIVED: ask once.</summary>
     MessageReceived,
 
-    /// <summary>CONTINUE AFTER n SECONDS, n already evaluated by <see cref="CobolTiming.IntervalMilliseconds(double)"/>'s rule (whole milliseconds, at most <see cref="CobolTiming.MaxSeconds"/>, -1 for a value below zero); zero and a negative value ask once.</summary>
+    /// <summary>CONTINUE AFTER n SECONDS, n already evaluated by <see cref="CobolTiming.IntervalMilliseconds(double, Values.Numeric.FloatKind)"/>'s rule (whole milliseconds, at most <see cref="CobolTiming.MaxSeconds"/>, -1 for a value below zero); zero and a negative value ask once.</summary>
     Seconds,
 }
 
 /// <summary>How long a RECEIVE waits for a message (§2023:14.9.31.4 GR2).</summary>
+/// <param name="Kind">What ends the wait.</param>
+/// <param name="Milliseconds">The CONTINUE AFTER interval when <paramref name="Kind"/> is
+/// <see cref="MessageWaitKind.Seconds"/>, else 0. Zero and a negative value ask once.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct MessageWait(MessageWaitKind Kind, long Milliseconds)
@@ -41,6 +44,15 @@ public readonly record struct MessageWait(MessageWaitKind Kind, long Millisecond
 /// of a reply that raised, or of a message longer than identifier-1, still carries its message); <see cref="Length"/> is what data-name-2 receives, or
 /// null when it stays unchanged; <see cref="Tag"/> is the server tag a SEND Format 1 returns or the requestor tag a RECEIVE reports.</para>
 /// </summary>
+/// <param name="Successful">Whether the message was sent or received.</param>
+/// <param name="Tag">The server tag a SEND Format 1 returns, or the requestor tag a RECEIVE reports.</param>
+/// <param name="Image">The characters of the message a RECEIVE took, or null when there is none.</param>
+/// <param name="Extents">The lengths of the received message's variable parts, or null when it has none.</param>
+/// <param name="Slots">The message tags the received message carries beside its image, or null when there are none.</param>
+/// <param name="Length">The value data-name-2 receives, or null when it stays unchanged.</param>
+/// <param name="Raised">The exception-name set to exist, or null when none is.</param>
+/// <param name="RaisedFatal">Whether <paramref name="Raised"/> is fatal in Table 13.</param>
+/// <param name="Detail">The sentence that explains the exception in the run unit's message, or null.</param>
 [GeneratedCodeCallable]
 public readonly record struct MessageOutcome(
     [property: GeneratedCodeCallable] bool Successful, [property: GeneratedCodeCallable] MessageTag Tag, [property: GeneratedCodeCallable] string? Image, [property: GeneratedCodeCallable] RecordExtents? Extents, [property: GeneratedCodeCallable] MessageSlot[]? Slots, [property: GeneratedCodeCallable] long? Length,
@@ -61,12 +73,28 @@ public readonly record struct MessageOutcome(
 public static class AsyncMessaging
 {
     /// <summary>SEND Format 1 (§2023:14.9.38.4 GR4 to GR6): offers the message image to the run unit that serves <paramref name="server"/> and waits until one takes it.</summary>
+    /// <param name="server">The name of the server the message is for.</param>
+    /// <param name="image">The content of identifier-1, one character for each position.</param>
+    /// <param name="extents">The lengths of the message's variable parts, or null when it has none.</param>
+    /// <param name="slots">The message tags the message carries beside its image (<see cref="SlotsOf"/>); empty for
+    /// none.</param>
+    /// <param name="checking">The names of the exception conditions whose checking is on at the statement, as the generated
+    /// code states them.</param>
     [GeneratedCodeCallable]
     public static MessageOutcome SendToServer(string server, string image, RecordExtents? extents, MessageSlot[] slots, string checking) =>
         Outcome(RunUnit.Current.Messaging.Send(server, MessageBody.Carrying(image, extents, slots)), checking);
 
     /// <summary>SEND Format 2 (§2023:14.9.38.4 GR7, GR8): answers the requestor <paramref name="to"/> names. <paramref name="raising"/> is the written
     /// exception-name, <paramref name="raisingLast"/> the LAST phrase, which sends "the name of the last exception raised in the current run unit" or none.</summary>
+    /// <param name="to">The requestor's message tag, as a RECEIVE reported it.</param>
+    /// <param name="image">The content of the reply, one character for each position.</param>
+    /// <param name="extents">The lengths of the message's variable parts, or null when it has none.</param>
+    /// <param name="slots">The message tags the message carries beside its image (<see cref="SlotsOf"/>); empty for
+    /// none.</param>
+    /// <param name="raising">The exception-name written in the RAISING phrase, or null.</param>
+    /// <param name="raisingLast">Whether the phrase is RAISING LAST; <paramref name="raising"/> is then not used.</param>
+    /// <param name="checking">The names of the exception conditions whose checking is on at the statement, as the generated
+    /// code states them.</param>
     [GeneratedCodeCallable]
     public static MessageOutcome SendResponse(MessageTag to, string image, RecordExtents? extents, MessageSlot[] slots, string? raising, bool raisingLast, string checking) =>
         Outcome(RunUnit.Current.Messaging.SendResponse(to, MessageBody.Carrying(image, extents, slots), raisingLast ? LastExceptionName() : raising), checking);
@@ -78,10 +106,18 @@ public static class AsyncMessaging
 
     /// <summary>After a successful RECEIVE into an area of <see cref="UnboundedCapacity"/> has stored the message: the area is <paramref name="size"/> character positions, the
     /// temporary's size an implicit SEND at the run unit's end uses for the message <paramref name="tag"/> names (ISO §2023:14.6.11 GR7, §2023:14.6.12).</summary>
+    /// <param name="tag">The tag that names the message received.</param>
+    /// <param name="size">The size of the area in character positions, now that it holds the message.</param>
     [GeneratedCodeCallable]
     public static void Received(MessageTag tag, int size) => RunUnit.Current.Messaging.Received(tag, size);
 
     /// <summary>RECEIVE (§2023:14.9.31.4): <paramref name="capacity"/> is identifier-1's maximum length in character positions, or <see cref="UnboundedCapacity"/>.</summary>
+    /// <param name="from">The tag the FROM phrase names.</param>
+    /// <param name="capacity">The maximum length of identifier-1 in character positions, or
+    /// <see cref="UnboundedCapacity"/>.</param>
+    /// <param name="wait">How long the statement waits for a message.</param>
+    /// <param name="checking">The names of the exception conditions whose checking is on at the statement, as the generated
+    /// code states them.</param>
     [GeneratedCodeCallable]
     public static MessageOutcome Receive(MessageTag from, int capacity, MessageWait wait, string checking) =>
         Outcome(RunUnit.Current.Messaging.Receive(from, capacity, wait), checking, lessThanZero: wait.Kind == MessageWaitKind.Seconds && wait.Milliseconds < 0);
@@ -90,6 +126,7 @@ public static class AsyncMessaging
     /// one for every message tag that is not NULL in <paramref name="area"/> - an elementary message tag, or a
     /// group's leaf vector (<c>AsLeaves</c>: a nested group is a nested vector, a table an array of its occurrences) - each beside the token its positions hold in the
     /// image, the one <see cref="MessageTagImage.Of"/> renders. A NULL tag's positions are eight X"00", which decode to NULL with no slot. Every other leaf is image.</summary>
+    /// <param name="area">The value of identifier-1: a message tag, or a group as the vector of its leaves.</param>
     [GeneratedCodeCallable]
     public static MessageSlot[] SlotsOf(object? area)
     {
@@ -121,6 +158,8 @@ public static class AsyncMessaging
     /// <summary>A received message area's leaf vector with every message tag <see cref="Resolve"/>d against the message's <paramref name="slots"/>: the vector of the
     /// area just stored from the image, whose tags hold what their positions decode to (a record struct's <c>FromImage</c>; a storage cell's positions,
     /// <c>PlaceTree</c>'s group leaves).</summary>
+    /// <param name="leaves">The leaves of the receiving area, as they were decoded from the message.</param>
+    /// <param name="slots">The message tags that came with the message, or null when there are none.</param>
     [GeneratedCodeCallable]
     public static object?[] Resolved(object?[] leaves, MessageSlot[]? slots)
     {
@@ -140,6 +179,8 @@ public static class AsyncMessaging
 
     /// <summary>The content of an elementary message tag a message was received into: its 8 positions of the message <paramref name="image"/> (a shorter message
     /// leaves the rest spaces, §2023:14.9.31.4 GR1b, as a group move does), decoded and <see cref="Resolve"/>d as a group's tag is.</summary>
+    /// <param name="image">The characters of the message.</param>
+    /// <param name="slots">The message tags that came with the message, or null when there are none.</param>
     [GeneratedCodeCallable]
     public static MessageTag TagOf(string image, MessageSlot[]? slots) =>
         Resolve(MessageTagImage.TagOf(image.Length >= PointerImage.Width ? image[..PointerImage.Width] : image.PadRight(PointerImage.Width)), slots);
@@ -149,6 +190,8 @@ public static class AsyncMessaging
 
     private const string ContinueLessThanZero = "EC-CONTINUE-LESS-THAN-ZERO";
 
+    /// <param name="result">What the messaging service answered.</param>
+    /// <param name="checking">The names of the exception conditions whose checking is on at the statement.</param>
     /// <param name="lessThanZero">A RECEIVE whose CONTINUE AFTER value is negative: the value is zero, and EC-CONTINUE-LESS-THAN-ZERO is set to exist as
     /// §2023:14.9.9.4 GR1b does for the CONTINUE statement; nonfatal, and a RECEIVE that also failed reports its own condition instead.</param>
     private static MessageOutcome Outcome(StatementResult result, string checking, bool lessThanZero = false)

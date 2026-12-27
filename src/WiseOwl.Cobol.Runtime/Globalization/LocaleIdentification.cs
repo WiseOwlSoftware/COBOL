@@ -38,6 +38,10 @@ public static class LocaleIdentification
     /// outside a literal are case-insensitive (§2023:8.1.3.2 GR3a), so any pair involving one compares without regard to
     /// case. The one copy of the rule: the compiler's <c>LocaleSymbol</c> and the run-time universal-dispatch relation
     /// (<see cref="ActivationMatch"/>, <see cref="ActivationSignature"/>, <see cref="ReturningConformance"/>) all ask it.</summary>
+    /// <param name="a">One identification, as written.</param>
+    /// <param name="aFromLiteral">Whether it is a literal's value and not an external-locale-name.</param>
+    /// <param name="b">The other identification, as written.</param>
+    /// <param name="bFromLiteral">Whether that one is a literal's value.</param>
     public static bool SameExternalIdentification(string a, bool aFromLiteral, string b, bool bFromLiteral) =>
         aFromLiteral && bFromLiteral ? string.Equals(a, b, StringComparison.Ordinal) : CobolNames.Same(a, b);
 
@@ -46,6 +50,7 @@ public static class LocaleIdentification
     /// <c>POSIX</c>), the <c>.codeset</c> suffix and the <c>@modifier</c> are this rule's; the root's BCP 47 names, the
     /// <c>_</c> spelling and the subtag case are <see cref="LocaleTag"/>'s. Never throws; an unusable spelling comes back
     /// in canonical form and is simply not available.</summary>
+    /// <param name="external">The identification as written; null or blank is the root.</param>
     public static string Normalize(string? external)
     {
         string s = (external ?? "").Trim();
@@ -76,5 +81,6 @@ public static class LocaleIdentification
     /// locale-name-1 is not available, the EC-LOCALE-MISSING exception condition is set to exist")? The one rule
     /// (<see cref="LocaleCollationResolver.IsKnownLocale"/>): the root; a locale with CLDR collation data of its own; a
     /// site <c>.tailor</c>; a culture .NET recognizes. A <c>-u-</c> extension is allowed.</summary>
+    /// <param name="tag">The locale in any spelling; null or "" is the root.</param>
     public static bool IsAvailable(string? tag) => LocaleCollationResolver.IsKnownLocale(Normalize(tag));
 }

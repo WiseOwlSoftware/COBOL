@@ -84,9 +84,12 @@ internal sealed class ReportLineEmitter(EmitContext ctx, ElementaryMoveConverter
 
     /// <summary>One printable entry's placements in the compose body (see <see cref="Compose"/>). The COBOL-85 shape, one absolute operand, unconditional, no VARYING,
     /// in an all-absolute line, is its single placement.</summary>
+    /// <param name="r">The report.</param>
     /// <param name="gi">The group's index in its report, the engine's <c>ReportGroup.Index</c>.</param>
     /// <param name="presentSlot">The item's slot in the group's presence snapshot (<see cref="ReportPresenceEmitter.PresencePlan"/>),
     /// −1 when it carries no PRESENT WHEN chain, no GROUP INDICATE clause and no repetition guard.</param>
+    /// <param name="f">The printable entry, with one COLUMN operand or several.</param>
+    /// <param name="locals">The compose method's own variables, the line buffer among them.</param>
     private List<EmitStmt> FieldPlacements(ReportModel r, int gi, int presentSlot, ReportFieldModel f, ComposeLocals locals)
     {
         var b = B;
@@ -247,6 +250,8 @@ internal sealed class ReportLineEmitter(EmitContext ctx, ElementaryMoveConverter
     /// excluded transforms and print wrong answers.</para>
     /// <para>The synthetic print item is StoreAsImage for numerics, so both paths yield the printable CHARACTER
     /// image for every category (the display format / edit-mask / string-store renders).</para></summary>
+    /// <param name="r">The report.</param>
+    /// <param name="f">The printable entry.</param>
     /// <param name="rep">The placement index within this field (one per COLUMN operand). The entry-wide
     /// repetition ordinal (what §2023:13.18.63.4 GR23 counts when it assigns "successive operands to successive
     /// repeating printable items", and what §2023:13.18.38's replay makes span the OCCURS repetitions too) is

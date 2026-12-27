@@ -66,7 +66,7 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
     /// <summary>The METHOD OPTIONS override of the code now emitted (ISO §2023:11.9.4 GR1): a method's own OPTIONS model,
     /// which <c>MethodEmitter.EmitMethod</c> pushes over the unit's (<see cref="ConfigurationFacts.Options"/>) around the
     /// method's LOCAL-STORAGE initializers and its whole body (the arithmetic mode and the
-    /// intermediate rounding the renderers read), the emitter's own scope, as <see cref="ProcedureBindState.Options"/>
+    /// intermediate rounding the renderers read), the emitter's own scope, as <c>ProcedureBindState.Options</c>
     /// is the statement binder's. <see cref="CurrentOptions"/> reads it.</summary>
     public Scoped<OptionsModel> Options { get; } = new();
 
@@ -140,6 +140,7 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
 /// A rendered numeric expression: the node that holds the value and what carries it (<see cref="NumCarrier"/>). A carrier with a scale holds the unscaled value, so the pair
 /// lets the backend align scales (ISO §2023:8.8.1).
 /// </summary>
+/// <param name="Node">The expression that holds the value, unscaled when the carrier has a scale.</param>
 /// <param name="Carrier">The carrier <see cref="Node"/> is typed as.</param>
 /// <param name="WithPrecision">Only with <see cref="RuntimePrecision"/>: the same value as a C# expression of type
 /// <c>CobolDecWithPrecision</c>, the SDIDI value paired with the precision its operands carry, built for a nested
@@ -176,7 +177,9 @@ internal readonly record struct NumX(EmitExpr Node, NumCarrier Carrier, EmitExpr
     {
         if (WithPrecision is not { } pair) return this with { Node = hold(NumValue.Held(b, this)) };
         var both = hold(pair);
-        return this with { Node = NumNodes.Shared.DecWithPrecisionValue(both), WithPrecision = both };
+        var kernels = NumNodes.Shared;
+        using var scope = kernels.B.Family(EmitFamily.NumericExpressions);   // the caller's scope is of its own builder
+        return this with { Node = kernels.DecWithPrecisionValue(both), WithPrecision = both };
     }
 }
 

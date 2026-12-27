@@ -21,6 +21,7 @@ public static class RepositoryCompatibility
 {
     /// <summary>Why an entry whose record follows repository schema <paramref name="schemaVersion"/> cannot be read by this
     /// build, or null when it follows <see cref="CobolRepositoryAttribute.CurrentSchemaVersion"/>.</summary>
+    /// <param name="schemaVersion">The schema version the assembly's record states.</param>
     public static string? SchemaSkew(int schemaVersion) =>
         schemaVersion == CobolRepositoryAttribute.CurrentSchemaVersion ? null
         : $"it carries repository schema {schemaVersion} and this build reads schema {CobolRepositoryAttribute.CurrentSchemaVersion}";
@@ -28,6 +29,10 @@ public static class RepositoryCompatibility
     /// <summary>Why an entry of schema <paramref name="schemaVersion"/>, compiled against <paramref name="runtimeVersion"/> for
     /// <paramref name="callAbi"/>, cannot be used by this build, or null when it can: the schema first, then the runtime version and
     /// the call ABI.</summary>
+    /// <param name="schemaVersion">The schema version the assembly's record states.</param>
+    /// <param name="runtimeVersion">The runtime version the assembly was compiled against, as
+    /// <c>major.minor.patch</c>.</param>
+    /// <param name="callAbi">The version of the call convention the assembly was compiled for.</param>
     public static string? Skew(int schemaVersion, string runtimeVersion, int callAbi) =>
         SchemaSkew(schemaVersion) ?? RuntimeAbi.Skew(runtimeVersion, callAbi);
 }
