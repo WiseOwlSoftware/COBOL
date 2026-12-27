@@ -46,7 +46,7 @@ The general format is [§2023:13.18.11.2](../../../../standard/2023/clause-13-18
 it ([§2023:13.18.11.4 GR1](../../../../standard/2023/clause-13-18-11/#13-18-11-4-gr1)).
 
 **The test.** Each character of the value is checked as the
-[class condition](../../../../standard/2023/clause-8-8/#8-8-4-4) describes, with the operand of the clause. When the
+[class condition](../../procedure-division/conditional-expressions/) describes, with the operand of the clause. When the
 condition is false, the item's internal indicator is set to invalid on content ([§2023:13.18.11.4 GR3](../../../../standard/2023/clause-13-18-11/#13-18-11-4-gr3)). An elementary item
 is tested only if it passed format validation ([§2023:13.18.11.4 GR2](../../../../standard/2023/clause-13-18-11/#13-18-11-4-gr2)).
 

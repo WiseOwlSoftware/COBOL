@@ -37,25 +37,54 @@ The Data Division: its sections, entries and clauses, the screen and report clau
 - [FILE SECTION](file-section/): The File Section is the part of the Data Division that describes the files a program uses.
 - [FOREGROUND-COLOR clause](foreground-color-clause/): The FOREGROUND-COLOR clause sets the color of the characters of a screen item.
 - [FORMAT clause](format-clause/): The FORMAT clause writes the records of a file in an external form that is suitable for presentation or printing, and converts them back to the internal form when the program reads them.
-- [FROM clause](from-clause/): The FROM clause specifies the source of data for an ACCEPT screen statement and a DISPLAY screen statement.
-- [FULL clause](full-clause/): The FULL clause specifies that the operator shall either leave the screen item completely empty or fill it entirely with data.
-- [GLOBAL clause](global-clause/): The GLOBAL clause specifies that a constant-name, a data-name, a file-name, a report-name, or a screen-name is a global name.
-- [GROUP INDICATE clause](group-indicate-clause/): The GROUP INDICATE clause specifies that the associated printable item is printed only on the first occurrence of its report group after execution of an INITIATE statement, or after a control break or page advance.
-- [GROUP-USAGE clause](group-usage-clause/): A GROUP-USAGE clause with a BIT phrase specifies that the group item defined by the subject of the entry is to be treated as an elementary item of usage bit and category boolean, unless specified otherwise.
-- [HIGHLIGHT clause](highlight-clause/): The HIGHLIGHT clause specifies that the field is to appear on the screen with the highest level of intensity.
-- [INVALID clause](invalid-clause/): The INVALID clause specifies the circumstances under which a data item fails the relation validation stage of the execution of a VALIDATE statement.
+- [FROM clause](from-clause/): The FROM clause names the source of the data that a screen item shows.
+- [FULL clause](full-clause/): The FULL clause makes the operator either leave a screen field empty or fill it completely.
+- [GLOBAL clause](global-clause/): The GLOBAL clause makes a name available to every program contained in the program that declares it.
+- [GROUP INDICATE clause](group-indicate-clause/): The GROUP INDICATE clause prints an item of a detail line only when it starts something new: the first detail of the report, the first detail after a page advance and the first detail after a control break.
+- [GROUP-USAGE clause](group-usage-clause/): The GROUP-USAGE clause makes a group behave like one elementary item.
+- [HIGHLIGHT clause](highlight-clause/): The HIGHLIGHT clause shows a screen item at the highest intensity.
+- [INVALID clause](invalid-clause/): The INVALID clause states a condition under which a data item fails validation.
 - [JUSTIFIED clause](justified-clause/): The JUSTIFIED clause makes an alphabetic, alphanumeric, boolean or national item take a received value at its right end instead of its left.
 - [Level-number](level-number/): The level-number is the first element of every data description, report group description and screen description entry.
 - [LINAGE clause](linage-clause/): The LINAGE clause describes a logical page for a print file: how many lines its page body holds, where its footing area begins, and how many lines its top and bottom margins take.
 - [LINE clause](line-clause/): The LINE clause places things vertically.
-- [LINKAGE SECTION](linkage-section/): LINKAGE SECTION: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
-- [LOCAL-STORAGE SECTION](local-storage-section/): LOCAL-STORAGE SECTION: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
-- [LOWLIGHT clause](lowlight-clause/): The LOWLIGHT clause specifies that the field is to appear on the screen with the lowest level of intensity.
-- [NEXT GROUP clause](next-group-clause/): The NEXT GROUP clause specifies additional blank lines following the printing of the last line of a report group.
+- [LINKAGE SECTION](linkage-section/): The linkage section describes the formal parameters and returning items of a program, function or method: the data that it receives from the element that activates it, and the result that it gives back.
+- [LOCAL-STORAGE SECTION](local-storage-section/): The local-storage section describes automatic data: items that are set up again every time the program, function or method is activated.
+- [LOWLIGHT clause](lowlight-clause/): The LOWLIGHT clause shows a screen item at the lowest intensity.
+- [NEXT GROUP clause](next-group-clause/): The NEXT GROUP clause says where the page stands after a report group prints, and so where the next group can start.
 - [OCCURS clause](occurs-clause/): The OCCURS clause defines repeated items: one entry in the Data Division stands for a number of occurrences, each referenced by a subscript or an index.
-- [PAGE clause](page-clause/): The PAGE clause defines the maximum length and width of a page of a report and the vertical subdivisions within which its report groups shall be printed.
-- [PICTURE clause](picture-clause/): The PICTURE clause describes the General characteristics, editing requirements, and format validation profile of an elementary item.
-- [PRESENT WHEN clause](present-when-clause/): 1\) The PRESENT WHEN clause specifies a condition under which a report section entry will be processed. 2\) The PRESENT WHEN clause also enables conditional selection of data description entries by the VALIDATE statement.
-- [PROPERTY clause](property-clause/): The PROPERTY clause indicates that this data item is a property of the object and that GET and/or SET methods are to be generated accordingly.
-- [RECORD clause](record-clause/): The RECORD clause specifies the number of bytes in a fixed length record, or specifies the range of bytes in a variable-length record.
-- [Record description entry](record-description-entry/): A record description entry consists of a set of data description entries, the first of which shall have level-number 1, that describe the characteristics of a particular record.
+- [PAGE clause](page-clause/): The PAGE clause of a report description entry divides a report into pages.
+- [PICTURE clause](picture-clause/): The PICTURE clause describes an elementary item: its category, its size, how a value is edited when the item receives it, and what the VALIDATE statement accepts in it.
+- [PRESENT WHEN clause](present-when-clause/): The PRESENT WHEN clause makes an entry conditional.
+- [PROPERTY clause](property-clause/): The PROPERTY clause makes a data item of an object a property: the compiler generates the methods that read it, write it or both, so that code outside the object can use it by name, as in MOVE 100 TO BALANCE OF MY-ACCOUNT.
+- [RECORD clause](record-clause/): The RECORD clause states the size of a file's records: one fixed number of bytes, or a range for variable-length records.
+- [Record description entry](record-description-entry/): A record description entry describes one record: its name, its parts and their layout.
+- [REDEFINES clause](redefines-clause/): The REDEFINES clause describes one storage area in a second way.
+- [RENAMES clause](renames-clause/): The RENAMES clause gives a second name to a range of items already described in a record, or to one item.
+- [REPORT clause](report-clause/): The REPORT clause, in the file description entry of a report file, names the reports that the program may write to the file.
+- [Report description entry](report-description-entry/): The report description entry (RD entry) begins the description of one report in the report section.
+- [Report group description entry](report-group-description-entry/): A report group description entry describes a report group, or one item of a group.
+- [REPORT SECTION](report-section/): The report section of the data division describes each report that the program writes with the Report Writer.
+- [REQUIRED clause](required-clause/): The REQUIRED clause, in a screen description entry, makes the operator enter something in an input field.
+- [REVERSE-VIDEO clause](reverse-video-clause/): The REVERSE-VIDEO clause, in a screen description entry, displays a screen item with its foreground and background colors exchanged.
+- [SAME AS clause](same-as-clause/): The SAME AS clause gives a data item the same description as another data item.
+- [Screen description entry](screen-description-entry/): A screen description entry describes one screen item: its place on the screen, its size, its attributes and the data that goes into it or comes out of it.
+- [SCREEN SECTION](screen-section/): The SCREEN SECTION of the Data Division describes the screens that a program shows and reads at a terminal.
+- [SECURE clause](secure-clause/): The SECURE clause hides the data of an input field while the operator keys it.
+- [SELECT WHEN clause](select-when-clause/): The SELECT WHEN clause tells which record description of a file fits a record.
+- [SIGN clause](sign-clause/): The SIGN clause states where the operational sign of a signed numeric item sits and how it is represented.
+- [Sort-merge file description entry](sort-merge-file-description-entry/): The sort-merge file description entry (the SD entry) describes a sort file or a merge file: the work file that a SORT or MERGE statement fills, sequences and empties.
+- [SOURCE clause](source-clause/): The SOURCE clause names what a printable item of a report group shows: a data item or, since COBOL 2002, an arithmetic expression.
+- [SUM clause](sum-clause/): The SUM clause keeps a total for a report.
+- [SYNCHRONIZED clause](synchronized-clause/): The SYNCHRONIZED clause asks the implementor to align an elementary item on the natural boundaries of the computer's memory, so that the machine can work with it efficiently.
+- [TO clause](to-clause/): The TO clause names the data item that receives what the operator keys into a screen item.
+- [TYPE clause](type-clause/): The TYPE clause has two uses.
+- [Type declaration entry](type-declaration-entry/): A type declaration entry describes a data layout under a type-name, without reserving storage.
+- [TYPEDEF clause](typedef-clause/): The TYPEDEF clause makes a data description entry a type declaration.
+- [UNDERLINE clause](underline-clause/): The UNDERLINE clause, in a screen description entry, underlines each character of a screen item.
+- [USAGE clause](usage-clause/): The USAGE clause states how a data item is represented in storage.
+- [USING clause](using-clause/): The USING clause, in a screen description entry, names one data item that a screen field both shows and receives.
+- [VALIDATE-STATUS clause](validate-status-clause/): The VALIDATE-STATUS clause sets a message or a flag according to the result of a VALIDATE statement.
+- [VALUE clause](value-clause/): The VALUE clause gives a data item its initial value, and gives a condition-name (level 88) the values for which its condition is true.
+- [VARYING clause](varying-clause/): The VARYING clause defines counters that take a new value for each repetition of a repeated item (since COBOL 2002).
+- [WORKING-STORAGE SECTION](working-storage-section/): The working-storage section describes the data a program keeps for itself: counters, switches, work areas, tables and constants that are not part of any file.

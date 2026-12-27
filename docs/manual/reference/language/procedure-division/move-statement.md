@@ -225,7 +225,7 @@ A numeric value moved to a numeric edited item is aligned by its decimal point a
 item gets the absolute value. The alphanumeric "042" is treated as the integer 42. ALL "7" fills the three digits of an
 integer item ([§2023:14.9.25.3 SR5](../../../../standard/2023/clause-14-9-25/#14-9-25-3-sr5)); the compiler warns that this move is obsolete. An alphanumeric value is aligned at the left and
 truncated on the right, or aligned at the right in a
-[JUSTIFIED](../../../../standard/2023/clause-13-18-32/#13-18-32) item.
+[JUSTIFIED](../../data-division/justified-clause/) item.
 
 ```cobol edition=2023 format=free
 IDENTIFICATION DIVISION.
