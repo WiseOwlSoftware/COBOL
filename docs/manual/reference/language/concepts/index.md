@@ -8,4 +8,29 @@ sidebar:
 
 The concepts the rest of the language is defined in: character-strings, data description, references, literals, files, tables, modules and levels.
 
+- [Address identifiers and NULL](address-identifiers/): An address identifier gives you an address as a value, without a data item that you declare for it.
+- [Character sets and collating sequences](character-set/): The character is the smallest unit of a COBOL program and of the data it processes.
+- [Class and category of data](class-and-category/): Every data item and every literal has a class and a category.
+- [Condition-name](condition-name/): A condition-name is a name for a test.
+- [Conforming programs and implementations](conformance/): The standard says what a compiler must do to conform, and when a program and a run of it conform.
+- [Data description concepts](data-description-concepts/): These are the concepts that the Data Division's clauses build on: how data is described apart from its storage, how records and files relate, how level-numbers organize a record into groups and elementary items, how tables and characters occupy positions, what signs are, where items are aligned and which attributes an item has without saying so.
 - [Dynamic-capacity tables and variable-length data](variable-length-data/): Most data items have a size that is fixed when the program is compiled.
+- [Explicit and implicit specifications](explicit-and-implicit-specifications/): A statement may use a data item whose name it does not write.
+- [External repository](external-repository/): External repository: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [Files: organization, access and sharing](files/): A file holds records outside your program's storage.
+- [Function-identifier](function-identifier/): A function-identifier is how a statement refers to the value a function returns.
+- [I-O status](io-status/): Every CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK and WRITE sets a two-character *I-O status* that says how it ended.
+- [Identifier](identifier/): An identifier is how a statement names one data item, or a value such as the result of a function, without ambiguity.
+- [Language structure and separators](language-structure/): Language structure and separators: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [Literals](literals/): Literals: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [Locales](locales/): Locales: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [Notation, syntax rules and general rules](notation/): Notation, syntax rules and general rules: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [Reference modification](reference-modification/): Reference modification names a part of a data item by position: the leftmost position wanted and, optionally, a length.
+- [Scope and life cycle of data](scope-and-life-cycle-of-data/): The scope of data says which parts of a program can reach a data item.
+- [Scope of names](scope-of-names/): The scope of a name is the set of source elements that may refer to it.
+- [Screens](screens/): A screen is a full-terminal form: fields at chosen rows and columns, which a program shows with DISPLAY and fills with ACCEPT.
+- [Subscripting](subscripting/): Subscripting: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [Tables](tables/): Tables: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [Types](types/): Types: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [Uniqueness of reference and qualification](uniqueness-of-reference/): Uniqueness of reference and qualification: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
+- [User-defined functions](user-defined-functions/): User-defined functions: the rules, what WiseOwl COBOL does, and how the editions of the standard differ.
