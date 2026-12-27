@@ -100,9 +100,13 @@ internal static class ObjectReferenceFacts
         var s = SetOperand(table, send);
         var r = SetOperand(table, recv);
         // An ACTIVE-CLASS sender in a definition whose superclass is a parameter-name: its class inherits from the actual,
-        // which may be the receiver's class or one implementing the receiver's interface (§2023:9.3.9), most favourable too.
-        if (send.IsActiveClass && send.Name is not null && table.Names.SkeletonOf(send)?.FormalBaseName is not null)
-            s = s with { Classes = [.. s.Classes ?? [], .. r.Classes ?? []], Interfaces = [.. s.Interfaces ?? [], .. r.Interfaces ?? []] };
+        // which may be the receiver's class or one implementing the receiver's interface (§2023:9.3.9), most favourable too; and in one
+        // that implements a parameter-name, whose actual may be the receiver's interface or inherit from it (§2023:11.8.4 GR2).
+        if (send.IsActiveClass && send.Name is not null && table.Names.SkeletonOf(send) is { } skeleton)
+        {
+            if (skeleton.InheritsFormal) s = s with { Classes = [.. s.Classes ?? [], .. r.Classes ?? []] };
+            if (skeleton.ImplementsFormal(send.Factory)) s = s with { Interfaces = [.. s.Interfaces ?? [], .. r.Interfaces ?? []] };
+        }
         if (send.Formal && recv.Formal && CobolNames.Same(send.Name, recv.Name)) return (s, r);
         if (send.Formal)
             return (s with { Name = r.Name ?? s.Name, Classes = r.Classes ?? s.Classes, Interfaces = r.Interfaces ?? s.Interfaces }, r);

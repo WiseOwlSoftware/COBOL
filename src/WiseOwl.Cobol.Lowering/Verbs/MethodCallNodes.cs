@@ -20,7 +20,7 @@ internal sealed class MethodCallNodes(EmitContext ctx, OtherModules modules)
     /// declares the class's every method typed by the root of its override chain (<c>InterfaceUnitEmitter.EmitClassInterfaces</c>); the runtime's <c>BASE</c> or <c>__FACTORY_BASE</c> for a method of
     /// the standard class BASE (§2023:16.2); for SELF, the method a call on <c>this</c> finds in the definition being rendered (<see cref="OoClassSymbol.SelfCallReach"/>: a
     /// copy renders no method an earlier class of the emitted base's lineage defines); the type of the derivation that renders the method's owner, of the class it was resolved
-    /// in (<see cref="BoundInvoke.ReceiverClass"/>) or, for SUPER, of the class being rendered; and otherwise the type of the method's owner (<see cref="BoundInvoke.OwnerClrName"/>:
+    /// in (<see cref="BoundInvoke.ReceiverClass"/>) or, for SUPER, of the class being rendered; and otherwise the type of the method's owner (<see cref="OoMethodSymbol.ProfileOwnerClrName"/>:
     /// an accessor's class).</summary>
     public MethodRef InvokedMethod(BoundInvoke inv, OoMethodSymbol m, Place? receiver)
     {
@@ -35,7 +35,7 @@ internal sealed class MethodCallNodes(EmitContext ctx, OtherModules modules)
                 return OoSignatureNodes.MethodRefOf(DerivationFrame.DeclaringTypeOf(f.Stack, found), name, found);
             if (inv.Form is InvokeForm.Self or InvokeForm.Super or InvokeForm.SuperOf) return OoSignatureNodes.MethodRefOf(DerivationFrame.DeclaringTypeOf(f.Stack, m), name, m);
         }
-        return OoSignatureNodes.MethodRefOf(CarrierTypes.OfClass(inv.OwnerClrName ?? throw new InvalidOperationException($"MethodCallNodes: the INVOKE of '{m.Name}' names no owning class")), name, m);
+        return OoSignatureNodes.MethodRefOf(CarrierTypes.OfClass(m.ProfileOwnerClrName), name, m);
     }
 
     /// <summary>A SUPER call as a node (§2023:8.4.3.8.4 GR3/GR4), of the method <paramref name="method"/> the selected definition <paramref name="selected"/> overrides or is, made in

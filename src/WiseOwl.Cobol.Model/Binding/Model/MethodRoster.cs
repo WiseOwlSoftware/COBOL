@@ -67,9 +67,9 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
     }
 
     /// <summary>The methods an invocation of <paramref name="key"/> can bind, in the order resolution inspects them (<see cref="Resolve"/>):
-    /// each class of the lineage's own method of the name, but none whose resolution signature
-    /// (<see cref="OoMethodSymbol.ResolutionSignature"/>) an earlier one has, because that one matches whatever the later one matches,
-    /// and as exactly. At COBOL-2002 every method of the name has one signature, so the first is the only one (§2002:9.3.5). A
+    /// each class of the lineage's own method of the name, but none that an earlier one is matched alike with
+    /// (<see cref="OoMethodSymbol.IsMatchedAlike"/>), because that one matches whatever the later one matches,
+    /// and as exactly. At COBOL-2002 every method of the name is matched alike, so the first is the only one (§2002:9.3.5). A
     /// lineage in which each redefinition is an OVERRIDE has one candidate at every edition (§2023:11.7.3 SR3: the same signature);
     /// more than one comes of several superclasses, or of a subclass's method of another signature, declared without
     /// OVERRIDE (§2023:11.7.3 SR4a). An interface "has all the method specifications defined for the inherited interface definition or
@@ -83,7 +83,7 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
     }
 
     /// <summary>The methods of <paramref name="inspected"/>, the classes' own methods of one name in the order they are inspected, that an
-    /// invocation can bind (<see cref="Candidates"/>). A later method of another signature is one of them when it is of another CLR member
+    /// invocation can bind (<see cref="Candidates"/>). A later method that is not matched alike is one of them when it is of another CLR member
     /// (<see cref="OoMethodSymbol.Slot"/>: two superclasses' methods that do not conform to each other), or when their one member can choose
     /// (<see cref="OoMethodSymbol.TakesInvocation"/>). Two methods of one member that cannot choose stand in a class only when the compilation
     /// does not check conformance (§2023:4.2.2's suboption): the standard defines no result for it, and the method the class of the object
@@ -92,7 +92,7 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
     {
         var candidates = new List<OoMethodSymbol>();
         foreach (var own in inspected)
-            if (own is { } m && !candidates.Exists(earlier => earlier.ResolutionSignature == m.ResolutionSignature)
+            if (own is { } m && !candidates.Exists(earlier => earlier.IsMatchedAlike(m))
                 && (candidates.Find(earlier => earlier.Slot == m.Slot) is null or { Binding: null } or { TakesInvocation: true }))
                 candidates.Add(m);
         return candidates;

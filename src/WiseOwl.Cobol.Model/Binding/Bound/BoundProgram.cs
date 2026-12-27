@@ -121,7 +121,7 @@ public closed record BoundEoOperand;
 /// object-class-name-1". One clause naming both object kinds, and a COBOL class is emitted as two disjoint C#
 /// hierarchies (the instance class and its sibling <c>__FACTORY_…</c> singleton, each rooted at its base's
 /// corresponding half), so one COBOL class-name selects a SET of C# types, and the selector renders
-/// <see cref="OoClassSymbol.FactoryOrInstanceClrNames"/>, the one census, as one C# or-pattern
+/// <see cref="OoClassSymbol.ReferenceClrNames"/>, the one census, as one C# or-pattern
 /// (testing only the instance half would select no declarative for any factory exception object).</summary>
 public sealed record BoundEoClass(OoClassSymbol Symbol) : BoundEoOperand;
 

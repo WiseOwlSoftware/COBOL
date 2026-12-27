@@ -25,7 +25,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// class) and the sibling <c>__FACTORY_…</c> singleton (rooted at its base's factory class). The generated
 /// <c>__EcObjDispatch</c> tested only the INSTANCE name, so every factory exception object selected NO
 /// declarative — silently: nothing ran and nothing said so. One COBOL class-name is a SET of emitted C# types,
-/// and <see cref="OoClassSymbol.FactoryOrInstanceClrNames"/> is the ONE place that says which. The
+/// and <see cref="OoClassSymbol.ReferenceClrNames"/> is the ONE place that says which a reference to it, this selector among them, tests. The
 /// interface alternative has the SAME shape and its own census,
 /// <see cref="OoInterfaceSymbol.ImplementedClrNames"/>, which measures ONE today — a COBOL
 /// INTERFACE-ID emits exactly one C# interface, carried by BOTH emitted halves of an implementing class — and
@@ -158,8 +158,8 @@ public sealed class Format4UseObjectSelectorDriftTests
         Assert.Equal(ifc.ImplementedClrNames.Select(n => n.FullName).ToHashSet(StringComparer.Ordinal), emitted);
     }
 
-    /// <summary>The generated §2023:14.9.49.4 GR14 selector tests each operand's WHOLE census — for a class, the
-    /// instance half AND the factory half, so "a factory object or instance object of object-class-name-1"
+    /// <summary>The generated §2023:14.9.49.4 GR14 selector tests each operand's WHOLE census — for a class, what an
+    /// instance object AND the factory object of it or of any subclass carry, so "a factory object or instance object of object-class-name-1"
     /// selects the declarative for either kind (testing one half is wrong); for an interface,
     /// the emitted interface every implementing half carries (GR14 b).</summary>
     [Fact]
@@ -172,7 +172,7 @@ public sealed class Format4UseObjectSelectorDriftTests
         Assert.NotNull(ifc);
         string predicate = Selector(csharp);
 
-        foreach (string half in cls!.FactoryOrInstanceClrNames.Concat(ifc!.ImplementedClrNames).Select(n => n.FullName))
+        foreach (string half in cls!.ReferenceClrNames.Concat(ifc!.ImplementedClrNames).Select(n => n.FullName))
             Assert.Matches(@"\bis\b[^;]*\b" + Regex.Escape(half) + @"\b", predicate);
     }
 

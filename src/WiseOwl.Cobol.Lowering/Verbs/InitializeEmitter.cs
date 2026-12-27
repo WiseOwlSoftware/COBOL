@@ -42,10 +42,32 @@ internal sealed class InitializeEmitter(EmitContext ctx, MoveEmitter move, PtrEm
         // identifier-1s before it stored) so a debugging section that describes it reads that identification, not the written
         // statement's start (§1985:XV.3.2.4 GR14, GR24c).
         if (ini.Written is { } written) body.AddRange(debug.IdentifyAgain(written));
-        // The group is referenced (§2023:13.18.38.4 GR7), and the stores into its elementary items read no count when data-name-1 is one of them.
-        if (ini.Written is { } group && Places.ReceivingTest(group) is { } test) body.Add(test);
+        if (ini.Written is { } receiver)
+        {
+            if (!ini.StoresUnconditionally) Identify(receiver, body);
+            // The group is referenced (§2023:13.18.38.4 GR7), and the stores into its elementary items read no count when data-name-1 is one of them.
+            else if (Places.ReceivingTest(receiver) is { } test) body.Add(test);
+        }
         foreach (var action in ini.Actions) body.AddRange(EmitAction(action));
         return body.ToImmutable();
+    }
+
+    /// <summary>The identification of identifier-1 where no store of the expansion is sure to make it: "Item identification" evaluates its subscripts and its reference
+    /// modifier when the statement references it (§2023:14.6.4), and identifier-1 "is the receiving operand" (§2023:14.9.20.3 SR7) whichever of its items the phrases select
+    /// (docs/conformance D-INITIALIZE-NO-ITEM). An element past the current capacity of a dynamic-capacity table is created (§2023:8.5.1.9.3); a subscript out of
+    /// range (§2023:8.4.2.3.4 GR2), a based item with no address, an omitted formal, a reference modifier out of range (§2023:8.4.3.3.4 GR5) and data-name-1 of an
+    /// occurs-depending group (§2023:13.18.38.4 GR7) set their conditions.</summary>
+    private void Identify(Place receiver, ImmutableArray<EmitStmt>.Builder body)
+    {
+        var b = B;
+        body.AddRange(Places.ReferenceElements([receiver], AccessDir.Receiving));
+        if (receiver.Undecorated is (MemberPlace or RedefViewPlace or DynTablePlace) and var storage && PlaceFacts.LocatingCanRaise(storage))
+        {
+            var located = Places.Located(storage);
+            body.Add(b.LocalDecl(b.NewLocal(NameStems.InitializeReceiver.At(ctx.Names.Ordinal(NameSequence.StoreTemporary)), located.Type), located));
+        }
+        foreach (var test in ItemIdentification.BoundsTests(receiver))
+            if (test.Subscript is null) body.Add(b.Do(Places.BoundsTest(test)));   // a subscript was tested where the storage was located
     }
 
     private ImmutableArray<EmitStmt> EmitAction(InitializeAction action) => action.Accept(this);

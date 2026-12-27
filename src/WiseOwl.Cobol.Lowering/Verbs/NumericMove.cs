@@ -125,11 +125,11 @@ internal static class NumericMove
         }
         bool imageReceiver = ImageReceiverCarrier(target) is not null;
         if ((ReceiverCarrier(target) ?? ImageReceiverCarrier(target)) is not { } carrier || !tree.Places.TryProfile(target.Item, out var profile)) return false;
-        if (imageReceiver && SendersSignStore.IsPackedCopy(sender, target.Item))
+        if (imageReceiver && SendersSignStore.IsContentCopy(sender, target.Item))
         {
-            var packed = ((BoundFieldOperand)sender).Place;
-            if (!NumValue.IsImagePlace(packed)) return false;
-            var copy = PackedCopy(b, tree.Places, packed);
+            var sent = ((BoundFieldOperand)sender).Place;
+            if (!NumValue.IsImagePlace(sent)) return false;
+            var copy = ContentCopy(b, tree.Places, sent);
             statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, copy, Text,
                 v => tree.Places.TryWrite(target, v, out var store) ? store : null);
             return statement is not null;
@@ -151,10 +151,10 @@ internal static class NumericMove
         return statement is not null;
     }
 
-    /// <summary>A PACKED-DECIMAL item moved to one of its own description is a copy of its bytes (§2014:14.9.24.3 GR6c, §2023:14.9.25.4 GR6c: "the data in the sending operand is
-    /// transferred to the receiving data item without change"; <see cref="SendersSignStore.IsPackedCopy"/>), so a negative zero and a sign nibble another system wrote arrive as they
+    /// <summary>A signed DISPLAY, NATIONAL or PACKED-DECIMAL item moved to one of its own description is a copy of its content (§2014:14.9.24.3 GR6c, §2023:14.9.25.4 GR6c: "the data in the sending operand is
+    /// transferred to the receiving data item without change"; <see cref="SendersSignStore.IsContentCopy"/>), so a negative zero, a digit with no over-punch and a sign nibble another system wrote arrive as they
     /// are. The read is the checked sending read of §2023:14.6.13.2 GR2 (<c>NumericImage.SendingImage</c>).</summary>
-    public static EmitExpr PackedCopy(EmitBuilder b, PlaceTree places, Place from) =>
+    public static EmitExpr ContentCopy(EmitBuilder b, PlaceTree places, Place from) =>
         b.Call(RuntimeRefs.NumericImage.SendingImage, null, places.Read(from), places.Profile(from.Item));
 
     /// <summary>The carrier a fixed-point receiver stored as its character image narrows its store to before encoding it (a leaf of a group the program uses as a

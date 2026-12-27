@@ -1566,7 +1566,8 @@ nested types; `docs/REPORT_WRITER_DESIGN.md` §3 describes what it binds). Thirt
   `_reportPicturesScreened`.
 - **The vertical and horizontal geometry**, static and pure over the model: `MinimumLastLine`, `RelativeGroupLowerLimit`,
   `Cobol85FinalLineCounter`, `GroupLimits`, `RelativeFirstLineFloor`, `NominalPlacements` with `NominalPlacement`,
-  `PresentWhenClausesOf`, `DifferentPresentWhen`, `EachDifferentPresentWhen`, and
+  `FurthestColumn`, `PresentWhenClausesOf`, `DifferentPresentWhen`, with the combinations of present lines and items
+  in `ReportPresence`, and
   `RepetitionsApart`, which says whose rule a pair of placed lines or items is.
 - **The NEXT GROUP binding and the layout screens over the bound groups**: `BindNextGroupClauses` (bind phase, after the walk),
   `ScreenReportGroupCensus`, `ScreenReportGroupLines` and `ScreenReportColumnArrangement` with `ColumnPresentWhenRule`

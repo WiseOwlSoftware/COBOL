@@ -924,9 +924,12 @@ standard states no outcome for — is COBOL2712 (CONFORMANCE §3). The phrase ga
 - *One printable line* — `ScreenReportColumnArrangement` (COBOL2745), per `ReportLineModel` after the whole source
   element is described (the printable-size is a picture's), over `NominalPlacements` — THE one nominal horizontal walk,
   shared with the line-width computation: SR7 (absolute items by written column number, in order), SR8 a) (overlap),
-  SR8 b) (an absolute item's rightmost column past the page width) and SR8 c) (a relative tail past the page width,
-  judged whole unless `EachDifferentPresentWhen`, and then by the largest alone); the last two only where the report has a
-  page width (none at `--std 85`). SR7 and SR8 a) hold for
+  SR8 b) (an absolute item's rightmost column past the page width) and SR8 c) (an item of the relative tail past the page
+  width); the last two only where the report has a page width (none at `--std 85`). Where a relative item stands depends on
+  which of the items before it are present, so an overlap is refused when it is there in EVERY combination that holds the pair
+  (`ReportPresence.InEvery`), and a tail is judged one alternative at a time (`ReportPresence.EachAlternative`); the line screen and
+  the column screen ask the same two. The
+  line's width is `ReportPageGeometry.FurthestColumn`, the furthest column any combination can reach. SR7 and SR8 a) hold for
   items "each subject to a different PRESENT WHEN clause": `DifferentPresentWhen` — each carries a clause (its own or an
   ancestor entry's below the line entry, or a GROUP INDICATE) the other does not.
 - *ONE MODEL OF THE POSITIONS* — the rules speak of the items a description DEFINES, in the order it defines them: an OCCURS
@@ -944,9 +947,8 @@ standard states no outcome for — is COBOL2712 (CONFORMANCE §3). The phrase ga
   §2023:13.18.35.4 GR3), c) (every absolute line within `GroupLimits`, the §2023:13.18.57.4 GR7/GR8 limits) and e) (an absolute
   line described after a relative one), each excused only by different PRESENT WHEN clauses on the lines'
   chains (`ReportLineModel.Entry`, `PresentWhenClauses`); d) (an unconditional absolute line, then relative lines carrying
-  the last line past the lower limit — judged whole unless `EachDifferentPresentWhen`, then by the largest alone)
-  through `MinimumLastLine`, the one placement walk the NEXT GROUP screen already read, asked for a chosen set of
-  present lines. `GroupLimits` takes the WIDEST region each conditional limit allows (docs/CONFORMANCE.md, the
+  the last line past the lower limit, `ReportPresence.EachAlternative`) through
+  `LinePlacements`, the one placement walk, asked for a chosen set of present lines. `GroupLimits` takes the WIDEST region each conditional limit allows (docs/CONFORMANCE.md, the
   report group limits determination), so the screen never refuses a line some presentation may place there. The
   RELATIVE halves of §2023:13.18.39.4 GR1/GR2 are the same function's: a report or page heading, page footing or report
   footing of relative lines is refused when `MinimumLastLine` carries its last line past its lower limit (the page
