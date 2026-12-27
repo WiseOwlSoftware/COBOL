@@ -95,19 +95,21 @@ public sealed class CobolCompile : ToolTask
         Log.LogMessage(MessageImportance.Low, singleLine);
     }
 
-    /// <summary>Compile, with the report and the files of the compilation before out of the way: a compiler that ends without a report has
-    /// failed, and an assembly it no longer writes would be one of its repository. The project's own assembly stays, because the compiler compares
-    /// the new one with it (<c>--repository-check</c>).</summary>
+    /// <summary>Compile, with the report of the compilation before out of the way: a compiler that ends without a report has failed. So are the further
+    /// assemblies it wrote, which the repository would have now. The compiler replaces its other files itself: it compares the project's assembly with
+    /// the one it replaces (<c>--repository-check</c>) and refuses to write over a file it reads. One it neither writes nor reads any more goes after it.
+    /// A file with other content than the compilation before gave it is not touched. A compiler that makes no report leaves the one before as a failed
+    /// compilation's, so that Clean still knows the files.</summary>
     protected override int ExecuteTool(string pathToTool, string responseFileCommands, string commandLineCommands)
     {
         string report = Path.Combine(WorkingDirectory, Report);
-        foreach (string old in (LastCompilation.Read(report)?.Outputs ?? []).Where(f => File.Exists(f) && !PathComparer.Instance.Equals(f, Assembly)))
-            try { File.Delete(old); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // the listing that another configuration's compiler is writing: this one says so if it cannot write it
+        var before = LastCompilation.Read(report);
+        Delete(before?.OutputsLeft().Where(f => CobolReport.IsAssembly(f) && !PathComparer.Instance.Equals(f, Assembly)));
         File.Delete(report);
         Log.LogMessage(MessageImportance.Low, File.ReadAllText(Path.Combine(WorkingDirectory, CommandLineFile)));
         int status = base.ExecuteTool(pathToTool, responseFileCommands, commandLineCommands);
         _result = LastCompilation.Read(report);
+        if (_result is not null) Delete(before?.OutputsLeft().Except(_result.Outputs.Concat(_result.FilesRead).Append(Assembly), PathComparer.Instance));
         foreach (string message in _result?.Messages ?? []) Log.LogMessage(MessageImportance.High, "{0}", message);
         // An error of the host has no code. The one the compiler refuses a source for is a main program that the sources do not define.
         string uncoded = status == SourceError && _result?.Diagnostics.All(d => d.Severity != "error" || d.Code.Length == 0) == true ? "COBOLSDK03" : "COBOLSDK05";
@@ -120,8 +122,18 @@ public sealed class CobolCompile : ToolTask
             File.Delete(report);
             status = SourceError;
         }
+        if (_result is not null) return status;
         // A compiler that says it succeeded and leaves no report has not compiled.
-        return status == 0 && _result is null ? NoReport : status;
+        if (status == 0) status = NoReport;
+        before?.WriteAsFailed(report, status);
+        return status;
+    }
+
+    private static void Delete(IEnumerable<string>? files)
+    {
+        foreach (string file in files ?? [])
+            try { File.Delete(file); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // one that another configuration's build has open
     }
 
     /// <summary>A compiler that ended with an error it reported has said all there is to say; what it printed as an error is the error otherwise. What it

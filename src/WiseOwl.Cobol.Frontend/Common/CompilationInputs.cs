@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// </summary>
 public sealed class CompilationInputs : IRepositoryInputs
 {
-    private readonly List<string> _filesRead = [];
+    private readonly List<InputFile> _reads = [];
     private readonly List<InputProbe> _probes = [];
     private readonly List<EnvironmentRead> _environment = [];
 
@@ -28,27 +28,23 @@ public sealed class CompilationInputs : IRepositoryInputs
         IEnumerable<EnvironmentRead> environment)
     {
         var inputs = new CompilationInputs();
-        inputs._filesRead.AddRange(filesRead);
+        inputs._reads.AddRange(filesRead.Select(f => new InputFile("the file", f)));
         inputs._probes.AddRange(probes);
         inputs._environment.AddRange(environment);
         return inputs;
     }
 
-    /// <summary>Every file whose content the compilation read, as a full path, in read order (the source first,
+    /// <summary>Every file whose content was read, as a full path, in read order (the command's response files, the source,
     /// then each copybook as COPY incorporates it).</summary>
-    public IReadOnlyList<string> FilesRead => _filesRead;
+    public IReadOnlyList<string> FilesRead => [.. _reads.Select(r => r.Path)];
 
-    private readonly List<InputFile> _reads = [];
-
-    /// <summary>Every file opened for reading here, by the command and by the compilation, in read order, each with what it is: the files no output may replace. It
-    /// holds more than <see cref="FilesRead"/>: what the output depends on of a file of the command line's words is the words, which are the options.</summary>
+    /// <summary>The files of <see cref="FilesRead"/>, each with what it is: no output may replace one.</summary>
     public IReadOnlyList<InputFile> Reads => _reads;
 
     /// <summary>Read a file of words of the command line (<c>@FILE</c>), before there is a compilation.</summary>
     public string ReadCommandWords(string path)
     {
-        _reads.Add(new InputFile("the response file", Path.GetFullPath(path)));
-        using var text = new StreamReader(new MemoryStream(ReadShared(path)));
+        using var text = new StreamReader(new MemoryStream(ReadFile("the response file", path)));
         return text.ReadToEnd();
     }
 
@@ -118,22 +114,19 @@ public sealed class CompilationInputs : IRepositoryInputs
     public DecodedSourceText ReadSourceText(string path)
     {
         if (_texts.TryGetValue(path, out var known)) return known;
-        _reads.Add(new InputFile("the library text", Path.GetFullPath(path)));   // the driver has named each source already
-        byte[] bytes = ReadShared(path);
+        byte[] bytes = ReadFile("the library text", path);   // the driver has named each source already
         var decoded = SourceTextDecoder.Decode(bytes);
-        _filesRead.Add(Path.GetFullPath(path));
         if (DigestsFiles) _digests[Path.GetFullPath(path)] = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes));
         return _texts[path] = decoded;
     }
 
-    /// <summary>Read the bytes of a file that is no text of the source (a resource the assembly carries), recording its full path.</summary>
+    /// <summary>Read the bytes of a file, such as a resource the assembly carries, recording its full path.</summary>
     /// <param name="what">What the file is, as a message names it (<c>the resource file</c>).</param>
     /// <param name="path">The file.</param>
     public byte[] ReadFile(string what, string path)
     {
-        _reads.Add(new InputFile(what, Path.GetFullPath(path)));
         byte[] bytes = ReadShared(path);
-        _filesRead.Add(Path.GetFullPath(path));
+        _reads.Add(new InputFile(what, Path.GetFullPath(path)));
         return bytes;
     }
 

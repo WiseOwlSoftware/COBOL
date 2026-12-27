@@ -20,7 +20,7 @@ internal sealed class LastCompilation
     [DataMember(Name = "exitCode")] public int ExitCode { get; set; }
     [DataMember(Name = "library")] public bool Library { get; set; }
     [DataMember(Name = "filesRead")] public List<string> FilesRead { get; set; } = [];
-    [DataMember(Name = "assemblies")] public List<AssemblyDigest> Assemblies { get; set; } = [];
+    [DataMember(Name = "digests")] public List<FileDigest> Digests { get; set; } = [];
     [DataMember(Name = "directoriesRead")] public List<DirectoryListing> DirectoriesRead { get; set; } = [];
     [DataMember(Name = "notFound")] public List<string> NotFound { get; set; } = [];
     [DataMember(Name = "environment")] public List<EnvironmentValue> Environment { get; set; } = [];
@@ -28,9 +28,9 @@ internal sealed class LastCompilation
     [DataMember(Name = "messages")] public List<string> Messages { get; set; } = [];
     [DataMember(Name = "diagnostics")] public List<Entry> Diagnostics { get; set; } = [];
 
-    /// <summary>An assembly of the external repository and the digest of its content.</summary>
+    /// <summary>An assembly of the external repository or a file written, and the digest of its content.</summary>
     [DataContract]
-    internal sealed class AssemblyDigest
+    internal sealed class FileDigest
     {
         [DataMember(Name = "path")] public string Path { get; set; } = "";
         [DataMember(Name = "sha256")] public string Sha256 { get; set; } = "";
@@ -89,23 +89,33 @@ internal sealed class LastCompilation
         catch (SerializationException) { return null; }
     }
 
+    /// <summary>Write this compilation to <paramref name="path"/> as one that ended with <paramref name="exitCode"/>, after which the next build compiles.</summary>
+    internal void WriteAsFailed(string path, int exitCode)
+    {
+        ExitCode = exitCode;
+        using var stream = System.IO.File.Create(path);
+        new DataContractJsonSerializer(typeof(LastCompilation)).WriteObject(stream, this);
+    }
+
     /// <summary>Whether something the compilation depended on changed in a way no input's time shows: a file it read is gone, one it looked for and
     /// did not find is there now, a repository directory has other assemblies or one of another content, or a variable it read has another value; or a
-    /// file it wrote is gone.</summary>
-    internal bool IsStale() =>
-        ExitCode != 0
-        || FilesRead.Any(f => !System.IO.File.Exists(f) && !IsOwn(f))
-        || NotFound.Any(p => System.IO.File.Exists(p) || Directory.Exists(p))
-        || DirectoriesRead.Any(d => !AssembliesIn(d.Path).SetEquals(d.Files.Where(f => !IsOwn(f))))
-        || Assemblies.Any(a => !IsOwn(a.Path) && !a.IsUnchanged())
-        || Outputs.Any(f => !System.IO.File.Exists(f))
-        || Environment.Any(e => System.Environment.GetEnvironmentVariable(e.Name) != e.Value);
+    /// file it wrote is gone. What the compilation wrote is no change, and neither is the copy the build made of it in <paramref name="outputFolder"/>,
+    /// which can be a repository directory. A file of the same name anywhere else is another one.</summary>
+    internal bool IsStale(string outputFolder)
+    {
+        var own = new HashSet<string>(Outputs.Concat(Outputs.Select(f => Path.GetFullPath(Path.Combine(outputFolder, Path.GetFileName(f))))), PathComparer.Instance);
+        return ExitCode != 0
+            || FilesRead.Any(f => !System.IO.File.Exists(f) && !own.Contains(f))
+            || NotFound.Any(p => System.IO.File.Exists(p) || Directory.Exists(p))
+            || DirectoriesRead.Any(d => !new HashSet<string>(AssembliesIn(d.Path).Where(f => !own.Contains(f)), PathComparer.Instance).SetEquals(d.Files.Where(f => !own.Contains(f))))
+            || Digests.Any(d => !own.Contains(d.Path) && !d.IsUnchanged())
+            || Outputs.Any(f => !System.IO.File.Exists(f))
+            || Environment.Any(e => System.Environment.GetEnvironmentVariable(e.Name) != e.Value);
+    }
 
-    /// <summary>The assemblies in a repository directory now, without the compilation's own.</summary>
-    private HashSet<string> AssembliesIn(string directory) =>
-        new(Directory.Exists(directory) ? Directory.GetFiles(directory, "*.dll").Where(f => !IsOwn(f)) : [], PathComparer.Instance);
+    /// <summary>The files the compilation wrote that still hold what it wrote. One with other content is somebody else's by now.</summary>
+    internal IEnumerable<string> OutputsLeft() =>
+        Digests.Where(d => Outputs.Contains(d.Path, PathComparer.Instance) && d.IsUnchanged()).Select(d => d.Path);
 
-    /// <summary>Whether <paramref name="path"/> is a file the compilation wrote, or the copy a build made of one: a project whose output folder is a
-    /// repository directory has its own assembly there.</summary>
-    private bool IsOwn(string path) => Outputs.Select(Path.GetFileName).Contains(Path.GetFileName(path), PathComparer.Instance);
+    private static string[] AssembliesIn(string directory) => Directory.Exists(directory) ? Directory.GetFiles(directory, "*.dll") : [];
 }

@@ -18,16 +18,17 @@ namespace WiseOwl.Cobol.Cli;
 /// <param name="Compiler">The compiler's version.</param>
 /// <param name="ExitCode">The exit status the command ends with.</param>
 /// <param name="Library">Whether the assembly has no main program.</param>
-/// <param name="FilesRead">Every file read, by full path: the sources, the copybooks, the resources, the key and the assemblies of the external repository.</param>
-/// <param name="Assemblies">Each of those assemblies with the digest of its content. Its time says too little: a copy can keep an older one, and
-/// a build that makes the same assembly again gives it a newer one.</param>
+/// <param name="FilesRead">Every file read, by full path: the sources, the copybooks, the resources, the key, the response files and the assemblies of the external repository.</param>
+/// <param name="Digests">Each of those assemblies and each file written, with the digest of its content. The time of an assembly says too little: a
+/// copy can keep an older one, and a build that makes the same assembly again gives it a newer one. A file written that has other content by now is
+/// somebody else's.</param>
 /// <param name="DirectoriesRead">Every directory of the external repository, with the assemblies in it: the compilation may change when they do.</param>
 /// <param name="NotFound">Every file and directory looked for in vain, by full path: the compilation may change when one of them comes to be.</param>
 /// <param name="Environment">Every environment variable a directive read, with its value.</param>
 /// <param name="Outputs">Every file written, by full path.</param>
 /// <param name="Messages">What the compilation says besides its diagnostics: the text of each DISPLAY directive and, with <c>--timings</c>, the table.</param>
 /// <param name="Diagnostics">Every diagnostic, in the order of the source.</param>
-internal sealed record BuildReport(int Version, string Compiler, int ExitCode, bool Library, IReadOnlyList<string> FilesRead, IReadOnlyList<BuildReport.Assembly> Assemblies,
+internal sealed record BuildReport(int Version, string Compiler, int ExitCode, bool Library, IReadOnlyList<string> FilesRead, IReadOnlyList<BuildReport.FileDigest> Digests,
     IReadOnlyList<BuildReport.DirectoryListing> DirectoriesRead, IReadOnlyList<string> NotFound,
     IReadOnlyList<BuildReport.EnvironmentValue> Environment, IReadOnlyList<string> Outputs, IReadOnlyList<string> Messages, IReadOnlyList<BuildReport.Entry> Diagnostics)
 {
@@ -37,9 +38,9 @@ internal sealed record BuildReport(int Version, string Compiler, int ExitCode, b
     /// <summary>An environment variable a directive read; no value when it was not set.</summary>
     internal sealed record EnvironmentValue(string Name, string? Value);
 
-    /// <summary>An assembly by full path, with the SHA-256 digest of its content in lowercase hexadecimal digits; no digest when it is gone or another process
+    /// <summary>A file by full path, with the SHA-256 digest of its content in lowercase hexadecimal digits; no digest when it is gone or another process
     /// holds it by the time the report is made, which equals no later one.</summary>
-    internal sealed record Assembly(string Path, string Sha256);
+    internal sealed record FileDigest(string Path, string Sha256);
 
     /// <summary>A directory and the assemblies in it, by full path.</summary>
     internal sealed record DirectoryListing(string Path, IReadOnlyList<string> Files);
@@ -73,7 +74,7 @@ internal sealed record BuildReport(int Version, string Compiler, int ExitCode, b
         exitCode,
         result.Library,
         [.. result.Inputs.FilesRead.Select(Path.GetFullPath).Except(outputs).Union(assemblies)],
-        [.. assemblies.Select(a => new Assembly(a, DigestOf(a)))],
+        [.. assemblies.Concat(outputs).Select(f => new FileDigest(f, DigestOf(f)))],
         [.. result.Inputs.RepositoryDirectories.Select(d => new DirectoryListing(d.Key, d.Value))],
         [.. result.Inputs.Probes.Where(p => !p.Exists).Select(p => Path.GetFullPath(p.Path)).Distinct()],
         [.. result.Inputs.EnvironmentReads.Select(e => new EnvironmentValue(e.Name, e.Value)).Distinct()],

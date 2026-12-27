@@ -107,11 +107,31 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
                 ? [CobolParserCore.RULE_sentence, CobolParserCore.RULE_sectionDefinition, CobolParserCore.RULE_paragraphDefinition]   // a header names it too
                 : [CobolParserCore.RULE_sentence];
             foreach (int rule in readings)
-                if (ReadsWithTheWordAsAProcedureName(span, at, rule))
+                if ((rule != CobolParserCore.RULE_sentence || MayNameAProcedure(span, at)) && ReadsWithTheWordAsAProcedureName(span, at, rule))
                     return (word, parser.EditionWords.UserWordViolationOf(word),
                         span[^1].TokenIndex);
         }
         return null;
+    }
+
+    /// <summary>May a procedure-name stand at the place <paramref name="at"/> of <paramref name="sentence"/>, by the words before it? No other place needs a reading: every statement and phrase open around
+    /// a fault offers its first word, so a fault in a nest would have the whole sentence read once for each of its levels. A statement that names a procedure names it before any statement it holds, so the
+    /// words from its verb on answer, up to a verb that is no name.</summary>
+    private bool MayNameAProcedure(IReadOnlyList<IToken> sentence, int at)
+    {
+        for (int verb = at - 1; verb >= 0; verb--)
+        {
+            int type = sentence[verb].Type;
+            if (ParserGrammarFacts.ProcedureNamingVerbs.Contains(type))
+            {
+                var walk = ResimulationWalk.AtTheStartOf(parser, CobolParserCore.RULE_statement);
+                int next = verb;
+                while (next < at && walk.Consume(sentence[next].Type)) next++;
+                if (next == at && walk.TakesAProcedureName()) return true;
+            }
+            if (ParserGrammarFacts.StatementOpeners.Contains(type) && !ParserGrammarFacts.IsProcedureNameToken(type)) return false;
+        }
+        return false;
     }
 
     /// <summary>Whether <paramref name="span"/>, the tokens of one sentence, reads completely as <paramref name="rule"/> with its
@@ -162,7 +182,8 @@ internal sealed class ProcedureNameReadings(CobolParserCoreBase parser)
             if (TokenStream.Get(i) is not { } other || other.Type != type || IsBareVerbSentence(other)) continue;
             var sentence = TokenSpan.Sentence(TokenStream, TokenSpan.SentenceStart(TokenStream, i), i);
             int at = sentence.IndexOf(other);
-            if (at >= 0 && ReadsWithTheWordAsAProcedureName(sentence, at, CobolParserCore.RULE_sentence)) references.Add(i);
+            if (at >= 0 && MayNameAProcedure(sentence, at) && ReadsWithTheWordAsAProcedureName(sentence, at, CobolParserCore.RULE_sentence))
+                references.Add(i);
         }
         return references;
     }

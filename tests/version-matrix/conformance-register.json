@@ -4731,7 +4731,7 @@
    "shares": [
     "A.4.8"
    ],
-   "lead": "Shared with A.4.8** (§5): partial at `--std 2014`, with that row"
+   "lead": "Shared with A.4.8** (§5): claimed at `--std 2014`, as that row s"
   },
   {
    "key": "2014-DOC-A.4.7-2",
@@ -4739,7 +4739,7 @@
    "shares": [
     "A.4.8"
    ],
-   "lead": "Shared with A.4.8** (§5): the clause is claimed at `--std 2014` "
+   "lead": "Shared with A.4.8** (§5): the clause is claimed at `--std 2014`."
   },
   {
    "key": "2014-DOC-A.4.8-1",

@@ -915,10 +915,12 @@ public sealed class StorageCell
     /// a dynamic-length item.</param>
     /// <param name="tail">The group's OCCURS DEPENDING table; its default for a group without one.</param>
     /// <param name="count">How many occurrences of the OCCURS DEPENDING table are used.</param>
+    /// <param name="elems">The element shape of each table component whose elements are variable-length groups; null where
+    /// there is none.</param>
     [GeneratedCodeCallable]
     public RecordExtents ContiguousExtentsAt(int width, int dynBase, ReadOnlySpan<int> dynFixedAt,
                                              ReadOnlySpan<int> dynMax, ReadOnlySpan<int> dynStructure,
-                                             ReadOnlySpan<int> dynTable, OdoTail tail, int count)
+                                             ReadOnlySpan<int> dynTable, OdoTail tail, int count, CellGroupShape?[]? elems = null)
     {
         var layout = LayoutOf(width, dynFixedAt, dynMax, dynStructure, dynTable, tail);
         // An OCCURS DEPENDING table of fixed-image elements is the layout's LAST component: the record's own length
@@ -931,7 +933,10 @@ public sealed class StorageCell
         // An occurrence out of range has no component: its base is below zero, which adding k could bring back.
         for (int k = 0; k < comps && dynBase >= 0; k++) lengths[k] = ComponentAt(dynBase + k, dynTable[k]).Length;
         if (tableIsComponent) lengths[comps] = tail.Width - tail.CutAt(count);
-        return layout.ExtentsFrom(lengths);
+        if (elems is null || dynBase < 0) return layout.ExtentsFrom(lengths);
+        var occurrences = new CobolVarGroup[]?[lengths.Length];
+        for (int k = 0; k < comps; k++) if (elems[k] is { } shape) occurrences[k] = ElementCarriersAt(dynBase + k, dynTable[k], shape, byReference: false);
+        return layout.ExtentsFrom(lengths, k => occurrences[k]);
     }
 
     /// <summary>The contiguous layout of a cell-backed variable-length group (<see cref="CobolContiguousLayout.Of"/>, the

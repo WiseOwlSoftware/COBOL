@@ -41,7 +41,7 @@ internal static class ListingWriter
                 // before the back end never makes the assembly's, and the listing is what such a compilation is read for.
                 if (Path.GetDirectoryName(Path.GetFullPath(path)) is { Length: > 0 } directory)
                     Directory.CreateDirectory(directory);
-                using (var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, FileBufferSize))   // not a compilation input: the listing the compilation writes
+                using (var file = Create(path))
                     ListingOutput.Write(format, document, facts.Request, file);
                 files.Add(Path.GetFullPath(path));
             }
@@ -51,6 +51,21 @@ internal static class ListingWriter
             }
         }
         return new ListingWritten(document, files, errors);
+    }
+
+    /// <summary>The file, held for this compilation alone. Two builds of one project that write one listing can meet at it, as those of its target
+    /// frameworks do, side by side; the later waits for the moment the other writes, and a file held for longer is one the host refuses.</summary>
+    private static FileStream Create(string path)
+    {
+        for (int tries = 1; ; tries++)
+            try
+            {
+                return new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, FileBufferSize);   // not a compilation input: the listing the compilation writes
+            }
+            catch (IOException e) when (tries < 40 && IsHeld(e)) { Thread.Sleep(50); }
+
+        // Another process has the file: a sharing or lock violation of Windows, EAGAIN of Linux and of macOS.
+        static bool IsHeld(IOException e) => (e.HResult & 0xFFFF) is var code && (OperatingSystem.IsWindows() ? code is 32 or 33 : code is 11 or 35);
     }
 
     /// <summary>The bytes the file stream buffers before it writes: each format streams to its file.</summary>

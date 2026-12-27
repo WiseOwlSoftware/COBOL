@@ -1171,17 +1171,24 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
 
     /// <summary>The entry the WRITE or REWRITE now executing converts its record by, with the file's alphabet; null when the record is converted whole. A READ
     /// names none: its record is that of "one record description entry describing an alphanumeric group item" (§2023:14.9.30.4 GR6).</summary>
-    private (RecordFormat Entries, string Entry, CodeSetConversion CodeSet)? NamedItems =>
-        OperandItems is { } entries && NamedOperandEntry is { } entry && CodeSet is { } codeSet ? (entries, entry, codeSet) : null;
+    private (RecordPlan Plan, CodeSetConversion CodeSet)? NamedItems => _itemsToConvert is { } plan && CodeSet is { } codeSet ? (plan, codeSet) : null;
+
+    /// <summary>The plan of the record the WRITE or REWRITE now executing sends, by the entry of its FROM operand (<see cref="NamedItems"/>).</summary>
+    private RecordPlan? _itemsToConvert;
+
+    /// <summary>Set <see cref="NamedItems"/> for the statement that sends <paramref name="image"/>, the whole record before any length is given it.</summary>
+    private void NameItems(string image, RecordExtents? extents) =>
+        _itemsToConvert = OperandItems is { } entries && NamedOperandEntry is { } entry && CodeSet is not null
+            ? entries.PlanToConvert(entry, image, extents, fixedForm: !Area.IsVarying) : null;
 
     /// <summary>The storage-medium form of a record's data: <see cref="FileConnector.ToMedium(string, bool, bool)"/>, or the conversion by the statement's named entry.</summary>
     private string MediumData(string data, bool national, bool fill = true) =>
-        NamedItems is { } items ? items.Entries.ItemsToMedium(items.Entry, data, national, items.CodeSet) : ToMedium(data, national, fill);
+        NamedItems is { } items ? RecordFormat.ItemsToMedium(items.Plan, data, national, items.CodeSet) : ToMedium(data, national, fill);
 
     /// <summary><see cref="FileConnector.RecordHasCharacterWithoutByteImage"/>, asked of each item in the set it is written in.</summary>
     private bool RecordDataHasCharacterWithoutByteImage(ReadOnlySpan<char> record, bool national) =>
         NamedItems is { } items
-            ? items.Entries.ItemsHoldCharacterWithoutImage(items.Entry, record, national, items.CodeSet)
+            ? RecordFormat.ItemsHoldCharacterWithoutImage(items.Plan, record, national, items.CodeSet)
             : RecordHasCharacterWithoutByteImage(record);
 
     /// <summary>The alphanumeric space of the record images this connector fills and strips: the medium's for a record already translated
@@ -1208,7 +1215,8 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
 
     /// <summary>Translate the record a WRITE is about to put on the medium (ISO §2023:13.18.24.4 GR8; §2023:13.18.51.4 GR3).
     /// The record is the image at <paramref name="length"/>, or at its own length, and becomes the external record; the RECORD clause bounds the length after the FORMAT clause's
-    /// changes (§2023:14.9.51.4 GR14). The extent table of a variable-length group, which describes the record area, has no external twin.
+    /// changes (§2023:14.9.51.4 GR14). The extent table of a variable-length group goes to the medium beside the external record and still describes the record area: a READ
+    /// places the items by it (<see cref="InternalRecord"/>). A record the RECORD clause gives another size than the group's is not the one it describes, and has none.
     /// <para>A file with no FORMAT clause, translated by record plan because its CODE-SET clause has SELECT WHEN clauses, changes no
     /// length: its record has the size any other file's has, <paramref name="length"/> or the image's own (§2023:13.18.43.4 GR13), and
     /// the size rules of WRITE and REWRITE measure that size. A size outside the RECORD clause's range is left to them.</para>
@@ -1216,10 +1224,10 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     private string? ExternalRecord(ref string image, ref int length, ref bool national, ref RecordExtents? extents)
     {
         var format = Format!;
-        int size = length >= 0 ? length : image.Length;
+        int sent = image.Length, size = length >= 0 ? length : sent;
         if (format.KeepsSizes && Area.OutsideRange(size)) return null;
         RecordPlan? entry;
-        try { entry = format.EntryToWrite(image, NamedRecordEntry, NamedOperandEntry); }
+        try { entry = format.EntryToWrite(image, NamedRecordEntry, NamedOperandEntry, extents, fixedForm: !Area.IsVarying); }
         catch { Status = FileStatusCode.RecordIdentificationFailure; throw; }   // a condition of the program's text: see SelectedRecordIsNational
         if (entry is null) return RefusalStatus(RecordFormat.Failure.NoRecordSelected);
         // The record has the size the RECORD clause gives it (§2023:13.18.43.4 GR13): the DEPENDING ON item's value (a), else the bytes of the record sent (b, c). An implicit
@@ -1236,7 +1244,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         image = Area.IsVarying ? external : format.PadToWidth(external, Area.Width, national);
         if (!format.KeepsSizes) length = -1;   // §2023:14.9.51.4 GR14: the size "after any changes made to the record length by the FORMAT clause"
         national = false;   // the external image is characters: a national item crosses the medium as its byte pairs
-        extents = null;
+        if (size != sent) extents = null;
         return null;
 
         static string Sized(string record, int size, bool national) =>
@@ -1263,12 +1271,13 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
     /// is the READ's refusal (<see cref="RecordFormatRefusal"/>).</summary>
     /// <param name="external">The record on the medium.</param>
     /// <param name="maximum">The characters of it the record has (<see cref="RecordFormat.ToInternal"/>).</param>
-    private string InternalRecord(string external, int maximum)
+    /// <param name="extents">The extent table that came with the record, or null.</param>
+    private string InternalRecord(string external, int maximum, RecordExtents? extents)
     {
         if (Format is not { } format) return external;
         RecordFormat.Failure failure;
         RecordPlan plan;
-        try { failure = format.EntryRead(external, NamedOperandEntry, out plan); }
+        try { failure = format.EntryRead(external, NamedOperandEntry, extents, fixedForm: !Area.IsVarying, out plan); }
         catch { ReadUnsuccessful(FileStatusCode.RecordIdentificationFailure); throw; }   // a condition of the program's SELECT WHEN text: see SelectedRecordIsNational
         if (failure is not RecordFormat.Failure.None) throw new RecordFormatRefusal(RefusalStatus(failure));
         failure = format.ToInternal(plan, external, maximum, _lineSequential, out string image);
@@ -1399,6 +1408,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         // them (Position → PositionOnLogicalPage) while every other WRITE finds no logical page and answers the '90' of §1985:VII.1.3.5 GR5.
         if (Linage.Broken && !(advancesPage && !DialectBehaviors.IsActive(DialectBehavior.LinageViolationLatchesUntilClose, Edition)))
             return LinageViolationStatus();
+        NameItems(image, extents);
         if (Format is not null && ExternalRecord(ref image, ref length, ref national, ref extents) is { } untranslated) return Status = untranslated;
         // The one length decision: what the '91' test asks of, GR14's bound, and the characters presented
         // are all the record at §2023:13.18.43.4 GR13's length. GR14's size rule is stated before GR23, and the record's
@@ -1808,7 +1818,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             string? line;
             string? onMedium = null;   // a FORMAT file's line as it stands on the medium: the line character set is about that text, not the record area's
             if (lineForm.TakeRemainder() is { } remainder) line = remainder;
-            else if (NextFrame(out _, out _) is { } physical) { onMedium = physical; line = InternalRecord(physical, physical.Length); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
+            else if (NextFrame(out _, out _) is { } physical) { onMedium = physical; line = InternalRecord(physical, physical.Length, null); }   // FORMAT: the record area's form (§2023:13.18.24.4 GR9)
             else return ReadUnsuccessful(FileStatusCode.AtEnd);   // GR24 b)
             // The bound is GR15's "maximum size specified by the record description entries" (MaxRecordSize): the record
             // area's width, except for a variable-length record and for a Format 2 RECORD clause whose
@@ -1857,7 +1867,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
             // FORMAT / SELECT WHEN: the record area's form (§2023:13.18.24.4 GR9; §2023:13.18.51.4 GR3). The RECORD clause bounds the record on the medium
             // (§2023:14.9.51.4 GR14), so a longer one is truncated on the right (GR14) before its items are restored.
             int past = Format is not null && Area.IsVarying ? Math.Max(0, physicalRecord.Length - Area.VaryMax) : 0;
-            string data = InternalRecord(physicalRecord, physicalRecord.Length - past);
+            string data = InternalRecord(physicalRecord, physicalRecord.Length - past, extents);
             Area.NoteRecordRead(data, extents, readLength: data.Length + past);
             image = Area.Fit(data);   // §2023:14.9.30.4 GR14/GR15 fill: national-aware
             // A VARYING record outside the file's min/max is §2023:14.9.30.4 GR14's '04' (§2023:9.1.13.2 GR3): its
@@ -2000,6 +2010,7 @@ internal sealed partial class SequentialConnector : FileConnector, LinageControl
         // (§2023:13.18.13.4 GR4, GR6 b; §2023:13.18.51.4 GR1 names REWRITE).
         // The record area past the program's storage keeps the record the READ delivered (RecordArea.WithAreaTail).
         if (ImplicitRecord is null) image = Area.WithAreaTail(image, length, extents);
+        NameItems(image, extents);
         if (Format is not null && ExternalRecord(ref image, ref length, ref national, ref extents) is { } untranslated) return Status = untranslated;
         // §2023:13.18.43.4 GR13: the number of bytes in the record: data-name-1's content (a), else the bytes in the
         // record (b/c), which the compiler passes for a record of a fixed-length file and which the FILE phrase's implicit

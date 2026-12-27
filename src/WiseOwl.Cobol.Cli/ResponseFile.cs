@@ -26,10 +26,11 @@ internal static class ResponseFile
     internal static ParseResult Parse(Command command, IReadOnlyList<string> args, CompilationInputs inputs)
     {
         var words = new List<string>();
-        // The parser would read a file for a word that is meant as it is written, so it reads none; it reports the one that failed.
+        // The parser would read a file for a word that is meant as it is written, so it reads none; it reports the one that failed, beside a source, whose absence
+        // would be an error too.
         return Expand([.. args.Select(a => new Word(a, Quoted: false))], [], words, inputs) is not { } problem
             ? command.Parse(words, new ParserConfiguration { ResponseFileTokenReplacer = null })
-            : command.Parse(["@problem"], new ParserConfiguration
+            : command.Parse(["@problem", "source"], new ParserConfiguration
             {
                 ResponseFileTokenReplacer = (string _, out IReadOnlyList<string>? none, out string? why) =>
                 {

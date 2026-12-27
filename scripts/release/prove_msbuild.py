@@ -511,6 +511,24 @@ def repository(p: Projects) -> None:
         (at / folder / "f1.dll").unlink()
     expect("the assemblies gone", [d[:2] for d in diagnostics(p.dotnet(at, "build", fails=True), at)], [("error", "COBOL5962")])
 
+    # An assembly of the project's own file name in a repository directory is another project's.
+    named = p.cobol("tax", FREE + "<CobolRepository>rates</CobolRepository>", files={"tax.cob": program("tax1", "display f1.", repository="function f1")})
+    (named / "rates").mkdir()
+    shutil.copy(made / "obj/Debug/net11.0/f1.dll", named / "rates")
+    p.write({"other-tax/tax.cobproj": (named / "tax.cobproj").read_text(encoding="utf-8").replace("rates", "."), "other-tax/tax.cob": program("tax2", "continue.")})
+    p.dotnet(p.work / "other-tax", "build")
+    beside = p.work / "other-tax/obj/Debug/net11.0/tax.dll"
+    compiles(p, named, "the project", True)
+    shutil.copy(beside, named / "rates")
+    compiles(p, named, "an assembly of the project's name there", True)
+    p.write({"other-tax/tax.cob": program("tax2", "display \"CHANGED\".")})
+    p.dotnet(p.work / "other-tax", "build")
+    shutil.copy(beside, named / "rates")
+    compiles(p, named, "that assembly changed", True)
+    (named / "rates/tax.dll").unlink()
+    compiles(p, named, "that assembly gone", True)
+    compiles(p, named, "nothing changed", False)
+
     # Two projects whose one output folder is the repository of both: each finds the other's assembly there, and then nothing changes.
     shared = FREE + "<OutDir>../both/</OutDir><CobolRepository>../both</CobolRepository>"
     (p.work / "both").mkdir()
@@ -524,7 +542,7 @@ def repository(p: Projects) -> None:
 
 def listing(p: Projects) -> None:
     """A listing is made again when it is gone; one that two configurations write is the last one's, and neither compiles for it. Clean removes that file and no
-    other, though the folder's name reads as another one's in MSBuild's own writing."""
+    other of the user, though the folder's name reads as another one's in MSBuild's own writing."""
     at = p.cobol("listed", FREE + "<CobolListingOutput>list%252020/listed</CobolListingOutput>", files={"listed.cob": program("listed1", "continue."), "list 20/listed.lst": "mine"})
     made = at / "list%2020/listed.lst"
     compiles(p, at, "the first build", True)
@@ -532,7 +550,25 @@ def listing(p: Projects) -> None:
     compiles(p, at, "the listing gone", True)
     p.dotnet(at, "build", "-c", "Release")
     compiles(p, at, "the listing of the other configuration", False)
+    compiles(p, at, "a listing of another name", True, "-p:CobolListingOutput=other")
+    expect("the files it wrote before and does not write now", made.exists(), True)   # the other configuration's
+    compiles(p, at, "no listing", True, "-p:CobolListingOutput=")
+    expect("the listing no build writes", (at / "other.lst").exists(), False)
+    # A file the compilation reads now stands where the last one wrote its listing.
+    books = p.cobol("moved", FREE + "<CobolListingOutput>books/item</CobolListingOutput><CobolCopy>books</CobolCopy>", files={"moved.cob": program("moved1", "continue.")})
+    p.dotnet(books, "build")
+    p.write({"moved/books/item.lst": "continue.\n", "moved/moved.cob": program("moved1", "copy \"item.lst\".")})
+    refused = p.dotnet(books, "build", fails=True)
+    if "is the library text" not in refused:
+        raise NotProven(f"the build does not refuse to write over a copybook:\n{refused}")
+    expect("the copybook", (books / "books/item.lst").read_text(encoding="utf-8"), "continue.\n")
+    p.dotnet(books, "build", "-p:CobolListingOutput=lists/item")
+    expect("the copybook, read", (books / "books/item.lst").read_text(encoding="utf-8"), "continue.\n")
+    p.dotnet(at, "build", "-p:CobolListingOutput=mine")
+    (at / "mine.lst").write_text("mine", encoding="utf-8")
     p.dotnet(at, "clean")
+    expect("a file of the user in the listing's place, after clean", ((at / "mine.lst").read_text(encoding="utf-8"), made.exists()), ("mine", True))
+    p.dotnet(at, "clean", "-c", "Release")
     expect("the listing after clean", (made.exists(), (at / "list 20/listed.lst").read_text(encoding="utf-8")), (False, "mine"))
 
 
@@ -582,6 +618,11 @@ def up_to_date(p: Projects) -> None:
     compiles(p, at, "the option gone and a variable the source reads", True, environment={"PROOF-VALUE": "7"})
     compiles(p, at, "the variable gone", True)
     compiles(p, at, "nothing changed at the end", False)
+    (at / "more.rsp").write_text("--numeric-display decimal", encoding="utf-8")
+    compiles(p, at, "a response file", True, "-p:CobolAdditionalOptions=@more.rsp")
+    compiles(p, at, "the response file unchanged", False, "-p:CobolAdditionalOptions=@more.rsp")
+    (at / "more.rsp").write_text("--numeric-display digits", encoding="utf-8")
+    compiles(p, at, "the response file changed", True, "-p:CobolAdditionalOptions=@more.rsp")
 
 
 def project_changes(p: Projects) -> None:

@@ -169,7 +169,7 @@ public sealed class OutputOverInputTests : WiseOwlCobolTestBase
             files.Writes("the listing", path);
             Assert.Contains($"(the listing) is {what} '{path}'", files.Conflict, StringComparison.Ordinal);
         }
-        Assert.Equal([data, text], inputs.FilesRead);   // the words of a response file are options, no content of the program
+        Assert.Equal([words, data, text], inputs.FilesRead);
     }
 
     /// <summary>An earlier build of the output is no part of the external repository its compilation reads, whichever option names it, so the compilation replaces it; no other output
