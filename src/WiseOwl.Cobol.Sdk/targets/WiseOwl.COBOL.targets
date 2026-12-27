@@ -1,0 +1,170 @@
+<Project>
+
+  <!--
+    How a COBOL project is compiled: what Microsoft.CSharp.targets is to a C# project. Microsoft.Common.targets does everything around the
+    compilation and leaves a language two targets to write, CoreCompile and CreateManifestResourceNames.
+  -->
+  <Import Project="$(MSBuildToolsPath)/Microsoft.Common.targets" />
+
+  <UsingTask TaskName="WiseOwl.Cobol.Sdk.CobolCommandLine" AssemblyFile="$(MSBuildThisFileDirectory)../tasks/WiseOwl.Cobol.Sdk.dll" />
+  <UsingTask TaskName="WiseOwl.Cobol.Sdk.CobolReport" AssemblyFile="$(MSBuildThisFileDirectory)../tasks/WiseOwl.Cobol.Sdk.dll" />
+  <UsingTask TaskName="WiseOwl.Cobol.Sdk.CobolCompile" AssemblyFile="$(MSBuildThisFileDirectory)../tasks/WiseOwl.Cobol.Sdk.dll" />
+
+  <!--
+    THE OPTIONS. A property named Cobol and the option's own name gives an option of the cobol command, with the values the command takes.
+    Kind says how the value is written: Value once, List once for each of its parts (separated by semicolons), Switch as on or off (true
+    and false are taken too), Flag as the option alone when the property is true. What .NET has a property for is read from that one:
+    the main program (StartupObject), a library (OutputType) and which warnings count (NoWarn, TreatWarningsAsErrors, WarningsAsErrors
+    and WarningsNotAsErrors, of whose codes the COBOL ones are the compiler's).
+  -->
+  <ItemGroup>
+    <_CobolOption Include="--std" Kind="Value" Value="$(CobolStd)" />
+    <_CobolOption Include="--permissive" Kind="Flag" Value="$(CobolPermissive)" />
+    <_CobolOption Include="--copy" Kind="List" Value="$(CobolCopy)" />
+    <_CobolOption Include="--source-format" Kind="Value" Value="$(CobolSourceFormat)" />
+    <_CobolOption Include="--sign-encoding" Kind="Value" Value="$(CobolSignEncoding)" />
+    <_CobolOption Include="--numeric-display" Kind="Value" Value="$(CobolNumericDisplay)" />
+    <_CobolOption Include="--backend" Kind="Value" Value="$(CobolBackend)" />
+    <_CobolOption Include="--emit-csharp" Kind="Flag" Value="$(CobolEmitCSharp)" />
+    <_CobolOption Include="--flag-extensions" Kind="Flag" Value="$(CobolFlagExtensions)" />
+    <_CobolOption Include="--conformance-checking" Kind="Switch" Value="$(CobolConformanceChecking)" />
+    <_CobolOption Include="--timings" Kind="Flag" Value="$(CobolTimings)" />
+    <_CobolOption Include="--repository" Kind="List" Value="$(CobolRepository)" />
+    <_CobolOption Include="--repository-update" Kind="Switch" Value="$(CobolRepositoryUpdate)" />
+    <_CobolOption Include="--repository-check" Kind="Switch" Value="$(CobolRepositoryCheck)" />
+    <_CobolOption Include="--repository-definitions" Kind="Switch" Value="$(CobolRepositoryDefinitions)" />
+    <_CobolOption Include="--listing" Kind="Switch" Value="$(CobolListing)" />
+    <_CobolOption Include="--listing-output" Kind="Value" Value="$(CobolListingOutput)" />
+    <_CobolOption Include="--listing-format" Kind="List" Value="$(CobolListingFormat)" />
+    <_CobolOption Include="--listing-sections" Kind="Value" Value="$(CobolListingSections)" />
+    <_CobolOption Include="--listing-page-length" Kind="Value" Value="$(CobolListingPageLength)" />
+    <_CobolOption Include="--listing-page-width" Kind="Value" Value="$(CobolListingPageWidth)" />
+    <_CobolOption Include="--suppress" Kind="List" Value="$(CobolSuppress)" />
+    <_CobolOption Include="--suppress" Kind="Codes" Value="$(NoWarn)" />
+    <_CobolOption Include="--warning-as-error" Kind="Value" Value="all" Condition="'$(TreatWarningsAsErrors)' == 'true'" />
+    <_CobolOption Include="--warning-as-error" Kind="Codes" Value="$(WarningsAsErrors)" />
+    <_CobolOption Include="--warning-not-as-error" Kind="Codes" Value="$(WarningsNotAsErrors)" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- A design-time build, by which an editor learns a project's files and references, compiles nothing and writes nothing. -->
+    <_CobolCompiles>true</_CobolCompiles>
+    <_CobolCompiles Condition="'$(DesignTimeBuild)' == 'true' or '$(SkipCompilerExecution)' == 'true'">false</_CobolCompiles>
+    <_CobolCommandLineFile>$(IntermediateOutputPath)$(MSBuildProjectName).cobol.rsp</_CobolCommandLineFile>
+    <_CobolReportFile>$(IntermediateOutputPath)$(MSBuildProjectName).cobol.json</_CobolReportFile>
+    <_CobolDotnetHost>$(DOTNET_HOST_PATH)</_CobolDotnetHost>
+    <_CobolDotnetHost Condition="'$(_CobolDotnetHost)' == '' and '$(OS)' == 'Windows_NT'">$(NetCoreRoot)dotnet.exe</_CobolDotnetHost>
+    <_CobolDotnetHost Condition="'$(_CobolDotnetHost)' == ''">$(NetCoreRoot)dotnet</_CobolDotnetHost>
+    <CoreCompileDependsOn>$(CoreCompileDependsOn);_CobolPrepareCompile</CoreCompileDependsOn>
+    <!-- dotnet watch asks a project for more files to watch by this property. -->
+    <CustomCollectWatchItems>$(CustomCollectWatchItems);_CobolCollectWatchItems</CustomCollectWatchItems>
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);_CobolPackFurtherAssemblies</TargetsForTfmSpecificBuildOutput>
+  </PropertyGroup>
+
+  <!--
+    WHAT THE COMPILATION DEPENDS ON. The command line is a file, rewritten only when it differs, so a changed option, source list, compiler
+    or main program makes it newer than the assembly. The report of the last compilation names the copybooks it read, which are inputs, and
+    says whether anything it depended on in another way has changed (CobolReport); then an output that never exists makes the target run.
+  -->
+  <Target Name="_CobolPrepareCompile" Condition="'$(_CobolCompiles)' == 'true'">
+    <!-- A reference of the framework itself holds no COBOL unit, and neither does the runtime library. -->
+    <ItemGroup>
+      <_CobolReference Remove="@(_CobolReference)" />
+      <_CobolReference Include="@(ReferencePathWithRefAssemblies)"
+                       Condition="'%(ReferencePathWithRefAssemblies.FrameworkReferenceName)' == '' and '%(Filename)' != 'WiseOwl.Cobol.Runtime'" />
+      <_CobolSource Remove="@(_CobolSource)" />
+      <_CobolSource Include="@(Compile->'%(FullPath)')" />
+    </ItemGroup>
+    <CobolCommandLine Compiler="$(CobolCompilerPath)"
+                      CompilerPackage="$(_CobolCompilerPackage)"
+                      CompilerVersion="$(WiseOwlCobolVersion)"
+                      PackageFolders="$(NuGetPackageRoot);$(NuGetPackageFolders)"
+                      Sources="@(_CobolSource)"
+                      References="@(_CobolReference->'%(FullPath)')"
+                      Options="@(_CobolOption)"
+                      AdditionalOptions="$(CobolAdditionalOptions)"
+                      OutputType="$(OutputType)"
+                      StartupObject="$(StartupObject)"
+                      ProjectName="$(MSBuildProjectName)"
+                      ProjectPath="$(MSBuildProjectFullPath)"
+                      Output="@(IntermediateAssembly->'%(FullPath)')"
+                      Report="$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(_CobolReportFile)'))"
+                      File="$(_CobolCommandLineFile)">
+      <Output TaskParameter="CompilerPath" PropertyName="_CobolCompilerPath" />
+    </CobolCommandLine>
+    <CobolReport File="$(_CobolReportFile)" Sources="@(_CobolSource)">
+      <Output TaskParameter="Copybooks" ItemName="_CobolCopybook" />
+      <Output TaskParameter="Stale" PropertyName="_CobolStale" />
+    </CobolReport>
+    <PropertyGroup>
+      <_CobolNeverWritten />
+      <_CobolNeverWritten Condition="'$(_CobolStale)' == 'true'">$(IntermediateOutputPath)$(MSBuildProjectName).cobol.stale</_CobolNeverWritten>
+    </PropertyGroup>
+    <ItemGroup>
+      <FileWrites Include="$(_CobolCommandLineFile);$(_CobolReportFile);@(IntermediateAssembly)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CoreCompile"
+          Condition="'$(_CobolCompiles)' == 'true'"
+          DependsOnTargets="$(CoreCompileDependsOn)"
+          Inputs="$(_CobolCommandLineFile);@(_CobolSource);@(_CobolReference);@(_CobolCopybook);@(CustomAdditionalCompileInputs)"
+          Outputs="@(IntermediateAssembly);$(_CobolReportFile);$(_CobolNeverWritten);@(CustomAdditionalCompileOutputs)">
+    <CobolCompile Host="$(_CobolDotnetHost)"
+                  Compiler="$(_CobolCompilerPath)"
+                  CommandLineFile="$(_CobolCommandLineFile)"
+                  Report="$(_CobolReportFile)"
+                  WorkingDirectory="$(MSBuildProjectDirectory)"
+                  IntermediateDirectory="$(IntermediateOutputPath)"
+                  ProjectPath="$(MSBuildProjectFullPath)"
+                  MainProgramRequired="$(_CobolMainProgramRequired)" />
+    <CallTarget Targets="$(TargetsTriggeredByCompilation)" Condition="'$(TargetsTriggeredByCompilation)' != ''" />
+  </Target>
+
+  <PropertyGroup>
+    <_CobolMainProgramRequired>false</_CobolMainProgramRequired>
+    <_CobolMainProgramRequired Condition="'$(OutputType)' == 'Exe' or '$(OutputType)' == 'WinExe'">true</_CobolMainProgramRequired>
+  </PropertyGroup>
+
+  <!-- Every file the compiler wrote, so that a clean build removes them all, whether this build compiled or was up to date. -->
+  <Target Name="_CobolRecordOutputs" AfterTargets="CoreCompile" Condition="'$(_CobolCompiles)' == 'true'">
+    <CobolReport File="$(_CobolReportFile)">
+      <Output TaskParameter="Outputs" ItemName="FileWrites" />
+    </CobolReport>
+  </Target>
+
+  <!--
+    A generic class whose expansion is compiled apart has an assembly of its own beside the project's (ISO 2023:9.3.12). The program needs
+    it wherever the project's assembly goes: the output, a referencing project's output, a published folder and a package.
+  -->
+  <Target Name="_CobolFurtherAssemblies" Condition="'$(_CobolCompiles)' == 'true'">
+    <CobolReport File="$(_CobolReportFile)" Assembly="$(TargetFileName)">
+      <Output TaskParameter="FurtherAssemblies" ItemName="_CobolFurtherAssembly" />
+    </CobolReport>
+  </Target>
+  <Target Name="_CobolDeployFurtherAssemblies" DependsOnTargets="_CobolFurtherAssemblies"
+          BeforeTargets="GetCopyToOutputDirectoryItems;GetCopyToPublishDirectoryItems;ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ContentWithTargetPath Include="@(_CobolFurtherAssembly)" TargetPath="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"
+                             CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+  <Target Name="_CobolPackFurtherAssemblies" DependsOnTargets="_CobolFurtherAssemblies">
+    <ItemGroup>
+      <BuildOutputInPackage Include="@(_CobolFurtherAssembly)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The copybooks the last compilation read, wherever they are. -->
+  <Target Name="_CobolCollectWatchItems">
+    <CobolReport File="$(_CobolReportFile)" Sources="@(Compile->'%(FullPath)')">
+      <Output TaskParameter="Copybooks" ItemName="Watch" />
+    </CobolReport>
+  </Target>
+
+  <Target Name="CreateManifestResourceNames">
+    <Error Condition="'@(EmbeddedResource)' != ''" Code="COBOLSDK04" File="$(MSBuildProjectFullPath)"
+           Text="A COBOL assembly holds no embedded resource: remove the EmbeddedResource items (@(EmbeddedResource)), or put them into a C# project that this one references." />
+  </Target>
+
+</Project>

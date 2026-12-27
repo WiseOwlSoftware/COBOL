@@ -1,0 +1,7 @@
+<Project Sdk="WiseOwl.COBOL.Sdk/$version$">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+</Project>

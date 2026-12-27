@@ -1,0 +1,34 @@
+<Project>
+
+  <!-- What the project may have left out, and what a file that every project of a solution imports may have said for its C# projects. -->
+  <PropertyGroup>
+    <TargetFramework Condition="'$(TargetFramework)' == '' and '$(TargetFrameworks)' == ''">net11.0</TargetFramework>
+    <!-- The compiler writes one kind of symbols, a portable .pdb file beside the assembly; `none` leaves it out of the output. -->
+    <DebugType Condition="'$(DebugType)' == 'embedded'">portable</DebugType>
+    <!-- Each of these has the .NET SDK write a C# file for the compiler, or wait for a file that only the C# compiler writes. -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+  </PropertyGroup>
+
+  <!--
+    The compiler and the runtime library, both at this package's version. The runtime is an ordinary reference: it is deployed with the
+    program, and a package or project that uses this one gets it too. The compiler is a tool of the build alone, so it is downloaded and
+    referenced by nothing: the package of the platform the build runs on, or the portable one where there is none precompiled.
+    CobolCompilerPath names another compiler, its cobol.dll.
+  -->
+  <PropertyGroup>
+    <_CobolCompilerPlatform>any</_CobolCompilerPlatform>
+    <_CobolCompilerPlatform Condition="'$(NETCoreSdkPortableRuntimeIdentifier)' == 'win-x64' or '$(NETCoreSdkPortableRuntimeIdentifier)' == 'linux-x64'">$(NETCoreSdkPortableRuntimeIdentifier)</_CobolCompilerPlatform>
+    <_CobolCompilerPackage>WiseOwl.COBOL.$(_CobolCompilerPlatform)</_CobolCompilerPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="WiseOwl.COBOL.Runtime" Version="$(WiseOwlCobolVersion)" IsImplicitlyDefined="true" />
+    <PackageDownload Include="$(_CobolCompilerPackage)" Version="[$(WiseOwlCobolVersion)]" Condition="'$(CobolCompilerPath)' == ''" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+</Project>
