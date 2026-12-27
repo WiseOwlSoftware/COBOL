@@ -236,6 +236,7 @@
 *REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportVaryingChecking.set -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ReportVaryingError(string! detail) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RunTopFrame(string! ec, string? file, out bool handled) -> int
+*REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SaveChecking() -> WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags
 *REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeAddressChecking.get -> bool
 *REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeAddressChecking.set -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeAddressError(string! detail) -> void
@@ -1808,6 +1809,7 @@ WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.SortMergeRelease = 61 -> WiseO
 WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.SortMergeReturn = 62 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
 WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.SortMergeSequence = 63 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
 WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition.StorageNotAvail = 64 -> WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition
+WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException.IsProcessedBy(string! names) -> bool
 WiseOwl.Cobol.Runtime.Exceptions.DeclarativeActivations
 WiseOwl.Cobol.Runtime.Exceptions.DeclarativeActivations.DeclarativeActivations(WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity! activations) -> void
 WiseOwl.Cobol.Runtime.Exceptions.DeclarativeActivations.DeclarativeNotNormal(int token) -> bool
@@ -1823,6 +1825,7 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentOutcomeOf(int selected,
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.Arguments.get -> WiseOwl.Cobol.Runtime.Exceptions.ArgumentExceptions!
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentsEvaluated<T>(int outer, T value) -> T
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginArguments() -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginChecking(ulong low, ulong high) -> WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ClauseChecking.get -> string!
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ClauseChecking.set -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.Declaratives.get -> WiseOwl.Cobol.Runtime.Exceptions.DeclarativeActivations!
@@ -1845,7 +1848,9 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.Propagation.get -> WiseOwl.Cobo
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RaiseIfEnabled(WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition condition, string! detail) -> bool
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SetChecking(WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition condition, bool enabled) -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeChecksEnabled.get -> WiseOwl.Cobol.Runtime.Values.Numeric.SizeChecks
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.SizeErrorNotResumed(string! ecName) -> WiseOwl.Cobol.Runtime.Exceptions.CobolFatalException!
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.Violation(WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition condition, string! detail) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionNameList
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionPropagation
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionPropagation.ConvertObjectPropagationToNamed() -> void
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionPropagation.ExceptionPropagation(WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity! activations, WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine! engine) -> void
@@ -2848,6 +2853,7 @@ WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact.ToUnscaledBits(int toScale, Wise
 WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact.ToUnscaledMagnitude(int toScale, WiseOwl.Cobol.Runtime.Values.Numeric.CobolRounding mode, bool checkedTransfer) -> System.UInt128
 WiseOwl.Cobol.Runtime.Values.Numeric.CobolPower
 WiseOwl.Cobol.Runtime.Values.Numeric.CobolSizeError.IsProhibitedInexact.get -> bool
+WiseOwl.Cobol.Runtime.Values.Numeric.CobolSizeError.IsTakenBy(string! names) -> bool
 WiseOwl.Cobol.Runtime.Values.Numeric.DecArithmetic
 WiseOwl.Cobol.Runtime.Values.Numeric.DecArithmetic.Add(WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec a, WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec b) -> WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec
 WiseOwl.Cobol.Runtime.Values.Numeric.DecArithmetic.DecArithmetic() -> void
@@ -3228,12 +3234,15 @@ static WiseOwl.Cobol.Runtime.Control.UniversalInvocation.BindsOneOfSeveral(WiseO
 static WiseOwl.Cobol.Runtime.Control.UniversalInvocation.MatchesNone(bool enabledInMethod, string! detail) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator !=(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext left, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext right) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator ==(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext left, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext right) -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.Encode(System.Collections.Generic.IEnumerable<WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition>! conditions) -> (ulong Low, ulong High)
 static WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.CompletedNotNormally(int result) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events, int dialectLevel) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3, int dialectLevel) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.IsFatal(string! name) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.Of(WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition condition) -> WiseOwl.Cobol.Runtime.Exceptions.EcInfo
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.RaiseNotEnabled(string! ec) -> WiseOwl.Cobol.Runtime.Exceptions.CobolImplementorFatalException!
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionNameList.Contains(string! names, string! name) -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionNameList.Of(System.Collections.Generic.IEnumerable<string!>! names) -> string!
 static WiseOwl.Cobol.Runtime.Exceptions.IsoCitations.Restate(string! message, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! rules, System.Collections.Generic.IReadOnlyDictionary<string!, string!>! clauses) -> string!
 static WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Parse(string? text) -> WiseOwl.Cobol.Runtime.Globalization.LocaleTag!
 static WiseOwl.Cobol.Runtime.Globalization.LocaleTag.PredefinedCulture(string! baseTag) -> System.Globalization.CultureInfo?

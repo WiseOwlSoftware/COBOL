@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// <summary>
 /// The exception conditions whose checking the executing statement hands the run time: one member per level-3 exception-name that
 /// is raised by a runtime raise site, or that carries the activating element's half of a check made at an activation. The member is
-/// the name's bit in <see cref="CheckingFlags"/>, the operand of <see cref="ExceptionEngine.SetChecking"/>, which the generated
+/// the name's bit in <see cref="CheckingFlags"/>, an operand bit of <see cref="ExceptionEngine.BeginChecking"/>, which the generated
 /// statement guard calls, and of <see cref="ExceptionEngine.RaiseIfEnabled"/>, which the raise site calls.
 ///
 /// <para><b>Adding a condition</b> is a member here, <c>gate:</c> on its row of <see cref="ExceptionCatalog"/>, and its raise site.
