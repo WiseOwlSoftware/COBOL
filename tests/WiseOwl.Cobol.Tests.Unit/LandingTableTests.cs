@@ -140,6 +140,9 @@ public sealed class LandingTableTests
         return r >= modulus / 2 ? r - modulus : r;
     }
 
+    /// <summary>Every rounding that stores an inexact value; PROHIBITED stores none (<see cref="AProhibitedRounding_IsRefused"/>).</summary>
+    private static readonly CobolRounding[] Modes = [.. Enum.GetValues<CobolRounding>().Where(m => m != CobolRounding.Prohibited)];
+
     private static BigInteger Rounded(BigInteger n, BigInteger d, CobolRounding mode)
     {
         BigInteger q = BigInteger.DivRem(BigInteger.Abs(n), d, out var rem);
@@ -148,6 +151,10 @@ public sealed class LandingTableTests
             CobolRounding.Truncation => false,
             CobolRounding.AwayFromZero => !rem.IsZero,
             CobolRounding.NearestAwayFromZero => rem * 2 >= d,
+            CobolRounding.NearestTowardZero => rem * 2 > d,
+            CobolRounding.NearestEven => rem * 2 > d || (rem * 2 == d && !q.IsEven),
+            CobolRounding.TowardGreater => !rem.IsZero && n.Sign > 0,
+            CobolRounding.TowardLesser => !rem.IsZero && n.Sign < 0,
             _ => throw new ArgumentOutOfRangeException(nameof(mode)),
         };
         return (up ? q + 1 : q) * n.Sign;
@@ -171,7 +178,7 @@ public sealed class LandingTableTests
             foreach (var receiver in Receivers())
                 foreach (int scale in new[] { 0, 2, 9, 31 })
                     foreach (var n in Values().Where(v => form.Holds(v, scale)))
-                        foreach (var mode in new[] { CobolRounding.Truncation, CobolRounding.NearestAwayFromZero, CobolRounding.AwayFromZero })
+                        foreach (var mode in Modes)
                         {
                             reached[form.Name] = reached.GetValueOrDefault(form.Name) + 1;
                             string what = $"{form.Name} {n} scale {scale} into {receiver.Name}, {mode}";
@@ -206,6 +213,41 @@ public sealed class LandingTableTests
                             if (want != got) wrong.Add($"{cell.GetType().Name} {n} scale {scale} into {receiver.Name}, checked {check}: {got}, not {want}");
                         }
                     }
+        Assert.True(wrong.Count == 0, $"{wrong.Count} landings:\n" + string.Join("\n", wrong.Take(20)));
+    }
+
+    /// <summary>A binary64 with a fraction, in every mode: the content of a FLOAT-BINARY item lands from its exact value, that of a FLOAT-LONG item and a function's value from the
+    /// shortest decimal (docs/conformance D-FLOAT-TO-FIXED).</summary>
+    [Fact]
+    public void AFractionInBinary64_LandsFromItsDecimal()
+    {
+        // each value with its shortest decimal, digits × 10^-scale; ties at one, two and nine places among them
+        (double Value, long Digits, int Scale)[] values =
+        [
+            (0.1, 1, 1), (0.5, 5, 1), (1.5, 15, 1), (2.5, 25, 1), (0.125, 125, 3), (0.375, 375, 3), (1.005, 1005, 3), (2.675, 2675, 3), (999.995, 999995, 3), (99999.5, 999995, 1),
+            (0.29, 29, 2), (1.1, 11, 1), (1234.5678, 12345678, 4), (0.0009765625, 9765625, 10), (1.7320508075688772, 17320508075688772, 16), (0.3333333333333333, 3333333333333333, 16),
+        ];
+        var wrong = new List<string>();
+        foreach (var (value, digits, scale) in values)
+        {
+            Assert.Equal(value, double.Parse($"{digits}E-{scale}", System.Globalization.CultureInfo.InvariantCulture));
+            // the exact value: significand / 2^k = significand × 5^k × 10^-k
+            long bits = BitConverter.DoubleToInt64Bits(value);
+            int k = 1075 - (int)(bits >> 52);
+            BigInteger exact = ((bits & ((1L << 52) - 1)) | (1L << 52)) * BigInteger.Pow(5, k);
+            foreach (int sign in new[] { 1, -1 })
+                foreach (var receiver in Receivers())
+                    foreach (var mode in Modes)
+                        foreach (var (kind, n, s) in new[] { (FloatKind.Standard, exact, k), (FloatKind.Long, digits, scale), (FloatKind.Approximation, (BigInteger)digits, scale) })
+                        {
+                            string what = $"{kind} {sign * value:R} into {receiver.Name}, {mode}";
+                            Int128? kept = Expected(sign * n, s, receiver, mode, check: false), stored = FixedPointStore.StoreReal(sign * value, kind, receiver.Profile, mode);
+                            if (kept != stored) wrong.Add($"{what}: {stored}, not {kept}");
+                            Int128? taken = Expected(sign * n, s, receiver, mode, check: true);
+                            Int128? tried = Tried(FixedPointStore.TryStoreReal(sign * value, kind, receiver.Profile, mode, out var v), v);
+                            if (taken != tried) wrong.Add($"{what}, checked: {tried?.ToString() ?? "a size error"}, not {taken?.ToString() ?? "a size error"}");
+                        }
+        }
         Assert.True(wrong.Count == 0, $"{wrong.Count} landings:\n" + string.Join("\n", wrong.Take(20)));
     }
 
