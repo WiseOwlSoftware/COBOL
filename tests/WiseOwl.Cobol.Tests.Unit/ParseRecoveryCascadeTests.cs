@@ -390,6 +390,59 @@ public sealed class ParseRecoveryCascadeTests
     public void AConditionalPhraseRepeatedAfterAFaultedStatement_IsReported_AndNoTerminatorIs(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
+    /// <summary>A faulted statement anywhere in a sentence is one report, however deep the statements around it are nested: every
+    /// phrase and every terminator after it is that of the statement the source gives it (§2023:14.5.3.3 GR4 and §2023:14.5.3.2), as if
+    /// the statement stood there without its fault.</summary>
+    [Theory]
+    [InlineData("READ F1 NEXT AT END READ F1 NOT INVALID KEY SUBTRACT 1 FROM W-N ON SIZE ERROR MOVE TO W-N END-SUBTRACT END-READ NOT AT END DISPLAY \"A\" END-READ. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("ADD 1 TO W-N ON SIZE ERROR SUBTRACT 1 FROM W-N ON SIZE ERROR MOVE TO W-N NOT ON SIZE ERROR DISPLAY \"A\" END-SUBTRACT NOT ON SIZE ERROR DISPLAY \"A\" END-ADD. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("PERFORM UNTIL W-N = 1 READ F1 NEXT AT END EVALUATE W-N WHEN 1 DISPLAY \"A\" WHEN OTHER MOVE TO W-N END-EVALUATE NOT AT END DISPLAY \"A\" END-READ END-PERFORM. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("EVALUATE W-N WHEN 1 EVALUATE W-N WHEN 1 DISPLAY \"A\" END-EVALUATE MOVE TO W-N WHEN OTHER DISPLAY \"A\" END-EVALUATE. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 IF W-N = 1 DISPLAY \"A\" ELSE MOVE TO W-N DISPLAY \"A\" END-IF ELSE DISPLAY \"A\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("EVALUATE W-N WHEN 1 EVALUATE W-N WHEN 1 DISPLAY \"A\" WHEN OTHER READ F1 NOT INVALID KEY MOVE TO W-N END-READ END-EVALUATE WHEN OTHER DISPLAY \"A\" END-EVALUATE. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("READ F1 NEXT AT END READ F1 NEXT NOT AT END MOVE TO W-N DISPLAY \"A\" END-READ NOT AT END DISPLAY \"A\" END-READ. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("EVALUATE W-N WHEN 1 EVALUATE W-N WHEN 1 DISPLAY \"A\" WHEN OTHER CALL \"Z\" NOT ON EXCEPTION MOVE TO W-N END-CALL END-EVALUATE WHEN OTHER DISPLAY \"A\" END-EVALUATE. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("PERFORM UNTIL W-N = 1 IF W-N = 1 DISPLAY \"A\" ELSE EVALUATE W-N WHEN 1 DISPLAY \"A\" WHEN OTHER MOVE TO W-N END-EVALUATE DISPLAY \"A\" END-IF END-PERFORM. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 DISPLAY \"A\" ELSE IF W-N = 1 DISPLAY \"A\" END-IF IF W-N = 1 MOVE TO W-N END-IF END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("SUBTRACT 1 FROM W-N ON SIZE ERROR PERFORM UNTIL W-N = 1 ADD 1 TO W-N ON SIZE ERROR DISPLAY \"A\" MOVE TO W-N NOT ON SIZE ERROR DISPLAY \"A\" END-ADD DISPLAY \"A\" END-PERFORM NOT ON SIZE ERROR DISPLAY \"A\" END-SUBTRACT. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("EVALUATE W-N WHEN 1 SEARCH T-E WHEN W-N = 1 DISPLAY \"A\" WHEN W-N = 2 MOVE TO W-N DISPLAY \"A\" END-SEARCH WHEN OTHER DISPLAY \"A\" END-EVALUATE. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("PERFORM DISPLAY \"A\" WHEN EC-ALL DISPLAY \"A\" WHEN OTHER SEARCH T-E WHEN W-N = 1 DISPLAY \"A\" WHEN W-N = 2 MOVE TO W-N END-SEARCH FINALLY DISPLAY \"A\" END-PERFORM. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("SEARCH T-E AT END STRING \"Z\" DELIMITED BY SIZE INTO W-A ON OVERFLOW MOVE TO W-N ADD 1 TO W-N NOT ON OVERFLOW DISPLAY \"A\" END-STRING WHEN W-N = 1 DISPLAY \"A\" END-SEARCH. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 READ F1 NEXT AT END MOVE TO W-N NOT AT END MOVE TO W-N END-READ ELSE MOVE TO W-N END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL5506@TO", "COBOL5506@TO", "COBOL5506@W-N")]
+    [InlineData("READ F1 NEXT AT END IF W-N = 1 DISPLAY \"A\" ELSE MOVE FREE W-K TO W-N END-IF NOT AT END DISPLAY \"A\" END-READ. MOVE 1 W-N.",
+        "COBOL0901@FREE", "COBOL5506@W-N")]
+    public void AFaultedStatementAmongNestedStatements_IsOneReport(string statements, params string[] diagnostics)
+        => AssertDiagnostics(statements, diagnostics);
+
+    /// <summary>The IF prints one ELSE (§2023:14.9.19.2), the EVALUATE one WHEN OTHER (§2023:14.9.13.2) and the PERFORM one FINALLY
+    /// (§2023:14.9.28.2). A second one is a fault of its own, reported beside that of the statement before it.</summary>
+    [Theory]
+    [InlineData("IF W-N = 1 DISPLAY \"A\" ELSE MOVE TO W-N ELSE DISPLAY \"B\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@ELSE", "COBOL5506@W-N")]
+    [InlineData("IF W-N = 1 MOVE TO W-N ELSE DISPLAY \"A\" ELSE DISPLAY \"B\" END-IF. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@ELSE", "COBOL5506@W-N")]
+    [InlineData("EVALUATE W-N WHEN 1 DISPLAY \"A\" WHEN OTHER MOVE TO W-N WHEN OTHER DISPLAY \"B\" END-EVALUATE. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2073@WHEN", "COBOL5506@W-N")]
+    [InlineData("PERFORM DISPLAY \"A\" WHEN EC-ALL DISPLAY \"A\" FINALLY MOVE TO W-N FINALLY DISPLAY \"B\" END-PERFORM. MOVE 1 W-N.",
+        "COBOL5506@TO", "COBOL2269@FINALLY", "COBOL5506@W-N")]
+    public void ASinglePhraseRepeatedAfterAFaultedStatement_IsReported(string statements, params string[] diagnostics)
+        => AssertDiagnostics(statements, diagnostics);
+
     /// <summary>A phrase its statement may still take is no second fault, whether the statement is open or is the faulted one
     /// ("Any phrase encountered is the next phrase of the most-recently preceding unterminated statement with which that phrase may be
     /// syntactically associated", §2023:14.5.3.3 GR4), nor is a word of the faulted statement's tail that looks like a phrase. The

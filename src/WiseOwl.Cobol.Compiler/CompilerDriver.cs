@@ -210,7 +210,7 @@ public static class CompilerDriver
         /// every outcome the front end ran for; the CLI writes them before the diagnostics.</summary>
         public IReadOnlyList<Frontend.Diagnostics.CompileOutputLine> CompileOutput { get; init; } = [];
 
-        /// <summary>Every diagnostic of the compilation, in the order each phase reported: the front
+        /// <summary>Every diagnostic of the compilation, in the order of the source (<see cref="DiagnosticOrder.BySource"/>): the front
         /// end's, the binder's, each expansion's own compilation's (located at its EXPANDS entry) and the backend's, errors and warnings
         /// alike, then the faults of the command line and of the host (<see cref="Diagnostic.OfTheHost"/>: the source file is missing, an
         /// output was refused), which name no source and which the listing leaves out. A non-failing edition diagnostic (an obsolete or
@@ -387,17 +387,18 @@ public static class CompilerDriver
         // edition's sink and go on to the bind.
         Validation.CobolWordsCategoryPass.Run(parsed.Directives.CobolWordsMap, edition);
         Validation.CobolWordsCategoryPass.RunOmitted(parsed.OmittedCobolWords, diagnostics);
-        // The records of the diagnostics reported so far, and of <later> (an expansion's own compilation, the backend): the one list
-        // every return below carries as Result.Diagnostics.
-        Diagnostic[] Reported(IEnumerable<Diagnostic>? later = null) => [.. diagnostics.Diagnostics, .. edition.Records, .. later ?? []];
+        // The records of the diagnostics reported so far, and of <later> (an expansion's own compilation, the backend), in the order of
+        // the source: the one list every return below carries as Result.Diagnostics.
+        Diagnostic[] Reported(IEnumerable<Diagnostic>? later = null) =>
+            DiagnosticOrder.BySource([.. diagnostics.Diagnostics, .. edition.Records, .. later ?? []]);
         if (tree is null || diagnostics.HasErrors)
         {
             if ((tree ?? parsed.RecoveredTree) is { } refused) Validation.FaultedSourceScreens.Run(refused, edition, diagnostics.Diagnostics);
-            // The directive stage's verdict and the screens' reports stand among the parse's by source position: each is found after
-            // the parse, and names a place the reader meets before the errors it can explain.
+            // The directive stage's verdict and the screens' reports are found after the parse, and at one position each stands before
+            // the parse error it can explain.
             diagnostics.AddBeforeEffects(edition.Records, from: 0);
             return new Result(Outcome.FrontendError, "", null)
-                { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = [.. diagnostics.Diagnostics] };
+                { Inputs = inputs, CompileOutput = diagnostics.CompileOutput, Diagnostics = DiagnosticOrder.BySource(diagnostics.Diagnostics) };
         }
         // The external repository (ISO §2023:8.13): the --repository directories, else the
         // output directory, then the --reference assemblies; the output itself is never resolved against.

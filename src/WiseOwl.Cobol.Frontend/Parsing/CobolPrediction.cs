@@ -2,21 +2,23 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using Antlr4.Runtime.Atn;
+using Antlr4.Runtime.Dfa;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// The parser's prediction, which answers one decision of the full-context pass itself: whether the program that opens here is
-/// contained in the program before it. Every other decision, and every decision of the fast pass, is ANTLR's.
-/// <para>The grammar decides it by the end markers. §2023:10.7.3 SR1: "An end marker shall be present in every source unit that
+/// The parser's prediction. The fast pass is ANTLR's. In the full-context pass it answers one decision itself, whether the program that
+/// opens here is contained in the program before it, and makes any other decision again where the prediction died inside a statement
+/// ahead that can be set aside (<see cref="FaultedStatement"/>).
+/// <para>The grammar decides the containment by the end markers. §2023:10.7.3 SR1: "An end marker shall be present in every source unit that
 /// contains, is contained in, or precedes another source unit." A program that has its end marker belongs to the program still open
 /// before it, and one without is a program of its own (<c>nestedProgram</c> requires the marker and <c>programUnit</c> does not, which
 /// the end-marker rule then reports). The two readings differ in nothing before that marker, so full-context prediction walks the
 /// text to its end to tell them apart, once for each contained program: a compilation group of 200 contained programs and one
 /// misspelled word would be read 200 times. Here the end markers of the whole stream are matched with their programs once.</para>
 /// </summary>
-internal sealed class ContainedProgramPrediction(CobolParserCoreBase parser, ParserATNSimulator generated)
-    : ParserATNSimulator(parser, generated.atn, generated.decisionToDFA, generated.getSharedContextCache())
+internal sealed class CobolPrediction(CobolParserCoreBase cobol, ParserATNSimulator generated)
+    : ParserATNSimulator(cobol, generated.atn, generated.decisionToDFA, generated.getSharedContextCache())
 {
     /// <summary>For each program or function of the stream, by the stream index of the first token of its identification division:
     /// whether an end marker ends it. Null until the first question of a stream.</summary>
@@ -26,10 +28,63 @@ internal sealed class ContainedProgramPrediction(CobolParserCoreBase parser, Par
     public override int AdaptivePredict(ITokenStream input, int decision, ParserRuleContext outerContext)
     {
         if (PredictionMode != PredictionMode.LL || !IsTheContainedProgramLoop(atn.GetDecisionState(decision)))
-            return base.AdaptivePredict(input, decision, outerContext);
+            return Predict(input, decision, outerContext);
         if (_ended is null || !ReferenceEquals(_of, input)) (_ended, _of) = (EndedPrograms(input), input);
         return _ended.TryGetValue(input.Index, out bool ended) ? ended ? Contained : NotContained
-            : base.AdaptivePredict(input, decision, outerContext);
+            : Predict(input, decision, outerContext);
+    }
+
+    /// <summary>ANTLR's prediction, made again each time the error strategy sets aside the statement it died inside
+    /// (<see cref="FaultedStatement"/>), and then for ANTLR's own answer.
+    /// <para>A prediction that dies after some alternative has ended the decision's rule answers that alternative, and ANTLR raises no
+    /// error: the statements around a fault would be ended before it with nothing said. So the death itself is raised here
+    /// (<see cref="Lives"/>), and the answer is asked for only where no statement is set aside.</para></summary>
+    private int Predict(ITokenStream input, int decision, ParserRuleContext outerContext)
+    {
+        if (PredictionMode != PredictionMode.LL || cobol.ErrorHandler is not CobolErrorStrategy strategy)
+            return base.AdaptivePredict(input, decision, outerContext);
+        while (true)
+        {
+            _watched = (input, input.LT(1), outerContext);
+            try { return base.AdaptivePredict(input, decision, outerContext); }
+            catch (NoViableAltException died)
+            {
+                _watched = null;
+                if (!strategy.SetsAsideTheStatementOf(cobol, died)) return base.AdaptivePredict(input, decision, outerContext);
+            }
+            finally { _watched = null; }
+        }
+    }
+
+    /// <summary>The prediction whose death is raised where it happens: its text, its first token and its context.</summary>
+    private (ITokenStream Input, IToken Start, ParserRuleContext Outer)? _watched;
+
+    /// <summary>Raises the death of the watched prediction where the token ahead leads nowhere (<paramref name="lives"/> false) from
+    /// <paramref name="configs"/>. ANTLR restores the position of the text.</summary>
+    private void Lives(bool lives, ATNConfigSet configs)
+    {
+        if (!lives && _watched is { } at) throw new NoViableAltException(cobol, at.Input, at.Start, at.Input.LT(1), configs, at.Outer);
+    }
+
+    protected override DFAState GetExistingTargetState(DFAState previousD, int t)
+    {
+        var target = base.GetExistingTargetState(previousD, t);
+        Lives(!ReferenceEquals(target, ERROR), previousD.configSet);
+        return target;
+    }
+
+    protected override DFAState ComputeTargetState(DFA dfa, DFAState previousD, int t)
+    {
+        var target = base.ComputeTargetState(dfa, previousD, t);
+        Lives(!ReferenceEquals(target, ERROR), previousD.configSet);
+        return target;
+    }
+
+    protected override ATNConfigSet ComputeReachSet(ATNConfigSet closure, int t, bool fullCtx)
+    {
+        var reach = base.ComputeReachSet(closure, t, fullCtx);
+        Lives(reach is not null || !fullCtx, closure);
+        return reach!;
     }
 
     private const int Contained = 1;       // the loop's alternatives: go round, leave

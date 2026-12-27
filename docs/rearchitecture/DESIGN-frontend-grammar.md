@@ -1589,9 +1589,10 @@ target:
 ### 3.9 Error recovery
 
 - The two-stage SLL(bail)→LL(recover) strategy stays.
-- **Which program contains which is decided from the end markers, once per stream** (`ContainedProgramPrediction`, §2023:10.7.3 SR1): the
+- **Which program contains which is decided from the end markers, once per stream** (`CobolPrediction`, §2023:10.7.3 SR1): the
   two readings of `nestedProgram*` differ only at the marker, so the full-context prediction would read the text to its end for every
-  contained program. The simulator answers that one decision itself in the full-context pass; every other decision is ANTLR's.
+  contained program. The simulator answers that one decision itself in the full-context pass; every other
+  decision is ANTLR's, made again where a faulted statement ahead of it is set aside (`FaultedStatement`).
 - ⛔ **Every fact the parse layer derives from the generated grammar has one home, `Parsing/ParserGrammarFacts.cs`.**
   The statement openers, the block follows of a statement, the explicit scope terminators,
   the rules that end at a separator period and the tokens they hold, a unit's sole opener, the residue-run tokens, the
@@ -1804,8 +1805,23 @@ target:
   its own. An open statement that may take it does; one left by the recovery takes it there, words and all, and the list
   goes on with the phrase's statement; and a phrase whose permitted occurrences are spent is a second fault with its own
   COBOL2269. The resynchronization stops at such a phrase and at no other ON, AT or NOT, which the one
-  `conditionalPhrases` rule puts in every recovery set. A repeated ELSE, WHEN OTHER or FINALLY after a faulted statement is
-  discarded with the fault's tail and is reported once the first fault is corrected.
+  `conditionalPhrases` rule puts in every recovery set.
+  **A faulted statement that no scope terminator closes is set aside** (`FaultedStatement`), and the ledger has nothing to
+  record of it. A decision far before a fault reads ahead to it (the block of a READ's AT END phrase, the ELSE of an IF), and a
+  prediction that dies there makes its rule fail, or answers the alternative that ends the rule, although the source is right where
+  the decision is made; the statements around the fault would all be ended before it. So `CobolPrediction` raises each death in the
+  full-context pass where it happens, `CobolErrorStrategy.SetsAsideTheStatementOf` reports the fault, the statement is read as a
+  CONTINUE statement (`CobolParserCoreBase.SetAside`: its verb is retyped and the rest of it leaves the channel of the parse, both
+  undone when the pass ends), and the decision is made again. A statement whose own rule fails is set aside by `Recover` the same way.
+  The statement ends before the first period, verb, scope terminator or phrase word of a statement open around it, outside
+  parentheses. The nesting is then the source's: every phrase and terminator meets its statement, and a repeated ELSE, WHEN
+  OTHER, FINALLY or conditional phrase after the fault has its own report.
+  A statement with a scope terminator (`ADD TO X ON SIZE ERROR …`) is not set aside, since its phrases hold statements whose faults
+  are reported too; it stays the ledger's. Two readings cannot be told apart from the text: a verb or phrase word written as an
+  operand after the fault ends the faulted statement, as the same word beginning the next statement or phrase does (the word at the
+  fault itself is the statement's where the report names it as a reserved word used for an operand, COBOL0901); and where the header of a
+  terminated statement is at fault, a phrase that both it and a statement around it may take goes to the one the parse holds open
+  (the lead above).
   **A fault deep inside a statement ends every list around it early**: the SLL prediction that died inside the
   innermost malformed statement ended the preceding statement of EACH enclosing list before the statement that holds it
   (`IF A DISPLAY "Z" IF B IF C ELSE … END-IF END-IF ELSE DISPLAY "Y" END-IF`: IF A ended before IF B), so `NoteLeftBefore`
@@ -2739,6 +2755,12 @@ lowercase with Annex C. Three pieces, each in one place:
   `DiagnosticBag.AddBeforeEffects` places each report before the first parse report of the same file at or after its position
   (a tie going to the cause). So the COBOL2773 for a word reads before the COBOL0001 it explains, a parse error before the
   word stays before it, and the placement is the one place, for every diagnosis the screen makes.
+- **The order a compilation presents its diagnostics in** is the source's, on every path and for every phase
+  (`DiagnosticOrder.BySource`, which `CompilerDriver` applies to the one list every outcome carries): by line and column
+  within a file, and at one position in the order reported, where `AddBeforeEffects` has put a cause before its effect. The
+  positions of two files do not order, so the diagnostics of each file keep the places that file has in the reported list, and one
+  without a position (a back end's about the output as a whole, a fault of the host) keeps its own. The CLI prints the
+  warnings and then the errors, each in this order.
 - **The fold** — `CobolNames` (Runtime, because the run-time externalized-name match needs it too): `Fold`, the
   `Comparer` every name table uses, `Same` / `StartsWith` / `EndsWith` / `Contains` over spans, and `UpperFold`, a
   word's one upper-case spelling (the fold with the basic letters raised), which is the key wherever a user-defined word
