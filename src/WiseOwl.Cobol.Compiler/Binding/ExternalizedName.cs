@@ -102,7 +102,7 @@ internal static class ExternalizedName
     {
         bool rejectZeroLength = !AdmitsZeroLength(phrase);
         // The phrase a client wrote into an expansion with its specifier or an actual is screened at the client's own entry.
-        if (edition.ClientWritten.Contains(phrase.Stop)) edition = new EditionContext(edition.DialectLevel);
+        if (edition.ClientWritten.Contains(phrase.Stop)) edition = new EditionContext(edition.Edition);
 
         ConcatFolder.Folded? operand;
         if (phrase.cobolWord() is { } word)
