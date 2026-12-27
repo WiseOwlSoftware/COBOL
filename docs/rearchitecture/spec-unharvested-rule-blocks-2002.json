@@ -2990,7 +2990,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-04-refute.jsonl"
     }
    ]
   },
@@ -5892,7 +5892,7 @@
      "order": 0,
      "disposition": "not-a-rule",
      "class": "lead-in",
-     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-03-refute.jsonl"
+     "refuted": "docs/rearchitecture/spec-dispositions-2002/02c-04-refute.jsonl"
     },
     {
      "unit": "p4",
