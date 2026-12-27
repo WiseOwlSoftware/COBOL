@@ -201,7 +201,12 @@ public sealed class LocaleStateTests
     [InlineData("root", "")]
     [InlineData("C", "")]
     [InlineData("POSIX", "")]
+    [InlineData("root.UTF-8", "")]
     [InlineData("", "")]
+    [InlineData("_", "-")]                                 // no language: no locale, and not the root
+    [InlineData(".UTF-8", ".utf-8")]
+    [InlineData("@euro", "@euro")]
+    [InlineData("@phonebook", "@phonebook")]
     public void ExternalIdentification_IsNormalized_PerDeterminationL1(string external, string tag)
     {
         Assert.Equal(tag, LocaleIdentification.Normalize(external));

@@ -155,7 +155,7 @@ public sealed class SourceTextDecoderTests : IDisposable
         var inputs = new CompilationInputs();
         var bag = new DiagnosticBag();
         string path = Write("lat.cob", [.. "DISPLAY \"A"u8, 0xE9, .. "B\"."u8]);
-        Assert.Equal("DISPLAY \"AéB\".", SourceTextFindings.Read(inputs, path, bag, EditionInfo.Latest));
+        Assert.Equal("DISPLAY \"AéB\".", SourceTextFindings.Read(inputs, "the source file", path, bag, EditionInfo.Latest));
         var w = Assert.Single(bag.Diagnostics);
         Assert.Equal("COBOL5435", w.Code);
         Assert.False(w.IsError);
@@ -170,7 +170,7 @@ public sealed class SourceTextDecoderTests : IDisposable
         var inputs = new CompilationInputs();
         var bag = new DiagnosticBag();
         string path = Write("bad.cob", [0xEF, 0xBB, 0xBF, .. "DISPLAY \"A"u8, 0xE9, .. "B\"."u8]);
-        Assert.Null(SourceTextFindings.Read(inputs, path, bag, EditionInfo.Latest));
+        Assert.Null(SourceTextFindings.Read(inputs, "the source file", path, bag, EditionInfo.Latest));
         var e = Assert.Single(bag.Diagnostics);
         Assert.Equal("COBOL5434", e.Code);
         Assert.True(e.IsError);

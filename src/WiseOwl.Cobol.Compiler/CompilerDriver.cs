@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Backend;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
@@ -166,7 +167,29 @@ public static class CompilerDriver
         /// such as <c>NUL</c> (which a POSIX shell's <c>/dev/null</c> becomes on Windows), a volume root, or an empty path.
         /// <see cref="Compile"/> refuses such an output before anything else reads this.</summary>
         public string? OutputDirectory() =>
-            OutputDll() is { } dll && !string.IsNullOrWhiteSpace(dll) ? Path.GetDirectoryName(Path.GetFullPath(dll)) : null;
+            OutputDll() is { } dll && !string.IsNullOrWhiteSpace(dll) ? DirectoryOf(dll) : null;
+
+        /// <summary>The directory the file <paramref name="path"/> would be written in; null when the path names no file in a directory, a device such as
+        /// <c>NUL</c> or a path no host can have.</summary>
+        private static string? DirectoryOf(string path) =>
+            Frontend.Common.CompilationInputs.FullPathOf(path) is { } full ? Path.GetDirectoryName(full) : null;
+
+        /// <summary>Why a file cannot be written at <paramref name="path"/>, whichever output it is, or null when it can be tried: the one check that the assembly, the
+        /// listing and the build report are held to before anything is compiled.</summary>
+        /// <param name="what">What the path is, as the message names it (<c>output path</c>).</param>
+        /// <param name="path">The path, as the user wrote it.</param>
+        /// <param name="instead">What to do instead, when the path names no file.</param>
+        public static string? PlaceFault(string what, string path, string instead = "give a file path")
+        {
+            string shown = Frontend.Common.UnreadableInputException.Shown(path);
+            if (DirectoryOf(path) is null)
+                return $"{what} '{shown}' names no file in a directory (a device such as NUL, or a volume root): {instead}";
+            if (Path.EndsInDirectorySeparator(path) || Directory.Exists(path))
+                return $"{what} '{shown}' names a directory, not a file: {instead}";
+            for (string? ancestor = DirectoryOf(path); ancestor is not null && !Directory.Exists(ancestor); ancestor = Path.GetDirectoryName(ancestor))
+                if (File.Exists(ancestor)) return $"{what} '{shown}' cannot be written: '{ancestor}' is a file, so the directory it would be written in cannot be created there";
+            return null;
+        }
 
         /// <summary>Every source of the compilation, in the order given.</summary>
         public IReadOnlyList<string> SourcePaths() => [SourcePath, .. AdditionalSourcePaths ?? []];
@@ -181,37 +204,28 @@ public static class CompilerDriver
         internal string? OutputPathFault()
         {
             string dll = OutputDll();
-            if (OutputDirectory() is not { } directory)
-                return $"output path '{dll}' names no file in a directory (a device such as NUL, or a volume root): "
-                    + "write the assembly to a file path (`cobol check-batch` checks sources without writing one)";
-            if (Path.EndsInDirectorySeparator(dll) || Directory.Exists(dll))
-                return $"output path '{dll}' names a directory, not a file: give the assembly's file path "
-                    + $"(-o {Path.Combine(Path.TrimEndingDirectorySeparator(dll), Path.GetFileNameWithoutExtension(SourcePath) + ".dll")})";
-            if (FileInTheWay(directory) is { } file)
-                return $"output path '{dll}' cannot be written: '{file}' is a file, so the directory the assembly "
-                    + "is written in cannot be created there";
+            if (PlaceFault("output path", dll, OutputDirectory() is null
+                    ? "write the assembly to a file path (`cobol check-batch` checks sources without writing one)"
+                    : $"give the assembly's file path (-o {Path.Combine(Path.TrimEndingDirectorySeparator(dll), Path.GetFileNameWithoutExtension(SourcePath) + ".dll")})") is { } fault)
+                return fault;
+            if (CheckOnly) return null;   // no assembly is written, so none needs a name
             // The assembly's own name is the file's. One the metadata of an assembly cannot hold ends the back end after the whole compilation, and the .NET host, which joins
             // the paths of a program's assemblies with a semicolon (a colon on Unix), starts nothing from a folder that holds one with that character.
             if (Path.GetFileNameWithoutExtension(dll) is var name && (string.IsNullOrWhiteSpace(name) || char.IsWhiteSpace(name[0]) || name.AsSpan().IndexOfAny(':', ';', '\\') >= 0))
                 return $"output path '{dll}' gives the assembly the name '{name}': a name is not empty, does not begin with a space and has no colon, semicolon or backslash";
+            // The .NET host resolves the name to its own assembly, or to the runtime beside the program, and never loads the program.
+            if (AssemblyPackager.IsLoadedInPlaceOf(name))
+                return $"output path '{dll}' gives the assembly the name '{name}', which is the name of an assembly of .NET or of the COBOL runtime: the .NET host would load that one in "
+                    + "place of the program, so give the output another name (-o)";
             // The .NET host starts a file with one of two extensions (`dotnet noext` is a command of the SDK to it), and a CALL and the external
             // repository look for a .dll, so an assembly of another name is one nothing can use.
             if (Path.GetExtension(dll).ToLowerInvariant() is not (".dll" or ".exe"))
                 return $"output path '{dll}' does not name an assembly: its file name ends in .dll (or .exe), or the .NET host cannot start it "
                     + $"(-o {dll}.dll)";
             if (Listing is not { WritesFiles: true, OutputBase: { } named }) return null;
-            if (Path.GetFileName(named).Length == 0)
-                return $"listing output '{named}' names no file: give the listing's path without its extension";
-            return FileInTheWay(Path.GetDirectoryName(Path.GetFullPath(named))) is { } inTheWay
-                ? $"listing output '{named}' cannot be written: '{inTheWay}' is a file, so the directory the listing is written in cannot be created there"
-                : null;
-
-            static string? FileInTheWay(string? directory)
-            {
-                for (string? ancestor = directory; ancestor is not null && !Directory.Exists(ancestor); ancestor = Path.GetDirectoryName(ancestor))
-                    if (File.Exists(ancestor)) return ancestor;
-                return null;
-            }
+            // The path is the listing's without its extension, so a directory of that name is no obstacle.
+            return PlaceFault("listing output", Directory.Exists(named) && !Path.EndsInDirectorySeparator(named) ? named + ".lst" : named,
+                "give the listing's path without its extension");
         }
 
         /// <summary>The files the options have the compilation read (<see cref="CompilationFiles"/>), with the host's report, which is written however
@@ -222,7 +236,7 @@ public static class CompilerDriver
         {
             var files = new CompilationFiles(inputs);
             foreach (string source in SourcePaths()) files.Reads("the source file", source);
-            foreach (string reference in (ReferencePaths ?? []).Where(r => !Runtime.Repository.RepositoryLocator.SameFile(r, OutputDll()))) files.Reads("the referenced assembly", reference);
+            foreach (string reference in (ReferencePaths ?? []).Where(r => OutputDirectory() is null || !Runtime.Repository.RepositoryLocator.SameFile(r, OutputDll()))) files.Reads("the referenced assembly", reference);
             foreach (string resource in Resources ?? []) files.Reads("the resource file", ResourceOption.Read(resource).File);
             if (KeyFile is { } key) files.Reads("the key file", key);
             if (BuildReportPath is { } report) files.Writes("the build report", report);
@@ -329,11 +343,11 @@ public static class CompilerDriver
         // options themselves (the source-existence probe, the default-library probe, the front end's source and
         // copybook reads, a directive's environment read, the emitter's WHEN-COMPILED clock) goes through it. A listing names
         // each file it lists by its digest, so only a compilation that writes one hashes what it reads.
-        if (options.Listing is not { } request) return CompileCore(options, backend, inputs, listing: null).Promoted(options);
+        if (options.Listing is not { } request) return CompileReadable(options, backend, inputs, listing: null).Promoted(options);
         inputs.DigestsFiles = true;
         var facts = new WiseOwl.Cobol.Compiler.Listing.ListingFacts(request, inputs, options.SourcePath, options.OutputDll(),
             options.Edition, Frontend.Common.CompilationInputs.CompileClock);
-        var result = CompileCore(options, backend, inputs, facts).Promoted(options);
+        var result = CompileReadable(options, backend, inputs, facts).Promoted(options);
         if (facts.Frontend is null || result.OutputsRefused) return result;   // no source text was read: nothing to list; or no output may be written
         facts.DepositDiagnostics([.. result.Diagnostics.Where(d => !d.IsOfTheHost)]);   // every return carries them
         if (request.Sections.Contains(WiseOwl.Cobol.Listing.ListingSection.Options))
@@ -391,6 +405,21 @@ public static class CompilerDriver
         });
     }
 
+    /// <summary><see cref="CompileCore"/>, whose inputs are there but may not be readable: another program holds a file, or the user may not read it. That is a fault of
+    /// the command line, as a file that is not there.</summary>
+    private static Result CompileReadable(Options options, CodeGenBackend backend, Frontend.Common.CompilationInputs inputs,
+        WiseOwl.Cobol.Compiler.Listing.ListingFacts? listing)
+    {
+        try
+        {
+            return CompileCore(options, backend, inputs, listing);
+        }
+        catch (Frontend.Common.UnreadableInputException unreadable)
+        {
+            return new Result(Outcome.SourceNotFound, "", null) { Inputs = inputs, Diagnostics = [Diagnostic.OfTheHost(unreadable.Message)] };
+        }
+    }
+
     /// <summary>The compilation itself, every return point of it; <paramref name="listing"/> collects the listing's facts, or is
     /// null when none is asked for.</summary>
     private static Result CompileCore(Options options, CodeGenBackend backend, Frontend.Common.CompilationInputs inputs,
@@ -407,11 +436,12 @@ public static class CompilerDriver
         if (OutputsRefused([]) is { } reportOverAnInput) return reportOverAnInput;
         if (options.SourcePaths().Where(source => !inputs.FileExists(source)).ToList() is { Count: > 0 } missing)
             return new Result(Outcome.SourceNotFound, "", null)
-                { Inputs = inputs, Diagnostics = [.. missing.Select(source => Diagnostic.OfTheHost($"source file not found: {source}"))] };
+                { Inputs = inputs, Diagnostics = [.. missing.Select(source => Diagnostic.OfTheHost($"source file not found: {Frontend.Common.UnreadableInputException.Shown(source)}"))] };
         var resources = (options.Resources ?? []).Select(ResourceOption.Read).ToList();
         if (resources.Where(r => !inputs.FileExists(r.File)).ToList() is { Count: > 0 } absent)
             return new Result(Outcome.SourceNotFound, "", null)
                 { Inputs = inputs, Diagnostics = [.. absent.Select(r => Diagnostic.OfTheHost($"resource file not found: {r.File}"))] };
+        ImmutableArray<AssemblyResource> carried = options.CheckOnly ? [] : [.. resources.Select(r => new AssemblyResource(r.Name, [.. inputs.ReadFile("the resource file", r.File)]))];
         StrongName? strongName = null;
         if (options.KeyFile is { } keyFile)
         {
@@ -599,7 +629,7 @@ public static class CompilerDriver
                     RepositoryReferences: [.. bound.Imported.Assemblies, .. bound.Expansions.ReferencedAssemblies],
                     DocumentRoot: SourceDocuments.RootOf(options.SourcePaths()),
                     Attributes: AssemblyAttributeOption.Read(options.AssemblyAttributes ?? []),
-                    Resources: [.. resources.Select(r => new AssemblyResource(r.Name, [.. inputs.ReadFile("the resource file", r.File)]))],
+                    Resources: carried,
                     StrongName: strongName));
             if (!artifact.Success)
                 return new Result(artifact.BeyondLimit ? Outcome.BindError : artifact.Refused ? Outcome.BackendRefused : Outcome.BackendError, outputDll, artifact.GeneratedSourcePath)

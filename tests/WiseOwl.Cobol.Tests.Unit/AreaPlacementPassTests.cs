@@ -226,8 +226,8 @@ public sealed class AreaPlacementPassTests
     /// on a later line goes on in area B (§1985:IV.7.3.3), so an integer that begins its line in area A is the next entry's
     /// level-number. A literal list (VALUE, a condition-name's VALUE THRU) whose period is forgotten before it must not read
     /// the level-number and the next entry's name as two more operands (COBOL3735 at the 01 and cascades). At --std 85 it
-    /// is the ONE report, at the place the period is missing; from COBOL-2002 on there are no areas (§2023:6.3.1), the
-    /// parse has no such fact, and the source is refused with no area fact.</summary>
+    /// is the ONE report, at the place the period is missing; from COBOL-2002 on there are no areas (§2023:6.3.1), and the same report
+    /// comes from the list itself: no reading takes the integer as an operand of it.</summary>
     [Theory]
     [InlineData("01  A PIC X VALUE \"A\"", "01  B PIC X.")]
     [InlineData("01  A PIC 9 VALUE 1.  88 A-OK VALUE 1 THRU 5", "01  B PIC X.")]
@@ -249,7 +249,103 @@ public sealed class AreaPlacementPassTests
         Assert.False(at85.Success);
         var only = Assert.Single(at85.Diagnostics.Errors());
         Assert.Contains($"(6,8): error COBOL0307: missing token before '{next[..2]}'. A period may be missing", only.ToString());
-        Assert.False(Check(2002, source).Success);
+        Assert.Contains($"(6,8): error COBOL0307: missing token before '{next[..2]}'. A period may be missing",
+            Assert.Single(Check(2002, source).Diagnostics.Errors()).ToString());
+    }
+
+    /// <summary>The operands of a VALUE clause end where the next entry begins, in every section, wherever on the line it is written: "missing token before"
+    /// the level-number is the one report, and the entry is declared (its name is used below). Each entry ends with a separator period
+    /// (§2023:13.16.2, §2023:13.17.2, §2023:13.15.2).</summary>
+    [Theory]
+    [InlineData("WORKING-STORAGE SECTION.", "01  G.", "  05  A PIC X VALUE \"h\"", "05", "  05  B PIC X.")]
+    [InlineData("WORKING-STORAGE SECTION.", "01  G.", "  05  A PIC X(5) VALUE SPACES", "05", "  05  B.", "    10  C PIC X.")]
+    [InlineData("WORKING-STORAGE SECTION.", "01  G.", "  05  A PIC 9 VALUE 3", "05", "  05  FILLER PIC X.", "  05  B PIC X.")]
+    [InlineData("WORKING-STORAGE SECTION.", "01  G.", "  05  A PIC 9 VALUE 3", "05", "  05  PIC X.", "  05  B PIC X.")]
+    [InlineData("WORKING-STORAGE SECTION.", "01  G.", "  05  B PIC 9.", "    88  V VALUES 1 THRU 3 5", "88", "    88  W VALUE 7.")]
+    [InlineData("WORKING-STORAGE SECTION.", "01  B PIC 9.", "    88  V VALUE ALL \"7\"", "77", "  77  W PIC X VALUE \"i\".")]
+    [InlineData("SCREEN SECTION.", "01  B.", "  05  A LINE 1 VALUE \"h\"", "05", "  05  C LINE 7 PIC X FROM W.")]
+    [InlineData("SCREEN SECTION.", "01  B.", "  05  A LINE 1 VALUE \"h\"", "05", "  05  LINE 7 PIC X FROM W.")]
+    public void AnEntryAfterTheOperandsOfAValueClause_IsReportedOnce_WhereItsPeriodIsMissing(string section, params string[] lines)
+    {
+        int level = Array.FindIndex(lines, l => l.Length == 2);
+        string[] entries = [.. lines.Where((_, i) => i != level)];
+        string source = Source([L("IDENTIFICATION DIVISION."), L("PROGRAM-ID. VALRUN."), L("DATA DIVISION."), L(section), .. entries.Select(L),
+            L("PROCEDURE DIVISION."), L("MAIN-PARA."), L("    DISPLAY B."), L("    STOP RUN.")]);
+        foreach (int edition in new[] { 85, 2002, 2014, 2023 })
+        {
+            var only = Assert.Single(Check(edition, source).Diagnostics.Errors());
+            Assert.Contains($"({5 + level},{8 + lines[level + 1].IndexOf(lines[level], StringComparison.Ordinal)}): error COBOL0307: missing token before '{lines[level]}'. A period may be missing",
+                only.ToString());
+        }
+    }
+
+    /// <summary>An integer that is an operand ends no list: literals over several lines, a constant-name declared before the list or after it
+    /// (§2023:13.10.3 SR2), a symbolic-character, and the literals of a table before their FROM phrase (§2023:13.18.63.2 format 2).</summary>
+    [Theory]
+    [InlineData("88  V VALUES 1", "    5", "    7.")]
+    [InlineData("88  V VALUES 1", "    5 K-1 THRU 8.")]
+    [InlineData("88  V VALUES 1", "    5 K-2.")]
+    [InlineData("88  V VALUES 1 5 K-2 WHEN SET TO FALSE 0.")]
+    [InlineData("05  T PIC 9 OCCURS 3 VALUES 1", "    5 K-1 FROM (1).")]
+    public void AnIntegerThatIsAnOperand_EndsNoList(params string[] entry)
+    {
+        var result = Check(2023, Source([L("IDENTIFICATION DIVISION."), L("PROGRAM-ID. VALLIST."), L("DATA DIVISION."), L("WORKING-STORAGE SECTION."),
+            L("01  K-1 CONSTANT AS 6."), L("01  G."), L("  05  A PIC 9."), .. entry.Select(e => L("    " + e)), L("01  K-2 CONSTANT AS 9."),
+            L("PROCEDURE DIVISION."), L("MAIN-PARA."), L("    STOP RUN.")]));
+        Assert.True(result.Success, string.Join('\n', result.Diagnostics.Errors()));
+    }
+
+    /// <summary>A period that ends no statement (§2023:14.5.1) is the one fault: the paragraph goes on after it, and the programs that follow, a contained
+    /// one and the end markers among them, are where they were.</summary>
+    [Theory]
+    [InlineData("MAIN-PARA.", "    DISPLAY \"A\". .", "    DISPLAY \"B\".")]
+    [InlineData("MAIN-PARA.", "    DISPLAY \"A\". . . .", "    DISPLAY \"B\".")]
+    [InlineData("    DISPLAY \"A\". .", "MAIN-PARA.", "    DISPLAY \"B\".")]
+    [InlineData("S-1 SECTION.", "P-1.", "    DISPLAY \"A\". .", "S-2 SECTION.", "    DISPLAY \"B\".")]
+    [InlineData("DECLARATIVES.", "D-1 SECTION.", "    USE AFTER ERROR PROCEDURE ON INPUT.", "D-P.", "    DISPLAY \"A\". .", "END DECLARATIVES.", "S-2 SECTION.", "P-2.")]
+    public void APeriodThatEndsNoStatement_IsTheOneFault(params string[] body)
+    {
+        int at = Array.FindIndex(body, l => l.Contains(". .", StringComparison.Ordinal));
+        string source = Source([L("IDENTIFICATION DIVISION."), L("PROGRAM-ID. TWOPER."), L("PROCEDURE DIVISION."), .. body.Select(L), L("    STOP RUN."),
+            L("IDENTIFICATION DIVISION."), L("PROGRAM-ID. INNERPER."), L("PROCEDURE DIVISION."), L("P-I."), L("    DISPLAY \"I\"."),
+            L("END PROGRAM INNERPER."), L("END PROGRAM TWOPER.")]);
+        foreach (int edition in new[] { 85, 2002, 2023 })
+        {
+            string only = Assert.Single(Check(edition, source).Diagnostics.Errors()).ToString();
+            Assert.Contains($"({4 + at},{8 + body[at].IndexOf(". .", StringComparison.Ordinal) + 2}): error COBOL9641: unexpected '.'", only);
+        }
+    }
+
+    /// <summary>A second period after a header, an entry or an end marker ends nothing either (each general format prints one: §2023:12.4.2, §2023:13.4.2,
+    /// §2023:13.16.2, §2023:10.7): it is reported where it stands, and nothing after it is.</summary>
+    [Theory]
+    [InlineData("ENVIRONMENT DIVISION.")]
+    [InlineData("INPUT-OUTPUT SECTION.")]
+    [InlineData("    SELECT F ASSIGN TO \"F\".")]
+    [InlineData("DATA DIVISION.")]
+    [InlineData("FILE SECTION.")]
+    [InlineData("FD  F.")]
+    [InlineData("01  R PIC X VALUE \"R\".")]
+    [InlineData("WORKING-STORAGE SECTION.")]
+    [InlineData("01  W PIC X VALUE \"W\".")]
+    [InlineData("LINKAGE SECTION.")]
+    [InlineData("END PROGRAM INNERPER.")]
+    [InlineData("END PROGRAM TWOPER.")]
+    public void ASecondPeriodOutsideTheProcedureDivision_IsTheOneFault(string line)
+    {
+        string[] lines =
+        [
+            "IDENTIFICATION DIVISION.", "PROGRAM-ID. TWOPER.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.", "FILE-CONTROL.",
+            "    SELECT F ASSIGN TO \"F\".", "DATA DIVISION.", "FILE SECTION.", "FD  F.", "01  R PIC X VALUE \"R\".",
+            "WORKING-STORAGE SECTION.", "01  W PIC X VALUE \"W\".", "LINKAGE SECTION.", "PROCEDURE DIVISION.", "P-T.", "    DISPLAY W.",
+            "    STOP RUN.", "IDENTIFICATION DIVISION.", "PROGRAM-ID. INNERPER.", "PROCEDURE DIVISION.", "P-I.", "    DISPLAY \"I\".",
+            "END PROGRAM INNERPER.", "END PROGRAM TWOPER.",
+        ];
+        int at = Array.IndexOf(lines, line);
+        Assert.True(Check(2023, Source([.. lines.Select(L)])).Success);
+        lines[at] += " .";
+        foreach (int edition in new[] { 85, 2002, 2023 })
+            Assert.Contains($"({at + 1},{7 + lines[at].Length}): error", Assert.Single(Check(edition, Source([.. lines.Select(L)])).Diagnostics.Errors()).ToString());
     }
 
     /// <summary>⛔ THE MISSING PERIOD DOES NOT HIDE THE FOREIGN RUN IT ENDS. The entry

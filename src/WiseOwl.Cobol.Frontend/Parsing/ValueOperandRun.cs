@@ -1,0 +1,101 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
+using Antlr4.Runtime.Misc;
+using WiseOwl.Cobol.Frontend.Cst;
+
+namespace WiseOwl.Cobol.Frontend.Parsing;
+
+/// <summary>
+/// The operands of a VALUE clause, followed along the tokens of the data division, and the one question asked of them: is the integer that
+/// comes next the level-number of another entry, whose predecessor has lost its separator period?
+/// <para>A VALUE clause takes a list of operands (ISO §2023:13.18.63.2: the literals of formats 2, 3 and 4), and an operand may be a
+/// constant-name (§2023:13.10.3 SR2), so <c>VALUE "h"</c> then <c>05 B PIC X.</c> reads as three operands, the entry B is never
+/// declared and what the program does with B is reported in its place. Every clause of another kind ends before the integer, and the
+/// parse names the period there. Every entry ends with one (§2023:13.16.2, §2023:13.17.2, §2023:13.15.2).</para>
+/// <para>The integer begins an entry only where no reading takes it as an operand: it is a level-number, and what follows it is FILLER,
+/// a clause, or a name that the period or a clause follows and that the source declares neither as a constant-name nor in its
+/// configuration section (a symbolic-character). <c>88 V VALUES 10 20 30.</c> and <c>88 V VALUES 10 20 MAX-N.</c> with a constant MAX-N
+/// stay the lists they are. The layout of the lines is not asked: it means nothing in free form, and none of these is a list on any.</para>
+/// </summary>
+internal sealed class ValueOperandRun(ITokenStream stream)
+{
+    private bool _open;
+
+    /// <summary>The words that begin a clause of an entry a general format prints, or what an entry holds in place of its clauses: the error
+    /// production, which begins with anything a clause does not, is no clause, and a place for any name says nothing of the word.</summary>
+    private static readonly Lazy<IntervalSet> ClauseOpeners = new(static () =>
+    {
+        var set = new IntervalSet(CobolLexer.CONSTANT, CobolLexer.RENAMES);
+        foreach (int rule in new[] { CobolParserCore.RULE_dataDescriptionClause, CobolParserCore.RULE_screenClause, CobolParserCore.RULE_reportGroupClause })
+            set.AddAll(ParserGrammarFacts.PrintedFirst(rule));
+        set.SetReadonly(true);
+        return set;
+    });
+
+    /// <summary>The tokens that end an operand: a literal, a figurative constant's word, NULL, a name.</summary>
+    private static readonly Lazy<IntervalSet> OperandEnds = new(static () =>
+    {
+        var set = new IntervalSet();
+        set.AddAll(ParserGrammarFacts.WholeLiterals);
+        foreach (int rule in new[] { CobolParserCore.RULE_nonNumericLiteral, CobolParserCore.RULE_cobolWord })
+            set.AddAll(ParserGrammarFacts.FirstOf(rule));
+        foreach (int prefix in new[] { CobolLexer.ALL, CobolLexer.PLUS, CobolLexer.MINUS }) set.Remove(prefix);   // more of the operand follows
+        set.SetReadonly(true);
+        return set;
+    });
+
+    /// <summary>Reads the next token of the data division.</summary>
+    internal void Read(IToken token)
+    {
+        if (token.Type is CobolLexer.VALUE or CobolLexer.VALUES) _open = true;
+        else if (_open) _open = IsWithin(token.Type);
+    }
+
+    /// <summary>The entry has ended.</summary>
+    internal void Leave() => _open = false;
+
+    /// <summary>Does the list end before <paramref name="token"/>, because it is the level-number of the next entry?</summary>
+    /// <param name="previous">The program-text token before it.</param>
+    /// <param name="token">The token ahead.</param>
+    internal bool EndsBefore(IToken previous, IToken token)
+    {
+        if (!_open || token.Type != CobolLexer.INTEGERLIT || !OperandEnds.Value.Contains(previous.Type)
+            || !LevelNumberCst.IsLevelNumber(token.Text)
+            || TokenSpan.NextDefault(stream, token.TokenIndex) is not { } word) return false;
+        if (word.Type == CobolLexer.FILLER) return true;
+        if (!ParserGrammarFacts.IsNameToken(word.Type)) return OpensAClause(word);
+        return TokenSpan.NextDefault(stream, word.TokenIndex) is { } after && (after.Type == CobolLexer.DOT || OpensAClause(after))
+               && !IsDeclaredAsAValue(word);
+    }
+
+    private static bool IsWithin(int type) => OperandEnds.Value.Contains(type)
+        || type is CobolLexer.IS or CobolLexer.ARE or CobolLexer.ALL or CobolLexer.PLUS or CobolLexer.MINUS or CobolLexer.COMMA
+            or CobolLexer.THRU or CobolLexer.THROUGH or CobolLexer.AMPERSAND;
+
+    /// <summary>Does <paramref name="token"/> begin a clause? The FROM of a table's VALUE clause (§2023:13.18.63.2 format 2) has its subscripts
+    /// in parentheses and belongs to the list; the FROM clause of a screen item names its source.</summary>
+    private bool OpensAClause(IToken token) => ClauseOpeners.Value.Contains(token.Type)
+        && !(token.Type == CobolLexer.FROM && TokenSpan.NextDefault(stream, token.TokenIndex) is { Text: "(" });
+
+    /// <summary>Does the source declare <paramref name="word"/> as a name that stands for a value, at another place than this one: a constant
+    /// entry (<c>01 W CONSTANT AS 5</c>; <c>01 W CONSTANT RECORD</c> is a record), or a word of a configuration section?</summary>
+    private bool IsDeclaredAsAValue(IToken word)
+    {
+        bool inConfiguration = false;
+        IToken? previous = null;
+        for (var token = TokenSpan.NextDefault(stream, -1); token is { Type: not TokenConstants.EOF };
+             token = TokenSpan.NextDefault(stream, token.TokenIndex))
+        {
+            if (token.Type == CobolLexer.DIVISION) inConfiguration = previous?.Type == CobolLexer.ENVIRONMENT;
+            else if (token.TokenIndex != word.TokenIndex && WiseOwl.Cobol.Runtime.CobolNames.Same(token.Text, word.Text))
+            {
+                if (inConfiguration) return true;
+                if (TokenSpan.NextDefault(stream, token.TokenIndex) is { Type: CobolLexer.CONSTANT } constant
+                    && TokenSpan.NextDefault(stream, constant.TokenIndex) is not { Type: CobolLexer.RECORD }) return true;
+            }
+            previous = token;
+        }
+        return false;
+    }
+}

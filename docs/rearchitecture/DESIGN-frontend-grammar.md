@@ -1342,8 +1342,13 @@ reference formats, and the only place source comments are recognized. Its model:
   is a stream pass, not the left-edge predicate `{!nextEntryOpensHere()}?` asked at every operand position,
   whose cost is a third of the cold parse CPU. The rule does not decide legality (every source it
   changes is refused by COBOL3735 or the missing period either way); it decides which refusal is reported. From COBOL-2002 on
-  there are no areas (§2023:6.3.1) and free form never had them (§2023:6.4.1): the set is empty, nothing is inserted, the
-  parse is the earlier one, and the same source keeps the operand reading and its cascades, which no layout fact can settle there.
+  there are no areas (§2023:6.3.1) and free form never had them (§2023:6.4.1): the set is empty, and one arm is left, which asks no layout.
+  **The operands of a VALUE clause**, at every edition and in both forms: `ValueOperandRun` follows the list of a VALUE clause, and an
+  integer in it takes the virtual period when it is a level-number and FILLER, a clause's first word, or a name follows that a period
+  or a clause follows in turn and that the source declares neither as a constant-name nor in its configuration section (a
+  symbolic-character). Where any reading takes the integer as an operand (`VALUES 10 20 MAX-N.` with a constant MAX-N) the list goes on.
+  **The opposite fault, a separator period that ends no statement** (`MOVE 1 TO I. .`): `CobolErrorStrategy.Sync` reports the run of
+  them once (COBOL9641) and takes it, so the paragraph goes on and no report follows from it.
   **The procedure division's twin**: "The paragraph header or paragraph-name starts in area A"
   (§1985:IV.7.3.3), "the section header must start in area A" (§1985:IV.7.3.2), and a sentence is continued "by starting
   subsequent line(s) in area B" (§1985:IV.7.2.2), so inside a SENTENCE a token that begins its line in area A and writes a

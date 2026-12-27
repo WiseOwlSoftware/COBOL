@@ -9,7 +9,10 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 namespace WiseOwl.Cobol.Frontend.Parsing;
 
 /// <summary>
-/// Handles a separator period forgotten before an area-A opening, as a fact of the token stream. In the COBOL-85 reference
+/// Handles a separator period whose absence the parse cannot see, as a fact of the token stream. Two places have one: before an
+/// area-A opening, and before an entry that follows the operands of a VALUE clause (<see cref="ValueOperandRun"/>, every edition
+/// and both reference formats).
+/// <para>In the COBOL-85 reference
 /// format a sentence, entry, phrase or clause is continued "by starting subsequent line(s) in area B" (§1985:IV.7.2.2) and
 /// "successive sentences or entries either begin in area B" (§1985:IV.7.3.3), so a token that begins its fixed-form line in
 /// area A is no more of what stands before it. Two arms, one per division whose text the areas govern:
@@ -19,15 +22,14 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <item>in a SENTENCE of the procedure division a word or integer in area A that writes a header (the separator period or
 /// SECTION follows it) is the next paragraph's or section's name (§1985:IV.7.3.3, §1985:IV.7.3.2): <c>MOVE "B" TO A</c> then
 /// <c>P1.</c> has lost its period before P1.</item>
-/// </list>
+/// </list></para>
 /// The grammar does not refuse such a token with a left-edge predicate at every operand position, which would make every decision
 /// whose alternatives can begin with a name adaptive (a third of the cold parse CPU). Instead the stream
 /// carries one virtual separator period immediately before the opening, so the entry or sentence ends there by the grammar's
 /// own rule, and the missing period is reported once (<see cref="Violations"/>), where the reference format says it is
 /// missing. A token of the virtual period is told by its empty span (<see cref="IsVirtual"/>); the error listener hears no
 /// syntax error AT it, because a position that wanted an operand and finds the virtual period is the one fault already
-/// reported. Nothing is inserted at an edition without areas (<see cref="CobolParserCoreBase.AreaAOpenings"/> is empty), so
-/// the stream there is the lexer's.
+/// reported. An edition without areas has no area-A opening (<see cref="CobolParserCoreBase.AreaAOpenings"/> is empty).
 /// <para>"In a sentence" is read from the tokens, since no parse rule is open yet: the procedure division's body begins at the separator period that ends the division header, a
 /// sentence ends only at a separator period, so every token whose previous program-text token is no period is inside one.
 /// The division is told by its header words (<c>PROCEDURE DIVISION</c> opens it; any other division header, or
@@ -43,22 +45,27 @@ internal static class MissingPeriodStream
 
     /// <summary>Inserts the virtual periods into <paramref name="stream"/> (a filled stream that no parse has consumed) and
     /// answers the area-A openings of the stream as it stands after, and the number of virtual periods the stream now holds.
-    /// Idempotent: an opening whose previous token is a period (a virtual one included) gets none.</summary>
+    /// Idempotent: a token whose previous token is a period (a virtual one included) gets none.</summary>
     internal static (IReadOnlySet<int> Openings, int Periods) InsertInto(CommonTokenStream stream, IReadOnlySet<int> openings)
     {
         var tokens = stream.GetTokens();
-        if (openings.Count == 0) return (openings, CountVirtual(tokens));
-
         var before = new List<int>();   // the index of each token a virtual period precedes
         var division = Division.Elsewhere;
         IToken? previous = null;
+        var valueOperands = new ValueOperandRun(stream);
         // The program text as the parse reads it: the default channel, through the one reader of it (TokenSpan).
         for (var token = TokenSpan.NextDefault(stream, -1); token is { Type: not TokenConstants.EOF };
              token = TokenSpan.NextDefault(stream, token.TokenIndex))
         {
-            if (previous is { } p && p.Type != CobolLexer.DOT && openings.Contains(token.TokenIndex) && IsMissingBefore(stream, token, division))
+            if (previous is { } p && p.Type != CobolLexer.DOT
+                && ((openings.Contains(token.TokenIndex) && IsMissingBefore(stream, token, division))
+                    || (division == Division.Data && valueOperands.EndsBefore(p, token))))
+            {
                 before.Add(token.TokenIndex);
+                valueOperands.Leave();
+            }
             division = Next(division, previous, token);
+            if (division == Division.Data) valueOperands.Read(token);
             previous = token;
         }
         if (before.Count == 0) return (openings, CountVirtual(tokens));

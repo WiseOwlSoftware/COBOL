@@ -99,6 +99,6 @@ internal sealed record BuildReport(int Version, string Compiler, int ExitCode, b
 
     private static Entry EntryOf(Diagnostic d) => new(
         Diagnostic.SeverityWord(d.Severity), d.Code, d.Message,
-        d.Location is { } at ? Path.GetFullPath(at.FileName) : null, d.Location?.Line + 1 ?? 0, d.Location?.Column + 1 ?? 0,
+        d.Location is { } at ? Frontend.Common.CompilationInputs.FullPathOf(at.FileName) : null, d.Location?.Line + 1 ?? 0, d.Location?.Column + 1 ?? 0,
         DiagnosticHelp.HasPage(d.Code) ? DiagnosticHelp.UrlOf(d.Code) : null);
 }

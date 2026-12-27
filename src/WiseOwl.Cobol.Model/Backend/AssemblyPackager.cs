@@ -88,6 +88,15 @@ public static class AssemblyPackager
         return files;
     }
 
+    /// <summary>Whether a program loads an assembly named <paramref name="name"/> of another origin, so that none it is compiled to can have the name: one of
+    /// .NET's shared framework, which the host puts before the program's own, or the runtime library beside the program. The framework's
+    /// implementation assemblies that no reference assembly names all begin with <c>System.Private.</c>. A name is compared without regard to case,
+    /// as the host compares it.</summary>
+    internal static bool IsLoadedInPlaceOf(string name) =>
+        name.StartsWith("System.Private.", StringComparison.OrdinalIgnoreCase)   // not a COBOL word: an assembly's name
+        || string.Equals(name, Path.GetFileNameWithoutExtension(RuntimeFileName), StringComparison.OrdinalIgnoreCase)   // not a COBOL word: an assembly's name
+        || ReferenceAssemblyPaths.Any(path => Path.GetFileNameWithoutExtension(path.AsSpan()).Equals(name, StringComparison.OrdinalIgnoreCase));   // not a COBOL word: an assembly's name
+
     /// <summary>A file of the compiler's own deployment is read only when it is a whole assembly: <paramref name="path"/>
     /// when it is (<see cref="WhyNotWhole"/>), else a <see cref="CompilerDeploymentException"/> naming the file, what is wrong
     /// with it, how a file comes to be so and what replaces it. A build stopped while it wrote a file leaves it empty or cut
