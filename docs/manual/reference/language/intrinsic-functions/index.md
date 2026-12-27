@@ -8,4 +8,73 @@ sidebar:
 
 The intrinsic functions.
 
+- [ABS function](abs/): The ABS function returns the absolute value of its argument: the value without its sign.
+- [ACOS function](acos/): The ACOS function returns the arccosine of its argument: the angle, in radians, whose cosine is the argument.
+- [ANNUITY function](annuity/): The ANNUITY function returns the ratio of a periodic payment to an initial investment of one, for an annuity paid at the end of each period.
+- [ASIN function](asin/): The ASIN function returns the arcsine of its argument: the angle, in radians, whose sine is the argument.
+- [ATAN function](atan/): The ATAN function returns the arctangent of its argument: the angle, in radians, whose tangent is the argument.
+- [BASECONVERT function](baseconvert/): The BASECONVERT function converts an unsigned integer, written as a string of digits in one base, into the string of digits for the same value in another base.
+- [BOOLEAN-OF-INTEGER function](boolean-of-integer/): The BOOLEAN-OF-INTEGER function returns the binary form of an integer as a boolean value of the length you choose.
+- [BYTE-LENGTH function](byte-length/): The BYTE-LENGTH function returns the number of bytes that its argument takes.
+- [CHAR function](char/): The CHAR function returns the character at a given ordinal position in the alphanumeric program collating sequence.
+- [CHAR-NATIONAL function](char-national/): The CHAR-NATIONAL function returns the national character at a given ordinal position in the national program collating sequence.
+- [COMBINED-DATETIME function](combined-datetime/): The COMBINED-DATETIME function puts a date and a time of day into one number.
+- [CONCAT function](concat/): The CONCAT function joins two or more strings and returns the result.
+- [CONVERT function](convert/): The CONVERT function takes a value written in one representation and returns it in another: as alphanumeric or national characters, as hexadecimal digits, or as bytes.
+- [COS function](cos/): The COS function returns the cosine of an angle or arc that is expressed in radians.
+- [CURRENT-DATE function](current-date/): The CURRENT-DATE function returns the date and time at the moment the program evaluates it, as 21 characters: the year, month and day, the time of day to the hundredth of a second, and the difference between local time and Coordinated Universal Time (UTC).
+- [DATE-OF-INTEGER function](date-of-integer/): The DATE-OF-INTEGER function converts a date from integer date form, a count of days, to standard date form, YYYYMMDD.
+- [DATE-TO-YYYYMMDD function](date-to-yyyymmdd/): The DATE-TO-YYYYMMDD function converts a date with a two-digit year, YYmmdd, to a date with a four-digit year, YYYYmmdd.
+- [DAY-OF-INTEGER function](day-of-integer/): The DAY-OF-INTEGER function converts a date from integer date form, a count of days, to Julian date form, YYYYDDD, where DDD is the day of the year.
+- [DAY-TO-YYYYDDD function](day-to-yyyyddd/): The DAY-TO-YYYYDDD function converts a day of the year with a two-digit year, YYnnn, to the form with a four-digit year, YYYYnnn.
+- [DISPLAY-OF function](display-of/): The DISPLAY-OF function converts national characters to alphanumeric characters.
+- [E function](e/): The E function returns an approximation of *e*, the base of natural logarithms.
+- [EXCEPTION-FILE function](exception-file/): The EXCEPTION-FILE function returns the I-O status value and the file-name that belong to the last exception status, as an alphanumeric string.
+- [EXCEPTION-FILE-N function](exception-file-n/): The EXCEPTION-FILE-N function returns the I-O status value and the file-name that belong to the last exception status, as a national string.
+- [EXCEPTION-LOCATION function](exception-location/): The EXCEPTION-LOCATION function reports where the last exception occurred: the program, the procedure and the source line, as an alphanumeric string.
+- [EXCEPTION-LOCATION-N function](exception-location-n/): The EXCEPTION-LOCATION-N function reports where the last exception occurred: the program, the procedure and the source line, as a national string.
+- [EXCEPTION-STATEMENT function](exception-statement/): The EXCEPTION-STATEMENT function returns the name of the statement that caused the last exception condition, such as READ or RAISE.
+- [EXCEPTION-STATUS function](exception-status/): The EXCEPTION-STATUS function returns the name of the last exception condition.
+- [EXP function](exp/): The EXP function returns an approximation of *e* raised to the power of its argument.
+- [EXP10 function](exp10/): The EXP10 function returns an approximation of 10 raised to the power of its argument.
+- [FACTORIAL function](factorial/): The FACTORIAL function returns the factorial of a nonnegative integer: the product of the integers from 1 up to the argument.
 - [FIND-STRING function](find-string/): The FIND-STRING function returns the position at which one character string occurs within another.
+- [FORMATTED-CURRENT-DATE function](formatted-current-date/): The FORMATTED-CURRENT-DATE function returns the current date and time in an ISO 8601 layout that you choose.
+- [FORMATTED-DATE function](formatted-date/): The FORMATTED-DATE function converts a date in integer date form to a string in an ISO 8601 layout.
+- [FORMATTED-DATETIME function](formatted-datetime/): The FORMATTED-DATETIME function uses a combined time and date format to convert and combine a date in integer date form and a numeric time expressed as seconds past midnight to a produce a formatted date and time representation according to that combined date and time format.
+- [FORMATTED-TIME function](formatted-time/): The FORMATTED-TIME function uses a format to convert a value representing seconds past midnight to a formatted time of day in the requested format.
+- [FRACTION-PART function](fraction-part/): The FRACTION-PART function returns a numeric value that is the fraction portion of the argument.
+- [HIGHEST-ALGEBRAIC function](highest-algebraic/): The HIGHEST-ALGEBRAIC function returns a value that is equal to the greatest algebraic value that may be represented in argument-1.
+- [INTEGER function](integer/): The INTEGER function returns the greatest integer value that is less than or equal to the argument.
+- [INTEGER-OF-BOOLEAN function](integer-of-boolean/): The INTEGER-OF-BOOLEAN function returns the numeric value of the boolean string in argument-1.
+- [INTEGER-OF-DATE function](integer-of-date/): The INTEGER-OF-DATE function converts a date in the Gregorian calendar from standard date form (YYYYMMDD) to integer date form.
+- [INTEGER-OF-DAY function](integer-of-day/): The INTEGER-OF-DAY function converts a date from Julian date form, YYYYDDD, to integer date form, a count of days.
+- [INTEGER-OF-FORMATTED-DATE function](integer-of-formatted-date/): The INTEGER-OF-FORMATTED-DATE function converts a date written in a format you name to integer date form.
+- [INTEGER-PART function](integer-part/): The INTEGER-PART function returns the integer portion of its argument: it drops the fraction and truncates toward zero.
+- [Intrinsic function concepts](intrinsic-function-concepts/): An intrinsic function is a value that the run time computes when a statement refers to it: the square root of a number, the length of an item, today's date, the largest element of a table.
+- [LENGTH function](length/): The LENGTH function returns an integer equal to the length of the argument in alphanumeric character positions, national character positions, or boolean positions, depending on the class of the argument.
+- [LOCALE-COMPARE function](locale-compare/): The LOCALE-COMPARE function returns a character indicating the result of comparing argument-1 and argument-2 using a culturally-preferred ordering defined by a locale.
+- [LOCALE-DATE function](locale-date/): The LOCALE-DATE function returns a character string containing a date in a culturally-appropriate format specified by a locale.
+- [LOCALE-TIME function](locale-time/): The LOCALE-TIME function returns a character string containing a time in a culturally-appropriate format specified by a locale.
+- [LOCALE-TIME-FROM-SECONDS function](locale-time-from-seconds/): The LOCALE-TIME-FROM-SECONDS function accepts a value in standard numeric time form and returns a character-string containing a time in a culturally-appropriate format specified by a locale.
+- [LOG function](log/): The LOG function returns a numeric value that approximates the logarithm to the base e (natural log) of argument-1.
+- [LOG10 function](log10/): The LOG10 function returns a numeric value that approximates the logarithm to the base 10 of argument-1.
+- [LOWER-CASE function](lower-case/): The LOWER-CASE function returns a character string that contains the value of argument-1 with any uppercase letters replaced by their corresponding lowercase letters.
+- [LOWEST-ALGEBRAIC function](lowest-algebraic/): The LOWEST-ALGEBRAIC function returns a value that is equal to the lowest algebraic value that may be represented in argument-1.
+- [MAX function](max/): The MAX function returns the content of the argument-1 that contains the maximum value.
+- [MEAN function](mean/): The MEAN function returns a numeric value that is the arithmetic mean (average) of its arguments.
+- [MEDIAN function](median/): The MEDIAN function returns the content of the argument whose value is the middle value in the list formed by arranging the arguments in sorted order.
+- [MIDRANGE function](midrange/): The MIDRANGE (middle range) function returns a numeric value that is the arithmetic mean (average) of the values of the minimum argument and the maximum argument.
+- [MIN function](min/): The MIN function returns the content of the argument-1 that contains the minimum value.
+- [MOD function](mod/): The MOD function returns an integer value that is argument-1 modulo argument-2.
+- [MODULE-NAME function](module-name/): The MODULE-NAME function returns the name of one or more of the runtime elements in the currently running COBOL hierarchy.
+- [NATIONAL-OF function](national-of/): The NATIONAL-OF function returns a character string containing the national character representation of the characters in the argument.
+- [NUMVAL function](numval/): The NUMVAL function returns the numeric value represented by the character string specified by argument-1.
+- [NUMVAL-C function](numval-c/): The NUMVAL-C function returns the numeric value represented by the character string specified by argument-1.
+- [NUMVAL-F function](numval-f/): The NUMVAL-F function returns the value or an approximation of the value represented by the character string specified by argument-1.
+- [ORD function](ord/): The ORD function returns an integer value that is the ordinal position of argument-1 in the program collating sequence.
+- [ORD-MAX function](ord-max/): The ORD-MAX function returns a value that is the ordinal number of the argument-1 that contains the maximum value.
+- [ORD-MIN function](ord-min/): The ORD-MIN function returns a value that is the ordinal number of the argument that contains the minimum value.
+- [PI function](pi/): The PI function returns a value that is an approximation of π, the ratio of the circumference of a circle to its diameter.
+- [PRESENT-VALUE function](present-value/): The PRESENT-VALUE function returns a value that approximates the present value of a series of future period-end amounts specified by argument-2 at a discount rate specified by argument-1.
+- [RANDOM function](random/): The RANDOM function returns a numeric value that is a pseudo-random number from a rectangular distribution.
