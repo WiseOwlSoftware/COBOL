@@ -136,9 +136,10 @@ public sealed class CompilationInputs : IRepositoryInputs
         return bytes.ToArray();
     }
 
-    /// <summary>Probe whether a file exists, recording the answer.</summary>
+    /// <summary>Probe whether a file exists, recording the answer. An empty path names none, now or later, so there is nothing to record.</summary>
     public bool FileExists(string path)
     {
+        if (path.Length == 0) return false;
         bool exists = File.Exists(path);
         _probes.Add(new InputProbe(Path.GetFullPath(path), IsDirectory: false, exists));
         return exists;
@@ -190,9 +191,10 @@ public sealed class CompilationInputs : IRepositoryInputs
         return spelledAs;
     }
 
-    /// <summary>Probe whether a directory exists, recording the answer.</summary>
+    /// <summary>Probe whether a directory exists, recording the answer, as <see cref="FileExists"/> does.</summary>
     public bool DirectoryExists(string path)
     {
+        if (path.Length == 0) return false;
         bool exists = Directory.Exists(path);
         _probes.Add(new InputProbe(Path.GetFullPath(path), IsDirectory: true, exists));
         return exists;

@@ -73,6 +73,20 @@ public sealed class BuildCommandTests : IDisposable
         Assert.DoesNotContain("internal compiler error", twice.Stderr, StringComparison.Ordinal);
     }
 
+    /// <summary>An empty path, which a build tool's empty variable gives, names no file and no directory: the command says so.</summary>
+    [Theory]
+    [InlineData(66, "source file not found", "")]
+    [InlineData(66, "there is no such file", "--key-file", "")]
+    [InlineData(65, "COBOL5970", "--reference", "")]
+    [InlineData(65, "COBOL5970", "--repository", "")]
+    [InlineData(1, "neither part empty", "--resource", "")]
+    [InlineData(73, "names no file", "-o", "")]
+    public void AnEmptyPath_NamesNoFile(int status, string why, params string[] arguments)
+    {
+        var refused = Cobol(["a.cob", .. arguments]);
+        Assert.Equal((status, true), (refused.ExitCode, refused.Stderr.Contains(why, StringComparison.Ordinal)));
+    }
+
     /// <summary>A name with a question mark that is no warning's is a warning, which no option turns into an error; one that is a warning's works as
     /// without the mark.</summary>
     [Fact]
