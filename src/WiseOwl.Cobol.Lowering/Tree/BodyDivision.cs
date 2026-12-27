@@ -32,6 +32,10 @@ internal sealed class BodyDivision
     /// is itself a loop.</summary>
     private const int ClauseWeight = 500;
 
+    /// <summary>The weight of a lambda, whose body is a method of its own and weighs nothing here: a body keeps at most <see cref="DefaultBound"/> / this = 400 of them. For each lambda the C# compiler
+    /// searches the scopes and the lambdas of the whole method, so its time for them grows with the square of their number.</summary>
+    private const int LambdaWeight = 40;
+
     /// <summary>The levels of statements inside statements that cost no more than their nodes. A block that holds deeper ones weighs the levels past these too: for each local and each label the C# compiler
     /// walks the scopes from it out to the method, so the time of a nest grows with more than the square of its depth.</summary>
     private const int FreeLevels = 64;
@@ -145,7 +149,7 @@ internal sealed class BodyDivision
     /// <summary>The weight of <paramref name="body"/> (<see cref="Weight"/>).</summary>
     internal static int WeightOf(Block body) => new BodyDivision(DefaultBound).Weight(body);
 
-    /// <summary>What a statement contributes to its method: a node counts 1, an exception clause <see cref="ClauseWeight"/> and a block also the levels in it past <see cref="FreeLevels"/>. A jump, a return without a value and a
+    /// <summary>What a statement contributes to its method: a node counts 1, an exception clause <see cref="ClauseWeight"/>, a lambda <see cref="LambdaWeight"/> and a block also the levels in it past <see cref="FreeLevels"/>. A jump, a return without a value and a
     /// declaration without one count 2, what each weighs as the pass rewrites it (<see cref="DividedBody"/>), so a move makes no body heavier. The body of a lambda or a local function is a method of its own and
     /// counts nothing here; neither does a comment.</summary>
     internal int Weight(EmitStmt statement)
@@ -161,7 +165,7 @@ internal sealed class BodyDivision
                 {
                     case Comment: return false;
                     case EmitStmt inner: weight += Weight(inner); levels = Math.Max(levels, _levels[inner]); return false;
-                    case Lambda: weight++; return false;
+                    case Lambda: weight += LambdaWeight; return false;
                     case CatchClause: weight += ClauseWeight; return true;
                     default: weight++; return true;
                 }

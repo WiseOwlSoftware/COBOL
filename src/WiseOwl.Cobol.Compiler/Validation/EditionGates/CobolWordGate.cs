@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 
@@ -368,11 +369,11 @@ internal sealed class CobolWordGate(ConformanceWalk walk, ReservedWordSet reserv
         switch (argument.Parent)
         {
             case CobolParserCore.FunctionArgListContext { Parent: CobolParserCore.FunctionCallContext call } list:
-                return (call.functionName().Start, Array.IndexOf(list.functionArgument(), argument) + 1);
+                return (call.functionName().Start, ArgumentPositions.Of(list, argument).Position.Before + 1);
             case CobolParserCore.SubscriptItemContext { Parent: CobolParserCore.SubscriptListContext { Parent: CobolParserCore.SubscriptPartContext
                     { Parent: CobolParserCore.DataReferenceSuffixContext { Parent: CobolParserCore.DataReferenceContext named } } } items } item
                 when named.cobolWord() is { } name:
-                return (name.Start, Array.IndexOf(items.subscriptItem(), item) + 1);
+                return (name.Start, ArgumentPositions.Of(items, item).Position.Before + 1);
             default:
                 return null;
         }
