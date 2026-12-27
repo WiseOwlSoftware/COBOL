@@ -294,6 +294,7 @@ The standard illustrates these rules with four flowcharts, which do not dictate 
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-OPERATOR-SPACING** (determination): where a left parenthesis stands in for the space beside an operator at COBOL-85
+- **D-ABBREVIATED-PARENTHESES** (determination): parentheses around one operand of an abbreviated relation
 - **D-RELATIONAL-OPERATOR-SPACING** (determination): a relational operator written as characters needs no space beside it from COBOL-2002
 - **D-RELLITERAL** (determination): a relation condition of two literals is a WARNING
 - **DRV-1985-GR-III.2-p181** (signed derivation): definitional
@@ -472,7 +473,7 @@ NOT BINDS FIRST: FALSE
 ## Proven by
 
 <!-- generated:proven-by -->
-171 conformance-suite test(s) name a rule of this entry in their header:
+172 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/rc09_decimal_comma_literals_and_deediting`
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
@@ -499,6 +500,7 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5_4`
 - `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5_5`
 - `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/condition_element_pairs_control`
+- `conformance-suite/cases/8.8.4.12-Abbreviated-combined-relation-conditions/abbrev-relation-operand-in-parentheses`
 - `conformance-suite/cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1390_abbreviated_tail_and_or`
 - `conformance-suite/cases/8.8.4.2.13-Comparisons-involving-index-names-or-index/l1c32_index_name_relation`
 - `conformance-suite/cases/8.8.4.4-Simple-class-condition/pb5122-numeric-alphabetic-item-at-85`
