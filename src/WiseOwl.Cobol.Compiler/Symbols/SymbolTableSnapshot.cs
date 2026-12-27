@@ -98,6 +98,8 @@ internal enum NameClass
     PredefinedObject,
     /// <summary>A record-key-name (§2023:8.3.2.2.24), defined by the SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause.</summary>
     RecordKeyName,
+    /// <summary>A screen-name (a screen description entry with a name, §2023:13.17). It is no data-name: its entry stands at the word.</summary>
+    ScreenName,
     /// <summary>A type-name (a TYPEDEF entry, §2023:13.18.58), named where a TYPE clause or a function argument writes it.
     /// The type declaration's entry is its type-name's, listed by the data map where it is written.</summary>
     TypeName,
@@ -141,12 +143,15 @@ internal enum SymbolUse
 {
     /// <summary>The declaration (an entry's own position; no occurrence carries it).</summary>
     Defined,
-    /// <summary>A reference at no store position of its statement, or outside every statement.</summary>
+    /// <summary>A reference at no store position of its statement, and the operand of a clause that names an item no statement stores
+    /// into through the clause.</summary>
     Read,
-    /// <summary>A reference at a store position of kind <c>Write</c> or <c>WriteInPart</c>.</summary>
+    /// <summary>A reference at a store position of kind <c>Write</c> or <c>WriteInPart</c>; the screen-name of an ACCEPT or SET statement;
+    /// the operand of a clause that names an item statements store into (FILE STATUS, CRT STATUS, TO).</summary>
     Written,
     /// <summary>A reference at a store position of kind <c>ReadWrite</c> (ADD TO, SUBTRACT FROM, INSPECT REPLACING, a STRING
-    /// POINTER, ...).</summary>
+    /// POINTER, ...); the operand of a clause that names an item statements read and store into (RELATIVE KEY, RECORD DEPENDING ON,
+    /// CURSOR, USING).</summary>
     Modified,
 }
 

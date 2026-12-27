@@ -192,12 +192,18 @@ public sealed class ReferenceOccurrenceDriftTests
         return data;
     }
 
+    /// <summary>How the suite compiles its program <paramref name="path"/> at <paramref name="year"/>: in the reference format its case block is
+    /// written in, free form when the block opens in column 1 (conformance-suite/README.md, "Adding a test").</summary>
+    internal static CompilerDriver.Options SuiteOptions(string path, int year) => new(path, EditionInfo.Of(year),
+        Path.Combine(Path.GetTempPath(), "wiseowl-xref-oracle", Path.GetFileNameWithoutExtension(path) + ".dll"),
+        SourceFormat: File.ReadLines(path).First().StartsWith("*>---", StringComparison.Ordinal)
+            ? Frontend.Preprocessor.InitialReferenceFormat.Free : Frontend.Preprocessor.InitialReferenceFormat.Fixed);
+
     [Theory]
     [MemberData(nameof(SuitePrograms))]
     public void EveryWrittenReferenceOfTheLaterEditions_IsRecordedOnce_AndEveryStorePairs(int year, string program)
     {
-        var findings = Findings(new CompilerDriver.Options(TestRepo.Within("conformance-suite/cases/", program), EditionInfo.Of(year),
-            Path.Combine(Path.GetTempPath(), "wiseowl-xref-oracle", Path.GetFileNameWithoutExtension(program) + ".dll")));
+        var findings = Findings(SuiteOptions(TestRepo.Within("conformance-suite/cases/", program), year));
         Assert.True(findings.Count == 0, $"{program} at {year}: {findings.Count} findings\n" + string.Join("\n", findings.Take(30)));
     }
 }

@@ -3,7 +3,10 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.DataDescription;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.ScreenSection;
+using WiseOwl.Cobol.Compiler.Symbols;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -33,6 +36,9 @@ public sealed partial class DataBinder
             List<Core.ScreenDescriptionEntryContext> refusedEntries = [];
             ScreenSection.BindSection(scr, screenNames, refusedEntries);
             foreach (var sn in Symbols.DataNames.DeclareScreenNames(null, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
+            foreach (var entry in State.ScreenEntries.All)
+                if (entry.Model.Name is { } name && entry.Syntax.dataName() is { } word)
+                    Symbols.Entries.Enter(NameClass.ScreenName, name, NameKeys.PositionOf(word.Start), entry.Model, CobolWordRule.WrittenSpelling(word, name));
             foreach (var refused in refusedEntries)
                 if (refused.dataName()?.cobolWord()?.GetText() is { } refusedName) DeclareRefusedScreenNames(refused, [refusedName]);
         }

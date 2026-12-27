@@ -485,7 +485,7 @@ The bar at the top links to each section and holds a filter: type text to show o
 ## The cross-reference
 
 With `xref` in the sections, the listing holds every name the program declares: data items, condition-names, index-names,
-constants, files, record-key-names, reports, CDs, paragraphs and sections, programs, the CONFIGURATION SECTION and REPOSITORY names, classes and
+constants, files, record-key-names, screen-names, reports, CDs, paragraphs and sections, programs, the CONFIGURATION SECTION and REPOSITORY names, classes and
 interfaces, and each library text a COPY statement names. A LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER the program refers to
 is listed as a `REGISTER` defined on the line of the LINAGE clause or report description entry that describes it, and
 EXCEPTION-OBJECT as an `OBJECT` with no definition line. Method-names and property-names are not listed, because an INVOKE
@@ -500,7 +500,10 @@ every line that references it, sorted by name:
 ```
 
 A reference marked `W` is a position its statement stores into (MOVE's receiving operand, STRING's INTO); one marked `M` is read
-and stored (ADD's TO operand, SUBTRACT's FROM operand, a STRING POINTER); an unmarked one is read. A name defined and never
+and stored (ADD's TO operand, SUBTRACT's FROM operand, a STRING POINTER); an unmarked one is read. The operand of a clause is marked by
+what the statements do with its item: `W` for FILE STATUS, CRT STATUS and a screen item's TO, `M` for RELATIVE KEY, RECORD DEPENDING ON,
+a report's CONTROL, CURSOR and a screen item's USING. A screen-name (`SCREEN`) is marked `W` in ACCEPT and in SET ATTRIBUTE and unmarked in
+DISPLAY. A name defined and never
 referenced is flagged `UNREFERENCED`. Under the table, the PERFORM graph lists each procedure a PERFORM names, from the procedure
 the PERFORM is written in, and the CALL graph each program or function a statement activates by name.
 

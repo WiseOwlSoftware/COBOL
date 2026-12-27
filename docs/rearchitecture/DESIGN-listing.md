@@ -1976,14 +1976,22 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     clause keeps (`WrittenTypeClause.TypeNameAt`, `WrittenUsageClause.RestrictionAt`). A report group's control operand records whichever
     arm answers its level. END CLASS and END INTERFACE are references to the name they repeat (§2023:10.7.3 SR4, SR6). A record-key-name
     (class `RecordKeyName`) is defined by its SOURCE phrase, and READ, START and COLLATING SEQUENCE OF refer to it.
+  - *The use of a reference that is no store position.* `EntryStore.Use` says it, and the statement's classification keeps it. A screen-name
+    (class `ScreenName`, entered in `DataBinder.BindScreenSection` at the word of its screen description entry) names no data item, so
+    `ScreenStatementBinder.ScreenNameOf` records the reference with the use its statement makes: ACCEPT and SET ATTRIBUTE written, DISPLAY read.
+    The operand of a clause whose item statements store into takes its use from the clause's `StoredOperand`: FILE STATUS and CRT STATUS
+    written, RELATIVE KEY, RECORD DEPENDING ON, CONTROL and CURSOR modified; a screen item's TO written and USING modified, FROM read.
+    The items an ACCEPT or DISPLAY screen statement transfers are its implicit operands (`IBoundImplicitOperands`): the screen's
+    description writes them, so the pairing check asks no occurrence of them in the statement.
   - *A question asked ahead of the statement records nothing.* The storage-claim pass resolves the operands of statements before they
     bind; an occurrence it recorded would stand before the statement's mark, and the statement's store would be listed as a read.
   - *The corpus of the occurrence check* is the NIST programs at COBOL-85 and the conformance-suite programs of
-    `tests/WiseOwl.Cobol.Tests.Unit/Listing/occurrence-corpus.tsv` at 2002, 2014 and 2023: 66 programs that together write the 280
-    name slots and statements for which some program of the suite binds clean and holds both invariants. The check has no
+    `tests/WiseOwl.Cobol.Tests.Unit/Listing/occurrence-corpus.tsv` at 2002, 2014 and 2023, each in the reference format its case block is
+    written in: 105 compilations that together write the 308 name slots and statements for which some program of the suite binds clean and
+    holds both invariants, every slot of the screen section and of the screen statements at each of the three editions among them. The check has no
     exemption list. What it cannot ask is either a gap (section 11) or a form its grammar labels do not describe: a qualifier of a register or of
     an object property and an alphabet-name after IN record an occurrence at a word no `ref` label marks; a `dataReference` that proves to be
-    an object property, a screen-name or a function written without FUNCTION identifies no data-name; VALIDATE, INSPECT and the communication
+    an object property or a function written without FUNCTION identifies no data-name; VALIDATE, INSPECT and the communication
     statements store into items the statement does not write.
 
 #### 6.7.2 The mechanism

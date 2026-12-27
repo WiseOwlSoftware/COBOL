@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Symbols;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Common;
@@ -267,15 +268,16 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
         edition.Error(DiagnosticArms.LinageCounterOutsideProcedureDivision.LinageCounterSpecialRegisterGeneratedLinage, where, written);
     }
 
-    /// <summary>A CAPACITY register named by a clause whose operand a statement stores into is refused: "Data-name-3 shall not be
-    /// referenced as a receiving item, except as the operand of a variable-table format SET statement" (§2023:13.18.38.3 SR32).
-    /// <paramref name="stored"/> is the sentence that says which statement stores into <paramref name="item"/>, with its rule. True having reported;
-    /// false for every other item.</summary>
-    internal bool StoredCapacityRegisterRefused(DataItem item, string face, string stored)
+    /// <summary>Take <paramref name="item"/>, which the clause operand <paramref name="operand"/> names, as an item statements store into: the
+    /// operand's reference is listed with the use <paramref name="stored"/> says. A CAPACITY register is refused: "Data-name-3 shall not be
+    /// referenced as a receiving item, except as the operand of a variable-table format SET statement" (§2023:13.18.38.3 SR32). True
+    /// having reported; false for every other item.</summary>
+    internal bool StoredCapacityRegisterRefused(DataItem item, WrittenDataName operand, string face, StoredOperand stored)
     {
+        Symbols.Entries.Group.Use(new SymbolPosition(operand.Line, operand.Column), stored.Use);
         if (item.CapacityOf is null) return false;
         Edition.Error(DiagnosticArms.CapacityRegisterReceiving.CapacityRegisterNotReceivingOperandExceptSet, face, item.DisplayName,
-            stored);
+            stored.Why);
         return true;
     }
 
@@ -332,18 +334,19 @@ internal sealed class DataNameOperands(DataBinder host) : DataDescriptionPart(ho
     /// <param name="clauseRuleReportsAbsence">A name that no data item (and no COBOL-85 sum counter) answers is left to the caller's
     /// own clause rule, unreported here; otherwise it is reported here as the §2023:8.4.2.2 unidentified reference.</param>
     /// <param name="stored">For a clause whose operand an input-output statement stores into (FILE STATUS, RELATIVE KEY, RECORD …
-    /// DEPENDING ON), the sentence that says so with its rule (<see cref="StoredCapacityRegisterRefused"/>). Null for a clause that
-    /// only reads its operand, which a CAPACITY register may be (§2023:13.18.38.4 GR15).</param>
+    /// DEPENDING ON, CURSOR, CRT STATUS), how the statements use the item and the sentence that says so with its rule
+    /// (<see cref="StoredCapacityRegisterRefused"/>). Null for a clause that only reads its operand, which a CAPACITY register may be
+    /// (§2023:13.18.38.4 GR15).</param>
     internal DataItem? ResolveClauseOperand(WrittenDataName operand, string clauseFace, Editions.DiagnosticCursor at,
                                            out bool refused, bool clauseRuleReportsAbsence = false, bool inReportSection = false,
-                                           string? stored = null)
+                                           StoredOperand? stored = null)
     {
         refused = false;
         var survivors = Symbols.IdentifyDataName(operand, Model.Scope.Program);
         if (survivors.Single is { } one)
         {
             using var _ = Edition.At(at);
-            refused = stored is not null && StoredCapacityRegisterRefused(one, $"{clauseFace} '{operand.Written}'", stored);
+            refused = stored is { } store && StoredCapacityRegisterRefused(one, operand, $"{clauseFace} '{operand.Written}'", store);
             return refused ? null : one;
         }
         var (name, quals) = operand;

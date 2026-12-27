@@ -217,6 +217,101 @@ public sealed class ListingCrossReferenceTests : IDisposable
             Uses(Symbol(xref, "NM")).Select(u => (u.Item1, u.Item3)));
     }
 
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void AScreenName_IsListedWhereItsEntryDefinesIt_AndEachClauseAndStatementSaysHowItUsesTheItem(int edition)
+    {
+        string[] screens =
+        [
+            "       IDENTIFICATION DIVISION.",                                         // 1
+            "       PROGRAM-ID. SCRN.",                                                // 2
+            "       ENVIRONMENT DIVISION.",                                            // 3
+            "       CONFIGURATION SECTION.",                                           // 4
+            "       SPECIAL-NAMES.",                                                   // 5
+            edition == 2002 ? "           CURSOR IS WS-CUR CRT STATUS IS WS-CRT."                // 6: the order of the edition's general format
+                : "           CRT STATUS IS WS-CRT CURSOR IS WS-CUR.",
+            "",                                                                   // 7
+            "       INPUT-OUTPUT SECTION.",                                            // 8
+            "       FILE-CONTROL.",                                                    // 9
+            "           SELECT F ASSIGN TO \"scrn.dat\" ORGANIZATION RELATIVE",        // 10
+            "               ACCESS MODE DYNAMIC RELATIVE KEY IS WS-REL",               // 11
+            "               FILE STATUS IS WS-FS.",                                    // 12
+            "       DATA DIVISION.",                                                   // 13
+            "       FILE SECTION.",                                                    // 14
+            "       FD F.",                                                            // 15
+            "       01 REC PIC X(4).",                                                 // 16
+            "       WORKING-STORAGE SECTION.",                                         // 17
+            "       01 WS-CUR PIC 9(6) GLOBAL.",                                       // 18
+            "       01 WS-CRT PIC X(4) GLOBAL.",                                       // 19
+            "       01 WS-REL PIC 9(4).",                                              // 20
+            "       01 WS-FS PIC XX.",                                                 // 21
+            "       01 WS-IN PIC X(3).",                                               // 22
+            "       01 WS-OUT PIC X(3).",                                              // 23
+            "       01 WS-BOTH PIC X(3).",                                             // 24
+            "       01 WS-LN PIC 99.",                                                 // 25
+            "       SCREEN SECTION.",                                                  // 26
+            "       01 S1 GLOBAL.",                                                    // 27
+            "           05 F-FROM LINE WS-LN COLUMN 1 PIC X(3) FROM WS-OUT.",          // 28
+            "           05 F-TO LINE 2 COLUMN 1 PIC X(3) TO WS-IN.",                   // 29
+            "       01 S2.",                                                           // 30
+            "           05 F-TO LINE 3 COLUMN 1 PIC X(3) USING WS-BOTH.",              // 31
+            "           05 F-NONE LINE 4 COLUMN 1 PIC X VALUE \"V\".",                 // 32
+            "       PROCEDURE DIVISION.",                                              // 33
+            "       MAIN-P.",                                                          // 34
+            "           DISPLAY S1 AT LINE NUMBER WS-LN COLUMN NUMBER 1.",             // 35
+            "           ACCEPT F-TO OF S2.",                                           // 36
+            "           SET F-TO IN S1 ATTRIBUTE BLINK ON.",                           // 37
+            "           STOP RUN.",                                                    // 38
+            "       IDENTIFICATION DIVISION.",                                         // 39
+            "       PROGRAM-ID. INNR.",                                                // 40
+            "       PROCEDURE DIVISION.",                                              // 41
+            "       INNER-P.",                                                         // 42
+            "           ACCEPT S1.",                                                   // 43
+            "       END PROGRAM INNR.",                                                // 44
+            "       END PROGRAM SCRN.",                                                // 45
+        ];
+        var listing = CompileOf("screens", screens, edition, permissive: false);
+        var xref = Assert.IsType<ListingCrossReference>(listing.CrossReference);
+        (int?, int?, ListingUse) At(int line, string word, ListingUse use) =>
+            (line, screens[line - 1].LastIndexOf(word, StringComparison.Ordinal) + 1, use);
+
+        // DISPLAY shows the screen, and the ACCEPT of the contained program names the GLOBAL screen of its container
+        // (§2023:13.18.27.4 GR1). ACCEPT transfers what the operator enters (§2023:14.9.1.4 GR22).
+        var s1 = Symbol(xref, "S1");
+        Assert.Equal(ListingSymbolKind.ScreenName, s1.Kind);
+        Assert.Equal([At(27, "S1", ListingUse.Defined), At(35, "S1", ListingUse.Read), At(43, "S1", ListingUse.Written)], Uses(s1));
+        // Two screen items have one name, and the qualifier says which is the referenced one (§2023:8.4.2.2.2 format 5): SET turns an
+        // attribute of the one on (§2023:14.9.39.4 GR11), and ACCEPT stores into the other.
+        var to = xref.Symbols.Where(s => s.Name == "F-TO").ToList();
+        Assert.Equal(2, to.Count);
+        Assert.Equal([At(29, "F-TO", ListingUse.Defined), At(37, "F-TO", ListingUse.Written)], Uses(Assert.Single(to, s => s.References[0].Line == 29)));
+        Assert.Equal([At(31, "F-TO", ListingUse.Defined), At(36, "F-TO", ListingUse.Written)], Uses(Assert.Single(to, s => s.References[0].Line == 31)));
+        Assert.True(Symbol(xref, "F-NONE").Unreferenced);
+
+        // DISPLAY moves the FROM item to the screen item (§2023:14.9.11.4 GR13), ACCEPT moves the screen item to the TO item, and both
+        // are done with the USING item. LINE reads its identifier.
+        Assert.Equal([At(28, "WS-OUT", ListingUse.Read)], References("WS-OUT"));
+        Assert.Equal([At(29, "WS-IN", ListingUse.Written)], References("WS-IN"));
+        Assert.Equal([At(31, "WS-BOTH", ListingUse.Modified)], References("WS-BOTH"));
+        Assert.Equal([At(28, "WS-LN", ListingUse.Read), At(35, "WS-LN", ListingUse.Read)], References("WS-LN"));
+        // ACCEPT stores the CRT status, and reads and stores the cursor locator (§2023:14.9.1.4 GR18, GR23). A statement of the file stores
+        // the I-O status (§2023:12.4.5.8.4 GR1), and READ reads the relative key or stores into it (§2023:14.9.30.4 GR25).
+        Assert.Equal([At(6, "WS-CRT", ListingUse.Written)], References("WS-CRT"));
+        Assert.Equal([At(6, "WS-CUR", ListingUse.Modified)], References("WS-CUR"));
+        Assert.Equal([At(12, "WS-FS", ListingUse.Written)], References("WS-FS"));
+        Assert.Equal([At(11, "WS-REL", ListingUse.Modified)], References("WS-REL"));
+
+        // Every format lists the name: the JSON contract is held by CompileOf, and the text and the HTML page print the kind's word.
+        Assert.Contains(File.ReadLines(Path.Combine(_dir, "screens.lst")), row => row.Contains("SCREEN     F-NONE", StringComparison.Ordinal));
+        var page = XDocument.Parse(File.ReadAllText(Path.Combine(_dir, "screens.lst.html")));
+        Assert.Contains(page.Descendants("tr"), row => row.Elements("td").Select(cell => cell.Value).ToList() is var cells
+            && cells.Contains("SCREEN") && cells.Contains("F-NONE"));
+
+        IEnumerable<(int?, int?, ListingUse)> References(string name) => Uses(Symbol(xref, name)).Where(u => u.Use != ListingUse.Defined);
+    }
+
     [Fact]
     public void ARegisterOfAFileInAnotherProgram_IsTheRegisterThatFileDescribes()
     {

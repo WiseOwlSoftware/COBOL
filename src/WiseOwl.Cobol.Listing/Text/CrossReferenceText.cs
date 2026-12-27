@@ -70,6 +70,7 @@ public static class CrossReferenceText
         ListingSymbolKind.SpecialRegister => "REGISTER",
         ListingSymbolKind.PredefinedObject => "OBJECT",
         ListingSymbolKind.RecordKeyName => "REC-KEY",
+        ListingSymbolKind.ScreenName => "SCREEN",
         ListingSymbolKind.TypeName => "TYPE",
         ListingSymbolKind.CapacityRegister => "CAPACITY",
         ListingSymbolKind.ObjectClass => "OBJ-CLASS",

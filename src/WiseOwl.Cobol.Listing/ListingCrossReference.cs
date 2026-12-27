@@ -43,12 +43,15 @@ public enum ListingUse
 {
     /// <summary>The declaration.</summary>
     Defined,
-    /// <summary>A reference at no position its statement stores into.</summary>
+    /// <summary>A reference at no position its statement stores into, and the operand of a clause that names an item no statement
+    /// stores into through the clause.</summary>
     Read,
-    /// <summary>A reference at a position its statement stores into, wholly or in part.</summary>
+    /// <summary>A reference at a position its statement stores into, wholly or in part (the screen-name of an ACCEPT or SET statement
+    /// included), and the operand of a clause that names an item statements store into (FILE STATUS, CRT STATUS, TO).</summary>
     Written,
     /// <summary>A reference at a position its statement reads and stores into (ADD TO, SUBTRACT FROM, INSPECT REPLACING, a STRING
-    /// POINTER, ...).</summary>
+    /// POINTER, ...), and the operand of a clause that names an item statements read and store into (RELATIVE KEY, RECORD DEPENDING ON,
+    /// CURSOR, USING).</summary>
     Modified,
 }
 
@@ -116,6 +119,8 @@ public enum ListingSymbolKind
     PredefinedObject,
     /// <summary>A record-key-name, defined by the SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause.</summary>
     RecordKeyName,
+    /// <summary>A screen-name, defined by a screen description entry.</summary>
+    ScreenName,
     /// <summary>A type-name.</summary>
     TypeName,
     /// <summary>A named OCCURS DYNAMIC CAPACITY register.</summary>
