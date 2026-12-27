@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-7.2.4.2",
- "rule-digest": "e746a0cbcc55",
+ "rule-digest": "b6ff65ae6657",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands",
  "test-ref": "conformance:cases/7.2.4-REPLACE/pb1357_replace_also_last; conformance:cases/7.2.4-REPLACE/pb1357-replace-also-below-2002; unit:TextManipulationStatementTests.LastWithoutOff_IsASyntaxError; conformance:cases/7.2.3-COPY/pb1670_replacing_partial_word_copy_replace; conformance:cases/7.2.3-COPY/pb1670-replacing-partial-word-below-2002; unit:TextManipulationStatementTests.PartialWordPhrases_AreGatedBelow2002_OncePerStatement; conformance:cases/7.2.4-REPLACE/FMT-7_2_4_2",

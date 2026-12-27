@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-7.2.3.2",
- "rule-digest": "81b200d18277",
+ "rule-digest": "64692b95c29d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ParseCopyStatement; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReadCopyName; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#GateCopyPhrase; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands",
  "test-ref": "unit:TextManipulationTextWordTests.SuppressThenReplacing_AppliesTheReplacing; unit:TextManipulationTextWordTests.MalformedHeader_DrawsSyntaxError; conformance:cases/7.2.2.5-Text-words/pb1354_copy_header_2002; conformance:cases/7.2.3-COPY/pb1354_copy_header_syntax; conformance:cases/7.2.3-COPY/pb1670_replacing_partial_word_copy_replace; conformance:cases/7.2.3-COPY/pb1670-replacing-partial-word-below-2002; unit:TextManipulationStatementTests.PartialWordPhrases_AreGatedBelow2002_OncePerStatement; conformance:cases/7.2.3-COPY/pb1601-copy-literal-name-below-2002; conformance:cases/7.2.3-COPY/pb1601-copy-suppress-below-2002; conformance:wiseowl/cases/7.2.3-COPY/pb1355_library_text_literal; unit:TextManipulationTextWordTests.LiteralLibraryName_IsACobol2002Introduction; unit:TextManipulationTextWordTests.Suppress_IsACobol2002Introduction; conformance:cases/7.2.3-COPY/FMT-7_2_3_2",

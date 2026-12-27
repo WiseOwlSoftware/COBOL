@@ -586,7 +586,7 @@ def self_test() -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="The compiler's edition gates held to the rule lineage (kb/Work PB4996).")
+    ap = argparse.ArgumentParser(description="The compiler's edition gates held to the rule lineage.")
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--list", action="store_true")

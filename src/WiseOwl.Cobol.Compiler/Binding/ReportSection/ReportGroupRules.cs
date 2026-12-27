@@ -89,7 +89,7 @@ internal static class ReportGroupRules
     }
 
     /// <summary>True when any entry in <c>[start, end)</c> carries a COLUMN clause with an absolute operand
-    /// (ISO §2023:13.18.38.3 SR25c / SR25 d)).</summary>
+    /// (ISO §2023:13.18.38.3 SR25c / SR25d).</summary>
     internal static bool AbsoluteColumnClauseIn(Core.ReportGroupEntryContext[] entries, int start, int end)
     {
         for (int k = start; k < end; k++)
@@ -109,7 +109,7 @@ internal static class ReportGroupRules
         && entries[self + 1].levelNumber().Value() is { } next && next > level;
 
     /// <summary>True when <paramref name="self"/> "is subordinate to an entry with a LINE clause": the
-    /// qualifier ISO §2023:13.18.38.3 SR25 (the "is subordinate to an entry with a LINE clause" leg) and §2023:13.18.38.4 GR10b/GR12b attach to the COLUMN legs. An ancestor is a
+    /// qualifier ISO §2023:13.18.38.3 SR25d ("is subordinate to an entry with a LINE clause") and §2023:13.18.38.4 GR10b/GR12b attach to the COLUMN legs. An ancestor is a
     /// preceding entry with a strictly lower level-number, taken innermost-first (the §2023:13.15 level hierarchy).</summary>
     internal static bool SubordinateToLineClause(Core.ReportGroupEntryContext[] entries, int self)
     {

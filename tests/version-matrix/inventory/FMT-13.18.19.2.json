@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.19.2",
- "rule-digest": "7d8026a3c6f1",
+ "rule-digest": "f40ef7efb50e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dynamicLengthClause; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandRules.cs#DynamicLengthClauseContext; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/DataConstructGate.cs#CheckDynamicLengthClause",
  "test-ref": "conformance:cases/13.18.19-DYNAMIC-LENGTH/pb695_dynamic_length_omitted; conformance:cases/13.18.19-DYNAMIC-LENGTH/FMT-13_18_19_2",

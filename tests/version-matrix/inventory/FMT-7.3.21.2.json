@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-7.3.21.2",
- "rule-digest": "2e152a9650d8",
+ "rule-digest": "ebea2d35fbca",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Editions/DirectiveOperandSyntax.cs#DirectiveOperandSyntax",
  "test-ref": "conformance-test:PropagateDirectiveTests.MalformedOperand_Rejected1911; unit:CompilerDirectiveCatalogDriftTests.EveryClosedOperandDirective_DiagnosesAMalformedOperand; unit:CompilerDirectiveCatalogDriftTests.EveryClosedOperandDirective_AcceptsAConformingOperand; conformance:cases/7.3.21-PROPAGATE/FMT-7_3_21_2; conformance:cases/7.3.18@2014-PROPAGATE-directive/2014-GR-7_3_18_3-1-2",

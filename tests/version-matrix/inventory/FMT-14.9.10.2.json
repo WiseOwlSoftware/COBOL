@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.10.2",
- "rule-digest": "ad6cca12edf9",
+ "rule-digest": "c8fd07729e04",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#deleteFileStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindDeleteFile",
  "test-ref": "conformance:cases/14.9.10-DELETE/pb134_delete_file_format2; conformance:cases/9.1.13.2-Successful-completion/delete_file_absent; conformance:cases/14.9.10-DELETE/delete_file_each_name_its_own_statement",

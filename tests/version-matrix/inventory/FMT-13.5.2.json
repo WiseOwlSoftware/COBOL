@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.5.2",
- "rule-digest": "2f4cc6b67702",
+ "rule-digest": "f8a686a2d4f9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#workingStorageSection; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindEntries",
  "test-ref": "conformance:cases/13.5-Working-storage-section/pb1309_working_storage_four_entry_kinds; conformance:cases/8.5.1.3.2-Level-numbers/pb1246-section-first-entry-not-level-1; conformance:cases/13.5-Working-storage-section/FMT-13_5_2",

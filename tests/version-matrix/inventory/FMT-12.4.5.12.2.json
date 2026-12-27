@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.4.5.12.2",
- "rule-digest": "dc0639616e62",
+ "rule-digest": "59bb7f8555fe",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordKeyClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordKeySourcePhrase; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#CaptureRecordKeySource",
  "test-ref": "conformance:cases/12.4.5.12-RECORD-KEY/pb354_start_generic_key_ok; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source; conformance-test:FileControlKeyRuleSpecTests.SourcePhrase_CompilesFrom2002_AndIsAnIntroductionBelow; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099-record-key-source-85; conformance:cases/12.4.5.12-RECORD-KEY/FMT-12_4_5_12_2",

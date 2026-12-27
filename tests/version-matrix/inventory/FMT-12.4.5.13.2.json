@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.4.5.13.2",
- "rule-digest": "f39565f45031",
+ "rule-digest": "f3f2f6b5fe35",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#relativeKeyClause; src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataNameOperands.cs#ScreenDataNameShape; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
  "test-ref": "conformance-test:ClauseOperandQualificationSpecTests.RelativeKeyOperand_QualifiedByItsGroup_UsesThatGroupsItem; conformance:cases/12.4.5.13-RELATIVE-KEY/FMT-12_4_5_13_2",

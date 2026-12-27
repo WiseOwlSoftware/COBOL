@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-11.9.11.1",
- "rule-digest": "f2796dad142d",
+ "rule-digest": "e84c91217707",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RoundingModes.cs#MapIntermediate; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#Apply; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#intermediateRoundingClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#intermediateRoundingMode; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IdentificationConstructGate.cs#CheckIntermediateRoundingClause",
  "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_even; conformance:cases/11.9.11-INTERMEDIATE-ROUNDING/rc09_intermediate_rounding_without_is",

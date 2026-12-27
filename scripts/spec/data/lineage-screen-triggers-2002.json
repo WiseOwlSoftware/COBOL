@@ -1,6 +1,6 @@
 {
  "_comment": [
-  "THE LINEAGE SCREEN'S TRIGGER TABLE for 2002 (lineage_screen.py, kb/Work PB5589; DESIGN-spec-conformance-review.md",
+  "THE LINEAGE SCREEN'S TRIGGER TABLE for 2002 (lineage_screen.py; DESIGN-spec-conformance-review.md",
   "section 10.5). A trigger FLAGS a candidate pair whose identical words are known to govern something else in 2002; an",
   "unflagged pair is not thereby the same requirement, and every pair is decided by a read of the 2002 rule in the 2002",
   "text. A change record for a flagged pair answers each flag by the trigger's name (next.answers), or it is refused.",

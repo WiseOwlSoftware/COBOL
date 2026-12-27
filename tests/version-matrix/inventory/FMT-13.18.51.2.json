@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.51.2",
- "rule-digest": "3948504639c8",
+ "rule-digest": "af9e3f4fd942",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataDescription/DataEntryBinder.cs#BindSelectWhen; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRecordFormatPass.cs#Screen; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#RecordFormatRegistration",
  "test-ref": "conformance:cases/13.18.51-SELECT-WHEN-clause/select_when_selects_record; conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/select_when_clause_below_2002",

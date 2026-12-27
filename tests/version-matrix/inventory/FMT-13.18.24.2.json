@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.24.2",
- "rule-digest": "277b99e8948e",
+ "rule-digest": "256c1fcef655",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileSectionBinder.cs#BindFormatClause; src/WiseOwl.Cobol.Model/Binding/Model/RecordPlans.cs#Of; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#RecordFormatRegistration",
  "test-ref": "conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_character_numeric; conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_bit; conformance:wiseowl/cases/13.18.24-FORMAT-clause/format_clause_below_2002",

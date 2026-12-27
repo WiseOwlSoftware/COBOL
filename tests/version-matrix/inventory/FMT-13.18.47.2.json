@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.47.2",
- "rule-digest": "853f2c579828",
+ "rule-digest": "f5b2dfeb37aa",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenRequiredClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-required",

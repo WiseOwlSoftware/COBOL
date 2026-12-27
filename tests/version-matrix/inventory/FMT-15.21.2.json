@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.21.2",
- "rule-digest": "8990066d0012",
+ "rule-digest": "726a09ef98f7",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsic; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction",
  "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb62_all_subscript_runtime_ranges; conformance-test:IntrinsicFunctionDifferentialTests.WhenCompiled_CompileTimeConstant_PinnedToSpec",

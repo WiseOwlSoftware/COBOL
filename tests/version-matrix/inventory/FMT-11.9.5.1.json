@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-11.9.5.1",
- "rule-digest": "54379f048ab6",
+ "rule-digest": "a86fd6a6dcb1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#arithmeticClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#arithmeticMethod; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IdentificationConstructGate.cs#CheckArithmeticMethod",
  "test-ref": "conformance:cases/11.9.5-ARITHMETIC/l1c01_arithmetic_clause_forms; conformance:cases/11.9.5-ARITHMETIC/l1c01-arithmetic-two-alternatives; conformance:cases/11.9.5-ARITHMETIC/l1c01-arithmetic-no-alternative; conformance:cases/11.9.5-ARITHMETIC/FMT-11_9_5_1; conformance:cases/11.9.5-ARITHMETIC/pb7959-arithmetic-is-word-2023",

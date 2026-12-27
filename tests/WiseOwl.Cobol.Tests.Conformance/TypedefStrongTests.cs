@@ -208,7 +208,7 @@ public sealed class TypedefStrongTests
     //   "Two typed items are of the same type when:
     //    — The items are described with TYPE clauses that reference equivalent type declarations; or
     //    — The items are described as subordinate items in equivalent type declarations, starting at the same
-    //      relative byte pr bit position and having the same length in bytes or bits."
+    //      relative byte or bit position and having the same length in bytes or bits."
     //   "Two type declarations are considered equivalent when they have the same type-name, both have the same
     //    presence or absence of the EXTERNAL clause and the STRONG phrase, and for each elementary item in one
     //    type declaration there is a corresponding elementary item in the other type declaration, starting at

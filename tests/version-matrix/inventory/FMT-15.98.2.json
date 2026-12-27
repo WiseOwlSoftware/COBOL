@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.98.2",
- "rule-digest": "f6c9256703cc",
+ "rule-digest": "fd3425f05f68",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build",
  "test-ref": "unit:IntrinsicRepeatedArgumentDriftTests.RepeatsAnArgument_IsExactly_TheFormatsEllipsis; conformance:cases/15.4.1-Numeric-and-integer-functions/pb56_dec_carrier_intrinsics",

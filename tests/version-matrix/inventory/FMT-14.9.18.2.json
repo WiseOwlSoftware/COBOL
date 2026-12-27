@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.18.2",
- "rule-digest": "0bb90d44cd6d",
+ "rule-digest": "d782a4515dd7",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#statusPhrase; src/WiseOwl.Cobol.Compiler/Binding/ChoiceIndicators.cs#AtMostOnce; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#gobackStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#raisingPhrase",
  "test-ref": "conformance:cases/14.9.14-EXIT/pb407_goback_general_format; conformance:cases/14.9.18-GOBACK/pb407-goback-phrase-repeated; conformance-test:GobackGeneralFormatTests.EverySpellingTheFormatAdmits_Compiles; conformance-test:GobackGeneralFormatTests.TheWordEXCEPTIONAfterLAST_IsOptionalOnBothVerbs",

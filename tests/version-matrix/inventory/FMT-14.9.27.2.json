@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.27.2",
- "rule-digest": "ba0f3d6b7e89",
+ "rule-digest": "ae79de6acecf",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#openStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#openClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#openFileSpec; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#openMode; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sharingPhrase; src/WiseOwl.Cobol.Model/Binding/Bound/BoundFileIo.cs#BoundOpenFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/StatementRules/FileOperandResolution.cs#ResolveFile; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen",
  "test-ref": "conformance:cases/14.9.27-OPEN/pb316_open_group_scope; conformance:cases/14.9.27-OPEN/open-reversed; conformance:cases/14.9.27-OPEN/pb236-open-undeclared-file; conformance:cases/14.9.27-OPEN/pb316-open-sharing-group-below-2002; unit:OpenGroupScopeDriftTests.EachOpenEntry_CarriesOnlyItsOwnGroupsPhrases; conformance:cases/14.9.27-OPEN/pb4551_open_no_rewind_per_file",

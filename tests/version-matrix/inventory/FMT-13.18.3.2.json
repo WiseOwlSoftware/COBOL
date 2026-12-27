@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.3.2",
- "rule-digest": "93467c82a1dc",
+ "rule-digest": "44ffd62ae831",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenAutoClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-auto",

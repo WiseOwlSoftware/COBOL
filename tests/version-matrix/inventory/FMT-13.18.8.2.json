@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.8.2",
- "rule-digest": "44aee37a9636",
+ "rule-digest": "a2ce25c33c05",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blankWhenZeroClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#ZERO; src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs#FigurativeSpellingMessage",
  "test-ref": "conformance:cases/13.18.8-BLANK-WHEN-ZERO/pb510_figurative_keyword_spellings; conformance:cases/13.18.8-BLANK-WHEN-ZERO/pb510-blank-when-zeros; unit:KeywordSpellingDriftTests.BlankWhenZero_AdmitsOnlyThePrintedSpelling; unit:KeywordSpellingDriftTests.NoTwoReservedWords_ShareATokenType_ExceptPicAndPicture; conformance:cases/13.18.8-BLANK-WHEN-ZERO/FMT-13_18_8_2",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.58.2",
- "rule-digest": "26bd3fe6fdfe",
+ "rule-digest": "2f822073fb50",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction; src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#DeclareUserWord",
  "test-ref": "conformance:cases/15.43.4-Returned-value-rules/highest_lowest_algebraic; conformance:cases/8.3.2-COBOL-words/pb65_repository_r5_intrinsic_names; conformance:cases/8.3.2-COBOL-words/pb65-repository-all-intrinsic-name-as-user-word",

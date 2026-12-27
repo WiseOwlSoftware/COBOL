@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.42.2",
- "rule-digest": "4a67afcbb27d",
+ "rule-digest": "b0f6acab4d05",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#stopStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#statusPhrase; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#StopRunStatus2002; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindStop",
  "test-ref": "conformance-test:GobackGeneralFormatTests.TheSharedStatusPhrase_ReadsTheSameOnStopRun; conformance:cases/14.9.42-STOP/pb7959-stop-alone",

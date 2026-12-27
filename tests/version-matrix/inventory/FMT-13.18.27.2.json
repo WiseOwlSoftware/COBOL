@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.27.2",
- "rule-digest": "b2f0ce476ecb",
+ "rule-digest": "e658fa3a584e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#globalClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#constantEntryBody; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#fileDescriptionClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionClause",
  "test-ref": "conformance:cases/8.4.6.2-Local-and-global-names/pb163_global_local_storage",

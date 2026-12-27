@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-10.7.2",
- "rule-digest": "a443e1a6af4e",
+ "rule-digest": "283a28b1b0af",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#endProgramHeader; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#methodDefinition; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IdentificationConstructGate.cs#CheckFunctionIdParagraph",
  "test-ref": "conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/10.7-End-markers/pb988-function-definition-85; conformance:cases/10.7-End-markers/FMT-10_7_2",

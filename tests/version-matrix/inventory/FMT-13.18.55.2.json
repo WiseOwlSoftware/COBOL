@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.55.2",
- "rule-digest": "d44d11f2b4e3",
+ "rule-digest": "ca0254782b9a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4",
  "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler; conformance:cases/13.18.55-SYNCHRONIZED/FMT-13_18_55_2",

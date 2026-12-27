@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.21.2",
- "rule-digest": "422c195f5ac6",
+ "rule-digest": "937e93b43d9c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#initiateStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindInitiate",
  "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb1001_line_next_page; conformance:cases/14.9.21-INITIATE/FMT-14_9_21_2",

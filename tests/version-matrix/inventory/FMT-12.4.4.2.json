@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.4.4.2",
- "rule-digest": "07586e6ff559",
+ "rule-digest": "65f14264c4ab",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#inputOutputSection; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FILE_CONTROL",
  "test-ref": "conformance:cases/12.4.4-FILE-CONTROL/l1c10_file_control_no_entries; conformance:cases/12.4.4-FILE-CONTROL/l1c10_file_control_two_entries; conformance:cases/12.4.4-FILE-CONTROL/l1c10-file-control-no-period; conformance:cases/12.4.4-FILE-CONTROL/FMT-12_4_4_2",

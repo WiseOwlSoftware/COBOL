@@ -1,6 +1,6 @@
 {
  "rule-id": "RV-15.11.4-1",
- "rule-digest": "31e24c40fee2",
+ "rule-digest": "36fa6e0370bb",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Emit/DecimalFunctionRenderer.cs#RenderDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericFunctions.cs#SignDec; src/WiseOwl.Cobol.Runtime/Intrinsics/NumericResults.cs#FromDouble",
  "test-ref": "conformance:cases/15.4.1-Numeric-and-integer-functions/pb56_dec_carrier_intrinsics; conformance:cases/15.10.4-Returned-value-rule/pb65_bounded_returned_value_landing; conformance:cases/14.7.4-ROUNDED/pb3829_rounded_bounded_function_modes",

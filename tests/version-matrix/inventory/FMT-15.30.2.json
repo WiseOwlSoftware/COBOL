@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.30.2",
- "rule-digest": "6348d3f24d0b",
+ "rule-digest": "777d74869eb5",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction",
  "test-ref": "conformance:cases/15.30.3-Returned-value-rules/pb63_exception_location_procedure_field; conformance-test:ExceptionConditionConformanceTests.WithLocation_CapturesStatementAndLocation",

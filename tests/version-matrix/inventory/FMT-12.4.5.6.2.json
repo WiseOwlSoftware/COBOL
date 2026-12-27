@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.4.5.6.2",
- "rule-digest": "a6e9b6472afe",
+ "rule-digest": "61d091c9107b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#alternateKeyClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordKeySourcePhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#alternateKeySuppressWhen; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#CaptureRecordKeySource; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Validation/EditionGates/IoConstructGate.cs#CheckAlternateKeySuppressWhen",
  "test-ref": "conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb756-alternate-record-omitted; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb756_alternate_record_key_spellings; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source; conformance-test:FileControlKeyRuleSpecTests.SourcePhrase_CompilesFrom2002_AndIsAnIntroductionBelow; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099-record-key-source-85; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/FMT-12_4_5_6_2",

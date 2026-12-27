@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-8.4.3.12.2",
- "rule-digest": "bda993a3470a",
+ "rule-digest": "b7fec1651b51",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs#PreviousIsFunctionName; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs#BindSetFunctionAddress; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionAddressIdentifier",
  "test-ref": "conformance:cases/8.4.3.12-Function-address-identifier/pb1416_function_address_subscripted_identifier; conformance:cases/8.4.3.12-Function-address-identifier/pb1417_function_address_identifier_operands; conformance:cases/8.4.3.12-Function-address-identifier/FMT-8_4_3_12_2",

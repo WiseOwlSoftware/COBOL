@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.48.2",
- "rule-digest": "93362f4e86fa",
+ "rule-digest": "64a586b5a137",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenReverseVideoClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-reverse-video",

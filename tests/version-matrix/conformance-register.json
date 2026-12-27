@@ -9452,6 +9452,13 @@
    "refuter": "—"
   },
   {
+   "key": "DRV-GR-14.9.27.4-19",
+   "arm": "unpopulatable-antecedent",
+   "names": "no supported physical file has reels or units: connectors report only the non-unit and non-sequential categories",
+   "signature": "claude: 2026-12-26",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2023-volume-pointer.jsonl"
+  },
+  {
    "key": "DRV-GR-14.9.28.4-2",
    "arm": "undefined-A.2",
    "names": "A.2 item 37",

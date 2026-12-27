@@ -2805,7 +2805,7 @@ The rules of logical conversion are applied to each line of a compilation group 
 
 
 
-b) otherwise, the content of the program-text area, beginning with the first non-space character, is appended immediately to the right of the last character in the latest logical line of the resultant compilation group.
+   b) otherwise, the content of the program-text area, beginning with the first non-space character, is appended immediately to the right of the last character in the latest logical line of the resultant compilation group.
 
 7\) If the line is a free-form line and is not a continuation line, that line is copied to the resultant compilation group.
 
@@ -2900,13 +2900,13 @@ Step 1: An expanded compilation group is created in logical free-form reference 
 
 Step 2: A conditionally-processed compilation group is created — the expanded compilation group is read and the following compiler directives and substitutions are processed in the order encountered in the expanded compilation group:
 
-a) DEFINE, IF, and EVALUATE directives
+   a) DEFINE, IF, and EVALUATE directives
 
-b) substitution of compilation-variable values into constant entries
+   b) substitution of compilation-variable values into constant entries
 
-c) Saving and restoring directives with PUSH and POP directives
+   c) Saving and restoring directives with PUSH and POP directives
 
-d) the replacing actions of COPY statements.
+   d) the replacing actions of COPY statements.
 
 The resulting lines constitute a conditionally-processed compilation group.
 
@@ -3171,11 +3171,11 @@ Format 2 (off):
    2\. The current REPLACE statement is expanded into a single REPLACE statement, without the ALSO phrase, having as its operands all the operands of the current statement followed by the operands of the most recent statement pushed into the queue of inactive REPLACE statements. The expanded REPLACE statement is placed in the active state.
 
 
-b) A format 1 REPLACE statement without the ALSO phrase cancels the active REPLACE statement and cancels any REPLACE statements in the queue of inactive REPLACE statements. Then the current REPLACE statement is placed in the active state.
+   b) A format 1 REPLACE statement without the ALSO phrase cancels the active REPLACE statement and cancels any REPLACE statements in the queue of inactive REPLACE statements. Then the current REPLACE statement is placed in the active state.
 
-c) A format 2 REPLACE statement with the LAST phrase cancels the active REPLACE statement and pops the last statement that was pushed into the queue of inactive REPLACE statements, if any. The popped statement, if any, is placed in the active state.
+   c) A format 2 REPLACE statement with the LAST phrase cancels the active REPLACE statement and pops the last statement that was pushed into the queue of inactive REPLACE statements, if any. The popped statement, if any, is placed in the active state.
 
-d) A format 2 REPLACE statement without the LAST phrase cancels the active REPLACE statement and cancels all REPLACE statements in the queue of inactive REPLACE statements, if any.
+   d) A format 2 REPLACE statement without the LAST phrase cancels the active REPLACE statement and cancels all REPLACE statements in the queue of inactive REPLACE statements, if any.
 
 8\) The comparison operation to determine text replacement begins with the text immediately following the REPLACE statement and occurs in the following manner:
 
@@ -3629,9 +3629,9 @@ The DISPLAY directive transfers data to the source listing or an implementor def
 
 
 
-a) if LISTING is specified, data is transferred to the same device as that used for source listings.
+   a) if LISTING is specified, data is transferred to the same device as that used for source listings.
 
-b) if compile-time-device-1 is specified, data is transferred to the device defined by the implementor for receiving that data.
+   b) if compile-time-device-1 is specified, data is transferred to the device defined by the implementor for receiving that data.
 
 6\) If the UPON phrase is not specified, the default is as if UPON LISTING were specified.
 
@@ -3892,21 +3892,21 @@ The FLAG-14 directive specifies options to flag certain syntax for which the beh
 
 4\) The word or words following FLAG-14 indicate the syntax to be diagnosed:
 
-a) ALL. All of the options apply.
+   a) ALL. All of the options apply.
 
-b) COMPILE-TIME-ARITHMETIC-EXPRESSIONS. A compile-time arithmetic expression that could give a different result shall be flagged.
+   b) COMPILE-TIME-ARITHMETIC-EXPRESSIONS. A compile-time arithmetic expression that could give a different result shall be flagged.
 
-c) EVALUATE directive. A directive containing a WHEN phrase and a WHEN OTHER phrase shall be flagged.
+   c) EVALUATE directive. A directive containing a WHEN phrase and a WHEN OTHER phrase shall be flagged.
 
-d) I-O-DECLARATIVE. An input-output statement that can be specified with an INVALID KEY phrase is specified without that phrase when a declarative that specifies INPUT, OUTPUT, I-O, or EXTEND is specified shall be flagged. A READ statement that can be specified with an AT END phrase is specified without that phrase when a declarative that specifies INPUT or I-O is specified shall be flagged.
+   d) I-O-DECLARATIVE. An input-output statement that can be specified with an INVALID KEY phrase is specified without that phrase when a declarative that specifies INPUT, OUTPUT, I-O, or EXTEND is specified shall be flagged. A READ statement that can be specified with an AT END phrase is specified without that phrase when a declarative that specifies INPUT or I-O is specified shall be flagged.
 
-e) I-O-STATUS-04. A reference to a data item specified in a FILE STATUS clause that tests for '04' shall be flagged.
+   e) I-O-STATUS-04. A reference to a data item specified in a FILE STATUS clause that tests for '04' shall be flagged.
 
-f) I-O-STATUS-07. A reference to a data item specified in a FILE STATUS clause that specifies '07' shall be flagged.
+   f) I-O-STATUS-07. A reference to a data item specified in a FILE STATUS clause that specifies '07' shall be flagged.
 
-g) NUM-ED-ZERO-FIG-CONSTANT. The use of the figurative constant ZERO in the VALUE clause for a numeric-edited data item shall be flagged.
+   g) NUM-ED-ZERO-FIG-CONSTANT. The use of the figurative constant ZERO in the VALUE clause for a numeric-edited data item shall be flagged.
 
-h) READ-PREVIOUS. A READ PREVIOUS statement shall be flagged.
+   h) READ-PREVIOUS. A READ PREVIOUS statement shall be flagged.
 
 i) REF-MOD-ZERO-LENGTH. A reference modification of a data-item shall be flagged
 
@@ -3914,14 +3914,14 @@ i) REF-MOD-ZERO-LENGTH. A reference modification of a data-item shall be flagged
 
 — and when the TURN directive for EC-BOUND-REF-MOD is turned on, either implicitly or explicitly.
 
-j) VALUE-EDITING. A VALUE clause for a numeric-edited data item that does not contain any editing symbols and is specified as a literal shall be flagged.
+   j) VALUE-EDITING. A VALUE clause for a numeric-edited data item that does not contain any editing symbols and is specified as a literal shall be flagged.
 
-k) VALUE-FIG-CON-NO-LENTH. A figurative constant specified in the VALUE clause of a data item with no specified length shall be flagged.
+   k) VALUE-FIG-CON-NO-LENTH. A figurative constant specified in the VALUE clause of a data item with no specified length shall be flagged.
 
-l) VALUE-ZERO. A numeric-edited data item that has a VALUE clause that specifies the figurative constant ZERO shall be flagged.
+   l) VALUE-ZERO. A numeric-edited data item that has a VALUE clause that specifies the figurative constant ZERO shall be flagged.
 
 
-m) WRITE-END-OF-PAGE. A WRITE statement that allows an END-OF-PAGE phrase when the END-OF-PAGE phrase is not specified shall be flagged.
+   m) WRITE-END-OF-PAGE. A WRITE statement that allows an END-OF-PAGE phrase when the END-OF-PAGE phrase is not specified shall be flagged.
 
 5\) If the FLAG-14 directive is not specified, the default for all options is off.
 
@@ -4047,7 +4047,7 @@ NOTE This Working Draft International Standard does not define the content or la
            ╰ <u>OFF</u> ╯
 </pre>
 
-> **Figure notes (LISTING directive general format).** `LISTING` and `OFF` are underlined in the printed standard (required words). ⚠ `ON` is **not** underlined in the printed figure, although 7.3.18.3 general rule 2 makes `>>LISTING ON` the default and general rules 4 and 5 treat `ON` as a specifiable phrase; the missing underline appears to be a typesetting omission in the standard and is reproduced here as printed. The braces are a plain required choice — exactly one of `ON` or `OFF` shall be selected. No choice indicators are present.
+> **Figure notes (LISTING directive general format).** `LISTING` and `OFF` are underlined in the printed standard (required words); `ON` is printed **without** an underline, so per 5.2.3 it is an OPTIONAL word: the ON alternative may be selected with the word omitted. The braces therefore do not force a written choice: writing `OFF`, writing `ON`, or writing neither all satisfy them, omission being equivalent to ON, which per 5.2.6.3 is the alternative implicitly selected because it contains only optional words. That is the implied-ON case 7.3.18.3 general rules 4 and 5 state ("specifying or implying the ON phrase", "specified or implied"). No choice indicators are present.
 
 <a id="section-7-3-18-3"></a>
 ##### 7.3.18.3 General rules
@@ -5459,9 +5459,9 @@ ALL FORMATS
 1\) A figurative constant may be used whenever 'literal' appears in a format or when a rule allows it, with the following restrictions:
 
 
-a) If the literal is restricted to a numeric literal, the only figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase.
+   a) If the literal is restricted to a numeric literal, the only figurative constant permitted is ZERO (ZEROS, ZEROES) without the ALL phrase.
 
-b) A figurative constant shall not be specified where a syntax rule prohibits it.
+   b) A figurative constant shall not be specified where a syntax rule prohibits it.
 
 FORMAT 6
 
@@ -5487,13 +5487,13 @@ NOTE 1 A figurative constant is associated with a data item or literal when, for
 3\) When a figurative constant represents a string of one or more characters and the length of the string is not specified in the rules for the context in which the figurative constant is used, the length of the string is determined from context by applying the following rules in order:
 
 
-a) When a figurative constant is specified in a concatenation expression, the length of the string is one character.
+   a) When a figurative constant is specified in a concatenation expression, the length of the string is one character.
 
 b) When a figurative constant is other than ALL literal-1, the length of the string is one character.
 
 NOTE 2 For example, when the figurative constant appears in a DISPLAY, STOP, STRING, or UNSTRING statement, it is one character.
 
-c) The length of the string is the length of literal-1.
+   c) The length of the string is the length of literal-1.
 
 FORMAT 1
 
@@ -6091,23 +6091,23 @@ A function-identifier references the unique data item that results from the eval
 
 
 
-b) BY CONTENT is assumed when the BY REFERENCE phrase is specified or implied for the corresponding formal parameter and argument-1 is a literal, an arithmetic expression, a boolean expression, an object property, object data item, or any identifier that is not permitted as a receiving operand.
+   b) BY CONTENT is assumed when the BY REFERENCE phrase is specified or implied for the corresponding formal parameter and argument-1 is a literal, an arithmetic expression, a boolean expression, an object property, object data item, or any identifier that is not permitted as a receiving operand.
 
-c) BY VALUE is assumed when the BY VALUE phrase is specified for the corresponding formal parameter.
+   c) BY VALUE is assumed when the BY VALUE phrase is specified for the corresponding formal parameter.
 
 6\) Evaluation of the function-identifier proceeds as follows:
 
-a) Each argument-1 is evaluated at the beginning of the evaluation of the function-identifier. If an exception condition exists, no function is activated and execution proceeds as specified in General rule 6f. If an exception condition does not exist, the values of argument-1 are made available to the activated function at the time control is transferred to that function.
+   a) Each argument-1 is evaluated at the beginning of the evaluation of the function-identifier. If an exception condition exists, no function is activated and execution proceeds as specified in General rule 6f. If an exception condition does not exist, the values of argument-1 are made available to the activated function at the time control is transferred to that function.
 
-b) If function-prototype-name-1 or function-pointer-name-1 is specified, the runtime system attempts to locate the function being activated. If function-prototype-name-1 is specified, the rules are specified in 8.4.6, Scope of names and 8.4.6.6, Scope of function-prototype-names. Additional rules are given in 12.3.8, REPOSITORY paragraph. If the function is not found, the EC-FUNCTION-NOT-FOUND exception condition is set to exist, the function is not activated, and execution continues as specified in General rule 6f.
+   b) If function-prototype-name-1 or function-pointer-name-1 is specified, the runtime system attempts to locate the function being activated. If function-prototype-name-1 is specified, the rules are specified in 8.4.6, Scope of names and 8.4.6.6, Scope of function-prototype-names. Additional rules are given in 12.3.8, REPOSITORY paragraph. If the function is not found, the EC-FUNCTION-NOT-FOUND exception condition is set to exist, the function is not activated, and execution continues as specified in General rule 6f.
 
-c) If the function is located but the resources necessary to execute the function are not available, the EC-PROGRAM-RESOURCES exception condition is set to exist, the function activation is not successful, and execution continues as specified in General rule 6f. The runtime resources that are checked in order to determine the availability of the function for execution are defined by the implementor. If function-pointer-name-1 is specified, the runtime system attempts to execute the function at the address pointed to by function-pointer-name-1. If function-pointer-name-1 is NULL, the EC-FUNCTION-PTR-NULL exception condition is set to exist, no function is activated, and execution continues as specified in General rule 6f.
+   c) If the function is located but the resources necessary to execute the function are not available, the EC-PROGRAM-RESOURCES exception condition is set to exist, the function activation is not successful, and execution continues as specified in General rule 6f. The runtime resources that are checked in order to determine the availability of the function for execution are defined by the implementor. If function-pointer-name-1 is specified, the runtime system attempts to execute the function at the address pointed to by function-pointer-name-1. If function-pointer-name-1 is NULL, the EC-FUNCTION-PTR-NULL exception condition is set to exist, no function is activated, and execution continues as specified in General rule 6f.
 
-d) The function specified by the function-identifier is made available for execution and control is transferred to the activated function in a manner consistent with the entry convention specified for the function. If function-prototype-name-1 or function-pointer-name-1 is specified and the function to be activated is a COBOL function, its execution is described in 14.2.3, General rules of the procedure division; if intrinsic-function-name-1 is specified, its execution is described in Clause 15, Intrinsic functions; if function-prototype-name-1 or function-pointer-name-1 is specified and the function to be activated is not a COBOL function, the execution is defined by the implementor.
+   d) The function specified by the function-identifier is made available for execution and control is transferred to the activated function in a manner consistent with the entry convention specified for the function. If function-prototype-name-1 or function-pointer-name-1 is specified and the function to be activated is a COBOL function, its execution is described in 14.2.3, General rules of the procedure division; if intrinsic-function-name-1 is specified, its execution is described in Clause 15, Intrinsic functions; if function-prototype-name-1 or function-pointer-name-1 is specified and the function to be activated is not a COBOL function, the execution is defined by the implementor.
 
-e) After control is returned from the activated function, if an exception condition is propagated from the activated function, execution continues as specified in General rule 6f.
+   e) After control is returned from the activated function, if an exception condition is propagated from the activated function, execution continues as specified in General rule 6f.
 
-f) If an exception condition exists, any declarative or WHEN phrase of a PERFORM statement that is associated with that exception condition is executed. Execution then proceeds as defined for the exception condition and execution of the declarative or WHEN phrase of the PERFORM statement.
+   f) If an exception condition exists, any declarative or WHEN phrase of a PERFORM statement that is associated with that exception condition is executed. Execution then proceeds as defined for the exception condition and execution of the declarative or WHEN phrase of the PERFORM statement.
 
 
 
@@ -6240,11 +6240,11 @@ Inline method invocation references a temporary data item returned from invocati
    INVOKE identifier-1 literal-1 RETURNING temp-identifier INVOKE object-class-name-1 literal-1 USING arguments RETURNING temp-identifier INVOKE object-class-name-1 literal-1 RETURNING temp-identifier where:
 
 
-a) arguments are the operands specified within parentheses in the inline method invocation, if any;
+   a) arguments are the operands specified within parentheses in the inline method invocation, if any;
 
-b) temp-identifier has the same description, class, and category as the RETURNING parameter in the specification of the method identified by literal-1 and either identifier-1 or object-class-name-1;
+   b) temp-identifier has the same description, class, and category as the RETURNING parameter in the specification of the method identified by literal-1 and either identifier-1 or object-class-name-1;
 
-c) temp-identifier is a temporary item that exists for the purpose of effecting the inline invocation in this way and for no other purpose.
+   c) temp-identifier is a temporary item that exists for the purpose of effecting the inline invocation in this way and for no other purpose.
 
 2\) If an exception occurs during the execution of a statement containing this format, the resumption point is the next executable statement.
 
@@ -7539,7 +7539,9 @@ Elementary type definitions shall not be specified with the STRONG phrase.
 Two typed items are of the same type when:
 
 — The items are described with TYPE clauses that reference equivalent type declarations; or
-— The items are described as subordinate items in equivalent type declarations, starting at the same relative byte pr bit position and having the same length in bytes or bits.
+— The items are described as subordinate items in equivalent type declarations, starting at the same relative byte or bit position and having the same length in bytes or bits.
+
+> ⚠ **CORRECTED — see the Addendum (C17).** The standard prints `starting at the same relative byte pr bit position and having the same length in bytes or bits.` (page 166): `pr` for `or`. Corrected to `byte or bit position`.
 
 Two type declarations are considered equivalent when they have the same type-name, both have the same presence or absence of the EXTERNAL clause and the STRONG phrase, and for each elementary item in one type declaration there is a corresponding elementary item in the other type declaration, starting at the same relative byte or bit position and having the same length in bytes or bits. Each pair of corresponding elementary items shall have the same ALIGNED, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED, and USAGE clauses, with the following exceptions:
 
@@ -8023,7 +8025,7 @@ the equivalent expression shall be
 
 ((operand-1 \* operand-1) \* (operand-1 \* operand-1))
 
-e) Otherwise, the equivalent arithmetic expression is defined by the implementor. Operands used in the development of that value shall be in SBIDI form. All additions, subtractions, multiplications and divisions performed in the development of the result shall be performed in accordance with the corresponding rules in ISO/IEC 60559:2020.
+   e) Otherwise, the equivalent arithmetic expression is defined by the implementor. Operands used in the development of that value shall be in SBIDI form. All additions, subtractions, multiplications and divisions performed in the development of the result shall be performed in accordance with the corresponding rules in ISO/IEC 60559:2020.
 
 3\) When operand-2 is less than zero, the result shall be equivalent to the evaluation of the arithmetic expression
 
@@ -8126,7 +8128,7 @@ the equivalent expression shall be
 ((operand-1 \* operand-1) \* (operand-1 \* operand-1))
 
 
-e) Otherwise, the equivalent arithmetic expression is defined by the implementor. Operands used in the development of that value shall be in SDIDI form. All additions, subtractions, multiplications and divisions performed in the development of the result shall be performed in accordance with the corresponding rules in ISO/IEC 60559:2020.
+   e) Otherwise, the equivalent arithmetic expression is defined by the implementor. Operands used in the development of that value shall be in SDIDI form. All additions, subtractions, multiplications and divisions performed in the development of the result shall be performed in accordance with the corresponding rules in ISO/IEC 60559:2020.
 
 3\) When operand-2 is less than zero, the result shall be equivalent to the evaluation of the arithmetic expression
 
@@ -8807,9 +8809,9 @@ FORMAT 1
 
 
 
-b) If the NEGATIVE phrase is specified, the result is true if the value is less than zero, and false if it is zero or greater than zero.
+   b) If the NEGATIVE phrase is specified, the result is true if the value is less than zero, and false if it is zero or greater than zero.
 
-c) If the ZERO phrase is specified, the result is true if the value is zero, and false otherwise.
+   c) If the ZERO phrase is specified, the result is true if the value is zero, and false otherwise.
 
 FORMAT 2
 
@@ -8817,11 +8819,11 @@ FORMAT 2
 
 NOTE The specifications of ISO/IEC 60559:2020 are such that a data item described with a standard floating-point usage may return a true value in either a POSITIVE or NEGATIVE sign test and also in a ZERO sign test. The POSITIVE and NEGATIVE sign tests for such data items represent the sign of the content even when that content is a representation of infinity or a representation of a NaN, neither of which would return a true value in a numeric class test.
 
-a) If the POSITIVE phrase is specified, the result is true if the sign of the content of the data item identified by data-name-1 is positive as specified for its basic floating-point interchange format, and false otherwise, regardless of whether the content of that item would evaluate to true in a NUMERIC class test or a ZERO sign test.
+   a) If the POSITIVE phrase is specified, the result is true if the sign of the content of the data item identified by data-name-1 is positive as specified for its basic floating-point interchange format, and false otherwise, regardless of whether the content of that item would evaluate to true in a NUMERIC class test or a ZERO sign test.
 
-b) If the NEGATIVE phrase is specified, the result is true if the sign of the content of the data item identified by data-name-1 is negative as specified for its basic floating-point interchange format, and false otherwise, regardless of whether the content of that item would evaluate to true in a NUMERIC class test or a ZERO sign test.
+   b) If the NEGATIVE phrase is specified, the result is true if the sign of the content of the data item identified by data-name-1 is negative as specified for its basic floating-point interchange format, and false otherwise, regardless of whether the content of that item would evaluate to true in a NUMERIC class test or a ZERO sign test.
 
-c) If the ZERO phrase is specified, the result is true if the content of the data item identified by data-name-1 is a valid representation of the numeric value zero as specified for its basic floating-point interchange format, and false otherwise, regardless of whether the sign of the content of data-name-1 is positive or negative.
+   c) If the ZERO phrase is specified, the result is true if the content of the data item identified by data-name-1 is a valid representation of the numeric value zero as specified for its basic floating-point interchange format, and false otherwise, regardless of whether the sign of the content of data-name-1 is positive or negative.
 
 <a id="section-8-8-4-8"></a>
 ##### 8.8.4.8 Simple omitted argument condition
@@ -10061,19 +10063,19 @@ I-O status expresses one of the following conditions upon completion of the inpu
 
 
 
-a) For a READ statement with the NEXT phrase specified or implied, the key value for the current key of reference is equal to the value of the same key in the next record in the physical file.
+   a) For a READ statement with the NEXT phrase specified or implied, the key value for the current key of reference is equal to the value of the same key in the next record in the physical file.
 
-b) For a READ statement with the PREVIOUS phrase specified, the key value for the current key of reference is equal to the value of the same key in the prior record in the physical file.
+   b) For a READ statement with the PREVIOUS phrase specified, the key value for the current key of reference is equal to the value of the same key in the prior record in the physical file.
 
-c) For a REWRITE or WRITE statement, the record just written created a duplicate key value for at least one alternate record key for which duplicates are allowed.
+   c) For a REWRITE or WRITE statement, the record just written created a duplicate key value for at least one alternate record key for which duplicates are allowed.
 
 3\) I-O status = 04. A READ statement is successfully executed but the physical record from the file is shorter than or longer than the minimum or maximum length of records allowed for the fixed file attributes for that file.
 
 4\) I-O status = 05
 
-a) For an OPEN statement, it is successfully executed but the file is described as optional and the physical file is not present at the time the OPEN statement is executed. If the open mode is I-O or extend, the physical file has been created.
+   a) For an OPEN statement, it is successfully executed but the file is described as optional and the physical file is not present at the time the OPEN statement is executed. If the open mode is I-O or extend, the physical file has been created.
 
-b) For a DELETE FILE statement, the referenced file is not available.
+   b) For a DELETE FILE statement, the referenced file is not available.
 
 5\) I-O status = 06. A READ statement for a line sequential file has successfully executed but a line delimiter or the end-of-file has not been detected.
 
@@ -10093,7 +10095,11 @@ NOTE It is implementor dependent whether or not upper and lower case versions of
 
 1\) I-O status = 10. A sequential READ statement is attempted and no next or prior logical record exists in the physical file because:
 
-a) NEXT was specified or implied and the end of the physical file has been reached, or b) PREVIOUS was specified and the beginning of the physical file has been reached, or c) a sequential READ statement is attempted for the first time on a file described as optional and the physical file is not present.
+   a) NEXT was specified or implied and the end of the physical file has been reached, or
+
+   b) PREVIOUS was specified and the beginning of the physical file has been reached, or
+
+   c) a sequential READ statement is attempted for the first time on a file described as optional and the physical file is not present.
 
 
 2\) I-O status = 14. A sequential READ statement is attempted for a relative file and the number of significant digits in the relative record number is larger than the size of the relative key data item described for the file.
@@ -10669,12 +10675,14 @@ For a method invocation to match the method resolution signature of a method, th
 
 5\) For each parameter that is passed by value there shall be a corresponding parameter in the invoked method that:
 
-   a) is specified with the BY VALUE phrase b) if the passed parameter is specified with the OMITTED phrase, shall be specified with the OPTIONAL phrase. No further checking is performed on this parameter and this parameter is considered to match exactly.
+   a) is specified with the BY VALUE phrase
+
+   b) if the passed parameter is specified with the OMITTED phrase, shall be specified with the OPTIONAL phrase. No further checking is performed on this parameter and this parameter is considered to match exactly.
 
 
-c) if the parameter in the invoked method is class index, object, or pointer, may be a receiving data item in a SET statement with the parameter of the invocation as a sending data item. If the sending data item is a literal, the SET statement shall not cause truncation.
+   c) if the parameter in the invoked method is class index, object, or pointer, may be a receiving data item in a SET statement with the parameter of the invocation as a sending data item. If the sending data item is a literal, the SET statement shall not cause truncation.
 
-d) if the parameter in the invoked method is not class index, object, or pointer, may be a receiving data item in a MOVE statement with the parameter of the invocation as a sending data item. If the sending data item is a literal, the MOVE statement shall not cause truncation.
+   d) if the parameter in the invoked method is not class index, object, or pointer, may be a receiving data item in a MOVE statement with the parameter of the invocation as a sending data item. If the sending data item is a literal, the MOVE statement shall not cause truncation.
 
 6\) If the invocation specifies a returning item and the returning item is usage OBJECT REFERENCE, POINTER or INDEX, there shall be a corresponding specification in the invoked method that may be a sending item in a SET statement with the returning item as the receiving item.
 
@@ -10766,7 +10774,7 @@ If interface-1 and interface-2 are different interfaces, interface-1 conforms to
 
 
 
-d) If the parameter in interface-2 is described with the ACTIVE-CLASS phrase, the corresponding parameter in interface-1 is described with the ACTIVE-CLASS phrase, and the presence or absence of the FACTORY phrase is the same in both interfaces.
+   d) If the parameter in interface-2 is described with the ACTIVE-CLASS phrase, the corresponding parameter in interface-1 is described with the ACTIVE-CLASS phrase, and the presence or absence of the FACTORY phrase is the same in both interfaces.
 
 3\) If the formal parameter of the method in interface-2 is not an object reference, the corresponding formal parameter in interface-1 has the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses, with the following exceptions:
 
@@ -10812,9 +10820,9 @@ If the description of the returning item of a method in interface-1 directly or 
 
 6\) If the returning item of the method of interface-2 is not an object reference, the corresponding returning item has the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses, with the following exceptions:
 
-a) Currency symbols match if and only if the corresponding currency strings are the same.
+   a) Currency symbols match if and only if the corresponding currency strings are the same.
 
-b) Period picture symbols match if and only if the DECIMAL-POINT IS COMMA clause is in effect for both or for neither of these interfaces. Comma picture symbols match if and only if the DECIMAL-POINT IS COMMA clause is in effect for both or for neither of these interfaces.
+   b) Period picture symbols match if and only if the DECIMAL-POINT IS COMMA clause is in effect for both or for neither of these interfaces. Comma picture symbols match if and only if the DECIMAL-POINT IS COMMA clause is in effect for both or for neither of these interfaces.
 
 Additionally, locale specifications in the PICTURE clauses match if and only if:
 
@@ -10828,7 +10836,7 @@ Additionally, locale specifications in the PICTURE clauses match if and only if:
 
 9\) If the RAISING phrase is specified in the procedure division header of the method in interface-1, the corresponding method in interface-2 specifies the RAISING phrase following these rules:
 
-a) If an exception-name is specified in the RAISING phrase in interface-1, the corresponding RAISING phrase in interface-2 specifies the same exception-name.
+   a) If an exception-name is specified in the RAISING phrase in interface-1, the corresponding RAISING phrase in interface-2 specifies the same exception-name.
 
 b) If an object-class-name is specified in the RAISING phrase in interface-1, the corresponding RAISING phrase in interface-2 specifies one of the following:
 
@@ -10839,7 +10847,7 @@ b) If an object-class-name is specified in the RAISING phrase in interface-1, th
 
 — the name of an interface implemented by the instance object of that class, if the RAISING phrase in interface-1 does not specify the FACTORY phrase.
 
-c) If an interface-name is specified in the RAISING phrase in interface-1, the corresponding RAISING phrase in interface-2 specifies the same interface-name or the name of an interface inherited by that interface.
+   c) If an interface-name is specified in the RAISING phrase in interface-1, the corresponding RAISING phrase in interface-2 specifies the same interface-name or the name of an interface inherited by that interface.
 
 An alphanumeric group item that is not strongly typed is, for the purpose of conformance checking, considered to be equivalent to an elementary alphanumeric data item of the same length.
 
@@ -11800,13 +11808,13 @@ NOTE All information required to interact successfully with a runtime element ca
 
 4\) When ENTRY-CONVENTION is not specified, the entry convention used is as follows:
 
-a) If a class definition includes the INHERITS clause, the entry convention is inherited from the first class specified in the INHERITS clause.
+   a) If a class definition includes the INHERITS clause, the entry convention is inherited from the first class specified in the INHERITS clause.
 
-b) If an interface definition includes the INHERITS clause, the entry convention is inherited from the first interface specified in the INHERITS clause.
+   b) If an interface definition includes the INHERITS clause, the entry convention is inherited from the first interface specified in the INHERITS clause.
 
 
 
-c) In all other cases, the entry convention is COBOL.
+   c) In all other cases, the entry convention is COBOL.
 
 <a id="section-11-9-8"></a>
 #### 11.9.8 FLOAT-BINARY clause
@@ -12000,11 +12008,11 @@ The INTERMEDIATE ROUNDING clause specifies the rounding rules that are to be app
 
 
 
-c) If the NEAREST-EVEN phrase is specified or implied, the intermediate data item shall be rounded to the nearest value that can be represented exactly in SDIDI form. If two such values are equally near, the value in which the rightmost digit of the significand is even shall be delivered.
+   c) If the NEAREST-EVEN phrase is specified or implied, the intermediate data item shall be rounded to the nearest value that can be represented exactly in SDIDI form. If two such values are equally near, the value in which the rightmost digit of the significand is even shall be delivered.
 
-d) If the PROHIBITED phrase is specified and an intermediate value cannot be represented exactly in SDIDI form, the EC-SIZE-TRUNCATION exception condition is set to exist and the results of the operation are undefined.
+   d) If the PROHIBITED phrase is specified and an intermediate value cannot be represented exactly in SDIDI form, the EC-SIZE-TRUNCATION exception condition is set to exist and the results of the operation are undefined.
 
-e) If the TRUNCATION phrase is specified and an intermediate data item cannot be represented exactly in SDIDI form, the value shall be the nearest value in that format that is nearer to zero than the intermediate value.
+   e) If the TRUNCATION phrase is specified and an intermediate data item cannot be represented exactly in SDIDI form, the value shall be the nearest value in that format that is nearer to zero than the intermediate value.
 
 
 <a id="section-11-10"></a>
@@ -12283,7 +12291,7 @@ where locale-phrase-2 is:
    i) If USER-DEFAULT is specified as locale-phrase-2, the initial national character classification is the character classification associated with the user default locale.
 
 
-j) If locale-phrase-2 is not specified, the initial national character classification is the character classification associated with the computer's coded character set in effect for national characters at runtime.
+   j) If locale-phrase-2 is not specified, the initial national character classification is the character classification associated with the computer's coded character set in effect for national characters at runtime.
 
 6\) When the CHARACTER CLASSIFICATION clause is not specified and the source unit is not contained within a source unit for which a CHARACTER CLASSIFICATION clause is specified, the initial character classifications are the character classifications associated with the computer's coded character set in effect for alphanumeric and national characters at runtime.
 
@@ -12602,20 +12610,20 @@ NOTE 2 For example, N'M', N'm', 'M', and 'm' used as currency symbols are all eq
 
 22\) If the PICTURE SYMBOL phrase is not specified, literal-7 is both the currency string and the currency symbol. It shall consist of a single character from the computer's compile-time coded character set that is neither the same as nor equivalent to any of the following:
 
-a) digits 0 through 9;
+   a) digits 0 through 9;
 
-b) alphabetic characters A, B, C, D, E, N, P, R, S, V, X, Z, or their lowercase equivalents; or the space;
+   b) alphabetic characters A, B, C, D, E, N, P, R, S, V, X, Z, or their lowercase equivalents; or the space;
 
-c) characters '+' '-' ',' '.' '\*' '/' ';' '(' ')' '"' '='
+   c) characters '+' '-' ',' '.' '\*' '/' ';' '(' ')' '"' '='
 
 
 
 
 23\) If the PICTURE SYMBOL phrase is specified, literal-7 is the currency string and literal-8 is the associated currency symbol. Literal-7 may have any length and:
 
-a) shall contain at least one non-space character and
+   a) shall contain at least one non-space character and
 
-b) may consist of any characters from the computer's coded character set except for the digits 0 through 9 and the characters '+' '-' ',' '.' '\*'.
+   b) may consist of any characters from the computer's coded character set except for the digits 0 through 9 and the characters '+' '-' ',' '.' '\*'.
 
 24\) Locale-name-2 shall be a locale-name defined by the LOCALE clause.
 
@@ -12625,11 +12633,11 @@ b) may consist of any characters from the computer's coded character set except 
 
 27\) Literal-8 may be any character from the computer's coded character set except for the following:
 
-a) digits 0 through 9;
+   a) digits 0 through 9;
 
-b) alphabetic characters A, B, C, D, E, N, P, R, S, V, X, Z, or their lowercase equivalents; or the space;
+   b) alphabetic characters A, B, C, D, E, N, P, R, S, V, X, Z, or their lowercase equivalents; or the space;
 
-c) characters '+' '-' ',' '.' '\*' '/' ';' '(' ')' '"' '='
+   c) characters '+' '-' ',' '.' '\*' '/' ';' '(' ')' '"' '='
 
 28\) If literal-7 is of class alphanumeric, the associated currency symbol may be used only to define a numeric-edited item with usage display. If literal-7 is of class national, the associated currency symbol may be used only to define a numeric-edited item with usage national.
 
@@ -12746,19 +12754,19 @@ b. Otherwise, the actual character within the native character set. If the value
 
 11\) When the SYMBOLIC CHARACTERS clause is specified:
 
-a) Symbolic-character-1 defines a figurative constant.
+   a) Symbolic-character-1 defines a figurative constant.
 
-b) When ALPHANUMERIC is specified or implied, the value of figurative constant symbolic-character-1 is the representation of the coded character at ordinal position integer-1 in the native alphanumeric character set or, if the IN phrase is specified, in the character set referenced by alphabet-name-3.
+   b) When ALPHANUMERIC is specified or implied, the value of figurative constant symbolic-character-1 is the representation of the coded character at ordinal position integer-1 in the native alphanumeric character set or, if the IN phrase is specified, in the character set referenced by alphabet-name-3.
 
-c) When NATIONAL is specified, the value of figurative constant symbolic-character-1 is the internal representation of the character at ordinal position integer-1 in the native national character set or, if the IN phrase is specified, in the character set referenced by alphabet-name-3.
+   c) When NATIONAL is specified, the value of figurative constant symbolic-character-1 is the internal representation of the character at ordinal position integer-1 in the native national character set or, if the IN phrase is specified, in the character set referenced by alphabet-name-3.
 
 12\) The CLASS clause provides a means for relating a name to the specified set of characters listed in that clause. The characters specified by the values of the literals in this clause define the exclusive set of characters of which class-name-1 consists.
 
 The value of each literal specifies:
 
-a) When the literal is numeric, the ordinal number of a character within the relevant native character set, or, when the IN phrase is specified, within the character set referenced by alphabet-name-4.
+   a) When the literal is numeric, the ordinal number of a character within the relevant native character set, or, when the IN phrase is specified, within the character set referenced by alphabet-name-4.
 
-b) Otherwise, the actual character within the relevant native character set or, when the IN phrase is specified, within the character set referenced by alphabet-name-4. If the value of literal-5 contains multiple characters, each character in the literal is included in the set of characters identified by class-name-1.
+   b) Otherwise, the actual character within the relevant native character set or, when the IN phrase is specified, within the character set referenced by alphabet-name-4. If the value of literal-5 contains multiple characters, each character in the literal is included in the set of characters identified by class-name-1.
 
 If the THROUGH phrase is specified, the contiguous characters in the native character set beginning with the character specified by the value of literal-5, and ending with the character specified by the value of literal-6, are included in the set of characters identified by class-name-1. In addition, the contiguous characters specified by a given THROUGH phrase may specify characters of the native character set in either ascending or descending sequence.
 
@@ -12768,14 +12776,14 @@ The runtime value of literal-7 is the currency string.
 
 14\) If the DECIMAL-POINT IS COMMA clause is specified, the functionality of the characters used to represent the decimal separator and the grouping separator are exchanged. The rules are as follows:
 
-a) The character written in numeric literals to represent the decimal separator shall be the comma.
+   a) The character written in numeric literals to represent the decimal separator shall be the comma.
 
 
-b) For the basic format of the PICTURE clause, the character written in character-strings, and inserted in numeric-edited items to represent the decimal separator shall be the comma.
+   b) For the basic format of the PICTURE clause, the character written in character-strings, and inserted in numeric-edited items to represent the decimal separator shall be the comma.
 
-NOTE 3 For the locale format of the PICTURE clause, the character written in character-strings to represent the decimal separator is always the period. The decimal separator to be inserted will be determined from the current locale.
+      NOTE 3 For the locale format of the PICTURE clause, the character written in character-strings to represent the decimal separator is always the period. The decimal separator to be inserted will be determined from the current locale.
 
-The character written in character-strings, and inserted in numeric-edited items to represent the grouping separator shall be the period.
+      The character written in character-strings, and inserted in numeric-edited items to represent the grouping separator shall be the period.
 
 The DECIMAL-POINT IS COMMA clause has no effect on the editing or de-editing of a data item described with the locale format of the PICTURE clause.
 
@@ -12911,9 +12919,9 @@ CLASS SPECIFIER
 
 6\) If the CLASS phrase is specified without the EXPANDS phrase:
 
-&nbsp;&nbsp;&nbsp;&nbsp;a) If literal-1 is specified, there shall be information in the external repository for the class literal-1.
+   a) If literal-1 is specified, there shall be information in the external repository for the class literal-1.
 
-&nbsp;&nbsp;&nbsp;&nbsp;b) If literal-1 is not specified, there shall be information in the external repository for the class object-class-name-1.
+   b) If literal-1 is not specified, there shall be information in the external repository for the class object-class-name-1.
 
 INTERFACE SPECIFIER
 
@@ -12964,7 +12972,7 @@ PROPERTY SPECIFIER
 
 
 
-b) If literal-4 is not specified, there shall be information in the external repository for the property property-name-1 that is part of one of the classes or interfaces that are declared in this REPOSITORY paragraph.
+   b) If literal-4 is not specified, there shall be information in the external repository for the property property-name-1 that is part of one of the classes or interfaces that are declared in this REPOSITORY paragraph.
 
 <a id="section-12-3-8-4"></a>
 ##### 12.3.8.4 General rules
@@ -13280,15 +13288,15 @@ FORMAT 4
 
 ALL FORMATS
 
-1\) If the file connector referenced by file-name-**1** is an external file connector (see 13.18.22, EXTERNAL clause), all file control entries in the run unit that reference this file connector shall have:
+1\) If the file connector referenced by file-name-1 is an external file connector (see 13.18.22, EXTERNAL clause), all file control entries in the run unit that reference this file connector shall have:
 
    a) The same specification for the OPTIONAL phrase.
 
-   b) A consistent specification for data-name-**1**, device-name-**1**, and literal-**1** in the ASSIGN clause. The implementor shall specify the consistency rules for data-name-**1**, device-name-**1**, and literal-**1**.
+   b) A consistent specification for data-name-1, device-name-1, and literal-1 in the ASSIGN clause. The implementor shall specify the consistency rules for data-name-1, device-name-1, and literal-1.
 
-   c) Either the STANDARD-1 phrase or a consistent value of feature-name-**1** in the RECORD DELIMITER clause. The implementor shall specify the consistency rules for feature-name-**1**.
+   c) Either the STANDARD-1 phrase or a consistent value of feature-name-1 in the RECORD DELIMITER clause. The implementor shall specify the consistency rules for feature-name-1.
 
-   d) The same value for integer-**1** in the RESERVE clause.
+   d) The same value for integer-1 in the RESERVE clause.
 
    e) The same organization.
 
@@ -13296,13 +13304,13 @@ ALL FORMATS
 
    g) The same specification of COLLATING SEQUENCE clauses.
 
-   h) The same specification of the RELATIVE KEY clause, where data-name-**7** references an external data item.
+   h) The same specification of the RELATIVE KEY clause, where data-name-7 references an external data item.
 
-   i) The same specification of the FILE STATUS clause, where data-name-**4** shall reference the same corresponding external data item.
+   i) The same specification of the FILE STATUS clause, where data-name-4 shall reference the same corresponding external data item.
 
-   j) The same data description entry for data-name-**5** and each data-name-**6** as well as their relative location within the associated record.
+   j) The same data description entry for data-name-5 and each data-name-6 as well as their relative location within the associated record.
 
-   k) The same data description entry for data-name-**2** and each data-name-**3** as well as their relative location within the associated record, the same number of alternate record keys, the same SUPPRESS WHEN phrase, and the same DUPLICATES phrase.
+   k) The same data description entry for data-name-2 and each data-name-3 as well as their relative location within the associated record, the same number of alternate record keys, the same SUPPRESS WHEN phrase, and the same DUPLICATES phrase.
 
    l) The same sharing mode.
 
@@ -14517,11 +14525,11 @@ where the following meta-language terms are described in the indicated subclause
 
 
 
-c) It is defined with a REDEFINES or RENAMES clause, the object of which satisfies one of the above conditions.
+   c) It is defined with a REDEFINES or RENAMES clause, the object of which satisfies one of the above conditions.
 
-d) It is subordinate to any item that satisfies the condition in subrule c.
+   d) It is subordinate to any item that satisfies the condition in subrule c.
 
-e) It is a condition-name or index-name associated with a data item that satisfies one of the above conditions.
+   e) It is a condition-name or index-name associated with a data item that satisfies one of the above conditions.
 
 5\) A formal parameter of a function shall not be used as a receiving operand.
 
@@ -15136,21 +15144,21 @@ FORMATS 3 AND 4
 
 24\) Format 3 or 4 is used for each condition-name. Each condition-name requires a separate entry with level-number 88. The condition-name entries for a particular conditional variable shall immediately follow the entry describing the item with which the condition-name is associated. A condition-name may be associated with any data description entry that contains a level-number except the following:
 
-a) Another level 88 entry.
+   a) Another level 88 entry.
 
-b) A level 66 entry.
+   b) A level 66 entry.
 
-c) An alphanumeric group containing items with a usage other than display.
+   c) An alphanumeric group containing items with a usage other than display.
 
-d) A group containing items described with a JUSTIFIED or SYNCHRONIZED clause.
+   d) A group containing items described with a JUSTIFIED or SYNCHRONIZED clause.
 
-e) A data item of the class index, message-tag, object, or pointer.
+   e) A data item of the class index, message-tag, object, or pointer.
 
-f) A data item described with the ANY LENGTH clause.
+   f) A data item described with the ANY LENGTH clause.
 
-g) A type declaration described with the STRONG phrase, or a group item subordinate to such a type declaration.
+   g) A type declaration described with the STRONG phrase, or a group item subordinate to such a type declaration.
 
-h) A variable-length group.
+   h) A variable-length group.
 
 <a id="section-13-16-4"></a>
 #### 13.16.4 General rules
@@ -15377,11 +15385,11 @@ FORMAT 2
 
 10\) The PICTURE clause may be omitted when an alphanumeric, boolean, or national literal that is not a zero-length literal is specified in the VALUE clause. A PICTURE clause is implied as follows:
 
-a) if the literal is alphanumeric, 'PICTURE X(length)',
+   a) if the literal is alphanumeric, 'PICTURE X(length)',
 
-b) if the literal is boolean, 'PICTURE 1(length)', or
+   b) if the literal is boolean, 'PICTURE 1(length)', or
 
-c) if the literal is national, 'PICTURE N(length)'.
+   c) if the literal is national, 'PICTURE N(length)'.
 
 where length is the length of the literal as specified in 8.3.3, Literals.
 
@@ -16008,25 +16016,25 @@ NOTE 1 Columns might not line up in a report if the printable characters are not
 
 5\) Any report line shall be defined in such a way that, when printed, the final column position of the last printable item does not exceed the page width. If this rule is violated the EC-REPORT-PAGE-WIDTH exception condition is set to exist, the report line is truncated, and the report line is printed.
 
-6\) If the integer-**1** phrase is specified, the following general rules apply:
+6\) If the integer-1 phrase is specified, the following general rules apply:
 
    a) Integer-1 specifies an absolute column number.
 
-   b) If LEFT is specified, integer-**1** is the leftmost column of the printable item. The rightmost column of the printable item is integer-**1** + printable-size - 1.
+   b) If LEFT is specified, integer-1 is the leftmost column of the printable item. The rightmost column of the printable item is integer-1 + printable-size - 1.
 
-   c) If RIGHT is specified, integer-**1** is the rightmost column of the printable item. The leftmost column of the printable item is integer-**1** - printable-size + 1.
+   c) If RIGHT is specified, integer-1 is the rightmost column of the printable item. The leftmost column of the printable item is integer-1 - printable-size + 1.
 
    d) If CENTER is specified, the printable item is centered, as follows:
 
-   1\. If the printable-size of the printable item is an odd number of columns, integer-**1** identifies the center column of the printable item. The leftmost column is integer-**1** - ((printable-size - 1) / 2); the rightmost column is integer-**1** + (printable-size / 2), truncated to an integer.
+   1\. If the printable-size of the printable item is an odd number of columns, integer-1 identifies the center column of the printable item. The leftmost column is integer-1 - ((printable-size - 1) / 2); the rightmost column is integer-1 + (printable-size / 2), truncated to an integer.
 
-   2\. If the printable-size of the printable item is an even number of columns, integer-**1** identifies the column of the printable item that is to the left of an imaginary line between the two middle columns of the printable item. The leftmost column is (integer-**1** - (printable-size / 2)) + 1; the rightmost column is integer-**1** + (printable-size / 2).
+   2\. If the printable-size of the printable item is an even number of columns, integer-1 identifies the column of the printable item that is to the left of an imaginary line between the two middle columns of the printable item. The leftmost column is (integer-1 - (printable-size / 2)) + 1; the rightmost column is integer-1 + (printable-size / 2).
 
 7\) Within any given report line, a horizontal counter, representing the rightmost occupied column, is maintained and updated by each printable item in the line. At the start of the line, the horizontal counter is zero.
 
-8\) Integer-**2** specifies a relative column number. If integer-**2** is specified for an item that is the first printable item in the current line, it specifies the leftmost column of that item. Otherwise, the value of integer-**2** is the number of column positions between the rightmost column of the preceding printable item and the leftmost column of the item being defined. The position of the item's leftmost character is obtained by adding integer-**2** to the current line's horizontal counter.
+8\) Integer-2 specifies a relative column number. If integer-2 is specified for an item that is the first printable item in the current line, it specifies the leftmost column of that item. Otherwise, the value of integer-2 is the number of column positions between the rightmost column of the preceding printable item and the leftmost column of the item being defined. The position of the item's leftmost character is obtained by adding integer-2 to the current line's horizontal counter.
 
-   NOTE 2 The value of integer-**2** minus 1 is the number of blank columns, if any, immediately preceding the item.
+   NOTE 2 The value of integer-2 minus 1 is the number of blank columns, if any, immediately preceding the item.
 
 9\) The rightmost column position of each printable item becomes the new value of the horizontal counter.
 
@@ -16425,9 +16433,9 @@ NOTE 1    Use of the EXTERNAL clause does not imply that the associated file-nam
 
 
 
-a) the file connector associated with this file description entry is an external file connector; and
+   a) the file connector associated with this file description entry is an external file connector; and
 
-b) the data contained in all record description entries subordinate to that file description entry is external and may be accessed by any runtime element in the run unit that describes the same file and records as external, subject to the following rules.
+   b) the data contained in all record description entries subordinate to that file description entry is external and may be accessed by any runtime element in the run unit that describes the same file and records as external, subject to the following rules.
 
 NOTE 2 13.18.57, TYPE clause, Syntax rule 4; and 13.18.33, Level-number, General rule 3; require that if the record description is strongly typed, it is the only record description for the file.
 
@@ -17177,17 +17185,17 @@ The nature of the page fit test depends on the format of the first LINE clause s
 
 The page fit test takes one of the following forms:
 
-a) If the first LINE clause has a NEXT PAGE phrase, no page fit test takes place and the page fit is declared unsuccessful.
+   a) If the first LINE clause has a NEXT PAGE phrase, no page fit test takes place and the page fit is declared unsuccessful.
 
-b) If the first LINE clause is absolute without the NEXT PAGE phrase, integer-1 (the target position of the first line) is compared with the current value of LINE-COUNTER. If integer-1 is greater than LINE-COUNTER, the page fit is declared successful; otherwise the page fit is declared unsuccessful.
+   b) If the first LINE clause is absolute without the NEXT PAGE phrase, integer-1 (the target position of the first line) is compared with the current value of LINE-COUNTER. If integer-1 is greater than LINE-COUNTER, the page fit is declared successful; otherwise the page fit is declared unsuccessful.
 
-c) If the first LINE clause is relative (so that all LINE clauses in the report group description are relative) without the NEXT PAGE phrase, the expected position of the last line of the report group is computed in a trial sum. First, the current value of LINE-COUNTER is placed in the trial sum. Next, the trial sum is incremented by integer-2 for each subsequent LINE clause. Wherever there is an OCCURS clause at the level of the LINE clause or above, the vertical interval between successive occurrences is added into the trial sum once for each occurrence beyond the first. (See 13.18.38, OCCURS clause.)
+   c) If the first LINE clause is relative (so that all LINE clauses in the report group description are relative) without the NEXT PAGE phrase, the expected position of the last line of the report group is computed in a trial sum. First, the current value of LINE-COUNTER is placed in the trial sum. Next, the trial sum is incremented by integer-2 for each subsequent LINE clause. Wherever there is an OCCURS clause at the level of the LINE clause or above, the vertical interval between successive occurrences is added into the trial sum once for each occurrence beyond the first. (See 13.18.38, OCCURS clause.)
 
 
 
-If any of the LINE clauses used in computing the trial sum are subject to a PRESENT WHEN clause or to an OCCURS clause with the DEPENDING phrase, these clauses are taken into account in computing the trial sum. (See 13.18.41, PRESENT WHEN clause.)
+      If any of the LINE clauses used in computing the trial sum are subject to a PRESENT WHEN clause or to an OCCURS clause with the DEPENDING phrase, these clauses are taken into account in computing the trial sum. (See 13.18.41, PRESENT WHEN clause.)
 
-If the trial sum is less than or equal to the lower limit for the report group, the page fit is declared successful; otherwise the page fit is declared unsuccessful. The lower limit for body groups is defined in the general rules under 13.18.57, TYPE clause.
+      If the trial sum is less than or equal to the lower limit for the report group, the page fit is declared successful; otherwise the page fit is declared unsuccessful. The lower limit for body groups is defined in the general rules under 13.18.57, TYPE clause.
 
 If the page fit was declared successful, no page advance takes place and the report group is printed on the current page; otherwise, a page advance takes place before the body group is printed and the body group becomes the first body group on the new page as specified in 14.9.16, GENERATE statement.
 
@@ -17350,9 +17358,9 @@ The NEXT GROUP clause specifies additional blank lines following the printing of
 
 
 
-b) If the NEXT GROUP clause is relative and if the sum of integer-2 and LINE-COUNTER is less than the FOOTING integer, integer-2 is added to LINE-COUNTER; otherwise the FOOTING integer is moved to LINE-COUNTER.
+   b) If the NEXT GROUP clause is relative and if the sum of integer-2 and LINE-COUNTER is less than the FOOTING integer, integer-2 is added to LINE-COUNTER; otherwise the FOOTING integer is moved to LINE-COUNTER.
 
-c) If NEXT GROUP NEXT PAGE is specified, the FOOTING integer is moved to LINE-COUNTER.
+   c) If NEXT GROUP NEXT PAGE is specified, the FOOTING integer is moved to LINE-COUNTER.
 
 5\) If the report group is a page footing, the NEXT GROUP clause affects any report footing defined in the current report using only relative LINE clauses, by changing LINE-COUNTER in the following ways:
 
@@ -17501,11 +17509,13 @@ FORMAT 3
 
 25\) The STEP phrase shall be specified if the entry:
 
-a) contains an absolute LINE clause, or
+   a) contains an absolute LINE clause, or
 
-b) has an entry with an absolute LINE clause subordinate to it, or
+   b) has an entry with an absolute LINE clause subordinate to it, or
 
-c) contains an absolute COLUMN clause, or d) is subordinate to an entry with a LINE clause and has an entry with an absolute COLUMN clause subordinate to it.
+   c) contains an absolute COLUMN clause, or
+
+   d) is subordinate to an entry with a LINE clause and has an entry with an absolute COLUMN clause subordinate to it.
 
 
 In all other cases, the STEP phrase is optional.
@@ -17542,9 +17552,9 @@ FORMATS 1, 2 AND 4
 
 
 
-a) the EC-RANGE-INDEX exception condition is set to exist, and
+   a) the EC-RANGE-INDEX exception condition is set to exist, and
 
-b) the value of the index is undefined unless the value of the index is specified by the rules of that statement.
+   b) the value of the index is undefined unless the value of the index is specified by the rules of that statement.
 
 3\) The KEY phrase indicates the order of key data items used during execution of a SEARCH statement with the ALL phrase specified, or during the execution of a SORT statement that references a table. If more than one data-name-2 is specified, they are specified in descending order of significance. The data associated with data-name-2 shall be ordered when a SEARCH statement with the ALL phrase is executed if data-name-2 is specified in one of the conditions in the WHEN phrase. At the time of the execution of such a SEARCH statement, the contents of the data items referenced by data-name-2 shall be in ascending order if the ASCENDING phrase is specified or descending order if the DESCENDING phrase is specified. The associated collating sequence for the order is determined by the rules for comparison of operands that apply to the condition specified in the WHEN phrase of the SEARCH statement.
 
@@ -17556,13 +17566,13 @@ FORMAT 1
 
 6\) If the description of a screen item includes the OCCURS clause, the positioning within the screen record of each occurrence of that screen item is as follows:
 
-a) If the description of that screen item contains a COLUMN clause, each occurrence behaves as though it had the same COLUMN clause specified.
+   a) If the description of that screen item contains a COLUMN clause, each occurrence behaves as though it had the same COLUMN clause specified.
 
-b) If that screen item is a group item with a subordinate screen item whose description contains a COLUMN clause with the PLUS or MINUS phrase and that group screen item is subordinate to a screen item whose description contains a LINE clause, each occurrence behaves as though it had the same subordinate entries with the same COLUMN clause specified.
+   b) If that screen item is a group item with a subordinate screen item whose description contains a COLUMN clause with the PLUS or MINUS phrase and that group screen item is subordinate to a screen item whose description contains a LINE clause, each occurrence behaves as though it had the same subordinate entries with the same COLUMN clause specified.
 
-c) If the description of that screen item contains a LINE clause with the PLUS or MINUS phrase, each occurrence behaves as though it had the same LINE clause specified.
+   c) If the description of that screen item contains a LINE clause with the PLUS or MINUS phrase, each occurrence behaves as though it had the same LINE clause specified.
 
-d) If that screen item is a group item with a subordinate screen item whose description contains a LINE clause with the PLUS or MINUS phrase, each occurrence behaves as though it had the same subordinate entries with the same LINE clause specified.
+   d) If that screen item is a group item with a subordinate screen item whose description contains a LINE clause with the PLUS or MINUS phrase, each occurrence behaves as though it had the same subordinate entries with the same LINE clause specified.
 
 FORMAT 2
 
@@ -17593,21 +17603,21 @@ FORMAT 3
 
 
 
-c) If the entry also contains a relative LINE clause, each repetition behaves as though it had the same relative LINE clause.
+   c) If the entry also contains a relative LINE clause, each repetition behaves as though it had the same relative LINE clause.
 
-d) If the entry is a group entry having subordinate entries with relative LINE clauses, each repetition behaves as though it had the same subordinate entries with the same relative LINE clauses.
+   d) If the entry is a group entry having subordinate entries with relative LINE clauses, each repetition behaves as though it had the same subordinate entries with the same relative LINE clauses.
 
 11\) Any PICTURE, USAGE, SIGN, VALUE, JUSTIFIED, BLANK WHEN ZERO, or GROUP INDICATE clauses have the same effect on each repetition as they would on a single data item without the OCCURS clause. This applies also to any SOURCE, SUM, or PRESENT WHEN clauses if no VARYING clause is present. If a VARYING clause is present, the action of these clauses may vary from one repetition to another. (See 13.18.64, VARYING clause.)
 
 12\) The STEP phrase, if specified, defines the vertical or horizontal interval between successive occurrences of the associated report item after the first occurrence, as follows:
 
-a) If the entry contains a COLUMN clause, each successive occurrence is printed at a horizontal distance integer-3 columns to the right of the preceding occurrence.
+   a) If the entry contains a COLUMN clause, each successive occurrence is printed at a horizontal distance integer-3 columns to the right of the preceding occurrence.
 
-b) If the entry is a group entry having subordinate entries with COLUMN clauses and being itself subordinate to an entry with a LINE clause, printable items in each successive occurrence are positioned integer-3 columns to the right of the column they occupy in the preceding occurrence.
+   b) If the entry is a group entry having subordinate entries with COLUMN clauses and being itself subordinate to an entry with a LINE clause, printable items in each successive occurrence are positioned integer-3 columns to the right of the column they occupy in the preceding occurrence.
 
-c) If the entry contains a LINE clause, each successive occurrence is positioned integer-3 lines vertically beneath the preceding occurrence.
+   c) If the entry contains a LINE clause, each successive occurrence is positioned integer-3 lines vertically beneath the preceding occurrence.
 
-d) If the entry is a group entry having subordinate entries with LINE clauses, report lines in successive occurrences are positioned integer-3 lines vertically beneath the line they occupy in the preceding occurrence.
+   d) If the entry is a group entry having subordinate entries with LINE clauses, report lines in successive occurrences are positioned integer-3 lines vertically beneath the line they occupy in the preceding occurrence.
 
 If no STEP phrase is specified, the vertical or horizontal interval between successive occurrences is defined by the relative LINE or COLUMN numbers, respectively, specified in the corresponding report section entries.
 
@@ -17713,7 +17723,7 @@ The PAGE clause defines the maximum length and width of a page of a report and t
 
 
 
-e) If FOOTING is omitted, integer-7 will be equal to integer-6, if LAST DETAIL is specified, or otherwise equal to the page limit given by integer-1.
+   e) If FOOTING is omitted, integer-7 will be equal to integer-6, if LAST DETAIL is specified, or otherwise equal to the page limit given by integer-1.
 
 4\) A report heading or report footing on a page by itself may occupy any region of the page from HEADING integer-3 through the page limit integer-1 or, if not on a page by itself, is constrained in the same way as a page heading or page footing respectively.
 
@@ -17995,14 +18005,14 @@ In certain operations that reference a data item whose picture character-string 
 
 The operations that use the algebraic value are the following:
 
-a) Any operation requiring a numeric sending operand.
+   a) Any operation requiring a numeric sending operand.
 
-b) An elementary move operation where the sending operand is numeric and its picture character-string contains one or more symbols 'P'.
+   b) An elementary move operation where the sending operand is numeric and its picture character-string contains one or more symbols 'P'.
 
 
-c) A move operation where the sending operand is numeric-edited, its picture character-string contains one or more symbols 'P', and the receiving operand is numeric or numeric-edited.
+   c) A move operation where the sending operand is numeric-edited, its picture character-string contains one or more symbols 'P', and the receiving operand is numeric or numeric-edited.
 
-d) A comparison operation where both operands are numeric.
+   d) A comparison operation where both operands are numeric.
 
 In all other operations, the digit positions specified with the symbol 'P' are ignored and are not counted in the size of the operand.
 
@@ -18119,9 +18129,9 @@ cs The character position(s) corresponding to the currency symbol will be checke
 
 — when used as a fixed insertion symbol, the character position(s) will be checked to contain the currency string,
 
-— when used as floating insertion symbols, the character position(s) will be checked to contain valid characters, including a valid currency string, as specified in 13.18.40.5, Editing rules, rule 6**.**
+— when used as floating insertion symbols, the character position(s) will be checked to contain valid characters, including a valid currency string, as specified in 13.18.40.5, Editing rules, rule 6.
 
-es If the FOR clause is not specified, the character position (s) corresponding to character-1 shall be checked to contain literal-1. If the FOR clause is specified, the character positions following NEGATIVE shall be checked to contain literal-2 and the character positions following POSITIVE shall be checked to contain literal-3**.**
+es If the FOR clause is not specified, the character position (s) corresponding to character-1 shall be checked to contain literal-1. If the FOR clause is specified, the character positions following NEGATIVE shall be checked to contain literal-2 and the character positions following POSITIVE shall be checked to contain literal-3.
 
 All other symbols have no effect on format validation.
 
@@ -18255,7 +18265,7 @@ a) One way is to represent any or all of the leading numeric character positions
 
 Any character positions preceding this (these) insertion character(s) will contain the space character.
 
-b) The second way is to represent all of the numeric character positions by the same insertion symbol. The result depends upon the value of the data to be stored. If the value is not zero, the result is the same as if the floating insertion editing were defined only to the left of the decimal point position. If the value is zero, all character positions will contain the space character.
+   b) The second way is to represent all of the numeric character positions by the same insertion symbol. The result depends upon the value of the data to be stored. If the value is not zero, the result is the same as if the floating insertion editing were defined only to the left of the decimal point position. If the value is zero, all character positions will contain the space character.
 
 Table 9, Results of floating insertion editing, shows the character produced by the floating editing sign control symbols 'es', '+' and '-', depending on the value of the data item.
 
@@ -18285,7 +18295,7 @@ a) One way is to represent any or all of the leading numeric character positions
 — the decimal point position.
 
 
-b) The second way is to represent all of the numeric character positions by the zero-suppression symbol. The result depends upon the value of the data to be stored. If the value is not zero, the result is the same as if the zero suppression with replacement were defined only to the left of the decimal point position. If the value is zero and the zero-suppression symbol is the symbol 'Z', all character positions of the item will contain the character space. If the value is zero and the zero-suppression symbol is the symbol '\*', all character positions of the item will contain the character asterisk, but the decimal separator, when specified, will appear in the item.
+   b) The second way is to represent all of the numeric character positions by the zero-suppression symbol. The result depends upon the value of the data to be stored. If the value is not zero, the result is the same as if the zero suppression with replacement were defined only to the left of the decimal point position. If the value is zero and the zero-suppression symbol is the symbol 'Z', all character positions of the item will contain the character space. If the value is zero and the zero-suppression symbol is the symbol '\*', all character positions of the item will contain the character asterisk, but the decimal separator, when specified, will appear in the item.
 
 8\) Zero value of a floating-point edited item
 
@@ -18309,9 +18319,9 @@ NOTE 2 Switching locales between editing and de-editing of a given data item can
 
 The hypothetical data item is then moved to the data item being edited. The following rules apply:
 
-a) If the size of the data item is larger than the size of the hypothetical data item, the data is right justified, with space fill for the leftmost character positions.
+   a) If the size of the data item is larger than the size of the hypothetical data item, the data is right justified, with space fill for the leftmost character positions.
 
-b) If the size of the data item is smaller than the size of the hypothetical data item, the leftmost character positions of the hypothetical data item are truncated. If any truncated character is neither a zero nor a space caused by a suppressed zero, the EC-LOCALE-SIZE exception condition is set to exist.
+   b) If the size of the data item is smaller than the size of the hypothetical data item, the leftmost character positions of the hypothetical data item are truncated. If any truncated character is neither a zero nor a space caused by a suppressed zero, the EC-LOCALE-SIZE exception condition is set to exist.
 
 
 15\) Zero suppression with replacement editing
@@ -18322,13 +18332,13 @@ b) If the size of the data item is smaller than the size of the hypothetical dat
 
 &nbsp;&nbsp;&nbsp;&nbsp;There are two ways of representing zero suppression with replacement:
 
-a) One way is to represent any or all of the leading numeric character positions to the left of the decimal point position by the symbol 'Z'. The result is that the space character is placed into any character position immediately preceding whichever of the following is encountered first:
+   a) One way is to represent any or all of the leading numeric character positions to the left of the decimal point position by the symbol 'Z'. The result is that the space character is placed into any character position immediately preceding whichever of the following is encountered first:
 
     — the first nonzero numeric character in the item
     — the first character position for which no zero suppression with replacement is specified
     — the decimal point position.
 
-b) The second way is to represent all of the numeric character positions by the symbol 'Z'. The result depends upon the value of the data to be stored. If the value is not zero, the result is the same as if the zero suppression with replacement were defined only to the left of the decimal point position. If the value is zero, all character positions of the item will contain the character space.
+   b) The second way is to represent all of the numeric character positions by the symbol 'Z'. The result depends upon the value of the data to be stored. If the value is not zero, the result is the same as if the zero suppression with replacement were defined only to the left of the decimal point position. If the value is zero, all character positions of the item will contain the character space.
 
 <a id="section-13-18-40-6"></a>
 ##### 13.18.40.6 Precedence rules
@@ -18773,17 +18783,17 @@ FORMAT 2
 14\) If the number of bytes in the record to be written is less than integer-2 or greater than integer-3, the following occurs:
 
 
-a) If a REWRITE or WRITE statement is being executed, the EC-I-O-LOGIC-ERROR exception condition is set to exist, and the execution of the REWRITE or WRITE statement is unsuccessful.
+   a) If a REWRITE or WRITE statement is being executed, the EC-I-O-LOGIC-ERROR exception condition is set to exist, and the execution of the REWRITE or WRITE statement is unsuccessful.
 
-b) If a RELEASE statement is being executed, the EC-SORT-MERGE-RELEASE exception condition is set to exist and the execution of the RELEASE statement is unsuccessful.
+   b) If a RELEASE statement is being executed, the EC-SORT-MERGE-RELEASE exception condition is set to exist and the execution of the RELEASE statement is unsuccessful.
 
 15\) If data-name-1 is specified, after the successful execution of a READ or RETURN statement for the file, the contents of the data item referenced by data-name-1 will indicate the number of bytes in the record just read.
 
 16\) If the INTO phrase is specified in the READ or RETURN statement, the number of bytes in the current record that participate as the sending operands in the implicit MOVE statement is determined by the following conditions:
 
-a) If data-name-1 is specified, by the content of the data item referenced by data-name-1.
+   a) If data-name-1 is specified, by the content of the data item referenced by data-name-1.
 
-b) If data-name-1 is not specified, by the value that would have been moved into the data item referenced by data-name-1 had data-name-1 been specified.
+   b) If data-name-1 is not specified, by the value that would have been moved into the data item referenced by data-name-1 had data-name-1 been specified.
 
 If the number of bytes determined as above is zero, the record is a zero-length item.
 
@@ -18795,9 +18805,9 @@ FORMAT 3
 
 19\) If the number of bytes in the logical record to be written is less than integer-4 or greater than integer-5, the following occurs:
 
-a) If a REWRITE or WRITE statement is being executed, the EC-I-O-LOGIC-ERROR exception condition is set to exist and the execution of the REWRITE or WRITE statement is unsuccessful.
+   a) If a REWRITE or WRITE statement is being executed, the EC-I-O-LOGIC-ERROR exception condition is set to exist and the execution of the REWRITE or WRITE statement is unsuccessful.
 
-b) If a RELEASE statement is being executed, the EC-SORT-MERGE-RELEASE exception condition is set to exist and the execution of the RELEASE statement is unsuccessful.
+   b) If a RELEASE statement is being executed, the EC-SORT-MERGE-RELEASE exception condition is set to exist and the execution of the RELEASE statement is unsuccessful.
 
 
 
@@ -19224,9 +19234,9 @@ The SIGN clause specifies the position and the mode of representation of the ope
 
 
 
-a) The operational sign is presumed to be associated with the leading (or, respectively, trailing) digit position of the data item to which it applies.
+   a) The operational sign is presumed to be associated with the leading (or, respectively, trailing) digit position of the data item to which it applies.
 
-b) The implementor defines what constitutes valid signs for data items.
+   b) The implementor defines what constitutes valid signs for data items.
 
 6\) If the SEPARATE CHARACTER phrase is specified, then:
 
@@ -19341,9 +19351,9 @@ where rounded-phrase is described in 14.7.4, ROUNDED phrase.
 
 
 
-d) The maximum number of repetitions of data-name-1 and the subject of the entry shall be equal at each corresponding level taken in order beginning with the lowest level of nesting. Levels superordinate to those corresponding levels may specify any number of repetitions.
+   d) The maximum number of repetitions of data-name-1 and the subject of the entry shall be equal at each corresponding level taken in order beginning with the lowest level of nesting. Levels superordinate to those corresponding levels may specify any number of repetitions.
 
-e) Any chain of reference shall terminate at an entry that does not contain a SUM clause referring to a data-name-1 defined in the report section.
+   e) Any chain of reference shall terminate at an entry that does not contain a SUM clause referring to a data-name-1 defined in the report section.
 
 f) If data-name-1 specifies an entry in a report group description other than the current report group description, only the following combinations of report types of each report group are permitted:
 
@@ -19355,7 +19365,7 @@ The current report group may be a report footing and data-name-1 may be defined 
 
 The current report group may be a page footing and data-name-1 may be defined in any body group.
 
-g) If data-name-1 specifies an entry in a different report description, there are no restrictions on the combinations of report types of each report group.
+   g) If data-name-1 specifies an entry in a different report description, there are no restrictions on the combinations of report types of each report group.
 
 5\) If the addend is identifier-1, it shall specify a numeric data item not defined in the report section.
 
@@ -19694,7 +19704,7 @@ FORMAT 2
 
 If a report footing is defined and is not on a page by itself, the page footing on the last page is immediately followed by the report footing.
 
-g) The report footing, if defined, is printed, as the very last report group in the report, when a TERMINATE for the report is executed, provided that at least one GENERATE statement has been executed for the report since the chronologically last INITIATE statement was executed for the report.
+   g) The report footing, if defined, is printed, as the very last report group in the report, when a TERMINATE for the report is executed, provided that at least one GENERATE statement has been executed for the report since the chronologically last INITIATE statement was executed for the report.
 
 7\) The upper limit is defined to be the uppermost permitted line on the page that may be occupied by the report group's first line. It is calculated as follows:
 
@@ -20051,21 +20061,21 @@ NOTE 5 The value in a data item described with the FLOAT-DECIMAL-34 usage can be
 
 19\) For the standard floating-point usages:
 
-a) The HIGH-ORDER-LEFT phrase specifies that the endianness of the data item is big-endian.
+   a) The HIGH-ORDER-LEFT phrase specifies that the endianness of the data item is big-endian.
 
-b) The HIGH-ORDER-RIGHT phrase specifies that the endianness of the data item is little-endian.
+   b) The HIGH-ORDER-RIGHT phrase specifies that the endianness of the data item is little-endian.
 
-c) For the standard binary floating-point usages, if neither the HIGH-ORDER-LEFT phrase nor the HIGH-ORDER-RIGHT phrase is specified, 11.9.8, FLOAT-BINARY clause, specifies which of these phrases is implied.
+   c) For the standard binary floating-point usages, if neither the HIGH-ORDER-LEFT phrase nor the HIGH-ORDER-RIGHT phrase is specified, 11.9.8, FLOAT-BINARY clause, specifies which of these phrases is implied.
 
-d) For the standard decimal floating-point usages, if neither the HIGH-ORDER-LEFT phrase nor the HIGH-ORDER-RIGHT phrase is specified, 11.9.9, FLOAT-DECIMAL clause, specifies which of these phrases is implied.
+   d) For the standard decimal floating-point usages, if neither the HIGH-ORDER-LEFT phrase nor the HIGH-ORDER-RIGHT phrase is specified, 11.9.9, FLOAT-DECIMAL clause, specifies which of these phrases is implied.
 
 20\) For the standard decimal floating-point usages:
 
-a) The BINARY-ENCODING phrase specifies that the encoding of the information in a data item described with any standard decimal floating-point usage is the binary encoding as specified in ISO/IEC 60559:2020, 3.5.
+   a) The BINARY-ENCODING phrase specifies that the encoding of the information in a data item described with any standard decimal floating-point usage is the binary encoding as specified in ISO/IEC 60559:2020, 3.5.
 
-b) The DECIMAL-ENCODING phrase specifies that the encoding of the information in a data item described with any standard decimal floating-point usage is the decimal encoding as specified in ISO/IEC 60559:2020, 3.5.
+   b) The DECIMAL-ENCODING phrase specifies that the encoding of the information in a data item described with any standard decimal floating-point usage is the decimal encoding as specified in ISO/IEC 60559:2020, 3.5.
 
-c) If an encoding-phrase is not specified, 11.9.9, FLOAT-DECIMAL clause, specifies whether the BINARY-ENCODING phrase or the DECIMAL-ENCODING phrase is implied.
+   c) If an encoding-phrase is not specified, 11.9.9, FLOAT-DECIMAL clause, specifies whether the BINARY-ENCODING phrase or the DECIMAL-ENCODING phrase is implied.
 
 21\) The representation and length of a data item described with USAGE BINARY-CHAR, BINARY-SHORT, BINARY-LONG, BINARY-DOUBLE, FLOAT-SHORT, FLOAT-LONG, or FLOAT-EXTENDED is implementor-defined. The length and alignment of a data item described with the SIGNED phrase shall be the same as the length and alignment of a data item described with the UNSIGNED phrase.
 
@@ -20204,7 +20214,7 @@ NOTE    The VALIDATE-STATUS clause feature of the VALIDATE facility is an obsole
 
 
 
-b) If the VALIDATE-STATUS clause is specified in an entry that is subject to one or more OCCURS clauses, identifier-2 shall not be subscripted. The data item referenced by identifier-2 and the subject of the entry shall both be subject to the same number of OCCURS clauses and the number of occurrences specified in the corresponding OCCURS clauses shall be equal. If an OCCURS clause associated with identifier-2 has a DEPENDING phrase, the maximum integer of the TO phrase is used in determining the number of occurrences of identifier-2.
+   b) If the VALIDATE-STATUS clause is specified in an entry that is subject to one or more OCCURS clauses, identifier-2 shall not be subscripted. The data item referenced by identifier-2 and the subject of the entry shall both be subject to the same number of OCCURS clauses and the number of occurrences specified in the corresponding OCCURS clauses shall be equal. If an OCCURS clause associated with identifier-2 has a DEPENDING phrase, the maximum integer of the TO phrase is used in determining the number of occurrences of identifier-2.
 
 8\) If identifier-2 references a global name, the subject of the entry shall be global.
 
@@ -20387,7 +20397,7 @@ FORMAT 3
 
 26\) When the THROUGH phrase is specified:
 
-a) when literal-2 is of a class other than alphanumeric or national, the value of literal-2 shall be less than the value of literal-3.
+   a) when literal-2 is of a class other than alphanumeric or national, the value of literal-2 shall be less than the value of literal-3.
 
 b) when literal-2 is of class alphanumeric or national, and the runtime collating sequence is known, the value of literal-2 shall be less than the value of literal-3. The runtime collating sequence is unknown when the collating sequence is defined by a locale or the collating sequence is otherwise determined at runtime.
 
@@ -20396,7 +20406,7 @@ NOTE 5 The compiler can know the runtime collating sequence for a variety of rea
 27\) The value of literal-4 shall not be equal to the value of any occurrence of literal-2. When the THROUGH phrase is specified:
 
 
-a) when literal-2 is of a class other than alphanumeric or national, the value of literal-4 shall not be equal to any value in the range of any occurrence of literal-2 through literal-3, inclusive.
+   a) when literal-2 is of a class other than alphanumeric or national, the value of literal-4 shall not be equal to any value in the range of any occurrence of literal-2 through literal-3, inclusive.
 
 b) when literal-2 is of class alphanumeric or national, and the runtime collating sequence is known, the value of literal-4 shall not be equal to the value of any literal-2 or any value in the range of any occurrence of literal-2 through literal-3, inclusive.
 
@@ -20428,7 +20438,7 @@ FORMAT 5
 
 38\) When the THROUGH phrase is specified:
 
-a) when literal-6 is of a class other than alphanumeric or national, the value of literal-5 shall be less than the value of literal-6.
+   a) when literal-6 is of a class other than alphanumeric or national, the value of literal-5 shall be less than the value of literal-6.
 
 
 
@@ -20467,11 +20477,11 @@ FORMAT 1
 6\) If a VALUE clause is specified in a data description that also contains an OCCURS clause with the DEPENDING phrase, the initialization of the associated data item behaves as if the value of the data item referenced by the DEPENDING phrase in the OCCURS clause specified for the variable-occurrence data item is set to the maximum number of occurrences as specified by that OCCURS clause. A data item is associated with an occurs-depending table when a data item is one of the following:
 
 
-a) a group data item that contains an occurs-depending table.
+   a) a group data item that contains an occurs-depending table.
 
-b) an occurs-depending table.
+   b) an occurs-depending table.
 
-c) a data item that is subordinate to an occurs-depending table.
+   c) a data item that is subordinate to an occurs-depending table.
 
 If a VALUE clause is associated with the data item referenced by a DEPENDING phrase, that value is considered to be placed in the data item after the occurs-depending table is initialized. Further rules for initializing tables are specified in 13.18.38, OCCURS clause.
 
@@ -20591,7 +20601,7 @@ NOTE    The VARYING clause feature of the VALIDATE facility is an obsolete featu
 
 
 
-b) For the second and subsequent occurrences, the value of arithmetic-expression-2 is added to data-name-1. If the BY phrase is absent, 1 is added to data-name-1.
+   b) For the second and subsequent occurrences, the value of arithmetic-expression-2 is added to data-name-1. If the BY phrase is absent, 1 is added to data-name-1.
 
 4\) Each value of data-name-1, established in this way, persists throughout the processing of the associated occurrence of the data item or report item.
 
@@ -20954,24 +20964,28 @@ The scope of a statement that is not explicitly terminated is implicitly termina
 
 1\) for a single imperative statement not contained within another statement, by
 
-   a) any element that follows the exhaustion of the statement's syntax, or b) the next-encountered statement-name, or c) a separator period.
+   a) any element that follows the exhaustion of the statement's syntax, or
+
+   b) the next-encountered statement-name, or
+
+   c) a separator period.
 
 
 2\) for a single imperative statement contained within another statement, by
 
-a) any element that terminates an imperative statement not contained within another statement,
+   a) any element that terminates an imperative statement not contained within another statement,
 
-b) the termination of the scope of any containing statement, or
+   b) the termination of the scope of any containing statement, or
 
-c) the next phrase of any containing statement.
+   c) the next phrase of any containing statement.
 
 3\) for a conditional statement not contained within another statement, by a separator period.
 
 4\) for a conditional statement contained within another statement, by
 
-a) the termination of any containing statement, or
+   a) the termination of any containing statement, or
 
-b) the next phrase of any containing statement.
+   b) the next phrase of any containing statement.
 
 Any phrase encountered is the next phrase of the most-recently preceding unterminated statement with which that phrase may be syntactically associated. If all permitted occurrences of a phrase have already been specified for a given statement, a subsequent occurrence of that phrase is not syntactically associated with that statement. An unterminated statement is any statement that has begun but has not yet been either explicitly or implicitly terminated.
 
@@ -21889,7 +21903,7 @@ The arithmetic statements are the ADD, COMPUTE, DIVIDE, MULTIPLY, and SUBTRACT s
 
 
 
-b) If the size error condition was not raised during the initial evaluation, the intermediate data item is stored in or combined with and then stored in each single resulting data item in the left-to-right order in which the receiving data items are specified in the statement. Item identification for the receiving data items is done as each data item is accessed unless it was already done in step a. If the size error condition is raised when attempting to store in a resulting data item, only that data item remains unchanged and processing proceeds to the next resulting data item to the right.
+   b) If the size error condition was not raised during the initial evaluation, the intermediate data item is stored in or combined with and then stored in each single resulting data item in the left-to-right order in which the receiving data items are specified in the statement. Item identification for the receiving data items is done as each data item is accessed unless it was already done in step a. If the size error condition is raised when attempting to store in a resulting data item, only that data item remains unchanged and processing proceeds to the next resulting data item to the right.
 
 NOTE 3 Because rule 4 specifies the use of an intermediate data item to hold the value resulting from the initial arithmetic evaluation, and that arithmetic evaluation is complete before any data is moved from that intermediate data item to any receiving operands, the results contained in the receiving operands for all arithmetic statements are defined regardless of whether any of the sending operands share storage with any of the receiving operands. Those results in the receiving operands are the same as if no receiving operand shared any part of its storage area with any sending operand.
 
@@ -22035,9 +22049,9 @@ If either the formal parameter or the corresponding argument is an object refere
 
 4\) If the formal parameter is described with the ACTIVE-CLASS phrase, one of the following conditions shall be true:
 
-a) The argument shall be an object reference described with the ACTIVE-CLASS phrase, where the presence or absence of the FACTORY phrase is the same as in the formal parameter, and the method to be activated shall be invoked with the predefined object references SELF or SUPER, or with an object reference described with the ACTIVE-CLASS phrase.
+   a) The argument shall be an object reference described with the ACTIVE-CLASS phrase, where the presence or absence of the FACTORY phrase is the same as in the formal parameter, and the method to be activated shall be invoked with the predefined object references SELF or SUPER, or with an object reference described with the ACTIVE-CLASS phrase.
 
-b) The argument shall be an object reference described with an object-class-name and the ONLY phrase, where the presence or absence of the FACTORY phrase is the same as in the formal parameter, and the method to be activated shall be invoked with that object-class-name or with an object reference described with that object-class-name and the ONLY phrase.
+   b) The argument shall be an object reference described with an object-class-name and the ONLY phrase, where the presence or absence of the FACTORY phrase is the same as in the formal parameter, and the method to be activated shall be invoked with that object-class-name or with an object reference described with that object-class-name and the ONLY phrase.
 
 If either the argument or the formal parameter is of class pointer, the corresponding formal parameter or argument shall be of class pointer and the corresponding items shall be of the same category. If either is a restricted pointer, both shall be restricted and of the same type.
 
@@ -22056,9 +22070,9 @@ If neither the formal parameter nor the argument is of class message-tag, object
 
 then the definition of the formal parameter and the definition of the argument shall have the same ALIGN, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses, with the following exceptions:
 
-a) Currency symbols match if and only if the corresponding currency strings are the same.
+   a) Currency symbols match if and only if the corresponding currency strings are the same.
 
-b) Period picture symbols match if and only if the DECIMAL-POINT IS COMMA clause is in effect for both the activating and the activated runtime elements or for neither of them. Comma picture symbols match if and only if the DECIMAL-POINT IS COMMA clause is in effect for both the activating and the activated runtime elements or for neither of them.
+   b) Period picture symbols match if and only if the DECIMAL-POINT IS COMMA clause is in effect for both the activating and the activated runtime elements or for neither of them. Comma picture symbols match if and only if the DECIMAL-POINT IS COMMA clause is in effect for both the activating and the activated runtime elements or for neither of them.
 
 
 Additionally:
@@ -22069,13 +22083,13 @@ a) Locale specifications in the PICTURE clauses match if and only if:
 
 — both specify the LOCALE phrase without a locale-name or both specify the LOCALE phrase with the same external identification, where the external identification is the external-locale-name or literal value associated with a locale-name in the LOCALE clause of the SPECIAL-NAMES paragraph.
 
-b) A bit group item matches an elementary bit data item described with the same number of boolean positions.
+   b) A bit group item matches an elementary bit data item described with the same number of boolean positions.
 
-c) A national group item matches an elementary data item of usage national described with the same number of national character positions.
+   c) A national group item matches an elementary data item of usage national described with the same number of national character positions.
 
-d) If the formal parameter is described with the ANY LENGTH clause, its length is considered to match the length of the corresponding argument.
+   d) If the formal parameter is described with the ANY LENGTH clause, its length is considered to match the length of the corresponding argument.
 
-e) If the argument is described with the ANY LENGTH clause, the corresponding formal parameter shall be described with the ANY LENGTH clause.
+   e) If the argument is described with the ANY LENGTH clause, the corresponding formal parameter shall be described with the ANY LENGTH clause.
 
 <a id="section-14-8-2-3-3"></a>
 ###### 14.8.2.3.3 Elementary items passed by content or by value
@@ -22410,9 +22424,9 @@ FORMAT 3
 
 18\) The initial position of the cursor is determined by the CURSOR clause in the SPECIAL-NAMES paragraph.
 
-a) If the CURSOR clause is not specified, the initial cursor position during the execution of an ACCEPT screen statement is the start of the first input field described within screen-name-1.
+   a) If the CURSOR clause is not specified, the initial cursor position during the execution of an ACCEPT screen statement is the start of the first input field described within screen-name-1.
 
-b) If the CURSOR clause is specified, the initial cursor position is that represented by the value of the cursor locator at the beginning of the execution of the ACCEPT screen statement. If the cursor locator does not indicate a position within an input field, the cursor shall be positioned as if the CURSOR clause had not been specified.
+   b) If the CURSOR clause is specified, the initial cursor position is that represented by the value of the cursor locator at the beginning of the execution of the ACCEPT screen statement. If the cursor locator does not indicate a position within an input field, the cursor shall be positioned as if the CURSOR clause had not been specified.
 
 19\) During the period while the operator is able to modify each elementary screen item, each screen item is displayed on the terminal screen in accordance with any attributes specified in its screen description entry. The display may be modified as the operator selects or deselects each screen item as being the current screen item. The display of the current screen item may be modified as the operator keys data.
 
@@ -22637,17 +22651,17 @@ If a specified number of characters of memory is being requested, a data-pointer
 
 
 
-a) if the RETURNING phrase is specified, the data item referenced by data-name-2 is set to the address of that storage,
+   a) if the RETURNING phrase is specified, the data item referenced by data-name-2 is set to the address of that storage,
 
-b) if data-name-1 is specified, the address of the based data item referenced by data-name-1 is set to the address of that storage.
+   b) if data-name-1 is specified, the address of the based data item referenced by data-name-1 is set to the address of that storage.
 
 5\) If the specified amount of storage is not available for allocation:
 
-a) if the RETURNING phrase is specified, the data item referenced by data-name-2 is set to the predefined address NULL,
+   a) if the RETURNING phrase is specified, the data item referenced by data-name-2 is set to the predefined address NULL,
 
-b) if data-name-1 is specified, the address of the based data item referenced by data-name-1 is set to the predefined address NULL,
+   b) if data-name-1 is specified, the address of the based data item referenced by data-name-1 is set to the predefined address NULL,
 
-c) the EC-STORAGE-NOT-AVAIL exception condition is set to exist.
+   c) the EC-STORAGE-NOT-AVAIL exception condition is set to exist.
 
 6\) If both the INITIALIZED phrase and arithmetic-expression-1 are specified, all bytes of the allocated storage are initialized to binary zeros.
 
@@ -23340,7 +23354,7 @@ FORMAT 1
 
    2\. A lock held by that file connector on another record is released at the beginning of the execution of the DELETE RECORD statement.
 
-b) If multiple record locking is specified for the file connector associated with file-name-1, all locks held on the deleted record are released at the completion of the successful execution of the DELETE RECORD statement.
+   b) If multiple record locking is specified for the file connector associated with file-name-1, all locks held on the deleted record are released at the completion of the successful execution of the DELETE RECORD statement.
 
 8\) The execution of a DELETE RECORD statement does not affect the content of the record area or the content of the data item referenced by the data-name specified in the DEPENDING ON phrase of the RECORD clause associated with file-name-1.
 
@@ -23362,13 +23376,13 @@ FORMAT 2
 
 When the file sharing conflict condition exists as a result of the DELETE FILE statement:
 
-a) The file is not deleted, and may be accessed.
+   a) The file is not deleted, and may be accessed.
 
-b) The value '62' is placed into the I-O status associated with file-name-1 to indicate the file operation conflict condition.
+   b) The value '62' is placed into the I-O status associated with file-name-1 to indicate the file operation conflict condition.
 
 > ⚠ **CORRECTED — see the Addendum (C6).** The standard prints `b) The valu62' is placed into the I-O status associated with file-name-1 to indicate the file operation conflict condition.` (page 607): the letter, space and opening quotation mark of `value '62'` are missing from the printed line. Corrected to `The value '62'`.
 
-c) The DELETE FILE statement is unsuccessful.
+   c) The DELETE FILE statement is unsuccessful.
 
 
 
@@ -23676,11 +23690,11 @@ where the values of dividend and divisor are defined in the following general ru
 
 2\) The process of determining the dividend and determining the divisor consists of the following:
 
-a) The dividend is identifier-2 or literal-2. The divisor is identifier-1 or literal-1.
+   a) The dividend is identifier-2 or literal-2. The divisor is identifier-1 or literal-1.
 
-b) If an identifier is specified, item identification is done and the content of the resulting data item is the dividend or divisor.
+   b) If an identifier is specified, item identification is done and the content of the resulting data item is the dividend or divisor.
 
-c) If a literal is specified, the value of the literal is the dividend or divisor.
+   c) If a literal is specified, the value of the literal is the dividend or divisor.
 
 3\) Additional rules and explanations relative to this statement are given in 14.6.13.2, Incompatible data; 14.7.4, ROUNDED phrase; 14.7.5, SIZE ERROR phrase and size error condition; and 14.7.7, Arithmetic statements.
 
@@ -23688,28 +23702,28 @@ FORMAT 1
 
 4\) The evaluation proceeds in the following order:
 
-a) The initial evaluation consists of determining the divisor.
+   a) The initial evaluation consists of determining the divisor.
 
-b) This divisor is used with each dividend, which is each identifier-2 proceeding from left to right. Item identification for identifier-2 is done as each dividend is determined. The quotient is then formed as specified in General rule 1 and stored in the corresponding identifier-2 as indicated in 14.7.7, Arithmetic statements.
+   b) This divisor is used with each dividend, which is each identifier-2 proceeding from left to right. Item identification for identifier-2 is done as each dividend is determined. The quotient is then formed as specified in General rule 1 and stored in the corresponding identifier-2 as indicated in 14.7.7, Arithmetic statements.
 
 FORMATS 2 AND 3
 
 5\) The evaluation proceeds in the following order:
 
-a) The initial evaluation is determining the divisor and determining the dividend.
+   a) The initial evaluation is determining the divisor and determining the dividend.
 
-b) The quotient is then formed as specified in General rule 1 and stored in each identifier-3 as specified in 14.7.7, Arithmetic statements.
+   b) The quotient is then formed as specified in General rule 1 and stored in each identifier-3 as specified in 14.7.7, Arithmetic statements.
 
 FORMATS 4 AND 5
 
 6\) The evaluation proceeds in the following order:
 
 
-a) The initial evaluation is determining the divisor and determining the dividend.
+   a) The initial evaluation is determining the divisor and determining the dividend.
 
-b) The quotient is then formed as specified in General rule 1 and stored in identifier-3 as specified in 14.7.7, Arithmetic statements.
+   b) The quotient is then formed as specified in General rule 1 and stored in identifier-3 as specified in 14.7.7, Arithmetic statements.
 
-c) If the size error condition is not raised, a subsidiary quotient is developed that is signed and derived from the quotient by truncation of digits at the least significant end and that has the same number of digits and the same decimal point location as the data item referenced by identifier-3. The remainder is calculated as indicated in General rule 7 and is stored in the data item referenced by identifier-4 unless storing the value would cause a size error condition, in which case the content of identifier-4 is unchanged and execution proceeds as indicated in 14.7.5, SIZE ERROR phrase and size error condition. Item identification of the data item referenced by identifier-4 is done after the quotient is stored in the data item referenced by identifier-3.
+   c) If the size error condition is not raised, a subsidiary quotient is developed that is signed and derived from the quotient by truncation of digits at the least significant end and that has the same number of digits and the same decimal point location as the data item referenced by identifier-3. The remainder is calculated as indicated in General rule 7 and is stored in the data item referenced by identifier-4 unless storing the value would cause a size error condition, in which case the content of identifier-4 is unchanged and execution proceeds as indicated in 14.7.5, SIZE ERROR phrase and size error condition. Item identification of the data item referenced by identifier-4 is done after the quotient is stored in the data item referenced by identifier-3.
 
 7\) When native arithmetic is in effect, the remainder is the result of multiplying the subsidiary quotient and the divisor and subtracting the product from the dividend. When standard-decimal arithmetic, or standard-binary arithmetic is in effect, the remainder is the result of the arithmetic expression
 
@@ -23909,11 +23923,11 @@ A space indicates an invalid combination.
 
    where 'NOT' is present if it is present in the selection object. The result of the analysis is the truth value of the resulting conditional expression.
 
-b) If the result of the analysis is true for every pair in a WHEN phrase, that WHEN phrase satisfies the set of selection subjects and no more WHEN phrases are analyzed.
+   b) If the result of the analysis is true for every pair in a WHEN phrase, that WHEN phrase satisfies the set of selection subjects and no more WHEN phrases are analyzed.
 
-c) If the result of the analysis is false for any pair in a WHEN phrase, no more pairs in that WHEN phrase are evaluated and the WHEN phrase does not match the set of selection subjects.
+   c) If the result of the analysis is false for any pair in a WHEN phrase, no more pairs in that WHEN phrase are evaluated and the WHEN phrase does not match the set of selection subjects.
 
-d) This procedure is repeated for subsequent WHEN phrases, in the order of their appearance in the source element, until either a WHEN phrase satisfying the set of selection subjects is selected or until all sets of selection objects are exhausted.
+   d) This procedure is repeated for subsequent WHEN phrases, in the order of their appearance in the source element, until either a WHEN phrase satisfying the set of selection subjects is selected or until all sets of selection objects are exhausted.
 
 5\) The execution of the EVALUATE statement then proceeds as follows:
 
@@ -24136,11 +24150,11 @@ The GENERATE statement performs control break processing and, unless a report-na
 
 
 
-b) A page heading is printed if defined. (See 13.18.57, TYPE clause.)
+   b) A page heading is printed if defined. (See 13.18.57, TYPE clause.)
 
-c) If a CONTROL clause is defined for the report, each control heading is printed, wherever defined, in order from major to minor. (See 13.18.16, CONTROL clause; and 13.18.57, TYPE clause.)
+   c) If a CONTROL clause is defined for the report, each control heading is printed, wherever defined, in order from major to minor. (See 13.18.16, CONTROL clause; and 13.18.57, TYPE clause.)
 
-d) The specified detail is printed, unless summary reporting is specified.
+   d) The specified detail is printed, unless summary reporting is specified.
 
 5\) Execution of any chronologically second and subsequent GENERATE statements following an INITIATE causes the following actions to take place in order:
 
@@ -24274,11 +24288,11 @@ WITH ┤        ├ STATUS │              │
 
 
 
-b) If the data description entry of identifier-1 specifies an interface-name, the interface referenced by that interface-name shall conform to an interface specified in the RAISING phrase of the procedure division header of the source element containing this GOBACK statement, and the presence or absence of the FACTORY phrase shall be the same in the data description entry of identifier-1 as in the RAISING phrase of the procedure division header of the containing source element.
+   b) If the data description entry of identifier-1 specifies an interface-name, the interface referenced by that interface-name shall conform to an interface specified in the RAISING phrase of the procedure division header of the source element containing this GOBACK statement, and the presence or absence of the FACTORY phrase shall be the same in the data description entry of identifier-1 as in the RAISING phrase of the procedure division header of the containing source element.
 
-c) If the data description entry of identifier-1 specifies an ACTIVE-CLASS phrase, the class of the object containing the GOBACK statement, or one of the super classes of that object, and the presence or absence of the FACTORY phrase shall be the same as that specified in the RAISING phrase of the procedure division header of the source element containing this GOBACK statement.
+   c) If the data description entry of identifier-1 specifies an ACTIVE-CLASS phrase, the class of the object containing the GOBACK statement, or one of the super classes of that object, and the presence or absence of the FACTORY phrase shall be the same as that specified in the RAISING phrase of the procedure division header of the source element containing this GOBACK statement.
 
-d) Identifier-1 shall not be a universal object reference.
+   d) Identifier-1 shall not be a universal object reference.
 
 5\) The LAST phrase may be specified only in a declarative procedure or WHEN phrase of a PERFORM statement.
 
@@ -24828,11 +24842,11 @@ FORMAT 1
 
 12\) The rules for tallying are as follows:
 
-a) If the ALL phrase is specified, the content of the data item referenced by identifier-2 is incremented by one for each occurrence of literal-1 matched within the content of the data item referenced by identifier-1.
+   a) If the ALL phrase is specified, the content of the data item referenced by identifier-2 is incremented by one for each occurrence of literal-1 matched within the content of the data item referenced by identifier-1.
 
-b) If the LEADING phrase is specified, the content of the data item referenced by identifier-2 is incremented by one for the first and each subsequent contiguous occurrence of literal-1 matched within the content of the data item referenced by identifier-1, provided that the first such occurrence encountered is at the point where comparison began in the first comparison cycle in which literal-1 was eligible to participate.
+   b) If the LEADING phrase is specified, the content of the data item referenced by identifier-2 is incremented by one for the first and each subsequent contiguous occurrence of literal-1 matched within the content of the data item referenced by identifier-1, provided that the first such occurrence encountered is at the point where comparison began in the first comparison cycle in which literal-1 was eligible to participate.
 
-c) If the CHARACTERS phrase is specified, the content of the data item referenced by identifier-2 is incremented by one for each character matched, in the sense of General rule 8e, within the content of the data item referenced by identifier-1.
+   c) If the CHARACTERS phrase is specified, the content of the data item referenced by identifier-2 is incremented by one for each character matched, in the sense of General rule 8e, within the content of the data item referenced by identifier-1.
 
 13\) If identifier-1, identifier-3, or identifier-4 occupies the same storage area as identifier-2, the result of the execution of this statement is undefined, even if they are defined by the same data description entry. (See 14.6.10, Overlapping operands.)
 
@@ -24848,14 +24862,14 @@ FORMAT 2
 
 17\) The rules for replacement are as follows:
 
-a) When the CHARACTERS phrase is specified, each character matched, in the sense of General rule 8e, in the content of the data item referenced by identifier-1 is replaced by literal-3.
+   a) When the CHARACTERS phrase is specified, each character matched, in the sense of General rule 8e, in the content of the data item referenced by identifier-1 is replaced by literal-3.
 
 
-b) When the adjective ALL is specified, each occurrence of literal-1 matched in the content of the data item referenced by identifier-1 is replaced by literal-3.
+   b) When the adjective ALL is specified, each occurrence of literal-1 matched in the content of the data item referenced by identifier-1 is replaced by literal-3.
 
-c) When the adjective LEADING is specified, the first and each successive contiguous occurrence of literal-1 matched in the content of the data item referenced by identifier-1 is replaced by literal-3, provided that the first such occurrence encountered is at the point where comparison began in the first comparison cycle in which literal-1, was eligible to participate.
+   c) When the adjective LEADING is specified, the first and each successive contiguous occurrence of literal-1 matched in the content of the data item referenced by identifier-1 is replaced by literal-3, provided that the first such occurrence encountered is at the point where comparison began in the first comparison cycle in which literal-1, was eligible to participate.
 
-d) When the adjective FIRST is specified, the leftmost occurrence of literal-1, or, if BACKWARD is specified, the rightmost occurrence of literal-1 matched within the content of the data item referenced by identifier-1 is replaced by literal-3. This rule applies to each successive specification of the FIRST phrase regardless of the value of literal-1.
+   d) When the adjective FIRST is specified, the leftmost occurrence of literal-1, or, if BACKWARD is specified, the rightmost occurrence of literal-1 matched within the content of the data item referenced by identifier-1 is replaced by literal-3. This rule applies to each successive specification of the FIRST phrase regardless of the value of literal-1.
 
 18\) If identifier-3, identifier-4, or identifier-5 occupies the same storage area as identifier-1, the result of the execution of this statement is undefined, even if they are defined by the same data description entry. (See 14.6.10, Overlapping operands.)
 
@@ -24927,17 +24941,17 @@ The INVOKE statement causes a method to be invoked.
    c) If identifier-1 references an object reference described with the ACTIVE-CLASS and the FACTORY phrases, literal-1 shall be the name of a method contained in the factory interface of the class containing the INVOKE statement.
 
 
-d) If identifier-1 references an object reference described with the ACTIVE-CLASS phrase and without the FACTORY phrase, literal-1 shall be the name of a method contained in the instance interface of the class containing the INVOKE statement.
+   d) If identifier-1 references an object reference described with the ACTIVE-CLASS phrase and without the FACTORY phrase, literal-1 shall be the name of a method contained in the instance interface of the class containing the INVOKE statement.
 
-e) If identifier-1 references an object reference described with an interface-name, literal-1 shall be the name of a method contained in the interface referenced by that interface-name.
+   e) If identifier-1 references an object reference described with an interface-name, literal-1 shall be the name of a method contained in the interface referenced by that interface-name.
 
-f) If identifier-1 references the predefined object reference SELF and the method containing the INVOKE statement is a factory method, literal-1 shall be the name of a method contained in the factory interface of the class containing the INVOKE statement.
+   f) If identifier-1 references the predefined object reference SELF and the method containing the INVOKE statement is a factory method, literal-1 shall be the name of a method contained in the factory interface of the class containing the INVOKE statement.
 
-g) If identifier-1 references the predefined object reference SELF and the method containing the INVOKE statement is an instance method, literal-1 shall be the name of a method contained in the instance interface of the class containing the INVOKE statement.
+   g) If identifier-1 references the predefined object reference SELF and the method containing the INVOKE statement is an instance method, literal-1 shall be the name of a method contained in the instance interface of the class containing the INVOKE statement.
 
-h) If identifier-1 references the predefined object reference SUPER and the method containing the INVOKE statement is a factory method, literal-1 shall be the name of a method contained in the factory interface of a class inherited by the class containing the INVOKE statement.
+   h) If identifier-1 references the predefined object reference SUPER and the method containing the INVOKE statement is a factory method, literal-1 shall be the name of a method contained in the factory interface of a class inherited by the class containing the INVOKE statement.
 
-i) If identifier-1 references the predefined object reference SUPER and the method containing the INVOKE statement is an instance method, literal-1 shall be the name of a method contained in the instance interface of a class inherited by the class containing the INVOKE statement.
+   i) If identifier-1 references the predefined object reference SUPER and the method containing the INVOKE statement is an instance method, literal-1 shall be the name of a method contained in the instance interface of a class inherited by the class containing the INVOKE statement.
 
 5\) If object-class-name-1 is specified or the data item referenced by identifier-1 is not a universal object reference, the following applies:
 
@@ -24995,9 +25009,9 @@ i) If identifier-1 references the predefined object reference SUPER and the meth
 2\) Identifier-1 identifies an instance object. If object-class-name-1 is specified, it identifies the factory object of the object-class referenced by that object-class-name. Literal-1 or the content of the data item referenced by identifier-2 identifies a method of that object that will act upon that instance object:
 
 
-a) If the method to be invoked is a COBOL method, literal-1 or the content of the data item referenced by identifier-2 is the name of the method to be invoked as described in 8.3.2.2, User-defined words.
+   a) If the method to be invoked is a COBOL method, literal-1 or the content of the data item referenced by identifier-2 is the name of the method to be invoked as described in 8.3.2.2, User-defined words.
 
-b) If the method to be invoked is a non-COBOL method, the behavior of the INVOKE statement is implementor-defined.
+   b) If the method to be invoked is a non-COBOL method, the behavior of the INVOKE statement is implementor-defined.
 
 3\) The sequence of arguments in the USING phrase of the INVOKE statement and the corresponding formal parameters in the USING phrase of the invoked method's procedure division header determines the correspondence between arguments and formal parameters. This correspondence is positional and not by name equivalence.
 
@@ -25021,12 +25035,12 @@ The effect of the USING phrase on the activated runtime element is described in 
 
 7\) Execution of the INVOKE statement proceeds as follows:
 
-a) Arithmetic-expression-1, boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated and item identification is done for identifier-4 at the beginning of the execution of the INVOKE statement. If an exception condition exists, no method is invoked and execution proceeds as specified in General rule 7g. If an exception condition does not exist, the values of identifier-3, identifier-5, arithmetic-expression-1, boolean-expression-1, or literal-2 are made available to the invoked method at the time control is transferred to that method.
+   a) Arithmetic-expression-1, boolean-expression-1, identifier-1, identifier-2, identifier-3, and identifier-5 are evaluated and item identification is done for identifier-4 at the beginning of the execution of the INVOKE statement. If an exception condition exists, no method is invoked and execution proceeds as specified in General rule 7g. If an exception condition does not exist, the values of identifier-3, identifier-5, arithmetic-expression-1, boolean-expression-1, or literal-2 are made available to the invoked method at the time control is transferred to that method.
 
 
-b) The runtime system attempts to locate the method being invoked using the rules specified in 8.4.6, Scope of names; 8.4.6.5, Scope of method-names; 9.3.6, Method invocation; and 12.3.8, REPOSITORY paragraph. If the method is not found or the resources necessary to execute the method are not available, the EC-OO-METHOD exception condition is set to exist, the method invocation is not successful, and execution continues as specified in General rule 7g.
+   b) The runtime system attempts to locate the method being invoked using the rules specified in 8.4.6, Scope of names; 8.4.6.5, Scope of method-names; 9.3.6, Method invocation; and 12.3.8, REPOSITORY paragraph. If the method is not found or the resources necessary to execute the method are not available, the EC-OO-METHOD exception condition is set to exist, the method invocation is not successful, and execution continues as specified in General rule 7g.
 
-c) If identifier-1 is a universal object reference and the method being invoked is a COBOL method, neither a formal parameter nor the returning item in the invoked method shall be described with the ANY LENGTH clause, and the rules for conformance specified in 14.8.2, Parameters and 14.8.3, Returning items apply. If a violation of these rules is detected, the EC-OO-UNIVERSAL exception condition is set to exist if checking for it is enabled in both the activated method and the activating runtime element, the method invocation is not successful, and execution continues as specified in General rule 7g.
+   c) If identifier-1 is a universal object reference and the method being invoked is a COBOL method, neither a formal parameter nor the returning item in the invoked method shall be described with the ANY LENGTH clause, and the rules for conformance specified in 14.8.2, Parameters and 14.8.3, Returning items apply. If a violation of these rules is detected, the EC-OO-UNIVERSAL exception condition is set to exist if checking for it is enabled in both the activated method and the activating runtime element, the method invocation is not successful, and execution continues as specified in General rule 7g.
 
 d) External items are checked to ensure that they comply with the following rules as specified in 14.8.4, External items:
 
@@ -25038,11 +25052,11 @@ d) External items are checked to ensure that they comply with the following rule
 
 If one of the rules listed above is violated and checking for it is enabled for the associated exception in both the activated method and the activating runtime element, the method invocation is not successful, and execution continues as specified in General rule 7g.
 
-e) The method specified by the INVOKE statement is made available for execution and control is transferred to the invoked method. Control is transferred to the invoked method in a manner consistent with the entry convention specified for the method. If the invoked method is a COBOL method, its execution is described in 14.2.3, General rules of the procedure division; otherwise, the execution is defined by the implementor.
+   e) The method specified by the INVOKE statement is made available for execution and control is transferred to the invoked method. Control is transferred to the invoked method in a manner consistent with the entry convention specified for the method. If the invoked method is a COBOL method, its execution is described in 14.2.3, General rules of the procedure division; otherwise, the execution is defined by the implementor.
 
-f) After control is returned from the invoked method, if an exception condition is propagated from the invoked method, execution continues as specified in General rule 7g; otherwise, control is transferred to the end of the INVOKE statement.
+   f) After control is returned from the invoked method, if an exception condition is propagated from the invoked method, execution continues as specified in General rule 7g; otherwise, control is transferred to the end of the INVOKE statement.
 
-g) If an exception condition has been raised, any exception processing statements that are associated with that exception condition are executed. Execution then proceeds as defined in 14.6.13, Exception condition handling.
+   g) If an exception condition has been raised, any exception processing statements that are associated with that exception condition are executed. Execution then proceeds as defined in 14.6.13, Exception condition handling.
 
 8\) If a RETURNING phrase is specified, the result of the activated method is placed into identifier-4.
 
@@ -25097,17 +25111,17 @@ The MERGE statement combines two or more identically sequenced files on a set of
    a) The data items identified by key data-names shall be described in records associated with file-name-1.
 
 
-b) Key data names shall not be subject to any OCCURS clauses.
+   b) Key data names shall not be subject to any OCCURS clauses.
 
-c) Key data items shall not be of the class boolean, message-tag, object, or pointer.
+   c) Key data items shall not be of the class boolean, message-tag, object, or pointer.
 
-d) A key data item shall not be a variable-length group, an occurs-depending-on data item, a dynamic-length elementary item, or an item subordinate to a dynamic-capacity table.
+   d) A key data item shall not be a variable-length group, an occurs-depending-on data item, a dynamic-length elementary item, or an item subordinate to a dynamic-capacity table.
 
-e) If file-name-1 has more than one record description, the data items identified by key data-names need be described in only one of the record descriptions. The same byte positions referenced by a key data-name in one record description entry are taken as the key in all records of the file.
+   e) If file-name-1 has more than one record description, the data items identified by key data-names need be described in only one of the record descriptions. The same byte positions referenced by a key data-name in one record description entry are taken as the key in all records of the file.
 
-f) None of the data items identified by key data-names may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause.
+   f) None of the data items identified by key data-names may be described by an entry that either contains an OCCURS clause or is subordinate to an entry that contains an OCCURS clause.
 
-g) If the file referenced by file-name-1 contains variable-length records, all the data items identified by key data-names shall be contained within the first x bytes of the record, where x equals the minimum record size specified for the file referenced by file-name-1.
+   g) If the file referenced by file-name-1 contains variable-length records, all the data items identified by key data-names shall be contained within the first x bytes of the record, where x equals the minimum record size specified for the file referenced by file-name-1.
 
 5\) Alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating sequence.
 
@@ -25196,13 +25210,13 @@ NOTE This return mechanism transfers control from the end of the output procedur
 12\) If the GIVING phrase is specified, all the merged records are written on each file referenced by file-name-4 as the implied output procedure for the MERGE statement. At the start of execution of the MERGE statement, the file referenced by file-name-4 shall not be in the open mode. If the file is in an open mode, the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the execution of the MERGE statement terminates. For each of the files referenced by file-name-4, the execution of the MERGE statement causes the following actions to be taken:
 
 
-a) The processing of the file is initiated. The initiation is performed as if an OPEN statement with the OUTPUT and SHARING WITH NO OTHER phrases had been executed. If a fatal exception condition exists as a result of this implicit OPEN statement and there is an applicable USE procedure that completes normally, processing for the file connector that caused the exception condition is bypassed. If a nonfatal exception condition exists as a result of this implicit OPEN statement and there is an applicable USE procedure that completes normally, the file connector that caused the exception condition is processed as if the exception did not exist.
+   a) The processing of the file is initiated. The initiation is performed as if an OPEN statement with the OUTPUT and SHARING WITH NO OTHER phrases had been executed. If a fatal exception condition exists as a result of this implicit OPEN statement and there is an applicable USE procedure that completes normally, processing for the file connector that caused the exception condition is bypassed. If a nonfatal exception condition exists as a result of this implicit OPEN statement and there is an applicable USE procedure that completes normally, the file connector that caused the exception condition is processed as if the exception did not exist.
 
 b) The merged logical records are returned and written onto the file. Each record is written as if a WRITE statement without any optional phrases had been executed. If the file referenced by file-name-4 is described with variable-length records, the size of any record written to file-name-4 is the size of that record when it was read from file-name-1, regardless of the content of the data item referenced by the DEPENDING ON phrase of either a RECORD IS VARYING clause or an OCCURS clause specified in the file description entry for file-name-4. If an exception condition exists as a result of this implicit WRITE statement and there is an applicable USE procedure that completes normally, the MERGE continues execution, otherwise the MERGE statement is terminated.
 
    For a relative file, the relative key data item for the first record returned has the value 1; for the second record returned, the value 2; etc. After execution of the MERGE statement, the content of the relative key data item indicates the last record returned to the file.
 
-c) The processing of the file is terminated. The termination is performed as if a CLOSE statement without optional phrases had been executed.
+   c) The processing of the file is terminated. The termination is performed as if a CLOSE statement without optional phrases had been executed.
 
 These implicit functions are performed such that any associated USE procedures are executed; however, the execution of such a USE procedure shall not cause the execution of any statement manipulating the file referenced by, or accessing the record area associated with, file-name-4. On the first attempt to write outside the externally defined boundaries of the file, any USE procedure associated with the file connector referenced by file-name-4 is executed; if control is returned from that USE procedure or if no such USE procedure is specified, the processing of the file is terminated as in General rule 12c above.
 
@@ -25213,9 +25227,9 @@ The value of the data item referenced by the DEPENDING ON phrase of a RECORD IS 
    a) If there is only one record description entry associated with the file referenced by file-name-4 and that record is described as a national data item or as an elementary data item of usage national and of category numeric, numeric-edited, or boolean, the record is filled with national space characters.
 
 
-b) If there are multiple record description entries associated with the file referenced by file-name-4 and the descriptions include a SELECT WHEN clause, the rules of the SELECT WHEN clause are applied to the record to select its description. When the record is described as a national data item or as an elementary data item of usage national and of category numeric, numeric-edited, or boolean, the record is filled with national space characters.
+   b) If there are multiple record description entries associated with the file referenced by file-name-4 and the descriptions include a SELECT WHEN clause, the rules of the SELECT WHEN clause are applied to the record to select its description. When the record is described as a national data item or as an elementary data item of usage national and of category numeric, numeric-edited, or boolean, the record is filled with national space characters.
 
-c) Otherwise, the record is filled with alphanumeric space characters.
+   c) Otherwise, the record is filled with alphanumeric space characters.
 
 14\) Additional rules affecting the execution of the MERGE statement are given in 12.4.5, File control entry, General rules 3 and 4.
 
@@ -25356,7 +25370,7 @@ a) When an alphanumeric, alphanumeric-edited, national, or national-edited data 
 
    NOTE 2 When the runtime coded character set is the UTF-16 format of the UCS, the COBOL system does not detect truncation that bisects the two halves of a surrogate pair.
 
-b) When the sending operand and a receiving operand are identified as referencing the same data item, then:
+   b) When the sending operand and a receiving operand are identified as referencing the same data item, then:
 
    1\. If the category of the operand is alphanumeric-edited or national-edited, the result of execution of the statement is undefined.
 
@@ -25679,9 +25693,9 @@ A file is available if it is physically present and is recognized by the operati
 12\) If the storage medium for the file permits rewinding, the following rules apply:
 
 
-a) When neither the EXTEND, nor the NO REWIND phrase is specified, execution of the OPEN statement causes the file to be positioned at its beginning.
+   a) When neither the EXTEND, nor the NO REWIND phrase is specified, execution of the OPEN statement causes the file to be positioned at its beginning.
 
-b) When the NO REWIND phrase is specified, execution of the OPEN statement does not cause the file to be repositioned; the file shall be already positioned at its beginning prior to execution of the OPEN statement.
+   b) When the NO REWIND phrase is specified, execution of the OPEN statement does not cause the file to be repositioned; the file shall be already positioned at its beginning prior to execution of the OPEN statement.
 
 13\) If the file is not present, and the INPUT phrase is specified in the OPEN statement, and the OPTIONAL clause is specified in the file control entry for file-name-1, the file position indicator in the file connector referenced by file-name-1 is set to indicate that an optional input file is not present.
 
@@ -25704,13 +25718,13 @@ These statements are followed by execution of the OPEN statement specified in th
 
 19\) Upon successful execution of the OPEN statement, the current volume pointer is set:
 
-a) To point to the first or only reel/unit in the physical file if INPUT or I-O is specified.
+   a) To point to the first or only reel/unit in the physical file if INPUT or I-O is specified.
 
 
 
-b) To point to the reel/unit containing the last record in the physical file if EXTEND is specified.
+   b) To point to the reel/unit containing the last record in the physical file if EXTEND is specified.
 
-c) To point to the newly created reel/unit in the physical file for an unavailable file if EXTEND, I-O, or OUTPUT is specified.
+   c) To point to the newly created reel/unit in the physical file for an unavailable file if EXTEND, I-O, or OUTPUT is specified.
 
 20\) If more than one file-name is specified in an OPEN statement, the result of executing this OPEN statement is the same as if a separate OPEN statement had been written for each file-name in the same order as specified in the OPEN statement. These separate OPEN statements would each have the same open mode specification, the sharing-phrase, retry-phrase, and REWIND phrase as specified in the OPEN statement. If an implicit OPEN statement results in the execution of a declarative procedure that executes a RESUME statement with the NEXT STATEMENT phrase, processing resumes at the next implicit OPEN statement, if any.
 
@@ -25724,13 +25738,13 @@ c) To point to the newly created reel/unit in the physical file for an unavailab
 
 25\) If the execution of the OPEN statement is unsuccessful, the file is not affected and the following actions take place in the following order:
 
-a) A value is placed in the I-O status associated with file-name to indicate the condition that caused the OPEN statement to be unsuccessful.
+   a) A value is placed in the I-O status associated with file-name to indicate the condition that caused the OPEN statement to be unsuccessful.
 
-b) If it is enabled, the level-3 EC-I-O exception condition associated with the I-O status value is set to exist.
+   b) If it is enabled, the level-3 EC-I-O exception condition associated with the I-O status value is set to exist.
 
-c) If the OPEN statement is specified in imperative-statement-1 in an exception-checking PERFORM statement and there is an applicable WHEN phrase in that PERFORM statement, then execution continues according to the rules for that WHEN phrase. No applicable USE declarative is executed.
+   c) If the OPEN statement is specified in imperative-statement-1 in an exception-checking PERFORM statement and there is an applicable WHEN phrase in that PERFORM statement, then execution continues according to the rules for that WHEN phrase. No applicable USE declarative is executed.
 
-d) Any applicable USE FOR EXCEPTION or USE AFTER EXCEPTION procedure is executed as specified for the rules for the USE statement.
+   d) Any applicable USE FOR EXCEPTION or USE AFTER EXCEPTION procedure is executed as specified for the rules for the USE statement.
 
 26\) Additional rules affecting the execution of the OPEN statement are given in 12.4.5, File control entry, General rules 3 and 4.
 
@@ -25776,12 +25790,9 @@ Format 3 (exception-checking):
 
 <pre style="line-height:1">
 <u>PERFORM</u> [ WITH <u>LOCATION</u> ]
-
 imperative-statement-1
 
-╭                                                                         ╮
-│                                                                         │
-│      ╭           ╭ { file-name-1} … ╮          ╮                        │
+╭      ╭           ╭ { file-name-1} … ╮          ╮                        ╮
 │      │           │                  │          │                        │
 │      │           │ <u>INPUT</u>            │          │                        │
 │      │           │                  │          │                        │
@@ -26261,7 +26272,7 @@ ALL FORMATS
    b) If an exception condition that is not an at end or an invalid key condition exists, control is transferred according to the rules in 9.1.12, Input-output exception processing. If the exception condition is not a fatal exception condition, control is then transferred to the end of the READ statement.:
 
 
-c) If no exception condition exists, the record is made available in the record area and any implicit move resulting from the presence of an INTO phrase is executed. Control is transferred to the end of the READ statement, or, if the NOT AT END phrase or NOT INVALID KEY phrase is specified, to imperative-statement-2. If control is returned from imperative-statement-2, control is then transferred to the end of the READ statement.
+   c) If no exception condition exists, the record is made available in the record area and any implicit move resulting from the presence of an INTO phrase is executed. Control is transferred to the end of the READ statement, or, if the NOT AT END phrase or NOT INVALID KEY phrase is specified, to imperative-statement-2. If control is returned from imperative-statement-2, control is then transferred to the end of the READ statement.
 
 14\) For a record sequential file, if the number of bytes in the record that is read is less than the minimum size specified by the record description entries for file-name-1, the portion of the record area that is to the right of the last valid character read is undefined. If the number of bytes in the record that is read is greater than the maximum size specified by the record description entries for file-name-1, the record is truncated on the right to the maximum size. In either of these cases, the READ statement is successful, and the I-O status value for file-name-1 is set to '04'. (9.1.13, I-O status).
 
@@ -26291,7 +26302,7 @@ FORMAT 1
 
 20\) If the PREVIOUS phrase is specified, the physical file associated with the file connector referenced by file-name-1 shall be a single reel/unit mass storage file.
 
-21\) For a sequential READ statement, if the previous READ or START statement for the file connector was unsuccessful, then the READ statement is unsuccessful and the I-O status is set to '46' and execution proceeds as indicated in General rule 24**.**
+21\) For a sequential READ statement, if the previous READ or START statement for the file connector was unsuccessful, then the READ statement is unsuccessful and the I-O status is set to '46' and execution proceeds as indicated in General rule 24.
 
 The setting of the file position indicator at the start of the execution of the READ statement is used in determining the record to be made available. If the file position indicator indicates that an optional input file is not present or that no next or previous logical record exists, the I-O status value associated with file-name-1 is set to '10', the at end condition exists, and execution proceeds as specified in General rule 24. If the file position indicator indicates that no valid record position has been established, execution of the READ statement is unsuccessful, and execution proceeds as indicated in General rule 24.
 
@@ -26299,13 +26310,13 @@ When the file is an indexed file:
 
    a) Comparisons for records relate to the value of the current key of reference. The comparisons are made according to the collating sequence of the file.
 
-   b) If the KEY phrase is specified, the key of reference is set to the key specified in that phrase. Otherwise, the key of reference is set to the last key of reference in the file position indicator**.**
+   b) If the KEY phrase is specified, the key of reference is set to the key specified in that phrase. Otherwise, the key of reference is set to the last key of reference in the file position indicator.
 
    c) If the key of reference is an alternate key, any record identified as being suppressed by the SUPPRESS WHEN phrase of the ALTERNATE RECORD KEY clause is not considered to exist.
 
    d) If the previous operation on the file was a successful OPEN or START statement, the first existing record to be made available is either:
 
-   1\. If NEXT is specified or implied, the record to be made available is the first existing record in the physical file whose key of reference value is greater than or equal to the key value in the file position indicator**.**
+   1\. If NEXT is specified or implied, the record to be made available is the first existing record in the physical file whose key of reference value is greater than or equal to the key value in the file position indicator.
 
    2\. If PREVIOUS is specified and the previous operation on the file was a START statement, the first existing record in the physical file whose key of reference value is less than or equal to the key value in the file position indicator.
 
@@ -26376,13 +26387,13 @@ If the file is not open for file sharing, the ADVANCING ON LOCK phrase is ignore
 
 24\) If, during the execution of the READ statement, the at end condition exists, the following occurs in the order specified:
 
-a) The I-O status of the file connector associated with file-name-1 is set to '10' to indicate the at end condition, and, if enabled, the EC-I-O-AT-END exception condition is set to exist.
+   a) The I-O status of the file connector associated with file-name-1 is set to '10' to indicate the at end condition, and, if enabled, the EC-I-O-AT-END exception condition is set to exist.
 
-b) The file position indicator is set to indicate that no next or previous logical record exists.
+   b) The file position indicator is set to indicate that no next or previous logical record exists.
 
-c) If the AT END phrase is specified in the READ statement causing the condition, control is transferred to imperative-statement-1. Any other applicable exception processing statements are not executed. If control is returned from imperative-statement-1, control is then transferred to the end of the READ statement.
+   c) If the AT END phrase is specified in the READ statement causing the condition, control is transferred to imperative-statement-1. Any other applicable exception processing statements are not executed. If control is returned from imperative-statement-1, control is then transferred to the end of the READ statement.
 
-d) If the AT END phrase is not specified in the input-output statement, any applicable at end exception processing statements are executed. If there are no applicable at end exception processing statements, control is transferred to the end of the READ statement.
+   d) If the AT END phrase is not specified in the input-output statement, any applicable at end exception processing statements are executed. If there are no applicable at end exception processing statements, control is transferred to the end of the READ statement.
 
 When the at end condition exists, execution of the READ statement is unsuccessful.
 
@@ -26394,9 +26405,9 @@ NOTE 6 The content of the associated record area is undefined as indicated in Ge
 
 27\) The I-O status for the file connector referenced by file-name-1 is set to '02' if the execution of the READ statement is successful, an indexed file is being sequentially accessed, the key of reference is an alternate record key, and one of the following is true:
 
-a) the NEXT phrase is specified or implied and the alternate record key in the record that follows the record that was successfully read duplicates the same key in the record that was successfully read, or
+   a) the NEXT phrase is specified or implied and the alternate record key in the record that follows the record that was successfully read duplicates the same key in the record that was successfully read, or
 
-b) the PREVIOUS phrase is specified and the alternate record key in the record that immediately precedes the record that was successfully read duplicates the same key in the record that was successfully read.
+   b) the PREVIOUS phrase is specified and the alternate record key in the record that immediately precedes the record that was successfully read duplicates the same key in the record that was successfully read.
 
 
 
@@ -26538,7 +26549,7 @@ The RELEASE statement transfers records to the initial phase of a sort operation
       or MOVE literal-1 TO record-name-1 according to the rules specified for the MOVE statement.
 
 
-b) The same RELEASE statement without the FROM phrase.
+   b) The same RELEASE statement without the FROM phrase.
 
 NOTE 14.6.10, Overlapping operands, and 14.9.25, MOVE statement, general rules, apply to any cases in which the storage area identified by identifier-1 and the record area associated with record-name-1 share any part of their storage areas. The result of execution of the RELEASE statement is undefined if the result of execution of the implicit MOVE statement described in General rule 4b is undefined.
 
@@ -26592,7 +26603,7 @@ The RESUME statement transfers control to a procedure-name or to the statement f
 
    3\. If the statement is contained in other statements, the applicable statement is the lowest level statement, not the containing statement.
 
-b) If the declarative was not executed because of an exception condition but was executed instead by a PERFORM statement in the nondeclarative portion of the source element that referenced the declarative procedure, the implicit CONTINUE statement immediately follows the last statement of the terminating procedure referenced in that PERFORM statement.
+   b) If the declarative was not executed because of an exception condition but was executed instead by a PERFORM statement in the nondeclarative portion of the source element that referenced the declarative procedure, the implicit CONTINUE statement immediately follows the last statement of the terminating procedure referenced in that PERFORM statement.
 
 NOTE 1 Use of NEXT STATEMENT may cause a transfer of control to a statement that in the normal course of events would not be executed. For example IF a GO TO x ELSE GO TO y END-IF. If an exception condition was raised during the evaluation of 'a', transfer would be after the END-IF even though control normally would never be passed there.
 
@@ -26712,9 +26723,9 @@ where retry-phrase is described in 14.7.9, RETRY phrase
 
 
 
-a) subscripting and reference modification in identifier-1 consist of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point numeric literals and the exponentiation operator is not specified; and
+   a) subscripting and reference modification in identifier-1 consist of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point numeric literals and the exponentiation operator is not specified; and
 
-b) it is aligned on a byte boundary.
+   b) it is aligned on a byte boundary.
 
 8\) If identifier-1 references a function and the FILE phrase is specified, identifier-1 shall reference an alphanumeric or national function.
 
@@ -26722,9 +26733,9 @@ b) it is aligned on a byte boundary.
 
 10\) If the FILE phrase is specified, the FROM phrase shall also be specified and:
 
-a) identifier-1 shall be valid as a sending operand in a MOVE statement;
+   a) identifier-1 shall be valid as a sending operand in a MOVE statement;
 
-b) literal-1 shall be an alphanumeric, boolean, or national literal and shall not be a figurative constant.
+   b) literal-1 shall be an alphanumeric, boolean, or national literal and shall not be a figurative constant.
 
 11\) File-name-1 shall not reference a report file or a sort-merge file description entry.
 
@@ -26784,7 +26795,11 @@ NOTE 1 Logical records in relative and sequential files can have a length of zer
 
    where implicit-record-1 refers to the record area for file-name-1 and is treated:
 
-   a) when identifier-1 references an intrinsic function, as though implicit-record-1 were a record description entry subordinate to the file description entry having the same class, category, usage, and length as the returned value of the intrinsic function, or b) when identifier-1 does not reference an intrinsic function, as though implicit-record-1 were a record description entry subordinate to the file description entry having the same description as identifier-1, or c) when literal-1 is specified, as though implicit-record-1 were a record description entry subordinate to the file description entry having the same class, category, usage, and length as literal-1.
+   a) when identifier-1 references an intrinsic function, as though implicit-record-1 were a record description entry subordinate to the file description entry having the same class, category, usage, and length as the returned value of the intrinsic function, or
+
+   b) when identifier-1 does not reference an intrinsic function, as though implicit-record-1 were a record description entry subordinate to the file description entry having the same description as identifier-1, or
+
+   c) when literal-1 is specified, as though implicit-record-1 were a record description entry subordinate to the file description entry having the same class, category, usage, and length as literal-1.
 
 
 NOTE 3 14.6.10, Overlapping operands, and 14.9.25, MOVE statement, general rules, apply to any cases in which the storage area identified by identifier-1 and the record area associated with implicit-record-1 share any part of their storage areas. The result of execution of the REWRITE statement is undefined if the result of execution of the implicit MOVE statement is undefined.
@@ -26793,11 +26808,11 @@ NOTE 3 14.6.10, Overlapping operands, and 14.9.25, MOVE statement, general rules
 
 11\) If record locking is enabled for the rewrite file connector and the record identified for rewriting is locked by another file connector, the result of the operation depends on the presence or absence of the RETRY phrase. If the RETRY phrase is specified, additional attempts may be made to rewrite the record as specified in the rules in 14.7.9, RETRY phrase. If the RETRY phrase is not specified or the record is not successfully rewritten as specified by the RETRY phrase, the record operation conflict condition exists. The I-O status is set in accordance with the rules for the RETRY phrase. When the record operation conflict condition exists as a result of the REWRITE statement:
 
-a) The file position indicator is unchanged.
+   a) The file position indicator is unchanged.
 
-b) A value is placed into the I-O status associated with the rewrite file connector to indicate the record operation conflict condition.
+   b) A value is placed into the I-O status associated with the rewrite file connector to indicate the record operation conflict condition.
 
-c) The REWRITE statement is unsuccessful.
+   c) The REWRITE statement is unsuccessful.
 
 12\) If record locks are in effect, the following actions take place at the beginning or at the successful completion of the execution of the REWRITE statement:
 
@@ -26828,16 +26843,16 @@ a) If the execution of the preceding READ statement results in only part of the 
 
 NOTE 4 A READ statement executed on a line sequential file transfers sufficient characters to fill the record area or characters up to the line delimiter. If there are further characters in the record being read these are transferred by the execution of subsequent READ statements. In this situation the execution of a REWRITE statement to replace the record is unsuccessful.
 
-b) If the number of bytes in the data item referenced by identifier-1, the runtime representation of literal-1, or the record referenced by record-name-1 is greater than the number of bytes in the record being replaced, the execution of the REWRITE statement is unsuccessful and the I-O status in the rewrite file connector is set to '44'. (9.1.13, I-O status).
+   b) If the number of bytes in the data item referenced by identifier-1, the runtime representation of literal-1, or the record referenced by record-name-1 is greater than the number of bytes in the record being replaced, the execution of the REWRITE statement is unsuccessful and the I-O status in the rewrite file connector is set to '44'. (9.1.13, I-O status).
 
-c) If the number of bytes in the data item referenced by identifier-1, the runtime representation of literal-1, or the record referenced by record-name-1 is less than the number of bytes in the record being replaced, then a sufficient number of the space character is appended to the data item referenced by identifier-1, the runtime representation of literal-1, or the record referenced by record-name-1 to increase the length of the record being transferred to the length of the record being replaced. If the data item referenced by identifier-1, the runtime representation of literal-1, or the record referenced by record-name-1 is specified implicitly or explicitly as alphanumeric, a space is defined to be the alphanumeric space character. If the data item referenced by identifier-1, the runtime representation of literal-1, or the record referenced by record-name-1 is specified implicitly or explicitly as national, a space is defined to be the national space character.
+   c) If the number of bytes in the data item referenced by identifier-1, the runtime representation of literal-1, or the record referenced by record-name-1 is less than the number of bytes in the record being replaced, then a sufficient number of the space character is appended to the data item referenced by identifier-1, the runtime representation of literal-1, or the record referenced by record-name-1 to increase the length of the record being transferred to the length of the record being replaced. If the data item referenced by identifier-1, the runtime representation of literal-1, or the record referenced by record-name-1 is specified implicitly or explicitly as alphanumeric, a space is defined to be the alphanumeric space character. If the data item referenced by identifier-1, the runtime representation of literal-1, or the record referenced by record-name-1 is specified implicitly or explicitly as national, a space is defined to be the national space character.
 
 > ⚠ **CORRECTED — see the Addendum (C11).** The standard prints `c) If the number of bytes in the data item referenced by identifier-1, the runtime representation of literal-1, or the record referenced by record-name-1 is less than the number of bytes in the record being replaced, then a sufficient number of the space character is appended to the data item referenced by identifier-1, the runtime representation of literal-1, or the record referenced by record-name-1 to increase the length of the record being transferred to the length of the record being replaced. If the data item referenced by identifier-1, the runtime representation of literal1, or the record referenced by record-name-1 is specified implicitly or explicitly as alphanumeric, a space is defined to be the alphanumeric space character. If the data item referenced by identifier-1, the runtime representation of literal-1, or the record referenced by record-name-1 is specified implicitly or explicitly as national, a space is defined to be the national space character.` (page 714): the hyphen of the placeholder `literal-1` is missing (`literal1`). Corrected to `literal-1`.
 
 
 
 
-d) If the record area contains one or more characters that are not in the implementor-defined character set defined for a line sequential file the execution of the REWRITE statement is unsuccessful and the I-O status in the rewrite file connector is set to '71'. (9.1.13, I-O status)
+   d) If the record area contains one or more characters that are not in the implementor-defined character set defined for a line sequential file the execution of the REWRITE statement is unsuccessful and the I-O status in the rewrite file connector is set to '71'. (9.1.13, I-O status)
 
 RELATIVE AND INDEXED FILES
 
@@ -26882,11 +26897,11 @@ The comparison used for determining changes to the key is based on the collating
 
 25\) The comparison for equality for record keys is based on the collating sequence for the file according to the rules for a relation condition. The invalid key condition exists under the following circumstances:
 
-a) When the rewrite file connector is open in the sequential access mode and the value of the prime record key of the record to be replaced is not equal to the value of the prime record key of the last record read through the file connector, the I-O status associated with the file connector is set to '21'.
+   a) When the rewrite file connector is open in the sequential access mode and the value of the prime record key of the record to be replaced is not equal to the value of the prime record key of the last record read through the file connector, the I-O status associated with the file connector is set to '21'.
 
-b) When the rewrite file connector is open in the dynamic or random access mode and the value of the prime record key of the record to be replaced is not equal to the value of the prime record key of any record existing in that physical file, the I-O status associated with the rewrite file connector is set to '23'.
+   b) When the rewrite file connector is open in the dynamic or random access mode and the value of the prime record key of the record to be replaced is not equal to the value of the prime record key of any record existing in that physical file, the I-O status associated with the rewrite file connector is set to '23'.
 
-c) When an alternate record key of the record to be replaced does not allow duplicates and the value of that alternate record key is equal to the value of the corresponding alternate record key of a record in that physical file, the I-O status associated with the rewrite file connector is set to '22'.
+   c) When an alternate record key of the record to be replaced does not allow duplicates and the value of that alternate record key is equal to the value of the corresponding alternate record key of a record in that physical file, the I-O status associated with the rewrite file connector is set to '22'.
 
 
 When the invalid key condition is recognized, the execution of the REWRITE statement is unsuccessful, the updating operation does not take place, and the content of the record area is unaffected.
@@ -27548,9 +27563,9 @@ FORMAT 5
 
 13\) If object-class-name-1 is specified and the data item referenced by identifier-3 is described with an object-class-name, the data item shall be described with the FACTORY phrase, and the following rules apply:
 
-a) if the data item referenced by identifier-3 is described with the ONLY phrase, object-class-name-1 shall be the object-class-name specified in the description of the data item referenced by identifier-3;
+   a) if the data item referenced by identifier-3 is described with the ONLY phrase, object-class-name-1 shall be the object-class-name specified in the description of the data item referenced by identifier-3;
 
-b) otherwise, object-class-name-1 shall reference the same class or a subclass of the class specified in the description of the data item referenced by identifier-3.
+   b) otherwise, object-class-name-1 shall reference the same class or a subclass of the class specified in the description of the data item referenced by identifier-3.
 
 14\) If the data item referenced by identifier-3 is described with an ACTIVE-CLASS phrase, the data item referenced by identifier-4 shall be one of the following:
 
@@ -27620,9 +27635,9 @@ FORMAT 15
 
 31\) If FARTHEST-FROM-ZERO or NEAREST-TO-ZERO is specified, identifier-14 shall reference a numeric data item, and the following rules apply:
 
-a) If FARTHEST-FROM-ZERO is specified, and identifier-14 describes a signed numeric item for which the absolute value of the positive value farthest from zero is different from the absolute value of the negative value farthest from zero, the SIGN phrase shall be specified.
+   a) If FARTHEST-FROM-ZERO is specified, and identifier-14 describes a signed numeric item for which the absolute value of the positive value farthest from zero is different from the absolute value of the negative value farthest from zero, the SIGN phrase shall be specified.
 
-b) If NEAREST-TO-ZERO is specified, and identifier-14 describes a signed numeric item for which the absolute value of the positive nonzero value nearest to zero is different from the absolute value of the corresponding negative nonzero value nearest to zero, the SIGN phrase shall be specified.
+   b) If NEAREST-TO-ZERO is specified, and identifier-14 describes a signed numeric item for which the absolute value of the positive nonzero value nearest to zero is different from the absolute value of the corresponding negative nonzero value nearest to zero, the SIGN phrase shall be specified.
 
 32\) If FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, or FLOAT-NOT-A-NUMBER-SIGNALING is specified, identifier-14 shall reference a data item described with a standard floating-point usage.
 
@@ -27721,7 +27736,7 @@ a) If the value that corresponds to the occurrence number represented by the con
 
 — the content of the receiving operand is unchanged.
 
-b) Otherwise, index-name 3 is set to a value causing it to refer to the table element that corresponds to the occurrence number incremented or decremented by the result of the evaluation of arithmetic-expression-2, even if that occurrence is not a valid occurrence within this table.
+   b) Otherwise, index-name 3 is set to a value causing it to refer to the table element that corresponds to the occurrence number incremented or decremented by the result of the evaluation of arithmetic-expression-2, even if that occurrence is not a valid occurrence within this table.
 
 FORMAT 3
 
@@ -27786,9 +27801,9 @@ FORMAT 11
    a) If locale-name-1 or identifier-10 is specified in the TO phrase, the current runtime locale for the specified category is set to that category in the saved locale identified by locale-name-1 or by the content of the data item referenced by identifier-10, respectively.
 
 
-b) If USER-DEFAULT is specified in the TO phrase, the current runtime locale for the specified category is set to that category in the user default locale.
+   b) If USER-DEFAULT is specified in the TO phrase, the current runtime locale for the specified category is set to that category in the user default locale.
 
-c) If SYSTEM-DEFAULT is specified, the current runtime locale for the specified category is set to that category in the system default locale.
+   c) If SYSTEM-DEFAULT is specified, the current runtime locale for the specified category is set to that category in the system default locale.
 
 24\) If the locale specified by locale-name-1 is not available, the EC-LOCALE-MISSING exception condition is set to exist.
 
@@ -27810,11 +27825,11 @@ FORMAT 14
 
 30\) A new capacity of the dynamic-capacity table is computed, according to the rules specified in 8.5.1.9.4, Explicit changes in capacity, and as follows:
 
-a) If TO is specified, the new capacity is specified by integer-1 or arithmetic-expression-4.
+   a) If TO is specified, the new capacity is specified by integer-1 or arithmetic-expression-4.
 
-b) If UP is specified, the new capacity is obtained by adding integer-1 or the value of arithmetic-expression-4 to the current capacity of the table.
+   b) If UP is specified, the new capacity is obtained by adding integer-1 or the value of arithmetic-expression-4 to the current capacity of the table.
 
-c) If DOWN is specified, the new capacity is obtained by subtracting integer-1 or the value of arithmetic-expression-4 from the current capacity of the table.
+   c) If DOWN is specified, the new capacity is obtained by subtracting integer-1 or the value of arithmetic-expression-4 from the current capacity of the table.
 
 If the new capacity of the table exceeds the implementor's maximum capacity for this dynamic-capacity table, the EC-BOUND-TABLE-LIMIT exception condition is set to exist and the capacity of the table is unchanged; otherwise, if an expected maximum capacity is specified for the table and the new capacity of the table exceeds that expected maximum capacity, the EC-BOUND-SET exception condition is set to exist.
 
@@ -27835,9 +27850,9 @@ a) If the IN-ARITHMETIC-RANGE phrase is not specified, the content is set to the
 
 NOTE 1 The resulting content of identifier-14 might not be within the range of values permitted for the mode of arithmetic in effect.
 
-b) If the IN-ARITHMETIC-RANGE phrase is specified, the content is set either to the value farthest away from zero permitted by the specifications of identifier-14, or to the value farthest away from zero permitted by the specifications appropriate to the mode of arithmetic, whichever is closer to zero.
+   b) If the IN-ARITHMETIC-RANGE phrase is specified, the content is set either to the value farthest away from zero permitted by the specifications of identifier-14, or to the value farthest away from zero permitted by the specifications appropriate to the mode of arithmetic, whichever is closer to zero.
 
-c) If the SIGN phrase is specified, the sign of the content of identifier-14 is set according to the SIGN specification; otherwise, the sign of identifier-14 shall be set to indicate that the content is positive.
+   c) If the SIGN phrase is specified, the sign of the content of identifier-14 is set according to the SIGN specification; otherwise, the sign of identifier-14 shall be set to indicate that the content is positive.
 
 33\) If FLOAT-INFINITY is specified, the content of identifier-14 is set to a canonical representation of infinity as described in ISO/IEC 60559:2020, Clause 3, for the basic interchange format corresponding to the usage of identifier-14. If the SIGN phrase is specified, the sign of the content is set according to the SIGN specification, otherwise the sign is positive.
 
@@ -27852,9 +27867,9 @@ a) If the IN-ARITHMETIC-RANGE phrase is not specified, the content is set to the
 
 NOTE 2 The resulting content of identifier-14 might not be within the range of values permitted for the mode of arithmetic in effect.
 
-b) If the IN-ARITHMETIC-RANGE phrase is specified, the content is set either to the value nearest to zero permitted by the specifications of identifier-14, or to the value nearest to zero permitted by the specifications appropriate to the mode of arithmetic, whichever is farther from zero.
+   b) If the IN-ARITHMETIC-RANGE phrase is specified, the content is set either to the value nearest to zero permitted by the specifications of identifier-14, or to the value nearest to zero permitted by the specifications appropriate to the mode of arithmetic, whichever is farther from zero.
 
-c) If the SIGN phrase is specified, the sign of the content of identifier-14 is set according to the SIGN specification; otherwise, the sign of the content of identifier-14 is set to indicate that the content is positive.
+   c) If the SIGN phrase is specified, the sign of the content of identifier-14 is set according to the SIGN specification; otherwise, the sign of the content of identifier-14 is set to indicate that the content is positive.
 
 FORMAT 16
 
@@ -27981,16 +27996,16 @@ FORMAT 2
 
 14\) Data-name-1 is a key data-name, subject to the following rules:
 
-a) The data item identified by a key data-name shall be the same as, or subordinate to, the data item referenced by data-name-2.
+   a) The data item identified by a key data-name shall be the same as, or subordinate to, the data item referenced by data-name-2.
 
-b) Key data names shall not be subscripted.
+   b) Key data names shall not be subscripted.
 
-c) Key data items shall not be of class boolean, object, or pointer.
+   c) Key data items shall not be of class boolean, object, or pointer.
 
-d) A key data item shall not reference a variable-length group or an occurs-depending group item.
+   d) A key data item shall not reference a variable-length group or an occurs-depending group item.
 
 
-e) If the data item identified by a key data-name is subordinate to data-name-2, it shall not be described with an OCCURS clause, and it shall not be subordinate to an entry that is also subordinate to data-name-2 and contains an OCCURS clause.
+   e) If the data item identified by a key data-name is subordinate to data-name-2, it shall not be described with an OCCURS clause, and it shall not be subordinate to an entry that is also subordinate to data-name-2 and contains an OCCURS clause.
 
 15\) The KEY phrase may be omitted only if the description of the table referenced by data-name-2 contains a KEY phrase.
 
@@ -28045,9 +28060,9 @@ FORMAT 1
    a) Records are made available to the file referenced by file-name-1. If INPUT PROCEDURE is specified, the execution of RELEASE statements in the input procedure makes the records available. If USING is specified, implicit READ and RELEASE statements make the records available. If the file referenced by file-name-2 is in an open mode when this phase commences, the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the results of the execution of the SORT statement are undefined. When this phase terminates, the file referenced by file-name-2 is not in an open mode.
 
 
-b) The file referenced by file-name-1 is sequenced. No processing of the files referenced by file-name-2 and file-name-3 takes place during this phase.
+   b) The file referenced by file-name-1 is sequenced. No processing of the files referenced by file-name-2 and file-name-3 takes place during this phase.
 
-c) The records of the file referenced by file-name-1 are made available in sorted order. The sorted records are either written to the file referenced by file-name-3 or, by the execution of a RETURN statement, are made available for processing by the output procedure. If the file referenced by file-name-3 is in an open mode when this phase commences, the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the results of the execution of the SORT statement are undefined. When this phase terminates, the file referenced by file-name-3 is not in the open mode.
+   c) The records of the file referenced by file-name-1 are made available in sorted order. The sorted records are either written to the file referenced by file-name-3 or, by the execution of a RETURN statement, are made available for processing by the output procedure. If the file referenced by file-name-3 is in an open mode when this phase commences, the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the results of the execution of the SORT statement are undefined. When this phase terminates, the file referenced by file-name-3 is not in the open mode.
 
 10\) The input procedure may consist of any procedure needed to create the records that are to be made available to the sort mechanism by executing RELEASE statements. The range includes all statements that are executed as the result of a transfer of control in the range of the input procedure, as well as all statements in declarative procedures that are executed as a result of the execution of statements in the range of the input procedure. If the range of the input procedure causes the execution of any MERGE, RETURN, or format 1 SORT statements, the EC-SORT-MERGE-ACTIVE exception condition is set to exist and the results of the execution of the SORT statement are undefined. (See 14.6.3, Explicit and implicit transfers of control.)
 
@@ -28055,12 +28070,12 @@ c) The records of the file referenced by file-name-1 are made available in sorte
 
 12\) If the USING phrase is specified, all the records in the file(s) referenced by file-name-2 are transferred to the file referenced by file-name-1. For each of the files referenced by file-name-2 the execution of the SORT statement causes the following actions to be taken:
 
-a) The processing of the file is initiated. If the file-control entry for the file has a SHARING clause with the ALL phrase, the initiation is performed as if an OPEN statement with the INPUT phrase and the SHARING WITH READ ONLY phrase had been executed; otherwise, the initiation is performed as if an OPEN statement with the INPUT phrase and without a SHARING phrase is executed. The absence of the SHARING phrase means that the sharing mode is completely determined by the SHARING clause, if any, in the file control entry for the file connector referenced by file-name-2. If a nonfatal exception condition exists as a result of the execution of the implicit OPEN statement and there is an applicable USE procedure that completes normally or if there is no applicable USE procedure, the SORT statement continues as if the exception condition did not exist.
+   a) The processing of the file is initiated. If the file-control entry for the file has a SHARING clause with the ALL phrase, the initiation is performed as if an OPEN statement with the INPUT phrase and the SHARING WITH READ ONLY phrase had been executed; otherwise, the initiation is performed as if an OPEN statement with the INPUT phrase and without a SHARING phrase is executed. The absence of the SHARING phrase means that the sharing mode is completely determined by the SHARING clause, if any, in the file control entry for the file connector referenced by file-name-2. If a nonfatal exception condition exists as a result of the execution of the implicit OPEN statement and there is an applicable USE procedure that completes normally or if there is no applicable USE procedure, the SORT statement continues as if the exception condition did not exist.
 
-b) The logical records are obtained and released to the sort operation. Each record is obtained as if a READ statement with the NEXT phrase, the IGNORING LOCK phrase, and the AT END phrase had been executed. When the at end condition exists for file-name-1, the processing for that file connector is terminated. If the file referenced by file-name-1 is described with variable-length records, the size of any record released to file-name-1 is the size of that record when it was read from file-name-2, regardless of the content of the data item referenced by the DEPENDING ON phrase of either a RECORD IS VARYING clause or an OCCURS clause specified in the sort-merge file description entry for file-name-1. If the size of the record read from the file referenced by file-name-2 is larger than the largest record allowed in the file description entry for file-name-1, the EC-SORT-MERGE-RELEASE exception condition is set to exist and the execution of the SORT statement is terminated. If file-name-1 is specified with variable-length records and the size of the record read from the file referenced by file-name-2 is smaller than the smallest record allowed in the file description entry for file-name-1, the EC-SORT-MERGE-RELEASE exception condition is set to exist and the execution of the SORT statement is terminated. If a fatal exception condition exists for file-name-1, the SORT is terminated.
+   b) The logical records are obtained and released to the sort operation. Each record is obtained as if a READ statement with the NEXT phrase, the IGNORING LOCK phrase, and the AT END phrase had been executed. When the at end condition exists for file-name-1, the processing for that file connector is terminated. If the file referenced by file-name-1 is described with variable-length records, the size of any record released to file-name-1 is the size of that record when it was read from file-name-2, regardless of the content of the data item referenced by the DEPENDING ON phrase of either a RECORD IS VARYING clause or an OCCURS clause specified in the sort-merge file description entry for file-name-1. If the size of the record read from the file referenced by file-name-2 is larger than the largest record allowed in the file description entry for file-name-1, the EC-SORT-MERGE-RELEASE exception condition is set to exist and the execution of the SORT statement is terminated. If file-name-1 is specified with variable-length records and the size of the record read from the file referenced by file-name-2 is smaller than the smallest record allowed in the file description entry for file-name-1, the EC-SORT-MERGE-RELEASE exception condition is set to exist and the execution of the SORT statement is terminated. If a fatal exception condition exists for file-name-1, the SORT is terminated.
 
 
-c) The processing of file-name-1 is terminated. The termination is performed as if a CLOSE statement without optional phrases had been executed. This termination is performed before the file referenced by file-name-1 is sequenced by the SORT statement. For a relative file, the content of the relative key data item associated with file-name-2 is undefined after the execution of the SORT statement if file-name-2 is not referenced in the GIVING phrase.
+   c) The processing of file-name-1 is terminated. The termination is performed as if a CLOSE statement without optional phrases had been executed. This termination is performed before the file referenced by file-name-1 is sequenced by the SORT statement. For a relative file, the content of the relative key data item associated with file-name-2 is undefined after the execution of the SORT statement if file-name-2 is not referenced in the GIVING phrase.
 
 These implicit functions are performed such that any applicable USE procedures are executed; however, the execution of such a USE procedure shall not cause the execution of any statement manipulating the file referenced by, or accessing the record area associated with, file-name-2.
 
@@ -28074,7 +28089,7 @@ NOTE This return mechanism transfers control from the end of the output procedur
 
 15\) If the GIVING phrase is specified, all the sorted records are written on the file referenced by file-name-3 as the implied output procedure for the SORT statement. For each of the files referenced by file-name-3, the execution of the SORT statement causes the following actions to be taken:
 
-a) The processing of the file is initiated. The initiation is performed as if an OPEN statement with the OUTPUT and SHARING WITH NO OTHER phrases had been executed. This initiation is performed after the execution of any input procedure.
+   a) The processing of the file is initiated. The initiation is performed as if an OPEN statement with the OUTPUT and SHARING WITH NO OTHER phrases had been executed. This initiation is performed after the execution of any input procedure.
 
 
 
@@ -28083,7 +28098,7 @@ b) The sorted logical records are returned and written onto the file. Each recor
 
    For a relative file, the relative key data item for the first record returned has the value 1; for the second record returned, the value 2; etc. After execution of the SORT statement, the content of the relative key data item indicates the last record returned to the file.
 
-c) The processing of the file is terminated. The termination is performed as if a CLOSE statement without optional phrases had been executed.
+   c) The processing of the file is terminated. The termination is performed as if a CLOSE statement without optional phrases had been executed.
 
 These implicit functions are performed such that any associated USE AFTER EXCEPTION/ERROR procedures are executed; however, the execution of such a USE procedure shall not cause the execution of any statement manipulating the file referenced by, or accessing the record area associated with, file-name-3. On the first attempt to write outside the externally defined boundaries of the file, any USE AFTER EXCEPTION procedure associated with the file connector referenced by file-name-3 is executed; if that USE procedure completes normally or if no such USE procedure is specified, the processing of the file is terminated as in General rule 15c above. If a fatal exception condition exists for file-name-3 as a result of the implicit OPEN during file initiation, the SORT is terminated. If a nonfatal exception condition exists for file-name-3 as a result of the implicit OPEN during file initiation, and there is an applicable USE procedure that completes normally, or no applicable USE procedure is available, the SORT statement continues.
 
@@ -28109,11 +28124,11 @@ FORMAT 2
 
 19\) To determine the relative order in which the table elements are stored after sorting, the contents of corresponding key data items are compared according to the rules for comparison of operands in a relation condition, starting with the most significant key data item.
 
-a) If the contents of the corresponding key data items are not equal and the key is associated with the ASCENDING phrase, the table element containing the key data item with the lower value has the lower occurrence number.
+   a) If the contents of the corresponding key data items are not equal and the key is associated with the ASCENDING phrase, the table element containing the key data item with the lower value has the lower occurrence number.
 
-b) If the contents of the corresponding key data items are not equal and the key is associated with the DESCENDING phrase, the table element containing the key data item with the higher value has the lower occurrence number.
+   b) If the contents of the corresponding key data items are not equal and the key is associated with the DESCENDING phrase, the table element containing the key data item with the higher value has the lower occurrence number.
 
-c) If the contents of the corresponding key data items are equal, the determination is based on the contents of the next most significant key data item.
+   c) If the contents of the corresponding key data items are equal, the determination is based on the contents of the next most significant key data item.
 
 20\) The number of occurrences of table elements referenced by data-name-2 is determined by the rules in the OCCURS clause.
 
@@ -28212,12 +28227,12 @@ RELATIVE FILES
 
 9\) The type of comparison specified by the relational operator in the KEY phrase occurs between a key associated with a record in the file referenced by file-name-1 and a data item as specified in General rule 10. Numeric comparison rules apply. (See 8.8.4.2.4, Comparison of numeric operands.)
 
-a) If the relational operator is EQUAL, GREATER, NOT LESS, or GREATER OR EQUAL, the file position indicator is set to the relative record number of the first logical record in the file whose key satisfies the comparison searching the file sequentially.
+   a) If the relational operator is EQUAL, GREATER, NOT LESS, or GREATER OR EQUAL, the file position indicator is set to the relative record number of the first logical record in the file whose key satisfies the comparison searching the file sequentially.
 
 
-b) If the relational operator is LESS, NOT GREATER, or LESS OR EQUAL, the file position indicator is set to the relative record number of the first logical record in the file whose key satisfies the comparison searching the file in reverse order.
+   b) If the relational operator is LESS, NOT GREATER, or LESS OR EQUAL, the file position indicator is set to the relative record number of the first logical record in the file whose key satisfies the comparison searching the file in reverse order.
 
-c) If the comparison is not satisfied by any record in the file, the invalid key condition exists and the execution of the START statement is unsuccessful.
+   c) If the comparison is not satisfied by any record in the file, the invalid key condition exists and the execution of the START statement is unsuccessful.
 
 10\) The comparison described in General rule 9 uses the data item referenced by the RELATIVE KEY clause in the file control entry associated with file-name-1.
 
@@ -28771,25 +28786,25 @@ in the sending field is considered to be a single delimiter. No character(s) in 
 
 Each delimiter is applied to the sending field in the sequence specified in the UNSTRING statement.
 
-11\) When the UNSTRING statement is initiated, the current receiving area is the data item referenced by identifier-**4**. Data is transferred from the data item referenced by identifier-**1** to the data item referenced by identifier-**4** according to the following rules:
+11\) When the UNSTRING statement is initiated, the current receiving area is the data item referenced by identifier-4. Data is transferred from the data item referenced by identifier-1 to the data item referenced by identifier-4 according to the following rules:
 
-a) If the POINTER phrase is specified, the string of characters referenced by identifier-**1** is examined beginning with the relative character position indicated by the content of the data item referenced by identifier-**7**. If the POINTER phrase is not specified, the string of characters is examined beginning with the leftmost character position.
+   a) If the POINTER phrase is specified, the string of characters referenced by identifier-1 is examined beginning with the relative character position indicated by the content of the data item referenced by identifier-7. If the POINTER phrase is not specified, the string of characters is examined beginning with the leftmost character position.
 
-b) If the DELIMITED BY phrase is specified, the examination proceeds left to right until a delimiter specified by either literal-**1** or the value of the data item referenced by identifier-**2** is encountered. (See General rule 9.) If the DELIMITED BY phrase is not specified, the number of characters examined is equal to the size of the current receiving area. However, if the sign of the receiving item is defined as occupying a separate character position, the number of characters examined is one less than the size of the current receiving area. Size is defined as number of character positions**.**
+b) If the DELIMITED BY phrase is specified, the examination proceeds left to right until a delimiter specified by either literal-1 or the value of the data item referenced by identifier-2 is encountered. (See General rule 9.) If the DELIMITED BY phrase is not specified, the number of characters examined is equal to the size of the current receiving area. However, if the sign of the receiving item is defined as occupying a separate character position, the number of characters examined is one less than the size of the current receiving area. Size is defined as number of character positions.
 
-   If the end of the data item referenced by identifier-**1** is encountered before the delimiting condition is met, the examination terminates with the last character examined.
+   If the end of the data item referenced by identifier-1 is encountered before the delimiting condition is met, the examination terminates with the last character examined.
 
-c) The characters examined, excluding any delimiting characters, shall be treated as an elementary national data item if identifier-**1** is of category national, and otherwise as an elementary alphanumeric data item, and shall be moved into the current receiving area according to the rules for the MOVE statement.
+   c) The characters examined, excluding any delimiting characters, shall be treated as an elementary national data item if identifier-1 is of category national, and otherwise as an elementary alphanumeric data item, and shall be moved into the current receiving area according to the rules for the MOVE statement.
 
-d) If the DELIMITER IN phrase is specified the delimiting character(s) shall be treated as an elementary national data item if identifier-**1** is of category national, and otherwise as an elementary alphanumeric data item and shall be moved into the data item referenced by identifier-**5** according to the rules for the MOVE statement. If the delimiting condition is the end of the data item referenced by identifier-**1**, then the data item referenced by identifier-**5** is space filled.
+   d) If the DELIMITER IN phrase is specified the delimiting character(s) shall be treated as an elementary national data item if identifier-1 is of category national, and otherwise as an elementary alphanumeric data item and shall be moved into the data item referenced by identifier-5 according to the rules for the MOVE statement. If the delimiting condition is the end of the data item referenced by identifier-1, then the data item referenced by identifier-5 is space filled.
 
-e) If the COUNT IN phrase is specified, a value equal to the number of characters examined, excluding any delimiter characters, shall be moved into the area referenced by identifier-**6** according to the rules for an elementary move.
+   e) If the COUNT IN phrase is specified, a value equal to the number of characters examined, excluding any delimiter characters, shall be moved into the area referenced by identifier-6 according to the rules for an elementary move.
 
-f) If the DELIMITED BY phrase is specified the string of characters is further examined beginning with the first character position to the right of the delimiter. If the DELIMITED BY phrase is not specified the string of characters is further examined beginning with the character position to the right of the last character transferred.
+   f) If the DELIMITED BY phrase is specified the string of characters is further examined beginning with the first character position to the right of the delimiter. If the DELIMITED BY phrase is not specified the string of characters is further examined beginning with the character position to the right of the last character transferred.
 
-g) After data is transferred to the data item referenced by identifier-**4**, the current receiving area is the data item referenced by the next recurrence of identifier-**4**. The behavior described in General rules 11b through 11f is repeated until either all the characters are exhausted in the data item referenced by identifier-1, or until there are no more receiving areas.
+   g) After data is transferred to the data item referenced by identifier-4, the current receiving area is the data item referenced by the next recurrence of identifier-4. The behavior described in General rules 11b through 11f is repeated until either all the characters are exhausted in the data item referenced by identifier-1, or until there are no more receiving areas.
 
-> ⚠ **CORRECTED — see the Addendum (C13).** The standard prints `g) After data is transferred to the data item referenced by identifier-**4**, the current receiving area is the data item referenced by the next recurrence of identifier-**4**. The behavior described in General rules 12b through 12f is repeated until either all the characters are exhausted in the data item referenced by identifier-1, or until there are no more receiving areas.` (page 772): General rule 12 has no lettered sub-items; the behavior repeated is the one described by sub-items b) through f) of General rule 11, the rule this sub-item belongs to. Corrected to `11b through 11f`.
+> ⚠ **CORRECTED — see the Addendum (C13).** The standard prints `g) After data is transferred to the data item referenced by identifier-4, the current receiving area is the data item referenced by the next recurrence of identifier-4. The behavior described in General rules 12b through 12f is repeated until either all the characters are exhausted in the data item referenced by identifier-1, or until there are no more receiving areas.` (page 772): General rule 12 has no lettered sub-items; the behavior repeated is the one described by sub-items b) through f) of General rule 11, the rule this sub-item belongs to. Corrected to `11b through 11f`.
 
 
 12\) The initialization of the contents of the data items associated with the POINTER phrase or the TALLYING phrase is the responsibility of the user.
@@ -28960,9 +28975,9 @@ FORMATS 1, 3, AND 4
    e) All format 3 USE statements in which file-name-2 is not specified and exception-name-1 is a level-3 exception-name are examined. If the exception condition that was raised matches exception-name-1, that declarative is executed. If no qualifying USE statement is found, the USE statements in the source element are examined again.
 
 
-f) All format 3 USE statements in which file-name-**2** is not specified and exception-name-**1** is a level-**2** exception-name are examined. If the exception condition that was raised matches exception-name-**1**, that declarative is executed. If no qualifying USE statement is found, the USE statements in the source element are examined again.
+   f) All format 3 USE statements in which file-name-2 is not specified and exception-name-1 is a level-2 exception-name are examined. If the exception condition that was raised matches exception-name-1, that declarative is executed. If no qualifying USE statement is found, the USE statements in the source element are examined again.
 
-g) Any format 3 USE statements in which file-name-**2** is not specified and exception-name-**1** is a level-**1** exception-name are examined. If the exception condition that was raised matches exception-name-**1**, that declarative is executed. If no qualifying USE statement is found, and a containing source element contains a USE statement with the GLOBAL clause, the search is repeated as specified in General rule 4. If no declarative is identified, no declarative is executed.
+   g) Any format 3 USE statements in which file-name-2 is not specified and exception-name-1 is a level-1 exception-name are examined. If the exception condition that was raised matches exception-name-1, that declarative is executed. If no qualifying USE statement is found, and a containing source element contains a USE statement with the GLOBAL clause, the search is repeated as specified in General rule 4. If no declarative is identified, no declarative is executed.
 
 FORMATS 1 AND 2
 
@@ -28974,22 +28989,22 @@ FORMATS 1 AND 2
 
 FORMAT 1
 
-5\) Within a given procedure division, a USE statement specifying file-name-**1** takes precedence over any USE statements specifying an INPUT, OUTPUT, I-O, or EXTEND phrase.
+5\) Within a given procedure division, a USE statement specifying file-name-1 takes precedence over any USE statements specifying an INPUT, OUTPUT, I-O, or EXTEND phrase.
 
-6\) If the input-output statement that raised the exception was specified in imperative-statement-**1** of an exception-checking PERFORM statement and the exception condition did not match the criteria in any WHEN phrases within that PERFORM statement, or the input-output statement was not specified within the scope of an exception-checking PERFORM statement, the procedures associated with a USE statement are executed after completion of the standard input-output exception routine upon the unsuccessful execution of an input-output operation unless an AT END or INVALID KEY phrase takes precedence. The rules concerning when the procedures are executed are as follows:
+6\) If the input-output statement that raised the exception was specified in imperative-statement-1 of an exception-checking PERFORM statement and the exception condition did not match the criteria in any WHEN phrases within that PERFORM statement, or the input-output statement was not specified within the scope of an exception-checking PERFORM statement, the procedures associated with a USE statement are executed after completion of the standard input-output exception routine upon the unsuccessful execution of an input-output operation unless an AT END or INVALID KEY phrase takes precedence. The rules concerning when the procedures are executed are as follows:
 
-   a) If file-name-**1** is specified, the associated procedure is executed when the condition described in the USE statement occurs.
+   a) If file-name-1 is specified, the associated procedure is executed when the condition described in the USE statement occurs.
 
-   b) If INPUT is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the input mode or in the process of being opened in the input mode, except those files referenced by file-name-**1** in another USE statement specifying the same condition.
+   b) If INPUT is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the input mode or in the process of being opened in the input mode, except those files referenced by file-name-1 in another USE statement specifying the same condition.
 
-   c) If OUTPUT is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the output mode or in the process of being opened in the output mode, except those files referenced by file-name-**1** in another USE statement specifying the same condition.
-
-
+   c) If OUTPUT is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the output mode or in the process of being opened in the output mode, except those files referenced by file-name-1 in another USE statement specifying the same condition.
 
 
-d) If I-O is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the I-O mode or in the process of being opened in the I-O mode, except those files referenced by file-name-1 in another USE statement specifying the same condition.
 
-e) If EXTEND is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the extend mode or in the process of being opened in the extend mode, except those files referenced by file-name-1 in another USE statement specifying the same condition.
+
+   d) If I-O is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the I-O mode or in the process of being opened in the I-O mode, except those files referenced by file-name-1 in another USE statement specifying the same condition.
+
+   e) If EXTEND is specified, the associated procedure is executed when the condition described in the USE statement occurs for any file open in the extend mode or in the process of being opened in the extend mode, except those files referenced by file-name-1 in another USE statement specifying the same condition.
 
 7\) After execution of the USE procedure, one of the following occurs:
 
@@ -29161,11 +29176,11 @@ The data items whose data description entries contain a VALIDATE-STATUS clause w
 
 7\) The effect of the OCCURS clause on the execution of the VALIDATE statement is as follows:
 
-a) If the data description entry of identifier-1 contains or is subordinate to an entry that contains an OCCURS clause, identifier-1 itself shall be subscripted and the value of the subscript or subscripts shall specify the particular occurrence of the data item to be processed by the VALIDATE statement.
+   a) If the data description entry of identifier-1 contains or is subordinate to an entry that contains an OCCURS clause, identifier-1 itself shall be subscripted and the value of the subscript or subscripts shall specify the particular occurrence of the data item to be processed by the VALIDATE statement.
 
-b) If the data item referenced by identifier-1 is a group data item and there are one or more OCCURS clauses subordinate to it, execution of the VALIDATE statement causes each occurrence of the data item to be processed independently of the other occurrences at all five stages of processing. If there is a VARYING clause associated with an OCCURS clause, any number of counters, defined as data-names in the VARYING clause, are initially set and implicitly incremented for each occurrence, whenever the repeating data item is processed.
+   b) If the data item referenced by identifier-1 is a group data item and there are one or more OCCURS clauses subordinate to it, execution of the VALIDATE statement causes each occurrence of the data item to be processed independently of the other occurrences at all five stages of processing. If there is a VARYING clause associated with an OCCURS clause, any number of counters, defined as data-names in the VARYING clause, are initially set and implicitly incremented for each occurrence, whenever the repeating data item is processed.
 
-c) If any OCCURS clause subordinate to identifier-1 has a DEPENDING phrase, the value of the data item referenced by the DEPENDING phrase is evaluated as soon as the clause is encountered during the format validation stage of the VALIDATE statement. The value obtained establishes, for this and all subsequent stages of processing of the current VALIDATE statement, the number of occurrences of the data item to be processed.
+   c) If any OCCURS clause subordinate to identifier-1 has a DEPENDING phrase, the value of the data item referenced by the DEPENDING phrase is evaluated as soon as the clause is encountered during the format validation stage of the VALIDATE statement. The value obtained establishes, for this and all subsequent stages of processing of the current VALIDATE statement, the number of occurrences of the data item to be processed.
 
 
 8\) If identifier-1 references, in whole or in part, a record in the file section whose FD entry contains a RECORD clause with the VARYING phrase, identifier-1 shall be processed by the VALIDATE statement as though filled or extended on the right, as applicable, by spaces.
@@ -29280,9 +29295,9 @@ where retry-phrase is described in 14.7.9, RETRY phrase
 
 
 
-a) subscripting and reference modification in identifier-1 consist of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point numeric literals and the exponentiation operator is not specified; and
+   a) subscripting and reference modification in identifier-1 consist of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point numeric literals and the exponentiation operator is not specified; and
 
-b) it is aligned on a byte boundary.
+   b) it is aligned on a byte boundary.
 
 10\) If identifier-1 references a function and the FILE phrase is specified, identifier-1 shall reference an alphanumeric or national function.
 
@@ -29356,17 +29371,17 @@ or
 
 MOVE literal-1 TO implicit-record-1
 
-b) The statement:
+   b) The statement:
 
-WRITE implicit-record-1
+      WRITE implicit-record-1
 
 where implicit-record-1 refers to the record area for file-name-1 and is treated:
 
-a) when identifier-1 references an intrinsic function, as though implicit-record-1 were a record description entry subordinate to the file description entry having the same class, category, usage, and length as the returned value of the intrinsic function, or
+   a) when identifier-1 references an intrinsic function, as though implicit-record-1 were a record description entry subordinate to the file description entry having the same class, category, usage, and length as the returned value of the intrinsic function, or
 
-b) when identifier-1 does not reference an intrinsic function, as though implicit-record-1 were a record description entry subordinate to the file description entry having the same description as identifier-1, or
+   b) when identifier-1 does not reference an intrinsic function, as though implicit-record-1 were a record description entry subordinate to the file description entry having the same description as identifier-1, or
 
-c) when literal-1 is specified, as though implicit-record-1 were a record description entry subordinate to the file description entry having the same class, category, usage, and length as literal-1.
+   c) when literal-1 is specified, as though implicit-record-1 were a record description entry subordinate to the file description entry having the same class, category, usage, and length as literal-1.
 
 NOTE 2 14.6.10, Overlapping operands, and 14.9.25, MOVE statement, general rules, apply to any cases in which the storage area identified by identifier-1 and the record area associated with implicit-record-1 share any part of their storage areas. The result of execution of the WRITE statement is undefined if the result of execution of the implicit MOVE statement described in General rule 8 is undefined.
 
@@ -29431,21 +29446,21 @@ SEQUENTIAL FILES
 
 26\) If the LINAGE clause is specified in the file description entry of the associated file, an end-of-page condition occurs when the lines written by a WRITE statement do not fit within the current page body. This occurs when:
 
-a) The logical end of the representation of the printed page is reached. This occurs when the associated LINAGE-COUNTER is equal to or exceeds the page size. If the AFTER phrase is specified or implied, the device is repositioned to the first line that may be written on the next logical page and the logical record is presented on that line. If the BEFORE phrase is specified, the logical record is presented and the device is repositioned to the first line that may be written on the next logical page.
+   a) The logical end of the representation of the printed page is reached. This occurs when the associated LINAGE-COUNTER is equal to or exceeds the page size. If the AFTER phrase is specified or implied, the device is repositioned to the first line that may be written on the next logical page and the logical record is presented on that line. If the BEFORE phrase is specified, the logical record is presented and the device is repositioned to the first line that may be written on the next logical page.
 
-b) The FOOTING phrase is specified in the LINAGE clause and the execution of the WRITE statement causes printing or spacing within the footing area of a page body. This occurs when the associated LINAGE-COUNTER is equal to or exceeds the current value of the footing start and is less than the page size.
+   b) The FOOTING phrase is specified in the LINAGE clause and the execution of the WRITE statement causes printing or spacing within the footing area of a page body. This occurs when the associated LINAGE-COUNTER is equal to or exceeds the current value of the footing start and is less than the page size.
 
 27\) When an end-of-page condition occurs, the WRITE statement is successful and then the following actions take place:
 
-a) If the end-of-page condition was caused by the action in General rule 26a, the EC-I-O-EOP-OVERFLOW exception condition is set to exist. If the end-of-page condition was caused by the action in General rule 26b, the EC-I-O-EOP exception condition is set to exist.
+   a) If the end-of-page condition was caused by the action in General rule 26a, the EC-I-O-EOP-OVERFLOW exception condition is set to exist. If the end-of-page condition was caused by the action in General rule 26b, the EC-I-O-EOP exception condition is set to exist.
 
-b) If the END-OF-PAGE phrase is specified, control is transferred to imperative-statement-1. If control is returned from imperative-statement-1, control is then transferred to the end of the WRITE statement.
+   b) If the END-OF-PAGE phrase is specified, control is transferred to imperative-statement-1. If control is returned from imperative-statement-1, control is then transferred to the end of the WRITE statement.
 
-c) If the END-OF-PAGE phrase is not specified, and the WRITE statement is specified in a statement that is in imperative-statement-1 of an exception-checking PERFORM statement, and a WHEN phrase in that statement specifies the exception condition that occurred, control is transferred to that WHEN phrase. If control is returned from that WHEN phrase, control is then transferred to the end of the WRITE statement.
+   c) If the END-OF-PAGE phrase is not specified, and the WRITE statement is specified in a statement that is in imperative-statement-1 of an exception-checking PERFORM statement, and a WHEN phrase in that statement specifies the exception condition that occurred, control is transferred to that WHEN phrase. If control is returned from that WHEN phrase, control is then transferred to the end of the WRITE statement.
 
-d) If the END-OF-PAGE phrase is not specified, and there is an applicable USE declarative, control is transferred to that declarative. If control is returned from that declarative, control is then transferred to the end of the WRITE statement.
+   d) If the END-OF-PAGE phrase is not specified, and there is an applicable USE declarative, control is transferred to that declarative. If control is returned from that declarative, control is then transferred to the end of the WRITE statement.
 
-e) If the END-OF-PAGE phrase is not specified and there are no applicable exception processing procedures, control is transferred to the end of the WRITE statement.
+   e) If the END-OF-PAGE phrase is not specified and there are no applicable exception processing procedures, control is transferred to the end of the WRITE statement.
 
 28\) If, during the successful execution of a WRITE statement with the NOT END-OF-PAGE phrase, the end-of-page condition does not occur, then after execution of the input-output operation, control is transferred to imperative-statement-2 of the NOT END-OF-PAGE phrase. If control is returned from imperative-statement-2, control is then transferred to the end of the WRITE statement.
 
@@ -29454,9 +29469,9 @@ RELATIVE FILES
 29\) The WRITE statement proceeds as follows:
 
 
-a) If the access mode of the write file connector is sequential, the successful execution of the WRITE statement causes a record to be released to the operating environment. If the open mode of the write file connector is output, the first record released after the OPEN is 1. If the open mode is extend, the first record released after the OPEN is assigned a record number that is one greater than the highest relative record number existing in the physical file. Subsequent records released have relative record numbers that are ascending ordinal numbers. If the physical file is shared and the open mode is extend, the record numbers are not necessarily consecutive. Otherwise, they are consecutive. If the RELATIVE KEY clause is specified for file-name-1 or the file-name associated with record-name-1, the relative record number of the record being released is moved into the relative key data item by the operating environment during execution of the WRITE statement according to the rules for the MOVE statement. If the maximum numeric value allowed for the relative key data item is exceeded by the relative record number that would be generated by a successful WRITE operation, the WRITE statement is unsuccessful, the invalid key condition exists, and the I-O status for the write file connector is set to '24'.
+   a) If the access mode of the write file connector is sequential, the successful execution of the WRITE statement causes a record to be released to the operating environment. If the open mode of the write file connector is output, the first record released after the OPEN is 1. If the open mode is extend, the first record released after the OPEN is assigned a record number that is one greater than the highest relative record number existing in the physical file. Subsequent records released have relative record numbers that are ascending ordinal numbers. If the physical file is shared and the open mode is extend, the record numbers are not necessarily consecutive. Otherwise, they are consecutive. If the RELATIVE KEY clause is specified for file-name-1 or the file-name associated with record-name-1, the relative record number of the record being released is moved into the relative key data item by the operating environment during execution of the WRITE statement according to the rules for the MOVE statement. If the maximum numeric value allowed for the relative key data item is exceeded by the relative record number that would be generated by a successful WRITE operation, the WRITE statement is unsuccessful, the invalid key condition exists, and the I-O status for the write file connector is set to '24'.
 
-b) If the access mode of the write file connector is random or dynamic, prior to the execution of the WRITE statement the value of the relative key data item shall be initialized by the runtime element with the relative record number to be associated with the record that is to be written. If there is no record in the physical file with a relative record number that matches the relative key value, the record is released to the operating environment. If a record in the file matches, the execution of the WRITE statement is unsuccessful, the invalid key condition exists, and the I-O status for the write file connector is set to '22'. If the relative key data item contains a value that is less than 1 or greater than the highest relative record number permitted for the file, the execution of the WRITE statement is unsuccessful, and the I O status for the write file connector is set to '34'.
+   b) If the access mode of the write file connector is random or dynamic, prior to the execution of the WRITE statement the value of the relative key data item shall be initialized by the runtime element with the relative record number to be associated with the record that is to be written. If there is no record in the physical file with a relative record number that matches the relative key value, the record is released to the operating environment. If a record in the file matches, the execution of the WRITE statement is unsuccessful, the invalid key condition exists, and the I-O status for the write file connector is set to '22'. If the relative key data item contains a value that is less than 1 or greater than the highest relative record number permitted for the file, the execution of the WRITE statement is unsuccessful, and the I O status for the write file connector is set to '34'.
 
 30\) When a relative file is opened with the file connector in the extend mode, records are inserted into the file through that file connector. The first record released to the operating environment has a relative record number one greater than the highest relative record number existing in the file. Subsequent records released to the operating environment have consecutively higher relative record numbers. If the RELATIVE KEY clause is specified for file-name-1 or the file-name associated with record-name-1, the relative record number of the record being released is moved into the relative key data item by the operating environment during execution of the WRITE statement according to the rules for the MOVE statement.
 
@@ -29466,14 +29481,14 @@ b) If the access mode of the write file connector is random or dynamic, prior to
 
 33\) The invalid key condition exists under the following circumstances, regardless of any locks that are associated with the record being accessed:
 
-a) When the value of the relative key data item specifies a record that already exists in the file, the I-O status associated with the write file connector is set to '22'.
+   a) When the value of the relative key data item specifies a record that already exists in the file, the I-O status associated with the write file connector is set to '22'.
 
 
 
 
-b) When an attempt is made to write outside the externally defined boundaries of the file, the I-O status associated with the write file connector is set to '24'.
+   b) When an attempt is made to write outside the externally defined boundaries of the file, the I-O status associated with the write file connector is set to '24'.
 
-c) When the number of significant digits in the relative record number is larger than the size of the relative key data item specified for the file, the I-O status associated with the write file connector is set to '24'.
+   c) When the number of significant digits in the relative record number is larger than the size of the relative key data item specified for the file, the I-O status associated with the write file connector is set to '24'.
 
 INDEXED FILES
 
@@ -29494,21 +29509,21 @@ INDEXED FILES
 41\) For each alternate record key for which alternate record key suppression is specified and for which the value of the ALTERNATE RECORD KEY phrase is equal to the literal specified in that phrase:
 
 
-a) the access path to the record using this alternate record key shall not be provided, and
+   a) the access path to the record using this alternate record key shall not be provided, and
 
-b) the record shall be logically positioned so that it will not be found when accessed using the alternate record key.
+   b) the record shall be logically positioned so that it will not be found when accessed using the alternate record key.
 
 Any number of records may have the same alternate key value equal to its key suppression value without requiring the DUPLICATES phrase to be specified for that key. Key entries that are suppressed shall not cause a duplicate key condition to exist.
 
 42\) The invalid key condition exists under the following circumstances. The comparison for equality for record keys is based on the collating sequence for the file according to the rules for a relation condition. Any record locks associated with the record being accessed are ignored in detection of these exceptions.
 
-a) When the write file connector is open for output or extend in the sequential access mode and the value of the prime record key is not greater than the value of the prime record key of the last record written through that file connector, the I-O status associated with the write file connector is set to '21'.
+   a) When the write file connector is open for output or extend in the sequential access mode and the value of the prime record key is not greater than the value of the prime record key of the last record written through that file connector, the I-O status associated with the write file connector is set to '21'.
 
-b) When the value of the prime record key of the record to be written is equal to the value of the prime record key of any record existing in the file, the I-O status associated with the write file connector is set to '22'.
+   b) When the value of the prime record key of the record to be written is equal to the value of the prime record key of any record existing in the file, the I-O status associated with the write file connector is set to '22'.
 
-c) When an alternate record key of the record to be written does not allow duplicates and the value of that alternate record key is equal to the value of the corresponding alternate record key of a record in the file, the I-O status associated with the write file connector is set to '22'.
+   c) When an alternate record key of the record to be written does not allow duplicates and the value of that alternate record key is equal to the value of the corresponding alternate record key of a record in the file, the I-O status associated with the write file connector is set to '22'.
 
-d) When the record that is to be released to the operating environment would reside outside the externally defined boundaries of the physical file, the I-O status associated with the write file connector is set to '24'.
+   d) When the record that is to be released to the operating environment would reside outside the externally defined boundaries of the physical file, the I-O status associated with the write file connector is set to '24'.
 
 
 
@@ -29835,11 +29850,11 @@ NOTE 2 As a result, the relation condition
 
 2\) the result of an equivalent arithmetic expression is implementor-defined if one or more of the following apply:
 
-a) One or more of the arguments are implementor-defined.
+   a) One or more of the arguments are implementor-defined.
 
-b) One or more of the arithmetic expressions that compose the equivalent arithmetic expression produce implementor-defined results.
+   b) One or more of the arithmetic expressions that compose the equivalent arithmetic expression produce implementor-defined results.
 
-c) The returned value is explicitly implementor-defined.
+   c) The returned value is explicitly implementor-defined.
 
 When a numeric or integer function does not have an equivalent arithmetic expression, its returned value is implementor-defined unless otherwise specified in the function definition.
 
@@ -29934,7 +29949,9 @@ The 'Value returned' column gives a synopsis of the value returned; additional d
 > clause, the table of contents, the Annex D cross-references and the index. Corrected in this
 > transcription because this table is the function-name INVENTORY and is consumed as data. The printed
 > form is recorded in the Addendum so the change is reversible.
->
+
+> ⚠ **CORRECTED — see the Addendum (C21).** The standard prints `The value of p` in this table's row for the PI function (page 813): the letter `p` for `π`. Corrected to `The value of π`.
+
 > **Figure notes (Table 21, printed folios 807–815, as printed):** the CONCAT row's 'Value returned'
 > cell repeats §15.2's generic type sentence — that is the printed page's own text, transcribed
 > faithfully. The table carries NO edition-history column — it is the 2023 inventory only and cannot
@@ -30008,7 +30025,7 @@ The 'Value returned' column gives a synopsis of the value returned; additional d
 | ORD | Alph1 or Anum1 or Nat1 | Int | Ordinal position of argument-1 in collating sequence |
 | ORD-MAX | Alph1 … or Anum1 … or Ind1 …. or Nat1 … or Num1 … | Int | Ordinal position of maximum argument |
 | ORD-MIN | Alph1 … or Anum1 … or Ind1 … or Nat1 … or Num1 … | Int | Ordinal position of minimum argument |
-| PI | | Num | The value of p |
+| PI | | Num | The value of π |
 | PRESENT-VALUE | Num1, Num2 … | Num | Present value of a series of future period-end amounts, argument-2, at a discount rate of argument-1 |
 | RANDOM | Int1 | Num | Random number; optional argument-1 specifies seed value |
 | RANGE | Int1 … or Num1 … | Int or Num | Value of maximum argument minus value of minimum argument |
@@ -30101,7 +30118,7 @@ The type of this function is numeric.
 
 1\) Argument-1 shall be of class numeric.
 
-2\) The value of argument-1 shall be greater than or equal to **-**1 and less than or equal to +1.
+2\) The value of argument-1 shall be greater than or equal to -1 and less than or equal to +1.
 
 <a id="section-15-8-4"></a>
 #### 15.8.4 Returned value rule
@@ -30173,12 +30190,14 @@ The type of this function is numeric.
 
 1\) Argument-1 shall be of class numeric.
 
-2\) The value of argument-1 shall be greater than or equal to **-**1 and less than or equal to +1.
+2\) The value of argument-1 shall be greater than or equal to -1 and less than or equal to +1.
 
 <a id="section-15-10-4"></a>
 #### 15.10.4 Returned value rule
 
-1\) The returned value is the approximation of the arcsine of argument-1 and is greater than or equal to -p/2 and less than or equal to +p/2.
+1\) The returned value is the approximation of the arcsine of argument-1 and is greater than or equal to -π/2 and less than or equal to +π/2.
+
+> ⚠ **CORRECTED — see the Addendum (C18).** The standard prints `is greater than or equal to -p/2 and less than or equal to +p/2.` (page 819): the letter `p` for `π`. Corrected to `-π/2` and `+π/2`.
 
 
 
@@ -30208,7 +30227,7 @@ The type of this function is numeric.
 <a id="section-15-11-4"></a>
 #### 15.11.4 Returned value rule
 
-1\) The returned value is the approximation of the arctangent of argument-1 and is greater than **-**π/2 and less than +π/2.
+1\) The returned value is the approximation of the arctangent of argument-1 and is greater than -π/2 and less than +π/2.
 
 
 
@@ -30334,7 +30353,7 @@ The type of the function is integer.
 
 
 
-c) the lengths of all subordinate dynamic-capacity tables based on their current capacity. The length of a dynamic-capacity table is the same as the length of a matching fixed-capacity table defined with the same number of occurrences as the current capacity of the dynamic-capacity table, as specified in 8.5.1.12, Variable-length groups.
+   c) the lengths of all subordinate dynamic-capacity tables based on their current capacity. The length of a dynamic-capacity table is the same as the length of a matching fixed-capacity table defined with the same number of occurrences as the current capacity of the dynamic-capacity table, as specified in 8.5.1.12, Variable-length groups.
 
 7\) If argument-1 is a variable-length group and the PHYSICAL argument is specified, the returned value is the length of argument-1 in number of bytes.
 
@@ -30647,7 +30666,7 @@ The type of this function is numeric.
 <a id="section-15-20-4"></a>
 #### 15.20.4 Returned value rule
 
-1\) The returned value is the approximation of the cosine of argument-1 and is greater than or equal to **-**1 and less than or equal to +1.
+1\) The returned value is the approximation of the cosine of argument-1 and is greater than or equal to -1 and less than or equal to +1.
 
 
 
@@ -30987,9 +31006,9 @@ The type of the function is alphanumeric.
 
 
 
-a) If the file connector has never been opened, attempted to be opened, or otherwise attempted to be accessed, the returned value is two alphanumeric spaces
+   a) If the file connector has never been opened, attempted to be opened, or otherwise attempted to be accessed, the returned value is two alphanumeric spaces
 
-b) Otherwise, the returned value is a character string that is as long as is needed to contain the I-O status value and the file-name. The first two characters are the I-O status value in alphanumeric characters. The succeeding characters contain the file-name exactly as specified in the SELECT clause converted at runtime to the runtime alphanumeric character set.
+   b) Otherwise, the returned value is a character string that is as long as is needed to contain the I-O status value and the file-name. The first two characters are the I-O status value in alphanumeric characters. The succeeding characters contain the file-name exactly as specified in the SELECT clause converted at runtime to the runtime alphanumeric character set.
 
 
 <a id="section-15-29"></a>
@@ -31038,9 +31057,9 @@ The type of the function is national.
 
 
 
-a) If the file connector has never been opened, attempted to be opened, or otherwise attempted to be accessed, the returned value is two national spaces
+   a) If the file connector has never been opened, attempted to be opened, or otherwise attempted to be accessed, the returned value is two national spaces
 
-b) Otherwise, the returned value is a character string that is as long as is needed to contain the I-O status value and the file-name. The first two characters are the I-O status value in national characters. The succeeding characters contain the file-name exactly as specified in the SELECT clause converted at runtime to the runtime national character set.
+   b) Otherwise, the returned value is a character string that is as long as is needed to contain the I-O status value and the file-name. The first two characters are the I-O status value in national characters. The succeeding characters contain the file-name exactly as specified in the SELECT clause converted at runtime to the runtime national character set.
 
 
 <a id="section-15-30"></a>
@@ -31590,8 +31609,8 @@ NOTE &nbsp;&nbsp; The following illustrates the expected results for some values
    | S999 | +999 |
    | S9(4) BINARY | +9999 |
    | 99V9(3) | +99.999 |
-   | $**,**9.99BCR | +99999.99 |
-   | $**,**9.99 | +99999.99 |
+   | $,9.99BCR | +99999.99 |
+   | $,9.99 | +99999.99 |
    | BINARY-CHAR SIGNED | +127 (assuming an 8-bit representation) |
    | BINARY-CHAR UNSIGNED | +255 (assuming an 8-bit representation) |
 
@@ -31875,11 +31894,11 @@ The type of this function is integer.
 
 7\) If argument-1 is a variable-length group and the PHYSICAL argument is not specified, the value returned is the sum of the following:
 
-a) the lengths of all subordinate non-variable-length data-items;
+   a) the lengths of all subordinate non-variable-length data-items;
 
-b) the current lengths of all subordinate dynamic-length elementary items;
+   b) the current lengths of all subordinate dynamic-length elementary items;
 
-c) the lengths of all subordinate dynamic-capacity tables based on their current capacity. The length of a dynamic-capacity table is the same as the length of a matching fixed-capacity table defined with the same number of occurrences as the current capacity of the dynamic-capacity table, as specified in 8.5.1.12.3, Matching.
+   c) the lengths of all subordinate dynamic-capacity tables based on their current capacity. The length of a dynamic-capacity table is the same as the length of a matching fixed-capacity table defined with the same number of occurrences as the current capacity of the dynamic-capacity table, as specified in 8.5.1.12.3, Matching.
 
 8\) If argument-1 is a variable-length group and the PHYSICAL argument is specified, the returned value is the length of argument-1 in number of character positions.
 
@@ -32213,8 +32232,8 @@ NOTE The following illustrates the expected results for some values of argument-
    | S999 | -999 |
    | S9(4) BINARY | -9999 |
    | 99V9(3) | 0 |
-   | $**,**9.99BCR | -99999.99 |
-   | $**,**9.99 | 0 |
+   | $,9.99BCR | -99999.99 |
+   | $,9.99 | 0 |
    | BINARY-CHAR SIGNED | -128 (assuming an 8-bit twos-complement representation) |
    | BINARY-CHAR UNSIGNED | 0 (assuming an 8-bit twos-compliment representation) |
 
@@ -32676,15 +32695,15 @@ where
 — space-string is a string of one or more space characters
 — currency is a string of one or more characters matching character for character the currency string in argument-2, if specified, or matching character for character the default currency sign if argument-2 is not specified.
 
-b) If argument-1 is alphanumeric, CR or DB, if specified, shall be the letters 'CR' or 'DB' in uppercase or lowercase, or a combination of uppercase and lowercase, in the computer's alphanumeric character set.
+   b) If argument-1 is alphanumeric, CR or DB, if specified, shall be the letters 'CR' or 'DB' in uppercase or lowercase, or a combination of uppercase and lowercase, in the computer's alphanumeric character set.
 
-c) If argument-1 is national, CR or DB, if specified, shall be the letters 'CR' or 'DB' in uppercase or lowercase, or a combination of uppercase and lowercase, in the computer's national character set.
+   c) If argument-1 is national, CR or DB, if specified, shall be the letters 'CR' or 'DB' in uppercase or lowercase, or a combination of uppercase and lowercase, in the computer's national character set.
 
-d) The character period in argument-1 represents the decimal separator. The character comma in argument-1 represents the grouping separator. When the DECIMAL-POINT IS COMMA clause is specified, the character comma shall be used in argument-1 to represent the decimal separator and the character period shall be used to represent the grouping separator.
+   d) The character period in argument-1 represents the decimal separator. The character comma in argument-1 represents the grouping separator. When the DECIMAL-POINT IS COMMA clause is specified, the character comma shall be used in argument-1 to represent the decimal separator and the character period shall be used to represent the grouping separator.
 
-e) Leading and trailing spaces in argument-1 are ignored.
+   e) Leading and trailing spaces in argument-1 are ignored.
 
-f) If the ANYCASE keyword is specified, the matching rules for detecting a currency string in argument-1 are as if all uppercase letters in argument-1 and in the currency string were replaced by their corresponding lowercase letters as specified in the rules for the LOWER-CASE function without the LOCALE argument.
+   f) If the ANYCASE keyword is specified, the matching rules for detecting a currency string in argument-1 are as if all uppercase letters in argument-1 and in the currency string were replaced by their corresponding lowercase letters as specified in the rules for the LOWER-CASE function without the LOCALE argument.
 
 5\) If the LOCALE keyword is specified, the following rules apply:
 
@@ -33267,7 +33286,7 @@ The type of this function is numeric.
 <a id="section-15-82-4"></a>
 #### 15.82.4 Returned value rule
 
-1\) The returned value is the approximation of the sine of argument-1 and is greater than or equal to **-** 1 and less than or equal to +1.
+1\) The returned value is the approximation of the sine of argument-1 and is greater than or equal to - 1 and less than or equal to +1.
 
 
 
@@ -33498,9 +33517,9 @@ The type of the function depends on the argument type of argument-1 as follows:
 3\) The returned value is populated as follows: The characters in argument-1 are copied into the returned value from left to right until there is a match with the substring beginning at the current character position in argument-1 for the length of argument-2. The characters in argument-3 are then copied to the return value, and execution of the function proceeds from the character position that is equal to the current character position of argument-1 plus the length of argument-2. All occurrences of argument-2 within argument-1 shall be substituted in argument-1 when copied to the return value except:
 
 
-a) If FIRST is specified, only the first occurrence of argument-2 shall be substituted in argument-1 when copied to the return value, else
+   a) If FIRST is specified, only the first occurrence of argument-2 shall be substituted in argument-1 when copied to the return value, else
 
-b) If LAST is specified, only the last occurrence of argument-2 shall be substituted in argument-1 when copied to the return value.
+   b) If LAST is specified, only the last occurrence of argument-2 shall be substituted in argument-1 when copied to the return value.
 
 4\) For each subsequent occurrence of an argument-2 and argument-3 pair, if any, the execution starts from the first character position following the previous substitution.
 
@@ -33877,7 +33896,7 @@ The type of this function is integer.
 
 c) Otherwise,
 
-(FUNCTION LENGTH (argument-1) + 1)**.**
+(FUNCTION LENGTH (argument-1) + 1).
 
 NOTE These errors include, but are not limited to:
 
@@ -34953,11 +34972,11 @@ NOTE 5 Support for nearest-even intermediate rounding is required under standard
 
 13\) The FLOAT-DECIMAL clause is dependent both on the capabilities of the processor and on support for the standard decimal floating-point usages. When support for this clause is provided, the following applies to the phrases of the FLOAT-DECIMAL clause:
 
-a) Support for at least one of the phrases HIGH-ORDER-LEFT, HIGH-ORDER-RIGHT, BINARY-ENCODING and DECIMAL-ENCODING shall be provided.
+   a) Support for at least one of the phrases HIGH-ORDER-LEFT, HIGH-ORDER-RIGHT, BINARY-ENCODING and DECIMAL-ENCODING shall be provided.
 
-b) Support for either or both of the phrases HIGH-ORDER-LEFT and HIGH-ORDER-RIGHT shall be consistent with support for these phrases in the endianness-phrase of the USAGE clause for standard decimal floating-point usages.
+   b) Support for either or both of the phrases HIGH-ORDER-LEFT and HIGH-ORDER-RIGHT shall be consistent with support for these phrases in the endianness-phrase of the USAGE clause for standard decimal floating-point usages.
 
-c) Support for either or both of the phrases BINARY-ENCODING and DECIMAL-ENCODING shall be consistent with support for these phrases in the encoding-phrase of the USAGE clause for standard decimal floating-point usages.
+   c) Support for either or both of the phrases BINARY-ENCODING and DECIMAL-ENCODING shall be consistent with support for these phrases in the encoding-phrase of the USAGE clause for standard decimal floating-point usages.
 
 14\) The MODE phrase is dependent on the capabilities of the processor. When support for this phrase is provided, support for at least one of the following shall be provided in the ROUNDED phrase:
 
@@ -38667,7 +38686,13 @@ The restrictions for strongly-typed group items are summarized as follows:
 
    f) a RETURN statement
 
-   g) a REWRITE statement with the FROM phrase h) the data item referenced in the DESTINATION clause of an element of the operand of a VALIDATE statement i) the subject of a data description entry that contains a VALIDATE-STATUS clause that references the element of the operand of a VALIDATE statement j) a WRITE statement with the FROM phrase.
+   g) a REWRITE statement with the FROM phrase
+
+   h) the data item referenced in the DESTINATION clause of an element of the operand of a VALIDATE statement
+
+   i) the subject of a data description entry that contains a VALIDATE-STATUS clause that references the element of the operand of a VALIDATE statement
+
+   j) a WRITE statement with the FROM phrase.
 
 
 4\) A strongly-typed group item can be compared only with another strongly-typed group item of the same type.
@@ -39771,11 +39796,11 @@ If an exception declarative or a WHEN phrase in an exception-checking PERFORM st
 
 
 
-a) execute a RESUME statement with the NEXT phrase to continue execution at an implicit CONTINUE statement following the statement that caused the exception processing statements to be executed, or
+   a) execute a RESUME statement with the NEXT phrase to continue execution at an implicit CONTINUE statement following the statement that caused the exception processing statements to be executed, or
 
-b) execute a RESUME statement that specifies a procedure name to continue execution at the first statement in that procedure, or
+   b) execute a RESUME statement that specifies a procedure name to continue execution at the first statement in that procedure, or
 
-c) allow the exception declarative to terminate after the last statement in the declarative.
+   c) allow the exception declarative to terminate after the last statement in the declarative.
 
 Unless the exception occurs in a MERGE statement, a SORT statement, or an I-O statement for which the implementor specifies otherwise, one of the following occurs.
 
@@ -42713,8 +42738,10 @@ The following examples summarize permissible date and time formats, and the form
 | Extended calendar date | YYYY-MM-DD | 1995-02-15 |
 | Basic ordinal date | YYYYDDD | 1995046 |
 | Extended ordinal date | YYYY-DDD | 1995-046 |
-| Basic week date | YYYYWwwD | 1995W063 |
-| Extended week date | YYYY-Www-D | 1995-W06-3 |
+| Basic week date | YYYYWwwD | 1995W073 |
+| Extended week date | YYYY-Www-D | 1995-W07-3 |
+
+> ⚠ **CORRECTED — see the Addendum (C19).** The standard prints `1995W063` and `1995-W06-3` in the two week-date rows of this table (page 1167): the week before the one that holds February 15, 1995, by 15.3.1.7. Corrected to `1995W073` and `1995-W07-3`.
 
 | Integer-seconds time formats | Formats | Values |
 |---|---|---|
@@ -42766,7 +42793,9 @@ The FORMATTED-TIME function accepts three arguments – a literal that is a vali
 <a id="section-d-31-5-7"></a>
 ##### D.31.5.7 FORMATTED-DATETIME function
 
-The FORMATTED-DATETIME function is a combination of the FORMATTED-DATE and FORMATTED-TIME functions. It accepts four arguments – a literal that is a valid combined date and time format; a value in integer date form; a value in standard numeric time form; and an optional offset parameter (see the FORMATTED-TIME function) – and returns a combined date and time in the specified format. For example, given as the first argument the format "YYMMDDThhmmss.ss+hhmm", as the second argument the value 143951, as the third argument the value 18867.812479168304, and as the fourth argument the value +300, the returned value would be "19950215T05142781+0500".
+The FORMATTED-DATETIME function is a combination of the FORMATTED-DATE and FORMATTED-TIME functions. It accepts four arguments – a literal that is a valid combined date and time format; a value in integer date form; a value in standard numeric time form; and an optional offset parameter (see the FORMATTED-TIME function) – and returns a combined date and time in the specified format. For example, given as the first argument the format "YYYYMMDDThhmmss.ss+hhmm", as the second argument the value 143951, as the third argument the value 18867.812479168304, and as the fourth argument the value +300, the returned value would be "19950215T05142781+0500".
+
+> ⚠ **CORRECTED — see the Addendum (C20).** The standard prints `the format "YYMMDDThhmmss.ss+hhmm"` in this example (page 1169): `YYMMDD` is no date format of 15.3.1, and the returned value it gives begins with a four-digit year. Corrected to `the format "YYYYMMDDThhmmss.ss+hhmm"`.
 
 
 <a id="section-d-31-5-8"></a>
@@ -43063,7 +43092,7 @@ It is believed that few if any programs would be affected, as the characters are
    a) INVALID KEY processing. If an INVALID KEY phrase is not specified and an invalid key condition occurs, any declarative that specified INPUT, OUTPUT, I-O, or EXTEND would not have been executed. It will now be executed. This appears to be an error in previous COBOL standards.
 
 
-b) READ processing. If an exception that is not an invalid key or at end occurs, any declarative that specifies INPUT or I-O would not have been executed. It will now be executed. This appears to be an error in previous standards.
+   b) READ processing. If an exception that is not an invalid key or at end occurs, any declarative that specifies INPUT or I-O would not have been executed. It will now be executed. This appears to be an error in previous standards.
 
 Justification:
 
@@ -47392,6 +47421,57 @@ or lost. A mechanical check of every adjacent pair in the list found these four 
 printed because their order is systematic rather than a slip: `FLOAT-BINARY-64` before `FLOAT-BINARY-128` (the
 `FLOAT-` words are ordered by width, as `FLOAT-DECIMAL-16` before `FLOAT-DECIMAL-34`) and `B-SHIFT-L`, `B-SHIFT-R`
 before `B-SHIFT-LC`, `B-SHIFT-RC` (the two shifts, then their circular forms).
+
+### C17 · page 166 · 8.5.3.1 type equivalence · `byte pr bit position` → `byte or bit position`
+
+| | |
+|---|---|
+| **Printed** | `the same relative byte pr bit position` |
+| **This transcription** | `the same relative byte or bit position` |
+
+`pr` is no word. The next paragraph of the same clause states the same condition for the entries of two type
+declarations and prints it `the same relative byte or bit position`.
+
+### C18 · page 819 · 15.10.4 ASIN function, returned value rule 1 · `-p/2`, `+p/2` → `-π/2`, `+π/2`
+
+| | |
+|---|---|
+| **Printed** | `greater than or equal to -p/2 and less than or equal to +p/2` |
+| **This transcription** | `greater than or equal to -π/2 and less than or equal to +π/2` |
+
+`p` names nothing in the clause. The arcsine is bounded by π/2; ISO/IEC 1989:2002 and ISO/IEC 1989:2014 print `π/2` in
+the same rule, and 15.11.4 prints `π/2` for ATAN.
+
+### C19 · page 1167 · D.31.5.2, examples of date formats · `1995W063`, `1995-W06-3` → `1995W073`, `1995-W07-3`
+
+| | |
+|---|---|
+| **Printed** | `1995W063`, `1995-W06-3` |
+| **This transcription** | `1995W073`, `1995-W07-3` |
+
+The example's date is Wednesday, February 15, 1995. 15.3.1.7 makes the first week of a year the week that includes January
+4, a Wednesday in 1995, so week 01 begins on Monday, January 2 and February 15 is the third day of week 07. Annex D is
+informative and the rule governs. ISO/IEC 1989:2014 prints the same two values.
+
+### C20 · page 1169 · D.31.5.7, example of FORMATTED-DATETIME · `YYMMDDThhmmss.ss+hhmm` → `YYYYMMDDThhmmss.ss+hhmm`
+
+| | |
+|---|---|
+| **Printed** | `the format "YYMMDDThhmmss.ss+hhmm"` |
+| **This transcription** | `the format "YYYYMMDDThhmmss.ss+hhmm"` |
+
+The basic calendar date format contains eight characters (15.3.1.2), so the printed string is no combined date and time format
+and 15.40.3 refuses it, while the value the example returns, `19950215T05142781+0500`, is the one the corrected format gives.
+D.31.5.3 writes the same format with four `Y`. ISO/IEC 1989:2014 prints the same string.
+
+### C21 · page 813 · Table 21, Table of functions, PI · `The value of p` → `The value of π`
+
+| | |
+|---|---|
+| **Printed** | `The value of p` |
+| **This transcription** | `The value of π` |
+
+The letter `p` stands for `π` as in C18. ISO/IEC 1989:2002 and ISO/IEC 1989:2014 print `The value of π` in the same row.
 
 ## Defects recorded but NOT corrected
 

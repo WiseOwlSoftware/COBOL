@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.68.2",
- "rule-digest": "6ea43b3466f8",
+ "rule-digest": "9c8f5b5dc8c2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/NumvalCBinder.cs#BindNumvalCFamily",
  "test-ref": "conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan; conformance-test:ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic; conformance:cases/15.68.3-Argument-rules/pb4359_numval_c_anycase_2002; conformance:cases/15.68.2-General-format/pb4359-numval-c-anycase-below-2002",

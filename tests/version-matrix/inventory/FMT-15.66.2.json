@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.66.2",
- "rule-digest": "bc27921389b0",
+ "rule-digest": "0793b37efe25",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionArgList; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue",
  "test-ref": "conformance:cases/15.66-NATIONAL-OF/national_of_argument_forms",

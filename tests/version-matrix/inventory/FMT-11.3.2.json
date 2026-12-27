@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-11.3.2",
- "rule-digest": "41d5db7cd3d9",
+ "rule-digest": "615d6d6e7f25",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#interfaceDefinition",
  "test-ref": "conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/11.3-CLASS-ID/pb303_as_class_id_literal; conformance:cases/11.3-CLASS-ID/oo-multi-base-inherits; conformance:cases/11.3-CLASS-ID/oo-inherits-diamond; conformance:cases/11.3-CLASS-ID/FMT-11_3_2; conformance:cases/11.3-CLASS-ID/GR-11_3_4-1",

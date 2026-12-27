@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.2.2",
- "rule-digest": "8f03e8ef40b2",
+ "rule-digest": "4e0c9fe34303",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindAdd; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#GivingSendingOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#Format1Receivers; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#addToPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#arithmeticPhraseOperand",
  "test-ref": "conformance:cases/14.9.26-MULTIPLY/pb134_giving_sending_operands; conformance:cases/14.9.2-ADD/pb134-add-to-literal-f1; conformance:cases/14.9.2-ADD/pb134-add-no-phrase; conformance:cases/14.9.2-ADD/phrase_order_arithmetic; conformance:cases/14.9.2-ADD/corresponding_rounded_mode; conformance:cases/14.9.2-ADD/pb45_function_in_sending_operands; conformance:cases/14.9.2-ADD/optional_on_size_error; conformance:cases/14.9.2-ADD/pb2144-add-to-two-giving; conformance:cases/14.9.2-ADD/pb2144-add-to-literal-rounded; conformance:cases/14.9.2-ADD/pb2144-add-to-receiver-then-literal",

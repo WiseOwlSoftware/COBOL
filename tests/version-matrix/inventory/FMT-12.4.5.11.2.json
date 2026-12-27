@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.4.5.11.2",
- "rule-digest": "acef440cb0dd",
+ "rule-digest": "973565b179b6",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl; src/WiseOwl.Cobol.Compiler/Binding/RecordDelimiterNames.cs#IsName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#recordDelimiterClause",
  "test-ref": "conformance:cases/12.4.5.11-RECORD-DELIMITER/pb292_record_delimiter_witness; conformance-test:DocumentedNonSupportWitnessTests.RecordDelimiterStandard1_NamedNonSupportWarning_PinnedToSpec; conformance-test:DocumentedNonSupportWitnessTests.RecordDelimiterOptionalWordOmitted_NamedNonSupportWarning_PinnedToSpec; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_implementor_names; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_word_not_a_name; conformance-test:RecordDelimiterClauseTests.UndefinedWord_IsRefused; conformance-test:RecordDelimiterClauseTests.ImplementorName_CompilesWithNoDiagnostic",

@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.77.2",
- "rule-digest": "727f0ffb4507",
+ "rule-digest": "302542f52e4f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
  "test-ref": "conformance-test:IntrinsicFunctionDifferentialTests.Rem_TruncatedRemainder_PinnedToSpec; conformance:cases/15.77-REM-function/FMT-15_77_2",

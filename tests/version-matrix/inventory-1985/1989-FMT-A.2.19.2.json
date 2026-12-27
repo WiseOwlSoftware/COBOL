@@ -15,7 +15,7 @@
   "reason": "1985: \"FUNCTION LENGTH ( argument-1 )\"; 2023: \"FUNCTION LENGTH ( argument-1 [ PHYSICAL ] )\". The 2023 format adds an optional PHYSICAL phrase, so it accepts programs the 1985 format refuses. The form without PHYSICAL is otherwise unchanged.",
   "source": "audit-1985/state-route",
   "digests": {
-   "FMT-15.50.2": "df2f3953ee38"
+   "FMT-15.50.2": "b9a01f382bc7"
   }
  }
 }

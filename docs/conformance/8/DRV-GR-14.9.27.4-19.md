@@ -1,0 +1,3 @@
+---
+cells: ["DRV-GR-14.9.27.4-19", "unpopulatable-antecedent", "no supported physical file has reels or units: connectors report only the non-unit and non-sequential categories", "The rule sets the current volume pointer to a reel or unit of a physical file (§2023:14.9.27.4 GR19). No supported file has reels or units (§2023:14.9.6.4 GR2 a) and d)) and no statement exposes the conceptual pointer (§2023:9.1.10); where records are read or appended is GR-14.9.27.4-14 and GR-14.9.27.4-15. The independent refuter of the 2014 rule, whose text is the same, upheld that it states no obligation a program can observe.", "claude: 2026-12-26", "tests/version-matrix/derivation-refutations/inventory-2023-volume-pointer.jsonl"]
+---

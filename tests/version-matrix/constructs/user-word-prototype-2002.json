@@ -9,6 +9,6 @@
  "introducedIn": 85,
  "removedIn": 2002,
  "expectDiagnostic": "COBOL0901",
- "vcr": "8.9 (2002 introduction); ReservedWords.Table PROTOTYPE row (UDF-3 wave, DEVLOG 624)",
+ "vcr": "8.9 (2002 introduction); ReservedWords.Table PROTOTYPE row (UDF-3 wave)",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. UWPROTO.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 PROTOTYPE PIC X.\nPROCEDURE DIVISION.\nMAIN.\n    STOP RUN.\n"
 }

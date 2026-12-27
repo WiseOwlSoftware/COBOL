@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-14.9.12.2",
- "rule-digest": "f2fdc70ccee7",
+ "rule-digest": "7816249b80d0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindDivide; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#GivingSendingOperand; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#divideIntoPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#divideByPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#arithmeticPhraseOperand",
  "test-ref": "conformance:cases/14.9.26-MULTIPLY/pb134_giving_sending_operands; conformance:cases/14.9.12-DIVIDE/pb134-divide-into-literal; conformance:cases/14.9.12-DIVIDE/pb134-divide-extra-into; conformance:cases/14.9.12-DIVIDE/pb134-divide-into-rounded; conformance:cases/14.9.12-DIVIDE/pb134-divide-by-no-giving; conformance:cases/14.9.12-DIVIDE/pb134-divide-remainder-no-giving; conformance:cases/14.9.12-DIVIDE/pb134-divide-two-quotients; conformance:cases/14.9.2-ADD/optional_on_size_error; conformance:cases/14.9.2-ADD/phrase_order_arithmetic; conformance:cases/14.9.12-DIVIDE/pb2144_divide_phrase_sending_operands; conformance:cases/14.9.12-DIVIDE/pb2144-divide-into-two-giving; conformance:cases/14.9.12-DIVIDE/pb2144-divide-by-two-giving; conformance:cases/14.9.12-DIVIDE/pb2144-divide-by-rounded-giving; conformance:cases/14.9.12-DIVIDE/pb2144-divide-into-two-remainder; conformance:cases/14.9.12-DIVIDE/pb2144-divide-into-rounded-remainder; conformance:cases/14.9.12-DIVIDE/pb2144-divide-by-two-remainder",

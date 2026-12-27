@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-11.9.8.2",
- "rule-digest": "ea699cbacb11",
+ "rule-digest": "eed55728fcda",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#floatBinaryClause",
  "test-ref": "conformance:cases/11.9.8-FLOAT-BINARY/pb164_float_hor_image; conformance:cases/11.9.8-FLOAT-BINARY/rc09_float_binary_left_and_optional_words",

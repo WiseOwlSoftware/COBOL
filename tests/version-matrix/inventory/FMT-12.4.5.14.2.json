@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-12.4.5.14.2",
- "rule-digest": "af2027060203",
+ "rule-digest": "6611120c3ded",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileReserveClause; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandRules.cs#IntegerOperandRules.Slots",
  "test-ref": "conformance:cases/12.4.5.14-RESERVE/l1c24_reserve_clause_forms; conformance:cases/12.4.5.14-RESERVE/l1c24-reserve-missing-integer; conformance:cases/12.4.5.14-RESERVE/FMT-12_4_5_14_2",

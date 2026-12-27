@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-7.3.25.2",
- "rule-digest": "36efde4c0027",
+ "rule-digest": "a54e8fb6c31e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#ParseTurn",
  "test-ref": "conformance:cases/7.3.25-TURN/pb1365_turn_checking_implied_on; conformance:cases/7.3.25-TURN/pb1365_turn_checking_with_location_implied_on; conformance:cases/7.3.25-TURN/pb1365_turn_checking_location_optional_with; conformance:cases/7.3.25-TURN/pb1365-turn-off-with-location; conformance:cases/7.3-Compiler-directives/pb1365-turn-directive-trailing-word; conformance:cases/7.3-Compiler-directives/pb1365-turn-file-name-is-directive-word; unit:StageOwnedDirectiveOperandDriftTests.EveryStageDirectiveWord_RejectsAWordAfterItsOperand_AndAcceptsItsOperandAndAComment",

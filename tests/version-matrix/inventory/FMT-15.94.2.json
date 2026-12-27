@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.94.2",
- "rule-digest": "8c63679ea3ef",
+ "rule-digest": "fa02ce3fd5f4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/NumvalCBinder.cs#BindNumvalCFamily",
  "test-ref": "conformance:cases/15.90.4-Returned-value-rule/intrinsics_test_validators; conformance:cases/15.68.3-Argument-rules/pb64t6_numvalc_locale; conformance:cases/15.94-TEST-NUMVAL-C/pb250_test_numvalc_remaining_shapes; conformance:cases/15.94-TEST-NUMVAL-C/pb250_cobol_words_phrase_word_equate; conformance:cases/15.94-TEST-NUMVAL-C/pb250_cobol_words_phrase_word_undefine; conformance:cases/15.94-TEST-NUMVAL-C/pb250-test-numvalc-locale-and-argument2-are-alternatives; conformance:cases/15.94-TEST-NUMVAL-C/pb250-cobol-words-undefined-keyword-syntax-withdrawn; unit:CobolWordsReachDriftTests.Resolve_Implements_GR2_GR3_GR4; conformance:cases/15.68.3-Argument-rules/pb4359_numval_c_anycase_2002; conformance:cases/15.68.2-General-format/pb4359-numval-c-anycase-below-2002; conformance:cases/15.94-TEST-NUMVAL-C/locale_keyword_a49",

@@ -1,6 +1,6 @@
 {
  "rule-id": "RV-15.58.4-2",
- "rule-digest": "11eb71929f2d",
+ "rule-digest": "3244c86c51b4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AlgebraicLimitBinder.cs#BindAlgebraicFold; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/AlgebraicRanges.cs#Decimalize; src/WiseOwl.Cobol.Runtime/Values/Numeric/EditMask.cs#Capacity; src/WiseOwl.Cobol.Runtime/Values/Numeric/FixedPointStore.cs#WrapBinary; src/WiseOwl.Cobol.Runtime/Values/Numeric/FixedPointStore.cs#InBinaryRange",
  "test-ref": "conformance:cases/15.58.3-Argument-rules/l1_lowest_algebraic_value_rule; conformance:cases/15.43.4-Returned-value-rules/highest_lowest_algebraic; conformance-test:IntrinsicFunctionDifferentialTests.Algebraic_Fold; conformance:cases/13.18.40-PICTURE/picture_editing_extended_sign_algebraic; conformance:cases/15.43-HIGHEST-ALGEBRAIC-function/pb4525_highest_lowest_algebraic_scaling",

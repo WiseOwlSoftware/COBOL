@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.25.2",
- "rule-digest": "3ef5d6fdb749",
+ "rule-digest": "95b6af8ad96c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#functionCall; src/WiseOwl.Cobol.Model/Binding/Bound/Rules/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicArgumentBinder.cs#BindIntrinsicArgs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction",
  "test-ref": "conformance:cases/15.25-DAY-TO-YYYYDDD/l1_day_to_yyyyddd_format; conformance:cases/15.25-DAY-TO-YYYYDDD/l1-day-to-yyyyddd-arity4; conformance:cases/15.25-DAY-TO-YYYYDDD/l1-day-to-yyyyddd-no-function-word; conformance:cases/15.23.4-Returned-value-rule/intrinsics_date_window; conformance:cases/15.25-DAY-TO-YYYYDDD/FMT-15_25_2",

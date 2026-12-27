@@ -10,6 +10,6 @@
  "removedIn": 2002,
  "expectDiagnostic": "COBOL0902",
  "declined": "COBOL7240",
- "vcr": "VCR Table 7 row 7.16; the W3 notInGrammar 85-acceptance batch (DEVLOG 599)",
+ "vcr": "VCR Table 7 row 7.16",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VMEN1.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W PIC 9 VALUE 7.\nPROCEDURE DIVISION.\nMAIN.\n    ENTER LINKAGE.\n    DISPLAY W.\n    ENTER COBOL.\n    STOP RUN.\n"
 }

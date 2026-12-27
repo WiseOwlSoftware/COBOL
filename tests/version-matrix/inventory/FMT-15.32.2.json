@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.32.2",
- "rule-digest": "f69f00038619",
+ "rule-digest": "24301a8894c7",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#writeStatement",
  "test-ref": "conformance:cases/15.30.3-Returned-value-rules/pb63_exception_location_procedure_field; conformance-test:ExceptionConditionConformanceTests.WithoutLocation_StatementAndLocationAreSpaces",

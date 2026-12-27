@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-7.3.11.2",
- "rule-digest": "a589579ff194",
+ "rule-digest": "e026f48c4256",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DefineDirective.cs#ApplyDefine; src/WiseOwl.Cobol.Frontend/Preprocessor/DefineDirective.cs#TrySplitDefine; src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveEvaluator.cs#EvaluateOperandText; src/WiseOwl.Cobol.Frontend/Preprocessor/DirectivePhrase.cs#SplitAt; src/WiseOwl.Cobol.Frontend/Preprocessor/DirectivePhrase.cs#Begins",
  "test-ref": "conformance:cases/7.3.11-DEFINE/pb1367_define_general_format_alternatives; conformance:cases/7.3.11-DEFINE/pb1367-define-off-override; conformance:cases/7.3.11-DEFINE/pb1367-define-without-name; conformance:cases/7.3.11-DEFINE/pb1367-define-without-operand; conformance:cases/7.3.11-DEFINE/pb1367-define-words-after-off; conformance:cases/7.3.11-DEFINE/pb1367-define-off-override-in-omitted-branch; conformance:cases/7.3.11-DEFINE/pb1367-define-operand-malformed-in-omitted-branch; unit:ConditionalCompilationDefineTests.Parameter_NoValue_RedefiningADefinedName_WithoutOverride_Rejected1618; conformance:cases/7.3.11-DEFINE/FMT-7_3_11_2; conformance:cases/7.3.11-DEFINE/pb8015_define_parenthesis_separators",

@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.9.49.4-6",
- "rule-digest": "b41480584b33",
+ "rule-digest": "f2b79de580dd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenedModeView; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#UseModeView; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeView",
  "test-ref": "conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_2023; conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_2014; conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_2002; conformance:cases/14.9.49-USE/pb344_use_mode_read_exception_85; conformance:cases/9.1.12-Input-output-exception-processing/pb344_use_f3_perform_preempt; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb344_use_mode_invalid_key_2023; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions; conformance:cases/14.9.49-USE/pb5821_use_global_input_excepts_named_file; conformance:cases/14.9.49-USE/pb5825_use_output_for_file_open_output; conformance:cases/14.9.49-USE/pb5878_use_both_modes_open_mode_runs",

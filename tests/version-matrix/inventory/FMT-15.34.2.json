@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-15.34.2",
- "rule-digest": "fd60a8176a80",
+ "rule-digest": "83c3ad00cf1b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FN_SIGNED_DECIMALLIT",
  "test-ref": "conformance:cases/15.34-EXP/l1_exp_signed_float_literal; conformance:cases/15.34-EXP/pb1041-exp-before-2002",

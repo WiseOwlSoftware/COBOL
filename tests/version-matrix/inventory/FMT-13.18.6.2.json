@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.6.2",
- "rule-digest": "4ddd41d3b42c",
+ "rule-digest": "b62d4a6f73d7",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenBellClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-bell",

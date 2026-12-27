@@ -1,6 +1,6 @@
 {
  "rule-id": "FMT-13.18.26.2",
- "rule-digest": "9c48b825e23e",
+ "rule-digest": "12efdf8b4565",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenFullClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
  "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-full",
