@@ -1720,4 +1720,14 @@ public static partial class DiagnosticCatalog
         + "limits of an implementation'. The limit is documented in the conformance statement, section 3 D-PROGRAM-MEMBERS.",
         "ISO §2023:4.5",
         Rule1985: "§1985:I.1.7");
+
+    /// <summary>COBOL9821 (warning): a character VALUE of a numeric-edited item that no editing into its PICTURE yields.</summary>
+    public static readonly DiagnosticDescriptor ValueLiteralNotEditedForm = new(
+        "COBOL9821", "value-literal-not-edited-form", DiagnosticSeverity.Warning,
+        "The alphanumeric or national VALUE literal of a numeric-edited item is not a possible edited form of its PICTURE: no value edited into the "
+        + "item gives these characters. Annex E of ISO/IEC 1989:2023 says that such a literal is now checked against the PICTURE clause and that its "
+        + "editing symbols are required (§2023:E.2 items 27 and 29). No syntax rule of the VALUE clause refuses the literal, so the program is "
+        + "compiled and the item holds the characters as written.",
+        "ISO §2023:E.2 item 27 / §2023:E.2 item 29",
+        No1985Rule: "The check begins with COBOL-2023; the message is never reported at another edition.");
 }

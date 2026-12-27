@@ -180,6 +180,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-33** (Annex A.1, implementor-defined): Computer's coded character set — correspondence between alphanumeric and national characters
 - **DOC-A.1-56** (Annex A.1, implementor-defined): DISPLAY statement — conversion of data
 - **DOC-A.1-57** (Annex A.1, implementor-defined): DISPLAY statement — format for display of a variable-length group
+- **DOC-A.1-70** (Annex A.1, implementor-defined): Fatal exception condition — whether execution continues, and how a numeric receiving operand is affected, when checking for the condition is NOT enabled: the arithmetic size error condition without a…
 - **DOC-A.1-81** (Annex A.1, implementor-defined): Floating-point numeric item — alignment when used as a receiving operand
 - **DOC-A.1-92** (Annex A.1, implementor-defined): Characteristics and representation of a numeric intrinsic function's returned value, and its text image
 <!-- /generated:specifics -->
@@ -325,5 +326,5 @@ MAIN-PARA.
 ## Proven by
 
 <!-- generated:proven-by -->
-372 tests of the compiler's conformance suite name a rule of this entry.
+379 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

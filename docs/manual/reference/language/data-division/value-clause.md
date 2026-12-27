@@ -100,7 +100,9 @@ OBJECT-REFERENCE or PROGRAM-POINTER ([§2023:13.18.63.3 SR9](../../../../standar
   rules of MOVE, and no digit or sign may be lost. Use a fixed-point literal for a fixed-point item and a floating-point
   literal for a floating-point item. ZERO and the integer and decimal forms of zero fit both ([§2023:13.18.63.3 SR6](../../../../standard/2023/clause-13-18-63/#13-18-63-3-sr6)).
 - A numeric-edited item may also take an alphanumeric or national literal. The literal's class must agree with the
-  item's class, and if the item's class is otherwise undefined, the item takes the literal's class ([§2023:13.18.63.3 SR7](../../../../standard/2023/clause-13-18-63/#13-18-63-3-sr7)).
+  item's class, and if the item's class is otherwise undefined, the item takes the literal's class ([§2023:13.18.63.3 SR7](../../../../standard/2023/clause-13-18-63/#13-18-63-3-sr7)). Write it in its edited form, with every editing
+  character: the item holds the literal as written, and `--std 2023` warns of a literal that no editing into the picture
+  gives ([COBOL9821](../../../../reference/diagnostics/cobol9821/)).
 - BLANK WHEN ZERO has no effect on an alphanumeric or national literal. With a numeric literal or ZERO of value zero it
   blanks the item ([§2023:13.18.63.3 SR8](../../../../standard/2023/clause-13-18-63/#13-18-63-3-sr8)).
 
@@ -221,6 +223,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
 - **D-BINARY-MOVE-TRUNCATION** (determination): a value that a BINARY-CHAR, BINARY-SHORT, BINARY-LONG, BINARY-DOUBLE or COMP-5 item cannot hold, moved to it
 - **D-CONDITION-NAME-VALUE-SIZE** (determination): a condition-name whose VALUE literal is longer than its conditional variable (01 A PIC X. 88 C VALUE "ab".)
+- **D-EDITED-VALUE-FORM** (determination): an alphanumeric or national VALUE of a numeric-edited item that is no edited form of its PICTURE (01 Z PIC ZZ9.99 VALUE "12".)
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
 - **D-RANGE-KNOWN** (determination): when "the runtime collating sequence is known" for a level-88 THROUGH range
 - **MCS** (optional facility): Message Control System (MCS) asynchronous messaging
@@ -413,5 +416,5 @@ PASSING
 ## Proven by
 
 <!-- generated:proven-by -->
-614 tests of the compiler's conformance suite name a rule of this entry.
+616 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

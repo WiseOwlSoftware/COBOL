@@ -475,5 +475,5 @@ WRITE-ITEM.
 ## Proven by
 
 <!-- generated:proven-by -->
-286 tests of the compiler's conformance suite name a rule of this entry.
+288 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

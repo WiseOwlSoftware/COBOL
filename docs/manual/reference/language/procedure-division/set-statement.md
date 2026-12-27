@@ -599,5 +599,5 @@ BOB
 ## Proven by
 
 <!-- generated:proven-by -->
-541 tests of the compiler's conformance suite name a rule of this entry.
+542 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

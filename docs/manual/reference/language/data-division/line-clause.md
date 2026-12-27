@@ -295,5 +295,5 @@ SCREEN SECTION.
 ## Proven by
 
 <!-- generated:proven-by -->
-237 tests of the compiler's conformance suite name a rule of this entry.
+239 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

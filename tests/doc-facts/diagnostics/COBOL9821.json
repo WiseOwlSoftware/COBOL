@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9821",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "value-literal-not-edited-form",
+      "severity": "warning",
+      "title": "The alphanumeric or national VALUE literal of a numeric-edited item is not a possible edited form of its PICTURE: no value edited into the item gives these characters. Annex E of ISO/IEC 1989:2023 says that such a literal is now checked against the PICTURE clause and that its editing symbols are required (§2023:E.2 items 27 and 29). No syntax rule of the VALUE clause refuses the literal, so the program is compiled and the item holds the characters as written.",
+      "rule": "ISO §2023:E.2 item 27 / §2023:E.2 item 29",
+      "no1985Rule": "The check begins with COBOL-2023; the message is never reported at another edition."
+    }
+  ]
+}

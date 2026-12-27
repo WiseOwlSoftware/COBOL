@@ -154,5 +154,5 @@ kept: 300CHARLIE
 ## Proven by
 
 <!-- generated:proven-by -->
-64 tests of the compiler's conformance suite name a rule of this entry.
+65 tests of the compiler's conformance suite name a rule of this entry.
 <!-- /generated:proven-by -->

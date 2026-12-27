@@ -50,6 +50,8 @@ public static class Constructs
     public const string CharacterClassification2002 = "character-classification-2002";
     public const string ClassClauseInAlphabet2002 = "class-clause-in-alphabet-2002";
     public const string ClassConditionAlphabetName2002 = "class-condition-alphabet-name-2002";
+    public const string ClassConditionBoolean2002 = "class-condition-boolean-2002";
+    public const string ClassConditionNumericContent2014 = "class-condition-numeric-content-2014";
     public const string ClassDefinition2002 = "class-definition-2002";
     public const string CloseWithLockRemoved2023 = "close-with-lock-removed-2023";
     public const string CobolWordsDirective2023 = "cobol-words-directive-2023";

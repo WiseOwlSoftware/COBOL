@@ -180,6 +180,7 @@ each by name:
 | the boolean operators B-AND/B-OR/B-XOR/B-NOT (boolean expressions) | [COBOL0900](../diagnostics/cobol0900/) |
 | the CALL ... AS phrase (program-prototype format) | [COBOL0900](../diagnostics/cobol0900/) |
 | the CALL BY VALUE phrase | [COBOL0900](../diagnostics/cobol0900/) |
+| the class condition BOOLEAN | [COBOL0900](../diagnostics/cobol0900/) |
 | the CODE-SET national phrases (alphabet-name-2 / FOR) | [COBOL0900](../diagnostics/cobol0900/) |
 | the CONTROL ARE / CONTROLS IS spelling of the CONTROL clause (report description) | [COBOL0900](../diagnostics/cobol0900/) |
 | the END-DISPLAY scope terminator | [COBOL0816](../diagnostics/cobol0816/) |
@@ -272,6 +273,7 @@ each by name:
 | Element | Refused below it with |
 |---|---|
 | &gt;&gt;FLAG-02 directive | [COBOL0900](../diagnostics/cobol0900/) |
+| a class condition on the content of a numeric item (FARTHEST-FROM-ZERO, NEAREST-TO-ZERO, IN-ARITHMETIC-RANGE and the FLOAT- tests) | [COBOL0900](../diagnostics/cobol0900/) |
 | a literal longer than 160 character positions | [COBOL0814](../diagnostics/cobol0814/) |
 | a PICTURE character-string longer than 50 characters | [COBOL2146](../diagnostics/cobol2146/) |
 | ARITHMETIC IS STANDARD-BINARY | [COBOL0900](../diagnostics/cobol0900/) |
