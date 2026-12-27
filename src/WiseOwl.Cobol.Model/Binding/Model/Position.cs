@@ -166,9 +166,8 @@ public sealed record PositionConstant(long Value) : Position;
 /// (<see cref="Position.Int32Literal"/> is null).</summary>
 public sealed record PositionWideConstant(Int128 Value) : Position;
 
-/// <summary>An index-name used as a position: its occurrence cell (<see cref="IndexDeclaration.Cell"/>, a C# member
-/// name, the index-name's storage, never an expression).</summary>
-public sealed record PositionIndexCell(string Cell) : Position;
+/// <summary>An index-name used as a position: the occurrence number the cell of <paramref name="Index"/> holds.</summary>
+public sealed record PositionIndexCell(IndexDeclaration Index) : Position;
 
 /// <summary>How a data item is read as an ordinal position: the overload of the runtime position read.</summary>
 public enum PositionReadForm

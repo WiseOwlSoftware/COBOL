@@ -48,7 +48,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBindContext h
     private bool SetIndexNameOperand(Core.DataReferenceContext? dref, string position, string carrier,
                                      string cite)
     {
-        if (dref is null || host.Operand.IndexFieldOf(dref) is null) return false;
+        if (dref is null || !host.Operand.IsIndexName(dref)) return false;
         ctx.Edition.Error(DiagnosticArms.PointerOperandShape.IndexNameCannotSetOperandCategory, WrittenSource.Of(dref), position, carrier,
             cite);
         return true;

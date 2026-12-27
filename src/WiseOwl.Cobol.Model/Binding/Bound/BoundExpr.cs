@@ -97,9 +97,11 @@ public sealed record BoundNegate(BoundExpr Operand) : BoundExpr;
 /// §2023:8.8.1.2 GR6c (<c>DialectBehavior.NegativeBaseRequiresIntegerExponent</c>).</summary>
 public sealed record BoundPower(BoundExpr Base, BoundExpr Exp, bool NegativeBaseRealRoots) : BoundExpr;
 
-/// <summary>An INDEXED BY index-name read as its 1-based occurrence number (the C# <c>long</c> index field).
+/// <summary>An INDEXED BY index-name read as its 1-based occurrence number.
 /// Valid in SET senders, SEARCH, relation conditions, and subscripts (ISO §2023:13.18.38).</summary>
-public sealed record BoundIndexRef(string IndexField) : BoundExpr;
+/// <param name="Index">The declaration the reference identifies; null for a reference whose resolution failed: the error is reported,
+/// and the node keeps the index-name shape for the screens that follow.</param>
+public sealed record BoundIndexRef(IndexDeclaration? Index) : BoundExpr;
 
 /// <summary>The LINAGE-COUNTER special register of <paramref name="File"/> (ISO §2023:8.4.3.14): a read-only unsigned
 /// integer the I-O control system alone modifies (§2023:13.18.34.4 GR7b), the current line within the page body. It is

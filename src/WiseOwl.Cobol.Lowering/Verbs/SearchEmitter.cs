@@ -73,7 +73,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
     private Frame Of(EmitBuilder b, BoundSearch s, int id, Func<EmitExpr>? capacity)
     {
         var tree = ctx.RequiredTree("SearchEmitter: a SEARCH");
-        var cell = tree.Places.IndexCellPlace(s.IndexField);
+        var cell = tree.Places.IndexCellPlace(s.SearchIndex);
         Func<EmitExpr> bound = capacity ?? (() => tree.Places.OccurrenceCount(s.Occurrences));
         return new Frame(b, id, () => b.Load(cell), value => b.Do(b.Store(cell, value)), bound);
     }
@@ -160,7 +160,7 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
     /// with it (GR3 b)/c)) the VARYING operand: an index data item "incremented by the same amount as, and at the
     /// same time as, the search index", an integer data item "incremented by the value one at the same time".
     /// GR3 c) 1., VARYING an index OF THIS TABLE, makes that index the search index itself, so it is the
-    /// <c>IndexField</c> here and no separate augment exists.</item>
+    /// <c>SearchIndex</c> here and no separate augment exists.</item>
     /// <item>Advance-then-test is the rule's own order and is licensed here only: "The process is then repeated
     /// using the new index setting unless the new value for the search index corresponds to a table element
     /// outside the permissible range of occurrence values, in which case the search operation is unsuccessful,

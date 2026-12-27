@@ -72,7 +72,7 @@ internal sealed class SetObjectReferenceBinder(BinderContext ctx, StatementBindC
             // cannot resolve one, and `SET IX TO U` would otherwise draw a false "'IX' is not defined" about a name the
             // program's INDEXED BY phrase declares.
             // A counter register is a numeric data item with no place to probe (§2023:8.4.3.15.4 GR1): SR8 is the rule it breaks too.
-            bool noPlace = t.Register() != SpecialRegister.None || host.Operand.IndexFieldOf(t) is not null;
+            bool noPlace = t.Register() != SpecialRegister.None || host.Operand.IsIndexName(t);
             var probe = noPlace ? null : ctx.Refs.Probe(t);            // The probe never diagnoses
             if (!noPlace && probe is null)
             {

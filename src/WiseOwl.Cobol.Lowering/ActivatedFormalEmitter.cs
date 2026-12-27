@@ -253,7 +253,7 @@ internal sealed class ActivatedFormalEmitter
             }
             foreach (var idx in IndexDeclaration.Under(root))
                 if (!linkage.SuppressedRootFields.Contains(idx.Cell))
-                    yield return b.Commented(b.Do(b.Store(tree.Places.IndexCellPlace(idx.Cell), b.Constant(Long, 1L))), $"INDEX-NAME {idx.Name} (LOCAL-STORAGE table cell)");
+                    yield return b.Commented(b.Do(b.Store(tree.Places.IndexCellPlace(idx), b.Constant(Long, 1L))), $"INDEX-NAME {idx.Name} (LOCAL-STORAGE table cell)");
         }
     }
 

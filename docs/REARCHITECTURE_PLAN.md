@@ -1057,7 +1057,7 @@ lowering **privately**, and the tree it prints is the SAME emit tree the C# prin
 | The `CodeGenBackend` seam (CIL adds a sibling impl) | `Compiler/Backend/CodeGenBackend.cs`; `Backend.CSharp/RoslynBackend.cs:16` (`RoslynBackend : CodeGenBackend`; refs cached `:95-98`) |
 | Bind/emit split (P6-extracted) | `CompilationGroupBinder.cs` → `BoundCompilation`; `Backend.CSharp/RoslynBackend.cs` lowers it through `Lowerer.Lower` and prints it (emit lives in `ProgramEmitter`/`DispatchEmitter`/`Verbs/*Emitter`; no bind-host facade remains) |
 | `Place.Read()/Write()` C# strings (P7 Step 11 removes) | `Binding/Model/Place.cs:22-25` + every subtype |
-| C#-path node fields (P6 L3/L4 de-C#, `DESIGN-backend-abstraction §1.3`) | `BoundIndexRef.IndexField` (`BoundExpr.cs`), `SetIndexTarget.IndexField` (`BoundSetTarget.cs`), `BoundSearch.IndexField` (`BoundSearch.cs`); `BoundSetCapacity` now carries an `AccessPath`, and `BoundMethod.ClrName` is a CLR name both backends emit, not a leak |
+| C#-path node fields (P6 L3/L4 de-C#, `DESIGN-backend-abstraction §1.3`) | `BoundIndexRef`, `SetIndexTarget` and `BoundSearch` carry the index-name's `IndexDeclaration`; `BoundSetCapacity` now carries an `AccessPath`, and `BoundMethod.ClrName` is a CLR name both backends emit, not a leak |
 | Shared `WriteRuntimeConfig` JSON (share with CIL) | `Compiler/Backend/AssemblyPackager.cs:40-54` |
 | The PC dispatcher (Roslyn `while`/`switch(__pc)` → CIL branch table) | `Backend.CSharp/DispatchEmitter.cs:76-104` |
 | Exhaustive visitor interfaces (CIL visitors inherit exhaustiveness) | P7 Step 6 (`Binding/Bound/`, `[BoundNode]`) |

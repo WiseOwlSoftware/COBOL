@@ -33,8 +33,8 @@ internal closed record BareDataReference
     /// PAGE-COUNTER (§2023:8.4.3.15) or a report VARYING counter in scope (§2023:13.18.64.3 SR2).</summary>
     internal sealed record ReportRegister(BoundExpr Value) : BareDataReference;
 
-    /// <summary>An INDEXED BY index-name (§2023:13.18.38), named by its field.</summary>
-    internal sealed record IndexName(string Field) : BareDataReference;
+    /// <summary>An INDEXED BY index-name (§2023:13.18.38), by its declaration; null when the reference identifies none, which is reported.</summary>
+    internal sealed record IndexName(IndexDeclaration? Index) : BareDataReference;
 
     /// <summary>A constant-name or a symbolic-character, which stands for a literal.</summary>
     internal sealed record LiteralAlias(LiteralOperandBinder.LiteralAlias Alias) : BareDataReference;

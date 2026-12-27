@@ -471,7 +471,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBindContext host)
     /// reason.</summary>
     private bool SetIndexNameOperand(Core.DataReferenceContext dref)
     {
-        if (host.Operand.IndexFieldOf(dref) is null) return false;
+        if (!host.Operand.IsIndexName(dref)) return false;
         ctx.Edition.Error(DiagnosticArms.PointerOperandShape.IndexNameCannotReceivingOperandData, WrittenSource.Of(dref));
         return true;
     }

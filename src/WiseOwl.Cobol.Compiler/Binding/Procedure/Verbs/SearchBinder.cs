@@ -210,7 +210,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         using var atTable = ctx.Edition.At(s.dataReference());
         if (Identifier1(s.dataReference(), "SEARCH", out var bail, out var written) is not { } table) return bail;
 
-        string searchIx = table.Indexes[0].Cell;   // the table's own first declaration
+        var searchIndex = table.Indexes[0];   // the table's own first declaration
         BoundSetTarget? also = null;
         SetIndexTarget? varyingIndex = null;
         bool varyingRefused = false;   // the WHEN phrases are bound all the same, so each reports its own fault
@@ -226,7 +226,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
             using var atVarying = ctx.Edition.At(v);
             if (host.Operand.IndexTargetOf(v) is { } vix)
             {
-                if (table.Indexes.Any(d => d.Cell == vix.IndexField)) (searchIx, varyingIndex) = (vix.IndexField, vix);   // same table (GR3 c) 1.)
+                if (vix.Index is { } own && table.Indexes.Contains(own)) (searchIndex, varyingIndex) = (own, vix);   // same table (GR3 c) 1.)
                 else also = vix;                                                                                      // other table (GR3 c) 2.)
             }
             else if (host.Receiving.ResolveReceiving(v) is { } p)                                       // data item (GR3 b)
@@ -261,7 +261,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         if (!DynamicTablePath(s.dataReference(), "SEARCH", table, written, whenEnclosing, out var dynTable, out var prelude, out bail))
             return bail;
         if (WrittenTable("SEARCH", table, written, whenEnclosing.Named, s.dataReference().Start, out bail) is not { } whole) return bail;
-        return Preceded(prelude, ScreenedDepending(s.dataReference(), new BoundSearch(searchIx, whole, also, atEnd, whens, Borrowed(written, whenEnclosing.Named), ReferenceOf(table, written),
+        return Preceded(prelude, ScreenedDepending(s.dataReference(), new BoundSearch(searchIndex, whole, also, atEnd, whens, Borrowed(written, whenEnclosing.Named), ReferenceOf(table, written),
             DynTable: dynTable,   // EC-FLOW-SEARCH bracket (§2023:14.9.39.4 GR31)
             // §2023:14.9.37.4 GR4: an out-of-range initial index (SEARCH-INDEX) / a scan advancing off the end (NO-MATCH)
             // sets the nonfatal range EC when checking is enabled at the statement's line.
@@ -301,7 +301,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBindContext host)
         if (!DynamicTablePath(s.dataReference(), "SEARCH ALL", table, written, whenEnclosing, out var dynTable, out var prelude, out bail))
             return bail;
         if (WrittenTable("SEARCH ALL", table, written, whenEnclosing.Named, s.dataReference().Start, out bail) is not { } whole) return bail;
-        return Preceded(prelude, ScreenedDepending(s.dataReference(), new BoundSearch(table.Indexes[0].Cell, whole,
+        return Preceded(prelude, ScreenedDepending(s.dataReference(), new BoundSearch(table.Indexes[0], whole,
             AlsoVaried: null, atEnd, whens, Borrowed(written, whenEnclosing.Named), ReferenceOf(table, written), IsAll: true,
             DynTable: dynTable,   // EC-FLOW-SEARCH bracket (§2023:14.9.39.4 GR31)
             // SEARCH ALL ignores the initial setting (GR9), so SEARCH-INDEX can never arise;

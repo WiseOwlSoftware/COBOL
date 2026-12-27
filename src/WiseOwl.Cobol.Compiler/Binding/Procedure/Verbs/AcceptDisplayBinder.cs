@@ -49,7 +49,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBindContex
         // An index-NAME receiver: not an identifier at all (ISO §2023:8.4.3.1.2, an index-name is none of the
         // identifier formats), and §2023:13.18.38.3 SR7 closes the contexts that may reference one. The context
         // diagnostic (COBOL1637), not the §2023:8.4.2.1 undefined report the demanding resolve would produce.
-        if (ac.receivingIdentifier().dataReference() is { } dref && host.Operand.IndexFieldOf(dref) is not null)
+        if (ac.receivingIdentifier().dataReference() is { } dref && host.Operand.IsIndexName(dref))
         {
             return BoundRejected.Report(ctx.Edition, DiagnosticArms.IndexNameContext.AcceptReceiverIndexNameIndexName,
                 WrittenSource.Of(dref));

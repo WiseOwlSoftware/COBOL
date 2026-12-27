@@ -104,7 +104,7 @@ internal static class SetNodes
                 if (highest is { } top && written is SetIndexTarget ix)
                 {
                     // §2002:14.8.35.3 GR3b: a result outside the table is unsuccessful for that receiver.
-                    var cell = places.IndexCellPlace(ix.IndexField);
+                    var cell = places.IndexCellPlace(ix.Index);
                     stores.Add(b.Do(b.Store(cell, b.Call(RuntimeRefs.SetIndexTableRange.AugmentWithinTable, null, b.Load(cell), by, b.Constant(Bool, dir), b.Constant(Long, top),
                         b.Constant(Text, verb)))));
                 }
@@ -134,7 +134,7 @@ internal static class SetNodes
     /// the value before it reaches the <c>long</c> carrier.</summary>
     public static EmitStmt Occurrence(EmitBuilder b, PlaceTree places, BoundSetTarget t, EmitExpr value) => t switch
     {
-        SetIndexTarget ix => b.Do(b.Store(places.IndexCellPlace(ix.IndexField), value)),
+        SetIndexTarget ix => b.Do(b.Store(places.IndexCellPlace(ix.Index), value)),
         SetPlaceTarget { Place: { Item: { IsGroup: false, Pic.Usage: Usage.Index } } place } => places.WriteCarrier(place, value),
         SetPlaceTarget { Place.Item: var item } => throw new InvalidOperationException(
             $"SET: the receiver '{item.CobolName}' is no index; a numeric receiver (ISO §2023:14.9.39.4 GR2c) is SetEmitter.StoreSetTarget's arithmetic store"),
@@ -165,7 +165,7 @@ internal static class SetNodes
         switch (t)
         {
             case SetIndexTarget ix:
-                var cell = places.IndexCellPlace(ix.IndexField);
+                var cell = places.IndexCellPlace(ix.Index);
                 return b.Do(b.Store(cell, Guarded(b.Load(cell))));
             case SetPlaceTarget { Place: var p } when p.Item is { IsGroup: false, StoreAsImage: false, Pic.Usage: Usage.Index }:
                 return places.WriteCarrier(p, Guarded(places.Read(p)));
