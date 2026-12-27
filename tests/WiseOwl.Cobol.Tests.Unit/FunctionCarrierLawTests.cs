@@ -213,7 +213,7 @@ public sealed class FunctionCarrierLawTests
 
     /// <summary>⛔ A VALUE THAT MAY PASS ITS ARGUMENTS' CARRIER IS FORMED ON AN EXACT CARRIER THAT HOLDS IT, unless the statement checks the range of its
     /// native intermediate, where the Int128 body raises the size error condition (DOC-A.1-179) and the choice is the one made without the
-    /// growth.</summary>
+    /// growth. INTEGER and INTEGER-PART form no value their argument is not, so they are held in either statement.</summary>
     [Fact]
     public void AValueThatMayPassTheCarrier_IsHeldUnlessItsRangeIsChecked()
     {
@@ -235,7 +235,7 @@ public sealed class FunctionCarrierLawTests
                         ArgumentCarrier[] unsigned = [.. rendered.Select(a => a with { Unsigned = true })];
                         Assert.Equal(held, FunctionCarrierLaw.Decide(function, unsigned, ArithmeticMode.Native, ReceiverFacts.Unknown, checksIntermediateRange: false));
                     }
-        Assert.Equal([IntrinsicFunction.Abs, IntrinsicFunction.Integer, IntrinsicFunction.IntegerPart, IntrinsicFunction.Median, IntrinsicFunction.Midrange, IntrinsicFunction.Range, IntrinsicFunction.Sum], grown);
+        Assert.Equal([IntrinsicFunction.Abs, IntrinsicFunction.Median, IntrinsicFunction.Midrange, IntrinsicFunction.Range, IntrinsicFunction.Sum], grown);
     }
 
     /// <summary>The argument states above cover every lane there is, so a lane added to <see cref="NumericLane"/> fails here until the law is

@@ -200,7 +200,9 @@ internal static class FunctionCarrierLaw
         // No argument is wide and the value may be: the magnitude of the least 16-byte binary value, a sum of values bounded only by their
         // carrier. The Int128 body raises the size error condition there, which is right where its checking is enabled (DOC-A.1-179) and would end
         // the run unit where it is not. An argument on the unsigned carrier keeps that body: ABS of it is the argument itself.
-        if (!checksIntermediateRange && arguments.Count > 0 && arguments.All(a => a is { Held: NumericLane.Scaled, Stated: not null, Unsigned: false })
+        // INTEGER and INTEGER-PART add and negate nothing: past the carrier their value is their argument at a negative scale written out, a value
+        // the statement already has, so no checking makes it a size error (DOC-A.1-179).
+        if ((!checksIntermediateRange || function.Shape is ValueShape.Floor or ValueShape.Truncation) && arguments.Count > 0 && arguments.All(a => a is { Held: NumericLane.Scaled, Stated: not null, Unsigned: false })
             && IntrinsicCarrierRules.ValueMayPassTheLane(function.Shape, [.. arguments.Select(Wide)]))
             return OnWideForm(function, arguments);
         if (!sdidiBody) return new OnScaled();
