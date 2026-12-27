@@ -93,7 +93,7 @@ public sealed record DirectiveResults
     /// <summary>The directive results of several sources as those of their joined text (<c>SourceJoin</c>): each source's events and sites
     /// at their lines of it, in force within the source alone. <c>&gt;&gt;COBOL-WORDS</c> governs the whole compilation group
     /// (§2023:7.3.10), so the sources state one map, which the join asks before it comes here. A new member joins this method:
-    /// <c>SourceJoinTests</c> fails for a member it does not carry.</summary>
+    /// <c>SeveralSourcesTests</c> fails for a member it does not carry.</summary>
     /// <param name="parts">Each source's results, the lines before the source and the first line after it.</param>
     internal static DirectiveResults Join(IReadOnlyList<(DirectiveResults Results, int Before, int End)> parts)
     {
