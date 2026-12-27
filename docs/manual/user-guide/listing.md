@@ -485,10 +485,11 @@ The bar at the top links to each section and holds a filter: type text to show o
 ## The cross-reference
 
 With `xref` in the sections, the listing holds every name the program declares: data items, condition-names, index-names,
-constants, files, reports, CDs, paragraphs and sections, programs, the CONFIGURATION SECTION and REPOSITORY names, classes and
+constants, files, record-key-names, reports, CDs, paragraphs and sections, programs, the CONFIGURATION SECTION and REPOSITORY names, classes and
 interfaces, and each library text a COPY statement names. A LINAGE-COUNTER, LINE-COUNTER or PAGE-COUNTER the program refers to
 is listed as a `REGISTER` defined on the line of the LINAGE clause or report description entry that describes it, and
-EXCEPTION-OBJECT as an `OBJECT` with no definition line. Each row gives the name's kind, the listing line it is defined on and
+EXCEPTION-OBJECT as an `OBJECT` with no definition line. Method-names and property-names are not listed, because an INVOKE
+statement can name its method at run time. Each row gives the name's kind, the listing line it is defined on and
 every line that references it, sorted by name:
 
 ```
