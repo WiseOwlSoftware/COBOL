@@ -8,17 +8,4 @@ sidebar:
 
 The Data Division: its sections, entries and clauses, the screen and report clauses included.
 
-- [ALIGNED clause](aligned-clause/): The ALIGNED clause specifies that a bit group item or an elementary bit data item is to be aligned at the first bit of the first available byte.
-- [ANY LENGTH clause](any-length-clause/): The ANY LENGTH clause specifies that the length of a linkage section item may vary at runtime and is determined by the length of the argument in the calling program, method, or function.
-- [AUTO clause](auto-clause/): The AUTO clause causes the cursor to be automatically moved to the next field declared for the screen item during execution of an ACCEPT screen statement.
-- [BACKGROUND-COLOR clause](background-color-clause/): The BACKGROUND-COLOR clause specifies the background color for the screen item.
-- [BASED clause](based-clause/): The BASED clause defines a based entry.
-- [BELL clause](bell-clause/): The BELL clause causes the terminal audio tone to sound.
-- [BLANK clause](blank-clause/): The BLANK clause clears a screen line or clears the whole screen during the execution of a DISPLAY screen statement before data is transferred to the screen item.
-- [BLANK WHEN ZERO clause](blank-when-zero-clause/): The BLANK WHEN ZERO clause causes the blanking of an item when a value of zero is being stored in it.
-- [BLINK clause](blink-clause/): The BLINK clause specifies that each character of the field blinks when it is displayed on the screen.
-- [BLOCK CONTAINS clause](block-contains-clause/): The BLOCK CONTAINS clause specifies the size of a physical record.
-- [CLASS clause](class-clause/): The CLASS clause specifies a range of values for each character of a data item, to be checked during the content validation stage of the execution of a VALIDATE statement.
-- [CODE clause](code-clause/): The CODE clause specifies one or more characters used to separate multiple reports written to the same file or for specifying correct functioning of the printer device.
-- [CODE-SET clause](code-set-clause/): The CODE-SET clause specifies the character code convention used to represent data on the external media.
 - [OCCURS clause](occurs-clause/): The OCCURS clause defines repeated items: one entry in the Data Division stands for a number of occurrences, each referenced by a subscript or an index.
