@@ -34,6 +34,11 @@ _EMAIL = re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Z
 _PATH = re.compile(rb"(?<![A-Za-z0-9])[A-Za-z]:(?:\\{1,2}|/)[A-Za-z0-9_.-]{2,}"
                    rb"|(?<![A-Za-z0-9_./-])/(?:home/|mnt/[a-z]/|Users/|root/)[A-Za-z0-9_.-]{2,}")
 
+#: The same in a program, where any two letters may stand by chance: a path of two folders, in either of a program's encodings.
+_IN_PROGRAM = re.compile(rb"(?<![A-Za-z0-9])[A-Za-z]:\\[A-Za-z0-9_.-]{3,}\\[\x20-\x7e]{3,}"
+                         rb"|(?<![A-Za-z0-9_./-])/(?:home|mnt/[a-z]|Users|root)/[A-Za-z0-9_.-]{2,}/[\x20-\x7e]{2,}")
+_IN_UTF16 = re.compile(rb"(?:[A-Za-z]\0:\0\\\0(?:[A-Za-z0-9_.-]\0){3,}\\\0(?:[\x20-\x7e]\0){3,})")
+
 
 class ReleaseError(Exception):
     """Why a file of a release cannot be made."""
@@ -76,11 +81,17 @@ def tracked(repo: Path, folder: str) -> set[str]:
 
 
 def private(files: Mapping[str, bytes], allowed: Iterable[str] = ()) -> list[str]:
-    """What `files` (path to content) hold that a published file must not: each e-mail address and each path of a machine, but the
-    `allowed` texts."""
-    fine = {a.encode("utf-8") for a in allowed}
-    return [f"{name}:{content.count(b'\n', 0, m.start()) + 1}: {m[0].decode('utf-8', 'replace')}"
-            for name, content in sorted(files.items()) for pattern in (_EMAIL, _PATH) for m in pattern.finditer(content) if m[0] not in fine]
+    """What `files` (path to content) hold that a published file must not: each e-mail address and each path of a machine in a text, and
+    each path of a machine in a program (a file with a NUL), but the `allowed` texts."""
+    fine, found = set(allowed), []
+    for name, content in sorted(files.items()):
+        program = b"\0" in content
+        for pattern in (_IN_PROGRAM, _IN_UTF16) if program else (_EMAIL, _PATH):
+            for m in pattern.finditer(content):
+                text = m[0].decode("utf-16-le" if pattern is _IN_UTF16 else "utf-8", "replace")
+                if text not in fine:
+                    found.append(f"{name}: {text}" if program else f"{name}:{content.count(b'\n', 0, m.start()) + 1}: {text}")
+    return found
 
 
 def write_zip(path: Path, files: Mapping[str, bytes], when: datetime) -> None:

@@ -204,12 +204,16 @@ public sealed class ModuleRegistrationTests
     }
 
     [Fact]
-    public void AModuleOfAnotherMinorVersion_IsCompatible()
+    public void AModuleOfANewerRuntimeMinor_IsRefused_AndRegistersNothing()
     {
         var table = new RunUnit().Programs;
         var newerMinor = new Version(RuntimeAbi.Version.Major, RuntimeAbi.Version.Minor + 1, 0, 0).ToString();
-        table.RegisterModule("Cobol.D.__CobolModule", newerMinor, RuntimeAbi.CallAbi, Registrar(table, null, ("P2097D", false)));
-        Assert.True(Located(table, "P2097D"));
+        var e = Assert.Throws<CobolCallException>(() =>
+            table.RegisterModule("Cobol.D.__CobolModule", newerMinor, RuntimeAbi.CallAbi, Registrar(table, null, ("P2097D", false))));
+        Assert.Equal("EC-PROGRAM-NOT-FOUND", e.EcName);
+        Assert.Contains(newerMinor, e.Message, StringComparison.Ordinal);
+        Assert.Contains("older interface", e.Message, StringComparison.Ordinal);
+        Assert.False(Located(table, "P2097D"));
     }
 
     [Theory]
@@ -376,13 +380,19 @@ public sealed class ModuleRegistrationTests
     }
 
     [Fact]
-    public void TheVersionSkewRule_IsTheMajorAndTheCallAbi()
+    public void TheVersionSkewRule_IsTheMajorTheNewerMinorAndTheCallAbi()
     {
         Assert.Null(RuntimeAbi.Skew(Current, RuntimeAbi.CallAbi));
         // A different major is refused in EITHER direction, and refused as a major (not as an unparsable text).
         Assert.Contains("different major", RuntimeAbi.Skew($"{RuntimeAbi.Version.Major + 1}.0.0.0", RuntimeAbi.CallAbi));
         Assert.Contains("different major", RuntimeAbi.Skew($"{RuntimeAbi.Version.Major - 1}.0.0.0", RuntimeAbi.CallAbi));
         Assert.Contains("different major", RuntimeAbi.Skew(RuntimeVersionSkew.OtherMajor, RuntimeAbi.CallAbi));
+        // A newer minor may use a member this runtime lacks; an older one, and another build, use none.
+        var v = RuntimeAbi.Version;
+        Assert.Contains("older interface", RuntimeAbi.Skew($"{v.Major}.{v.Minor + 1}.0.0", RuntimeAbi.CallAbi));
+        for (int older = 0; older < v.Minor; older++)
+            Assert.Null(RuntimeAbi.Skew($"{v.Major}.{older}.0.0", RuntimeAbi.CallAbi));
+        Assert.Null(RuntimeAbi.Skew($"{v.Major}.{v.Minor}.7.1", RuntimeAbi.CallAbi));
         Assert.NotNull(RuntimeAbi.Skew(Current, RuntimeAbi.CallAbi + 1));
         Assert.NotNull(RuntimeAbi.Skew("not a version", RuntimeAbi.CallAbi));
     }

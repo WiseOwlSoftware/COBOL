@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Runtime.Control;
 /// </list>
 /// Every module records both, as compiled against, in its <c>[assembly: CobolRepository(…)]</c> and in its
 /// <c>__CobolModule.EnsureRegistered()</c>; <see cref="ProgramTable.RegisterModule"/> refuses a module whose major or
-/// call ABI differs (<see cref="Skew"/>), however the module is reached. <c>RuntimeAbiPinDriftTests</c> pins both
+/// call ABI differs or whose minor is newer (<see cref="Skew"/>), however the module is reached. <c>RuntimeAbiPinDriftTests</c> pins both
 /// beside the hash of the public surface and of the boundary-layout fixture, so neither half changes without its bump.
 /// </summary>
 public static class RuntimeAbi
@@ -39,14 +39,16 @@ public static class RuntimeAbi
     /// <summary>Why a module compiled against <paramref name="runtimeVersion"/> and <paramref name="callAbi"/> cannot
     /// run on this runtime, or null when it can: the runtime major must equal this runtime's (a different major is a
     /// changed public surface or image layout, met later as a <c>MissingMethodException</c> inside the callee or as
-    /// argument images the two sides lay out differently) and the call ABI must equal <see cref="CallAbi"/>. A minor,
-    /// build or revision difference is compatible by the .NET versioning rule.</summary>
+    /// argument images the two sides lay out differently), its minor must not be newer than this runtime's (each added
+    /// public member raises it, and a module may use the member), and the call ABI must equal <see cref="CallAbi"/>.</summary>
     public static string? Skew(string runtimeVersion, int callAbi)
     {
         if (!System.Version.TryParse(runtimeVersion, out var compiled))
             return $"it records the runtime version '{runtimeVersion}', which is not a version";
         if (compiled.Major != Version.Major)
             return $"it was compiled against interface {compiled} of the WiseOwl COBOL runtime, and this run unit's runtime has interface {Version} (a different major version): compile it again with this runtime's compiler";
+        if (compiled.Minor > Version.Minor)
+            return $"it was compiled against interface {compiled} of the WiseOwl COBOL runtime, and this run unit's runtime has the older interface {Version}, which can lack what it uses: run it with the runtime library of the compiler that compiled it, or compile it again with this runtime's compiler";
         if (callAbi != CallAbi)
             return $"it was compiled for call ABI {callAbi}, and this runtime adopts call ABI {CallAbi}";
         return null;

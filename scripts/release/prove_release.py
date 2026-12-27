@@ -7,8 +7,8 @@
 The packages are what `dotnet pack WiseOwl.Cobol.sln -c Release -p:ContinuousIntegrationBuild=true -o DIR` makes, and the suites what
 `python conformance-suite/harness/archive.py --out DIR` makes. In a directory of its own, on the platform it runs on, this
 
-  * holds DIR to the release's packages, each once and all at one version, and their documents to the check of every file of a
-    release: no e-mail address and no path of somebody's machine;
+  * holds DIR to the release's packages, each once and all at one version, and their documents and programs to the
+    check of every file of a release: no e-mail address and no path of somebody's machine;
   * installs the tool WiseOwl.COBOL from DIR and requires `cobol --version` to print that version;
   * compiles and runs proof/ledger.cob, which writes and reads a file, calls proof/addtax.cob, compiled apart from it, and
     writes a report, and compares its output and the report with what the standard requires;
@@ -38,13 +38,15 @@ from xml.sax.saxutils import quoteattr
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent), str(HERE)]
+from packages import PACKAGES  # noqa: E402  (this directory's: the packages of a release)
 from release_files import private  # noqa: E402  (this directory's: the check of what a published file must not hold)
 from standard_streams import ensure_utf8  # noqa: E402
 
 PROOF = HERE / "proof"
 TOOL, RUNTIME, PORTABLE = "WiseOwl.COBOL", "WiseOwl.COBOL.Runtime", "WiseOwl.COBOL.any"
-#: Every package of a release, in the order they are pushed: the one that names the others last, so nobody meets it before them.
-PACKAGES = (RUNTIME, "WiseOwl.COBOL.win-x64", "WiseOwl.COBOL.linux-x64", PORTABLE, TOOL)
+#: The build paths in programs that others built and the packages carry: Mono.Cecil's, and that of our build of the ANTLR runtime,
+#: which goes when nuget-feed/README.md's next build replaces it.
+BUILT_ELSEWHERE = re.compile(r"[^:]*/(?:Mono\.Cecil[^/]*\.dll: C:\\sources\\cecil\\.*|Antlr4\.Runtime\.Standard\.dll: E:\\COBOL-wt\\antlr-fork-src\\.*)")
 OUTPUT = ["PAPER    000108.00", "INK      000270.54", "TAPE     000021.58", "STATUS 10"]
 REPORT = ["PAPER        108.00", "INK          270.54", "TAPE          21.58", "TOTAL        400.12"]
 _FILE = re.compile(r"(?P<id>[A-Za-z][A-Za-z0-9.-]*?)\.(?P<version>\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.(?P<kind>nupkg|snupkg)")
@@ -56,7 +58,7 @@ class NotProven(Exception):
 
 def release_version(names: list[str]) -> str:
     """The one version of the packages named `names` (file names); NotProven unless they are exactly a release's: each package of
-    PACKAGES once, the runtime's symbols, nothing else, at one version."""
+    PACKAGES (packages.py) once, with its symbols if it has them, nothing else, at one version."""
     found, versions = [], set()
     for name in names:
         m = _FILE.fullmatch(name)
@@ -64,7 +66,7 @@ def release_version(names: list[str]) -> str:
             raise NotProven(f"{name} is no package file")
         found.append((m["id"], m["kind"]))
         versions.add(m["version"])
-    want = [(p, "nupkg") for p in PACKAGES] + [(RUNTIME, "snupkg")]
+    want = [(p.id, "nupkg") for p in PACKAGES] + [(p.id, "snupkg") for p in PACKAGES if p.symbols]
     if sorted(found) != sorted(want):
         raise NotProven(f"the packages are {sorted(found)}, and a release has {sorted(want)}")
     if len(versions) != 1:
@@ -72,10 +74,10 @@ def release_version(names: list[str]) -> str:
     return versions.pop()
 
 
-def documents(package: Path) -> dict[str, bytes]:
-    """What a package holds for a person to read, or states about itself: all but its programs."""
+def private_texts(package: Path) -> list[str]:
+    """What the package holds that a published file must not, in its documents and its programs."""
     with zipfile.ZipFile(package) as z:
-        return {n: z.read(n) for n in z.namelist() if n == "LICENSE" or n.endswith((".md", ".txt", ".nuspec", ".xml", ".json"))}
+        return [f for f in private({n: z.read(n) for n in z.namelist()}) if not BUILT_ELSEWHERE.fullmatch(f)]
 
 
 def lines(text: str) -> list[str]:
@@ -121,7 +123,7 @@ class Proof:
     def prove(self, suites: list[Path], sample: int) -> str:
         version = release_version(sorted(p.name for p in self.packages.iterdir()))
         for package in sorted(self.packages.iterdir()):
-            if found := private(documents(package)):
+            if found := private_texts(package):
                 raise NotProven(f"{package.name} holds {len(found)} private text(s): {'; '.join(found[:5])}")
         # The run's own directories stand under this file, so the packages come from DIR alone whatever the user's configuration says.
         (self.work / "nuget.config").write_text(
@@ -199,7 +201,7 @@ def main() -> int:
     if a.push_order:
         version = release_version([p.name for p in a.packages.iterdir()])
         for package in PACKAGES:
-            print((a.packages / f"{package}.{version}.nupkg").as_posix())
+            print((a.packages / f"{package.id}.{version}.nupkg").as_posix())
         return 0
     suites = sorted(a.suites.resolve().glob("*.zip")) if a.suites else []
     if a.suites and not suites:

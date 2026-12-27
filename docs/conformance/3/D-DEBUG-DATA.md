@@ -1,6 +1,6 @@
 - **D-DEBUG-DATA — when a data-name, ALL REFERENCES OF or cd-name USE FOR DEBUGGING section runs**.
-  ISO/IEC 1989:2023 prints nothing on the facility, so the text is X3.23-1985's Debug module (the owner's copy,
-  `specs-private/ANSI_COBOL_1985.pdf`, PDF pages 693-698), USE FOR DEBUGGING general rules 5-9 and 23-24 and syntax rules 6, 9, 10 and
+  ISO/IEC 1989:2023 prints nothing on the facility, so the text is that of the Debug module of ANSI X3.23-1985 (Section XV,
+  paragraph 3.2, The USE FOR DEBUGGING Statement), USE FOR DEBUGGING general rules 5-9 and 23-24 and syntax rules 6, 9, 10 and
   12; the design is `docs/CONTROL_FLOW_DESIGN.md` D20. **Determinations** where the text leaves the choice: (1) "causes the content … to
   be changed" (rule 6 c) is read as STORED INTO by the executed statement, whether or not the value differs, but not when an ON SIZE
   ERROR path skipped the store: §1985:VI.6.4.2 leaves the receiver's content unchanged there, so the statement does not cause it to change

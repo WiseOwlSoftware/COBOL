@@ -10,7 +10,7 @@ from standard_streams import ensure_utf8
 
 pr = selftest_cases.subject(__file__)   # scripts/release/prove_release.py
 
-NAMES = [f"{p}.1.2.3-preview.4.nupkg" for p in pr.PACKAGES] + [f"{pr.RUNTIME}.1.2.3-preview.4.snupkg"]
+NAMES = [f"{p.id}.1.2.3-preview.4.nupkg" for p in pr.PACKAGES] + [f"{pr.RUNTIME}.1.2.3-preview.4.snupkg"]
 
 
 def _refusal(names) -> str:
@@ -23,7 +23,7 @@ def _refusal(names) -> str:
 
 def case_01_the_packages_of_a_release(expect):
     expect.equal("the version they share", pr.release_version(NAMES), "1.2.3-preview.4")
-    expect.equal("the package that names the others is pushed last", pr.PACKAGES[-1], pr.TOOL)
+    expect.equal("the package that names the others is pushed last", pr.PACKAGES[-1].id, pr.TOOL)
 
 
 def case_02_what_is_no_release(expect):

@@ -42,13 +42,13 @@ runs:
         echo "dir=$TOOL_CACHE/wiseowl-toolchain/$key" >> "$GITHUB_OUTPUT"
         echo "python-dir=$TOOL_CACHE/Python/$python" >> "$GITHUB_OUTPUT"
     - id: cache
-      uses: actions/cache/restore@v6
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9   # v6.1.0
       with:
         path: |
           ${{ steps.manifest.outputs.dir }}
           ${{ steps.manifest.outputs.python-dir }}
         key: ${{ steps.manifest.outputs.key }}
-    - uses: actions/setup-python@v7
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # v7.1.0
       with:
         python-version: ${{ steps.manifest.outputs.python }}
     - id: install
@@ -63,7 +63,7 @@ runs:
         for tool in $tools; do bash scripts/install-tool.sh "$tool" "$DIR/$tool"; done
     - if: ${{ steps.cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main' }}
       continue-on-error: true
-      uses: actions/cache/save@v6
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9   # v6.1.0
       with:
         path: |
           ${{ steps.manifest.outputs.dir }}

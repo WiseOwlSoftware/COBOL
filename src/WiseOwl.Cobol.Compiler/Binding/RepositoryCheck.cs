@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// definition or prototype, and every class and interface definition of the group is compared, over the decoded record, against
 /// <list type="number">
 /// <item>(a) the previous build of this output, the file callers were compiled against, read once before the new build
-///   replaces it;one of another schema, runtime major or call ABI is REPO-12 and is not compared; and</item>
+///   replaces it;one of another schema, an incompatible runtime version or another call ABI is REPO-12 and is not compared; and</item>
 /// <item>(b) every entry of the search space that publishes a unit of the same externalized name
 ///   (<see cref="RepositoryIndexCache.Publishing"/>), whether or not a specifier of the group names it: a definition that differs from a
 ///   published prototype, a prototype that differs from a published definition, a definition of a name another output publishes.</item>
@@ -178,7 +178,7 @@ internal static class RepositoryCheck
     }
 
     /// <summary>The previous build's records, or none: a file that is no WiseOwl COBOL module or carries
-    /// no signatures has nothing to compare; one of another schema, runtime major or call ABI is REPO-12.</summary>
+    /// no signatures has nothing to compare; one of another schema, an incompatible runtime version or another call ABI is REPO-12.</summary>
     private static IReadOnlyList<RepositoryRecord> PreviousBuild(string output, BindSession session)
     {
         RepositoryIndexOutcome opened;

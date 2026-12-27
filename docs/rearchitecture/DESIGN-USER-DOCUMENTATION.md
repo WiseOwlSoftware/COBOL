@@ -259,6 +259,9 @@ The decisions and their reasons are in kb/Work PB9982.
 | `WiseOwl.COBOL.any` | the portable compiler, for every other platform | runs wherever .NET does; CI tests it on the two above only |
 | `WiseOwl.COBOL.Runtime` | the runtime library, for a .NET project that uses it; its symbols beside it | the compiler's version, always |
 
+`scripts/release/packages.py` is the list of them, one entry each with the license it must carry; the proof, the check before a publish
+and the order of the push read it there.
+
 There is no MSBuild package: a .NET project references a compiled program's assembly and the runtime package.
 
 **One version.** `VersionPrefix` and `VersionSuffix` in the root `Directory.Build.props` are the version of every package, of
@@ -268,13 +271,15 @@ interface (`RuntimeAbi.Version`) is not it: that is the runtime project's `Assem
 **The publishing workflow** (`.github/workflows/publish.yml`) gets the packages to nuget.org by the mechanism of WiseOwl.Casc and
 Demeanor (owner decision). The owner publishes a GitHub release `v<version>`, which is its only trigger that publishes. It first
 refuses a release that may not be published (`scripts/release/may_publish.py`): the tag is not the version, its commit is not on
-main, the license is not decided (kb/Work PB3159), a page of the manual still says that no release exists, or the environment
+main, the license is not decided (kb/Work PB3159) or a package does not carry it, a page that a user reads still says that no release exists, or the environment
 `nuget` does not ask for an approval. Then it packs the packages, makes the docs bundle and the conformance suite
 archives (DESIGN-conformance-suite.md §7), and proves them on Linux and on Windows with `scripts/release/prove_release.py`: the
 tool installed from the packages compiles and runs programs, a C# program uses the runtime package, and every suite archive
 runs outside a repository. The job that pushes waits for the approval of a reviewer of the environment `nuget`, and takes only the
-files that were made and proven, by their digest. nuget.org gives it a key for the one job through Trusted Publishing, so the
-repository holds none. The docs bundle and the archives are then attached to the release. Started by hand, the workflow is a
+files that were made and proven, by their digest. nuget.org gives it a key that is valid for an hour through Trusted
+Publishing, so the repository holds none. The docs bundle and the archives are then attached to the release (`scripts/release/attach.py`),
+which replaces no file. A version is made of one commit: when nuget.org holds a package of it from another, the release is refused, and
+a second attempt only completes the set of the same commit. Started by hand, the workflow is a
 rehearsal: it makes and proves the files, and publishes nothing.
 
 **The tool ships the ReadyToRun runtime (owner decision, kb/Work PB2528; DESIGN-test-build-ci §3.16).**

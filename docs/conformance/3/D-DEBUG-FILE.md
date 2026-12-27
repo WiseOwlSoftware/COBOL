@@ -1,5 +1,5 @@
-- **D-DEBUG-FILE — when a file-name USE FOR DEBUGGING section runs**. The text is X3.23-1985's Debug module (the
-  owner's copy, `specs-private/ANSI_COBOL_1985.pdf`, PDF pages 693-698), USE FOR DEBUGGING general rules 2 and 23 and syntax rule 6; the design is
+- **D-DEBUG-FILE — when a file-name USE FOR DEBUGGING section runs**. The text is that of the Debug module of ANSI X3.23-1985
+  (Section XV, paragraph 3.2, The USE FOR DEBUGGING Statement), USE FOR DEBUGGING general rules 2 and 23 and syntax rule 6; the design is
   `docs/CONTROL_FLOW_DESIGN.md` D20. Rule 2: the section runs after an OPEN or CLOSE that references the file, after a READ "not resulting in the
   execution of an associated AT END or INVALID KEY imperative statement", and after a DELETE or START that references it; rule 23: DEBUG-NAME is
   the file-name, DEBUG-CONTENTS the entire record read for a READ and spaces for every other reference. **Determinations** where the text leaves the
