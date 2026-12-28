@@ -33,9 +33,11 @@ internal static class ProcedureReach
     /// out-of-line PERFORM's range (§2023:14.9.28.4 GR4/GR5), a SORT's INPUT and OUTPUT PROCEDURE and a MERGE's OUTPUT
     /// PROCEDURE (§2023:14.9.40.4 GR10/GR11, §2023:14.9.24.4), and each handler body of an exception-checking PERFORM, which
     /// the binder appends as its own one-paragraph pc range (§2023:14.9.28.4 GR17).</summary>
-    public static IEnumerable<PcRange> ReturningTransfersIn(IEnumerable<BoundStatement> statements)
+    /// <param name="statements">The statements.</param>
+    /// <param name="read">The statements a caller has read already, each passed over with all that it holds; those read here join them. Null to read every one.</param>
+    public static IEnumerable<PcRange> ReturningTransfersIn(IEnumerable<BoundStatement> statements, HashSet<BoundStatement>? read = null)
     {
-        foreach (var s in statements)
+        foreach (var s in InOrder(statements, read))
         {
             if (s is BoundOutOfLinePerform perform) yield return perform.Range;
             foreach (var procedure in SortMergeProcedureRanges.Of(s)) yield return procedure.Range;   // the one reader
@@ -45,7 +47,18 @@ internal static class ProcedureReach
                 if (f3.OtherPc is { } other) yield return PcRange.At(other);
                 if (f3.CommonPc is { } common) yield return PcRange.At(common);
             }
-            foreach (var nested in ReturningTransfersIn(s.StatementChildren())) yield return nested;
+        }
+    }
+
+    /// <summary>The statements of a list with those nested in each, a statement before those it holds; none of <paramref name="read"/>, which each joins.</summary>
+    private static IEnumerable<BoundStatement> InOrder(IEnumerable<BoundStatement> statements, HashSet<BoundStatement>? read = null)
+    {
+        var pending = new Stack<BoundStatement>(statements.Reverse());
+        while (pending.TryPop(out var s))
+        {
+            if (read?.Add(s) == false) continue;
+            yield return s;
+            foreach (var child in s.StatementChildren().Reverse()) pending.Push(child);
         }
     }
 
@@ -56,7 +69,7 @@ internal static class ProcedureReach
     /// paragraph; where control goes from there is the caller's walk.</summary>
     public static IEnumerable<int> GoToTargetsIn(IEnumerable<BoundStatement> statements, ILookup<string, int> alteredTargets)
     {
-        foreach (var s in statements)
+        foreach (var s in InOrder(statements))
         {
             switch (s)
             {
@@ -67,7 +80,6 @@ internal static class ProcedureReach
                     foreach (int t in alteredTargets[a.AlterField]) yield return t;
                     break;
             }
-            foreach (int nested in GoToTargetsIn(s.StatementChildren(), alteredTargets)) yield return nested;
         }
     }
 
@@ -76,15 +88,8 @@ internal static class ProcedureReach
     private static ILookup<string, int> AlteredTargetsOf(IReadOnlyList<BoundParagraph> paragraphs)
     {
         var entries = new List<BoundAlterEntry>();
-        void Collect(IEnumerable<BoundStatement> statements)
-        {
-            foreach (var s in statements)
-            {
-                if (s is BoundAlter al) entries.AddRange(al.Entries);
-                Collect(s.StatementChildren());
-            }
-        }
-        foreach (var p in paragraphs) Collect(p.Statements);
+        foreach (var p in paragraphs)
+            foreach (var alter in InOrder(p.Statements).OfType<BoundAlter>()) entries.AddRange(alter.Entries);
         return entries.ToLookup(e => e.AlterField, e => e.NewPc, StringComparer.Ordinal);   // a C# field name, no COBOL word
     }
 
@@ -113,18 +118,9 @@ internal static class ProcedureReach
         var sections = declaratives.Where(d => d.ReportGroup is not null).ToList();
         foreach (var section in sections)
             foreach (int written in section.Range.SpannedPcs())
-                foreach (var perform in PerformsIn(paragraphs[written].Statements))
+                foreach (var perform in InOrder(paragraphs[written].Statements).OfType<BoundOutOfLinePerform>())
                     yield return (section, perform, [.. Closure(paragraphs, [(perform.Range, 0)]).Keys.Order()
                         .Where(pc => !sections.Any(s => s.Contains(pc))).Select(pc => paragraphs[pc])]);
-
-        static IEnumerable<BoundOutOfLinePerform> PerformsIn(IEnumerable<BoundStatement> statements)
-        {
-            foreach (var s in statements)
-            {
-                if (s is BoundOutOfLinePerform perform) yield return perform;
-                foreach (var nested in PerformsIn(s.StatementChildren())) yield return nested;
-            }
-        }
     }
 
     /// <summary>The paragraphs execution of <paramref name="range"/> reaches from its FIRST paragraph by the flow of control alone: the

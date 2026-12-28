@@ -55,6 +55,23 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// before the first one.</summary>
     private int _latest = -1;
 
+    /// <summary>The text of the latest logical line, as long as lines may still be appended to it: any number of continuation lines may follow (§2023:6.5 GR6), so
+    /// each costs its own text. It is written to its slot of <see cref="_lines"/> when that is read (<see cref="Settle"/>).</summary>
+    private readonly List<char> _joined = [];
+    private bool _joinedSinceSettled;
+    private ReadOnlySpan<char> LatestText => System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_joined);
+
+    /// <summary>How far the elements of the latest logical line are read (<see cref="ReportBrokenElement"/>): the words before the line, the length of its debugging-line
+    /// carrier, and the reading; null before its first break outside a literal.</summary>
+    private (string Before, int Carrier, ContinuedCharacterString.Reading Read)? _read;
+
+    /// <summary>Writes the latest logical line to its slot.</summary>
+    private void Settle()
+    {
+        if (_joinedSinceSettled) _lines[_latest] = LatestText.ToString();
+        _joinedSinceSettled = false;
+    }
+
     /// <summary>The literal state at the end of the latest logical line (carried across discarded lines).</summary>
     private LiteralState _literal;
 
@@ -109,6 +126,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// WITH DEBUGGING MODE clause says, which is known only later.</summary>
     public void ReadInto(DivisionCursor division)
     {
+        Settle();
         for (; _divisionRead < _lines.Count; _divisionRead++)
         {
             string line = _lines[_divisionRead];
@@ -123,6 +141,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     {
         get
         {
+            Settle();
             var origins = new List<LineOrigin>(_origins.Count);
             for (int i = 0; i < _origins.Count; i++)
             {
@@ -229,6 +248,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// <paramref name="spans"/> are the logical line of its own the debugging line is when nothing refuses it.</summary>
     private bool PassOver(string carrier, string programText, TextSite site, int indicatorColumn, string text, List<OriginSpan> spans)
     {
+        Settle();
         bool latestIsDebugging = TextCarrier.DebugLine.IsLine(_lines[_latest]);
         if (latestIsDebugging && !_literal.AwaitsFloating) return false;
         var line = new PassedDebuggingLine(_lines.Count, carrier, programText, site, indicatorColumn);
@@ -434,13 +454,12 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         string content = text[contentAt..];
         if (!fixedForm && PartIsEmpty(content, state.Quote))
             gates.OnEmptyLiteralPart(file, site.Line, site.Col(contentAt));
-        Join(_lines[_latest], content, 0, state, site.At(contentAt), onFixedLiteralContinuation: fixedContinuation);
+        Join(content, 0, state, site.At(contentAt), onFixedLiteralContinuation: fixedContinuation);
     }
 
     /// <summary>§2023:6.5 GR6: a fixed-form continuation line identified by the fixed continuation indicator.</summary>
     private void ContinueFixed(string area, int first, TextSite site)
     {
-        string head = _lines[_latest];
         var state = _literal;
         char firstChar = area[first];
         // The continued line ended on its literal's quotation symbol at margin R and the continuation does not begin
@@ -452,17 +471,19 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             // §2023:6.5 GR6b: "the content of the program-text area, beginning with the first non-space character, is
             // appended immediately to the right of the last character in the latest logical line". Which element the break
             // divides is ContinuedCharacterString's answer, and what the edition says of breaking it is the gates'.
-            head = head.TrimSpacesEnd();
+            TrimLatest();
+            var head = LatestText;
             // §2023:7.3.3 SR1: the directive indicator on one line and its directive word, or the word's end, on the next is a
             // compiler directive that is not "specified on one line". That is the one fault of the join, which is kept, so the
             // directive the author meant is read. An indicator that is itself split is that fault (COBOL2496), below.
             bool completesDirective = gates.HasCompilerDirectives
-                && head.AsSpan().TrimStart(' ').StartsWith(CompilerDirectiveLine.Indicator, StringComparison.Ordinal)
-                && IsDirectiveLine(head + area[first..]);
+                && head.TrimStart(' ').StartsWith(CompilerDirectiveLine.Indicator, StringComparison.Ordinal)
+                && IsDirectiveLine(string.Concat(head, area.AsSpan(first)));
             if (completesDirective) gates.OnDirectiveContinued(file, site.Line, site.Col(first));
-            else if (LastNonSpace(head) is { } prev)
+            else if (!head.IsEmpty)
             {
-                ReportBrokenElement(head, area[first..], site);
+                char prev = head[^1];
+                ReportBrokenElement(area[first..], site);
                 // §2023:6.2.3.2 SR3 / §2023:6.3.5 p6: "All characters composing any multiple-character separator or
                 // multiple-character indicator shall be specified on the same line", the join would spell a
                 // token nobody wrote on one line.
@@ -474,7 +495,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
                         && (token != InvocationOperator || CanBeInvocationOperator(head, area.AsSpan(first))))
                         gates.OnSplitSeparator(file, site.Line, token);
             }
-            Join(head, area[first..], 0, LiteralState.Outside, site.At(first), onFixedLiteralContinuation: false);
+            Join(area[first..], 0, LiteralState.Outside, site.At(first), onFixedLiteralContinuation: false);
             _latestIsDirective |= completesDirective;
             return;
         }
@@ -501,18 +522,30 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             // The stripped opening quotation symbol leaves a seam in the content: the text after it is at its own column.
             bool stripped = first + 1 < area.Length && area[first + 1] == state.Quote;
             string content = stripped ? area[first] + area[(first + 2)..] : area[first..];
-            Join(head, content, 1, state with { PendingClose = false }, site.At(first), onFixedLiteralContinuation: true,
+            Join(content, 1, state with { PendingClose = false }, site.At(first), onFixedLiteralContinuation: true,
                 seam: stripped ? (1, site.At(first + 2)) : null);
             return;
         }
         int contentAt = AfterOpeningQuote(area, first, state.Quote, site);
-        Join(head, area[contentAt..], 0, state, site.At(contentAt), onFixedLiteralContinuation: true);
+        Join(area[contentAt..], 0, state, site.At(contentAt), onFixedLiteralContinuation: true);
     }
 
-    /// <summary>Report the element the break between <paramref name="head"/> (the latest logical line) and
+    /// <summary>Report the element the break between the latest logical line and
     /// <paramref name="tail"/> (what the hyphen's line appends to it) divides. The logical lines before it are read back to two
     /// words, which say whether a PICTURE character-string begins the latest one.</summary>
-    private void ReportBrokenElement(string head, string tail, TextSite site)
+    private void ReportBrokenElement(string tail, TextSite site)
+    {
+        var (before, carrier, read) = _read ??= WordsBefore();
+        var head = LatestText[carrier..];
+        int from = read.At - before.Length;   // where the text still to be read begins in the latest logical line
+        string rest = from >= 0 ? string.Concat(head[from..], tail) : string.Concat(before.AsSpan(read.At), head, tail);
+        var (element, text) = ContinuedCharacterString.At(rest, before.Length + head.Length - read.At, ref read);
+        _read = (before, carrier, read);
+        gates.OnBrokenElement(file, site.Line, element, text);
+    }
+
+    /// <summary>The program text of the logical lines before the latest one, back to two words, and the length of the latest one's debugging-line carrier.</summary>
+    private (string Before, int Carrier, ContinuedCharacterString.Reading Read) WordsBefore()
     {
         string before = "";
         for (int i = _latest - 1, words = 0; i >= 0 && words < 2; i--)
@@ -522,9 +555,16 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             words += line.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
             before = line + " " + before;
         }
-        before += TextCarrier.DebugLine.Strip(head).TrimSpacesEnd();
-        var (element, text) = ContinuedCharacterString.At(before + tail, before.Length);
-        gates.OnBrokenElement(file, site.Line, element, text);
+        Settle();
+        return (before, _lines[_latest].Length - TextCarrier.DebugLine.Strip(_lines[_latest]).Length, default);
+    }
+
+    private void TrimLatest()
+    {
+        int kept = LatestText.TrimEnd(' ').Length;
+        if (kept == _joined.Count) return;
+        _joined.RemoveRange(kept, _joined.Count - kept);
+        _joinedSinceSettled = true;
     }
 
     /// <summary>The index in <paramref name="text"/> of the first character of a literal's continuation: the one after
@@ -539,27 +579,28 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         return CobolSourceText.IsQuotationSymbol(c) ? first + 1 : first;
     }
 
-    /// <summary>Append <paramref name="content"/> to <paramref name="head"/> (the latest logical line) after §2023:6.5 GR3
+    /// <summary>Append <paramref name="content"/> to the latest logical line after §2023:6.5 GR3
     /// and GR4 have been applied to the appended text, scanned from <paramref name="scanFrom"/> with
     /// <paramref name="state"/> carried in. <paramref name="site"/> is where the content's first character stands
     /// (the appended text keeps its own physical line and column) and <paramref name="seam"/>, when
     /// the content is not one run of its line, the index in it where the rest stands elsewhere.</summary>
-    private void Join(string head, string content, int scanFrom, LiteralState state, TextSite site,
+    private void Join(string content, int scanFrom, LiteralState state, TextSite site,
         bool onFixedLiteralContinuation, (int At, TextSite Site)? seam = null)
     {
         string kept = Scan(content, scanFrom, ref state, site, onFixedLiteralContinuation);
-        string joined = head + kept;
-        _lines[_latest] = state.InLiteral ? joined : joined.TrimSpacesEnd();
+        int head = _joined.Count;
+        _joined.AddRange(kept.AsSpan());
+        _joinedSinceSettled = true;
+        if (!state.InLiteral) TrimLatest();
         // The stretches the head lost to a trim (or an earlier join that kept no character) map nothing now.
         var spans = _origins[_latest];
-        for (int k = spans.Count - 1; k >= 0; k--)
-            if (spans[k].ResultColumn >= head.Length && (k > 0 || head.Length == 0)) spans.RemoveAt(k);
+        for (int k = spans.Count - 1; k >= 0 && spans[k].ResultColumn >= head && (k > 0 || head == 0); k--) spans.RemoveAt(k);
         if (seam is { } cut && cut.At < kept.Length)
         {
-            spans.AddRange(site.Spans(file, head.Length, 0, cut.At));
-            spans.AddRange(cut.Site.Spans(file, head.Length + cut.At, 0, kept.Length - cut.At));
+            spans.AddRange(site.Spans(file, head, 0, cut.At));
+            spans.AddRange(cut.Site.Spans(file, head + cut.At, 0, kept.Length - cut.At));
         }
-        else spans.AddRange(site.Spans(file, head.Length, 0, kept.Length));
+        else spans.AddRange(site.Spans(file, head, 0, kept.Length));
         _literal = state;
         _passedOver.Clear();
     }
@@ -628,6 +669,10 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// <summary>A new logical line: the §2023:6.5 GR6 / §2023:6.5 GR8 join target from now on.</summary>
     private void Emit(string text, List<OriginSpan> spans, LiteralState state, bool isDirective)
     {
+        Settle();
+        _joined.Clear();
+        _joined.AddRange(text.AsSpan());
+        _read = null;
         _lines.Add(text);
         _origins.Add(spans);
         _latest = _lines.Count - 1;
@@ -651,7 +696,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// operator, "which shall be immediately preceded and followed by a separator space" (§2023:8.7.4), at an edition that has
     /// it. Two colons with text on both sides (<c>:A:</c> continued by <c>:B:</c>, the tags of a COPY REPLACING operand) are no
     /// operator but two separators, each on one line.</summary>
-    private bool CanBeInvocationOperator(string head, ReadOnlySpan<char> next) => gates.HasInvocationOperator
+    private bool CanBeInvocationOperator(ReadOnlySpan<char> head, ReadOnlySpan<char> next) => gates.HasInvocationOperator
         && (head.Length == 1 || head[^2] == ' ' || next.Length == 1 || next[1] == ' ');
 
     /// <summary>The form of continuation a literal has been continued with so far (§2023:6.2.3.2 SR4: "A given literal shall
@@ -788,13 +833,5 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         for (int i = 0; i < s.Length; i++)
             if (s[i] != ' ') return i;
         return -1;
-    }
-
-    /// <summary>The last non-space character of a logical line (the splice's left side), or null when it has none.</summary>
-    private static char? LastNonSpace(string line)
-    {
-        for (int i = line.Length - 1; i >= 0; i--)
-            if (line[i] != ' ') return line[i];
-        return null;
     }
 }

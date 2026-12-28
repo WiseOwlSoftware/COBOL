@@ -174,11 +174,11 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         // positions, one character each) nor a byte of its own is any part of that storage: concatenating the leaves sent B"1010" B"0101" as the eight
         // characters "10100101" where the storage holds the one byte X"A5". The area is whole bytes from a byte boundary (SR10, refused otherwise at the
         // entry by ResolveRedefinesPass), so it is a window of the record's character image.
-        if (BitLayout.RenamesArea(ren.From.Root, ren.From, ren.Thru) is { } area)
+        if (ren.BitArea is { } area)
         {
             if (area.StartBit % BitLayout.BitsPerCharacter != 0 || area.Bits % BitLayout.BitsPerCharacter != 0)
                 return null;
-            if (PlaceForItem(ren.From.Root, [], out refused) is not { } record) return null;
+            if (PlaceForItem(ren.From!.Root, [], out refused) is not { } record) return null;
             int bytes = area.Bits / BitLayout.BitsPerCharacter;
             // the record's storage image (a group's AsImage, as RefModBinder wraps a group it slices); a REDEFINES window reads its characters already
             if (record is not RedefViewPlace) record = new GroupImagePlace(record);
@@ -551,7 +551,7 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     {
         var levels = item.SubscriptLevels();
         if (outer.Count >= levels.Count) return null;
-        var indices = new LocalVector(new StatementLocal(StatementLocalRole.WholeTableIndices, item.Uid));
+        var indices = new LocalVector(new StatementLocal(StatementLocalRole.WholeTableIndices, item.Uid.Number));
         var positions = new List<Position>(outer);
         var counts = new List<AllCount>();
         for (int i = outer.Count; i < levels.Count; i++)

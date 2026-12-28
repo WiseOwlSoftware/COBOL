@@ -162,6 +162,9 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
     private readonly Dictionary<int, int> _optionalWords = OptionalWords(atn);
     private readonly int _classLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_classValueSet);
     private readonly int _alphabetLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_alphabetDefinition);
+    private readonly int _residueLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_unrecognizedClause);
+    private readonly int _dataResidueLoop = Loop<StarLoopEntryState>(atn, CobolParserCore.RULE_unrecognizedDataClause);
+    private readonly Dictionary<int, int> _lists = Lists(atn);
     private readonly Dictionary<int, (int List, int Modifier)> _parentheses = Parentheses(atn);
     private readonly Choice _argument = new(atn, CobolParserCore.RULE_functionArgument);
     private readonly Choice _condition = new(atn, CobolParserCore.RULE_primaryCondition);
@@ -181,6 +184,9 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
     /// <item>A scope terminator that a statement prints in brackets ends the innermost statement of its verb that is open (§2023:14.5.3.2), an ELSE belongs to the innermost IF without one (§2023:14.9.19.3 SR2a),
     /// and EXCEPTION after RAISING LAST is the optional word of that phrase and no phrase of a statement around it.</item>
     /// <item>A literal after a value of a CLASS or ALPHABET clause is another value. The other reading takes it, and every literal after it, for an entry that no format of the SPECIAL-NAMES paragraph prints.</item>
+    /// <item>A word before another word is another item of a list of words, and an integer before an integer one of a list of integers. The other reading ends the list at any of its
+    /// items, and takes the rest for a clause that no format has.</item>
+    /// <item>A word before another word or the period, in a run of words that no format of its place takes, is the run's. The other reading ends the run at any of its words.</item>
     /// <item>Subscripts or arguments and a reference modification are told apart by the colon between the parentheses.</item>
     /// <item>Parentheses that hold a relational or a logical operator, outside any subscript or argument, hold a condition and not an operand.</item>
     /// <item>A name or a function with its parentheses is the operand, unless an object construct goes on after them; as an argument it is an arithmetic expression where no boolean operator makes it a
@@ -193,6 +199,9 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
         if (decision == PhraseLoop) return ConditionalPhrases.KindAhead(input) is not null ? GoRound : null;
         if (_optionalWords.TryGetValue(decision, out int word)) return input.LA(1) == word ? Written : null;
         if (decision == _classLoop || decision == _alphabetLoop) return ParserGrammarFacts.WholeLiterals.Contains(input.LA(1)) ? GoRound : null;
+        if (_lists.TryGetValue(decision, out int item)) return input.LA(1) == item && input.LA(2) == item ? GoRound : null;
+        if (decision == _residueLoop || decision == _dataResidueLoop)
+            return input.LA(1) == CobolLexer.IDENTIFIER && input.LA(2) is (CobolLexer.IDENTIFIER or CobolLexer.DOT) ? GoRound : null;
         if (_parentheses.TryGetValue(decision, out var kinds))
             return input.LA(1) is CobolLexer.REF_LPAREN or CobolLexer.FNARG_LPAREN && GroupAt(input, input.Index) is { } pair ? pair.HoldsColon ? kinds.Modifier : kinds.List : null;
         if (decision == _condition.Decision)
@@ -277,6 +286,29 @@ internal class GuessingPrediction(Parser parser, ATN atn, DFA[] dfa, PredictionC
         public int? Find(int rule) => _byRule.TryGetValue(rule, out int alternative) ? alternative : null;
 
         public int OfToken(int type) => _byToken[type];
+    }
+
+    /// <summary>The loops whose whole item is one word or one integer literal: the token of each. A loop that a predicate guards decides by the predicate.</summary>
+    private static Dictionary<int, int> Lists(ATN atn)
+    {
+        var found = new Dictionary<int, int>();
+        foreach (var state in atn.decisionToState.Where(s => s is PlusLoopbackState or StarLoopEntryState))
+        {
+            if (First(state.Transition(0)) is not RuleTransition item || Loops(item.followState) != state) continue;
+            if (item.target.ruleIndex == CobolParserCore.RULE_cobolWord) found[state.decision] = CobolLexer.IDENTIFIER;
+            if (item.target.ruleIndex == CobolParserCore.RULE_integerLiteral) found[state.decision] = CobolLexer.INTEGERLIT;
+        }
+        return found;
+
+        static ATNState? Loops(ATNState after)
+        {
+            while (after is not (PlusLoopbackState or StarLoopEntryState))
+            {
+                if (after.NumberOfTransitions != 1 || after.Transition(0) is not EpsilonTransition step) return null;
+                after = step.target;
+            }
+            return after;
+        }
     }
 
     /// <summary>The decisions between a list in parentheses, the subscripts of a data item or the arguments of a function, and a reference modification: the alternative of each. Where the list is

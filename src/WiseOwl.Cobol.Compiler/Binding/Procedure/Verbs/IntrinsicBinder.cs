@@ -277,7 +277,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBindContext ho
             BoundNumRef { Place.Item: { } resultItem } => RefModBinder.FixedPositionCount(resultItem),
             _ => null,
         };
-        if (!ctx.Refs.RefMods.ScreenRefModLiterals(modifier, positions, rm, modifier.Start.Line, display))
+        if (!ctx.Refs.RefMods.ScreenRefModLiterals(modifier, positions, rm, modifier.Start.Line, () => display))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"reference modification of {display}");
         return call switch
         {

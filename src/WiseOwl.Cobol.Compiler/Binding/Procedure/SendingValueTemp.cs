@@ -459,7 +459,7 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         var table = ctx.Data.Temps.CreateTable(model.Item, dynamic ? null : (int)capacity, "__HELDALL-", "__heldall", tag, out var cell);
         cell.IsDynamicLength = model.DynLimit > 0;   // the run-time-length attributes are no part of the cloned description (Freeze)
         if (cell.IsDynamicLength) cell.DynMaxSize = model.DynLimit;
-        var held = new LocalVector(new StatementLocal(StatementLocalRole.HeldTableAllIndices, table.Uid));
+        var held = new LocalVector(new StatementLocal(StatementLocalRole.HeldTableAllIndices, table.Uid.Number));
         // A compiler temporary always resolves; returning null here would quietly leave the argument un-held, so it throws.
         if (ctx.Refs.Places.ResolveItemAt(cell, [new PositionLocalElement(held, 0)]) is not { } heldElement)
             throw new InvalidOperationException($"SendingValueTemp: the held table(ALL) cell '{cell.DisplayName}' did not resolve to a place");

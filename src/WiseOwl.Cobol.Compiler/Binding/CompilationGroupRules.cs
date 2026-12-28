@@ -92,7 +92,7 @@ internal static class CompilationGroupRules
 
     /// <summary>The per-unit screens of the group's FUNCTION-ID units, run once before any source element searches the
     /// group (<see cref="GroupRepositoryProvider"/> is the search, and
-    /// <see cref="GroupRepositoryProvider.FunctionsVisibleAt"/> is its table). The §2023:14.2 procedure-division-header rule "The RETURNING phrase
+    /// <see cref="GroupRepositoryProvider.FunctionVisibleAt"/> is its table). The §2023:14.2 procedure-division-header rule "The RETURNING phrase
     /// shall be specified in a function definition" is checked here, once per unit: even an uncalled
     /// function without RETURNING is ill-formed. Two functions of one name are legal: a REPOSITORY entry of the name that cannot tell
     /// them apart is refused (<see cref="RepositoryNameRule"/>, COBOL1508), and two definitions of one externalized name are

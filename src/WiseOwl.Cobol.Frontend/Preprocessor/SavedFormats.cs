@@ -9,32 +9,59 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 public sealed class SavedFormats : IEquatable<SavedFormats>
 {
     /// <summary>Nothing is saved.</summary>
-    public static readonly SavedFormats Empty = new([]);
+    public static readonly SavedFormats Empty = new(null, false);
 
-    private readonly bool[] _fixed;
+    private readonly SavedFormats? _below;   // the formats saved before the last one; null for Empty
+    private readonly bool _last;
 
-    private SavedFormats(bool[] isFixed) => _fixed = isFixed;
+    private SavedFormats(SavedFormats? below, bool last) => (_below, _last, Count) = (below, last, below is null ? 0 : below.Count + 1);
 
     /// <summary>The value of the saved formats <paramref name="saved"/>, the oldest first.</summary>
-    public static SavedFormats Of(IEnumerable<bool> saved) => saved.ToArray() is { Length: > 0 } some ? new(some) : Empty;
+    public static SavedFormats Of(IEnumerable<bool> saved) => saved.Aggregate(Empty, (all, isFixed) => all.And(isFixed));
 
     /// <summary>How many formats are saved.</summary>
-    public int Count => _fixed.Length;
+    public int Count { get; }
 
     /// <summary>The saved formats, the oldest first.</summary>
-    public IEnumerable<bool> All => _fixed;
+    public IEnumerable<bool> All => After(0);
+
+    /// <summary>The saved formats without the oldest <paramref name="count"/>, the oldest first.</summary>
+    public IEnumerable<bool> After(int count)
+    {
+        var all = new bool[Math.Max(Count - count, 0)];
+        var at = this;
+        for (int i = all.Length - 1; i >= 0; i--, at = at._below!) all[i] = at._last;
+        return all;
+    }
+
+    /// <summary>These, and one saved after them. It shares these: a text can save any number, and every line of it has its own value.</summary>
+    public SavedFormats And(bool isFixed) => new(this, isFixed);
+
+    /// <summary>These without the last <paramref name="count"/>.</summary>
+    public SavedFormats Without(int count)
+    {
+        var at = this;
+        for (; count > 0 && at._below is { } below; count--) at = below;
+        return at;
+    }
 
     /// <summary>These, and the formats <paramref name="later"/> saved after them.</summary>
-    public SavedFormats Then(SavedFormats later) => later.Count == 0 ? this : Count == 0 ? later : new([.. _fixed, .. later._fixed]);
+    public SavedFormats Then(SavedFormats later) => Count == 0 ? later : later.All.Aggregate(this, (all, isFixed) => all.And(isFixed));
 
     /// <inheritdoc/>
-    public bool Equals(SavedFormats? other) => other is not null && _fixed.AsSpan().SequenceEqual(other._fixed);
+    public bool Equals(SavedFormats? other)
+    {
+        if (other is null || other.Count != Count) return false;
+        for (var (a, b) = (this, other); !ReferenceEquals(a, b) && a.Count > 0; (a, b) = (a._below!, b._below!))
+            if (a._last != b._last) return false;
+        return true;
+    }
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => Equals(obj as SavedFormats);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => _fixed.Length;
+    public override int GetHashCode() => Count;
 }
 
 /// <summary>What a library text did to the formats saved before it: it restored the last <paramref name="Restored"/> of them and
@@ -46,7 +73,7 @@ public readonly record struct SavedFormatChange(int Restored, SavedFormats Saved
 
     /// <summary><paramref name="saved"/> after the text.</summary>
     public SavedFormats ApplyTo(SavedFormats saved) =>
-        IsNone ? saved : SavedFormats.Of(saved.All.Take(Math.Max(saved.Count - Restored, 0))).Then(Saved);
+        saved.Without(Restored).Then(Saved);
 }
 
 /// <summary>
@@ -84,7 +111,8 @@ public sealed class SavedFormatWalk
         bool foundNone = op.Kind == DirectiveStackKind.Pop && Now.Count == 0;
         _foundNone |= foundNone;
         _stack.Apply(op);
-        Record(fromLine);
+        var (count, last) = _stack.SavedOf(Row);   // the op saved one, restored one, or found nothing to restore
+        Record(fromLine, count > Now.Count ? Now.And((bool)last!) : Now.Without(Now.Count - count));
         return !foundNone || op.Row is null;
     }
 
@@ -95,17 +123,26 @@ public sealed class SavedFormatWalk
         if (change.Restored > Now.Count) _foundNone = true;
         _fewest = Math.Min(_fewest, Math.Max(Now.Count - change.Restored, 0));
         _stack.Exchange(Row, change.Restored, change.Saved.All.Cast<object?>());
-        Record(fromLine);
+        Record(fromLine, change.ApplyTo(Now));
     }
 
-    private void Record(int fromLine)
+    private void Record(int fromLine, SavedFormats saved)
     {
-        _changes.Add((fromLine, SavedFormats.Of(_stack.SavedOf(Row).Cast<bool>())));
+        _changes.Add((fromLine, saved));
         _fewest = Math.Min(_fewest, Now.Count);
     }
 
     /// <summary>The formats saved at 1-based physical <paramref name="line"/>.</summary>
-    public SavedFormats At(int line) => _changes.FindLast(c => c.FromLine <= line).Saved ?? SavedFormats.Empty;
+    public SavedFormats At(int line)
+    {
+        int low = 0, high = _changes.Count;   // the changes are in line order: the last one at or before the line
+        while (low < high)
+        {
+            int middle = (low + high) / 2;
+            if (_changes[middle].FromLine > line) high = middle; else low = middle + 1;
+        }
+        return low == 0 ? SavedFormats.Empty : _changes[low - 1].Saved;
+    }
 
     /// <summary>Whether the text was given formats saved before it.</summary>
     public bool WasGivenAny => _before > 0;
@@ -114,7 +151,7 @@ public sealed class SavedFormatWalk
     public bool AsksForEarlier => _foundNone || _fewest < _before;
 
     /// <summary>What the whole text did to the formats saved before it.</summary>
-    public SavedFormatChange Change => new(_before - _fewest, SavedFormats.Of(Now.All.Skip(_fewest)));
+    public SavedFormatChange Change => new(_before - _fewest, SavedFormats.Of(Now.After(_fewest)));
 }
 
 /// <summary>

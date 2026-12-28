@@ -231,6 +231,19 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     /// (each name of the set is ranked at its own depth, <see cref="InheritedGlobals.FileDepth"/>).</summary>
     internal IEnumerable<FileModel> FilesInNameSet => _ownFiles.Values.Concat(_inheritedGlobalFiles);
 
+    /// <summary>The files of <see cref="FilesInNameSet"/> with a key of the record-key-name <paramref name="name"/>, in that order: asked of the procedure
+    /// division's statements, when every key is bound.</summary>
+    internal IEnumerable<FileModel> FilesWithRecordKeyName(CobolName name)
+    {
+        _byRecordKeyName ??= FilesInNameSet
+            .SelectMany(file => file.AlternateKeys.Select(alternate => alternate.Key).Prepend(file.PrimeKey)
+                .Where(key => key is { IsSourceForm: true }).Select(key => (Name: NameKeys.Key(key!.RecordKeyName!), File: file)).Distinct())
+            .ToLookup(key => key.Name, key => key.File);
+        return _byRecordKeyName[name];
+    }
+
+    private ILookup<CobolName, FileModel>? _byRecordKeyName;
+
     /// <summary>Whether a key clause of <paramref name="file"/>'s entry declares the record-key-name <paramref name="key"/>, reached by
     /// the written <paramref name="qualifiers"/> (§2023:8.4.2.2.2 Format 6). A declaration question, answered from the clauses as
     /// written: a SOURCE phrase whose operands did not resolve declares its name all the same.</summary>

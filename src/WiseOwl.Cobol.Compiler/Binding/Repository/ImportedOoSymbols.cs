@@ -156,6 +156,8 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         foreach (var identity in facts.Superclasses)
             if (table.Names.ImportClass(identity) is { } superclass) symbol.AddSuperclass(superclass);
             else _cache.Unanswered($"{what} a superclass", isInterface: false, identity);
+        // A superclass can be a class of this group whose own links are not made yet; the table then settles this class with it.
+        if (symbol.Superclasses.All(static c => c.LineageIsSettled)) symbol.SettleLineage();
         // The class of its lineage the imported class's type derives from, so its copies are where its module emitted them. Each superclass import
         // completed its own lineage before it returned, so the lineage is whole here unless a
         // superclass went unanswered, which is reported above. A resolved class keeps its own spelling of its externalized name (a

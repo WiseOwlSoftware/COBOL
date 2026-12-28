@@ -141,7 +141,8 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBindCo
         if (ctx.Data.DataConversionChecking) Pending.Change(position, count, AsArgument);
     }
 
-    private static BoundStatement AsArgument(BoundStatement step) => step with { ArgumentEvaluation = true };
+    // An argument of a function that is an argument itself is marked already.
+    private static BoundStatement AsArgument(BoundStatement step) => step.ArgumentEvaluation ? step : step with { ArgumentEvaluation = true };
 
     /// <summary>Whether evaluating the operands written under <paramref name="written"/> may run code of the program's: a user-defined
     /// function's activation, with or without the word FUNCTION, an inline method invocation or an object property's method. A routing

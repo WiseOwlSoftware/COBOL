@@ -1343,6 +1343,17 @@ definitions"):
   override, whose ACTIVE-CLASS result crosses as its class interface, keeps the overridden method's class return type
   (`OoSignatureNodes.ReturnProjection`, the rule of the paragraph on covariant returns above), so a second arm may override BASE's New or a
   common superclass's method (`pb6804_second_arm_overrides_new`).
+- **A hierarchy declares each method once.** The class interface of a class with one superclass that is itself carried extends that superclass's interface and declares the
+  class's own methods and nothing it inherits (`OoClassSymbol.InterfaceBase`, `InterfaceDeclares`), so the interfaces of a line of n classes hold n methods and not n²/2; a call names
+  the interface that declares the member. An interface that inherits one interface declares its own prototypes alone in the same way: only where it inherits a name from several
+  does it present the one prototype §2023:11.6.3 SR5 asks for (`OoInterfaceSymbol.PresentedInherited`), and `OoConformance.ValidateImplements` asks each interface of the closure for the
+  prototypes it presents itself (`PresentedHere`). What still grows with the square of a hierarchy's depth is stated by something other than the lowering: a type's
+  metadata lists every interface it has, inherited ones included, as the C# compiler writes it, and a class of several superclasses carries the definitions of all but one line
+  of them ("the subclasses are treated as if their source code had a copy of the superclass definitions", §2002:9.3.9 NOTE), so n classes that each have two superclasses
+  below the same ones hold n²/2 copies.
+- **The derivation is arranged once.** A class's links are final when the class table is built (`OoClassSymbol.SettleLineage`); from then on the lineage of a class with several
+  ways up, the order and positions of its copies and the copies implemented at each position are found once and kept, and so is, when every method is bound, the first definition of each CLR member in
+  the derivation with those below it (`OoClassSymbol.Rendered`). `CopyRenders`, `BaseCallReach`, `SelfCallReach` and the root of a C# slot are all read from that one answer.
 - **One name, two roots: the class-interface adapters.** Where a method-name is inherited from two superclasses whose
   prototypes differ, the class declares its own method of that name (§2002:11.2.2 SR7 and its NOTE: B's M returns X,
   C's returns Y, A's returns a Z that inherits both). C# gives each emitted type one slot named M, rooted in the method
@@ -1350,7 +1361,7 @@ definitions"):
   no implicit implementation: Roslyn refuses the type (CS0738), and a CIL writer emits a type the runtime will not load.
  Each emitted type of the derivation (the class's own type and each copy, both halves) therefore
   implements every such member explicitly (`InterfaceAdapterEmitter.ClassInterfaceAdapters`): when its return type is not the
-  return type at the root of the type's C# slot (`SlotRoot`), the adapter calls the method a call on `this` names
+  return type at the root of the type's C# slot (`InterfaceAdapterEmitter.MembersApart`), the adapter calls the method a call on `this` names
   there (`OoClassSymbol.SelfCallReach`), so dispatch runs the object's override, and casts the result to the member's
   type. §2002:11.6.2 SR9 (§2023:11.7.3 SR9) makes that cast an upcast, and `ValidateMultipleInheritance` asks it
   (`pb7483_sr7_override_through_each_superclass`, `pb7483_inherited_prototypes_override_2023`).

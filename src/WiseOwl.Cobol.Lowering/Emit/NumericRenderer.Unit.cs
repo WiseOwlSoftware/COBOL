@@ -161,5 +161,5 @@ internal sealed partial class NumericRenderer
             : function ? ctx.Data.UnitChecking.Reach.Function : ctx.Data.UnitChecking.Reach.Operand);
 
     /// <summary>Does <paramref name="node"/> do more than read a field? What raises a condition is a member of the run time.</summary>
-    private static bool Evaluates(EmitExpr node) => EmitWalk.Find<Call>(node).Count > 0;
+    private static bool Evaluates(EmitExpr node) => EmitWalk.Holds<Call>(node);
 }

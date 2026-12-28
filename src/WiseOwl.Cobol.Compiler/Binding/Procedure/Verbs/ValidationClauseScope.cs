@@ -129,7 +129,7 @@ internal sealed class ValidationClauseScope(BinderContext ctx, StatementBindCont
                     Name = counter,
                     FromWords = fromCtx is null ? null : ReportGroupRules.WordsOf(fromCtx),
                     ByWords = byCtx is null ? null : ReportGroupRules.WordsOf(byCtx),
-                    Uid = ctx.Data.TakeUid(),
+                    Uid = ctx.Data.TakeUid().Number,
                     Item = item,
                     Enclosing = enclosing,
                 };

@@ -32,6 +32,11 @@ internal sealed class RenamesWindowTiler
         _offsets = RecordLayout.BitOffsetsInRootWithEveryIndexOne(owner.Root);
     }
 
+    /// <summary>Whether the record holds a bit item, so that its parts can share a byte.</summary>
+    public bool HoldsBits => _holdsBits ??= _owner.Root.HasBitDescendant;
+
+    private bool? _holdsBits;
+
     /// <summary>The storage area <paramref name="item"/> describes with all its occurrences, first and last bit in its record: the extents
     /// §2023:13.18.45.3 SR10 and SR11 measure.</summary>
     public (long Start, long End) ExtentOf(DataItem item) => (_offsets[item], RecordLayout.Plus(_offsets[item], RecordLayout.OccupiedBits(item)) - 1);
@@ -120,7 +125,7 @@ internal sealed class RenamesWindowTiler
                 pos += chosen.LengthBits;
                 continue;
             }
-            if (!_owner.HasBitDescendant || next > BitLayout.Characters(pos) * BitLayout.BitsPerCharacter) return false;
+            if (!HoldsBits || next > BitLayout.Characters(pos) * BitLayout.BitsPerCharacter) return false;
             pos = next;
 
             void Consider(RenamesSpanPart c, int written)

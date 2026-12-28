@@ -193,8 +193,8 @@ public sealed class NumericMoveTests
         var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         var moves = recorded.Where(o => o.Origin == EmitFamily.Move).ToList();
         var move = Assert.Single(moves);
-        // the container's static profile, named by its class rooted at the module's namespace inside the contained one (a member of the nested type could hide the class's name, kb/Work PB6902)
-        Assert.Contains($"GN = (long)(FixedPointStore.Store((Int128)(LN), 0, global::{module.Declaration.Namespace}._PRG_NMOUTER._P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
+        // the container's static profile, named by its class, which stands beside the contained one
+        Assert.Contains("GN = (long)(FixedPointStore.Store((Int128)(LN), 0, _PRG_NMOUTER._P_", CSharpPrinter.Print(module), StringComparison.Ordinal);
     }
 
     private const string DecimalSource = """

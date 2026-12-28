@@ -159,7 +159,8 @@ internal sealed class ModuleMemberChecks(DeclaredTypes types, string? selfType, 
         if (EmitTypeText.Unref(actual) is ArrayType && declaring is RuntimeType { Type: { Namespace: "System", Name: "Array" } }) return;
         // a module class's instance is an instance of each class it derives from and each interface it implements (an OO class half calls the
         // members it inherits, ECMA-335 III.4.2 callvirt on an object of a derived type); a class the module only names is Roslyn's to read
-        if (EmitTypeText.Unref(actual) is ModuleType && EmitDeclarationChecker.ConvertsByReference(types, EmitTypeText.Unref(actual), declaring) != false) return;
+        var instance = EmitTypeText.Unref(actual) is NullableType { Inner: var annotated } ? annotated : EmitTypeText.Unref(actual);
+        if (instance is ModuleType && EmitDeclarationChecker.ConvertsByReference(types, instance, declaring) != false) return;
         if (!EmitTypeText.Same(EmitTypeText.Unref(actual), declaring)) report(at, $"{what} is {EmitTypeText.Format(actual)}, expected {EmitTypeText.Format(declaring)}");
     }
 }

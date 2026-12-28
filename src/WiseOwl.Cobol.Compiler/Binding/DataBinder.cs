@@ -29,11 +29,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 {
     private int _fillerCounter;
     private int _uidCounter;
+    private string? _uidsSharedBy;   // ItemUid.SharedBy of every item this binder makes
 
     /// <summary>Seed the unique-id counter so every unit of a multi-program compilation gets a disjoint
     /// <c>_T_n</c> / <c>_P_n</c> band: a nested program class would otherwise shadow its container's struct and
     /// profile names, silently re-typing inherited GLOBAL references (the emitter seeds one band per unit).</summary>
-    internal void CallSeedUids(int start) => _uidCounter = start;
+    internal void CallSeedUids(int start, string? sharedBy = null) => (_uidCounter, _uidsSharedBy) = (start, sharedBy);
 
     /// <summary>The LINKAGE / EXTERNAL / GLOBAL binder of this source element (<see cref="LinkageBinder"/>):
     /// the linkage facts (roots, USING formals, RETURNING item, EXTERNAL backings, GLOBAL roots) and the
@@ -148,8 +149,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// populated for one kind of unit only, a <see cref="UnitStaticWs"/> unit's WORKING-STORAGE and FILE SECTION
     /// (<see cref="RouteStaticUnitStoragePass.Run"/>), so a non-empty channel is the condition, with no unit-kind conjunct (a METHOD
     /// owns no WORKING-STORAGE at any edition, §2023:13.5.3 SR1).</para>
-    /// <para>The declared CAPACITY registers: the element's own (an inherited register's profile is its container's, whose
-    /// class the contained class is nested in) and its methods' (the method's own scope holds the NAME,
+    /// <para>The declared CAPACITY registers: the element's own (an inherited register's profile is a member of its
+    /// container's class) and its methods' (the method's own scope holds the NAME,
     /// the method's own register table, <c>MethodTier</c>; the class still emits the profile, as it does for the
     /// method's other numeric items).</para></summary>
     internal DataBindResult Result() =>
@@ -379,7 +380,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal int NextUid => _uidCounter;
 
     /// <summary>Take the next uid of this binder's band (StructName / ProfileName ride on it): the one advancing counter for every item this binder creates, a report's page counter and a sum counter's register included.</summary>
-    internal int TakeUid() => _uidCounter++;
+    internal ItemUid TakeUid() => new(_uidCounter++, _uidsSharedBy);
 
     /// <summary>Take the next ordinal of this binder's FILLER names (<c>_filler{n}</c>): the one advancing counter for every unnamed item the entry walk and the FILE SECTION's implied record create.</summary>
     internal int TakeFillerOrdinal() => _fillerCounter++;

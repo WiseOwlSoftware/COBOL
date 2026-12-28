@@ -30,16 +30,18 @@ internal sealed class ExternalActivationChecks
         var activations = units.SelectMany(u => ActivationsIn(u.Bound).Select(a => (Activator: (BoundUnit?)u, Statement: a)))
             .Concat(classes.SelectMany(c => ActivationsIn(c.Bound).Concat(ActivationsIn(c.FactoryBound))).Select(a => (Activator: (BoundUnit?)null, Statement: a)))
             .ToList();
+        var byName = activations.Where(a => a.Statement is BoundCallProgram { LiteralName: not null }).ToLookup(a => ((BoundCallProgram)a.Statement).LiteralName!, CobolNames.Comparer);
+        var byIdentifier = new Activators(activations.Where(a => a.Statement is BoundCallProgram { LiteralName: null }));
         foreach (var unit in units)
         {
             var activated = (ExternalChecks)unit.Data.UnitChecking.ExternalCheckMask;
             if (activated == ExternalChecks.None) continue;
-            var activators = activations.Where(a => (!ReferenceEquals(a.Activator, unit) || unit.Recursive) && a.Statement is BoundCallProgram call && MayActivate(call, unit))
-                .Select(a => a.Statement).ToList();
-            bool fromOutside = activators.Count == 0 && unit.Parent is null && !ReferenceEquals(unit, units[0]);
-            Record(unit.Data.Files.Declared, activated & (fromOutside ? activated : ActivatingHalf(activators)));
+            var except = unit.Recursive ? null : unit;
+            var named = new Activators(new[] { unit.ExternalizedName, unit.Name }.Distinct(CobolNames.Comparer).SelectMany(name => byName[name]));
+            bool fromOutside = !named.AnyBut(except) && !byIdentifier.AnyBut(except) && unit.Parent is null && !ReferenceEquals(unit, units[0]);
+            Record(unit.Data.Files.Declared, activated & (fromOutside ? activated : named.HalfBut(except) | byIdentifier.HalfBut(except)));
         }
-        var invocations = activations.Select(a => a.Statement).Where(s => s is BoundInvoke or BoundInvokeUniversal).ToList();
+        var invocations = new Activators(activations.Where(a => a.Statement is BoundInvoke or BoundInvokeUniversal));
         foreach (var c in classes)
         {
             RecordHalf(c.Data, c.Symbol.Methods);
@@ -49,7 +51,7 @@ internal sealed class ExternalActivationChecks
         void RecordHalf(DataBindResult half, IEnumerable<OoMethodSymbol> methods)
         {
             var activated = methods.Aggregate(ExternalChecks.None, (mask, m) => mask | (ExternalChecks)m.Checking.ExternalCheckMask);
-            Record(half.Files.Declared, activated & (invocations.Count == 0 ? activated : ActivatingHalf(invocations)));
+            Record(half.Files.Declared, activated & (invocations.AnyBut(null) ? invocations.HalfBut(null) : activated));
         }
 
         void Record(IEnumerable<FileModel> files, ExternalChecks raised)
@@ -63,12 +65,38 @@ internal sealed class ExternalActivationChecks
     public bool CanRaise(ExternalChecks conditions, FileModel a, FileModel b) =>
         ((_raised.GetValueOrDefault(a) | _raised.GetValueOrDefault(b)) & conditions) != 0;
 
-    private static bool MayActivate(BoundCallProgram call, BoundUnit unit) =>
-        call.LiteralName is not { } name || CobolNames.Same(unit.ExternalizedName, name) || CobolNames.Same(unit.Name, name);
+    /// <summary>The activating statements of one kind: the elements they are in, and for each condition those of them that hold a statement with it enabled. A statement of a class is in no unit.</summary>
+    private sealed class Activators
+    {
+        private static readonly object s_class = new();
+        private readonly HashSet<object> _elements = new(ReferenceEqualityComparer.Instance);
+        private readonly HashSet<object>[] _enabledIn = [.. ExternalConditions.All.Select(static _ => new HashSet<object>(ReferenceEqualityComparer.Instance))];
 
-    private static ExternalChecks ActivatingHalf(IEnumerable<BoundStatement> activators) =>
-        activators.Aggregate(ExternalChecks.None, (mask, s) => ExternalConditions.All
-            .Where(c => ((IProfiledStatement)s).CheckingProfile.Enabled(c.Name)).Aggregate(mask, (m, c) => m | c.Check));
+        public Activators(IEnumerable<(BoundUnit? Activator, BoundStatement Statement)> activations)
+        {
+            foreach (var (unit, statement) in activations)
+            {
+                object element = unit ?? s_class;
+                _elements.Add(element);
+                for (int i = 0; i < _enabledIn.Length; i++)
+                    if (((IProfiledStatement)statement).CheckingProfile.Enabled(ExternalConditions.All[i].Name)) _enabledIn[i].Add(element);
+            }
+        }
+
+        /// <summary>Whether an element other than <paramref name="except"/> holds one of the statements.</summary>
+        public bool AnyBut(BoundUnit? except) => Holds(_elements, except);
+
+        /// <summary>The conditions one of the statements outside <paramref name="except"/> has enabled.</summary>
+        public ExternalChecks HalfBut(BoundUnit? except)
+        {
+            var half = ExternalChecks.None;
+            for (int i = 0; i < _enabledIn.Length; i++)
+                if (Holds(_enabledIn[i], except)) half |= ExternalConditions.All[i].Check;
+            return half;
+        }
+
+        private static bool Holds(HashSet<object> elements, BoundUnit? except) => elements.Count > (except is not null && elements.Contains(except) ? 1 : 0);
+    }
 
     /// <summary>Every CALL, function activation and INVOKE of <paramref name="program"/>, nested statements and the activations its operands' evaluation holds included.</summary>
     private static IEnumerable<BoundStatement> ActivationsIn(BoundProgram? program)

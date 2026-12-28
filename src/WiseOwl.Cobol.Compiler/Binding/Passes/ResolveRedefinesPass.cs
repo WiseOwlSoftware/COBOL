@@ -55,19 +55,20 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // on the clone. Every clone is resolved (its target feeds the layout), but the rules are about what the programmer
         // wrote, so only an entry that is no clone (ClonedFrom null) is screened: a type is diagnosed once, at its
         // declaration, used or not. A template's own level-01 entry stays out (it has no siblings to redefine).
+        var scopes = new RedefinitionScopes(binder);
         foreach (var item in binder.Forests.CompositionForest())
             if (item.RedefinesTargetName is { } tname && !(item.Parent is null && item.IsTypedef))
             {
                 bool written = item.ClonedFrom is null;
                 using var _ = binder.Edition.At(item);
-                // The scope the link was made in (LinkRedefinitionsPass.RedefinitionScopeOf, the one statement of it): the
+                // The scope the link was made in (RedefinitionScopes, the one statement of it): the
                 // subject's siblings, a method redefiner's own section, or the unit's roots. SR10's screen asks it again below.
                 // The link is made before any item is measured (LinkRedefinitionsPass): data-name-2
                 // is the original definition among the same-named entries that precede the subject (§2023:13.18.44.3
                 // SR7, SR10 and NOTE 1's "required placement"): `05 A. 05 A REDEFINES A. 05 C REDEFINES A.` names the first A. The
                 // link also reports and clears every clause whose data-name-2 it finds nowhere, so
                 // this pass screens a linked pair only.
-                var scope = LinkRedefinitionsPass.RedefinitionScopeOf(binder, item);
+                var scope = scopes.Of(item);
                 // §2023:13.18.44.3 SR7: data-name-2 shall be the entry that ORIGINALLY defined the area,
                 // a redefiner naming a redefiner is a chain ISO forbids and the field's vendors accept: error strict,
                 // warning under --permissive with the chain semantics (ClassifyRedefinesClasses chases the anchor).
@@ -207,6 +208,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
             info.Span.Clear();
             return;
         }
+        if (tiler.HoldsBits) info.BitArea = (checked((int)areaStart), checked((int)areaBits));
         // The alias's length is the area's: the bytes its bits fill, which SR10 makes whole (§2023:8.5.1.6.3).
         ren.Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display,
             Length: RecordLayout.ItemSize(areaBits / BitLayout.BitsPerCharacter), Digits: 0, Scale: 0, Signed: false);
@@ -215,7 +217,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
     /// <summary>The entry-level rules over the resolved pair (subject, data-name-2), asked once per REDEFINES clause by
     /// <see cref="Run"/>: the one place both entries are known. <paramref name="scope"/> is the entry
     /// sequence the pair was resolved in (the subject's siblings, or the roots of its own section), in source order.</summary>
-    private static void ScreenRedefinesEntry(DataBinder binder, DataItem item, DataItem target, IReadOnlyList<DataItem> scope)
+    private static void ScreenRedefinesEntry(DataBinder binder, DataItem item, DataItem target, NameTables.RedefinitionScope scope)
     {
         string name = item.DisplayName;
         string tname = target.DisplayName;
@@ -227,7 +229,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // overlay layout (ClassifyRedefinesClasses) tolerates the gap, which is why nothing else could see it. A
         // compiler temporary is no entry of the program, and at top level only the roots of the subject's own section
         // lie between the pair (LinkRedefinitionsPass picked data-name-2 among exactly those).
-        if (FirstInterveningStorage(item, target, scope) is { } between)
+        if (scope.FirstInterveningStorage(item, target) is { } between)
             binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.EntryBetweenThemDefinesNewStorage, name, tname, between.DisplayName);
 
         // SR2: a 77 and an 01 are both roots, so name resolution alone cannot tell them apart; the written
@@ -280,25 +282,6 @@ internal sealed class ResolveRedefinesPass : IBindPass
                 binder.Edition.Error(DiagnosticArms.RedefinesEntryRule.RequiresByteBoundaryBeginsAtBit, name, tname,
                     start % BitLayout.BitsPerCharacter);
         }
-    }
-
-    /// <summary>The first entry of <paramref name="scope"/> after <paramref name="target"/> and before the subject that
-    /// defines storage (§2023:13.18.44.3 SR10): an entry with no REDEFINES clause of its own that is not a based entry; null when the
-    /// pair is adjacent or only such entries lie between them. Several redefinitions of one area are the clause's whole purpose
-    /// (SR7), and a based entry is "a template that is dynamically associated with storage" (§2023:13.18.5.4 GR1), whether the BASED
-    /// clause is its own or comes from its TYPE or SAME AS operand, so it defines no storage area.</summary>
-    private static DataItem? FirstInterveningStorage(DataItem item, DataItem target, IReadOnlyList<DataItem> scope)
-    {
-        bool afterTarget = false;
-        foreach (var entry in scope)
-        {
-            if (ReferenceEquals(entry, item)) return null;
-            if (ReferenceEquals(entry, target)) { afterTarget = true; continue; }
-            if (afterTarget && entry.RedefinesTargetName is null && !entry.IsBased && !entry.IsCompilerTemp
-                && (item.Parent is not null || entry.Section == item.Section))
-                return entry;
-        }
-        return null;
     }
 
     /// <summary>The bit offset of <paramref name="target"/> within its record (§2023:8.5.1.6.3 placement), or -1 when an

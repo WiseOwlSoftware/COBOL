@@ -518,7 +518,7 @@ internal sealed class InvokeBinder(BinderContext ctx, StatementBindContext host)
         // A factory-object receiver's argument profiles live in the FACTORY singleton type, not the instance class:
         // OoMethodSymbol.ProfileOwnerClrName (the method's IsFactory) names it for every call form.
         var resolved = host.MethodSearch.OoBindSearchedInvoke(site, m, new MethodSearchBinder.MethodSearch(cls, null, rdesc.Factory, null), InvokeForm.Instance, receiver, rdesc);
-        return resolved is BoundInvoke { Method.Standard: StandardMethod.None } typed ? typed with { ReceiverClass = cls } : resolved;
+        return resolved is BoundInvoke typed ? typed with { ReceiverClass = cls } : resolved;
     }
 
     /// <summary>An invocation whose method is selected in each expansion:

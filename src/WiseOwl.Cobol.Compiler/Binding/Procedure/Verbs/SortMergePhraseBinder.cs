@@ -118,6 +118,13 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
         return BoundRejected.Reported(ctx.Edition);
     }
 
+    /// <summary>The minimum record size of a file whose records vary in size, or null: the keys of a statement ask it one by one, and it is read off
+    /// every entry of the records.</summary>
+    private int? MinimumOf(FileModel file) =>
+        _minimums.TryGetValue(file, out int? minimum) ? minimum : _minimums[file] = file.RecordSizeVaries ? file.SpecifiedMinRecordSize : null;
+
+    private readonly Dictionary<FileModel, int?> _minimums = new(ReferenceEqualityComparer.Instance);
+
     /// <summary>Bind one ASC/DESC key phrase's data-names into <paramref name="keys"/> (ISO §2023:14.9.40.4 GR1, the
     /// direction word is transitive across the phrase's data-names; each <c>sortKeyPhrase</c>/<c>mergeKeyPhrase</c>
     /// begins with its own ASCENDING|DESCENDING, so per-phrase application IS GR1, and GR2: significance is
@@ -190,7 +197,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBindCont
             // (§2023:13.18.43.4 GR9 when the RECORD clause states none, FileModel.SpecifiedMinRecordSize; at 85 the smaller of a format 3 clause's integer-4 and the smallest record described, §1985:VII.3.8.4 GR14), and the rule applies to
             // every file whose records vary, including the implied Format 2 of a variable-length record (D-FRA);
             // it fires whether or not a RECORD clause writes integer-2.
-            if (file.RecordSizeVaries && file.SpecifiedMinRecordSize is var min && win.MaxEnd > min)
+            if (MinimumOf(file) is { } min && win.MaxEnd > min)
                 ctx.Edition.Error(DiagnosticArms.SortKeyBeyondMinimumRecord.SortMergeKeyRecordDescribesVariable, WrittenSource.Of(dref),
                     win.FollowsVariable
                         ? $"follows a variable-length member of record '{root.DisplayName}' and can reach byte {win.MaxEnd}"

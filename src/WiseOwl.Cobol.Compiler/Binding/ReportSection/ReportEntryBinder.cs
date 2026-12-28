@@ -537,7 +537,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 if (sourceNeedsNumericEntry && pic.Category is not (PicCategory.Numeric or PicCategory.NumericEdited))
                     Edition.Error(DiagnosticArms.ReportSourceExpressionNotNumeric.SourceClauseSpecifiesArithmeticExpressionRounded,
                         model.DisplayName, entryName ?? "FILLER", picText, ItemCategory.CategoryName(pic));
-                int uid = _d.TakeUid();
+                var uid = _d.TakeUid();
                 var item = new DataItem
                 {
                     Level = level,
@@ -627,7 +627,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 Name = spec.cobolWord().GetText(),
                 FromWords = fromCtx is null ? null : WordsOf(fromCtx),
                 ByWords = byCtx is null ? null : WordsOf(byCtx),
-                Uid = _d.TakeUid(),
+                Uid = _d.TakeUid().Number,
                 Entry = _d.ClauseSyntax.EntryOf(ge),
                 Enclosing = enclosing,
                 Recurrent = byCtx is not null && names.Any(n => HasWord(byCtx, n)),

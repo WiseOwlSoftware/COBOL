@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 
@@ -48,18 +49,17 @@ internal sealed class LinkRedefinitionsPass : IBindPass
 
     /// <summary>Link each redefiner of the composed forest (roots, TYPE / SAME AS clones and the TYPEDEF templates:
     /// every clone's target feeds the layout) to the entry its REDEFINES clause names: §2023:13.18.44.3 SR4/SR7 and NOTE 1, the
-    /// original definition among the same-named entries that precede it in <see cref="RedefinitionScopeOf"/> (the placement, never a
+    /// original definition among the same-named entries that precede it in its scope (<see cref="RedefinitionScopes"/>; the placement, never a
     /// qualifier: "Data-name-2 shall not be qualified", SR6). A template's own level-01 entry has no siblings to redefine.
     /// <para>Every clone is linked in its own scope (its target feeds the layout); only a written entry (no clone) is reported, so a
     /// type is diagnosed once, at its declaration.</para></summary>
     public void Run(DataBinder binder)
     {
+        var scopes = new RedefinitionScopes(binder);
         foreach (var item in binder.Forests.CompositionForest())
             if (item.RedefinesTargetName is { } tname && !(item.Parent is null && item.IsTypedef))
             {
-                item.SetRedefinition(
-                    DataItem.RedefinedEntry(binder.Symbols.RedefinitionCandidatesOf(item, RedefinitionScopeOf(binder, item))),
-                    RedefinitionKind.Clause);
+                item.SetRedefinition(binder.Symbols.RedefinedEntryOf(item, scopes.Of(item)), RedefinitionKind.Clause);
                 if (item.RedefinesTarget is not null)
                 {
                     // The written data-name-2 is a reference to the entry it is linked to.
@@ -109,12 +109,12 @@ internal sealed class LinkRedefinitionsPass : IBindPass
     {
         for (var at = item; at.Parent is { } above; at = above)
         {
-            if (binder.Symbols.RedefinitionCandidatesOf(item, [above]).Count > 0) return above;
+            if (binder.Symbols.IsNamedByRedefinition(item, above)) return above;
             foreach (var sibling in above.Children)
             {
                 if (ReferenceEquals(sibling, at)) break;
                 foreach (var d in RecordTree.SelfAndDescendantsOf(sibling).Where(d => d.Level != item.Level))
-                    if (binder.Symbols.RedefinitionCandidatesOf(item, [d]).Count > 0) return d;
+                    if (binder.Symbols.IsNamedByRedefinition(item, d)) return d;
             }
         }
         return null;
@@ -129,25 +129,34 @@ internal sealed class LinkRedefinitionsPass : IBindPass
             {
                 if (ReferenceEquals(sibling, above)) break;
                 foreach (var d in RecordTree.DescendantsOf(sibling).Where(d => d.Level == item.Level))
-                    if (binder.Symbols.RedefinitionCandidatesOf(item, [d]).Count > 0) return d;
+                    if (binder.Symbols.IsNamedByRedefinition(item, d)) return d;
             }
         return null;
     }
+}
 
-    /// <summary>
-    /// The entries a REDEFINES clause of <paramref name="item"/> is resolved and screened among: the one statement of that scope,
-    /// read by this pass (the link) and by <see cref="ResolveRedefinesPass"/> (§2023:13.18.44.3 SR10's intervening-storage screen).
-    /// A subordinate (02+) redefiner's siblings (correct in every scope). A top-level 01/77 METHOD redefiner's own section of the
-    /// owning method (§2023:13.18.44.3, the target is a preceding item in the same data description; a method may not redefine
+/// <summary>
+/// The entries a REDEFINES clause is resolved and screened among, one scope for all the clauses in it: the one statement of that scope,
+/// read by <see cref="LinkRedefinitionsPass"/> (the link) and by <see cref="ResolveRedefinesPass"/> (§2023:13.18.44.3 SR10's
+/// intervening-storage screen).
+/// </summary>
+internal sealed class RedefinitionScopes(DataBinder binder)
+{
+    private readonly Dictionary<object, RedefinitionScope> _scopes = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The scope of <paramref name="item"/>'s clause. A subordinate (02+) redefiner's siblings (correct in every scope). A top-level
+    /// 01/77 METHOD redefiner's own section of the owning method (§2023:13.18.44.3, the target is a preceding item in the same data
+    /// description; a method may not redefine
     /// object or program data, §2023:11.7.4 GR5, and cross-section local / LINKAGE aliasing is illegal, their storage classes differ),
-    /// never the cross-scope global roots. Any other top-level redefiner, the unit's roots: the candidates are
-    /// narrowed to the subject's own section by <see cref="NameTables.SymbolTable.RedefinitionCandidatesOf"/>.
-    /// </summary>
-    internal static IReadOnlyList<DataItem> RedefinitionScopeOf(DataBinder binder, DataItem item)
+    /// never the cross-scope global roots. Any other top-level redefiner, the unit's roots, narrowed to the subject's own section by
+    /// <see cref="RedefinitionScope.Shares"/>.</summary>
+    public RedefinitionScope Of(DataItem item)
     {
-        if (item.Parent is { } par) return par.Children;
-        if (binder.Oo.RootOwner.TryGetValue(item.Root, out var mm))
-            return mm.Binding!.LocalRoots.Contains(item) ? mm.Binding!.LocalRoots : mm.Binding!.LinkageRoots;
-        return binder.State.Forest.Roots;
+        if (item.Parent is { } parent) return Of(parent.Children);
+        if (!binder.Oo.RootOwner.TryGetValue(item.Root, out var method)) return Of(binder.State.Forest.Roots);
+        return Of(method.Binding!.LocalRoots) is var local && local.Holds(item) ? local : Of(method.Binding!.LinkageRoots);
     }
+
+    private RedefinitionScope Of(IReadOnlyList<DataItem> entries) =>
+        _scopes.TryGetValue(entries, out var scope) ? scope : _scopes[entries] = new(entries);
 }

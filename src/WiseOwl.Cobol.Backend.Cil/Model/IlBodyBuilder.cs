@@ -461,7 +461,7 @@ public sealed class IlBodyBuilder
         // Only a branch, leave or switch target and the first instruction of a handler or filter can be entered by more than one path; every other instruction is
         // entered once, by falling through from the one before it or by the scan of code no path reaches (which enters the first unwalked instruction, whose
         // predecessor, walked already, does not fall into it). Only a join therefore keeps the typed stack it was first entered with, to compare a later entry
-        // against: stateDepth[i] slots of states from stateStart[i], one buffer for the body.
+        // against. Stacks share the slots below the ones they differ in (EvaluationStack), so a branch among many pending operands costs no copy of them.
         var joins = new bool[n];
         foreach (IlInstruction ins in code)
             switch (IlOpInfo.Of(ins.Op).Flow)
@@ -475,10 +475,9 @@ public sealed class IlBodyBuilder
             if (region.Kind == IlRegionKind.Filter) joins[region.FilterStart] = true;
         }
         var walked = new bool[n];
-        var stateStart = new int[n];
-        var stateDepth = new int[n];
-        var states = new List<StackSlot>();
-        var work = new Stack<(int Instruction, StackSlot[] Stack)>();
+        var states = new Dictionary<int, EvaluationStack.Slot?>();
+        var work = new Stack<(int Instruction, EvaluationStack.Slot? Stack)>();
+        var thrown = new EvaluationStack.Slot(StackSlot.ObjectRef, null);
         ImmutableArray<StackSlot> arguments = IlStackTypes.Arguments(signature, null);
         StackSlot returns = signature.ReturnsValue ? IlStackTypes.Of(signature.ReturnType) : StackSlot.Unknown;
         // Pushed in reverse so the entry is walked first; a handler is entered with the exception on the stack
@@ -486,12 +485,12 @@ public sealed class IlBodyBuilder
         for (int r = regions.Count - 1; r >= 0; r--)
         {
             IlExceptionRegion region = regions[r];
-            work.Push((region.HandlerStart, region.Kind is IlRegionKind.Catch or IlRegionKind.Filter ? [StackSlot.ObjectRef] : []));
-            if (region.Kind == IlRegionKind.Filter) work.Push((region.FilterStart, [StackSlot.ObjectRef]));
+            work.Push((region.HandlerStart, region.Kind is IlRegionKind.Catch or IlRegionKind.Filter ? thrown : null));
+            if (region.Kind == IlRegionKind.Filter) work.Push((region.FilterStart, thrown));
         }
-        work.Push((0, []));
+        work.Push((0, null));
         int scan = 0;
-        var stack = new List<StackSlot>();
+        var stack = new EvaluationStack();
         while (true)
         {
             if (work.Count == 0)
@@ -499,32 +498,24 @@ public sealed class IlBodyBuilder
                 // ECMA-335 III.1.7.5: code no walked path reaches is entered with an empty stack.
                 while (scan < n && walked[scan]) scan++;
                 if (scan == n) break;
-                work.Push((scan, []));
+                work.Push((scan, null));
             }
-            (int i, StackSlot[] entry) = work.Pop();
-            stack.Clear();
-            stack.AddRange(entry);
+            (int i, stack.Top) = work.Pop();
             while (true)
             {
                 if (i >= n) throw new IlModelException("control falls off the end of the method body");
                 if (walked[i])
                 {
                     if (!joins[i]) throw new IlModelException($"instruction {i} ({code[i].Op}) is entered twice and is no branch target or handler start");
-                    int seen = stateStart[i];
-                    if (stateDepth[i] != stack.Count)
-                        throw new IlModelException($"instruction {i} ({code[i].Op}) is reached with stack depths {stateDepth[i]} and {stack.Count}");
-                    for (int k = 0; k < stack.Count; k++)
-                        if (!IlStackTypes.Merges(states[seen + k], stack[k]))
-                            throw new IlStackTypeException($"instruction {i} ({code[i].Op}) is reached with {states[seen + k]} and {stack[k]} in stack slot {k} (ECMA-335 III.1.7.5)");
+                    EvaluationStack.Slot? seen = states[i];
+                    if ((seen?.Depth ?? 0) != stack.Count)
+                        throw new IlModelException($"instruction {i} ({code[i].Op}) is reached with stack depths {seen?.Depth ?? 0} and {stack.Count}");
+                    if (EvaluationStack.FirstUnmerged(seen, stack.Top) is var (first, now))
+                        throw new IlStackTypeException($"instruction {i} ({code[i].Op}) is reached with {first.Value} and {now.Value} in stack slot {first.Depth - 1} (ECMA-335 III.1.7.5)");
                     break;
                 }
                 walked[i] = true;
-                if (joins[i])
-                {
-                    stateStart[i] = states.Count;
-                    stateDepth[i] = stack.Count;
-                    states.AddRange(stack);
-                }
+                if (joins[i]) states[i] = stack.Top;
                 IlInstruction ins = code[i];
                 IlOpInfo info = IlOpInfo.Of(ins.Op);
                 int before = stack.Count;
@@ -540,11 +531,11 @@ public sealed class IlBodyBuilder
                         i++;
                         continue;
                     case IlFlow.ConditionalBranch:
-                        work.Push(((int)ins.Value, [.. stack]));
+                        work.Push(((int)ins.Value, stack.Top));
                         i++;
                         continue;
                     case IlFlow.Switch:
-                        foreach (int target in (ImmutableArray<int>)ins.Reference!) work.Push((target, [.. stack]));
+                        foreach (int target in (ImmutableArray<int>)ins.Reference!) work.Push((target, stack.Top));
                         i++;
                         continue;
                     case IlFlow.Branch:
@@ -552,7 +543,7 @@ public sealed class IlBodyBuilder
                         continue;
                     case IlFlow.Leave:
                         i = (int)ins.Value;
-                        stack.Clear();
+                        stack.Top = null;
                         continue;
                 }
                 break;   // IlFlow.Exit
@@ -562,17 +553,15 @@ public sealed class IlBodyBuilder
     }
 
     /// <summary>One instruction's effect on the typed stack (<see cref="IlStackTypes"/>; ECMA-335 III.1.5 and each instruction's own clause in Partition III).</summary>
-    private static void Step(IlInstruction ins, int i, List<StackSlot> stack, ImmutableArray<StackSlot> arguments, IReadOnlyList<IlLocal> locals,
+    private static void Step(IlInstruction ins, int i, EvaluationStack stack, ImmutableArray<StackSlot> arguments, IReadOnlyList<IlLocal> locals,
         IlMethodSignature signature, StackSlot returns)
     {
         StackSlot Pop()
         {
             if (stack.Count == 0) throw new IlModelException($"instruction {i} ({ins.Op}) pops an empty stack");
-            StackSlot top = stack[^1];
-            stack.RemoveAt(stack.Count - 1);
-            return top;
+            return stack.Pop();
         }
-        void Push(StackSlot slot) => stack.Add(slot);
+        void Push(StackSlot slot) => stack.Push(slot);
         IlStackTypeException Bad(string what) => new($"instruction {i} ({ins.Op}): {what}");
         // A store pops its value and checks it against the location's type. The location is spelled only when the check fails: a store that
         // names a parameter, local or field would otherwise format its message for every such instruction of every body.

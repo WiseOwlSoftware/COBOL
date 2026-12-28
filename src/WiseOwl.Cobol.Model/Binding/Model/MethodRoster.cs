@@ -91,8 +91,8 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
     internal static IReadOnlyList<OoMethodSymbol> Distinct(IEnumerable<OoMethodSymbol?> inspected)
     {
         var candidates = new List<OoMethodSymbol>();
-        foreach (var own in inspected)
-            if (own is { } m && !candidates.Exists(earlier => earlier.IsMatchedAlike(m))
+        foreach (var m in inspected.OfType<OoMethodSymbol>())
+            if (!candidates.Exists(earlier => earlier.IsMatchedAlike(m))
                 && (candidates.Find(earlier => earlier.Slot == m.Slot) is null or { Binding: null } or { TakesInvocation: true }))
                 candidates.Add(m);
         return candidates;

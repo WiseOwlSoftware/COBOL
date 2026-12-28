@@ -88,7 +88,7 @@ internal static class ReplaceStatementProcessor
             if (replaceIdx < 0)
             {
                 // No REPLACE statement in the text and none in force: the text is the resultant text, and no copy of it is made.
-                if (pos == 0 && states.Active.Count == 0 && (inForce is null || scopeEnds.Length == 0)) return mapped;
+                if (pos == 0 && states.Active.IsEmpty && (inForce is null || scopeEnds.Length == 0)) return mapped;
                 ApplyActive(pos, text.Length);
                 break;
             }

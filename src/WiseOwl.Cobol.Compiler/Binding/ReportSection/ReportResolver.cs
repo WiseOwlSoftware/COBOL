@@ -357,7 +357,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                     // clause cannot be folded against); the run-time test still owns it.
                     else if (op.RefModStart is { } ctlStart && ctl.Item is { } ctlRmItem
                              && RefModBinder.FixedPositionCount(ctlRmItem) is { } ctlSize
-                             && RefModBinder.LiteralRefModRangeViolation($"RD '{model.DisplayName}': CONTROL operand '{op}'", ctlSize, ctlStart, op.RefModLength,
+                             && RefModBinder.LiteralRefModRangeViolation(() => $"RD '{model.DisplayName}': CONTROL operand '{op}'", ctlSize, ctlStart, op.RefModLength,
                                  omittedLength: op.RefModLength is null, allowZeroLength: true, Edition.Edition) is { } outOfRange)
                         Edition.Error(outOfRange);
                 }

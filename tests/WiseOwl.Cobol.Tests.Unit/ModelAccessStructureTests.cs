@@ -137,7 +137,7 @@ public sealed class ModelAccessStructureTests
         var cls = comp.ClassUnits.Single(c => c.Name == "PB4380K");
         var formal = cls.Symbol.Methods.Single().Binding!.Formals.Single();
         Assert.True(formal.CarrierResident);
-        var carrier = new StatementLocal(StatementLocalRole.MethodFormalCarrier, formal.Item.Uid);
+        var carrier = new StatementLocal(StatementLocalRole.MethodFormalCarrier, formal.Item.Uid.Number);
         Assert.Equal(new FormalCarrier.Local(carrier), formal.Item.ResidentCarrier);
         var place = Assert.IsType<MemberPlace>(cls.Places.Of(formal.Item));
         Assert.Equal([typeof(LocalRootSegment), typeof(CarrierValueSegment)], place.Path.Segments.Select(s => s.GetType()));

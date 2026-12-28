@@ -641,17 +641,15 @@ internal sealed class ObjectClassNames
     /// <summary>The interface's full method surface: own prototypes + the INHERITS closure (§2023:9.3.8.2.2), one prototype per
     /// method-name, the externalized one (§2023:11.7.4 GR1b). A name the interface declares presents its own prototype, which conforms
     /// to each inherited one of the name (<c>OverrideResolver.CheckPrototypes</c>); another name
-    /// inherited from several interfaces presents the prototype every other one conforms to (<see cref="ChooseInheritedPrototype"/>;
+    /// inherited from several interfaces presents the prototype every other one conforms to, which the nearest interface that inherits it from several chose (<see cref="ChooseInheritedPrototype"/>;
     /// §2023:11.6.3 SR5), before that pass, the nearest (<see cref="OoInterfaceSymbol.InheritedClosure"/>'s order).</summary>
     internal IReadOnlyList<OoMethodSymbol> AllPrototypes(OoInterfaceSymbol iface)
     {
         var surface = new List<OoMethodSymbol>();
-        var choice = _conformingChoice.GetValueOrDefault(iface);
         var seen = new HashSet<ExternalizedMethodName>();
         foreach (var i in iface.InheritedClosure(includeSelf: true))
-            foreach (var m in i.Prototypes)
-                if (seen.Add(m.RosterKey))
-                    surface.Add(choice?.GetValueOrDefault(m.RosterKey) ?? m);
+            foreach (var m in i.PresentedHere)
+                if (seen.Add(m.RosterKey)) surface.Add(m);
         return surface;
     }
 

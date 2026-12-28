@@ -94,8 +94,8 @@ internal static class RepositoryPrototypeBinder
     /// (§2023:8.4.6.7), in the group and then in the repository. No hit is REPO-1 at the specifier (SR10) and leaves the name
     /// unmapped; a definition that follows the element and has no prototype is such a name. A hit that is not the function the word
     /// names, while a different function does carry the word, warns (COBOL2969): the externalized name wins, as GnuCOBOL's does.
-    /// <para>The table starts from the group's functions by word as of <paramref name="position"/>
-    /// (<see cref="GroupRepositoryProvider.FunctionsVisibleAt"/>: each word's first answer), which lets a reference to a function the
+    /// <para>A word that no specifier answers is asked of the group's functions as of <paramref name="position"/>
+    /// (<see cref="GroupRepositoryProvider.FunctionVisibleAt"/>), which lets a reference to a function the
     /// element did not declare say which function it could have meant. A specifier naming the function definition it is written in
     /// is ignored (§2023:12.3.8.3 SR11; the definition is <see cref="BoundUnit.SelfAndContainers"/>' function member) and the
     /// name resolves to its own signature, registered LAST, as <see cref="ResolvePrograms"/> registers its self entry: a
@@ -105,7 +105,6 @@ internal static class RepositoryPrototypeBinder
     internal static void ResolveFunctions(DataBinder data, BoundUnit? unit, RepositoryResolver repository, int position, ElementBinders binders)
     {
         var table = data.Symbols;
-        var groupFunctions = repository.Group.FunctionsVisibleAt(position).Select(static a => a.Signature).ToList();
         var resolved = new List<(string Word, UserFunctionSignature? Signature)>();
         foreach (var (name, specifier) in table.Prototypes.FunctionSpecifiersInScope())
         {
@@ -140,6 +139,6 @@ internal static class RepositoryPrototypeBinder
             resolved.Add((u.Name, new UserFunctionSignature(u.Name, u.ExternalizedName, signature.Returning, signature.Formals,
                 DefinitionCompiledHere: true) { Definition = u }));   // §2023:8.4.6.6: the element's own definition
         }
-        table.Prototypes.FunctionPrototypesResolved(groupFunctions, resolved);
+        table.Prototypes.FunctionPrototypesResolved(word => repository.Group.FunctionVisibleAt(word, position)?.Signature, resolved);
     }
 }

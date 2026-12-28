@@ -35,6 +35,25 @@ internal static class WrittenListReader
         return tokens;
     }
 
+    /// <summary>The one terminal under <paramref name="node"/>, or null when it has none or several.</summary>
+    internal static IToken? SoleToken(IParseTree node)
+    {
+        while (node is not ITerminalNode)
+        {
+            IParseTree? only = null;
+            for (int i = 0; i < node.ChildCount; i++)
+            {
+                var child = node.GetChild(i);
+                if (child is not ITerminalNode && child.ChildCount == 0) continue;
+                if (only is not null) return null;
+                only = child;
+            }
+            if (only is null) return null;
+            node = only;
+        }
+        return ((ITerminalNode)node).Symbol;
+    }
+
     /// <summary>A name as the subscript reader reads one: a word that can name a data item, an index-name or a
     /// constant (the lexer's own data-name word set, <c>CobolLexer.SubscriptTriggerTokens</c>, IDENTIFIER plus every
     /// context-sensitive word that can be user-defined). Whether it names one here is the resolver's question.</summary>

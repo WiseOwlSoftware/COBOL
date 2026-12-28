@@ -120,7 +120,12 @@ public sealed class LineOrigin
     public OriginSpan PointAt(int column)
     {
         int k = 0;
-        while (k + 1 < _spans.Length && _spans[k + 1].ResultColumn <= column) k++;
+        for (int after = _spans.Length; after - k > 1;)
+        {
+            int middle = (k + after) / 2;
+            if (_spans[middle].ResultColumn <= column) k = middle;
+            else after = middle;
+        }
         return _spans[k].Advanced(Math.Max(column - _spans[k].ResultColumn, 0), column);
     }
 

@@ -22,6 +22,14 @@ internal static class EmitWalk
         return found;
     }
 
+    /// <summary>Whether a node of kind <typeparamref name="T"/> stands at or under <paramref name="root"/>: the walk ends at the first.</summary>
+    public static bool Holds<T>(EmitNode? root) where T : EmitNode
+    {
+        bool found = false;
+        Walk(root, node => !(found |= node is T));
+        return found;
+    }
+
     /// <summary>Walk every node at or under <paramref name="root"/>, before its children; <paramref name="enter"/> says whether to walk under the node.</summary>
     public static void Walk(EmitNode? root, Func<EmitNode, bool> enter) => new Sink(enter).Child("", root);
 

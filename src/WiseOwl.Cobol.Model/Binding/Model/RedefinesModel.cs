@@ -79,6 +79,11 @@ public sealed class RenamesInfo
     /// filler of §2023:8.5.1.6.3, which no leaf describes.</summary>
     public List<RenamesSpanPart> Span { get; } = [];
 
+    /// <summary>The storage area of the THROUGH form in a record that holds a bit item, in bits of the record: from data-name-2's first bit to the end of data-name-3's last
+    /// occurrence. §2023:8.5.1.6.3 packs same-level bit items into shared bytes, so there the area is a window of the record's image and not a row of
+    /// its leaves. Null for a record with no bit item, and for an alias that was refused.</summary>
+    public (int StartBit, int Bits)? BitArea { get; set; }
+
     /// <summary>The leaves the rename spans (the parts' leaves): the strong-type check's view.</summary>
     public IEnumerable<DataItem> SpanLeaves => Span.Select(p => p.Leaf);
 
@@ -220,6 +225,15 @@ public sealed class RedefinesClass
 
     /// <summary>The class members (canonical + every redefiner), in source order.</summary>
     public List<DataItem> Members { get; } = [];
+
+    /// <summary>Whether <paramref name="item"/> is one of <see cref="Members"/>: asked of every member where a layout is measured.</summary>
+    public bool Holds(DataItem item)
+    {
+        if (_members?.Count != Members.Count) _members = new(Members, ReferenceEqualityComparer.Instance);
+        return _members.Contains(item);
+    }
+
+    private HashSet<DataItem>? _members;
 
     /// <summary>The overlay tier (decides the backing kind + the view accessors). Written only through
     /// <see cref="Classify"/>.</summary>
