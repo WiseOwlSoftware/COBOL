@@ -449,11 +449,10 @@ PICTURE, …, Truncation, …)`) — the one derivation the arithmetic statement
 `PIC S9(5)V9(20)` formal is 0.33333333333333333333, not the receiver-less 6-digit working scale's 0.333333), a nested
 product past the `Int128` carrier is rounded once at the formal's scale, and an expression into a
 floating-point formal evaluates in binary64 as any COMPUTE into one does (D16). Where `BoundCallArg.Formal` is null
-(GR9's first branch) there is no resultant description and the receiver-less render stands - **but an SDIDI value (a
-STANDARD-DECIMAL expression, or a numeric function that returned an SDIDI) is not cut at a scale the activating element
-chose:** it crosses at its OWN exponent through `CobolArgAdapt.ComputedValue` (`NumericRenderer.SdidiOfNode` names
-the value; the `Int128` cell holds the value at `-Exp` fraction digits, capped at the carrier's 38, and its `Sending`
-states the value's own characters and digits), so only the formal cuts it: a `CALL W USING BY CONTENT FUNCTION
+the value is evaluated for a numeric formal of any description (`ReceiverContext.Unseen`: every digit kept) and **crosses exactly, not
+cut at a scale the activating element chose:** `CobolArgAdapt.ComputedValue` carries it as a `CobolExact` (`CobolArg.ComputeSent`)
+beside a cell that shows its digits to a formal that is not numeric, and an item whose COMPUTE converts it (STANDARD-DECIMAL) sends the
+converted value beside its own, so only the formal cuts it: a `CALL W USING BY CONTENT FUNCTION
 MIN(F 3)` of a prototype whose program is compiled apart sends the group formal the same digits as `CALL … AS NESTED` and `MOVE` (it sent `0000100` of 0.0001, and `2000000`
 of 2, from the 6-digit floor), and a formal the activation boundary lands by GR9's COMPUTE (a REPOSITORY program-specifier)
 takes `0.333333333333` of 0.3333333333333333 where the floor gave `0.333333000000`.

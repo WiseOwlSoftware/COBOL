@@ -161,14 +161,14 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
 
     /// <summary>A numeric induction variable of PERFORM VARYING set to its FROM operand. §2023:14.9.28.4 GR12 makes the initialization value of an identifier "the content of the
     /// data item referenced by that identifier" and GR13 a sets the variable to it (§1985:VI.6.21.4 GR10d: "is set to literal-1 or the current value of the data item"): one item takes the content of
-    /// another and nothing is computed, so it is the elementary MOVE (§2023:14.9.25.4 GR6) at every edition and in every arithmetic mode. A FLOAT-LONG variable takes the binary64
+    /// another and nothing is computed, so it is the elementary MOVE (<see cref="VaryingLevel.InitialMove"/>) at every edition and in every arithmetic mode. A FLOAT-LONG variable takes the binary64
     /// nearest to 0.1, as <c>MOVE 0.1 TO F</c> stores it, not the truncation of an arithmetic statement's transfer. The caller places the receiver's accessors.</summary>
     /// <param name="variable">The induction variable.</param>
-    /// <param name="from">The FROM operand.</param>
-    public ImmutableArray<EmitStmt> Initialize(Place variable, BoundOperand from)
+    /// <param name="level">The level whose FROM operand it takes.</param>
+    public ImmutableArray<EmitStmt> Initialize(Place variable, VaryingLevel level)
     {
         using var arithmetic = ctx.NativeArithmeticOperation.Push(false);   // no operation of the PERFORM's
-        return move.EmitReceiver(new BoundMove(from, [variable]), 0);
+        return move.EmitReceiver(level.InitialMove(variable), 0);
     }
 
     /// <summary>The augment of the item PERFORM VARYING or SEARCH VARYING varies (§2023:14.9.28.4 GR13, §2023:14.9.37.4 GR3 b and c): index-name / index data item → the

@@ -57,6 +57,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
+- **D-INCREMENT** (determination): the arithmetic of a value that the standard increments or sets without naming a statement ([§2023:14.9.28.4 GR13](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr13), [§2023:14.9.22.4 GR12](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr12), [§2023:14.9.37.4 GR3](../../../../standard/2023/clause-14-9-37/#14-9-37-4-gr3), [§2023:14.9.48.4 GR6](../../../../standard/2023/clause-14-9-48/#14-9-48-4-gr6))
 - **SUM-CATEGORY** (determination): a SUM entry's category is judged against the INTEGER numeric row of Table 16 ([§2023:13.18.54.3 SR2](../../../../standard/2023/clause-13-18-54/#13-18-54-3-sr2))
 - **A.4.11** (Annex A.4, optional module): Report Writer
 <!-- /generated:specifics -->

@@ -444,9 +444,8 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         var from = OperandAtOperation(lv.From, output);
         if (lv.Var is SetPlaceTarget { Place: var variable })
         {
-            var sending = new BoundComputedOperand(from) { FunctionValue = lv.FromKind is VaryingOperandKind.Identifier };
             // GR12: identified as it is set; the setting operation only stores the variable, so an object property's GET is not invoked for it (§2023:8.4.3.9.4 GR2, GR3)
-            output.AddRange(brackets.Receive(variable, null, () => set.Initialize(variable, sending.EnclosedOperand ?? sending), storesOnly: true));
+            output.AddRange(brackets.Receive(variable, null, () => set.Initialize(variable, lv), storesOnly: true));
         }
         else
             output.AddRange(SetNodes.Landed(ctx, num, num.RenderOperandLike(from), "PERFORM VARYING index-name FROM", (b, places, landed) =>

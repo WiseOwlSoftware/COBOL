@@ -97,7 +97,7 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
     /// <c>ADD addend TO counter</c>: the addend is the initial evaluation
     /// (<c>NumericRenderer.Sum</c>), combined with the counter's content at the wider of the two scales
     /// and stored once at the counter's scale with its capacity, its ROUNDED mode and its size-error test (the
-    /// receiver's profile, GR1). The counter's content arrives as the closure's argument and the stored content is the
+    /// receiver's profile, GR1); an expression is an operand of <c>COMPUTE counter = counter + (expression)</c> (<see cref="Added"/>). The counter's content arrives as the closure's argument and the stored content is the
     /// closure's value. A null addend was refused at bind, and the closure then fails loudly rather than add nothing.
     /// <para>The combination is the final transfer into the counter (<c>outermost</c>), so under ARITHMETIC IS STANDARD, whose techniques "used in handling … the SUM
     /// clause" are standard arithmetic's (§2002:11.8.4.2 GR2), the standard intermediate data item is rounded to 31 digits as an ADD statement's is
@@ -124,12 +124,21 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
                 : varying.VaryingCounters(source.Family.Report, source.Varyings, source.Family.Columns > 1 ? source.Coordinates[^1] : 0, valued));
         // The addend's operand-evaluation steps run inside the closure, before the addition reads it: the addition is the addend's evaluation (GR3's ADD / COMPUTE).
         var apply = addend.Value is { } value
-            ? NumericRenderer.StoreNode(num.SumInto(new NumX(Read(counter), family.Scale), "+", Addend(value, valued.Of(addend.Counters), rcv, body), rcv),
+            ? NumericRenderer.StoreNode(Added(new NumX(Read(counter), family.Scale), value, Addend(value, valued.Of(addend.Counters), rcv, body), rcv),
                 Tree.Places.Profile(family.Register), sum.Rounding, raiseOnSizeError: true)
             : K.Loud(Wide, rejected);
         body.Add(b.Return(apply));
         return Closures.Lambda(b, [counter], [.. body], Apply, isStatic: false);
     }
+
+    /// <summary>The addition's result: <c>ADD addend TO counter</c>, or for an arithmetic expression <c>COMPUTE counter = counter + (expression)</c>
+    /// (§2023:13.18.54.4 GR3), whose addition is an operation of the expression, by the techniques of the arithmetic in effect for it
+    /// (<see cref="NumericRenderer.Combine"/>), and not the digit-preserving sum of an ADD.</summary>
+    private NumX Added(NumX counter, BoundExpr addend, NumX value, in ReceiverContext rcv) =>
+        IsArithmeticExpression(addend) ? num.Combine(counter, "+", value, rcv, outermost: true) : num.SumInto(counter, "+", value, rcv);
+
+    private static bool IsArithmeticExpression(BoundExpr addend) =>
+        ReportClauseEmitter.InnerOf(addend) is BoundBinary or BoundNegate or BoundPower;
 
     /// <summary>An addend of one addition: its value, null when it was refused at bind, and the VARYING counters it names.</summary>
     private readonly record struct SumOperand(BoundExpr? Value, IReadOnlyList<ReportVaryingModel> Counters);
@@ -142,7 +151,9 @@ internal sealed class ReportSumEmitter(EmitContext ctx, NumericRenderer num, EcS
         var b = B;
         int evaluated = ecState.ArgumentEvaluations;
         var evaluation = new List<EmitStmt>(clauses.Steps(ReportClauseEmitter.StepsOf(addend)));
-        var value = num.Sum([ReportClauseEmitter.InnerOf(addend)], NumericRenderer.Total, rcv, SumResultants.FixedPoint);
+        var operand = ReportClauseEmitter.InnerOf(addend);
+        var value = IsArithmeticExpression(operand) ? num.Render(operand, rcv, keepWide: true)
+            : num.Sum([operand], NumericRenderer.Total, rcv, SumResultants.FixedPoint);
         if (counters.IsEmpty && ecState.ArgumentEvaluations == evaluated)
         {
             body.AddRange(evaluation);
