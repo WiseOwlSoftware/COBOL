@@ -14,23 +14,25 @@ internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapter
 {
     private readonly ILookup<(OoClassSymbol, bool), AdapterPair> _adapters = adapters.ToLookup(static a => (a.Class, a.Factory));
 
-    /// <summary>The adapters (<see cref="AdapterPair"/>) of the IMPLEMENTS clause of <paramref name="listing"/>'s object or factory half, in the type <paramref name="self"/> of
-    /// <paramref name="stack"/>'s derivation: each implements the prototype explicitly with the prototype's signature (an adapter is no COBOL method, §2023:6.2 "Anchoring") and
+    /// <summary>The adapters (<see cref="AdapterPair"/>) of the IMPLEMENTS clause of <paramref name="listing"/>'s object or factory half, in the type <paramref name="self"/> at
+    /// <paramref name="position"/> of <paramref name="stack"/>'s derivation: each implements the prototype explicitly with the prototype's signature (an adapter is no COBOL method, §2023:6.2 "Anchoring") and
     /// returns the implementing method's result cast to the prototype's type, which rule 5 c) 2. makes an upcast and rule 5 a) an interface-typed value returned as the universal
-    /// class, which C# converts only by a cast.</summary>
-    public ImmutableArray<EmitMember> Adapters(EmitBuilder b, OoClassSymbol stack, ModuleType self, OoClassSymbol listing, bool factory) =>
+    /// class, which C# converts only by a cast. The method called is the one that a call on <c>this</c> names there (<see cref="OoClassSymbol.SelfCallReach"/>): a copy does not render a method of its
+    /// class that the emitted base's lineage defines first.</summary>
+    public ImmutableArray<EmitMember> Adapters(EmitBuilder b, OoClassSymbol stack, int position, ModuleType self, OoClassSymbol listing, bool factory) =>
         [.. _adapters[(listing, factory)].Select(a =>
         {
+            var impl = stack.SelfCallReach(position, a.Impl.Slot) ?? a.Impl;
             var parameters = OoSignatureNodes.Parameters(b, a.Proto, null);
             var (returns, nullability) = OoSignatureNodes.Return(a.Proto);
             // a method of the standard class BASE, and a prototype of its interfaces, takes no invocation (OoMethodSymbol.TakesInvocation), while the other method of the pair may take one
-            var arguments = (a.Proto.TakesInvocation, a.Impl.TakesInvocation) switch
+            var arguments = (a.Proto.TakesInvocation, impl.TakesInvocation) switch
             {
                 (false, true) => ForwardingNodes.PassThrough(b, parameters).Add(OoSignatureNodes.NoInvocation(b)),
                 (true, false) => ForwardingNodes.PassThrough(b, parameters).RemoveAt(parameters.Length - 1),
                 _ => ForwardingNodes.PassThrough(b, parameters),
             };
-            var call = modules.Linked(b, b.Call(OoSignatureNodes.MethodRefOf(DerivationFrame.DeclaringTypeOf(stack, a.Impl), a.Impl.ClrName, a.Impl), b.Load(b.ThisAt(self)), arguments), a.Impl.DisplayName);
+            var call = modules.Linked(b, b.Call(OoSignatureNodes.MethodRefOf(DerivationFrame.DeclaringTypeOf(stack, impl), impl.ClrName, impl), b.Load(b.ThisAt(self)), arguments), impl.DisplayName);
             return (EmitMember)b.Stamp(new MethodDecl(a.Proto.ClrName, parameters, returns, nullability, false, Visibility.Private, ForwardingNodes.ForwardingBody(b, call, returns, cast: true), [],
                 CarrierTypes.OfClass(a.Iface.ClrName)));
         })];

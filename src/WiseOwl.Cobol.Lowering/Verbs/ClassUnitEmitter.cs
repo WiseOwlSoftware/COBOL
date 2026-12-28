@@ -57,8 +57,8 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         var members = new EmitBuilder();
         using var memberFamily = members.Family(EmitFamily.ObjectOrientedUnits);
         var instSelf = CarrierTypes.OfModuleClass(cls.Symbol.ClrName);
-        var instExtras = new List<EmitMember>(adapters.Adapters(members, cls.Symbol, instSelf, cls.Symbol, factory: false));
-        foreach (var c in implementedHere) instExtras.AddRange(adapters.Adapters(members, cls.Symbol, instSelf, c, factory: false));
+        var instExtras = new List<EmitMember>(adapters.Adapters(members, cls.Symbol, 0, instSelf, cls.Symbol, factory: false));
+        foreach (var c in implementedHere) instExtras.AddRange(adapters.Adapters(members, cls.Symbol, 0, instSelf, c, factory: false));
         instExtras.AddRange(adapters.ClassInterfaceAdapters(members, cls.Symbol, 0, instSelf, factory: false));   // §2002:11.2.2 SR7: one name, two inherited prototypes
         // §2023:16.2.2.2 GR1, FactoryObject "determines the class of the object": the runtime BASE reads it from this
         // override, and the most-derived class's override is the runtime class's factory. Only a class that has
@@ -106,7 +106,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             ClassHalfMembers.InstanceClassTypeOverride(members, cls.Symbol.ClrName),
         };
         var facSelf = CarrierTypes.OfModuleClass(cls.Symbol.FactoryClrName);
-        foreach (var c in implementedHere.Prepend(cls.Symbol)) extras.AddRange(adapters.Adapters(members, cls.Symbol, facSelf, c, factory: true));
+        foreach (var c in implementedHere.Prepend(cls.Symbol)) extras.AddRange(adapters.Adapters(members, cls.Symbol, 0, facSelf, c, factory: true));
         extras.AddRange(adapters.ClassInterfaceAdapters(members, cls.Symbol, 0, facSelf, factory: true));
         // New's creation step (§2023:16.2.1.2 GR1), exactly when the class has BaseFactoryInterface through INHERITS
         // (§2023:16.2; §2023:9.3.9): an override of __FACTORY_BASE.__Create, so New invoked on a subclass's factory
@@ -175,7 +175,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
             var members = new EmitBuilder();
             using var memberFamily = members.Family(EmitFamily.ObjectOrientedUnits);
             var self = CarrierTypes.OfModuleClass(factory ? NamingConvention.FactoryClassName(type) : type);
-            List<EmitMember> adapterExtras = [.. implementedHere.SelectMany(c => adapters.Adapters(members, cls, self, c, factory)),
+            List<EmitMember> adapterExtras = [.. implementedHere.SelectMany(c => adapters.Adapters(members, cls, k + 1, self, c, factory)),
                 .. adapters.ClassInterfaceAdapters(members, cls, k + 1, self, factory)];
             // A copy of an imported class: its factory type, initialized before any of its methods runs (RunUnit.FactoryObject), verifies the
             // deployed class still carries the definition the copy was made from.
