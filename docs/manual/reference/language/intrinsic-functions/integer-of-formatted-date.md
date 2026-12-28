@@ -52,7 +52,7 @@ argument-1 ([§2023:15.48.4 RV1](../../../../standard/2023/clause-15/#15-48-4-rv
 validated but does not change the result.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
@@ -62,7 +62,7 @@ The conformance statement records no implementor-defined determination for this 
 A format that is not a date or combined format is a compile-time error
 ([COBOL1631](../../../../reference/diagnostics/cobol1631/)). If the content of argument-2 is not valid in the format,
 the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is
-checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL
+checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, Wise Owl COBOL
 returns zero (entry **DOC-A.1-90**).
 <!-- /hand:specifics -->
 

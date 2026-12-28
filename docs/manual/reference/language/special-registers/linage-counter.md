@@ -55,7 +55,7 @@ the rules of [qualification](../../concepts/uniqueness-of-reference/)
 ([§2023:8.4.3.14.3 SR3](../../../../standard/2023/clause-8-4/#8-4-3-14-3-sr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -1,6 +1,6 @@
 - **D-UNS4 — UNSTRING: the POINTER is read once at initiation and stored last.** §2023:14.9.48.4 GR13 — *"the content of the data item referenced by identifier-7 will contain a value equal to the initial value plus
   the number of characters examined"* — describes the non-overlapping case; GR18 (A.2 item 61) leaves
-  identifier-7 sharing storage with identifier-1, -4, -6 or -8 undefined. **WiseOwl COBOL reads the POINTER item once, at
+  identifier-7 sharing storage with identifier-1, -4, -6 or -8 undefined. **Wise Owl COBOL reads the POINTER item once, at
   initiation, and that value governs the whole examination**: INTO or COUNT IN stores into the pointer item do not move
   it, and the final pointer value overwrites them. The POINTER and TALLYING items are stored only at the end of the
   statement, so a sending item that contains either one is examined unchanged and holds the new value only afterwards

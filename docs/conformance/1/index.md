@@ -1,7 +1,7 @@
 ---
 heading: "## 1. Conformance summary (§2023:4.2.16)"
 ---
-WiseOwl COBOL is a **standard-conforming** COBOL implementation targeting ISO/IEC 1989:2023, with correct support for
+Wise Owl COBOL is a **standard-conforming** COBOL implementation targeting ISO/IEC 1989:2023, with correct support for
 the 1985, 2002, and 2014 editions selected by `--std`. The COBOL-85 claim (`--std 85`: the high subset of ANSI X3.23-1985
 with the highest level of every optional module) is §9, computed from the 1985 rules and their states. It implements the required nucleus and the standard modules
 except the optional/processor-dependent facilities listed as **not supported** below; the per-module
@@ -41,5 +41,5 @@ and keyed organizations alike: an OPEN OUTPUT that replaces a RELATIVE or INDEXE
 
 > ℹ **The order of precedence.** Where the standard leaves a choice to the implementor, an entry of this statement names the
 > ground of the choice. "The order of precedence" in an entry is this: the text of the standard where it decides, then the
-> behavior of GnuCOBOL 3.2, then that of IBM Enterprise COBOL and Micro Focus. WiseOwl COBOL departs from it where a
+> behavior of GnuCOBOL 3.2, then that of IBM Enterprise COBOL and Micro Focus. Wise Owl COBOL departs from it where a
 > different choice serves the programs better, and the entry says so.

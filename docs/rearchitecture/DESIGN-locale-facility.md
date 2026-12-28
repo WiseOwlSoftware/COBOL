@@ -2,7 +2,7 @@
 > Registered in `docs/DESIGN.md` §0.5 and `docs/DOC_INDEX.md`.
 >
 > **The four owner decisions, verbatim of record:**
-> - **Q1 — IMPLEMENT the A.4.9 locale module.** WiseOwl COBOL claims support for Annex A.4.9 items 1–13:
+> - **Q1 — IMPLEMENT the A.4.9 locale module.** Wise Owl COBOL claims support for Annex A.4.9 items 1–13:
 >   CONFORMANCE.md §5's A.4.9 row reads Claimed.
 > - **Q2 — the two defaults come from ENVIRONMENT VARIABLES** (DETERMINATION L2): `WISEOWL_COBOL_USER_LOCALE`
 >   (else the process `CultureInfo.CurrentCulture`, else `INVARIANT`) and `WISEOWL_COBOL_SYSTEM_LOCALE` (else
@@ -11,11 +11,11 @@
 >   the key locale is captured at OPEN and the cross-locale key-order caveat is documented).
 > - **Q4 — `STANDARD-COMPARE` / the `ORDER TABLE` clause are implemented over Unicode CLDR + UCA data** (tables derived
 >   from it, never a hand-vendored ISO 14651 file). The
->   conformance statement WiseOwl COBOL makes, VERBATIM and nowhere reworded:
+>   conformance statement Wise Owl COBOL makes, VERBATIM and nowhere reworded:
 >   **"Implements collation behavior consistent with ISO/IEC 14651 through derived tables and CLDR/UCA data."**
 >   (CONFORMANCE.md §2 A.3 item 25 and §7 carry that sentence.)
 >
-> **The owner's COLLATION guidance:** the collation realization is WiseOwl COBOL's OWN
+> **The owner's COLLATION guidance:** the collation realization is Wise Owl COBOL's OWN
 > DERIVED CLDR/UCA engine (`src/WiseOwl.Cobol.Runtime/Collation/`, README there) — a table generated from the pinned
 > CLDR release-48-2 root collation + UCD 17.0.0 data, embedded in the runtime, with its own NFD — and NOT .NET's
 > ICU `CompareInfo`. Measured reason: the host's bundled ICU
@@ -198,7 +198,7 @@ The **five seams**, each singular:
 specified, locale-name-1 references a locale identified by external-locale-name-1 or the value of literal-4.
 The implementor specifies the allowable external-locale-names and the allowable content of literal-4*"
 (`--check` OK). §1 (Scope) confirms this document "*does not specify … The mechanism by which locales are
-defined and made available on a processor*" (`--check` OK). WiseOwl COBOL's specification:
+defined and made available on a processor*" (`--check` OK). Wise Owl COBOL's specification:
 
 1. The external identification is a **culture name** accepted by `CultureInfo.GetCultureInfo(name)` — a BCP-47
    tag (`fr-FR`, `de-CH`, `ja-JP`), or the invariant culture spelled `INVARIANT`.
@@ -309,7 +309,7 @@ with less state.
 **⚖ DETERMINATION L2 — the two defaults.** §2023:8.2.1 requires: "*The implementor shall specify the manner in which
 the user default locale is defined and shall provide at least one user default locale…*" and the same sentence
 for the system default (both `--check` OK), and "*The capability of setting the system default locale from
-COBOL is not provided*" (`--check` OK). WiseOwl COBOL:
+COBOL is not provided*" (`--check` OK). Wise Owl COBOL:
 
 | Concept | Source, in precedence order | Rationale |
 |---|---|---|
@@ -321,7 +321,7 @@ A variable that names a locale that is not available stops the run at its first 
 §2023:8.2.1 also fixes the non-COBOL interaction: a default switched by a non-COBOL module "*is not utilized by
 COBOL unless a SET statement is executed to make it the current runtime locale*", and it is implementor-defined
 "*whether, and for which locale categories, a switch of current locale by a non-COBOL runtime module is
-utilized by COBOL*" (both `--check` OK). **⚖ DETERMINATION L3:** WiseOwl COBOL *never* observes a foreign switch —
+utilized by COBOL*" (both `--check` OK). **⚖ DETERMINATION L3:** Wise Owl COBOL *never* observes a foreign switch —
 `LocaleState` is authoritative and is read from `CultureInfo` **once**, at run-unit activation. A subsequent
 `Thread.CurrentThread.CurrentCulture = …` by a hosting .NET application has no effect on COBOL semantics, and
 `SET LOCALE … TO USER-DEFAULT` / `SYSTEM-DEFAULT` after it still gives the run unit's own default. The "unless a SET
@@ -348,7 +348,7 @@ General rules (all `--check` OK): GR22 — `LOCALE USER-DEFAULT TO x` sets the *
 a category list sets the current locale for those categories from locale-name-1, identifier-10 (a saved
 locale), USER-DEFAULT, or SYSTEM-DEFAULT; GR24 — an unavailable locale-name-1 sets `EC-LOCALE-MISSING`; GR25 —
 run-unit duration. `LC_ALL` names every category, including "*any other categories included in the locale*"
-(§2023:8.2.1 table, `--check` OK on the `LC_COLLATE | Collating sequence` row) — for WiseOwl COBOL the set is exactly
+(§2023:8.2.1 table, `--check` OK on the `LC_COLLATE | Collating sequence` row) — for Wise Owl COBOL the set is exactly
 the six named categories, since a `CultureInfo` exposes no others.
 
 **SET format 12 (save-locale).** §2023:14.9.39.4 GR26 (`--check` OK): "*If LC_ALL is specified, the current locale
@@ -561,7 +561,7 @@ run-time call. A tailoring cannot outrank U+FFFF (a tailored primary is bounded 
 
 ⚠ Two honest limits, both documented:
 - The rules say "*the character, or multiple-character combination*". A multiple-character combination cannot
-  be the value of a one-character figurative constant in this compiler's typed model; WiseOwl COBOL returns a
+  be the value of a one-character figurative constant in this compiler's typed model; Wise Owl COBOL returns a
   single character. Recorded as an implementor determination with the §2023:4.2.7 duty.
 - Ties (characters at equal primary/secondary/tertiary weight) are broken by **code unit**, ascending, so the
   result is stable — §2023:15.15.4 RV2 imposes exactly that stability duty on the sibling CHAR function: "*for a
@@ -601,7 +601,7 @@ and only for a program that references ORD/CHAR (or HIGH-/LOW-VALUE at run time)
   primary/alternate keys **processor-dependent**: "*The capability of specifying a collating sequence for
   primary and alternate keys of an indexed file where the alphabet specified in the COLLATING SEQUENCE clause
   is defined in the SPECIAL-NAMES paragraph with the LOCALE phrase or with literals is dependent on the
-  capabilities of the processor*". ⚖ **DETERMINATION L8:** WiseOwl COBOL *does* provide it — the index is an
+  capabilities of the processor*". ⚖ **DETERMINATION L8:** Wise Owl COBOL *does* provide it — the index is an
   in-process ordered structure keyed by `CobolCollation`, so a locale key ordering costs nothing extra — and
   makes the order what §2023:12.4.5.7.4 GR1 says it is (`--check` OK): "*Each collating sequence is a fixed file
   attribute*". `FileConnector.Open` calls `FreezeOpenSequences` first, and the indexed connector freezes each key's
@@ -691,7 +691,7 @@ one-to-one. .NET's `TextInfo.ToUpper`/`ToLower` are **simple** maps: `ß` is unc
 That is not a shortfall: §2023:8.2.1 requires locale categories to be "*as specified in ISO/IEC 9945:2009, Clause
 7*" with implementations free to differ "*provided that logically-equivalent functionality is supported*"
 (`--check` OK), and ISO 9945's LC_CTYPE `toupper`/`tolower` are themselves strictly per-character maps. So
-under WiseOwl COBOL's LC_CTYPE the correspondence is always one-to-one and §2023:15.57.4 RV5's second sentence is
+under Wise Owl COBOL's LC_CTYPE the correspondence is always one-to-one and §2023:15.57.4 RV5's second sentence is
 vacuously satisfied — documented under §2023:4.2.7, and shown by a Turkish-I golden that proves the *tailoring*
 is live (`LOWER-CASE("I" LOCALE tr)` → `ı`, U+0131, witnessed by `FUNCTION ORD`, never by the console echo).
 
@@ -846,7 +846,7 @@ Three consequences the design must carry:
    and `pb7990-numval-c-locale-identified-before-argument`.
 
 **⚖ DETERMINATION L10 — `d_fmt` and `t_fmt`.** ISO 9945's `d_fmt` is the culture's short date and `t_fmt` its
-`%H:%M:%S` time. WiseOwl COBOL maps `d_fmt` → `CultureInfo.DateTimeFormat.ShortDatePattern` and `t_fmt` →
+`%H:%M:%S` time. Wise Owl COBOL maps `d_fmt` → `CultureInfo.DateTimeFormat.ShortDatePattern` and `t_fmt` →
 `LongTimePattern` (the pattern that carries seconds; `ShortTimePattern` omits them, and §2023:15.53.4 RV2 requires
 "*hours, minutes, and seconds*"). Documented under §2023:4.2.7. `LOCALE-TIME-FROM-SECONDS` additionally honours
 D.31.4.5's NOTE that it "*recognizes and processes argument values representing precision to the nanosecond*"
@@ -897,7 +897,7 @@ design is small and complete:
 - argument-4 is the ordering **level**; absent ⇒ "*the highest level defined in the ordering table*"
   (§2023:15.85.4 RV1).
 - **⚖ OWNER DECISION (Q4) — Unicode CLDR + UCA as the base implementation, realized (the
-  owner's collation guidance) by WiseOwl COBOL's OWN derived engine.** Each edition names its own default ordering table, and the
+  owner's collation guidance) by Wise Owl COBOL's OWN derived engine.** Each edition names its own default ordering table, and the
   runtime holds one per name (`Collation/DefaultOrderingTable.cs`): `ISO14651_2002_TABLE1` (§2002:15.69.2 AR4) has
   the weights of the DUCET of UCA 3.1.1, `ISO14651_2010_TABLE1` (§2014:15.79.2 AR5) those of UCA 6.0.0, and `ISO 14651_2020_TABLE1`
   (§2023:15.85.3 AR5) those of UCA 13.0.0, the versions UTS #10 pairs with those editions of ISO/IEC 14651 (`docs/conformance/3/D-ORDERING-TABLES.md`).
@@ -922,7 +922,7 @@ design is small and complete:
   binder warning at compile time that the literal will never resolve. The literal is a compile-time constant, so its resolution is memoized per literal (and forgotten with the locales by `ClearLocaleCache`) and each (table, level) collator is built once: a STANDARD-COMPARE call re-resolves nothing. Trailing spaces truncate per r4 (the same
   `TrimForLocale` as §4.4.3); the national conversion of r3 is the identity on the D-N1 substrate; the result is
   `"<"`, `"="`, `">"` (r6/r7). Every derived table stays a Unicode-licensed derivation — never a hand-vendored ISO
-  file. The conformance statement WiseOwl COBOL makes, VERBATIM:
+  file. The conformance statement Wise Owl COBOL makes, VERBATIM:
   **"Implements collation behavior consistent with ISO/IEC 14651 through derived tables and CLDR/UCA data."**
 
 ### 4.10 Exceptions
@@ -937,7 +937,7 @@ individually). This design supplies the **raise sites**, which is what turns the
 | `EC-LOCALE-INVALID-PTR` | `SET LOCALE cats TO p` where p is not a live saved-locale handle | §2023:14.9.39.4 GR21 |
 | `EC-LOCALE-INCOMPATIBLE` | locale comparison over an operand the collation does not order (DETERMINATION L6); for a record key, the statement that names it | §2023:8.8.4.2.11 |
 | `EC-LOCALE-SIZE` | format-2 editing truncates a significant character | §2023:13.18.40.5 GR14b |
-| `EC-LOCALE-IMP` | reserved; no WiseOwl COBOL use — documented as such | §2023:14.6.13.1.6 |
+| `EC-LOCALE-IMP` | reserved; no Wise Owl COBOL use — documented as such | §2023:14.6.13.1.6 |
 
 Each is a one-line `ExceptionEngine.Set(name, fatal: true)` at the site, using the existing engine. Every one
 gets a golden that **observes** it (a `>>TURN … CHECKING ON` + declarative program, the shape probe
@@ -1045,11 +1045,11 @@ lands in `docs/CONFORMANCE.md`.
 | LC_COLLATE | §2023:8.8.4.2.11, LOCALE-COMPARE, PCS, SORT/MERGE, ORD/CHAR | `CultureInfo.CompareInfo` | See the three globalization-mode limits below |
 | LC_CTYPE | class tests, UPPER-/LOWER-CASE | `CultureInfo.TextInfo` | **Simple (1:1) mapping only** — DETERMINATION L9 — ✅ T5 (`LocaleFacts.TextInfo`; the class tests are POSIX `alpha`/`upper`/`lower` over Unicode letters, space excluded) |
 | LC_MONETARY `currency_symbol` | PICTURE fmt-2, NUMVAL-C | `NumberFormatInfo.CurrencySymbol` | — |
-| … `int_curr_symbol` | NUMVAL-C matching | `RegionInfo.ISOCurrencySymbol` | .NET has no separator character for the international form; WiseOwl COBOL uses the 3-letter code plus one space, and §2023:15.68.3 AR5b.3 only ever matches "*the first three characters*" |
+| … `int_curr_symbol` | NUMVAL-C matching | `RegionInfo.ISOCurrencySymbol` | .NET has no separator character for the international form; Wise Owl COBOL uses the 3-letter code plus one space, and §2023:15.68.3 AR5b.3 only ever matches "*the first three characters*" |
 | … `mon_decimal_point` / `mon_thousands_sep` | separators | `CurrencyDecimalSeparator` / `CurrencyGroupSeparator` | — |
 | … `mon_grouping` | group sizes | `CurrencyGroupSizes` | — |
 | … `frac_digits` | fraction digits | `CurrencyDecimalDigits` | — |
-| … `int_frac_digits` | international form | **no .NET carrier** | WiseOwl COBOL uses `CurrencyDecimalDigits` for both; a documented limit |
+| … `int_frac_digits` | international form | **no .NET carrier** | Wise Owl COBOL uses `CurrencyDecimalDigits` for both; a documented limit |
 | … `positive_sign` / `negative_sign` | sign strings | `PositiveSign` / `NegativeSign` | — |
 | … `p_cs_precedes`, `n_cs_precedes`, `p_sign_posn`, `n_sign_posn` | placement | derived from `CurrencyPositivePattern` (4 values) and `CurrencyNegativePattern` (16 values) | A **generated** pattern→triple table, never hand-maintained (see below) |
 | LC_TIME `d_fmt` / `t_fmt` | LOCALE-DATE / -TIME | `ShortDatePattern` / `LongTimePattern` | DETERMINATIONS L10, L12, L13 — ✅ T4 (`TimeFacts`, the LC_TIME snapshot beside `MonetaryFacts`: `TimeFacts.FormatDate` / `FormatTime` render `d_fmt` / `t_fmt` over their tokens, since hour 24 / seconds 99 / a fraction exceed a `DateTime`, and every separator, designator, name, era and decimal point they emit has passed `LocaleFacts.NormalizeLocaleText`; the date is the Gregorian date argument-1 names) |
@@ -1069,7 +1069,7 @@ A picture without the currency symbol includes no currency string (§2023:13.18.
 defined relative to that string, so `MonetaryPlacement.ForPicture` drops every space it would write, the one between the
 sign and the value included (pattern 16, `$- n`): the edited data is the digits and the sign alone, right justified.
 `MonetaryFactsTests` asserts, for every specific culture on the host (≥400 asserted
-examined), that WiseOwl COBOL's format-2 edit produces the same *placement shape* as `value.ToString("C",
+examined), that Wise Owl COBOL's format-2 edit produces the same *placement shape* as `value.ToString("C",
 culture)`, and that the derived range equals the runtime's accepted maximum — the assertion that would have
 caught pattern 16 and will catch a 17. ⚠ The test builds its picture FROM the culture's `frac_digits` so the
 two digit strings are comparable — a TEST-CONSTRUCTION choice, not a rule: §2023:13.18.40.5 GR12 hands the locale
@@ -1078,7 +1078,7 @@ only the separators and group sizes, and NO editing rule reads `frac_digits`.
 **Three globalization-mode limits, all detected rather than assumed:**
 
 1. **Invariant globalization mode** (`InvariantGlobalization=true`, or the equivalent runtime switch) collapses
-   every culture to the invariant one. LC_COLLATE is unaffected — it is WiseOwl COBOL's own engine, never
+   every culture to the invariant one. LC_COLLATE is unaffected — it is Wise Owl COBOL's own engine, never
    `CompareInfo` — but LC_CTYPE / LC_MONETARY / LC_TIME are .NET culture data: `LocaleFacts` probes for the mode
    once (`LocaleFacts.InvariantMode`) and, if set, every non-root locale's culture data is INCOMPLETE
    (`HasCultureData` false) ⇒ **`EC-LOCALE-INVALID`** at an operation that needs it (§2023:8.2.1 "invalid or
@@ -1276,7 +1276,7 @@ feature that breaks them.
 
 **Owner-reserved (this design cannot answer them):**
 
-- **Q1 — Does WiseOwl COBOL claim A.4.9 support?** **ANSWERED: YES — implement.**
+- **Q1 — Does Wise Owl COBOL claim A.4.9 support?** **ANSWERED: YES — implement.**
 - **Q2 — the default-locale mechanism.** **ANSWERED: environment variables** — `WISEOWL_COBOL_USER_LOCALE`
   / `WISEOWL_COBOL_SYSTEM_LOCALE` with the .NET culture fallbacks (DETERMINATION L2 as drafted; no compiler option, no
   configuration file).

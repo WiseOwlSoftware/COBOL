@@ -1,4 +1,4 @@
-# WiseOwl COBOL — ISO/IEC 1989:2023 Conformance Plan (LEDGER — the M2/M3/M4 post-85 feature catalog)
+# Wise Owl COBOL — ISO/IEC 1989:2023 Conformance Plan (LEDGER — the M2/M3/M4 post-85 feature catalog)
 
 This document is the catalog of post-85 features (§3): M2 is COBOL-2002, M3 COBOL-2014, M4 COBOL-2023. Each item names
 its feature, its spec reference and its severity. It is a feature list, not a status record: the ☑/◐/🐛 marks and the

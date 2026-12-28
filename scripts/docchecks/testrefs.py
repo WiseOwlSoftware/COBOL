@@ -1,6 +1,6 @@
 """docchecks/testrefs.py — every reference to a conformance-suite case names one that exists.
 
-A case is named `conformance:cases/<clause folder>/<id>` (`wiseowl/cases/...` for WiseOwl's own), its folder alone, or a
+A case is named `conformance:cases/<clause folder>/<id>` (`wiseowl/cases/...` for Wise Owl's own), its folder alone, or a
 family `<folder or *>/<id glob>`. The short form `<edition>/<name>` (and `negative/<name>`) names the folders of
 `tests/conformance/`, which do not exist, so it is refused whatever it names.
 

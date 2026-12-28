@@ -32,7 +32,7 @@ The format above ([§2023:15.36.2](../../../../standard/2023/clause-15/#15-36-2)
 **Returned value.** The result is 1 when argument-1 is 0 or 1, and 2 when it is 2. For a larger value n it is n * (n - 1) * (n - 2) * ... * 1 ([§2023:15.36.4 RV1](../../../../standard/2023/clause-15/#15-36-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -41,7 +41,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns zero (entry **DOC-A.1-90**).
+If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, Wise Owl COBOL returns zero (entry **DOC-A.1-90**).
 <!-- /hand:specifics -->
 
 ## Editions

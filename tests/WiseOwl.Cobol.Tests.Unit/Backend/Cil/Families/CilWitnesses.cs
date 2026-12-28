@@ -470,7 +470,7 @@ internal static class CilWitnesses
     /// <summary>DISPLAY UPON the error device WITH NO ADVANCING (§2023:14.9.11.4 GR9 on the device SYSERR names, GR1): the
     /// next DISPLAY on that device continues the line, so standard error carries <c>e1e2</c> and one advance. Items with no
     /// VALUE clause: their initial value is undefined (§2023:A.2 item 19, which refers to §2023:13.18.63.4 GR4), so any value
-    /// conforms; WiseOwl COBOL starts a numeric DISPLAY item at zero in every back end (the C# back end's field default and
+    /// conforms; Wise Owl COBOL starts a numeric DISPLAY item at zero in every back end (the C# back end's field default and
     /// the IL emitter's, which prints the same initial value from the tree), and the equivalence test holds the three back ends equal:
     /// Z PIC S9(3) is <c>+000</c>, U PIC 9(2) <c>00</c>.</summary>
     public static readonly CilWitnessProgram ErrorDeviceNoAdvancingAndNoValue = new("errnoadv", 2023, Fixed("""

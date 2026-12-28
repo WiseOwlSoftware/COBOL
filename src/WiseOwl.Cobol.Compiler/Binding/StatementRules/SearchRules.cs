@@ -24,7 +24,7 @@ internal sealed class SearchRules(EditionContext edition)
     /// index associated with identifier-1") fixes the expected answer: for a qualified reference, identifier-1 is
     /// the qualified table. <see cref="ReferenceResolver.ResolveTableOperand"/> is that one resolution.</para>
     /// <para>Staging: every verdict here is a compile-time diagnostic (ISO §2023:4.2.2 ¶2), never a
-    /// <c>BoundUnsupported</c> run-time loud, which would tell the user WiseOwl COBOL had not implemented
+    /// <c>BoundUnsupported</c> run-time loud, which would tell the user Wise Owl COBOL had not implemented
     /// a feature, on a program that still compiled and shipped, and say nothing at all on an unexecuted path.
     /// SR1, SR2's second sentence and SR3 report and let the
     /// bind CONTINUE, so one compile reports every violation it can see; only SR2's first sentence returns null,

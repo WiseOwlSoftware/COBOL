@@ -53,7 +53,7 @@ public static partial class DiagnosticArms
     public static class ReceivingReferenceNotImplemented
     {
         public static readonly DiagnosticArm ReceivingOperandNamesDeclaredItemReference = new(DiagnosticCatalog.ReceivingReferenceNotImplemented,
-            "receiving operand '{0}' names a declared item in a reference shape WiseOwl COBOL does not yet implement as a receiver "
+            "receiving operand '{0}' names a declared item in a reference shape Wise Owl COBOL does not yet implement as a receiver "
             + "(rejected rather than dropped)");
     }
 
@@ -61,7 +61,7 @@ public static partial class DiagnosticArms
     public static class ReferenceShapeNotImplemented
     {
         public static readonly DiagnosticArm WiseOwlCobolDoesNotYetImplement = new(DiagnosticCatalog.ReferenceShapeNotImplemented,
-            "{0}: WiseOwl COBOL does not yet implement this reference shape in this position");
+            "{0}: Wise Owl COBOL does not yet implement this reference shape in this position");
     }
 
     /// <summary>The messages of <see cref="DiagnosticCatalog.IntrinsicFunctionFormInvalid"/>.</summary>
@@ -142,7 +142,7 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm Argument1NamesTypeDeclarationTable = new(DiagnosticCatalog.ConvertFunctionRule,
             "FUNCTION CONVERT: argument-1 names the type declaration '{0}' — Table 21 lists a type-name here, but {1} defines no "
-            + "semantics for one (recorded as a standard-text inconsistency in WiseOwl COBOL's conformance statement); write a data item described with the "
+            + "semantics for one (recorded as a standard-text inconsistency in Wise Owl COBOL's conformance statement); write a data item described with the "
             + "type instead");
 
         public static readonly DiagnosticArm ArgumentsAfterArgument1SourceFormat = new(DiagnosticCatalog.ConvertFunctionRule,
@@ -431,23 +431,23 @@ public static partial class DiagnosticArms
     public static class UnreportedRefusal
     {
         public static readonly DiagnosticArm RefusedWithoutDiagnosticNamingRuleBreaks = new(DiagnosticCatalog.UnreportedRefusal,
-            "{0} was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL internal error — please "
+            "{0} was refused without a diagnostic naming the rule it breaks; this is a Wise Owl COBOL internal error — please "
             + "report it with the source that produced it");
 
         public static readonly DiagnosticArm UseDebuggingOperandDeclarativeSectionRefused = new(DiagnosticCatalog.UnreportedRefusal,
             "the USE FOR DEBUGGING operand '{0}' of declarative section '{1}' was refused without a diagnostic naming the rule it "
-            + "breaks; this is a WiseOwl COBOL internal error — please report it with the source that produced it");
+            + "breaks; this is a Wise Owl COBOL internal error — please report it with the source that produced it");
 
         public static readonly DiagnosticArm StatementRefusedWithoutDiagnosticNamingRule = new(DiagnosticCatalog.UnreportedRefusal,
-            "the {0} statement was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL internal error — "
+            "the {0} statement was refused without a diagnostic naming the rule it breaks; this is a Wise Owl COBOL internal error — "
             + "please report it with the source that produced it");
 
         public static readonly DiagnosticArm DataDescriptionRefusedWithoutDiagnosticNaming = new(DiagnosticCatalog.UnreportedRefusal,
-            "the data description of '{0}' was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL "
+            "the data description of '{0}' was refused without a diagnostic naming the rule it breaks; this is a Wise Owl COBOL "
             + "internal error — please report it with the source that produced it");
 
         public static readonly DiagnosticArm StatementOverRefusedClauseRefusedWithout = new(DiagnosticCatalog.UnreportedRefusal,
-            "a statement over a refused clause was refused without a diagnostic naming the rule it breaks; this is a WiseOwl COBOL "
+            "a statement over a refused clause was refused without a diagnostic naming the rule it breaks; this is a Wise Owl COBOL "
             + "internal error — please report it with the source that produced it");
     }
 
@@ -477,7 +477,7 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm ExceedsImplementationLimitIntegerNSizes = new(DiagnosticCatalog.IntegerOperandBeyondLimit,
             "{0}: {1} exceeds this implementation's limit of {2} for an integer-n that sizes, counts or positions something the "
-            + "compiler lays out (WiseOwl COBOL's conformance statement, section 3, 'Integer operands and host carriers'). {cite0}",
+            + "compiler lays out (Wise Owl COBOL's conformance statement, section 3, 'Integer operands and host carriers'). {cite0}",
             new ArmCitation("§1985:I.1.7: \"Standard COBOL specifies no upper limit on such things as the number of statements in a program and the number of operands permitted in certain statements\" — the limits of an implementation", "ISO §2023:4.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation", "ISO §2002:3.4: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation", "ISO §2014:3.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation"));
     }
 
@@ -1088,7 +1088,7 @@ public static partial class DiagnosticArms
     public static class DataItemBeyondSizeLimit
     {
         public static readonly DiagnosticArm OneDataItemElementaryGroupWiseOwl = new(DiagnosticCatalog.DataItemBeyondSizeLimit,
-            "data item '{0}': {1} for one data item, elementary or group (WiseOwl COBOL's conformance statement, D-ITEM-SIZE). "
+            "data item '{0}': {1} for one data item, elementary or group (Wise Owl COBOL's conformance statement, D-ITEM-SIZE). "
             + "{cite0}",
             new ArmCitation("§1985:I.1.7: \"It is recognized that these limits will vary from one implementation of Standard COBOL to another and may prevent the successful translation of some programs that meet the requirements of Standard COBOL\"", "ISO §2023:4.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation", "ISO §2002:3.4: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation", "ISO §2014:3.5: \"Translation may be unsuccessful due to factors other than lack of conformance of a compilation group\" — the limits of an implementation"));
     }

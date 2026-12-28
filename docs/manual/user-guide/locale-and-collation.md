@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-WiseOwl COBOL claims the Annex A.4.9 optional module, locale support and the related functions, in full (conformance
+Wise Owl COBOL claims the Annex A.4.9 optional module, locale support and the related functions, in full (conformance
 statement section 5). This page covers the parts a user has to decide on: the order text sorts in, and which locale is
 current.
 
@@ -64,7 +64,7 @@ accent, the letters `u` and `z` decide, and `"ñu"` sorts first.
 A run unit starts with its current locale set to the user default locale (section 14.6.6 general rule 1).
 `SET LOCALE LC_ALL TO SYSTEM-DEFAULT` and `SET LOCALE LC_ALL TO USER-DEFAULT` switch to the system default and back
 (section 14.9.39.4). Section 8.2.1 requires the implementor to say how the two defaults are defined (Annex A.1 item 118),
-and WiseOwl COBOL defines them this way:
+and Wise Owl COBOL defines them this way:
 
 | Default | Taken from, in order |
 |---|---|
@@ -94,7 +94,7 @@ and Annex A.1 item 120 records that a switch by a non-COBOL runtime module is no
 `SET LOCALE LC_ALL TO USER-DEFAULT` after such a change still gives the user default the run unit began with. The next run unit starts from the culture then in effect.
 
 Where the machine has no culture data (the .NET invariant globalization mode), both defaults are the root locale. A variable
-can still name a locale that WiseOwl COBOL ships collation data for, such as `es-ES`: comparisons and sorts follow that
+can still name a locale that Wise Owl COBOL ships collation data for, such as `es-ES`: comparisons and sorts follow that
 locale, and dates and times have the form of the root locale. A name without such data, such as `de-DE`, ends the run unit.
 
 You can add your own collation files, and set how much memory the collation keys take, with the variables that

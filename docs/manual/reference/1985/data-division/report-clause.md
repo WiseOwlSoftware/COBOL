@@ -51,7 +51,7 @@ input-output statement may be executed that refers to the file ([§1985:XIII.3.3
 associated with it must describe it as a report file ([§1985:XIII.3.3.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-3-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -63,7 +63,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL writes every report of a report file to the one file, each print line as one record in the order the
+Wise Owl COBOL writes every report of a report file to the one file, each print line as one record in the order the
 RWCS presents the lines (**DOC-A.1-159**).
 <!-- /hand:specifics -->
 

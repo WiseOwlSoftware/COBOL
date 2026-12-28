@@ -60,7 +60,7 @@ When the file connector is external, every PADDING CHARACTER clause in the run u
 same specification, and a data-name-1 must be an external data item ([§1985:VII.2.7.4 GR6](../../../../standard/1985/section-vii/#vii-2-7-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -70,7 +70,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL files have no blocks (section 3.6 of the conformance statement). The clause therefore does what
+Wise Owl COBOL files have no blocks (section 3.6 of the conformance statement). The clause therefore does what
 [§1985:VII.2.7.4 GR2](../../../../standard/1985/section-vii/#vii-2-7-4-gr2) provides for a device to which padding does not apply: no padding character is written or
 bypassed, and the implementor's padding character of [§1985:VII.2.7.4 GR5](../../../../standard/1985/section-vii/#vii-2-7-4-gr5) is never used. A record made up only of the
 padding character is read like any other record. OPEN does not validate the padding character against the file. The
@@ -105,7 +105,7 @@ The 2002 and 2014 editions are between the two.
 ## Examples
 
 <!-- hand:examples -->
-The file names an asterisk as its padding character. Because WiseOwl COBOL files have no blocks, no padding is written
+The file names an asterisk as its padding character. Because Wise Owl COBOL files have no blocks, no padding is written
 ([§1985:VII.2.7.4 GR2](../../../../standard/1985/section-vii/#vii-2-7-4-gr2)): the one record reads back as written, and the second READ finds the end of the file.
 
 ```cobol edition=85 format=fixed

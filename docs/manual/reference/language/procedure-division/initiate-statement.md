@@ -54,7 +54,7 @@ declarative that executes RESUME with NEXT STATEMENT, processing resumes with th
   extend mode, the EC-REPORT-FILE-MODE exception condition exists and nothing happens to the report ([§2023:14.9.21.4 GR3](../../../../standard/2023/clause-14-9-21/#14-9-21-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

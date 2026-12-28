@@ -47,7 +47,7 @@ Otherwise, when a character is in error, the value is the position of the first 
 Otherwise the value is the length of argument-1 plus 1, for example when the text is empty, all spaces or incomplete.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

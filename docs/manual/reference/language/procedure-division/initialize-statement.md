@@ -141,7 +141,7 @@ The first of these that applies decides the value ([§2023:14.9.20.4 GR6](../../
    function-pointer and program-pointer items get the NULL address; message tags and object references get NULL.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -165,7 +165,7 @@ The conformance statement records these entries for this entry's rules:
   it has (D-INITIALIZE-VALUE-OCCURRENCE).
 - **Dynamic-length items.** The length becomes zero only where the default applies. TO VALUE restores the VALUE clause
   and REPLACING stores its value (D-DL1).
-- **Message tags.** WiseOwl COBOL provides the message control system (MCS), so message-tag items can be initialized.
+- **Message tags.** Wise Owl COBOL provides the message control system (MCS), so message-tag items can be initialized.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -179,7 +179,7 @@ For COBOL-85, see [INITIALIZE statement](../../../../reference/1985/procedure-di
   receiver, even one that the clause gives no value
   ([§2002:14.8.19.3 GR5](../../../../standard/2002/clause-14-8-19/#14-8-19-3-gr5)). From COBOL 2014, only the occurrences
   that the clause gives a value are receivers
-  ([§2014:14.9.19.3 GR5](../../../../standard/2014/clause-14-9-19/#14-9-19-3-gr5)). WiseOwl COBOL leaves the other
+  ([§2014:14.9.19.3 GR5](../../../../standard/2014/clause-14-9-19/#14-9-19-3-gr5)). Wise Owl COBOL leaves the other
   occurrences to the REPLACING and DEFAULT phrases in every edition (D-INITIALIZE-VALUE-OCCURRENCE).
 <!-- /hand:editions -->
 

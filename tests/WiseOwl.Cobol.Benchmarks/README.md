@@ -1,6 +1,6 @@
 # `tests/WiseOwl.Cobol.Benchmarks/` — the BenchmarkDotNet harness
 
-The measured performance profile of WiseOwl COBOL's performance-sensitive runtime subsystems: the **collation
+The measured performance profile of Wise Owl COBOL's performance-sensitive runtime subsystems: the **collation
 engine** (`src/WiseOwl.Cobol.Runtime/Collation/`; `Collation/CollationBenchmarks.cs`), the **key
 cache** (`Collation/CacheBenchmarks.cs`), the **CLDR loader and builder** (`Collation/CldrBenchmarks.cs`), and the **Unicode normalization and grapheme segmentation** subsystems
 (`Unicode/UnicodeBenchmarks.cs`); and compile throughput and the generated programs' hot paths (`Compile/`,

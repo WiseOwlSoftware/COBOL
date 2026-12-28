@@ -83,7 +83,7 @@ another throughout a field, or to translate lowercase letters to uppercase.
 </pre>
 
 The highlighted parts, the highlighted ellipses and the whole of format 4, belong to the standard's high level
-([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
+([notation](../../concepts/notation/)). Wise Owl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 
 ## Rules
@@ -212,7 +212,7 @@ character ([§1985:VI.6.18.5 p7](../../../../standard/1985/section-vi-6/#vi-6-18
 examples 1, 4 and 5.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -237,8 +237,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 The standard's worked examples are informative (the conformance statement's entry **DRV-1985-GR-VI.6.18.5-p1**);
-the general rules decide the results, and WiseOwl COBOL gives the results the examples print. Where operands share
-storage, the standard leaves the result undefined, and WiseOwl COBOL gives no guarantee.
+the general rules decide the results, and Wise Owl COBOL gives the results the examples print. Where operands share
+storage, the standard leaves the result undefined, and Wise Owl COBOL gives no guarantee.
 <!-- /hand:specifics -->
 
 ## Editions

@@ -2084,7 +2084,7 @@ public static partial class DiagnosticArms
     public static class ValidateOperandUnbuilt
     {
         public static readonly DiagnosticArm WiseOwlCobolDoesNotYetValidate = new(DiagnosticCatalog.ValidateOperandUnbuilt,
-            "VALIDATE '{0}': {1}; WiseOwl COBOL does not yet validate an operand of this form, and a validation of part of the "
+            "VALIDATE '{0}': {1}; Wise Owl COBOL does not yet validate an operand of this form, and a validation of part of the "
             + "operand would report as valid a record the standard calls invalid ({rule0})",
             new ArmCitation("§2023:14.9.50.4 GR7", "§2023:14.9.50.4 GR7", null, null));
     }

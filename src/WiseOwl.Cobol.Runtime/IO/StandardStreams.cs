@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Runtime.Control;
 namespace WiseOwl.Cobol.Runtime.IO;
 
 /// <summary>
-/// The process-wide rule for what WiseOwl COBOL's standard streams carry: the <b>UTF-16 repertoire</b>, never narrowed to
+/// The process-wide rule for what Wise Owl COBOL's standard streams carry: the <b>UTF-16 repertoire</b>, never narrowed to
 /// a code page. A standard stream that is a byte stream (a pipe or a file, on every platform) carries it as <b>UTF-8</b>;
 /// one that is a Windows console carries it through the console's own wide-character interface; one that is a Unix
 /// terminal carries it as UTF-8 on output and in the terminal's locale on input. Only an entry that is the process

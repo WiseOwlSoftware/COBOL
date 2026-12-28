@@ -43,7 +43,7 @@ term after it ([§1989:A.2.34.4 RV1](../../../../standard/1985/amendment-1/#a-2-
 on.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

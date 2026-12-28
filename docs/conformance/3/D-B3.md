@@ -5,7 +5,7 @@
   usage — §2023:15.2 GR2 "Boolean functions have an implicit usage bit", §2023:15.13.4 RV1 "a boolean item of usage bit" — and so
   does a national literal (§2023:8.3.3.5.4 GR3a, "usage NATIONAL"), so each deposits its own representation (packed bits,
   UTF-16BE pairs: `MOVE FUNCTION BOOLEAN-OF-INTEGER(102 8) TO G` deposits the one byte X"66"). A boolean *literal* has no
-  stated usage: §2023:8.3.3.4.4 GR3 gives only its value, "the sequence of occurrences of boolean-character-1". WiseOwl
+  stated usage: §2023:8.3.3.4.4 GR3 gives only its value, "the sequence of occurrences of boolean-character-1". Wise Owl
   COBOL reads it as what it is written with, the characters '0' and '1' "from the computer's coded character set"
   (§2023:8.3.3.4.3 SR2): usage DISPLAY, one byte a position, so `MOVE B"01100110" TO G` deposits the eight characters
   01100110. That is also the usage a boolean literal has as the argument of a function

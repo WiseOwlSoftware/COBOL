@@ -113,7 +113,7 @@ A compilation-variable-name is in scope from its definition to the end of the co
 and constant entries ([§2023:8.4.6.9 p1](../../../../standard/2023/clause-8-4/#8-4-6-9-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -134,7 +134,7 @@ The conformance statement records these entries for this entry's rules:
   (**D-USE-OWN-CLASS**).
 - When units with different externalized names carry the word of a REPOSITORY specifier, **D-R3** says which one it
   names.
-- WiseOwl COBOL does not support method overloading, an optional element. A method-name is defined once in a
+- Wise Owl COBOL does not support method overloading, an optional element. A method-name is defined once in a
   factory, instance or interface definition ([COBOL0822](../../../../reference/diagnostics/cobol0822/)).
 <!-- /hand:specifics -->
 

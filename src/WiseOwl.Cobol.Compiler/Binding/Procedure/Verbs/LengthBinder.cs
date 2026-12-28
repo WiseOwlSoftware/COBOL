@@ -132,7 +132,7 @@ internal sealed class LengthBinder(BinderContext ctx, IntrinsicArgumentBinder ar
             new BoundNumLiteral(regBytes.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         // An argument that already failed to bind (a nested call the binder rejected) is already loud, no
         // second, misattributed report ("is a numeric literal") on top of it.
-        // The function's type is Integer whatever it is given, so the call stays one: only an operand WiseOwl COBOL has not built is carried.
+        // The function's type is Integer whatever it is given, so the call stays one: only an operand Wise Owl COBOL has not built is carried.
         BoundOperandError { IsUnbuilt: true } e => BoundFailure.Carry<BoundExprError>(e.Feature, e.IsUnbuilt),
         BoundOperandError or BoundComputedOperand { Expr: BoundExprError { IsUnbuilt: false } } =>
             new BoundIntrinsicCall(sig, args, PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic },
@@ -191,7 +191,7 @@ internal sealed class LengthBinder(BinderContext ctx, IntrinsicArgumentBinder ar
     /// <item>Integer (item 5), numeric (item 4): a runtime length too, the bytes of the §2023:15.4 temporary
     /// (<c>FunctionValueField.ByteLength</c>, rendered through <c>FunctionDeviceText.Field</c>). §2023:15.4.1 leaves "the
     /// characteristics and representation of the returned value" to the implementor under native arithmetic, and
-    /// WiseOwl COBOL takes those of GnuCOBOL 3.2.0: the temporary is one item that DISPLAY shows and LENGTH
+    /// Wise Owl COBOL takes those of GnuCOBOL 3.2.0: the temporary is one item that DISPLAY shows and LENGTH
     /// measures: a copy of the argument ABS, MAX, MIN, an odd MEDIAN and a single MEAN return, a fixed-width integer
     /// (DATE-OF-INTEGER, DAY-OF-INTEGER), or the item the value describes (a 4-byte or 8-byte binary item, or its DISPLAY digits).
     /// So <c>FUNCTION LENGTH(FUNCTION ABS(S))</c> is the size of S, not a fixed S9(30) for every
@@ -226,7 +226,7 @@ internal sealed class LengthBinder(BinderContext ctx, IntrinsicArgumentBinder ar
     /// family, so no grammar change is needed: a bare word already parses as an argument context.</para>
     /// <para><b>What it returns is an implementor determination, and §2023:15.50.4 RV8 is the one that makes it
     /// small.</b> r8's closing sentence: <i>"If argument-1 is physically located where it is defined, LENGTH
-    /// returns the same value that would be returned had the PHYSICAL argument not been specified."</i> WiseOwl COBOL
+    /// returns the same value that would be returned had the PHYSICAL argument not been specified."</i> Wise Owl COBOL
     /// determines that a variable-length group is physically located where it is defined: the rule asks about argument-1,
     /// the group, whose storage is the record its description entry defines. Its dynamic-capacity tables and dynamic-length
     /// items hold their content outside the record (A.1 item 61), which moves them and not the group, and r7 counts them at

@@ -213,7 +213,7 @@ than once in literal-4, its first position decides the replacement ([§2023:14.9
 identifier-4, identifier-6 or identifier-7 shares storage with identifier-1 ([§2023:14.9.22.4 GR21](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr21)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -233,7 +233,7 @@ The conformance statement records these entries for this entry's rules:
   FUNCTION UPPER-CASE. Numeric, integer, index and boolean functions are refused (D-FNUSE).
 - **Signed items.** If a replacement puts a character that is not a digit where a signed item without a separate sign
   carries its sign, the item then has no sign. A digit in that position takes the retained sign (D-INS5).
-- **Shared storage.** The standard leaves these results undefined. WiseOwl COBOL reads the operands and identifier-1
+- **Shared storage.** The standard leaves these results undefined. Wise Owl COBOL reads the operands and identifier-1
   when the statement or pass starts, except that a TALLYING counter shows each earlier operand's count to the operands
   that follow (D-INS1, D-INS2, D-INS3, D-INS4). Do not rely on it.
 - **Counters.** LINAGE-COUNTER can be a sending operand of INSPECT, but PAGE-COUNTER and LINE-COUNTER cannot

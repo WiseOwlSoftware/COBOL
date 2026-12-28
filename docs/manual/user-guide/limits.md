@@ -5,7 +5,7 @@ sidebar:
   order: 12
 ---
 
-The standard sets no limit on the length of an expression, on the number of arguments or parameters or on the depth of nested statements. WiseOwl COBOL sets the
+The standard sets no limit on the length of an expression, on the number of arguments or parameters or on the depth of nested statements. Wise Owl COBOL sets the
 limits below, on every back end and at every edition. They are far above what a person writes; a program that generates
 COBOL can reach them.
 

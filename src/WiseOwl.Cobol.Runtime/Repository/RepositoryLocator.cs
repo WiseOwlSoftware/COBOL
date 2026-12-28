@@ -381,7 +381,7 @@ public static class RepositoryLocator
             return Unreadable(outcome.Failure switch
             {
                 RepositoryReadFailure.NotManagedAssembly => $"'{path}' is not a managed assembly",
-                RepositoryReadFailure.NoRepositoryRecord => $"'{path}' is not a WiseOwl COBOL module: it carries no CobolRepository record",
+                RepositoryReadFailure.NoRepositoryRecord => $"'{path}' is not a Wise Owl COBOL module: it carries no CobolRepository record",
                 RepositoryReadFailure.TooManyUnits => $"'{path}': the repository index is too large: {outcome.Detail}",
                 _ => $"'{path}': the repository record is malformed: {outcome.Detail}",
             }, outcome.Failure);

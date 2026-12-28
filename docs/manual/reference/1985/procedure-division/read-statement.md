@@ -226,7 +226,7 @@ END-READ ends the scope of the statement ([§1985:VII.4.4.4 GR14](../../../../st
 [§1985:IX.4.5.4 GR19](../../../../standard/1985/section-ix/#ix-4-5-4-gr19)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -267,18 +267,18 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-218** (Annex A.1, implementor-defined): USE statement — action taken after the USE procedure when the I-O status value indicates a fatal exception condition
 - **DOC-A.1-84** (Annex A.1, implementor-defined): FORMAT clause — the representation produced
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§1985:VII.4.4.4 GR9](../../../../standard/1985/section-vii/#vii-4-4-4-gr9)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**D-IO-STATUS-04**: WiseOwl COBOL measures a record length conflict ([§1985:VII.4.4.4 GR13](../../../../standard/1985/section-vii/#vii-4-4-4-gr13)) against the file's
+**D-IO-STATUS-04**: Wise Owl COBOL measures a record length conflict ([§1985:VII.4.4.4 GR13](../../../../standard/1985/section-vii/#vii-4-4-4-gr13)) against the file's
 minimum and maximum record size, as the RECORD clause states them or the record descriptions imply. A READ of a
 record outside those sizes delivers the record and sets status 04. A line sequential file is excluded: a short line
 is padded with spaces.
 
-**D-MEDIUM-85**: every file WiseOwl COBOL supports is on a non-reel/unit medium, one host path with no reel, unit or
+**D-MEDIUM-85**: every file Wise Owl COBOL supports is on a non-reel/unit medium, one host path with no reel, unit or
 volume behind it. The reel/unit swap of [§1985:VII.4.4.4 GR9](../../../../standard/1985/section-vii/#vii-4-4-4-gr9) never happens, and that rule is documented as not
 supported.
 
@@ -450,7 +450,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 
 <!-- generated:diagnostics -->
 - [COBOL0864](../../../../reference/diagnostics/cobol0864/) (error): A READ statement's KEY phrase is specified for a file that is not indexed, or names a key the file does not define.
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares…
+- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit shares…
 - [COBOL1720](../../../../reference/diagnostics/cobol1720/) (error): An input-output statement specifies a phrase its syntax rules exclude for that file's organization or access mode.
 - [COBOL1994](../../../../reference/diagnostics/cobol1994/) (error): ISO §2023:14.9.30.3 syntax rule 1 (READ) and §2023:14.9.34.3 syntax rule 2 (RETURN) each admit the INTO phrase on…
 - [COBOL6826](../../../../reference/diagnostics/cobol6826/) (error): §1985:IX.4.5.3 SR7: "The INVALID KEY phrase or the AT END phrase must be specified if no applicable USE AFTER STANDARD…

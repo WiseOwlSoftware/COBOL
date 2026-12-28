@@ -38,14 +38,14 @@ When both [HIGHLIGHT](../highlight-clause/) and LOWLIGHT appear in the hierarchy
 lowest level takes effect ([§2023:13.17.4 GR2](../../../../standard/2023/clause-13-17/#13-17-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL sends LOWLIGHT to the terminal as its faint rendition, and the terminal decides what that looks like. See
+Wise Owl COBOL sends LOWLIGHT to the terminal as its faint rendition, and the terminal decides what that looks like. See
 [Screens](../../../../user-guide/screens/).
 <!-- /hand:specifics -->
 

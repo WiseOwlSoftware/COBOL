@@ -14,7 +14,7 @@ field that holds characters that are not digits. Each has an exception-name that
 An exception status indicator is set only when checking for the condition is enabled, either by a TURN compiler directive
 or by a WHEN phrase in a PERFORM statement (ISO/IEC 1989:2023 section 14.6.13.1.1). The compiler turns nothing on by
 default, so a program that does not ask for checking is not checked. The standard then leaves the effect of a fatal
-condition to the implementor. WiseOwl COBOL goes on where there is something to go on with: a subscript outside its table
+condition to the implementor. Wise Owl COBOL goes on where there is something to go on with: a subscript outside its table
 reads an empty item, and a store to it is lost. Where there is nothing, the run unit ends with status 1 although checking
 is off: a division by zero with no ON SIZE ERROR phrase (COBOL 2002 and later), or a CALL with no ON EXCEPTION phrase of a
 program that is not found. The entry D-FATAL-UNCHECKED in section 3 of the conformance statement gives the outcome of
@@ -88,7 +88,7 @@ after
 `RESUME NEXT STATEMENT` abandons the statement that raised the condition and continues after it, so the program prints `after`
 and the run unit ends normally. The standard notes that this might not be advisable for most fatal conditions. Without the
 RESUME statement the declarative ends normally, and for a fatal condition the abnormal termination follows (section 14.6.13.1.3,
-rule 5): the program prints `caught EC-BOUND-SUBSCRIPT` and ends with status 1. RESUME is the optional module of Annex A.4.12, which WiseOwl COBOL claims.
+rule 5): the program prints `caught EC-BOUND-SUBSCRIPT` and ends with status 1. RESUME is the optional module of Annex A.4.12, which Wise Owl COBOL claims.
 
 ## Test the content of an item in an EVALUATE
 
@@ -144,6 +144,6 @@ that propagates out of a program the host called, or a program that cannot be ac
 ## I-O status and the conditional phrases
 
 File status values and the AT END and INVALID KEY phrases are part of file handling (ISO section 9.1.13), not of the
-TURN directive. The status values a statement can produce, and the ones WiseOwl COBOL defines where the standard leaves
+TURN directive. The status values a statement can produce, and the ones Wise Owl COBOL defines where the standard leaves
 the value to the implementor, are in the conformance statement's section 7 (Annex A.1 items 107, 129 and the rows around
 them).

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    WiseOwl.Cobol.Benchmarks — the BenchmarkDotNet harness for WiseOwl COBOL's performance: the runtime's
+    WiseOwl.Cobol.Benchmarks — the BenchmarkDotNet harness for Wise Owl COBOL's performance: the runtime's
     performance-sensitive subsystems (kb/Work PB101: the collation engine, src/WiseOwl.Cobol.Runtime/Collation/), compile
     throughput and the generated programs' hot paths (kb/Work PB2117, the performance baseline that
     scripts/arch/perf_baseline.py records and compares). NOT a test project: nothing in CI runs it, and it asserts

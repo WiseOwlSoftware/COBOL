@@ -15,7 +15,7 @@
   method runs there. GnuCOBOL 3.2 has no object orientation and gives no answer. <!-- maintainers: Witnesses: `conformance:cases/9.3.6-Method-invocation/pb7812_interface_method_of_other_kind`,
   `conformance:cases/9.3.6-Method-invocation/pb7810_search_two_superclasses`, `conformance:cases/_unassigned/pb2077_refmod_argument_both_lanes`, `conformance:cases/9.3@2002-Objects/pb7812_interface_method_by_name_2002`. -->
   **The item opposite the group.** §2023:14.8.2.2 SR1 (§2014:14.8.1.1 SR1, §2002:14.7.1.1 p1) applies where "either the formal parameter or the argument is an alphanumeric group item" and then asks that
-  one of the two "shall be an alphanumeric group item or an elementary item of category alphanumeric", which is always so as printed. **WiseOwl COBOL's reading**: the sentence is about the other item of the
+  one of the two "shall be an alphanumeric group item or an elementary item of category alphanumeric", which is always so as printed. **Wise Owl COBOL's reading**: the sentence is about the other item of the
   pair, so a numeric, alphabetic, national or boolean item, a bit group or a national group opposite an alphanumeric group does not conform by reference. A compiler that takes the
   sentence as printed conforms, so a portable program does not rely on the reading. <!-- maintainers: Witnesses: `conformance:wiseowl/cases/14.8.2.2-Group-items/pb165_group_opposite_a_numeric_item`,
   `conformance:wiseowl/cases/14.8.2.2-Group-items/w61b-pb1166-group-kind-pairing`. -->

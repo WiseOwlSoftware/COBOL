@@ -58,7 +58,7 @@ argument-1: alphanumeric for an alphabetic argument ([§2023:15.87.1 Table 1 row
   LOCALE argument ([§2023:15.87.4 RV5](../../../../standard/2023/clause-15/#15-87-4-rv5)). The replacement text is copied as written.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

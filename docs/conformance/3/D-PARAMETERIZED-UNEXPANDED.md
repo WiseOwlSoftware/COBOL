@@ -14,7 +14,7 @@
   interface-name-3"); and §2002:9.3.7.1.3 defines the use of a parameterized interface "as if the actual parameter
   classes or interfaces were substituted for the parameters", of which an unexpanded reference has none. The class case
   has the same gap in the same words (§2002:9.3.12, §2002:12.2.7.3 GR1 and GR5). **Determination, at `--std 2002`:**
-  WiseOwl COBOL refuses, outside the REPOSITORY paragraph, any reference to a parameterized interface or class that the
+  Wise Owl COBOL refuses, outside the REPOSITORY paragraph, any reference to a parameterized interface or class that the
   REPOSITORY lists without the EXPANDS phrase, because the alternative is to invent semantics no edition states (what
   an object reference typed by a skeleton conforms to, which class implements it). The 2014 and 2023 rules are a
   pointer to what the committee later wrote, never the 2002 rule. **The reading not taken:** §2002:9.3.13's third

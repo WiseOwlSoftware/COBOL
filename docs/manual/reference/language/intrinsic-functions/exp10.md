@@ -32,7 +32,7 @@ The format above ([§2023:15.35.2](../../../../standard/2023/clause-15/#15-35-2)
 **Returned value.** The equivalent arithmetic expression is `(10 ** (argument-1))` ([§2023:15.35.4 RV1](../../../../standard/2023/clause-15/#15-35-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

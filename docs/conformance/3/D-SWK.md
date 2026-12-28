@@ -1,7 +1,7 @@
 - **D-SWK — the sort-merge file's storage: a memory limit and temporary run files (§2023:13.4.6.1; §2023:14.9.40.4 GR3, GR4,
   GR9; §2023:14.9.24.4 GR4, GR6)**: the standard says what a sort-merge file DOES, never where its records are kept — the SD
   entry "furnishes information concerning the physical structure pertaining to a sort or merge file" and nothing
-  more — so the storage is the implementor's, and WiseOwl COBOL follows GnuCOBOL 3.2 (the order of precedence: bounded sort
+  more — so the storage is the implementor's, and Wise Owl COBOL follows GnuCOBOL 3.2 (the order of precedence: bounded sort
   memory, sorted runs on temporary files, merged). **(a) The memory limit** is `WISEOWL_COBOL_SORT_MEMORY`:
   a byte count with an optional `K`, `M` or `G` suffix (powers of 1024, case-insensitive); unset or blank, it is
   **128 MiB** (GnuCOBOL's `COB_SORT_MEMORY` default); below **64 KiB** it is 64 KiB. A value that is not a size stops

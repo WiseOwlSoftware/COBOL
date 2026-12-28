@@ -39,7 +39,7 @@ also the one integer function you can write where an unsigned integer is require
 it is negative ([§2023:15.7.4 RV1](../../../../standard/2023/clause-15/#15-7-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

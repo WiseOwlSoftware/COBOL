@@ -17,7 +17,7 @@ ISO/IEC 1989:2023 clauses 4.2.12 and 4.2.13 require the documentation to identif
 ## Elements that are not provided
 
 <!-- hand:not-provided -->
-The tables say in which edition an element exists, not that WiseOwl COBOL provides it. The conformance statement says
+The tables say in which edition an element exists, not that Wise Owl COBOL provides it. The conformance statement says
 what is supported (sections 2 and 4). Among the elements listed here, these are not provided, and the compiler refuses
 each by name:
 

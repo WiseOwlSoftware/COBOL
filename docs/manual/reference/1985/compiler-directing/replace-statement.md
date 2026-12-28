@@ -97,7 +97,7 @@ A literal of pseudo-text-2 too long for one line, and not placed on a debugging 
 rest of it; a replacement that would continue a literal onto a debugging line is an error ([§1985:XII.3.4 GR11](../../../../standard/1985/section-xii/#xii-3-4-gr11)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -113,7 +113,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The 1985 text does not say whether a debugging line written in pseudo-text-2 stays a debugging line. In WiseOwl COBOL
+The 1985 text does not say whether a debugging line written in pseudo-text-2 stays a debugging line. In Wise Owl COBOL
 it does: without WITH DEBUGGING MODE it is then a comment line, as it is in a COPY statement's pseudo-text-2
 (**D-85-REPLACE-DEBUGGING-LINES**). A replacement whose replaced text begins on a debugging line puts every line it
 introduces on a debugging line.

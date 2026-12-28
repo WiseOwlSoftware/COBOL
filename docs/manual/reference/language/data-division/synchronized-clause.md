@@ -17,7 +17,7 @@ arithmetic uses it on binary items. The clause can change the size of the groups
 implementor may leave unused byte positions around it. It never changes the size of the item itself.
 
 What alignment means, and whether the clause has any effect on an item of whole bytes, is up to the implementor. See
-WiseOwl COBOL specifics below.
+Wise Owl COBOL specifics below.
 <!-- /hand:purpose -->
 
 ## Syntax
@@ -74,7 +74,7 @@ rules for synchronizing the records of a file
 ([§2023:13.18.55.4 GR11](../../../../standard/2023/clause-13-18-55/#13-18-55-4-gr11)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -87,7 +87,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL treats every byte position as a natural boundary, so it does not move an item of whole bytes.
+Wise Owl COBOL treats every byte position as a natural boundary, so it does not move an item of whole bytes.
 
 - SYNCHRONIZED, SYNCHRONIZED LEFT and SYNCHRONIZED RIGHT lay an item out as it is without the clause (**DOC-A.1-197**).
   It generates no implicit FILLER, and a record has the same size and the same image in a file (**DOC-A.1-195**).

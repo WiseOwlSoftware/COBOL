@@ -91,7 +91,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// holds: §2023:14.7.5 case 5, EC-SIZE-OVERFLOW, checked because the implementor defines the intermediate's range to be
     /// checked (DOC-A.1-179). The one wording of the scaled, standard-decimal, float and 256-bit lanes' intermediate raise.</summary>
     internal static CobolSizeError IntermediateOverflow(string what) =>
-        Overflow($"{what} (ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, WiseOwl COBOL's conformance statement, DOC-A.1-179: "
+        Overflow($"{what} (ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, Wise Owl COBOL's conformance statement, DOC-A.1-179: "
             + "EC-SIZE-OVERFLOW)");
 
     /// <summary>The COBOL-85 condition whose arithmetic expression raises a size error. A condition has no
@@ -159,7 +159,7 @@ public sealed class CobolSizeError : CobolFatalException
     /// <c>CobolFloat.Div</c> for binary64, <c>CobolDec.Div</c> for the standard-decimal intermediate), and it throws
     /// it whether or not checking is enabled: the condition exists either way, and only its disposition differs.
     /// With checking off and no SIZE ERROR phrase §2023:14.6.13.1.3 GR8 leaves that disposition to the implementor,
-    /// and WiseOwl COBOL's (docs/conformance DOC-A.1-70) is that a quotient which cannot be formed has no value to store,
+    /// and Wise Owl COBOL's (docs/conformance DOC-A.1-70) is that a quotient which cannot be formed has no value to store,
     /// so the run unit terminates abnormally naming the condition, from 2002; at COBOL-85 the statement
     /// ends and the program continues (§1985:VI.6.4.2 p3).</summary>
     public static CobolSizeError ZeroDivide() =>

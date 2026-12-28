@@ -248,7 +248,7 @@ All exception-names are also reserved in compiler directives ([§2023:8.12 p2](.
 reserved word may still be a data-name.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -264,7 +264,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL takes each edition's reserved words from that edition's own list (**D-RW3**). It reserves, at every
+Wise Owl COBOL takes each edition's reserved words from that edition's own list (**D-RW3**). It reserves, at every
 edition, a few further words that spell the nonstandard constructs it recognizes: COMP-1 to COMP-5,
 COMPUTATIONAL-1 to COMPUTATIONAL-5, END-JSON, END-XML, ENTRY, JSON and XML (**D-RW1**). A program that uses one of them
 as a user-defined word is refused. The [COBOL-WORDS directive](../../compiler-directing/cobol-words-directive/) can free

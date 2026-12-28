@@ -7,7 +7,7 @@ sidebar:
 
 ISO/IEC 1989:2023 section 8.13 defines the external repository: the information a compilation needs to activate
 programs, functions and methods compiled elsewhere and to check that a call conforms to them. Section 12.3.8 lets a
-REPOSITORY paragraph name such a unit. This page describes how WiseOwl COBOL keeps that information and finds it
+REPOSITORY paragraph name such a unit. This page describes how Wise Owl COBOL keeps that information and finds it
 (Annex A.1 item 66, the conformance statement's DOC-A.1-66).
 
 ## The repository is the compiled assembly

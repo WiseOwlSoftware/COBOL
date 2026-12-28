@@ -70,7 +70,7 @@ public readonly partial record struct EditionInfo
     /// 322 character positions at COBOL-2002 (§2002:7.1.2.2 SR11 "shall be from 1 through 322 character
     /// positions"; §2002:7.1.3.2 SR9), 65,535 from 2014 (§2014:7.2.2.2 SR11; §2023:7.2.3.3 SR9). COBOL-85 only says "The implementor
     /// must allow a length from 1 through 322 characters" (§1985:XII.2.3 SR8), a floor that leaves the ceiling to the implementor,
-    /// and WiseOwl COBOL allows the later editions' 65,535 there.</summary>
+    /// and Wise Owl COBOL allows the later editions' 65,535 there.</summary>
     public int MaxTextWordLength => Year == 2002 ? 322 : 65_535;
 
     /// <summary>Whether a text-word is a sequence of contiguous COBOL CHARACTERS (§1985:III.2 GRL4.3 "Any other sequence of contiguous COBOL

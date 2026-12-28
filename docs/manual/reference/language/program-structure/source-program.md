@@ -234,7 +234,7 @@ Division; it is executable code in a run unit ([§2023:10.5 p2](../../../../stan
   [external repository](../../concepts/external-repository/) needs ([§2023:10.6.3 GR1](../../../../standard/2023/clause-10/#10-6-3-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

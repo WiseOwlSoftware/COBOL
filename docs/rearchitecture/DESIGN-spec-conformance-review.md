@@ -1607,7 +1607,7 @@ another clause, a group-parameter rule, the general rule of §2023:14.7.7 over e
 compile-time refusal that 2023 turned into a run-time exception condition (§2023:14.9.39.4 GR2). So the recheck reads
 whole clauses at the highest effort, and the refuter keeps REMOVED, its prompt stating the strongest counter-reading
 before it judges. `python scripts/spec/run_drafts.py --state DIR` compiles and runs each draft at `--std=1985` through the
-conformance harness (`conformance-suite/harness/run.py`'s `Run` and the WiseOwl adapter, the one judge of a program's
+conformance harness (`conformance-suite/harness/run.py`'s `Run` and the Wise Owl adapter, the one judge of a program's
 outcome): an output draft is an accepted test (`Run.accept`), and a refused draft a FLAGGED test (`Run.flagged`), so a
 refusal counts only when it is the rule's: the draft names the line that violates the rule and carries a control (the
 program with that line made conforming), the control must compile and the diagnostic must be AT that line. Every stored
@@ -2075,7 +2075,7 @@ case witnesses a row at an edition only when its text is written in a reference 
 2002 that is fixed form alone: the 1985 text defines one reference format and "each compiler accepts source programs
 written in reference format" (§1985:IV.7.1). The rule has no exception: accepted or refused, `cases/` or `wiseowl/`, a
 KEPT row's own witness or the witness of a verdict of the row's own. A free-form case still runs at 85 where it is placed
-(a regression test of WiseOwl's `--source-format free` extension, docs/CONFORMANCE.md DOC-A.1-158, and of the edition
+(a regression test of Wise Owl's `--source-format free` extension, docs/CONFORMANCE.md DOC-A.1-158, and of the edition
 gates), but it witnesses no 1985 row. ONE predicate holds it, `lineage_reads.format_problem`, over the one fact
 `generate.format_defined_at` (fixed form at every edition, free form from `generate.FIRST_FREE_FORM`), which
 `generate.check_editions` also asks; it reads the case's `source-format` as the generator does (`Case.source_format`,

@@ -217,7 +217,7 @@ The boolean, editing, group, VALUE/VALUES and range rules apply ([§2023:13.18.6
   forbidden ones ([§2023:13.18.63.4 GR29](../../../../standard/2023/clause-13-18-63/#13-18-63-4-gr29)). A failure marks the item invalid on content.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

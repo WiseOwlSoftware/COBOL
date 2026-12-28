@@ -1,6 +1,6 @@
-# WiseOwl COBOL — Conditions & Exception Model (deep-dive design)
+# Wise Owl COBOL — Conditions & Exception Model (deep-dive design)
 
-> **Status: LIVE / authoritative subsystem design** for the WiseOwl COBOL rewrite (COBOL -> idiomatic
+> **Status: LIVE / authoritative subsystem design** for the Wise Owl COBOL rewrite (COBOL -> idiomatic
 > typed-native C# via Roslyn; no byte substrate). The condensed cross-referenced view is
 > `docs/DESIGN.md` §11; THIS is the full design (decisions + rationale + C# mapping + hard
 > problems + edge cases). The locked invariants and cross-cutting consistency live in the SSOT.
@@ -1055,7 +1055,7 @@ if (_se) { <ON SIZE ERROR> } else { <NOT ON SIZE ERROR> }
 A statement written with ONLY a NOT ON SIZE ERROR phrase takes the same shape with an empty ON arm, on purpose: §2023:14.7.5
 ignores the NOT phrase on a size error and §2023:14.6.13.1.3 GR8 leaves the receivers to the implementor, and CONFORMANCE.md
 DOC-A.1-70 follows GnuCOBOL there (any `[NOT] SIZE ERROR` phrase keeps an overflowing resultant unchanged, as the CCVS85
-NC programs expect, except a COMP-5, COMP-X or COMP-N receiver of a NOT-only statement, which GnuCOBOL stores as if no phrase were written (its `build_store_option` sets the flag for those usages only with ON SIZE ERROR): GnuCOBOL's error, by the owner's decision, so WiseOwl keeps those too, kb/Work PB3989; kb/Work
+NC programs expect, except a COMP-5, COMP-X or COMP-N receiver of a NOT-only statement, which GnuCOBOL stores as if no phrase were written (its `build_store_option` sets the flag for those usages only with ON SIZE ERROR): GnuCOBOL's error, by the owner's decision, so Wise Owl keeps those too, kb/Work PB3989; kb/Work
 retired).
 
 AT END / INVALID KEY / ON OVERFLOW / ON EXCEPTION: status flag from the op drives a branch; NOT form = the else (success). `if (CobolFile.ReadShared(f,…)) {NOT AT END} else if (CobolFile.Status(f)[0] == '1') {AT END}` (the ONE governed READ entry — there is no ungoverned one). AT END↔EC-I-O-AT-END↔status 1x; INVALID KEY↔2x; ON OVERFLOW↔EC-OVERFLOW-STRING/UNSTRING; ON EXCEPTION (CALL)↔EC-PROGRAM-NOT-FOUND.

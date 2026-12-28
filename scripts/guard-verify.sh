@@ -41,7 +41,7 @@ witnesses() {
 
     local FR="$d/root" BIN="$d/bin"
     # The runtime the group runner copies beside a program before running it. The guard's default
-    # compiler is WiseOwl COBOL, so the default runtime is WiseOwl.Cobol.Runtime; the witnesses stub that path.
+    # compiler is Wise Owl COBOL, so the default runtime is WiseOwl.Cobol.Runtime; the witnesses stub that path.
     mkdir -p "$d/compiled" "$FR/tests/nist/valid" "$FR/tests/nist/data" \
              "$FR/$(dirname "$GUARD_RUNTIME_DLL")" "$BIN"
     printf 'stub\n' > "$FR/$GUARD_RUNTIME_DLL"

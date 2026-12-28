@@ -46,7 +46,7 @@ the maximum year are greater than or equal to argument-1, the result is in the c
 it is in the century before ([§2023:15.100.4 RV2](../../../../standard/2023/clause-15/#15-100-4-rv2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

@@ -56,7 +56,7 @@ together with the DESTINATION clause. Different occurrences of the item then go 
 receiving item. Without a VARYING clause, the subscripts you wrote do not change ([§2023:13.18.18.4 GR5](../../../../standard/2023/clause-13-18-18/#13-18-18-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -65,7 +65,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL implements the VALIDATE facility (**VALIDATE**). At `--std 2023` it warns that the clause is obsolete,
+Wise Owl COBOL implements the VALIDATE facility (**VALIDATE**). At `--std 2023` it warns that the clause is obsolete,
 [COBOL0903](../../../../reference/diagnostics/cobol0903/).
 <!-- /hand:specifics -->
 

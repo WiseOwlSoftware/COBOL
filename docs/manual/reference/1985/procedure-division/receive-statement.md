@@ -86,7 +86,7 @@ RECEIVE statement, unless a statement in it transfers control explicitly
   been made available.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -96,7 +96,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL's MCS makes no data available when the queue structure the CD designates holds no complete message.
+Wise Owl COBOL's MCS makes no data available when the queue structure the CD designates holds no complete message.
 Without the NO DATA phrase the run unit then waits until another run unit makes data available. When the CD names
 fewer levels than the queue has, the MCS chooses among the sub-queues in alphabetical order of their names, and takes each sub-queue's
 messages first in, first out.
@@ -132,7 +132,7 @@ The 2002 and 2014 editions are between the two.
 ## Examples
 
 <!-- hand:examples -->
-The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where WiseOwl COBOL's
+The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where Wise Owl COBOL's
 MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty directory: the MCS keeps its state in `mcs.store`
 from one run to the next). They define a queue `ORDERS` that holds one ten-character message, `ABCDEFGHIJ`.
 

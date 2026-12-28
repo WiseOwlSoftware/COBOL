@@ -58,7 +58,7 @@ has GLOBAL, or the file is an external file in every source element that refers 
 ([§2023:13.18.27.3 SR3](../../../../standard/2023/clause-13-18-27/#13-18-27-3-sr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
@@ -77,7 +77,7 @@ For COBOL-85, see [GLOBAL clause](../../../../reference/1985/data-division/globa
 <!-- hand:editions -->
 The 2014 and 2002 texts of syntax rule 3 state no exception for external files
 ([§2014:13.18.27.2 SR3](../../../../standard/2014/clause-13-18-27/#13-18-27-2-sr3),
-[§2002:13.16.25.2 SR3](../../../../standard/2002/clause-13-16-25/#13-16-25-2-sr3)). WiseOwl COBOL accepts a contained
+[§2002:13.16.25.2 SR3](../../../../standard/2002/clause-13-16-25/#13-16-25-2-sr3)). Wise Owl COBOL accepts a contained
 program that describes an external file itself at every edition.
 <!-- /hand:editions -->
 

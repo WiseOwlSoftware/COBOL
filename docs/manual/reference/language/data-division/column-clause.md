@@ -136,7 +136,7 @@ at COLUMN PLUS 1 ([§2023:13.18.14.4 GR17](../../../../standard/2023/clause-13-1
   and is cut off at the end of the line ([§2023:13.18.14.4 GR19](../../../../standard/2023/clause-13-18-14/#13-18-14-4-gr19)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

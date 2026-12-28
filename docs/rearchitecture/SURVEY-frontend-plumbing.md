@@ -114,7 +114,7 @@ ad-hoc line mechanisms plus a dead one.
 ### S8 — Stale namespaces on 16 of 17 frontend files · **LOW** · every file except `Frontend.cs`
 All Preprocessor/Parsing/Common/Diagnostics files still declare `namespace legacy-root.*`
 (grep confirmed 16 files) though physically in `WiseOwl.Cobol.Frontend`. `Frontend.cs:16` further claims
-it "is the ONE place WiseOwl COBOL reuses the legacy compiler assembly" — **stale**: the
+it "is the ONE place Wise Owl COBOL reuses the legacy compiler assembly" — **stale**: the
 code was already physically extracted; only the namespace strings remain legacy.
 
 ---

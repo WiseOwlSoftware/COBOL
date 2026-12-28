@@ -187,7 +187,7 @@ tags: [wiseowl-cobol, work, defect]
   answered `BYTE-LENGTH(G) = 7` and then threw *"no whole-group character image"* on `CALL "SUB" USING G`. That
   claim was false and refusing the CALL rejected conforming source: **§2023:14.2.3 GR8** (`cite.py`-verified) — "If the
   argument is passed by reference, the activated runtime element operates as if the formal parameter occupies the
-  same storage area as the argument" — which WiseOwl COBOL realizes through that very image round-trip. Both CALL
+  same storage area as the argument" — which Wise Owl COBOL realizes through that very image round-trip. Both CALL
   guards (the `ArgText` read half and the `CallStringWrite` write half) now test `IsImageCapable`; the leaf-kind
   wording follows the predicate. Golden `da5_call_comp_group` pins the round-trip IN **and** OUT, since a test that
   only checked "no longer throws" would miss a broken round-trip. A float/COMP-5/INDEX group still stages loud.

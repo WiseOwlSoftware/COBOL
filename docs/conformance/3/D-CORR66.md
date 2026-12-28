@@ -8,7 +8,7 @@
   it, and the no-THROUGH form too, because their SR6 says "shall not be described with level-number 66".
   **The latitude is rule 1's qualifiers.** Rule 1 pairs items with "the same data-name and the same qualifiers, if
   any, up to, but not including, D1 and D2" (§2023:14.7.6), and the alias is in no included
-  item's qualifier chain: those items are subordinate to the renamed record, not to the alias. **WiseOwl COBOL reads
+  item's qualifier chain: those items are subordinate to the renamed record, not to the alias. **Wise Owl COBOL reads
   GR2's own words: the alias includes ELEMENTARY items and no groups, so each included item stands directly in the
   alias with no qualifier between.** It corresponds by data-name alone with an item at the first level of the
   other operand. A name the alias includes twice falls to rule 6, and rules 4 and 5 still exclude an included

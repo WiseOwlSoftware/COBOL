@@ -6,4 +6,4 @@ declares no method, R6FA's factory defining SPEAK; the main program sets an `OBJ
 only Annex A optional): it compiles and displays `FA-FACTORY-SPEAKS`. Observed on a build of main 5e49d46678,
 `cobol.exe mi_factory_impl.cob --std 2002 --run`: exit 65, `(55,42): error COBOL0849: class 'R6FC': INHERITS FROM 2 base
 classes (R6FA, R6FB): Multiple inheritance ... is an OPTIONAL element (§2023:4.2.7; Annex A.4.10 item 1) whose support
-WiseOwl COBOL does not claim`. The same mechanism as this note (the 2023 optionality applied at 2002); no new note.
+Wise Owl COBOL does not claim`. The same mechanism as this note (the 2023 optionality applied at 2002); no new note.

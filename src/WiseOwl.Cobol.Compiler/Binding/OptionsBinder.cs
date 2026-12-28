@@ -136,7 +136,7 @@ internal static class OptionsBinder
         return null;
     }
 
-    /// <summary>The ARITHMETIC clause's mode, and the one place WiseOwl COBOL declines STANDARD-BINARY.
+    /// <summary>The ARITHMETIC clause's mode, and the one place Wise Owl COBOL declines STANDARD-BINARY.
     ///
     /// <para>The screen lives here because this is the single construction point. It does not live in
     /// <c>DataBinder</c>, which binds programs, functions and the class/factory/object skeletons but not a

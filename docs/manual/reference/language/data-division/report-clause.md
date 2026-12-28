@@ -45,7 +45,7 @@ execute an OPEN or CLOSE statement for the report file ([§2023:13.18.46.4 GR2](
 it sets the EC-REPORT-NOT-TERMINATED exception condition ([§2023:14.9.6.4 GR5](../../../../standard/2023/clause-14-9-6/#14-9-6-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -55,10 +55,10 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL writes all the reports of a report file to the one file. Each print line is one record, in the order the
+Wise Owl COBOL writes all the reports of a report file to the one file. Each print line is one record, in the order the
 lines are presented. The line is plain text in ISO/IEC 8859-1, one byte for each column, with no length prefix and no
 file header. The host's line ending follows each line, except that a form feed follows the last line before a new page
-(**DOC-A.1-159**). The Report Writer module is optional in the standard, and WiseOwl COBOL claims it
+(**DOC-A.1-159**). The Report Writer module is optional in the standard, and Wise Owl COBOL claims it
 (**A.4.11**).
 <!-- /hand:specifics -->
 

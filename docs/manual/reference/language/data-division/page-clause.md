@@ -93,7 +93,7 @@ limited like a page heading or page footing
 [TYPE clause](../type-clause/) sets the upper and lower limits of each type of report group.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -104,7 +104,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL writes a report file as lines of text. A page advance is a form feed character (0x0C) in place of the
+Wise Owl COBOL writes a report file as lines of text. A page advance is a form feed character (0x0C) in place of the
 newline after the last line written on the page. The lines are not padded to the page limit, so a page ends at its last
 printed line (**DOC-A.1-159**).
 <!-- /hand:specifics -->

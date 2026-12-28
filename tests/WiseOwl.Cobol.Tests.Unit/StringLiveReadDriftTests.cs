@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// ⛔ A STRING READS AN OPERAND IN PLACE WHEN A TRANSFER OF THE STATEMENT CAN REACH IT, AND ONLY THEN, AND THE QUESTION
 /// "CAN A TRANSFER REACH IT?" IS ANSWERED IN ONE PLACE (kb/Work PB1908). ISO §2023:14.9.43.4 GR10 (Annex A.2 item 60)
 /// leaves a STRING whose sending or delimiter operand shares storage with the receiving item undefined;
-/// WiseOwl COBOL runs it in place, as GnuCOBOL's <c>cob_string_append</c> does (docs/CONFORMANCE.md D-STR1 to D-STR3),
+/// Wise Owl COBOL runs it in place, as GnuCOBOL's <c>cob_string_append</c> does (docs/CONFORMANCE.md D-STR1 to D-STR3),
 /// so the emitter stores the receiver image back and reads the operand again when its transfer begins.
 /// <para>Three properties keep that true. (1) The decision is <c>StorageOverlap.MayShareStorage</c>
 /// and nothing in the STRING emitter walks a record. (2) The cost is paid only

@@ -49,7 +49,7 @@ contained, directly or indirectly, in the declaring program may refer to the nam
 global, not the item it redefines ([§1985:X.4.6.4 GR3](../../../../standard/1985/section-x/#x-4-6-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

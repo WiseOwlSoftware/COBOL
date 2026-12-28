@@ -34,7 +34,7 @@ LOG is a numeric function ([§2023:15.55.1 p2](../../../../standard/2023/clause-
 **Returned value.** The value approximates the logarithm to the base *e* of argument-1 ([§2023:15.55.4 RV1](../../../../standard/2023/clause-15/#15-55-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
@@ -42,7 +42,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- hand:specifics -->
 If argument-1 is zero or negative, the EC-ARGUMENT-FUNCTION exception condition exists
-([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). When checking for it is off, WiseOwl COBOL returns zero
+([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). When checking for it is off, Wise Owl COBOL returns zero
 (entry **DOC-A.1-90**).
 <!-- /hand:specifics -->
 

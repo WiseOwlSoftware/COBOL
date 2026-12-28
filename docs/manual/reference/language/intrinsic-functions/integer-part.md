@@ -38,7 +38,7 @@ format ([§2023:15.49.2](../../../../standard/2023/clause-15/#15-49-2)) takes on
 returns zero.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -48,7 +48,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-When argument-1 is a floating-point item, WiseOwl COBOL evaluates the function in IEEE binary64 (entry
+When argument-1 is a floating-point item, Wise Owl COBOL evaluates the function in IEEE binary64 (entry
 **DOC-A.1-92b**).
 <!-- /hand:specifics -->
 

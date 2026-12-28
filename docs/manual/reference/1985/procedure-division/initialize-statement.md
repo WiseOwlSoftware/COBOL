@@ -33,7 +33,7 @@ and redefining items within a group keep their contents.
 ╚  └           ╰ ╰ <u>NUMERIC-EDITED</u>      ╯                          ╯   ┘ ╝
 </pre>
 
-The whole statement is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl
+The whole statement is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). Wise Owl
 COBOL implements the high level, so the statement is available.
 <!-- /hand:syntax -->
 
@@ -73,7 +73,7 @@ group, the affected elementary items are initialized in the order of their defin
 they are defined by the same data description entry ([§1985:VI.6.17.4 GR7](../../../../standard/1985/section-vi-6/#vi-6-17-4-gr7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -101,7 +101,7 @@ each of its elementary items is stored: where K is an item of the table element 
 element that the new value of K names.
 
 **DRV-1985-GR-VI.6.17.4-7.** When identifier-1 and identifier-2 share storage the standard leaves the result
-undefined; WiseOwl COBOL gives no guarantee for such a statement.
+undefined; Wise Owl COBOL gives no guarantee for such a statement.
 <!-- /hand:specifics -->
 
 ## Editions

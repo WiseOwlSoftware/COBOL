@@ -58,7 +58,7 @@ The APPLY COMMIT clauses of exited initial programs and canceled runtime element
 **Afterwards.** Execution goes on with the next statement ([§2023:14.9.36.4 GR7](../../../../standard/2023/clause-14-9-36/#14-9-36-4-gr7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

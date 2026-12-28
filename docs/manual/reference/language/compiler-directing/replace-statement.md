@@ -121,7 +121,7 @@ free-form rules. Spaces may be added between inserted text-words only where a sp
 the end of a source line ([§2023:7.2.4.4 GR10](../../../../standard/2023/clause-7/#7-2-4-4-gr10)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

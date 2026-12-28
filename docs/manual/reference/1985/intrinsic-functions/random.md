@@ -44,7 +44,7 @@ states which seeds yield distinct sequences, and that set includes at least the 
 ([§1989:A.2.35.4 RV3](../../../../standard/1985/amendment-1/#a-2-35-4-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -54,7 +54,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL makes these choices, recorded in the conformance statement:
+Wise Owl COBOL makes these choices, recorded in the conformance statement:
 
 - **The seed of an unseeded first reference** (DOC-A.1-144): the generator is seeded from operating-system entropy for
   each process, so a run unit whose first reference has no argument gets a different sequence on each run. A program

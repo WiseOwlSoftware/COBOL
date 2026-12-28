@@ -5,5 +5,5 @@
   the hierarchy of the table being referenced which contains an INDEXED BY phrase specifying that index-name". What the value
   of an index means is the implementor's: "The value of the index referenced by index-name-1 corresponds to the occurrence
   number of an element in the associated table. This correspondence is defined by the implementor" (`§1985:IV.4.3.8.2.4
-  GR2`). WiseOwl COBOL holds an index as the occurrence number itself, so an index used in another dimension's position
+  GR2`). Wise Owl COBOL holds an index as the occurrence number itself, so an index used in another dimension's position
   selects that occurrence number of that dimension. The reference compiles and runs; GnuCOBOL 3.2 (`cobc -std=cobol85`) compiles the same program with no diagnostic and prints the same result. Decided by the order of precedence (the correspondence is implementor-defined, GnuCOBOL decides); SR3 is not read as positional. <!-- maintainers: Source: `kb/Work/PB5817.md`. -->

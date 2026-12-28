@@ -68,7 +68,7 @@ public sealed class TextListingRendererTests
         Assert.EndsWith("  PAGE 12345", line, StringComparison.Ordinal);
         Assert.Contains("ANSI X3.23-1985 (--std 85)  " + name + "  " + InstantText + "  ", line, StringComparison.Ordinal);
         // The version yields first: at the default width only the end of its build metadata, at the narrowest page all of it.
-        Assert.StartsWith(width == ListingRequest.MinimumPageWidth ? "ANSI X3.23-1985" : "WiseOwl COBOL 30.0.0+dda08fc968", line,
+        Assert.StartsWith(width == ListingRequest.MinimumPageWidth ? "ANSI X3.23-1985" : "Wise Owl COBOL 30.0.0+dda08fc968", line,
             StringComparison.Ordinal);
     }
 
@@ -78,7 +78,7 @@ public sealed class TextListingRendererTests
     public void TheHeading_WhenItFits_IsEveryFieldWhole()
     {
         string line = TextListingRenderer.IdentificationLine(Header("1.2.3"), "OUTER85", 1, ListingRequest.DefaultPageWidth);
-        Assert.Equal(("WiseOwl COBOL 1.2.3  ANSI X3.23-1985 (--std 85)  OUTER85  " + InstantText).PadRight(126) + "PAGE 1", line);
+        Assert.Equal(("Wise Owl COBOL 1.2.3  ANSI X3.23-1985 (--std 85)  OUTER85  " + InstantText).PadRight(126) + "PAGE 1", line);
     }
 
     /// <summary>A program-name longer than the narrowest page leaves it (a 2023 alphanumeric literal can be) yields last, at

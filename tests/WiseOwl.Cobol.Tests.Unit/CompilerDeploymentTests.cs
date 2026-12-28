@@ -47,7 +47,7 @@ public sealed class CompilerDeploymentTests : IDisposable
 
         var e = Assert.Throws<CompilerDeploymentException>(() => AssemblyPackager.WholeAssembly(path, "runtime"));
 
-        Assert.StartsWith($"The WiseOwl COBOL compiler's runtime {path} is not a whole assembly: the file is 0 bytes.", e.Message);
+        Assert.StartsWith($"The Wise Owl COBOL compiler's runtime {path} is not a whole assembly: the file is 0 bytes.", e.Message);
         Assert.Contains("stopped while it wrote the file", e.Message);
         Assert.Contains("Build the compiler again", e.Message);
     }

@@ -98,7 +98,7 @@ access mode ([§1985:VII.2.4.3 GR3](../../../../standard/1985/section-vii/#vii-2
 external data item, and every such entry must name that same item in its RELATIVE KEY phrase ([§1985:VIII.2.4.4 GR8](../../../../standard/1985/section-viii/#viii-2-4-4-gr8)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

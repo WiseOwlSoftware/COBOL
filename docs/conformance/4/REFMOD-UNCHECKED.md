@@ -6,7 +6,7 @@ order: 19
 > be less than or equal to the number of positions in the data item referenced by identifier-1" — and a violation is
 > the fatal EC-BOUND-REF-MOD (Table 13). With checking enabled the condition is raised (USE declarative, else the
 > run unit ends, §2023:14.6.13.1.3 5)/7)). With checking NOT enabled the standard names no outcome for the violated
-> `shall`. WiseOwl COBOL is lenient only where the standard names the outcome and stops where it names none, so it **terminates the run unit with a runtime error**
+> `shall`. Wise Owl COBOL is lenient only where the standard names the outcome and stops where it names none, so it **terminates the run unit with a runtime error**
 > ("abnormal run-unit termination: reference modification (1:10) out of range for a 5-position item (ISO §2023:8.4.3.3.4
 > GR5); checking for EC-BOUND-REF-MOD is not enabled, so no exception condition is raised and the run unit is terminated",
 > exit 1; the stop is no exception condition <!-- maintainers: a `CobolImplementorFatalException` -->, so an enclosing or activating element that DOES enable

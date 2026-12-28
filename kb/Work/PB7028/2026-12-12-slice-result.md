@@ -10,8 +10,8 @@ What remains, and why it is not a test to write:
 
 1. **Three rows, 175 NIST units: the library-name rows** (`1985-SR-IV.4.2.2.1.1-L2.7`, `1985-GR-IV.4.2.2.1.1-9`, `1985-SR-IV.4.3.8.1-L2.7`).
    A test of a library-name needs the library text in a library folder (`COPY TXT OF LIB`); the generator refuses `files: [LIB/TXT.cpy]` in
-   `cases/` ("a declared file lies beside the test (a WiseOwl test's library text may lie in a library folder)"), because where a library's text
-   is found is the implementor's. A `cases/` test of these three rows was written, ran PASS on WiseOwl and was refused by the generator, so it was
+   `cases/` ("a declared file lies beside the test (a Wise Owl test's library text may lie in a library folder)"), because where a library's text
+   is found is the implementor's. A `cases/` test of these three rows was written, ran PASS on Wise Owl and was refused by the generator, so it was
    withdrawn. The rows need a design decision: either the generator lets a `cases/` test declare library folders (the location a determination), or
    the rows become determinations. The 175 units (NC207A 80, NC206A 53, NC208A 24, NC246A 12, NC218A 3, NC252A 3) all map to the rows of 4.3.8.1
    (the qualification rows) and wait on that decision.

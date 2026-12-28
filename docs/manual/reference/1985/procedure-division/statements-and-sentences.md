@@ -155,7 +155,7 @@ unterminated statement is one not yet ended, explicitly or implicitly
 ([§1985:IV.6.4.3 p5](../../../../standard/1985/section-iv/#iv-6-4-3-p5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

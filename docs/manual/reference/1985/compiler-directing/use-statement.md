@@ -148,7 +148,7 @@ procedure must not execute a statement that would invoke a USE procedure that ha
 returned ([§1985:VII.4.6.4 GR7](../../../../standard/1985/section-vii/#vii-4-6-4-gr7), [§1985:VIII.4.8.4 GR7](../../../../standard/1985/section-viii/#viii-4-8-4-gr7), [§1985:IX.4.8.4 GR7](../../../../standard/1985/section-ix/#ix-4-8-4-gr7), [§1985:XIII.4.8.4 GR7](../../../../standard/1985/section-xiii/#xiii-4-8-4-gr7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -175,11 +175,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 **After a critical status**: the implementor decides what follows a USE procedure that ran for a critical error
-([§1985:VII.4.6.4 GR6](../../../../standard/1985/section-vii/#vii-4-6-4-gr6)). WiseOwl COBOL continues with the next executable statement, as after any other status
+([§1985:VII.4.6.4 GR6](../../../../standard/1985/section-vii/#vii-4-6-4-gr6)). Wise Owl COBOL continues with the next executable statement, as after any other status
 (conformance statement, section 3.5, and DOC-A.1-218).
 
 **D-85-USE-FILE-NAME-SCOPE**: the 1985 text does not say whether a USE GLOBAL statement of a containing program that
-names a file shuts that file out of a contained program's own open-mode USE statement. WiseOwl COBOL scopes the
+names a file shuts that file out of a contained program's own open-mode USE statement. Wise Owl COBOL scopes the
 exclusion of [§1985:VIII.4.8.4 GR4](../../../../standard/1985/section-viii/#viii-4-8-4-gr4) to one program: the contained program's own INPUT, OUTPUT, I-O or EXTEND
 procedure qualifies, and [§1985:X.5.5.4 GR1](../../../../standard/1985/section-x/#x-5-5-4-gr1) selects it first.
 
@@ -188,7 +188,7 @@ procedure for each of the two modes, the procedure of the mode the file is open 
 modes has a procedure, that one runs.
 
 **D-DECLREF**: a reference from a declarative procedure to a nondeclarative procedure breaks
-[§1985:VII.4.6.4 GR2](../../../../standard/1985/section-vii/#vii-4-6-4-gr2). At `--std 85` WiseOwl COBOL reports it as a warning,
+[§1985:VII.4.6.4 GR2](../../../../standard/1985/section-vii/#vii-4-6-4-gr2). At `--std 85` Wise Owl COBOL reports it as a warning,
 [COBOL2375](../../../../reference/diagnostics/cobol2375/), and compiles the program. A reference into a USE section
 from outside it other than by PERFORM breaks [§1985:VII.4.6.4 GR3](../../../../standard/1985/section-vii/#vii-4-6-4-gr3), and is an error,
 [COBOL2376](../../../../reference/diagnostics/cobol2376/).
@@ -229,7 +229,7 @@ The 2002 and 2014 editions are between the two.
 <!-- hand:examples -->
 The program has two declaratives: one names DATA-FILE, and one serves every file opened INPUT. The OPEN INPUT of
 MISSING-FILE fails with status 35, and the INPUT procedure runs, since no USE statement names MISSING-FILE
-([§1985:VII.4.6.4 GR5](../../../../standard/1985/section-vii/#vii-4-6-4-gr5)). Control then returns to the next statement; WiseOwl COBOL continues after the critical
+([§1985:VII.4.6.4 GR5](../../../../standard/1985/section-vii/#vii-4-6-4-gr5)). Control then returns to the next statement; Wise Owl COBOL continues after the critical
 status ([§1985:VII.4.6.4 GR6](../../../../standard/1985/section-vii/#vii-4-6-4-gr6)). The second READ of DATA-FILE reaches the end of the file; its AT END phrase takes
 precedence, so no procedure runs ([§1985:VII.4.6.4 GR5](../../../../standard/1985/section-vii/#vii-4-6-4-gr5)). The third READ has no AT END phrase and fails with status
 46, because the READ before it caused the at end condition ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). The procedure that names DATA-FILE

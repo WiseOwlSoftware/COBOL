@@ -1,6 +1,6 @@
 ---
 name: session-start
-description: WiseOwl COBOL live state - where to read it when a session starts or someone asks "where are we" or "what is next" - the state probe, the ranked work list and the account's resume file.
+description: Wise Owl COBOL live state - where to read it when a session starts or someone asks "where are we" or "what is next" - the state probe, the ranked work list and the account's resume file.
 ---
 
 # Session start

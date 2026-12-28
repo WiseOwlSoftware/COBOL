@@ -40,7 +40,7 @@ describe ([§2023:13.18.1.4 GR1](../../../../standard/2023/clause-13-18-1/#13-18
 starts at the next bit, so the two can share a byte.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

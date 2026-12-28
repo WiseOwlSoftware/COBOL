@@ -1,6 +1,6 @@
 ---
 name: review
-description: Use when asked for a code review, architecture review, performance review, or duplication/efficiency analysis of WiseOwl COBOL - a diff, a branch, a pull request or a subsystem - against the project's four review dimensions and its compiler-specific criteria, with adversarial verification.
+description: Use when asked for a code review, architecture review, performance review, or duplication/efficiency analysis of Wise Owl COBOL - a diff, a branch, a pull request or a subsystem - against the project's four review dimensions and its compiler-specific criteria, with adversarial verification.
 ---
 
 > **Base skill:** `brent-tools:review` (or `tools/claude-skills/skills/review/SKILL.md` when the plugin is not

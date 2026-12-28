@@ -15,7 +15,7 @@ internal static class ItemLength
     /// <summary>§2023:15.50.4 RV1/r2/r3 for a FIXED item: an elementary boolean item's boolean positions
     /// (r1), an elementary usage-national item's national positions (r2), and for everything else (an
     /// alphanumeric group, a DISPLAY leaf, a COMP/PACKED leaf, an INDEX/POINTER/PROGRAM-POINTER/COMP-1/COMP-2
-    /// carrier) the length "in alphanumeric character positions" (r3), which is the byte width under WiseOwl COBOL's
+    /// carrier) the length "in alphanumeric character positions" (r3), which is the byte width under Wise Owl COBOL's
     /// 1-byte-per-alphanumeric-position model (a national position is 2 bytes, so 2 positions inside an alphanumeric group).
     /// A group's byte width is its maximum allocation, so an occurs-depending group answers its maximum: GR6's
     /// exception for the CONSTANT entry; the FUNCTION LENGTH fold never reaches an ODO group (r4 is a runtime

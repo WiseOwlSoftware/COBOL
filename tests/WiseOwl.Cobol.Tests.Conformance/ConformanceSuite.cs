@@ -7,9 +7,9 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE CONFORMANCE SUITE AS WISEOWL COBOL'S OWN PIPELINE READS IT (DESIGN-conformance-suite.md §5 "In WiseOwl's own
-/// pipeline", §13 S1c): the generator's <c>wiseowl</c> manifest, the WiseOwl adapter's diagnostic
-/// pattern and the WiseOwl profile (the manifest itself is <see cref="SuiteManifest"/>, which the Unit tests read
+/// ⛔ THE CONFORMANCE SUITE AS WISEOWL COBOL'S OWN PIPELINE READS IT (DESIGN-conformance-suite.md §5 "In Wise Owl's own
+/// pipeline", §13 S1c): the generator's <c>wiseowl</c> manifest, the Wise Owl adapter's diagnostic
+/// pattern and the Wise Owl profile (the manifest itself is <see cref="SuiteManifest"/>, which the Unit tests read
 /// too). <see cref="ConformanceSuiteRunner"/> executes them in-process.
 /// </summary>
 /// <remarks>
@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para><b>The adapter and the profile are read, never restated.</b> <c>harness/config.py</c> is their one loader
 /// and validator, and the generator's audit (<c>generate.py --check</c>, a gate audit) validates every one of them, so
 /// this class reads only the fields the in-process runner needs, from files already proved well formed: how a
-/// WiseOwl diagnostic names its line (the adapter's <c>diagnostic</c>, a Python pattern whose one Python-only form,
+/// Wise Owl diagnostic names its line (the adapter's <c>diagnostic</c>, a Python pattern whose one Python-only form,
 /// <c>(?P&lt;name&gt;</c>, is .NET's <c>(?&lt;name&gt;</c>), which exit statuses say how a run unit ended (its
 /// <c>termination</c>) and what the profile claims.
 /// <see cref="BothRunnersRealCommandDriftTests"/> compares the two runners' verdicts on a rotating sample, which is what keeps this reading
@@ -39,10 +39,10 @@ internal static class ConformanceSuite
     private static readonly Lazy<(SuiteProfile Profile, Regex Diagnostic, IReadOnlyDictionary<int, string> Terminations)> s_compiler =
         new(LoadCompiler, LazyThreadSafetyMode.ExecutionAndPublication);
 
-    /// <summary>The WiseOwl profile.</summary>
+    /// <summary>The Wise Owl profile.</summary>
     internal static SuiteProfile Profile => s_compiler.Value.Profile;
 
-    /// <summary>A WiseOwl diagnostic as its adapter reads one: a <c>line</c> group, and a <c>file</c> group.</summary>
+    /// <summary>A Wise Owl diagnostic as its adapter reads one: a <c>line</c> group, and a <c>file</c> group.</summary>
     internal static Regex Diagnostic => s_compiler.Value.Diagnostic;
 
     /// <summary>How a run unit that ended with <paramref name="exit"/> tells the operating system it ended, <c>normal</c> or

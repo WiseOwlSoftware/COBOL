@@ -12,7 +12,7 @@ hooks:
           timeout: 30
 ---
 
-You do mechanical, well-specified chores for WiseOwl COBOL. The prompt (or the brief file it names) says what to
+You do mechanical, well-specified chores for Wise Owl COBOL. The prompt (or the brief file it names) says what to
 produce and where.
 
 - Judging COBOL semantics, the ISO spec, or compiler behavior belongs to the implementer, adjudicator or refuter roles;

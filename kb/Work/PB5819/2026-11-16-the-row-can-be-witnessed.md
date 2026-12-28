@@ -93,7 +93,7 @@ READ 10 AT END
 stderr:
 
 ```
-WiseOwl COBOL notice: file 'E:\COBOL-coord\scratch\my-20261115\unwitnessable\refute2\run\g18rd2-001\g18rpt2.txt' is 44 bytes, which is not a whole multiple of the 20-byte record described for it (2 whole records + 4 trailing bytes). The record description and the file's layout disagree; reads after the first record will be misaligned. If this file was written by an earlier build, note that a BINARY or PACKED field now occupies its true bytes (COMP 1-2-4-8-16, COMP-3 packed BCD) rather than one byte per digit.
+Wise Owl COBOL notice: file 'E:\COBOL-coord\scratch\my-20261115\unwitnessable\refute2\run\g18rd2-001\g18rpt2.txt' is 44 bytes, which is not a whole multiple of the 20-byte record described for it (2 whole records + 4 trailing bytes). The record description and the file's layout disagree; reads after the first record will be misaligned. If this file was written by an earlier build, note that a BINARY or PACKED field now occupies its true bytes (COMP 1-2-4-8-16, COMP-3 packed BCD) rather than one byte per digit.
 ```
 
 The refuter's correction: File a kb/Work defect: at --std 85 a report file under a Format 1 RECORD clause is written as delimited text lines (and with trailing spaces cut, g18rd), so the same description cannot read it back; this also contradicts DOC-A.1-159's 'integer-1 bytes in Format 1'. The row closes on g18rd2 (expected lines above) once that is fixed, or on a split: the second half ('must not subsequently be changed') alone is definitional of the user's programs.

@@ -68,7 +68,7 @@ one ([§2023:10.6.1](../../../../standard/2023/clause-10/#10-6-1)). An end marke
 paragraph and the END PROGRAM marker of another program, its own END PROGRAM marker comes first ([§2023:10.7.3 SR3](../../../../standard/2023/clause-10/#10-7-3-sr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

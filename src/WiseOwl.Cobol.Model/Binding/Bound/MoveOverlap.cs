@@ -39,7 +39,7 @@ public readonly record struct OverlapStore(OverlapStoreKind Kind, int Positions 
 
 /// <summary><b>ISO §2023:14.6.10 GR1, "operands … not described by the same data description entry … overlap: the
 /// result is undefined" (Annex A.2 item 36; §2023:4.4 makes a run unit that allows it a conforming one), what
-/// WiseOwl COBOL does, written once</b> (docs/conformance D-OVL1/D-OVL2).
+/// Wise Owl COBOL does, written once</b> (docs/conformance D-OVL1/D-OVL2).
 /// <para>The standard defines no result, so the choice is the implementor's: where
 /// GnuCOBOL measurably differs from the plain snapshot (the sender is read in full before the receiver is
 /// written), follow GnuCOBOL. GnuCOBOL 3.2's <c>libcob</c> differs in five families, all because the library writes

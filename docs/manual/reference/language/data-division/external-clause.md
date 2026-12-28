@@ -78,7 +78,7 @@ common.
 ([§2023:13.18.63.4 GR4a](../../../../standard/2023/clause-13-18-63/#13-18-63-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -88,7 +88,7 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 External items belong to one run unit. A .NET host shares no external item with the COBOL programs it calls; see
-[run units](../../../../user-guide/run-units/). WiseOwl COBOL matches externalized names without regard to case, so
+[run units](../../../../user-guide/run-units/). Wise Owl COBOL matches externalized names without regard to case, so
 `"shop.count"` and `"SHOP.COUNT"` name the same item.
 
 When both descriptions of an external record are in one compilation group, the compiler reports a disagreement
@@ -153,7 +153,7 @@ count 006
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares…
+- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit shares…
 - [COBOL1558](../../../../reference/diagnostics/cobol1558/) (error): The EXTERNAL attribute meets a type declaration it may not.
 - [COBOL1796](../../../../reference/diagnostics/cobol1796/) (error): ISO §2023:13.18.22.3 syntax rule 4: "The EXTERNAL clause shall not be specified for a data item of class object or…
 - [COBOL2156](../../../../reference/diagnostics/cobol2156/) (error): The EXTERNAL clause's AS literal-1 is not an admissible externalized name.

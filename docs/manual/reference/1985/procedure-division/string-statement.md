@@ -40,7 +40,7 @@ the receiving item runs out of room.
 ╚   [<u>END-STRING</u>]                                               ╝
 </pre>
 
-The whole statement is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl
+The whole statement is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). Wise Owl
 COBOL implements the high level, so the statement is available.
 <!-- /hand:syntax -->
 
@@ -94,7 +94,7 @@ another conditional statement (see [statements and sentences](../statements-and-
 item shares storage with the pointer, the result is undefined ([§1985:VI.6.25.4 GR12](../../../../standard/1985/section-vi-6/#vi-6-25-4-gr12)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -119,7 +119,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**DRV-1985-GR-VI.6.25.4-12.** When operands share storage the standard leaves the result undefined; WiseOwl COBOL gives
+**DRV-1985-GR-VI.6.25.4-12.** When operands share storage the standard leaves the result undefined; Wise Owl COBOL gives
 no guarantee for such a statement.
 <!-- /hand:specifics -->
 

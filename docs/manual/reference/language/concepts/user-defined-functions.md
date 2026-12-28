@@ -40,7 +40,7 @@ A statement invokes it with a function identifier. The invoking element declares
 declaration ([§2023:8.4.3.2.3 SR3](../../../../standard/2023/clause-8-4/#8-4-3-2-3-sr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

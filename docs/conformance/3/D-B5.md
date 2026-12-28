@@ -6,7 +6,7 @@
   converts a character that is neither, and §2023:14.6.13.2 GR1 calls a later reference to non-boolean content undefined with
   EC-DATA-INCOMPATIBLE, so the standard leaves the conversion to the implementor. If a MOVE of
   `"AB"` to `PIC 1(5)` stored the characters themselves, DISPLAY would show `AB000` while `B-NOT` of the same item
-  would give `11111` (the operators read a position that is neither `0` nor `1` as zero). WiseOwl COBOL converts EACH transferred
+  would give `11111` (the operators read a position that is neither `0` nor `1` as zero). Wise Owl COBOL converts EACH transferred
   character at the store: `'1'` to boolean one and every other character (a `'0'`, a letter, a space, a national
   letter) to boolean zero, then aligns with zero fill or truncation to the right (left, under JUSTIFIED). It is the
   rule the operators already apply and the rule an ACCEPT into a boolean item applies (§2023:14.9.1.4 GR1),

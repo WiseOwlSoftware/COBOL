@@ -65,7 +65,7 @@ A data item takes part with its whole length, trailing spaces included. To look 
 without its padding, pass `FUNCTION TRIM` of the field as argument-2.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
@@ -73,7 +73,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- hand:specifics -->
 Occurrences that overlap each count. In `"aaaa"`, the string `"aa"` occurs at positions 1, 2 and 3, and LAST returns 3.
-The standard does not say whether overlapping occurrences count; WiseOwl COBOL counts them (entry
+The standard does not say whether overlapping occurrences count; Wise Owl COBOL counts them (entry
 **D-SUBSTITUTE-LAST**). With LAST, argument-3 ignores matches starting from the last one.
 <!-- /hand:specifics -->
 

@@ -55,12 +55,12 @@ public sealed class DiagnosticHelpTests
         var (exit, output, error) = Explain("--explain", written);
         Assert.Equal(DiagnosticHelp.UsageExitCode, exit);
         Assert.Equal("", output);
-        Assert.Contains($"'{written}' is not a WiseOwl COBOL diagnostic code", error);
+        Assert.Contains($"'{written}' is not a Wise Owl COBOL diagnostic code", error);
     }
 
     [Fact]
     public void TheCommandLine_ChoosesExplain_ByItsFirstWord() =>
-        Assert.Equal("Print the reference page of a WiseOwl COBOL diagnostic.",
+        Assert.Equal("Print the reference page of a Wise Owl COBOL diagnostic.",
             Program.Parse(["--explain", "COBOL0809"]).RootCommandResult.Command.Description);
 
     /// <summary>Every code a descriptor carries has its page in the build: the embedded page set is the facts' code set, so a new

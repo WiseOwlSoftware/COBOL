@@ -19,7 +19,7 @@ public sealed class AllLiteralDifferentialTests
     {
         string want = CutRunner.Normalize(expected);
         var (cok, cout, cdetail) = WiseOwlCobol.CompileAndRun(source);
-        Assert.True(cok, $"WiseOwl COBOL failed: {cdetail}");
+        Assert.True(cok, $"Wise Owl COBOL failed: {cdetail}");
         Assert.Equal(want, cout);                       // conformance to ISO §2023:8.3.3.6.4
     }
 

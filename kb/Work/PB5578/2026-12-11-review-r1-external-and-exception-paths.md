@@ -10,7 +10,7 @@ A key no program registered throws a named `InvalidOperationException` (a compil
 `conformance:cases/13.16.22@2002-FORMAT-CLAUSE/format_record_less_external_operand_entry_2002`; unit `RecordFormatTests.ByStatementOperand_AnotherProgramsRegistration_AddsItsPlans_AndKeepsEveryPlanHeld`.
 
 **R1-2 (exception paths).** `format_record_less_read_at_end_2002`: NOT AT END, AT END with the phrase (10, the USE procedure not run, §2002:14.8.29.3 GR21b), the next READ with
-no phrase (46 through the USE procedure, §2002:9.1.12.6 GR6b), and an empty file with no USE procedure (10, §2002:14.8.29.3 GR21d). `format_record_less_status_44_and_30` (WiseOwl): 44 for a
+no phrase (46 through the USE procedure, §2002:9.1.12.6 GR6b), and an empty file with no USE procedure (10, §2002:14.8.29.3 GR21d). `format_record_less_status_44_and_30` (Wise Owl): 44 for a
 record whose formatted length exceeds the RECORD VARYING bound (§2002:14.8.47.3 GR14) and 30 for a record that is no value of the INTO entry, both through a USE procedure.
 
 **Sibling (pre-existing on main, not fixed here).** The record-description arm has the same replace-on-register mechanism: an EXTERNAL FORMAT file whose programs describe

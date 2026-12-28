@@ -145,7 +145,7 @@
       "template": [
         "{0}: the ordinal {1} names a character outside the native {2} character set (it needs {3} of its 16-bit code units), ",
         "so it has no position in the run of native characters a THROUGH phrase expands ({rule0}; the native set is the 65,536 ",
-        "UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)"
+        "UTF-16 code units — Wise Owl COBOL's conformance statement, DOC-A.1-188)"
       ],
       "citations": [
         {
@@ -161,7 +161,7 @@
       "template": [
         "{0}: the ordinal {1} names a character outside the native {2} character set (it needs {3} of its 16-bit code units), ",
         "so it has no position in the run of native characters a THROUGH phrase expands ({rule0}; the native set is the 65,536 ",
-        "UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)"
+        "UTF-16 code units — Wise Owl COBOL's conformance statement, DOC-A.1-188)"
       ],
       "citations": [
         {
@@ -177,7 +177,7 @@
       "template": [
         "{0}: the ordinal {1} names a character outside the native {2} character set (it needs {3} of its 16-bit code units), ",
         "so it has no position in the native character set whose characters an ALSO phrase gives one shared ordinal position ",
-        "({rule0}; the native set is the 65,536 UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)"
+        "({rule0}; the native set is the 65,536 UTF-16 code units — Wise Owl COBOL's conformance statement, DOC-A.1-188)"
       ],
       "citations": [
         {

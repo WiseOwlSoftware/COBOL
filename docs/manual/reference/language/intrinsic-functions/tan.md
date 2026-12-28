@@ -35,14 +35,14 @@ arc, in radians, that argument-1 gives ([§2023:15.89.1 p1](../../../../standard
 **Returned value.** The value approximates the tangent of argument-1 ([§2023:15.89.4 RV1](../../../../standard/2023/clause-15/#15-89-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL computes the value in binary floating point (binary64). A store into a decimal item takes it as the
+Wise Owl COBOL computes the value in binary floating point (binary64). A store into a decimal item takes it as the
 shortest decimal that identifies that binary64 value (entry **D-FLOAT-TO-SDIDI**).
 <!-- /hand:specifics -->
 

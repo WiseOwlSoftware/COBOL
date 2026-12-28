@@ -312,7 +312,7 @@ Format 2 can hold after each statement, in the same form
 | A–Z | Implementor-defined condition. | |
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -323,7 +323,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-How WiseOwl COBOL's MCS fills the fields the standard leaves open:
+How Wise Owl COBOL's MCS fills the fields the standard leaves open:
 
 - **Names.** A queue, source, destination or terminal is known to the MCS when `mcs.json` defines it (see the user
   guide's [communication facility](../../../../user-guide/communication/) page). With no `mcs.json`, every name is
@@ -331,7 +331,7 @@ How WiseOwl COBOL's MCS fills the fields the standard leaves open:
 - **Status key 9x.** `91` means `mcs.json` cannot be used, `92` that the host refuses the MCS's files or cannot lock
   them, and `93` that the MCS's store refused the statement and cannot tell whether it took effect. Status 91 and 92 take
   no action. No error key value A–Z is defined.
-- **Scheduling.** WiseOwl COBOL starts no program itself. A process that starts a program for the MCS sets the
+- **Scheduling.** Wise Owl COBOL starts no program itself. A process that starts a program for the MCS sets the
   environment variable `WISEOWL_COBOL_MCS_SCHEDULED` to the queue's levels separated by `/`, or to the terminal's name;
   the INITIAL CD then holds those names. A program scheduled without an INITIAL clause runs as any other program, and the
   message stays queued (**DRV-1985-GR-XIV.2.2.4-7**, **DRV-1985-GR-XIV.2.2.4-29**).
@@ -448,7 +448,7 @@ key `1` and the destination name.
 
 The next program names the fields of an input CD with the second option, a series of eleven data-names in the order of
 the clauses ([§1985:XIV.2.2.4 GR2](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr2)). Its first paragraph writes
-the MCS's definitions to `mcs.json` in the current directory, where WiseOwl COBOL's MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty
+the MCS's definitions to `mcs.json` in the current directory, where Wise Owl COBOL's MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty
 directory: the MCS keeps its state in `mcs.store` from one run to the next). It defines a source `DESK1` and a queue `ORDERS` that holds one message from `DESK1`, completed on 31 December 1986 at
 23:59:59.00. The RECEIVE stores the five characters of the message, the source's name
 ([§1985:XIV.2.2.4 GR10](../../../../standard/1985/section-xiv/#xiv-2-2-4-gr10)), the date and time the message was

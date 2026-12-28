@@ -113,7 +113,7 @@ large enough for what the rules put in it ([§1985:XV.3.2.4 GR15](../../../../st
 | identifier-1 ([§1985:XV.3.2.4 GR24](../../../../standard/1985/section-xv/#xv-3-2-4-gr24)) | the statement | identifier-1 | the item's contents when control passes to the section |
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -128,7 +128,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The debugging sections run only while the object time switch is on. In WiseOwl COBOL that switch is the environment
+The debugging sections run only while the object time switch is on. In Wise Owl COBOL that switch is the environment
 variable `WISEOWL_COBOL_DEBUG`: unset, empty or `ON` turns them on, `OFF` turns them off (conformance entry
 **D-DEBUG-SWITCH-85**; see [Debugging](../../concepts/debugging/)). DEBUG-LINE identifies a source statement in an
 implementor-defined way; do not depend on its contents. The Debug module is obsolete at COBOL-85, so USE FOR DEBUGGING

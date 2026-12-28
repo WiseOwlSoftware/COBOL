@@ -81,14 +81,14 @@ The standard defines seven forms of the clause, and an implementor provides at l
   file.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL provides the integer-1 RECORDS form and accepts the other six. The conformance statement records this in
+Wise Owl COBOL provides the integer-1 RECORDS form and accepts the other six. The conformance statement records this in
 its section on the RERUN clause at COBOL-85:
 
 - **The device.** Implementor-name-1 names a host file the way an ASSIGN target does: `SYSRR` is the file `sysrr.txt`
@@ -103,7 +103,7 @@ its section on the RERUN clause at COBOL-85:
   ([COBOL6496](../../../../reference/diagnostics/cobol6496/),
   [COBOL6529](../../../../reference/diagnostics/cobol6529/) to
   [COBOL6531](../../../../reference/diagnostics/cobol6531/)) and write no rerun information. A disk file has no reel
-  or unit to end, and WiseOwl COBOL claims no reel device.
+  or unit to end, and Wise Owl COBOL claims no reel device.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -128,7 +128,7 @@ The 2002 and 2014 editions are between the two.
 
 <!-- hand:examples -->
 The clause sets a rerun point every 2 records of OUT-FILE ([§1985:VII.2.12.4 GR2](../../../../standard/1985/section-vii/#vii-2-12-4-gr2), the integer-1 RECORDS form). The
-program writes 4 records, so WiseOwl COBOL appends two lines to `sysrr.txt` in the current directory. The rerun file
+program writes 4 records, so Wise Owl COBOL appends two lines to `sysrr.txt` in the current directory. The rerun file
 does not change what the program displays.
 
 ```cobol edition=85 format=fixed

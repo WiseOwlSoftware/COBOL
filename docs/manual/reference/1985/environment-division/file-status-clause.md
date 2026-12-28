@@ -51,7 +51,7 @@ The item a statement updates is the one named in the file control entry of the f
 ([§1985:VII.2.5.4 GR2](../../../../standard/1985/section-vii/#vii-2-5-4-gr2)). Two files may name two different items, so each file keeps its own status.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -73,7 +73,7 @@ that holds a `PIC 99 COMP` item occupies fewer than two character positions and 
 numeric items, may be the status item.
 
 **DOC-A.1-103**: the 1985 standard leaves to the implementor what happens after a status that begins with 3 or 4, or a
-9x status the implementor calls critical ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). WiseOwl COBOL continues with the end of the failing
+9x status the implementor calls critical ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). Wise Owl COBOL continues with the end of the failing
 statement when the file has a FILE STATUS clause or an applicable USE procedure. When the file has neither, the run unit
 ends abnormally with a message that names the status, the file and the statement.
 <!-- /hand:specifics -->

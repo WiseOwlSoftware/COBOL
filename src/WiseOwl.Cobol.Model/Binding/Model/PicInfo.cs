@@ -102,7 +102,7 @@ public enum Usage
     Binary,
     /// <summary>USAGE COMPUTATIONAL, which COMP abbreviates (§2023:13.18.60.3 SR6; §1985:VI.5.14.3 SR4): a usage of its own
     /// in every edition, whose radix and format the implementor specifies (§2023:13.18.60.4 GR6; §1985:VI.5.14.4 GR4; Annex A
-    /// item 208). WiseOwl COBOL's choice is the BINARY representation: <see cref="UsageFamilies.Representation"/> is the one
+    /// item 208). Wise Owl COBOL's choice is the BINARY representation: <see cref="UsageFamilies.Representation"/> is the one
     /// place that says so, and every representation question asks it. The member keeps the usage the program declared,
     /// so a message names COMPUTATIONAL, never BINARY, for a COMP item.</summary>
     Computational,
@@ -204,7 +204,7 @@ public static class UsageFamilies
 {
     /// <summary>The one place a USAGE is identified with another: the usage whose storage form, width, capacity and
     /// clause identity <paramref name="usage"/> takes. USAGE COMPUTATIONAL leaves its radix and format to the implementor
-    /// (§2023:13.18.60.4 GR6; §1985:VI.5.14.4 GR4; Annex A item 208, docs/conformance), and WiseOwl COBOL represents it
+    /// (§2023:13.18.60.4 GR6; §1985:VI.5.14.4 GR4; Annex A item 208, docs/conformance), and Wise Owl COBOL represents it
     /// exactly as USAGE BINARY (§2023:13.18.60.4 GR4). COMP-1 and COMP-2 are this implementation's spellings of FLOAT-SHORT and
     /// FLOAT-LONG (<see cref="UsageWord"/>), so each is that usage. Every other usage is its own representation. A site that asks
     /// how an item is stored asks this, one that asks whether two entries specify the same usage asks
@@ -233,7 +233,7 @@ public static class UsageFamilies
     /// <summary>The union: every usage the §2023:13.18.60.2 general format prints an endianness-phrase on (and the
     /// only usages §2023:13.18.60.4 GR19c/d give an implied phrase). The implementor-defined float usages
     /// (COMP-1/COMP-2/FLOAT-SHORT/-long/-extended) are deliberately outside it: GR13/GR21 leave their
-    /// representation to the implementor, and WiseOwl COBOL pins them big-endian (Annex A.1 item 48).</summary>
+    /// representation to the implementor, and Wise Owl COBOL pins them big-endian (Annex A.1 item 48).</summary>
     public static bool IsStandardFloat(Usage u) => IsStandardBinaryFloat(u) || IsStandardDecimalFloat(u);
 
     /// <summary>The four fixed-width binary usages: ISO §2023:13.18.60.4 GR12, "The usages binary-char, binary-short,
@@ -378,7 +378,7 @@ public static class UsageFamilies
 
 /// <summary>
 /// The analyzed PICTURE + USAGE of an elementary item: its category, the numeric profile (digit count, decimal
-/// scale, sign) and the .NET type WiseOwl COBOL represents it with. This is pure spec analysis, no byte storage.
+/// scale, sign) and the .NET type Wise Owl COBOL represents it with. This is pure spec analysis, no byte storage.
 /// </summary>
 /// <remarks>
 /// <para><b>Numeric profile.</b> <see cref="Digits"/> is the count of <c>9</c> positions, <see cref="Scale"/> the
@@ -994,7 +994,7 @@ public sealed record PicInfo(
     /// a native two's-complement integer of the fixed byte width (1/2/4/8) under the COMP-5 BinaryCapacity
     /// truncation discipline. SIGNED is the default (GR12); UNSIGNED clears the operational
     /// sign and widens the positive range (same storage width, GR21). The spec gives no implied PICTURE, so the
-    /// DISPLAY digit count is WiseOwl COBOL's documented implementor choice: the decimal width of the range's
+    /// DISPLAY digit count is Wise Owl COBOL's documented implementor choice: the decimal width of the range's
     /// maximum magnitude, CHAR 3 / SHORT 5 / long 10 / double 19 (signed) · 20 (unsigned).</summary>
     public static PicInfo BinaryItem(Usage usage, bool signed)
     {
@@ -1017,7 +1017,7 @@ public sealed record PicInfo(
     /// (§2023:8.4.3.15.3 SR1) like an assignment to any other unsigned integer item.
     /// <para>The one statement of the registers' description: an UNSIGNED 32-bit binary
     /// integer, the shape of <see cref="BinaryItem"/> for <c>BINARY-LONG UNSIGNED</c>, 10 digits, 4 bytes, capacity
-    /// 4,294,967,295. The standard gives the counters no size and no usage, so WiseOwl COBOL takes
+    /// 4,294,967,295. The standard gives the counters no size and no usage, so Wise Owl COBOL takes
     /// GnuCOBOL's, which declares both <c>CB_USAGE_UNSIGNED_INT</c> (cobc/tree.c <c>build_report</c>, cobc 3.2.0). <c>AlgebraicRanges.DescribeCounter</c> reads this profile for the extremes, the character image,
     /// the byte length and the usage screens; <c>PageAdvance.CounterModulus</c> is the runtime's twin of its 32 bits
     /// and <c>ReportCounterDescriptionDriftTests</c> pins the two together.</para>

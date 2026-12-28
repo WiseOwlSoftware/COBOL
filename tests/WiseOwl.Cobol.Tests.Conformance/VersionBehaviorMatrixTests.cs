@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <summary>
 /// INV-3 — the behavior-variant matrix (VERSION_TEST_MATRIX_DESIGN §2.10), the weakest leg of
 /// "four compilers in one": does the SAME source produce different OUTPUT across <c>--std</c> editions? It is
-/// a LOUD DISCOVERY TOOL (the de-sign/DISPLAY diffs are version-INVARIANT; WiseOwl COBOL's
+/// a LOUD DISCOVERY TOOL (the de-sign/DISPLAY diffs are version-INVARIANT; Wise Owl COBOL's
 /// one scaled-integer numeric pipeline makes most RUN-TIME arithmetic edition-invariant). Its first CONFIRMED variant
 /// is compile-time arithmetic (<c>arithmetic-intermediate-precision-2023</c>): standard arithmetic
 /// at 2002/2014, the documented System.Decimal mode at 2023. Uses the SAME <c>[Theory][MemberData]</c> mechanism + the SAME <c>constructs/</c>

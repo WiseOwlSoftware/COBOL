@@ -22,7 +22,7 @@ public enum WordCharacterPosition
 /// characters hyphen and underscore." §2023:8.1.3.2 GR4: the extended letters are the Annex B repertoire "excluding any
 /// character that is defined as a basic letter, basic digit, or basic special character", and GR4 a): "A character in
 /// Annex B is included in the set of extended letters if it exists in the implementor-defined compile-time coded
-/// character set", WiseOwl COBOL's is UTF-16 (DOC-A.1-25), which holds every one, so the extended letters are the
+/// character set", Wise Owl COBOL's is UTF-16 (DOC-A.1-25), which holds every one, so the extended letters are the
 /// rest of Annex B (Annex A.4.6, claimed).
 /// <para><b>Two questions, two answers, never mixed.</b> <see cref="IsWordCharacter"/> is lexical: which characters
 /// a word is made of when source text is split into words, the lexer's <c>NAME_BODY</c> class and every text-stage

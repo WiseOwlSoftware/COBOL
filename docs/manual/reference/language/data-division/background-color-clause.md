@@ -46,7 +46,7 @@ identifier-1 must be from 0 to 7 when an ACCEPT or DISPLAY of the screen runs ([
 **No color, or a number outside the range.** The background color is then implementor-defined ([§2023:13.18.4.4 GR4](../../../../standard/2023/clause-13-18-4/#13-18-4-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

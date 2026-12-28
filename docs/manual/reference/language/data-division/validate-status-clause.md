@@ -87,7 +87,7 @@ occurrence of identifier-2 ([§2023:13.18.62.4 GR8](../../../../standard/2023/cl
   ([§2023:13.18.62.3 SR7](../../../../standard/2023/clause-13-18-62/#13-18-62-3-sr7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -97,7 +97,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The VALIDATE facility is optional in the standard, and WiseOwl COBOL provides it (**VALIDATE**).
+The VALIDATE facility is optional in the standard, and Wise Owl COBOL provides it (**VALIDATE**).
 <!-- /hand:specifics -->
 
 ## Editions

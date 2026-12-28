@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// referenced by file-name' and 'file' mean the physical file regardless of the file-name used in the COBOL program"</i>
 /// (§1985:II.2); <i>"each subsequent OPEN statement execution for that same file must be preceded by the execution of a CLOSE
 /// statement"</i> (§1985:VII.4.3.4 GR5); and status 41 is <i>"An OPEN statement is attempted for a file in the open mode"</i>
-/// (§1985:VII.1.3.5). Two SELECTs whose ASSIGN values reach one host path name one physical file (WiseOwl's mapping,
+/// (§1985:VII.1.3.5). Two SELECTs whose ASSIGN values reach one host path name one physical file (Wise Owl's mapping,
 /// §1985:VII.2.3.3 SR3), so the second connector's OPEN answers '41' in every organization and every pair of modes, and the
 /// file is not affected. From 2002 the facility arbitrates the same OPEN (§2002:9.1.14, §2023:9.1.15; Table 19) and its refusal
 /// is '61'; '41' is keyed to the file connector there (§2002:9.1.12.6, §2023:9.1.13.7 GR1) and never answers another

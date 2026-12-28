@@ -1,4 +1,4 @@
-# Version Test Matrix — Design (testing WiseOwl COBOL as N per-edition compilers)
+# Version Test Matrix — Design (testing Wise Owl COBOL as N per-edition compilers)
 
 > **STATUS BANNER — DESIGN + live implementation record. The (construct × edition) test matrix is in place: the
 > harness scaffold (`VersionMatrixTests` over (construct × edition) + the INV-1 continuity `[Theory]`), the default
@@ -109,7 +109,7 @@ A single **construct catalogue** (data, not code) is the source of truth for the
                                                   // at and after introducedIn
 ```
 
-A **declined** row (`declined`) is a construct of an optional element WiseOwl COBOL does not claim
+A **declined** row (`declined`) is a construct of an optional element Wise Owl COBOL does not claim
 (Annex A.4.1, `docs/CONFORMANCE.md` §4): it compiles at NO edition. Below `introducedIn` its introduction gate refuses
 it (`expectDiagnostic`, COBOL0900), and from `introducedIn` the decline does (the `declined` code). The grammar spells
 it at every edition (the union grammar), so the edition below its introduction is named rather than answered with a
@@ -146,12 +146,12 @@ they cover ~70% of real dialect collisions and exercise all five gating patterns
   step at 85, the 2002 order from 2002, whose CCVS check then FAILs).
 - **The conformance suite** (`conformance-suite/`, `docs/rearchitecture/DESIGN-conformance-suite.md`, approved by
   the owner decision, kb/Work PB3160): one tree of tests filed by ISO clause (`cases/<clause>-<Name>/<id>.cob`
-  + `<id>.out`; WiseOwl's own behaviour under `wiseowl/cases/`), each opening with a metadata header that names its
+  + `<id>.out`; Wise Owl's own behaviour under `wiseowl/cases/`), each opening with a metadata header that names its
   `rules` and the editions it is accepted at (`accept`). `conformance-suite/harness/generate.py` reads the headers
-  and generates the per-edition suites and WiseOwl's manifest; `ConformanceSuiteTests` (32 partitions,
+  and generates the per-edition suites and Wise Owl's manifest; `ConformanceSuiteTests` (32 partitions,
   `tests/WiseOwl.Cobol.Tests.Conformance/ConformanceSuiteTests.cs`) compiles and runs every test at each accepted
   edition and compares its output. `conformance-suite/README.md` is the authoring guide.
-- **Refused programs:** a program WiseOwl must refuse names no `accept` edition; its file
+- **Refused programs:** a program Wise Owl must refuse names no `accept` edition; its file
   `conformance-suite/wiseowl/diagnostics/<id>.json` gives the editions it is refused at (`refuse-at`) and the code or
   message it reports (`expect`), and `ConformanceSuiteTests` requires the front end or the binder to refuse it so.
 - **Behavior-variant:** a per-edition `<id>.<edition>.out` (only where INV-3 actually applies).

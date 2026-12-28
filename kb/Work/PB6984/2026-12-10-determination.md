@@ -34,7 +34,7 @@ None of the three refuses as a whole, and none admits everywhere.
 - COBOL-85 is outside the question: its data-name "must not be reference-modified, subscripted, or qualified unless
   specifically permitted by the rules of the format" (§1985:III.2 p69).
 
-No implementor latitude enters the scope, so the R13 precedence does not apply. The FORM of an admitted subscript is WiseOwl's
+No implementor latitude enters the scope, so the R13 precedence does not apply. The FORM of an admitted subscript is Wise Owl's
 determination (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md: integer literals), extended by this branch to the clauses it admits.
 
 ## Per clause (A admits, R refuses; the refuter's amendments marked)
@@ -67,7 +67,7 @@ GLOBAL clause if the program definition contains one or more program definitions
 §2023:12.3.7.3 SR4). GLOBAL is written only on a level-1 entry (§2023:13.18.27.3 SR1), and a level-01 entry cannot carry OCCURS:
 the OCCURS clause "shall not be specified in a data description entry that" "Has a level-number of 01, 66, 77, or 88"
 (§2023:13.18.38.3 SR1). So in a program that contains nested programs the operand is subject to no OCCURS and no subscript is legal.
-WiseOwl COBOL declines the clause (the SCREEN module, COBOL1560, Annex A.4.2 item 25), so no code reads this cell today.
+Wise Owl COBOL declines the clause (the SCREEN module, COBOL1560, Annex A.4.2 item 25), so no code reads this cell today.
 
 **The REDEFINES amendment.** The refusal is the clause's own OCCURS sentence above; §2023:8.4.2.3.3 SR5 item b only exempts the reference
 from mandatory subscripting, and "Data-name-2 shall not be qualified." (§2023:13.18.44.3 SR6) restricts qualification only.

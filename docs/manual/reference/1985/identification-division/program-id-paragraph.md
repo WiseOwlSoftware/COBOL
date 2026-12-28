@@ -66,7 +66,7 @@ VALUE clauses again (an external item keeps its value), its files are not open, 
 ([§1985:X.2.4.1](../../../../standard/1985/section-x/#x-2-4-1), [§1985:X.2.4.2 GR3](../../../../standard/1985/section-x/#x-2-4-2-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

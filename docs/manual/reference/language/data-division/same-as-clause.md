@@ -62,7 +62,7 @@ hierarchy. The level-numbers are adjusted to keep the hierarchy, and they may ex
 - a SIGN clause of an alphanumeric, national or strongly-typed group ([§2023:13.18.49.4 GR5](../../../../standard/2023/clause-13-18-49/#13-18-49-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

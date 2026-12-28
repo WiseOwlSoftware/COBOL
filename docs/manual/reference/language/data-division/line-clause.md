@@ -160,7 +160,7 @@ record or part of it ([§2023:13.18.35.4 GR10](../../../../standard/2023/clause-
   part in the ACCEPT or DISPLAY ([§2023:13.18.35.4 GR14](../../../../standard/2023/clause-13-18-35/#13-18-35-4-gr14)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -177,9 +177,9 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 **NEXT PAGE without an integer** (**LINE-NEXT-PAGE**). A body group starts on the FIRST DETAIL line of the new page, and a
-report footing on the HEADING line. WiseOwl COBOL refuses the phrase in a report that is not divided into pages.
+report footing on the HEADING line. Wise Owl COBOL refuses the phrase in a report that is not divided into pages.
 
-**PLUS 0 in a report** (**ADVANCING-ZERO**). WiseOwl COBOL writes the overprint by ending the previous line with a
+**PLUS 0 in a report** (**ADVANCING-ZERO**). Wise Owl COBOL writes the overprint by ending the previous line with a
 carriage return alone, with no line feed.
 
 **LINE on a group screen item** (**D-SCREEN-GROUP-POSITION**). The group's clause sets the running position once, where

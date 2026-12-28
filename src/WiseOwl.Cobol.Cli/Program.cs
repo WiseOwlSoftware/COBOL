@@ -352,7 +352,7 @@ internal static class Program
         var flagExtensionsOption = new Option<bool>("--flag-extensions")
         {
             Description = "Warn (COBOL2894) at every use of a nonstandard extension this compiler accepts — a "
-                + "construct ISO/IEC 1989 does not define (ISO 4.2.10). WiseOwl COBOL's conformance statement, section 3.2, lists them.",
+                + "construct ISO/IEC 1989 does not define (ISO 4.2.10). Wise Owl COBOL's conformance statement, section 3.2, lists them.",
         };
 
         // ISO §2023:4.2.2's warning mechanism is one "that optionally may be invoked by the user
@@ -442,7 +442,7 @@ internal static class Program
         };
         var referenceOption = new Option<string[]>("--reference")
         {
-            Description = "A compiled WiseOwl COBOL assembly (repeatable) searched, in order, after the --repository "
+            Description = "A compiled Wise Owl COBOL assembly (repeatable) searched, in order, after the --repository "
                 + "directories.",
             Arity = ArgumentArity.OneOrMore,
             AllowMultipleArgumentsPerToken = false,

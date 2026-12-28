@@ -28,7 +28,7 @@ internal sealed class SharingPolicy(FileRegistry registry)
     // outside the run unit (the host's refusal) can clear, and RetryDiscipline.RetryLoop waits for it.
     // See RetryAttempt and RetryDiscipline.ExhaustionStatus.
 
-    /// <summary>The one place WiseOwl COBOL'S IMPLEMENTOR-DEFAULT SHARING mode is named (ISO §2023:9.1.15:
+    /// <summary>The one place Wise Owl COBOL'S IMPLEMENTOR-DEFAULT SHARING mode is named (ISO §2023:9.1.15:
     /// <i>"If no specification is made in either location, the implementor defines the sharing mode in which the
     /// file is opened; the implementor-defined sharing mode may be one of the modes specified in this Working
     /// Draft International Standard or may be a mode completely specified by the implementor."</i>; §2023:14.9.27.4
@@ -144,7 +144,7 @@ internal sealed class SharingPolicy(FileRegistry registry)
         // statement" (§1985:VII.4.3.4 GR5), and its status 41 is "An OPEN statement is attempted for a file in the open mode"
         // (§1985:VII.1.3.5). So at --std 85 an OPEN of a physical file another connector of the run unit holds open answers '41'
         // whatever the two modes, and the file is not affected.
-        // Two ASSIGN values name one physical file exactly when they reach one host path, WiseOwl's mapping (§1985:VII.2.3.3 SR3).
+        // Two ASSIGN values name one physical file exactly when they reach one host path, Wise Owl's mapping (§1985:VII.2.3.3 SR3).
         foreach (var (other, existing) in file.Open)
         {
             if (CobolNames.Same(other, name)) continue;

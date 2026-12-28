@@ -1,4 +1,4 @@
-# WiseOwl COBOL
+# Wise Owl COBOL
 
 `WiseOwl.COBOL` is a COBOL compiler for .NET. It installs the command `cobol`, which compiles standard COBOL
 (ISO/IEC 1989: the editions of 1985, 2002, 2014 and 2023) to .NET assemblies.

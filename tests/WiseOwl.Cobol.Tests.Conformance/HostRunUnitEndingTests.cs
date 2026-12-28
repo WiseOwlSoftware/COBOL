@@ -228,7 +228,7 @@ public sealed class HostRunUnitEndingTests
             // four run units ended by STOP RUN, "missing in Run", "own" and "plain in Run"; the ambient run unit of "missing" and "plain", which has no file open, ends with the process untold
             string[] told = stderr.Split('\n', StringSplitOptions.RemoveEmptyEntries);
             Assert.Equal(7, told.Length);
-            Assert.All(told, t => Assert.StartsWith("WiseOwl COBOL: the end of the run unit failed: WISEOWL_COBOL_IO_TRACE=", t, StringComparison.Ordinal));
+            Assert.All(told, t => Assert.StartsWith("Wise Owl COBOL: the end of the run unit failed: WISEOWL_COBOL_IO_TRACE=", t, StringComparison.Ordinal));
         }
         finally { ScratchDirectory.Remove(dir); }
     }

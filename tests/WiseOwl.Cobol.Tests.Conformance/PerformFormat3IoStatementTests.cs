@@ -70,7 +70,7 @@ public sealed class PerformFormat3IoStatementTests
     private static void AssertRuns(string source, string expected)
     {
         var (ok, stdout, detail) = WiseOwlCobol.CompileAndRun(source);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}\nstdout:\n{stdout}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}\nstdout:\n{stdout}");
         Assert.Equal(expected, stdout);
     }
 
@@ -187,7 +187,7 @@ public sealed class PerformFormat3IoStatementTests
         """, fileStatus: true, useBody: "DISPLAY \"USE \" FS RESUME NEXT STATEMENT."), "USE 35\nAFTER\nDONE");
 
     [Fact]   // §2023:14.9.49.4 GR7 c: a FATAL EC-I-O whose declarative ends without RESUME is the implementor's action
-             // (§2023:9.1.13); WiseOwl COBOL terminates the run unit abnormally (§2023:14.6.12), after the declarative has run.
+             // (§2023:9.1.13); Wise Owl COBOL terminates the run unit abnormally (§2023:14.6.12), after the declarative has run.
     public void OpenInputAbsentFile_UnmatchedWhen_UseWithoutResume_FatalConditionTerminates() => AssertFatal(Prog("F3IO35T", """
             PERFORM
                 OPEN INPUT F

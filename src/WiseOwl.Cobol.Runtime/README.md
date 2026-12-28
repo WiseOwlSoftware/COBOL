@@ -1,4 +1,4 @@
-# The WiseOwl COBOL runtime's text processing — collation · normalization · segmentation · locale · CLDR · cache
+# The Wise Owl COBOL runtime's text processing — collation · normalization · segmentation · locale · CLDR · cache
 
 `WiseOwl.Cobol.Runtime` is the library every compiled COBOL program links against; this file is the map of its
 **text-processing subsystems** — six folders that share one Unicode version, one design rule ("our own derived data,

@@ -38,7 +38,7 @@ The format above ([§2023:15.30.2](../../../../standard/2023/clause-15/#15-30-2)
 Do not compare the result with a fixed value: the standard does not promise the same value from one compilation to the next.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -49,7 +49,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- Without the LOCATION phrase, WiseOwl COBOL saves no location information, so the result is one space (entry **DOC-A.1-204**).
+- Without the LOCATION phrase, Wise Owl COBOL saves no location information, so the result is one space (entry **DOC-A.1-204**).
 - The third part is the line number, counted from 1, in the file that holds the statement. For a statement in copied text it is the file name of the copybook with the line in parentheses, such as `checks.cpy(2)` (entry **EXCEPTION-LOCATION**).
 <!-- /hand:specifics -->
 

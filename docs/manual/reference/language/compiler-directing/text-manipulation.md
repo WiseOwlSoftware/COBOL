@@ -126,7 +126,7 @@ pseudo-text delimiters ([§2023:7.2.2.4 p1](../../../../standard/2023/clause-7/#
 ([§2023:7.2.2.4 p2](../../../../standard/2023/clause-7/#7-2-2-4-p2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -138,7 +138,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-23** (Annex A.1, implementor-defined): Characters prohibited from use in text-words in COPY … REPLACING and REPLACE
 - **DOC-A.1-30** (Annex A.1, implementor-defined): Compiler directives — the IMP directive (syntax rules and general rules)
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:7.1 Table 2 row 9](../../../../standard/2023/clause-7/#7-1-table-2-row-9)
 <!-- /generated:specifics -->
@@ -146,7 +146,7 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
 <!-- hand:specifics -->
 - A line in a false path takes no part in COPY REPLACING or REPLACE (**D-FALSE-PATH-NOT-COMPARED**).
 - No character is prohibited in a text-word at COBOL 2014 and 2023 (**DOC-A.1-23**).
-- WiseOwl COBOL defines no IMP directive and reports a `>>IMP` line in compiled text as an error (**DOC-A.1-30**).
+- Wise Owl COBOL defines no IMP directive and reports a `>>IMP` line in compiled text as an error (**DOC-A.1-30**).
 - Parameterized classes and interfaces are expanded at compile time, after all text manipulation, so COPY and REPLACE
   can change their definitions first (**DOC-A.1-138**, **DOC-A.1-201**).
 <!-- /hand:specifics -->
@@ -171,7 +171,7 @@ With `--std 2002`, in addition:
 - Debugging lines are included or left out in the compilation stage, after COPY and REPLACE
   ([§2002:7 p7](../../../../standard/2002/clause-7/#7-p7)).
 - A text-word other than a separator or a literal consists of COBOL characters only
-  ([§2002:7.1.1.4](../../../../standard/2002/clause-7/#7-1-1-4)). WiseOwl COBOL reports an operand that holds another
+  ([§2002:7.1.1.4](../../../../standard/2002/clause-7/#7-1-1-4)). Wise Owl COBOL reports an operand that holds another
   character ([COBOL2572](../../../../reference/diagnostics/cobol2572/)).
 <!-- /hand:editions -->
 

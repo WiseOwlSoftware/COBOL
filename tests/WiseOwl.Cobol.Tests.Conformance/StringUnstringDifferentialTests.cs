@@ -24,7 +24,7 @@ public sealed class StringUnstringDifferentialTests
     private static void AssertSpecPinned(string source, string expected)
     {
         var (ok, output, detail) = WiseOwlCobol.CompileAndRun(source);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.Equal(expected, output);
     }
 

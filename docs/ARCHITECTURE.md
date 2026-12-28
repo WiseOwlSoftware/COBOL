@@ -1,4 +1,4 @@
-# WiseOwl COBOL — Architecture (greenfield COBOL → .NET compiler)
+# Wise Owl COBOL — Architecture (greenfield COBOL → .NET compiler)
 
 > ⛔ **SUPERSEDED FOR DEPTH by `docs/DESIGN.md`** (the decision-complete SSOT — pipeline/bound-tree, data
 > model, numeric, control-flow PC-dispatcher, REDEFINES, strings, files, interprogram, OO, conditions/exceptions,

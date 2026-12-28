@@ -14,7 +14,7 @@ You need the .NET 11 SDK, on Windows or Linux.
 <!-- before the first release -->
 ## Get the packages
 
-WiseOwl COBOL is not released yet, so its packages are not on nuget.org. Build them from the source tree, in a folder of your choice:
+Wise Owl COBOL is not released yet, so its packages are not on nuget.org. Build them from the source tree, in a folder of your choice:
 
 ```bash
 dotnet pack WiseOwl.Cobol.sln -c Release -o /path/to/packages

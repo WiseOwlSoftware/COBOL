@@ -107,7 +107,7 @@ for integer-1, or for integer-2 and integer-3. Without a RECORD clause, all the 
 must be the same length ([§1985:VII.3.8.4 GR2](../../../../standard/1985/section-vii/#vii-3-8-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

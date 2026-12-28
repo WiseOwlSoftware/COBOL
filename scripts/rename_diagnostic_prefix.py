@@ -57,6 +57,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import suite_tree
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
@@ -158,7 +159,7 @@ class Result:
 def tracked(root: Path) -> list[str]:
     """The tracked paths of the repository at `root`; RAISES when git cannot list them (an empty list would read as a
     tree with nothing to rename)."""
-    out = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout
+    out = subprocess.run(["git", *suite_tree.ARGS, "ls-files", "--recurse-submodules", "-z"], cwd=root, capture_output=True, check=True).stdout
     paths = [p for p in out.decode("utf-8").split("\0") if p]
     if not paths:
         raise SystemExit(f"⛔ `git ls-files` listed no tracked file in {root}")

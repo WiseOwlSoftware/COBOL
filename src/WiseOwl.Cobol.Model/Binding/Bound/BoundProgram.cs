@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
-//  The WiseOwl COBOL bound semantic tree. The binder resolves every reference to a Place, every
+//  The Wise Owl COBOL bound semantic tree. The binder resolves every reference to a Place, every
 //  literal to typed text, and every condition/expression to a bound node once, so the backend walks this tree without
 //  re-touching the ANTLR parse tree. No bound node holds a raw parse context. Control-flow emission (the
 //  program-counter dispatcher) is the backend's concern; this tree faithfully represents the program's

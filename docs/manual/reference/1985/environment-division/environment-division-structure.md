@@ -79,7 +79,7 @@ I-O-CONTROL, which defines special control techniques. When the section is writt
 required and holds at least one file control entry.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
@@ -87,7 +87,7 @@ The conformance statement records no implementor-defined determination for this 
 
 <!-- hand:specifics -->
 The conformance statement records no implementor-defined determination for the division as a whole. Each paragraph's
-page says what WiseOwl COBOL does where the standard leaves a choice: the computer-names are on the
+page says what Wise Owl COBOL does where the standard leaves a choice: the computer-names are on the
 [SOURCE-COMPUTER](../source-computer-paragraph/) and [OBJECT-COMPUTER](../object-computer-paragraph/) pages, the
 implementor-names on the [SPECIAL-NAMES](../special-names-paragraph/) page.
 <!-- /hand:specifics -->

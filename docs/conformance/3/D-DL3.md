@@ -1,7 +1,7 @@
 - **D-DL3 — the DYNAMIC LENGTH STRUCTURE clause: the PREFIXED length field bounds the item, the layout is the
   item's form in the record a file holds, and no physical-structure-name is supported**. §2023:12.3.7.4 GR18
   sizes the PREFIXED length field ("If SIGNED is specified, the length field is a signed binary field"; SHORT the
-  shorter one) and GR19 puts a binary-zero delimiter after DELIMITED data. WiseOwl COBOL's length fields are exactly
+  shorter one) and GR19 puts a binary-zero delimiter after DELIMITED data. Wise Owl COBOL's length fields are exactly
   those binary fields (32-bit, or 16-bit with SHORT), so §2023:8.5.1.10.1's candidate "the largest integer that can be
   stored in an item of the usage specified in the PREFIXED phrase" is GR18's own table value — 65535 for SHORT
   PREFIXED, 32767 for SIGNED SHORT PREFIXED; 4294967295 and 2147483647 exceed the implementor maximum (item 62)
@@ -48,7 +48,7 @@
   clause's purpose is the layout a second program reading the file sees); putting the structure in the
   contiguous image (it would break §2023:8.5.1.11.2's procedural view, which is why the two forms are separate);
   counting the structure bytes against nothing (a record of maximum content would then exceed the RECORD clause's own bound and its WRITE would fail with status '44'). §2023:12.3.7.3 SR32 ("The implementor shall
-  specify the names supported for physical-structure-name-1") is answered with the EMPTY set: every layout WiseOwl COBOL could give the item is already expressible with PREFIXED / DELIMITED, so a physical-structure-name is refused by
+  specify the names supported for physical-structure-name-1") is answered with the EMPTY set: every layout Wise Owl COBOL could give the item is already expressible with PREFIXED / DELIMITED, so a physical-structure-name is refused by
   name (COBOL2257) rather than silently mapped to one of them. <!-- maintainers: Witnessed by `conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure`
   (a 70000-character sender stores 65535 / 32767 / 70000 / 70000 / LIMIT 10), `conformance:cases/13.18.19-DYNAMIC-LENGTH/pb829-dynamic-length-structure-limit`
   and, for the layout in the record, `conformance:cases/12.3.7-SPECIAL-NAMES/pb1094_dynamic_length_structure_record_image` (every

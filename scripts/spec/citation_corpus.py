@@ -12,6 +12,10 @@ from __future__ import annotations
 import functools
 import pathlib
 import subprocess
+import sys
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parents[1]))
+import suite_tree  # noqa: E402  (scripts/: the one listing of the tree with the suite)
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
@@ -38,12 +42,11 @@ def repository_files() -> frozenset[pathlib.Path]:
     directory-name set would have needed a third entry; the ignore rules already knew all three. One mechanism,
     and the next generated tree is excluded the day its `.gitignore` line is written."""
     try:
-        out = subprocess.run(["git", "-C", str(REPO), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-                             check=True, capture_output=True).stdout
+        found = suite_tree.paths(REPO, untracked=True)
     except (OSError, subprocess.CalledProcessError) as e:  # no git, or not a checkout
         raise SystemExit("⛔ citation_corpus: cannot enumerate the repository with git; the audits refuse to "
                          f"guess a population from the disk ({e})") from e
-    return frozenset(REPO / p.decode("utf-8") for p in out.split(b"\0") if p)
+    return frozenset(REPO / p for p in found)
 
 
 def _keep(p: pathlib.Path) -> bool:

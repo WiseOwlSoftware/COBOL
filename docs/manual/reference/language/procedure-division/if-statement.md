@@ -70,14 +70,14 @@ ends the sentence ([§2023:14.9.19.3 SR3](../../../../standard/2023/clause-14-9-
 - If the condition is false and there is no ELSE phrase, the THEN phrase is ignored ([§2023:14.9.19.4 GR7](../../../../standard/2023/clause-14-9-19/#14-9-19-4-gr7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL implements the IF statement as the standard defines it, with no implementor choices. NEXT SENTENCE draws the
+Wise Owl COBOL implements the IF statement as the standard defines it, with no implementor choices. NEXT SENTENCE draws the
 warning [COBOL0903](../../../../reference/diagnostics/cobol0903/), because it is archaic.
 <!-- /hand:specifics -->
 

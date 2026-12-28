@@ -1,7 +1,7 @@
 name: Publish
 
 # Publishes the files of a GitHub release: the packages to nuget.org, by the mechanism of WiseOwl.Casc's publish.yml, and the docs
-# bundle and suite archives to the release itself. A version on nuget.org is permanent (it can be unlisted, never deleted or
+# bundle to the release itself. The conformance suite is private, and no release carries it. A version on nuget.org is permanent (it can be unlisted, never deleted or
 # replaced), so the way to a push is narrow:
 #
 #   1. The only trigger that publishes is "a GitHub release was published". A start by hand is a rehearsal: it makes and proves
@@ -15,7 +15,7 @@ name: Publish
 #   4. publish: runs in the environment `nuget`, so it waits for a person's approval. It holds the only token for nuget.org,
 #      refuses files that are not the ones `make` made, and pushes each package before the package that names it.
 #      --skip-duplicate makes a second attempt finish the set of the same commit.
-#   5. attach: adds the docs bundle and the suite archives to the release, and replaces none. It holds the only right to write.
+#   5. attach: adds the docs bundle to the release, and replaces none. It holds the only right to write.
 #
 # Every action is named by its commit here and in the composite actions the jobs use, because the publish job can obtain a key.
 #
@@ -84,8 +84,6 @@ jobs:
         run: python scripts/release/may_publish.py --packages "$RUNNER_TEMP/release/packages"
       - name: Make the docs bundle
         run: python scripts/docs/bundle.py --out "$RUNNER_TEMP/release/docs"
-      - name: Make the conformance suite archives
-        run: python conformance-suite/harness/archive.py --out "$RUNNER_TEMP/release/suites"
       - name: Take their digest
         id: digest
         shell: bash
@@ -130,7 +128,7 @@ jobs:
           DIGEST: ${{ needs.make.outputs.digest }}
         run: python scripts/release/release_files.py verify release --digest "$DIGEST"
       - name: Install and use them
-        run: python scripts/release/prove_release.py --packages release/packages --suites release/suites
+        run: python scripts/release/prove_release.py --packages release/packages
 
   publish:
     name: Publish to nuget.org
@@ -185,7 +183,7 @@ jobs:
           done <<< "$packages"
 
   attach:
-    name: Attach the docs bundle and the suite archives to the release
+    name: Attach the docs bundle to the release
     if: ${{ github.event_name == 'release' }}
     needs: [make, publish]
     runs-on: ubuntu-26.04
@@ -216,4 +214,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-        run: python scripts/release/attach.py --tag "$TAG" --commit "$GITHUB_SHA" release/docs/*.zip release/suites/*.zip
+        run: python scripts/release/attach.py --tag "$TAG" --commit "$GITHUB_SHA" release/docs/*.zip

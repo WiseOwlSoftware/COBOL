@@ -41,7 +41,7 @@ is unsuccessful with I-O status 42 ([§2023:9.1.13.7](../../../../standard/2023/
 updates the I-O status of the file ([§2023:14.9.47.4 GR3](../../../../standard/2023/clause-14-9-47/#14-9-47-4-gr3)), which the program sees in the item its FILE STATUS clause names.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

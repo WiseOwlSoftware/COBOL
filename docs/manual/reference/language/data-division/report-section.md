@@ -59,7 +59,7 @@ A report item that a function-identifier or an inline method invocation referenc
 ([§2023:13.8.6.2.3 p3](../../../../standard/2023/clause-13-8/#13-8-6-2-3-p3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -69,7 +69,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The Report Writer module is optional in the standard, and WiseOwl COBOL claims it (**A.4.11**).
+The Report Writer module is optional in the standard, and Wise Owl COBOL claims it (**A.4.11**).
 <!-- /hand:specifics -->
 
 ## Editions

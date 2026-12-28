@@ -65,7 +65,7 @@ result ([§2023:14.9.5.4 GR5](../../../../standard/2023/clause-14-9-5/#14-9-5-4-
 program-pointer set to the cancelled program gives an undefined result in a later CALL ([§2023:14.9.5.4 GR11](../../../../standard/2023/clause-14-9-5/#14-9-5-4-gr11)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

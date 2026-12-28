@@ -149,7 +149,7 @@ internal static partial class NistRunner
 /// (<c>guard_files_apply</c>) is the shell guard's arm of the same rule, so CI's NIST leg grades the same files.</para>
 /// <para>The expected bytes are the program's own output — the size and layout of records on the storage medium
 /// are the implementor's (ISO §2023:13.18.43.4 GR2: "The size of records on physical storage media may be different due
-/// to control information required by the operating environment"), so these goldens pin WiseOwl COBOL's behavior,
+/// to control information required by the operating environment"), so these goldens pin Wise Owl COBOL's behavior,
 /// not the standard's: a deliberate format change re-captures them
 /// (<see cref="UpdateVariable"/>=1, then review <c>git diff tests/nist/valid-files</c>). The standard-defined
 /// content of those files — what each record holds — is what the CCVS program itself reads back and reports in its

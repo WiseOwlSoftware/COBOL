@@ -34,16 +34,16 @@ The format above ([§2023:15.27.2](../../../../standard/2023/clause-15/#15-27-2)
 - Standard-decimal arithmetic: the exact value of 2.718281828459045235360287471352662 ([§2023:15.27.3 RV3](../../../../standard/2023/clause-15/#15-27-3-rv3)) (since COBOL 2014).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:15.27.3 RV2](../../../../standard/2023/clause-15/#15-27-3-rv2)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL does not support standard-binary arithmetic, so the standard-binary value does not apply.
+Wise Owl COBOL does not support standard-binary arithmetic, so the standard-binary value does not apply.
 <!-- /hand:specifics -->
 
 ## Editions

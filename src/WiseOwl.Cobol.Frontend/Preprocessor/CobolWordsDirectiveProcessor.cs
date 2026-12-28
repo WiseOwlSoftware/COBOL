@@ -10,7 +10,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
-/// The WiseOwl COBOL <c>&gt;&gt;COBOL-WORDS</c> directive stage (ISO §2023:7.3.10; Annex D.12; Annex E.3.3 item 12):
+/// The Wise Owl COBOL <c>&gt;&gt;COBOL-WORDS</c> directive stage (ISO §2023:7.3.10; Annex D.12; Annex E.3.3 item 12):
 /// parses each surviving
 /// <c>&gt;&gt;COBOL-WORDS { EQUATE l1 WITH l2 | UNDEFINE l3 | SUBSTITUTE l4 BY l5 | RESERVE l6 }</c> line of the
 /// final preprocessed text into a <see cref="CobolWordsOp"/>, enforces the text-stage syntax rules SR1/SR2/SR5,

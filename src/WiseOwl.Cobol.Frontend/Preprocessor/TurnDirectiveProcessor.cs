@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 public sealed record TurnEvent(int Line, IReadOnlyList<(string Ec, string? File)> Names, bool On, bool WithLocation);
 
 /// <summary>
-/// The WiseOwl COBOL <c>&gt;&gt;TURN</c> directive stage (ISO §2023:7.3.25): parses each surviving <c>&gt;&gt;TURN</c>
+/// The Wise Owl COBOL <c>&gt;&gt;TURN</c> directive stage (ISO §2023:7.3.25): parses each surviving <c>&gt;&gt;TURN</c>
 /// line of the final preprocessed text into a <see cref="TurnEvent"/>, enforces the directive's syntax rules
 /// (SR2, every exception-name is one of §2023:14.6.13.1's, in this edition; SR3, no duplicate (exception-name,
 /// file-name) pair per directive; SR4, a file-name only with an <c>EC-I-O…</c> name), and blanks the line (line-count

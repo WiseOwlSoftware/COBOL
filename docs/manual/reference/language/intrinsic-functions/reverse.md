@@ -38,7 +38,7 @@ through n, its character is the character at position n - j + 1 of argument-1 ([
 part, so trailing spaces become leading spaces.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

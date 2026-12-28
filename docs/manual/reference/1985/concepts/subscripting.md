@@ -83,7 +83,7 @@ dimension, 2 the next, and so on; the highest permissible occurrence number is t
 OCCURS clause specifies ([§1985:IV.4.3.8.2.4 GR1](../../../../standard/1985/section-iv/#iv-4-3-8-2-4-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -105,7 +105,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL holds an index as the occurrence number itself, so `index-name-1` selects the occurrence equal to its
+Wise Owl COBOL holds an index as the occurrence number itself, so `index-name-1` selects the occurrence equal to its
 value, and `index-name-1 + integer-3` and `index-name-1 - integer-3` select the occurrence that many places after or
 before it (DOC-A.1-194). An index-name of the table's hierarchy may stand in the position of another dimension, where
 it selects that occurrence number of that dimension (D-85-INDEX-IN-ANOTHER-DIMENSION).

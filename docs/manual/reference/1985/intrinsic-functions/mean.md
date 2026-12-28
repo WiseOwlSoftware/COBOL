@@ -38,7 +38,7 @@ the arguments divided by the number of occurrences that argument-1 references ([
 named with ALL counts each of its elements as one occurrence.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

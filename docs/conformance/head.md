@@ -1,4 +1,4 @@
-# WiseOwl COBOL — Conformance & Processor-Dependent Element Disposition
+# Wise Owl COBOL — Conformance & Processor-Dependent Element Disposition
 
 > **The conformance statement (ISO/IEC 1989:2023 §2023:4.2.16).** This document is the implementor's user
 > documentation required by §2023:4.2.6 (processor-dependent elements), §2023:4.2.7 (optional elements), and §2023:4.2.13

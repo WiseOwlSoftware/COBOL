@@ -41,7 +41,7 @@ the item numeric edited ([§1985:VI.5.4.4 GR2](../../../../standard/1985/section
 that names the category numeric edited then applies to it.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -50,7 +50,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The BLANK WHEN ZERO clause leaves nothing to the implementor at COBOL-85, and WiseOwl COBOL does what the rules above
+The BLANK WHEN ZERO clause leaves nothing to the implementor at COBOL-85, and Wise Owl COBOL does what the rules above
 say. The entry listed above concerns the warning mechanism of a 2023 directive; it does not change what BLANK WHEN
 ZERO does at `--std 85`.
 <!-- /hand:specifics -->

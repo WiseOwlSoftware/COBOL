@@ -138,7 +138,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBindContext h
     /// arithmetic", whichever is CLOSER to zero for FARTHEST-FROM-ZERO and farther from zero for NEAREST-TO-ZERO.
     /// The mode's extremes are <see cref="ArithmeticModes.IntermediateExtremes"/>; the comparison is exact
     /// scaled-BigInteger, because these magnitudes reach 10^±6176 and no CLR numeric type spans that.
-    /// <para>For the data descriptions WiseOwl COBOL can declare, the receiver's bound is expected to win or tie, so
+    /// <para>For the data descriptions Wise Owl COBOL can declare, the receiver's bound is expected to win or tie, so
     /// this method returns its argument. It is written as the real comparison anyway, so that it takes effect if a
     /// wider carrier is added (an IEEE binary128 FLOAT-BINARY-128 reaches 1.19E+4932, past the native
     /// intermediate).</para></summary>

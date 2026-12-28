@@ -568,7 +568,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The one ordinal-position read: an already-resolved numeric item → the typed read for the
     /// position it denotes, in either position kind.
-    /// <para>A WiseOwl COBOL numeric item stores unscaled (<c>PIC 9V9 VALUE 2.0</c> is the field <c>20L</c> at scale
+    /// <para>A Wise Owl COBOL numeric item stores unscaled (<c>PIC 9V9 VALUE 2.0</c> is the field <c>20L</c> at scale
     /// 1), so the item's value and its storage are different numbers whenever the PICTURE has a <c>V</c>. Both
     /// position clauses are about the value: §2023:8.4.2.3.4 GR1b makes the subscript "the result of the evaluation of
     /// arithmetic-expression-1", and §2023:8.4.3.3.4 GR5)c) says the same for a leftmost-position/length. Reading the

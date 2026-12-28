@@ -54,7 +54,7 @@ In a called program with the initial attribute, EXIT PROGRAM also acts as a CANC
 [CANCEL statement](../cancel-statement/)). Its files are closed, and the next call finds it in its initial state.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -81,7 +81,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-A WiseOwl COBOL program can also be activated by a .NET host through its generated entry point. When such a program
+A Wise Owl COBOL program can also be activated by a .NET host through its generated entry point. When such a program
 executes EXIT PROGRAM, the host's call returns normally and the host continues at its own call site (DOC-A.1-65). The
 [.NET interoperability](../../../../dotnet-interop/) chapter describes the entry point.
 <!-- /hand:specifics -->

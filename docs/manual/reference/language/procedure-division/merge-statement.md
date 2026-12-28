@@ -176,7 +176,7 @@ write beyond the file's externally defined boundaries, the file's USE procedure 
 is closed. After the statement, the DEPENDING ON item of the merge file's RECORD IS VARYING clause is undefined.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -217,7 +217,7 @@ procedure tells the program, the run unit writes one line to standard error and 
 
 **D-SKE**: a key whose length varies is refused at every edition.
 
-**D-SWK**: WiseOwl COBOL merges in memory up to a limit, 128 MiB unless the `WISEOWL_COBOL_SORT_MEMORY` environment
+**D-SWK**: Wise Owl COBOL merges in memory up to a limit, 128 MiB unless the `WISEOWL_COBOL_SORT_MEMORY` environment
 variable sets another, and uses temporary files beyond it, in the directory `WISEOWL_COBOL_SORT_TMPDIR` names or the
 host's temporary directory. The temporary files never outlive the MERGE statement.
 <!-- /hand:specifics -->

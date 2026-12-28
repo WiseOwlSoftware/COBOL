@@ -47,7 +47,7 @@ When the series has only one value, the value is zero. The same holds when every
 number of occurrences (an OCCURS DEPENDING ON table) and the occurrences add up to one ([§1989:A.2.41.4 RV3](../../../../standard/1985/amendment-1/#a-2-41-4-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

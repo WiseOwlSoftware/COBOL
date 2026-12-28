@@ -11,7 +11,7 @@ tags:
 
 # 🗺 IR — Map of Content
 
-The intermediate representation of WiseOwl COBOL is the typed **bound tree** — there is **no separate lowered IR**.
+The intermediate representation of Wise Owl COBOL is the typed **bound tree** — there is **no separate lowered IR**.
 
 ## Notes in this domain
 

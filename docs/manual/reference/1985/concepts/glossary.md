@@ -194,7 +194,7 @@ Each entry below restates one of the standard's definitions in plain words and n
 - <a id="volume"></a>**Volume.** The same as reel and unit. ([§1985:III.2 p327](../../../../standard/1985/section-iii/#iii-2-p327))
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

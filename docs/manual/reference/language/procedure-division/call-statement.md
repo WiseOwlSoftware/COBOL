@@ -171,7 +171,7 @@ condition, the rules for exception conditions apply. Otherwise control goes to t
 imperative-statement-2 when NOT ON EXCEPTION is written.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -202,8 +202,8 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- **Which program a name reaches** (DOC-A.1-15, DOC-A.1-16): only a WiseOwl COBOL program. The runtime looks among the
-  programs of the run unit, then for a separately compiled WiseOwl COBOL module `<program-name>.dll` in the application
+- **Which program a name reaches** (DOC-A.1-15, DOC-A.1-16): only a Wise Owl COBOL program. The runtime looks among the
+  programs of the run unit, then for a separately compiled Wise Owl COBOL module `<program-name>.dll` in the application
   directory. Any other target is not found.
 - **Programs in other languages** (DOC-A.1-13): the CALL statement calls none. A .NET program can call a COBOL program;
   see [.NET interoperability](../../../../dotnet-interop/).

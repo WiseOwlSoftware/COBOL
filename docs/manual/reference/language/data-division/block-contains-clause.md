@@ -49,14 +49,14 @@ Integer-2 alone is the exact size of the physical record. With integer-1 as well
 integer-2 the maximum ([§2023:13.18.10.4 GR4](../../../../standard/2023/clause-13-18-10/#13-18-10-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL has no blocking model: a file holds its logical records and no physical records, so the compiler checks
+Wise Owl COBOL has no blocking model: a file holds its logical records and no physical records, so the compiler checks
 the clause and the run time ignores it. The clause does not change what OPEN, READ or WRITE does.
 <!-- /hand:specifics -->
 

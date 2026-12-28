@@ -72,7 +72,7 @@ results and the scope of END-MULTIPLY are described once for all statements ([§
 [Common phrases and rules for statements](../common-phrases/) and [Statements and sentences](../statements-and-sentences/).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -84,7 +84,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The 1985 rules of MULTIPLY leave no point open that WiseOwl COBOL decides on its own. How a result that does not fit
+The 1985 rules of MULTIPLY leave no point open that Wise Owl COBOL decides on its own. How a result that does not fit
 is stored when no SIZE ERROR phrase is written is on the [common phrases](../common-phrases/) page.
 <!-- /hand:specifics -->
 

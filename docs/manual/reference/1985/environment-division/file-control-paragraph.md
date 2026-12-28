@@ -34,7 +34,7 @@ I-O, Indexed I-O, Sort-Merge and Report Writer modules use the same paragraph. E
 [file control entry](../file-control-entry/) page gives its clauses and rules.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

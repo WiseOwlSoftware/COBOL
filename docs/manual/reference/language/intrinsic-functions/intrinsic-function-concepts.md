@@ -312,7 +312,7 @@ for its full rules.
 | YEAR-TO-YYYY | Int1, Int2, Int3 | Int | Argument-1 converted from YY to YYYY based on the values of argument-2 and argument-3 |  | [§2023:15.6 Table 21 row 94](../../../../standard/2023/clause-15/#15-6-table-21-row-94) |
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -352,7 +352,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**Returned values.** WiseOwl COBOL uses native arithmetic unless the program selects another mode. How it then
+**Returned values.** Wise Owl COBOL uses native arithmetic unless the program selects another mode. How it then
 represents a numeric function's value, and what DISPLAY shows of it, is entry **DOC-A.1-92**. When any argument is a
 floating-point item, the functions whose values are otherwise exact decimal are evaluated in IEEE binary64 (entry
 **DOC-A.1-92b**). The longest returned value is 1,073,741,791 character positions (entry **DOC-A.1-93**).

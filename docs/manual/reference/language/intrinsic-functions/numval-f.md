@@ -57,7 +57,7 @@ digits. E can be uppercase or lowercase. The sign of the exponent is required.
 ([§2023:15.69.4 RV2](../../../../standard/2023/clause-15/#15-69-4-rv2)). Under standard-decimal arithmetic it is the number itself ([§2023:15.69.4 RV3](../../../../standard/2023/clause-15/#15-69-4-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -57,7 +57,7 @@ property, so a numeric value moved to an edited property is edited once
 **FINAL.** With `IS FINAL`, the generated methods have the FINAL phrase, so a subclass cannot override them ([§2023:13.18.42.4 GR3](../../../../standard/2023/clause-13-18-42/#13-18-42-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -78,7 +78,7 @@ This entry's rules began with COBOL 2002.
 
 <!-- hand:editions -->
 - `--std 2002` has no rule against the clause on an ACTIVE-CLASS object reference
-  ([§2002:13.16.40.2](../../../../standard/2002/clause-13-16-40/#13-16-40-2)), and WiseOwl COBOL accepts it there.
+  ([§2002:13.16.40.2](../../../../standard/2002/clause-13-16-40/#13-16-40-2)), and Wise Owl COBOL accepts it there.
   `--std 2014` and `--std 2023` refuse it with [COBOL2563](../../../../reference/diagnostics/cobol2563/).
 <!-- /hand:editions -->
 

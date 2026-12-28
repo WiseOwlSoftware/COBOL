@@ -43,7 +43,7 @@ control system (RWCS) fills every position of the print line that no printable i
 ([§1985:XIII.3.11.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-11-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -62,7 +62,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL writes each print line to the report file as plain text, one byte per column, so column *n* of a line is
+Wise Owl COBOL writes each print line to the report file as plain text, one byte per column, so column *n* of a line is
 the *n*th character of the line in the file; when the report description has a [CODE clause](../code-clause/), the two
 code characters come first and column 1 is the third character of the record (**DOC-A.1-159**).
 <!-- /hand:specifics -->

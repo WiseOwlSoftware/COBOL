@@ -33,7 +33,7 @@ The general format is shown under Syntax ([§2023:12.4.6.2](../../../../standard
 at most one APPLY COMMIT clause and any number of SAME clauses.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

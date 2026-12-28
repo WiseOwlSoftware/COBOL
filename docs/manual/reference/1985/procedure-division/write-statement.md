@@ -217,7 +217,7 @@ END-WRITE ends the scope of the statement ([§1985:VII.4.7.4 GR11](../../../../s
 [§1985:IX.4.9.4 GR10](../../../../standard/1985/section-ix/#ix-4-9-4-gr10)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -267,7 +267,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-80** (Annex A.1, implementor-defined): FLAG-14 directive — the warning mechanism
 - **DOC-A.1-84** (Annex A.1, implementor-defined): FORMAT clause — the representation produced
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§1985:VII.4.7.4 GR15](../../../../standard/1985/section-vii/#vii-4-7-4-gr15)
 <!-- /generated:specifics -->
@@ -286,7 +286,7 @@ phrase, the CLOSE ends the line that WRITE left open. A file opened EXTEND after
 **NOT-EOP-FOOTING-1985**: this departs from the words of [§1985:VII.4.7.4 GR18](../../../../standard/1985/section-vii/#vii-4-7-4-gr18), which define the end-of-page
 condition for "a given WRITE statement with the END-OF-PAGE phrase". Read literally, a WRITE that carries only the NOT
 END-OF-PAGE phrase never meets the condition in the footing area, and so transfers to imperative-statement-2 there
-([§1985:VII.4.7.4 GR9](../../../../standard/1985/section-vii/#vii-4-7-4-gr9)). WiseOwl COBOL treats the condition as a state of the page that the LINAGE clause defines
+([§1985:VII.4.7.4 GR9](../../../../standard/1985/section-vii/#vii-4-7-4-gr9)). Wise Owl COBOL treats the condition as a state of the page that the LINAGE clause defines
 ([§1985:VII.3.7.4 GR1](../../../../standard/1985/section-vii/#vii-3-7-4-gr1)), whichever phrase the WRITE carries: such a WRITE that prints into the footing area does not
 transfer, the same as on a page overflow.
 
@@ -294,7 +294,7 @@ transfer, the same as on a page overflow.
 that rule is documented as not supported.
 
 **D-WRT1**: when the record written is longer than record-name-1, the standard leaves the extra character positions
-undefined. WiseOwl COBOL writes the record area's content in those positions, and a space where no record description
+undefined. Wise Owl COBOL writes the record area's content in those positions, and a space where no record description
 of the file reaches.
 <!-- /hand:specifics -->
 

@@ -27,7 +27,7 @@ A program uses DISPLAY for messages, short reports and tracing. Files are for la
         ╰ literal-1    ╯
 </pre>
 
-The highlighted parts (the standard draws them in double-line boxes) belong to the high level of the standard ([notation](../../concepts/notation/)). WiseOwl COBOL implements the high level, so they are available.
+The highlighted parts (the standard draws them in double-line boxes) belong to the high level of the standard ([notation](../../concepts/notation/)). Wise Owl COBOL implements the high level, so they are available.
 <!-- /hand:syntax -->
 
 ## Rules
@@ -57,7 +57,7 @@ size sent, the data is transferred whole
 ([§1985:VI.6.10.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr5)):
 
 - If the data is larger than one transfer, the device receives it from the leftmost character, aligned to the left,
-  and the rest follows in further transfers until all of it is sent. In level 1 there is only one transfer; WiseOwl
+  and the rest follows in further transfers until all of it is sent. In level 1 there is only one transfer; Wise Owl
   COBOL implements the high level.
 - If one transfer is larger than the data, the data is stored at the left of it.
 
@@ -71,7 +71,7 @@ does not apply, the operating system ignores the vertical positioning, whether s
 ([§1985:VI.6.10.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-10-4-gr10)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -90,7 +90,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the 1985 rules leave the choice to the implementor, WiseOwl COBOL decides as follows:
+Where the 1985 rules leave the choice to the implementor, Wise Owl COBOL decides as follows:
 
 - **The standard display device** (DOC-A.1-59): without UPON, DISPLAY writes to the process's standard output. The
   device-names `CONSOLE` and `SYSOUT` also name standard output, and `SYSERR` names standard error; write, for

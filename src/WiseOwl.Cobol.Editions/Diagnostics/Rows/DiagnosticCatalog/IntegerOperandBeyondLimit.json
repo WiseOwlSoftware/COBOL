@@ -22,7 +22,7 @@
       "name": "ExceedsImplementationLimitIntegerNSizes",
       "template": [
         "{0}: {1} exceeds this implementation's limit of {2} for an integer-n that sizes, counts or positions something the ",
-        "compiler lays out (WiseOwl COBOL's conformance statement, section 3, 'Integer operands and host carriers'). {cite0}"
+        "compiler lays out (Wise Owl COBOL's conformance statement, section 3, 'Integer operands and host carriers'). {cite0}"
       ],
       "citations": [
         {

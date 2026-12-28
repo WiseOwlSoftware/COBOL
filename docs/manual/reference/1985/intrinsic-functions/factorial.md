@@ -36,7 +36,7 @@ expression that always yields an integer ([§1989:A.2.2 AR4](../../../../standar
 the value is its factorial ([§1989:A.2.14.4 RV2](../../../../standard/1985/amendment-1/#a-2-14-4-rv2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -51,7 +51,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- hand:specifics -->
 At `--std 85` a negative argument, or any other argument value that breaks the argument rule, ends the run unit
 with a message that names the function, the argument and its value (determination **D-85-ARGUMENT-BREACH**). The
-standard leaves the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)); WiseOwl COBOL never returns a made-up value.
+standard leaves the result undefined ([§1989:A.2.2 p3](../../../../standard/1985/amendment-1/#a-2-2-p3)); Wise Owl COBOL never returns a made-up value.
 <!-- /hand:specifics -->
 
 ## Editions

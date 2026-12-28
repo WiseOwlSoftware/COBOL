@@ -31,7 +31,7 @@
    job as a target with a key, so a nightly whose inputs did not change since its last green records "up to date" instead
    of re-running. That needs PB5231's graph (targets with outputs and kinds) on main. PB5234 is measuring the guard
    scripts. The first probe run with this change showed the scheduled nightly of 2026-11-10 red in `latest` and in
-   `Guard (WiseOwl COBOL NIST, parallel)` (run 42860414795), a finding for PB5234's lane and the toolchain bump.
+   `Guard (Wise Owl COBOL NIST, parallel)` (run 42860414795), a finding for PB5234's lane and the toolchain bump.
 3. **CI records its own passes.** The Linux leg accepts no record today. Once CI writes its Linux Release passes to the
    ref (a merge-group job with `contents: write` on that ref alone), a re-queued pull request whose Linux targets already
    passed at their keys would skip them. That needs a decision on the token's scope.

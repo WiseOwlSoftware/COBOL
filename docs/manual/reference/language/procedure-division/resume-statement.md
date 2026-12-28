@@ -62,7 +62,7 @@ of an IF, control goes past END-IF.
 undefined flow of control.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

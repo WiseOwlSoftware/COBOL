@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:wiseowl:cobol:listing:v1",
-  "title": "WiseOwl COBOL source listing, schema version 1.0",
+  "title": "Wise Owl COBOL source listing, schema version 1.0",
   "description": "The source listing of one compilation: the source as read, with its COPY inclusions and programs. Lines are referred to by their listing line number and files by their id. Every format (text, JSON) renders this one document.",
   "type": "object",
   "properties": {

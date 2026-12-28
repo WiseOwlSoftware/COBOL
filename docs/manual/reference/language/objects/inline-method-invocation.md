@@ -49,7 +49,7 @@ valid under the syntax rules of [INVOKE](../../procedure-division/invoke-stateme
 is the next executable statement ([§2023:8.4.3.4.4 GR2](../../../../standard/2023/clause-8-4/#8-4-3-4-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

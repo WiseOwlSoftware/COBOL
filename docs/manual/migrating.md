@@ -1,11 +1,11 @@
 ---
 title: Migrating from IBM, Micro Focus and GnuCOBOL
-description: What carries over from IBM Enterprise COBOL, Micro Focus and GnuCOBOL programs, what is a dialect extension WiseOwl COBOL accepts or refuses, and how WiseOwl COBOL relates to other COBOL implementations.
+description: What carries over from IBM Enterprise COBOL, Micro Focus and GnuCOBOL programs, what is a dialect extension Wise Owl COBOL accepts or refuses, and how Wise Owl COBOL relates to other COBOL implementations.
 sidebar:
   order: 7
 ---
 
-WiseOwl COBOL implements the standard. It has no IBM mode, Micro Focus mode or GnuCOBOL mode: one compiler accepts what the
+Wise Owl COBOL implements the standard. It has no IBM mode, Micro Focus mode or GnuCOBOL mode: one compiler accepts what the
 chosen ISO edition defines, plus a short, documented list of vendor extensions, and refuses the rest by name. A program
 written for another compiler therefore moves in three kinds of steps: switch on the options that match the source's
 era and data, replace what is refused, and check the data the program shares with its old environment.
@@ -31,7 +31,7 @@ cobol program.cob --std 85 --flag-extensions
 
 ## What carries over
 
-| Construct | Status in WiseOwl COBOL |
+| Construct | Status in Wise Owl COBOL |
 |---|---|
 | `USAGE COMP-3`, `COMPUTATIONAL-3` | accepted extension; the standard form is `PACKED-DECIMAL`. |
 | `USAGE COMP-1`, `COMP-2` | accepted extensions; the standard forms are `FLOAT-SHORT` and `FLOAT-LONG`. |
@@ -107,7 +107,7 @@ A `CALL` of a library routine that another compiler supplies, such as `CALL "SYS
 compiler cannot know which programs are there when it runs. If none is, the `ON EXCEPTION` phrase runs, or the run unit ends with a
 message that names the program. Write the routine as a COBOL program of that name, or do its work in the .NET host.
 
-Sections 4 and 5 of the conformance statement list every optional facility that WiseOwl COBOL does not claim, with the
+Sections 4 and 5 of the conformance statement list every optional facility that Wise Owl COBOL does not claim, with the
 diagnostic for each. A construct that is neither accepted nor listed there is either not standard
 COBOL or a defect; report it.
 
@@ -117,13 +117,13 @@ ISO/IEC 1989:2023 clause 4.2.4 says that when an implementation supports the tra
 external items between runtime elements translated by different COBOL implementations, its documentation names the
 implementations supported.
 
-**WiseOwl COBOL supports no such interaction.** A CALL resolves only WiseOwl COBOL programs, so control never passes to or
+**Wise Owl COBOL supports no such interaction.** A CALL resolves only Wise Owl COBOL programs, so control never passes to or
 from a runtime element another COBOL implementation translated, and a program shares EXTERNAL items only with other
-WiseOwl COBOL programs of the same run unit (Annex A.1 items 13, 15 and 141; see [.NET interoperability](../dotnet-interop/)).
-A COBOL program compiled for .NET by another vendor is, to WiseOwl COBOL, a non-COBOL module.
+Wise Owl COBOL programs of the same run unit (Annex A.1 items 13, 15 and 141; see [.NET interoperability](../dotnet-interop/)).
+A COBOL program compiled for .NET by another vendor is, to Wise Owl COBOL, a non-COBOL module.
 
-What can move between WiseOwl COBOL and another implementation is data, and the representation choices above exist for
+What can move between Wise Owl COBOL and another implementation is data, and the representation choices above exist for
 that. Files and records laid out by the declarations the two programs share (the data description entries, the
 `--sign-encoding` convention, the binary layout above, the character encoding in [Files and I-O](../user-guide/files/))
 are the interface. To keep two programs that must exchange control in step, migrate them together and compile them
-into one WiseOwl COBOL run unit.
+into one Wise Owl COBOL run unit.

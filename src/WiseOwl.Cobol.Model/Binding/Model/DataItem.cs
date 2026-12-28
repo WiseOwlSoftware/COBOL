@@ -890,7 +890,7 @@ public sealed class DataItem
     /// <para>The only placement the standard gives a level-1 item that a subordinate does not have is bit alignment:
     /// §2023:8.5.1.6.3, "a level 1 bit group are at the first bit of a byte", where a same-level successor of a bit item
     /// would otherwise go "at the next bit position in storage". Every other item already starts on a byte, and
-    /// WiseOwl COBOL inserts no word-boundary slack for any level (§2023:8.5.1.6.4 leaves that to the runtime module), so
+    /// Wise Owl COBOL inserts no word-boundary slack for any level (§2023:8.5.1.6.4 leaves that to the runtime module), so
     /// the flag is read at exactly one site: <see cref="BitLayout.SharesByteWith"/>, the placement predicate the
     /// extent walk, the offset walk, the REDEFINES class walk and the image runs all derive from. It aligns the
     /// subject's first bit, not each occurrence: ALIGNED's own rule for a multiple-occurrence item (§2023:13.18.1.4

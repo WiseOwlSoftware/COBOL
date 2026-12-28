@@ -9,7 +9,7 @@ using WiseOwl.Cobol.Runtime;
 namespace WiseOwl.Cobol.Compiler;
 
 /// <summary>
-/// What WiseOwl's parse of a program contains, as token streams.
+/// What Wise Owl's parse of a program contains, as token streams.
 /// The conformance suite credits a coverage point (an alternative of a general format) when the parse of a test accepted at an
 /// edition contains it. This reader hands that measure the parse and nothing else: for each parse node of a
 /// rule the caller names (a <em>frame</em>: a statement, a clause, an entry), the tokens of its text in order; a nested

@@ -77,7 +77,7 @@ reserved.
 The special character words on the list are `+` `-` `*` `/` `**` `>` `<` `=` `>=` `<=`.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -88,7 +88,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL takes the COBOL-85 reserved words from the standard's own list above (**D-RW3**). It reserves, at every
+Wise Owl COBOL takes the COBOL-85 reserved words from the standard's own list above (**D-RW3**). It reserves, at every
 edition including COBOL-85, a few further words that spell the nonstandard constructs it recognizes: COMP-1 to
 COMP-5, COMPUTATIONAL-1 to COMPUTATIONAL-5, END-JSON, END-XML, ENTRY, JSON and XML (**D-RW1**). A program that uses one
 of them as a user-defined word is refused. No other word is reserved.

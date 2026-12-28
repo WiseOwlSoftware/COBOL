@@ -44,7 +44,7 @@ to handle it, RAISE acts as CONTINUE.
 A condition is raised only when checking for it is enabled, by a TURN directive or by a WHEN phrase of an
 exception-checking PERFORM ([§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1)). Checking starts disabled. A RAISE of a nonfatal condition
 that is not being checked does nothing. For a fatal one, the implementor defines whether execution continues
-([§2023:14.6.13.1.3 GR8](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr8)); see WiseOwl COBOL specifics.
+([§2023:14.6.13.1.3 GR8](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr8)); see Wise Owl COBOL specifics.
 
 **An exception object.** Identifier-1 is an object reference, other than the predefined NULL or SUPER
 ([§2023:14.9.29.3 SR2](../../../../standard/2023/clause-14-9-29/#14-9-29-3-sr2)), and it is a sending operand ([§2023:14.9.29.3 SR3](../../../../standard/2023/clause-14-9-29/#14-9-29-3-sr3)). The statement sets
@@ -53,7 +53,7 @@ OTHER, that phrase takes the object. If neither such a phrase nor a declarative 
 RAISE ([§2023:14.9.29.4 GR2](../../../../standard/2023/clause-14-9-29/#14-9-29-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

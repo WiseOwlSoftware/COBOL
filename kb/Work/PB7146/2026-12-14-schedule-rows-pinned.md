@@ -1,6 +1,6 @@
 ## PB7146 addendum (2026-12-14): the message control system's schedule rows are pinned; a case header can now set an environment variable
 
-**The harness form.** A WiseOwl-only header field, `environment`, maps runtime variables to values:
+**The harness form.** A Wise Owl-only header field, `environment`, maps runtime variables to values:
 `environment: {WISEOWL_COBOL_MCS_SCHEDULED: T1}` (DESIGN-conformance-suite.md section 3.1, beside `servers`). Its rules, refused by
 `generate.py` with a message that names the field:
 - a test of `wiseowl/` only; a `cases/` test is refused, since which variable configures a run unit is the implementor's;

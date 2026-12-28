@@ -1543,7 +1543,7 @@ public static partial class DiagnosticCatalog
         "The ADVANCING phrase of a WRITE statement names a mnemonic-name that is associated with a switch-name or "
         + "a device-name. ISO §2023:14.9.51.3 SR16: \"When mnemonic-name-1 is specified, the name is associated with a "
         + "feature-name specified by the implementor.\" §2023:12.3.7.3 SR5 and SR7 confine a switch's mnemonic to SET and "
-        + "a device's to ACCEPT and DISPLAY. WiseOwl COBOL's feature-names are C01 (top of the next page) and CSP "
+        + "a device's to ACCEPT and DISPLAY. Wise Owl COBOL's feature-names are C01 (top of the next page) and CSP "
         + "(suppress spacing).",
         "ISO §2023:14.9.51.3 SR16 / §2023:12.3.7.3 SR5, SR7",
         Rule1985: "§1985:VI.4.5.3 SR1 / §1985:VII.4.7.3 SR6");
@@ -2206,7 +2206,7 @@ public static partial class DiagnosticCatalog
         No1985Rule: No1985Validate);
 
     // Its own code, not COBOL0899 (recognized but not implemented): an argument only the program-prototype format prints, written in a CALL
-    // that names no prototype, is a rule the program broke, never a construct WiseOwl COBOL has yet to implement.
+    // that names no prototype, is a rule the program broke, never a construct Wise Owl COBOL has yet to implement.
     public static readonly DiagnosticDescriptor CallContentOperandFormat = new(
         "COBOL9500", "call-content-operand-format", DiagnosticSeverity.Error,
         "This CALL argument belongs to the program-prototype CALL format. A CALL that names no prototype admits in its "

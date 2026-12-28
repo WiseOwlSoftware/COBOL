@@ -42,7 +42,7 @@ For an external file connector, every file control entry in the run unit for tha
 integer-1 ([§1985:VII.2.3.4 GR1](../../../../standard/1985/section-vii/#vii-2-3-4-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

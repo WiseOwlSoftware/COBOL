@@ -7,7 +7,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
 /// <summary>
 /// Preprocessor for NIST COBOL-85 test suite programs.
-/// Replaces XXXXX### site-specific placeholders with WiseOwl COBOL-appropriate values.
+/// Replaces XXXXX### site-specific placeholders with Wise Owl COBOL-appropriate values.
 ///
 /// NIST X-card convention (from CCVS85 executive routine):
 ///   XXXXX001, Sequential file ASSIGN target (POPULATION-FILE)
@@ -129,7 +129,7 @@ public static partial class NistPreprocessor
 
         // XXXXX063: the implementor's native collating sequence as a 51-character nonnumeric literal, the
         // 51 distinct key characters the ST sort/merge tests use, listed in ascending native-collating order.
-        // WiseOwl COBOL's native sequence is ASCII, so this is those characters sorted by ASCII code: a leading
+        // Wise Owl COBOL's native sequence is ASCII, so this is those characters sorted by ASCII code: a leading
         // space, then "$$", then "()*+,-./", then "0-9", then ";<=>", then "A-Z" (51 chars total). ST137A
         // redefines it as ASCIIS: the expected post-sort key order it compares the sorted file against;
         // ST147A uses it for both its key source and its expected order (a MERGE of already-collated inputs).
@@ -253,7 +253,7 @@ public static partial class NistPreprocessor
 
         // XXXXX086/087/088: the implementor's own data description of a file/label identifier item. The card is
         // written `01 IX-FD1-ID1` / `XXXXX086.`: the whole clause list is the X-card, and the implementor
-        // supplies it. WiseOwl COBOL provides no implementor-defined data description clause (§2023:13.16.2 Format 1 is a
+        // supplies it. Wise Owl COBOL provides no implementor-defined data description clause (§2023:13.16.2 Format 1 is a
         // closed list), so the description it supplies is a plain alphanumeric item; §2023:13.16.3 SR8
         // requires an elementary entry to carry a PICTURE, which is exactly what these cards exist to provide.
         // IX206A declares its three
@@ -264,7 +264,7 @@ public static partial class NistPreprocessor
         // embeds these digit runs inside a baselined test-data literal).
         source = Rewrite(source, Xxxxx086To088(), _ => "PICTURE X(10)");
 
-        // XXXXX069 / XXXXX053: the two X-cards that name a construct WiseOwl COBOL does not provide, so the card is
+        // XXXXX069 / XXXXX053: the two X-cards that name a construct Wise Owl COBOL does not provide, so the card is
         // deleted (which is the CCVS-documented action for an optional card the implementor does not supply).
         //   • XXXXX069, where the corpus states its own contract on the next line: "REPLACE WITH ADDITIONAL INFO
         //     (*OPT G ONLY)" (DB104A, DB202A-204A), and the card sits inside an FD clause list (ST139A:147,
@@ -272,7 +272,7 @@ public static partial class NistPreprocessor
         //     description clause, and ISO §2023:13.4.5.2 is a closed list with no slot for one.
         //   • XXXXX053, the whole I-O-CONTROL entry of IX302M:30 / RL302M:30 / SQ302M:29, written `XXXXX053.`
         //     with "Message expected for above statement: OBSOLETE" beneath it: the implementor's own RERUN
-        //     clause, the obsolete §2023:12.4.6.2 entry removed at COBOL-2002. WiseOwl COBOL supplies none, and an empty
+        //     clause, the obsolete §2023:12.4.6.2 entry removed at COBOL-2002. Wise Owl COBOL supplies none, and an empty
         //     I-O-CONTROL paragraph is legal (the format brackets both of its clauses), so the card and its
         //     separator period go together: leaving the period behind would strand a clause-less DOT.
         // Left unsubstituted, both cards would be refused by name as unrecognized clauses (ClosedFormatPass), since

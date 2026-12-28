@@ -42,7 +42,7 @@ cursor moves as data is entered
 ([§2023:13.18.50.3 GR4](../../../../standard/2023/clause-13-18-50/#13-18-50-3-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

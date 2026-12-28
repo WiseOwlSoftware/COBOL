@@ -42,7 +42,7 @@ The function takes one argument ([§2023:15.93.2](../../../../standard/2023/clau
   incomplete, such as `" +."`.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

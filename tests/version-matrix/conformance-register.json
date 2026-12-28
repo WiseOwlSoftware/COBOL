@@ -27,7 +27,7 @@
   },
   {
    "key": "DOC-A.1-7",
-   "lead": "Not provided.** WiseOwl COBOL provides no special type of alignm"
+   "lead": "Not provided.** Wise Owl COBOL provides no special type of align"
   },
   {
    "key": "DOC-A.1-8",
@@ -47,11 +47,11 @@
   },
   {
    "key": "DOC-A.1-12",
-   "lead": "Eight**, on every supported computer (WiseOwl COBOL's one target"
+   "lead": "Eight**, on every supported computer (Wise Owl COBOL's one targe"
   },
   {
    "key": "DOC-A.1-13",
-   "lead": "Condition absent.** WiseOwl COBOL supports calling no non-COBOL "
+   "lead": "Condition absent.** Wise Owl COBOL supports calling no non-COBOL"
   },
   {
    "key": "DOC-A.1-14",
@@ -63,7 +63,7 @@
   },
   {
    "key": "DOC-A.1-16",
-   "lead": "Not possible: WiseOwl COBOL executes no non-COBOL program throug"
+   "lead": "Not possible: Wise Owl COBOL executes no non-COBOL program throu"
   },
   {
    "key": "DOC-A.1-17",
@@ -75,11 +75,11 @@
   },
   {
    "key": "DOC-A.1-19",
-   "lead": "No effect**. A name that does not resolve to a registered WiseOw"
+   "lead": "No effect**. A name that does not resolve to a registered Wise O"
   },
   {
    "key": "DOC-A.1-20",
-   "lead": "WiseOwl COBOL's compile-time case mapping IS Annex C (C.2 Genera"
+   "lead": "Wise Owl COBOL's compile-time case mapping IS Annex C (C.2 Gener"
   },
   {
    "key": "DOC-A.1-21",
@@ -91,11 +91,11 @@
   },
   {
    "key": "DOC-A.1-23",
-   "lead": "NONE — WiseOwl COBOL prohibits no character in, or as, a text-wo"
+   "lead": "NONE — Wise Owl COBOL prohibits no character in, or as, a text-w"
   },
   {
    "key": "DOC-A.1-24",
-   "lead": "Every physical file WiseOwl COBOL supports is §2023:14.9.6.4 GR2"
+   "lead": "Every physical file Wise Owl COBOL supports is §2023:14.9.6.4 GR"
   },
   {
    "key": "DOC-A.1-25",
@@ -119,7 +119,7 @@
   },
   {
    "key": "DOC-A.1-30",
-   "lead": "Condition absent.** WiseOwl COBOL defines no IMP directive. §202"
+   "lead": "Condition absent.** Wise Owl COBOL defines no IMP directive. §20"
   },
   {
    "key": "DOC-A.1-31",
@@ -251,7 +251,7 @@
   },
   {
    "key": "DOC-A.1-64",
-   "lead": "Not provided.** WiseOwl COBOL defines NO entry-convention-name-1"
+   "lead": "Not provided.** Wise Owl COBOL defines NO entry-convention-name-"
   },
   {
    "key": "DOC-A.1-65",
@@ -259,7 +259,7 @@
   },
   {
    "key": "DOC-A.1-66",
-   "lead": "The external repository is the metadata of compiled WiseOwl COBO"
+   "lead": "The external repository is the metadata of compiled Wise Owl COB"
   },
   {
    "key": "DOC-A.1-67",
@@ -347,7 +347,7 @@
   },
   {
    "key": "DOC-A.1-88",
-   "lead": "Condition absent.** WiseOwl COBOL supports calling no non-COBOL "
+   "lead": "Condition absent.** Wise Owl COBOL supports calling no non-COBOL"
   },
   {
    "key": "DOC-A.1-89",
@@ -395,7 +395,7 @@
   },
   {
    "key": "DOC-A.1-99",
-   "lead": "Not provided.** WiseOwl COBOL specifies no EC-IMP-*suffix* excep"
+   "lead": "Not provided.** Wise Owl COBOL specifies no EC-IMP-*suffix* exce"
   },
   {
    "key": "DOC-A.1-100",
@@ -403,7 +403,7 @@
   },
   {
    "key": "DOC-A.1-101",
-   "lead": "A non-COBOL method is never invoked: WiseOwl COBOL provides no w"
+   "lead": "A non-COBOL method is never invoked: Wise Owl COBOL provides no "
   },
   {
    "key": "DOC-A.1-102",
@@ -439,7 +439,7 @@
   },
   {
    "key": "DOC-A.1-110",
-   "lead": "WiseOwl COBOL defines four implementor-defined I-O statuses at C"
+   "lead": "Wise Owl COBOL defines four implementor-defined I-O statuses at "
   },
   {
    "key": "DOC-A.1-111",
@@ -527,7 +527,7 @@
   },
   {
    "key": "DOC-A.1-132",
-   "lead": "WiseOwl COBOL supports more than one type of dynamic-length elem"
+   "lead": "Wise Owl COBOL supports more than one type of dynamic-length ele"
   },
   {
    "key": "DOC-A.1-133",
@@ -535,7 +535,7 @@
   },
   {
    "key": "DOC-A.1-134",
-   "lead": "A single space.** The only non-COBOL runtime elements WiseOwl CO"
+   "lead": "A single space.** The only non-COBOL runtime elements Wise Owl C"
   },
   {
    "key": "DOC-A.1-135",
@@ -571,7 +571,7 @@
   },
   {
    "key": "DOC-A.1-143",
-   "lead": "Not provided.** WiseOwl COBOL gives no program-name a non-COBOL "
+   "lead": "Not provided.** Wise Owl COBOL gives no program-name a non-COBOL"
   },
   {
    "key": "DOC-A.1-144",
@@ -783,7 +783,7 @@
   },
   {
    "key": "DOC-A.1-196",
-   "lead": "Not provided.** WiseOwl COBOL has no rule for synchronizing the "
+   "lead": "Not provided.** Wise Owl COBOL has no rule for synchronizing the"
   },
   {
    "key": "DOC-A.1-197",
@@ -803,7 +803,7 @@
   },
   {
    "key": "DOC-A.1-201",
-   "lead": "At compile time, after all text manipulation.** WiseOwl COBOL ex"
+   "lead": "At compile time, after all text manipulation.** Wise Owl COBOL e"
   },
   {
    "key": "DOC-A.1-202",
@@ -871,7 +871,7 @@
   },
   {
    "key": "DOC-A.1-218",
-   "lead": "WiseOwl COBOL CONTINUES the run unit.** §2023:9.1.13.1 offers tw"
+   "lead": "Wise Owl COBOL CONTINUES the run unit.** §2023:9.1.13.1 offers t"
   },
   {
    "key": "DOC-A.1-219",
@@ -897,7 +897,7 @@
    "shares": [
     "DOC-A.1-1"
    ],
-   "lead": "Shared with A.1 item 1** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 1** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2002-DOC-B.1-2",
@@ -905,7 +905,7 @@
    "shares": [
     "DOC-A.1-2"
    ],
-   "lead": "Shared with A.1 item 2** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 2** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2002-DOC-B.1-3",
@@ -913,7 +913,7 @@
    "shares": [
     "DOC-A.1-3"
    ],
-   "lead": "Shared with A.1 item 3** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 3** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2002-DOC-B.1-4",
@@ -921,7 +921,7 @@
    "shares": [
     "DOC-A.1-4"
    ],
-   "lead": "Shared with A.1 item 4** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 4** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2002-DOC-B.1-5",
@@ -929,7 +929,7 @@
    "shares": [
     "DOC-A.1-5"
    ],
-   "lead": "Shared with A.1 item 5** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 5** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2002-DOC-B.1-6",
@@ -937,7 +937,7 @@
    "shares": [
     "DOC-A.1-6"
    ],
-   "lead": "Shared with A.1 item 6** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 6** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2002-DOC-B.1-8",
@@ -945,7 +945,7 @@
    "shares": [
     "DOC-A.1-8"
    ],
-   "lead": "Shared with A.1 item 8** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 8** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2002-DOC-B.1-9",
@@ -953,7 +953,7 @@
    "shares": [
     "DOC-A.1-9"
    ],
-   "lead": "Shared with A.1 item 9** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 9** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2002-DOC-B.1-10",
@@ -970,7 +970,7 @@
    "shares": [
     "DOC-A.1-11"
    ],
-   "lead": "Shared with A.1 item 11** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 11** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-12",
@@ -978,7 +978,7 @@
    "shares": [
     "DOC-A.1-12"
    ],
-   "lead": "Shared with A.1 item 12** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 12** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-13",
@@ -986,7 +986,7 @@
    "shares": [
     "DOC-A.1-13"
    ],
-   "lead": "Shared with A.1 item 13** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 13** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-14",
@@ -994,7 +994,7 @@
    "shares": [
     "DOC-A.1-14"
    ],
-   "lead": "Shared with A.1 item 14** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 14** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-16",
@@ -1002,7 +1002,7 @@
    "shares": [
     "DOC-A.1-16"
    ],
-   "lead": "Shared with A.1 item 16** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 16** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-17",
@@ -1010,7 +1010,7 @@
    "shares": [
     "DOC-A.1-17"
    ],
-   "lead": "Shared with A.1 item 17** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 17** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-18",
@@ -1018,7 +1018,7 @@
    "shares": [
     "DOC-A.1-18"
    ],
-   "lead": "Shared with A.1 item 18** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 18** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-19",
@@ -1026,7 +1026,7 @@
    "shares": [
     "DOC-A.1-19"
    ],
-   "lead": "Shared with A.1 item 19** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 19** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-20",
@@ -1034,7 +1034,7 @@
    "shares": [
     "DOC-A.1-21"
    ],
-   "lead": "Shared with A.1 item 21** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 21** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-21",
@@ -1042,7 +1042,7 @@
    "shares": [
     "DOC-A.1-22"
    ],
-   "lead": "Shared with A.1 item 22** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 22** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-22",
@@ -1050,7 +1050,7 @@
    "shares": [
     "DOC-A.1-24"
    ],
-   "lead": "Shared with A.1 item 24** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 24** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-23",
@@ -1058,7 +1058,7 @@
    "shares": [
     "DOC-A.1-25"
    ],
-   "lead": "Shared with A.1 item 25** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 25** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-24",
@@ -1066,7 +1066,7 @@
    "shares": [
     "DOC-A.1-26"
    ],
-   "lead": "Shared with A.1 item 26** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 26** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-25",
@@ -1074,7 +1074,7 @@
    "shares": [
     "DOC-A.1-27"
    ],
-   "lead": "Shared with A.1 item 27** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 27** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-26",
@@ -1094,7 +1094,7 @@
    "shares": [
     "DOC-A.1-31"
    ],
-   "lead": "Shared with A.1 item 31** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 31** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-30",
@@ -1102,7 +1102,7 @@
    "shares": [
     "DOC-A.1-33"
    ],
-   "lead": "Shared with A.1 item 33** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 33** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-32",
@@ -1110,7 +1110,7 @@
    "shares": [
     "DOC-A.1-36"
    ],
-   "lead": "Shared with A.1 item 36** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 36** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-34",
@@ -1118,7 +1118,7 @@
    "shares": [
     "DOC-A.1-38"
    ],
-   "lead": "Shared with A.1 item 38** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 38** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-35",
@@ -1126,7 +1126,7 @@
    "shares": [
     "DOC-A.1-40"
    ],
-   "lead": "Shared with A.1 item 40** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 40** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-36",
@@ -1134,7 +1134,7 @@
    "shares": [
     "DOC-A.1-41"
    ],
-   "lead": "Shared with A.1 item 41** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 41** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-37",
@@ -1142,7 +1142,7 @@
    "shares": [
     "DOC-A.1-45"
    ],
-   "lead": "Shared with A.1 item 45** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 45** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-38",
@@ -1150,7 +1150,7 @@
    "shares": [
     "DOC-A.1-46"
    ],
-   "lead": "Shared with A.1 item 46** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 46** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-39",
@@ -1158,7 +1158,7 @@
    "shares": [
     "DOC-A.1-49"
    ],
-   "lead": "Shared with A.1 item 49** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 49** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-40",
@@ -1166,7 +1166,7 @@
    "shares": [
     "DOC-A.1-52"
    ],
-   "lead": "Shared with A.1 item 52** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 52** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-41",
@@ -1174,7 +1174,7 @@
    "shares": [
     "DOC-A.1-56"
    ],
-   "lead": "Shared with A.1 item 56** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 56** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-42",
@@ -1182,7 +1182,7 @@
    "shares": [
     "DOC-A.1-58"
    ],
-   "lead": "Shared with A.1 item 58** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 58** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-43",
@@ -1190,7 +1190,7 @@
    "shares": [
     "DOC-A.1-59"
    ],
-   "lead": "Shared with A.1 item 59** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 59** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-44",
@@ -1198,7 +1198,7 @@
    "shares": [
     "DOC-A.1-64"
    ],
-   "lead": "Shared with A.1 item 64** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 64** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-45",
@@ -1206,7 +1206,7 @@
    "shares": [
     "DOC-A.1-65"
    ],
-   "lead": "Shared with A.1 item 65** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 65** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-46",
@@ -1220,7 +1220,7 @@
    "shares": [
     "DOC-A.1-66"
    ],
-   "lead": "Shared with A.1 item 66** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 66** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-48",
@@ -1228,7 +1228,7 @@
    "shares": [
     "DOC-A.1-67"
    ],
-   "lead": "Shared with A.1 item 67** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 67** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-49",
@@ -1236,7 +1236,7 @@
    "shares": [
     "DOC-A.1-68"
    ],
-   "lead": "Shared with A.1 item 68** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 68** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-50",
@@ -1244,7 +1244,7 @@
    "shares": [
     "DOC-A.1-69"
    ],
-   "lead": "Shared with A.1 item 69** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 69** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-51",
@@ -1252,7 +1252,7 @@
    "shares": [
     "DOC-A.1-70"
    ],
-   "lead": "Shared with A.1 item 70** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 70** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-52",
@@ -1260,7 +1260,7 @@
    "shares": [
     "DOC-A.1-71"
    ],
-   "lead": "Shared with A.1 item 71** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 71** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-53",
@@ -1276,7 +1276,7 @@
    "shares": [
     "DOC-A.1-73"
    ],
-   "lead": "Shared with A.1 item 73** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 73** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-55",
@@ -1284,7 +1284,7 @@
    "shares": [
     "DOC-A.1-74"
    ],
-   "lead": "Shared with A.1 item 74** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 74** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-56",
@@ -1292,7 +1292,7 @@
    "shares": [
     "DOC-A.1-75"
    ],
-   "lead": "Shared with A.1 item 75** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 75** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-57",
@@ -1300,7 +1300,7 @@
    "shares": [
     "DOC-A.1-76"
    ],
-   "lead": "Shared with A.1 item 76** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 76** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-58",
@@ -1308,7 +1308,7 @@
    "shares": [
     "DOC-A.1-77"
    ],
-   "lead": "Shared with A.1 item 77** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 77** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-59",
@@ -1316,7 +1316,7 @@
    "shares": [
     "DOC-A.1-78"
    ],
-   "lead": "Shared with A.1 item 78** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 78** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-60",
@@ -1330,7 +1330,7 @@
    "shares": [
     "DOC-A.1-81"
    ],
-   "lead": "Shared with A.1 item 81** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 81** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-62",
@@ -1338,7 +1338,7 @@
    "shares": [
     "DOC-A.1-82"
    ],
-   "lead": "Shared with A.1 item 82** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 82** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-63",
@@ -1346,7 +1346,7 @@
    "shares": [
     "DOC-A.1-83"
    ],
-   "lead": "Shared with A.1 item 83** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 83** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-64",
@@ -1354,7 +1354,7 @@
    "shares": [
     "DOC-A.1-84"
    ],
-   "lead": "Shared with A.1 item 84** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 84** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-65",
@@ -1362,7 +1362,7 @@
    "shares": [
     "DOC-A.1-85"
    ],
-   "lead": "Shared with A.1 item 85** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 85** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-66",
@@ -1370,7 +1370,7 @@
    "shares": [
     "DOC-A.1-86"
    ],
-   "lead": "Shared with A.1 item 86** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 86** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-68",
@@ -1378,7 +1378,7 @@
    "shares": [
     "DOC-A.1-89"
    ],
-   "lead": "Shared with A.1 item 89** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 89** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-69",
@@ -1386,7 +1386,7 @@
    "shares": [
     "DOC-A.1-90"
    ],
-   "lead": "Shared with A.1 item 90** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 90** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-70",
@@ -1394,7 +1394,7 @@
    "shares": [
     "DOC-A.1-91"
    ],
-   "lead": "Shared with A.1 item 91** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 91** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-71",
@@ -1402,7 +1402,7 @@
    "shares": [
     "DOC-A.1-92"
    ],
-   "lead": "Shared with A.1 item 92** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 92** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-72",
@@ -1410,7 +1410,7 @@
    "shares": [
     "DOC-A.1-95"
    ],
-   "lead": "Shared with A.1 item 95** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 95** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-74",
@@ -1418,7 +1418,7 @@
    "shares": [
     "DOC-A.1-97"
    ],
-   "lead": "Shared with A.1 item 97** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 97** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-76",
@@ -1435,7 +1435,7 @@
    "shares": [
     "DOC-A.1-101"
    ],
-   "lead": "Shared with A.1 item 101** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 101** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-78",
@@ -1443,7 +1443,7 @@
    "shares": [
     "DOC-A.1-102"
    ],
-   "lead": "Shared with A.1 item 102** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 102** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-79",
@@ -1451,7 +1451,7 @@
    "shares": [
     "DOC-A.1-103"
    ],
-   "lead": "Shared with A.1 item 103** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 103** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-80",
@@ -1459,7 +1459,7 @@
    "shares": [
     "DOC-A.1-104"
    ],
-   "lead": "Shared with A.1 item 104** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 104** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-81",
@@ -1467,7 +1467,7 @@
    "shares": [
     "DOC-A.1-105"
    ],
-   "lead": "Shared with A.1 item 105** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 105** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-82",
@@ -1475,7 +1475,7 @@
    "shares": [
     "DOC-A.1-106"
    ],
-   "lead": "Shared with A.1 item 106** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 106** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-83",
@@ -1483,7 +1483,7 @@
    "shares": [
     "DOC-A.1-107"
    ],
-   "lead": "Shared with A.1 item 107** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 107** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-84",
@@ -1491,7 +1491,7 @@
    "shares": [
     "DOC-A.1-108"
    ],
-   "lead": "Shared with A.1 item 108** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 108** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-85",
@@ -1499,7 +1499,7 @@
    "shares": [
     "DOC-A.1-109"
    ],
-   "lead": "Shared with A.1 item 109** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 109** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-86",
@@ -1507,7 +1507,7 @@
    "shares": [
     "DOC-A.1-110"
    ],
-   "lead": "Shared with A.1 item 110** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 110** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-87",
@@ -1515,7 +1515,7 @@
    "shares": [
     "DOC-A.1-111"
    ],
-   "lead": "Shared with A.1 item 111** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 111** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-88",
@@ -1523,7 +1523,7 @@
    "shares": [
     "DOC-A.1-113"
    ],
-   "lead": "Shared with A.1 item 113** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 113** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-89",
@@ -1531,7 +1531,7 @@
    "shares": [
     "DOC-A.1-116"
    ],
-   "lead": "Shared with A.1 item 116** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 116** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-90",
@@ -1539,7 +1539,7 @@
    "shares": [
     "DOC-A.1-117"
    ],
-   "lead": "Shared with A.1 item 117** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 117** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-91",
@@ -1547,7 +1547,7 @@
    "shares": [
     "DOC-A.1-118"
    ],
-   "lead": "Shared with A.1 item 118** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 118** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-92",
@@ -1555,7 +1555,7 @@
    "shares": [
     "DOC-A.1-119"
    ],
-   "lead": "Shared with A.1 item 119** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 119** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-93",
@@ -1563,7 +1563,7 @@
    "shares": [
     "DOC-A.1-120"
    ],
-   "lead": "Shared with A.1 item 120** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 120** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-94",
@@ -1571,7 +1571,7 @@
    "shares": [
     "DOC-A.1-121"
    ],
-   "lead": "Shared with A.1 item 121** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 121** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-95",
@@ -1579,7 +1579,7 @@
    "shares": [
     "DOC-A.1-122"
    ],
-   "lead": "Shared with A.1 item 122** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 122** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-96",
@@ -1587,7 +1587,7 @@
    "shares": [
     "DOC-A.1-123"
    ],
-   "lead": "Shared with A.1 item 123** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 123** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-97",
@@ -1595,7 +1595,7 @@
    "shares": [
     "DOC-A.1-124"
    ],
-   "lead": "Shared with A.1 item 124** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 124** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-98",
@@ -1603,7 +1603,7 @@
    "shares": [
     "DOC-A.1-125"
    ],
-   "lead": "Shared with A.1 item 125** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 125** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-99",
@@ -1611,7 +1611,7 @@
    "shares": [
     "DOC-A.1-126"
    ],
-   "lead": "Shared with A.1 item 126** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 126** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-100",
@@ -1619,7 +1619,7 @@
    "shares": [
     "DOC-A.1-127"
    ],
-   "lead": "Shared with A.1 item 127** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 127** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-101",
@@ -1627,7 +1627,7 @@
    "shares": [
     "DOC-A.1-128"
    ],
-   "lead": "Shared with A.1 item 128** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 128** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-102",
@@ -1635,7 +1635,7 @@
    "shares": [
     "DOC-A.1-129"
    ],
-   "lead": "Shared with A.1 item 129** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 129** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-103",
@@ -1643,7 +1643,7 @@
    "shares": [
     "DOC-A.1-130"
    ],
-   "lead": "Shared with A.1 item 130** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 130** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-104",
@@ -1651,7 +1651,7 @@
    "shares": [
     "DOC-A.1-131"
    ],
-   "lead": "Shared with A.1 item 131** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 131** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-105",
@@ -1659,13 +1659,13 @@
    "shares": [
     "DOC-A.1-42"
    ],
-   "lead": "Shared with A.1 item 42** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 42** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2002-DOC-B.1-106",
    "section": "10",
    "shares": [],
-   "lead": "Condition absent.** No device requires padding: WiseOwl COBOL ha"
+   "lead": "Condition absent.** No device requires padding: Wise Owl COBOL h"
   },
   {
    "key": "2002-DOC-B.1-107",
@@ -1673,7 +1673,7 @@
    "shares": [
     "DOC-A.1-138"
    ],
-   "lead": "Shared with A.1 item 138** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 138** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-108",
@@ -1681,7 +1681,7 @@
    "shares": [
     "DOC-A.1-141"
    ],
-   "lead": "Shared with A.1 item 141** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 141** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-111",
@@ -1689,7 +1689,7 @@
    "shares": [
     "DOC-A.1-144"
    ],
-   "lead": "Shared with A.1 item 144** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 144** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-112",
@@ -1697,7 +1697,7 @@
    "shares": [
     "DOC-A.1-145"
    ],
-   "lead": "Shared with A.1 item 145** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 145** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-113",
@@ -1711,7 +1711,7 @@
    "shares": [
     "DOC-A.1-146"
    ],
-   "lead": "Shared with A.1 item 146** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 146** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-115",
@@ -1719,7 +1719,7 @@
    "shares": [
     "DOC-A.1-147"
    ],
-   "lead": "Shared with A.1 item 147** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 147** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-116",
@@ -1727,7 +1727,7 @@
    "shares": [
     "DOC-A.1-148"
    ],
-   "lead": "Shared with A.1 item 148** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 148** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-117",
@@ -1735,7 +1735,7 @@
    "shares": [
     "DOC-A.1-149"
    ],
-   "lead": "Shared with A.1 item 149** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 149** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-118",
@@ -1743,7 +1743,7 @@
    "shares": [
     "DOC-A.1-150"
    ],
-   "lead": "Shared with A.1 item 150** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 150** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-119",
@@ -1751,7 +1751,7 @@
    "shares": [
     "DOC-A.1-151"
    ],
-   "lead": "Shared with A.1 item 151** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 151** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-120",
@@ -1759,7 +1759,7 @@
    "shares": [
     "DOC-A.1-152"
    ],
-   "lead": "Shared with A.1 item 152** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 152** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-121",
@@ -1767,7 +1767,7 @@
    "shares": [
     "DOC-A.1-153"
    ],
-   "lead": "Shared with A.1 item 153** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 153** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-122",
@@ -1784,7 +1784,7 @@
    "shares": [
     "DOC-A.1-156"
    ],
-   "lead": "Shared with A.1 item 156** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 156** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-124",
@@ -1792,7 +1792,7 @@
    "shares": [
     "DOC-A.1-157"
    ],
-   "lead": "Shared with A.1 item 157** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 157** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-125",
@@ -1800,7 +1800,7 @@
    "shares": [
     "DOC-A.1-158"
    ],
-   "lead": "Shared with A.1 item 158** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 158** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-126",
@@ -1808,7 +1808,7 @@
    "shares": [
     "DOC-A.1-159"
    ],
-   "lead": "Shared with A.1 item 159** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 159** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-127",
@@ -1816,7 +1816,7 @@
    "shares": [
     "DOC-A.1-160"
    ],
-   "lead": "Shared with A.1 item 160** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 160** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-128",
@@ -1824,7 +1824,7 @@
    "shares": [
     "DOC-A.1-161"
    ],
-   "lead": "Shared with A.1 item 161** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 161** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-129",
@@ -1832,7 +1832,7 @@
    "shares": [
     "DOC-A.1-162"
    ],
-   "lead": "Shared with A.1 item 162** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 162** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-130",
@@ -1840,7 +1840,7 @@
    "shares": [
     "DOC-A.1-163"
    ],
-   "lead": "Shared with A.1 item 163** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 163** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-131",
@@ -1848,7 +1848,7 @@
    "shares": [
     "DOC-A.1-164"
    ],
-   "lead": "Shared with A.1 item 164** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 164** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-132",
@@ -1856,7 +1856,7 @@
    "shares": [
     "DOC-A.1-165"
    ],
-   "lead": "Shared with A.1 item 165** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 165** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-133",
@@ -1864,7 +1864,7 @@
    "shares": [
     "DOC-A.1-166"
    ],
-   "lead": "Shared with A.1 item 166** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 166** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-134",
@@ -1872,7 +1872,7 @@
    "shares": [
     "DOC-A.1-167"
    ],
-   "lead": "Shared with A.1 item 167** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 167** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-135",
@@ -1880,7 +1880,7 @@
    "shares": [
     "DOC-A.1-168"
    ],
-   "lead": "Shared with A.1 item 168** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 168** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-136",
@@ -1888,7 +1888,7 @@
    "shares": [
     "DOC-A.1-169"
    ],
-   "lead": "Shared with A.1 item 169** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 169** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-137",
@@ -1896,7 +1896,7 @@
    "shares": [
     "DOC-A.1-170"
    ],
-   "lead": "Shared with A.1 item 170** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 170** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-138",
@@ -1904,7 +1904,7 @@
    "shares": [
     "DOC-A.1-172"
    ],
-   "lead": "Shared with A.1 item 172** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 172** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-139",
@@ -1912,7 +1912,7 @@
    "shares": [
     "DOC-A.1-173"
    ],
-   "lead": "Shared with A.1 item 173** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 173** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-140",
@@ -1920,7 +1920,7 @@
    "shares": [
     "DOC-A.1-175"
    ],
-   "lead": "Shared with A.1 item 175** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 175** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-141",
@@ -1928,7 +1928,7 @@
    "shares": [
     "DOC-A.1-177"
    ],
-   "lead": "Shared with A.1 item 177** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 177** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-142",
@@ -1936,7 +1936,7 @@
    "shares": [
     "DOC-A.1-178"
    ],
-   "lead": "Shared with A.1 item 178** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 178** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-143",
@@ -1944,7 +1944,7 @@
    "shares": [
     "DOC-A.1-179"
    ],
-   "lead": "Shared with A.1 item 179** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 179** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-144",
@@ -1952,7 +1952,7 @@
    "shares": [
     "DOC-A.1-181"
    ],
-   "lead": "Shared with A.1 item 181** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 181** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-145",
@@ -1960,7 +1960,7 @@
    "shares": [
     "DOC-A.1-182"
    ],
-   "lead": "Shared with A.1 item 182** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 182** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-146",
@@ -1968,7 +1968,7 @@
    "shares": [
     "DOC-A.1-183"
    ],
-   "lead": "Shared with A.1 item 183** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 183** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-147",
@@ -1976,7 +1976,7 @@
    "shares": [
     "DOC-A.1-184"
    ],
-   "lead": "Shared with A.1 item 184** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 184** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-148",
@@ -1984,7 +1984,7 @@
    "shares": [
     "DOC-A.1-185"
    ],
-   "lead": "Shared with A.1 item 185** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 185** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-149",
@@ -1992,7 +1992,7 @@
    "shares": [
     "DOC-A.1-186"
    ],
-   "lead": "Shared with A.1 item 186** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 186** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-150",
@@ -2000,7 +2000,7 @@
    "shares": [
     "DOC-A.1-187"
    ],
-   "lead": "Shared with A.1 item 187** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 187** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-151",
@@ -2008,7 +2008,7 @@
    "shares": [
     "DOC-A.1-188"
    ],
-   "lead": "Shared with A.1 item 188** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 188** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-152",
@@ -2016,7 +2016,7 @@
    "shares": [
     "DOC-A.1-189"
    ],
-   "lead": "Shared with A.1 item 189** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 189** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-153",
@@ -2024,7 +2024,7 @@
    "shares": [
     "DOC-A.1-190"
    ],
-   "lead": "Shared with A.1 item 190** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 190** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-154",
@@ -2032,7 +2032,7 @@
    "shares": [
     "DOC-A.1-191"
    ],
-   "lead": "Shared with A.1 item 191** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 191** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-155",
@@ -2046,7 +2046,7 @@
    "shares": [
     "DOC-A.1-192"
    ],
-   "lead": "Shared with A.1 item 192** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 192** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-157",
@@ -2054,7 +2054,7 @@
    "shares": [
     "DOC-A.1-193"
    ],
-   "lead": "Shared with A.1 item 193** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 193** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-158",
@@ -2062,7 +2062,7 @@
    "shares": [
     "DOC-A.1-194"
    ],
-   "lead": "Shared with A.1 item 194** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 194** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-159",
@@ -2070,7 +2070,7 @@
    "shares": [
     "DOC-A.1-191"
    ],
-   "lead": "Shared with A.1 item 191** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 191** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-160",
@@ -2078,7 +2078,7 @@
    "shares": [
     "DOC-A.1-195"
    ],
-   "lead": "Shared with A.1 item 195** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 195** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-162",
@@ -2086,7 +2086,7 @@
    "shares": [
     "DOC-A.1-197"
    ],
-   "lead": "Shared with A.1 item 197** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 197** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-163",
@@ -2094,7 +2094,7 @@
    "shares": [
     "DOC-A.1-198"
    ],
-   "lead": "Shared with A.1 item 198** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 198** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-164",
@@ -2102,7 +2102,7 @@
    "shares": [
     "DOC-A.1-199"
    ],
-   "lead": "Shared with A.1 item 199** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 199** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-165",
@@ -2110,7 +2110,7 @@
    "shares": [
     "DOC-A.1-200"
    ],
-   "lead": "Shared with A.1 item 200** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 200** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-166",
@@ -2118,7 +2118,7 @@
    "shares": [
     "DOC-A.1-201"
    ],
-   "lead": "Shared with A.1 item 201** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 201** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-167",
@@ -2126,7 +2126,7 @@
    "shares": [
     "DOC-A.1-203"
    ],
-   "lead": "Shared with A.1 item 203** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 203** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-168",
@@ -2134,7 +2134,7 @@
    "shares": [
     "DOC-A.1-204"
    ],
-   "lead": "Shared with A.1 item 204** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 204** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-169",
@@ -2142,7 +2142,7 @@
    "shares": [
     "DOC-A.1-205"
    ],
-   "lead": "Shared with A.1 item 205** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 205** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-170",
@@ -2150,7 +2150,7 @@
    "shares": [
     "DOC-A.1-206"
    ],
-   "lead": "Shared with A.1 item 206** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 206** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-171",
@@ -2158,7 +2158,7 @@
    "shares": [
     "DOC-A.1-207"
    ],
-   "lead": "Shared with A.1 item 207** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 207** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-172",
@@ -2166,7 +2166,7 @@
    "shares": [
     "DOC-A.1-208"
    ],
-   "lead": "Shared with A.1 item 208** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 208** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-173",
@@ -2174,7 +2174,7 @@
    "shares": [
     "DOC-A.1-209"
    ],
-   "lead": "Shared with A.1 item 209** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 209** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-174",
@@ -2182,7 +2182,7 @@
    "shares": [
     "DOC-A.1-207"
    ],
-   "lead": "Shared with A.1 item 207** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 207** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-175",
@@ -2190,7 +2190,7 @@
    "shares": [
     "DOC-A.1-211"
    ],
-   "lead": "Shared with A.1 item 211** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 211** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-176",
@@ -2198,7 +2198,7 @@
    "shares": [
     "DOC-A.1-213"
    ],
-   "lead": "Shared with A.1 item 213** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 213** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-177",
@@ -2206,7 +2206,7 @@
    "shares": [
     "DOC-A.1-214"
    ],
-   "lead": "Shared with A.1 item 214** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 214** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-178",
@@ -2214,7 +2214,7 @@
    "shares": [
     "DOC-A.1-215"
    ],
-   "lead": "Shared with A.1 item 215** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 215** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-179",
@@ -2222,7 +2222,7 @@
    "shares": [
     "DOC-A.1-216"
    ],
-   "lead": "Shared with A.1 item 216** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 216** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-180",
@@ -2230,13 +2230,13 @@
    "shares": [
     "DOC-A.1-217"
    ],
-   "lead": "Shared with A.1 item 217** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 217** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-181",
    "section": "10",
    "shares": [],
-   "lead": "WiseOwl COBOL TERMINATES the run unit abnormally when checking f"
+   "lead": "Wise Owl COBOL TERMINATES the run unit abnormally when checking "
   },
   {
    "key": "2002-DOC-B.1-182",
@@ -2244,7 +2244,7 @@
    "shares": [
     "DOC-A.1-219"
    ],
-   "lead": "Shared with A.1 item 219** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 219** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-183",
@@ -2252,7 +2252,7 @@
    "shares": [
     "DOC-A.1-221"
    ],
-   "lead": "Shared with A.1 item 221** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 221** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.1-184",
@@ -2260,13 +2260,13 @@
    "shares": [
     "DOC-A.1-222"
    ],
-   "lead": "Shared with A.1 item 222** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 222** (§7): that determination is Wise Owl "
   },
   {
    "key": "2002-DOC-B.3-1",
    "section": "11",
    "shares": [],
-   "lead": "Claimed.** WiseOwl COBOL claims the 2002 screen facility at `--s"
+   "lead": "Claimed.** Wise Owl COBOL claims the 2002 screen facility at `--"
   },
   {
    "key": "2002-DOC-B.3-2",
@@ -2280,7 +2280,7 @@
    "shares": [
     "DOC-A.3-15"
    ],
-   "lead": "Shared with A.3 item 15** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 15** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-4",
@@ -2288,7 +2288,7 @@
    "shares": [
     "DOC-A.3-16"
    ],
-   "lead": "Shared with A.3 item 16** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 16** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-5",
@@ -2296,7 +2296,7 @@
    "shares": [
     "DOC-A.3-22"
    ],
-   "lead": "Shared with A.3 item 22** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 22** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-6",
@@ -2304,7 +2304,7 @@
    "shares": [
     "DOC-A.3-23"
    ],
-   "lead": "Shared with A.3 item 23** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 23** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-9",
@@ -2318,7 +2318,7 @@
    "shares": [
     "DOC-A.3-26"
    ],
-   "lead": "Shared with A.3 item 26** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 26** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-11",
@@ -2326,7 +2326,7 @@
    "shares": [
     "DOC-A.3-27"
    ],
-   "lead": "Shared with A.3 item 27** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 27** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-12",
@@ -2334,7 +2334,7 @@
    "shares": [
     "DOC-A.3-28"
    ],
-   "lead": "Shared with A.3 item 28** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 28** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-13",
@@ -2342,7 +2342,7 @@
    "shares": [
     "DOC-A.3-29"
    ],
-   "lead": "Shared with A.3 item 29** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 29** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-14",
@@ -2350,7 +2350,7 @@
    "shares": [
     "DOC-A.3-30"
    ],
-   "lead": "Shared with A.3 item 30** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 30** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-15",
@@ -2358,7 +2358,7 @@
    "shares": [
     "DOC-A.3-31"
    ],
-   "lead": "Shared with A.3 item 31** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 31** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-16",
@@ -2366,7 +2366,7 @@
    "shares": [
     "DOC-A.3-32"
    ],
-   "lead": "Shared with A.3 item 32** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 32** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-17",
@@ -2374,7 +2374,7 @@
    "shares": [
     "DOC-A.3-33"
    ],
-   "lead": "Shared with A.3 item 33** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 33** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-18",
@@ -2382,7 +2382,7 @@
    "shares": [
     "DOC-A.3-34"
    ],
-   "lead": "Shared with A.3 item 34** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 34** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-19",
@@ -2390,7 +2390,7 @@
    "shares": [
     "DOC-A.3-35"
    ],
-   "lead": "Shared with A.3 item 35** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 35** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-20",
@@ -2398,7 +2398,7 @@
    "shares": [
     "DOC-A.3-36"
    ],
-   "lead": "Shared with A.3 item 36** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 36** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-21",
@@ -2406,7 +2406,7 @@
    "shares": [
     "DOC-A.3-37"
    ],
-   "lead": "Shared with A.3 item 37** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 37** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-22",
@@ -2420,7 +2420,7 @@
    "shares": [
     "DOC-A.3-38"
    ],
-   "lead": "Shared with A.3 item 38** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 38** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-24",
@@ -2434,7 +2434,7 @@
    "shares": [
     "DOC-A.3-39"
    ],
-   "lead": "Shared with A.3 item 39** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 39** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-26",
@@ -2442,7 +2442,7 @@
    "shares": [
     "DOC-A.3-40"
    ],
-   "lead": "Shared with A.3 item 40** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 40** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-27",
@@ -2450,7 +2450,7 @@
    "shares": [
     "DOC-A.3-41"
    ],
-   "lead": "Shared with A.3 item 41** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 41** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-28",
@@ -2464,7 +2464,7 @@
    "shares": [
     "DOC-A.3-42"
    ],
-   "lead": "Shared with A.3 item 42** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 42** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-30",
@@ -2472,7 +2472,7 @@
    "shares": [
     "DOC-A.3-43"
    ],
-   "lead": "Shared with A.3 item 43** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 43** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2002-DOC-B.3-31",
@@ -2480,7 +2480,7 @@
    "shares": [
     "DOC-A.3-44"
    ],
-   "lead": "Shared with A.3 item 44** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 44** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.1-1",
@@ -2488,7 +2488,7 @@
    "shares": [
     "DOC-A.1-1"
    ],
-   "lead": "Shared with A.1 item 1** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 1** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2014-DOC-A.1-2",
@@ -2496,7 +2496,7 @@
    "shares": [
     "DOC-A.1-2"
    ],
-   "lead": "Shared with A.1 item 2** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 2** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2014-DOC-A.1-3",
@@ -2504,7 +2504,7 @@
    "shares": [
     "DOC-A.1-3"
    ],
-   "lead": "Shared with A.1 item 3** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 3** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2014-DOC-A.1-4",
@@ -2512,7 +2512,7 @@
    "shares": [
     "DOC-A.1-4"
    ],
-   "lead": "Shared with A.1 item 4** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 4** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2014-DOC-A.1-5",
@@ -2520,7 +2520,7 @@
    "shares": [
     "DOC-A.1-5"
    ],
-   "lead": "Shared with A.1 item 5** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 5** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2014-DOC-A.1-6",
@@ -2528,7 +2528,7 @@
    "shares": [
     "DOC-A.1-6"
    ],
-   "lead": "Shared with A.1 item 6** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 6** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2014-DOC-A.1-7",
@@ -2544,7 +2544,7 @@
    "shares": [
     "DOC-A.1-8"
    ],
-   "lead": "Shared with A.1 item 8** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 8** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2014-DOC-A.1-9",
@@ -2552,7 +2552,7 @@
    "shares": [
     "DOC-A.1-9"
    ],
-   "lead": "Shared with A.1 item 9** (§7): that determination is WiseOwl COB"
+   "lead": "Shared with A.1 item 9** (§7): that determination is Wise Owl CO"
   },
   {
    "key": "2014-DOC-A.1-10",
@@ -2569,7 +2569,7 @@
    "shares": [
     "DOC-A.1-11"
    ],
-   "lead": "Shared with A.1 item 11** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 11** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-12",
@@ -2577,7 +2577,7 @@
    "shares": [
     "DOC-A.1-12"
    ],
-   "lead": "Shared with A.1 item 12** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 12** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-13",
@@ -2585,7 +2585,7 @@
    "shares": [
     "DOC-A.1-13"
    ],
-   "lead": "Shared with A.1 item 13** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 13** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-14",
@@ -2593,7 +2593,7 @@
    "shares": [
     "DOC-A.1-14"
    ],
-   "lead": "Shared with A.1 item 14** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 14** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-15",
@@ -2601,7 +2601,7 @@
    "shares": [
     "DOC-A.1-15"
    ],
-   "lead": "Shared with A.1 item 15** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 15** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-16",
@@ -2609,7 +2609,7 @@
    "shares": [
     "DOC-A.1-16"
    ],
-   "lead": "Shared with A.1 item 16** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 16** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-17",
@@ -2617,7 +2617,7 @@
    "shares": [
     "DOC-A.1-17"
    ],
-   "lead": "Shared with A.1 item 17** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 17** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-18",
@@ -2625,7 +2625,7 @@
    "shares": [
     "DOC-A.1-18"
    ],
-   "lead": "Shared with A.1 item 18** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 18** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-19",
@@ -2633,7 +2633,7 @@
    "shares": [
     "DOC-A.1-19"
    ],
-   "lead": "Shared with A.1 item 19** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 19** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-20",
@@ -2641,7 +2641,7 @@
    "shares": [
     "DOC-A.1-20"
    ],
-   "lead": "Shared with A.1 item 20** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 20** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-21",
@@ -2649,7 +2649,7 @@
    "shares": [
     "DOC-A.1-21"
    ],
-   "lead": "Shared with A.1 item 21** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 21** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-22",
@@ -2657,7 +2657,7 @@
    "shares": [
     "DOC-A.1-22"
    ],
-   "lead": "Shared with A.1 item 22** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 22** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-23",
@@ -2665,7 +2665,7 @@
    "shares": [
     "DOC-A.1-23"
    ],
-   "lead": "Shared with A.1 item 23** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 23** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-24",
@@ -2673,7 +2673,7 @@
    "shares": [
     "DOC-A.1-24"
    ],
-   "lead": "Shared with A.1 item 24** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 24** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-25",
@@ -2681,7 +2681,7 @@
    "shares": [
     "DOC-A.1-25"
    ],
-   "lead": "Shared with A.1 item 25** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 25** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-26",
@@ -2689,7 +2689,7 @@
    "shares": [
     "DOC-A.1-26"
    ],
-   "lead": "Shared with A.1 item 26** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 26** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-27",
@@ -2697,7 +2697,7 @@
    "shares": [
     "DOC-A.1-27"
    ],
-   "lead": "Shared with A.1 item 27** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 27** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-28",
@@ -2705,7 +2705,7 @@
    "shares": [
     "DOC-A.1-30"
    ],
-   "lead": "Shared with A.1 item 30** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 30** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-29",
@@ -2713,7 +2713,7 @@
    "shares": [
     "DOC-A.1-31"
    ],
-   "lead": "Shared with A.1 item 31** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 31** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-30",
@@ -2721,7 +2721,7 @@
    "shares": [
     "DOC-A.1-32"
    ],
-   "lead": "Shared with A.1 item 32** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 32** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-31",
@@ -2729,7 +2729,7 @@
    "shares": [
     "DOC-A.1-33"
    ],
-   "lead": "Shared with A.1 item 33** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 33** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-32",
@@ -2737,7 +2737,7 @@
    "shares": [
     "DOC-A.1-34"
    ],
-   "lead": "Shared with A.1 item 34** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 34** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-33",
@@ -2745,7 +2745,7 @@
    "shares": [
     "DOC-A.1-35"
    ],
-   "lead": "Shared with A.1 item 35** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 35** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-34",
@@ -2753,7 +2753,7 @@
    "shares": [
     "DOC-A.1-36"
    ],
-   "lead": "Shared with A.1 item 36** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 36** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-35",
@@ -2761,7 +2761,7 @@
    "shares": [
     "DOC-A.1-37"
    ],
-   "lead": "Shared with A.1 item 37** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 37** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-36",
@@ -2769,7 +2769,7 @@
    "shares": [
     "DOC-A.1-38"
    ],
-   "lead": "Shared with A.1 item 38** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 38** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-37",
@@ -2777,7 +2777,7 @@
    "shares": [
     "DOC-A.1-40"
    ],
-   "lead": "Shared with A.1 item 40** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 40** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-38",
@@ -2785,7 +2785,7 @@
    "shares": [
     "DOC-A.1-41"
    ],
-   "lead": "Shared with A.1 item 41** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 41** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-39",
@@ -2793,7 +2793,7 @@
    "shares": [
     "DOC-A.1-42"
    ],
-   "lead": "Shared with A.1 item 42** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 42** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-40",
@@ -2801,7 +2801,7 @@
    "shares": [
     "DOC-A.1-43"
    ],
-   "lead": "Shared with A.1 item 43** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 43** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-41",
@@ -2809,7 +2809,7 @@
    "shares": [
     "DOC-A.1-44"
    ],
-   "lead": "Shared with A.1 item 44** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 44** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-42",
@@ -2817,7 +2817,7 @@
    "shares": [
     "DOC-A.1-45"
    ],
-   "lead": "Shared with A.1 item 45** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 45** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-43",
@@ -2825,7 +2825,7 @@
    "shares": [
     "DOC-A.1-46"
    ],
-   "lead": "Shared with A.1 item 46** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 46** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-44",
@@ -2839,7 +2839,7 @@
    "shares": [
     "DOC-A.1-48"
    ],
-   "lead": "Shared with A.1 item 48** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 48** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-46",
@@ -2847,7 +2847,7 @@
    "shares": [
     "DOC-A.1-49"
    ],
-   "lead": "Shared with A.1 item 49** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 49** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-47",
@@ -2855,7 +2855,7 @@
    "shares": [
     "DOC-A.1-52"
    ],
-   "lead": "Shared with A.1 item 52** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 52** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-48",
@@ -2863,7 +2863,7 @@
    "shares": [
     "DOC-A.1-56"
    ],
-   "lead": "Shared with A.1 item 56** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 56** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-49",
@@ -2871,7 +2871,7 @@
    "shares": [
     "DOC-A.1-57"
    ],
-   "lead": "Shared with A.1 item 57** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 57** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-50",
@@ -2879,7 +2879,7 @@
    "shares": [
     "DOC-A.1-58"
    ],
-   "lead": "Shared with A.1 item 58** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 58** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-51",
@@ -2887,7 +2887,7 @@
    "shares": [
     "DOC-A.1-59"
    ],
-   "lead": "Shared with A.1 item 59** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 59** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-52",
@@ -2895,7 +2895,7 @@
    "shares": [
     "DOC-A.1-60"
    ],
-   "lead": "Shared with A.1 item 60** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 60** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-53",
@@ -2903,7 +2903,7 @@
    "shares": [
     "DOC-A.1-61"
    ],
-   "lead": "Shared with A.1 item 61** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 61** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-54",
@@ -2911,7 +2911,7 @@
    "shares": [
     "DOC-A.1-62"
    ],
-   "lead": "Shared with A.1 item 62** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 62** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-55",
@@ -2919,7 +2919,7 @@
    "shares": [
     "DOC-A.1-63"
    ],
-   "lead": "Shared with A.1 item 63** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 63** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-56",
@@ -2927,7 +2927,7 @@
    "shares": [
     "DOC-A.1-64"
    ],
-   "lead": "Shared with A.1 item 64** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 64** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-57",
@@ -2935,7 +2935,7 @@
    "shares": [
     "DOC-A.1-65"
    ],
-   "lead": "Shared with A.1 item 65** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 65** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-58",
@@ -2949,7 +2949,7 @@
    "shares": [
     "DOC-A.1-66"
    ],
-   "lead": "Shared with A.1 item 66** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 66** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-60",
@@ -2957,7 +2957,7 @@
    "shares": [
     "DOC-A.1-67"
    ],
-   "lead": "Shared with A.1 item 67** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 67** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-61",
@@ -2965,7 +2965,7 @@
    "shares": [
     "DOC-A.1-68"
    ],
-   "lead": "Shared with A.1 item 68** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 68** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-62",
@@ -2973,7 +2973,7 @@
    "shares": [
     "DOC-A.1-69"
    ],
-   "lead": "Shared with A.1 item 69** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 69** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-63",
@@ -2981,7 +2981,7 @@
    "shares": [
     "DOC-A.1-70"
    ],
-   "lead": "Shared with A.1 item 70** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 70** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-64",
@@ -2989,7 +2989,7 @@
    "shares": [
     "DOC-A.1-71"
    ],
-   "lead": "Shared with A.1 item 71** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 71** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-65",
@@ -3005,7 +3005,7 @@
    "shares": [
     "DOC-A.1-73"
    ],
-   "lead": "Shared with A.1 item 73** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 73** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-67",
@@ -3013,7 +3013,7 @@
    "shares": [
     "DOC-A.1-74"
    ],
-   "lead": "Shared with A.1 item 74** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 74** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-68",
@@ -3021,7 +3021,7 @@
    "shares": [
     "DOC-A.1-75"
    ],
-   "lead": "Shared with A.1 item 75** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 75** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-69",
@@ -3029,7 +3029,7 @@
    "shares": [
     "DOC-A.1-76"
    ],
-   "lead": "Shared with A.1 item 76** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 76** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-70",
@@ -3037,7 +3037,7 @@
    "shares": [
     "DOC-A.1-77"
    ],
-   "lead": "Shared with A.1 item 77** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 77** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-71",
@@ -3045,7 +3045,7 @@
    "shares": [
     "DOC-A.1-78"
    ],
-   "lead": "Shared with A.1 item 78** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 78** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-72",
@@ -3053,7 +3053,7 @@
    "shares": [
     "DOC-A.1-79"
    ],
-   "lead": "Shared with A.1 item 79** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 79** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-73",
@@ -3067,7 +3067,7 @@
    "shares": [
     "DOC-A.1-81"
    ],
-   "lead": "Shared with A.1 item 81** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 81** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-75",
@@ -3075,7 +3075,7 @@
    "shares": [
     "DOC-A.1-82"
    ],
-   "lead": "Shared with A.1 item 82** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 82** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-76",
@@ -3083,7 +3083,7 @@
    "shares": [
     "DOC-A.1-83"
    ],
-   "lead": "Shared with A.1 item 83** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 83** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-77",
@@ -3091,7 +3091,7 @@
    "shares": [
     "DOC-A.1-84"
    ],
-   "lead": "Shared with A.1 item 84** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 84** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-78",
@@ -3099,7 +3099,7 @@
    "shares": [
     "DOC-A.1-85"
    ],
-   "lead": "Shared with A.1 item 85** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 85** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-79",
@@ -3107,7 +3107,7 @@
    "shares": [
     "DOC-A.1-86"
    ],
-   "lead": "Shared with A.1 item 86** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 86** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-80",
@@ -3115,7 +3115,7 @@
    "shares": [
     "DOC-A.1-87"
    ],
-   "lead": "Shared with A.1 item 87** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 87** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-81",
@@ -3131,7 +3131,7 @@
    "shares": [
     "DOC-A.1-89"
    ],
-   "lead": "Shared with A.1 item 89** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 89** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-83",
@@ -3139,7 +3139,7 @@
    "shares": [
     "DOC-A.1-90"
    ],
-   "lead": "Shared with A.1 item 90** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 90** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-84",
@@ -3147,7 +3147,7 @@
    "shares": [
     "DOC-A.1-91"
    ],
-   "lead": "Shared with A.1 item 91** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 91** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-85",
@@ -3155,7 +3155,7 @@
    "shares": [
     "DOC-A.1-92"
    ],
-   "lead": "Shared with A.1 item 92** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 92** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-86",
@@ -3163,7 +3163,7 @@
    "shares": [
     "DOC-A.1-95"
    ],
-   "lead": "Shared with A.1 item 95** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 95** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-87",
@@ -3179,7 +3179,7 @@
    "shares": [
     "DOC-A.1-97"
    ],
-   "lead": "Shared with A.1 item 97** (§7): that determination is WiseOwl CO"
+   "lead": "Shared with A.1 item 97** (§7): that determination is Wise Owl C"
   },
   {
    "key": "2014-DOC-A.1-89",
@@ -3203,7 +3203,7 @@
    "shares": [
     "DOC-A.1-100"
    ],
-   "lead": "Shared with A.1 item 100** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 100** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-92",
@@ -3211,7 +3211,7 @@
    "shares": [
     "DOC-A.1-101"
    ],
-   "lead": "Shared with A.1 item 101** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 101** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-93",
@@ -3219,7 +3219,7 @@
    "shares": [
     "DOC-A.1-102"
    ],
-   "lead": "Shared with A.1 item 102** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 102** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-94",
@@ -3227,7 +3227,7 @@
    "shares": [
     "DOC-A.1-103"
    ],
-   "lead": "Shared with A.1 item 103** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 103** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-95",
@@ -3235,7 +3235,7 @@
    "shares": [
     "DOC-A.1-104"
    ],
-   "lead": "Shared with A.1 item 104** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 104** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-96",
@@ -3243,7 +3243,7 @@
    "shares": [
     "DOC-A.1-105"
    ],
-   "lead": "Shared with A.1 item 105** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 105** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-97",
@@ -3259,7 +3259,7 @@
    "shares": [
     "DOC-A.1-107"
    ],
-   "lead": "Shared with A.1 item 107** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 107** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-99",
@@ -3267,7 +3267,7 @@
    "shares": [
     "DOC-A.1-108"
    ],
-   "lead": "Shared with A.1 item 108** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 108** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-100",
@@ -3275,7 +3275,7 @@
    "shares": [
     "DOC-A.1-109"
    ],
-   "lead": "Shared with A.1 item 109** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 109** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-101",
@@ -3283,7 +3283,7 @@
    "shares": [
     "DOC-A.1-110"
    ],
-   "lead": "Shared with A.1 item 110** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 110** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-102",
@@ -3291,7 +3291,7 @@
    "shares": [
     "DOC-A.1-111"
    ],
-   "lead": "Shared with A.1 item 111** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 111** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-103",
@@ -3299,7 +3299,7 @@
    "shares": [
     "DOC-A.1-112"
    ],
-   "lead": "Shared with A.1 item 112** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 112** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-104",
@@ -3307,7 +3307,7 @@
    "shares": [
     "DOC-A.1-113"
    ],
-   "lead": "Shared with A.1 item 113** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 113** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-105",
@@ -3315,7 +3315,7 @@
    "shares": [
     "DOC-A.1-116"
    ],
-   "lead": "Shared with A.1 item 116** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 116** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-106",
@@ -3323,7 +3323,7 @@
    "shares": [
     "DOC-A.1-117"
    ],
-   "lead": "Shared with A.1 item 117** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 117** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-107",
@@ -3331,7 +3331,7 @@
    "shares": [
     "DOC-A.1-118"
    ],
-   "lead": "Shared with A.1 item 118** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 118** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-108",
@@ -3339,7 +3339,7 @@
    "shares": [
     "DOC-A.1-119"
    ],
-   "lead": "Shared with A.1 item 119** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 119** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-109",
@@ -3347,7 +3347,7 @@
    "shares": [
     "DOC-A.1-120"
    ],
-   "lead": "Shared with A.1 item 120** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 120** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-110",
@@ -3355,7 +3355,7 @@
    "shares": [
     "DOC-A.1-121"
    ],
-   "lead": "Shared with A.1 item 121** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 121** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-111",
@@ -3363,7 +3363,7 @@
    "shares": [
     "DOC-A.1-122"
    ],
-   "lead": "Shared with A.1 item 122** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 122** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-112",
@@ -3371,7 +3371,7 @@
    "shares": [
     "DOC-A.1-123"
    ],
-   "lead": "Shared with A.1 item 123** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 123** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-113",
@@ -3379,7 +3379,7 @@
    "shares": [
     "DOC-A.1-124"
    ],
-   "lead": "Shared with A.1 item 124** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 124** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-114",
@@ -3387,7 +3387,7 @@
    "shares": [
     "DOC-A.1-125"
    ],
-   "lead": "Shared with A.1 item 125** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 125** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-115",
@@ -3395,7 +3395,7 @@
    "shares": [
     "DOC-A.1-126"
    ],
-   "lead": "Shared with A.1 item 126** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 126** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-116",
@@ -3403,7 +3403,7 @@
    "shares": [
     "DOC-A.1-127"
    ],
-   "lead": "Shared with A.1 item 127** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 127** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-117",
@@ -3411,7 +3411,7 @@
    "shares": [
     "DOC-A.1-128"
    ],
-   "lead": "Shared with A.1 item 128** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 128** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-118",
@@ -3419,7 +3419,7 @@
    "shares": [
     "DOC-A.1-129"
    ],
-   "lead": "Shared with A.1 item 129** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 129** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-119",
@@ -3427,7 +3427,7 @@
    "shares": [
     "DOC-A.1-130"
    ],
-   "lead": "Shared with A.1 item 130** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 130** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-120",
@@ -3435,7 +3435,7 @@
    "shares": [
     "DOC-A.1-131"
    ],
-   "lead": "Shared with A.1 item 131** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 131** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-121",
@@ -3443,7 +3443,7 @@
    "shares": [
     "DOC-A.1-138"
    ],
-   "lead": "Shared with A.1 item 138** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 138** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-122",
@@ -3451,7 +3451,7 @@
    "shares": [
     "DOC-A.1-141"
    ],
-   "lead": "Shared with A.1 item 141** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 141** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-123",
@@ -3459,7 +3459,7 @@
    "shares": [
     "DOC-A.1-142"
    ],
-   "lead": "Shared with A.1 item 142** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 142** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-124",
@@ -3467,7 +3467,7 @@
    "shares": [
     "DOC-A.1-143"
    ],
-   "lead": "Shared with A.1 item 143** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 143** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-125",
@@ -3475,7 +3475,7 @@
    "shares": [
     "DOC-A.1-144"
    ],
-   "lead": "Shared with A.1 item 144** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 144** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-126",
@@ -3483,7 +3483,7 @@
    "shares": [
     "DOC-A.1-145"
    ],
-   "lead": "Shared with A.1 item 145** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 145** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-127",
@@ -3491,7 +3491,7 @@
    "shares": [
     "DOC-A.1-146"
    ],
-   "lead": "Shared with A.1 item 146** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 146** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-128",
@@ -3499,7 +3499,7 @@
    "shares": [
     "DOC-A.1-147"
    ],
-   "lead": "Shared with A.1 item 147** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 147** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-129",
@@ -3507,7 +3507,7 @@
    "shares": [
     "DOC-A.1-148"
    ],
-   "lead": "Shared with A.1 item 148** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 148** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-130",
@@ -3515,7 +3515,7 @@
    "shares": [
     "DOC-A.1-149"
    ],
-   "lead": "Shared with A.1 item 149** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 149** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-131",
@@ -3523,7 +3523,7 @@
    "shares": [
     "DOC-A.1-150"
    ],
-   "lead": "Shared with A.1 item 150** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 150** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-132",
@@ -3531,7 +3531,7 @@
    "shares": [
     "DOC-A.1-151"
    ],
-   "lead": "Shared with A.1 item 151** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 151** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-133",
@@ -3539,7 +3539,7 @@
    "shares": [
     "DOC-A.1-152"
    ],
-   "lead": "Shared with A.1 item 152** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 152** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-134",
@@ -3547,7 +3547,7 @@
    "shares": [
     "DOC-A.1-153"
    ],
-   "lead": "Shared with A.1 item 153** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 153** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-135",
@@ -3555,7 +3555,7 @@
    "shares": [
     "DOC-A.1-154"
    ],
-   "lead": "Shared with A.1 item 154** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 154** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-136",
@@ -3563,7 +3563,7 @@
    "shares": [
     "DOC-A.1-155"
    ],
-   "lead": "Shared with A.1 item 155** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 155** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-137",
@@ -3571,7 +3571,7 @@
    "shares": [
     "DOC-A.1-156"
    ],
-   "lead": "Shared with A.1 item 156** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 156** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-138",
@@ -3579,7 +3579,7 @@
    "shares": [
     "DOC-A.1-157"
    ],
-   "lead": "Shared with A.1 item 157** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 157** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-139",
@@ -3587,7 +3587,7 @@
    "shares": [
     "DOC-A.1-158"
    ],
-   "lead": "Shared with A.1 item 158** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 158** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-140",
@@ -3595,7 +3595,7 @@
    "shares": [
     "DOC-A.1-159"
    ],
-   "lead": "Shared with A.1 item 159** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 159** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-141",
@@ -3603,7 +3603,7 @@
    "shares": [
     "DOC-A.1-160"
    ],
-   "lead": "Shared with A.1 item 160** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 160** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-142",
@@ -3611,7 +3611,7 @@
    "shares": [
     "DOC-A.1-161"
    ],
-   "lead": "Shared with A.1 item 161** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 161** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-143",
@@ -3619,7 +3619,7 @@
    "shares": [
     "DOC-A.1-162"
    ],
-   "lead": "Shared with A.1 item 162** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 162** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-144",
@@ -3627,7 +3627,7 @@
    "shares": [
     "DOC-A.1-163"
    ],
-   "lead": "Shared with A.1 item 163** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 163** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-145",
@@ -3635,7 +3635,7 @@
    "shares": [
     "DOC-A.1-164"
    ],
-   "lead": "Shared with A.1 item 164** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 164** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-146",
@@ -3643,7 +3643,7 @@
    "shares": [
     "DOC-A.1-165"
    ],
-   "lead": "Shared with A.1 item 165** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 165** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-147",
@@ -3651,7 +3651,7 @@
    "shares": [
     "DOC-A.1-166"
    ],
-   "lead": "Shared with A.1 item 166** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 166** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-148",
@@ -3659,7 +3659,7 @@
    "shares": [
     "DOC-A.1-167"
    ],
-   "lead": "Shared with A.1 item 167** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 167** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-149",
@@ -3667,7 +3667,7 @@
    "shares": [
     "DOC-A.1-168"
    ],
-   "lead": "Shared with A.1 item 168** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 168** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-150",
@@ -3675,7 +3675,7 @@
    "shares": [
     "DOC-A.1-169"
    ],
-   "lead": "Shared with A.1 item 169** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 169** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-151",
@@ -3683,7 +3683,7 @@
    "shares": [
     "DOC-A.1-170"
    ],
-   "lead": "Shared with A.1 item 170** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 170** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-152",
@@ -3691,7 +3691,7 @@
    "shares": [
     "DOC-A.1-171"
    ],
-   "lead": "Shared with A.1 item 171** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 171** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-153",
@@ -3699,7 +3699,7 @@
    "shares": [
     "DOC-A.1-172"
    ],
-   "lead": "Shared with A.1 item 172** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 172** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-154",
@@ -3707,7 +3707,7 @@
    "shares": [
     "DOC-A.1-173"
    ],
-   "lead": "Shared with A.1 item 173** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 173** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-155",
@@ -3715,7 +3715,7 @@
    "shares": [
     "DOC-A.1-174"
    ],
-   "lead": "Shared with A.1 item 174** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 174** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-156",
@@ -3723,7 +3723,7 @@
    "shares": [
     "DOC-A.1-175"
    ],
-   "lead": "Shared with A.1 item 175** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 175** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-157",
@@ -3731,7 +3731,7 @@
    "shares": [
     "DOC-A.1-176"
    ],
-   "lead": "Shared with A.1 item 176** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 176** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-158",
@@ -3739,7 +3739,7 @@
    "shares": [
     "DOC-A.1-177"
    ],
-   "lead": "Shared with A.1 item 177** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 177** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-159",
@@ -3747,7 +3747,7 @@
    "shares": [
     "DOC-A.1-178"
    ],
-   "lead": "Shared with A.1 item 178** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 178** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-160",
@@ -3755,7 +3755,7 @@
    "shares": [
     "DOC-A.1-179"
    ],
-   "lead": "Shared with A.1 item 179** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 179** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-161",
@@ -3763,7 +3763,7 @@
    "shares": [
     "DOC-A.1-181"
    ],
-   "lead": "Shared with A.1 item 181** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 181** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-162",
@@ -3771,7 +3771,7 @@
    "shares": [
     "DOC-A.1-182"
    ],
-   "lead": "Shared with A.1 item 182** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 182** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-163",
@@ -3779,7 +3779,7 @@
    "shares": [
     "DOC-A.1-183"
    ],
-   "lead": "Shared with A.1 item 183** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 183** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-164",
@@ -3787,7 +3787,7 @@
    "shares": [
     "DOC-A.1-184"
    ],
-   "lead": "Shared with A.1 item 184** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 184** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-165",
@@ -3795,7 +3795,7 @@
    "shares": [
     "DOC-A.1-185"
    ],
-   "lead": "Shared with A.1 item 185** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 185** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-166",
@@ -3803,7 +3803,7 @@
    "shares": [
     "DOC-A.1-186"
    ],
-   "lead": "Shared with A.1 item 186** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 186** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-167",
@@ -3811,7 +3811,7 @@
    "shares": [
     "DOC-A.1-187"
    ],
-   "lead": "Shared with A.1 item 187** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 187** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-168",
@@ -3819,7 +3819,7 @@
    "shares": [
     "DOC-A.1-188"
    ],
-   "lead": "Shared with A.1 item 188** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 188** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-169",
@@ -3827,7 +3827,7 @@
    "shares": [
     "DOC-A.1-189"
    ],
-   "lead": "Shared with A.1 item 189** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 189** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-170",
@@ -3835,7 +3835,7 @@
    "shares": [
     "DOC-A.1-190"
    ],
-   "lead": "Shared with A.1 item 190** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 190** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-171",
@@ -3843,7 +3843,7 @@
    "shares": [
     "DOC-A.1-191"
    ],
-   "lead": "Shared with A.1 item 191** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 191** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-172",
@@ -3857,7 +3857,7 @@
    "shares": [
     "DOC-A.1-192"
    ],
-   "lead": "Shared with A.1 item 192** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 192** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-174",
@@ -3873,7 +3873,7 @@
    "shares": [
     "DOC-A.1-194"
    ],
-   "lead": "Shared with A.1 item 194** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 194** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-176",
@@ -3881,7 +3881,7 @@
    "shares": [
     "DOC-A.1-191"
    ],
-   "lead": "Shared with A.1 item 191** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 191** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-177",
@@ -3889,7 +3889,7 @@
    "shares": [
     "DOC-A.1-195"
    ],
-   "lead": "Shared with A.1 item 195** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 195** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-178",
@@ -3905,7 +3905,7 @@
    "shares": [
     "DOC-A.1-197"
    ],
-   "lead": "Shared with A.1 item 197** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 197** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-180",
@@ -3913,7 +3913,7 @@
    "shares": [
     "DOC-A.1-198"
    ],
-   "lead": "Shared with A.1 item 198** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 198** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-181",
@@ -3921,7 +3921,7 @@
    "shares": [
     "DOC-A.1-199"
    ],
-   "lead": "Shared with A.1 item 199** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 199** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-182",
@@ -3929,7 +3929,7 @@
    "shares": [
     "DOC-A.1-200"
    ],
-   "lead": "Shared with A.1 item 200** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 200** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-183",
@@ -3937,7 +3937,7 @@
    "shares": [
     "DOC-A.1-201"
    ],
-   "lead": "Shared with A.1 item 201** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 201** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-184",
@@ -3945,7 +3945,7 @@
    "shares": [
     "DOC-A.1-202"
    ],
-   "lead": "Shared with A.1 item 202** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 202** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-185",
@@ -3953,7 +3953,7 @@
    "shares": [
     "DOC-A.1-203"
    ],
-   "lead": "Shared with A.1 item 203** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 203** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-186",
@@ -3961,7 +3961,7 @@
    "shares": [
     "DOC-A.1-204"
    ],
-   "lead": "Shared with A.1 item 204** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 204** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-187",
@@ -3969,7 +3969,7 @@
    "shares": [
     "DOC-A.1-205"
    ],
-   "lead": "Shared with A.1 item 205** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 205** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-188",
@@ -3977,7 +3977,7 @@
    "shares": [
     "DOC-A.1-206"
    ],
-   "lead": "Shared with A.1 item 206** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 206** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-189",
@@ -3985,7 +3985,7 @@
    "shares": [
     "DOC-A.1-207"
    ],
-   "lead": "Shared with A.1 item 207** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 207** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-190",
@@ -3993,7 +3993,7 @@
    "shares": [
     "DOC-A.1-208"
    ],
-   "lead": "Shared with A.1 item 208** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 208** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-191",
@@ -4001,7 +4001,7 @@
    "shares": [
     "DOC-A.1-209"
    ],
-   "lead": "Shared with A.1 item 209** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 209** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-192",
@@ -4009,7 +4009,7 @@
    "shares": [
     "DOC-A.1-207"
    ],
-   "lead": "Shared with A.1 item 207** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 207** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-193",
@@ -4017,7 +4017,7 @@
    "shares": [
     "DOC-A.1-210"
    ],
-   "lead": "Shared with A.1 item 210** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 210** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-194",
@@ -4025,7 +4025,7 @@
    "shares": [
     "DOC-A.1-211"
    ],
-   "lead": "Shared with A.1 item 211** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 211** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-195",
@@ -4033,7 +4033,7 @@
    "shares": [
     "DOC-A.1-213"
    ],
-   "lead": "Shared with A.1 item 213** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 213** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-196",
@@ -4041,7 +4041,7 @@
    "shares": [
     "DOC-A.1-214"
    ],
-   "lead": "Shared with A.1 item 214** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 214** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-197",
@@ -4049,7 +4049,7 @@
    "shares": [
     "DOC-A.1-215"
    ],
-   "lead": "Shared with A.1 item 215** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 215** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-198",
@@ -4057,7 +4057,7 @@
    "shares": [
     "DOC-A.1-216"
    ],
-   "lead": "Shared with A.1 item 216** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 216** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-199",
@@ -4065,13 +4065,13 @@
    "shares": [
     "DOC-A.1-217"
    ],
-   "lead": "Shared with A.1 item 217** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 217** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-200",
    "section": "12",
    "shares": [],
-   "lead": "WiseOwl COBOL TERMINATES the run unit abnormally when checking f"
+   "lead": "Wise Owl COBOL TERMINATES the run unit abnormally when checking "
   },
   {
    "key": "2014-DOC-A.1-201",
@@ -4079,7 +4079,7 @@
    "shares": [
     "DOC-A.1-219"
    ],
-   "lead": "Shared with A.1 item 219** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 219** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-202",
@@ -4087,7 +4087,7 @@
    "shares": [
     "DOC-A.1-220"
    ],
-   "lead": "Shared with A.1 item 220** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 220** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-203",
@@ -4095,7 +4095,7 @@
    "shares": [
     "DOC-A.1-221"
    ],
-   "lead": "Shared with A.1 item 221** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 221** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.1-204",
@@ -4103,7 +4103,7 @@
    "shares": [
     "DOC-A.1-222"
    ],
-   "lead": "Shared with A.1 item 222** (§7): that determination is WiseOwl C"
+   "lead": "Shared with A.1 item 222** (§7): that determination is Wise Owl "
   },
   {
    "key": "2014-DOC-A.3-1",
@@ -4111,7 +4111,7 @@
    "shares": [
     "DOC-A.3-1"
    ],
-   "lead": "Shared with A.3 item 1** (§2): that disposition is WiseOwl COBOL"
+   "lead": "Shared with A.3 item 1** (§2): that disposition is Wise Owl COBO"
   },
   {
    "key": "2014-DOC-A.3-2",
@@ -4127,7 +4127,7 @@
    "shares": [
     "DOC-A.3-3"
    ],
-   "lead": "Shared with A.3 item 3** (§2): that disposition is WiseOwl COBOL"
+   "lead": "Shared with A.3 item 3** (§2): that disposition is Wise Owl COBO"
   },
   {
    "key": "2014-DOC-A.3-4",
@@ -4135,7 +4135,7 @@
    "shares": [
     "DOC-A.3-9"
    ],
-   "lead": "Shared with A.3 item 9** (§2): that disposition is WiseOwl COBOL"
+   "lead": "Shared with A.3 item 9** (§2): that disposition is Wise Owl COBO"
   },
   {
    "key": "2014-DOC-A.3-5",
@@ -4143,7 +4143,7 @@
    "shares": [
     "DOC-A.3-10"
    ],
-   "lead": "Shared with A.3 item 10** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 10** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-6",
@@ -4151,7 +4151,7 @@
    "shares": [
     "DOC-A.3-12"
    ],
-   "lead": "Shared with A.3 item 12** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 12** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-7",
@@ -4159,7 +4159,7 @@
    "shares": [
     "DOC-A.3-13"
    ],
-   "lead": "Shared with A.3 item 13** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 13** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-8",
@@ -4167,7 +4167,7 @@
    "shares": [
     "DOC-A.3-14"
    ],
-   "lead": "Shared with A.3 item 14** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 14** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-9",
@@ -4175,7 +4175,7 @@
    "shares": [
     "DOC-A.3-15"
    ],
-   "lead": "Shared with A.3 item 15** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 15** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-10",
@@ -4183,7 +4183,7 @@
    "shares": [
     "DOC-A.3-16"
    ],
-   "lead": "Shared with A.3 item 16** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 16** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-11",
@@ -4191,7 +4191,7 @@
    "shares": [
     "DOC-A.3-17"
    ],
-   "lead": "Shared with A.3 item 17** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 17** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-12",
@@ -4199,7 +4199,7 @@
    "shares": [
     "DOC-A.3-18"
    ],
-   "lead": "Shared with A.3 item 18** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 18** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-13",
@@ -4207,7 +4207,7 @@
    "shares": [
     "DOC-A.3-19"
    ],
-   "lead": "Shared with A.3 item 19** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 19** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-14",
@@ -4215,7 +4215,7 @@
    "shares": [
     "DOC-A.3-20"
    ],
-   "lead": "Shared with A.3 item 20** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 20** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-15",
@@ -4223,7 +4223,7 @@
    "shares": [
     "DOC-A.3-21"
    ],
-   "lead": "Shared with A.3 item 21** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 21** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-16",
@@ -4231,7 +4231,7 @@
    "shares": [
     "DOC-A.3-22"
    ],
-   "lead": "Shared with A.3 item 22** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 22** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-17",
@@ -4239,7 +4239,7 @@
    "shares": [
     "DOC-A.3-23"
    ],
-   "lead": "Shared with A.3 item 23** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 23** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-20",
@@ -4247,7 +4247,7 @@
    "shares": [
     "DOC-A.3-26"
    ],
-   "lead": "Shared with A.3 item 26** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 26** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-21",
@@ -4255,7 +4255,7 @@
    "shares": [
     "DOC-A.3-27"
    ],
-   "lead": "Shared with A.3 item 27** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 27** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-22",
@@ -4263,7 +4263,7 @@
    "shares": [
     "DOC-A.3-28"
    ],
-   "lead": "Shared with A.3 item 28** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 28** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-23",
@@ -4271,7 +4271,7 @@
    "shares": [
     "DOC-A.3-29"
    ],
-   "lead": "Shared with A.3 item 29** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 29** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-24",
@@ -4279,7 +4279,7 @@
    "shares": [
     "DOC-A.3-30"
    ],
-   "lead": "Shared with A.3 item 30** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 30** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-25",
@@ -4287,7 +4287,7 @@
    "shares": [
     "DOC-A.3-31"
    ],
-   "lead": "Shared with A.3 item 31** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 31** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-26",
@@ -4295,7 +4295,7 @@
    "shares": [
     "DOC-A.3-32"
    ],
-   "lead": "Shared with A.3 item 32** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 32** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-27",
@@ -4303,7 +4303,7 @@
    "shares": [
     "DOC-A.3-33"
    ],
-   "lead": "Shared with A.3 item 33** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 33** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-28",
@@ -4311,7 +4311,7 @@
    "shares": [
     "DOC-A.3-34"
    ],
-   "lead": "Shared with A.3 item 34** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 34** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-29",
@@ -4319,7 +4319,7 @@
    "shares": [
     "DOC-A.3-35"
    ],
-   "lead": "Shared with A.3 item 35** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 35** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-30",
@@ -4327,7 +4327,7 @@
    "shares": [
     "DOC-A.3-36"
    ],
-   "lead": "Shared with A.3 item 36** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 36** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-31",
@@ -4335,7 +4335,7 @@
    "shares": [
     "DOC-A.3-37"
    ],
-   "lead": "Shared with A.3 item 37** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 37** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-32",
@@ -4343,7 +4343,7 @@
    "shares": [
     "DOC-A.3-38"
    ],
-   "lead": "Shared with A.3 item 38** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 38** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-33",
@@ -4351,7 +4351,7 @@
    "shares": [
     "DOC-A.3-39"
    ],
-   "lead": "Shared with A.3 item 39** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 39** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-34",
@@ -4359,7 +4359,7 @@
    "shares": [
     "DOC-A.3-40"
    ],
-   "lead": "Shared with A.3 item 40** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 40** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-35",
@@ -4367,7 +4367,7 @@
    "shares": [
     "DOC-A.3-41"
    ],
-   "lead": "Shared with A.3 item 41** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 41** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-36",
@@ -4375,7 +4375,7 @@
    "shares": [
     "DOC-A.3-42"
    ],
-   "lead": "Shared with A.3 item 42** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 42** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-37",
@@ -4383,7 +4383,7 @@
    "shares": [
     "DOC-A.3-43"
    ],
-   "lead": "Shared with A.3 item 43** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 43** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-38",
@@ -4391,7 +4391,7 @@
    "shares": [
     "DOC-A.3-44"
    ],
-   "lead": "Shared with A.3 item 44** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 44** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-39",
@@ -4399,7 +4399,7 @@
    "shares": [
     "DOC-A.3-45"
    ],
-   "lead": "Shared with A.3 item 45** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 45** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.3-40",
@@ -4407,7 +4407,7 @@
    "shares": [
     "DOC-A.3-46"
    ],
-   "lead": "Shared with A.3 item 46** (§2): that disposition is WiseOwl COBO"
+   "lead": "Shared with A.3 item 46** (§2): that disposition is Wise Owl COB"
   },
   {
    "key": "2014-DOC-A.4-p3",
@@ -6248,7 +6248,7 @@
   {
    "key": "DRV-1985-GR-VII.1.3.3-p1",
    "arm": "unpopulatable-antecedent",
-   "names": "a sequential file of more than one physical volume (reel/unit): WiseOwl COBOL provides single-volume files only, and the reel/unit swap of §2023:14.9.51.4 GR24 is not supported<!-- maintainers: GR-14.9.51.4-24, DOCUMENTED-NON-SUPPORT -->",
+   "names": "a sequential file of more than one physical volume (reel/unit): Wise Owl COBOL provides single-volume files only, and the reel/unit swap of §2023:14.9.51.4 GR24 is not supported<!-- maintainers: GR-14.9.51.4-24, DOCUMENTED-NON-SUPPORT -->",
    "signature": "claude: 2026-11-21",
    "refuter": "tests/version-matrix/derivation-refutations/lineage-reads-1985-s-12.jsonl"
   },
@@ -6332,7 +6332,7 @@
   {
    "key": "DRV-1985-GR-XIII.4.5.4-9",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of storage media WiseOwl COBOL supports at --std 85 that permit rewinding is empty: by the determination D-MEDIUM-85 (§3) every physical file is one host path on a medium that is not a reel or unit",
+   "names": "the set of storage media Wise Owl COBOL supports at --std 85 that permit rewinding is empty: by the determination D-MEDIUM-85 (§3) every physical file is one host path on a medium that is not a reel or unit",
    "signature": "claude: 2026-11-16",
    "refuter": "tests/version-matrix/derivation-refutations/pb5822-1985-kept-2.jsonl"
   },
@@ -6437,7 +6437,7 @@
   {
    "key": "DRV-1989-RV-A.2.19.4-3",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of implicit FILLER characters at --std 85 is empty: 1985 generates implicit FILLER only for SYNCHRONIZED items, WiseOwl generates none (A.1 item 197, every byte a natural boundary), and the 2023 source of implicit fillers, USAGE BIT, is refused at --std 85",
+   "names": "the set of implicit FILLER characters at --std 85 is empty: 1985 generates implicit FILLER only for SYNCHRONIZED items, Wise Owl generates none (A.1 item 197, every byte a natural boundary), and the 2023 source of implicit fillers, USAGE BIT, is refused at --std 85",
    "signature": "claude: 2026-11-16",
    "refuter": "tests/version-matrix/derivation-refutations/pb5822-1985-kept.jsonl"
   },
@@ -6710,7 +6710,7 @@
   {
    "key": "DRV-2002-GR-8.3.1.1.2.1-p1",
    "arm": "unpopulatable-antecedent",
-   "names": "WiseOwl defines no call-convention-name: the admissible set of >>CALL-CONVENTION is COBOL alone, any other word is COBOL1911",
+   "names": "Wise Owl defines no call-convention-name: the admissible set of >>CALL-CONVENTION is COBOL alone, any other word is COBOL1911",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w2.jsonl"
   },
@@ -7263,7 +7263,7 @@
   {
    "key": "DRV-2002-GR-14.8.5.3-10",
    "arm": "unpopulatable-antecedent",
-   "names": "CANCEL resolves only against registered WiseOwl COBOL units; no CALL-CONVENTION names a non-COBOL program",
+   "names": "CANCEL resolves only against registered Wise Owl COBOL units; no CALL-CONVENTION names a non-COBOL program",
    "signature": "claude: 2026-12-21",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2002-r6-w1.jsonl"
   },
@@ -7977,7 +7977,7 @@
   {
    "key": "DRV-2014-GR-8.3.1.1.2.1-p1",
    "arm": "unpopulatable-antecedent",
-   "names": "WiseOwl defines no call-convention-name: the admissible set of >>CALL-CONVENTION is COBOL alone, which the format writes as an alternative of its own, and any other word is COBOL1911",
+   "names": "Wise Owl defines no call-convention-name: the admissible set of >>CALL-CONVENTION is COBOL alone, which the format writes as an alternative of its own, and any other word is COBOL1911",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
@@ -7991,7 +7991,7 @@
   {
    "key": "DRV-2014-GR-8.3.1.1.2.5-p1",
    "arm": "unpopulatable-antecedent",
-   "names": "WiseOwl defines no entry-convention-name: ENTRY-CONVENTION admits COBOL alone, which the 2014 format writes as an alternative of its own beside entry-convention-name-1, and any other word is COBOL2385",
+   "names": "Wise Owl defines no entry-convention-name: ENTRY-CONVENTION admits COBOL alone, which the 2014 format writes as an alternative of its own beside entry-convention-name-1, and any other word is COBOL2385",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
@@ -8740,7 +8740,7 @@
   {
    "key": "DRV-2014-GR-14.9.5.3-10",
    "arm": "unpopulatable-antecedent",
-   "names": "CANCEL resolves only against registered WiseOwl COBOL units; no CALL-CONVENTION names a non-COBOL program",
+   "names": "CANCEL resolves only against registered Wise Owl COBOL units; no CALL-CONVENTION names a non-COBOL program",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r16.jsonl"
   },
@@ -9272,7 +9272,7 @@
   {
    "key": "DRV-GR-8.3.2.3.2-p1",
    "arm": "unpopulatable-antecedent",
-   "names": "WiseOwl defines no call-convention-name: the admissible set of >>CALL-CONVENTION is COBOL alone, any other word is COBOL1911",
+   "names": "Wise Owl defines no call-convention-name: the admissible set of >>CALL-CONVENTION is COBOL alone, any other word is COBOL1911",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2023-lane-g.jsonl"
   },

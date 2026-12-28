@@ -69,7 +69,7 @@ one of these directives in the group ([§2023:7.3.10.3 SR5](../../../../standard
 compiler directives ([§2023:7.3.10.4 GR6](../../../../standard/2023/clause-7/#7-3-10-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

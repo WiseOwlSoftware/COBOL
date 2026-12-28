@@ -53,14 +53,14 @@ or ALL ([§2023:11.9.10.4 GR1](../../../../standard/2023/clause-11/#11-9-10-4-gr
 it fills the storage first, and the VALUE clauses apply after it.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The conformance statement records no determination for this section, and WiseOwl COBOL does what the rules above say.
+The conformance statement records no determination for this section, and Wise Owl COBOL does what the rules above say.
 <!-- /hand:specifics -->
 
 ## Editions

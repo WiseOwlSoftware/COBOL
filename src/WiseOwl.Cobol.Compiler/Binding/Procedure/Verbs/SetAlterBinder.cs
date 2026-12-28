@@ -123,7 +123,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
                     WrittenSource.Of(entry));
             // Both ALTER operands are procedure-names and go through the one resolution:
             // an unresolvable name is reported at compile time, not staged to a run-time abort blaming a gap in
-            // WiseOwl COBOL. proc-1 additionally has to be a PARAGRAPH: "Procedure-name-1 is the name of a paragraph
+            // Wise Owl COBOL. proc-1 additionally has to be a PARAGRAPH: "Procedure-name-1 is the name of a paragraph
             // that contains a single sentence consisting of a GO TO statement without the DEPENDING phrase"
             // (§1985:VI.6.7.3 SR1). Whether the name is a section's is the resolution's own answer (IsSection), never
             // the shape of its range: a section that holds one paragraph is one pc as well, so a range test would let

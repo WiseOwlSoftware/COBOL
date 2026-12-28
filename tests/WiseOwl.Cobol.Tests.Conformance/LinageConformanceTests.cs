@@ -33,7 +33,7 @@ public sealed class LinageConformanceTests
     private static void AssertSpec(string source, string expected)
     {
         var (ok, stdout, detail) = WiseOwlCobol.CompileAndRun(source);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.Equal(expected, stdout);
     }
 
@@ -42,7 +42,7 @@ public sealed class LinageConformanceTests
     private static void AssertSpec(string source, string expected, int edition)
     {
         var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRun(source);
-        Assert.True(ok, $"WiseOwl COBOL failed at --std {edition}: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed at --std {edition}: {detail}");
         Assert.Equal(expected, stdout);
     }
 
@@ -90,7 +90,7 @@ public sealed class LinageConformanceTests
     {
         var (ok, _, detail, bytes) =
             (edition == 85 ? WiseOwlCobol : WiseOwlCobol2023).CompileRunAndReadFile(source, fileName);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.NotNull(bytes);
         bool hostNewline = org.Contains("LINE SEQUENTIAL", StringComparison.Ordinal)
             || source.Contains("LINAGE IS", StringComparison.Ordinal);

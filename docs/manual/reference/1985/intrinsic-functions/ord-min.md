@@ -43,7 +43,7 @@ leftmost of them ([§1989:A.2.33.4 RV3](../../../../standard/1985/amendment-1/#a
 that argument instead of its position.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

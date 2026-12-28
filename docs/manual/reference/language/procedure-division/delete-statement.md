@@ -112,7 +112,7 @@ FILE statements, in the order you write them ([§2023:14.9.10.4 GR12](../../../.
   defines which attributes the statement validates ([§2023:14.9.10.4 GR19](../../../../standard/2023/clause-14-9-10/#14-9-10-4-gr19)).
 
 **Where control goes.** The general rules [§2023:14.9.10.4 GR20](../../../../standard/2023/clause-14-9-10/#14-9-10-4-gr20) and [§2023:14.9.10.4 GR21](../../../../standard/2023/clause-14-9-10/#14-9-10-4-gr21) both begin with a successful execution, yet they give
-opposite results for the ON EXCEPTION phrase. WiseOwl COBOL reads the first as the rule for an unsuccessful execution
+opposite results for the ON EXCEPTION phrase. Wise Owl COBOL reads the first as the rule for an unsuccessful execution
 and the second as the rule for a successful one:
 
 - When the statement fails, the I-O status is set, the matching EC-I-O exception condition exists if it is enabled, and
@@ -121,7 +121,7 @@ and the second as the rule for a successful one:
   EXCEPTION phrase is ignored.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -140,7 +140,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL validates no fixed file attributes in DELETE FILE, so the I-O status '39' cannot arise, with or without
+Wise Owl COBOL validates no fixed file attributes in DELETE FILE, so the I-O status '39' cannot arise, with or without
 OVERRIDE (DOC-A.1-50). A successful DELETE FILE removes the one host file that the file connector names, and nothing in
 the runtime can recover it outside a commit and rollback transaction (DOC-A.1-51, A.4.3). A file that another file
 connector holds open is not deleted: the status is '62'.

@@ -107,7 +107,7 @@ A page has seven sections:
 | Purpose | writer | what the element is for (seeded with a TODO) |
 | Syntax | writer | seeded with the transcription's general format, marked as not yet checked against the printed page (its form: below) |
 | Rules | writer | seeded with every catalog rule of the page (its id, its linked citation and its text); the writer rewrites them as prose and keeps every rule's id or citation |
-| WiseOwl COBOL specifics | generated, then writer | the conformance statement's entries that cite the page's rules (and, separately, those that decide a point of the 2023 rules they became), and the rules documented as not supported |
+| Wise Owl COBOL specifics | generated, then writer | the conformance statement's entries that cite the page's rules (and, separately, those that decide a point of the 2023 rules they became), and the rules documented as not supported |
 | Editions | generated | what ISO/IEC 1989:2023 keeps, changes and removes of the page's rules, from the 1985 traceability inventory's change records |
 | Examples | writer | programs in a `cobol edition=85 format=fixed` fenced block, each followed by the `text title="Output"` block of what it displays |
 | Diagnostics | generated | the codes whose descriptors cite a rule of the page |
@@ -226,7 +226,7 @@ record, the listing and every other reader of a diagnostic see the code and mess
   throws, trimmed/AOT applications; and the statement that COBOL cannot call non-COBOL code (DOC-A.1-13, -15, -141).
   The "Separately compiled units and the repository" chapter is its own page (`separately-compiled-units.md`).
 - *Migrating* (§2023:4.2.4, `migrating.md`) — from IBM Enterprise COBOL, Micro Focus and GnuCOBOL: what is standard, what is a
-  dialect extension, what WiseOwl COBOL rejects and why; it carries the §2023:4.2.4 statement that no interaction with other
+  dialect extension, what Wise Owl COBOL rejects and why; it carries the §2023:4.2.4 statement that no interaction with other
   COBOL implementations' runtime elements is supported.
 - *Release notes* (`release-notes.md`) — per version, derived from the DEVLOG entries between release tags (edited, not
   dumped); the page states the convention until a release exists.
@@ -307,12 +307,11 @@ interface (`RuntimeAbi.Version`) is not it: that is the runtime project's `Assem
 Demeanor (owner decision). The owner publishes a GitHub release `v<version>`, which is its only trigger that publishes. It first
 refuses a release that may not be published (`scripts/release/may_publish.py`): the tag is not the version, its commit is not on
 main, the license is not decided (kb/Work PB3159) or a package does not carry it, a page that a user reads still says that no release exists, or the environment
-`nuget` does not ask for an approval. Then it packs the packages, makes the docs bundle and the conformance suite
-archives (DESIGN-conformance-suite.md §7), and proves them on Linux and on Windows with `scripts/release/prove_release.py`: the
-tool installed from the packages compiles and runs programs, a C# program uses the runtime package, COBOL projects are built (§6.1), and every suite archive
-runs outside a repository. The job that pushes waits for the approval of a reviewer of the environment `nuget`, and takes only the
+`nuget` does not ask for an approval. Then it packs the packages, makes the docs bundle, and proves them on Linux and on Windows with `scripts/release/prove_release.py`: the
+tool installed from the packages compiles and runs programs, a C# program uses the runtime package, and COBOL projects are built (§6.1). The conformance
+suite is private and no release carries it (DESIGN-conformance-suite.md §7). The job that pushes waits for the approval of a reviewer of the environment `nuget`, and takes only the
 files that were made and proven, by their digest. nuget.org gives it a key that is valid for an hour through Trusted
-Publishing, so the repository holds none. The docs bundle and the archives are then attached to the release (`scripts/release/attach.py`),
+Publishing, so the repository holds none. The docs bundle is then attached to the release (`scripts/release/attach.py`),
 which replaces no file. A version is made of one commit: when nuget.org holds a package of it from another, the release is refused, and
 a second attempt only completes the set of the same commit. Started by hand, the workflow is a
 rehearsal: it makes and proves the files, and publishes nothing.

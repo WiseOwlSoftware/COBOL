@@ -1,4 +1,4 @@
-# The WiseOwl COBOL collation subsystem — `WiseOwl.Cobol.Runtime/Collation/`
+# The Wise Owl COBOL collation subsystem — `WiseOwl.Cobol.Runtime/Collation/`
 
 > **Conformance statement (owner decision Q4, verbatim and never reworded):**
 > *"Implements collation behavior consistent with ISO/IEC 14651 through derived tables and CLDR/UCA data."*

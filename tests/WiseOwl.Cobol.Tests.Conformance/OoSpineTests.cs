@@ -102,7 +102,7 @@ public sealed class OoSpineTests
     /// §2023:3.165 and §2023:11.7.1), so §2023:8.4.6.1 confines its paragraph-names to it and a PERFORM
     /// of a sibling method's paragraph is REFUSED, never a silent cross-method transfer.
     /// <para>⛔ THE REFUSAL IS AT COMPILE TIME. A run-time <c>NotImplementedCobolFeatureException</c> ("unknown procedure
-    /// 'PARA-C'") would blame a gap in WiseOwl COBOL for what is an error in the source (ISO §2023:4.2.2 ¶2 requires the
+    /// 'PARA-C'") would blame a gap in Wise Owl COBOL for what is an error in the source (ISO §2023:4.2.2 ¶2 requires the
     /// compile-time mechanism). The refusal is the compile-time COBOL1639, and the method-local explanation rides it.</para></summary>
     [Fact]
     public void Trap10_CrossMethodPerform_IsRefusedAtCompileTime()
@@ -1590,7 +1590,7 @@ public sealed class OoSpineTests
     /// the object's same-named table/index (the review's scope-bypass findings). And level-66 RENAMES in method
     /// data is now LIVE (M2-OO-1h step 1, DEVLOG 637 — the alias resolves structurally over the method record).
     /// <para>⛔ THE REFUSAL IS AT COMPILE TIME. `SEARCH TAB2` over a method-local non-table is a rule ISO §2023:4.2.2 ¶2
-    /// puts in the compile-time mechanism, not a run-unit abort claiming WiseOwl COBOL has not implemented a
+    /// puts in the compile-time mechanism, not a run-unit abort claiming Wise Owl COBOL has not implemented a
     /// feature. It is COBOL2075 quoting §2023:14.9.37.3 SR2, and the SHADOWING
     /// claim is asserted sharply: the error names TAB2 as "not a table", which only the
     /// METHOD-LOCAL `PIC X(4)` is — the object's same-named item IS a table with an INDEXED phrase, so a lookup

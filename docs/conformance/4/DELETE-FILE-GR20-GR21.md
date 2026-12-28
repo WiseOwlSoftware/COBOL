@@ -10,7 +10,7 @@ order: 14
 > contradictory outcomes for one successful execution. GR20's CONTENT is plainly the
 > UNSUCCESSFUL-execution rule: its d) invokes §2023:9.1.12 "Input-output exception processing" (the unsuccessful-I-O
 > machinery), it is the only home for the unsuccessful case (the GR list ends at GR21), and the twin Format-1
-> rules pair success/failure the same way. WiseOwl COBOL reads GR20 as governing an UNSUCCESSFUL execution (a
+> rules pair success/failure the same way. Wise Owl COBOL reads GR20 as governing an UNSUCCESSFUL execution (a
 > non-'0x' status: EC per §2023:9.1.13.1 set when enabled, then ON EXCEPTION as the handler, else exception
 > processing) and GR21 as the successful case (NOT ON EXCEPTION; ON EXCEPTION ignored) — the reading every
 > surveyed implementation takes. <!-- maintainers: Pinned by `conformance:cases/14.9.10-DELETE/pb141_delete_file_ec`,

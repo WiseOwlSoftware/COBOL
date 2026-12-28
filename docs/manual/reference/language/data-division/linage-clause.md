@@ -95,7 +95,7 @@ The [WRITE statement](../../procedure-division/write-statement/) uses LINAGE-COU
 page overflow.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -181,7 +181,7 @@ AFTER PAGE: 01
 ```
 
 Here the page size comes from a data item that holds zero when the file is opened, which breaks the rule of
-[§2023:13.18.34.4 GR6](../../../../standard/2023/clause-13-18-34/#13-18-34-4-gr6). WiseOwl COBOL reports status `90` on
+[§2023:13.18.34.4 GR6](../../../../standard/2023/clause-13-18-34/#13-18-34-4-gr6). Wise Owl COBOL reports status `90` on
 the OPEN and on the WRITE.
 
 ```cobol edition=2023 format=free

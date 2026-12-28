@@ -3,7 +3,7 @@
   GR7 is printed without a condition — *"When a dynamic-length elementary item is initialized, its length is
   set to zero"* — and read that way it erases the sending operand GR6a and GR6b have just designated, so
   `INITIALIZE D ALL TO VALUE` would not restore D's VALUE and `INITIALIZE D REPLACING ALPHANUMERIC DATA BY
-  "ABC"` would store nothing, for the whole dynamic-length population. **WiseOwl COBOL applies GR7 only where GR6c
+  "ABC"` would store nothing, for the whole dynamic-length population. **Wise Owl COBOL applies GR7 only where GR6c
   supplies the sender** — i.e. where the item qualified through GR5c3 (the DEFAULT phrase) or GR5c4 (neither
   REPLACING nor VALUE specified). Four reasons, none of them a preference:
   **(i)** the standard states the SAME action at the other occasion WITH the carve-out spelled out —

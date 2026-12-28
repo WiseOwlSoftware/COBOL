@@ -133,7 +133,7 @@ A [dynamic-length item](../../concepts/variable-length-data/) has no fixed lengt
 `MOVE SPACES` leaves it one character long, and `MOVE ALL "-="` two.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -150,7 +150,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL represents SPACE as U+0020, ZERO as U+0030 (the character `0`) and QUOTE as U+0022 (the character
+Wise Owl COBOL represents SPACE as U+0020, ZERO as U+0030 (the character `0`) and QUOTE as U+0022 (the character
 `"`), in alphanumeric and national items alike. In an alphanumeric item these are the bytes X"20", X"30" and X"22". The
 program collating sequence changes the order in which characters compare, never the characters these constants store
 (**DOC-A.1-74**). In a boolean item, SPACE is the boolean character `0` (**D-B2**).

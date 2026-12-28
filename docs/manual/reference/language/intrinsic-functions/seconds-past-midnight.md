@@ -39,7 +39,7 @@ The function takes no argument ([§2023:15.80.2](../../../../standard/2023/claus
   [LEAP-SECOND directive](../../compiler-directing/leap-second-directive/) with ON is in effect ([§2023:15.80.3 RV4](../../../../standard/2023/clause-15/#15-80-3-rv4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

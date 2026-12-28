@@ -1,6 +1,6 @@
 ---
 title: .NET interoperability
-description: Calling a WiseOwl COBOL program from C# or another .NET language, what crosses the boundary, what a call can throw, and what is not supported.
+description: Calling a Wise Owl COBOL program from C# or another .NET language, what crosses the boundary, what a call can throw, and what is not supported.
 sidebar:
   order: 4
 ---
@@ -11,10 +11,10 @@ restrictions and mechanisms for each supported language product. This page is th
 
 ## What is supported
 
-- **Any .NET language can activate a WiseOwl COBOL program.** A COBOL program is a .NET assembly, and the compiler gives
+- **Any .NET language can activate a Wise Owl COBOL program.** A COBOL program is a .NET assembly, and the compiler gives
   every program and user-defined function a public class that a .NET program calls like any static method. The examples
   here are C#.
-- **A COBOL program cannot activate non-COBOL code.** A CALL resolves only WiseOwl COBOL programs, and so do a program
+- **A COBOL program cannot activate non-COBOL code.** A CALL resolves only Wise Owl COBOL programs, and so do a program
   pointer and `ADDRESS OF PROGRAM`. No call-convention other than COBOL exists, and CANCEL does not touch a non-COBOL
   module. A COBOL program that has to use a .NET library does so through the .NET host that calls it, which passes the
   results in as arguments.
@@ -24,7 +24,7 @@ restrictions and mechanisms for each supported language product. This page is th
 These are the determinations for Annex A.1 items 13, 15, 141 and 167 in the conformance statement
 (section 7).
 
-## Calling a WiseOwl COBOL program from .NET
+## Calling a Wise Owl COBOL program from .NET
 
 The shortest way is a COBOL project that the C# project references ([Building with MSBuild](../msbuild/#cobol-and-c-together)). To use an
 assembly the `cobol` command compiled, reference the COBOL assembly and `WiseOwl.Cobol.Runtime.dll`, and deploy both beside your host. The compiler wrote a

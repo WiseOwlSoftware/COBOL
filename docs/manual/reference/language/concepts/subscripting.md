@@ -86,7 +86,7 @@ limit it. A value that is not a positive integer or lies outside that range sets
 condition to exist ([§2023:8.4.2.3.4 GR2](../../../../standard/2023/clause-8-4/#8-4-2-3-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

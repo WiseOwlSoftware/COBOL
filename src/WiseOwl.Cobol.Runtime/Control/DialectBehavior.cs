@@ -1339,7 +1339,7 @@ public static class DialectBehaviors
             "7.140", "13.18.35.4 GR5a", "§1985:XIII.3.10.10 GR3c",
             "a report footing whose first LINE clause has NEXT PAGE takes a page advance before it whatever the current page holds "
             + "only from COBOL-2002; COBOL-85 allows the page the report is positioned to when no other report group has "
-            + "been presented on that page, and WiseOwl COBOL presents it there, so a summary report that printed nothing puts its footing on page 1 with PAGE-COUNTER 1"),
+            + "been presented on that page, and Wise Owl COBOL presents it there, so a summary report that printed nothing puts its footing on page 1 with PAGE-COUNTER 1"),
         new(DialectBehavior.NumvalFExponentRules, "numval-f-exponent-rules", 2014,
             "7.141", "§2014:15.64.2 AR1", "§2002:15.56.2 AR1",
             "the exponent of a NUMVAL-F argument has one to four digits, and under a standard arithmetic TEST-NUMVAL-F reports the "

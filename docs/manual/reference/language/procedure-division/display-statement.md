@@ -118,7 +118,7 @@ statement is then unsuccessful ([§2023:14.9.11.4 GR19](../../../../standard/202
   goes to the end of the statement. NOT ON EXCEPTION is ignored in every one of these cases ([§2023:14.9.11.4 GR18](../../../../standard/2023/clause-14-9-11/#14-9-11-4-gr18)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -147,7 +147,7 @@ The conformance statement records these entries for this entry's rules:
   image instead.
 - **Variable-length groups** (DOC-A.1-57). The group shows its members one after another, each dynamic member at its
   current length.
-- **Screens.** WiseOwl COBOL provides the screen format (A.4.2). The [screens](../../../../user-guide/screens/) page of
+- **Screens.** Wise Owl COBOL provides the screen format (A.4.2). The [screens](../../../../user-guide/screens/) page of
   the user guide describes how screens behave on a terminal, through a pipe and under a .NET host. When one screen
   statement detects several exception conditions, the D-SCREEN-FIRST-CONDITION entry says which one EXCEPTION-STATUS
   reports.

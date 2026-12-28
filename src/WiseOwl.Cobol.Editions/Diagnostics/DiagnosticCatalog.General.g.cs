@@ -10,11 +10,11 @@ public static partial class DiagnosticCatalog
     /// <c>DiagnosticDescriptors.COBOL0313</c>, which composes the message where the parse fails).</summary>
     public static readonly DiagnosticDescriptor ExtensionReservedWordWritten = new(
         "COBOL0313", "extension-reserved-word-written", DiagnosticSeverity.Error,
-        "A word that WiseOwl COBOL reserves for a nonstandard extension is written where a user-defined word is due "
+        "A word that Wise Owl COBOL reserves for a nonstandard extension is written where a user-defined word is due "
         + "(a data-name, a paragraph-name, a >>COBOL-WORDS synonym), or a vendor JSON or XML statement is written. "
         + "§2023:4.2.10 lets an implementation reserve words for its extensions, and a reserved word is no user-defined "
         + "word. JSON and XML are reserved at every edition; the JSON and XML statements of other compilers are not ISO/IEC "
-        + "1989 statements, and WiseOwl COBOL does not implement them. The conformance statement lists the words (D-RW1).",
+        + "1989 statements, and Wise Owl COBOL does not implement them. The conformance statement lists the words (D-RW1).",
         "ISO §2023:4.2.10",
         Rule1985: "§1985:I.1.5.2.5.2");
 
@@ -66,20 +66,20 @@ public static partial class DiagnosticCatalog
     // otherwise move into OK1 and OK2 and silently skip TB.
     public static readonly DiagnosticDescriptor ReceivingReferenceNotImplemented = new(
         NotImplemented, "receiving-reference-shape-not-implemented", DiagnosticSeverity.Error,
-        "A receiving operand names a declared item in a reference shape WiseOwl COBOL does not yet implement as a receiver. "
+        "A receiving operand names a declared item in a reference shape Wise Owl COBOL does not yet implement as a receiver. "
         + "The statement is rejected rather than run with the receiver dropped.",
-        "WiseOwl COBOL implementation limit (no ISO rule)",
+        "Wise Owl COBOL implementation limit (no ISO rule)",
         RecognizedNotImplemented);
 
     // The sending-side twin of ReceivingReferenceNotImplemented: a reference the resolver defers, in a position whose binder has no node that
     // can carry a deferral (a pointer / object-reference operand, a helper answering "place or reported").
     public static readonly DiagnosticDescriptor ReferenceShapeNotImplemented = new(
         NotImplemented, "reference-shape-not-implemented", DiagnosticSeverity.Error,
-        "An operand names a declared item in a reference shape WiseOwl COBOL does not yet implement in this position. "
+        "An operand names a declared item in a reference shape Wise Owl COBOL does not yet implement in this position. "
         + "The statement is rejected.",
-        "WiseOwl COBOL implementation limit (no ISO rule)",
+        "Wise Owl COBOL implementation limit (no ISO rule)",
         RecognizedNotImplemented,
-        No1985Rule: "The diagnostic enforces no rule: it reports a limit of WiseOwl COBOL, and its message names the rule of the edition in force that the reference obeys.");
+        No1985Rule: "The diagnostic enforces no rule: it reports a limit of Wise Owl COBOL, and its message names the rule of the edition in force that the reference obeys.");
 
     // Edition band (single-sourced from EditionCodes)
     public static readonly DiagnosticDescriptor EditionIntroduction = new(
@@ -176,11 +176,11 @@ public static partial class DiagnosticCatalog
         "COBOL1756", "statement-not-implemented", DiagnosticSeverity.Warning,
         "A statement this compiler has not implemented was accepted and compiled to a run-time refusal: the "
         + "compilation succeeds and every other statement runs, but reaching this one ends the run unit with a "
-        + "not-implemented error. This is a gap in WiseOwl COBOL, not an "
+        + "not-implemented error. This is a gap in Wise Owl COBOL, not an "
         + "error in the source — the warning exists so the gap is visible before the program is run. It is "
         + "never raised for a statement whose bind already drew an error: a refused statement makes no claim "
         + "about the compiler.",
-        "WiseOwl COBOL implementation limit (no ISO rule)",
+        "Wise Owl COBOL implementation limit (no ISO rule)",
         UnimplementedStatement);
 
     // The RECORD DELIMITER clause has one declined arm and two rules. Its general format (§2023:12.4.5.11.2;
@@ -189,7 +189,7 @@ public static partial class DiagnosticCatalog
     // · STANDARD-1 is processor-dependent. Annex A.3 item 26, "The STANDARD-1 phrase of the RECORD DELIMITER clause
     // is dependent upon a reel type of device" (§1985:C.3 says the same), and §2023:12.4.5.11.4 GR2 spells the
     // dependency as a requirement on the run: "If STANDARD-1 is specified, the external medium shall be a tape
-    // drive." WiseOwl COBOL provides no reel device (docs/conformance DOC-A.3-28 to DOC-A.3-30 and DOC-A.3-33), so the
+    // drive." Wise Owl COBOL provides no reel device (docs/conformance DOC-A.3-28 to DOC-A.3-30 and DOC-A.3-33), so the
     // phrase is accepted with no effect and COBOL1778: §2023:12.4.5.11.4 GR1 keeps any method out of the record area, so
     // the file still round-trips through the implementor's method, and §2023:4.2.6 ¶3 makes the warning the obligation.
     // §1985:I.1.5.2.5.1 is the 1985 licence ("Language elements that pertain to specific hardware components for
@@ -204,7 +204,7 @@ public static partial class DiagnosticCatalog
     public static readonly DiagnosticDescriptor RecordDelimiterUnsupported = new(
         "COBOL1778", "record-delimiter-unsupported", DiagnosticSeverity.Warning,
         "the STANDARD-1 phrase of the RECORD DELIMITER clause (ISO §2023:12.4.5.11) is a processor-dependent element "
-        + "(§2023:4.2.6; Annex A.3 item 26) whose §2023:12.4.5.11.4 GR2 medium is a tape drive, and WiseOwl COBOL provides "
+        + "(§2023:4.2.6; Annex A.3 item 26) whose §2023:12.4.5.11.4 GR2 medium is a tape drive, and Wise Owl COBOL provides "
         + "no reel device. The phrase is ACCEPTED and has no effect: the file's variable-length records keep the "
         + "implementor's method (the 4-byte length prefix of BINARY-SEQUENTIAL, Annex A.1 item 151), and "
         + "§2023:12.4.5.11.4 GR1 keeps that method out of the record area and the record size, so no program-visible "
@@ -214,19 +214,19 @@ public static partial class DiagnosticCatalog
         Annex: DeclinedAnnex.A3,
         Title1985: "the STANDARD-1 phrase of the RECORD DELIMITER clause (§1985:VII.2.8) is a hardware dependent "
         + "language element (§1985:I.1.5.2.5.1; §1985:C.3 item 6, \"dependent upon a reel type of device\") whose "
-        + "§1985:VII.2.8.3 SR2 medium is a magnetic tape file, and WiseOwl COBOL provides no reel device. The phrase is "
+        + "§1985:VII.2.8.3 SR2 medium is a magnetic tape file, and Wise Owl COBOL provides no reel device. The phrase is "
         + "ACCEPTED and has no effect: the file's variable-length records keep the implementor's method (the 4-byte length "
         + "prefix of BINARY-SEQUENTIAL), and §1985:VII.2.8.4 GR1 keeps that method out of the record area and the record "
         + "size, so no program-visible value changes. See the conformance statement, DOC-A.3-26.",
         Rule1985: "§1985:I.1.5.2.5.1 / §1985:VII.2.8.3 SR2 / §1985:VII.2.8.4 GR1",
         Title2002: "the STANDARD-1 phrase of the RECORD DELIMITER clause (ISO §2002:12.3.4.11) is a processor-dependent element "
-        + "(§2002:3.1.5; §2002:B.3 item 10) whose §2002:12.3.4.11.3 GR2 medium is a tape drive, and WiseOwl COBOL provides "
+        + "(§2002:3.1.5; §2002:B.3 item 10) whose §2002:12.3.4.11.3 GR2 medium is a tape drive, and Wise Owl COBOL provides "
         + "no reel device. The phrase is ACCEPTED and has no effect: the file's variable-length records keep the "
         + "implementor's method (the 4-byte length prefix of BINARY-SEQUENTIAL), and §2002:12.3.4.11.3 GR1 keeps that "
         + "method out of the record area and the record size, so no program-visible value changes. See the "
         + "conformance statement, DOC-A.3-26.",
         Title2014: "the STANDARD-1 phrase of the RECORD DELIMITER clause (ISO §2014:12.4.4.10) is a processor-dependent element "
-        + "(§2014:3.2.5; §2014:A.3 item 20) whose §2014:12.4.4.10.3 GR2 medium is a tape drive, and WiseOwl COBOL provides "
+        + "(§2014:3.2.5; §2014:A.3 item 20) whose §2014:12.4.4.10.3 GR2 medium is a tape drive, and Wise Owl COBOL provides "
         + "no reel device. The phrase is ACCEPTED and has no effect: the file's variable-length records keep the "
         + "implementor's method (the 4-byte length prefix of BINARY-SEQUENTIAL), and §2014:12.4.4.10.3 GR1 keeps that "
         + "method out of the record area and the record size, so no program-visible value changes. See the "
@@ -460,10 +460,10 @@ public static partial class DiagnosticCatalog
     /// a condition refused with no failing diagnostic recorded would compile clean and throw at run time.</summary>
     public static readonly DiagnosticDescriptor UnreportedConditionRefusal = new(
         "COBOL2319", "unreported-condition-refusal", DiagnosticSeverity.Error,
-        "WiseOwl COBOL internal error: the binder refused a condition form without reporting the rule it breaks. The "
+        "Wise Owl COBOL internal error: the binder refused a condition form without reporting the rule it breaks. The "
         + "compile is failed rather than let the unbound condition reach the generated program, where it would "
         + "abort the run unit when evaluated. Please report the source that produced it.",
-        "WiseOwl COBOL internal (no ISO rule)");
+        "Wise Owl COBOL internal (no ISO rule)");
 
     /// <summary>COBOL2362: the internal-error net under every refusal node (the statement-level
     /// <c>BoundRejected</c> and the operand-level <c>BoundExprError</c> / <c>BoundOperandError</c> /
@@ -473,10 +473,10 @@ public static partial class DiagnosticCatalog
     /// its own COBOL2319.)</summary>
     public static readonly DiagnosticDescriptor UnreportedRefusal = new(
         "COBOL2362", "unreported-refusal", DiagnosticSeverity.Error,
-        "WiseOwl COBOL internal error: the binder refused a statement or an operand without reporting the rule it "
+        "Wise Owl COBOL internal error: the binder refused a statement or an operand without reporting the rule it "
         + "breaks. The compile is failed rather than let the refused node reach the generated program, where it "
         + "would abort the run unit when executed. Please report the source that produced it.",
-        "WiseOwl COBOL internal (no ISO rule)");
+        "Wise Owl COBOL internal (no ISO rule)");
 
     /// <summary>ISO §2023:5.5 SR1: an <c>integer-n</c> operand of a general format is written as zero where no associated
     /// rule permits it, for example <c>OCCURS 0 TIMES</c>. The one screen is <c>Validation/IntegerOperandPass</c>,
@@ -970,7 +970,7 @@ public static partial class DiagnosticCatalog
         + "the same name in a repository directory or a referenced assembly. An entry of the same name that is another type of source unit "
         + "(a program where this group has a function, a class or an interface) differs too. ISO §2023:8.13: \"The implementor shall provide a mechanism that allows the user to specify whether to "
         + "flag differences in prototypes and definitions in the compilation group from the information in the external "
-        + "repository\" — WiseOwl COBOL's is --repository-check on (the default) and off. Callers compiled against that entry "
+        + "repository\" — Wise Owl COBOL's is --repository-check on (the default) and off. Callers compiled against that entry "
         + "are checked at run time by ISO §2023:14.9.4.4 GR3d when checking is enabled in both, and adopt the arguments "
         + "positionally otherwise; recompile them, and every source unit compiled against a changed class or interface. The same code reports a STALE EXPANSION of a parameterized class or "
         + "interface (ISO §2023:9.3.12, §2023:9.3.13): the search space holds an expansion of the same name, definition and actuals "
@@ -1682,12 +1682,12 @@ public static partial class DiagnosticCatalog
     /// <summary>COBOL9540: a CONTINUE AFTER interval written as a numeric literal finer than a millisecond (§2023:14.9.9.4 GR1), the warning
     /// §2023:4.2.6 ¶3 asks for where a processor-dependent element is used beyond the support claimed. GR1 leaves the fraction digits m of the
     /// interval to the implementor ("Any value of m that is greater than 2 is processor-dependent"), Annex A.3
-    /// item 8 lists the precision, and WiseOwl COBOL provides m = 3. A warning: the statement suspends for the interval in whole
+    /// item 8 lists the precision, and Wise Owl COBOL provides m = 3. A warning: the statement suspends for the interval in whole
     /// milliseconds, which is GR1's own truncation.</summary>
     public static readonly DiagnosticDescriptor ContinueIntervalPrecision = new(
         "COBOL9540", "continue-after-interval-precision", DiagnosticSeverity.Warning,
         "The interval of CONTINUE AFTER is a numeric literal with a nonzero digit after the third decimal place. The precision of "
-        + "the interval is a processor-dependent element (§2023:4.2.6; Annex A.3 item 8), and WiseOwl COBOL provides milliseconds: the "
+        + "the interval is a processor-dependent element (§2023:4.2.6; Annex A.3 item 8), and Wise Owl COBOL provides milliseconds: the "
         + "digits after the third are truncated, as §2023:14.9.9.4 GR1 stores the interval. See the conformance statement, DOC-A.3-8.",
         "ISO §2023:4.2.6 ¶3 / Annex A.3 item 8 / §2023:14.9.9.4 GR1",
         RecognizedNotImplemented,

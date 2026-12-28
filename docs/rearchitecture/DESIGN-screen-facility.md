@@ -905,19 +905,19 @@ Each layer of section 4 is tested where its rule lives, with the expected value 
 
 The interpreter used for `VtWriter` is the same one the real-terminal tests use (section 6.4), so it is tested against real devices too.
 
-### 6.2 The conformance suite, on WiseOwl COBOL and on GnuCOBOL
+### 6.2 The conformance suite, on Wise Owl COBOL and on GnuCOBOL
 
 The suite already has what a screen test needs (DESIGN-conformance-suite.md section 3.3): a `stdin` file per test, the
 `result-lines` comparison for a program that holds a screen statement, and the one-operand result line after `DISPLAY RESULT-GAP`.
 
 - **Input.** A test's `stdin` file is the operator. Both compilers read printable characters and a line end as typing and Enter (GnuCOBOL
-  measured in kb/GnuCOBOL PB9084; WiseOwl by section 5.4). A portable test uses nothing else.
-- **Output.** With standard output captured, GnuCOBOL writes its control sequences into it and WiseOwl writes nothing for a screen; under
+  measured in kb/GnuCOBOL PB9084; Wise Owl by section 5.4). A portable test uses nothing else.
+- **Output.** With standard output captured, GnuCOBOL writes its control sequences into it and Wise Owl writes nothing for a screen; under
   `result-lines` both are judged on the result lines alone. No change to the comparison.
 - **Terminal size.** A portable test may rely only on sizes every terminal has or lacks: line 1 and column 1 exist, line 0 and column 0
   do not, line 999 does not exist. It may not rely on line 25 or column 81.
 - **The profile.** `conformance-suite/adapters/wiseowl.json` claims the module in phase 7 and not before; until then the suite's screen
-  tests are not applicable to WiseOwl, as today. Tests of the implementor's choices (function keys, the key table, the dump) are
+  tests are not applicable to Wise Owl, as today. Tests of the implementor's choices (function keys, the key table, the dump) are
   implementor-only cases under `conformance-suite/wiseowl/cases/`.
 
 ### 6.3 What a portable test can and cannot observe
@@ -933,7 +933,7 @@ The suite already has what a screen test needs (DESIGN-conformance-suite.md sect
 
 So the 57 general rules of PB9017 divide into three witness kinds: **shown through the program** (left column; a portable test whose
 result line carries the value), **shown on the implementor's screen** (right column; an implementor-only test that reads the dump, counted
-for WiseOwl and for no other compiler), and **not observable** (BELL's sound, BLINK's blinking: no test, the row says so). The suite's
+for Wise Owl and for no other compiler), and **not observable** (BELL's sound, BLINK's blinking: no test, the row says so). The suite's
 obligation table gains the second and third kinds; a row is never counted as shown by a test that only compiles.
 
 ### 6.4 Real-terminal tests, a small set per platform
@@ -1032,7 +1032,7 @@ that refused the module; phase 7 deleted both, and the compiler has no switch fo
 | 4 Binder | The construction switch; `ScreenSectionBinder` and `ScreenModel`; every syntax rule with its diagnostic at each edition; the SPECIAL-NAMES clauses; the warnings of 2.13; the grammar re-read against the printed formats | negative tests per rule and edition (switch on); the declined witnesses unchanged (switch off) |
 | 5 Statements and lowering | The three bound nodes; `ScreenSectionEmitter`, `ScreenStatementEmitter`; CRT status and cursor stores; EC-SCREEN raise sites and phrase selection per edition; OPTIONS INITIALIZE SCREEN; GLOBAL across contained programs; OO definitions | in-process compiled-program tests on csharp, cecil and srm, Debug and Release |
 | 6 Suite and devices | The suite's witness kinds of 6.3; the implementor-only cases with the dump; the out-of-process runs; tests 2 and 3 of 6.4 on compiled programs | the suite's own self-tests; the cases, still not applicable to the shipped profile |
-| 7 The claim | Delete the switch, the funnel, the two codes, the declined EC row; the construct catalogue rows; the profile claims the module; section 7's documentation, witnesses and inventory rows; this document's status | the whole gate; the suite's screen tests at 2002, 2014, 2023 run on WiseOwl |
+| 7 The claim | Delete the switch, the funnel, the two codes, the declined EC row; the construct catalogue rows; the profile claims the module; section 7's documentation, witnesses and inventory rows; this document's status | the whole gate; the suite's screen tests at 2002, 2014, 2023 run on Wise Owl |
 
 The phases are built side by side against the types in `src/WiseOwl.Cobol.Runtime/Screens/` and `Binding/Bound/Screens/ScreenModel.cs`;
 5 is complete when 2 and 4 are, 6 when 3 and 5 are, and 7 is last.
@@ -1054,7 +1054,7 @@ Items 1, 4 and 5 are decided. Items 2 and 3 are open, one bare question each, wi
 
 1. **Dependency.** Decided: the terminal layer is entirely our own code, with no third-party package in `WiseOwl.Cobol.Runtime`
    (section 5.1).
-2. **Extensions.** Shall WiseOwl COBOL add the non-standard field forms (`ACCEPT identifier AT …`, `DISPLAY identifier AT …`, the `WITH`
+2. **Extensions.** Shall Wise Owl COBOL add the non-standard field forms (`ACCEPT identifier AT …`, `DISPLAY identifier AT …`, the `WITH`
    phrases, `COLOR`, `PROMPT`, `TIME-OUT`) that Micro Focus and GnuCOBOL programs use? Recommendation: not with this module. Claim the
    standard module first; decide each extension afterwards on evidence of a program that needs it, as a registered nonstandard extension.
 3. **macOS.** Shall screen handling be claimed on macOS only once the real-terminal set of section 6.4 runs on a macOS CI runner (a

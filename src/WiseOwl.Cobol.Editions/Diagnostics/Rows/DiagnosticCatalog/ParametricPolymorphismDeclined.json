@@ -8,7 +8,7 @@
     "methods of the same method resolution signature break §2023:8.4.6.5 (\"The methods declared in an object class ",
     "definition shall have unique method resolution signatures within that object class definition\"), and methods ",
     "of one name distinguished by their method resolution signatures are parametric polymorphism (§2023:9.3.5.3, ",
-    "method overloading), an OPTIONAL element (§2023:4.2.7; Annex A.4.10 item 3) whose support WiseOwl COBOL does ",
+    "method overloading), an OPTIONAL element (§2023:4.2.7; Annex A.4.10 item 3) whose support Wise Owl COBOL does ",
     "not claim, so a method-name is defined once per ",
     "definition. See the conformance statement, section 5."
   ],
@@ -28,7 +28,7 @@
     "interface: methods of the same method resolution signature break §2014:8.4.5.4 (\"The methods declared in a class ",
     "definition shall have unique method resolution signatures within that class definition\"), and methods of one ",
     "name distinguished by their method resolution signatures are parametric polymorphism (§2014:9.3.5.2, method ",
-    "overloading), an OPTIONAL element (§2014:3.2.6; Annex A.4.9 item 3) whose support WiseOwl COBOL does not claim, ",
+    "overloading), an OPTIONAL element (§2014:3.2.6; Annex A.4.9 item 3) whose support Wise Owl COBOL does not claim, ",
     "so a method-name is defined once per definition. ",
     "See the conformance statement, section 5."
   ],

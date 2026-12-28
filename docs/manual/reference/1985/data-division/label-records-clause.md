@@ -48,14 +48,14 @@ When the file connector is external, every LABEL RECORDS clause in the run unit 
 specification ([§1985:VII.3.6.3 GR4](../../../../standard/1985/section-vii/#vii-3-6-3-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL's label convention is that no label is read or written. The label specifications that STANDARD and an
+Wise Owl COBOL's label convention is that no label is read or written. The label specifications that STANDARD and an
 omitted clause name are the implementor's, so with this convention STANDARD, OMITTED and no clause all give the same
 file, and the clause has no effect at run time (the conformance statement, section 3.7).
 
@@ -84,7 +84,7 @@ The 2002 and 2014 editions are between the two.
 ## Examples
 
 <!-- hand:examples -->
-The labels are the implementor's ([§1985:VII.3.6.3 GR2](../../../../standard/1985/section-vii/#vii-3-6-3-gr2)) and WiseOwl COBOL writes none, so the file holds only the
+The labels are the implementor's ([§1985:VII.3.6.3 GR2](../../../../standard/1985/section-vii/#vii-3-6-3-gr2)) and Wise Owl COBOL writes none, so the file holds only the
 program's record. The compiler warns that the clause is obsolete (COBOL0903) and compiles the program.
 
 ```cobol edition=85 format=fixed

@@ -4,7 +4,7 @@
   "id": "repository-entry-version-skew",
   "severity": "error",
   "title": [
-    "A repository entry was written for another repository schema, compiled against another major or a newer minor version of the WiseOwl ",
+    "A repository entry was written for another repository schema, compiled against another major or a newer minor version of the Wise Owl ",
     "COBOL runtime, or for another call ABI (the crossing form of every item passed by a CALL) than this compiler's. Its ",
     "signature cannot be read, or its program could not be activated by programs this compiler produces; recompile it. ",
     "The schema version and the two versions are what the repository records beside the signature (Annex A.1 item 67, ",

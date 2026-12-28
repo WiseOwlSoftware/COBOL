@@ -54,14 +54,14 @@ the language concepts of files, and the list after this section links each of th
 - [§1985:X.4.2.4 GR1](../../../../standard/1985/section-x/#x-4-2-4-gr1), on [File description entry](../../../../reference/1985/data-division/file-description-entry/)
 <!-- /generated:named-by -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The standard gives LINAGE-COUNTER a size in digits and no usage. WiseOwl COBOL describes it as an unsigned integer
+The standard gives LINAGE-COUNTER a size in digits and no usage. Wise Owl COBOL describes it as an unsigned integer
 `PIC 9(d) USAGE DISPLAY`, where d is the number of digits of the LINAGE page size, so after `LINAGE IS 20 LINES` it is
 `PIC 9(2)` (conformance entry **D-COUNTER-REGISTERS**).
 <!-- /hand:specifics -->

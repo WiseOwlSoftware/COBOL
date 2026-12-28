@@ -9,7 +9,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>A user has the compiler, the runtime and their documentation, and not this repository. No text the product can show names a file of it: a determination is cited
-/// by its key in WiseOwl COBOL's conformance statement. The texts are the string literals of the product's assemblies.</summary>
+/// by its key in Wise Owl COBOL's conformance statement. The texts are the string literals of the product's assemblies.</summary>
 public sealed partial class MessageTextNamesNoRepositoryPathTests
 {
     [GeneratedRegex(@"\b(docs/(conformance|rearchitecture|manual)|kb/Work|specs/|scripts/|src/WiseOwl)|\bPB\d{4}\b")]

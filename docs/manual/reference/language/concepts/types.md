@@ -65,7 +65,7 @@ In one source element, two items are therefore of the same type when they use th
 subordinate item of the same or an equivalent declaration.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -9,7 +9,7 @@
   numeric (4)), integer (5)) and index (6)) functions are given a class, a category and (for the first two) an
   operational sign, and **no usage**. §2023:15.2's opening sentence (a function *"may be used anywhere a sending data item
   of that class and category may be specified"*) and §2023:15.4.1 (the returned value's characteristics are the
-  implementor's) leave the usage of a numeric value open, and the choice is the implementor's: **WiseOwl COBOL reads the
+  implementor's) leave the usage of a numeric value open, and the choice is the implementor's: **Wise Owl COBOL reads the
   silence as "not described as usage display or national", so only the alphanumeric and national functions are
   admitted** — `STRING FUNCTION UPPER-CASE(S) …`, `INSPECT … FOR ALL FUNCTION LOWER-CASE(P)` — and `STRING FUNCTION
   INTEGER(N) …`, `STRING … DELIMITED BY FUNCTION ORD(C)`, `STRING FUNCTION BOOLEAN-OF-INTEGER(N 4) …` and the INSPECT
@@ -37,7 +37,7 @@
   data item of the same length in terms of character positions as the number of digits in the integer", which needs the operand's digit count — a display item has one (its PICTURE),
   a function result has none the standard states — so `IF FUNCTION INTEGER(N) = "0007"` (N PIC 9(4) VALUE 7) would compare
   the function's literal-form text (A.1 item 92) and answer not equal, where `IF N = "0007"` answers equal.
-  **GnuCOBOL 3.2** also answers not equal there (and accepts a COMP item, which WiseOwl refuses, COBOL2532), so it is
+  **GnuCOBOL 3.2** also answers not equal there (and accepts a COMP item, which Wise Owl refuses, COBOL2532), so it is
   no precedent for the admission. Admitted: a numeric or integer function against a NUMERIC operand (`IF FUNCTION
   INTEGER(N) = 7`), an alphanumeric or national function against a character operand (`FUNCTION UPPER-CASE(S) =
   "ABCD"`, §2023:15.2 1) and 3)), and an integer display item or literal against a character operand. `--permissive` keeps the

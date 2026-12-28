@@ -8,7 +8,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ THE MESSAGE SERVERS OF A CONFORMANCE TEST, RUNNING (DESIGN-message-control.md §0 Q9, §9 S5; DESIGN-conformance-suite.md §3.1 <c>servers</c>): a WiseOwl test whose header
+/// ⛔ THE MESSAGE SERVERS OF A CONFORMANCE TEST, RUNNING (DESIGN-message-control.md §0 Q9, §9 S5; DESIGN-conformance-suite.md §3.1 <c>servers</c>): a Wise Owl test whose header
 /// names servers has each one's compiled unit started as a concurrent run unit serving its name, in the test's own MCS directory, before the test runs, so a test file
 /// can witness a SEND and a RECEIVE across two run units where a portable case file runs one. They are started by <see cref="ServerActivation.Launch"/>, the very mechanism
 /// a requestor uses to start a server from <c>mcs.json</c> (design 5.4.5), so the harness holds no second way: it returns when each server has published its listener, and a server that

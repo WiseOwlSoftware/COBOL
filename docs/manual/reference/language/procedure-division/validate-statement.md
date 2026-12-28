@@ -101,7 +101,7 @@ number of occurrences holds for the whole statement ([§2023:14.9.50.4 GR7](../.
 A file record described with RECORD VARYING is validated as if extended with spaces on the right ([§2023:14.9.50.4 GR8](../../../../standard/2023/clause-14-9-50/#14-9-50-4-gr8)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

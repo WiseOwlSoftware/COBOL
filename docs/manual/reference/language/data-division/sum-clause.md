@@ -133,7 +133,7 @@ printed and not reset for that instance of the group
 added ([§2023:13.18.54.4 GR11](../../../../standard/2023/clause-13-18-54/#13-18-54-4-gr11)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

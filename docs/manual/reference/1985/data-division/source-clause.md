@@ -50,7 +50,7 @@ and at TERMINATE the report footing, instead prints the prior value of a control
 ([§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -66,7 +66,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL gives PAGE-COUNTER and LINE-COUNTER the description of an unsigned binary integer of up to ten digits
+Wise Owl COBOL gives PAGE-COUNTER and LINE-COUNTER the description of an unsigned binary integer of up to ten digits
 (**D-COUNTER-REGISTERS**). A SOURCE of either moves that integer into the printable item by the rules of the MOVE
 statement.
 <!-- /hand:specifics -->

@@ -50,7 +50,7 @@ value to every occurrence ([§1985:VI.5.15.6 GR6](../../../../standard/1985/sect
 way to give different occurrences different values with this method; use one of the first two.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

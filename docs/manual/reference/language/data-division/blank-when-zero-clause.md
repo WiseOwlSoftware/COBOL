@@ -41,7 +41,7 @@ applies to it.
 edited, and the item holds only spaces, its value is taken as zero ([§2023:13.18.8.4 GR3](../../../../standard/2023/clause-13-18-8/#13-18-8-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

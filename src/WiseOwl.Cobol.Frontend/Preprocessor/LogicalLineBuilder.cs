@@ -656,7 +656,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// nonblank character of each line is treated as if it were followed by a space".
     /// <para>The introduction gate is asked in fixed form only. Fixed form is the one reference format a COBOL-85
     /// source can be written in, and there the fixed indicators <c>*</c> and <c>/</c> are its comments; free form is
-    /// itself a COBOL-2002 introduction that WiseOwl COBOL reaches below 2002 only through its documented
+    /// itself a COBOL-2002 introduction that Wise Owl COBOL reaches below 2002 only through its documented
     /// <c>--source-format free|auto</c> selection (docs/conformance DOC-A.1-158), and a free-form
     /// source has no comment but the floating one, so gating it there would gate the extension's only comment rather
     /// than a construct.</para></summary>

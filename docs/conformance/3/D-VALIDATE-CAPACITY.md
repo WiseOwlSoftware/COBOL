@@ -4,7 +4,7 @@
   (`§2023:13.18.38.3 SR30`, `§2014:13.18.38.2 SR30`), and the phrase is its definition: "Data-name-3 defines a numeric data item that contains the current capacity of
   the associated table" (`§2023:13.18.38.4 GR15`, `§2014:13.18.38.3 GR15`). The standard does not say whether an item defined so is one "described in" the section.
 
-  **WiseOwl COBOL reads the definition as a description in the section of the OCCURS entry, and accepts the statement.** The phrase is part of a data description
+  **Wise Owl COBOL reads the definition as a description in the section of the OCCURS entry, and accepts the statement.** The phrase is part of a data description
   entry of that section, and GR15 makes what it defines a numeric data item, which a sending operand may reference as any other. The rule excludes what no
   entry of those sections defines: a LINAGE-COUNTER, PAGE-COUNTER or LINE-COUNTER, a report or screen item (COBOL7360).
   The item is an unsigned integer that always holds the capacity, so it is valid on format and has no other check: a VALIDATE-STATUS clause

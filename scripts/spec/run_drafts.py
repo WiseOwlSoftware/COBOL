@@ -59,7 +59,7 @@ MATCH, MISMATCH, NO_VERDICT = "MATCH", "MISMATCH", "NO VERDICT"
 #: The harness's verdict of a draft's test as the draft's: a control the compiler refuses (the harness's NOT APPLICABLE) is
 #: a MISMATCH here, since a draft's control is legal 1985 by its own claim (a refused control is a defect or a bad draft).
 VERDICT_OF = {harness.PASS: MATCH, harness.FAIL: MISMATCH, harness.UNLOCATED: MISMATCH, harness.NOT_APPLICABLE: MISMATCH}
-#: The adapter and profile the drafts run through: WiseOwl COBOL's (conformance-suite/adapters/wiseowl.json).
+#: The adapter and profile the drafts run through: Wise Owl COBOL's (conformance-suite/adapters/wiseowl.json).
 ADAPTER = REPO / "conformance-suite" / "adapters" / "wiseowl.json"
 
 

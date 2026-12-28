@@ -65,7 +65,7 @@ ALL ([§2023:11.9.10.4 GR1](../../../../standard/2023/clause-11/#11-9-10-4-gr1),
 it fills the storage first, and the VALUE clauses apply after it ([§2023:14.6.2.3.2](../../../../standard/2023/clause-14-6/#14-6-2-3-2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

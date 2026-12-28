@@ -94,7 +94,7 @@ Local-Storage, Linkage, Report and Screen. Each section is optional, and each be
 Local-Storage and Linkage Sections ([§2023:13.2.1](../../../../standard/2023/clause-13-2/#13-2-1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -103,7 +103,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL claims the optional ACCEPT and DISPLAY screen handling module, so it accepts the Screen Section
+Wise Owl COBOL claims the optional ACCEPT and DISPLAY screen handling module, so it accepts the Screen Section
 (**A.4.2**). See [Screens](../../../../user-guide/screens/).
 <!-- /hand:specifics -->
 
@@ -116,7 +116,7 @@ For COBOL-85, see [Data Division structure](../../../../reference/1985/data-divi
 <!-- hand:editions -->
 The 2014 edition has the same format. With `--std 2002` a program sees one difference: the format also has a
 COMMUNICATION SECTION, between the Linkage and Report Sections
-([§2002:13.1.1](../../../../standard/2002/clause-13-1/#13-1-1)). WiseOwl COBOL accepts it at `--std 2002` with a
+([§2002:13.1.1](../../../../standard/2002/clause-13-1/#13-1-1)). Wise Owl COBOL accepts it at `--std 2002` with a
 warning that the facility is obsolete ([COBOL0903](../../../../reference/diagnostics/cobol0903/)). At `--std 2014` and
 later it is an error ([COBOL0902](../../../../reference/diagnostics/cobol0902/)).
 <!-- /hand:editions -->

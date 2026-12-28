@@ -1,7 +1,7 @@
 ---
 heading: "### 3.7 The obsolete COBOL-85 file description clauses LABEL RECORDS, VALUE OF and DATA RECORDS"
 ---
-The three clauses are obsolete elements of X3.23-1985 and are deleted from COBOL-2002 (COBOL0902, COBOL0873). WiseOwl COBOL's label
+The three clauses are obsolete elements of X3.23-1985 and are deleted from COBOL-2002 (COBOL0902, COBOL0873). Wise Owl COBOL's label
 convention is that no label is read or written, and the 1985 text makes that convention the implementor's to specify: the label
 specifications STANDARD names (§1985:VII.3.6.3 GR2) and those an omitted clause names (§1985:VII.3.6.3 GR3), and the label handling of
 OPEN and CLOSE (§1985:VII.4.3.4 GR7, §1985:VIII.4.4.4 GR7, §1985:IX.4.4.4 GR7, §1985:XIII.4.5.4 GR5 and GR11), are items 57, 58, 60 and 61

@@ -12,7 +12,7 @@ renderings of THIS catalogue: extend it here, never fork. `vcr` cites the VERSIO
 introducing standard where the document has no row (it covers the 2002 to 2023 deltas only). OPTIONAL `status`: `pending`
 = catalogued (its edition metadata frozen by the drift tests) but not yet implemented; the matrix SKIPS its compile
 assertions until the owning roadmap phase lands and flips it active (the one pending mechanism, shared with the corpus
-discovery manifests). OPTIONAL `declined`: the code that refuses a construct of an optional element WiseOwl COBOL does not
+discovery manifests). OPTIONAL `declined`: the code that refuses a construct of an optional element Wise Owl COBOL does not
 claim (Annex A.4.1) at and after `introducedIn`; such a row compiles at NO edition, its introduction gate
 (`expectDiagnostic`) refusing it below `introducedIn` (VERSION_TEST_MATRIX_DESIGN.md). Vendor-dialect
 constructs live in `vendor-constructs.json` (owner decision 2), never here.

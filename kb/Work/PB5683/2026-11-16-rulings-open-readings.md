@@ -183,7 +183,7 @@ either reading on one program would be an accident.
 **Register sentence owed (1985, `docs/conformance/`):** "At TERMINATE the control break is at the highest level of
 the control hierarchy: FINAL when FINAL is written in the CONTROL clause, otherwise the major control. The NEXT
 GROUP clause of a control footing below that level is ignored (`§1985:XIII.3.16.4 GR3`). The 1985 text also
-supports taking the level from the most major control data-name (`§1985:XIII.4.7.4 GR1`); WiseOwl does not."
+supports taking the level from the most major control data-name (`§1985:XIII.4.7.4 GR1`); Wise Owl does not."
 PB5824 closes when the entry is in the register.
 
 ## 9. The first line of a page heading after a report heading (PB5830): confirmed against the placeholder text

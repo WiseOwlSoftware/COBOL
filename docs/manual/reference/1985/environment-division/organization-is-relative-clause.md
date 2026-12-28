@@ -42,7 +42,7 @@ the records that were written, and a sequential read skips the empty positions. 
 relative key data item that carries the number ([§1985:VIII.2.4.4 GR6](../../../../standard/1985/section-viii/#viii-2-4-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -51,7 +51,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The conformance statement records no implementor choice for this clause. A WiseOwl COBOL relative file is one host file
+The conformance statement records no implementor choice for this clause. A Wise Owl COBOL relative file is one host file
 that holds a keyed store of its records; an empty position takes no space in it.
 <!-- /hand:specifics -->
 

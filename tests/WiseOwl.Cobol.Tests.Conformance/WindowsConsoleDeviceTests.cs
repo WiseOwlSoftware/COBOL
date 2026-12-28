@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <item><description><b>Interactive ACCEPT.</b> The input arm must decode an interactive console as well as a REDIRECTED standard
 /// input: otherwise an interactive console keeps its input code page and every character outside it is stored as <c>?</c>. ISO §2023:14.9.1.4 GR1
 /// leaves "any conversion of data required between the device and the data item" to the implementor and A.1 item 1 makes
-/// that conversion a documented one; WiseOwl COBOL's determination (docs/CONFORMANCE.md DOC-A.1-1) is that the device
+/// that conversion a documented one; Wise Owl COBOL's determination (docs/CONFORMANCE.md DOC-A.1-1) is that the device
 /// delivers characters of the UTF-16 repertoire. Typed at a console whose input code page is 437, € (U+20AC) and
 /// 中 (U+4E2D) must therefore arrive as themselves.</description></item>
 /// <item><description><b>Console code-page leak.</b> The output arm must not call the <see cref="Console.OutputEncoding"/> setter,

@@ -129,7 +129,7 @@ effect on statements that use the containing group
 ([§1985:IV.4.3.7 p5](../../../../standard/1985/section-iv/#iv-4-3-7-p5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -149,13 +149,13 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-BINARY-MOVE-TRUNCATION** (determination): a value that a BINARY-CHAR, BINARY-SHORT, BINARY-LONG, BINARY-DOUBLE or COMP-5 item cannot hold, moved to it
 - **DOC-A.1-82** (Annex A.1, implementor-defined): Floating-point numeric literals — the maximum and minimum permitted value of the exponent
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§1985:IV.4.3.7 p5](../../../../standard/1985/section-iv/#iv-4-3-7-p5)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL provides no special type of alignment. It lays out a group with no implicit FILLER, so the rule for
+Wise Owl COBOL provides no special type of alignment. It lays out a group with no implicit FILLER, so the rule for
 implementors that do ([§1985:IV.4.3.7 p5](../../../../standard/1985/section-iv/#iv-4-3-7-p5)) has no interpretation,
 FILLER or statement semantics to specify, and the conformance statement lists it above as a rule not supported.
 <!-- /hand:specifics -->

@@ -4,7 +4,7 @@
   whether the item is a group. **Position** is the byte of the record, and for an item of usage bit the bit as well. **Usage**: a group
   has one: an alphanumeric group "is treated as though it had a usage of display" (§2023:8.5.2.1), a national group is an item of usage
   national and a bit group an item of usage bit (§2023:13.18.29.4 GR1b, GR2b). The rule does not say whether two USAGE phrases that one
-  implementation represents alike are one usage, so WiseOwl COBOL decides: **COMPUTATIONAL and BINARY are two usages** (they are two
+  implementation represents alike are one usage, so Wise Owl COBOL decides: **COMPUTATIONAL and BINARY are two usages** (they are two
   phrases of the USAGE clause, and which representation COMPUTATIONAL has is the implementor's choice, A.1), so a pair of them is
   refused (COBOL7343); **BINARY-LONG SIGNED and BINARY-LONG UNSIGNED are one usage**, since SIGNED and UNSIGNED are phrases within it,
   so a pair of them is accepted. The same holds for BINARY-CHAR, BINARY-SHORT and BINARY-DOUBLE. **Size** is the number of bits of an

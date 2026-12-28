@@ -204,7 +204,7 @@ output file of sequential organization whose FD entry has a REPORT clause
 ([§2023:9.1.22 p1](../../../../standard/2023/clause-9/#9-1-22-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

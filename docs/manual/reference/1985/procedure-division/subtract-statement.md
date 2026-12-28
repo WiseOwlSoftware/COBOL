@@ -60,7 +60,7 @@ result does not fit its receiving item.
 ╚ [ <u>END-SUBTRACT</u> ]                                                     ╝
 </pre>
 
-Format 3 is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl COBOL
+Format 3 is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). Wise Owl COBOL
 implements the high level, so SUBTRACT CORRESPONDING is available.
 <!-- /hand:syntax -->
 
@@ -98,7 +98,7 @@ operands, multiple results and the scope of END-SUBTRACT are described once for 
 [Statements and sentences](../statements-and-sentences/).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -111,7 +111,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the 1985 rules leave a point open, WiseOwl COBOL decides as follows:
+Where the 1985 rules leave a point open, Wise Owl COBOL decides as follows:
 
 - **D-CORR85**: SUBTRACT CORRESPONDING evaluates the subscripts of its group operands once, at the start of the
   statement.

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// Sibling of <see cref="IndexedNationalKeyPadTests"/>: the BLANK RECORD AREA an
 /// unsuccessful READ hands back, for the RELATIVE and the record SEQUENTIAL connectors. ISO §2023:14.9.30.4 GR18 makes the
-/// content of the record area undefined after an unsuccessful READ, so this is WiseOwl COBOL's determination
+/// content of the record area undefined after an unsuccessful READ, so this is Wise Owl COBOL's determination
 /// (docs/FILES_DESIGN.md D30: "the blank area an unsuccessful READ returns (<c>BlankRecordArea</c>)" is padded
 /// through the one <c>RecordArea.FitRecord</c>), and the determination is that a NATIONAL record area (§2023:14.9.30.4 GR15:
 /// "specified implicitly or explicitly as national") is blank with the NATIONAL space — the two bytes 00 20 (D-N1) —

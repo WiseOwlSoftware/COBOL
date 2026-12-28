@@ -17,7 +17,7 @@ arithmetic uses it on COMPUTATIONAL items. The clause can change the size of the
 the implementor may leave unused character positions around it, and it never changes the size the program sees for the
 item itself.
 
-What alignment means, and whether the clause has any effect at all, is up to the implementor. See WiseOwl COBOL
+What alignment means, and whether the clause has any effect at all, is up to the implementor. See Wise Owl COBOL
 specifics below.
 <!-- /hand:purpose -->
 
@@ -73,7 +73,7 @@ rules for synchronizing the records of a data file
 ([§1985:VI.5.13.4 GR10](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr10)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -94,7 +94,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL treats every byte position as a natural boundary. A record is a typed .NET structure, so an unaligned
+Wise Owl COBOL treats every byte position as a natural boundary. A record is a typed .NET structure, so an unaligned
 binary item costs no extra operations, and the clause moves nothing:
 
 - **DOC-A.1-197**: SYNCHRONIZED, SYNCHRONIZED LEFT and SYNCHRONIZED RIGHT all leave the item where it would be without
@@ -103,8 +103,8 @@ binary item costs no extra operations, and the clause moves nothing:
 - **DOC-A.1-195**: the compiler generates no implicit FILLER for the clause. A record or group with a synchronized item
   has the same size and the same image on external media as without the clause. `05 A PIC X`, `05 B PIC 9(4) COMP
   SYNC`, `05 C PIC X` is a 4-byte group.
-- **DOC-A.1-7**: WiseOwl COBOL specifies no automatic alignment (GR9), so items without the clause are not aligned either.
-- **DOC-A.1-196**: WiseOwl COBOL has no rule for synchronizing the records of a file (GR10). A record is written and read as its own image.
+- **DOC-A.1-7**: Wise Owl COBOL specifies no automatic alignment (GR9), so items without the clause are not aligned either.
+- **DOC-A.1-196**: Wise Owl COBOL has no rule for synchronizing the records of a file (GR10). A record is written and read as its own image.
 
 The compiler still records which form of the clause each item carries.
 <!-- /hand:specifics -->
@@ -125,7 +125,7 @@ The 2002 and 2014 editions are between the two.
 <!-- hand:examples -->
 `CNT` keeps the size its PICTURE gives it, three digits, so a MOVE of 12345 truncates it to 345
 ([§1985:VI.5.13.4 GR5](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr5)). The size of `REC` is the
-implementor's choice ([§1985:VI.5.13.4 GR8](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr8)): WiseOwl COBOL adds
+implementor's choice ([§1985:VI.5.13.4 GR8](../../../../standard/1985/section-vi-5/#vi-5-13-4-gr8)): Wise Owl COBOL adds
 no FILLER (**DOC-A.1-195**), so the group is one byte for `TAG`, two for the binary `CNT` and one for `TAIL`.
 
 ```cobol edition=85 format=fixed

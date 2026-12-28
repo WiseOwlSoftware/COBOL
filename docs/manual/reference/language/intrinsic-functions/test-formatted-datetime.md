@@ -41,7 +41,7 @@ character position in argument-2 at which the first error was detected ([§2023:
 that shows the value cannot be valid: in the month `13` of `20051314` it is the `3`, at position 6.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

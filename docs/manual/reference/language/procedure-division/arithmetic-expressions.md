@@ -102,7 +102,7 @@ standard-binary arithmetic.
 
 **Native arithmetic** is in effect when the program writes ARITHMETIC IS NATIVE or no ARITHMETIC clause. It is the
 implementor's own method of evaluating expressions, arithmetic statements, the SUM clause and the integer and numeric
-functions ([§2023:8.8.1.3 p1](../../../../standard/2023/clause-8-8/#8-8-1-3-p1)); see WiseOwl COBOL specifics.
+functions ([§2023:8.8.1.3 p1](../../../../standard/2023/clause-8-8/#8-8-1-3-p1)); see Wise Owl COBOL specifics.
 
 **Standard-decimal arithmetic** (ARITHMETIC IS STANDARD-DECIMAL, since COBOL 2014) evaluates expressions, arithmetic
 statements, the SUM clause and certain functions the way the 128-bit decimal format of ISO/IEC 60559 does
@@ -133,7 +133,7 @@ statements, the SUM clause and certain functions the way the 128-bit decimal for
 - When both operands are zero, EC-SIZE-EXPONENTIATION exists ([§2023:8.8.1.5.4 GR4](../../../../standard/2023/clause-8-8/#8-8-1-5-4-gr4)).
 
 **Standard-binary arithmetic** (ARITHMETIC IS STANDARD-BINARY, since COBOL 2014) follows the 128-bit binary format of
-ISO/IEC 60559 ([§2023:8.8.1.4.1 p1](../../../../standard/2023/clause-8-8/#8-8-1-4-1-p1)). The standard marks it obsolete, and WiseOwl COBOL does not support it
+ISO/IEC 60559 ([§2023:8.8.1.4.1 p1](../../../../standard/2023/clause-8-8/#8-8-1-4-1-p1)). The standard marks it obsolete, and Wise Owl COBOL does not support it
 ([COBOL0806](../../../../reference/diagnostics/cobol0806/)). Its rules parallel the decimal ones:
 
 - Float items are converted as the implementor defines ([§2023:8.8.1.4.1 p2](../../../../standard/2023/clause-8-8/#8-8-1-4-1-p2)), and an invalid operation sets
@@ -151,7 +151,7 @@ ISO/IEC 60559 ([§2023:8.8.1.4.1 p1](../../../../standard/2023/clause-8-8/#8-8-1
   ([§2023:8.8.1.4.4 GR4](../../../../standard/2023/clause-8-8/#8-8-1-4-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -176,7 +176,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-92** (Annex A.1, implementor-defined): Characteristics and representation of a numeric intrinsic function's returned value, and its text image
 - **DOC-A.1-92b** (Annex A.1, implementor-defined): Evaluation of an exact-family intrinsic whose ARGUMENT is floating-point
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:8.8.1.4.1 p1](../../../../standard/2023/clause-8-8/#8-8-1-4-1-p1)
 - [§2023:8.8.1.4.1 p2](../../../../standard/2023/clause-8-8/#8-8-1-4-1-p2)
@@ -196,7 +196,7 @@ WiseOwl COBOL does not support these rules of the entry; the conformance stateme
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the rules leave a point open, WiseOwl COBOL decides as follows.
+Where the rules leave a point open, Wise Owl COBOL decides as follows.
 
 - **Native arithmetic (DOC-A.1-123).** Fixed-point operands are computed in decimal, not binary, and sums and products
   of operands of up to 31 digits are exact. A quotient is truncated, not rounded, after extra decimal places, so
@@ -268,7 +268,7 @@ PROCEDURE DIVISION.
 ```
 
 In standard-decimal arithmetic the quotient 2 / 7 is rounded to 34 digits, and 7 times that value rounds to exactly 2
-([§2023:8.8.1.5.2 GR1](../../../../standard/2023/clause-8-8/#8-8-1-5-2-gr1), [§2023:8.8.1.5.3 p1](../../../../standard/2023/clause-8-8/#8-8-1-5-3-p1)). In native arithmetic WiseOwl COBOL truncates the quotient, so the same
+([§2023:8.8.1.5.2 GR1](../../../../standard/2023/clause-8-8/#8-8-1-5-2-gr1), [§2023:8.8.1.5.3 p1](../../../../standard/2023/clause-8-8/#8-8-1-5-3-p1)). In native arithmetic Wise Owl COBOL truncates the quotient, so the same
 COMPUTE without the OPTIONS paragraph stores 1.999999.
 
 ```cobol edition=2023 format=free

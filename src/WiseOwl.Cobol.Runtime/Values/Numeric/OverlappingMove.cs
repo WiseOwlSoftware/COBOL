@@ -4,9 +4,9 @@
 namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary><b>ISO §2023:14.6.10 GR1 (an overlapping MOVE's receiver is written while its sender is still being read):
-/// what WiseOwl COBOL does, written once</b> (docs/conformance D-OVL2).
+/// what Wise Owl COBOL does, written once</b> (docs/conformance D-OVL2).
 /// <para>"When the data items are not described by the same data description entry, the result of the statement is
-/// undefined" (§2023:14.6.10 GR1; Annex A.2 item 36), so the result is the implementor's, and WiseOwl COBOL
+/// undefined" (§2023:14.6.10 GR1; Annex A.2 item 36), so the result is the implementor's, and Wise Owl COBOL
 /// follows GnuCOBOL. GnuCOBOL's <c>libcob</c> converts a numeric DISPLAY or alphanumeric sender into a numeric DISPLAY or
 /// PACKED-DECIMAL receiver in place: it clears the receiver, then writes it one digit (DISPLAY) or one digit pair
 /// (PACKED-DECIMAL), left to right, taking each from the sender's bytes as the storage then holds them, so a position

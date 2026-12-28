@@ -10,7 +10,7 @@
     "floating-point usages, if neither the HIGH-ORDER-LEFT phrase nor the HIGH-ORDER-RIGHT phrase is ",
     "specified, 11.9.8, FLOAT-BINARY clause, specifies which of these phrases is implied.\" and d) its ",
     "standard-decimal twin. The implementor-defined float usages (COMP-1/COMP-2/FLOAT-SHORT/-LONG/",
-    "-EXTENDED) are outside both — GR13/GR21 leave their representation to the implementor, and WiseOwl COBOL ",
+    "-EXTENDED) are outside both — GR13/GR21 leave their representation to the implementor, and Wise Owl COBOL ",
     "pins them big-endian (Annex A.1 item 48)."
   ],
   "citation": "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR19c-d",

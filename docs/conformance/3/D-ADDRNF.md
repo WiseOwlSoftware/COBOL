@@ -8,7 +8,7 @@
   fatal condition is: the declarative runs, and a run that is not resumed terminates
   abnormally (§2023:14.6.13.1.3 5) / 7)). With checking NOT enabled, §2023:14.6.13.1.3 GR8 makes it the
   implementor's choice: "the implementor defines whether or not execution will continue, how it will continue, and
-  how any receiving operands are affected". **WiseOwl COBOL continues with the next statement. For the two
+  how any receiving operands are affected". **Wise Owl COBOL continues with the next statement. For the two
   not-found conditions the receiving pointer holds NULL**, the value GR4 of each clause already assigns, so a program can test
   the pointer against NULL exactly as it would after a handled condition; **for EC-FUNCTION-PTR-INVALID it keeps its
   address**, and a parameter's record keeps the NULL it was allocated with. Rejected: terminating the run unit — GR4 and GR14 already define the receiving value, so continuing leaves a

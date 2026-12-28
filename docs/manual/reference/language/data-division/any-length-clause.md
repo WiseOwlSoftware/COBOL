@@ -45,7 +45,7 @@ corresponding argument or returning item in the activating element. When that it
 length too ([§2023:13.18.2.4 GR1](../../../../standard/2023/clause-13-18-2/#13-18-2-4-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

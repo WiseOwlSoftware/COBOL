@@ -85,14 +85,14 @@ short:
 - [§1985:XIII.4.6.4 GR3](../../../../standard/1985/section-xiii/#xiii-4-6-4-gr3), on [SUPPRESS statement](../../../../reference/1985/procedure-division/suppress-statement/)
 <!-- /generated:named-by -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The standard leaves the usage of LINE-COUNTER to the implementor. WiseOwl COBOL describes it as an unsigned 32-bit
+The standard leaves the usage of LINE-COUNTER to the implementor. Wise Owl COBOL describes it as an unsigned 32-bit
 binary integer, the shape of `BINARY-LONG UNSIGNED`, so its character image is 10 digits (conformance entry
 **D-COUNTER-REGISTERS**). Move it to a numeric or numeric edited item of your own before you display it.
 <!-- /hand:specifics -->

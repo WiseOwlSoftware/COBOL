@@ -21,7 +21,7 @@ tags:
 
 # Version Gating & Reserved Words — design alternatives
 
-**Why WiseOwl COBOL recognizes the *union* of all four editions in one grammar and resolves "which edition is this
+**Why Wise Owl COBOL recognizes the *union* of all four editions in one grammar and resolves "which edition is this
 legal in?" in a pass + data tables — rather than by version-gating the grammar or shipping four grammars.** This is
 the *decision record*; the *implementation* lives in [[kb/Semantics/Passes]] (the pass, its two arms, the funnel).
 

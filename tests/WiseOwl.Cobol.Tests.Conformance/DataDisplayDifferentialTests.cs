@@ -9,13 +9,13 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// §16 G2). Two kinds of assertion, both grounded in the ISO/IEC 1989:2023 specification:
 /// <list type="bullet">
 ///   <item><see cref="AssertMatchesGolden"/> — the former legacy engine's recorded output (364-NIST-green) is a sound reference
-///         here, so WiseOwl COBOL stdout must equal legacy stdout <b>on the NIST acceptance basis</b> (per-line
+///         here, so Wise Owl COBOL stdout must equal legacy stdout <b>on the NIST acceptance basis</b> (per-line
 ///         trailing-space stripped — the guard's <c>normalize()</c>). Used wherever that normalization makes the
 ///         two agree (single/trailing operand, numeric).</item>
 ///   <item><see cref="AssertSpec"/> — pinned to the <b>spec-correct</b> value with an ISO citation, used where the
 ///         legacy is non-conforming. The legacy trims trailing spaces off an alphanumeric DISPLAY operand, which
 ///         ISO §2023:14.9.11.4 GR1/GR6 forbid ("the content of each operand … the size … is the sum of the sizes of
-///         the operands"); WiseOwl COBOL emits the full field, so a test that exposes <i>internal</i> trailing spaces
+///         the operands"); Wise Owl COBOL emits the full field, so a test that exposes <i>internal</i> trailing spaces
 ///         (a trailing <c>"]"</c>) is pinned to the spec, not the quirk.</item>
 /// </list>
 /// Scope is narrow per the G-staging: elementary-item DISPLAY only (no whole-group DISPLAY — <c>AsImage</c> is G6),
@@ -31,13 +31,13 @@ public sealed class DataDisplayDifferentialTests
     private static void AssertMatchesGolden(string source) => DifferentialGolden.Assert(source);
 
     /// <summary>
-    /// Compile + run <paramref name="source"/> on WiseOwl COBOL and assert its stdout equals the <b>spec-correct</b>
+    /// Compile + run <paramref name="source"/> on Wise Owl COBOL and assert its stdout equals the <b>spec-correct</b>
     /// <paramref name="expected"/> (NIST-basis normalized). Used where the former legacy engine is non-conforming.
     /// </summary>
     private static void AssertSpec(string source, string expected)
     {
         var (cok, cout, cdetail) = WiseOwlCobol.CompileAndRun(source);
-        Assert.True(cok, $"WiseOwl COBOL failed to compile/run the fragment: {cdetail}");
+        Assert.True(cok, $"Wise Owl COBOL failed to compile/run the fragment: {cdetail}");
         Assert.Equal(CutRunner.Normalize(expected), cout);
     }
 
@@ -56,7 +56,7 @@ public sealed class DataDisplayDifferentialTests
 
     [Fact]
     public void Display_Literal()
-        => AssertMatchesGolden(Program("01 FILLER PIC X.", """    DISPLAY "HELLO, WiseOwl COBOL".  """));
+        => AssertMatchesGolden(Program("01 FILLER PIC X.", """    DISPLAY "HELLO, Wise Owl COBOL".  """));
 
     [Theory]
     // Alphanumeric: VALUE padding, value shorter/equal than capacity (trailing-trim makes legacy a valid oracle).

@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 /// <para>why (ISO/IEC 1989:2023 §2023:8.8.1.3: native arithmetic is "an implementor-defined method of evaluating an arithmetic
 /// expression, an arithmetic statement, … and all integer and numeric functions"; §2023:15.4.1: "When native arithmetic is in effect and
 /// an equivalent arithmetic expression is specified, the value returned is an implementor-defined approximation of the value of
-/// that expression"). For that latitude WiseOwl COBOL follows GnuCOBOL, and GnuCOBOL 3.2.0 evaluates these from the
+/// that expression"). For that latitude Wise Owl COBOL follows GnuCOBOL, and GnuCOBOL 3.2.0 evaluates these from the
 /// exact values (<c>cob_decimal</c>, an arbitrary-precision integer at a scale) at every size. An SDIDI that took each wide value as its
 /// 34-digit image and rounded every step would answer 10^10 for <c>VARIANCE (P, P - 1)</c> of a 39-digit P, where the value is 0.25, and
 /// leave the 34-digit residue of P² in <c>(P * FUNCTION NUMVAL ("1")) ** 2 / P - P</c> (99001 for 0).</para>

@@ -39,17 +39,17 @@ PI is a numeric function that returns an approximation of π ([§2023:15.73.1 p1
   ([§2023:15.73.3 RV3](../../../../standard/2023/clause-15/#15-73-3-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:15.73.3 RV2](../../../../standard/2023/clause-15/#15-73-3-rv2)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
 With native arithmetic the value is an IEEE binary64 number, good to about 16 significant digits. With standard-decimal
-arithmetic it has all the digits above. WiseOwl COBOL does not support standard-binary arithmetic.
+arithmetic it has all the digits above. Wise Owl COBOL does not support standard-binary arithmetic.
 <!-- /hand:specifics -->
 
 ## Editions

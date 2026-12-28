@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Runtime.Intrinsics;
 /// <remarks>
 /// <para>One argument VALUE, one returned VALUE, whatever carries it. "The returned value is the same for all instances of a given
 /// function … so long as the value and order of the arguments … are unchanged" (§2023:15.4.1, of the standard modes of arithmetic; under native
-/// arithmetic the approximation is the implementor's, and WiseOwl COBOL's keeps the same rule), so 17.25 in a FLOAT-LONG item, in a fixed-point item, written as a literal or
+/// arithmetic the approximation is the implementor's, and Wise Owl COBOL's keeps the same rule), so 17.25 in a FLOAT-LONG item, in a fixed-point item, written as a literal or
 /// selected by MAX gives one result. A binary64 argument takes the binary64 body and an exact one the exact-intake
 /// body, whose last bit can be another, so two rules join them:
 /// <list type="bullet">
@@ -81,7 +81,7 @@ public static class NumericArguments
     // reference-modification bound that is an expression or a float item is tested on its own carrier before it is
     // stored, CobolPosition<PositionUse.Subscript>.Value / CobolPosition<PositionUse.RefMod>.Value), never a rounded or truncated copy. A truncating intake would drop the fraction silently on every carrier, so
     // FACTORIAL(X / 2 + 1) with X = 5 would answer FACTORIAL(3) with no condition even under enabled checking.
-    // WiseOwl COBOL's determination for the unchecked result is the truncated integer (the lenient continue
+    // Wise Owl COBOL's determination for the unchecked result is the truncated integer (the lenient continue
     // CobolNum.PositionOf documents for the same rule at a subscript), so checking off changes nothing a program
     // could observe beyond the missing condition; checking on raises it, fatal, per Table 13.
 

@@ -1,6 +1,6 @@
 ---
 title: "Writing the language reference"
-description: "The brief for the writers of the WiseOwl COBOL language and diagnostics references: voice, verification and the checks."
+description: "The brief for the writers of the Wise Owl COBOL language and diagnostics references: voice, verification and the checks."
 draft: true
 sidebar:
   order: 99
@@ -42,7 +42,7 @@ A language reference page has these hand regions:
   reader needs them, and merge rules that say one thing. **Every rule must still be named**, by its id
   (`1985-GR-VI.6.19.4-3`) or by its citation, written as a link to the standard appendix (`§1985:VI.6.19.4 GR3`), and only on its own page. The check
   fails when a rule goes missing. To refer to a rule of another element, link its citation and do not write its id.
-- **WiseOwl COBOL specifics**: below the generated list of conformance entries, say in prose what WiseOwl COBOL does
+- **Wise Owl COBOL specifics**: below the generated list of conformance entries, say in prose what Wise Owl COBOL does
   where the standard leaves the choice to the implementor, and link the entry.
 - **Examples**: see "Examples" below.
 
@@ -75,7 +75,7 @@ python scripts/docs/ref_language.py --dossier procedure-division/move-statement 
   element that the older rule does not name only because that edition does not have it. If nothing differs, write
   "The 2014 and 2002 editions state the same rules for the elements they have."
 - **Examples** are `edition=2023 format=free` unless the point is another edition or the reference format.
-- **WiseOwl COBOL specifics**: explain only the entries a programmer who uses this element needs. The generated list
+- **Wise Owl COBOL specifics**: explain only the entries a programmer who uses this element needs. The generated list
   names the rest.
 - **Length**: as long as the rules need. State a rule once. Do not restate a table in prose.
 - The text is for a customer. It names no test, register note, source path or compiler class.

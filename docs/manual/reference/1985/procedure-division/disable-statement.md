@@ -75,7 +75,7 @@ The statement sets the status key of the CD and, for OUTPUT, the error key of ea
 [§1985:XIV.2.2.6 Table 2](../../../../standard/1985/section-xiv/#xiv-2-2-6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -84,7 +84,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL's MCS keeps a path for each source and queue, so DISABLE INPUT of a queue closes it, and every queue below
+Wise Owl COBOL's MCS keeps a path for each source and queue, so DISABLE INPUT of a queue closes it, and every queue below
 it, against every defined source, and ENABLE INPUT TERMINAL opens a source against every queue. Status 15 means that
 every path the statement names was already as asked.
 
@@ -125,7 +125,7 @@ The 2002 and 2014 editions are between the two.
 ## Examples
 
 <!-- hand:examples -->
-The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where WiseOwl COBOL's
+The program's first paragraph writes the MCS's definitions to `mcs.json` in the current directory, where Wise Owl COBOL's
 MCS reads them when `WISEOWL_COBOL_MCS` is unset (run it in an empty directory: the MCS keeps its state in `mcs.store`
 from one run to the next). They define one destination, `PRINTER`.
 

@@ -54,7 +54,7 @@ GOBACK RAISING LAST ([§2023:7.3.21.4 GR2](../../../../standard/2023/clause-7/#7
 [GOBACK statement](../../procedure-division/goback-statement/) page describes what the activating element then receives.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

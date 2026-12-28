@@ -62,7 +62,7 @@ clause, whose rules then give the value
 ([§2023:8.4.3.15.4 GR5](../../../../standard/2023/clause-8-4/#8-4-3-15-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

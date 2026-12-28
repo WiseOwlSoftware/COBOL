@@ -50,7 +50,7 @@ an optional locale-name.
 is greater ([§2023:15.51.4 RV5](../../../../standard/2023/clause-15/#15-51-4-rv5)). The length is 1 ([§2023:15.51.4 RV6](../../../../standard/2023/clause-15/#15-51-4-rv6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -59,7 +59,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The order of a locale comes from Unicode CLDR collation data that WiseOwl COBOL carries, so it is the same on every
+The order of a locale comes from Unicode CLDR collation data that Wise Owl COBOL carries, so it is the same on every
 host (entry **LOCALE**). A locale name such as `"en_US"` or `"en-US"` in the LOCALE clause identifies the locale.
 <!-- /hand:specifics -->
 

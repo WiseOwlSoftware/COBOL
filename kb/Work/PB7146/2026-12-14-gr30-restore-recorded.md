@@ -1,4 +1,4 @@
-## PB7146 addendum (2026-12-14): WiseOwl's reading of GR30's "changed" is recorded in the conformance statement
+## PB7146 addendum (2026-12-14): Wise Owl's reading of GR30's "changed" is recorded in the conformance statement
 
 Review lead R1-1 on suite85-case-environment: the pin `w85_pb7146_pin_mcs_scheduled_terminal_locked` expects a RECEIVE to
 succeed again (status 00) once the program moves the fixed terminal name back into data-name-3. §1985:XIV.2.2.4 GR30

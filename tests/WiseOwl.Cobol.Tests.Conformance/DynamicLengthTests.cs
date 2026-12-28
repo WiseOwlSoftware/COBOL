@@ -94,7 +94,7 @@ public sealed class DynamicLengthTests
         if (!legal) EditionHarness.AssertHasDiagnostic(diag, "COBOL2258");
     }
 
-    /// <summary>§2023:12.3.7.3 SR32 — the implementor specifies the physical-structure-names, and WiseOwl COBOL specifies
+    /// <summary>§2023:12.3.7.3 SR32 — the implementor specifies the physical-structure-names, and Wise Owl COBOL specifies
     /// none (docs/CONFORMANCE.md §3 D-DL3): the alternative is refused by name, COBOL2257. A second declaration of
     /// one name in the paragraph is the declaration funnel's COBOL4250 (§2023:8.4.2.1), and a repeated
     /// PREFIXED phrase is the choice-indicator rule (§2023:5.2.6.4, COBOL2104).</summary>

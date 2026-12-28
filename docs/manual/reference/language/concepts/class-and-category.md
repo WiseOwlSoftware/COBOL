@@ -127,7 +127,7 @@ PROGRAM-POINTER, stated or implied, give the categories data-pointer
 object-reference.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

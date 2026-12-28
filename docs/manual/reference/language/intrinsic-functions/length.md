@@ -60,7 +60,7 @@ The result includes any implicit FILLER positions in the argument ([§2023:15.50
   the same as without PHYSICAL ([§2023:15.50.4 RV8](../../../../standard/2023/clause-15/#15-50-4-rv8), since COBOL 2014).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -77,7 +77,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**PHYSICAL.** WiseOwl COBOL keeps a variable-length group where it is defined, so PHYSICAL does not change the result
+**PHYSICAL.** Wise Owl COBOL keeps a variable-length group where it is defined, so PHYSICAL does not change the result
 (entry **LENGTH-PHYSICAL**).
 
 **Dynamic-length national items.** The result for a dynamic-length item is in bytes, so a national item counts two for

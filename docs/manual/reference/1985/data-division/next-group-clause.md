@@ -52,7 +52,7 @@ ignores the NEXT GROUP clause of each control footing that is not at the highest
 ([§1985:XIII.3.16.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-16-4-gr3)). Only the footing of the highest level positions the page.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

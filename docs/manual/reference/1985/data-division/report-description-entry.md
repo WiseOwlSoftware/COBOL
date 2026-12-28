@@ -121,7 +121,7 @@ reference must be qualified when the program has more than one LINE-COUNTER, and
 reference is that of the report whose RD entry holds it ([§1985:XIII.3.5.6 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -139,11 +139,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-PAGE-COUNTER and LINE-COUNTER are unsigned 32-bit binary integers in WiseOwl COBOL. They hold values up to
+PAGE-COUNTER and LINE-COUNTER are unsigned 32-bit binary integers in Wise Owl COBOL. They hold values up to
 4,294,967,295, and a DISPLAY statement shows each as 10 digits (**D-COUNTER-REGISTERS**).
 
 The 1985 text does not say how to count the reports when an unqualified LINE-COUNTER or PAGE-COUNTER appears in the
-Procedure Division of a nested program. WiseOwl COBOL counts the reports of the nearest program that describes a report
+Procedure Division of a nested program. Wise Owl COBOL counts the reports of the nearest program that describes a report
 visible at the reference: the program itself or, when it describes none, the nearest containing program with a GLOBAL
 report. With exactly one such report the reference is to its counter; with more than one the reference must be
 qualified (**D-85-COUNTER-QUAL**).
@@ -175,7 +175,7 @@ to 6. The fifth does not fit, so the RWCS advances to a new page, adds one to PA
 ([§1985:XIII.3.5.5 GR5](../../../../standard/1985/section-xiii/#xiii-3-5-5-gr5)), resets LINE-COUNTER to zero
 ([§1985:XIII.3.5.6 GR4](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr4)), presents the page heading and then the detail on line 3. Before TERMINATE,
 the program displays the two counters: page 2, and line 3, the line of the last print line
-([§1985:XIII.3.5.6 GR6](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr6)). Each counter shows as 10 digits (see WiseOwl COBOL specifics). The blank
+([§1985:XIII.3.5.6 GR6](../../../../standard/1985/section-xiii/#xiii-3-5-6-gr6)). Each counter shows as 10 digits (see Wise Owl COBOL specifics). The blank
 line 2 of each page is not shown.
 
 ```cobol edition=85 format=fixed

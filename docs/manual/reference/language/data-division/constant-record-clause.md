@@ -42,7 +42,7 @@ including a FILLER. An item without one holds the default for its category, such
 zero in a numeric item.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

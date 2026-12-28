@@ -1,6 +1,6 @@
 ---
 name: spec-lookup
-description: Deriving the expected behavior of any COBOL semantics, syntax, output, or "is this a bug" question from the ISO spec, with a checked section/rule citation - for implementing, debugging or adjudicating WiseOwl COBOL.
+description: Deriving the expected behavior of any COBOL semantics, syntax, output, or "is this a bug" question from the ISO spec, with a checked section/rule citation - for implementing, debugging or adjudicating Wise Owl COBOL.
 ---
 
 > **Base skill:** `brent-tools:spec-oracle` (or `tools/claude-skills/skills/spec-oracle/SKILL.md` when the plugin is

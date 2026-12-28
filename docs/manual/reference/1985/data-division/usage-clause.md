@@ -103,7 +103,7 @@ format ([§1985:XIII.3.21.4 GR3](../../../../standard/1985/section-xiii/#xiii-3-
 clause is written ([§1985:XIII.3.21.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-21-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -138,7 +138,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL fixes each representation the rules leave to the implementor. None of them pads for alignment.
+Wise Owl COBOL fixes each representation the rules leave to the implementor. None of them pads for alignment.
 
 - **DISPLAY** (**DOC-A.1-209**): one byte per character position. A numeric DISPLAY item is one byte per digit; an
   unseparated sign shares a digit position, so `PIC S9(5)` is 5 bytes.
@@ -178,7 +178,7 @@ The 2002 and 2014 editions are between the two.
 The usage changes how a value is stored, not the value
 ([§1985:VI.5.14.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr2)). The program moves -1234 from a
 DISPLAY item to a BINARY item, adds 1, and doubles it into a PACKED-DECIMAL item; each result is what decimal
-arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
+arithmetic gives. The sizes of the three groups are Wise Owl COBOL's choices
 ([§1985:VI.5.14.4 GR3](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr3),
 [§1985:VI.5.14.4 GR9](../../../../standard/1985/section-vi-5/#vi-5-14-4-gr9)): four digits take 4 bytes as DISPLAY,
 2 as BINARY (**DOC-A.1-205**) and 3 as PACKED-DECIMAL (**DOC-A.1-215**).

@@ -25,7 +25,7 @@ public static class IntrinsicArguments
     /// count, an OCCURS DEPENDING table's current count, or a dynamic-capacity table's current capacity ("from 1 to
     /// the current capacity of the table"), which for a table nested inside another depends on the outer occurrence.
     /// <para>"The evaluation of an ALL subscript shall result in at least one argument, otherwise the result of the
-    /// reference to the function-identifier is undefined." WiseOwl COBOL defines the undefined case as
+    /// reference to the function-identifier is undefined." Wise Owl COBOL defines the undefined case as
     /// EC-ARGUMENT-FUNCTION (set when checking is on) and terminates the reference with that name either way, a
     /// zero-argument list is never handed to a body whose result over nothing is itself undefined.</para>
     /// <para><paramref name="lead"/>, when given, renders the first element enumerated in place of

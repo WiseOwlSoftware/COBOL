@@ -518,7 +518,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// (<c>CompilationGroupBinder.Bind</c>).</summary>
     public void NoteRestsOnRefusedClause() => RestsOnRefusedClause = true;
 
-    /// <summary>Record an operand shape WiseOwl COBOL has not built (not a source error): announced once per
+    /// <summary>Record an operand shape Wise Owl COBOL has not built (not a source error): announced once per
     /// statement by the funnel as COBOL1756, exactly as a statement-level <c>BoundUnsupported</c> is.</summary>
     public void NoteUnbuilt(string feature) => _unbuilt.Add(feature);
 
@@ -617,7 +617,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// same entry or statement states no violation at the targeted edition: it is withdrawn. The binder binds the construct as the edition
     /// that has it does, whichever verb or clause it belongs to, so the rule is applied here once, when every report of the group is made, and
     /// never at the rules one by one. A gate that only warns (a removed construct under <c>--permissive</c>) refuses nothing: the
-    /// construct keeps the semantics and the rules it had, and a report of one stands. A report that WiseOwl COBOL does not provide a facility
+    /// construct keeps the semantics and the rules it had, and a report of one stands. A report that Wise Owl COBOL does not provide a facility
     /// (<see cref="Diagnostic.StatesNotProvided"/>) stands too: it is true at every edition.</summary>
     /// <param name="texts">The trees of the group's texts, whose entries and statements the reports stand in.</param>
     internal void WithdrawReportsBehindAGate(IReadOnlyList<Antlr4.Runtime.Tree.IParseTree> texts)
@@ -696,7 +696,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     public void Error(DiagnosticMessage message) =>
         AddError(Record(DiagnosticSeverity.Error, message.Descriptor.Code, message.In(Edition)) with { Descriptor = message.Descriptor });
 
-    /// <summary><see cref="Error(DiagnosticArm, ReadOnlySpan{object?})"/> for a facility WiseOwl COBOL does not provide
+    /// <summary><see cref="Error(DiagnosticArm, ReadOnlySpan{object?})"/> for a facility Wise Owl COBOL does not provide
     /// (<see cref="Diagnostic.StatesNotProvided"/>).</summary>
     public void NotProvided(DiagnosticArm arm, params ReadOnlySpan<object?> values) => AddNotProvided(arm.Descriptor, arm.Render(Edition, values));
 
@@ -743,7 +743,7 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
         AddWarning(DiagnosticCatalog.NonstandardExtensionUsed.Code, $"{seen} is a nonstandard extension — {row.Display}; "
             + $"from {row.Origin}. {Edition.Cite("ANSI X3.23-1985", "ISO/IEC 1989", y2002: "ISO/IEC 1989", y2014: "ISO/IEC 1989")} does not define it "
             + $"({Edition.Cite("§1985:I.1.5.2.5.2", "§2023:4.2.10", y2002: "§2002:3.1.8", y2014: "§2014:3.2.9")}). Standard form: {row.StandardAt(Edition)} "
-            + "(WiseOwl COBOL's conformance statement, section 3.2)", EditionFlag.Of(row, DialectLevel));
+            + "(Wise Owl COBOL's conformance statement, section 3.2)", EditionFlag.Of(row, DialectLevel));
     }
 
     /// <summary>The severity seam for removed-construct gating: a construct the targeted edition removed

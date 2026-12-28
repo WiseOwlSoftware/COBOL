@@ -61,7 +61,7 @@ Items of other usages are not converted unless a FORMAT clause applies ([§2023:
 formatting ([§2023:13.18.13.4 GR5](../../../../standard/2023/clause-13-18-13/#13-18-13-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -77,7 +77,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The standard makes this clause depend on what the processor supports (**DOC-A.3-27**). WiseOwl COBOL provides these
+The standard makes this clause depend on what the processor supports (**DOC-A.3-27**). Wise Owl COBOL provides these
 alphabets:
 
 - NATIVE, UTF-16 and the code-name ASCII, STANDARD-1 and STANDARD-2. The conversion is the identity. STANDARD-1,

@@ -57,7 +57,7 @@ elementary item in it, when it is a group) to data-name-3 (or the last elementar
 numeric item gives another numeric item ([§1985:VI.5.11.4 GR2](../../../../standard/1985/section-vi-5/#vi-5-11-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -72,7 +72,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 The phrase "the same data-name" in [§1985:VI.5.11.3 SR4](../../../../standard/1985/section-vi-5/#vi-5-11-3-sr4) is read as the
-same item: WiseOwl COBOL refuses `RENAMES A THRU A` but accepts `RENAMES A OF G1 THRU A OF G2`, where two different
+same item: Wise Owl COBOL refuses `RENAMES A THRU A` but accepts `RENAMES A OF G1 THRU A OF G2`, where two different
 items share a word (entry **D-85-RENAMES-SAME-NAME**).
 <!-- /hand:specifics -->
 

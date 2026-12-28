@@ -145,7 +145,7 @@ and [§2023:14.7.7](../../../../standard/2023/clause-14-7/#14-7-7). Division by 
 [common phrases](../common-phrases/) page describes it.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -157,7 +157,7 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 - **Floating-point quotient with REMAINDER** (D-DIVIDE-FLOAT-REMAINDER). A floating-point identifier-3 has no fixed
-  number of digits and decimal places, so WiseOwl COBOL truncates the subsidiary quotient into identifier-3's own shape.
+  number of digits and decimal places, so Wise Owl COBOL truncates the subsidiary quotient into identifier-3's own shape.
 - **A result that does not fit, with no ON SIZE ERROR phrase** (DOC-A.1-70). When checking for the size error condition is
   not enabled, execution continues. The receiving item gets the low-order digits of the result, but it keeps its value
   when the statement has a NOT ON SIZE ERROR phrase.

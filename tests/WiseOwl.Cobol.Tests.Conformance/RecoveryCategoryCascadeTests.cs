@@ -170,7 +170,7 @@ public sealed class RecoveryCategoryCascadeTests
     /// report a second time: not the area's own report (a file's shared record area, a file record, an EXTERNAL record's or a
     /// BASED item's cell), and not a statement that names the item, its group or a redefinition of it. The statements below are
     /// legal for a numeric item of each usage, so the entry's own rule is the program's one diagnostic: COBOL1564 for a usage
-    /// WiseOwl does not provide (§2023:A.3 item 19), COBOL0900 for one the edition lacks, the PICTURE rule for the others.</summary>
+    /// Wise Owl does not provide (§2023:A.3 item 19), COBOL0900 for one the edition lacks, the PICTURE rule for the others.</summary>
     [Theory]
     [InlineData(2014, "USAGE FLOAT-DECIMAL-16", "COBOL1564")]
     [InlineData(2023, "USAGE FLOAT-DECIMAL-16", "COBOL1564")]

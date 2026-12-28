@@ -1,6 +1,6 @@
 ## 2026-12-12 - first seven 85-only witnesses of the slice (wave 20262481, group A)
 
-Seven accepted, portable, 85-only tests, each run on WiseOwl and on cobc 3.2.0 (`-std=cobol85`), both PASS, each GnuCOBOL verdict recorded and
+Seven accepted, portable, 85-only tests, each run on Wise Owl and on cobc 3.2.0 (`-std=cobol85`), both PASS, each GnuCOBOL verdict recorded and
 the points record re-recorded: `III@1985-section-preamble/pb7028_integer_forms_85` (rows `1985-GR-III.2-p141`, `-L2.2`, `-SR-III.2-p142`),
 `pb7028_variable_in_arithmetic_85` (`-p323`), `pb7028_pseudo_text_delimiter_85` (`-SR-III.2-p230`), `pb7028_section_header_forms_85` (`-SR-III.2-p275`),
 `IV.7@1985-REFERENCE-FORMAT/pb7028_area_a_and_area_b_85` (`1985-SR-IV.7.2-p4`, `-p5`, `1985-SR-IV.7.3.3-p2`, `1985-SR-IV.7.4-p7`),

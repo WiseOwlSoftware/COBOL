@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// The ONE float-data-item → standard-decimal-intermediate conversion: ISO §2023:8.8.1.5.1 leaves "the
 /// mechanisms for conversion of data items described with a usage of float-short, float-long, or float-extended into
 /// standard-decimal intermediate data items" to the implementor, and §2023:8.8.1.5.2 GR1 rounds an operand value that "cannot
-/// be expressed exactly in an SDIDI" by the INTERMEDIATE ROUNDING rules (cite.py --check, both OK). WiseOwl COBOL's
+/// be expressed exactly in an SDIDI" by the INTERMEDIATE ROUNDING rules (cite.py --check, both OK). Wise Owl COBOL's
 /// determination is the binary64's exact value rounded once to 34 digits under the mode
 /// (<see cref="CobolDec.FromBinary64"/>); an implementor-defined approximation is its shortest round-trip decimal
 /// (<see cref="CobolDec.FromApproximation"/>). Expected values are computed OUTSIDE the runtime: the table from exact

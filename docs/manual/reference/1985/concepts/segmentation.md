@@ -108,14 +108,14 @@ in non-independent segments ([§1985:XVI.3.3.4 SRL2.1](../../../../standard/1985
 segment as the SORT ([§1985:XVI.3.3.4 SRL2.2](../../../../standard/1985/section-xvi/#xvi-3-3-4-srl2-2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL claims the highest level of the Segmentation module at `--std 85`, so the level 2 rules apply and the
+Wise Owl COBOL claims the highest level of the Segmentation module at `--std 85`, so the level 2 rules apply and the
 level 1 restrictions on where sections stand are not enforced. A .NET program is not overlaid in memory; what the
 compiler keeps is the behavior the rules make observable, the initial state of an independent segment. The Segmentation
 module is obsolete at COBOL-85, so a segment-number draws warning COBOL0903.

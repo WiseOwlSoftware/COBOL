@@ -58,7 +58,7 @@ align the data at the left and fill or truncate on the right
 [§2023:14.6.8.6](../../../../standard/2023/clause-14-6/#14-6-8-6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -68,7 +68,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The JUSTIFIED clause leaves nothing to the implementor, and WiseOwl COBOL does what the rules above say. The entries
+The JUSTIFIED clause leaves nothing to the implementor, and Wise Owl COBOL does what the rules above say. The entries
 listed above concern what a MOVE does with boolean receivers and with overlapping operands; neither changes how
 JUSTIFIED aligns.
 <!-- /hand:specifics -->

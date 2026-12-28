@@ -4,7 +4,7 @@
   symbol's text (the currency string; literal-2 or literal-3 of an extended editing sign control symbol), written whole, and a de-editing MOVE reads it back, so `PIC --T--9 EDITING T IS ":"` holding -555 is
   `  -555` and de-edits to -555, and `PIC $$B$$9` with CURRENCY SIGN IS "USD" holding 555 is `  USD555`. The standard
   does not say how an embedded symbol wider than one character (SR9 allows a 50-character literal) shares its slot with
-  a landed text of another width, only that GR14 counts both widths in the item's size. WiseOwl COBOL keeps the
+  a landed text of another width, only that GR14 counts both widths in the item's size. Wise Owl COBOL keeps the
   size and puts the landed text at the END of the slot, immediately before the next position, the slot's other
   characters holding the replacement space; the choice is
   the implementor's latitude, and no GnuCOBOL or IBM/Micro Focus behaviour for the PICTURE EDITING phrase was

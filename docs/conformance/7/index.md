@@ -10,8 +10,8 @@ implementor to specify every required element and to document every element so m
 This section is that documentation. It answers every item but one, with one row or more an item, keyed `DOC-A.1-<n>`:
 
 * A row states the value or the behavior itself, also where another document or the host system governs it.
-* A row that opens **Not provided.** is an optional element that WiseOwl COBOL does not provide.
-* A row that opens **Condition absent.** is a conditionally required element whose condition does not exist in WiseOwl
+* A row that opens **Not provided.** is an optional element that Wise Owl COBOL does not provide.
+* A row that opens **Condition absent.** is a conditionally required element whose condition does not exist in Wise Owl
   COBOL.
 * A row whose number has a letter after it is a further answer to the same item.
 * Some items are documented although the annex does not ask for it.
@@ -109,7 +109,7 @@ which is why the row stays here rather than being withdrawn the way item 47 abov
 applied by a predicate, not row by row: `inventory-schema.json` → `derived-verdicts.a1-optional-not-provided`
 selects on the requirement class plus this cell's opening words. Items **7**, **64**, **106**, **127**, **143**, **150**, **193** and **196** today.
 
-⚙ **An element the standard marks CONDITIONALLY REQUIRED whose condition does not exist in WiseOwl COBOL is recorded
+⚙ **An element the standard marks CONDITIONALLY REQUIRED whose condition does not exist in Wise Owl COBOL is recorded
 here as `Condition absent.` and carries DOCUMENTED-NON-SUPPORT in the traceability inventory** — owner decision
 `kb/Work/R43` item 3, answering `kb/Work/PB1536` Q1. A.1's preamble makes such an item owed only
 while its condition holds ("Conditionally required: If the associated feature or language element is

@@ -255,7 +255,7 @@ In a format 2 string, Table 11 allows these symbols before each symbol:
 | `Z` | `cs`, `.`, `+`, `Z` ([§2023:13.18.40.6 Table 11 row 5](../../../../standard/2023/clause-13-18-40/#13-18-40-6-table-11-row-5)) |
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -298,7 +298,7 @@ For COBOL-85, see [PICTURE clause](../../../../reference/1985/data-division/pict
 <!-- hand:editions -->
 - `--std 2014` and `--std 2002` have no `EDITING` phrase, so no extended editing sign control symbols
   ([§2014:13.18.40.1](../../../../standard/2014/clause-13-18-40/#13-18-40-1),
-  [§2002:13.16.38.1](../../../../standard/2002/clause-13-16-38/#13-16-38-1)). WiseOwl COBOL reports
+  [§2002:13.16.38.1](../../../../standard/2002/clause-13-16-38/#13-16-38-1)). Wise Owl COBOL reports
   [COBOL0900](../../../../reference/diagnostics/cobol0900/) for the phrase.
 - `--std 2002` allows a character-string of at most 50 characters as written
   ([§2002:13.16.38.2 SR4](../../../../standard/2002/clause-13-16-38/#13-16-38-2-sr4)).

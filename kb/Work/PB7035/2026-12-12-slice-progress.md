@@ -23,12 +23,12 @@ the ACCEPT MESSAGE COUNT and PURGE format and syntax rows their programs already
    of the node against the catalog's format tree does not derive the node: a `coverage.py` defect to find (the tests plainly
    show the points). The row `1985-FMT-XIV.2.2.2` itself is cleared: `w85_pb7035_cd_entry_legal_forms` names it and writes one
    CD of each of the three formats (INITIAL INPUT, I-O, OUTPUT).
-2. **`1985-GR-XIV.2.2.4-25` and `-30`, no test.** Both are about a program the MCS schedules; WiseOwl reads the scheduling
+2. **`1985-GR-XIV.2.2.4-25` and `-30`, no test.** Both are about a program the MCS schedules; Wise Owl reads the scheduling
    from the environment variable `WISEOWL_COBOL_MCS_SCHEDULED` (docs/rearchitecture/DESIGN-communication-facility.md
    "Scheduling"), which a suite case cannot set and which COBOL-85 source cannot set either. Covered today only by the unit
    test `ScheduledProgramTests`. Needs a harness field that sets an environment variable per test.
 3. **`1989-RV-A.2.46.3-3`, wiseowl-tree-only.** The rule ties WHEN-COMPILED to "the compilation date and time if provided in
-   the listing"; the only witness reads WiseOwl's own listing heading (`wiseowl/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION`)
+   the listing"; the only witness reads Wise Owl's own listing heading (`wiseowl/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION`)
    and is not portable. No portable program reads a compile listing.
 4. **DB105A:1255 and :1275, two unenumerated NIST sites.** They are the debug-name lister's table-driven moves
    (`MOVE EXPECTED-NAME (STATIC-INDEX) TO PAR-NAME`), CCVS machinery that compares the 227 expected procedure names with the
@@ -44,5 +44,5 @@ the ACCEPT MESSAGE COUNT and PURGE format and syntax rows their programs already
 6. **Second compiler.** The eight Communication and Debug tests fail on GnuCOBOL 3.2 and are recorded
    `non-portable-test`, as the 105 Communication and 36 Debug failures before them: both are optional modules
    (§1985:I.1.5.2), and a Debug run with the object time switch off conforms (§1985:XV.1.3.4). The three Debug tests and
-   the four Communication tests that write WiseOwl's `mcs.json` are `portable: unverified` (branch review round 1, R1-1
+   the four Communication tests that write Wise Owl's `mcs.json` are `portable: unverified` (branch review round 1, R1-1
    and R1-2; `2026-12-12-review-r1-portability.md`).

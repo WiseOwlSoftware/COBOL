@@ -45,7 +45,7 @@ With a false condition the item is treated as though it were not in the report g
 ([§2023:13.18.41.4 GR2](../../../../standard/2023/clause-13-18-41/#13-18-41-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

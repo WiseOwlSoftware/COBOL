@@ -5,8 +5,8 @@
       "source": "catalog",
       "id": "unreported-refusal",
       "severity": "error",
-      "title": "WiseOwl COBOL internal error: the binder refused a statement or an operand without reporting the rule it breaks. The compile is failed rather than let the refused node reach the generated program, where it would abort the run unit when executed. Please report the source that produced it.",
-      "rule": "WiseOwl COBOL internal (no ISO rule)"
+      "title": "Wise Owl COBOL internal error: the binder refused a statement or an operand without reporting the rule it breaks. The compile is failed rather than let the refused node reach the generated program, where it would abort the run unit when executed. Please report the source that produced it.",
+      "rule": "Wise Owl COBOL internal (no ISO rule)"
     }
   ]
 }

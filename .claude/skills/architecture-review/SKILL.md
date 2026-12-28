@@ -1,12 +1,12 @@
 ---
 name: architecture-review
-description: Use when running or preparing the whole-codebase architecture review and restructuring of the WiseOwl COBOL compiler (grammar, preprocessor, parser drivers, binding, validation, lowering, code generation, runtime, editions, diagnostics) - the PROMPT.md §4 comprehensive pass. Carries the plan's location, the behavior-neutrality oracle, the subsystem map, the known god classes and the COBOL-specific rules a restructure must keep.
+description: Use when running or preparing the whole-codebase architecture review and restructuring of the Wise Owl COBOL compiler (grammar, preprocessor, parser drivers, binding, validation, lowering, code generation, runtime, editions, diagnostics) - the PROMPT.md §4 comprehensive pass. Carries the plan's location, the behavior-neutrality oracle, the subsystem map, the known god classes and the COBOL-specific rules a restructure must keep.
 ---
 
 > **Base skill:** `brent-tools:architecture-audit` (or `tools/claude-skills/skills/architecture-audit/SKILL.md` when
-> the plugin is not loaded) holds the phases and wave kinds. This overlay carries what is specific to WiseOwl COBOL.
+> the plugin is not loaded) holds the phases and wave kinds. This overlay carries what is specific to Wise Owl COBOL.
 
-# Architecture review (WiseOwl COBOL)
+# Architecture review (Wise Owl COBOL)
 
 **The plan is `docs/rearchitecture/DESIGN-architecture-review.md`.** Phases: R0 baseline and oracle · R1 target
 architecture (§8, approved) · R2 review · R3 restructuring waves · R4 modernization · R5 close. The work items are the

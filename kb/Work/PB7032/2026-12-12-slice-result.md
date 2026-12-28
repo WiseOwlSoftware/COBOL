@@ -2,7 +2,7 @@
 
 `partition.py` on this slice: **rows 0 · points 16 · NIST 0** (was rows 86 · points 101 · NIST 650).
 
-18 tests were written in `cases/VIII.*@1985-*` and `cases/IX.*@1985-*`; WiseOwl passes all 18 (the two flagged SORT twins are
+18 tests were written in `cases/VIII.*@1985-*` and `cases/IX.*@1985-*`; Wise Owl passes all 18 (the two flagged SORT twins are
 refused with COBOL1757 at their marked lines). The 16 points that remain cannot be earned by any program: kb/Work PB7095 holds
 the three causes (the matcher never marks the unchosen optional of an alternative, the optional inside a repetition, or the
 RELATIVE KEY phrase the grammar parses outside the ACCESS MODE clause node). The note stays `open`, blocked by PB7095; it

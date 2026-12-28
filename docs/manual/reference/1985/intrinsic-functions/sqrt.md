@@ -38,7 +38,7 @@ SQRT returns a numeric value that approximates the square root of argument-1, an
 ([§1989:A.2.40.4 RV1](../../../../standard/1985/amendment-1/#a-2-40-4-rv1)): SQRT never returns the negative root.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

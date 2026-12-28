@@ -1,12 +1,12 @@
 ---
 title: The communication facility
-description: The COMMUNICATION SECTION of COBOL 1985 and 2002, the message control system WiseOwl COBOL provides, and the mcs.json file that defines its queues and destinations.
+description: The COMMUNICATION SECTION of COBOL 1985 and 2002, the message control system Wise Owl COBOL provides, and the mcs.json file that defines its queues and destinations.
 sidebar:
   order: 8
 ---
 
 COBOL 1985 and COBOL 2002 define a communication facility: a `COMMUNICATION SECTION` with CD entries, and the statements
-`ACCEPT cd-name MESSAGE COUNT`, `ENABLE`, `DISABLE`, `PURGE`, `RECEIVE` and `SEND`. WiseOwl COBOL compiles them at `--std 85` and
+`ACCEPT cd-name MESSAGE COUNT`, `ENABLE`, `DISABLE`, `PURGE`, `RECEIVE` and `SEND`. Wise Owl COBOL compiles them at `--std 85` and
 `--std 2002`. COBOL-85 makes only the `KEY` phrase of `ENABLE` and `DISABLE` obsolete (Appendix C, paragraph 1, items 11 and
 12), so at `--std 85` that phrase alone draws the obsolete-element warning COBOL0903 and the rest of the facility compiles with
 no warning. COBOL 2002 makes the whole facility obsolete (Annex G.2, item 1), so at `--std 2002` each element draws COBOL0903; the `KEY` phrase is not in COBOL 2002, and
@@ -16,7 +16,7 @@ runs). The `RECEIVE` and `SEND` of COBOL 2023 are a different facility, the asyn
 
 ## The message control system
 
-The standard's statements talk to a message control system (MCS). WiseOwl COBOL's runtime is one. It keeps its files in one directory,
+The standard's statements talk to a message control system (MCS). Wise Owl COBOL's runtime is one. It keeps its files in one directory,
 the environment variable `WISEOWL_COBOL_MCS`, or the current directory when that is unset:
 
 | File | What it is |
@@ -111,7 +111,7 @@ after 30 seconds, so a run unit that has no socket still receives, only later; `
 
 ## Status keys
 
-Table A.1 of the COBOL 2002 standard gives the status key values. WiseOwl COBOL adds two of the `9x` values it leaves to the implementor: `91`, the
+Table A.1 of the COBOL 2002 standard gives the status key values. Wise Owl COBOL adds two of the `9x` values it leaves to the implementor: `91`, the
 `mcs.json` file cannot be used, and `92`, the host refuses the MCS's files or cannot lock them (a file system with no usable locks, such as some network file systems, cannot carry a store that two run units share, and the MCS never runs unlocked). Status `91` and `92` take no action, so a program can repeat the statement and it takes effect once.
 A third, `93`, means the store refused the statement and the MCS cannot tell whether it took effect: the CD's area changes only in its status key, and a program that repeats the statement can deliver a message twice. At COBOL 1985, status `40` reports a wrong `KEY`.
 
@@ -120,7 +120,7 @@ Section 3.3 of the conformance statement records every determination.
 ## Message tags (COBOL 2023)
 
 COBOL 2023 describes an asynchronous messaging facility whose statements, `SEND` and `RECEIVE`, exchange messages between run units and name
-each party with a message tag. WiseOwl COBOL provides the message-tag data item at `--std 2023`: describe it with `USAGE MESSAGE-TAG`
+each party with a message tag. Wise Owl COBOL provides the message-tag data item at `--std 2023`: describe it with `USAGE MESSAGE-TAG`
 (the `USAGE IS` words are optional), at level 1 or inside a type declaration that has the `STRONG` phrase.
 
 ```cobol title="tags.cob" edition=2023 format=fixed
@@ -247,6 +247,6 @@ describe it alike, and the length of the message received lands in the last oper
 Whether a statement is successful never depends on checking: `ON EXCEPTION` and `NOT ON EXCEPTION` follow the outcome. The exception condition is set only when
 checking for it is enabled (`>>TURN EC-MCS CHECKING ON`); `EC-MCS-IMP`, a failure of the message control system itself, is fatal. Section 3 of
 the conformance statement records the determinations (D-MCS-SERVER, D-MCS-LENGTH, D-MCS-WAIT, D-MCS-RAISE, D-MCS-CHECK,
-D-MCS-TRANSPORT). WiseOwl COBOL supports the facility on Linux and Windows; macOS runs the same Unix code, untested. A group item that holds message tags can be the message area: the tags travel
+D-MCS-TRANSPORT). Wise Owl COBOL supports the facility on Linux and Windows; macOS runs the same Unix code, untested. A group item that holds message tags can be the message area: the tags travel
 with the message in storage order, and a receiving group that holds more tags than the message carried gets NULL for the rest. So does a variable-length group (an OCCURS
 DYNAMIC table) that holds a tag.

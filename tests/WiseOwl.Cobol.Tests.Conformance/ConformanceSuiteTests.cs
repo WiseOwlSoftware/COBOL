@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// ⛔ WISEOWL COBOL RUNS THE CONFORMANCE SUITE ON ITSELF, IN-PROCESS (DESIGN-conformance-suite.md §5 "In WiseOwl's own
+/// ⛔ WISEOWL COBOL RUNS THE CONFORMANCE SUITE ON ITSELF, IN-PROCESS (DESIGN-conformance-suite.md §5 "In Wise Owl's own
 /// pipeline", §13 S1c, S2): every test of the generator's <c>wiseowl</c> manifest (both trees,
 /// portable or not) at every edition it names, through <see cref="ConformanceSuiteRunner"/>, and every refusal of
 /// <c>conformance-suite/wiseowl/diagnostics/</c> at every edition it names. Since S2 that is the whole corpus the
@@ -16,9 +16,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// </summary>
 /// <remarks>
 /// <para><b>A row is red exactly where <c>run.py</c> is red with no baseline</b> (§5): on FAIL or NO VERDICT. NOT
-/// APPLICABLE is the profile speaking (a module WiseOwl does not claim; a flagged test whose control does not
+/// APPLICABLE is the profile speaking (a module Wise Owl does not claim; a flagged test whose control does not
 /// compile, which the control's own row reports as a FAIL), never a pass over a test that ran.</para>
-/// <para><b>A refusal</b> is WiseOwl's own stricter check, outside the compiler-neutral cases (§2023:3.2): at each edition
+/// <para><b>A refusal</b> is Wise Owl's own stricter check, outside the compiler-neutral cases (§2023:3.2): at each edition
 /// its entry names, the ordinary compile (the warning mechanism not invoked) must refuse the source (the front end or
 /// the binder, never the backend, whose refusal is the compiler's own failure) and report the entry's code or message
 /// substring.</para>
@@ -56,7 +56,7 @@ public abstract class ConformanceSuiteTestsBase<TSlot>
     {
         SuiteTest test = SuiteManifest.Manifest.Editions[edition][id];
         SuiteResult result = JudgedSuite.Of(edition, test).Result;   // once per host: the runner-drift comparison reads the same judgement
-        // A test with a recorded WiseOwl failure is held to that failure and fails when it passes; any other to a pass.
+        // A test with a recorded Wise Owl failure is held to that failure and fails when it passes; any other to a pass.
         string? violation = RecordedFailureJudgement.Violation(edition, test, result);
         Assert.True(violation is null, violation);
     }
@@ -192,7 +192,7 @@ public sealed class ConformanceSuiteTests_P31 : ConformanceSuiteTestsBase<Slot31
 /// <summary>The suite's whole-manifest facts, run once (an inherited fact would run once per partition).</summary>
 public sealed class ConformanceSuiteTests
 {
-    /// <summary>A WiseOwl compile option (<c>wiseowl/options/</c>, kb/Work PB803) reaches the compile: the
+    /// <summary>A Wise Owl compile option (<c>wiseowl/options/</c>, kb/Work PB803) reaches the compile: the
     /// golden of the alternative sign convention carries it in the manifest the runner reads, so the option is
     /// exercised by a program that runs and compares its output, never only by the generator's validation.</summary>
     [Fact]

@@ -18,8 +18,8 @@
   - Each argument of a function, "evaluated individually in the order specified in the list of arguments" (§2023:8.4.3.2.4 GR2).
   - Each expression in a subscript or a reference modifier, "done in full before proceeding to the next step" (§2023:14.6.4 p1).
   - Any other statement as a whole, the arguments of CALL and INVOKE included.
-  **What is WiseOwl COBOL's choice.** The standard orders the identification of the operands. It does not say when the content of a sending operand is read: an
-  EC-DATA-INCOMPATIBLE is set when the content "is referenced during the execution of a statement" (§2023:14.6.13.2 GR2). WiseOwl COBOL reads it with the
+  **What is Wise Owl COBOL's choice.** The standard orders the identification of the operands. It does not say when the content of a sending operand is read: an
+  EC-DATA-INCOMPATIBLE is set when the content "is referenced during the execution of a statement" (§2023:14.6.13.2 GR2). Wise Owl COBOL reads it with the
   identification, in the operand's turn: with BAD holding no number, `1 / Z + BAD` and `BAD + T (I)` set EC-DATA-INCOMPATIBLE and `T (I) + BAD` sets EC-BOUND-SUBSCRIPT.
   In `DIVIDE A INTO B` and `SUBTRACT A FROM B`, A is the operand written first. <!-- maintainers: No test of the portable suite asserts this part. -->
   **COBOL-85** states the same order for subscripting and reference modification, and has no exception condition by which a program could tell it.

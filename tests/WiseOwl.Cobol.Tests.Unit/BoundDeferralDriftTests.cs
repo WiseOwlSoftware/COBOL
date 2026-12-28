@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ <c>BoundUnsupported</c>'s TWO JOBS, split into two TYPES. The deferral carrier meant both
-/// "WiseOwl COBOL has not built this" and "no general format prints this", so an ungrammatical statement and a
+/// "Wise Owl COBOL has not built this" and "no general format prints this", so an ungrammatical statement and a
 /// missing feature looked the same: INSPECT … REPLACING TRAILING and SEARCH … NOT AT END compiled with a
 /// COBOL1756 warning and aborted the run unit, where ISO §2023:4.2.2 ¶2 owes a compile-time indication of
 /// "violations of the general formats and the explicit syntax rules of standard COBOL".

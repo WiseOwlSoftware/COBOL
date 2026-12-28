@@ -49,7 +49,7 @@ invocations, CALL statements, CANCEL statements and program-address-identifiers 
 function, method or program ([§2023:7.3.9.3 GR3](../../../../standard/2023/clause-7/#7-3-9-3-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -62,7 +62,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- hand:specifics -->
 - `COBOL` is the only call convention. Any other name is an error
   ([COBOL1911](../../../../reference/diagnostics/cobol1911/)).
-- CALL and CANCEL reach WiseOwl COBOL programs only. You cannot declare a program as non-COBOL (**DOC-A.1-16**,
+- CALL and CANCEL reach Wise Owl COBOL programs only. You cannot declare a program as non-COBOL (**DOC-A.1-16**,
   **DOC-A.1-19**).
 - The externalized name of a name written as a COBOL word is the spelling of the word (**DOC-A.1-68**).
 <!-- /hand:specifics -->

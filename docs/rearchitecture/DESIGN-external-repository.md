@@ -1287,7 +1287,7 @@ of an imported class"). Every class that is not FINAL is `Carried`: it emits its
 that is not ONLY is typed by them, since any later module may copy it. A version-4 module is any other version, as above.
 **Version 5 → 6 (USAGE COMPUTATIONAL).** A description's `Usage` adds `RepositoryUsage.Computational = 26`: USAGE
 COMPUTATIONAL (COMP) is its own usage (§2023:13.18.60.3 SR6, §2023:13.18.60.4 GR6), recorded as declared, where version 5
-recorded it as `Binary`. Its representation is unchanged (WiseOwl COBOL represents COMPUTATIONAL as BINARY), and the clause
+recorded it as `Binary`. Its representation is unchanged (Wise Owl COBOL represents COMPUTATIONAL as BINARY), and the clause
 identity an importer compares reads the representation, so a COMP formal still matches a BINARY argument. A version-5
 module is any other version, as above.
 **Version 6 → 7 (the module's sign encoding).** `[CobolRepository]` states `SignEncoding` in a module that stores a sign by it (§15.4). A module of version 6 cannot say
@@ -1680,14 +1680,14 @@ precedent: A.1 item 66's own words; Micro Focus `REPOSITORY` directive family (s
 
 ### 9.4 The user documentation and the `docs/CONFORMANCE.md` rows (verbatim)
 **Where the manual text goes (determination).** The user manual
-is `docs/manual/` (DESIGN-USER-DOCUMENTATION.md section 3 and 4). The chapter "Calling a WiseOwl COBOL program from .NET",
+is `docs/manual/` (DESIGN-USER-DOCUMENTATION.md section 3 and 4). The chapter "Calling a Wise Owl COBOL program from .NET",
 with the trimmed/AOT paragraph, is `docs/manual/dotnet-interop.md`, and this document does not carry it. The chapter
 "Separately compiled units and the repository" is `docs/manual/separately-compiled-units.md` (`--repository`,
 `--reference` and `--repository-check`); the draft below is its origin and the page is the text in force.
 The `docs/CONFORMANCE.md` rows below are written by the pieces named in
 section 21.
 **Manual, "Separately compiled units and the repository":**
-> A WiseOwl COBOL assembly is the external repository entry for every program, function, class, interface, program
+> A Wise Owl COBOL assembly is the external repository entry for every program, function, class, interface, program
 > prototype, function prototype, parameterized class or interface and expansion it compiled (ISO §2023:8.13). When your
 > REPOSITORY paragraph names a program, function, class, interface or property this compilation group does not
 > define, the compiler looks in the repository: first the `--repository DIR` directories, in order (by default the
@@ -1702,13 +1702,13 @@ section 21.
 > a prototype or definition of the same name in the repository; `off` suppresses it. A caller compiled against an
 > earlier signature is checked at run time when EC-PROGRAM-ARG-MISMATCH checking is enabled in both programs.
 
-**Manual, "Calling a WiseOwl COBOL program from .NET":** `docs/manual/dotnet-interop.md`.
+**Manual, "Calling a Wise Owl COBOL program from .NET":** `docs/manual/dotnet-interop.md`.
 A change to the host entry's surface, its marshaling, its exceptions or the trimmed/AOT switch updates that page in the
 same change set.
 
 **`docs/CONFORMANCE.md`, DOC-A.1-141 (the §2023:14.2.3 GR13 determination, verbatim):** "**Supported non-COBOL language
 products: any .NET language, and only as the ACTIVATING element.** No non-COBOL element can be activated: a CALL, a
-program-pointer or `ADDRESS OF PROGRAM` resolves only WiseOwl COBOL programs. **Mechanism:** every outermost program
+program-pointer or `ADDRESS OF PROGRAM` resolves only Wise Owl COBOL programs. **Mechanism:** every outermost program
 and every user-defined function — definition or prototype — has a generated public class `Cobol.<assembly>.<name>`
 in the assembly that compiled it, whose static `Call` method activates
 it through the same boundary a COBOL CALL crosses (§2023:14.9.4.4 GR3), and, for a program, a static `Cancel` method
@@ -2243,7 +2243,7 @@ work edits the same member.
 | 14 characterization snapshots (`tests/WiseOwl.Cobol.Tests.Characterization/Snapshots/char_*.g.cs.txt`) | They record the namespace line, `global::`, the registrar attribute and `EnsureRegistered`, the host-entry class of each program, and the record attributes (`HasSignatures`, the `[CobolUnit]` signature properties, the description attributes) | — |
 | `NonCobolActivatorReturnTests`, `FunctionLocateResourceWitnessTests`, `InterProgramFileDifferentialTests` | Reach the module through `EnsureRegistered` named by `[CobolRepository(Registrar)]` (the witness fixture carries the record and a throwing `EnsureRegistered`); the activator test is a host of the generated entries (`Cobol.L1HSTGB.L1HSTGB.Call()` inside `RunUnit.Run`) | — |
 | `docs/CONFORMANCE.md` DOC-A.1-65, -116, -141, -167 | Describe the host entry (§9.4's DOC-A.1-141 text; the other three name the entry, `EnsureRegistered` and the exception contract) | — |
-| Goldens pinning specifier resolution (§8.3 D-R3) | The in-group REPO-13 (COBOL2969) goldens, and REPO-13 across the repository and the word reaching a later-compiled unit as WiseOwl multi-unit cases (§17.1) | — |
+| Goldens pinning specifier resolution (§8.3 D-R3) | The in-group REPO-13 (COBOL2969) goldens, and REPO-13 across the repository and the word reaching a later-compiled unit as Wise Owl multi-unit cases (§17.1) | — |
 | `OoStandardClasses` comment; XML remarks in `PrototypeSignatures`, `RestrictedPrototype`, `CompilationGroupBinder`, `ProgramPrototype`, `GroupRepositoryProvider`, `BoundCallProgram`, `ProgramTable` | State this design: the registry is not the repository, and the signature class is group-independent | — |
 
 ---
@@ -2503,8 +2503,8 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
 ### 17.1 Goldens and the multi-unit harness (per edition 2002/2014/2023; an 85 arm)
 - **Where the multi-unit cases live (determination).** The corpus is the conformance suite
   (`conformance-suite/`, DESIGN-conformance-suite.md); `tests/conformance/` is gone. A case that compiles more than one
-  compilation group separately is WiseOwl-specific — how separately compiled units find each other is §2023:8.13's
-  implementor mechanism, not a portable program — so it is a WiseOwl conformance case under
+  compilation group separately is Wise Owl-specific — how separately compiled units find each other is §2023:8.13's
+  implementor mechanism, not a portable program — so it is a Wise Owl conformance case under
   `conformance-suite/wiseowl/cases/<clause>/`, in the suite's one case format, run by the suite's runners, never a
   C# test written per case and never a second harness. C# keeps only what is not a COBOL program: the host harness
   below (a C# host), the patched-metadata fixtures (skew, malformed records) and the schema tests.
@@ -2518,7 +2518,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   (the generator's existing check). The generator (`harness/generate.py`, the ONE reader of headers) validates the field
   — a step naming an undeclared file, an output named twice before `{self}` is compiled, an output equal to the case's
   own id, `{self}` twice, `build` outside `wiseowl/cases/` — and writes it into the manifest entry as `build`: the steps in
-  order, each `{file, output, options}` (`file` and `output` null for the case's own source). **The one runner of a `wiseowl/cases/` case is WiseOwl's in-process runner** (`ConformanceSuiteRunner`, over the
+  order, each `{file, output, options}` (`file` and `output` null for the case's own source). **The one runner of a `wiseowl/cases/` case is Wise Owl's in-process runner** (`ConformanceSuiteRunner`, over the
   `wiseowl` manifest): `harness/run.py` reads the per-edition manifests of `cases/` alone and never sees a multi-unit case, so
   there is no `compile-unit` adapter operation (nothing would execute it) and `run.py` has no multi-unit step. The runner
   executes the steps in list order in the case's one fresh working directory: each declared unit compiled to
@@ -2595,7 +2595,7 @@ Folded-name comparison over the enumerated listing; CI's Linux legs run the mult
   definition that follows is COBOL1505 without a prototype).
 
 ### 17.2 Round-trip and schema tests
-- **The corpus these tests enumerate** (slice 4): every case of the WiseOwl manifest that `harness/generate.py` writes
+- **The corpus these tests enumerate** (slice 4): every case of the Wise Owl manifest that `harness/generate.py` writes
   (`suites/wiseowl/manifest.json`: `conformance-suite/cases/**` with `_unassigned/`, and
   `conformance-suite/wiseowl/cases/**`), bound at EVERY edition the case accepts — 85 included, since an 85 program is a
   legal callee and publishes its record (§13) — through the in-process bind the corpus runner already uses; per program,
@@ -2799,7 +2799,7 @@ description (§4.3); the forward-reference reading of SR14 — the output being 
   initialize at instance creation — is not located, EC-PROGRAM-NOT-FOUND (EC-FUNCTION-NOT-FOUND) with its reason, so
   one missing assembly never gives a different condition depending on when the CLR loads it; EC-PROGRAM-RESOURCES
   stays where those rows put it, the activation's stack; never an escaping fatal of another kind (§11.2).
-- **(c) Multi-unit repository tests are WiseOwl conformance cases** under `conformance-suite/wiseowl/cases`, through
+- **(c) Multi-unit repository tests are Wise Owl conformance cases** under `conformance-suite/wiseowl/cases`, through
   the suite's `build` field, run by the in-process runner (§17.1).
 - **The type of a restricted program- or function-pointer stays its SIGNATURE** (§2023:13.18.60.4 GR25 / GR26):
   the record carries the full signature, and the class identity is a group-independent
@@ -2897,7 +2897,7 @@ piece that finds this list incomplete makes the restructuring and corrects the l
    `runtimeconfig.json`, §7.2; witnessed in `HostEntryTests`). There is no untyped host route: every host test calls the
    generated entries, and DOC-A.1-65/-116/-141/-167 describe the entry. `HostEntryEmitter` renders
    over the CALL lane's renderer; the host harness (§17.1) runs on Linux too; the snapshots carry the host-entry classes.
-   Docs: the manual's "Calling a WiseOwl COBOL program from .NET" (`docs/manual/dotnet-interop.md`); INTERPROGRAM (the host
+   Docs: the manual's "Calling a Wise Owl COBOL program from .NET" (`docs/manual/dotnet-interop.md`); INTERPROGRAM (the host
    entry as a caller of D2, the outermost host arm); codegen-backend (`OutputKind`). Depends on 1, on 2 (the published
    names), and on the boundary's cell carrier, whose managed slots carry the strongly-typed groups with pointer or object
    leaves, so every program has a complete host entry.

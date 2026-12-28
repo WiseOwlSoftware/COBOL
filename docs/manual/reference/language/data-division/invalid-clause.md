@@ -45,7 +45,7 @@ relation. If it is false, the clause has no effect
 [VALIDATE statement](../../procedure-division/validate-statement/) and the VALIDATE-STATUS clause report the result.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

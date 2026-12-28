@@ -60,7 +60,7 @@ usage display, the value is alphabetic if every argument is of class alphabetic,
 ([§2023:15.18.4 RV3](../../../../standard/2023/clause-15/#15-18-4-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

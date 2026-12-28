@@ -36,7 +36,7 @@ OUT = "docs/manual/conformance"
 OUT_URL = "conformance"
 TITLE = "Conformance statement"
 INTRODUCTION = """The COBOL standards let an implementation choose in many places, and ask it to tell its users what it chose. This is that
-statement for WiseOwl COBOL, for COBOL-85, COBOL-2002, COBOL-2014 and COBOL-2023. The compiler's messages and this manual
+statement for Wise Owl COBOL, for COBOL-85, COBOL-2002, COBOL-2014 and COBOL-2023. The compiler's messages and this manual
 name its sections and its entries, such as "§7, DOC-A.1-56" or "D-SWK".
 
 | You want to know | Read |
@@ -130,11 +130,11 @@ class Statement:
         contents = "\n".join(f"{'  ' * n.count('.')}- [{titles[n]}]({ref_standard.relative(page, self.sections[n])})"
                              for n in self.numbers)
         body = f"{self.linked(INTRODUCTION, page)}\n{self.linked(head, page)}\n\n## Contents\n\n{contents}"
-        out[f"{OUT_URL}/index.md"] = self.page(TITLE, "What WiseOwl COBOL supports, and what it does where the standard leaves "
+        out[f"{OUT_URL}/index.md"] = self.page(TITLE, "What Wise Owl COBOL supports, and what it does where the standard leaves "
                                                "the choice to the implementor.", 0, body, label="Overview")
         for order, number in enumerate(self.numbers, 1):
             path = self.sections[number].rstrip("/") + ".md"
-            out[path] = self.page(titles[number], f"The WiseOwl COBOL conformance statement, section {number}.", order,
+            out[path] = self.page(titles[number], f"The Wise Owl COBOL conformance statement, section {number}.", order,
                                   self.section_body(number, out), toc=self.shapes[number].kind)
         return out
 
@@ -164,7 +164,7 @@ class Statement:
                 short = re.sub(r"\s*\((?=[^()]*§)(?:[^()]|\b[a-z]\)|\([^()]*\))*\)", "", title).replace("`", "")
                 out[url.rstrip("/") + ".md"] = self.page(
                     ref_standard.clip(short, 160).rstrip("."),
-                    f"The WiseOwl COBOL conformance statement, section {number}: entry {entry.key}.", order,
+                    f"The Wise Owl COBOL conformance statement, section {number}: entry {entry.key}.", order,
                     f"**{self.linked(title, url, entry.key)}**\n\n{self.linked(text, url, entry.key)}\n\n"
                     f"[Section {number} of the conformance statement]({ref_standard.relative(url, page)})", hidden=True)
                 rest = title.removeprefix(entry.key).lstrip(" —-:")

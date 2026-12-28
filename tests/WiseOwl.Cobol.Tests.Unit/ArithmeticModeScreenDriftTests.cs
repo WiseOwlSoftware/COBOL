@@ -135,7 +135,7 @@ public sealed class ArithmeticModeScreenDriftTests : WiseOwlCobolTestBase
     {
         // §2023:4.2.6: "An implementation shall provide a warning mechanism at compile time to indicate use of
         // syntactically-detectable processor-dependent language elements not supported by that implementation."
-        // WiseOwl COBOL's is the hard COBOL0806 (see docs/CONFORMANCE.md §1 on why an error, not a warning).
+        // Wise Owl COBOL's is the hard COBOL0806 (see docs/CONFORMANCE.md §1 on why an error, not a warning).
         var errors = CompileAt2014(production, Fixtures[production]);
         int count = errors.Count(e => e.Code == "COBOL0806");
         Assert.True(count >= 1,

@@ -37,7 +37,7 @@ public static class ZonedImage
     /// the image is the bare magnitude run at the picture's digit count). The digit count is the PICTURE's even
     /// for a BinaryCapacity item holding a beyond-PICTURE value, a determination, not an oversight: ISO §2023:14.9.11.4
     /// GR1 leaves "any conversion of data required between … identifier-1 and the device" to the implementor, the
-    /// vendors split (IBM prints the container value, GnuCOBOL the PICTURE-digit image), and WiseOwl COBOL follows
+    /// vendors split (IBM prints the container value, GnuCOBOL the PICTURE-digit image), and Wise Owl COBOL follows
     /// GnuCOBOL (docs/conformance DOC-A.1-56; golden <c>comp5_display_beyond_picture</c>).
     /// Distinctly named, not an overload:
     /// an <c>int</c> constant converts implicitly to both <see cref="Int128"/> and <see cref="UInt128"/>

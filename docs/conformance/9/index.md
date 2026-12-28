@@ -2,13 +2,13 @@
 heading: "## 9. The COBOL-85 conformance statement (`--std 85`; §1985:I.1.5)"
 generated: "conformance_1985"
 ---
-At `--std 85` WiseOwl COBOL compiles the language of ANSI X3.23-1985 as amended by X3.23a-1989 (Amendment 1, which adds the
+At `--std 85` Wise Owl COBOL compiles the language of ANSI X3.23-1985 as amended by X3.23a-1989 (Amendment 1, which adds the
 Intrinsic Function module) and X3.23b-1993 (Amendment 2). <!-- maintainers: `specs/ANSI_COBOL_1985.md` holds that text with both amendments
 applied. --> This section is the statement §1985:I.1.5 asks of an implementation of it ("Paragraph 1.5 and its subparagraphs
 identify the criteria which must be met in order for a valid claim to be made that an implementation conforms to Standard
 COBOL"). Sections 3.3 to 3.13 and the 1985 rows of §3, §7 and §8 are its determinations.
 
-**The claim**: WiseOwl COBOL at `--std 85` is a conforming implementation of the
+**The claim**: Wise Owl COBOL at `--std 85` is a conforming implementation of the
 **high subset** of Standard COBOL, "composed of all language elements of the highest level of all required modules"
 (§1985:I.1.5.1), **with the highest level of every optional module**: Report Writer, Communication, Debug, Segmentation
 and Intrinsic Function, the fifth optional module since Amendment 1 ("Standard COBOL consists of 12 modules, seven of which

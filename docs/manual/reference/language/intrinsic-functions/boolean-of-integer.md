@@ -40,7 +40,7 @@ rightmost position is the low-order bit. The function adds zeros on the left, or
 the result has argument-2 boolean positions ([§2023:15.13.4 RV1](../../../../standard/2023/clause-15/#15-13-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -52,7 +52,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL accepts zero for argument-1 and returns all zeros (entry **D-BOOLEAN-OF-INTEGER-ZERO**).
+Wise Owl COBOL accepts zero for argument-1 and returns all zeros (entry **D-BOOLEAN-OF-INTEGER-ZERO**).
 
 When another argument value breaks a rule and checking for EC-ARGUMENT-FUNCTION is off, the result is zero in as many
 boolean positions as argument-2 gives. When argument-2 itself is the invalid value, the result has zero length (entry

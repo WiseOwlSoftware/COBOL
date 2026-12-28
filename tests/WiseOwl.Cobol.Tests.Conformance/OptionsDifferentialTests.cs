@@ -17,7 +17,7 @@ public sealed class OptionsDifferentialTests
     private static void AssertOutput(string source, string expected)
     {
         var (ok, outp, detail) = WiseOwlCobol.CompileAndRun(source);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.Equal(expected, outp);
     }
 

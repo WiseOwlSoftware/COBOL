@@ -213,7 +213,7 @@ public sealed class UnreadableSettingStopsTheRunTests
         string path = Path.Combine("no-such-directory", "trace.txt");
         var (exit, stdout, detail) = Run("PB5918SI", SilentProgram.Replace("MOVE 1 TO A.", ending, StringComparison.Ordinal), "WISEOWL_COBOL_IO_TRACE", path);
         Assert.True(exit == status, detail);
-        Assert.Equal(2, detail.Split($"WiseOwl COBOL: the end of the run unit failed: WISEOWL_COBOL_IO_TRACE='{path}': the I-O status trace cannot be written: ").Length);
+        Assert.Equal(2, detail.Split($"Wise Owl COBOL: the end of the run unit failed: WISEOWL_COBOL_IO_TRACE='{path}': the I-O status trace cannot be written: ").Length);
         Assert.DoesNotContain(Report, detail, StringComparison.Ordinal);
         Assert.Equal("", stdout);
     }

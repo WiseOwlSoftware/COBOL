@@ -97,7 +97,7 @@ exceptions that the implementor specifies
 clause ([§2023:13.18.24.4 GR12](../../../../standard/2023/clause-13-18-24/#13-18-24-4-gr12)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -119,7 +119,7 @@ The conformance statement records these entries for this entry's rules:
 - The exceptions to restoring data concern the filler bits of usage bit items, one character under a CODE-SET clause,
   and lines of a line sequential file with several items of varying size. The compiler warns of the last case
   ([COBOL7345](../../../diagnostics/cobol7345/)) (**DOC-A.1-85**).
-- WiseOwl COBOL supports FORMAT on sequential and line sequential files (**A.4.8**).
+- Wise Owl COBOL supports FORMAT on sequential and line sequential files (**A.4.8**).
 <!-- /hand:specifics -->
 
 ## Editions

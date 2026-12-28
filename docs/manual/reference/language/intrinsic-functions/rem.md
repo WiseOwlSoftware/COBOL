@@ -39,7 +39,7 @@ The function takes two arguments ([§2023:15.77.2](../../../../standard/2023/cla
 The [INTEGER-PART function](../integer-part/) truncates toward zero.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

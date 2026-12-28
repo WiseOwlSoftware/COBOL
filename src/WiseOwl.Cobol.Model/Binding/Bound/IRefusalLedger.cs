@@ -25,6 +25,6 @@ public interface IRefusalLedger
     /// <summary>Record that a statement was refused because a clause it depends on was.</summary>
     void NoteRestsOnRefusedClause();
 
-    /// <summary>Record an operand shape WiseOwl COBOL has not built.</summary>
+    /// <summary>Record an operand shape Wise Owl COBOL has not built.</summary>
     void NoteUnbuilt(string feature);
 }

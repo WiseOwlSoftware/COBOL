@@ -32,7 +32,7 @@ The format above ([§2023:15.42.2](../../../../standard/2023/clause-15/#15-42-2)
 **Returned value.** The equivalent arithmetic expression is `(argument-1 - FUNCTION INTEGER-PART (argument-1))` ([§2023:15.42.4 RV1](../../../../standard/2023/clause-15/#15-42-4-rv1)). So 1.5 gives 0.5, and -1.5 gives -0.5.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

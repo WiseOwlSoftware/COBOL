@@ -52,7 +52,7 @@ type follows argument-1: alphanumeric for an alphabetic argument ([§2023:15.96.
   ([§2023:15.96.4 RV5](../../../../standard/2023/clause-15/#15-96-4-rv5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

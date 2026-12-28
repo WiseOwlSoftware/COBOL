@@ -53,7 +53,7 @@ The general format is shown under Syntax ([§2023:7.3.22.2](../../../../standard
   all its instances are saved ([§2023:7.3.22.4 GR3](../../../../standard/2023/clause-7/#7-3-22-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

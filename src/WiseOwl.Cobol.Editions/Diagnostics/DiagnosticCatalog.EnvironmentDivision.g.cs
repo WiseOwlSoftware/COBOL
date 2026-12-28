@@ -172,7 +172,7 @@ public static partial class DiagnosticCatalog
         "COBOL1662", "order-table-unresolved", DiagnosticSeverity.Warning,
         "The SPECIAL-NAMES ORDER TABLE clause's literal-9 does not name a cultural ordering table this "
         + "implementation provides. ISO §2023:12.3.7.4 GR17 leaves the allowable content of literal-9 to the "
-        + "implementor; WiseOwl COBOL accepts the default table of any edition, 'ISO14651_2002_TABLE1', "
+        + "implementor; Wise Owl COBOL accepts the default table of any edition, 'ISO14651_2002_TABLE1', "
         + "'ISO14651_2010_TABLE1' or 'ISO 14651_2020_TABLE1' (case-insensitive, spaces "
         + "and underscores ignored), and, as an implementor extension, a CLDR locale tag naming a "
         + "tailored collation. Every FUNCTION STANDARD-COMPARE reference to this ordering-name sets "
@@ -341,7 +341,7 @@ public static partial class DiagnosticCatalog
         "COBOL2241", "unavailable-implementor-name", DiagnosticSeverity.Error,
         "A SPECIAL-NAMES entry of the switch-name / feature-name / device-name form names a system-name this "
         + "implementation does not make available. ISO §2023:12.3.7.3 SR8: \"The implementor shall specify the names "
-        + "that are available for switch-name-1, feature-name-1, and device-name-1.\" WiseOwl COBOL's names are the "
+        + "that are available for switch-name-1, feature-name-1, and device-name-1.\" Wise Owl COBOL's names are the "
         + "device-names CONSOLE, SYSIN, SYSOUT and SYSERR, the feature-names C01 and CSP, and the switch-names "
         + "SWITCH-0 through SWITCH-36 and UPSI-0 through UPSI-7 (Annex A.1 items 189, 190, 191). A system-name "
         + "belongs to exactly one of the three types (§2023:8.3.2.3.1), so ON STATUS / OFF STATUS — printed only in "
@@ -373,20 +373,20 @@ public static partial class DiagnosticCatalog
         "The TO phrase of an ASSIGN clause lists operands in a combination this implementation does not allow. "
         + "ISO §2023:12.4.5.1 writes `ASSIGN [TO] {device-name-1 | literal-1} …`, and ISO §2023:12.4.5.2 SR5: \"The meaning "
         + "and rules for the allowable specification of device-name-1 and the value of literal-1 are defined by "
-        + "the implementor.\" WiseOwl COBOL allows ONE operand, which names the physical file, or a device class (DISK "
+        + "the implementor.\" Wise Owl COBOL allows ONE operand, which names the physical file, or a device class (DISK "
         + "or PRINTER) followed by ONE operand naming the file (the conformance statement, section 7 DOC-A.1-71).",
         "ISO §2023:12.4.5.2 SR5"
         + " / Annex A.1 item 71",
         Rule1985: "§1985:VII.2.3.3 SR3");
 
     /// <summary>COBOL2257: a SPECIAL-NAMES DYNAMIC LENGTH STRUCTURE clause this implementation refuses: it names
-    /// a physical-structure-name, of which WiseOwl COBOL supports none (ISO §2023:12.3.7.3 SR32, determination D-DL3), or it
+    /// a physical-structure-name, of which Wise Owl COBOL supports none (ISO §2023:12.3.7.3 SR32, determination D-DL3), or it
     /// re-declares a dynamic-length-structure-name the same paragraph already declares (§2023:8.4.2.1).</summary>
     public static readonly DiagnosticDescriptor DynamicLengthStructureInvalid = new(
         "COBOL2257", "dynamic-length-structure-invalid", DiagnosticSeverity.Error,
         "A DYNAMIC LENGTH STRUCTURE clause in the SPECIAL-NAMES paragraph (ISO §2023:12.3.7.2) cannot be accepted. "
         + "Either it names a physical-structure-name — ISO §2023:12.3.7.3 SR32: \"The implementor shall specify the "
-        + "names supported for physical-structure-name-1\", and WiseOwl COBOL supports none (the conformance statement, section 3 "
+        + "names supported for physical-structure-name-1\", and Wise Owl COBOL supports none (the conformance statement, section 3 "
         + "D-DL3), so the layout must be described with the PREFIXED and/or DELIMITED phrases — or it declares a "
         + "dynamic-length-structure-name that the same paragraph already declares, so no reference could uniquely "
         + "identify one layout (ISO §2023:8.4.2.1).",
@@ -613,7 +613,7 @@ public static partial class DiagnosticCatalog
         + "rule 10 states the same three alternatives for a function, of literal-5 when the specifier writes one and of the word "
         + "otherwise. A specifier without a literal reaches a unit by its externalized name, and else by the name its definition or "
         + "prototype declares (determination D-R3). A definition that FOLLOWS the paragraph is none of them. "
-        + "WiseOwl COBOL's external repository is the compiled assemblies of the --repository directories (by default the "
+        + "Wise Owl COBOL's external repository is the compiled assemblies of the --repository directories (by default the "
         + "output directory) and the --reference files, searched in that order; the message names every place searched.",
         "ISO §2023:12.3.8.3 SR16"
         + " / §2023:12.3.8.3 SR14 / SR10 / SR6",
@@ -676,7 +676,7 @@ public static partial class DiagnosticCatalog
         + "have\" the same OPTIONAL phrase, a consistent ASSIGN clause and RECORD DELIMITER phrase, the same RESERVE integer, "
         + "organization, access mode, COLLATING SEQUENCE clauses, record keys, sharing mode and lock mode. COBOL-85 and "
         + "COBOL-2002 state the same rule and add the PADDING CHARACTER clause (§1985:VII.2.7.4 GR6, §2002:12.3.4.3 GR1h). "
-        + "WiseOwl COBOL's consistency rule for the implementor-defined operands (ASSIGN, RECORD DELIMITER) is the same "
+        + "Wise Owl COBOL's consistency rule for the implementor-defined operands (ASSIGN, RECORD DELIMITER) is the same "
         + "specification as written. The file description entries agree too: from COBOL-2002 every entry writes the BLOCK CONTAINS, CODE-SET, "
         + "LINAGE and REPORT clauses if any does, with the same specification, and \"All file description entries shall have the same smallest and "
         + "largest record size\" (§2023:13.4.5.4 GR2); at COBOL-85 each clause states its own rule. Write the clause the same way in every program that describes the file.",
@@ -704,7 +704,7 @@ public static partial class DiagnosticCatalog
         "The RECORD DELIMITER clause names a word that is not one of this implementation's implementor-names for the "
         + "clause, or one whose method the file cannot have. §1985:VII.2.8.4 GR3: the method is \"that associated with "
         + "implementor-name-1 by the implementor\"; §2023:12.4.5.11.3 SR2: \"The implementor shall specify the names "
-        + "available for use as feature-name-1.\" WiseOwl COBOL defines BINARY-SEQUENTIAL (the record sequential "
+        + "available for use as feature-name-1.\" Wise Owl COBOL defines BINARY-SEQUENTIAL (the record sequential "
         + "file's 4-byte length prefix) and LINE-SEQUENTIAL (the line sequential file's line delimiter); a file whose "
         + "ORGANIZATION clause writes LINE SEQUENTIAL cannot take BINARY-SEQUENTIAL. See the conformance statement, section 7, "
         + "Annex A.1 item 150.",

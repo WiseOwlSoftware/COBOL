@@ -209,7 +209,7 @@ connector must agree ([§1985:VII.2.3.4 GR1](../../../../standard/1985/section-v
   the same number of alternate keys and the same DUPLICATES phrases.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -256,7 +256,7 @@ The other items of the agreement are checked as the standard states them. All of
 compilation group
 ([COBOL6847](../../../../reference/diagnostics/cobol6847/)).
 
-**DRV-1985-GR-VII.1.3.3-p1**: every WiseOwl COBOL file is one host file on one volume. A file never spans several reels
+**DRV-1985-GR-VII.1.3.3-p1**: every Wise Owl COBOL file is one host file on one volume. A file never spans several reels
 or units, which is why the ASSIGN clause takes one name.
 <!-- /hand:specifics -->
 

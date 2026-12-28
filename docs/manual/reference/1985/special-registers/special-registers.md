@@ -56,7 +56,7 @@ Report Section an unqualified one is that of the report being described, and onl
 qualified ([§1985:XIII.3.5.6 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-6-sr3), [§1985:XIII.3.5.5 SR3](../../../../standard/1985/section-xiii/#xiii-3-5-5-sr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

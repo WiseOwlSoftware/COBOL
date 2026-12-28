@@ -89,10 +89,10 @@ public static class NumericResults
     // ── The range of the returned value ────────────────────────────────────────────────────────
     // A result past binary64 is the size error condition, never ±Infinity or a flushed zero. Under native
     // arithmetic "the characteristics and representation of the returned value are defined by the implementor"
-    // (§2023:15.4.1), and WiseOwl COBOL's determination is that this family's returned value is a binary64 (docs/conformance
+    // (§2023:15.4.1), and Wise Owl COBOL's determination is that this family's returned value is a binary64 (docs/conformance
     // DOC-A.1-92), so binary64's range is the range of the native intermediate the value is formed in. §2023:14.7.5
     // case 5 makes a value outside that range the size error condition when "the implementor defines that the
-    // range of values allowed for the intermediate data item is to be checked", which WiseOwl COBOL defines
+    // range of values allowed for the intermediate data item is to be checked", which Wise Owl COBOL defines
     // (DOC-A.1-179), and the no-phrase rule 3 names the condition: "farther from zero or nearer to zero than is
     // allowed for the intermediate data item", EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW. An exact native value past
     // its published range answers the same way (CobolBig), and
@@ -132,7 +132,7 @@ public static class NumericResults
     /// <para>The governing clause is <b>§2023:14.7.5 rule 5</b>: "if native arithmetic is in effect and the
     /// implementor defines that the range of values allowed for the intermediate data item is to be checked, when
     /// an arithmetic operation on the intermediate data item would cause the new value to be outside of the
-    /// allowed range". §2023:8.8.1.3 makes native arithmetic implementor-defined, WiseOwl COBOL defines the intermediate
+    /// allowed range". §2023:8.8.1.3 makes native arithmetic implementor-defined, Wise Owl COBOL defines the intermediate
     /// as a scaled Int128 (DOC-A.1-123) and declares its range checked (DOC-A.1-179), and r5 then makes each step past it
     /// the size error condition exactly. §2023:8.8.1.2 GR7 is not the clause for it: it exempts arithmetic expressions
     /// from the composite-of-operands limit.</para>

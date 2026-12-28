@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Runtime.Mcs;
 namespace WiseOwl.Cobol.Runtime.Communication;
 
 /// <summary>
-/// The message control system (ISO/IEC 1989:2002 E.5.1), WiseOwl COBOL's own: "The structures, formats, and symbolic names of the
+/// The message control system (ISO/IEC 1989:2002 E.5.1), Wise Owl COBOL's own: "The structures, formats, and symbolic names of the
 /// queues are defined by the user to the message control system at some time prior to the execution of the run unit." The user defines
 /// them in the file <c>mcs.json</c> of the MCS directory, read by <see cref="McsDefinitionsFile"/> (the environment variable <c>WISEOWL_COBOL_MCS</c>, else the current directory);
 /// what the MCS holds lives beside it in the paged store <c>mcs.store</c> (<see cref="McsStore"/>), so run units on one machine communicate through it and a message

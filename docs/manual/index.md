@@ -1,11 +1,11 @@
 ---
-title: WiseOwl COBOL
-description: The user manual for the WiseOwl COBOL compiler, which translates ISO/IEC 1989:2023 COBOL (and the 1985, 2002 and 2014 editions) to .NET assemblies.
+title: Wise Owl COBOL
+description: The user manual for the Wise Owl COBOL compiler, which translates ISO/IEC 1989:2023 COBOL (and the 1985, 2002 and 2014 editions) to .NET assemblies.
 sidebar:
   order: 0
 ---
 
-WiseOwl COBOL compiles COBOL to .NET. You write a COBOL program, the `cobol` command translates it to C# and Roslyn
+Wise Owl COBOL compiles COBOL to .NET. You write a COBOL program, the `cobol` command translates it to C# and Roslyn
 builds that C# into an ordinary .NET assembly, and you run the assembly with `dotnet` or call it from a .NET program.
 The compiler implements ISO/IEC 1989:2023 and, selected with `--std`, the 1985, 2002 and 2014 editions.
 
@@ -26,7 +26,7 @@ answered.
 | look up a command-line option | [Command-line reference](reference/command-line/) |
 | see what each edition introduces, removes or calls obsolete | [Edition matrix](reference/editions/) |
 | change how the compiler or a compiled program runs, without compiling again | [Environment variables](user-guide/environment-variables/) |
-| look up a language element, its rules and what WiseOwl COBOL does with them | [Language reference](reference/language/); for COBOL-85, the [COBOL-85 language reference](reference/1985/) |
+| look up a language element, its rules and what Wise Owl COBOL does with them | [Language reference](reference/language/); for COBOL-85, the [COBOL-85 language reference](reference/1985/) |
 | understand a diagnostic and fix its cause | [Diagnostics reference](reference/diagnostics/) |
 | understand the message of a program that ended abnormally | [Run-time messages](reference/run-time-messages/) |
 | look up an exception condition | [Exception conditions](reference/exception-conditions/) |
@@ -47,16 +47,16 @@ answered.
 |---|---|---|
 | 4.2.3 | Interaction with non-COBOL runtime modules | [.NET interoperability](dotnet-interop/) |
 | 4.2.4 | Interaction between COBOL implementations | [Migrating](migrating/#interaction-between-cobol-implementations-clause-424) |
-| 4.2.5 | Implementor-defined language elements | the conformance statement, section 7 (Annex A.1 register); each [language reference](reference/language/) entry's *WiseOwl COBOL specifics* |
+| 4.2.5 | Implementor-defined language elements | the conformance statement, section 7 (Annex A.1 register); each [language reference](reference/language/) entry's *Wise Owl COBOL specifics* |
 | 4.2.6 | Processor-dependent language elements | the conformance statement, sections 2 and 4 |
 | 4.2.10 | Nonstandard extensions | the conformance statement, section 3.2; [Editions](user-guide/editions/) for `--flag-extensions` |
 | 4.2.12, 4.2.13 | Archaic and obsolete elements | [Edition matrix](reference/editions/#archaic-and-obsolete); [Editions](user-guide/editions/) |
 
-The conformance statement records every choice the standard leaves to the implementor and what WiseOwl COBOL does
+The conformance statement records every choice the standard leaves to the implementor and what Wise Owl COBOL does
 with it. The manual on the web site has a page for each of its sections and decisions, and the packages of the compiler and
 of the runtime library hold the whole statement as one file, `CONFORMANCE.md` in the package's `docs` directory. When a page
 names a section or an entry of the statement, look for that number there. Each entry of the
-[language reference](reference/language/) and of the [COBOL-85 language reference](reference/1985/) prints the statement's entries for its rules under *WiseOwl COBOL
+[language reference](reference/language/) and of the [COBOL-85 language reference](reference/1985/) prints the statement's entries for its rules under *Wise Owl COBOL
 specifics*, and each page of the [diagnostics reference](reference/diagnostics/) names the rule its diagnostic
 enforces.
 

@@ -75,7 +75,7 @@ internal static class HostFaultClassifier
 
     /// <summary>The one host classification of a WRITE failure as the medium's boundary: did
     /// the operating environment refuse to store bytes because the medium is full, a quota is exhausted, or the
-    /// file has reached the largest size the host allows? That is the manner in which WiseOwl COBOL defines the
+    /// file has reached the largest size the host allows? That is the manner in which Wise Owl COBOL defines the
     /// externally-defined boundary of a physical sequential file: ISO §2023:9.1.13.6 GR3, <i>"The implementor
     /// specifies the manner in which these boundaries are defined"</i> (Annex A.1 item 108, docs/conformance
     /// <c>DOC-A.1-108</c>).

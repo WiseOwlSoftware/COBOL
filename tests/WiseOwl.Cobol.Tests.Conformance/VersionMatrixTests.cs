@@ -191,7 +191,7 @@ internal static class VersionMatrixCatalogue
                     ? cb.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!, StringComparer.Ordinal)
                     : null,
                 // A DECLINED row: the code that refuses the construct at and after its introduction,
-                // because WiseOwl COBOL does not claim the optional element it belongs to (Annex A.4.1).
+                // because Wise Owl COBOL does not claim the optional element it belongs to (Annex A.4.1).
                 e.TryGetProperty("declined", out var dc) ? dc.GetString() : null,
                 // The reference format the row's program is written in (kb/Work PB6033): free form unless the row
                 // says "fixed" — a row that exercises a fixed-form rule. Never the detector.

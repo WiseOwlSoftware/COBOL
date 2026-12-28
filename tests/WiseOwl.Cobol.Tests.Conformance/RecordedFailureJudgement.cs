@@ -24,10 +24,10 @@ internal static class RecordedFailureJudgement
             return passes ? null : $"{where} {result.Verdict}: {result.Reason}";
         string file = $"measurements/wiseowl/{edition}/{test.Id}.json";
         if (passes)
-            return $"{where} the record is stale: WiseOwl now {(result.Verdict == ConformanceSuiteRunner.Pass ? "passes" : "has no verdict on (NOT APPLICABLE)")} this test, "
+            return $"{where} the record is stale: Wise Owl now {(result.Verdict == ConformanceSuiteRunner.Pass ? "passes" : "has no verdict on (NOT APPLICABLE)")} this test, "
                 + $"which {file} records as {recorded.Bucket}. Delete the file, under the suite root (`measurements.py record --compiler wiseowl` removes it from a run)";
         return Matches(recorded.Kind, result.Kind) ? null
-            : $"{where} WiseOwl fails this test otherwise than recorded: {file} records {recorded.Bucket}, and it now ends {result.Verdict} "
+            : $"{where} Wise Owl fails this test otherwise than recorded: {file} records {recorded.Bucket}, and it now ends {result.Verdict} "
               + $"as {(result.Kind == FailureKind.None ? "none of the recorded kinds" : result.Kind.ToString())}: {result.Reason}. Re-record it (`measurements.py record --compiler wiseowl`)";
     }
 

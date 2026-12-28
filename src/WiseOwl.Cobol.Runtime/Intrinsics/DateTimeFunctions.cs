@@ -321,7 +321,7 @@ public static class DateTimeFunctions
     /// <summary>SECONDS-PAST-MIDNIGHT (ISO §2023:15.80.3): the current local time of day in seconds past midnight,
     /// in standard numeric time form, type NUMERIC, fractional seconds intended (r1/r2; the Annex D.31.5.4
     /// example carries 12 fraction digits). Returns the day's tick count = the unscaled value at scale 7 (the
-    /// renderer's documented contract): the WiseOwl COBOL documented precision (§2023:15.80.3 RV3, implementor item 171)
+    /// renderer's documented contract): the Wise Owl COBOL documented precision (§2023:15.80.3 RV3, implementor item 171)
     /// is 100 ns, 7 fraction digits, the .NET <see cref="DateTime"/> resolution. Range [0, 86 400),
     /// The reported side of §2023:7.3.17 is the implementor's and answered "never" (A.1 item 112, the .NET clock has no
     /// leap seconds), so a returned value ≥ 86 400 is unreachable under ON and OFF alike (§2023:15.80.3 RV4 answered
@@ -345,7 +345,7 @@ public static class DateTimeFunctions
     {
         if (!IntegerDateForm.Contains(integerDate))
             return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
-                $"FORMATTED-DATE argument {integerDate} outside 1..3,067,671 (§2023:15.5.2; WiseOwl COBOL's conformance statement, DOC-A.1-90)");
+                $"FORMATTED-DATE argument {integerDate} outside 1..3,067,671 (§2023:15.5.2; Wise Owl COBOL's conformance statement, DOC-A.1-90)");
         return DateTimeFormatter.EmitFormatted(format, integerDate, 0, 0, 0);
     }
 
@@ -437,7 +437,7 @@ public static class DateTimeFunctions
     {
         if (!IntegerDateForm.Contains(integerDate))
             return RunUnit.Current.Exceptions.Arguments.ArgumentErrorZeroLength(
-                $"FORMATTED-DATETIME argument {integerDate} outside 1..3,067,671 (§2023:15.5.2; WiseOwl COBOL's conformance statement, DOC-A.1-90)");
+                $"FORMATTED-DATETIME argument {integerDate} outside 1..3,067,671 (§2023:15.5.2; Wise Owl COBOL's conformance statement, DOC-A.1-90)");
         // Both predicates have already raised; these arms owe only the substituted result, and they read row
         // DOC-A.1-90's zero-length class rather than spelling a literal.
         if (NumericTimeForm.SecondsOutOfStandardForm("FORMATTED-DATETIME", "argument-3", secUnscaled, secScale, leapSecond)) return Exceptions.ArgumentSubstitute.ZeroLength;

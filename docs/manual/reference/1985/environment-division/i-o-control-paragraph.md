@@ -121,7 +121,7 @@ level of the Sequential I-O module supported ([§1985:XIII.2.4.3 SR3](../../../.
 TAPE clause, or in a SAME clause without the RECORD phrase ([§1985:XIII.2.4.3 SR2](../../../../standard/1985/section-xiii/#xiii-2-4-3-sr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -132,7 +132,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL implements the high level of the Sequential I-O module, so every clause of the paragraph is available,
+Wise Owl COBOL implements the high level of the Sequential I-O module, so every clause of the paragraph is available,
 the RECORD phrase of the SAME clause included. What it does where a clause leaves a choice is on the clause's own page:
 the rerun device and the one RERUN form provided on the [RERUN clause](../rerun-clause/) page, the shared storage on the
 [SAME clause](../same-clause/) page, and the null reel facility on the
@@ -215,7 +215,7 @@ SECOND FILE
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares…
+- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit shares…
 - [COBOL1941](../../../../reference/diagnostics/cobol1941/) (error): A word in a data description entry is not a clause of ISO §2023:13.16.2 Format 1, whose general format is a CLOSED…
 - [COBOL1970](../../../../reference/diagnostics/cobol1970/) (error): A word in this entry is not a clause of the ISO general format named in the message, whose printed syntax diagram is a…
 - [COBOL1971](../../../../reference/diagnostics/cobol1971/) (error): A paragraph header here is not one of the paragraphs the enclosing ISO general format lists, and that list is CLOSED.

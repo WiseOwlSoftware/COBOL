@@ -55,7 +55,7 @@ so its length can differ from one evaluation to the next ([§1989:A.2.23.4 RV3](
 [ORD-MAX function](../ord-max/) returns the position of that argument instead of its content.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

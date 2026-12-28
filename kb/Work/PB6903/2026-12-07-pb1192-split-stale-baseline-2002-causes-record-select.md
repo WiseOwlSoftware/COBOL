@@ -17,14 +17,14 @@ relative record number is larger than the size of the relative key data item des
 - `cases/14.9.51-WRITE/pb1192_relative_write_boundary_85` (moved from `9.1.13.5-...`: its rules are now GR-14.9.51.4-29 and -33 only,
   and the generator files a test under the clause of its rules) keeps K5, CLOSE1, READ1/2, SEQ9, SEQ10, READ4/5: the in-bounds key,
   the nine releases that fill a one-digit relative key and the tenth that must be refused with `24` and not released (GR15).
-  Its `.out` is computed from those rules (10 lines); WiseOwl prints exactly it at `--std 85` and `--std 2002` (run_probe).
+  Its `.out` is computed from those rules (10 lines); Wise Owl prints exactly it at `--std 85` and `--std 2002` (run_probe).
 - `cases/9.1.13.5-.../pb1192_relative_write_implementor_boundary_85` (new, `portable: unverified`, rules GR-9.1.13.5-4, GR-14.9.51.4-29,
-  GR-14.9.51.4-33, DOC-A.1-107) keeps K600M, K5, CLOSE1, K3E9, CLOSE2, READ1-3 (9 lines of the old `.out`), WiseOwl-only like the
+  GR-14.9.51.4-33, DOC-A.1-107) keeps K600M, K5, CLOSE1, K3E9, CLOSE2, READ1-3 (9 lines of the old `.out`), Wise Owl-only like the
   `pb5125_relative_write_key_range*` tests. The six inventory rows that named pb1192 as a witness name it (DOC-A.1-107, GR-9.1.13.5-4
   by the new test alone; GR-14.9.51.4-29/-33 and 2002-GR-14.8.47.3-25/-29 by both), and `docs/conformance/7/DOC-A.1-107.md` lists the
   new test. `suite_status --edition 85` before and after: `rows 791 · points 1006 · NIST 6651 · second compiler 0 · transcription 0`
   both times (the boundary rows keep their other witnesses).
-- The generator's and WiseOwl's own checks agree: `generate.py --check` GREEN (11 754 tests, 2 373 in the suites, the same 2 373: the
+- The generator's and Wise Owl's own checks agree: `generate.py --check` GREEN (11 754 tests, 2 373 in the suites, the same 2 373: the
   new test is not portable); `Conformance.trx` of `dotnet test --filter DisplayName~pb1192`: 4 of 4 Passed (the portable test at 85 and
   2002, the new one at 85 and 2002).
 
@@ -139,8 +139,8 @@ review found.)
 ## 3. The eight unclassified 2002 failures (item 3)
 
 Re-run on cobc 3.2.0 under WSL (`run.py --compiler gnucobol --editions 2002 --test <id> ...`, all 8 FAIL as recorded). Each is a
-program the 2002 text makes legal, and which GnuCOBOL does not translate or runs to a different result. None is a WiseOwl defect
-(WiseOwl passes each: it is in the 2002 suite) and none is non-portable (each pins only what the cited rule says). All 8 are
+program the 2002 text makes legal, and which GnuCOBOL does not translate or runs to a different result. None is a Wise Owl defect
+(Wise Owl passes each: it is in the 2002 suite) and none is non-portable (each pins only what the cited rule says). All 8 are
 `gnucobol-nonconformance`; the citations are `cite.py --check`ed OK against the 2002 text.
 
 | test | GnuCOBOL says | citation and its text |

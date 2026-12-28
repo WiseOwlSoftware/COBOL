@@ -57,7 +57,7 @@ put there can satisfy the clause, as well as keyed data
 an effect ([§2023:13.18.26.3 GR6](../../../../standard/2023/clause-13-18-26/#13-18-26-3-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

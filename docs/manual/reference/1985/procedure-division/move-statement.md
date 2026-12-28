@@ -38,7 +38,7 @@ written one MOVE statement for each pair.
 ╚      ╰ <u>CORR</u>          ╯                              ╝
 </pre>
 
-Format 2 is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). WiseOwl COBOL
+Format 2 is boxed: it belongs to the standard's high level ([notation](../../concepts/notation/)). Wise Owl COBOL
 implements the high level, so MOVE CORRESPONDING is available.
 <!-- /hand:syntax -->
 
@@ -73,7 +73,7 @@ four kinds of elementary move:
 - A numeric literal, ZERO, a numeric item or a numeric edited item cannot be moved to an alphabetic item.
 - A numeric literal or numeric item that is not an integer cannot be moved to an alphanumeric or alphanumeric edited
   item.
-- In level 1 only, a numeric edited item cannot be moved to a numeric or numeric edited item. WiseOwl COBOL implements
+- In level 1 only, a numeric edited item cannot be moved to a numeric or numeric edited item. Wise Owl COBOL implements
   the high level, so this move is legal and de-edits the sender.
 
 Every other elementary move is legal. The table of
@@ -120,7 +120,7 @@ which items are selected. The result is the same as one MOVE statement for each 
 ([§1985:VI.6.19.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-19-4-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -170,7 +170,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the 1985 rules leave a point open, or where a reader could take them two ways, WiseOwl COBOL decides as follows:
+Where the 1985 rules leave a point open, or where a reader could take them two ways, Wise Owl COBOL decides as follows:
 
 - **D-CORR85**: MOVE CORRESPONDING evaluates the subscripts of its group operands again for each pair, because each pair
   is a separate MOVE. A pair that stores into a subscript changes the element the later pairs use. ADD and SUBTRACT

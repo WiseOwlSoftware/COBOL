@@ -45,7 +45,7 @@ than or equal to the number of positions in the collating sequence ([§1989:A.2.
   ([§1989:A.2.9.4 RV2](../../../../standard/1985/amendment-1/#a-2-9-4-rv2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -69,7 +69,7 @@ Without an ALPHABET clause the program collating sequence is the native one, and
 character codes in ascending order, counting the first as 1. The unnamed characters of a literal-phrase alphabet are
 numbered after the named ones, in that native order (entry **DOC-A.1-186**). At `--std 85` an argument value outside
 the collating sequence ends the run unit with a message that names the function and the value (determination
-**D-85-ARGUMENT-BREACH**); WiseOwl COBOL never returns a made-up character.
+**D-85-ARGUMENT-BREACH**); Wise Owl COBOL never returns a made-up character.
 <!-- /hand:specifics -->
 
 ## Editions

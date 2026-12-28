@@ -117,7 +117,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // An unbuilt operand is the operand-level BoundUnsupported: announced (below) unless the statement drew an
         // error, and always taken off the ledger here so an enclosing statement does not answer for it again.
         string? unbuiltOperand = ctx.Edition.TakeUnbuiltSince(unbuiltMark);
-        // The deferral announces itself. `BoundUnsupported` means a feature WiseOwl COBOL has not built (the emitter
+        // The deferral announces itself. `BoundUnsupported` means a feature Wise Owl COBOL has not built (the emitter
         // renders it as a run-time `NotImplemented.Run(...)`); user errors are bind-time diagnostics at their own sites.
         // It is reported here so that a program carrying an unimplemented statement on a path the flow skips does not
         // compile clean and say nothing. Every statement the grammar accepted funnels through this method, which already
@@ -129,7 +129,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // case a site cannot classify, the null is either reported (an undefined name, a subscript on a
         // non-table item) or a shape the resolver has not built, and the error count since this statement began
         // is what tells the two apart. A statement whose bind already drew an error is a refused statement: the
-        // compile fails anyway, and announcing a gap in WiseOwl COBOL on top of it (`INSPECT A(1) …` on a non-table
+        // compile fails anyway, and announcing a gap in Wise Owl COBOL on top of it (`INSPECT A(1) …` on a non-table
         // item would draw COBOL2096 AND "not implemented") sends the user after the wrong party.
         if (!drewError && deferred is null && (core is BoundUnsupported { Feature: var f } ? f : unbuiltOperand) is { } gap)
         {
@@ -351,7 +351,7 @@ internal sealed class StatementBinder(BinderContext ctx, StatementBindContext ho
         // section, is consumed by ProcedureTableBuilder.DeclCollectSection and never reaches this binder, so a USE
         // statement bound here is misplaced by construction: in a nondeclarative paragraph, in a declarative
         // paragraph, or after the section's first sentence. It must not fall to the bottom arm and be announced as
-        // a feature WiseOwl COBOL has not implemented.
+        // a feature Wise Owl COBOL has not implemented.
         _ when s.useStatement() is not null => BoundRejected.Report(ctx.Edition,
         DiagnosticArms.UseStatementPlacement.UseStatementImmediatelyFollowSectionHeader, ctx.UsePlacementRule(s.useStatement()),
         ctx.Enclosing.InDeclarative

@@ -48,7 +48,7 @@ program and in every program that contains it, debugging lines are compiled as c
 effect on debugging sections.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -58,12 +58,12 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 <!-- hand:specifics -->
 **DOC-A.1-198** (system-names): a computer-name is any COBOL word of up to 30 characters that is not all digits and
-is not one of WiseOwl COBOL's implementor-names, such as `CONSOLE`, `DISK` or `PRINTER`
-([COBOL7624](../../../../reference/diagnostics/cobol7624/)). It identifies nothing: WiseOwl COBOL compiles on whatever computer runs the compiler, whether the name is written or not.
+is not one of Wise Owl COBOL's implementor-names, such as `CONSOLE`, `DISK` or `PRINTER`
+([COBOL7624](../../../../reference/diagnostics/cobol7624/)). It identifies nothing: Wise Owl COBOL compiles on whatever computer runs the compiler, whether the name is written or not.
 
 **D-DEBUG**: a debugging line is compiled as source when the SOURCE-COMPUTER paragraph of its program says WITH
 DEBUGGING MODE, and as a comment otherwise. The clause applies to its program and the programs contained in it, never
-to a separate program in the same source file. WiseOwl COBOL also enforces the two rules of [§1985:VI.7.3](../../../../standard/1985/section-vi-7/#vi-7-3): a
+to a separate program in the same source file. Wise Owl COBOL also enforces the two rules of [§1985:VI.7.3](../../../../standard/1985/section-vi-7/#vi-7-3): a
 debugging line before the end of the OBJECT-COMPUTER paragraph (or, with no such paragraph, before the Data or
 Procedure Division) is refused ([COBOL7060](../../../../reference/diagnostics/cobol7060/)), and so is a program that
 is not syntactically correct both with and without its debugging lines as comments

@@ -513,7 +513,7 @@ def reference(rows: Rows, root: Path) -> str:
     def cell(text: str) -> str:
         return text.replace("|", "\\|").replace("\n", " ")
 
-    lines = ["# WiseOwl COBOL diagnostics", "",
+    lines = ["# Wise Owl COBOL diagnostics", "",
              f"> **Rendered view** of `{ROWS}/{CATALOG}/`, gitignored, never committed or edited.",
              "> Render: `python scripts/rendered_views.py diagnostics`.", "",
              "A **code** is what the compiler prints. Two codes are families that several diagnostics share, so the **id** is the",

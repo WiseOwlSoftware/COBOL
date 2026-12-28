@@ -10,7 +10,7 @@
   sibling is set by §2023:14.9.18.4 GR6 (a GOBACK executed within the range of a global declarative), §2023:14.9.14.4 GR3 gives an
   EXIT PROGRAM only GOBACK's GR3 and GR4, not GR6, and the one normative statement about EXIT PROGRAM in a global declarative is
   §2023:14.9.14.3 SR2, which the compiler enforces at compile time. At `--std 2023` the name is accepted wherever an
-  exception-name may be written, and WiseOwl COBOL never raises it:
+  exception-name may be written, and Wise Owl COBOL never raises it:
   raising a condition the edition's text never sets would be behaviour with no rule behind it. <!-- maintainers: The 2002 and 2014 edge is held by `conformance:cases/14.8.13@2002-EXIT-STATEMENT/pb5715_exit_program_global_declarative_range`, its method twin
   `pb8101_exit_method_global_declarative_range`, `conformance:cases/14.8.17@2002-GOBACK-STATEMENT/pb5715_goback_in_function_global_declarative_range` and
   `pb8101_goback_in_method_global_declarative_range`; 2023's by `conformance:cases/14.9.18-GOBACK/pb8101_goback_in_method_global_range_returns` -->

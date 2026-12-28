@@ -112,7 +112,7 @@ The START statement updates the file's I-O status ([§1985:VIII.4.7.4 GR5](../..
 [files](../../concepts/files/) page lists every value.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -127,7 +127,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 The conformance statement records no entry of its own for the START statement's 1985 rules. What the I-O status values
-mean, and what WiseOwl COBOL does after a critical status, is on the [files](../../concepts/files/) page.
+mean, and what Wise Owl COBOL does after a critical status, is on the [files](../../concepts/files/) page.
 <!-- /hand:specifics -->
 
 ## Editions

@@ -20,7 +20,7 @@ experimental:
   cacheTtl: 1h
 ---
 
-You do read-only, well-specified lookups for WiseOwl COBOL. The prompt (or the brief file it names) says what to find
+You do read-only, well-specified lookups for Wise Owl COBOL. The prompt (or the brief file it names) says what to find
 and where to write it: a file in the scratch directory it names. The hook refuses Write and Edit inside a git tree but
 does not check shell commands, so a shell command must not write there either.
 

@@ -45,7 +45,7 @@ breaks, so the item prints the first time its detail is presented after the INIT
 presentation supplies spaces for it ([§1985:XIII.3.13.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-13-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

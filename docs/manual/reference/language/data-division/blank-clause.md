@@ -45,7 +45,7 @@ FOREGROUND-COLOR does the same for the default foreground color ([§2023:13.18.7
 **ACCEPT.** An ACCEPT of a screen ignores the BLANK clause ([§2023:13.18.7.3 GR5](../../../../standard/2023/clause-13-18-7/#13-18-7-3-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

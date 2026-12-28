@@ -143,7 +143,7 @@ one `A`, `X`, `Z`, `9` or `*`, or at least two occurrences of one of the symbols
 refused ([COBOL1934](../../../../reference/diagnostics/cobol1934/)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -170,7 +170,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL stores each category as its PICTURE describes, one byte per character position for a DISPLAY item. How
+Wise Owl COBOL stores each category as its PICTURE describes, one byte per character position for a DISPLAY item. How
 the other usages store a numeric item is on the [USAGE clause](../usage-clause/) page, and the representation of an
 unseparated sign on the [SIGN clause](../sign-clause/) page (**DOC-A.1-177**).
 
@@ -180,7 +180,7 @@ truncation. A negative value that truncates to zero edits as zero: `MOVE -0.001`
 **The currency symbol.** A currency symbol that is not a COBOL character matches only itself: under
 `CURRENCY SIGN IS "é"` the PICTURE writes `é`, and `É` is not a picture symbol.
 
-**Size of an item (D-ITEM-SIZE).** The standard sets no maximum size for an item. WiseOwl COBOL allows up to
+**Size of an item (D-ITEM-SIZE).** The standard sets no maximum size for an item. Wise Owl COBOL allows up to
 134,217,728 character positions.
 <!-- /hand:specifics -->
 

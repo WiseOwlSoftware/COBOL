@@ -38,7 +38,7 @@ The general format is shown under Syntax ([§2023:12.4.5.13.2](../../../../stand
 Every record of a relative file is identified by its relative record number, its ordinal position in the file: 1 for the first logical record, then 2, 3, 4 and so on ([§2023:12.4.5.13.4 GR1](../../../../standard/2023/clause-12/#12-4-5-13-4-gr1)). Input-output statements use data-name-1 to pass the number between the program and the file system ([§2023:12.4.5.13.4 GR2](../../../../standard/2023/clause-12/#12-4-5-13-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

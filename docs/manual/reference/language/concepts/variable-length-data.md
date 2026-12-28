@@ -178,7 +178,7 @@ A zero-length item is a data item or literal whose minimum length is zero and wh
   COBOL 2023) ([§2023:8.5.4 GR9](../../../../standard/2023/clause-8-5/#8-5-4-gr9)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -63,7 +63,7 @@ content of an item with no predefined value, such as a VALUE clause, is undefine
 into its initial state, except those with the CONSTANT RECORD clause ([§2023:11.9.10.4 GR7](../../../../standard/2023/clause-11/#11-9-10-4-gr7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

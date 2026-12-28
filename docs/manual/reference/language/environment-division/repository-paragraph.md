@@ -209,7 +209,7 @@ you write AS, and otherwise property-name-1
 ([§2023:12.3.8.3 SR16](../../../../standard/2023/clause-12/#12-3-8-3-sr16)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -226,7 +226,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- The external repository is the metadata of the assemblies WiseOwl COBOL compiles (**DOC-A.1-161**, **DOC-A.1-162**,
+- The external repository is the metadata of the assemblies Wise Owl COBOL compiles (**DOC-A.1-161**, **DOC-A.1-162**,
   **DOC-A.1-66**). A specifier that the compilation group does not answer is looked up in the `--repository` directories,
   then in the `--reference` assemblies; the first entry wins. The options `--repository-update` and `--repository-check`
   choose whether a compilation records its units and whether it reports differences from earlier entries. See the

@@ -66,7 +66,7 @@ rules apply". `§1985:VII.1.3.5` defines status 07: "for an OPEN statement with 
 file is on a non-reel/unit medium", a successful completion. Which media permit rewinding is the hardware's and the
 implementor's to say; the fixer cites `§1985:C.3` for that.
 
-**Decision.** The fixer is right. WiseOwl's files are on a medium it classes as non-reel/unit, so GR9's condition
+**Decision.** The fixer is right. Wise Owl's files are on a medium it classes as non-reel/unit, so GR9's condition
 is not met, its two sub-rules do not apply, and an OPEN with NO REWIND completes with 07 as `§1985:VII.1.3.5` says.
 There is nothing for a program to observe of GR9 here, so the row gets no golden, and 07 is no defect. The refuter's
 sentence from the CLOSE preamble (sequential mass storage treated as tape) governs CLOSE's reel and unit phrases; it

@@ -177,7 +177,7 @@ internal static class RepositoryCheck
         catch (RepositoryRecordException) { return null; }
     }
 
-    /// <summary>The previous build's records, or none: a file that is no WiseOwl COBOL module or carries
+    /// <summary>The previous build's records, or none: a file that is no Wise Owl COBOL module or carries
     /// no signatures has nothing to compare; one of another schema, an incompatible runtime version or another call ABI is REPO-12.</summary>
     private static IReadOnlyList<RepositoryRecord> PreviousBuild(string output, BindSession session)
     {

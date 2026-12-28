@@ -43,7 +43,7 @@ format, and the order of the names does not matter ([§1985:VII.3.5.4 GR1](../..
 record area, however many record types the clause lists ([§1985:VII.3.5.4 GR2](../../../../standard/1985/section-vii/#vii-3-5-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

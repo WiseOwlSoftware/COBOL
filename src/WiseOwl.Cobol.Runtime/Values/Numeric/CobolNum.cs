@@ -6,7 +6,7 @@ using System.Runtime.CompilerServices;
 namespace WiseOwl.Cobol.Runtime.Values.Numeric;
 
 /// <summary>
-/// The value-level numeric engine for WiseOwl COBOL, operating on hardware-native integers (<see cref="long"/> and <see cref="Int128"/>).
+/// The value-level numeric engine for Wise Owl COBOL, operating on hardware-native integers (<see cref="long"/> and <see cref="Int128"/>).
 /// </summary>
 /// <remarks>
 /// <para>A COBOL fixed-point datum is represented as a native integer holding its <b>unscaled</b> value (every
@@ -139,7 +139,7 @@ public static class CobolNum
         value <= (UInt128)Int128.MaxValue
             ? (Int128)value
             : throw CobolSizeError.Overflow("operand " + value + " exceeds the native arithmetic intermediate range "
-                + "(Int128 — the documented native technique, ISO §2023:8.8.1.3; WiseOwl COBOL's conformance statement, DOC-A.1-123)");
+                + "(Int128 — the documented native technique, ISO §2023:8.8.1.3; Wise Owl COBOL's conformance statement, DOC-A.1-123)");
 
     /// <summary>The unsigned-wide twin of <see cref="WideningFits"/>: whether <paramref name="value"/> × 10^<paramref name="up"/>
     /// is representable in <see cref="UInt128"/>, the one test <see cref="FixedPointStore.TryStoreU"/>, <see cref="RescaleCheckedU"/> and
@@ -379,7 +379,7 @@ public static class CobolNum
 
     // ── The ORDINAL-POSITION integrality rule (ISO §2023:8.4.2.3.4 GR1b · §2023:8.4.3.3.4 GR5)c)) ──────
     // A subscript and a reference-modifier leftmost-position/length are the VALUE of an arithmetic expression, and
-    // both clauses make a non-integer value an exception condition rather than a truncation. A WiseOwl COBOL numeric
+    // both clauses make a non-integer value an exception condition rather than a truncation. A Wise Owl COBOL numeric
     // item stores unscaled (PIC 9V9 VALUE 2.0 is the field 20L, scale 1), so the value question and the storage
     // question are different questions: reading the storage as an occurrence number is how a store would index
     // occurrence 20 for the subscript 2.0. These two helpers are the one place that difference is resolved; the

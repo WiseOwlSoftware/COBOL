@@ -37,7 +37,7 @@ integers, the value is an integer ([§1989:A.2.42.4 RV2](../../../../standard/19
 required ([§1989:A.2.3 GR3](../../../../standard/1985/amendment-1/#a-2-3-gr3)). When they are not all integers, the value is numeric ([§1989:A.2.42.4 RV3](../../../../standard/1985/amendment-1/#a-2-42-4-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

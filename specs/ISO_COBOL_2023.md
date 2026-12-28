@@ -47543,7 +47543,7 @@ the same level as the control footing, or higher", which presumes those headings
 cannot both hold for a footing at a level below an OR PAGE heading. The printed text was compared with the
 transcription on both pages (word for word, so this is not a transcription slip).
 
-What was intended is not certain, so the text is transcribed as printed. WiseOwl COBOL reads the proviso's "lower"
+What was intended is not certain, so the text is transcribed as printed. Wise Owl COBOL reads the proviso's "lower"
 as the level of the HEADING ("not before a control footing, when the heading is at a lower level than that
 footing"), the only reading under which 6 c) and 7 d) 1. to 4. agree: the headings at the footing's level and above,
 which the footing stands below, are repeated, and those below the footing's level are not, because the footing's

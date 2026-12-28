@@ -11,7 +11,7 @@ test names. Of the 39, **34 stay cleared and 5 are restored to `portable: unveri
 | 1989-AR-A_2_2-p4 | "syntax error, unexpected ALL" at `FUNCTION MAX (T OF G1 (ALL))` | gnucobol-nonconformance: no ALL subscript (as g85_bf05_01, pb5209 recorded) | §1985:IV.4.3.8.2.3 SR7 "The subscript ALL may be used only when the subscripted identifier is used as a function argument"; §1989:A.2.2 p5 |
 | pb5245_terminate_saved_next_group | `PAGE 1 LINE 20`, expected `PAGE 2 LINE 11` | gnucobol-nonconformance: LINE-COUNTER after a GENERATE is the printed line (5), never the NEXT GROUP integer (10), and the second ITEM prints on line 10 (probe with a SHOW after each GENERATE: `G PAGE 1 LINE 5`, `G PAGE 1 LINE 10`) | §1985:XIII.3.10.8 GR6a "If the former is less than the latter, then the RWCS places the NEXT GROUP integer into LINE-COUNTER as the final LINE-COUNTER setting." |
 | pb5823_saved_next_group_fit_test | `PC 1 LC 3`, expected `PC 1 LC 8` (first GENERATE) | gnucobol-nonconformance: the same final LINE-COUNTER setting; cobc also warns "LINE PLUS 0 is not implemented", which §1985:XIII.3.15.3 SR1 allows | §1985:XIII.3.10.8 GR6a (above) |
-| pb5125_relative_write_key_range_declarative | `ABOVE=00 HIGH`, expected `USE 3 FS=24` | **non-portable-test**: the ABOVE leg writes record 2147483648, past WiseOwl's boundary (docs/CONFORMANCE.md DOC-A.1-107) and inside GnuCOBOL's; the boundary is the implementor's | §1985:VIII.1.3.4 GRL2.3c "An attempt is made to write beyond the externally defined boundaries of a relative file. The implementor specifies the manner in which these boundaries are defined." |
+| pb5125_relative_write_key_range_declarative | `ABOVE=00 HIGH`, expected `USE 3 FS=24` | **non-portable-test**: the ABOVE leg writes record 2147483648, past Wise Owl's boundary (docs/CONFORMANCE.md DOC-A.1-107) and inside GnuCOBOL's; the boundary is the implementor's | §1985:VIII.1.3.4 GRL2.3c "An attempt is made to write beyond the externally defined boundaries of a relative file. The implementor specifies the manner in which these boundaries are defined." |
 | pb560_condition_value_is_the_value_clause_85 | "syntax error, unexpected Identifier" at `PIC 9(4) COMP-3` | **non-portable-test**: COMP-3 is no 1985 usage (kb/Work PB6852) | §1985:VI.5.14.3 SR3 "a USAGE clause specifying BINARY, COMPUTATIONAL, or PACKED-DECIMAL must be declared with a PICTURE character-string that describes a numeric item" (the format, §1985:VI.5.14.2, names no other) |
 | g85_pb5856 | the same at `C4 PIC 9(4) COMP` ... `K4 PIC 9(4) COMP-3` | **non-portable-test** (recorded so; the clearing was wrong): COMP-3 (PB6852) | as pb560 |
 | pb5677_figurative_digit_to_noninteger_85 | the same at `NP PIC 9(3)V99 COMP-3` | **non-portable-test** (recorded so; the clearing was wrong): COMP-3 (PB6852) | as pb560 |
@@ -23,7 +23,7 @@ no slot for their cause and the baseline holds only their FAIL; this addendum is
 already carry a cause there (pb391 §1985:VI.6.4.3; pb5789 x2 §1985:XIII.4.4.4 GR1; pb5894, pb5895 §1985:XIII.3.19.4 GR9;
 pb5910 §1985:XIII.3.19.1).
 
-The five restored tests keep their rewrites (each still passes on WiseOwl); their baseline entries were dropped, since
+The five restored tests keep their rewrites (each still passes on Wise Owl); their baseline entries were dropped, since
 the suites no longer hold them. Sweep: six more suite-85 tests on main fail GnuCOBOL only on an implementor USAGE, two of
 them with a wrong recorded cause; filed as kb/Work PB6852 (the lint arm that refuses it).
 

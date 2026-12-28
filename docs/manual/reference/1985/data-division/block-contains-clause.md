@@ -60,7 +60,7 @@ When the file connector is external, every BLOCK CONTAINS clause in the run unit
 values for integer-1 and integer-2 ([§1985:VII.3.3.3 GR5](../../../../standard/1985/section-vii/#vii-3-3-3-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -73,7 +73,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL has no blocking model: a file holds its logical records and no physical records, so the compiler checks
+Wise Owl COBOL has no blocking model: a file holds its logical records and no physical records, so the compiler checks
 the clause and the run time ignores it. The clause does not change what OPEN, READ or WRITE does.
 
 The compiler checks the external-connector rule of [§1985:VII.3.3.3 GR5](../../../../standard/1985/section-vii/#vii-3-3-3-gr5) across the entries of one compilation

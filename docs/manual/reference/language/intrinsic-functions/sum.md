@@ -37,7 +37,7 @@ table in turn ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)).
 first plus the second plus each of the others when there are more ([§2023:15.88.4 RV1](../../../../standard/2023/clause-15/#15-88-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

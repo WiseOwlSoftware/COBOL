@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    WiseOwl.Cobol.Runtime — the clean, typed-native runtime that WiseOwl COBOL-generated C# programs call. It has
+    WiseOwl.Cobol.Runtime — the clean, typed-native runtime that Wise Owl COBOL-generated C# programs call. It has
     NO byte-array storage substrate: numeric values are native long/Int128 (unscaled fixed-point) / float / double,
     character values are string. The oracle-verified CobolNum/NumProfile/CobolRounding/CobolString logic is ported
     here clean (TFM/lang come from Directory.Build.props — not re-declared).
@@ -23,8 +23,8 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <PackageId>WiseOwl.COBOL.Runtime</PackageId>
-    <Title>WiseOwl COBOL runtime</Title>
-    <Description>The runtime library of programs compiled by WiseOwl COBOL. A .NET project that calls a compiled COBOL program references this package, at the version of the compiler that compiled the program.</Description>
+    <Title>Wise Owl COBOL runtime</Title>
+    <Description>The runtime library of programs compiled by Wise Owl COBOL. A .NET project that calls a compiled COBOL program references this package, at the version of the compiler that compiled the program.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>

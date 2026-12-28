@@ -163,7 +163,7 @@ When a program uses the USE statement of the Indexed I-O module, its Procedure D
 the general format the [USE](../../compiler-directing/use-statement/) page shows ([§1985:IX.4.1 p1](../../../../standard/1985/section-ix/#ix-4-1-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

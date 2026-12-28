@@ -5,7 +5,7 @@
   §2002:14.8.47.3 GR12 (WRITE) and §2002:14.8.33.3 GR15 (REWRITE), each with the words "if the number of bytes to
   be written to the file is greater than the number of bytes in record-name-1", leave undefined what the 2002 Annex B.2 items 68
   and 48 call "The content of the bytes that extend beyond the end of the record" (2002 says "beyond", 2023 "outside"). **The NUMBER of
-  bytes is not latitude, and WiseOwl COBOL writes exactly the standard's count:** §2023:13.18.43.4 GR13a takes it from
+  bytes is not latitude, and Wise Owl COBOL writes exactly the standard's count:** §2023:13.18.43.4 GR13a takes it from
   the DEPENDING ON item ("If data-name-1 is specified, by the content of the data item referenced
   by data-name-1"), GR6 makes every record of a Format 1 file integer-1 bytes ("Integer-1 specifies the number of bytes contained in each record in the file"), and the status stays
   `'00'` with GR14's `'44'` for a count outside the bounds. **The CONTENT is this compiler's determination: position

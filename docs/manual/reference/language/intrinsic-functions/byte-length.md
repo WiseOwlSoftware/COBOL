@@ -56,7 +56,7 @@ number of occurrences.
   the value is the same as without PHYSICAL ([§2023:15.14.4 RV7](../../../../standard/2023/clause-15/#15-14-4-rv7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -72,7 +72,7 @@ The conformance statement records these entries for this entry's rules:
 An item of usage DISPLAY takes one byte for each character position (entry **DOC-A.1-209**). A national character takes
 two bytes. An object reference takes 8 bytes (entry **DOC-A.1-214**).
 
-WiseOwl COBOL stores a variable-length group where it is defined, so PHYSICAL gives the same value as the call without it
+Wise Owl COBOL stores a variable-length group where it is defined, so PHYSICAL gives the same value as the call without it
 (entry **LENGTH-PHYSICAL**).
 <!-- /hand:specifics -->
 

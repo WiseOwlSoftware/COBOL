@@ -34,7 +34,7 @@ MEAN is a numeric function ([§2023:15.60.1 p2](../../../../standard/2023/clause
 it is that argument. Each table element that ALL selects counts as one argument.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

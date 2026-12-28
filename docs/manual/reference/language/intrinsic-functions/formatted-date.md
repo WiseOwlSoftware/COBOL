@@ -48,7 +48,7 @@ The format above ([§2023:15.39.2](../../../../standard/2023/clause-15/#15-39-2)
 **Returned value.** The result is the date in argument-2, laid out as argument-1 says ([§2023:15.39.4 RV1](../../../../standard/2023/clause-15/#15-39-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -57,7 +57,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns a zero-length value, which a receiving item pads with spaces (entry **DOC-A.1-90**).
+If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, Wise Owl COBOL returns a zero-length value, which a receiving item pads with spaces (entry **DOC-A.1-90**).
 <!-- /hand:specifics -->
 
 ## Editions

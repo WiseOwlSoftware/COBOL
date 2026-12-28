@@ -91,7 +91,7 @@ RECEIVE statement to take the reply ([§2023:14.9.38.4 GR6](../../../../standard
 
 Data-name-2 holds the message tag of a requestor. The current run unit received that message with RECEIVE and has not yet
 replied to it. Otherwise the statement is unsuccessful and an exception condition is set to exist: the standard calls it
-EC-MCS-NO-RECEIVER here, a name its list of exceptions does not contain ([§2023:14.9.38.4 GR7](../../../../standard/2023/clause-14-9-38/#14-9-38-4-gr7)). See WiseOwl COBOL specifics.
+EC-MCS-NO-RECEIVER here, a name its list of exceptions does not contain ([§2023:14.9.38.4 GR7](../../../../standard/2023/clause-14-9-38/#14-9-38-4-gr7)). See Wise Owl COBOL specifics.
 
 RAISING sends an exception to the requestor along with the reply: exception-name-1, or the last exception raised in the
 current run unit with LAST EXCEPTION ([§2023:14.9.38.4 GR8](../../../../standard/2023/clause-14-9-38/#14-9-38-4-gr8)).
@@ -112,7 +112,7 @@ Without it ([§2023:14.9.38.4 GR3](../../../../standard/2023/clause-14-9-38/#14-
 After a WHEN phrase or a declarative returns, control passes to the end of the SEND statement.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -134,7 +134,7 @@ The [communication guide](../../../../user-guide/communication/) shows a server 
   give a command that starts a server when a SEND finds none.
 - **Length** (**D-MCS-LENGTH**). The longest message a server allows is the `maxLength` of its `mcs.json` entry;
   otherwise there is no limit. A reply is measured against the size of the requestor's receiving item.
-- **No requestor** (**D-MCS-NR**). Where the standard's rule writes EC-MCS-NO-RECEIVER, WiseOwl COBOL raises
+- **No requestor** (**D-MCS-NR**). Where the standard's rule writes EC-MCS-NO-RECEIVER, Wise Owl COBOL raises
   EC-MCS-NO-REQUESTER.
 - **RAISING** (**D-MCS-RAISE**). The requestor's RECEIVE takes the reply and is then unsuccessful with the exception sent.
 - **Checking** (**D-MCS-CHECK**). The outcome, and so ON EXCEPTION or NOT ON EXCEPTION, does not depend on exception
@@ -184,7 +184,7 @@ EC-MCS-NO-SERVER
 ```
 
 `ASKER-TAG` identifies no requestor, because this run unit received nothing. The reply fails, ON EXCEPTION runs, and the
-program goes on after END-SEND ([§2023:14.9.38.4 GR3](../../../../standard/2023/clause-14-9-38/#14-9-38-4-gr3), [§2023:14.9.38.4 GR7](../../../../standard/2023/clause-14-9-38/#14-9-38-4-gr7)). WiseOwl COBOL reports EC-MCS-NO-REQUESTER (**D-MCS-NR**).
+program goes on after END-SEND ([§2023:14.9.38.4 GR3](../../../../standard/2023/clause-14-9-38/#14-9-38-4-gr3), [§2023:14.9.38.4 GR7](../../../../standard/2023/clause-14-9-38/#14-9-38-4-gr7)). Wise Owl COBOL reports EC-MCS-NO-REQUESTER (**D-MCS-NR**).
 
 ```cobol edition=2023 format=free
 >>TURN EC-MCS CHECKING ON

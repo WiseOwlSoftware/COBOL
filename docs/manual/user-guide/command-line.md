@@ -63,7 +63,7 @@ for the last digit:
 
 Compile every program, function and class of an application with the same `--sign-encoding`. They share storage: an argument
 passed by reference, an `EXTERNAL` item and a group all carry the stored characters. When two modules that each hold a
-signed item without `SIGN IS SEPARATE` (usage `DISPLAY` or `NATIONAL`) were compiled with different values, WiseOwl COBOL
+signed item without `SIGN IS SEPARATE` (usage `DISPLAY` or `NATIONAL`) were compiled with different values, Wise Owl COBOL
 does not run them together: the compiler refuses the `REPOSITORY` entry that names the other module
 ([COBOL9742](../../reference/diagnostics/cobol9742/)), and a `CALL` of its program takes the `ON EXCEPTION` phrase or ends the run
 with a message that names both options. A module whose signs are all `SEPARATE`, binary or packed runs with either.
@@ -211,7 +211,7 @@ streams that process would have produced, as bytes, and the files it would have 
 `limit`, which ends the compile. Requests are answered one at a time,
 each under its own directory and environment, and the worker ends at the end of its input. A request with `--run`, a nested
 `serve`, or a line that is not a request is refused with status 64. The conformance harness's `run.py` uses it for the compiles of
-the WiseOwl adapter; a worker that crashes or hangs ends only the request it was serving.
+the Wise Owl adapter; a worker that crashes or hangs ends only the request it was serving.
 
 ## vscode
 

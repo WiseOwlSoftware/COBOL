@@ -11,7 +11,7 @@ A compile the in-process runner does not make as the command makes it (a recordi
 default source listing, which the in-process compile omits) is DECLINED (None): run.py's own compile command, through the adapter's
 warm compile server, makes it, so the command's listing path is compiled, and judged by run.py, for every such test.
 
-The replay adapter is the real WiseOwl adapter with this hook added and two variables, `recording` and `log`, set to the recording's and
+The replay adapter is the real Wise Owl adapter with this hook added and two variables, `recording` and `log`, set to the recording's and
 the log's paths. run.py still fills every argv template, builds every environment and stages every file as it does for the real
 adapter: the hook writes each such input into the LOG, which the test compares with what the in-process runner used (the options the
 command's own parser reads from the argv, the environment, the standard input, the staged files). The environment is logged as what

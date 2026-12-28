@@ -34,7 +34,7 @@ once, at the start of the DISPLAY, however many entries have the clause ([§2023
 **Groups.** On a group item the clause applies to every elementary item in the group ([§2023:13.18.6.3 GR2](../../../../standard/2023/clause-13-18-6/#13-18-6-3-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

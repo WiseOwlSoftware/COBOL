@@ -5,7 +5,7 @@ deliberately small and legible (NOT the NIST set) so a diff is human-readable an
 seeded from the pre-refactor emitter; a change that alters no observable behavior leaves them unchanged.
 
 ## Layout
-- `positive/*.cob` — programs expected to COMPILE: `DiagnosticSnapshotTests` snapshots the WiseOwl COBOL diagnostic
+- `positive/*.cob` — programs expected to COMPILE: `DiagnosticSnapshotTests` snapshots the Wise Owl COBOL diagnostic
   surface (a CheckOnly compile) to `../WiseOwl.Cobol.Tests.Characterization/Snapshots/<name>.<edition>.diag.txt`.
 - `negative/*.cob` — programs expected to FAIL with a diagnostic, snapshotted the same way.
 - `<name>.std` sidecar (optional) — the ISO edition to compile at. **Default = 85** (the core edition). Feature

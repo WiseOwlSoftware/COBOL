@@ -38,7 +38,7 @@ divided by (1 + argument-1) ** i. For two amounts the expression is
 `amount-1 / (1 + rate) + amount-2 / (1 + rate) ** 2`.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

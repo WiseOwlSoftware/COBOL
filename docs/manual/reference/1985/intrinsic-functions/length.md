@@ -43,7 +43,7 @@ rules the OCCURS clause gives for a sending item ([§1989:A.2.19.4 RV2](../../..
 characters, such as the slack bytes that the SYNCHRONIZED clause can add ([§1989:A.2.19.4 RV3](../../../../standard/1985/amendment-1/#a-2-19-4-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -58,7 +58,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**DRV-1989-RV-A.2.19.4-3**: WiseOwl COBOL adds no slack bytes for the SYNCHRONIZED clause, so no item holds implicit
+**DRV-1989-RV-A.2.19.4-3**: Wise Owl COBOL adds no slack bytes for the SYNCHRONIZED clause, so no item holds implicit
 FILLER characters at `--std 85`.
 <!-- /hand:specifics -->
 

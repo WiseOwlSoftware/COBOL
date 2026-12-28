@@ -36,7 +36,7 @@ The format above ([§2023:15.33.2](../../../../standard/2023/clause-15/#15-33-2)
 The [SET statement](../../procedure-division/set-statement/) with `SET LAST EXCEPTION TO OFF` sets the status to no exception.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

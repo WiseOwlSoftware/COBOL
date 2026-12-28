@@ -42,7 +42,7 @@ INTEGER-PART returns an integer that is the integer portion of argument-1, and t
   ([§1989:A.2.18.4 RV3](../../../../standard/1985/amendment-1/#a-2-18-4-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

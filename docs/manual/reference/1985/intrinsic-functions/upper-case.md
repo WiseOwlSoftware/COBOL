@@ -40,7 +40,7 @@ by the corresponding uppercase letter ([§1989:A.2.44.4 RV1](../../../../standar
 are unchanged. The value has the same length as argument-1 ([§1989:A.2.44.4 RV2](../../../../standard/1985/amendment-1/#a-2-44-4-rv2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

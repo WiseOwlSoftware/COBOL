@@ -53,7 +53,7 @@ FILLER can name a data, report or screen item, and no statement can refer to a F
 ([§2023:13.18.20.4 GR1](../../../../standard/2023/clause-13-18-20/#13-18-20-4-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -114,7 +114,7 @@ Every file description entry for one external file connector must have the same 
 ([§2023:13.4.5.4 GR2](../../../../standard/2023/clause-13-4/#13-4-5-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -168,7 +168,7 @@ For COBOL-85, see [RECORD clause](../../../../reference/1985/data-division/recor
 <!-- hand:editions -->
 - `--std 2014` and `--std 2002` accept only `CHARACTERS`
   ([§2014:13.18.43.1](../../../../standard/2014/clause-13-18-43/#13-18-43-1),
-  [§2002:13.16.41.1](../../../../standard/2002/clause-13-16-41/#13-16-41-1)). WiseOwl COBOL reports
+  [§2002:13.16.41.1](../../../../standard/2002/clause-13-16-41/#13-16-41-1)). Wise Owl COBOL reports
   [COBOL0900](../../../../reference/diagnostics/cobol0900/) for the word `BYTES`.
 <!-- /hand:editions -->
 

@@ -180,7 +180,7 @@ run a USE procedure that is active and has not yet returned, EC-FLOW-USE is set 
 ([§2023:14.9.49.4 GR2](../../../../standard/2023/clause-14-9-49/#14-9-49-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -204,7 +204,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**After a fatal I-O status.** WiseOwl COBOL continues the run unit after the USE procedure. When a TURN directive has
+**After a fatal I-O status.** Wise Owl COBOL continues the run unit after the USE procedure. When a TURN directive has
 checking on for the `EC-I-O` condition, the run unit ends abnormally instead, unless the procedure executes a RESUME
 statement (**DOC-A.1-218**).
 

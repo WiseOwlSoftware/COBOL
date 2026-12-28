@@ -416,20 +416,20 @@ public static partial class DiagnosticArms
     {
         public static readonly DiagnosticArm UsageFloatBinary128Binary128Processor = new(DiagnosticCatalog.FloatUsageUnsupported,
             "{0}: USAGE FLOAT-BINARY-128 ({1} binary128, ISO {cite0}) is a processor-dependent language element not supported by "
-            + "WiseOwl COBOL ({cite1}): .NET provides no IEEE 754 binary128 type, and the rule pins the format so a double-backed "
+            + "Wise Owl COBOL ({cite1}): .NET provides no IEEE 754 binary128 type, and the rule pins the format so a double-backed "
             + "approximation would be non-conforming",
             new ArmCitation("§2014:13.18.60.3 GR15", "§2023:13.18.60.4 GR16", "§2014:13.18.60.3 GR15", "§2014:13.18.60.3 GR15"),
             new ArmCitation("Annex A.3 item 11", "Annex A.3 item 17", "Annex A.3 item 11", "Annex A.3 item 11"));
 
         public static readonly DiagnosticArm UsageFloatDecimal16Decimal64Processor = new(DiagnosticCatalog.FloatUsageUnsupported,
             "{0}: USAGE FLOAT-DECIMAL-16 ({1} decimal64, ISO {cite0}) is a processor-dependent language element not supported by "
-            + "WiseOwl COBOL ({cite1}): .NET provides no IEEE 754 decimal64 type (System.Decimal is a different format)",
+            + "Wise Owl COBOL ({cite1}): .NET provides no IEEE 754 decimal64 type (System.Decimal is a different format)",
             new ArmCitation("§2014:13.18.60.3 GR16", "§2023:13.18.60.4 GR17", "§2014:13.18.60.3 GR16", "§2014:13.18.60.3 GR16"),
             new ArmCitation("Annex A.3 item 13", "Annex A.3 item 19", "Annex A.3 item 13", "Annex A.3 item 13"));
 
         public static readonly DiagnosticArm UsageFloatDecimal34Decimal128Processor = new(DiagnosticCatalog.FloatUsageUnsupported,
             "{0}: USAGE FLOAT-DECIMAL-34 ({1} decimal128, ISO {cite0}) is a processor-dependent language element not supported by "
-            + "WiseOwl COBOL ({cite1}): .NET provides no IEEE 754 decimal128 type",
+            + "Wise Owl COBOL ({cite1}): .NET provides no IEEE 754 decimal128 type",
             new ArmCitation("§2014:13.18.60.3 GR17", "§2023:13.18.60.4 GR18", "§2014:13.18.60.3 GR17", "§2014:13.18.60.3 GR17"),
             new ArmCitation("Annex A.3 item 13", "Annex A.3 item 19", "Annex A.3 item 13", "Annex A.3 item 13"));
     }
@@ -737,7 +737,7 @@ public static partial class DiagnosticArms
             new ArmCitation("§2023:13.18.13.3 SR3", "§2023:13.18.13.3 SR3", null, null));
 
         public static readonly DiagnosticArm WiseOwlCobolProvidesCodedCharacterSet = new(DiagnosticCatalog.CodeSetClauseViolation,
-            "CODE-SET: WiseOwl COBOL provides the {0} coded character set for a file {1}; "
+            "CODE-SET: Wise Owl COBOL provides the {0} coded character set for a file {1}; "
             + "{2} ({rule0}: the clause \"is dependent upon a device capable of supporting the specified code\"; the conformance "
             + "statement, DOC-A.3-27)",
             new ArmCitation("Annex B §2002:B.3 item 11", "Annex A §2023:A.3 item 27", "Annex B §2002:B.3 item 11", "Annex A §2014:A.3 item 21"));
@@ -769,7 +769,7 @@ public static partial class DiagnosticArms
             new ArmCitation("§1985:VII.3.4.3 SR2", "§1985:VII.3.4.3 SR2", null, null));
 
         public static readonly DiagnosticArm CodedCharacterSetNoRepresentationMedium = new(DiagnosticCatalog.CodeSetClauseViolation,
-            "CODE-SET {0}: the {1} coded character set has no representation on the medium that WiseOwl COBOL provides, so the "
+            "CODE-SET {0}: the {1} coded character set has no representation on the medium that Wise Owl COBOL provides, so the "
             + "clause's conversion cannot be done ({cite0} ; the conformance statement, DOC-A.3-27). The code sets provided on a "
             + "medium are NATIVE, STANDARD-1, STANDARD-2, UCS-4, UTF-8, UTF-16 and the ASCII and EBCDIC code-names",
             new ArmCitation("§1985:C.3 item 8", "Annex A §2023:A.3 item 27", "Annex B §2002:B.3 item 11", "Annex A §2014:A.3 item 21"));
@@ -1533,7 +1533,7 @@ public static partial class DiagnosticArms
     public static class PictureItemTooLarge
     {
         public static readonly DiagnosticArm PictureDescribesCharacterPositionsWiseOwlCobol = new(DiagnosticCatalog.PictureItemTooLarge,
-            "{0}: PICTURE {1} describes {2}{3} character positions — WiseOwl COBOL's maximum for one elementary item is {4} (⚠ "
+            "{0}: PICTURE {1} describes {2}{3} character positions — Wise Owl COBOL's maximum for one elementary item is {4} (⚠ "
             + "implementor-defined: {rule0})",
             new ArmCitation("§1985:VI.5.9.3 SR4 bounds only the WRITTEN character-string", "§2023:13.18.40.3 SR4 bounds only the WRITTEN character-string and SR14 only a numeric item's digit positions, and Annex A.1 carries no maximum-item-size item", "§2002:13.16.38.2 SR4 bounds only the WRITTEN character-string and SR14 only a numeric item's digit positions, and Annex A.1 carries no maximum-item-size item", "§2014:13.18.40.2 SR4 bounds only the WRITTEN character-string and SR14 only a numeric item's digit positions, and Annex A.1 carries no maximum-item-size item"));
     }
@@ -1839,7 +1839,7 @@ public static partial class DiagnosticArms
     public static class OccursDynamicBoundAboveMaximum
     {
         public static readonly DiagnosticArm ValueExceedsImplementationMaximumInteger4 = new(DiagnosticCatalog.OccursDynamicBoundAboveMaximum,
-            "OCCURS DYNAMIC {0} {1}: the value exceeds this implementation's maximum of {2} for integer-4 and integer-5 (WiseOwl "
+            "OCCURS DYNAMIC {0} {1}: the value exceeds this implementation's maximum of {2} for integer-4 and integer-5 (Wise Owl "
             + "COBOL's conformance statement, DOC-A.1-60); {rule0}: \"Their values shall not exceed this maximum value.\"",
             new ArmCitation("§2014:13.18.38.2 SR29", "§2023:13.18.38.3 SR29", "§2014:13.18.38.2 SR29", "§2014:13.18.38.2 SR29"));
     }

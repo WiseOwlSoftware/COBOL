@@ -163,7 +163,7 @@ means a condition-name qualified or subscripted as necessary
 ([§1985:IV.4.3.8.6 p5](../../../../standard/1985/section-iv/#iv-4-3-8-6-p5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -181,7 +181,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 When the 1985 text leaves open how many report descriptions make an unqualified LINE-COUNTER or PAGE-COUNTER
-ambiguous, WiseOwl COBOL counts the reports of the nearest program that describes one visible at the reference: the
+ambiguous, Wise Owl COBOL counts the reports of the nearest program that describes one visible at the reference: the
 program itself or, when it describes none, the nearest containing program with a GLOBAL report. An unqualified counter
 refers to that program's report when it has exactly one (D-85-COUNTER-QUAL).
 <!-- /hand:specifics -->

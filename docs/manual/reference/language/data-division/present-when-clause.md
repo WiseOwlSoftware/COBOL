@@ -69,7 +69,7 @@ storage with, an operand of a DESTINATION clause that appears later in the descr
 statement ([§2023:13.18.41.4 GR6](../../../../standard/2023/clause-13-18-41/#13-18-41-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

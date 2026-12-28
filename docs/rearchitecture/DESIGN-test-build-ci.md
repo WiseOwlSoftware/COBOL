@@ -128,7 +128,7 @@ Every job states `timeout-minutes` and begins with a checkout retried once.
 ### 1.4a The nightly (`.github/workflows/nightly.yml`) — the compiler tests too slow for every merge
 
 A scheduled run of main (09:17 UTC) that blocks nothing; each job is independent. `guard`: the NIST corpus through the
-`cobol` CLI (`scripts/guard-fast.sh`). `suite-85`: WiseOwl's 1985-suite results against their per-test record
+`cobol` CLI (`scripts/guard-fast.sh`). `suite-85`: Wise Owl's 1985-suite results against their per-test record
 (`conformance-suite/harness/measurements.py verify`), both OSes. `differential`: the GnuCOBOL differential, every
 accept/reject verdict compared per case with the committed baseline (Windows).
 
@@ -183,11 +183,11 @@ IX999Z  IX     pending        -                                        none     
   `scripts/guard-verdict.sh`).
 - `NistDifferentialTests` reads `corpus.tsv` via `[MemberData]`, NOT a hand-maintained `[InlineData]` list.
 - The bash guard reads the same file for its population (the asserted rows plus their declared predecessors) and its EXPECTED verdicts: a plain
-  `divergent` row expects `MATCH` (the golden IS the ISO-conforming output WiseOwl COBOL must reproduce).
+  `divergent` row expects `MATCH` (the golden IS the ISO-conforming output Wise Owl COBOL must reproduce).
   ⛔ **A fact about the rows is DERIVED, through one reader** — `scripts/guard-population.sh`, sourced by
   `guard-fast.sh`, `guard-run-group.sh` and the audit. A hand-written list of the divergent names in the guard, beside the manifest, would be three writings with no comparison and would drift; the one-reader rule holds.
 - ⛔ **A `divergent` row whose note begins `TERMINATES EC-<NAME>` is the other kind**: its golden
-  records a run that continued past a fatal I-O status nothing covers, and WiseOwl COBOL's ISO §2023:9.1.13.1 choice
+  records a run that continued past a fatal I-O status nothing covers, and Wise Owl COBOL's ISO §2023:9.1.13.1 choice
   (Annex A.1 item 103) ends the run unit there. The run must exit non-zero on that condition (`TERMINATES <EC>`, scored
   by `guard-verdict.sh#guard_termination_verdict`, called by both runners). From COBOL-2002 on the report names the whole
   exception-name. COBOL-85 has no exception conditions, so its report names the I-O status and file alone, and the run is identified by the condition's COBOL-85 status class: the first status digit
@@ -219,7 +219,7 @@ program that writes a second file is graded with no change anywhere.
   `NistDifferentialTests`) and `guard-verdict.sh#guard_files_apply` (called by `guard-run-group.sh`, so the nightly
   `guard` job grades the same files).
 - **Bytes, not text.** The files are compared byte-for-byte (`-text` in `.gitattributes`): a sequential or relative
-  file has no line terminator, an indexed store is binary. They hold WiseOwl COBOL's own file format (the standard
+  file has no line terminator, an indexed store is binary. They hold Wise Owl COBOL's own file format (the standard
   leaves the storage layout to the implementor, ISO §2023:13.18.43.4 GR2); the standard-defined content is what the CCVS
   program reads back and reports in its print file. Two exceptions, each because the HOST decides the bytes: a TEXT
   file (only tab, line feed, form feed, carriage return and printable ASCII) is compared with each CR LF taken as LF,
@@ -920,7 +920,7 @@ flow analysis in parallel.
 | baseline: IL assemblies, Debug | 4.1-4.3 s |
 | Release IL (no ReadyToRun) | 4.7 s (no gain: Debug versus Release is not the cost) |
 | Roslyn, ANTLR and System.CommandLine ReadyToRun only | 2.8 s |
-| the WiseOwl assemblies ReadyToRun as well | 2.2 s |
+| the Wise Owl assemblies ReadyToRun as well | 2.2 s |
 | `TieredPGO` off | 1.8 s |
 | nullable flow analysis off (`#nullable enable annotations`) | 1.8-2.0 s (inside the noise of a loaded host: the pass ran on a worker thread; it is removed, not measured apart) |
 
@@ -930,7 +930,7 @@ flow analysis in parallel.
   are, §3.16) into `obj/r2r/<configuration>/` (one per configuration: each publish copies its own images into it, so a shared one would be rewritten by every build of the other), then copies those assemblies over the IL beside `cobol.exe` in the project's output, by equality (`SkipUnchangedFiles`); crossgen's outputs are under the completion record of §3.16. That directory is the compiler every
   harness (`run.py`, the NIST runner, `TestRepo.CobolCommand`), `run_probe.py` and `dotnet build` users start, at any configuration;
   Debug and Release both. The crossgen step is incremental per assembly, so Roslyn and ANTLR are compiled once per checkout and the
-  WiseOwl assemblies when they change. `CobolCliReadyToRun=false` leaves the IL. In-process users (the test hosts) load their own IL
+  Wise Owl assemblies when they change. `CobolCliReadyToRun=false` leaves the IL. In-process users (the test hosts) load their own IL
   copies and are unchanged.
 - **The references stay portable.** The publish builds no references, so it compiles against the portable assemblies the outer
   build made. A library that names `RuntimeIdentifiers` (the runtime, for its own per-platform publish) is RID-specific to the SDK
@@ -987,7 +987,7 @@ process may commit, 20 to 198 MB in steps of 2, three programs, `csharp` and `sr
 question 7 of 100 ended the process in the runtime.
 
 **The harness.** The adapter's optional `compile-server` (`config.CompileServer`) names the worker's command and the operations it serves
-(WiseOwl: `{cobol} serve`, `compile` and `flag`, never `run`). `run.py` holds `--compile-workers` of them (default a quarter of `--jobs`, at
+(Wise Owl: `{cobol} serve`, `compile` and `flag`, never `run`). `run.py` holds `--compile-workers` of them (default a quarter of `--jobs`, at
 least one; 0 is the cold path. A warm worker holds 177 MB after its first compile and 235 MB after 60, so the 32 partitions' two each are about 15 GB,
 against the 203 cold `cobol.exe` of 170 MB the family held at once before) and sends each served operation
 to an idle worker (`WorkerPool`, `Run.operation`). THE CRASH AND HANG RULE: a worker that ends before it answers (`Step.died`), or does

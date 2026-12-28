@@ -10,7 +10,7 @@
     <IsPackable>true</IsPackable>
     <PackageId>WiseOwl.COBOL.Templates</PackageId>
     <PackageType>Template</PackageType>
-    <Title>WiseOwl COBOL project templates</Title>
+    <Title>Wise Owl COBOL project templates</Title>
     <Description>COBOL projects for dotnet new: cobol-console, a program that runs, and cobol-library, programs that C# and COBOL projects call.</Description>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <IncludeBuildOutput>false</IncludeBuildOutput>

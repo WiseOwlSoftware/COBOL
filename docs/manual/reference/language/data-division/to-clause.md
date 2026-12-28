@@ -47,7 +47,7 @@ ACCEPT screen statement that refers to the item runs
 ([§2023:13.18.56.4 GR2](../../../../standard/2023/clause-13-18-56/#13-18-56-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

@@ -67,7 +67,7 @@ More rules for initial and recursive programs are in the common, initial and rec
 [§2023:8.6.6](../../../../standard/2023/clause-8-6/#8-6-6) ([§2023:11.10.4 GR5](../../../../standard/2023/clause-11/#11-10-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

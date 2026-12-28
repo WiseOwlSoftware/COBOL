@@ -15,7 +15,7 @@ public enum RefOutcome
     /// a subscript (§2023:8.4.2.3.2), a reference to a declaration that was itself refused, …. A caller binds a refusal
     /// node; the statement funnel's refusal ledger fails the compile (COBOL2362) if the claim was false.</summary>
     Reported,
-    /// <summary>A legal reference in a shape WiseOwl COBOL has not built. The resolver has already put it on the
+    /// <summary>A legal reference in a shape Wise Owl COBOL has not built. The resolver has already put it on the
     /// unbuilt-operand ledger, so the statement funnel announces it (COBOL1756) even if the caller dropped it;
     /// <see cref="RefResolution.Shape"/> names which shape, and <see cref="DeferredShapes"/> names who owns
     /// building it.</summary>

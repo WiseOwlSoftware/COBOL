@@ -32,9 +32,9 @@ nothing.
                 exit 125, when it holds more memory than the suite runner allows a test (run.py MEMORY_LIMIT).
 A conformance case (a program whose header states its `source-format`) is compiled as the suite runner compiles it: each
 placeholder of a name only the implementor gives (conformance-suite/harness/implementor_names.py) is replaced by the name the
-WiseOwl adapter supplies, `source-format: default` passes no format option, and the default locales it asks for (`default-locales`)
+Wise Owl adapter supplies, `source-format: default` passes no format option, and the default locales it asks for (`default-locales`)
 are those of the run. A file given by --with is copied as it is.
-The run's environment is this process's with the suite's WiseOwl adapter's `environment` over it
+The run's environment is this process's with the suite's Wise Owl adapter's `environment` over it
 (conformance-suite/adapters/wiseowl.json: the USER and SYSTEM locales pinned, the message-control directory the run
 directory), so a MATCH here is what the suite runner would compare.
 
@@ -78,7 +78,7 @@ from host_os import open_shared_log  # noqa: E402  (the one opener of a log this
 from process_job import ProcessJob  # noqa: E402  (the one way to hold, and kill, a whole process tree)
 from standard_streams import ensure_utf8  # noqa: E402
 
-#: The suite's WiseOwl adapter: its `environment` (the USER and SYSTEM locales pinned, the message-control directory in
+#: The suite's Wise Owl adapter: its `environment` (the USER and SYSTEM locales pinned, the message-control directory in
 #: the work directory) is every probe's too, so a program prints here what it prints under the suite runner.
 ADAPTER = SUITE / "adapters" / "wiseowl.json"
 
@@ -113,7 +113,7 @@ def fresh_directory(root: pathlib.Path, stem: str) -> pathlib.Path:
 
 
 def suite_adapter() -> suite_config.Adapter:
-    """The suite's WiseOwl adapter. One that does not load stops the run (SystemExit naming its problems): a probe never
+    """The suite's Wise Owl adapter. One that does not load stops the run (SystemExit naming its problems): a probe never
     runs under a guessed environment or name."""
     adapter, problems = suite_config.load_adapter(ADAPTER)
     if adapter is None:

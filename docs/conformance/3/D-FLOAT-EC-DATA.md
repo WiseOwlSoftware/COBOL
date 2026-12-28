@@ -17,7 +17,7 @@
   `conformance:cases/_unassigned/pb271_float_receiver_overflow`. -->
   **That test is made on the algebraic value of the sender, before it is converted to the receiver's format.** It is not inferred from the converted result, because the sender need not be a finite binary64 number: a STANDARD-DECIMAL intermediate reaches ±9.999…E+6144 and becomes ±Infinity in the conversion. Without the test on the value itself, `MOVE 1.0E+400 TO` a
   FLOAT-BINARY-64 (or -32, or FLOAT-LONG) would store +Infinity and raise NOTHING, at every checking level — and that literal is legal (A.1 item 82) in the DEFAULT arithmetic mode, so the case reaches ordinary programs. <!-- maintainers: the screen is on the `CobolDec` itself --> ⚠ **What a program does without checking is a determination of its own:** checking is off by default
-  (§2023:14.6.13.1.1) and GR6 d)4.a makes the receiver's content undefined in the overflow case, so WiseOwl COBOL
+  (§2023:14.6.13.1.1) and GR6 d)4.a makes the receiver's content undefined in the overflow case, so Wise Owl COBOL
   performs the ISO/IEC 60559 conversion and keeps its result — ±Infinity for an over-range value, zero for an
   under-range one, which is not this EC in either direction. <!-- maintainers: `conformance:cases/_unassigned/pb271_float_receiver_overflow` pins that
   half; `conformance:cases/14.9.25-MOVE/ec_data_overflow` pins the checking-ON half. -->

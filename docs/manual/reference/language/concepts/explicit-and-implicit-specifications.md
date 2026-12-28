@@ -53,7 +53,7 @@ subscripts, parts of reference modifiers and operands of arithmetic expressions,
 time ([§2023:8.4.5 p6](../../../../standard/2023/clause-8-4/#8-4-5-p6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

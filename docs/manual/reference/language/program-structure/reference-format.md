@@ -179,7 +179,7 @@ At the end of the compilation group the converted group is processed. The implem
 listing ([§2023:6.5 p2](../../../../standard/2023/clause-6/#6-5-p2), [§2023:6.5 p3](../../../../standard/2023/clause-6/#6-5-p3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -217,7 +217,7 @@ For COBOL-85, see [Reference format](../../../../reference/1985/program-structur
   ([§2002:6.2.7 p1](../../../../standard/2002/clause-6/#6-2-7-p1)). They may stand anywhere
   after the SOURCE-COMPUTER paragraph ([§2002:6.2.7 p2](../../../../standard/2002/clause-6/#6-2-7-p2)), and are comments unless that
   paragraph has WITH DEBUGGING MODE ([§2002:6.2.7 p3](../../../../standard/2002/clause-6/#6-2-7-p3)). The 2014 and 2023
-  editions have none. WiseOwl COBOL warns at 2002 and refuses a debugging line at 2014 and 2023.
+  editions have none. Wise Owl COBOL warns at 2002 and refuses a debugging line at 2014 and 2023.
 - The 2014 and 2002 editions let the fixed continuation indicator break a COBOL word or a PICTURE character-string, not
   only a literal ([§2014:6.3.4 p2](../../../../standard/2014/clause-6/#6-3-4-p2),
   [§2002:6.2.4 p2](../../../../standard/2002/clause-6/#6-2-4-p2)). COBOL 2023 removed the continuation of COBOL words;

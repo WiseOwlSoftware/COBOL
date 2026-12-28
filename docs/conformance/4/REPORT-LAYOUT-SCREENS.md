@@ -4,7 +4,7 @@ order: 23
 > ⚖ **DETERMINATION — the compile-time screens of the report layout rules refuse what no presentation can excuse
 > (§2023:13.18.14.3 SR7/SR8, §2023:13.18.35.3 SR6, §2023:13.18.57.4 GR7/GR8)**. Several of these
 > rules are stated over a condition only the run can settle, and the standard leaves how a compiler judges them to
-> the implementor. WiseOwl COBOL screens a rule only where **every presentation of the program breaks it**, and leaves
+> the implementor. Wise Owl COBOL screens a rule only where **every presentation of the program breaks it**, and leaves
 > the remainder to the run-time condition the standard pairs with it (EC-REPORT-COLUMN-OVERLAP §2023:13.18.14.4 GR4,
 > EC-REPORT-PAGE-WIDTH GR5, EC-REPORT-LINE-OVERLAP §2023:13.18.35.4 GR3, EC-REPORT-PAGE-LIMIT GR2). (1) **"Each subject to a
 > different PRESENT WHEN clause"** (SR7, SR8 a), SR6 a)–e)) means each of the two items carries a clause the other does

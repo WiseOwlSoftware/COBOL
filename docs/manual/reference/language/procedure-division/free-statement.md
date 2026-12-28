@@ -42,7 +42,7 @@ statements. For a fatal condition this applies only if those statements do not e
 execution continues with the next statement as if no exception condition had been raised ([§2023:14.9.15.4 GR2](../../../../standard/2023/clause-14-9-15/#14-9-15-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

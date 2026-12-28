@@ -9,6 +9,6 @@
   spelling of the sibling EC-MCS-REQUESTOR-FAILED is consistent between Table 13 and E.3.2, so only NO-REQUESTER
   differs. GnuCOBOL 3.2 agrees: `libcob/exception.def` registers EC-MCS-NO-REQUESTER (1A05) and no -OR alias.
   Accepting EC-MCS-NO-REQUESTOR as well would be a nonstandard extension (section 3.2 below) that nothing asks for. So
-  WiseOwl COBOL has EC-MCS-NO-REQUESTER only (a COBOL-2023 name, raised by SEND and RECEIVE), and EC-MCS-NO-REQUESTOR is an unknown exception-name: COBOL0711 at every edition that has the TURN
+  Wise Owl COBOL has EC-MCS-NO-REQUESTER only (a COBOL-2023 name, raised by SEND and RECEIVE), and EC-MCS-NO-REQUESTOR is an unknown exception-name: COBOL0711 at every edition that has the TURN
   directive. <!-- maintainers: `ExceptionCatalog`. Witnessed by `conformance:cases/_unassigned/pb3149_ec_mcs_no_requester_table13` and
   `conformance:cases/_unassigned/pb3149-ec-mcs-no-requestor-unknown`. -->

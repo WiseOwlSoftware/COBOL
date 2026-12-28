@@ -7,7 +7,7 @@
     "The TO phrase of an ASSIGN clause lists operands in a combination this implementation does not allow. ",
     "ISO §2023:12.4.5.1 writes `ASSIGN [TO] {device-name-1 | literal-1} …`, and ISO §2023:12.4.5.2 SR5: \"The meaning ",
     "and rules for the allowable specification of device-name-1 and the value of literal-1 are defined by ",
-    "the implementor.\" WiseOwl COBOL allows ONE operand, which names the physical file, or a device class (DISK ",
+    "the implementor.\" Wise Owl COBOL allows ONE operand, which names the physical file, or a device class (DISK ",
     "or PRINTER) followed by ONE operand naming the file (the conformance statement, section 7 DOC-A.1-71)."
   ],
   "citation": "Annex A.1 item 71",
@@ -23,7 +23,7 @@
       "template": [
         "SELECT {0}: the ASSIGN clause's TO phrase lists {1} operands ({2}); {rule0} leaves the allowable specification of ",
         "device-name-1 and literal-1 to the implementor, and this implementation allows ONE operand naming the file, or a ",
-        "device class ({4}) followed by ONE operand naming the file (WiseOwl COBOL's conformance statement, section 7, ",
+        "device class ({4}) followed by ONE operand naming the file (Wise Owl COBOL's conformance statement, section 7, ",
         "DOC-A.1-71){5}"
       ],
       "citations": [

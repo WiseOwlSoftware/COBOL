@@ -1,6 +1,6 @@
 - **D-ODO-RECEIVING — an occurs-depending group that holds its own DEPENDING ON item is tested when it receives**. §2023:13.18.38.4 GR7 (§2014:13.18.38.3 GR7, §2002:13.16.36.3 GR7) asks that data-name-1 "shall fall within the
   bounds from integer-1 through integer-2" when "any data item subordinate or superordinate to the subject of entry is referenced", and sets
-  EC-BOUND-ODO when it does not. GR8 b) uses "the maximum length of the group" when the group is a receiving operand. **WiseOwl COBOL's reading:** a receiving
+  EC-BOUND-ODO when it does not. GR8 b) uses "the maximum length of the group" when the group is a receiving operand. **Wise Owl COBOL's reading:** a receiving
   reference is a reference, and GR8 b) chooses the length of the operation without lifting GR7. So with checking for EC-BOUND-ODO on, MOVE, INITIALIZE,
   STRING, UNSTRING, ACCEPT, READ INTO and RETURN INTO, and the BY REFERENCE and RETURNING operands of CALL and INVOKE, set the condition when the count is out
   of bounds before the statement stores, whether data-name-1 lies inside the group or outside it. The first MOVE or READ INTO into a record whose

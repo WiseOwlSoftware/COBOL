@@ -1,7 +1,7 @@
 - **D-ORDERING-TABLES — the default ordering table of each edition, and the data it is derived from (§2002:15.69.2 AR4 /
   §2014:15.79.2 AR5 / §2023:15.85.3 AR5)**: each edition names one table of ISO/IEC 14651 as the default of STANDARD-COMPARE, and
   the three tables order some texts differently (§2014:E.2 item 27: "The new table contains several additional characters which may
-  affect the result of some comparisons"). WiseOwl COBOL holds a table for each name. No ISO/IEC 14651 table is read or shipped: UTS
+  affect the result of some comparisons"). Wise Owl COBOL holds a table for each name. No ISO/IEC 14651 table is read or shipped: UTS
   #10 (Unicode Collation Algorithm), "Synchronization with ISO/IEC 14651", states which version of the algorithm each edition of
   ISO/IEC 14651 is synchronized with, so the Default Unicode Collation Element Table (DUCET) of that version gives the weights.
 

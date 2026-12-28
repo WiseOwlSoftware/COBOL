@@ -71,7 +71,7 @@ A word defined both in the method's Data Division and in the object's refers, in
 declaration. The object's is not accessible there ([§2023:11.7.4 GR5](../../../../standard/2023/clause-11/#11-7-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

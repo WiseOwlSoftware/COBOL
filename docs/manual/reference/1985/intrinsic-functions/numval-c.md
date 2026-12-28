@@ -66,7 +66,7 @@ clause of the SPECIAL-NAMES paragraph names another ([§1989:A.2.30.3 AR5](../..
 is `-`, `CR` or `DB`, positive otherwise. The value has 18 digits ([§1989:A.2.30.4 RV2](../../../../standard/1985/amendment-1/#a-2-30-4-rv2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -76,7 +76,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL ignores the leading and trailing spaces of argument-2, so a `PIC X(3)` argument-2 that holds `$` is the
+Wise Owl COBOL ignores the leading and trailing spaces of argument-2, so a `PIC X(3)` argument-2 that holds `$` is the
 currency string `$` (determination D-85-NUMVAL-C-CURRENCY-SPACES). The choice gives the same value as the 1989 text for
 every argument-1 that conforms to it.
 

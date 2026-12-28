@@ -29,7 +29,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// (§2023:13.18.63.4 GR3), cite.py OK: "In the linkage section, VALUE clauses take effect only during the execution of an
 /// explicit or implicit INITIALIZE statement"): LA shows the host's value, never VVVV.</para>
 /// <para>A program activated by the operating system (the <c>Main</c> of a <c>cobol</c> executable) is the other
-/// §2023:13.7.4 GR3 case, whose effect is undefined; WiseOwl COBOL gives each formal its category default there, which the
+/// §2023:13.7.4 GR3 case, whose effect is undefined; Wise Owl COBOL gives each formal its category default there, which the
 /// golden <c>conformance:cases/A.1-Implementor-defined-language-element-list/pb2671_omitted_formal_category_default</c> pins.</para>
 /// </summary>
 public sealed class NonCobolActivatorLinkageTests

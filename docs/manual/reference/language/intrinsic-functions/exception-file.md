@@ -44,7 +44,7 @@ The format above ([§2023:15.28.2](../../../../standard/2023/clause-15/#15-28-2)
 - Otherwise the first two characters are the I-O status value, and the file-name follows, exactly as the SELECT clause spells it.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -53,7 +53,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-With a file-name, WiseOwl COBOL returns the I-O status that the file has now (entry **D-EXCEPTION-FILE-ARGUMENT**). After a later successful statement on the file, that status is 00, although the form without an argument still reports the earlier exception.
+With a file-name, Wise Owl COBOL returns the I-O status that the file has now (entry **D-EXCEPTION-FILE-ARGUMENT**). After a later successful statement on the file, that status is 00, although the form without an argument still reports the earlier exception.
 
 An exception becomes the last exception status when checking for it is on, for example with `>>TURN EC-I-O CHECKING ON`.
 <!-- /hand:specifics -->

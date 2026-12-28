@@ -47,7 +47,7 @@ end of the screen ([§2023:13.18.21.4 GR1](../../../../standard/2023/clause-13-1
 ([§2023:13.18.21.4 GR2](../../../../standard/2023/clause-13-18-21/#13-18-21-4-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

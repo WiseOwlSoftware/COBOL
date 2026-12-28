@@ -140,7 +140,7 @@ The components of an identifier apply in this order, the first one first
 7. a reference modifier, to the identifier on its left.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

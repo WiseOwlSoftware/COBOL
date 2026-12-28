@@ -3,7 +3,7 @@
   category national."* SR4 then admits identifier-4 *"as usage display and category alphabetic, alphanumeric, or
   numeric; or as usage national and category national or numeric"*. A numeric receiver is never category national,
   so SR3 read by category alone would forbid every national sender from reaching SR4's usage-national numeric
-  receiver, leaving that arm of SR4 unusable — no reading of the two rules together supports that. **WiseOwl COBOL
+  receiver, leaving that arm of SR4 unusable — no reading of the two rules together supports that. **Wise Owl COBOL
   reads SR4's own pairing into SR3: a usage-national numeric identifier-4 stands with the national operands, a
   usage-display numeric identifier-4 with the others**; every other operand answers by its §2023:8.5.2.1 class,
   and a figurative delimiter (GR7: it takes identifier-1's class) never mixes. Operands that do mix are refused (COBOL2306).

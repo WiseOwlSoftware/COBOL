@@ -83,7 +83,7 @@ The rows and NIST terms rose because 20 tests left the portable suite (18 swept,
 - **R2-3:** a copy between two identical layouts (PICTURE, usage, SIGN, SYNCHRONIZED, OCCURS item for item; COMP and
   COMPUTATIONAL one usage) maps item to twin and passes only a foreign value; a shared area counts only when another
   of its descriptions is written (a VALUE clause, a name a procedure division names, a READ of its file). The
-  receiver of a MOVE is a write, not a read. 1985-GR-VI_5_14_4-8 and -9 are back in the 85 suite: WiseOwl (run.py
+  receiver of a MOVE is a write, not a read. 1985-GR-VI_5_14_4-8 and -9 are back in the 85 suite: Wise Owl (run.py
   --compiler wiseowl, this tree's Debug build) PASS 2 of 2; GnuCOBOL 3.2 -std=cobol85 (WSL) PASS 2 of 2, their baseline
   PASS restored.
 - **R2-2:** `collating_issues` refuses ORD, CHAR, and ORD-MAX, ORD-MIN, MAX, MIN of arguments not all numeric, wherever
@@ -187,7 +187,7 @@ unrecorded). The rows term rose by the rows only the withdrawn tests witnessed.
   ORD("A"), CHAR(66) displayed, MAX("A" "B"), ORD-MAX(X Z), ORD of a reference-modified CHAR, ORD(CHAR(ORD("A")))'s
   inner ORD, ORD-MAX(TE(ALL)), a tie with an item a MOVE writes, MAX("A" CHAR(66)).
   Re-admitted (the `portable: unverified` marker removed, their 85 GnuCOBOL baseline entries restored as main held
-  them): `g85_bf42_01`, `g85_bf42_02`, `func_expr_arg` (85 and 2014), `1985-GR-III_2-p143`. WiseOwl (`run.py --compiler
+  them): `g85_bf42_01`, `g85_bf42_02`, `func_expr_arg` (85 and 2014), `1985-GR-III_2-p143`. Wise Owl (`run.py --compiler
   wiseowl`, this tree's Debug build, every edition each accepts): PASS 5 of 5. GnuCOBOL 3.2 `-std=cobol85` (WSL):
   p143 PASS; g85_bf42_01, g85_bf42_02 and func_expr_arg FAIL, "syntax error, unexpected ALL" at the ALL subscript
   (§1985:IV.4.3.8.2.3 SR7, GnuCOBOL's; the bf42 pair's measurement already carries that cause), the verdicts main's

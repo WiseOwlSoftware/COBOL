@@ -167,7 +167,7 @@ public sealed record BoundOdoExtent(Place Depending, int MinOccurs, int MaxOccur
 /// The wrong use cannot be written: the constructor is private, and the node is obtainable
 /// only as a <see cref="BoundFailure.Refused"/> (the SOURCE is wrong and the site reported the rule, the one statement funnel
 /// fails the compile with COBOL2362 if the statement drew no error) or as an <see cref="BoundFailure.Unbuilt"/> shape
-/// (WiseOwl COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile silently into a
+/// (Wise Owl COBOL's gap, announced by that funnel as COBOL1756). Either way it can never compile silently into a
 /// run-time abort.</summary>
 public sealed record BoundExprError : BoundExpr, IBoundErrorNode<BoundExprError>
 {
@@ -177,7 +177,7 @@ public sealed record BoundExprError : BoundExpr, IBoundErrorNode<BoundExprError>
     /// <summary>What could not be bound: the text of the run-time guard.</summary>
     public string Feature => Failure.Feature;
 
-    /// <summary>True for a shape WiseOwl COBOL has not built; false for a refusal of the source.</summary>
+    /// <summary>True for a shape Wise Owl COBOL has not built; false for a refusal of the source.</summary>
     public bool IsUnbuilt => Failure.IsUnbuilt;
 
     private BoundExprError(BoundFailure failure) { Failure = failure; }

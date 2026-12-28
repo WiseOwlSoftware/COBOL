@@ -1,6 +1,6 @@
-# WiseOwl COBOL — Report Writer (deep-dive design)
+# Wise Owl COBOL — Report Writer (deep-dive design)
 
-> **Status: LIVE / authoritative subsystem design** for the WiseOwl COBOL rewrite (COBOL → idiomatic
+> **Status: LIVE / authoritative subsystem design** for the Wise Owl COBOL rewrite (COBOL → idiomatic
 > typed-native C# via Roslyn; no byte substrate). This doc CLOSES the SSOT's "designed only to the seam"
 > scope flag for Report Writer (`docs/DESIGN.md` §15.5 and its §14 verb table): the subsystem is now
 > implemented. The locked invariants and cross-cutting consistency live in the SSOT; spec authority is
@@ -1021,7 +1021,7 @@ deep-dive table points here.
   the §2023:13.18.41.4 GR3g absent-SUM neither-prints-nor-resets case.
 - **⛔ EVERY corpus golden and unit fact below that observes report CONTENT lives at `--std 2023`, and the reason
   is not the Report Writer** (an 85 subsystem): the only way to read a report file back is a second SELECT with
-  `ORGANIZATION LINE SEQUENTIAL`, a COBOL-2023 introduction (§2023:12.4.5.10.3 GR2), and a WiseOwl COBOL
+  `ORGANIZATION LINE SEQUENTIAL`, a COBOL-2023 introduction (§2023:12.4.5.10.3 GR2), and a Wise Owl COBOL
   report file is host-newline-delimited text (CR LF on Windows, LF on Linux and macOS: DOC-A.1-159) whatever its own ORGANIZATION, so a record-sequential read-back of it is
   misaligned. `ReportWriterConformanceTests` compiles whole at 2023 for that reason, and the nine 2002 goldens
   moved to `tests/conformance/2023/`. `pb326_flow_report_unconditional` dropped its read-back instead (COBOL-85 refuses the program,

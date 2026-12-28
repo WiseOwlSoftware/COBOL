@@ -121,7 +121,7 @@ printed. With GROUP INDICATE it prints the value only under the conditions that 
 [GROUP INDICATE clause](../group-indicate-clause/)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -148,11 +148,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 The initial value of a Working-Storage item without a VALUE clause is undefined
-([§1985:VI.5.15.6 GR1](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr1)). Whatever WiseOwl COBOL happens to
+([§1985:VI.5.15.6 GR1](../../../../standard/1985/section-vi-5/#vi-5-15-6-gr1)). Whatever Wise Owl COBOL happens to
 place there is not a documented choice, and a conforming program does not rely on it.
 
 **D-CONDITION-NAME-VALUE-SIZE**: at `--std 85` a condition-name's nonnumeric literal must not be longer than its
-conditional variable ([§1985:VI.5.15.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-15-3-sr3)). WiseOwl COBOL
+conditional variable ([§1985:VI.5.15.3 SR3](../../../../standard/1985/section-vi-5/#vi-5-15-3-sr3)). Wise Owl COBOL
 refuses `88 C VALUE "ab"` under a `PIC X` item ([COBOL1740](../../../../reference/diagnostics/cobol1740/)). Later editions accept it.
 
 Most of the other entries listed above decide points of later editions (a level-88 THROUGH range over a collating

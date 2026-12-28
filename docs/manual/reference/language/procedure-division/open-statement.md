@@ -191,7 +191,7 @@ same open mode, SHARING, RETRY and REWIND phrases. If a USE procedure for one of
 processing continues with the next file ([§2023:14.9.27.4 GR20](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr20)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -224,7 +224,7 @@ whether that connector is in the same run unit or another. **DOC-A.1-76**: every
 **DOC-A.1-153**: a file with no LOCK MODE clause and no SHARING clause, opened without a SHARING phrase, locks no
 records. It still respects the locks of other connectors.
 
-**DOC-A.1-129**: the OPEN validates only the attributes the file's own bytes record; WiseOwl COBOL writes nothing beside
+**DOC-A.1-129**: the OPEN validates only the attributes the file's own bytes record; Wise Owl COBOL writes nothing beside
 a data file. A record sequential file of fixed-length records and a line-delimited file record none, but an OPEN EXTEND of a
 fixed-length file, other than a print or report file, whose size is not a whole number of records gives status 39. A
 variable-length

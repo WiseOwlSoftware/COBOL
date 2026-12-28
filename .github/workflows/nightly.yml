@@ -5,7 +5,7 @@ name: Nightly
 #
 #   guard               the NIST corpus through the `cobol` CLI (scripts/guard-fast.sh), each program a separate process
 #                       and every verdict audited against the manifest. The merge group runs the same programs in-process.
-#   suite-85            WiseOwl's results on the 1985 conformance suite against their per-test record, on both OSes.
+#   suite-85            Wise Owl's results on the 1985 conformance suite against their per-test record, on both OSes.
 #   differential        the GnuCOBOL differential: the external GnuCOBOL corpus through the built compiler, red on any
 #                       per-case accept/reject flip against the committed baseline.
 #   member-census       every runtime or base-library member a compiled program of the oracle population references is
@@ -26,10 +26,10 @@ jobs:
   # CCVS-85 programs its population derives from tests/nist/corpus.tsv, runs each in its own clean directory after
   # exactly its declared predecessors across the runner's cores, and audits every verdict against the manifest
   # (scripts/guard-nist-audit.sh). Linux only: the NIST loop is bash. A non-zero exit (any REGRESSION, DIFF, FAIL*, audit
-  # finding or build warning) fails the job. ⛔ IT MEASURES WiseOwl COBOL (kb/Work PB750): the leg refuses to start if the
+  # finding or build warning) fails the job. ⛔ IT MEASURES Wise Owl COBOL (kb/Work PB750): the leg refuses to start if the
   # resolved binary does not reference WiseOwl.Cobol.Compiler, and names the compiler in its `=== NIST (cobol): … ===` line.
   guard:
-    name: Guard (WiseOwl COBOL NIST, parallel)
+    name: Guard (Wise Owl COBOL NIST, parallel)
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
@@ -62,7 +62,7 @@ jobs:
       - name: Run parallel guard (scripts/guard-fast.sh)
         run: bash scripts/guard-fast.sh
 
-  # ── WiseOwl's results on the 1985 conformance suite, against the per-test record (conformance-suite/harness/
+  # ── Wise Owl's results on the 1985 conformance suite, against the per-test record (conformance-suite/harness/
   # measurements.py): a test that fails with no record, or a record on a test that now passes, is red. ──
   suite-85:
     name: 1985 suite against its record (${{ matrix.os }})
@@ -84,6 +84,11 @@ jobs:
         timeout-minutes: 5
         with:
           submodules: false
+      - name: Check out the conformance suite (private)
+        uses: ./.github/actions/checkout-suite
+        timeout-minutes: 8
+        with:
+          key: ${{ secrets.CONFORMANCE_SUITE_KEY }}
       - name: Setup the toolchain (toolchain.env's exact versions, cached)
         uses: ./.github/actions/setup-toolchain
         timeout-minutes: 5
@@ -96,8 +101,8 @@ jobs:
       - name: Build the solution
         shell: bash
         run: dotnet build WiseOwl.Cobol.sln --nologo -v quiet
-      # The run's own exit status compares against a baseline WiseOwl does not keep, so `verify` is the judge.
-      - name: WiseOwl's 85 failures against their record (measurements.py verify)
+      # The run's own exit status compares against a baseline Wise Owl does not keep, so `verify` is the judge.
+      - name: Wise Owl's 85 failures against their record (measurements.py verify)
         shell: bash
         run: |
           python conformance-suite/harness/generate.py

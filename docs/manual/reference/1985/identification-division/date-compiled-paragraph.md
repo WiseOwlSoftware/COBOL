@@ -47,7 +47,7 @@ DATE-COMPILED paragraph that is present is replaced during compilation with a pa
 what the listing shows.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -57,7 +57,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL writes a source listing by default at `--std 85` (**DOC-A.1-117** above), and the listing prints the
+Wise Owl COBOL writes a source listing by default at `--std 85` (**DOC-A.1-117** above), and the listing prints the
 paragraph as `DATE-COMPILED.` followed by the compilation timestamp, in place of the comment-entry you wrote. The
 compiler also gives warning COBOL0903 for the paragraph at `--std 85`, because the paragraph is an obsolete element.
 <!-- /hand:specifics -->

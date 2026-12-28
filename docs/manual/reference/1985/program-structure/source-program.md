@@ -69,7 +69,7 @@ lines run out ([§1985:IV.5.2 p2](../../../../standard/1985/section-iv/#iv-5-2-p
 except the last must end with an end program header ([§1985:VI.2.3.3 GR2](../../../../standard/1985/section-vi-2/#vi-2-3-3-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

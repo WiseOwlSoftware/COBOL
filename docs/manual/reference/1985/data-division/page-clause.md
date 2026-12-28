@@ -85,7 +85,7 @@ pages ([§1985:XIII.3.8.3 SR9](../../../../standard/1985/section-xiii/#xiii-3-8-
 [presentation rules](../report-group-presentation-rules/) of its type ([§1985:XIII.3.8.4 GR4](../../../../standard/1985/section-xiii/#xiii-3-8-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -101,7 +101,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL writes a report file as lines of text. A page advance is a form feed character (0x0C) in place of the
+Wise Owl COBOL writes a report file as lines of text. A page advance is a form feed character (0x0C) in place of the
 newline after the last line written on the page; the lines are not padded to the page size, so a page ends at its last
 printed line (**DOC-A.1-159**).
 <!-- /hand:specifics -->

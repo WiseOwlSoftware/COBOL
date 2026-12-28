@@ -99,7 +99,7 @@ element, to be deleted from the next standard ([§1985:XV.1.1 p3](../../../../st
 ([§1985:XVI.1.1 p1](../../../../standard/1985/section-xvi/#xvi-1-1-p1)). It is an obsolete element, to be deleted from the next standard ([§1985:XVI.1.1 p2](../../../../standard/1985/section-xvi/#xvi-1-1-p2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -108,7 +108,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-At `--std 85` WiseOwl COBOL claims the high subset of COBOL-85, all language elements of the highest level of every
+At `--std 85` Wise Owl COBOL claims the high subset of COBOL-85, all language elements of the highest level of every
 required module, with the highest level of every optional module: Report Writer, Communication, Debug, Segmentation and
 Intrinsic Function. No option selects a lower subset or level, so the compiler enforces none of the level 1
 restrictions. The conformance statement's COBOL-85 section computes the claim from every rule of the standard and names

@@ -2,7 +2,7 @@
 heading: "### 9.2 The hardware components (§1985:I.1.5.2.5.1)"
 ---
 "In order for an implementation to meet the requirements for this Standard COBOL, the implementor must specify the hardware
-components that the implementation supports" (§1985:I.1.5.2.5.1). WiseOwl COBOL supports these components: **mass storage**,
+components that the implementation supports" (§1985:I.1.5.2.5.1). Wise Owl COBOL supports these components: **mass storage**,
 on which every file of every organization is one host file (§7, A.1 item 24); the **host's character set**, which holds every
 character of the COBOL character set (§9.3); the **binary and packed decimal data formats**; **line-stream display devices**,
 CONSOLE, SYSIN, SYSOUT and SYSERR (A.1 item 189); and **vertical positioning in a print file**, the lines and pages a WRITE

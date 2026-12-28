@@ -47,7 +47,7 @@ format is in [§2023:11.9.2](../../../../standard/2023/clause-11/#11-9-2) (see S
 clause in an OPTIONS paragraph of a contained element overrides it there ([§2023:11.9.4 GR1](../../../../standard/2023/clause-11/#11-9-4-gr1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

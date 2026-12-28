@@ -81,7 +81,7 @@ otherwise, that happens once, as the first operation of the statement
 ([§1985:IV.4.3.8 p4](../../../../standard/1985/section-iv/#iv-4-3-8-p4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -107,7 +107,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 [§1985:IV.4.3.8.4.4 GR4](../../../../standard/1985/section-iv/#iv-4-3-8-4-4-gr4) says the positions *must* lie within
-the item but names no outcome when they do not. WiseOwl COBOL refuses a literal position outside a fixed-size item at
+the item but names no outcome when they do not. Wise Owl COBOL refuses a literal position outside a fixed-size item at
 compile time ([COBOL2670](../../../../reference/diagnostics/cobol2670/)), and when a computed position or length falls outside the item at run time it ends the run
 unit with a run-time error that names the reference and the item's size. It never pads or clamps the part named. The
 **REFMOD-UNCHECKED** entry above records the determination.

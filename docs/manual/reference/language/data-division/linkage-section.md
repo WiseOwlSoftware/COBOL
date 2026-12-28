@@ -79,7 +79,7 @@ does, the implementor defines it
 ([§2023:13.7.4 GR5](../../../../standard/2023/clause-13-7/#13-7-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

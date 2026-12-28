@@ -16,7 +16,7 @@ public sealed record FrontendOptions
 
     /// <summary>
     /// When non-null, enables NIST CCVS preprocessing for the named test (e.g. <c>"NC101A"</c>): the
-    /// <c>XXXXX###</c>/<c>XXXXP###</c>/<c>XXXXD###</c> placeholders are substituted with WiseOwl COBOL-appropriate
+    /// <c>XXXXX###</c>/<c>XXXXP###</c>/<c>XXXXD###</c> placeholders are substituted with Wise Owl COBOL-appropriate
     /// values so the CCVS conformance programs compile.
     /// </summary>
     public string? NistTestName { get; init; }

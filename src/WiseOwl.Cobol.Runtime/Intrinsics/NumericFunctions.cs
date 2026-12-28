@@ -28,7 +28,7 @@ namespace WiseOwl.Cobol.Runtime.Intrinsics;
 /// digit bounds prove that the work fits <see cref="CobolWide.MaxDigits"/> (<c>IntrinsicCarrierRules.WideWork</c>).</item>
 /// </list>
 /// <para>Why the native bodies round once. Under native arithmetic the method of evaluating "all integer and numeric functions" is the
-/// implementor's (§2023:8.8.1.3), and §2023:15.4.1 makes the value "an implementor-defined approximation of the value of that expression". WiseOwl
+/// implementor's (§2023:8.8.1.3), and §2023:15.4.1 makes the value "an implementor-defined approximation of the value of that expression". Wise Owl
 /// COBOL's choice is GnuCOBOL's, which evaluates these functions from the exact argument values: <c>VARIANCE (P, P - 1)</c> of a
 /// 39-digit P is 0.25, and <c>FUNCTION ABS (BIG * BIG * K3)</c> of 18-, 18- and 3-digit items is every digit of the 39-digit product
 /// (docs/conformance DOC-A.1-123). A 34-digit image of an argument would answer for another argument.</para>

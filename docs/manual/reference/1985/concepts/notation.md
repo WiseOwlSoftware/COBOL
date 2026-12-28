@@ -86,7 +86,7 @@ does at execution or compilation, and how elements relate
 ([§1985:IV.3.2 p1](../../../../standard/1985/section-iv/#iv-3-2-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

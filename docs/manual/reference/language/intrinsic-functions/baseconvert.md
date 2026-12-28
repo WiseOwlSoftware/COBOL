@@ -47,7 +47,7 @@ argument-1 gives a national function ([§2023:15.12.1 Table 1 row 2](../../../..
 argument-3, with the digits 0 to 9 and the upper-case letters A to F ([§2023:15.12.4 RV1](../../../../standard/2023/clause-15/#15-12-4-rv1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -58,7 +58,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- hand:specifics -->
 Because argument-1 is an unsigned integer for a base below 11, write `1010` and not `"1010"` for a binary literal.
 
-Write the digits above 9 as capital letters. WiseOwl COBOL treats a lowercase `a` to `f` as a character that is not a
+Write the digits above 9 as capital letters. Wise Owl COBOL treats a lowercase `a` to `f` as a character that is not a
 digit of the base, and rejects such a literal at compile time
 ([COBOL1642](../../../../reference/diagnostics/cobol1642/)).
 

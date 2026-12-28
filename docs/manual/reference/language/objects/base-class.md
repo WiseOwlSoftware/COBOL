@@ -40,7 +40,7 @@ element that invoked New ([§2023:16.2.1.2 GR2](../../../../standard/2023/clause
 ([§2023:16.2.2.2 GR1](../../../../standard/2023/clause-16/#16-2-2-2-gr1)). Use it when you do not know the class of an object.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

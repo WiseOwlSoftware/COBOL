@@ -3,7 +3,7 @@
   described by the same data description entry, the result of the statement is undefined"; GR2: "When the data items
   are described by the same data description entry, the result of the statement is the same as if the data items
   shared no part of their respective storage areas"; Annex A.2 item 36 lists both the entries that do not
-  share a description (a) and "one or more of the operands is reference-modified" (b). **WiseOwl COBOL's behavior is the snapshot:**
+  share a description (a) and "one or more of the operands is reference-modified" (b). **Wise Owl COBOL's behavior is the snapshot:**
   the sending operand is evaluated completely before any part of the receiving operand changes, whatever the two
   share, so `MOVE X(1:5) TO X(2:5)` of `ABCDEF` gives `AABCDE` (the characters 1 to 5 are copied as they stood),
   the backward move `MOVE X(2:5) TO X(1:5)` gives `BCDEFF`, a REDEFINES view gives the same, and a group sent into

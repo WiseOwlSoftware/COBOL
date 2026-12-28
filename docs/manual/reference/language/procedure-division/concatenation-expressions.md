@@ -53,7 +53,7 @@ zero-length literal ([§2023:8.8.3.3 GR2](../../../../standard/2023/clause-8-8/#
 be used anywhere such a literal may be ([§2023:8.8.3.3 GR3](../../../../standard/2023/clause-8-8/#8-8-3-3-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

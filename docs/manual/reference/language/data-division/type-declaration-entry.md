@@ -33,7 +33,7 @@ of the hierarchy and the clauses an entry may contain are those of the
 and its names mean, and the [TYPE clause](../type-clause/) says how an item takes the type.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

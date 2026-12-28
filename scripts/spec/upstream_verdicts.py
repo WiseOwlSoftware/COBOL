@@ -243,7 +243,7 @@ upstream_edition: {edition}
 
 ## Our compiler
 
-{new.get('ours') or (f'WiseOwl COBOL passes the conformance tests that show it: {shown}.' if shown else 'No conformance test shows it.')}
+{new.get('ours') or (f'Wise Owl COBOL passes the conformance tests that show it: {shown}.' if shown else 'No conformance test shows it.')}
 
 ## Fix site
 

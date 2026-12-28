@@ -96,7 +96,7 @@ any of them has one, the same values for integer-1 to integer-4, and the same ex
 data-name-4 ([§1985:VII.3.7.4 GR11](../../../../standard/1985/section-vii/#vii-3-7-4-gr11)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -120,7 +120,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- hand:specifics -->
 **Page values that break the rules.** [§1985:VII.3.7.4 GR2](../../../../standard/1985/section-vii/#vii-3-7-4-gr2) and [§1985:VII.3.7.4 GR3](../../../../standard/1985/section-vii/#vii-3-7-4-gr3) require a page body greater
 than zero and a footing start between 1 and the page body, and COBOL-85 gives no result for a data-name whose value
-breaks them. WiseOwl COBOL makes the OPEN OUTPUT (or the WRITE that starts the next page) unsuccessful with the
+breaks them. Wise Owl COBOL makes the OPEN OUTPUT (or the WRITE that starts the next page) unsuccessful with the
 implementor-defined I-O status `90` (a 9x status, [§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)), so a FILE STATUS item or a USE procedure sees it.
 After such a WRITE the file stays open, and every later WRITE gives `90` until the file is closed.
 
@@ -130,7 +130,7 @@ ADVANCING 1 LINE in every state of the device, so the first such WRITE after the
 the page body.
 
 **NOT-EOP-FOOTING-1985.** This departs from the words of [§1985:VII.4.7.4 GR18](../../../../standard/1985/section-vii/#vii-4-7-4-gr18), which define the end-of-page
-condition for a WRITE "with the END-OF-PAGE phrase". WiseOwl COBOL treats the condition as a state of the page: it occurs
+condition for a WRITE "with the END-OF-PAGE phrase". Wise Owl COBOL treats the condition as a state of the page: it occurs
 when a WRITE prints or spaces in the footing area, whichever of the END-OF-PAGE and NOT END-OF-PAGE phrases the WRITE
 carries. A WRITE with only the NOT
 END-OF-PAGE phrase therefore transfers to its imperative statement only when it stays out of the footing area and does
@@ -219,7 +219,7 @@ AFTER PAGE: 1
 ```
 
 When the page size comes from a data item, its value is read at the OPEN OUTPUT ([§1985:VII.3.7.4 GR7](../../../../standard/1985/section-vii/#vii-3-7-4-gr7)). A value of
-zero breaks [§1985:VII.3.7.4 GR2](../../../../standard/1985/section-vii/#vii-3-7-4-gr2); WiseOwl COBOL makes the OPEN unsuccessful with I-O status `90`, so the file is not
+zero breaks [§1985:VII.3.7.4 GR2](../../../../standard/1985/section-vii/#vii-3-7-4-gr2); Wise Owl COBOL makes the OPEN unsuccessful with I-O status `90`, so the file is not
 open and the WRITE fails with status `48`, the status for a WRITE to a file not open in the output or extend mode
 ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)).
 

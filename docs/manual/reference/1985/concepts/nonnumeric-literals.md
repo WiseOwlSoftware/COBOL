@@ -47,7 +47,7 @@ Every nonnumeric literal is of category alphanumeric, even when its characters l
 ([§1985:IV.4.2.2.2.1.3 GR3](../../../../standard/1985/section-iv/#iv-4-2-2-2-1-3-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

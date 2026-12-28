@@ -11,12 +11,12 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>A test's verdict and why (<see cref="ConformanceSuiteRunner"/>); <paramref name="Kind"/> is how a FAIL or NO VERDICT fails, which a test
-/// with a recorded WiseOwl failure is held to (<see cref="RecordedFailureJudgement"/>); <see cref="FailureKind.None"/> for a PASS or NOT APPLICABLE.</summary>
+/// with a recorded Wise Owl failure is held to (<see cref="RecordedFailureJudgement"/>); <see cref="FailureKind.None"/> for a PASS or NOT APPLICABLE.</summary>
 internal readonly record struct SuiteResult(string Verdict, string Reason, FailureKind Kind = FailureKind.None);
 
 /// <summary>
 /// ⛔ THE IN-PROCESS RUNNER OF THE CONFORMANCE SUITE (DESIGN-conformance-suite.md §5, §13 S1c): one
-/// test at one edition, judged exactly as <c>conformance-suite/harness/run.py</c> judges it through the WiseOwl
+/// test at one edition, judged exactly as <c>conformance-suite/harness/run.py</c> judges it through the Wise Owl
 /// adapter, but compiled by <see cref="CompilerDriver"/> in this process (through <see cref="CompiledProgramCache"/>,
 /// so a re-gate recompiles nothing it already compiled) instead of by one <c>cobol</c> process per test.
 /// </summary>
@@ -39,14 +39,14 @@ internal readonly record struct SuiteResult(string Verdict, string Reason, Failu
 ///     harness budget is a non-observation, never a value), or the harness could not run the test.</item>
 /// </list>
 /// <para><b>Each test runs in a fresh working directory</b> holding a byte copy of each declared file, with stdin
-/// closed (or fed the file its header's <c>stdin</c> declares, design §3.1) and the default locales pinned (<see cref="CutRunner.RunExit"/>; the WiseOwl adapter pins the same for
+/// closed (or fed the file its header's <c>stdin</c> declares, design §3.1) and the default locales pinned (<see cref="CutRunner.RunExit"/>; the Wise Owl adapter pins the same for
 /// <c>run.py</c>); the program is compiled from a directory of its own holding its source
 /// and declared files, named as its copy library (<c>run.py</c> compiles in the working directory, which the
 /// <c>cobol</c> command searches first, DOC-A.1-40), and a flagged test's control compiles in a directory inside the
 /// test's. The working directory is removed afterwards.</para>
 /// <para><b>A multi-unit test</b> (its header's <c>build</c> or <c>compilations</c>, DESIGN-external-repository §17.1) compiles its steps in the
 /// order the manifest lists them into that one working directory, which is the run unit's application directory: each
-/// declared unit to <c>&lt;output&gt;.dll</c> with its step's WiseOwl options, and the test's own source AT ITS PLACE in the
+/// declared unit to <c>&lt;output&gt;.dll</c> with its step's Wise Owl options, and the test's own source AT ITS PLACE in the
 /// list, so a step after it compiles beside, and may overwrite the output of, the program already built (the stale
 /// caller: the callee rebuilt after its caller). The run follows the last step.</para>
 /// <para><b>A test that declares an output file</b> (its header's <c>output-file</c>, design §3.1) is also judged on that file in its
@@ -142,7 +142,7 @@ internal static partial class ConformanceSuiteRunner
 
     /// <summary>The compile of one declared unit (<paramref name="file"/>) of <paramref name="program"/>, a test of several: the unit
     /// staged beside the declared files, its assembly <c>&lt;output&gt;.dll</c> in
-    /// <paramref name="work"/>, compiled as the test is at <paramref name="edition"/> with the step's own WiseOwl options.</summary>
+    /// <paramref name="work"/>, compiled as the test is at <paramref name="edition"/> with the step's own Wise Owl options.</summary>
     private static CompilerDriver.Options UnitOptions(ISuiteProgram program, string file, string output,
         IReadOnlyDictionary<string, string> unitOptions, string edition, string work)
     {
@@ -289,7 +289,7 @@ internal static partial class ConformanceSuiteRunner
         if (!control.Site.Any()) return null;
         if (test.Mechanism != "compile")
         {
-            // WiseOwl's warnings of obsolete and archaic elements are on in every compile, so its `elements` is its ordinary compile.
+            // Wise Owl's warnings of obsolete and archaic elements are on in every compile, so its `elements` is its ordinary compile.
             CompilerDriver.Options shown = test.Expect == "flag" ? FlagOptions(control, edition, controlWork) : options;
             (compiled, crash) = Compile(shown, seen, test.Mechanism, control.Id);
             if (compiled is null) return new(NoVerdict, $"the compiler, on its control {control.Id}, crashed: {crash}", FailureKind.Abend);
@@ -337,26 +337,26 @@ internal static partial class ConformanceSuiteRunner
 
     private static string SiteName(SuiteTest test) => string.Join(" or ", test.Site.Select(p => PlaceName(p.File, p.Line)));
 
-    /// <summary>The verdict on a test's WiseOwl warning pin (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>): null when the
+    /// <summary>The verdict on a test's Wise Owl warning pin (<c>wiseowl/diagnostics/</c>'s <c>warn-at</c>): null when the
     /// test pins none or the compile of the program REPORTED it as a warning (at a line of the test's site when it is
     /// <paramref name="sited"/>), otherwise the failure. The program must have compiled: a warning pins what
-    /// WiseOwl accepts and reports, never a refusal (that is <c>refuse-at</c>).</summary>
+    /// Wise Owl accepts and reports, never a refusal (that is <c>refuse-at</c>).</summary>
     private static SuiteResult? WarnsVerdict(CompilerDriver.Result result, SuiteTest test, bool sited)
     {
         if (test.Warns is not { } warns) return null;
         if (!result.Success)
-            return new(Fail, $"WiseOwl must compile it with the warning {warns}; it ended {result.Status}: {FirstLines(result.Diagnostics.Errors())}");
+            return new(Fail, $"Wise Owl must compile it with the warning {warns}; it ended {result.Status}: {FirstLines(result.Diagnostics.Errors())}");
         string[] warnings = [.. result.Diagnostics.Warnings().SelectMany(w => w.ToString().ReplaceLineEndings("\n").Split('\n'))];
         bool reported = warnings.Any(w => w.Contains(warns, StringComparison.OrdinalIgnoreCase)
             && (!sited || (ReadDiagnostic(w, test) is { } d && test.Site.Contains((d.File, d.Line)))));
         return reported ? null
-            : new(Fail, $"WiseOwl reports no warning {warns}{(sited ? $" at line {SiteName(test)}" : "")}: {FirstLines(result.Diagnostics.Warnings())}");
+            : new(Fail, $"Wise Owl reports no warning {warns}{(sited ? $" at line {SiteName(test)}" : "")}: {FirstLines(result.Diagnostics.Warnings())}");
     }
 
     /// <summary>Put a test's declared files in <paramref name="work"/> (byte copies, for its run) and its source with
     /// them in a compile directory of its own, through <see cref="CompiledProgramCache.StageSource"/> so the same test
     /// compiles from the same path every run; returns the source path to compile. The compile directory is the
-    /// program's copy library. A declared file keeps its place beside the test: a WiseOwl test's library folder
+    /// program's copy library. A declared file keeps its place beside the test: a Wise Owl test's library folder
     /// (<c>&lt;library&gt;/&lt;file&gt;</c>) is staged as that folder, and every file as its bytes (a library text in
     /// UTF-16 is what a test of reading one witnesses). The source, and a declared file that holds one, is staged with every placeholder
     /// of its program text replaced by the adapter's name (<see cref="SuiteSource"/>, DESIGN-conformance-suite.md §3.3),
@@ -403,7 +403,7 @@ internal static partial class ConformanceSuiteRunner
 
     /// <summary>The compile of <paramref name="source"/> the adapter's <c>compile</c> (or, with <paramref name="flag"/>,
     /// its <c>flag</c>: the §2023:4.2.10 warning mechanism invoked) makes: the edition, the test's reference format, the
-    /// source's own directory as the copy library, and a WiseOwl test's WiseOwl compile options.</summary>
+    /// source's own directory as the copy library, and a Wise Owl test's Wise Owl compile options.</summary>
     private static CompilerDriver.Options Options(string source, string dll, string edition, string sourceFormat,
         bool flag, IReadOnlyDictionary<string, string> wiseOwlOptions)
     {
@@ -442,7 +442,7 @@ internal static partial class ConformanceSuiteRunner
         return result.Status == CompilerDriver.Outcome.BackendError ? (null, FirstLines(result.Diagnostics.Errors())) : (result, null);
     }
 
-    /// <summary>A WiseOwl test's WiseOwl compile options (<c>wiseowl/options/</c>, which the generator validates),
+    /// <summary>A Wise Owl test's Wise Owl compile options (<c>wiseowl/options/</c>, which the generator validates),
     /// applied as the <c>cobol</c> command's <c>--sign-encoding</c>, <c>--numeric-display</c>, <c>--flag-extensions</c>, <c>--repository-update</c>, <c>--repository-check</c>, <c>--repository-definitions</c>, <c>--conformance-checking</c>, <c>--listing</c> and (a build step's alone) <c>--std</c>
     /// apply them.</summary>
     private static CompilerDriver.Options WithWiseOwlOptions(CompilerDriver.Options options,
@@ -469,7 +469,7 @@ internal static partial class ConformanceSuiteRunner
                 // directory, where the program may read it (kb/Work PB5926)
                 "listing" => options with { Listing = value == "on" ? new WiseOwl.Cobol.Listing.ListingRequest() : null },
                 "std" => options with { Edition = EditionInfo.Of(int.Parse(value, CultureInfo.InvariantCulture), options.Edition.Permissive) },   // a build step's own edition (generate.py STEP_EDITION_OPTION)
-                _ => throw new SuiteHarnessException($"'{key}' is not a WiseOwl compile option"),
+                _ => throw new SuiteHarnessException($"'{key}' is not a Wise Owl compile option"),
             };
         }
         return options;

@@ -79,7 +79,7 @@ separately, so the same data gets more than one set of checks. A PRESENT WHEN cl
 ([§2023:13.18.44.4 GR3](../../../../standard/2023/clause-13-18-44/#13-18-44-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -91,7 +91,7 @@ The conformance statement records these entries for this entry's rules:
 
 <!-- hand:specifics -->
 A redefinition shows the storage of the item it redefines, byte for byte. What it shows of a binary or index item
-therefore depends on how WiseOwl COBOL represents that usage:
+therefore depends on how Wise Owl COBOL represents that usage:
 
 - COMPUTATIONAL (COMP) data has the representation of BINARY data. A redefinition reads and writes the same bytes, most
   significant byte first (**DOC-A.1-208**).

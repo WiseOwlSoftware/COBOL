@@ -1,7 +1,7 @@
 - **D-INCOMPATIBLE-FIXED — Incompatible data in a fixed-point numeric sending operand (§2023:14.6.13.2 GR2).** The standard makes the
   RESULT OF THE REFERENCE undefined — "the result of the reference is undefined and an EC-DATA-INCOMPATIBLE
   exception condition is set to exist" — so what happens to the value is an implementor determination.
-  WiseOwl COBOL: **under EC-DATA-INCOMPATIBLE checking the exception is fatal at the SENDING READ** (a USE declarative
+  Wise Owl COBOL: **under EC-DATA-INCOMPATIBLE checking the exception is fatal at the SENDING READ** (a USE declarative
   may RESUME, in which case the raising statement is abandoned and every receiver it had not yet stored is
   unchanged); **with checking off the content decodes DETERMINISTICALLY** — a zoned position that is not a digit
   contributes no digit and an all-non-digit image is zero, a packed nibble above 9 contributes none, a binary
@@ -10,7 +10,7 @@
   same) says of content that is not numeric "If checking for EC-DATA-INCOMPATIBLE is not enabled … then no transfer
   occurs and control passes to the next statement", so `1 `, ` 1`, `1A` and `-1` in a PIC 9(2) selector select no
   procedure-name, whatever digits they hold. §1985:VI.6.15.4 GR3 has no such sentence and §1985:VI.6.4.7 leaves the result
-  undefined; WiseOwl COBOL takes the later editions' result there too. <!-- maintainers: Pinned by `pb8100_go_to_depending_not_numeric`
+  undefined; Wise Owl COBOL takes the later editions' result there too. <!-- maintainers: Pinned by `pb8100_go_to_depending_not_numeric`
   and `pb8100_go_to_depending_not_numeric_85`. --> Only an elementary numeric item
   whose storage is characters (a REDEFINES view, or an item under a group used as a whole operand —
   §2023:14.9.25.4 GR4 fills such a group "without consideration for the individual elementary or group items") can hold such

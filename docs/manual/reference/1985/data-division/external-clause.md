@@ -57,7 +57,7 @@ describing it again, see the [GLOBAL clause](../global-clause/).
 ([§1985:X.4.5.4 GR4](../../../../standard/1985/section-x/#x-4-5-4-gr4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -73,7 +73,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL checks that the descriptions of one external record agree, in size, where both descriptions are in one
+Wise Owl COBOL checks that the descriptions of one external record agree, in size, where both descriptions are in one
 compilation group ([COBOL7735](../../../diagnostics/cobol7735/), for
 [§1985:X.4.5.4 GR2](../../../../standard/1985/section-x/#x-4-5-4-gr2)), and does the same for the entries that
 describe one external file connector ([COBOL6847](../../../diagnostics/cobol6847/)). It does not compare the

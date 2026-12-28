@@ -55,7 +55,7 @@ witness (they stay in rows).
 `status_reads.py --edition 85 --record` (1071 tests: none 943, use-ends-run 128; none continues) and `--edition 2002 --record` (113, all
 none); `coverage.py --record --edition 85` (points files of `pb235_same_record_area_close` and `pb317_open_no_rewind_85`);
 `run.py --compiler gnucobol --editions 85,2002` under WSL, `measurements.py record --edition 85`: second compiler 0 of 2086 tests without
-a verdict, 0 failures without a cause. WiseOwl passes the five changed tests (`run.py --compiler wiseowl`, 7 PASS at 85 and 2002).
+a verdict, 0 failures without a cause. Wise Owl passes the five changed tests (`run.py --compiler wiseowl`, 7 PASS at 85 and 2002).
 The GnuCOBOL baseline changed in two lines: the removed `1985-GR-VII_4_3_4-12` and `pb317_open_no_rewind_85` FAIL to PASS (the run's one
 improvement; the baseline was edited by that single value, not re-recorded whole, because the run's `pb5125_relative_write_key_range_pre2014`
 hit the 600 s hang guard, a flake outside this note).

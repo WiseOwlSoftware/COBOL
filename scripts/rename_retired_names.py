@@ -6,14 +6,14 @@
     python scripts/rename_retired_names.py --check      # the audit: exit 1 naming every retired name, 2 NOT RUN
     python scripts/rename_retired_names.py --self-test
 
-⛔ WHY (owner decision, kb/Work PB3837): the product is WiseOwl COBOL (NuGet id WiseOwl.COBOL, the
+⛔ WHY (owner decision, kb/Work PB3837): the product is Wise Owl COBOL (NuGet id WiseOwl.COBOL, the
 executable `cobol`), and the code takes its name. The names of the two earlier products — the one this compiler was
 written as and the legacy byte engine it replaced — are RETIRED outside history: the projects, assemblies, solution and
 root namespace are WiseOwl.Cobol (`src/WiseOwl.Cobol.*`, `tests/WiseOwl.Cobol.Tests.*`, `WiseOwl.Cobol.sln`, namespace
 `WiseOwl.Cobol.*`), an identifier that carried the old name carries `WiseOwlCobol`, the implementor's environment
 variables are WISEOWL_COBOL_* (never COBOL_*: `SwitchStore.Prefix` is COBOL_, the external-switch family of §2023:12.3.7.4 GR2, so
 an implementor variable there would be a switch a program can name), the design documents drop the old prefix
-(`docs/DESIGN.md`, `docs/REARCHITECTURE_PLAN.md`, …), and prose names the product WiseOwl COBOL.
+(`docs/DESIGN.md`, `docs/REARCHITECTURE_PLAN.md`, …), and prose names the product Wise Owl COBOL.
 
 ⭐ RE-RUNNABLE AND IDEMPOTENT, like scripts/rename_diagnostic_prefix.py (kb/Work PB3575), whose rules it applies first
 so a branch cut before both renames converts in one run. A branch cut before this rename can run it again after merging
@@ -36,7 +36,7 @@ rewritten file holds no retired name — the self-test asserts it of every case)
   - a design document's name (DOC_STEMS, each a document in the tree) drops the prefix; every other upper-case prefix
     (the environment variables, `HARNESS_LOG` among them) is WISEOWL_COBOL_, and the runtime test's pattern for "a
     variable the runtime reads" names the two prefixes it keeps;
-  - prose: the compiler's first name is WiseOwl COBOL, the product it always was; a phrase naming the legacy byte
+  - prose: the compiler's first name is Wise Owl COBOL, the product it always was; a phrase naming the legacy byte
     ENGINE (`the legacy <name> engine`, `the deleted <name> engine`, `<name> (the legacy … engine)`) is the legacy
     engine, never the product, because that engine was never this product; the legacy name alone, which the repository
     and the project also carried, is the product; a lower-case name (a semgrep rule id, a scratch folder, a stamp
@@ -66,6 +66,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import rename_diagnostic_prefix as diagnostic_prefix
+import suite_tree
 from standard_streams import ensure_utf8
 
 REPO = Path(__file__).resolve().parents[1]
@@ -81,6 +82,9 @@ EXCEPT = (
     "scripts/rename_diagnostic_prefix.py",
     "scripts/rename_retired_names.py",
     ".claude/settings.local.json",
+    # Records of reads, each held to the digest it was imported with.
+    "tests/version-matrix/lineage-reads-1985/",
+    "tests/version-matrix/lineage-reads-2002/",
 )
 
 #: An enumeration of fewer tracked paths than this is a broken one (a missing observation is not a negative one).
@@ -89,6 +93,12 @@ MIN_TRACKED = 10000
 #: The two retired names, spelled once (the rules below build every spelling from them, so this file reads as rules).
 _OLD = b"Cobol" + b"Net"          # the compiler's first name, in every casing below
 _LEGACY = b"Cobol" + b"Sharp"     # the legacy byte engine's product name
+
+
+#: The product's name written as one word in prose, alone or before `COBOL`: the name is Wise Owl COBOL, and only the names
+#: of code and packages (`WiseOwl.Cobol`, `WiseOwl.COBOL`, `WiseOwlCobol`, WISEOWL_COBOL_*, WiseOwlSoftware) join it. A quoted or
+#: backquoted `WiseOwl` alone, a member named so and a path segment are code.
+_JOINED = (rb"(?<!\w)Wise" + rb"Owl(?= COBOL\b)|(?<![\w./\\`@:>^-])Wise" + rb"Owl(?=(?:'|\xe2\x80\x99)s\b|-[a-z]|[,;:)|\r\n]|\.(?:\s|$)| (?!=)|$)")
 
 
 def _ci(word: bytes) -> bytes:
@@ -102,7 +112,7 @@ def _ci(word: bytes) -> bytes:
 #: half (`Cobol(?!Net\.`, `COBOL(NET)?_`) — but never a word that merely begins with it (`…network`), and the legacy
 #: product's name. The audit's one pattern.
 RETIRED = re.compile(_ci(b"Cobol") + rb"(?:[._-]|\\+\.|\(\?!|\(\?:|\()?" + _ci(b"Net") + b"(?!" + _ci(b"work") + b")|"
-                     + _ci(b"Cobol") + _ci(b"Sharp"))
+                     + _ci(b"Cobol") + _ci(b"Sharp") + b"|" + _JOINED)
 
 #: The design documents' stems: each is a document in the tree, docs/<stem>.md once renamed (docs/<prefix>_<stem>.md
 #: before). Every OTHER upper-case word after the prefix is an environment variable (`<prefix>_HARNESS_LOG`), which
@@ -158,7 +168,7 @@ RULES: tuple[tuple[re.Pattern[bytes], bytes], ...] = (
     (re.compile(rb"COBOL\(NET\)\?_"), b"(WISEOWL_)?COBOL_"),
     (re.compile(_UP + rb"_"), b"WISEOWL_COBOL_"),
     # prose, and the remaining spellings
-    (re.compile(rb"COBOL\.NET|Cobol\.NET|COBOL_NET\b"), b"WiseOwl COBOL"),
+    (re.compile(rb"COBOL\.NET|Cobol\.NET|COBOL_NET\b"), b"Wise Owl COBOL"),
     (re.compile(_UP), b"WISEOWL"),
     # a lower-case environment variable (a case-insensitive scrub's test input) keeps the variable's underscore
     (re.compile(_OLD.lower() + rb"_"), b"wiseowl_cobol_"),
@@ -171,9 +181,11 @@ RULES: tuple[tuple[re.Pattern[bytes], bytes], ...] = (
     (re.compile(_LEGACY_PROSE + rb" \((the legacy [^)\r\n]*)\)"), rb"\1"),              # <name> (the legacy … engine)
     (re.compile(rb"(?<=legacy engine) \(" + _LEGACY_PROSE + rb"\)"), b""),              # the legacy engine (<name>)
     (re.compile(_LEGACY_PROSE + rb"(?= (?:engine|compiler|parser)\b)"), b"legacy"),     # the deleted <name> engine
-    (re.compile(_LEGACY_PROSE), b"WiseOwl COBOL"),
+    (re.compile(_LEGACY_PROSE), b"Wise Owl COBOL"),
     (re.compile(_UPL), b"WISEOWL-COBOL"),
     (re.compile(_LEGACY.lower()), b"wiseowl-cobol"),
+    # the product's name in prose is three words
+    (re.compile(_JOINED), b"Wise Owl"),
 )
 
 #: A file whose first BINARY_PROBE bytes hold a NUL is binary (git's heuristic) and is not rewritten.
@@ -234,7 +246,7 @@ class Result:
 def tracked(root: Path) -> list[str]:
     """The tracked paths of the repository at `root`; RAISES when git cannot list them (an empty list would read as a
     tree with nothing to rename)."""
-    out = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout
+    out = subprocess.run(["git", *suite_tree.ARGS, "ls-files", "--recurse-submodules", "-z"], cwd=root, capture_output=True, check=True).stdout
     paths = [p for p in out.decode("utf-8").split("\0") if p]
     if not paths:
         raise SystemExit(f"⛔ `git ls-files` listed no tracked file in {root}")
@@ -394,7 +406,7 @@ def self_test() -> int:
         (f"{up}0899 and error {up}1234", "COBOL0899 and error COBOL1234", "a diagnostic code (PB3575's rules first)"),
         (f"the COBOL.NET compiler; Cobol.NET; `{old.lower()}-no-biginteger`; [{old.lower()} compile]; "
          f"CALL \"{up}\"; HELLO FROM {up}.",
-         "the WiseOwl COBOL compiler; WiseOwl COBOL; `wiseowl-cobol-no-biginteger`; [wiseowl-cobol compile]; "
+         "the Wise Owl COBOL compiler; Wise Owl COBOL; `wiseowl-cobol-no-biginteger`; [wiseowl-cobol compile]; "
          "CALL \"WISEOWL\"; HELLO FROM WISEOWL.", "prose, a lower-case name, a program named for the product"),
         (f"Emits{old[:5]}net1620_OnEach, {old[:5]}net", "EmitsCobol1620_OnEach, WiseOwlCobol",
          "a test name carrying a code"),
@@ -418,12 +430,17 @@ def self_test() -> int:
          f"engine; the legacy {leg} compiler; LEGACY_PREFIX = \"{leg}.\"; grep -rn \"{leg}\\.\\(Compiler\\|CLI\\)\"; "
          f"what {leg} rejects",
          "the legacy byte-array engine -> pivot; the deleted legacy engine; the deleted legacy engine; the legacy "
-         "compiler; LEGACY_PREFIX = \"Legacy.\"; grep -rn \"Legacy\\.\\(Compiler\\|CLI\\)\"; what WiseOwl COBOL rejects",
+         "compiler; LEGACY_PREFIX = \"Legacy.\"; grep -rn \"Legacy\\.\\(Compiler\\|CLI\\)\"; what Wise Owl COBOL rejects",
          "an engine phrase reads as the legacy engine, a quoted project prefix as Legacy., the name alone as the product"),
         (f"{up}_HARNESS_LOG: x; \"{up}_HARNESS_LOG\"", "WISEOWL_COBOL_HARNESS_LOG: x; \"WISEOWL_COBOL_HARNESS_LOG\"",
          "an environment variable that is not a design document keeps a prefix"),
         ("COBOL network, CobolNumeric, Cobol.Networking", "COBOL network, CobolNumeric, Cobol.Networking",
          "a word that only begins with the letters stays"),
+        ("<c>Wise" + "Owl COBOL</c>, Wise" + "Owl COBOL and Wise" + "Owl's tests (Wise" + "Owl: 1; Wise" + "Owl-only), so does Wise" + "Owl.",
+         "<c>Wise Owl COBOL</c>, Wise Owl COBOL and Wise Owl's tests (Wise Owl: 1; Wise Owl-only), so does Wise Owl.", "the product's name in prose"),
+        ("WiseOwl.COBOL, src/WiseOwl.Cobol.Cli, `WiseOwl`, \"WiseOwl\", SuiteProfile WiseOwl => x, WiseOwlSoftware, \"WiseOwl.\"",
+         "WiseOwl.COBOL, src/WiseOwl.Cobol.Cli, `WiseOwl`, \"WiseOwl\", SuiteProfile WiseOwl => x, WiseOwlSoftware, \"WiseOwl.\"",
+         "the names of code and packages stay joined"),
     ]
     for before, after, label in cases:
         got, _ = rewrite(before.encode("utf-8"))

@@ -14,10 +14,10 @@
   **The phrase alone, EC-SIZE not checked.** No exception condition is raised where checking is not enabled (§2023:14.6.13.1.1), so p2's sentence does not apply, and the text has two readings.
   The phrase enables checking "for the arithmetic operations that take place in developing and storing the result of that arithmetic statement", so an operation of a function argument or a
   subscript is not checked and what follows is the implementor's; or the size error condition exists, "the SIZE ERROR phrase is specified", and it runs. GnuCOBOL 3.2 separates the two
-  cases and WiseOwl COBOL does as it does: a VALUE no intermediate data item holds (`ADD FUNCTION EXP10 (400) TO A`, EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW of a function's evaluation) is the
+  cases and Wise Owl COBOL does as it does: a VALUE no intermediate data item holds (`ADD FUNCTION EXP10 (400) TO A`, EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW of a function's evaluation) is the
   statement's size error, since the statement cannot use the operand, and the phrase takes it; a zero divisor or an invalid exponentiation in an argument (`ADD FUNCTION SQRT (N / Z) TO A`),
   and any size error of a subscript, a reference modifier or a receiving item's identification, is not, and neither phrase runs. GnuCOBOL then gives the function the argument 0 or ends the
-  run unit at the subscript; WiseOwl COBOL ends the run unit in both, as it does for the same operation without the phrase (A.1 item 70).
+  run unit at the subscript; Wise Owl COBOL ends the run unit in both, as it does for the same operation without the phrase (A.1 item 70).
   **COBOL-85** has no item identification and no such paragraph (§1985:VI.6.4.2): the phrase takes every size error of the statement.
   <!-- maintainers: Witnesses: `conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb8201_size_error_in_item_identification`, `pb8201_nonfatal_condition_in_item_identification`,
   `pb8201_item_identification_when_phrase`, `pb8201_object_operands_in_item_identification`, `pb8201_exception_object_in_item_identification`,

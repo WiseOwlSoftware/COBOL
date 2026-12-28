@@ -55,7 +55,7 @@ price 5 €
 ```
 
 It prints the record, then the status `10` of the second READ after the one record, the end-of-file condition. The
-program creates only `notes.txt`. A data file never has a catalog or attribute file beside it: the attributes WiseOwl COBOL
+program creates only `notes.txt`. A data file never has a catalog or attribute file beside it: the attributes Wise Owl COBOL
 validates when a file is opened are those its own bytes record (Annex A.1 item 129).
 
 While a file is in use there may be a directory beside it whose name is `.wolk-` and 16 hexadecimal digits. It holds the locks
@@ -71,7 +71,7 @@ program was killed keeps the records of the unfinished transaction.
   `E2 82 AC`, trailing spaces of the record are not written, and each line ends with the host's newline (CR LF on
   Windows, LF on Linux and macOS).
 - **Sequential record files and report files** with no CODE-SET clause hold one byte per character position in ISO/IEC
-  8859-1. A character above U+00FF has no such byte, and WiseOwl COBOL never writes a substitute for it silently (Annex
+  8859-1. A character above U+00FF has no such byte, and Wise Owl COBOL never writes a substitute for it silently (Annex
   A.1 items 31, 146 and 159).
 - **National items** (`PIC N`, USAGE NATIONAL) are two bytes per character position, UTF-16 with the high-order byte
   first, except in a line sequential file, where they are UTF-8 text like the rest of the line.

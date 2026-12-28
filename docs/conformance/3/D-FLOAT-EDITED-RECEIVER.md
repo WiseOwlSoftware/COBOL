@@ -2,7 +2,7 @@
   dispositions (§2023:14.9.25.4 GR6 item 4; §2023:14.7.5 items 3/4; §2023:14.6.13.2 GR4).**
   §2023:14.9.25.4 GR6 item 4a says a MOVE whose sending value is farther from zero than the picture permits sets
   EC-DATA-OVERFLOW "and the content of the receiving data item is undefined"; item 4b says a value nearer to zero
-  than permitted "is treated as zero". WiseOwl COBOL: **under EC-DATA-OVERFLOW checking the exception is fatal at the
+  than permitted "is treated as zero". Wise Owl COBOL: **under EC-DATA-OVERFLOW checking the exception is fatal at the
   store and the receiver is UNCHANGED** (a USE declarative may RESUME); **with checking off the receiver holds the SATURATED image** — the all-nines significand at the maximum exponent with the value's sign (`9.99E+9`
   for `PIC 9.99E+9`; `-9.99999E+99` for a negative value into `-9.9(5)E+99`) — never arbitrary content; underflow
   stores the §2023:13.18.40.5 rule-8 zero image (all digit positions zero, both signs positive; BLANK WHEN ZERO applies)

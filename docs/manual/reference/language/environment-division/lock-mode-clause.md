@@ -65,7 +65,7 @@ least 15, and for the run unit, at least 255. A statement that would exceed a ma
 ([§2023:12.4.5.9.4 GR7](../../../../standard/2023/clause-12/#12-4-5-9-4-gr7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -94,7 +94,7 @@ This entry's rules began with COBOL 2002.
 <!-- hand:editions -->
 - The APPLY COMMIT restriction is new in COBOL 2023.
 - With `--std 2002` the standard requires only that each maximum number of locks be at least one
-  ([§2002:12.3.4.8.3 GR7](../../../../standard/2002/clause-12/#12-3-4-8-3-gr7)). WiseOwl COBOL's maximums are those above.
+  ([§2002:12.3.4.8.3 GR7](../../../../standard/2002/clause-12/#12-3-4-8-3-gr7)). Wise Owl COBOL's maximums are those above.
 <!-- /hand:editions -->
 
 ## Examples

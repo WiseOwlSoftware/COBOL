@@ -53,7 +53,7 @@ prototypes and definitions in the source and the information in the repository a
 ([§2023:8.13 p4](../../../../standard/2023/clause-8-13/#8-13-p4)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -66,7 +66,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-- The external repository is the metadata of compiled WiseOwl COBOL assemblies (**DOC-A.1-66**). Each assembly records its
+- The external repository is the metadata of compiled Wise Owl COBOL assemblies (**DOC-A.1-66**). Each assembly records its
   repository schema version, the runtime version and the call convention beside the required information, and a
   compilation refuses an entry that does not fit (**DOC-A.1-67**).
 - A specifier that the compiled sources do not define is looked for in the

@@ -32,7 +32,7 @@ The format above ([§2023:15.32.2](../../../../standard/2023/clause-15/#15-32-2)
 **Returned value with LOCATION.** The result is 63 characters: the name of the statement in uppercase letters, followed by spaces ([§2023:15.32.3 RV2](../../../../standard/2023/clause-15/#15-32-3-rv2)). The names are those in the "Statement name" column of the table of procedural statements ([§2023:15.32.3 RV3](../../../../standard/2023/clause-15/#15-32-3-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -41,7 +41,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Without the LOCATION phrase, WiseOwl COBOL saves no location information, so the result is 63 spaces (entry **DOC-A.1-204**).
+Without the LOCATION phrase, Wise Owl COBOL saves no location information, so the result is 63 spaces (entry **DOC-A.1-204**).
 <!-- /hand:specifics -->
 
 ## Editions

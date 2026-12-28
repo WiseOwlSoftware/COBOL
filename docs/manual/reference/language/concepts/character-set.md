@@ -140,7 +140,7 @@ The implementor defines the default order. You can choose another one
 A locale's order is determined at run time ([§2023:8.1.5 p3](../../../../standard/2023/clause-8-1/#8-1-5-p3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

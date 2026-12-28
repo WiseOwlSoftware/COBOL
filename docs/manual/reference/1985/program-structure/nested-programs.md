@@ -86,7 +86,7 @@ separate program that may also reference certain resources defined in the contai
 Between those calls a program keeps its state: a second call finds its data as the first call left it.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:

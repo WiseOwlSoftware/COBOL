@@ -46,14 +46,14 @@ The format above ([§2023:15.41.2](../../../../standard/2023/clause-15/#15-41-2)
 - For an offset format, the time is argument-2 as it is, and the offset part shows argument-3 ([§2023:15.41.4 RV3](../../../../standard/2023/clause-15/#15-41-4-rv3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, WiseOwl COBOL returns a zero-length value, which a receiving item pads with spaces (entry **DOC-A.1-90**). When the value of the time has more fraction digits than the format, WiseOwl COBOL drops the extra digits and does not round (entry **D-FORMATTED-SECONDS**).
+If a value breaks an argument rule, the EC-ARGUMENT-FUNCTION exception condition exists ([§2023:15.3](../../../../standard/2023/clause-15/#15-3)). It is checked when you turn checking on with `>>TURN EC-ARGUMENT-FUNCTION CHECKING ON`. When checking is off, Wise Owl COBOL returns a zero-length value, which a receiving item pads with spaces (entry **DOC-A.1-90**). When the value of the time has more fraction digits than the format, Wise Owl COBOL drops the extra digits and does not round (entry **D-FORMATTED-SECONDS**).
 <!-- /hand:specifics -->
 
 ## Editions

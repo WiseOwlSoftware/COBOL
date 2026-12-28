@@ -140,7 +140,7 @@ the order the files are written ([§1985:VII.4.2.4 GR8](../../../../standard/198
 [§1985:XIII.4.2.4 GR7](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr7)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -157,12 +157,12 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 **D-MEDIUM-85**: the standard lets the implementor decide whether a file is on a reel or unit medium. Every file
-WiseOwl COBOL supports at `--std 85` is one host file, on a non-reel/unit medium. So CLOSE WITH NO REWIND, CLOSE REEL,
+Wise Owl COBOL supports at `--std 85` is one host file, on a non-reel/unit medium. So CLOSE WITH NO REWIND, CLOSE REEL,
 CLOSE UNIT and CLOSE ... FOR REMOVAL all complete with I-O status 07, which the I-O status table gives for those
 phrases on a non-reel/unit medium ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). CLOSE REEL and CLOSE UNIT leave the file open.
 
 **DOC-A.1-103**: after a critical I-O status (one that begins with 3 or 4), the implementor decides what happens
-([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). WiseOwl COBOL continues with the next statement when the file has a FILE STATUS clause or a USE
+([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). Wise Owl COBOL continues with the next statement when the file has a FILE STATUS clause or a USE
 procedure applies; otherwise it ends the run unit abnormally with a message that names the status, the file and the
 statement. A CLOSE of a file that is not open therefore stops a program that neither checks the status nor declares a
 USE procedure.
@@ -198,7 +198,7 @@ The 2002 and 2014 editions are between the two.
 
 <!-- hand:examples -->
 The program closes a file after writing it (status 00), then closes it again while it is not open, which fails with
-status 42 ([§1985:VII.4.2.4 GR1](../../../../standard/1985/section-vii/#vii-4-2-4-gr1), [§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). The file has a FILE STATUS clause, so WiseOwl COBOL goes on
+status 42 ([§1985:VII.4.2.4 GR1](../../../../standard/1985/section-vii/#vii-4-2-4-gr1), [§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). The file has a FILE STATUS clause, so Wise Owl COBOL goes on
 to the next statement. CLOSE WITH NO REWIND on a file on a non-reel/unit medium succeeds with status 07
 ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5), D-MEDIUM-85). CLOSE WITH LOCK succeeds, and the next OPEN of the locked file fails with status 38
 ([§1985:VII.4.2.4 GR3](../../../../standard/1985/section-vii/#vii-4-2-4-gr3), [§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)).

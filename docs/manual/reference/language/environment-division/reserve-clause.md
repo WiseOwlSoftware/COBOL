@@ -41,7 +41,7 @@ control entry in the run unit for that connector must give the same integer-1
 cannot have the clause ([§2023:12.4.5.2 SR12](../../../../standard/2023/clause-12/#12-4-5-2-sr12)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

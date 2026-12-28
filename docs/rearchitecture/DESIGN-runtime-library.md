@@ -1,7 +1,7 @@
 # DESIGN — Target Runtime Library Organization (`WiseOwl.Cobol.Runtime`)
 
 Status: §2 is the as-built runtime. §1 records the problems the design answers; §6 records the decisions. Scope: the organization and
-API of the runtime `src/WiseOwl.Cobol.Runtime` that WiseOwl COBOL-generated C# programs call. Upholds the hard invariants
+API of the runtime `src/WiseOwl.Cobol.Runtime` that Wise Owl COBOL-generated C# programs call. Upholds the hard invariants
 (typed-native only; spec-first; one mechanism per job; four editions in one; JSON/XML out of scope).
 
 Cross-dimension dependency: the *compiler-side* references to this runtime are typed. A lowering names a runtime
@@ -453,7 +453,7 @@ CLOSE (§1985:VII.4.3.4 GR5), and status 41 is "An OPEN statement is attempted f
 So `SharingPolicy.Refusal` answers `'41'` for an OPEN of a physical file another connector of the run unit holds open, in every pair
 of modes, before the connector's body runs (the file is not affected), where from 2002 the same loop asks Table 19 (41 being keyed
 to the file connector there, §2002:9.1.12.6, §2023:9.1.13.7 GR1). Two ASSIGN values name one physical file when they reach one host
-path (WiseOwl's mapping, §1985:VII.2.3.3 SR3). Toward OTHER run units 85 promises nothing: the default mode
+path (Wise Owl's mapping, §1985:VII.2.3.3 SR3). Toward OTHER run units 85 promises nothing: the default mode
 (`ImplementorDefaultSharing(mode, edition)`) is ALL OTHER, whose host share mode refuses no handle, `FileConnector.Open` takes no
 `RunUnitFileLock`, and a host refusal by a process outside the run unit answers `'30'` (§2023:9.1.13.6 GR1), `'61'` being a status
 the 1985 edition does not define. Since no sibling of the run unit can be open beside a connector, a COBOL-85 sequential writer
@@ -638,7 +638,7 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   and Linux, through the host of the machine; the macOS lock-file host is held to the same table by the other witnesses.
 
 **⛔ DETERMINATION (Annex A.1 item 75, `docs/CONFORMANCE.md` DOC-A.1-75) — WHO IS BOUND.** §2023:9.1.15 binds other RUN
-UNITS, and every WiseOwl COBOL run unit is arbitrated by Table 19 on every host: by the region lock (Linux
+UNITS, and every Wise Owl COBOL run unit is arbitrated by Table 19 on every host: by the region lock (Linux
 x86-64/arm64), by the byte-range columns of `HandleColumnLockHost` together with the connector's share mode (Windows,
 with the OUTPUT probe above), by the lock files (everywhere else). A process that takes part in no protocol meets only
 the share mode of the connector's own handle, whose strength is the host's:
@@ -647,7 +647,7 @@ the share mode of the connector's own handle, whose strength is the host's:
   process on the machine, with one yielding posture. A share mode refuses by ACCESS, and an INPUT
   opener can owe writes (2.2.1.10), so `SHARING WITH READ ONLY`'s `FileShare.Read` refused a request Table 19 admits
   beside it. A connector whose first attempt the host refused with its Table 19 column HELD (the table admitted it
-  against every WiseOwl COBOL run unit) AND another run unit's connector OWES WRITES (an INPUT opener holding a handle
+  against every Wise Owl COBOL run unit) AND another run unit's connector OWES WRITES (an INPUT opener holding a handle
   open for writing, published with its column: `RunUnitFileLock.AnotherOwesWrites`) is OPENed again with
   `FileLockPosture.WhenOwedWritesAreAdmitted` — `FileShare.ReadWrite` — and the columns, not the share mode, keep out
   every request Table 19 refuses. **Determination:** a program outside the protocol that holds the file for writing
@@ -661,7 +661,7 @@ the share mode of the connector's own handle, whose strength is the host's:
   of this runtime (the region lock). A program that opens the file without locking is neither stopped nor
   detected. `HostCapability.Sharing` (tests/_shared) MEASURES the share-mode semantics of the host.
 - **On macOS** (and every Unix that is not Linux on x86-64/arm64) the file lock is the LOCK FILE PER HOLDER of
-  `SidecarColumnLockHost` (the bullet "The lock-file primitive" above), so every WiseOwl COBOL run unit
+  `SidecarColumnLockHost` (the bullet "The lock-file primitive" above), so every Wise Owl COBOL run unit
   is arbitrated by Table 19 there too; an outside program meets the share mode only, as on Linux. The classic
   `fcntl` locks macOS offers are process-owned and cannot be used for the reason above.
 
@@ -2089,7 +2089,7 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   connector over-restricts there, and the lock between run units is Table 19 itself, which Windows now carries as columns
   (`HandleColumnLockHost`, 2.2.1.8's byte map). So `FileConnector.Open` makes a second attempt, with
   `FileLockPosture.WhenOwedWritesAreAdmitted` (`FileShare.ReadWrite`), exactly when the first was refused by the host
-  with the request's column HELD (Table 19 admitted it against every WiseOwl COBOL run unit) and another run unit's
+  with the request's column HELD (Table 19 admitted it against every Wise Owl COBOL run unit) and another run unit's
   connector OWES WRITES: the re-OPEN INPUT of this very paragraph publishes it with its column (`FileConnector.OwesWrites`, from `KeyedConnector.WillTakeWritableHandle`: the
   OPEN is INPUT and `HandleAccess` is writable, the one expression `Lock` opens the handle by; `RunUnitFileLock.Amend`'s
   `owesWrites`), and the second attempt asks `RunUnitFileLock.AnotherOwesWrites` (it had asked whether any

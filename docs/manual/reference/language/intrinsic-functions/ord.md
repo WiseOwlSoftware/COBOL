@@ -37,7 +37,7 @@ program collating sequence ([§2023:15.70.4 RV1](../../../../standard/2023/claus
 collating sequence ([§2023:15.70.4 RV2](../../../../standard/2023/clause-15/#15-70-4-rv2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

@@ -235,7 +235,7 @@ An OPEN that names several files has the same effect as a separate OPEN for each
 ([§1985:VII.4.3.4 GR24](../../../../standard/1985/section-vii/#vii-4-3-4-gr24), [§1985:VIII.4.4.4 GR17](../../../../standard/1985/section-viii/#viii-4-4-4-gr17), [§1985:IX.4.4.4 GR17](../../../../standard/1985/section-ix/#ix-4-4-4-gr17), [§1985:XIII.4.5.4 GR17](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr17)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -279,7 +279,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**D-MEDIUM-85** and **DOC-A.3-33**: every file WiseOwl COBOL supports at `--std 85` is on a non-reel/unit medium. OPEN ...
+**D-MEDIUM-85** and **DOC-A.3-33**: every file Wise Owl COBOL supports at `--std 85` is on a non-reel/unit medium. OPEN ...
 WITH NO REWIND is accepted and ignored ([§1985:VII.4.3.4 GR10](../../../../standard/1985/section-vii/#vii-4-3-4-gr10)): the file is opened as if the phrase were not
 written, and the OPEN completes with I-O status 07, the status the table gives for that phrase on a non-reel/unit
 medium ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). OPEN ... REVERSED is honored on a record sequential file: the READ statements deliver
@@ -294,7 +294,7 @@ the records in the order they were written.
 connector holds the file open, an OPEN through any other connector fails with I-O status 41, in every pair of open
 modes, and leaves the file as it was. A CLOSE through the refused connector answers 42.
 
-**DOC-A.1-129**: the fixed file attributes an OPEN validates are those the file's own bytes record; WiseOwl COBOL
+**DOC-A.1-129**: the fixed file attributes an OPEN validates are those the file's own bytes record; Wise Owl COBOL
 writes nothing beside a data file. A record sequential file of fixed-length records, and a line-delimited file, record
 no attributes, so OPEN INPUT and OPEN I-O validate nothing. OPEN EXTEND of a file of fixed-length records (other than a print or
 report file) fails with status 39 when the file's length is not a multiple of the record length. A variable-length record
@@ -310,7 +310,7 @@ variable-length record carries a 4-byte length prefix.
 file has without the clause) and LINE-SEQUENTIAL (each record ends with a line delimiter).
 
 **DOC-A.1-103**: after a critical I-O status (one that begins with 3 or 4, or a 9x status that it defines as
-critical), WiseOwl COBOL continues with the next statement when the file has a FILE STATUS clause or a USE procedure applies; otherwise it ends the run unit
+critical), Wise Owl COBOL continues with the next statement when the file has a FILE STATUS clause or a USE procedure applies; otherwise it ends the run unit
 abnormally with a message that names the status, the file and the statement.
 <!-- /hand:specifics -->
 
@@ -375,7 +375,7 @@ condition, status 10 (Table 1 of [§1985:VII.4.3.4 GR1](../../../../standard/198
 creates OPENMAST with two records ([§1985:VII.4.3.4 GR21](../../../../standard/1985/section-vii/#vii-4-3-4-gr21)). OPEN EXTEND positions the file after its last record,
 so the next WRITE adds a third ([§1985:VII.4.3.4 GR15](../../../../standard/1985/section-vii/#vii-4-3-4-gr15)). An OPEN of the file while it is still open fails with
 status 41 and leaves the file as it was ([§1985:VII.4.3.4 GR5](../../../../standard/1985/section-vii/#vii-4-3-4-gr5), [§1985:VII.4.3.4 GR26](../../../../standard/1985/section-vii/#vii-4-3-4-gr26)). The files have FILE
-STATUS clauses, so WiseOwl COBOL goes on after each failure (DOC-A.1-103). The last OPEN INPUT sets the file position
+STATUS clauses, so Wise Owl COBOL goes on after each failure (DOC-A.1-103). The last OPEN INPUT sets the file position
 indicator to 1, and the READ statements deliver the three records in order ([§1985:VII.4.3.4 GR14](../../../../standard/1985/section-vii/#vii-4-3-4-gr14)).
 
 ```cobol edition=85 format=fixed

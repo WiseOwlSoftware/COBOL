@@ -888,7 +888,7 @@ public sealed class OneMistakeOneDiagnosticTests
     /// draws the obsolete-element warning COBOL0903 (§1985:I.1.5.2.3); WITH DEBUGGING MODE, the Nucleus module's switch for
     /// debugging lines at 85 (§1985:VI.7.1 p1), is not obsolete until COBOL-2002 (§2002:G.2 item 2), where it draws COBOL0903 in
     /// turn. Each warning's text cites the rule; the register's notes on the construct — its version-change-reference row, how
-    /// WiseOwl models it, the rows it accompanies — are not in it.</summary>
+    /// Wise Owl models it, the rows it accompanies — are not in it.</summary>
     [Fact]
     public void ObsoleteElementWarning_CitesTheRuleWithoutRegisterNotes()
     {

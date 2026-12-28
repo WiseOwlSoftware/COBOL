@@ -164,7 +164,7 @@ ACCEPT is unsuccessful, is ended by a function key, or causes an EC-SCREEN excep
   the statement and NOT ON EXCEPTION is ignored.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -187,7 +187,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-Where the standard leaves the choice to the implementor, WiseOwl COBOL decides as follows.
+Where the standard leaves the choice to the implementor, Wise Owl COBOL decides as follows.
 
 **Devices and transfers**
 
@@ -218,7 +218,7 @@ Where the standard leaves the choice to the implementor, WiseOwl COBOL decides a
 
 **Screens**
 
-- WiseOwl COBOL supports the screen format at `--std 2002`, `2014` and `2023` (A.4.2).
+- Wise Owl COBOL supports the screen format at `--std 2002`, `2014` and `2023` (A.4.2).
 - Data is checked when the cursor is about to leave a field and at a terminator or function key. At a keyboard, the key
   is refused until the data is consistent. If the input ends with inconsistent data, EC-DATA-INCOMPATIBLE is set, the
   CRT status is 8001 and the consistent fields are transferred (DOC-A.1-4).

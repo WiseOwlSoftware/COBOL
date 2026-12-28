@@ -38,7 +38,7 @@ public sealed record Diagnostic(
     /// (<see cref="Editions.ConstructRegistry.Check"/>), whatever code the construct's row gives it? Part of the record, never of its line.</summary>
     public bool RefusedByGate { get; init; }
 
-    /// <summary>Does this diagnostic say that WiseOwl COBOL does not provide a facility? It states a fact of the implementation, and no edition's rule.
+    /// <summary>Does this diagnostic say that Wise Owl COBOL does not provide a facility? It states a fact of the implementation, and no edition's rule.
     /// Part of the record, never of its line.</summary>
     public bool StatesNotProvided { get; init; }
 

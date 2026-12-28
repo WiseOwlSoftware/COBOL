@@ -105,7 +105,7 @@ and SUM, a word that is a function-name may also appear, in another context, as 
 ([§1985:IV.4.2.2.1.4 p1](../../../../standard/1985/section-iv/#iv-4-2-2-1-4-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -124,11 +124,11 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL forms a system-name as any COBOL word, with one added restriction: a system-name may not consist of
+Wise Owl COBOL forms a system-name as any COBOL word, with one added restriction: a system-name may not consist of
 digits only, because the compiler always reads such a string as an integer literal (**DOC-A.1-198**). Because the
 three types of system-name are disjoint at COBOL-85, a computer-name in the SOURCE-COMPUTER or OBJECT-COMPUTER
-paragraph is refused when it is also one of the implementor-names WiseOwl COBOL defines, such as `CONSOLE` or `DISK`.
-WiseOwl COBOL defines no language-name, because it does not provide the ENTER statement.
+paragraph is refused when it is also one of the implementor-names Wise Owl COBOL defines, such as `CONSOLE` or `DISK`.
+Wise Owl COBOL defines no language-name, because it does not provide the ENTER statement.
 <!-- /hand:specifics -->
 
 ## Editions

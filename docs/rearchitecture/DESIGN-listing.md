@@ -595,7 +595,7 @@ listing is output, and its content depends on the time.
 
 ### 6.1 Page heading and identification
 
-Each page: line 1 `WiseOwl COBOL <version>  <edition name> (--std <year>)  <program-name>  <timestamp>  PAGE <n>`;
+Each page: line 1 `Wise Owl COBOL <version>  <edition name> (--std <year>)  <program-name>  <timestamp>  PAGE <n>`;
 line 2 the section title and, in the source section, the main source path; a blank line. The program-name is that of
 the innermost program containing the page's first listed source line (§1985:VI.3.3.4 GR1, §1985:X.3.1.4 GR1); outside
 the source section it is the first outermost program. A compilation group of several outermost programs starts each on

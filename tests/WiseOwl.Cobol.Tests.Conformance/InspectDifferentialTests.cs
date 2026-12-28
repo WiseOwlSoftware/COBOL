@@ -21,7 +21,7 @@ public sealed class InspectDifferentialTests
     private static void AssertSpecPinned(string source, string expected, int dialectLevel = 85)
     {
         var (ok, stdout, detail) = new WiseOwlCobolCompiler(dialectLevel).CompileAndRun(source);
-        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.True(ok, $"Wise Owl COBOL failed: {detail}");
         Assert.Equal(expected, stdout);
     }
 

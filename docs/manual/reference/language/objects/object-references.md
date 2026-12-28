@@ -137,7 +137,7 @@ A predefined object reference that a declarative procedure uses to reference the
 - As both, one temporary serves for reading and writing ([§2023:8.4.3.9.4 GR3](../../../../standard/2023/clause-8-4/#8-4-3-9-4-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -166,7 +166,7 @@ This entry's rules began with COBOL 2002.
 <!-- hand:editions -->
 - The 2014 and 2002 editions write class-name where 2023 writes object-class-name.
 - Their rule for SUPER says which methods are ignored but does not mention the run-time class
-  ([§2014:8.4.2.8.3 GR3](../../../../standard/2014/clause-8-4/#8-4-2-8-3-gr3), [§2002:8.4.2.8.3 GR3](../../../../standard/2002/clause-8/#8-4-2-8-3-gr3)). WiseOwl COBOL treats all three editions alike.
+  ([§2014:8.4.2.8.3 GR3](../../../../standard/2014/clause-8-4/#8-4-2-8-3-gr3), [§2002:8.4.2.8.3 GR3](../../../../standard/2002/clause-8/#8-4-2-8-3-gr3)). Wise Owl COBOL treats all three editions alike.
 <!-- /hand:editions -->
 
 ## Examples

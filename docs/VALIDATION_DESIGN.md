@@ -1,4 +1,4 @@
-# WiseOwl COBOL — Edition Validation (reserved words + edition diagnostics)
+# Wise Owl COBOL — Edition Validation (reserved words + edition diagnostics)
 
 > **Status: LIVE. The ONE `VersionConformancePass`
 > (`src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs`) is the SOLE edition gate — a TWO-ARM pass

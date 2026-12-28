@@ -71,7 +71,7 @@ for:
 - When ALL literal is not used with a data item, it is as long as the literal ([§1985:IV.4.2.2.2.3 GRL2.3](../../../../standard/1985/section-iv/#iv-4-2-2-2-3-grl2-3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -97,7 +97,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL represents SPACE as the character U+0020, ZERO as U+0030 (the character `0`) and QUOTE as U+0022 (the
+Wise Owl COBOL represents SPACE as the character U+0020, ZERO as U+0030 (the character `0`) and QUOTE as U+0022 (the
 character `"`). In an alphanumeric data item these are the bytes X"20", X"30" and X"22". The program collating
 sequence changes the order in which characters compare, never the characters these constants store
 (**DOC-A.1-74**).

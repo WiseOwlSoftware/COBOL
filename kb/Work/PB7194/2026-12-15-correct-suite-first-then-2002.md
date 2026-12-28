@@ -11,9 +11,9 @@ duplicate test case effort for features remaining identical across multiple edit
 **The order, refined:**
 
 1. **Write** every 1985 test.
-2. **Validate** each WiseOwl failure: is the test or the compiler wrong? Every incorrect test is rewritten, until the
+2. **Validate** each Wise Owl failure: is the test or the compiler wrong? Every incorrect test is rewritten, until the
    1985 suite is 100% correct as intended. A test is judged against its own expectation. For a negative test (a refusal
-   or flagged test) a compile failure is the correct result, so it fails only when WiseOwl accepts what it must reject.
+   or flagged test) a compile failure is the correct result, so it fails only when Wise Owl accepts what it must reject.
 3. **Fix** the compiler bugs the validated suite raises, only after step 2 is complete, grouped by feature area.
 4. **Write the 2002 suite** concurrently with step 3, and each later edition the same way. A test of an earlier edition
    that applies unchanged at a later one is placed at that edition (DESIGN-conformance-suite.md §3.5, the test's

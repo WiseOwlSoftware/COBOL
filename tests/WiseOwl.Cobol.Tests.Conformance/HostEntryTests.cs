@@ -6,7 +6,7 @@ using WiseOwl.Cobol.Tests.Shared;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The host harness of DESIGN-external-repository §17.1: a .NET host compiled against WiseOwl COBOL
+/// The host harness of DESIGN-external-repository §17.1: a .NET host compiled against Wise Owl COBOL
 /// modules calls their generated host entries (§2023:4.3), the .NET counterpart of a CALL statement. ISO/IEC 1989:2023
 /// §2023:14.2.3 GR13 (cite.py OK): "When either the activating or the activated runtime element is other than a COBOL runtime
 /// element, the implementor shall specify the restrictions and mechanisms for all supported language products"; the

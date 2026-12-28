@@ -16,12 +16,12 @@ public sealed class ExpressionDifferentialTests
 
     private static void AssertMatchesGolden(string source) => DifferentialGolden.Assert(source);
 
-    /// <summary>Pin WiseOwl COBOL output to the spec-correct value where the legacy is non-conforming (its DISPLAY
+    /// <summary>Pin Wise Owl COBOL output to the spec-correct value where the legacy is non-conforming (its DISPLAY
     /// trims an alphanumeric operand's trailing spaces, contra ISO §2023:14.9.11.4 GR6).</summary>
     private static void AssertSpec(string source, string expected)
     {
         var (cok, cout, cdetail) = WiseOwlCobol.CompileAndRun(source);
-        Assert.True(cok, $"WiseOwl COBOL failed: {cdetail}");
+        Assert.True(cok, $"Wise Owl COBOL failed: {cdetail}");
         Assert.Equal(CutRunner.Normalize(expected), cout);
     }
 

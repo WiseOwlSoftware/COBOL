@@ -361,7 +361,7 @@ guard_files_apply() {
 # THE TERMINATION ARM.  guard_termination_verdict TEST EC RRC ERRFILE RUN_TIMEOUT
 # For a row tests/nist/corpus.tsv declares `TERMINATES EC-…` (read through scripts/guard-population.sh), the
 # observation that counts is the run unit's END, not its report: the golden records a run that continued past a
-# fatal I-O status nothing covers, and WiseOwl COBOL's documented choice under ISO §2023:9.1.13.1 ends the run unit
+# fatal I-O status nothing covers, and Wise Owl COBOL's documented choice under ISO §2023:9.1.13.1 ends the run unit
 # there (Annex A.1 item 103). So the run must exit non-zero on the declared ending — the same two facts
 # NistDifferentialTests asserts for the row (CorpusManifest.AssertAbnormalEndNames). The guard compiles at the NIST
 # edition, COBOL-85, whose report names the I-O status and no exception, so the ending is read as

@@ -91,7 +91,7 @@ Color is one of the attributes of a screen item. On a monochrome terminal the im
 onto other attributes ([§2023:9.2.7 p1](../../../../standard/2023/clause-9/#9-2-7-p1)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

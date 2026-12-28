@@ -42,7 +42,7 @@ group's processing still happens: for a control footing, its sum counters are st
 ([§1985:XIII.3.20.4 GR10](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr10)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

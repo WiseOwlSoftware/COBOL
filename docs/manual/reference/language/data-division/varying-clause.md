@@ -59,7 +59,7 @@ undefined ([§2023:13.18.64.4 GR5](../../../../standard/2023/clause-13-18-64/#13
 receiving items is undefined ([§2023:13.18.64.4 GR6](../../../../standard/2023/clause-13-18-64/#13-18-64-4-gr6)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:

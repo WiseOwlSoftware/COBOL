@@ -61,7 +61,7 @@ PROGRAM-ID paragraph and the end program header of another, the end program head
 of the second ([§1985:X.2.5.3 SR3](../../../../standard/1985/section-x/#x-2-5-3-sr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

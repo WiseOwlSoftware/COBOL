@@ -44,7 +44,7 @@ greatest value, the function returns the position of the leftmost ([§2023:15.71
 one position.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

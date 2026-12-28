@@ -9,7 +9,7 @@ STANDARD EXCEPTION procedure, or if none applies, after completion of the normal
 (§1985:IX.1.3.4, the same in §1985:VII.1.3.5 and §1985:VIII.1.3.4; Annex C item 43, §1985:C.2; `cite.py --check` OK on both).
 Whether the run unit goes on with the next statement, ends or does anything else is not an enumerated A.1 value, so no
 `implementor-defined` section can name it (design §3.3, `implementor-defined.json` holds items 148 and 204 only). Every test whose
-expected output was produced by the program going on after such a status is a pin of WiseOwl's determination (DOC-A.1-103) and is
+expected output was produced by the program going on after such a status is a pin of Wise Owl's determination (DOC-A.1-103) and is
 `portable: unverified`; the header has no field for a reason, so the reason is this addendum and, for the two tests the review
 named, a comment in the test.
 

@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// The sort-merge store's memory limit and work directory (docs/conformance/3 D-SWK). The
 /// standard says what a sort-merge file does, never where its records live (§2023:13.4.6.1: the SD entry "furnishes
 /// information concerning the physical structure pertaining to a sort or merge file"), so the storage is the
-/// implementor's, and WiseOwl COBOL follows GnuCOBOL 3.2: a SORT or MERGE keeps at most
+/// implementor's, and Wise Owl COBOL follows GnuCOBOL 3.2: a SORT or MERGE keeps at most
 /// <see cref="LimitBytes"/> of records in memory and writes what exceeds it as sorted runs in
 /// <see cref="Directory"/>, which <see cref="SortWork"/> merges. Read once per run unit, at its first SORT or MERGE
 /// (<see cref="SortFileTable.Memory"/>), so a run unit's answer cannot change under an executing statement.

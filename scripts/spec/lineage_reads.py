@@ -634,10 +634,10 @@ def _implementor_names() -> Any:
 
 @functools.cache
 def _adapter_names() -> dict[str, str]:
-    """The names WiseOwl's adapter supplies for the placeholders."""
+    """The names Wise Owl's adapter supplies for the placeholders."""
     adapter, problems = _harness("config").load_adapter(SUITE / "adapters" / "wiseowl.json")
     if adapter is None:
-        raise SystemExit("lineage_reads: the WiseOwl adapter does not load: " + "; ".join(problems))
+        raise SystemExit("lineage_reads: the Wise Owl adapter does not load: " + "; ".join(problems))
     return adapter.implementor_names
 
 
@@ -653,7 +653,7 @@ def format_problem(source_format: str, spelling: str) -> str | None:
     edition defines (`generate.format_defined_at`: fixed form at every edition, free form from 2002), "each compiler
     accepts source programs written in reference format" (§1985:IV.7.1). Accepted or refused, `cases/` or `wiseowl/`, a
     KEPT row's own witness or an own verdict's: before 2002 a free-form case witnesses nothing, though it may still run
-    there as a regression test of WiseOwl's `--source-format free` extension. Why the case is no witness at the edition
+    there as a regression test of Wise Owl's `--source-format free` extension. Why the case is no witness at the edition
     spelled `spelling`, or None when its format is that edition's. Every asker calls this: the audit (`own_problems`,
     `stored_errors`), the writer (`ref_format_problem`, record_verdicts.validate) and the planner (`Witnesses.at`,
     `accepted_at`, `case_status`)."""

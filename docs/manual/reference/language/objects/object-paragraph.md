@@ -41,7 +41,7 @@ object implements an interface intf-1 when any of these holds ([§2023:11.8.4 GR
 - its class inherits a class whose instance object implements intf-1.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records no implementor-defined determination for this entry.

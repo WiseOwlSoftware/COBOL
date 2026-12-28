@@ -42,7 +42,7 @@ In a sequential file each record has a predecessor and a successor, fixed when t
 A file control entry without an ORGANIZATION clause describes a sequential file ([§1985:VII.2.6.3 GR3](../../../../standard/1985/section-vii/#vii-2-6-3-gr3)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
@@ -56,7 +56,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**DOC-A.1-146**: a WiseOwl COBOL sequential file is a host file. A file of fixed-length records holds each record in
+**DOC-A.1-146**: a Wise Owl COBOL sequential file is a host file. A file of fixed-length records holds each record in
 exactly its record size, with no control information. A file of variable-length records holds each record after a
 4-byte length word, which the program never sees in the record area.
 <!-- /hand:specifics -->

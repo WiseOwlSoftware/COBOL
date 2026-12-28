@@ -83,7 +83,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
 
     /// <summary>The statements of one receiving operand's store (<see cref="EmitReceiver"/>; GR1's zero-length-item test places two of them in its arms), by the overlap the
     /// binder decided (<see cref="MoveOverlap"/>, carried on <see cref="MoveStore.Overlap"/>) and the store's bound <see cref="MoveKind"/>.
-    /// <para>ISO §2023:14.6.10 GR1 / Annex A.2 item 36, operands that overlap have an undefined result, so what WiseOwl COBOL does is documented (docs/conformance/3
+    /// <para>ISO §2023:14.6.10 GR1 / Annex A.2 item 36, operands that overlap have an undefined result, so what Wise Owl COBOL does is documented (docs/conformance/3
     /// D-OVL1/D-OVL2): the receiver is written while the sender is still being read, exactly as GnuCOBOL's <c>libcob</c> does, and only where the overlap is a
     /// compile-time fact. The four in-place kinds are the whole store (<see cref="InPlaceStore"/>); <see cref="OverlapStoreKind.LeadingSpaces"/> prepares the receiver
     /// (<see cref="OverlapPrefill"/>), and the ordinary store that follows keeps C#'s receiver-first order, since the prefill already identified the receiver.</para></summary>
@@ -356,7 +356,7 @@ internal sealed class MoveEmitter(EmitContext ctx, NumericRenderer num, PlaceTab
             ? $"{role}, '{g.CobolName ?? g.ClrName}', is a variable-length group whose current extent this "
               + "implementation cannot compose (an OCCURS DEPENDING table inside a dynamic-capacity table's element or "
               + "beneath another table's element, or a member with no character image) "
-              + "— ISO §2023:14.9.25.4 GR9 over §2023:8.5.1.12; WiseOwl COBOL's conformance statement, DOC-A.1-57"
+              + "— ISO §2023:14.9.25.4 GR9 over §2023:8.5.1.12; Wise Owl COBOL's conformance statement, DOC-A.1-57"
             : $"{role}, '{g.CobolName ?? g.ClrName}', is a fixed-length group whose record image this "
               + "implementation cannot lay out in character positions (a USAGE BIT leaf, or a leaf with no "
               + "character image) — ISO §2023:14.9.25.4 GR9 over §2023:8.5.1.12.3";

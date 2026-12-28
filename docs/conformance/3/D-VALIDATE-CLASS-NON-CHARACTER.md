@@ -2,7 +2,7 @@
   clause written for a group applies to each subordinate elementary item (`§2023:13.18.11.4 GR4`), and it checks "each
   character of the value of the data item as described in 8.8.4.4, Simple class condition" (GR3). An item whose usage is
   neither display nor national (binary, packed-decimal, floating-point, index, pointer and the rest) holds no characters, and
-  the class condition is defined over such an item only for NUMERIC over a numeric item (`§2023:8.8.4.4.3 SR3`, `SR8`). WiseOwl
+  the class condition is defined over such an item only for NUMERIC over a numeric item (`§2023:8.8.4.4.3 SR3`, `SR8`). Wise Owl
   COBOL applies the group's test to such an item only where the class condition defines it: NUMERIC over a numeric item is
   the class condition over the item itself (`§2023:8.8.4.4.4 GR3 n) 1. b.` and `c.`: a finite value for a standard
   floating-point usage; otherwise a valid representation for the usage, within the PICTURE's range). Every other class word,

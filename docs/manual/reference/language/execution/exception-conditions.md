@@ -346,7 +346,7 @@ category of the level-3 condition that was raised ([§2023:14.6.13.1.6 p3](../..
 | EC-VALIDATE-VARYING | Fatal | [§2023:14.6.13.1.6 Table 13 row 160](../../../../standard/2023/clause-14-6/#14-6-13-1-6-table-13-row-160) |
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -402,7 +402,7 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-85** (Annex A.1, implementor-defined): FORMAT clause — exclusions on restoring to the same internal representation
 - **DOC-A.1-99** (Annex A.1, implementor-defined): Implementor-defined exception conditions, EC-IMP-*suffix* — specification and meaning of each suffix
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:14.6.13.1.6 Table 13 row 62](../../../../standard/2023/clause-14-6/#14-6-13-1-6-table-13-row-62)
 <!-- /generated:specifics -->

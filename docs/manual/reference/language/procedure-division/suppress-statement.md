@@ -44,7 +44,7 @@ For a detail group, SUPPRESS does not affect the sensing of control breaks or th
 follows.
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -53,7 +53,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**A.4.11**: Report Writer is an optional module of the standard, and WiseOwl COBOL provides it.
+**A.4.11**: Report Writer is an optional module of the standard, and Wise Owl COBOL provides it.
 <!-- /hand:specifics -->
 
 ## Editions

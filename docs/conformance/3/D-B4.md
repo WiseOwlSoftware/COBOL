@@ -3,7 +3,7 @@
   representation to another": it preserves the sender's representation, and a numeric literal has none, so the standard
   does not say what `MOVE -456 TO G` stores. The order of precedence is the standard,
   then GnuCOBOL, whose literal data holds the digits without the sign or the decimal point - and an elementary
-  alphanumeric receiver already drops the sign by GR6 a) ("the operational sign is not moved"), so the group move agrees with it. WiseOwl COBOL sends the digits of the literal's value, in the order written, with neither sign nor
+  alphanumeric receiver already drops the sign by GR6 a) ("the operational sign is not moved"), so the group move agrees with it. Wise Owl COBOL sends the digits of the literal's value, in the order written, with neither sign nor
   decimal point: `MOVE -456 TO G`, `MOVE +456 TO G` and `MOVE 456 TO G` store 456, `MOVE -4.56 TO G` stores 456,
   `MOVE -0.05 TO G` stores 005 (leading zeros are digits), and a floating-point literal sends the digits of its
   SIGNIFICAND as written, never its exponent nor the digits of its scaled value (`1.5E+3` sends 15, `12.0E+2` sends 120,

@@ -49,7 +49,7 @@ internal readonly struct CloseStatement(FileRegistry registry, string name)
         if ((cell & Table14.UnitStructuredOnly) != 0)
             throw new InvalidOperationException(
                 $"CLOSE {format} on a {c.Category} file needs Table 14 symbols {cell & Table14.UnitStructuredOnly}, "
-                + "which require a reel/unit-structured medium — WiseOwl COBOL supports none (its conformance statement, "
+                + "which require a reel/unit-structured medium — Wise Owl COBOL supports none (its conformance statement, "
                 + "§7, A.1 item 24); a new medium must implement them here");
         bool absent = c.OptionalNotPresent;   // read before the close (the file position indicator state survives it)
         // e) Close unit, non-unit-media branch: "Execution of this statement is considered successful. The file
@@ -69,7 +69,7 @@ internal readonly struct CloseStatement(FileRegistry registry, string name)
         }
         // §2023:14.9.6.4 GR1: the not-open guard, ahead of any closing action.
         if (c.Modes.Transition(FileOperation.Close) is { } notOpen) { c.SetStatus(notOpen); return; }
-        // c) Close file: "Closing operations specified by the implementor are executed." WiseOwl COBOL's are
+        // c) Close file: "Closing operations specified by the implementor are executed." Wise Owl COBOL's are
         // documented at docs/conformance/7, A.1 item 24 (which makes them a required documented
         // item), flush/persist/dispose in CloseCore, plus the §2023:14.9.6.4 GR9 lock release here.
         SharedClose(c);   // every connector: every successful OPEN registered it

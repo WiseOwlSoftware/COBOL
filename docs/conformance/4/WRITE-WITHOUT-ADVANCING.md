@@ -20,7 +20,7 @@ order: 18
 > sentences — "If the physical file does not support vertical positioning, the ADVANCING and END-OF-PAGE phrases are
 > ignored" — leave to the implementor which physical files support it (Annex A.3 item 37 is claimed in §2, but the
 > claim is that the PHRASES work; a text file on disk that no program ever asked to position is not a device that
-> has a page). WiseOwl COBOL's determination: a file supports vertical positioning when (a) its description has a
+> has a page). Wise Owl COBOL's determination: a file supports vertical positioning when (a) its description has a
 > LINAGE clause (positioned from OPEN: GR7 d), or (b) any WRITE of it in the program names an ADVANCING phrase
 > <!-- maintainers: `FileModel.WrittenWithAdvancing`, told to the connector at registration as `AdvancingDeclared` --> (a report file reaches
 > the medium only through such a WRITE), or (c) an ADVANCING phrase has been written to it since the OPEN

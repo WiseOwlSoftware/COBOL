@@ -157,7 +157,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
             // of the entry starts at the first bit of the data item referenced by data-name-2 and continues over an
             // area sufficient to contain the number of bits required by the data item referenced by the subject of the
             // entry") against §2023:8.5.1.9.1's dynamic-capacity model, whose "physical and logical capacities may vary
-            // during execution": there is no fixed area to associate. This is a WiseOwl COBOL storage-model rejection,
+            // during execution": there is no fixed area to associate. This is a Wise Owl COBOL storage-model rejection,
             // not a syntax rule.
             // The message names the offending member, not the class canonical: the canonical may be the ordinary
             // fixed item while the dynamic table is the redefining entry.

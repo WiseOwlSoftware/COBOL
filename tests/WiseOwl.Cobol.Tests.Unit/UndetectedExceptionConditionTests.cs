@@ -8,7 +8,7 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The list of exception conditions WiseOwl COBOL never sets to exist by itself (<c>tests/doc-facts/declined-raise-sites.json</c>) is exactly
+/// The list of exception conditions Wise Owl COBOL never sets to exist by itself (<c>tests/doc-facts/declined-raise-sites.json</c>) is exactly
 /// the exception-names the compiler can enable at no statement. ISO §2023:14.6.13.1.1: "it is raised only if checking for that exception
 /// condition is enabled", and a statement's checking covers the names <see cref="StatementRaiseDeclarations"/> declares for it, so a program that
 /// writes <c>&gt;&gt;TURN … CHECKING ON</c> for a name nothing declares is never told of the condition. Such a name is one the conformance

@@ -18,14 +18,14 @@ public sealed class RecordedFailureTests
 
     private static RecordedFailure Record(string bucket, string verdict = "FAIL") => new(verdict, bucket, "unclassified", null);
 
-    /// <summary>The first accepted test of the suite that one compile and one run judge by its own stdout alone, and that WiseOwl passes.</summary>
+    /// <summary>The first accepted test of the suite that one compile and one run judge by its own stdout alone, and that Wise Owl passes.</summary>
     private static SuiteTest Passing() =>
         SuiteManifest.Manifest.Editions[Edition].Values.OrderBy(t => t.Id, StringComparer.Ordinal).First(t =>
             t.Expect == "accept" && t.InSuite && t.Failure is null && t.Build is null && t.Servers is null && t.Stdin is null
             && t.OutputFile is null && t.Environment is null && t.Options.Count == 0 && t.Warns is null && t.Files.Count == 0
             && t.Requires.Count == 0 && t.ExpectedOutput.ContainsKey(""));
 
-    /// <summary>The first flagged test of the suite whose control is such a test and that WiseOwl passes.</summary>
+    /// <summary>The first flagged test of the suite whose control is such a test and that Wise Owl passes.</summary>
     private static SuiteTest PassingFlagged() =>
         SuiteManifest.Manifest.Editions[Edition].Values.OrderBy(t => t.Id, StringComparer.Ordinal).First(t =>
             t.Expect == "flag" && t.InSuite && t.Failure is null && t.Options.Count == 0 && t.Warns is null && t.Files.Count == 0
@@ -82,7 +82,7 @@ public sealed class RecordedFailureTests
         SuiteRefusal refusal = SuiteManifest.Manifest.Refusals.Values.OrderBy(r => r.Id, StringComparer.Ordinal)
             .First(r => r.Files.Count == 0 && r.Options.Count == 0);
         string edition = refusal.RefuseAt[0];
-        // The source WiseOwl refuses, presented as a positive test: the judgement is a FAIL that did not translate.
+        // The source Wise Owl refuses, presented as a positive test: the judgement is a FAIL that did not translate.
         SuiteTest refused = Passing() with { Source = refusal.Source, SourceFormat = refusal.SourceFormat, Files = [], Failure = Record("refused-legal: x") };
         SuiteResult result = ConformanceSuiteRunner.Judge(edition, refused with { Failure = null });
         Assert.Equal((ConformanceSuiteRunner.Fail, FailureKind.RefusedLegal), (result.Verdict, result.Kind));

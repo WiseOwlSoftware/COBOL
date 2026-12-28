@@ -60,7 +60,7 @@ the table. AT END says what to do when no element satisfies the condition.
 ╚    [<u>END-SEARCH</u>]                                                        ╝
 </pre>
 
-The whole statement is boxed: it is part of the standard's high level ([notation](../../concepts/notation/)). WiseOwl
+The whole statement is boxed: it is part of the standard's high level ([notation](../../concepts/notation/)). Wise Owl
 COBOL implements the high level, so both formats are available. On the AND line of format 2 the printed page shows the
 first IS as "1S", a misprint; the word is IS, as on the WHEN line above it.
 <!-- /hand:syntax -->
@@ -162,7 +162,7 @@ When imperative-statement-1 or imperative-statement-2 finishes without ending in
 the end of the SEARCH statement ([§1985:VI.6.22.4 GR5](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr5)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -176,7 +176,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 <!-- hand:specifics -->
 **DOC-A.1-170.** The 1985 standard lets the implementor choose how SEARCH ALL varies the search index
-([§1985:VI.6.22.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr4)). WiseOwl COBOL makes a
+([§1985:VI.6.22.4 GR4](../../../../standard/1985/section-vi-6/#vi-6-22-4-gr4)). Wise Owl COBOL makes a
 binary search: it sets the index to the middle element, evaluates the WHEN phrase, and when the phrase is not true
 goes on with the half of the table that the order of the keys leaves. A table of 1000 elements takes at most 10 tests.
 The search relies on the order the KEY IS phrase describes: in a table that is not in that order it can miss an element

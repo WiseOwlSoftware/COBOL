@@ -3,7 +3,7 @@
   identifier-3, so a floating-point numeric-edited item (`PIC +9.99E+99`) and a binary floating-point item (COMP-1/-2,
   FLOAT-SHORT/-LONG/-EXTENDED, FLOAT-BINARY-32/-64; the wider FLOAT-BINARY-128 and FLOAT-DECIMAL-16/-34 are refused at the data description, COBOL1564, A.3 items 17 and 19) are legal; IBM Enterprise COBOL and Micro Focus reject them, and GnuCOBOL 3.2 has no floating-point numeric-edited item, so the ISO text decides. 6) c) gives the subsidiary quotient
   "the same number of digits and the same decimal point location as" identifier-3, which a floating-point item does not
-  have as a pair, so WiseOwl COBOL takes the phrase to mean **identifier-3's own shape under truncation**: for a
+  have as a pair, so Wise Owl COBOL takes the phrase to mean **identifier-3's own shape under truncation**: for a
   floating-point numeric-edited item, the quotient truncated to the significand's digit count, normalized as in §2023:14.6.8.4
   1), at the quotient's own exponent (1/3000 into `+9.99E+99` has the subsidiary quotient 3.33E-04, so
   `DIVIDE 1 BY 3000 GIVING FE REMAINDER R` leaves R = 1 - 3.33E-04 * 3000 = 0.001; a value past the exponent's range is the saturated content (D-FLOAT-EDITED-RECEIVER) and one nearer to zero than the item holds is zero, exactly as the item's store leaves them);

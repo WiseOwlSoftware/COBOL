@@ -1,5 +1,5 @@
 - **D-ALR2 — the length of an ANY LENGTH RETURNING item whose receiving item is a group with a variable number of occurrences** (ISO §2023:13.18.2.4 GR1, §2014:13.18.2.3 GR1,
-  §2002:13.16.2.3 GR1; §2023:14.8.3.2, §2014:14.8.2.1, §2002:14.7.2.1). **WiseOwl COBOL gives the item the maximum length of the group, whatever the DEPENDING ON item holds,
+  §2002:13.16.2.3 GR1; §2023:14.8.3.2, §2014:14.8.2.1, §2002:14.7.2.1). **Wise Owl COBOL gives the item the maximum length of the group, whatever the DEPENDING ON item holds,
   zero included.** Two texts pull apart where the number of occurrences is zero. GR1 a) makes the item "a zero-length item when the corresponding argument or returning item of the
   activating runtime element is a zero-length item", and the group is then one (§2023:8.5.4). The conformance of a returning item to an alphanumeric group asks that "the receiving
   operand shall be of the same length as the sending operand", and "For an operand that is described as a variable-occurrence data item, the maximum length is used". The sending

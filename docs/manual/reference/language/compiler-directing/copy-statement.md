@@ -125,7 +125,7 @@ supports at least 5 levels, counting the first COPY. A library text cannot copy 
 COPY statement ([§2023:7.2.3.4 GR10](../../../../standard/2023/clause-7/#7-2-3-4-gr10)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -137,7 +137,7 @@ The conformance statement records these entries for this entry's rules:
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-WiseOwl COBOL finds library text as follows (**DOC-A.1-40**).
+Wise Owl COBOL finds library text as follows (**DOC-A.1-40**).
 
 - The default library is a list of places, searched in order: the current directory of the compiler process, then each
   `--copy` directory in command-line order.

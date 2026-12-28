@@ -552,7 +552,7 @@ level. Evaluation starts at the left of the whole condition ([§2023:8.8.4.13 p1
   negated condition is evaluated if and when the complex condition needs it ([§2023:8.8.4.13 GR2](../../../../standard/2023/clause-8-8/#8-8-4-13-gr2)).
 <!-- /hand:rules -->
 
-## WiseOwl COBOL specifics
+## Wise Owl COBOL specifics
 
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's rules:
@@ -588,17 +588,17 @@ The conformance statement records these entries for this entry's rules:
 - **DOC-A.1-86** (Annex A.1, implementor-defined): Format validation — the rules for checking items of usages other than display or national
 - **DOC-A.1-92** (Annex A.1, implementor-defined): Characteristics and representation of a numeric intrinsic function's returned value, and its text image
 
-WiseOwl COBOL does not support these rules of the entry; the conformance statement says why:
+Wise Owl COBOL does not support these rules of the entry; the conformance statement says why:
 
 - [§2023:8.8.4.2.4 p3](../../../../standard/2023/clause-8-8/#8-8-4-2-4-p3)
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
 **D-RELLITERAL.** A relation condition must have at least one operand that is not a literal ([§2023:8.8.4.2.1 p7](../../../../standard/2023/clause-8-8/#8-8-4-2-1-p7)). From
-`--std 2002` on, WiseOwl COBOL reports a relation of two literals, such as `IF 1 = 1`, as warning COBOL3146 and evaluates
+`--std 2002` on, Wise Owl COBOL reports a relation of two literals, such as `IF 1 = 1`, as warning COBOL3146 and evaluates
 it as written. A figurative constant, a symbolic-character and a constant-name count as literals.
 
-**D-RELCLASS.** WiseOwl COBOL refuses a comparison that the list above does not define. A numeric item that is not an
+**D-RELCLASS.** Wise Owl COBOL refuses a comparison that the list above does not define. A numeric item that is not an
 integer, or not of usage display or national, compared with an alphanumeric or national operand, is error COBOL2532; the
 `--permissive` option makes it a warning and compares the value's text. A numeric or integer function is not accepted as
 the integer operand of such a comparison. An index-name or index data item paired with anything outside its three pairs
@@ -628,7 +628,7 @@ remaining elements of the larger table are compared with spaces.
 
 **D-EXPLICIT-REFERENCE.** You can test a pointer or index parameter with the OMITTED condition.
 
-WiseOwl COBOL does not support `ARITHMETIC IS STANDARD-BINARY`, so the comparison rule for that mode does not apply.
+Wise Owl COBOL does not support `ARITHMETIC IS STANDARD-BINARY`, so the comparison rule for that mode does not apply.
 <!-- /hand:specifics -->
 
 ## Editions
@@ -640,8 +640,8 @@ For COBOL-85, see [Conditional expressions](../../../../reference/1985/procedure
 <!-- hand:editions -->
 - The logical operators of 2014 and 2002 are AND, NOT and OR only. EXCLUSIVE-OR and XOR, and their place in the order of
   precedence, are new in 2023 ([§2014:8.7.6 p1](../../../../standard/2014/clause-8-7/#8-7-6-p1), [§2002:8.7.6 p1](../../../../standard/2002/clause-8/#8-7-6-p1), [§2014:8.8.4.2.3 p1](../../../../standard/2014/clause-8-8/#8-8-4-2-3-p1), [§2002:8.8.4.2.3 p1](../../../../standard/2002/clause-8/#8-8-4-2-3-p1)). With
-  `--std 2014` or `--std 2002`, WiseOwl COBOL refuses them.
-- COBOL 2002 has no &lt;&gt; operator ([§2002:8.7.5.1](../../../../standard/2002/clause-8/#8-7-5-1)). With `--std 2002`, WiseOwl COBOL refuses it.
+  `--std 2014` or `--std 2002`, Wise Owl COBOL refuses them.
+- COBOL 2002 has no &lt;&gt; operator ([§2002:8.7.5.1](../../../../standard/2002/clause-8/#8-7-5-1)). With `--std 2002`, Wise Owl COBOL refuses it.
 - In 2014 and 2002, a numeric comparison under standard arithmetic follows the rounding rules of standard arithmetic
   ([§2014:8.8.4.1.1.3 p3](../../../../standard/2014/clause-8-8/#8-8-4-1-1-3-p3), [§2002:8.8.4.1.1.3 p1](../../../../standard/2002/clause-8/#8-8-4-1-1-3-p1)). The 2023 text has no standard arithmetic mode.
 <!-- /hand:editions -->
@@ -791,7 +791,7 @@ LETTER(IDX) WAS NOT TESTED
 <!-- generated:diagnostics -->
 - [COBOL0868](../../../../reference/diagnostics/cobol0868/) (error): An object-reference relation condition is not of a shape ISO §2023:8.8.4.2.2 Format 3 admits — an ordering operator…
 - [COBOL0869](../../../../reference/diagnostics/cobol0869/) (error): A pointer, address, object-reference or message-tag OPERAND is not of a shape its statement admits — the SET…
-- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image WiseOwl COBOL can place in the storage the run unit shares…
+- [COBOL0899](../../../../reference/diagnostics/cobol0899/) (error): An EXTERNAL record holds an item that has no byte image Wise Owl COBOL can place in the storage the run unit shares…
 - [COBOL1511](../../../../reference/diagnostics/cobol1511/) (error): A boolean expression, boolean COMPUTE or boolean relation breaks a rule of §2023:8.8.2, §2023:14.9.8 Format 2 or…
 - [COBOL1533](../../../../reference/diagnostics/cobol1533/) (error): A strongly-typed group item may not appear in a class condition.
 - [COBOL1535](../../../../reference/diagnostics/cobol1535/) (error): A strongly-typed group whose elementary items include class boolean, message-tag, object, or pointer may be compared…
