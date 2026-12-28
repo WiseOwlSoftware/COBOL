@@ -350,4 +350,193 @@ public sealed class RefusalConsequenceTests
     [InlineData("SEARCH ALL F WHEN F1(UI) = NOWHERE CONTINUE.", "COBOL2353@5 COBOL1639@8")]
     public void ARefusedKeyPhrase_IsNotAskedForItsKeys(string statement, string expected) =>
         Reports(expected, Program("01 U. 05 F OCCURS 3 ASCENDING KEY NOK INDEXED BY UI. 10 F1 PIC X.", statement), 85, 2002, 2014, 2023);
+
+    // ── A USING or RETURNING operand refused at the header (§2023:14.2.2 SR1 and SR5, §2002:14.2, §2014:14.2) ─────────────
+
+    private const string Linkage = "DATA DIVISION.\nLINKAGE SECTION.\n01 A PIC X.\n01 B PIC X.\n01 R PIC X.";
+
+    private static string Unit(string kind, string name, string header, string body = "G1. GOBACK.") => $"""
+        IDENTIFICATION DIVISION.
+        {kind}-ID. {name}.
+        {Linkage}
+        PROCEDURE DIVISION {header}.
+        {body}
+        END {kind} {name}.
+
+        """.ReplaceLineEndings("\n");
+
+    private static string PrototypeOf(string kind, string name, string header) =>
+        Unit(kind, name, header, "").Replace($"{kind}-ID. {name}.", $"{kind}-ID. {name} IS PROTOTYPE.", StringComparison.Ordinal);
+
+    private static string Caller(string repository, string statement, string data = "") => $"""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. M.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY. {repository}.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 X PIC X. 01 Y PIC X. 01 Z PIC X. {data}
+        PROCEDURE DIVISION.
+        G0. {statement} STOP RUN.
+        END PROGRAM M.
+
+        """.ReplaceLineEndings("\n");
+
+    /// <summary>The header of a definition or a prototype names an operand that no linkage entry declares, or one item twice. Its count of formal
+    /// parameters, their descriptions and the returning item are then not known, so §2023:10.6.2 SR2 and SR3 (the signatures of a prototype and its
+    /// definition), §2023:14.2.2 SR3 (a function has a RETURNING phrase) and §2023:14.8.2 and §2023:14.8.3 (what an activation passes and receives) find nothing
+    /// wrong: the report at the header is the one message. Line 8 is the header of the first unit.</summary>
+    [Theory]
+    [InlineData("USING A BX RETURNING R", "COBOL0888@8")]
+    [InlineData("USING A B RETURNING RX", "COBOL0888@8")]
+    [InlineData("USING AX BX RETURNING RX", "COBOL0888@8 COBOL0888@8 COBOL0888@8")]
+    [InlineData("USING A A RETURNING R", "COBOL2648@8")]
+    [InlineData("USING A B RETURNING B", "COBOL2648@8")]
+    public void ARefusedHeaderOperand_IsTheOneMessage(string header, string expected)
+    {
+        const string good = "USING A B RETURNING R";
+        foreach (string source in (string[])
+        [
+            Unit("PROGRAM", "P1", header) + Caller("PROGRAM P1", "CALL P1 USING X Y RETURNING Z."),
+            Unit("PROGRAM", "P1", header) + Caller("PROGRAM P1", "CALL P1 USING X BY CONTENT \"Q\" RETURNING Z. CALL P1 USING X \"Q\" RETURNING Z."),
+            Unit("FUNCTION", "F1", header) + Caller("FUNCTION F1", "MOVE FUNCTION F1(X, Y) TO Z. DISPLAY F1(X, \"Q\")."),
+            Unit("FUNCTION", "F1", header, "G1. MOVE FUNCTION F1(A, B) TO R. GOBACK."),
+            PrototypeOf("PROGRAM", "P1", header) + Unit("PROGRAM", "P1", good),
+            PrototypeOf("FUNCTION", "F1", header) + Unit("FUNCTION", "F1", good),
+            Unit("PROGRAM", "P1", header) + Unit("PROGRAM", "P2", good) + Caller("PROGRAM P1 PROGRAM P2", "SET PP TO ADDRESS OF PROGRAM P1.",
+                "01 PT TYPEDEF USAGE PROGRAM-POINTER TO P2. 01 PP TYPE PT."),
+        ])
+            Reports(expected, source, 2002, 2014, 2023);
+        // The definition is the unit in error, and the prototype before it is right: 10 lines come before the definition.
+        foreach (string kind in (string[])["PROGRAM", "FUNCTION"])
+            Reports(Regex.Replace(expected, "@8", "@18"), PrototypeOf(kind, "U1", good) + Unit(kind, "U1", header), 2002, 2014, 2023);
+    }
+
+    /// <summary>The half of the header that has no refused operand is still compared, a function whose header has no RETURNING phrase still lacks one, and an
+    /// undefined name among the arguments is a mistake of its own.</summary>
+    [Fact]
+    public void ARefusedHeaderOperand_HidesNoOtherMistake()
+    {
+        string caller(string statement) => Caller("PROGRAM P1", statement);
+        Reports("COBOL0888@8 COBOL1736@20", Unit("PROGRAM", "P1", "USING A BX RETURNING R") + caller("CALL P1 USING X Y."), 2002, 2014, 2023);
+        Reports("COBOL0888@8 COBOL1684@20", Unit("PROGRAM", "P1", "USING A B RETURNING RX") + caller("CALL P1 USING X RETURNING Z."), 2002, 2014, 2023);
+        Reports("COBOL0888@8 COBOL1639@20", Unit("PROGRAM", "P1", "USING A BX RETURNING R") + caller("CALL P1 USING NOWHERE Y RETURNING Z."), 2002, 2014, 2023);
+        Reports("COBOL0888@8 COBOL1639@20", Unit("FUNCTION", "F1", "USING A BX RETURNING R") + Caller("FUNCTION F1", "MOVE FUNCTION F1(NOWHERE, Y) TO Z."),
+            2002, 2014, 2023);
+        Reports("COBOL1507@2 COBOL0888@8", Unit("FUNCTION", "F1", "USING A BX"), 2002, 2014, 2023);
+        Reports("COBOL1513@2 COBOL0888@18", PrototypeOf("PROGRAM", "P1", "USING A RETURNING R") + Unit("PROGRAM", "P1", "USING A B RETURNING RX"), 2002, 2014, 2023);
+        Reports("COBOL1513@2 COBOL0888@18", PrototypeOf("PROGRAM", "P1", "USING A B") + Unit("PROGRAM", "P1", "USING A BX RETURNING R"), 2002, 2014, 2023);
+    }
+
+    /// <summary>A method: an invocation in each form, and a contained program called AS NESTED.</summary>
+    [Theory]
+    [InlineData("USING A BX RETURNING R", "COBOL0888")]
+    [InlineData("USING A B RETURNING RX", "COBOL0888")]
+    [InlineData("USING A A RETURNING R", "COBOL2648")]
+    [InlineData("USING A B RETURNING B", "COBOL2648")]
+    public void ARefusedHeaderOperandOfAMethodOrAContainedProgram_IsTheOneMessage(string header, string code)
+    {
+        string method = $"""
+            IDENTIFICATION DIVISION.
+            CLASS-ID. KC INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY. CLASS BASE.
+            IDENTIFICATION DIVISION.
+            OBJECT.
+            PROCEDURE DIVISION.
+            IDENTIFICATION DIVISION.
+            METHOD-ID. MM.
+            {Linkage}
+            PROCEDURE DIVISION {header}.
+            G1. GOBACK.
+            END METHOD MM.
+            END OBJECT.
+            END CLASS KC.
+
+            """.ReplaceLineEndings("\n");
+        Reports($"{code}@16", method + Caller("CLASS KC", "INVOKE O \"MM\" USING X Y RETURNING Z. MOVE O :: \"MM\" (X, Y) TO Z.", "01 O OBJECT REFERENCE KC."), 2002, 2014, 2023);
+        Reports($"{code}@16 COBOL1639@30", method + Caller("CLASS KC", "INVOKE O \"MM\" USING NOWHERE Y RETURNING Z.", "01 O OBJECT REFERENCE KC."), 2002, 2014, 2023);
+        string nested = $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. M.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 X PIC X. 01 Y PIC X. 01 Z PIC X.
+            PROCEDURE DIVISION.
+            G0. CALL "N" AS NESTED USING X Y RETURNING Z. STOP RUN.
+
+            """.ReplaceLineEndings("\n") + Unit("PROGRAM", "N", header) + "END PROGRAM M.\n";
+        Reports($"{code}@15", nested, 2002, 2014, 2023);
+    }
+
+    // ── A fault in a declarative section (§2023:14.3, §1985:IV 6.4.1.1) ─────────────────────────────────────────
+
+    private static string WithDeclaratives(string declarative) => $"""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. MAINP.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 S PIC 9 VALUE 0.
+        PROCEDURE DIVISION.
+        DECLARATIVES.
+        D1 SECTION.
+            USE AFTER STANDARD EXCEPTION PROCEDURE ON INPUT.
+        DP.
+        {declarative}
+            MOVE 1 TO S.
+        D2 SECTION.
+            USE AFTER STANDARD EXCEPTION PROCEDURE ON OUTPUT.
+        DQ.
+            MOVE NOWHERE TO S.
+        END DECLARATIVES.
+        MAIN SECTION.
+        P1.
+            CALL "SUB1".
+            STOP RUN.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SUB1.
+        PROCEDURE DIVISION.
+        P1.
+            DISPLAY "SUB1".
+        END PROGRAM SUB1.
+        END PROGRAM MAINP.
+        """.ReplaceLineEndings("\n");
+
+    /// <summary>The key word DECLARATIVES begins the procedure division, whatever stands wrong in one of its sections: the fault is its own message, END
+    /// DECLARATIVES still ends the declaratives and END PROGRAM the program, and a syntax fault in a later section is reported too.</summary>
+    [Theory]
+    [InlineData("    AT DISPLAY \"I-O\".", "COBOL5506@11")]
+    [InlineData("    DISPLAY \"A\". TO S.", "COBOL5506@11")]
+    [InlineData("    1 TO S.", "COBOL5506@11")]
+    [InlineData("    WORD TO S.", "COBOL5506@11")]
+    [InlineData("LENGTH TO S.", "COBOL0901@11")]
+    [InlineData("LENGTH DISPLAY \"A\".", "COBOL0901@11")]
+    [InlineData("    ELSE MOVE 1 TO S.", "COBOL9642@11")]
+    [InlineData("    END-IF.", "COBOL0306@11")]
+    [InlineData("    \"A\".", "COBOL5506@11")]
+    public void AFaultInADeclarativeSection_IsTheOneMessage(string sentence, string expected)
+    {
+        string source = WithDeclaratives(sentence);
+        Reports(expected, source.Replace("NOWHERE", "2", StringComparison.Ordinal), 85, 2002, 2014, 2023);
+        Reports($"{expected} COBOL5506@16", source.Replace("MOVE NOWHERE TO S", "MOVE TO S", StringComparison.Ordinal), 85, 2002, 2014, 2023);
+    }
+
+    /// <summary>A fault in the header of a declarative section, or in its USE statement, leaves the sections after it declarative.</summary>
+    [Theory]
+    [InlineData("D1 SECTION.", "D1 SECTIO.")]
+    [InlineData("D1 SECTION.", "AT SECTION.")]
+    [InlineData("USE AFTER STANDARD EXCEPTION PROCEDURE ON INPUT.", "USE AFTER STANDARD EXCEPTION PROCEDURE ON NUMERIC.")]
+    public void AFaultInADeclarativeSectionHeader_LeavesTheDeclarativesOpen(string right, string wrong)
+    {
+        string source = WithDeclaratives("    CONTINUE.").Replace("NOWHERE", "2", StringComparison.Ordinal);
+        int at = source.IndexOf(right, StringComparison.Ordinal);
+        foreach (int edition in (int[])[85, 2002, 2014, 2023])
+        {
+            var errors = EditionHarness.Compile(source.Remove(at, right.Length).Insert(at, wrong), edition, format: InitialReferenceFormat.Free).Diagnostics
+                .Select(message => message.ToString()).Where(message => message.Contains(": error COBOL", StringComparison.Ordinal)).ToList();
+            Assert.True(errors.Count == 1 && Regex.IsMatch(errors[0], @"\((8|9),"), $"{edition}: {string.Join("\n", errors)}");
+        }
+    }
 }

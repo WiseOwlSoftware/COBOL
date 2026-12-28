@@ -31,7 +31,9 @@ internal sealed class ArgumentFacts(EmitContext ctx)
     {
         var stated = StatedArea(p);
         // a formal of varying length that came without an area, and an ANY LENGTH RETURNING item, occupy the area of their own record (§2023:14.2.3 GR9)
-        return Tree.Places.VaryingArea(p, stated) ?? stated;
+        if (Tree.Places.VaryingArea(p, stated) is not { } own) return stated;
+        // one whose own argument was omitted has no record, and it is referenced here only "as an argument", which raises nothing (§2023:14.9.4.4 GR12)
+        return ctx.Element.WholeFormalProbe(p) is { } probe ? B.Conditional(Omitted(probe), B.Constant(RuntimeRefs.Types.CellPointer, null), own) : own;
     }
 
     private EmitExpr? StatedArea(Place p) => ctx.Element.WholeFormalArea(p) switch

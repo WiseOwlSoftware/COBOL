@@ -560,10 +560,12 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         while (stream.LT(1) is var word && word.Type is not (TokenConstants.EOF or CobolLexer.DOT or CobolLexer.END or CobolLexer.IDENTIFICATION)
                && !ParserGrammarFacts.StatementOpeners.Contains(word.Type) && TokenSpan.PreviousDefault(stream, word.TokenIndex) is { Type: CobolLexer.DOT })
         {
-            if (!Follows(recognizer).MayFollow(recognizer.Atn.states[recognizer.State], recognizer.Context, word.Type))
-                ReportAfter(section, (ParserRuleContext)section.Parent);
-            else if (stream.LA(2) is CobolLexer.DOT or CobolLexer.SECTION or CobolLexer.OF or CobolLexer.IN or TokenConstants.EOF)
+            bool mayBegin = Follows(recognizer).MayFollow(recognizer.Atn.states[recognizer.State], recognizer.Context, word.Type);
+            if (mayBegin && stream.LA(2) is CobolLexer.DOT or CobolLexer.SECTION or CobolLexer.OF or CobolLexer.IN or TokenConstants.EOF)
                 return;
+            // A word the edition reserves is no name whose header lacks its SECTION or its period: the word is the fault (§2023:8.3.2.1 SR1).
+            if (!mayBegin || (recognizer as CobolParserCoreBase)?.EditionWords.ReservedGatedWord(word) is not null)
+                ReportAfter(section, (ParserRuleContext)section.Parent);
             else
             {
                 recognizer.Consume();

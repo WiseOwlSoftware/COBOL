@@ -362,7 +362,8 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    `1(n)` of its category, usage and length n is and with no other clause (`OfReferenceModification`, `ActivationDescription.Slice`; docs/conformance D-RM1). So `X(1:5)` matches a
    `PIC X(5)` and a `PIC X ANY LENGTH` formal, a bit or national slice matches a bit or national group of its number of positions, and a slice opposite an
    alphanumeric group is the next pair; a slice whose length is a run-time value has no length at compile time, so the typed lane refuses it into a formal of a fixed length
-   (`ActivationClauses.HasLength` is the one answer for every rule that asks for the same length) and the universal lane compares its evaluated length. A whole
+   (`ActivationClauses.SameLength` is the one answer for every rule that asks for the same length) and the universal lane compares its evaluated length. Whether a length is a run-time value is one fact of
+   the description, `ActivationDescription.PositionsAreMaximum`, for such a slice and for a whole DYNAMIC LENGTH or ANY LENGTH item alike (D-RM1 (f)). A whole
    `PIC X(n)`, or a slice, into a group formal of no more bytes conforms (§2023:14.8.2.2 SR1) and does not match (3 e)), so it raises
    EC-OO-METHOD on both lanes (golden `9.3.6-Method-invocation/pb7491_typed_group_argument_no_match`) and COBOL9508 says at compile time what to do; a bit / national group is "described with PICTURE 1(m) / N(m)" (§2023:13.18.29.4 GR1b /
    GR2 b)), so its description carries that picture's clauses: it matches an elementary bit / national item of its

@@ -73,7 +73,9 @@ internal static class ActivationClauses
         };
 
     private static string KnownAtRunTime(ActivationDescription varying, string role, ActivationDescription item, string itemRole) =>
-        $": the length of the {(varying.Slice ? "reference-modified " : "")}{role} is known only when the program runs, and the {itemRole} has {item.Positions} positions";
+        varying.Slice
+            ? $": the length of the reference-modified {role} is known only when the program runs, and the {itemRole} has {item.Positions} positions"
+            : $": the length of the {role} is known only when the program runs, and the {itemRole} has {item.Positions} positions";
 
     /// <summary>A phrase §2023:14.8.2.3.2 "Additionally" d) relaxes opposite an ANY LENGTH formal: the PICTURE clause, whose
     /// length the formal's one-symbol picture does not state, and the ANY LENGTH clause itself (the compiler's

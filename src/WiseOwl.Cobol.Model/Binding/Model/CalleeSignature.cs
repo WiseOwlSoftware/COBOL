@@ -23,7 +23,8 @@ public sealed record CalleeSignature(IReadOnlyList<LinkageFormal> Formals, DataI
     /// formals has no answer.</summary>
     public bool FormalsRefused { get; init; }
 
-    /// <summary>The header has a RETURNING phrase whose operand was refused where it is written: <see cref="Returning"/> is null and says
+    /// <summary>The header has a RETURNING phrase whose operand was refused where it is written (a name no linkage entry declares, a
+    /// formal parameter): <see cref="Returning"/> is null and says
     /// nothing, and a rule that compares the returning item, or asks for one, has no answer.</summary>
     public bool ReturningRefused { get; init; }
 
