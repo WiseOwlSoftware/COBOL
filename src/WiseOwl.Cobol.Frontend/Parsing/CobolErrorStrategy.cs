@@ -1191,7 +1191,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
 
     /// <summary>A word after a whole statement of a block that neither the block nor any statement around it takes (<c>PERFORM 2 TIMES EVALUATE A WHEN 1 CONTINUE 5 WHEN OTHER …</c>) is one fault, and the
     /// nest goes on after it. Each rule that may end would end before the word, and the phrases and scope terminators after it would meet no open statement. So the word is reported in the innermost
-    /// block, and the text is skipped to where a statement around it goes on.</summary>
+    /// block, and the text is skipped to where a statement around it goes on. A word that the statement before it takes (the AT of <c>READ F AT END-READ</c>) is of that statement, and the fault is in it
+    /// (<see cref="OffendingPosition.Carried"/>).</summary>
     private bool SkipsWhatNoOpenStatementTakes(Parser recognizer)
     {
         if (InErrorRecoveryMode(recognizer) || recognizer is not CobolParserCoreBase parser || recognizer.Context.RuleIndex != CobolParserCore.RULE_statementBlock
@@ -1199,6 +1200,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         var word = ((ITokenStream)recognizer.InputStream).LT(1);
         if (word.Type is TokenConstants.EOF or CobolLexer.DOT || ParserGrammarFacts.StatementOpeners.Contains(word.Type)
             || Follows(recognizer).Next(recognizer.Context).Contains(word.Type)
+            || new OffendingPosition(recognizer, word).Carried is not null
             || FaultedStatement.WhereTheNestGoesOn(parser, word) is not { } end) return false;
         ReportUnwantedToken(recognizer);
         while (((ITokenStream)recognizer.InputStream).LT(1).TokenIndex < end) recognizer.Consume();
