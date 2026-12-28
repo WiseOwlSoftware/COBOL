@@ -13,8 +13,8 @@
   operand to the variable, whatever the arithmetic mode. `VARYING V FROM F` with F a FLOAT-LONG item and V a PIC 9V9(9) item leaves in V
   what `MOVE F TO V` leaves (D-FLOAT-TO-FIXED).
   The other values that a program does not send by a statement of its own follow the statement that their rule names: a report item takes its SOURCE identifier by a MOVE and its SOURCE
-  expression by a COMPUTE (§2023:13.18.53.4 GR1, GR2), a sum counter takes each addend by an ADD of its own, or a COMPUTE for an expression
-  (§2023:13.18.54.4 GR3, GR9), and a numeric formal parameter takes an argument passed by content or by value by a COMPUTE
+  expression by a COMPUTE (§2023:13.18.53.4 GR1, GR2), a sum counter takes each addend by an ADD, or by a COMPUTE for an expression
+  (§2023:13.18.54.4 GR3), which from 2002 goes into a total of that addend alone, the counter being the sum of the totals (GR9), and a numeric formal parameter takes an argument passed by content or by value by a COMPUTE
   (§2023:14.2.3 GR9, GR10), whether the program is known when the CALL is compiled or located when it runs. <!-- maintainers: `NumericStoreEmitter.StoreSum`, `VaryingLevel.InitialMove`. Pinned by
   `conformance:wiseowl/cases/14.9.28-PERFORM/varying_sets_by_a_move_and_augments_by_an_add` (from 2014),
   `conformance:wiseowl/cases/8.8.1.3@2002-Standard-arithmetic/a_value_no_statement_names_is_native_beside_a_native_usage`,

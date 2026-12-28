@@ -215,7 +215,7 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
 
     /// <summary>The value of the data item <paramref name="argument"/> as the same COMPUTE sends it to a formal the activating element does not know, or null where the conversion
     /// changes nothing. The formal's usage then has no part in the choice of the arithmetic here; where it does, the activation boundary makes it
-    /// (<see cref="NativeFormalWithholdsConversion"/>).</summary>
+    /// (<see cref="FormalChoosesArithmetic"/>).</summary>
     public NumX? ComputeSending(Place argument)
     {
         using var arithmetic = InComputeArithmetic(argument, null);
@@ -224,9 +224,9 @@ internal sealed class ParameterRecord(EmitContext ctx, NumericRenderer num, EcSt
             : null;
     }
 
-    /// <summary>Whether a formal of a native usage makes the COMPUTE native and so withholds that conversion: under ARITHMETIC IS STANDARD (§2002:8.8.1.3, §2014:8.8.1.3), where a
-    /// FLOAT-BINARY item is converted for every other formal. Under standard-decimal arithmetic no usage does.</summary>
-    public bool NativeFormalWithholdsConversion => num.StandardIntermediate;
+    /// <summary>Whether the usage of the formal chooses the arithmetic of the COMPUTE: under ARITHMETIC IS STANDARD a formal of a native usage makes it native, and every other one leaves
+    /// it standard (§2002:8.8.1.3, §2014:8.8.1.3). Under standard-decimal arithmetic no usage does.</summary>
+    public bool FormalChoosesArithmetic => num.StandardIntermediate;
 
     /// <summary>Whether that conversion may change the value of <paramref name="argument"/> (<see cref="NumericRenderer.ComputeConverts"/>), answered from its description. Where it
     /// cannot, the item's own carrier may cross and the formal lands the same value.</summary>

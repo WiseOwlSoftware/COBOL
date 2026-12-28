@@ -1231,7 +1231,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// is the operations that TRUNCATION truncates. The DEFAULT ROUNDED clause has no part in it: it applies "to any explicit ROUNDED
     /// phrase that does not include an explicit MODE phrase" (§2014:11.9.5.2 GR1), and none is written where an intermediate is compared, passed or
     /// moved without one. Determination D-STANDARD-INTERMEDIATE-ROUNDING (docs/conformance/3).</summary>
-    private CobolRounding SidiRoundingOf => ctx.CurrentOptions.IntermediateRounding == CobolRounding.Truncation
+    internal CobolRounding SidiRoundingOf => ctx.CurrentOptions.IntermediateRounding == CobolRounding.Truncation
         ? CobolRounding.NearestAwayFromZero
         : ctx.CurrentOptions.IntermediateRounding;
 

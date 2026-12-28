@@ -398,6 +398,9 @@ internal sealed class InvocationArgumentBinder(BinderContext ctx, StatementBindC
                     verb, methodName, WrittenSource.Of(soleFn), _formal.DisplayName, unfit); return false; }
                 if (!_formal.IsAnyLength)
                 {
+                    // A method of another signature takes the function itself (ArgumentByName.Operand), so one whose evaluation has an effect is evaluated once for both.
+                    if (fnOperand is BoundComputedOperand { Expr: var call } && BoundValueWalk.SelfAndDescendants(call).Any(n => n is BoundIntrinsicCall { HasEffect: true }))
+                        fnOperand = host.SendingValue.Hold(fnOperand, "invokearg") ?? fnOperand;
                     _inlinePlace = host.SendingValue.MaterializeFor(fnOperand, _formal, "invokearg");
                     _sentFunction = fnOperand;
                 }

@@ -109,7 +109,7 @@ internal static class ArgumentSending
     /// in no formal: 1.0E-50 reaches a floating-point one as 1.0E-50.</para></summary>
     internal static CobolArg ComputedValue(CobolPassMode mode, CobolExact computed, SignEncoding signEncoding, CobolRounding? intermediateRounding)
     {
-        CobolDec value = computed.Image;
+        CobolDec value = computed.DecimalValue.Image;   // its characters are the decimal's that a fixed-point receiver takes from it
         if (value.IsNonFinite) return new CobolArg(mode, ManagedPointer<double>.Cell(value.ToDouble()), null);   // no digits to scale: a floating-point value
         int scale = Math.Min(-value.Exp, SdidiCellScaleCap);
         Int128 unscaled = value.ToUnscaledIntermediate(scale, CobolRounding.Truncation);

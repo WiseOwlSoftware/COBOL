@@ -510,6 +510,11 @@
       "changedIn": 2023
     },
     {
+      "id": "sum-addends-are-totalled-separately",
+      "vcrRow": "7.164",
+      "changedIn": 2002
+    },
+    {
       "id": "sum-additions-in-dependency-order",
       "vcrRow": "7.87",
       "changedIn": 2002

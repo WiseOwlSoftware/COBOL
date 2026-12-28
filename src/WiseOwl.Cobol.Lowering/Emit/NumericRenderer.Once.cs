@@ -3,7 +3,6 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
-using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 
@@ -34,13 +33,17 @@ internal sealed partial class NumericRenderer
     /// changes the next one's value, is one whatever its argument. A function of an operation, or of a numeric function, has an argument that is formed for the resultant
     /// (<see cref="ArgumentReceiver"/>), so the function is formed for it too, from operands that are evaluated once.</summary>
     private static bool TakesOneValue(BoundIntrinsicCall call) =>
-        call.Sig.Id == IntrinsicFunction.Random
+        call.HasEffect
         || !BoundValueWalk.SelfAndDescendants(call).Any(n => !ReferenceEquals(n, call)
             && n is BoundBinary or BoundPower or BoundIntrinsicCall { ResultCategory: not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean) });
 
+    /// <summary>Open the evaluation of an expression that is formed more than once, by the techniques of different arithmetics: a function has a value for each, except one
+    /// whose evaluation has an effect (<see cref="BoundIntrinsicCall.HasEffect"/>), which is evaluated once.</summary>
+    internal OnceScope EvaluateEffectsOnce() => new(this, effectsOnly: true);
+
     /// <summary>Open the evaluation of an expression that is formed more than once, for resultants of several kinds. Each item, and each function that has one value for them all, is
     /// evaluated once, in the order written, by the steps <see cref="OnceScope.Steps"/> gives; every render to the close reads those values.</summary>
-    internal OnceScope EvaluateOperandsOnce() => new(this);
+    internal OnceScope EvaluateOperandsOnce() => new(this, effectsOnly: false);
 
     /// <summary>An item read as an operand: its value held, where the statement's operands are evaluated once.</summary>
     private NumX ItemOnce(object reference, Place place) =>
@@ -49,7 +52,7 @@ internal sealed partial class NumericRenderer
     /// <summary>The value of a function where the statement's operands are evaluated once. One with one value for every resultant is evaluated in the context of none of them.</summary>
     private NumX FunctionOnce(BoundIntrinsicCall call, OperandsOnce once)
     {
-        if (!TakesOneValue(call))
+        if (once.EffectsOnly ? !call.HasEffect : !TakesOneValue(call))
         {
             // The elements of a table(ALL) argument are read under the index that enumerates them.
             bool stand = once.ItemsStand;
@@ -64,7 +67,8 @@ internal sealed partial class NumericRenderer
             _once = null;
             _rcv = ReceiverContext.None with { Checks = saved.Checks, KeepsSignificance = true };
             _outermost = false;
-            try { return FunctionReference(call); }
+            // One value for several arithmetics is the one the function has before any converts it.
+            try { return FunctionReference(once.EffectsOnly ? call with { NativeArithmeticOperation = true } : call); }
             finally { (_once, _rcv, _outermost) = (once, saved, outer); }
         });
     }
@@ -72,8 +76,11 @@ internal sealed partial class NumericRenderer
     /// <summary>The values of the operands evaluated once, by the bound node that refers to each: two references spelled alike are two operands.</summary>
     /// <param name="b">The builder of the statement's nodes.</param>
     /// <param name="names">The unit's generated names.</param>
-    private sealed class OperandsOnce(EmitBuilder b, NameAllocator names)
+    /// <param name="effectsOnly">Only a function whose evaluation has an effect is one of those operands (<see cref="EvaluateEffectsOnce"/>).</param>
+    private sealed class OperandsOnce(EmitBuilder b, NameAllocator names, bool effectsOnly)
     {
+        public bool EffectsOnly => effectsOnly;
+
         private readonly Dictionary<object, NumX> _values = new(ReferenceEqualityComparer.Instance);
         private readonly Dictionary<object, NumX> _ahead = new(ReferenceEqualityComparer.Instance);
 
@@ -81,15 +88,19 @@ internal sealed partial class NumericRenderer
         public List<(Local Local, EmitExpr Value)> Steps { get; } = [];
 
         /// <summary>An item can be read where the statement stands, not only under an index of an enumeration.</summary>
-        public bool ItemsStand { get; set; } = true;
+        public bool ItemsStand { get; set; } = !effectsOnly;
 
         /// <summary>What evaluates an operand ahead of the statement while a function of its identification phase is built (<see cref="OperandIdentificationPhase"/>); null
         /// elsewhere. A value evaluated there is read by the statement too.</summary>
         public Func<EmitExpr, Local>? Ahead { get; set; }
 
+        /// <summary>The operand that a copy of it in another arithmetic is (<see cref="OnceScope.Native"/>).</summary>
+        public (object Copy, object Original)? Copied { get; set; }
+
         /// <summary>The value of the operand <paramref name="reference"/>, which <paramref name="render"/> builds the first time.</summary>
         public NumX Value(object reference, Func<NumX> render)
         {
+            if (Copied is var (copy, original) && ReferenceEquals(copy, reference)) reference = original;
             if (_ahead.TryGetValue(reference, out var held) || (Ahead is null && _values.TryGetValue(reference, out held))) return held;
             return (Ahead is null ? _values : _ahead)[reference] = render().Held(b, value => b.Load(b.LocalAt(Hold(value))));
         }
@@ -110,11 +121,11 @@ internal sealed partial class NumericRenderer
         private readonly OperandsOnce _operands;
         private readonly UnitScope _unit;
 
-        internal OnceScope(NumericRenderer num)
+        internal OnceScope(NumericRenderer num, bool effectsOnly)
         {
             _num = num;
             _unit = num.OpenUnit();
-            num._once = _operands = new OperandsOnce(num.Context.NodeBuilder, num.Context.Names);
+            num._once = _operands = new OperandsOnce(num.Context.NodeBuilder, num.Context.Names, effectsOnly);
         }
 
         /// <summary>The steps that evaluate every operand read so far, ahead of the <paramref name="values"/> formed from them, which are rewritten to read what the steps hold.</summary>
@@ -124,6 +135,23 @@ internal sealed partial class NumericRenderer
             EmitExpr[] operands = [.. _operands.Steps.Select(s => s.Value)];
             var first = _unit.Steps(operands);
             return [.. first, .. _operands.Steps.Select((s, i) => b.LocalDecl(s.Local, operands[i])), .. _unit.Steps(values)];
+        }
+
+        /// <summary><paramref name="value"/> as an operation of native arithmetic, the same operand where it is one whole.</summary>
+        public BoundExpr Native(BoundExpr value)
+        {
+            var native = value with { NativeArithmeticOperation = true };
+            _operands.Copied = (native, value);
+            return native;
+        }
+
+        /// <summary><paramref name="value"/>, formed from those operands, as one expression that evaluates them first (<see cref="OperandUnit.Evaluated"/>'s chain of pattern tests that
+        /// always hold), evaluated where it stands.</summary>
+        public EmitExpr Evaluated(EmitExpr value)
+        {
+            var b = _num.Context.NodeBuilder;
+            return _unit.Evaluated(_operands.Steps.Count == 0 ? value
+                : b.Conditional(b.Chain(LogicalOp.AndAlso, [.. _operands.Steps.Select(s => (EmitExpr)b.IsPattern(s.Value, b.VarPattern(), s.Local))]), value, b.Default(value.Type)));
         }
 
         public void Dispose()

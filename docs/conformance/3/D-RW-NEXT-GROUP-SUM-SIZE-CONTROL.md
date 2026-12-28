@@ -11,7 +11,7 @@
   the size error indicator (§2002:13.16.52.3 GR3) and the condition is raised when the entry is presented (GR4), as it is again from 2014. (c) *a numeric CONTROL item (every edition)*: the break test is the comparison of two numeric operands
   (§1985:XIII.3.7.4 GR3 a; §2023:8.8.4.2.4: "Zero is considered a unique value regardless of the sign"), so a signed zero that changes sign is no break; for a numeric
   control item stored as digits (zoned, packed, or a view of a REDEFINES clause) the number its description gives is compared, not its bytes. <!-- maintainers: In code: (a)
-  `ReportGroupPresentation.PresentBody`, `PlaceAfterSavedNextGroup`, `DialectBehavior.SavedNextGroupForcesPageAdvance`; (b) `SumCounters.Accumulate`, `SumPresentable`,
+  `ReportGroupPresentation.PresentBody`, `PlaceAfterSavedNextGroup`, `DialectBehavior.SavedNextGroupForcesPageAdvance`; (b) `SumCounters.AdditionPass`, `SumPresentable`,
   `DialectBehavior.SumSizeErrorRaisedAtAddition`; (c) `CobolReport.NumericControlEqual`. Witnesses
   `conformance:cases/13.18.37-NEXT-GROUP/pb5823_saved_next_group_fit_test` (`.85.out` and `.out`), `conformance:cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb9540_saved_next_group_not_set_by_final_group_85`, `conformance:cases/13.18.54-SUM/pb5643_sum_size_error_raise_time` (`.2002.out` and `.out`) and
   `conformance:cases/13.18.16-CONTROL/pb5782_numeric_control_signed_zero`. -->

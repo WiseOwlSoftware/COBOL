@@ -284,6 +284,7 @@
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CloseSymbol.UnitRemoval = 8 -> WiseOwl.Cobol.Runtime.IO.CloseSymbol
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.AddGenerateTrigger(string! detailName, WiseOwl.Cobol.Runtime.IO.CobolReport! target, int sumId, System.Func<System.Int128, System.Int128>! apply) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, System.Func<System.Int128, System.Int128>! apply) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.AddSum(int id, int resetLevel, WiseOwl.Cobol.Runtime.IO.ReportGroup! printedIn, int presentSlot = -1) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.AddSumTerm(int id, System.Func<System.Int128, System.Int128>! apply, string![]? uponDetails) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.Generate(string? detailName, System.Func<int, bool>? beforeReporting = null) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.GroupIndicatePresent.get -> bool
@@ -1338,10 +1339,12 @@ WiseOwl.Cobol.Runtime.Control.CobolArg.ComputeSent.get -> WiseOwl.Cobol.Runtime.
 WiseOwl.Cobol.Runtime.Control.CobolArg.ComputeSent.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolArg.ExpressionKind.get -> WiseOwl.Cobol.Runtime.Values.Numeric.FloatKind
 WiseOwl.Cobol.Runtime.Control.CobolArg.ExpressionKind.init -> void
+WiseOwl.Cobol.Runtime.Control.CobolArg.FloatSent.get -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<WiseOwl.Cobol.Runtime.Control.CobolArg>?
+WiseOwl.Cobol.Runtime.Control.CobolArg.FloatSent.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolArg.LocatedFunctionChecking.get -> bool?
 WiseOwl.Cobol.Runtime.Control.CobolArg.LocatedFunctionChecking.init -> void
-WiseOwl.Cobol.Runtime.Control.CobolArg.NativeFormalTakesCarrier.get -> bool
-WiseOwl.Cobol.Runtime.Control.CobolArg.NativeFormalTakesCarrier.init -> void
+WiseOwl.Cobol.Runtime.Control.CobolArg.NativeSent.get -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<WiseOwl.Cobol.Runtime.Control.CobolArg>?
+WiseOwl.Cobol.Runtime.Control.CobolArg.NativeSent.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolArg.Occurrences.get -> int
 WiseOwl.Cobol.Runtime.Control.CobolArg.Occurrences.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.Asked.get -> WiseOwl.Cobol.Runtime.Control.ResultLength?
@@ -1488,6 +1491,7 @@ WiseOwl.Cobol.Runtime.Control.DialectBehavior.SetContentSignOfUnsignedAdmitted =
 WiseOwl.Cobol.Runtime.Control.DialectBehavior.SetIndexOutsideTableStored = 80 -> WiseOwl.Cobol.Runtime.Control.DialectBehavior
 WiseOwl.Cobol.Runtime.Control.DialectBehavior.SizeErrorPhraseExcludesItemIdentification = 29 -> WiseOwl.Cobol.Runtime.Control.DialectBehavior
 WiseOwl.Cobol.Runtime.Control.DialectBehavior.SortMergeStatementDisposesItsFatalConditions = 77 -> WiseOwl.Cobol.Runtime.Control.DialectBehavior
+WiseOwl.Cobol.Runtime.Control.DialectBehavior.SumAddendsAreTotalledSeparately = 107 -> WiseOwl.Cobol.Runtime.Control.DialectBehavior
 WiseOwl.Cobol.Runtime.Control.DialectBehavior.SumAdditionsInDependencyOrder = 31 -> WiseOwl.Cobol.Runtime.Control.DialectBehavior
 WiseOwl.Cobol.Runtime.Control.DialectBehavior.SumCounterAlphanumericCap = 47 -> WiseOwl.Cobol.Runtime.Control.DialectBehavior
 WiseOwl.Cobol.Runtime.Control.DialectBehavior.SumDataNameRules = 33 -> WiseOwl.Cobol.Runtime.Control.DialectBehavior
@@ -1918,9 +1922,10 @@ WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Extension.get -> string!
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsRoot.get -> bool
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsWellFormed.get -> bool
 WiseOwl.Cobol.Runtime.Globalization.MonetaryFacts.GroupSizes.get -> System.Collections.Immutable.ImmutableArray<int>
-WiseOwl.Cobol.Runtime.IO.CobolReport.AddGenerateTrigger(string! detailName, WiseOwl.Cobol.Runtime.IO.CobolReport! target, int sumId, System.Func<System.Int128, System.Int128>![]! additions) -> void
-WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, System.Func<System.Int128, System.Int128>![]! additions, bool crossFoot) -> void
-WiseOwl.Cobol.Runtime.IO.CobolReport.AddSumTerm(int id, System.Func<System.Int128, System.Int128>![]! additions, string![]? uponDetails) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.AddGenerateTrigger(string! detailName, WiseOwl.Cobol.Runtime.IO.CobolReport! target, int sumId, WiseOwl.Cobol.Runtime.IO.SumAddition[]! additions) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, WiseOwl.Cobol.Runtime.IO.SumAddition[]! additions, bool crossFoot) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.AddSum(int id, int resetLevel, WiseOwl.Cobol.Runtime.IO.ReportGroup! printedIn, int digits, int presentSlot = -1) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.AddSumTerm(int id, WiseOwl.Cobol.Runtime.IO.SumAddition[]! additions, string![]? uponDetails) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.CodeInForce(int positions) -> string!
 WiseOwl.Cobol.Runtime.IO.CobolReport.Edition.get -> int
 WiseOwl.Cobol.Runtime.IO.CobolReport.Edition.init -> void
@@ -2028,6 +2033,15 @@ WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Length.get -> int
 WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Length.init -> void
 WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Offset.get -> int
 WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Offset.init -> void
+WiseOwl.Cobol.Runtime.IO.SumAddition
+WiseOwl.Cobol.Runtime.IO.SumAddition.Add.get -> System.Func<System.Int128, System.Int128>!
+WiseOwl.Cobol.Runtime.IO.SumAddition.Add.init -> void
+WiseOwl.Cobol.Runtime.IO.SumAddition.Deconstruct(out int Total, out System.Func<System.Int128, System.Int128>! Add) -> void
+WiseOwl.Cobol.Runtime.IO.SumAddition.Equals(WiseOwl.Cobol.Runtime.IO.SumAddition other) -> bool
+WiseOwl.Cobol.Runtime.IO.SumAddition.SumAddition() -> void
+WiseOwl.Cobol.Runtime.IO.SumAddition.SumAddition(int Total, System.Func<System.Int128, System.Int128>! Add) -> void
+WiseOwl.Cobol.Runtime.IO.SumAddition.Total.get -> int
+WiseOwl.Cobol.Runtime.IO.SumAddition.Total.init -> void
 WiseOwl.Cobol.Runtime.IO.TransferRecord
 WiseOwl.Cobol.Runtime.IO.TransferRecord.Deconstruct(out string! Image, out WiseOwl.Cobol.Runtime.Values.RecordExtents? Extents) -> void
 WiseOwl.Cobol.Runtime.IO.TransferRecord.Equals(WiseOwl.Cobol.Runtime.IO.TransferRecord other) -> bool
@@ -3097,6 +3111,7 @@ override WiseOwl.Cobol.Runtime.IO.RecordPart.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.IO.RecordPart.ToString() -> string!
 override WiseOwl.Cobol.Runtime.IO.RecordStep.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.IO.Store.KeySegment.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.IO.SumAddition.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.IO.TransferRecord.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Messaging.MessageOutcome.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Messaging.MessageWait.GetHashCode() -> int
@@ -3181,6 +3196,7 @@ static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.LandForFormal<T>(WiseOwl.Cobo
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.Selected(long position, WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! view, int width) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.Selected<T>(long position, WiseOwl.Cobol.Runtime.Control.ManagedPointer<T>! view) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<T>!
 static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.StoreReturn(WiseOwl.Cobol.Runtime.Control.CobolArg? ret, WiseOwl.Cobol.Runtime.Messaging.MessageTag value) -> void
+static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.WithStandardSending(WiseOwl.Cobol.Runtime.Control.CobolArg item, WiseOwl.Cobol.Runtime.Control.ManagedPointer<WiseOwl.Cobol.Runtime.Values.Numeric.CobolExact>? sent) -> WiseOwl.Cobol.Runtime.Control.CobolArg
 static WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.LandedResult(WiseOwl.Cobol.Runtime.Control.BoundaryItem item, WiseOwl.Cobol.Runtime.Control.CobolArg sent) -> WiseOwl.Cobol.Runtime.Control.CobolArg[]!
 static WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.Passed(WiseOwl.Cobol.Runtime.Control.ActivationDescription! description, WiseOwl.Cobol.Runtime.Control.ActivationDescription? equivalent, WiseOwl.Cobol.Runtime.Control.LiteralShape? literal, object? value, WiseOwl.Cobol.Runtime.Control.CobolArg sent, bool sizeTruncationChecking) -> WiseOwl.Cobol.Runtime.Control.CobolInvokeArg!
 static WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.Receiving(WiseOwl.Cobol.Runtime.Control.ActivationDescription! description, int length, WiseOwl.Cobol.Runtime.Control.ResultLength? asked, System.Func<WiseOwl.Cobol.Runtime.Control.CobolArg, object?>? moved) -> WiseOwl.Cobol.Runtime.Control.CobolInvokeArg!
@@ -3381,6 +3397,8 @@ static WiseOwl.Cobol.Runtime.IO.ReportLinePlacement.SubsequentLine(WiseOwl.Cobol
 static WiseOwl.Cobol.Runtime.IO.StartKeyLength.OfDec(WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec value, int unitWidth) -> WiseOwl.Cobol.Runtime.IO.StartKeyLength
 static WiseOwl.Cobol.Runtime.IO.Store.KeySegment.operator !=(WiseOwl.Cobol.Runtime.IO.Store.KeySegment left, WiseOwl.Cobol.Runtime.IO.Store.KeySegment right) -> bool
 static WiseOwl.Cobol.Runtime.IO.Store.KeySegment.operator ==(WiseOwl.Cobol.Runtime.IO.Store.KeySegment left, WiseOwl.Cobol.Runtime.IO.Store.KeySegment right) -> bool
+static WiseOwl.Cobol.Runtime.IO.SumAddition.operator !=(WiseOwl.Cobol.Runtime.IO.SumAddition left, WiseOwl.Cobol.Runtime.IO.SumAddition right) -> bool
+static WiseOwl.Cobol.Runtime.IO.SumAddition.operator ==(WiseOwl.Cobol.Runtime.IO.SumAddition left, WiseOwl.Cobol.Runtime.IO.SumAddition right) -> bool
 static WiseOwl.Cobol.Runtime.IO.TransferRecord.Undivided(string! image) -> WiseOwl.Cobol.Runtime.IO.TransferRecord
 static WiseOwl.Cobol.Runtime.IO.TransferRecord.operator !=(WiseOwl.Cobol.Runtime.IO.TransferRecord left, WiseOwl.Cobol.Runtime.IO.TransferRecord right) -> bool
 static WiseOwl.Cobol.Runtime.IO.TransferRecord.operator ==(WiseOwl.Cobol.Runtime.IO.TransferRecord left, WiseOwl.Cobol.Runtime.IO.TransferRecord right) -> bool
@@ -3994,6 +4012,8 @@ virtual WiseOwl.Cobol.Runtime.Control.ExternalDescriptor.PrintMembers(System.Tex
 ~override WiseOwl.Cobol.Runtime.IO.RecordStep.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.IO.Store.KeySegment.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.IO.Store.KeySegment.ToString() -> string
+~override WiseOwl.Cobol.Runtime.IO.SumAddition.Equals(object obj) -> bool
+~override WiseOwl.Cobol.Runtime.IO.SumAddition.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.IO.TransferRecord.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.IO.TransferRecord.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Messaging.MessageOutcome.Equals(object obj) -> bool

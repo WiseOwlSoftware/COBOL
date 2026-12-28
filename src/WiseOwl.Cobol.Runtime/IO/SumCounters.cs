@@ -24,12 +24,11 @@ internal sealed class SumCounters(CobolReport report, ReportState state)
 
     /// <summary>ONE <c>SUM … [UPON …]</c> group of a SUM clause (ISO §2023:13.18.54.3 SR1, the SUM keyword may appear
     /// more than once, and §2023:13.18.54.4 GR1 still gives the entry one counter): the additions of the group's addends, one for
-    /// each, which take the counter's content (unscaled, at its own scale) and return its content after adding the addend
-    /// "consistent with the general rules of the ADD statement" (GR3), evaluated by the same arithmetic renderer and
+    /// each (<see cref="SumAddition"/>), "consistent with the general rules of the ADD statement" (GR3), evaluated by the same arithmetic renderer and
     /// store funnel an ADD statement uses (<see cref="SumCounter.Add"/>), and the group's own UPON filter, GR7 c) 2)
     /// accumulates "whenever any GENERATE statement is executed for a detail referenced by the UPON phrase", and
     /// the phrase belongs to its group. Null = no UPON phrase (GR7 c) 1): every GENERATE for this report).</summary>
-    private readonly record struct SumTerm(Func<Int128, Int128>[] Additions, string[]? UponDetails)
+    private readonly record struct SumTerm(SumAddition[] Additions, string[]? UponDetails)
     {
         /// <summary>How many times this term accumulates on a GENERATE of <paramref name="detailName"/> (GR7 c)):
         /// once with no UPON phrase (GR7 c) 1.), else once per appearance of the detail in the phrase, GR7: "It is
@@ -51,12 +50,15 @@ internal sealed class SumCounters(CobolReport report, ReportState state)
     /// <summary>One entry with a SUM clause (ISO §2023:13.18.54): its counter, the clause's <see cref="Terms"/> over
     /// the program's typed storage, the RESET control level (GR2; −1 = reset where printed), and the group it
     /// prints in.</summary>
-    private sealed class SumEntry(SumCounter counter, int resetLevel, ReportGroup printedIn, int presentSlot)
+    private sealed class SumEntry(SumCounter counter, int digits, int resetLevel, ReportGroup printedIn, int presentSlot)
     {
         public SumCounter Counter { get; } = counter;
 
         /// <summary>The clause's <c>SUM … [UPON …]</c> groups in written order, each with its own UPON filter.</summary>
         public List<SumTerm> Terms { get; } = [];
+
+        /// <summary>The digits of the counter (GR1), its capacity.</summary>
+        public int Digits { get; } = digits;
         public int ResetLevel { get; } = resetLevel;
         public ReportGroup PrintedIn { get; } = printedIn;
 
@@ -77,26 +79,26 @@ internal sealed class SumCounters(CobolReport report, ReportState state)
 
     /// <summary>The additions a GENERATE of one of this report's details performs into another report's counters
     /// (<see cref="CobolReport.AddGenerateTrigger"/>).</summary>
-    private readonly List<(string Detail, SumCounters Target, int SumId, Func<Int128, Int128>[] Additions)> _generateTriggers = [];
+    private readonly List<(string Detail, SumCounters Target, int SumId, SumAddition[] Additions)> _generateTriggers = [];
 
     /// <summary>Register sum counter <paramref name="id"/> (<see cref="CobolReport.AddSum"/>): the ids are the entries'
     /// ordinals, so they arrive in order (§2023:13.18.54.4 GR1).</summary>
-    internal void Add(int id, int resetLevel, ReportGroup printedIn, int presentSlot)
+    internal void Add(int id, int resetLevel, ReportGroup printedIn, int digits, int presentSlot)
     {
         if (id != _sums.Count)
             throw new InvalidOperationException(
                 $"report '{_report.Name}': sum counter {id} registered out of order (expected {_sums.Count}) — the "
                 + "counter's identity is its entry's ordinal (ISO §2023:13.18.54.4 GR1)");
-        _sums.Add(new SumEntry(_state.Sum(id), resetLevel, printedIn, presentSlot));
+        _sums.Add(new SumEntry(_state.Sum(id), digits, resetLevel, printedIn, presentSlot));
     }
 
     /// <summary>Register one <c>SUM … [UPON …]</c> group of counter <paramref name="id"/> (<see cref="CobolReport.AddSumTerm"/>).</summary>
-    internal void AddTerm(int id, Func<Int128, Int128>[] additions, string[]? uponDetails) =>
+    internal void AddTerm(int id, SumAddition[] additions, string[]? uponDetails) =>
         _sums[id].Terms.Add(new SumTerm(additions, uponDetails));
 
     /// <summary>Register additions into <paramref name="target"/>'s counter that a GENERATE of this report's detail
     /// <paramref name="detailName"/> performs (<see cref="CobolReport.AddGenerateTrigger"/>).</summary>
-    internal void AddGenerateTrigger(string detailName, SumCounters target, int sumId, Func<Int128, Int128>[] additions) =>
+    internal void AddGenerateTrigger(string detailName, SumCounters target, int sumId, SumAddition[] additions) =>
         _generateTriggers.Add((detailName, target, sumId, additions));
 
     /// <summary>The SUM accumulation of one GENERATE for the report (§2023:13.18.54.4 GR7c): every term without UPON (GR7c1)
@@ -108,31 +110,52 @@ internal sealed class SumCounters(CobolReport report, ReportState state)
         // Each addition is tested for size error (GR3): a size error leaves the counter as ADD ON SIZE ERROR leaves
         // it, sets the entry's indicator, and raises EC-REPORT-SUM-SIZE. A detail named n times
         // in a term's UPON phrase is added n times, each addition its own GR3 test (GR7).
+        var pass = new AdditionPass();
         for (int k = 0; k < _sums.Count; k++)
             foreach (var t in _sums[k].Terms)
-            {
-                int times = t.Fires(detailName);
-                if (times == 0) continue;
-                // The addends are evaluated afresh for each.
-                for (int n = 0; n < times; n++)
-                    Accumulate(k, t.Additions);
-            }
+                for (int n = t.Fires(detailName); n > 0; n--)   // the addends are evaluated afresh for each
+                    pass.Accumulate(this, k, t.Additions);
         // …and for a SUM group whose UPON names this report's detail while its counter belongs to another report
         // (§2023:13.18.54.4 GR7c.2; SR4 g) is the matching cross-report case for rolled totals): the event is this
         // GENERATE, the counter the target's.
         if (detailName is not null)
             foreach (var (triggerDetail, target, sumId, additions) in _generateTriggers)
                 if (CobolNames.Same(triggerDetail, detailName))
-                    target.Accumulate(sumId, additions);
+                    pass.Accumulate(target, sumId, additions);
+        pass.End();
     }
+
+    /// <summary>The additions of one event, a GENERATE or the processing of a group: consecutive ones into one counter are one adding together of the
+    /// separate totals (GR9), so the counter is tested for size error once the last of them has been summed, and before another counter's addition reads it (GR6).</summary>
+    private struct AdditionPass
+    {
+        private SumCounters? _sums;
+        private int _id;
+
+        /// <summary>Performs <paramref name="additions"/> into counter <paramref name="id"/> of <paramref name="sums"/>.</summary>
+        public void Accumulate(SumCounters sums, int id, SumAddition[] additions)
+        {
+            if (!ReferenceEquals(sums, _sums) || id != _id) End();
+            (_sums, _id) = (sums, id);
+            sums.Accumulate(id, additions);
+        }
+
+        /// <summary>Adds the separate totals of the last counter together.</summary>
+        public readonly void End() => _sums?.AddTotals(_id);
+    }
+
+    /// <summary>The adding together of counter <paramref name="sumId"/>'s separate totals (§2023:13.18.54.4 GR9), an addition tested as every other.</summary>
+    private void AddTotals(int sumId) => RaiseSizeErrors(sumId, _sums[sumId].Counter.AddTotals(_sums[sumId].Digits) ? 0 : 1);
 
     /// <summary>The one path into a SUM counter (§2023:13.18.54.4 GR3, "Each addition is tested for size error; if a
     /// size error occurs, the EC-REPORT-SUM-SIZE exception condition is set to exist"): the GENERATE accumulation, a
     /// rolled addition and a GENERATE-driven one from another report all reach <see cref="SumCounter.Add"/> through it, so
     /// they fail identically.</summary>
-    private void Accumulate(int sumId, Func<Int128, Int128>[] additions)
+    private void Accumulate(int sumId, SumAddition[] additions) => RaiseSizeErrors(sumId, _sums[sumId].Counter.Add(additions));
+
+    /// <summary>Raises the exception condition of <paramref name="sizeErrors"/> additions into counter <paramref name="sumId"/> that were size errors.</summary>
+    private void RaiseSizeErrors(int sumId, int sizeErrors)
     {
-        int sizeErrors = _sums[sumId].Counter.Add(additions);
         // The addition always sets the entry's size error indicator (SumCounter.Add). Raising at the addition is the 2014 and
         // later rule; §2002:13.16.52.3 GR3 stops at the indicator and GR4 raises when the item is presented (Presentable;
         // DialectBehavior.SumSizeErrorRaisedAtAddition).
@@ -151,9 +174,11 @@ internal sealed class SumCounters(CobolReport report, ReportState state)
     /// <paramref name="indicated"/> is the presentation's GROUP INDICATE condition (§2023:13.18.28.4 GR1).</summary>
     internal static void ApplyRolled(ReportGroup group, bool crossFoot, bool indicated)
     {
+        var pass = new AdditionPass();
         foreach (var r in group.Rolled)
             if (r.CrossFoot == crossFoot && group.IsPresent(r.PresentSlot, indicated))
-                r.Target.Accumulate(r.SumId, r.Additions);
+                pass.Accumulate(r.Target, r.SumId, r.Additions);
+        pass.End();
     }
 
     /// <summary>A repeating entry's SUM counter is a table. ISO §2023:13.18.54.4 GR8a adds each
@@ -280,36 +305,79 @@ internal sealed class SumCounter
     /// with spaces (GR4).</summary>
     public bool SizeError;
 
-    /// <summary>ISO §2023:13.18.54.4 GR9: "If the SUM clause specifies more than one addend, the result is the same as when all the addends
-    /// were summed separately according to the above rules and the results added together" (§1985:XIII.3.19.4 GR9 "adds each individual addend into the
-    /// sum counter"), and GR3: each is "consistent with the general rules of the ADD statement with the ON SIZE ERROR phrase" and "is tested for size
-    /// error". Each of <paramref name="additions"/> is the compiler's own ADD evaluation of one addend into this counter (the counter's
-    /// content and the addend, summed at the wider of their scales
+    /// <summary>The totals of a clause of more than one addend, one for each at the counter's description: ISO §2023:13.18.54.4 GR9, "the result is the
+    /// same as when all the addends were summed separately according to the above rules and the results added together". The counter is the sum of them, and
+    /// of what procedure division statements have put in it since (GR12): an addition changes one total, and the counter by as much
+    /// (<see cref="AddTotals"/>).</summary>
+    private Int128[] _totals = [];
+
+    /// <summary>What the additions since the last <see cref="AddTotals"/> have added to the totals, and the counter does not hold yet.</summary>
+    private Int128 _summed;
+
+    /// <summary>ISO §2023:13.18.54.4 GR3: each addition is "consistent with the general rules of the ADD statement with the ON SIZE ERROR phrase" and "is
+    /// tested for size error". Each of <paramref name="additions"/> is the compiler's own ADD evaluation of one addend into its total
+    /// (<see cref="SumAddition.Total"/>: the addend's own, GR9, or this counter): the total and the addend, summed at the wider of their scales
     /// and stored at the counter's scale with its ROUNDED mode and its GR1 capacity, the digit count of
-    /// the entry's PICTURE, enforced by the store through the counter's profile). When
+    /// the entry's PICTURE, enforced by the store through the counter's profile. When
     /// that evaluation or store is a size error, a sum past the capacity, an intermediate past the Int128
-    /// carrier, a PROHIBITED-inexact transfer, the addend leaves the content unchanged (§2023:14.7.5 GRL2.1, with the phrase,
+    /// carrier, a PROHIBITED-inexact transfer, the addend leaves its total unchanged (§2023:14.7.5 GRL2.1, with the phrase,
     /// "the values of all of the resultant data items remain unchanged from the values they had at the start
     /// of the execution of the arithmetic statement"), the size error indicator is set and the next addend is added.
-    /// <para>The counter takes its new content after the last addition: an addend that is the counter itself reads "the initial
+    /// <para>The counter takes its new content after the last addition made into it: an addend that is the counter itself reads "the initial
     /// value of that sum counter at the time of summation" (§1985:XIII.3.19.4 GR9a).</para></summary>
     /// <returns>The number of additions that were size errors.</returns>
-    public int Add(Func<Int128, Int128>[] additions)
+    public int Add(SumAddition[] additions)
     {
         Int128 content = Current();
         int sizeErrors = 0;
-        foreach (var addition in additions)
-            try { content = addition(content); }
+        bool stored = false;
+        foreach (var (total, add) in additions)
+            try
+            {
+                if (total < 0)
+                {
+                    content = add(content);
+                    stored = true;
+                    continue;
+                }
+                if (total >= _totals.Length) Array.Resize(ref _totals, total + 1);
+                Int128 after = add(_totals[total]);
+                _summed = checked(_summed + (after - _totals[total]));
+                _totals[total] = after;
+            }
             catch (Exception e) when (e is CobolSizeError or OverflowException)
             {
                 RunUnit.Current.Exceptions.EndArguments(0);   // the size error may have left a function's arguments
                 SizeError = true;
                 sizeErrors++;
             }
-        if (sizeErrors == additions.Length) return sizeErrors;   // nothing was added: the characters a store left stay too
+        if (stored) Set(content);   // where nothing was added the characters a store left stay too
+        return sizeErrors;
+    }
+
+    /// <summary>"The results added together" (ISO §2023:13.18.54.4 GR9): the counter takes what the additions since the last call have added to the separate totals. The totals
+    /// are of the counter's scale, so nothing is rounded; a sum past the counter's <paramref name="digits"/> is the size error of an ADD into it, which leaves it unchanged
+    /// (§2023:14.7.5) and sets the size error indicator (GR3).</summary>
+    /// <returns>False when the addition was a size error.</returns>
+    public bool AddTotals(int digits)
+    {
+        if (_summed == 0) return true;
+        Int128 capacity = CobolNum.Pow10Wide(digits), content = Current(), added = _summed;
+        _summed = 0;
+        // |content| < capacity, so neither difference leaves the carrier.
+        if (added > 0 ? added >= capacity - content : added <= -capacity - content)
+        {
+            SizeError = true;
+            return false;
+        }
+        Set(content + added);
+        return true;
+    }
+
+    private void Set(Int128 content)
+    {
         Value = content;
         Image = null;
-        return sizeErrors;
     }
 
     /// <summary>The counter's content as the addition's first operand (GR3: "consistent with the general rules of
@@ -336,8 +404,8 @@ internal sealed class SumCounter
     /// <summary>GR2 / §2023:14.9.21.4 GR1a: the counter set to zero and its size error indicator unset.</summary>
     public void Reset()
     {
-        Value = 0;
-        Image = null;
+        Set(0);
+        Array.Clear(_totals);
         SizeError = false;
     }
 }
