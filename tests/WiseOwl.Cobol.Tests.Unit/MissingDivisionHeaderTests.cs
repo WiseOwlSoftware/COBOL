@@ -53,8 +53,12 @@ public sealed class MissingDivisionHeaderTests : WiseOwlCobolTestBase
     [InlineData("LOCAL-STORAGE")]
     [InlineData("SCREEN")]
     public void ASectionNamedInTheOptionsParagraph_LacksNoHeader(string section)
-        => Assert.Empty(RecoverySources.Errors(
-            $"IDENTIFICATION DIVISION.\nPROGRAM-ID. MDO.\nOPTIONS. INITIALIZE {section} SECTION TO BINARY ZEROES.\nPROCEDURE DIVISION.\nP1.\nSTOP RUN.\n", 2023));
+    {
+        var (ok, stdout, detail) = CompileAndRun(
+            $"IDENTIFICATION DIVISION.\nPROGRAM-ID. MDO.\nOPTIONS. INITIALIZE {section} SECTION TO BINARY ZEROES.\nPROCEDURE DIVISION.\nP1.\nDISPLAY \"RUNS\".\nSTOP RUN.\n", 2023);
+        Assert.True(ok, detail);
+        Assert.Equal("RUNS", stdout);
+    }
 
     [Theory]
     [InlineData(85)]
