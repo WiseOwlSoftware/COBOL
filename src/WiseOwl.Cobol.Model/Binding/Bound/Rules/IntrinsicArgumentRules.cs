@@ -195,7 +195,7 @@ internal static class IntrinsicArgumentRules
         if (candidates.Any(c => ok.Contains(c) || (alphabeticStandsAsAlphanumeric && c == Table2Class.Alphabetic))) return null;
 
         string wanted = Wanted(ok, edition);
-        string byClass = $"is of class {OperandClass.Describe(candidates, edition)}; {EditionInfo.Designated(IntrinsicCitations.ArgumentTypes(edition))} requires class {wanted}";
+        string byClass = $"is of class {OperandClass.Describe(candidates, edition)}, and shall be of class {wanted}";
         foreach (var p in rule.Predicates)
             if (p.Kind == ArgPredicateKind.CharacterCategory)
                 return p.Words(edition, stated: $"is of class {OperandClass.Describe(candidates, edition)}, and shall be of category {wanted}", otherwise: byClass);

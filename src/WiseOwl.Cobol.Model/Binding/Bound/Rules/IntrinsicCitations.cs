@@ -240,10 +240,6 @@ internal static partial class IntrinsicCitations
         return $"{key} {kind}{m.Groups[4].Value}{m.Groups[5].Value}";
     }
 
-    /// <summary>The clause that states the types of argument a function takes: §2023:15.3 at COBOL-2023, §2014:15.3 and §2002:15.2 at those
-    /// editions, paragraph A.2.2 of the 1989 module at COBOL-85.</summary>
-    public static string ArgumentTypes(EditionInfo edition) => edition.Cite("§1989:A.2.2", "§2023:15.3", "§2002:15.2", "§2014:15.3");
-
     /// <summary>The rule that states argument type 6, INTEGER: §2023:15.3 AR6, the fifth type of §2014:15.3 and §2002:15.2 (AR5); at COBOL-85
     /// the fourth type of paragraph A.2.2 ("An arithmetic expression which will always result in an integer value must be specified").</summary>
     public static string IntegerType(EditionInfo edition) => edition.Cite("§1989:A.2.2 AR4", "§2023:15.3 AR6", "§2002:15.2 AR5", "§2014:15.3 AR5");
