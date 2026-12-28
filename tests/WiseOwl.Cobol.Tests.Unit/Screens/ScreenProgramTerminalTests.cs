@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 
 /// <summary>
 /// Compiled programs with a SCREEN SECTION on a real terminal (docs/rearchitecture/DESIGN-screen-facility.md section 6.4, tests
-/// 1, 2, 3 and 7): each program is compiled once, runs as a process of its own in a pseudo-terminal, is typed into, and the
+/// 1, 2, 3, 7 and 8): each program is compiled once, runs as a process of its own in a pseudo-terminal, is typed into, and the
 /// screen the terminal is asked to show, read by <see cref="Ecma48Screen"/>, is compared with the expected one. So the whole
 /// path is under test: the compiler's lowering, the run unit's process entry, the screen engine, the console terminal and the
 /// device. The last test runs a program on pipes, with no terminal at all.
@@ -257,6 +257,59 @@ public sealed class ScreenProgramTerminalTests : IClassFixture<RunUnitProcessBou
             ScratchDirectory.Remove(directory);
         }
     }
+
+    /// <summary>Test 8 with compiled programs: one that waits in an ACCEPT of a screen in two colors, and one with no screen that waits
+    /// in a device ACCEPT, for whose line .NET takes the terminal's echo and line editing. SIGTERM (<c>kill</c>) and SIGHUP (the
+    /// session went away) end them, and the terminal is as it was.</summary>
+    [LinuxTerminalTheory]
+    [InlineData("SCRWAIT", WaitingInAScreen, "TERM", 143)]
+    [InlineData("SCRWAIT", WaitingInAScreen, "HUP", 129)]
+    [InlineData("DEVWAIT", WaitingInADeviceAccept, "TERM", 143)]
+    [InlineData("DEVWAIT", WaitingInADeviceAccept, "HUP", 129)]
+    public void ASignalDuringAnAcceptOfAProgram_GivesTheTerminalBack(string id, string source, string signal, int exitCode)
+    {
+        using PseudoTerminal terminal = Start(id, source);
+        Assert.True(terminal.WaitFor(s => s.Text().Contains("NAME:", StringComparison.Ordinal)), terminal.Shown());
+        // The program shows the key it has read, so it is its ACCEPT that the signal ends.
+        terminal.Send("K");
+        Assert.True(terminal.WaitFor(s => s.Text().Contains("NAME: K", StringComparison.Ordinal)), terminal.Shown());
+        PseudoTerminalTests.AssertGivenBackAtSignal(terminal, signal, exitCode);
+        Assert.DoesNotContain("ACCEPTED", terminal.Received, StringComparison.Ordinal);
+    }
+
+    private const string WaitingInAScreen = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. SCRWAIT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 ANSWER PIC X(8) VALUE SPACES.
+        SCREEN SECTION.
+        01 S1 FOREGROUND-COLOR 7 BACKGROUND-COLOR 1.
+           05 LINE 2 COLUMN 1 VALUE "NAME:".
+           05 LINE 2 COLUMN 7 PIC X(8) USING ANSWER.
+        PROCEDURE DIVISION.
+        P1.
+            DISPLAY S1.
+            ACCEPT S1.
+            DISPLAY "ACCEPTED".
+            GOBACK.
+
+        """;
+
+    private const string WaitingInADeviceAccept = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. DEVWAIT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 ANSWER PIC X(8) VALUE SPACES.
+        PROCEDURE DIVISION.
+        P1.
+            DISPLAY "NAME: " WITH NO ADVANCING.
+            ACCEPT ANSWER.
+            DISPLAY "ACCEPTED".
+            GOBACK.
+
+        """;
 
     /// <summary>A program on pipes, with no terminal: the keys of its screen ACCEPT are the characters of standard input, and a
     /// carriage return is the Enter key the moment it arrives, although the pipe stays open and nothing follows it. The line

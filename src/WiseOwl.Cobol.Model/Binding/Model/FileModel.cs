@@ -624,6 +624,9 @@ public sealed class FileModel
     /// weights are.</summary>
     public char[]? CodeSetCorrespondence { get; set; }
 
+    /// <summary>The coded character set the FD CODE-SET clause's alphabet-name-2 names, or null when it names none.</summary>
+    public CodedCharacterSet? CodeSetNational { get; set; }
+
     /// <summary>The coded characters the FD CODE-SET clause's national alphabet puts on the medium when they are not the native UTF-16
     /// (UCS-4, UTF-8; §2023:12.3.7.4 GR7 f and g), or null. <c>CheckCodeSetRecordItemsPass</c> refuses it for a file whose records are not
     /// converted whole, and takes it away from a line sequential file, whose lines are UTF-8 without it.</summary>

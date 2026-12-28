@@ -114,7 +114,8 @@ internal static class ItemDescriptions
             PointerType = PointerTypeOf(item, p, clauses),
             AnyLength = item.IsAnyLength,
             AnyLengthClauses = AnyLengthClausesOf(item),
-            Positions = p.Length,
+            Positions = RefModPlace.MaximumPositions(item) ?? p.Length,
+            PositionsAreMaximum = RefModPlace.MaximumPositions(item) is not null,
             LocaleExternal = p.LocaleEdit?.Locale.Named?.External,
             LocaleFromLiteral = p.LocaleEdit?.Locale.Named?.FromLiteral ?? false,
             Table16 = Table16Operand.Of(item).Heading,
@@ -204,12 +205,13 @@ internal static class ItemDescriptions
     /// phrase, so one difference is left: "An alphanumeric group item that is not strongly typed is, for the purpose of conformance checking, considered to be equivalent
     /// to an elementary alphanumeric data item of the same length". The answer is <see cref="MethodInvocation.GroupKind"/> for such a group,
     /// <see cref="MethodInvocation.ElementaryKind"/> for an elementary item described exactly as the one it is equivalent to, and
-    /// <see cref="MethodInvocation.OnlyKind"/> for every other item. It is a fact of the method ABI, so it is the same at every edition.</summary>
+    /// <see cref="MethodInvocation.OnlyKind"/> for every other item, an item described with the DYNAMIC LENGTH or the ANY LENGTH clause among them, which is equivalent to a
+    /// group of no length. It is a fact of the method ABI, so it is the same at every edition.</summary>
     public static char KindOf(DataItem item)
     {
         if (Of(item) is not { } described) return MethodInvocation.OnlyKind;
         if (described.Shape is ActivationShape.AlphanumericGroup) return MethodInvocation.GroupKind;
-        return described.Shape is ActivationShape.Elementary && !item.Justified
+        return described is { Shape: ActivationShape.Elementary, PositionsAreMaximum: false } && !item.Justified
             && described.Clauses == AsElementary(item, described.Positions, ActivationShape.Elementary).Clauses
             ? MethodInvocation.ElementaryKind : MethodInvocation.OnlyKind;
     }
@@ -260,7 +262,8 @@ internal static class ItemDescriptions
         return new()
         {
             Shape = ActivationShape.Elementary,
-            Slice = length is null ? SliceMeasure.MaximumExtent : SliceMeasure.Evaluated,
+            Slice = true,
+            PositionsAreMaximum = length is null,
             Category = category,
             Usage = UsageFamilies.Representation(asIf.Usage).ToString(),
             AnyLengthClauses = ClausesAtAnyLength(null, asIf, symbol),

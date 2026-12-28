@@ -194,6 +194,9 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
         /// <summary>Whether §2023:14.9.13.4 GR3a assigns the subject its value at the beginning of the statement, a reference to that value (<see cref="SubjectUsage.AssignedItsValue"/>).</summary>
         public bool IsAssignedItsValue => usage.AssignedItsValue;
 
+        /// <summary>Whether nothing stores into the subject's storage while the statement compares it (<see cref="SubjectUsage.StandsUnchanged"/>).</summary>
+        public bool StandsUnchanged => usage.StandsUnchanged;
+
         /// <summary>The subject's §2023:14.9.13.3 SR6 bare-operand resolution, made once for the statement.</summary>
         public BareOperandAnalysis Bare
         {
@@ -311,7 +314,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
         // the intermediate GR3's evaluation never happens. And at one use in a later arm the render sits in an
         // `else if` an earlier arm can skip, which is not "the beginning of the execution of the EVALUATE
         // statement". Materializing gives it the one PRE-op store §2023:14.9.13.4 GR3 requires, at the head.
-        if (!slot.NeedsIntermediate || host.SendingValue.HoldSubject(value, WrittenSource.Of(subject), slot.IsAssignedItsValue, ChecksContent(subject)) is not { } once)
+        if (!slot.NeedsIntermediate || host.SendingValue.HoldSubject(value, WrittenSource.Of(subject), slot.IsAssignedItsValue, ChecksContent(subject), slot.StandsUnchanged) is not { } once)
             return value;
         // The intermediate is the implementor's device; every §2023:8.8.4.2 operand rule is about the operand written,
         // so the relation checkpoint is told which one this stands for (an index-name subject's
@@ -346,16 +349,20 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
     /// after a later subject's activation or after its own object's, which runs before the relation; or after a later subject's evaluation, which the statement makes at the
     /// beginning, where the compilation group checks a condition of an operand (<see cref="OperatorsAfterOperands"/>).</para>
     /// <para><c>AssignedItsValue</c>: some object is compared with the subject as the subject is written, or none reads it at all, so GR3a's assignment refers to its value at
-    /// the beginning. A partial expression is not such an object: with it the subject "is treated as though it were specified by the word TRUE" (§2023:14.9.13.3 SR8).</para></summary>
+    /// the beginning. A partial expression is not such an object: with it the subject "is treated as though it were specified by the word TRUE" (§2023:14.9.13.3 SR8).</para>
+    /// <para><c>StandsUnchanged</c>: no later subject and no selection object runs code of the program's, a declarative for a condition of an operand included, so the subject's
+    /// characters stay as they are at the beginning until a phrase is selected.</para></summary>
     private SubjectUsage[] SubjectUsages(Core.EvaluateStatementContext ev, Core.EvaluateSubjectContext[] subjects)
     {
         int n = subjects.Length;
         var uses = new int[n];
         bool[] readByFirst = new bool[n], overtaken = new bool[n], partial = new bool[n], otherwiseRead = new bool[n];
         // Overtaken by a later subject: one that activates, or any at all where the group checks a condition of an operand.
-        bool later = false;
+        bool later = false, activates = false;
+        var unchanged = new bool[n];
         for (int i = n - 1; i >= 0; i--)
         {
+            unchanged[i] = !later && !ctx.Data.OperandChecking;
             overtaken[i] = later || (ctx.Data.OperandChecking && i < n - 1);
             later = later || host.Window.MayActivate(subjects[i]);
         }
@@ -371,10 +378,12 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
                 {
                     var item = objects[i];
                     if (item.ANY() is not null) continue;
+                    bool runsCode = host.Window.MayActivate(item);
+                    activates |= runsCode;
                     if (first)
                     {
                         readByFirst[i] = allAnyBefore;
-                        overtaken[i] |= host.Window.MayActivate(item);
+                        overtaken[i] |= runsCode;
                     }
                     allAnyBefore = false;
                     uses[i] += item.valueRange() is not null ? 2 : 1;
@@ -384,7 +393,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
                 first = false;
             }
         var usages = new SubjectUsage[n];
-        for (int i = 0; i < n; i++) usages[i] = new SubjectUsage(uses[i], readByFirst[i], overtaken[i], AssignedItsValue: otherwiseRead[i] || !partial[i]);
+        for (int i = 0; i < n; i++) usages[i] = new SubjectUsage(uses[i], readByFirst[i], overtaken[i], AssignedItsValue: otherwiseRead[i] || !partial[i], StandsUnchanged: unchanged[i] && !activates);
         return usages;
     }
 
@@ -396,7 +405,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBindCont
     }
 
     /// <summary>The §2023:14.9.13.4 GR3 usage profile of one selection subject, see <see cref="SubjectUsages"/>.</summary>
-    internal readonly record struct SubjectUsage(int Uses, bool ReadByFirstPhrase, bool Overtaken, bool AssignedItsValue)
+    internal readonly record struct SubjectUsage(int Uses, bool ReadByFirstPhrase, bool Overtaken, bool AssignedItsValue, bool StandsUnchanged)
     {
         /// <summary>True unless the subject's one relational use is the first arm's, every earlier pair of that arm is ANY, and nothing activates before it, which is the only
         /// shape in which the un-hoisted render is itself GR3's evaluation.</summary>

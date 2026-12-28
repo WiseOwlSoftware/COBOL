@@ -110,7 +110,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-EXPLICIT-REFERENCE** (determination): where a pointer or index item may be named: the omitted-argument condition, and the RETURNING phrase of INVOKE
 - **D-GROUP-ELEMENTARY-MATCH** (determination): an alphanumeric group and an elementary alphanumeric item of the same length, argument and parameter of a method, BY REFERENCE
 - **D-NONCONFORMING-ACTIVATION** (determination): under --conformance-checking off an activation whose argument or returning item does not conform crosses by the MOVE ([§2023:4.2.2](../../../../standard/2023/clause-4/#4-2-2), [§2023:14.2.3 GR9](../../../../standard/2023/clause-14-2/#14-2-3-gr9), [§2023:9.3.6](../../../../standard/2023/clause-9/#9-3-6))
-- **D-RM1** (determination): the description of a reference-modified item opposite a formal parameter or a returning item
+- **D-RM1** (determination): the description of a reference-modified item, and the length of an item whose length is known only when the program runs, opposite a formal parameter or a returning item
 - **D-RP1** (determination): restricted pointers passed BY REFERENCE, matched, and returned: identity, not signature
 - **OO-OPTIONAL-ITEMS** (optional facility): optional items of an otherwise-claimed module
 - **A.4.10** (Annex A.4, optional module): Object orientation optional items

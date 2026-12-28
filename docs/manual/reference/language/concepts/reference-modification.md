@@ -81,7 +81,7 @@ The conformance statement records these entries for this entry's rules:
 
 - **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **D-PROP1** (determination): an object property that a statement stores only IN PART: the GET supplies the kept positions, and a class WITH NO GET still compiles
-- **D-RM1** (determination): the description of a reference-modified item opposite a formal parameter or a returning item
+- **D-RM1** (determination): the description of a reference-modified item, and the length of an item whose length is known only when the program runs, opposite a formal parameter or a returning item
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
 - **REFMOD-UNCHECKED** (determination): an unchecked out-of-range reference modification ends the run unit
 - **A.4.11** (Annex A.4, optional module): Report Writer

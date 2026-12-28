@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
+using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound.Rules;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
@@ -46,7 +47,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     /// <summary>Is the token <paramref name="name"/> an integer constant-name: the shape §2023:13.10.3 SR2 admits where a format
     /// specifies an integer literal ("If constant-name-1 is an integer, …"; GR3 for the expression and length
     /// forms)?</summary>
-    private bool IsIntegerConstant(Antlr4.Runtime.IToken name) =>
+    private bool IsIntegerConstant(IToken name) =>
         owner.Symbols.Identify(WrittenWord.Of(name), NameClasses.Constant, report: true)?.Symbol
             is { Category: PicCategory.Numeric, IntegerText: not null };
 
@@ -112,7 +113,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             // §2002:13.9.2 has no such rule (SR3 says only "Data-name-1 and data-name-2 may be qualified"): at 2002 the subscripts
             // are ordinary ones (§2002:8.4.1.2.2), read below by the one subscript reading, and the form screen does not apply
             // (DialectBehavior.ConstantLengthSubscriptsAreLiterals).
-            var toks = new List<Antlr4.Runtime.IToken>();
+            var toks = new List<IToken>();
             WrittenListReader.CollectLeafTokens(sub, toks);
             // GROUPING-PAREN-ONLY beside the list's own ref_ parens: a nested paren inside the list is a group (no
             // FNARG_ paren can occur without a FUNCTION, which is no literal).
@@ -154,7 +155,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             // a constant entry's subscript again, so no later pass would see it), and a constant-name must be numeric (§2002:8.8.1:
             // an arithmetic expression's operands reference numeric data items or are numeric literals; the procedure division
             // refuses the same subscript COBOL0844). The word after FUNCTION is the function's own name, not an operand.
-            var written2 = new List<Antlr4.Runtime.IToken>();
+            var written2 = new List<IToken>();
             WrittenListReader.CollectLeafTokens(w.SubscriptGroup, written2);
             // The category test holds the operands outside a function argument list; a name inside one is tested by the called
             // function's own argument rule (§2002:15.39.2 AR1 admits an alphanumeric argument for LENGTH, §2002:15.34.2 AR1
@@ -162,9 +163,11 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
             // (§2002:8.8.1). `frames` is the paren nesting: a function's argument list (with the argument ordinal), a
             // reference-subscript list, or a grouping paren, which takes its enclosing frame's meaning.
             var frames = new Stack<SubscriptFrame>();
+            var laterArguments = LaterArguments(w.SubscriptGroup);
             for (int i = 0; i < written2.Count; i++)
             {
                 var t = written2[i];
+                if (laterArguments.Contains(t)) frames.Push(frames.Pop().NextArgument());
                 switch (t.Type)
                 {
                     case Core.FNARG_LPAREN:
@@ -183,9 +186,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                         frames.Push(frames.Count != 0 ? frames.Peek() with { Own = false } : new SubscriptFrame(null, Own: false));
                         continue;
                     case Core.FNARG_RPAREN or Core.REF_RPAREN or Core.RPAREN: if (frames.Count != 0) frames.Pop(); continue;
-                    case Core.LIST_SEPARATOR or Core.COMMA:
-                        if (frames.Count != 0 && frames.Peek() is { Own: true, Function: not null }) frames.Push(frames.Pop().NextArgument());
-                        continue;
+                    case Core.LIST_SEPARATOR or Core.COMMA: continue;
                 }
                 string? function = frames.Count != 0 ? frames.Peek().Function : null;
                 int argument = frames.Count != 0 ? frames.Peek().Argument : 0;
@@ -273,6 +274,19 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
     private readonly record struct SubscriptFrame(string? Function, bool Own, int Argument = 0, bool TopLevel = false)
     {
         public SubscriptFrame NextArgument() => this with { Argument = Argument + 1 };
+    }
+
+    /// <summary>The first token of every argument after the first in the argument lists under <paramref name="group"/>.</summary>
+    private static HashSet<IToken> LaterArguments(ParserRuleContext group)
+    {
+        var found = new HashSet<IToken>(ReferenceEqualityComparer.Instance);
+        var open = new Stack<ParserRuleContext>([group]);
+        while (open.TryPop(out var node))
+        {
+            if (node is Core.FunctionArgListContext list) found.UnionWith(list.functionArgument().Skip(1).Select(static argument => argument.Start));
+            foreach (var child in node.children?.OfType<ParserRuleContext>() ?? []) open.Push(child);
+        }
+        return found;
     }
 
     /// <summary>Does <paramref name="function"/>, written as a subscript operand, return a non-numeric value (§2002:8.8.1: an

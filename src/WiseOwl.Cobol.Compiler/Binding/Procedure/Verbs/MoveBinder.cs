@@ -332,7 +332,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
                 || targets.Any(t => ReceiverOpensAtRunTime(ctx.Data.Procedure, t, BoundStores.WholeReceiverStore(t))))
             && Bound.ItemIdentification.IdentifiesAtRunTime(source);
         if ((targets.Count > 1 || MoveClassifier.NeedsLengthFreeze(source, targets) || receiverEvaluationOvertakesSender)
-            && host.SendingValue.HoldSender(source, senderPreOpsEnd, forFloatReceiver: targets.Any(t => t.Item.Pic is { IsFloatingPointReceiver: true })) is { } held)
+            && host.SendingValue.HoldSender(source, senderPreOpsEnd, forFloatReceiver: targets.Any(t => t.Item.Pic is { IsFloatingPointReceiver: true }),
+                SenderExtent(source, targets, senderPreOpsEnd)) is { } held)
             source = held;
         // §2023:14.6.9.2's element moves are bound here, beside the group move they follow, so every
         // GR9 move (the written MOVE and each implicit phrase move alike) carries them, and each is a MOVE this
@@ -342,6 +343,30 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBindContext host, C
         // store the emitter renders, including the sender §2023:14.9.25.4 GR2 substitutes.
         MarkFillImageStorage(move);
         return move;
+    }
+
+    /// <summary>How the held sender of a MOVE is kept: where its characters stand when no receiver can store into them and no receiver's identification runs
+    /// anything, and otherwise as a copy of what the receivers take, which for receivers of a known number of character positions is the longest of them (§2023:14.6.8 truncates the
+    /// rest).</summary>
+    private SendingValueTemp.HeldExtent SenderExtent(BoundOperand source, IReadOnlyList<Place> targets, int? senderPreOpsEnd)
+    {
+        if (source is not BoundFieldOperand { Place: var sender }) return default;
+        var procedure = ctx.Data.Procedure;
+        bool stands = !ctx.Data.OperandChecking && !(senderPreOpsEnd is { } end && procedure.PendingPreOps.AnyAfter(end))
+            && !targets.Any(t => StorageOverlap.MayShareStorage(sender, t) || sender is OdoGroupPlace { Depending: var count } && StorageOverlap.MayShareStorage(count, t)
+                || ReceiverOpensAtRunTime(procedure, t, BoundStores.WholeReceiverStore(t)));
+        int most = 0;
+        foreach (var target in targets)
+        {
+            if (Positions(target) is not { } positions) return new(stands);
+            most = Math.Max(most, positions);
+        }
+        return new(stands, most);
+
+        static int? Positions(Place target) => target is RefModPlace slice
+            ? slice.StaticLength(slice.StaticInnerPositions)
+            : target.Item is { IsGroup: false, IsDynamicLength: false, IsAnyLength: false, Justified: false, Pic: { Category: PicCategory.Alphanumeric or PicCategory.National, IsCharacterEdited: false } pic }
+                ? pic.Length : null;
     }
 
     // ── ISO §2023:14.6.9.2's element moves of a §2023:14.9.25.4 GR9 group move ─────────────────────────

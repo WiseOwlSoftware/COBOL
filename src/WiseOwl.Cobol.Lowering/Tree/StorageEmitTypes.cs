@@ -24,6 +24,7 @@ internal static class CarrierTypes
         CarrierKind.Single => new PrimitiveType(Primitive.Single),
         CarrierKind.Decimal => new PrimitiveType(Primitive.Decimal),
         CarrierKind.String => new PrimitiveType(Primitive.String),
+        CarrierKind.CharactersInPlace => RuntimeRefs.Types.ExaminedText,
         CarrierKind.ObjectReference => OfClass(carrier.Class),
         CarrierKind.Pointer => RuntimeRefs.Types.ManagedPointer,
         CarrierKind.ProgramPointer => RuntimeRefs.Types.ProgramPointer,

@@ -104,7 +104,8 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     /// <param name="at">The place among the statement's pre-operations where the hold runs, null for after those registered
     /// so far.</param>
     /// <param name="forFloatReceiver">A floating-point receiver takes the value (<see cref="BoundHeldValue.KeepsSignificance"/>).</param>
-    internal BoundOperand? Hold(BoundOperand op, string tag, int? at = null, bool forFloatReceiver = false)
+    /// <param name="extent">How much of a character operand the hold keeps, and where (<see cref="HeldExtent"/>).</param>
+    internal BoundOperand? Hold(BoundOperand op, string tag, int? at = null, bool forFloatReceiver = false, HeldExtent extent = default)
     {
         switch (op)
         {
@@ -116,8 +117,52 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
                 when !AlgebraicRanges.IsCounterRegister(computed.Expr):
                 return computed with { Expr = HoldValue(computed.Expr, at, forFloatReceiver) };
             default:
-                return Materialize(op, tag, at) is { } place ? new BoundFieldOperand(place) : null;
+                if (extent.InPlace && op is BoundFieldOperand { Place: var standing })
+                {
+                    if (IsItsOwnValue(standing)) return null;
+                    if (IsReadWhole(standing)) return window.RegisterAt(at, () => Identified(standing)) is { } identified ? new BoundFieldOperand(identified) : null;
+                }
+                return window.RegisterAt(at, () => Model(op) is { } model ? FreezeAs(op, Extent(op, model, extent), tag) : null) is { } place ? new BoundFieldOperand(place) : null;
         }
+    }
+
+    /// <summary>What a statement needs of a held character operand.</summary>
+    /// <param name="InPlace">Nothing stores into the operand's storage while the hold is read, so an item that is found without an evaluation needs no hold, and any other hold is the
+    /// place of the characters and copies none of them (<see cref="DataItem.HeldInPlace"/>).</param>
+    /// <param name="Positions">The most positions a reader takes, from the first: a hold that copies keeps no more. Zero for all of them.</param>
+    internal readonly record struct HeldExtent(bool InPlace, int Positions = 0);
+
+    /// <summary>Whether <paramref name="item"/>, whose storage stays as it is, is its own intermediate: its characters are read where they stand each time, and nothing but its
+    /// current occurs-depending extent, which stays as well, is evaluated to find them.</summary>
+    private static bool IsItsOwnValue(Place item) =>
+        item.Item is { IsGroup: true } or { Pic.Category: PicCategory.Alphanumeric or PicCategory.National }
+        && !ItemIdentification.IdentifiesAtRunTime(item is OdoGroupPlace extent ? extent.Inner : item);
+
+    /// <summary>Whether <paramref name="item"/> is one whose hold as an item of its own description is a copy of the whole: a group, and a character-edited item. (A slice, and a long item of
+    /// unedited characters, is held as the place of its characters, <see cref="Extent"/>.)</summary>
+    private static bool IsReadWhole(Place item) => item is not RefModPlace && item.Item is { IsGroup: true } or { Pic.IsCharacterEdited: true };
+
+    /// <summary><paramref name="standing"/>, whose storage stays as it is, with its subscripts evaluated once, by a step of the statement (§2023:14.9.25.4 GR1: a subscript "is evaluated only
+    /// once, immediately before data is moved"); null when it has none to evaluate.</summary>
+    private Place? Identified(Place standing)
+    {
+        var identification = new OperandIdentification(ctx.Data);
+        var place = identification.Identify(standing);
+        if (ReferenceEquals(place, standing)) return null;
+        identification.Queue();
+        return place;
+    }
+
+    /// <summary>The description <paramref name="model"/> of the intermediate of <paramref name="op"/>, narrowed to what the statement needs. Only characters are held so: a slice, an item whose
+    /// length is a run-time value, and an unedited item of at least <see cref="Passes.PartwiseAreas.LeastPositions"/> positions, for which a copy costs more than the place. A boolean or
+    /// numeric item is held as its content.</summary>
+    private static TempModel Extent(BoundOperand op, TempModel model, HeldExtent extent)
+    {
+        if (op is not BoundFieldOperand || model.Item is not { IsGroup: false, Pic: { Category: PicCategory.Alphanumeric or PicCategory.National, IsCharacterEdited: false } pic }) return model;
+        if (extent.InPlace && model.DynLimit > 0) return model with { InPlace = true };
+        if (extent.InPlace && pic.Length >= Passes.PartwiseAreas.LeastPositions)
+            return CharacterCarrier("__SENDVAL-PLACE", "__sendvalPlace", pic.Category, pic.Usage, pic.Length) with { InPlace = true };
+        return extent.Positions > 0 && model.DynLimit > extent.Positions ? model with { DynLimit = extent.Positions } : model;
     }
 
     /// <summary>The step that evaluates <paramref name="value"/> into a local of the statement, registered at <paramref name="at"/> (as <see cref="Hold"/>'s), and the value it holds.</summary>
@@ -139,10 +184,11 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     /// <param name="op">The sending operand.</param>
     /// <param name="at">As <see cref="Hold"/>'s.</param>
     /// <param name="forFloatReceiver">As <see cref="Hold"/>'s.</param>
-    internal BoundOperand? HoldSender(BoundOperand op, int? at, bool forFloatReceiver) =>
+    /// <param name="extent">As <see cref="Hold"/>'s.</param>
+    internal BoundOperand? HoldSender(BoundOperand op, int? at, bool forFloatReceiver, HeldExtent extent) =>
         op is BoundFieldOperand { Place: var item } && ContentMayBeInvalid(item)
             ? HoldContent(item, SenderTag, item.NamedItem.DisplayName, at) is { } held ? new BoundFieldOperand(held) : null
-            : Hold(op, SenderTag, at, forFloatReceiver);
+            : Hold(op, SenderTag, at, forFloatReceiver, extent);
 
     private const string SenderTag = "move";
 
@@ -159,11 +205,12 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
     /// <param name="assigned">Whether the statement refers to the subject's value at its beginning, so that invalid content
     /// is detected there.</param>
     /// <param name="checksContent">Checking for a condition the reference can set is enabled at the statement, so the reference GR3a makes is made.</param>
-    internal BoundOperand? HoldSubject(BoundOperand op, string written, bool assigned, bool checksContent)
+    /// <param name="standsUnchanged">Nothing stores into the subject's storage while the statement compares it.</param>
+    internal BoundOperand? HoldSubject(BoundOperand op, string written, bool assigned, bool checksContent, bool standsUnchanged)
     {
         if (op is BoundComputedOperand { EnclosedOperand: BoundFieldOperand enclosed } parenthesized && ContentMayBeInvalid(enclosed.Place))
             return HoldSubjectContent(enclosed.Place, written, assigned, checksContent) is { } inside ? parenthesized with { Expr = new BoundNumRef(inside) } : null;
-        if (op is not BoundFieldOperand { Place: var item } || !ContentMayBeInvalid(item)) return Hold(op, SubjectTag);
+        if (op is not BoundFieldOperand { Place: var item } || !ContentMayBeInvalid(item)) return Hold(op, SubjectTag, extent: new HeldExtent(standsUnchanged));
         return HoldSubjectContent(item, written, assigned, checksContent) is { } held ? new BoundFieldOperand(held) : null;
     }
 
@@ -246,6 +293,7 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
         // default rather than being stamped with a bound no rule gives it.
         temp.IsDynamicLength = model.DynLimit > 0;
         if (temp.IsDynamicLength) temp.DynMaxSize = model.DynLimit;
+        temp.HeldInPlace = model.InPlace;
         if (ctx.Refs.Places.ResolveItem(temp) is not { } place) return null;
         // The store is a plain BoundMove, not a re-entry into MoveBinder.BindMoveOf: the statement's own syntax
         // rules (the SR5 edition gates, the Table-16 legality, SR2's strong-typing check, SR9's §2023:8.5.1.12
@@ -491,7 +539,7 @@ internal sealed class SendingValueTemp(BinderContext ctx, OperandEvaluationWindo
 
     /// <summary>The intermediate result item's description: the cloned model plus, for a run-time-length
     /// carrier, its §2023:8.5.1.10 limit (0 = a fixed-length clone). Null when the operand is not materialized.</summary>
-    private readonly record struct TempModel(DataItem Item, int DynLimit);
+    private readonly record struct TempModel(DataItem Item, int DynLimit, bool InPlace = false);
 
     /// <summary>The one description derivation: every <see cref="BoundOperand"/> leaf is named, so a leaf
     /// added later is a compile error here rather than a silent fall-through to "no hoist".</summary>

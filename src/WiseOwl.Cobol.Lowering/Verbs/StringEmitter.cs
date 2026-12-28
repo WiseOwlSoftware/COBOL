@@ -193,7 +193,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         local = null;
         value = read;
         if (!readAgain && !ItemIdentification.IdentifiesAtRunTime(operand)) return [];
-        local = b.NewLocal(name, Text);
+        local = b.NewLocal(name, read.Type);
         var declaration = b.LocalDecl(local, read);
         value = b.Load(b.LocalAt(local));
         return [declaration];
@@ -214,10 +214,10 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         List<(Local Local, EmitExpr Read)> checks, out EmitExpr value)
     {
         bool checkedAtTurn = ChecksContent(operand);
-        var read = chars.AsString(operand, sending: checkedAtTurn ? SendingRef.NotReferenced : SendingRef.Normal, category: s.CharacterCategory);
+        var read = InPlaceText.Text(b, chars.AsString(operand, sending: checkedAtTurn ? SendingRef.NotReferenced : SendingRef.Normal, category: s.CharacterCategory));
         var declared = ReadInOrder(b, operand, read, name, checkedAtTurn, out value, out var local);
         if (!first && ReadsStorageOf(operand, s.Into) && local is not null) rereads.Add((local, read));
-        if (checkedAtTurn) checks.Add((local!, chars.AsString(operand, category: s.CharacterCategory)));
+        if (checkedAtTurn) checks.Add((local!, InPlaceText.Text(b, chars.AsString(operand, category: s.CharacterCategory))));
         return declared;
     }
 
@@ -274,11 +274,11 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         // statement never reaches keeps its identification and is not SET.
         body.AddRange(brackets.Identify([.. s.Receivers.SelectMany(r => new[] { r.Target, r.DelimiterIn, r.CountIn }), s.Pointer, s.Tallying]));
         int id = ctx.Names.Ordinal(NameSequence.StringUnstring);
-        // A sender whose characters are in an area, or are a formal's, is examined where it stands: the statement costs what it examines (PlaceTree.UnstringSender). Any other
-        // sender is read as a string.
-        var src = b.NewLocal(NameStems.UnstringSending.At(id), SenderInPlace(s) is null ? Text : RuntimeRefs.Types.UnstringSender);
+        // The sender is examined where it stands: the statement costs what it examines. A store that can reach it has it read again (D-UNS1).
+        var sender = SenderValue(s);
+        var src = b.NewLocal(NameStems.UnstringSending.At(id), sender.Type);
         // an operand (may be a function)
-        body.Add(b.LocalDecl(src, SenderValue(s)));
+        body.Add(b.LocalDecl(src, sender));
         // §2023:14.9.48.4 GR2: "If the data item referenced by identifier-1 is a zero-length item, execution
         // of the UNSTRING statement terminates immediately.": before any initiation test, so the GR15 a) overflow
         // (a pointer of 1 is past a zero-length sender) is never evaluated, EC-OVERFLOW-UNSTRING is never set, and
@@ -407,7 +407,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         body.Add(b.LocalDecl(matched));
         ImmutableArray<EmitExpr> examination = [Load(dels), size, b.AddressOf(b.LocalAt(ptr)), b.AddressOf(b.LocalAt(field), EmitRefKind.Out),
             b.AddressOf(b.LocalAt(delimiter), EmitRefKind.Out), b.AddressOf(b.LocalAt(matched), EmitRefKind.Out), b.Constant(Bool, k == 0)];
-        body.Add(b.Do(b.Store(b.LocalAt(count), b.Convert(OnSender(b, src, RuntimeRefs.CobolStringOps.UnstringExtract, RuntimeRefs.UnstringSender.Extract, examination),
+        body.Add(b.Do(b.Store(b.LocalAt(count), b.Convert(b.Call(RuntimeRefs.CobolStringOps.UnstringExtract, null, [Load(src), .. examination]),
             Long, ConversionKind.NumericWiden, isImplicit: true))));
         // −1: not acted upon (GR11g)
         ImmutableArray<EmitStmt> Acted()
@@ -447,19 +447,13 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         return body.ToImmutable();
     }
 
-    /// <summary>The sender (GR11): where its characters stand when they can be examined there (<see cref="SenderInPlace"/>), else its character image (a field's raw image;
-    /// an operand, which may be a function). The one rendering of identifier-1, used at initiation and at every re-read.</summary>
-    private EmitExpr SenderValue(BoundUnstringStmt s) => SenderInPlace(s) ?? chars.AsString(s.Source);
+    /// <summary>The sender (GR11): its character image (a field's raw image; an operand, which may be a function), where it stands. The one rendering of identifier-1, used at
+    /// initiation and at every re-read.</summary>
+    private EmitExpr SenderValue(BoundUnstringStmt s) => ctx.NodeBuilder.ExaminedInPlace(chars.AsString(s.Source));
 
-    private EmitExpr? SenderInPlace(BoundUnstringStmt s) => s.Source is BoundFieldOperand f ? Places.UnstringSender(f.Place) : null;
+    /// <summary>The size of the sender in the local <paramref name="src"/>.</summary>
+    private static EmitExpr SenderLength(EmitBuilder b, Local src) => b.Call(RuntimeRefs.String.get_Length, b.Load(b.LocalAt(src)));
 
-    /// <summary>The size of the sender in the local <paramref name="src"/>, a string or an <c>UnstringSender</c>.</summary>
-    private static EmitExpr SenderLength(EmitBuilder b, Local src) =>
-        src.Type == Text ? b.Call(RuntimeRefs.String.get_Length, b.Load(b.LocalAt(src))) : b.Call(RuntimeRefs.UnstringSender.get_Length, b.AddressOf(b.LocalAt(src)));
-
-    /// <summary>The kernel of an examination over the sender in <paramref name="src"/>: <paramref name="ofString"/>, or the <c>UnstringSender</c>'s own.</summary>
-    private static EmitExpr OnSender(EmitBuilder b, Local src, MethodRef ofString, MethodRef inPlace, ImmutableArray<EmitExpr> arguments) =>
-        src.Type == Text ? b.Call(ofString, null, [b.Load(b.LocalAt(src)), .. arguments]) : b.Call(inPlace, b.AddressOf(b.LocalAt(src)), [.. arguments]);
     /// <summary>One delimiter's value (GR7 / GR9 / GR10): a figurative takes the program collating sequence of
     /// identifier-1's category (§2023:8.3.3.6.4 GR6). The one rendering, as <see cref="SenderValue"/>.</summary>
     private EmitExpr DelimiterText(BoundUnstringStmt s, BoundUnstringDelimiter d) => chars.AsString(d.Value, category: s.CharacterCategory);
@@ -515,8 +509,8 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         foreach (int i in live.Delimiters.Where(i => s.Delimiters[i].All))
             body.Add(b.If(b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(matched)), b.Constant(Int, i)),
                 b.Block(b.Do(b.Store(DelimiterSlot(b, dels, i), DelimiterText(s, s.Delimiters[i]))))));
-        body.Add(b.Do(OnSender(b, src, RuntimeRefs.CobolStringOps.UnstringSkipRun, RuntimeRefs.UnstringSender.SkipRun,
-            [b.Load(b.LocalAt(dels)), b.Load(b.LocalAt(alls)), b.Load(b.LocalAt(matched)), b.AddressOf(b.LocalAt(ptr))])));
+        body.Add(b.Do(b.Call(RuntimeRefs.CobolStringOps.UnstringSkipRun, null,
+            b.Load(b.LocalAt(src)), b.Load(b.LocalAt(dels)), b.Load(b.LocalAt(alls)), b.Load(b.LocalAt(matched)), b.AddressOf(b.LocalAt(ptr)))));
         return body.ToImmutable();
     }
 

@@ -5,19 +5,6 @@ using WiseOwl.Cobol.Runtime.Values;
 
 namespace WiseOwl.Cobol.Runtime.Control;
 
-/// <summary>Whether an <see cref="ActivationDescription"/> describes the unique data item reference modification creates (ISO §2023:8.4.3.3.4
-/// GR5, GR6), and what its <see cref="ActivationDescription.Positions"/> then are (docs/conformance D-RM1).</summary>
-public enum SliceMeasure
-{
-    /// <summary>The operand is not reference-modified.</summary>
-    None,
-    /// <summary>A reference-modified operand whose length is known: a constant one, or the evaluated one (GR5 c)).</summary>
-    Evaluated,
-    /// <summary>A reference-modified operand whose length is a run-time value, described at compile time: the positions are the most it
-    /// can have, and it is not known to be as long as any described item.</summary>
-    MaximumExtent,
-}
-
 /// <summary>Which shape of data description an <see cref="ActivationDescription"/> describes: the arm of the two
 /// relations (<see cref="ActivationMatch"/>, <see cref="ArgumentConformance"/>, <see cref="ReturningConformance"/>) that decides it.</summary>
 public enum ActivationShape
@@ -181,7 +168,7 @@ public static class ActivationCategory
 /// admits a dynamic-capacity table opposite a fixed one). Every field here is read by one of the two relations.</para>
 /// <para>The compiler builds every description in one place (<c>ActivationDescriptions</c>) from the data
 /// description entry; the generated code constructs it with an object initializer. It is a record so that a fact only
-/// the run time knows, a reference-modified argument's evaluated length (<see cref="SliceMeasure.Evaluated"/>),
+/// the run time knows, the length of an argument whose length is a run-time value (<see cref="PositionsAreMaximum"/>),
 /// is set with <c>with</c>, never by a second field-by-field copy.</para>
 /// </summary>
 [GeneratedCodeCallable]
@@ -286,16 +273,26 @@ public sealed record ActivationDescription
 
     /// <summary>The item's character positions: an alphanumeric group's image width (§2023:14.8.2.2 SR1 / §2023:14.8.3.2 compare
     /// it), a bit / national group's boolean / national positions (§2023:14.8.2.3.2 "Additionally" b) / c)), an elementary item's
-    /// positions and a reference-modified operand's (<see cref="Slice"/>). Zero for every other shape.</summary>
+    /// positions and a reference-modified operand's (<see cref="Slice"/>). Zero for every other shape. The length of an item can be a run-time
+    /// value (<see cref="PositionsAreMaximum"/>).</summary>
     [GeneratedCodeCallable]
     public int Positions { get; init; }
 
-    /// <summary>Whether the operand is reference-modified and how <see cref="Positions"/> measure it. A slice is an elementary item of
+    /// <summary>Whether <see cref="Positions"/> are the most the item can have, because its length is a run-time value and the description is made at compile time:
+    /// a DYNAMIC LENGTH item's maximum size (§2023:8.5.1.10.1), the largest character string the run time holds for an ANY LENGTH item, whose
+    /// description fixes no bound (§2023:13.18.2.4 GR1), and the longest slice of a reference-modified operand whose length is not constant
+    /// (docs/conformance D-RM1). It is the measure of §2023:14.8.2.2 rule 1, which counts such an item as it counts an occurs-depending group ("the maximum length
+    /// is used"), and no rule that asks for the same length finds the item to be as long as another
+    /// (<see cref="ActivationClauses.SameLength"/>). An argument compared when the statement runs states its length then, with this false.</summary>
+    [GeneratedCodeCallable]
+    public bool PositionsAreMaximum { get; init; }
+
+    /// <summary>Whether the operand is reference-modified, the unique data item of §2023:8.4.3.3.4 GR5 and GR6. A slice is an elementary item of
     /// identifier-1's class, category and usage, described as an item whose PICTURE repeats the symbol of its category once a position,
     /// and with no other clause (docs/conformance D-RM1). The length is a run-time value, so that description is stated in its
     /// <see cref="AnyLengthClauses"/> form and the length in <see cref="Positions"/>; <see cref="Clauses"/> is empty.</summary>
     [GeneratedCodeCallable]
-    public SliceMeasure Slice { get; init; }
+    public bool Slice { get; init; }
 
     /// <summary>An elementary item's USAGE (the clause's name): the half of §2023:14.8.3.3 "Additionally" 2) / 3) that pairs
     /// a bit group with an elementary item of usage BIT and a national group with one of usage NATIONAL; for a bit /
@@ -418,8 +415,8 @@ public sealed record ActivationDescription
         ActivationShape.Expression => "an arithmetic expression",
         ActivationShape.PredefinedNull => "NULL",
         // The unique data item of a reference-modified operand (§2023:8.4.3.3.4 GR6).
-        _ when Slice is not SliceMeasure.None => $"a reference-modified {Category} item"
-            + (Slice is SliceMeasure.Evaluated ? $" of {Positions} positions" : "")
+        _ when Slice => $"a reference-modified {Category} item"
+            + (PositionsAreMaximum ? "" : $" of {Positions} positions")
             + (ClausePhrases is { Length: > 0 } sliced ? $" described with {string.Join(" ", sliced)}" : ""),
         // The clauses are spelled as the entry spells them, never as their identity key.
         _ => ClausePhrases is not { Length: > 0 } phrases ? $"an elementary {Category} item"

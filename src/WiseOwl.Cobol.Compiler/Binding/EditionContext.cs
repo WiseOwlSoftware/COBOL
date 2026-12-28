@@ -446,9 +446,12 @@ public sealed class EditionContext(EditionInfo edition) : IDiagnosticSink, IRefu
     /// <item>a <see cref="DeclaredConstant"/> whose entry yielded no value;</item>
     /// <item>a REPOSITORY entry (<see cref="Antlr4.Runtime.ParserRuleContext"/>), a class, interface, program or function specifier
     /// refused by its AS literal (§2023:12.3.8.3 SR2) or answered by no provider (REPO-1);</item>
-    /// <item>a <see cref="BoundUnit"/>, a function definition or prototype written without RETURNING (§2023:14.2.2 SR3);</item>
+    /// <item>a <see cref="BoundUnit"/>, a function definition or prototype written without RETURNING (§2023:14.2.2 SR3), or one whose header
+    /// names an operand that was refused;</item>
     /// <item>a SCREEN SECTION the gate of its edition refused; a <see cref="WiseOwl.Cobol.Compiler.Binding.Bound.Screens.ScreenModel"/> record one of whose entries is
-    /// refused, whose layout is not the program's; a property method symbol.</item>
+    /// refused, whose layout is not the program's;</item>
+    /// <item>a method symbol: a property method whose header is not the one its phrase asks for (§2023:11.7.3 SR6, SR7), or any method whose header
+    /// names an operand that was refused.</item>
     /// </list>
     /// A data item whose description is refused needs no entry: the marker its profile carries (<see cref="Model.PicInfo.IsRecovery"/>) is
     /// the record, through every copy of the description (<see cref="IsEntryRefusalReported"/>).</summary>

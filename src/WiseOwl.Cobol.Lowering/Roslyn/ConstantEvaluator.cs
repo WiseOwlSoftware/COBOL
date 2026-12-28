@@ -53,17 +53,6 @@ internal static class ConstantEvaluator
         [nameof(UInt128)] = typeof(UInt128),
     };
 
-    /// <summary>The segments of the namespaces the types of <see cref="Scope"/> are in.</summary>
-    private static readonly HashSet<string> NamespaceSegments = [.. Scope.Values.SelectMany(t => t.Namespace!.Split('.'))];
-
-    private static readonly Dictionary<string, Type> Keywords = new(StringComparer.Ordinal)
-    {
-        ["sbyte"] = typeof(sbyte), ["byte"] = typeof(byte), ["short"] = typeof(short), ["ushort"] = typeof(ushort),
-        ["int"] = typeof(int), ["uint"] = typeof(uint), ["long"] = typeof(long), ["ulong"] = typeof(ulong),
-        ["char"] = typeof(char), ["double"] = typeof(double), ["float"] = typeof(float), ["decimal"] = typeof(decimal),
-        ["bool"] = typeof(bool), ["string"] = typeof(string),
-    };
-
     /// <summary>The widening conversions of the C# numeric types (the C# language specification, implicit numeric conversions), the ones that are not user-defined operators.</summary>
     private static readonly Dictionary<Type, Type[]> Widening = new()
     {
@@ -85,78 +74,90 @@ internal static class ConstantEvaluator
     /// <summary>A collection expression whose element type its parameter supplies.</summary>
     private sealed record Pending(Typed[] Items);
 
-    /// <summary>The value and static type of <paramref name="node"/>, the one expression of a rendered call.</summary>
-    public static (object? Value, Type? Type) Evaluate(ConstantNode node)
+    /// <summary>The value and static type of <paramref name="node"/>, a runtime call.</summary>
+    /// <param name="node">The call.</param>
+    /// <param name="culture">Which of the values of a call judged before is the one under the current culture.</param>
+    /// <param name="evaluated">The number of nodes evaluated.</param>
+    public static Typed Evaluate(ConstantNode node, int culture, out int evaluated)
     {
-        var t = Eval(node);
-        if (t.Value is Pending) throw new FoldDeclined("a collection expression has no type of its own");
-        return (t.Value, t.Type);
+        var evaluation = new Evaluation(culture);
+        var value = evaluation.Eval(node);
+        evaluated = evaluation.Nodes;
+        return value.Value is Pending ? throw new FoldDeclined("a collection expression has no type of its own") : value;
     }
 
-    private static Typed Eval(ConstantNode node)
+    /// <summary>One evaluation, under the culture of index <paramref name="culture"/>.</summary>
+    private sealed class Evaluation(int culture)
     {
-        switch (node)
-        {
-            case ConstantNode.Literal l:
-                if (l.Value is float) throw new FoldDeclined("a binary32 constant has no literal this fold writes");
-                return new Typed(l.Value, l.Value?.GetType());
-            case ConstantNode.Negate n: return Negate(Eval(n.Operand));
-            case ConstantNode.Cast c: return CastTo(TypeOf(c.TypeParts), Eval(c.Operand));
-            case ConstantNode.Collection c: return new Typed(new Pending([.. c.Items.Select(Eval)]), null);
-            case ConstantNode.NewArray a: return NewArray(a);
-            case ConstantNode.Member m: return MemberOf(m.Parts);
-            case ConstantNode.Parenthesis p: return Eval(p.Inner);
-            case ConstantNode.Call call:
-            {
-                var type = TypeOf(call.Parts[..^1]);
-                string name = call.Parts[^1];
-                var candidates = type.GetMethods(BindingFlags.Public | BindingFlags.Static)
-                    .Where(m => m.Name == name && IsCallable(m)).ToArray<MethodBase>();
-                return Invoke(candidates, null, Arguments(call.Arguments), $"{type.Name}.{name}");
-            }
-            case ConstantNode.Construct k:
-            {
-                var type = TypeOf(k.TypeParts);
-                var ctors = type.GetConstructors(BindingFlags.Public | BindingFlags.Instance).Where(IsCallable).ToArray<MethodBase>();
-                return Invoke(ctors, null, Arguments(k.Arguments), $"new {type.Name}");
-            }
-            case ConstantNode.InstanceCall ic:
-            {
-                var target = Eval(ic.Target);
-                var type = InScope(target);
-                var candidates = type.GetMethods(BindingFlags.Public | BindingFlags.Instance)
-                    .Where(m => m.Name == ic.Name && IsCallable(m)).ToArray<MethodBase>();
-                return Invoke(candidates, target.Value, Arguments(ic.Arguments), $"{type.Name}.{ic.Name}");
-            }
-            case ConstantNode.Property pr:
-            {
-                var target = Eval(pr.Target);
-                var type = InScope(target);
-                var property = type.GetProperty(pr.Name, BindingFlags.Public | BindingFlags.Instance);
-                if (property is not { CanRead: true } || property.GetIndexParameters().Length != 0) throw new FoldDeclined($"{type.Name}.{pr.Name} is not a property");
-                var rt = property.PropertyType;
-                if (rt == typeof(double) || rt == typeof(float)) throw new FoldDeclined("a binary64 property is not marked correctly rounded");
-                return new Typed(property.GetValue(target.Value), rt);
-            }
-            default: throw new FoldDeclined("unsupported node");
-        }
-    }
+        public int Nodes { get; private set; }
 
-    private static Args Arguments(ConstantNode.Argument[] written)
-    {
-        var positional = new List<Typed>();
-        Dictionary<string, Typed>? named = null;
-        foreach (var a in written)
+        public Typed Eval(ConstantNode node)
         {
-            var v = Eval(a.Value);
-            if (a.Name is null)
+            Nodes++;
+            switch (node)
             {
-                if (named is not null) throw new FoldDeclined("a positional argument after a named one");
-                positional.Add(v);
+                case ConstantNode.Literal l: return new Typed(l.Value, l.Value?.GetType());
+                case ConstantNode.Held h: return h.ByCulture[culture];
+                case ConstantNode.Cast c: return CastTo(c.Target, Eval(c.Operand));
+                case ConstantNode.Collection c: return new Typed(new Pending([.. c.Items.Select(Eval)]), null);
+                case ConstantNode.NewArray a: return NewArray(a);
+                case ConstantNode.Member m: return MemberOf(m);
+                case ConstantNode.Call call:
+                {
+                    var type = TypeOf(call.Type);
+                    var candidates = type.GetMethods(BindingFlags.Public | BindingFlags.Static)
+                        .Where(m => m.Name == call.Method && IsCallable(m)).ToArray<MethodBase>();
+                    return Invoke(candidates, null, Arguments(call.Arguments), $"{type.Name}.{call.Method}");
+                }
+                case ConstantNode.InstanceCall ic:
+                {
+                    var target = Eval(ic.Target);
+                    var type = InScope(target);
+                    var candidates = type.GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                        .Where(m => m.Name == ic.Name && IsCallable(m)).ToArray<MethodBase>();
+                    return Invoke(candidates, target.Value, Arguments(ic.Arguments), $"{type.Name}.{ic.Name}");
+                }
+                case ConstantNode.Property pr:
+                {
+                    var target = Eval(pr.Target);
+                    var type = InScope(target);
+                    var property = type.GetProperty(pr.Name, BindingFlags.Public | BindingFlags.Instance);
+                    if (property is not { CanRead: true } || property.GetIndexParameters().Length != 0) throw new FoldDeclined($"{type.Name}.{pr.Name} is not a property");
+                    var rt = property.PropertyType;
+                    if (rt == typeof(double) || rt == typeof(float)) throw new FoldDeclined("a binary64 property is not marked correctly rounded");
+                    return new Typed(property.GetValue(target.Value), rt);
+                }
+                default: throw new FoldDeclined("unsupported node");
             }
-            else (named ??= new Dictionary<string, Typed>(StringComparer.Ordinal))[a.Name] = v;
         }
-        return new Args([.. positional], named);
+
+        private Args Arguments(ConstantNode.Argument[] written)
+        {
+            var positional = new List<Typed>();
+            Dictionary<string, Typed>? named = null;
+            foreach (var a in written)
+            {
+                var v = Eval(a.Value);
+                if (a.Name is null)
+                {
+                    if (named is not null) throw new FoldDeclined("a positional argument after a named one");
+                    positional.Add(v);
+                }
+                else (named ??= new Dictionary<string, Typed>(StringComparer.Ordinal))[a.Name] = v;
+            }
+            return new Args([.. positional], named);
+        }
+
+        private Typed NewArray(ConstantNode.NewArray a)
+        {
+            var array = Array.CreateInstance(a.Element, a.Items.Length);
+            for (int i = 0; i < a.Items.Length; i++)
+            {
+                if (!TryCoerce(Eval(a.Items[i]), a.Element, out var converted, out _)) throw new FoldDeclined("array item does not convert");
+                array.SetValue(converted, i);
+            }
+            return new Typed(array, array.GetType());
+        }
     }
 
     /// <summary>The call's arguments: the positional ones in order, then those given by parameter name.</summary>
@@ -193,46 +194,22 @@ internal static class ConstantEvaluator
     /// <summary>The element type of the array a list parameter is, for an array or a <c>ReadOnlySpan&lt;T&gt;</c>; else null.</summary>
     private static Type? ListElement(Type t) => t.IsArray ? t.GetElementType() : SpanElement(t);
 
-    private static Type TypeOf(string[] parts)
+    /// <summary>The type of the metadata name <paramref name="name"/> (<c>Outer+Nested</c>), which is in scope with the type it is nested in.</summary>
+    private static Type TypeOf(string name)
     {
-        int i = 0;
-        // Generated code may write the namespace of a type in scope out ("global::System.Int128").
-        while (i < parts.Length - 1 && NamespaceSegments.Contains(parts[i])) i++;
-        if (i >= parts.Length) throw new FoldDeclined("empty type name");
-        if (parts.Length == 1 && Keywords.TryGetValue(parts[0], out var primitive)) return primitive;
-        if (!Scope.TryGetValue(parts[i], out var type)) throw new FoldDeclined($"{parts[i]} is not a constant type");
-        for (i++; i < parts.Length; i++)
-            type = type.GetNestedType(parts[i], BindingFlags.Public) ?? throw new FoldDeclined($"{parts[i]} is not a nested type");
+        string[] parts = name.Split('+');
+        if (!Scope.TryGetValue(parts[0], out var type)) throw new FoldDeclined($"{parts[0]} is not a constant type");
+        foreach (string nested in parts.Skip(1))
+            type = type.GetNestedType(nested, BindingFlags.Public) ?? throw new FoldDeclined($"{nested} is not a nested type");
         return type;
     }
 
-    private static Typed MemberOf(string[] parts)
+    private static Typed MemberOf(ConstantNode.Member member)
     {
-        if (parts.Length < 2) throw new FoldDeclined($"{parts[0]} is a name of the program, not a constant");
-        var type = TypeOf(parts[..^1]);
-        string name = parts[^1];
-        if (type.IsEnum)
-        {
-            if (!Enum.IsDefined(type, name)) throw new FoldDeclined($"{name} is not a member of {type.Name}");
-            return new Typed(Enum.Parse(type, name), type);
-        }
-        var field = type.GetField(name, BindingFlags.Public | BindingFlags.Static);
-        if (field is not null) return new Typed(field.GetValue(null), field.FieldType);
-        var property = type.GetProperty(name, BindingFlags.Public | BindingFlags.Static);
-        if (property is { CanRead: true } && property.GetIndexParameters().Length == 0) return new Typed(property.GetValue(null), property.PropertyType);
-        throw new FoldDeclined($"{type.Name}.{name} is not a constant member");
-    }
-
-    private static Typed NewArray(ConstantNode.NewArray a)
-    {
-        var element = TypeOf(a.ElementTypeParts);
-        var array = Array.CreateInstance(element, a.Items.Length);
-        for (int i = 0; i < a.Items.Length; i++)
-        {
-            if (!TryCoerce(Eval(a.Items[i]), element, out var converted, out _)) throw new FoldDeclined("array item does not convert");
-            array.SetValue(converted, i);
-        }
-        return new Typed(array, array.GetType());
+        var type = TypeOf(member.Type);
+        if (type.IsEnum) return new Typed(Enum.Parse(type, member.Name), type);
+        if (type.GetField(member.Name, BindingFlags.Public | BindingFlags.Static) is { } field) return new Typed(field.GetValue(null), field.FieldType);
+        throw new FoldDeclined($"{type.Name}.{member.Name} is not a constant member");
     }
 
     // ── Overload resolution ─────────────────────────────────────────────────────────────────────────────────
@@ -437,20 +414,7 @@ internal static class ConstantEvaluator
         return null;
     }
 
-    // ── Operators the renderer writes around a constant ────────────────────────────────────────────────────
-
-    private static Typed Negate(Typed v) => v.Value switch
-    {
-        // The literal 2147483648 is a uint here and, negated, the int minimum: the C# rule for the one literal it admits (the C# language specification, unary minus).
-        uint u when u == 2147483648u => new Typed(int.MinValue, typeof(int)),
-        ulong ul when ul == 9223372036854775808UL => new Typed(long.MinValue, typeof(long)),
-        int i when i != int.MinValue => new Typed(-i, typeof(int)),
-        long l when l != long.MinValue => new Typed(-l, typeof(long)),
-        decimal d => new Typed(-d, typeof(decimal)),
-        double r => new Typed(-r, typeof(double)),
-        Int128 w when w != Int128.MinValue => new Typed(-w, typeof(Int128)),
-        _ => throw new FoldDeclined("unsupported negation"),
-    };
+    // ── Conversions the renderer writes around a constant ──────────────────────────────────────────────────
 
     /// <summary>An explicit conversion of an integral value to an integral type or decimal, in range only: a value that would wrap or truncate is not modelled (the run-time call
     /// stays).</summary>

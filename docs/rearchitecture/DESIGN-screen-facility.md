@@ -796,7 +796,10 @@ U4), and BEL. COBOL's color numbers are not ECMA-48's: 1 blue, 3 cyan, 4 red and
   call (M2); a classic console host needs it (not measured). The characters go through `Console.Out`, which on a Windows console is the
   wide-character interface `StandardStreams` installed, so no code page is touched.
 - `LeaveScreenMode` resets the rendition, shows the cursor, puts it below the lowest line drawn and restores the console mode. It runs at
-  the run unit's end, from `AppDomain.ProcessExit`, and from `Console.CancelKeyPress`.
+  the run unit's end, from `AppDomain.ProcessExit`, and, where standard output is the device, at the ends that unwind nothing
+  (`UnwoundlessEnds`: SIGINT, SIGTERM, SIGHUP, SIGQUIT and an exception no one handles). The process then ends by the signal, and .NET gives
+  a Unix terminal its echo and line editing back, which it does for a registered signal only (M11). A terminal that takes no output is
+  waited for two seconds, not for ever.
 
 ### 5.4 The same device for device ACCEPT and DISPLAY
 
@@ -819,7 +822,7 @@ scrolls) and presents it. So:
 - a terminal whose writer is not `Console.Out` is a device of its own: a stream terminal with no writer (standard output redirected, the
   default: a test's result lines are exactly its `.out` lines), or one that a host made over its own writer. Device DISPLAY writes its line to
   standard output, which is no part of that device, so nothing of the screen is disturbed;
-- standard output that a terminal took is given back when the terminal leaves screen mode, at the process's exit and at an interrupt too.
+- standard output that a terminal took is given back when the terminal leaves screen mode, at the process's exit and at a signal that ends the process too.
 
 **One rule for device ACCEPT.** Standard input has one position. When a terminal's keys are the key stream of `Console.In`, the terminal
 makes its reader of line ends `Console.In` (`LineEndReader.Of`), and every terminal that reads standard input has that same reader, whichever run
@@ -852,7 +855,7 @@ Enter, which is also what GnuCOBOL does with that input (kb/GnuCOBOL PB9084).
 - Size is `Console.WindowHeight` by `Console.WindowWidth` on a console (M2, M3). With output redirected those members throw on Windows and
   answer 24 by 80 on Linux (M1), so `StreamTerminal` never calls them and uses the configured size.
 - The size is read at the start of each screen statement and fixes that statement's placement (row U10). Between keys of an ACCEPT the
-  terminal compares the size; on a change it resizes the virtual screen and presents all of it. No signal handler is installed.
+  terminal compares the size; on a change it resizes the virtual screen and presents all of it. No signal handler is installed for the size.
 - A service, a CI job or a pipe has no screen. DISPLAY screen then does everything but draw; ACCEPT screen reads the key stream; with no
   input at all it completes at once with CRT status 9001 and runs ON EXCEPTION. No screen statement blocks or fails for want of a device.
 
@@ -950,6 +953,8 @@ cursor-position request (M4).
 5. The window is resized during an ACCEPT: the screen is redrawn; the ACCEPT completes.
 6. The program is interrupted during an ACCEPT: the cursor is visible, the rendition reset, the console mode restored.
 7. Standard input redirected with standard output a terminal: the screen is drawn and the keys come from the stream.
+8. A signal from outside (SIGTERM, SIGHUP, SIGQUIT, SIGINT) ends the program during an ACCEPT, of a screen or of a line: the terminal is as
+   after test 6, has its echo and line editing, and the shell sees the end by the signal. Linux only.
 
 They run on the Windows and Linux legs of CI. macOS is section 9, question 3.
 
@@ -958,11 +963,11 @@ the console runs of the conformance tests use as well), and `PseudoTty` on Linux
 `PROGRAM ENDED` with the exit code after it, at the terminal's cursor, which shows where a terminal that left screen mode stands. Every
 wait is bounded by the harness unit.
 
-- `ScreenProgramTerminalTests` compiles COBOL programs and runs each as a process of its own in the pseudo-terminal: tests 1, 2, 3 and 7,
+- `ScreenProgramTerminalTests` compiles COBOL programs and runs each as a process of its own in the pseudo-terminal: tests 1, 2, 3, 7 and 8,
   and one program on pipes with no terminal at all (a carriage return ends its screen ACCEPT the moment it arrives, and the device ACCEPT
   after it reads the next line).
 - `PseudoTerminalTests` runs `tests/WiseOwl.Cobol.Tests.TerminalDriver`, which drives the console terminal with no compiler between:
-  tests 1, 4, 5, 6 and 7, a device ACCEPT and DISPLAY in screen mode with standard error, a log of device DISPLAY lines that scrolls the
+  tests 1, 4, 5, 6, 7 and 8, a device ACCEPT and DISPLAY in screen mode with standard error, a log of device DISPLAY lines that scrolls the
   screen, and keys typed before the program reads them, while its screen shows and before its first screen.
 
 Test 6 runs with the driver, because a test host's process tree ignores the keyboard's interrupt and the driver takes it back (M7); it
@@ -1113,6 +1118,11 @@ Items 1, 4 and 5 are decided. Items 2 and 3 are open, one bare question each, wi
   Enter typed while the driver showed a screen appeared at the terminal's cursor, and the three keys read afterwards were `A`, `B` and a
   line feed that `Console.ReadKey` does not call Enter. After one `Console.KeyAvailable` nothing typed was shown, and Enter was read as
   Enter.
+
+- **M11.** In a Linux pty with .NET 11, a program that registers no signal and waits in `Console.ReadKey` or `Console.In.ReadLine` ends at
+  SIGTERM and SIGHUP with no `ProcessExit`, and the terminal keeps `-echo -icanon`; at SIGINT and SIGQUIT, which `System.Console` watches, it
+  is restored. With a `PosixSignalRegistration` for the signal it is restored at all four, and the status is 128 and the signal's number. A
+  SIGHUP that the process was started to ignore stayed ignored, and the handler did not run.
 - **M11.** In a Linux pty: `stty -F` on the pty from outside changed `Console.WindowHeight` and `Console.WindowWidth` between two keys;
   the character U+0003 written to the pty ran `Console.CancelKeyPress`; `ESC O R` and `ESC [ 6 ~` were read as F3 and Page Down, as in
   the Windows pseudoconsole; and with `Console.Out`, `Console.Error` and `Console.In` replaced in screen mode a line was written, read

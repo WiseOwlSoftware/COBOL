@@ -96,6 +96,14 @@ public sealed class LineOrigin
     /// (<see cref="StandsAlone"/>).</summary>
     public LineOrigin AsConsumedDirective() => new(_spans, LineFate.ConsumedDirective);
 
+    /// <summary>This piece, marked as a compiler directive line that stands inside a COPY or REPLACE statement
+    /// (<see cref="IsDirectiveInStatement"/>), consumed like every other one.</summary>
+    public LineOrigin AsDirectiveInStatement() => new(_spans, LineFate.DirectiveInStatement);
+
+    /// <summary>Whether this empty piece stands for a compiler directive line written inside a COPY or REPLACE statement, which
+    /// §2023:7.3.3 SR8b refuses (COBOL2697): the parse of that statement asks it of the lines it reads.</summary>
+    public bool IsDirectiveInStatement => _fate == LineFate.DirectiveInStatement;
+
     /// <summary>Whether this empty piece stands for a line that conditional compilation decided, which a replacing action
     /// therefore never joins into its replacement: an omitted line, or a consumed directive line (ISO §2023:7.3.4 GR1: "A
     /// compiler directive line is not affected by the replacing action of a COPY statement or a REPLACE statement"). What was
@@ -107,7 +115,7 @@ public sealed class LineOrigin
     /// did line i go" is asked of a stage by running it over numbered lines (<c>ReplacingMatcher.LineMap</c>).</summary>
     public LineOrigin Renumbered(SourceOrigin origin) => new([new OriginSpan(0, origin, 0)], _fate);
 
-    private enum LineFate : byte { Kept, Omitted, ConsumedDirective }
+    private enum LineFate : byte { Kept, Omitted, ConsumedDirective, DirectiveInStatement }
 
     private readonly LineFate _fate;
 

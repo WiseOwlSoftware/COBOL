@@ -118,7 +118,7 @@ public sealed class GroupMoveTests
             "NI = NationalImage.ReadWindow(CobolString.Store(G1.AsImage(), 6), 0, 3);",
             "BI = CobolBits.Unpack(CobolString.Store(G1.AsImage(), 1), 8);",
             "BD = CobolBool.FromCharacters(CobolString.Store(G1.AsImage(), 4));",
-            "X = CobolString.Store(OG.AsImage().Substring(0, CobolTable.OdoExtentChars(CobolPosition<PositionUse.Subscript>.Read(OG.OC, _P_",
+            "X = CobolString.StoreText(CobolString.SubstringText((ExaminedText)(OG.AsImage()), 0, CobolTable.OdoExtentChars(CobolPosition<PositionUse.Subscript>.Read(OG.OC, _P_",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
@@ -212,11 +212,11 @@ public sealed class GroupMoveTests
             // DN(2:): a dynamic-length item's positions are its current length (§2023:8.5.1.10.4), known without its characters
             "global::System.Math.Max(0L, (((long)(CobolDynString.AgreedLength(_scell_DN.DynLength((int)((long)(0))) / 2, ",
             // AL: the carrier's current length in national positions, two bytes each
-            ".Value = NationalImage.ReadWindow(CobolString.Store(G2.AsImage(), __lnk",
+            ".Value = NationalImage.ReadWindow(CobolString.Store(G2.AsImage(), CobolString.LengthText(TextViews.ValueText(__lnk",
             "DA = CobolDynString.Store(\"XY\", ",
             ".SetDynAt((int)((long)(0)), NationalImage.Bytes(CobolDynString.Store(NI, ",
-            ".Value = new string(' ', __lnk",
-            ".Value = CobolString.Store(G2.C, __lnk",
+            ".Value = new string(' ', CobolString.LengthText(TextViews.ValueText(__lnk",
+            ".Value = CobolString.Store(G2.C, CobolString.LengthText(TextViews.ValueText(__lnk",
             // a slice of a group's image, and of a national group's positions, spliced and distributed back (§2023:8.4.3.3.3 SR1; §2023:8.4.3.3.4 GR5a)
             "G1.FromImage(CobolString.SpliceInto(G1.AsImage(), ",
             "NG.FromNat(CobolString.SpliceInto(NG.AsNat(), ",
@@ -298,10 +298,10 @@ public sealed class GroupMoveTests
         string printed = CSharpPrinter.Print(module);
         string[] expected =
         [
-            "if (ZG.AsImage().Substring(0, CobolTable.OdoExtentChars(CobolPosition<PositionUse.Subscript>.Read(N, _P_",
+            "if (CobolString.LengthText(CobolString.SubstringText((ExaminedText)(ZG.AsImage()), 0, CobolTable.OdoExtentChars(CobolPosition<PositionUse.Subscript>.Read(N, _P_",
             "if (D.Length == 0)",
             "R = new string(' ', 4);",
-            "R = CobolString.Store(ZG.AsImage().Substring(0, CobolTable.OdoExtentChars(",
+            "R = CobolString.StoreText(CobolString.SubstringText((ExaminedText)(ZG.AsImage()), 0, CobolTable.OdoExtentChars(",
             "R = CobolString.Store(D, 4);",
             "Q = new string(' ', 4);",
             "Q = NumericImage.FormatImage((Int128)((long)(FixedPointStore.Store(NumericText.FromAlphanumericSending(D), 0, _P_",

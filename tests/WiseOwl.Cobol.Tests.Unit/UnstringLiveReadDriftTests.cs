@@ -132,9 +132,8 @@ public sealed class UnstringLiveReadDriftTests
             01 R1   PIC X(3).
             """;
         string cs = EmitCSharp(Program(data, $"MOVE \"a,b\" TO SND (1:3) UNSTRING SND DELIMITED BY \",\" INTO {receiver} R1 END-UNSTRING"));
-        Assert.Equal(taken, Regex.Count(cs, @"__unsSrc\d+ = [^;]*UnstringFrom\("));
+        Assert.Equal(taken, Regex.Count(cs, @"__unsSrc\d+ = [^;]*WindowText\("));
         Assert.Equal(taken > 1, SenderReread.IsMatch(cs));
-        Assert.DoesNotContain("CobolStringOps.UnstringExtract(", cs);
     }
 
     [Fact]

@@ -397,7 +397,9 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         }
         m.Binding!.Returning = header.Returning;
         int usingCount = pd?.usingClause()?.usingParameter().Length ?? 0;
-        m.Binding!.HeaderItemRefused = header.Formals.Count != usingCount || m.HasReturning && header.Returning is null;
+        m.Binding!.HeaderItemRefused = header.FormalsRefused || header.ReturningRefused;
+        // An invocation of the method, or a reference to the property whose accessor it is, is that report's cascade.
+        if (m.Binding!.HeaderItemRefused) Edition.NoteEntryRefusalReported(m);
         ScreenPropertyMethodHeader(m, definition, usingCount,
             m.Owner is { } owner ? $"class '{owner.DisplayName}'{(m.IsFactory ? " (FACTORY)" : "")}: " : "");
         // §2023:13.7.3 SR4: which of the method's linkage records its procedure division may reference, the one decision
@@ -474,9 +476,6 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             // is none to read, so the reference is refused as a consequence of this report (ObjectPropertyResolver).
             Edition.NoteEntryRefusalReported(m);
         }
-        // The same of a header whose clauses are the ones the rule asks for and whose RETURNING item or one parameter the header
-        // binding refused (a name no linkage entry declares, a type declaration): that report, at the header, is the one.
-        else if (b.HeaderItemRefused) Edition.NoteEntryRefusalReported(m);
 
         static bool IsActiveClassReference(DataItem? item) => item?.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass };
     }

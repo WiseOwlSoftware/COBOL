@@ -250,6 +250,15 @@ public static class NumericText
         return DigitMagnitude(s.Length > MaxSendingCharacterPositions ? s[^MaxSendingCharacterPositions..] : s);
     }
 
+    /// <summary><see cref="FromAlphanumeric"/> of an operand examined where it stands.</summary>
+    /// <param name="image">The characters of the sending operand.</param>
+    [GeneratedCodeCallable]
+    public static Int128 FromAlphanumericText(ExaminedText image)
+    {
+        int positions = Math.Min(image.Length, MaxSendingCharacterPositions);
+        return DigitMagnitude(new TextCursor(image).Span(image.Length - positions, positions));
+    }
+
     /// <summary>§2023:14.9.25.4 GR6d 3 a) / c): the number of character positions of an alphanumeric or national
     /// sending operand that a numeric receiver sees.</summary>
     public const int MaxSendingCharacterPositions = 31;
@@ -271,12 +280,17 @@ public static class NumericText
     /// though its rightmost 31 positions are all digits.</para></summary>
     /// <param name="image">The characters of the sending operand.</param>
     [GeneratedCodeCallable]
-    public static Int128 FromAlphanumericSending(string image)
+    public static Int128 FromAlphanumericSending(string image) => FromAlphanumericSendingText(image);
+
+    /// <summary><see cref="FromAlphanumericSending"/> of an operand examined where it stands.</summary>
+    /// <param name="image">The characters of the sending operand.</param>
+    [GeneratedCodeCallable]
+    public static Int128 FromAlphanumericSendingText(ExaminedText image)
     {
-        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) && !CobolClass.IsNumeric(image))
+        if (RunUnit.Current.Exceptions.IsChecked(CheckedCondition.DataIncompatible) && !CobolClass.IsNumericText(image))
             RunUnit.Current.Exceptions.RaiseIfEnabled(CheckedCondition.DataIncompatible,
                 "the content of an alphanumeric or national sending operand is not numeric "
                 + "(ISO §2023:14.9.25.4 GR6 d) 1 — it would result in a false value in a numeric class condition)");
-        return FromAlphanumeric(image);
+        return FromAlphanumericText(image);
     }
 }

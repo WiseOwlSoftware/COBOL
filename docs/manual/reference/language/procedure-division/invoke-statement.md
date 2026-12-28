@@ -138,7 +138,7 @@ The conformance statement records these entries for this entry's rules:
 - **D-MCS-ARG** (determination): a message-tag argument is checked like a pointer
 - **D-OMITTED-ADDRESS** (determination): ADDRESS OF an omitted parameter, written as an argument, raises the omitted-argument condition of its element ([§2023:14.9.4.4 GR12](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr12); [§2023:8.4.3.2.4 GR8](../../../../standard/2023/clause-8-4/#8-4-3-2-4-gr8); [§2023:14.9.23.4 GR10](../../../../standard/2023/clause-14-9-23/#14-9-23-4-gr10))
 - **D-OMITTED-INTRINSIC** (determination): an omitted parameter given to an intrinsic function raises the omitted-argument condition of its element ([§2023:8.4.3.2.4 GR8](../../../../standard/2023/clause-8-4/#8-4-3-2-4-gr8); [§2023:14.9.4.4 GR12](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr12); [§2023:14.9.23.4 GR10](../../../../standard/2023/clause-14-9-23/#14-9-23-4-gr10))
-- **D-RM1** (determination): the description of a reference-modified item opposite a formal parameter or a returning item
+- **D-RM1** (determination): the description of a reference-modified item, and the length of an item whose length is known only when the program runs, opposite a formal parameter or a returning item
 - **D-RP1** (determination): restricted pointers passed BY REFERENCE, matched, and returned: identity, not signature
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
 - **DOC-A.1-101** (Annex A.1, implementor-defined): INVOKE statement — behavior when invoking a non-COBOL method

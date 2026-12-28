@@ -53,7 +53,7 @@ public static class ArgumentConformance
         if (IsPointerClass(argument) && IsPointerClass(formal)
             && RestrictedPointerTypeViolation(argument, formal, c) is { } pointerWhy) return pointerWhy;
         // §2023:14.8.2.3.2 "Additionally" b) / c): a bit / national group matches the same number of positions.
-        return formal.Shape is ActivationShape.AsIfElementaryGroup && formal.Positions != argument.Positions
+        return formal.Shape is ActivationShape.AsIfElementaryGroup && !ActivationClauses.SameLength(argument, formal)
             ? $"the formal parameter ({formal}) and the argument ({argument}) have different numbers of positions "
               + $"(ISO {c.ByReference} \"Additionally\" b) / c))"
             : null;
@@ -92,9 +92,13 @@ public static class ArgumentConformance
         if (!ActivationClauses.IsAlphanumericGroupPartner(formal) || !ActivationClauses.IsAlphanumericGroupPartner(argument))
             return $"the formal parameter ({formal}) and the argument ({argument}): opposite an alphanumeric group the other "
                 + $"item shall be an alphanumeric group item or an elementary item of category alphanumeric (ISO {c.GroupItems} rule 1)";
-        return formal.Positions <= argument.Positions ? null
-            : $"the formal parameter ({formal.Positions} character positions) is larger than the argument "
-              + $"({argument.Positions}) (ISO {c.GroupItems} rule 1)";
+        // The size of an item whose length is a run-time value is the most it can have, as "the maximum length is used" for an occurs-depending group, on either
+        // side; an ANY LENGTH formal is as long as its argument (§2023:13.18.2.4 GR1). At run time an argument states the length it then has.
+        return formal.AnyLength || formal.Positions <= argument.Positions ? null
+            : $"the formal parameter ({Size(formal)} character positions) is larger than the argument "
+              + $"({Size(argument)}) (ISO {c.GroupItems} rule 1)";
+
+        static string Size(ActivationDescription d) => (d.PositionsAreMaximum ? "at most " : "") + d.Positions.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
     /// <summary>§2023:14.8.2.2's strongly-typed sentence, which carries no passing-mode qualification, it follows rules 1 (BY
@@ -238,7 +242,7 @@ public static class ArgumentConformance
         // national item, of the same number of positions.
         if (argument.Shape is ActivationShape.AsIfElementaryGroup || formal.Shape is ActivationShape.AsIfElementaryGroup)
             // "Additionally" d): the length of an ANY LENGTH formal "is considered to match the length of the corresponding argument".
-            return ActivationClauses.AsIfElementaryPartners(argument, formal.AnyLength ? formal with { Positions = argument.Positions } : formal) ? null
+            return ActivationClauses.AsIfElementaryPartners(argument, formal.AnyLength ? formal with { Positions = argument.Positions, PositionsAreMaximum = argument.PositionsAreMaximum } : formal) ? null
                 : $"the formal parameter ({formal}) and the argument ({argument}) do not match (ISO {c.ByReference} "
                   + "\"Additionally\" b) / c))"
                   + (formal.AnyLength ? "" : ActivationClauses.LengthDifference(argument, formal, "argument", "formal parameter"));

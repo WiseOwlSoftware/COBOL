@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Values.Text;
+
 namespace WiseOwl.Cobol.Runtime.Verbs;
 
 /// <summary>
@@ -32,12 +34,12 @@ public static class CobolStringOps
     /// (GR8 guards each character move, zero moves, zero checks, no overflow).
     /// </summary>
     /// <param name="image">The characters of the receiving item, changed in place.</param>
-    /// <param name="source">The characters of the sending operand; null counts as empty.</param>
+    /// <param name="source">The characters of the sending operand.</param>
     /// <param name="delimiter">The DELIMITED BY operand, or null for DELIMITED BY SIZE.</param>
     /// <param name="pointer">The 1-based position of the receiving item the next character goes to.</param>
     /// <param name="overflow">Whether the statement has overflowed.</param>
     [GeneratedCodeCallable]
-    public static void StringTransfer(char[] image, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    public static void StringTransfer(char[] image, ExaminedText source, string? delimiter, ref long pointer, ref bool overflow)
     {
         var moved = Moved(image.Length, source, delimiter, ref pointer, ref overflow, out int at);
         moved.CopyTo(image.AsSpan(at));                              // GR7: only referenced positions change
@@ -47,36 +49,40 @@ public static class CobolStringOps
     /// position a character is moved to, spaces before it (ISO §2023:14.9.43.4 GR7, §2023:8.5.1.10.4), and never to the maximum.</summary>
     /// <param name="content">The content of the receiving item.</param>
     /// <param name="maxSize">The maximum size of the item in characters.</param>
-    /// <param name="source">The characters of the sending operand; null counts as empty.</param>
+    /// <param name="source">The characters of the sending operand.</param>
     /// <param name="delimiter">The DELIMITED BY operand, or null for DELIMITED BY SIZE.</param>
     /// <param name="pointer">The 1-based position of the receiving item the next character goes to.</param>
     /// <param name="overflow">Whether the statement has overflowed.</param>
     [GeneratedCodeCallable]
-    public static void DynStringTransfer(ref string content, int maxSize, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    public static void DynStringTransfer(ref string content, int maxSize, ExaminedText source, string? delimiter, ref long pointer, ref bool overflow)
     {
         var moved = Moved(maxSize, source, delimiter, ref pointer, ref overflow, out int at);
-        if (!moved.IsEmpty) content = Values.Text.CobolString.Spliced(content, at, moved);
+        if (!moved.IsEmpty) content = CobolString.Spliced(content, at, moved);
     }
 
     /// <summary>The one rule of what a STRING sending operand moves, whatever holds the receiver: the characters of <paramref name="source"/> that go into a receiver of
     /// <paramref name="size"/> positions, from the zero-based position <paramref name="at"/> on, with <paramref name="pointer"/> and <paramref name="overflow"/> advanced as
     /// <see cref="StringTransfer"/> states.</summary>
-    internal static ReadOnlySpan<char> Moved(int size, string? source, string? delimiter, ref long pointer, ref bool overflow, out int at)
+    internal static ReadOnlySpan<char> Moved(int size, ExaminedText source, string? delimiter, ref long pointer, ref bool overflow, out int at)
     {
         at = 0;
         if (overflow) return default;                                // GR8a: no further data is transferred
-        ReadOnlySpan<char> moved = source;                           // SIZE / no delimiter: the whole sender (GR3c)
+        // Only the characters the receiver has room for are examined, and one more, which would be moved past the last position (GR8).
+        bool outside = pointer < 1 || pointer > size;
+        int room = outside ? 0 : size - (int)pointer + 1;
+        var characters = new TextCursor(source);
+        int count = Math.Min(characters.Length, room + 1);           // SIZE / no delimiter: the whole sender (GR3c)
         if (delimiter is { Length: > 0 })
         {
-            int cut = moved.IndexOf(delimiter);
-            if (cut >= 0) moved = moved[..cut];                      // GR3b: stop at, and exclude, the delimiter
+            int cut = characters.IndexOf(delimiter, 0, (int)Math.Min(characters.Length, (long)count + delimiter.Length - 1));
+            if (cut >= 0) count = cut;                               // GR3b: stop at, and exclude, the delimiter
         }
-        if (moved.IsEmpty) return default;                           // no character to move, so no check of the pointer (GR8)
-        if (pointer < 1 || pointer > size) { overflow = true; return default; }   // GR8: before the first move
+        if (count == 0) return default;                              // no character to move, so no check of the pointer (GR8)
+        if (outside) { overflow = true; return default; }            // GR8: before the first move
         at = (int)pointer - 1;
-        if (moved.Length > size - at) { moved = moved[..(size - at)]; overflow = true; }   // GR8: before the move past the last position
-        pointer += moved.Length;                                     // GR6: incremented per character moved
-        return moved;
+        if (count > room) { count = room; overflow = true; }         // GR8: before the move past the last position
+        pointer += count;                                            // GR6: incremented per character moved
+        return characters.Span(0, count);
     }
 
     /// <summary>Can a character of the next STRING sending operand be moved into a receiver of <paramref name="size"/> positions (§2023:14.9.43.4 GR8)? False once the statement has
@@ -115,7 +121,7 @@ public static class CobolStringOps
     /// <para>On return <paramref name="pointer"/> has advanced by every character examined including the one
     /// consumed delimiter occurrence (GR13).</para>
     /// </summary>
-    /// <param name="source">The characters of the sending item; null counts as empty.</param>
+    /// <param name="source">The characters of the sending item.</param>
     /// <param name="delimiters">The delimiters in the order written.</param>
     /// <param name="receiverSize">The number of characters the receiving area holds, a separate sign not counted.</param>
     /// <param name="pointer">The 1-based position of the sending item where the examination starts; moved past what was
@@ -128,10 +134,10 @@ public static class CobolStringOps
     /// <param name="initiating">Whether this is the first receiving area of the statement.</param>
     [GeneratedCodeCallable]
     public static int UnstringExtract(
-        string? source, string[] delimiters, int receiverSize,
+        ExaminedText source, string[] delimiters, int receiverSize,
         ref long pointer, out string field, out string delimiter, out int matched, bool initiating)
     {
-        return UnstringSender.Extract(source, national: false, delimiters, receiverSize, ref pointer, out field, out delimiter, out matched, initiating);
+        return UnstringExamination.Extract(source, delimiters, receiverSize, ref pointer, out field, out delimiter, out matched, initiating);
     }
 
     /// <summary>
@@ -146,7 +152,7 @@ public static class CobolStringOps
     /// delimiter that is not an ALL delimiter (<paramref name="matched"/> −1, or its flag false) or one that is now
     /// zero-length: an empty delimiter would match without end.
     /// </summary>
-    /// <param name="source">The characters of the sending item; null counts as empty.</param>
+    /// <param name="source">The characters of the sending item.</param>
     /// <param name="delimiters">The delimiters in the order written.</param>
     /// <param name="allFlags">Whether the ALL phrase is written for each delimiter.</param>
     /// <param name="matched">The 0-based index of the delimiter that ended the examination, or -1 when the sender ended
@@ -154,8 +160,8 @@ public static class CobolStringOps
     /// <param name="pointer">The 1-based position after the first occurrence of the delimiter; moved past the
     /// repeats.</param>
     [GeneratedCodeCallable]
-    public static void UnstringSkipRun(string? source, string[] delimiters, bool[] allFlags, int matched, ref long pointer)
+    public static void UnstringSkipRun(ExaminedText source, string[] delimiters, bool[] allFlags, int matched, ref long pointer)
     {
-        UnstringSender.SkipRun(source, national: false, delimiters, allFlags, matched, ref pointer);
+        UnstringExamination.SkipRun(source, delimiters, allFlags, matched, ref pointer);
     }
 }

@@ -178,8 +178,8 @@ public closed class CobolLexerBase : Lexer
     // paren (ISO §2023:8.4.3.2.3 SR6), and '(' after `:: literal-1` the inline method invocation's (§2023:8.4.3.4.2);
     // '(' after a word that can name a data item is that reference's parenthesized tail:
     // its subscripts (§2023:8.4.2.3.2), its reference modifier (§2023:8.4.3.3.2) or, for the keyword-omitted form name(args)
-    // (§2023:8.4.3.2.3 SR2), its arguments. All three are list regions: the §2023:8.3.5 SR2 comma/semicolon separator survives
-    // as LIST_SEPARATOR and a sign touching its digits after a separator is a signed literal (SignedLiteralCanStart),
+    // (§2023:8.4.3.2.3 SR2), its arguments. All three are list regions: the §2023:8.3.5 SR2 comma/semicolon separator before a
+    // sign survives as LIST_SEPARATOR (ListItemBoundary) and a sign touching its digits after a separator is a signed literal (SignedLiteralCanStart),
     // so juxtaposed operands stay apart. Every token inside either region is the DEFAULT-mode vocabulary. The paren
     // stack tracks what each OPEN paren is, so the matching ')' takes the same type and the region tests are exact.
     // A list inside a list (`FUNCTION ABS (O :: "F" (N, S))`, a subscript that is such an invocation) is a region of its own,
@@ -249,62 +249,35 @@ public closed class CobolLexerBase : Lexer
 
     private bool InListRegion() => _openListRegions > 0;
 
-    // A list separator is a boundary only between an item that has ended and one that begins. The comma or
-    // semicolon followed by a space is the space separator (§2023:8.3.5 SR2), so inside a list region it is kept as a token
-    // only where a space there would separate two items: never after a token after which an operand must follow (an
-    // opening parenthesis, an operator, a qualifier connective, another separator: ListOperandFollows), and never before
-    // a closing parenthesis or an operator written with its spaces, `(A, * B)` is `(A * B)`, as `(A - 1)` is one
-    // subtraction (§2023:8.7.1), while `(A, -1)` keeps the boundary before its signed literal (§2023:8.3.3.3.2).
-    // Both sides of a word operator: a qualifier connective or a binary boolean operator
-    // is a word, so the test before it reads the word ahead (InfixWordAhead), the twin of ListOperandFollows's OF/IN/B-AND
-    // members after it: `(I, OF G)` is `(I OF G)`, as `(I OF, G)` is. B-NOT is unary and begins an operand, so a
-    // separator before it stays the boundary.
+    // A list separator is the space it stands for. The comma or semicolon followed by a space may stand "anywhere the
+    // separator space is used" (§2023:8.3.5 SR2), so `MAX (FUNCTION, MIN (A B) C)`, `T (ALL, I)`, `T (I, OF G)` and
+    // `MAX (X, (1:2))` are read as with a space, and whose a '(' after a name is, the definitions say (WrittenListReader).
+    // Inside a list region it is a token of its own only where the character after it would read otherwise without it:
+    // a sign that touches what follows begins an item (`(A, -B)` is two, `(A - B)` one: the operator has a space on both
+    // sides, §2023:8.7.1), and a comma decimal of DECIMAL-POINT IS COMMA without its integer part (`(1, ,5)`) must not join the
+    // integer before it. After a token whose operand is still to come no item has ended, so the sign is that operand's.
     // Asked by LIST_SEPARATOR's action (OnListSeparator), after the match: LA(1) is the character after the separator's spaces.
     private bool ListItemBoundary()
     {
         if (ListOperandFollows.Contains(_lastNonWsTokenType)) return false;
-        int next = InputStream.LA(1), after = InputStream.LA(2);
-        return next switch
+        return InputStream.LA(1) switch
         {
-            ')' or '*' or '/' or ':' or '&' => false,
-            '+' or '-' => after != ' ' && after != '\n',
-            _ => !InfixWordAhead(),
+            '+' or '-' => !SeparatorAt(2),
+            ',' => char.IsAsciiDigit((char)InputStream.LA(2)),
+            _ => false,
         };
     }
 
-    // The words that stand only between two operands of a list item: the qualifier connectives (§2023:8.4.2.2.2) and the
-    // binary boolean operators (§2023:8.8.2), spelled as their keyword rules spell them. Matched case-insensitively
-    // (the grammar's caseInsensitive), and only as a whole word: `OFX`, `INDEX-1`, `B-ANDER` are names.
-    // CobolLexerModeDriftTests.ListSeparator_BeforeAnInfixWord_IsSkipped pins every member.
-    private static readonly string[] InfixWords =
-        ["OF", "IN", "B-AND", "B-OR", "B-XOR", "B-SHIFT-LC", "B-SHIFT-RC", "B-SHIFT-L", "B-SHIFT-R"];
+    // A space, or the comma or semicolon that is one (§2023:8.3.5 SR2), stands at LA(at).
+    private bool SeparatorAt(int at) =>
+        InputStream.LA(at) is ' ' or '\n' || InputStream.LA(at) is ',' or ';' && InputStream.LA(at + 1) is ' ' or '\n';
 
-    private bool InfixWordAhead()
-    {
-        foreach (string word in InfixWords)
-        {
-            int i = 0;
-            while (i < word.Length && UpperBasic(InputStream.LA(i + 1)) == word[i]) i++;
-            if (i == word.Length && !IsWordCharacter(InputStream.LA(i + 1))) return true;
-        }
-        return false;
-    }
-
-    // A keyword is spelled in basic letters alone, so only a basic letter is raised (the host's mapping would raise U+017F to S).
-    private static int UpperBasic(int c) => c is >= 'a' and <= 'z' ? c & ~0x20 : c;
-
-    // A character that continues a COBOL word (§2023:8.3.2.1: basic letters and digits, extended letters, hyphen and underscore).
-    private static bool IsWordCharacter(int c) =>
-        c is (>= 'A' and <= 'Z') or (>= 'a' and <= 'z') or (>= '0' and <= '9') or '-' or '_' || c > 127;
-
-    // The tokens after which an operand must follow, so a separator after one stands where only a space can and
-    // separates nothing: the three opening parentheses, the arithmetic and concatenation operators (§2023:8.8.1.1, §2023:8.8.3),
-    // the boolean operators (§2023:8.8.2), the reference modifier's colon, the OF/IN qualifier connectives (§2023:8.4.2.2.2)
-    // and a separator itself (more than one space is one separator, §2023:8.3.5 SR1). CobolLexerModeDriftTests
-    // pins every member.
+    // The tokens after which an operand must follow: the three opening parentheses, the arithmetic and concatenation
+    // operators (§2023:8.8.1.1, §2023:8.8.3), the boolean operators (§2023:8.8.2), the reference modifier's colon and a
+    // separator itself (more than one space is one separator, §2023:8.3.5 SR1). CobolLexerModeDriftTests pins every member.
     private static readonly HashSet<int> ListOperandFollows =
     [
-        LPAREN, REF_LPAREN, FNARG_LPAREN, PLUS, MINUS, STAR, SLASH, POWER, AMPERSAND, COLON, OF, IN,
+        LPAREN, REF_LPAREN, FNARG_LPAREN, PLUS, MINUS, STAR, SLASH, POWER, AMPERSAND, COLON,
         B_AND, B_OR, B_XOR, B_NOT, B_SHIFT_LC, B_SHIFT_RC, B_SHIFT_L, B_SHIFT_R, LIST_SEPARATOR, COMMA,
     ];
 
@@ -346,7 +319,7 @@ public closed class CobolLexerBase : Lexer
         if (!InListRegion() && !char.IsAsciiDigit((char)InputStream.LA(1))) Channel = Hidden;
     }
 
-    // LIST_SEPARATOR's action: a comma or semicolon separator is a token only where it is a list-item boundary
+    // LIST_SEPARATOR's action: a comma or semicolon separator is a token only where it says more than a space would
     // (ListItemBoundary); everywhere else it is the space separator it stands for, and is skipped.
     private protected void OnListSeparator()
     {

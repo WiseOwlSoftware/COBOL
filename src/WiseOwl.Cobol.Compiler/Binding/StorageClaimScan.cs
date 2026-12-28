@@ -20,9 +20,20 @@ internal readonly record struct AddressTarget(WrittenQualifiedName Written);
 /// operand or RETURNING receiver claimed only when its values ride managed slots).</summary>
 internal readonly record struct ByReferenceOperand(WrittenQualifiedName Written, bool Invoke, bool SlotsOnly);
 
+/// <summary>How a statement refers to an item whose storage it treats part by part (<see cref="PartReference"/>).</summary>
+internal enum PartUse
+{
+    /// <summary>It reads a part.</summary>
+    Read,
+    /// <summary>It stores a part.</summary>
+    Stored,
+    /// <summary>It sends the whole item, which is part of its storage when the item is an occurs-depending group (§2023:13.18.38.4 GR8).</summary>
+    SentWhole,
+}
+
 /// <summary>A reference by which a statement treats an item part by part (<see cref="StorageClaimScan.PartReferences"/>): the <paramref name="Written"/> head of the item, and
-/// whether the statement stores the part (<paramref name="Stored"/>).</summary>
-internal readonly record struct PartReference(WrittenQualifiedName Written, bool Stored);
+/// the <paramref name="Use"/> the statement makes of it.</summary>
+internal readonly record struct PartReference(WrittenQualifiedName Written, PartUse Use);
 
 /// <summary>The one walk of a compilation's parse tree for the storage-claim operands. The pointer pass
 /// (<c>PtrBindBasedAndAddressablesPass</c>) and the linkage pass (<c>LinkageBinder.CallBindLinkage</c>) ask, of each source
@@ -122,7 +133,8 @@ internal sealed class StorageClaimScan
 
     /// <summary>The data-name heads under <paramref name="region"/> (as <see cref="AddressTargets"/>) whose characters a statement treats part by part, in document order: each
     /// reference-modified identifier (§2023:8.4.3.3), identifier-3 of a STRING statement (§2023:14.9.43.4 GR7), identifier-1 of an UNSTRING statement
-    /// (§2023:14.9.48.4 GR11) and data-name-3 of a SET statement (§2023:14.9.39.4 GR39).</summary>
+    /// (§2023:14.9.48.4 GR11) and data-name-3 of a SET statement (§2023:14.9.39.4 GR39). Where an OCCURS DEPENDING ON clause has been written, also every whole operand that is
+    /// not a receiving one (<see cref="PartUse.SentWhole"/>).</summary>
     public IEnumerable<PartReference> PartReferences(IParseTree region)
     {
         var scan = ScanOf(region, out var span);
@@ -182,6 +194,7 @@ internal sealed class StorageClaimScan
         public readonly List<PartReference> Parts = [];
         public readonly Dictionary<IParseTree, Span> Spans = new(ReferenceEqualityComparer.Instance);
         public bool DescribesFunctionPointer { get; private set; }
+        private bool _describesOccursDepending;
 
         /// <summary>A region's closing: popped after every node under it, it fixes the region's span.</summary>
         private readonly record struct Frame(IParseTree Node, bool Closing, int AddressStart = 0, int OperandStart = 0, int CommitStart = 0, int PartStart = 0);
@@ -214,6 +227,10 @@ internal sealed class StorageClaimScan
             if (node is Core.DataReferenceContext part) RecordParts(part);
             switch (node)
             {
+                case Core.OccursClauseContext occurs when occurs.DEPENDING() is not null:
+                    _describesOccursDepending = true;
+                    break;
+
                 case Core.DataAddressIdentifierContext { } dai when dai.dataReference() is { } target:
                     // The head name + its OF/IN qualifiers for every operand shape: a subscripted operand forces the same containing
                     // record, the occurrence displacement is a bind-time offset over the one cell, never separate storage.
@@ -268,11 +285,15 @@ internal sealed class StorageClaimScan
             bool unstrung = reference.Parent is Core.SendingIdentifierContext { Parent: Core.UnstringStatementContext };
             // the SET of a size is written with or without SIZE OF (§2023:14.9.39.2 Format 16)
             bool resized = reference.Parent is Core.SetReceivingIdentifierContext { Parent: Core.SetSizeStatementContext } or Core.SetToReceiverContext;
-            if (!strung && !unstrung && !resized && !reference.dataReferenceSuffix().Any(static s => s.refModPart() is not null)) return;
+            if (!strung && !unstrung && !resized && !reference.dataReferenceSuffix().Any(static s => s.refModPart() is not null))
+            {
+                if (_describesOccursDepending && reference.Parent is not Core.ReceivingIdentifierContext && Head(reference) is { } whole) Parts.Add(new PartReference(whole, PartUse.SentWhole));
+                return;
+            }
             bool stored = resized || reference.Parent is Core.ReceivingIdentifierContext
                 || reference.Parent is Core.SendingIdentifierContext { Parent: Core.InspectStatementContext inspect }
                     && (inspect.inspectReplacingPhrase() is not null || inspect.inspectConvertingPhrase() is not null);
-            if (Head(reference) is { } head) Parts.Add(new PartReference(head, stored));
+            if (Head(reference) is { } head) Parts.Add(new PartReference(head, stored ? PartUse.Stored : PartUse.Read));
         }
 
         /// <summary>The data references written directly in an APPLY COMMIT, FILE STATUS, LINAGE or RECORD clause under <paramref name="node"/>.</summary>

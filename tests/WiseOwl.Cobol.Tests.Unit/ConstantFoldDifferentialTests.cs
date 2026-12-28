@@ -301,6 +301,30 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
         return sb.ToString();
     }
 
+    /// <summary>A call is evaluated once however many calls stand around it, where its value has a literal (UPPER-CASE, a string) and where it has none (ABS of a fraction, a number of the
+    /// exact carrier): a nest of four times the depth is four times the nodes evaluated.</summary>
+    [Theory]
+    [InlineData("ABS(", "1.5", ")")]
+    [InlineData("SUM(", "1.5 2", " 1)")]
+    [InlineData("UPPER-CASE(", "\"ab\"", ")")]
+    public void ANestOfCalls_IsEvaluatedOncePerCall(string open, string innermost, string close)
+    {
+        long shallow = Evaluated(50), deep = Evaluated(200);
+        Assert.InRange(shallow, 50, long.MaxValue);
+        Assert.InRange(deep, 4 * shallow - 3 * 50, 4 * shallow + 200);
+
+        long Evaluated(int depth)
+        {
+            string nest = string.Concat(Enumerable.Repeat("FUNCTION " + open + "\n", depth)) + innermost + string.Concat(Enumerable.Repeat(close + "\n", depth));
+            string src = Path.Combine(TempDir, $"nest{depth}.cob");
+            File.WriteAllText(src, "IDENTIFICATION DIVISION.\nPROGRAM-ID. NEST1.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 N PIC 9(6)V9.\nPROCEDURE DIVISION.\nP1.\nCOMPUTE N = FUNCTION MAX(1 " + (innermost[0] == '"' ? $"FUNCTION LENGTH({nest})" : nest) + ").\nSTOP RUN.\n");
+            var evaluated = ConstantFold.CountEvaluated();
+            var result = CompilerDriver.Compile(new CompilerDriver.Options(src, EditionInfo.Of(2023), Path.ChangeExtension(src, ".dll"), SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
+            Assert.True(result.Success, string.Join("\n", result.Diagnostics.Errors()));
+            return evaluated.Value;
+        }
+    }
+
     private sealed record Outcome(bool Compiled, bool Ok, string Stdout, string Stderr, int Exit, string Detail, string GeneratedCs);
 
     private Outcome CompileAndRunAs(string source, int edition, string name, bool fold)

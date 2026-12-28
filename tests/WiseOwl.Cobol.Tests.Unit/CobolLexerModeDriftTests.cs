@@ -93,7 +93,7 @@ public sealed class CobolLexerModeDriftTests
     }
 
     /// <summary>ISO §2023:8.3.5 1)/2) INSIDE a reference paren: the space and the comma-plus-space separate
-    /// subscripts, so the lexer keeps the §2023:8.3.5 SR2 separator as LIST_SEPARATOR and retypes a sign that follows a
+    /// subscripts, so the lexer keeps the §2023:8.3.5 SR2 separator before a sign as LIST_SEPARATOR and retypes a sign that follows a
     /// separator and touches its digits as the literal's own sign (§2023:8.3.3.3.2) — `T (I -1)` is two subscripts — while
     /// a space-surrounded sign stays the operator (§2023:8.7.1) — `T (I - 1)` is one. Outside every list region nothing
     /// changes: the same `I -1` after COMPUTE is the subtraction it always was.</summary>
@@ -102,22 +102,21 @@ public sealed class CobolLexerModeDriftTests
     [InlineData("MOVE T (I -1.5) TO X", "SIGNED_DECIMALLIT")]
     [InlineData("MOVE T (I - 1) TO X", "MINUS")]
     [InlineData("MOVE T (I+1) TO X", "PLUS")]   // I-1 would be one word (a hyphenated data-name)
-    [InlineData("MOVE T (I, J) TO X", "LIST_SEPARATOR")]
-    [InlineData("MOVE T (I; J) TO X", "LIST_SEPARATOR")]
+    [InlineData("MOVE T (I, -J) TO X", "LIST_SEPARATOR")]
+    [InlineData("MOVE T (I; -(J)) TO X", "LIST_SEPARATOR")]
     [InlineData("COMPUTE X = I -1", "MINUS")]
     [InlineData("COMPUTE X = (I -1)", "MINUS")]
     public void ReferenceParen_IsAListRegion(string src, string expected)
     {
         string[] names = TokenNames(src);
         Assert.Contains(expected, names);
-        if (expected is "MINUS" or "PLUS") Assert.DoesNotContain(names, n => n.StartsWith("SIGNED_", StringComparison.Ordinal));
+        if (expected is "MINUS" or "PLUS" or "LIST_SEPARATOR") Assert.DoesNotContain(names, n => n.StartsWith("SIGNED_", StringComparison.Ordinal));
     }
 
-    /// <summary>⛔ A LIST SEPARATOR IS KEPT ONLY AT A BOUNDARY BETWEEN TWO ITEMS. §2023:8.3.5 SR2 makes the
-    /// comma or semicolon followed by a space a separator "anywhere the separator space is used": after an opening
-    /// parenthesis, before a closing one, around an operator, after a qualifier connective, after another separator. There
-    /// it separates no items, so the lexer skips it as it skips the space; between an item that has ended and one that
-    /// begins it stays the boundary token (a '(' or a signed literal after it begins a new item).</summary>
+    /// <summary>A LIST SEPARATOR IS THE SPACE IT STANDS FOR. §2023:8.3.5 SR2 lets the comma or semicolon followed by a space stand
+    /// "anywhere the separator space is used", so the lexer skips it as it skips the space. It stays a token only before a sign that
+    /// touches what follows and before a comma decimal without its integer part, which a space alone would join to the item
+    /// before.</summary>
     [Theory]
     [InlineData("MOVE T (, I) TO X", "REF_LPAREN IDENTIFIER REF_RPAREN")]
     [InlineData("MOVE T (I, ) TO X", "REF_LPAREN IDENTIFIER REF_RPAREN")]
@@ -126,19 +125,25 @@ public sealed class CobolLexerModeDriftTests
     [InlineData("MOVE T (I, + 1) TO X", "REF_LPAREN IDENTIFIER PLUS INTEGERLIT REF_RPAREN")]
     [InlineData("MOVE T (I, * 2) TO X", "REF_LPAREN IDENTIFIER STAR INTEGERLIT REF_RPAREN")]
     [InlineData("MOVE T (I **, 2) TO X", "REF_LPAREN IDENTIFIER POWER INTEGERLIT REF_RPAREN")]
-    [InlineData("MOVE T (I, , J) TO X", "REF_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER REF_RPAREN")]
+    [InlineData("MOVE T (I, , J) TO X", "REF_LPAREN IDENTIFIER IDENTIFIER REF_RPAREN")]
     [InlineData("MOVE T (I, -1) TO X", "REF_LPAREN IDENTIFIER LIST_SEPARATOR SIGNED_INTEGERLIT REF_RPAREN")]
-    [InlineData("MOVE T (I, (J)) TO X", "REF_LPAREN IDENTIFIER LIST_SEPARATOR LPAREN IDENTIFIER RPAREN REF_RPAREN")]
+    [InlineData("MOVE T (I, (J)) TO X", "REF_LPAREN IDENTIFIER REF_LPAREN IDENTIFIER REF_RPAREN REF_RPAREN")]
     [InlineData("MOVE T (2:, 2) TO X", "REF_LPAREN INTEGERLIT COLON INTEGERLIT REF_RPAREN")]
     [InlineData("MOVE T (E OF, G) TO X", "REF_LPAREN IDENTIFIER OF IDENTIFIER REF_RPAREN")]
     [InlineData("MOVE T (E, OF G) TO X", "REF_LPAREN IDENTIFIER OF IDENTIFIER REF_RPAREN")]
     [InlineData("MOVE T (E, in G) TO X", "REF_LPAREN IDENTIFIER IN IDENTIFIER REF_RPAREN")]
-    [InlineData("MOVE T (E, OFX) TO X", "REF_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER REF_RPAREN")]
-    [InlineData("MOVE T (E, INDEX-1) TO X", "REF_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER REF_RPAREN")]
-    [InlineData("COMPUTE N = FUNCTION MAX (A, B-NOT B)", "FNARG_LPAREN IDENTIFIER LIST_SEPARATOR B_NOT IDENTIFIER FNARG_RPAREN")]
+    [InlineData("MOVE T (E, OFX) TO X", "REF_LPAREN IDENTIFIER IDENTIFIER REF_RPAREN")]
+    [InlineData("MOVE T (E, INDEX-1) TO X", "REF_LPAREN IDENTIFIER IDENTIFIER REF_RPAREN")]
+    [InlineData("COMPUTE N = FUNCTION MAX (A, B-NOT B)", "FNARG_LPAREN IDENTIFIER B_NOT IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = FUNCTION MAX (A, -B)", "FNARG_LPAREN IDENTIFIER LIST_SEPARATOR MINUS IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = FUNCTION MAX (A, -, B)", "FNARG_LPAREN IDENTIFIER MINUS IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = FUNCTION MAX (A *, -B)", "FNARG_LPAREN IDENTIFIER STAR MINUS IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = FUNCTION MAX (1, ,5)", "FNARG_LPAREN INTEGERLIT LIST_SEPARATOR COMMA INTEGERLIT FNARG_RPAREN")]
+    [InlineData("COMPUTE N = FUNCTION MAX (FUNCTION, MIN, (A, B) C)", "FNARG_LPAREN FUNCTION IDENTIFIER FNARG_LPAREN IDENTIFIER IDENTIFIER FNARG_RPAREN IDENTIFIER FNARG_RPAREN")]
+    [InlineData("MOVE FUNCTION MAX (X, (1:2)) TO N", "FNARG_LPAREN IDENTIFIER REF_LPAREN INTEGERLIT COLON INTEGERLIT REF_RPAREN FNARG_RPAREN")]
     [InlineData("COMPUTE N = FUNCTION MAX (, A B)", "FNARG_LPAREN IDENTIFIER IDENTIFIER FNARG_RPAREN")]
     [InlineData("COMPUTE N = FUNCTION MAX ((, A) B)", "FNARG_LPAREN LPAREN IDENTIFIER RPAREN IDENTIFIER FNARG_RPAREN")]
-    public void ListSeparator_IsKeptOnlyBetweenTwoItems(string src, string expectedRegion)
+    public void ListSeparator_IsReadAsTheSpace(string src, string expectedRegion)
     {
         string[] names = TokenNames(src);
         int open = Array.FindIndex(names, n => n is "REF_LPAREN" or "FNARG_LPAREN");
@@ -150,36 +155,35 @@ public sealed class CobolLexerModeDriftTests
     /// constant-name by §2023:13.10.3 SR2, a concatenation by §2023:8.8.3.3 GR3), so inside another list its separators are its own
     /// (§2023:8.3.5 SR2) and a sign that touches its digits is a literal's. A '(' after any later token is not the invocation's.</summary>
     [Theory]
-    [InlineData("COMPUTE N = O :: \"M\" (A, B)", "FNARG_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = O :: \"M\" (A, B)", "FNARG_LPAREN IDENTIFIER IDENTIFIER FNARG_RPAREN")]
     [InlineData("COMPUTE N = O :: \"M\" (A -1)", "FNARG_LPAREN IDENTIFIER SIGNED_INTEGERLIT FNARG_RPAREN")]
-    [InlineData("COMPUTE N = O :: K (A; B)", "FNARG_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER FNARG_RPAREN")]
-    [InlineData("COMPUTE N = O :: \"M\" & \"N\" (A, B)", "FNARG_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER FNARG_RPAREN")]
-    [InlineData("COMPUTE N = O :: K & \"N\" & K (A, B)", "FNARG_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER FNARG_RPAREN")]
-    [InlineData("MOVE T (O :: \"M\" (A, B)) TO N", "REF_LPAREN IDENTIFIER COLONCOLON STRINGLIT FNARG_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER FNARG_RPAREN REF_RPAREN")]
-    [InlineData("MOVE FUNCTION F (O :: K (A, B), C) TO N", "FNARG_LPAREN IDENTIFIER COLONCOLON IDENTIFIER FNARG_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER FNARG_RPAREN LIST_SEPARATOR IDENTIFIER FNARG_RPAREN")]
-    [InlineData("IF O :: \"M\" = T (I, J)", "REF_LPAREN IDENTIFIER LIST_SEPARATOR IDENTIFIER REF_RPAREN")]
-    public void InlineInvocationList_IsAListRegion(string src, string expectedRegion) => ListSeparator_IsKeptOnlyBetweenTwoItems(src, expectedRegion);
+    [InlineData("COMPUTE N = O :: K (A; B)", "FNARG_LPAREN IDENTIFIER IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = O :: \"M\" & \"N\" (A, B)", "FNARG_LPAREN IDENTIFIER IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = O :: K & \"N\" & K (A, B)", "FNARG_LPAREN IDENTIFIER IDENTIFIER FNARG_RPAREN")]
+    [InlineData("MOVE T (O :: \"M\" (A, B)) TO N", "REF_LPAREN IDENTIFIER COLONCOLON STRINGLIT FNARG_LPAREN IDENTIFIER IDENTIFIER FNARG_RPAREN REF_RPAREN")]
+    [InlineData("MOVE FUNCTION F (O :: K (A, B), C) TO N", "FNARG_LPAREN IDENTIFIER COLONCOLON IDENTIFIER FNARG_LPAREN IDENTIFIER IDENTIFIER FNARG_RPAREN IDENTIFIER FNARG_RPAREN")]
+    [InlineData("IF O :: \"M\" = T (I, J)", "REF_LPAREN IDENTIFIER IDENTIFIER REF_RPAREN")]
+    public void InlineInvocationList_IsAListRegion(string src, string expectedRegion) => ListSeparator_IsReadAsTheSpace(src, expectedRegion);
 
-    /// <summary>Every token after which an operand must follow drops a separator written after it, in a list region —
+    /// <summary>Every token after which an operand must follow drops a separator written before the operand's sign, in a list region —
     /// the lexer's <c>ListOperandFollows</c>, asked member by member, so a token added to it or dropped from it is seen.</summary>
     [Theory]
     [InlineData("+ (", "LPAREN")] [InlineData("+", "PLUS")] [InlineData("-", "MINUS")] [InlineData("*", "STAR")]
     [InlineData("/", "SLASH")] [InlineData("**", "POWER")] [InlineData("&", "AMPERSAND")] [InlineData(":", "COLON")]
-    [InlineData("OF", "OF")] [InlineData("IN", "IN")] [InlineData("B-AND", "B_AND")] [InlineData("B-OR", "B_OR")]
+    [InlineData("B-AND", "B_AND")] [InlineData("B-OR", "B_OR")]
     [InlineData("B-XOR", "B_XOR")] [InlineData("B-NOT", "B_NOT")] [InlineData("B-SHIFT-LC", "B_SHIFT_LC")]
     [InlineData("B-SHIFT-RC", "B_SHIFT_RC")] [InlineData("B-SHIFT-L", "B_SHIFT_L")] [InlineData("B-SHIFT-R", "B_SHIFT_R")]
     [InlineData(",", "COMMA")]
     public void ListSeparator_AfterAnOperandOpener_IsSkipped(string written, string token)
     {
-        string[] names = TokenNames($"MOVE T (I {written}, J) TO X");
+        string[] names = TokenNames($"MOVE T (I {written}, -J) TO X");
         int at = Array.IndexOf(names, token);
         Assert.True(at > 0, $"'{written}' did not lex as {token}: {string.Join(' ', names)}");
         Assert.NotEqual("LIST_SEPARATOR", names[at + 1]);
     }
 
-    /// <summary>The twin of the test above, BEFORE the word: a separator written before a
-    /// qualifier connective or a binary boolean operator (the lexer's <c>InfixWords</c>, asked member by member) separates
-    /// no items, so it is skipped as the space before the word would be.</summary>
+    /// <summary>A separator written before a qualifier connective or a binary boolean operator separates no items: it is the space
+    /// before the word (§2023:8.3.5 SR2).</summary>
     [Theory]
     [InlineData("OF", "OF")] [InlineData("IN", "IN")] [InlineData("B-AND", "B_AND")] [InlineData("B-OR", "B_OR")]
     [InlineData("B-XOR", "B_XOR")] [InlineData("B-SHIFT-LC", "B_SHIFT_LC")] [InlineData("B-SHIFT-RC", "B_SHIFT_RC")]

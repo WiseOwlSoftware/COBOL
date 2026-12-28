@@ -239,6 +239,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         // SendingCharacters already gives every source's characters (a figurative as new string(fill, 1)), so the
         // dynamic store is exhaustive. A PIC X/N dynamic-length item carries no edit mask, so this precedes the
         // fixed-width figurative/ALL and numeric-edited paths below.
+        if (target.HeldInPlace) return SendingCharacters(source, target);   // the place of the characters, which PlaceTree.Write takes
         if (target.IsDynamicLength)   // the one elementary character receiving store owns §2023:8.5.1.10.4
             return CharacterStore(target, SendingCharacters(source, target), () => b.Constant(IntType, 0));
         Func<EmitExpr> width = runtimeWidth ?? (() => b.Constant(IntType, pic.Length));   // the string-category store width (§2023:13.18.2.4 GR1)

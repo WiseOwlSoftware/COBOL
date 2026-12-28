@@ -61,11 +61,24 @@ internal abstract record HeldCharacters(CellPosition Position)
         }
     }
 
-    /// <summary>The characters as identifier-1 of an UNSTRING, which is no item of usage bit.</summary>
-    public UnstringSender UnstringFrom() => Position is CellPosition.National ? Held.NationalUnstringFrom(From, Sent) : Held.UnstringFrom(From, Sent);
+    /// <summary><see cref="Slice"/> examined where it stands.</summary>
+    public ExaminedText SliceText(Occurrence leftmost, Occurrence length, bool allowZeroLength) => Position switch
+    {
+        CellPosition.National => Held.NationalSliceText(From, Sent, leftmost, length, allowZeroLength),
+        CellPosition.Bit => Held.BitSliceText(From, Sent, leftmost, length, allowZeroLength),
+        _ => Held.SliceText(From, Sent, leftmost, length, allowZeroLength),
+    };
+
+    /// <summary>The characters, examined where they stand.</summary>
+    public ExaminedText Text() => Position switch
+    {
+        CellPosition.National => Held.NationalWindowText(From, Positions),
+        CellPosition.Bit => Held.BitWindowText(From, Positions),
+        _ => Held.WindowText(From, Positions),
+    };
 
     /// <summary>Move one sending operand of a STRING into the <paramref name="size"/> positions from 1-based <paramref name="leftmost"/>. The receiver is no item of usage bit.</summary>
-    public abstract void StringTransfer(int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow);
+    public abstract void StringTransfer(int leftmost, int size, ExaminedText source, string? delimiter, ref long pointer, ref bool overflow);
 
     /// <summary>The carrier of the <paramref name="size"/> positions from 1-based <paramref name="start"/>, an item of fixed length.</summary>
     public abstract ManagedPointer<string> Part(int start, int size);
@@ -89,7 +102,7 @@ internal sealed record CellCharacters(StorageCell Cell, int View, int Width, Cel
 
     public override int Positions => Width;
 
-    public override void StringTransfer(int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    public override void StringTransfer(int leftmost, int size, ExaminedText source, string? delimiter, ref long pointer, ref bool overflow)
     {
         if (Position is CellPosition.National) Cell.NationalStringTransfer(View + NationalImage.BytesPerNational * (leftmost - 1), size, source, delimiter, ref pointer, ref overflow);
         else Cell.StringTransfer(View + leftmost - 1, size, source, delimiter, ref pointer, ref overflow);
@@ -119,7 +132,7 @@ internal sealed record DynamicCharacters(StorageCell Cell, int Ordinal, bool Nat
 
     /// <summary>A whole dynamic-length receiver grows to the last position written, and keeps the first <see cref="Limit"/> of them; a part of it is of fixed length
     /// (ISO §2023:8.5.1.10.4).</summary>
-    public override void StringTransfer(int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    public override void StringTransfer(int leftmost, int size, ExaminedText source, string? delimiter, ref long pointer, ref bool overflow)
     {
         var moved = CobolStringOps.Moved(size, source, delimiter, ref pointer, ref overflow, out int at);
         long start = (long)leftmost + at;
@@ -343,24 +356,46 @@ public static class TextViews
     public static int SentPositions(ManagedPointer<string> formal) =>
         formal.ViewTag is DynamicView view ? CobolDynString.AgreedLength(Positions(formal), view.Max) : Positions(formal);
 
-    /// <summary>The formal as identifier-1 of an UNSTRING, examined where its argument's characters stand.</summary>
+    /// <summary>The characters of the formal, examined where its argument's stand.</summary>
     /// <param name="formal">The carrier of the formal.</param>
     [GeneratedCodeCallable]
-    public static UnstringSender UnstringFrom(ManagedPointer<string> formal) => Parts(formal)?.UnstringFrom() ?? new UnstringSender(Sent(formal));
+    public static ExaminedText ValueText(ManagedPointer<string> formal) => Parts(formal)?.Text() ?? formal.Value;
+
+    /// <summary><see cref="Slice"/> examined where its argument's characters stand.</summary>
+    /// <param name="formal">The carrier of the formal.</param>
+    /// <param name="leftmost">The 1-based position in the formal where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    [GeneratedCodeCallable]
+    public static ExaminedText SliceText(ManagedPointer<string> formal, Occurrence leftmost, Occurrence length, bool allowZeroLength) =>
+        Parts(formal) is { } c ? c.SliceText(leftmost, length, allowZeroLength) : CobolString.RefModText(Sent(formal), leftmost, length, allowZeroLength);
+
+    /// <summary><see cref="StoreSlice"/> of the leading positions of a text examined where it stands.</summary>
+    /// <param name="formal">The carrier of the formal.</param>
+    /// <param name="leftmost">The 1-based position in the formal where the slice starts.</param>
+    /// <param name="length">The length of the slice, in positions.</param>
+    /// <param name="slice">The characters to store.</param>
+    /// <param name="pad">The character that fills the slice behind a shorter value.</param>
+    /// <param name="allowZeroLength">Whether a length of zero is allowed (<c>&gt;&gt;REF-MOD-ZERO-LENGTH ON</c>).</param>
+    /// <param name="repeat">Whether a shorter value is repeated to fill the slice, as an ALL literal is, and not
+    /// padded.</param>
+    [GeneratedCodeCallable]
+    public static void StoreSliceText(ManagedPointer<string> formal, Occurrence leftmost, Occurrence length, ExaminedText slice, char pad, bool allowZeroLength, bool repeat) =>
+        StoreSlice(formal, leftmost, length, CobolString.Leading(slice, leftmost, length, Positions(formal)), pad, allowZeroLength, repeat);
 
     /// <summary>Move one sending operand of a STRING into the <paramref name="size"/> positions of the formal from 1-based <paramref name="leftmost"/>
     /// (<see cref="CobolStringOps.StringTransfer"/>).</summary>
     /// <param name="formal">The carrier of the formal.</param>
     /// <param name="leftmost">The 1-based first position of the receiver in the formal.</param>
     /// <param name="size">The receiver's length, in positions.</param>
-    /// <param name="source">The characters of the sending operand; null is the empty string.</param>
+    /// <param name="source">The characters of the sending operand.</param>
     /// <param name="delimiter">The delimiter that ends the operand, or null for DELIMITED BY SIZE.</param>
     /// <param name="pointer">The POINTER item's value, the 1-based position the next character goes to; it advances by the
     /// characters moved.</param>
     /// <param name="overflow">Set when the receiver has no room for the next character, or the pointer is outside it; never
     /// cleared.</param>
     [GeneratedCodeCallable]
-    public static void StringTransfer(ManagedPointer<string> formal, int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow)
+    public static void StringTransfer(ManagedPointer<string> formal, int leftmost, int size, ExaminedText source, string? delimiter, ref long pointer, ref bool overflow)
     {
         if (Parts(formal) is { } c) { c.StringTransfer(leftmost, size, source, delimiter, ref pointer, ref overflow); return; }
         var moved = CobolStringOps.Moved(size, source, delimiter, ref pointer, ref overflow, out int at);

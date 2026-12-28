@@ -333,8 +333,8 @@ internal sealed class CallSiteEmitter(EmitContext ctx, NumericRenderer num, EcSt
     /// there is no program-specifier in the REPOSITORY paragraph of the activating element", rule 2 (the clause identity,
     /// or a COMPUTE / SET / MOVE) for a program there is one for, depends on which program the CALL reaches, which a CALL
     /// by data-name or through a program-pointer knows only at run time, so the site states the element's program-specifiers
-    /// (<see cref="ProgramSpecifiers"/>) and <c>ProgramTable.CallProgram</c> decides. An argument the binder described although the group compiles the element,
-    /// the address of a function located at run time, is stated in the same way.</summary>
+    /// (<see cref="ProgramSpecifiers"/>) and <c>ProgramTable.CallProgram</c> decides. An argument the binder described although the group compiles the element
+    /// (<c>CallBinder.DescribeForActivation</c>) is stated in the same way.</summary>
     private static bool DescribesOperands(BoundCallProgram c, bool argMismatchChecking) =>
         argMismatchChecking && !c.CalleeCompiledHere;
 

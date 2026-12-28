@@ -57,7 +57,8 @@ internal static class PlaceIdentification
     public static EmitStmt? SenderFirst(EmitBuilder b, bool keepsOrder, BoundOperand sender, Place receiver, EmitExpr value, EmitType type, Func<EmitExpr, EmitStmt?> store)
     {
         if (!keepsOrder || !SenderFirstApplies(sender, receiver)) return store(value);
-        var sending = b.NewLocal(SendingValueLocal, type);
+        value = b.ExaminedInPlace(value);
+        var sending = b.NewLocal(SendingValueLocal, EmitTypeText.Same(value.Type, InPlaceText.Examined) ? value.Type : type);
         return store(b.Load(b.LocalAt(sending))) is { } stored ? b.Block(b.LocalDecl(sending, value), stored) : null;
     }
 

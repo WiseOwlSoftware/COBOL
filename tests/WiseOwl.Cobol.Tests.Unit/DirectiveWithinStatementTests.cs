@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ISO §2023:7.3.3 SR8b: a compiler directive may be specified anywhere in a compilation group EXCEPT
-/// "within a source text manipulation statement". The merged driver ends its text block at every directive line, so the
+/// "within a source text manipulation statement". The merged driver takes every directive line out of the text, so the
 /// only place the violation is visible is there: the text since a COPY or REPLACE keyword has no separator period yet.
-/// <c>StatementCursor.OpenStatementAt</c> is that question, asked once for both statements; every case here runs the real
+/// <c>OpenStatementReader</c> answers that question for both statements; every case here runs the real
 /// merged driver. The directive that logical conversion consumes adds a case (<c>&gt;&gt;SOURCE FORMAT</c>, §2023:6.5 GR1):
 /// it leaves a blank line, which the driver recognizes through the converted text's reference-format map, and inside a
 /// REPLACING operand's pseudo-text the diagnostic names §2023:7.2.3.3 SR10 / §2023:7.2.4.3 SR10 too.
@@ -78,11 +78,63 @@ public sealed class DirectiveWithinStatementTests : IDisposable
         Assert.Equal(2, d.Location!.Value.Line);   // 0-based: the directive is the third physical line
     }
 
-    [Fact] // a statement split by TWO directives is reported at each
-    public void StatementSplitByTwoDirectives_IsReportedAtEach()
+    /// <summary>One statement with directive lines in it is one fault: the first line is reported, the message names the line the statement
+    /// begins on and, inside pseudo-text, the line of the delimiter that is open there, and nothing else is reported of the statement.</summary>
+    [Theory]
+    [InlineData(" PROCEDURE DIVISION.\n\n COPY\n >>DEFINE VV AS 1\n >>DEFINE WW AS 2\n cb1.\n", 3, "begins at line 3 and has no separator period before this line")]
+    [InlineData(" PROCEDURE DIVISION.\n COPY cb1\n >>DEFINE VV AS 1\n REPLACING ==A== BY\n >>TURN EC-ALL OFF\n ==B==.\n", 2, "begins at line 2 and has no separator period")]
+    [InlineData(" PROCEDURE DIVISION.\n COPY cb1\n >>IF 1 = 2\n REPLACING ==A== BY\n >>END-IF\n .\n", 2, "begins at line 2 and has no separator period")]
+    [InlineData(" REPLACE ==A== BY\n == B.\n DISPLAY A.\n >>TURN EC-ALL OFF\n DISPLAY A.\n >>TURN EC-ALL ON\n STOP RUN.\n", 3, "begins at line 1 and the pseudo-text that == opens at line 2 is not closed before this line")]
+    [InlineData(" COPY cb1 REPLACING ==A==\n BY == B.\n DISPLAY A.\n >>TURN EC-ALL OFF\n COPY cb1.\n >>TURN EC-ALL ON\n COPY cb1.\n", 3, "begins at line 1 and the pseudo-text that == opens at line 2 is not closed")]
+    [InlineData(" REPLACE ==A== BY == B.\n >>TURN EC-ALL OFF\n IF A ==B DISPLAY A.\n >>TURN EC-ALL ON\n STOP RUN.\n", 1, "begins at line 1 and the pseudo-text that == opens at line 1 is not closed")]
+    [InlineData(" REPLACE ==A== BY ==B==\n >>TURN EC-ALL OFF\n DISPLAY \"X\".\n", 1, "begins at line 1 and has no separator period")]
+    [InlineData(" REPLACE ==A== BY == >>\n B\n >>TURN EC-ALL OFF\n >>TURN EC-ALL ON\n ==.\n", 2, "== opens at line 1 is not closed")]
+    public void DirectivesInOneStatement_AreOneReport(string source, int line, string says)
     {
-        var (_, bag) = Run(" PROCEDURE DIVISION.\n COPY\n >>DEFINE VV AS 1\n >>DEFINE WW AS 2\n cb1.\n");
-        Assert.Equal([2, 3], bag.Diagnostics.Where(x => x.Code == "COBOL2697").Select(x => x.Location!.Value.Line).ToArray());
+        var d = Assert.Single(Run(source).Diags.Diagnostics);
+        Assert.Equal("COBOL2697", d.Code);
+        Assert.Equal(line, d.Location!.Value.Line);   // 0-based
+        Assert.Contains(says, d.Message);
+    }
+
+    [Fact] // an error the statement has before its first directive line is a fault of its own
+    public void AnErrorBeforeTheDirective_IsReportedToo()
+    {
+        var (_, bag) = Run(" REPLACE ==A B== TO ==B==\n >>TURN EC-ALL OFF\n .\n");
+        Assert.Equal(["COBOL2449", "COBOL2697"], bag.Diagnostics.Select(x => x.Code).Order());
+    }
+
+    [Fact] // two statements, each with a directive line in it, are two faults
+    public void TwoStatements_AreTwoReports()
+    {
+        var (_, bag) = Run(" PROCEDURE DIVISION.\n COPY\n >>DEFINE VV AS 1\n cb1. REPLACE ==A==\n >>DEFINE WW AS 2\n BY ==B==.\n");
+        Assert.Equal([2, 4], bag.Diagnostics.Where(x => x.IsError).Select(x => x.Location!.Value.Line).ToArray());
+    }
+
+    [Fact] // §2023:7.2.4.3 SR10: a directive line that library text puts into the pseudo-text of a REPLACE statement
+    public void ADirectiveLineOfLibraryTextInPseudoText_IsRefused()
+    {
+        File.WriteAllText(Path.Combine(_dir, "cb3.cpy"), " DISPLAY \"X\"\n >>TURN EC-ALL OFF\n");
+        var (_, bag) = Run(" REPLACE ==A== BY ==\n COPY cb3.\n ==.\n");
+        Assert.Equal("COBOL2572", Assert.Single(bag.Diagnostics).Code);
+    }
+
+    [Theory] // the text since the statement began is read once, however many directive lines ask of it: the bytes allocated count the work
+    [InlineData(" REPLACE ==AAA== BY ==BBB.\n")]
+    [InlineData(" REPLACE ==AAA== BY ==BBB==.\n")]
+    [InlineData(" COPY cb1 REPLACING ==AAA== BY ==BBB.\n")]
+    public void ManyDirectiveLines_ReadTheStatementOnce(string statement)
+    {
+        long Read(int count)
+        {
+            string source = statement + string.Concat(Enumerable.Repeat(" DISPLAY A.\n >>TURN EC-SIZE CHECKING ON\n", count));
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            Run(source);
+            return GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Read(100);
+        var (few, many) = (Read(500), Read(4000));
+        Assert.True(many < 12 * few, $"{many} bytes for 4000 directive lines, {few} for 500");
     }
 
     [Theory] // the converse: a directive BETWEEN statements, or after a finished one, is anywhere else a directive may be
@@ -125,11 +177,11 @@ public sealed class DirectiveWithinStatementTests : IDisposable
         else Assert.Contains("inside pseudo-text, which " + pseudoTextRule + " also forbids", d.Message);
     }
 
-    [Fact] // a statement split by two discarded directive lines is reported at each, like two kept ones
-    public void StatementSplitByTwoSourceFormatDirectives_IsReportedAtEach()
+    [Fact] // a statement split by two discarded directive lines is reported once, like one split by two kept ones
+    public void StatementSplitByTwoSourceFormatDirectives_IsReportedOnce()
     {
         var (_, bag) = RunConverted("       PROCEDURE DIVISION.\n       COPY\n       >>SOURCE FORMAT FIXED\n       >>SOURCE FORMAT FIXED\n       cb1.\n");
-        Assert.Equal([2, 3], bag.Diagnostics.Where(x => x.Code == "COBOL2697").Select(x => x.Location!.Value.Line).ToArray());
+        Assert.Equal([2], bag.Diagnostics.Where(x => x.Code == "COBOL2697").Select(x => x.Location!.Value.Line).ToArray());
     }
 
     [Fact] // the discarded line of LIBRARY text is asked of the library text's own map
