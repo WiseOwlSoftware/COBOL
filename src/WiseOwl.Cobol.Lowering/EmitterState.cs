@@ -294,13 +294,15 @@ internal sealed partial class DispatchState
     }
 
     /// <summary><see cref="ResumeLandingNode"/> outside an operand-evaluation step: a RESUME landing of <paramref name="result"/>, when it is a transfer
-    /// (<c>DispatchResult.IsTransfer</c>), the <paramref name="owed"/> after-statement debugging sections, then the explicit transfer to that pc (§2023:14.9.33.4 GR3).</summary>
+    /// (<c>DispatchResult.IsTransfer</c>), the <paramref name="owed"/> after-statement debugging sections, then the explicit transfer to that pc (§2023:14.9.33.4 GR3), which first ends the
+    /// USE procedures and WHEN phrases of the element that are still executing (<c>DispatchResult.EndInterruptedProcedures</c>).</summary>
     public EmitStmt ResumeTransferNode(EmitExpr result, ImmutableArray<EmitStmt> owed)
     {
         if (InOperandEvaluation) throw new InvalidOperationException("internal: a RESUME landing of an operand-evaluation step unwinds, and a statement's landing is never emitted inside one");
         var b = Builder;
         var isTransfer = b.Call(RuntimeRefs.DispatchResult.IsTransfer, null, result);
-        return b.If(isTransfer, b.Block([.. owed, .. ExplicitTransferOutNodes(result)]));
+        ImmutableArray<EmitStmt> end = DeclarativeGuardsOf?.Invoke() is { } executing ? [b.Do(b.Call(RuntimeRefs.DispatchResult.EndInterruptedProcedures, null, executing, result))] : [];
+        return b.If(isTransfer, b.Block([.. owed, .. end, .. ExplicitTransferOutNodes(result)]));
     }
 
     // ── The same transfers as emit-tree nodes ─────────────────────────────
@@ -358,6 +360,9 @@ internal sealed partial class DispatchState
     /// <c>UnitEmitters</c>; none when no debug target exists. The dispatch state owns every transfer's spelling, the debug emitter owns what the statements owe, and this is the one
     /// edge between them.</summary>
     public Func<ImmutableArray<EmitStmt>>? OwedBeforeTransferNodesOf { get; set; }
+
+    /// <summary>The <see cref="UseGuards"/> of the element being emitted, or null of one without a declarative, in which no RESUME AT is written (§2023:14.9.33.3 SR1); wired by <c>UnitEmitters</c>.</summary>
+    public Func<EmitExpr?>? DeclarativeGuardsOf { get; set; }
 
     /// <summary>The statements that run the owed sections, as nodes.</summary>
     public ImmutableArray<EmitStmt> OwedBeforeTransferNodes() => OwedBeforeTransferNodesOf?.Invoke() ?? [];

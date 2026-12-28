@@ -3325,6 +3325,7 @@ static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator !=(WiseOwl.Co
 static WiseOwl.Cobol.Runtime.Exceptions.ActivationContext.operator ==(WiseOwl.Cobol.Runtime.Exceptions.ActivationContext left, WiseOwl.Cobol.Runtime.Exceptions.ActivationContext right) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.Encode(System.Collections.Generic.IEnumerable<WiseOwl.Cobol.Runtime.Exceptions.CheckedCondition>! conditions) -> (ulong Low, ulong High)
 static WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.CompletedNotNormally(int result) -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.EndInterruptedProcedures(bool[]! executing, int targetPc) -> void
 static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events, int dialectLevel) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3, int dialectLevel) -> bool
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.IsFatal(string! name) -> bool

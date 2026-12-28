@@ -176,7 +176,7 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
                 var view = arguments.ArgumentView(b, tree, a, src, crossing, value);
                 argList.Add(forwarded is null ? view
                     : b.Conditional(Presence(), b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, b.Default(crossing)), view));
-                argList.Add(facts.ArgumentAreaNode(src) ?? OoSignatureNodes.NoArea(b));
+                argList.Add(facts.PassedArea(src) ?? OoSignatureNodes.NoArea(b));
                 argList.Add(Presence());
                 continue;
             }
