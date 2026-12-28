@@ -98,7 +98,7 @@ internal static class NumericLanding
             checking ? FloatResultant.FromScaledOrRaise(u, scale, Mode, single, underflowIsSizeError) : FloatResultant.FromScaled(u, scale, Mode, single);
         double Unsigned(UInt128 u, int scale) =>
             checking ? FloatResultant.FromUnsignedScaledOrRaise(u, scale, Mode, single, underflowIsSizeError) : FloatResultant.FromUnsignedScaled(u, scale, Mode, single);
-        if (a.ComputeSent is { } sent)
+        if (a.ComputeSent is { } sent && !(a.NativeFormalTakesCarrier && !formal.StandardFloat))
             return checking ? FloatResultant.FromExactOrRaise(sent.Value, Mode, single, underflowIsSizeError) : FloatResultant.FromExact(sent.Value, Mode, single);
         return a.Carrier switch
         {

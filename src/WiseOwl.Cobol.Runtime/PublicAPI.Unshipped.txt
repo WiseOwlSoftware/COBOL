@@ -1340,6 +1340,8 @@ WiseOwl.Cobol.Runtime.Control.CobolArg.ExpressionKind.get -> WiseOwl.Cobol.Runti
 WiseOwl.Cobol.Runtime.Control.CobolArg.ExpressionKind.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolArg.LocatedFunctionChecking.get -> bool?
 WiseOwl.Cobol.Runtime.Control.CobolArg.LocatedFunctionChecking.init -> void
+WiseOwl.Cobol.Runtime.Control.CobolArg.NativeFormalTakesCarrier.get -> bool
+WiseOwl.Cobol.Runtime.Control.CobolArg.NativeFormalTakesCarrier.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolArg.Occurrences.get -> int
 WiseOwl.Cobol.Runtime.Control.CobolArg.Occurrences.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.Asked.get -> WiseOwl.Cobol.Runtime.Control.ResultLength?

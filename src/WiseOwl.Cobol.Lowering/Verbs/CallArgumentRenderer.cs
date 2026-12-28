@@ -58,8 +58,10 @@ internal sealed class CallArgumentRenderer(EmitContext ctx, NumericRenderer num,
             || record.ComputeSending(p) is not { } value) return built;
         var b = B;
         EmitExpr sent = Cell(RuntimeRefs.Types.CobolExact, NumericRenderer.ExactOperandNode(value));
-        return b.CloneWith(built, b.PropertyInit(RuntimeRefs.CobolArg.ComputeSent,
-            ctx.Element.WholeFormalProbe(p) is { } probe ? b.Conditional(facts.Omitted(probe), b.Constant(NullableExactCell, null), sent) : sent));
+        var stated = b.PropertyInit(RuntimeRefs.CobolArg.ComputeSent,
+            ctx.Element.WholeFormalProbe(p) is { } probe ? b.Conditional(facts.Omitted(probe), b.Constant(NullableExactCell, null), sent) : sent);
+        return record.NativeFormalWithholdsConversion ? b.CloneWith(built, stated, b.PropertyInit(RuntimeRefs.CobolArg.NativeFormalTakesCarrier, b.Constant(Bool, true)))
+            : b.CloneWith(built, stated);
     }
 
     /// <summary><c>new CobolArg(mode, carrier, num, atoms, Length, Description, Area, Sending)</c>, every argument stated (the C# printer leaves out the trailing ones at their defaults).</summary>

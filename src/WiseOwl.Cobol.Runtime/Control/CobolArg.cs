@@ -103,6 +103,11 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
     [GeneratedCodeCallable]
     public ManagedPointer<CobolExact>? ComputeSent { get; init; }
 
+    /// <summary>Whether a formal of a native usage takes the data item on <see cref="Carrier"/> and not <see cref="ComputeSent"/>: the conversion is one of ARITHMETIC IS STANDARD, and a
+    /// COMPUTE whose resultant is of a native usage is native (§2002:8.8.1.3, §2014:8.8.1.3), which only the activation boundary knows. A native integer formal takes the same value either way.</summary>
+    [GeneratedCodeCallable]
+    public bool NativeFormalTakesCarrier { get; init; }
+
     /// <summary>What the binary floating-point value on <see cref="Carrier"/> is where it converts to decimal.</summary>
     internal FloatKind RealKind => Num is { ByteForm: NumericByteForm.Ieee32 or NumericByteForm.Ieee64 } item ? item.FloatKind
         : ExpressionKind == FloatKind.Long && Carrier is ManagedPointer<float> ? FloatKind.Short : ExpressionKind;
