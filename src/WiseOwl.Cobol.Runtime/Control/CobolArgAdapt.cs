@@ -111,10 +111,10 @@ public static class CobolArgAdapt
     /// <param name="areaWidth">The size of the formal parameter's area in character positions.</param>
     /// <param name="byValueFormal">Whether the formal parameter is a BY VALUE one, which never shares the argument's
     /// storage.</param>
-    /// <param name="formalShape">The description of the formal's elements when it is a variable-length group, else
-    /// null.</param>
-    /// <param name="fresh">Creates the storage of a variable-length group that has no argument to lie over; null for any
-    /// other formal.</param>
+    /// <param name="formalShape">The description of the formal's elements when it is a group with a table or a
+    /// variable-length member, else null.</param>
+    /// <param name="fresh">Creates the storage of a formal that has no argument to lie over; null for one that starts as
+    /// spaces.</param>
     [GeneratedCodeCallable]
     public static CellPointer Area(CobolArg[] args, int i, int areaWidth, bool byValueFormal, GroupAtom[]? formalShape,
                                    Func<StorageCell>? fresh) =>
@@ -126,10 +126,10 @@ public static class CobolArgAdapt
     /// null.</param>
     /// <param name="present">Whether the argument was supplied and is not OMITTED.</param>
     /// <param name="areaWidth">The size of the formal parameter's area in character positions.</param>
-    /// <param name="formalShape">The description of the formal's elements when it is a variable-length group, else
-    /// null.</param>
-    /// <param name="fresh">Creates the storage of a variable-length group that has no argument to lie over; null for any
-    /// other formal.</param>
+    /// <param name="formalShape">The description of the formal's elements when it is a group with a table or a
+    /// variable-length member, else null.</param>
+    /// <param name="fresh">Creates the storage of a formal that has no argument to lie over; null for one that starts as
+    /// spaces.</param>
     [GeneratedCodeCallable]
     public static CellPointer Area(CellPointer? sharedArea, bool present, int areaWidth, GroupAtom[]? formalShape,
                                    Func<StorageCell>? fresh) =>
@@ -138,8 +138,8 @@ public static class CobolArgAdapt
     /// <summary>The area of a formal the main-program entry finds unbound (<see cref="AreaArgumentAdapter.Unbound"/>).</summary>
     /// <param name="carrier">What the formal parameter is bound to at the entry of the main program.</param>
     /// <param name="areaWidth">The size of the formal parameter's area in character positions.</param>
-    /// <param name="formalShape">The description of the formal's elements when it is a variable-length group, else
-    /// null.</param>
+    /// <param name="formalShape">The description of the formal's elements when it is a group with a table or a
+    /// variable-length member, else null.</param>
     /// <param name="fresh">Creates the storage of the formal parameter.</param>
     [GeneratedCodeCallable]
     public static ManagedPointer Unbound(ManagedPointer carrier, int areaWidth, GroupAtom[]? formalShape,
