@@ -12,8 +12,8 @@ Defined in Sequential I-O module ([§1985:VII.3.3](../../../../standard/1985/sec
 
 <!-- hand:purpose -->
 The BLOCK CONTAINS clause states the size of a physical record, the unit a device reads or writes at one time. A
-program writes it in a file description entry when a physical record holds more than one logical record, or holds
-logical records of more than one size. The clause describes the medium; it does not change the records the program
+program writes it in a file description entry when a physical record holds anything other than exactly one complete
+logical record. The clause describes the medium; it does not change the records the program
 reads and writes.
 <!-- /hand:purpose -->
 
@@ -98,8 +98,10 @@ The 2002 and 2014 editions are between the two.
 ## Examples
 
 <!-- hand:examples -->
-The clause describes the medium, so a program that writes and reads records sees the same records with or without it
-([§1985:VII.3.3.3 GR3](../../../../standard/1985/section-vii/#vii-3-3-3-gr3)).
+The clause gives a physical record 120 character positions
+([§1985:VII.3.3.3 GR3](../../../../standard/1985/section-vii/#vii-3-3-3-gr3)), room for ten of the 12-character
+logical records. Each WRITE and READ statement still refers to one logical record
+([§1985:IV.4.3.1.2 p1](../../../../standard/1985/section-iv/#iv-4-3-1-2-p1)).
 
 ```cobol edition=85 format=fixed
        IDENTIFICATION DIVISION.

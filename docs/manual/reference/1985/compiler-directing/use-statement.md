@@ -176,7 +176,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- hand:specifics -->
 **After a critical status**: the implementor decides what follows a USE procedure that ran for a critical error
 ([§1985:VII.4.6.4 GR6](../../../../standard/1985/section-vii/#vii-4-6-4-gr6)). WiseOwl COBOL continues with the next executable statement, as after any other status
-(conformance statement, section 3.5, and DOC-A.1-103).
+(conformance statement, section 3.5, and DOC-A.1-218).
 
 **D-85-USE-FILE-NAME-SCOPE**: the 1985 text does not say whether a USE GLOBAL statement of a containing program that
 names a file shuts that file out of a contained program's own open-mode USE statement. WiseOwl COBOL scopes the

@@ -44,8 +44,8 @@ procedure-name-1 optional in format 1. WiseOwl COBOL implements the high level, 
 <!-- hand:rules -->
 **Function and format.** GO TO transfers control from one part of the Procedure Division to another
 ([§1985:VI.6.15.1 p1](../../../../standard/1985/section-vi-6/#vi-6-15-1-p1)). The general format, shown under Syntax, has two formats
-([§1985:VI.6.15.2](../../../../standard/1985/section-vi-6/#vi-6-15-2)). The same paragraph marks the optional procedure-name of format 1 as an obsolete element,
-to be deleted from the next revision of the standard.
+([§1985:VI.6.15.2](../../../../standard/1985/section-vi-6/#vi-6-15-2)). Leaving out the procedure-name of format 1 is an obsolete element,
+to be deleted from the next revision of the standard ([§1985:VI.6.15.1 p1](../../../../standard/1985/section-vi-6/#vi-6-15-1-p1)).
 
 **Format 1.** When the statement runs, control goes to procedure-name-1
 ([§1985:VI.6.15.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr1)). If a format 1 GO TO stands in a run of imperative statements within a sentence, it
@@ -105,9 +105,9 @@ The 2002 and 2014 editions are between the two.
 
 <!-- hand:examples -->
 The program dispatches on CHOICE with a format 2 GO TO. Values 1 and 2 select the first and second procedure-names.
-The value 3 selects none, so control passes to the next statement ([§1985:VI.6.15.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr3)). Each branch ends
-with a format 1 GO TO to the exit paragraph ([§1985:VI.6.15.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr1)), which closes the PERFORM ... THROUGH
-range so that control returns to the PERFORM
+The value 3 selects none, so control passes to the next statement ([§1985:VI.6.15.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr3)). FIRST-WAY and the
+no-transfer path go to the exit paragraph with a format 1 GO TO ([§1985:VI.6.15.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-15-4-gr1)), and SECOND-WAY
+falls through to it. That paragraph ends the PERFORM ... THROUGH range, so control returns to the PERFORM
 ([§1985:VI.6.21.4 GR8](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr8)).
 
 ```cobol edition=85 format=fixed

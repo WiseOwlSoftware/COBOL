@@ -82,8 +82,8 @@ modes ([§1985:VII.4.3.3 SR4](../../../../standard/1985/section-vii/#vii-4-3-3-s
   ([§1985:VIII.4.4.3 SR1](../../../../standard/1985/section-viii/#viii-4-4-3-sr1), [§1985:IX.4.4.3 SR1](../../../../standard/1985/section-ix/#ix-4-4-3-sr1)).
 - A report file may be opened only OUTPUT or EXTEND ([§1985:XIII.4.5.3 SR1](../../../../standard/1985/section-xiii/#xiii-4-5-3-sr1)), and the phrases available are those
   of the level of the Sequential I-O module the implementation supports ([§1985:XIII.4.5.3 SR2](../../../../standard/1985/section-xiii/#xiii-4-5-3-sr2)).
-- NO REWIND and REVERSED belong to a sequential file wholly on one reel or unit, or wholly on one reel of a multiple
-  file tape ([§1985:VII.4.3.4 GR9](../../../../standard/1985/section-vii/#vii-4-3-4-gr9); for a report file, NO REWIND, [§1985:XIII.4.5.4 GR7](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr7)). They are ignored when
+- NO REWIND and REVERSED may be written only for a sequential file wholly on one reel or unit, or wholly on one reel of
+  a multiple file tape ([§1985:VII.4.3.4 GR9](../../../../standard/1985/section-vii/#vii-4-3-4-gr9); for a report file, NO REWIND, [§1985:XIII.4.5.4 GR7](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr7)). They are ignored when
   they do not apply to the storage medium of the file ([§1985:VII.4.3.4 GR10](../../../../standard/1985/section-vii/#vii-4-3-4-gr10), [§1985:XIII.4.5.4 GR8](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr8)).
 
 **A successful OPEN**
@@ -160,8 +160,9 @@ closed with lock fails with status 38 ([§1985:VII.1.3.5](../../../../standard/1
 If label records are specified for the file, OPEN INPUT checks the beginning labels and OPEN OUTPUT writes them, by
 the implementor's conventions. What the OPEN does when label records are specified but not present, or present but
 not specified, is undefined ([§1985:VII.4.3.4 GR7](../../../../standard/1985/section-vii/#vii-4-3-4-gr7), [§1985:VIII.4.4.4 GR7](../../../../standard/1985/section-viii/#viii-4-4-4-gr7), [§1985:IX.4.4.4 GR7](../../../../standard/1985/section-ix/#ix-4-4-4-gr7),
-[§1985:XIII.4.5.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr5)). OPEN EXTEND with label records processes the beginning labels of the last existing reel
-as for input, processes and then deletes the existing ending labels, and then proceeds as for output
+[§1985:XIII.4.5.4 GR5](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr5)). OPEN EXTEND with label records processes the beginning file labels only for a file on a
+single reel or unit, processes the beginning labels of the last existing reel as for input, processes and then deletes
+the existing ending labels, and then proceeds as for output
 ([§1985:VII.4.3.4 GR16](../../../../standard/1985/section-vii/#vii-4-3-4-gr16), [§1985:VIII.4.4.4 GR12](../../../../standard/1985/section-viii/#viii-4-4-4-gr12), [§1985:IX.4.4.4 GR12](../../../../standard/1985/section-ix/#ix-4-4-4-gr12), [§1985:XIII.4.5.4 GR11](../../../../standard/1985/section-xiii/#xiii-4-5-4-gr11)). OPEN I-O
 with label records checks the labels and writes new ones ([§1985:VII.4.3.4 GR18](../../../../standard/1985/section-vii/#vii-4-3-4-gr18), [§1985:VIII.4.4.4 GR14](../../../../standard/1985/section-viii/#viii-4-4-4-gr14),
 [§1985:IX.4.4.4 GR14](../../../../standard/1985/section-ix/#ix-4-4-4-gr14)).
@@ -278,7 +279,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-**D-MEDIUM-85** and **33-34**: every file WiseOwl COBOL supports at `--std 85` is on a non-reel/unit medium. OPEN ...
+**D-MEDIUM-85** and **DOC-A.3-33**: every file WiseOwl COBOL supports at `--std 85` is on a non-reel/unit medium. OPEN ...
 WITH NO REWIND is accepted and ignored ([§1985:VII.4.3.4 GR10](../../../../standard/1985/section-vii/#vii-4-3-4-gr10)): the file is opened as if the phrase were not
 written, and the OPEN completes with I-O status 07, the status the table gives for that phrase on a non-reel/unit
 medium ([§1985:VII.1.3.5](../../../../standard/1985/section-vii/#vii-1-3-5)). OPEN ... REVERSED is honored on a record sequential file: the READ statements deliver
@@ -295,9 +296,12 @@ modes, and leaves the file as it was. A CLOSE through the refused connector answ
 
 **DOC-A.1-129**: the fixed file attributes an OPEN validates are those the file's own bytes record; WiseOwl COBOL
 writes nothing beside a data file. A record sequential file of fixed-length records, and a line-delimited file, record
-no attributes, so nothing is validated. A variable-length record sequential file must start with a record-length
-header that parses. A relative or indexed file records its organization, record type, minimum and maximum record size
-and key table, and an OPEN whose description disagrees fails with status 39.
+no attributes, so OPEN INPUT and OPEN I-O validate nothing. OPEN EXTEND of a file of fixed-length records (other than a print or
+report file) fails with status 39 when the file's length is not a multiple of the record length. A variable-length record
+sequential file must start with a record-length header that parses, or the OPEN fails with status 39. A relative or
+indexed file records its organization, record type, minimum and maximum record size and key table, and an OPEN whose
+description disagrees fails with status 39. So does an OPEN I-O or EXTEND of such a file through a sequential file
+description.
 
 **DOC-A.1-146**: a record sequential file of fixed-length records holds the records with no control information; a
 variable-length record carries a 4-byte length prefix.
@@ -305,8 +309,8 @@ variable-length record carries a 4-byte length prefix.
 **DOC-A.1-150**: the RECORD DELIMITER clause accepts BINARY-SEQUENTIAL (the length-prefix method every sequential
 file has without the clause) and LINE-SEQUENTIAL (each record ends with a line delimiter).
 
-**DOC-A.1-103**: after a critical I-O status (one that begins with 3 or 4), WiseOwl COBOL continues with the next
-statement when the file has a FILE STATUS clause or a USE procedure applies; otherwise it ends the run unit
+**DOC-A.1-103**: after a critical I-O status (one that begins with 3 or 4, or a 9x status that it defines as
+critical), WiseOwl COBOL continues with the next statement when the file has a FILE STATUS clause or a USE procedure applies; otherwise it ends the run unit
 abnormally with a message that names the status, the file and the statement.
 <!-- /hand:specifics -->
 

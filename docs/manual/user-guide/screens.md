@@ -165,7 +165,9 @@ the program reads next, with an ACCEPT of a screen or without one. So
 printf 'SMITH\t12\n' | dotnet orders.dll
 ```
 
-types `SMITH` into the first field, presses Tab, types `12` and presses Enter. When the input ends before a key that ends
+types `SMITH` into the first field, presses Tab, types `12` and presses Enter. The keys replace what the field shows, as they
+do at the keyboard: `QUANTITY` is shown as `  1`, so `12` typed over it gives 121. To enter 12, type a space first
+(`SMITH\t 12\n`) or remove the old characters with Delete. When the input ends before a key that ends
 the ACCEPT, the ACCEPT ends with CRT status `9001`. No ACCEPT of a screen waits for a device that is not there.
 
 A run unit that a .NET program hosts has no terminal: a DISPLAY of a screen draws nothing and an ACCEPT of a screen
@@ -191,7 +193,7 @@ input, as in a program with no screens. Once a screen is shown on a terminal, or
 `WISEOWL_COBOL_TERMINAL=vt`, a DISPLAY that names no screen writes at the cursor, and the screen scrolls at its last
 line. The text is part of the screen: a later `BLANK SCREEN` or `ERASE` clears it. An ACCEPT that names no screen
 reads from the cursor to the end of the line when the keys come from the keyboard, and the next line of standard input
-when it is a file or a pipe. `DISPLAY ... UPON SYSERR` still goes to standard error. When standard error is the
+when it is a file or a pipe. A DISPLAY UPON a mnemonic-name of the device `SYSERR` still goes to standard error. When standard error is the
 terminal too, the text is written at the cursor like the text of any other DISPLAY, and the screen scrolls at its last
 line.
 

@@ -76,7 +76,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 The native character set of a file is ISO/IEC 8859-1, one byte for each character position. These alphabets can be
 named by a CODE-SET clause:
 
-- NATIVE, STANDARD-1 and STANDARD-2. STANDARD-1 and STANDARD-2 both reference the ISO/IEC 646 International Reference
+- NATIVE, STANDARD-1 and STANDARD-2, and the implementor-name `ASCII`. STANDARD-1, STANDARD-2 and `ASCII` reference the ISO/IEC 646 International Reference
   Version, the first 128 characters of the native set, so the conversion is the identity. A record character above
   X'7F' has no code in these sets.
 - The implementor-name `EBCDIC`, which is IBM CCSID 37 (code page 037, EBCDIC US/Canada). Every record crossing the

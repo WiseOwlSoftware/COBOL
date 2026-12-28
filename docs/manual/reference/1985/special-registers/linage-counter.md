@@ -31,7 +31,7 @@ the language concepts of files, and the list after this section links each of th
 - **Where it exists.** A LINAGE clause generates a LINAGE-COUNTER, one for each file with a LINAGE clause
   ([§1985:VII.3.7.4 GR9](../../../../standard/1985/section-vii/#vii-3-7-4-gr9) a). Its implicit description is an unsigned integer as large as integer-1 or
   data-name-1 of the LINAGE clause ([§1985:VII.1.3.7 p1](../../../../standard/1985/section-vii/#vii-1-3-7-p1)).
-- **Who may use it.** Procedure Division statements may reference it, but only the input-output control system may
+- **Who may use it.** Only Procedure Division statements may reference it, and only the input-output control system may
   change it. When a program has more than one, a reference must be qualified by its file-name
   ([§1985:VII.3.7.4 GR9](../../../../standard/1985/section-vii/#vii-3-7-4-gr9) b; the format is [§1985:IV.4.3.8.1 SR4](../../../../standard/1985/section-iv/#iv-4-3-8-1-sr4)).
 - **How it changes.** OPEN OUTPUT sets it to one. A WRITE with ADVANCING PAGE resets it to one; a WRITE with ADVANCING

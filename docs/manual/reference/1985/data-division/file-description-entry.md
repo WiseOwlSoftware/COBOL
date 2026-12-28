@@ -340,9 +340,12 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 <!-- hand:specifics -->
 **The record size on the medium** (DOC-A.1-146). Each alphanumeric, alphabetic, numeric display or edited character
 position is one byte, in ISO/IEC 8859-1; binary and packed items take their own widths. A sequential file of
-fixed-length records holds exactly integer-1 bytes per record with no control information, and a record description
-shorter than integer-1 is written followed by spaces to the record size. Variable-length records, and the records of
-relative and indexed files, carry a length prefix (see the [RECORD clause](../record-clause/)).
+fixed-length records holds exactly integer-1 bytes per record with no control information. A record description
+shorter than integer-1 is written followed by the rest of the record area; positions that no record description of the
+file covers are spaces. Variable-length records, and the records of relative and indexed files, carry a length prefix
+(see the [RECORD clause](../record-clause/)). A sequential file with a LINAGE clause, or written with the ADVANCING
+phrase, also holds line ends and page controls, and a file with a LINAGE clause is text without trailing spaces or
+length prefixes.
 
 **The report file's logical record** (DOC-A.1-159, the choice [§1985:XIII.3.2.4 GR2](../../../../standard/1985/section-xiii/#xiii-3-2-4-gr2) leaves open). One print line is
 one record: the line's character positions as plain ISO/IEC 8859-1 text, one byte per column, with no length prefix

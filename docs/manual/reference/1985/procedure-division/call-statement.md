@@ -81,8 +81,8 @@ control goes to the end of the CALL statement unless a statement in it transfers
 
 **When the program cannot be made available.** The implementor defines which object time resources are checked
 ([§1985:X.5.2.4 GR3](../../../../standard/1985/section-x/#x-5-2-4-gr3)). When the program cannot be made available
-and ON OVERFLOW or ON EXCEPTION is written, control goes to imperative-statement-1 and then to the end of the CALL
-statement; NOT ON EXCEPTION is ignored. When neither phrase is written, NOT ON EXCEPTION is ignored and every other
+and ON OVERFLOW or ON EXCEPTION is written, control goes to imperative-statement-1 and then, unless a statement in it
+transfers control explicitly, to the end of the CALL statement; NOT ON EXCEPTION is ignored. When neither phrase is written, NOT ON EXCEPTION is ignored and every other
 effect is defined by the implementor.
 
 **The state of the called program.** A called program without the initial attribute is in its initial state the
@@ -174,7 +174,8 @@ Where the 1985 rules leave the choice to the implementor, WiseOwl COBOL decides 
 
 - **Which program a name reaches** (DOC-A.1-15, DOC-A.1-16): a CALL reaches only a WiseOwl COBOL program. The runtime
   looks first among the programs of the run unit, then for a separately compiled WiseOwl COBOL module named
-  `<program-name>.dll` in the application directory. Any other target, a .NET assembly included, is not found.
+  `<program-name>.dll` in the application directory, then for another WiseOwl COBOL module there that contains the
+  program (DOC-A.1-14). Any other target, a .NET assembly included, is not found.
 - **Programs in other languages** (DOC-A.1-13): WiseOwl COBOL calls no program written in another language, so the
   implementor-defined branches of GR1 and GR9 for such programs never apply. The
   [.NET interoperability](../../../../dotnet-interop/) chapter describes calling COBOL from C#.

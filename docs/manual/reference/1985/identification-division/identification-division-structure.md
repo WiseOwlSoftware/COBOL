@@ -13,7 +13,7 @@ Defined in Section IV ([§1985:IV.6.1](../../../../standard/1985/section-iv/#iv-
 <!-- hand:purpose -->
 The Identification Division is the first division of every COBOL source program. It names the program in the
 PROGRAM-ID paragraph, and it may carry documentation: who wrote the program, where, when it was written and compiled,
-and how it is to be protected. Only the program's name affects the compiled program; the other paragraphs hold
+and how it is to be protected. Only the PROGRAM-ID paragraph affects the compiled program; the other paragraphs hold
 comment-entries that the compiler does not check, and DATE-COMPILED is replaced in the listing by the date of
 compilation.
 <!-- /hand:purpose -->

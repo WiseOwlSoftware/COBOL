@@ -108,10 +108,10 @@ Table 1 of the standard gives the effect of each form of CLOSE on each category 
 | CLOSE | Closes the file: ending labels are processed if label records are specified, and the implementor's closing operations run. A reel file is rewound; on a multi-reel file the earlier reels are closed too. |
 | CLOSE WITH LOCK | As CLOSE, and the file is locked: it cannot be opened again during this run unit. |
 | CLOSE WITH NO REWIND | As CLOSE, but the current reel is left where it is. On a non-reel/unit file the phrase is ignored. |
-| CLOSE REEL or UNIT | Closes only the current reel or unit and swaps to the next. The file stays open. On a non-reel/unit medium nothing happens except the update of the I-O status. |
+| CLOSE REEL or UNIT | Closes only the current reel or unit and swaps to the next; an input or input-output file on its last reel has none to swap to. The file stays open. On a non-reel/unit medium nothing happens except the update of the I-O status. |
 | CLOSE REEL or UNIT FOR REMOVAL | As CLOSE REEL, and the reel is rewound and logically removed from the run unit until the file is closed and opened again. |
 
-An input file that is closed before its end gets the closing operations but no ending label processing. If label
+An input or input-output file that is closed before its end gets the closing operations but no ending label processing. If label
 records are specified and not present, or present and not specified, the effect of the CLOSE is undefined.
 
 A relative file and an indexed file belong to one category, non-sequential single/multi-reel/unit, and have two
@@ -128,8 +128,9 @@ file position indicator (and, for a sequential file, the current volume pointer)
 
 After a successful CLOSE without the REEL or UNIT phrase, the record area of the file is no longer available. After an
 unsuccessful CLOSE, whether the record area is available is undefined ([§1985:VII.4.2.4 GR6](../../../../standard/1985/section-vii/#vii-4-2-4-gr6),
-[§1985:VIII.4.2.4 GR5](../../../../standard/1985/section-viii/#viii-4-2-4-gr5), [§1985:IX.4.2.4 GR5](../../../../standard/1985/section-ix/#ix-4-2-4-gr5)). The file is removed from the open mode and is no longer associated
-with its file connector, so the program can open it again ([§1985:VII.4.2.4 GR7](../../../../standard/1985/section-vii/#vii-4-2-4-gr7), [§1985:VIII.4.2.4 GR6](../../../../standard/1985/section-viii/#viii-4-2-4-gr6),
+[§1985:VIII.4.2.4 GR5](../../../../standard/1985/section-viii/#viii-4-2-4-gr5), [§1985:IX.4.2.4 GR5](../../../../standard/1985/section-ix/#ix-4-2-4-gr5)). A successful CLOSE without the REEL or UNIT phrase also removes the
+file from the open mode and ends its association with its file connector, so the program can open it again unless it was
+closed WITH LOCK ([§1985:VII.4.2.4 GR7](../../../../standard/1985/section-vii/#vii-4-2-4-gr7), [§1985:VIII.4.2.4 GR6](../../../../standard/1985/section-viii/#viii-4-2-4-gr6),
 [§1985:IX.4.2.4 GR6](../../../../standard/1985/section-ix/#ix-4-2-4-gr6), [§1985:XIII.4.2.4 GR6](../../../../standard/1985/section-xiii/#xiii-4-2-4-gr6)).
 
 **Several files in one CLOSE**

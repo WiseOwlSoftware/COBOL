@@ -64,7 +64,8 @@ of the statement on their decimal points. It may hold no more than 18 digits ([�
   that value and replaces identifier-2 with the product, then does the same for each identifier-2 from left to right
   ([§1985:VI.6.20.4 GR1](../../../../standard/1985/section-vi-6/#vi-6-20-4-gr1)).
 - Format 2 multiplies literal-1 or identifier-1 by literal-2 or identifier-2 and stores the product in each
-  identifier-3 ([§1985:VI.6.20.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-20-4-gr2)). Neither factor changes.
+  identifier-3 ([§1985:VI.6.20.4 GR2](../../../../standard/1985/section-vi-6/#vi-6-20-4-gr2)). A factor
+  changes only if it is also an identifier-3.
 
 **Rules shared with the other arithmetic statements.** ROUNDED, the SIZE ERROR phrases, overlapping operands, multiple
 results and the scope of END-MULTIPLY are described once for all statements ([§1985:VI.6.20.4 GR3](../../../../standard/1985/section-vi-6/#vi-6-20-4-gr3)). See

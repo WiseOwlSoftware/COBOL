@@ -97,8 +97,8 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 <!-- hand:specifics -->
 WiseOwl COBOL's MCS makes no data available when the queue structure the CD designates holds no complete message.
-Without the NO DATA phrase the run unit then waits, polling the MCS's store. When the CD names fewer levels than the
-queue has, the MCS chooses among the sub-queues in alphabetical order of their names, and takes each sub-queue's
+Without the NO DATA phrase the run unit then waits until another run unit makes data available. When the CD names
+fewer levels than the queue has, the MCS chooses among the sub-queues in alphabetical order of their names, and takes each sub-queue's
 messages first in, first out.
 
 A message that `mcs.json` seeds for a terminal it defines disabled is held by the MCS from the start, so a RECEIVE on an

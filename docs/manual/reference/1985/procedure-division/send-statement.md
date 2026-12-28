@@ -65,6 +65,8 @@ SPECIAL-NAMES paragraph and identifies a feature the implementor specifies
 Zero sends no characters. A value greater than the size of identifier-1 is an error: the status key reports it (status
 50) and no data is transferred ([§1985:XIV.3.6.4 GR3](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr3)). The MCS
 updates the status key at every SEND ([§1985:XIV.3.6.4 GR4](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr4)).
+A portion (format 1, or identifier-2 of 0) that has a text length of zero, or no identifier-1, is an error too: status 60, and no action
+([§1985:XIV.2.2.5 Table 1](../../../../standard/1985/section-xiv/#xiv-2-2-5)).
 Special control characters in identifier-1 have an undefined effect
 ([§1985:XIV.3.6.4 GR5](../../../../standard/1985/section-xiv/#xiv-3-6-4-gr5)).
 

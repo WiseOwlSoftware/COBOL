@@ -49,7 +49,8 @@ The conformance statement records no implementor-defined determination for this 
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
-The switch-names are `SWITCH-0` to `SWITCH-36` and `UPSI-0` to `UPSI-7`. Each switch's scope is the run unit. A
+The switch-names are `SWITCH-0` to `SWITCH-36` and `UPSI-0` to `UPSI-7`. Each switch's scope is the run unit, and
+a SET statement may change any of them, a choice [§1985:VI.4.5.4 GR3](../../../../standard/1985/section-vi-4/#vi-4-5-4-gr3) leaves to the implementor. A
 switch's initial status comes from an environment variable named for the switch, with hyphens turned into underscores
 and the prefix `WISEOWL_COBOL_`: `SWITCH-1` reads `WISEOWL_COBOL_SWITCH_1`. The value `ON`, `1` or `TRUE`, in any case, sets the switch
 on; any other value, an empty value or no variable leaves it off. The runtime reads the variable once, at the first

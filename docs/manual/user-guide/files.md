@@ -74,7 +74,7 @@ program was killed keeps the records of the unfinished transaction.
   8859-1. A character above U+00FF has no such byte, and WiseOwl COBOL never writes a substitute for it silently (Annex
   A.1 items 31, 146 and 159).
 - **National items** (`PIC N`, USAGE NATIONAL) are two bytes per character position, UTF-16 with the high-order byte
-  first.
+  first, except in a line sequential file, where they are UTF-8 text like the rest of the line.
 
 ## When a record is in the file
 
@@ -85,7 +85,7 @@ at each COMMIT. A sequential file that no one shares, which is the default, keep
 file or waits in an ACCEPT or a CONTINUE AFTER, and when the program ends, also when a runtime error or Ctrl+C ends it.
 A program that is killed loses at most the records in the buffer. The file it leaves always ends after a whole record.
 
-To have every record in the file at its own WRITE, say `SHARING WITH READ ONLY` in the SELECT entry, or in the OPEN statement. A million
+To have every record in the file at its own WRITE, say `SHARING WITH READ ONLY` in the SELECT entry, or in the OPEN statement (COBOL 2002 and later). A million
 WRITEs of 80 bytes then take about 3.5 seconds instead of 0.3. Surviving a power failure takes APPLY COMMIT and a COMMIT, which wait for the
 disk.
 
@@ -95,7 +95,7 @@ disk.
 |---|---|
 | a file of variable-length records ends inside a record | `30` at OPEN EXTEND, and `30` at the READ that reaches it, never the end-of-file status `10`; `39` at any OPEN but OUTPUT when it is the first record |
 | a record length in the middle of such a file is damaged | `30` at the READ that reaches it. OPEN EXTEND gives `30` too when it finds the damage; in a large file it reads only the end, and may not. A wrong length that happens to end where another record ends cannot be told from a right one |
-| the length of a file of fixed-length records is no multiple of the record | `39` at OPEN EXTEND; with INPUT, `04` at the READ of the incomplete last record |
+| the length of a file of fixed-length records is no multiple of the record | `39` at OPEN EXTEND; with INPUT, a notice on the standard error stream at the OPEN, and `04` at the READ of the incomplete last record |
 | the last line of a line sequential file has no line end | nothing: it is a record, and an EXTEND ends it before it adds one |
 | a page of a relative or indexed file is damaged | `30` at the statement that reads it |
 | one of the first two pages of a relative or indexed file is damaged, or the third in a file that was closed | nothing: these three pages describe the file, any two of them are enough, and the next OPEN that can write repairs the third |
