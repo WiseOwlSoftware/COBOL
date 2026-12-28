@@ -438,6 +438,25 @@ public sealed class ParseRecoveryCascadeTests
     public void AFaultedStatementAmongNestedStatements_IsOneReport(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 
+    /// <summary>A fault whose statement the prediction of a statement around it dies in, or whose operand stands before a phrase or a terminator of a statement around it, is one
+    /// report, and the statements around it keep their words: the MOVE after them is the second.</summary>
+    [Theory]
+    [InlineData("IF W-N = 1 UNSTRING W-A DELIMITED INTO W-B ELSE DISPLAY W-N END-IF. MOVE 1 W-N.")]
+    [InlineData("READ F1 NEXT AT END EXIT PERFORM PERFORM NOT AT END DISPLAY \"X\" END-READ. MOVE 1 W-N.")]
+    [InlineData("CALL \"X\" ON EXCEPTION DISPLAY \"E\" NOT ON EXCEPTION PERFORM P9 TIMES END-CALL. MOVE 1 W-N.")]
+    [InlineData("CALL \"X\" ON EXCEPTION ADD 1 TO W-N NOT ON SIZE ERROR IF W-N = 1 AND END-ADD NOT ON EXCEPTION DISPLAY \"Y\" END-CALL. MOVE 1 W-N.")]
+    [InlineData("IF W-N = 1 UNSTRING W-A DELIMITED INTO W-B END-UNSTRING ELSE DISPLAY W-N END-IF. MOVE 1 W-N.")]
+    [InlineData("IF W-N = 1 STRING W-A DELIMITED INTO W-B ON OVERFLOW DISPLAY \"Z\" ELSE DISPLAY W-N END-IF. MOVE 1 W-N.")]
+    [InlineData("PERFORM 2 TIMES MOV 1 TO W-N DISPLAY W-N END-PERFORM. MOVE 1 W-N.")]
+    [InlineData("PERFORM 2 TIMES MOV 1 TO W-N END-PERFORM. MOVE 1 W-N.")]
+    [InlineData("PERFORM UNTIL W-N = 1 MOV 1 TO W-N END-PERFORM. MOVE 1 W-N.")]
+    [InlineData("PERFORM MOV 1 TO W-N END-PERFORM. MOVE 1 W-N.")]
+    public void AFaultInsideTheStatementsOfAnother_IsOneReport(string statements)
+    {
+        var errors = RecoverySources.Errors(RecoverySources.Program(statements));
+        Assert.True(errors.Count == 2 && errors[1].Message.Contains("'W-N'", StringComparison.Ordinal), string.Join("\n", errors));
+    }
+
     /// <summary>The IF prints one ELSE (§2023:14.9.19.2), the EVALUATE one WHEN OTHER (§2023:14.9.13.2) and the PERFORM one FINALLY
     /// (§2023:14.9.28.2). A second one is a fault of its own, reported beside that of the statement before it.</summary>
     [Theory]

@@ -20,6 +20,7 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// and it reports only to the reading's error listener, never to ANTLR's console listener.</item>
 /// <item><b>The debugging lines</b>, first of the rewriters (<see cref="DebuggingLineRewriter"/>: every later reader must
 /// see only the lines that are source); the step may ask for the text to be lexed again.</item>
+/// <item><b>The PERFORM of an EXIT PERFORM</b> (<see cref="ExitPerformRewriter"/>).</item>
 /// <item><b>ZERO beside an arithmetic operator</b> (<see cref="ZeroTokenRewriter"/>), when the reading asks.</item>
 /// <item><b>The §2023:8.9 reservation gate's retype</b> (<see cref="TokenRetypes.Rewrite"/> for a stream of the whole source
 /// text, <see cref="TokenRetypes.RewriteSlice"/> for a fragment of it).</item>
@@ -102,6 +103,7 @@ public static class CobolTokenStream
             if (debuggingLines(tokens, text) is not { } again) break;
             text = again;
         }
+        ExitPerformRewriter.Rewrite(tokens);
         if (rewriteZero) ZeroTokenRewriter.Rewrite(tokens);
         if (retype == Retype.WholeText) retypes.Rewrite(tokens);
         else retypes.RewriteSlice(tokens);

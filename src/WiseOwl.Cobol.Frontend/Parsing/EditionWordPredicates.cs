@@ -24,8 +24,6 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
     {
         _freeGatedDeclarations = null;
         _refusedDeclarations = null;
-        _reservedProcedureReferences = null;
-        _reservedProcedures = null;
     }
 
     /// <summary>Whether the RETRY ahead in an OPEN statement is the word of its RETRY phrase (§2023:14.7.9), which stands before the
@@ -168,21 +166,7 @@ internal sealed class EditionWordPredicates(CobolParserCoreBase parser)
         FreeGatedWord(word);
         if (parser.Context.Parent is { RuleIndex: CobolParserCore.RULE_dataName } && word?.Text is { Length: > 0 } item && !userWordHere(item))
             (_refusedDeclarations ??= new(StringComparer.Ordinal)).Add(CobolNames.UpperFold(item));
-        if (ReservedGatedWord(word) is not { } reserved || parser.Context.Parent is not { RuleIndex: CobolParserCore.RULE_procedureName } name) return;
-        if (name.Parent is { RuleIndex: CobolParserCore.RULE_paragraphName or CobolParserCore.RULE_sectionName })
-            (_reservedProcedures ??= new(StringComparer.Ordinal)).Add(reserved);
-        else
-            (_reservedProcedureReferences ??= []).Add((word!, reserved));
     }
-
-    /// <summary>The words this pass read as a procedure-name in a reference, that §2023:8.9 reserves at this edition (whatever
-    /// <c>--permissive</c> admits), and that the program gives to no paragraph or section: what <see cref="InlinePerformReading"/>
-    /// asks about. Cleared by <see cref="CobolParserCoreBase.Reset"/>.</summary>
-    internal IEnumerable<IToken> ReservedWordsReferredToAsProcedures =>
-        _reservedProcedureReferences?.Where(r => _reservedProcedures?.Contains(r.Reserved) != true).Select(r => r.Word) ?? [];
-
-    private List<(IToken Word, string Reserved)>? _reservedProcedureReferences;
-    private HashSet<string>? _reservedProcedures;
 
     private void FreeGatedWord(IToken? word)
     {

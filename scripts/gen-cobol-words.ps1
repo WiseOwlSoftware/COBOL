@@ -103,27 +103,18 @@ $stSet = [System.Collections.Generic.HashSet[string]]::new([string[]]$subTrigTok
 $nameSlotOnly = @($nameSlotTokens | Where-Object { -not $stSet.Contains($_) })   # in cobolWord, not the trigger set
 $subTrigOnly  = @($subTrigTokens  | Where-Object { -not $nsSet.Contains($_) })   # in the trigger set, not cobolWord
 
-# Both asymmetry sides are PINNED to their documented membership (FU-1), so a one-sided flip of a currently-SHARED
-# word is drift and fails here — NOT just RW-1 below (which only catches a non-reserved stray; a reserved shared
-# word like COLUMN/LENGTH/SCREEN flipped to nameSlot=false stays 2023-reserved and would slip past RW-1, but lands
-# in subscriptTrigger-only and fails the exact pin). A NEW asymmetry updates the constant + the FU ledger.
-# nameSlot-only: exactly {BIT, AS} (safe latent under-triggers — in cobolWord, not the lexer trigger set).
-# AS (P10 Step 15): the §2023:13.10 constant entry's `AS (arith-expr)` must lex its parenthesized expression in
-# NORMAL mode, so AS cannot be a subscript trigger; a table NAMED As subscripted at 85 is the ledgered
-# under-trigger (the BIT precedent).
-$allowedNameSlotOnly = @('BIT', 'AS')
-$unexpectedNsOnly = @($nameSlotOnly | Where-Object { $allowedNameSlotOnly -notcontains $_ })
-$missingNsOnly    = @($allowedNameSlotOnly | Where-Object { $nameSlotOnly -notcontains $_ })
-if ($unexpectedNsOnly.Count -gt 0 -or $missingNsOnly.Count -gt 0) {
-    throw "nameSlot-only must be EXACTLY {BIT, AS}: unexpected [$($unexpectedNsOnly -join ', ')] missing [$($missingNsOnly -join ', ')] — if intended, update `$allowedNameSlotOnly + the FU ledger"
+# A word that may be a data-name may be a table's: every nameSlot word is a subscript trigger. The lexer takes a
+# reservation-gated word's '(' for a subscript only where the program declares the word, so no word needs an exception.
+if ($nameSlotOnly.Count -gt 0) {
+    throw "nameSlot words that are no subscript trigger: [$($nameSlotOnly -join ', ')]"
 }
 # subscriptTrigger-only: exactly the six functionName-collision words (reserved keywords that collide with a
-# function-name '(' — deliberately NOT in cobolWord). Pinned SYMMETRICALLY with the nameSlot-only pin.
+# function-name '(' — deliberately NOT in cobolWord). Pinned to its membership, so a shared word that loses its nameSlot fails here.
 $allowedSubTrigOnly = @('DISPLAY', 'MERGE', 'RANDOM', 'SIGN', 'SORT', 'SUM')
 $unexpectedStOnly = @($subTrigOnly | Where-Object { $allowedSubTrigOnly -notcontains $_ })
 $missingStOnly    = @($allowedSubTrigOnly | Where-Object { $subTrigOnly -notcontains $_ })
 if ($unexpectedStOnly.Count -gt 0 -or $missingStOnly.Count -gt 0) {
-    throw "subscriptTrigger-only must be EXACTLY the six functionName collisions: unexpected [$($unexpectedStOnly -join ', ')] missing [$($missingStOnly -join ', ')] — a shared word flipped to nameSlot=false (dropping its name-slot admission) lands here; if intended, update `$allowedSubTrigOnly + the FU ledger"
+    throw "subscriptTrigger-only must be EXACTLY the six functionName collisions: unexpected [$($unexpectedStOnly -join ', ')] missing [$($missingStOnly -join ', ')] — a shared word flipped to nameSlot=false (dropping its name-slot admission) lands here; if intended, update `$allowedSubTrigOnly"
 }
 
 # ---- 4. Reserved-words cross-check (SOUND form — see the DESIGN DEVIATION note below) ----
@@ -361,7 +352,7 @@ $stats = [ordered]@{
     total            = $rows.Count
     nameSlot         = $nameSlotTokens.Count
     subscriptTrigger = $subTrigTokens.Count
-    nameSlotOnly     = $nameSlotOnly.Count       # documented FU-1 latent asymmetry (BIT)
+    nameSlotOnly     = $nameSlotOnly.Count       # none
     subscriptTrigOnly = $subTrigOnly.Count        # functionName collisions
     nameSlotReservedAll4 = $nameSlotReservedAll4.Count   # RW-2: §2023:8.9-funnel-gated name-slot admissions
     reservationGated = $gatedTokens.Count                # 4b: DERIVED — nameSlot words §2023:8.9 reserves at >=1 edition

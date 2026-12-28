@@ -1,0 +1,13 @@
+{
+  "code": "COBOL2997",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "early-separator-period",
+      "severity": "error",
+      "title": "A separator period stands before the end of its sentence, entry or header, whose format goes on with the word after it. A separator period is written only at the end of a sentence or where a format shows it: delete the period.",
+      "rule": "ISO §2023:8.3.5 SR3",
+      "rule1985": "§1985:IV.4.2.1 SR3"
+    }
+  ]
+}

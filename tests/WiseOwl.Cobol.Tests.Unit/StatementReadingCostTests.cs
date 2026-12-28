@@ -167,6 +167,57 @@ public sealed class StatementReadingCostTests
         Assert.True(many.Consumed < 4 * many.Tokens, $"{many.Tokens} tokens of a nest of 400 were read as {many.Consumed}, {few.Tokens} of one of 50 as {few.Consumed}");
     }
 
+    /// <summary>The same for a whole compilation group, read as the compiler reads it: every token retyped before the parse, and the source parsed until no reading is left to revise.</summary>
+    private static (int Consumed, int Tokens, List<string> Messages) Group(string statement)
+    {
+        var edition = EditionInfo.Of(2023);
+        var (prepared, _) = CobolTokenStream.Prepare($"IDENTIFICATION DIVISION. PROGRAM-ID. P. PROCEDURE DIVISION. P-1. {statement}. STOP RUN.", edition, TokenRetypes.None,
+            () => new Witness2(), CobolTokenStream.NoDebuggingLines, rewriteZero: true, CobolTokenStream.Retype.WholeText);
+        var tokens = new CountingStream(new ListTokenSource(prepared.GetTokens()));
+        tokens.Fill();
+        tokens.Seek(0);
+        int filled = tokens.Consumed;
+        var parser = CobolTokenStream.Parser(tokens, edition, TokenRetypes.None.CobolWords);
+        var witness = new Witness();
+        DeepStack.Run(() => ReservationGateRewriter.ParseToFixpoint(parser, tokens, TokenRetypes.None, new DiagnosticBag(), _ => witness));
+        return (tokens.Consumed - filled, tokens.Size, witness.Messages);
+    }
+
+    private sealed class Witness2 : IAntlrErrorListener<int>
+    {
+        public void SyntaxError(TextWriter output, IRecognizer recognizer, int offendingSymbol, int line, int charPositionInLine, string msg, RecognitionException e) => Assert.Fail(msg);
+    }
+
+    /// <summary>The statements that hold statements, each with a phrase another of them prints too, and the statements whose last word may be the first of a phrase or of a statement. Whose word it is, is
+    /// settled by the words after it (§2023:14.5.3.3), and not by a reading of what follows to its end in each statement around it: with two readings at each level a nest of n levels has 2ⁿ.</summary>
+    [Theory]
+    [InlineData("CALL \"X\" USING A ON EXCEPTION STRING B DELIMITED SIZE INTO B NOT OVERFLOW", "END-STRING END-CALL")]
+    [InlineData("STRING B DELIMITED SIZE INTO B ON OVERFLOW CALL \"X\" ON OVERFLOW", "END-CALL NOT ON OVERFLOW CONTINUE END-STRING")]
+    [InlineData("READ F AT END READ G NEXT AT END", "END-READ NOT AT END CONTINUE END-READ")]
+    [InlineData("CALL \"X\" ON EXCEPTION STOP RUN CALL \"Y\" ON EXCEPTION", "END-CALL NOT ON EXCEPTION CONTINUE END-CALL")]
+    [InlineData("ADD 1 TO A ON SIZE ERROR COMPUTE A = A + 1 NOT ON SIZE ERROR", "END-COMPUTE NOT SIZE ERROR CONTINUE END-ADD")]
+    [InlineData("WRITE R INVALID KEY WRITE R AFTER 1 LINE AT EOP", "NOT AT EOP CONTINUE END-WRITE END-WRITE")]
+    [InlineData("COMPUTE A = A + 1 ON SIZE ERROR CALL \"Y\" USING A RETURNING C PERFORM LOCATION", "WHEN EC-SIZE CONTINUE END-PERFORM END-COMPUTE")]
+    [InlineData("PERFORM GOBACK PERFORM 2 TIMES", "END-PERFORM END-PERFORM")]
+    [InlineData("CALL \"X\" ON EXCEPTION EXIT PROGRAM RAISING LAST EXCEPTION IF A = 1", "END-IF END-CALL")]
+    [InlineData("CALL \"X\" ON EXCEPTION GOBACK RAISING LAST CALL \"Y\" ON EXCEPTION", "END-CALL NOT ON EXCEPTION CONTINUE END-CALL")]
+    [InlineData("IF A = 1 EXIT PERFORM PERFORM", "END-PERFORM ELSE CONTINUE END-IF")]
+    [InlineData("PERFORM UNTIL A = 1 EXIT PERFORM CYCLE PERFORM A TIMES", "END-PERFORM END-PERFORM")]
+    [InlineData("PERFORM P-1 PERFORM", "END-PERFORM")]
+    [InlineData("SEARCH E AT END IF A = 1", "ELSE CONTINUE END-IF WHEN E(I) = 1 CONTINUE END-SEARCH")]
+    [InlineData("EVALUATE A WHEN 1 SEARCH E WHEN E(I) = 1", "END-SEARCH WHEN OTHER CONTINUE END-EVALUATE")]
+    [InlineData("PERFORM CONTINUE WHEN EC-SIZE EVALUATE A WHEN 1", "END-EVALUATE WHEN OTHER CONTINUE FINALLY CONTINUE END-PERFORM")]
+    public void AWordOfSeveralStatements_IsSettledWhereItStands(string open, string close)
+    {
+        foreach (string fault in (string[])["CONTINUE", "MOVE A TO", "COMPUTE A = A +"])
+        {
+            var (few, many) = (Group(Nest(10, open, fault, close)), Group(Nest(60, open, fault, close)));
+            Assert.Equal(fault == "CONTINUE", few.Messages.Count == 0);
+            Assert.Equal(few.Messages, many.Messages);
+            Assert.True(many.Consumed < 7 * many.Tokens, $"{fault}: {many.Tokens} tokens of a nest of 60 were read as {many.Consumed}, {few.Tokens} of one of 10 as {few.Consumed}");
+        }
+    }
+
     private const string Phrases = "ADD 1 TO A ON SIZE ERROR PERFORM 2 TIMES CALL \"Q\" ON EXCEPTION IF A = 1", PhrasesEnd = "END-IF END-CALL END-PERFORM END-ADD";
 
     /// <summary>A nest with a typing error in its innermost statement: the phrases and the statements around the fault are decided without each of them reading to it, and the sentence is not read again for each
@@ -177,6 +228,11 @@ public sealed class StatementReadingCostTests
     [InlineData(Phrases, "ADD 1 TO A ON SIZE ERROR ELSE", PhrasesEnd)]
     [InlineData("IF A = 1", "MOVE A TO", "ELSE CONTINUE END-IF")]
     [InlineData("IF A = 1", "COMPUTE A = A +", "ELSE CONTINUE END-IF")]
+    // A phrase neither statement may take, at each level: A names no screen (§2023:14.9.11.2 format 2), and the CALL has its phrase.
+    [InlineData("CALL \"X\" ON EXCEPTION DISPLAY A ON EXCEPTION", "CONTINUE", "END-DISPLAY END-CALL")]
+    [InlineData("CALL \"X\" ON EXCEPTION STOP RUN ACCEPT A ON EXCEPTION", "CONTINUE", "END-ACCEPT END-CALL")]
+    // The CALL prints no ON OVERFLOW at this edition (§2023:14.9.4.2), so the phrase is that of the STRING around it.
+    [InlineData("CALL \"X\" USING A ON OVERFLOW STRING B DELIMITED SIZE INTO B NOT OVERFLOW", "CONTINUE", "END-STRING END-CALL")]
     public void ANestWithAFault_IsReadOnce_NotOncePerLevel(string open, string fault, string close)
     {
         var (few, many) = (Parse(Nest(10, open, fault, close)), Parse(Nest(80, open, fault, close)));
