@@ -356,6 +356,35 @@ public sealed class OoClassSymbol
     /// it, an imported method's record included, which can be read while the group's classes are still being linked.</summary>
     public bool IsCarried { get; init; }
 
+    /// <summary>The one superclass of this class when it is carried: its class interfaces are what this class's extend, and give every method this class only inherits. Null for a class of no
+    /// or several superclasses, or of the standard class BASE: its class interfaces declare all its methods.</summary>
+    public OoClassSymbol? InterfaceBase => _superclasses is [{ IsCarried: true } one] ? one : null;
+
+    /// <summary>Whether this class's class interface of one half declares the method whose CLR member is <paramref name="slot"/>, one of the class's own or inherited: where the class has an
+    /// <see cref="InterfaceBase"/>, only its own method, or one an interface it lists in its IMPLEMENTS clause has too, which a reference to the class would otherwise find twice.</summary>
+    public bool InterfaceDeclares(MethodSlotKey slot) => InterfaceBase is null || OwnMethod(slot) is not null
+        || (slot.Factory ? FactoryImplements : Implements).Any(i => i.InheritedClosure(includeSelf: true).SelectMany(static c => c.Prototypes).Any(m => m.Slot with { Factory = slot.Factory } == slot));
+
+    /// <summary>The class whose class interface declares the C# member a call through a reference to this class names for <paramref name="slot"/>: this class, or the nearest up its
+    /// <see cref="InterfaceBase"/>s that <see cref="InterfaceDeclares"/> it.</summary>
+    public OoClassSymbol InterfacePresenting(MethodSlotKey slot)
+    {
+        var at = this;
+        while (!at.InterfaceDeclares(slot)) at = at.InterfaceBase!;
+        return at;
+    }
+
+    /// <summary>Whether a class of this class's lineage, itself included, has several superclasses, so one CLR member may have two roots.</summary>
+    public bool InheritsSeveral
+    {
+        get
+        {
+            var at = this;
+            while (at._superclasses is [var one]) at = one;
+            return at._superclasses.Count > 1;
+        }
+    }
+
     /// <summary>For an <see cref="OoSymbolOrigin.Imported"/> class that a class of the compilation carries as a copy
     /// (<see cref="CopiedSuperclasses"/>): the class its carried definition binds to here, whose bound unit renders the copy
     /// (§2002:9.3.9 NOTE: "as if their source code had a copy of the superclass
@@ -536,7 +565,30 @@ public sealed class OoClassSymbol
     /// is yielded once (§2023:11.3.3 SR4 reports a cycle and <c>OoClassTableBuilder.Build</c> cuts it). Every reader of the
     /// lineage (method resolution, §2023:9.3.6; the IMPLEMENTS closure, §2023:11.8.4 GR2; conformance, the RAISING rules)
     /// iterates this, never <see cref="Superclasses"/> in a loop of its own.</summary>
-    public IEnumerable<OoClassSymbol> Lineage() => LineageOf([this]);
+    public IEnumerable<OoClassSymbol> Lineage() => IsLine() ? Line() : LineageOf([this]);
+
+    /// <summary>Whether this class and each above it has at most one superclass, and the last has none: its lineage is then the way up, and needs no record of the classes met. The way up a
+    /// cycle has no end, and a mark left behind at each power of two steps is met again.</summary>
+    private bool IsLine()
+    {
+        OoClassSymbol at = this, mark = this;
+        for (int steps = 1, next = 2; at._superclasses is [var one]; steps++)
+        {
+            if (ReferenceEquals(one, mark)) return false;
+            at = one;
+            if (steps == next) (mark, next) = (at, next * 2);
+        }
+        return at._superclasses.Count == 0;
+    }
+
+    private IEnumerable<OoClassSymbol> Line()
+    {
+        for (var at = this; ; at = at._superclasses[0])
+        {
+            yield return at;
+            if (at._superclasses.Count == 0) yield break;
+        }
+    }
 
     /// <summary>The classes of the lineages of <paramref name="classes"/> (<see cref="Lineage"/>), one lineage after another, each class once.</summary>
     public static IEnumerable<OoClassSymbol> LineageOf(IEnumerable<OoClassSymbol> classes)
@@ -629,6 +681,9 @@ public sealed class OoClassSymbol
     /// (<c>FindOwn</c>, <c>FindInherited</c>), never by a reader of its own.</summary>
     internal OoMethodSymbol? OwnMethod(ExternalizedMethodName name, bool factory) =>
         (factory ? _factoryMethods : _methods).TryGetValue(name, out var m) ? m : null;
+
+    /// <summary>The first method of the lineage, this class's own first, whose CLR member is <paramref name="slot"/>, or null.</summary>
+    public OoMethodSymbol? InheritedMethod(MethodSlotKey slot) => Lineage().Select(c => c.OwnMethod(slot)).FirstOrDefault(static m => m is not null);
 
     /// <summary>The method this class's own definition declares whose CLR member is <paramref name="slot"/>, its superclasses not searched, or null.</summary>
     internal OoMethodSymbol? OwnMethod(MethodSlotKey slot) =>

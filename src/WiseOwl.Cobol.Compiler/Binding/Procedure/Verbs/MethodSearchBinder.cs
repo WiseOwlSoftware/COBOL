@@ -197,7 +197,7 @@ internal sealed class MethodSearchBinder(BinderContext ctx, StatementBindContext
     /// reached through the interface that presents its method, as the method of an INVOKE is.</summary>
     internal BoundInvoke WithAccessorInvocation(OoPendingPropertyOp op, BoundInvoke invoke)
     {
-        invoke = invoke with { ReceiverInterface = op.Interface };
+        invoke = invoke with { ReceiverInterface = op.Interface, ReceiverClass = op.Form is InvokeForm.Instance ? op.Searched : null };
         if (op.OtherSuperclassOf(invoke.Method!) is { } other)
             return invoke with { InvocationNoMatch = WarnMethodOfAnotherSuperclass($"the object property '{op.PropName}' OF '{op.ReceiverName}'", op.Searched!, other) };
         if (!ResolvesByMatch) return invoke;

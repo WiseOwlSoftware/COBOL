@@ -44,6 +44,7 @@ internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapter
     /// conformance makes an upcast at run time. An adapter is no COBOL method (§2023:6.2 "Anchoring").</summary>
     public ImmutableArray<EmitMember> ClassInterfaceAdapters(EmitBuilder b, OoClassSymbol stack, int position, ModuleType self, bool factory)
     {
+        if (!stack.InheritsSeveral) return [];   // one root for each member
         var apart = MembersApart(stack, position);
         if (apart.Count == 0) return [];
         var adapters = ImmutableArray.CreateBuilder<EmitMember>();
@@ -55,7 +56,7 @@ internal sealed class InterfaceAdapterEmitter(IReadOnlyList<AdapterPair> adapter
             foreach (var member in carried.Lineage().SelectMany(c => factory ? c.FactoryMethods : c.Methods))
             {
                 // of the methods of one CLR member the first in lineage order is the interface's, as EmitClassInterfaces declares it
-                if (!apart.TryGetValue(member.Slot, out var reached) || !declared.Add(member.Slot) || member.Standard is not StandardMethod.None || !seen.Add((iface, member.Slot))) continue;
+                if (!apart.TryGetValue(member.Slot, out var reached) || !declared.Add(member.Slot) || !carried.InterfaceDeclares(member.Slot) || member.Standard is not StandardMethod.None || !seen.Add((iface, member.Slot))) continue;
                 var typed = member.OverriddenRoot;
                 if (EmitTypeText.Same(OoSignatureNodes.ReturnTypeOf(reached.Root), OoSignatureNodes.ReturnTypeOf(typed))) continue;
                 var slot = reached.Called;

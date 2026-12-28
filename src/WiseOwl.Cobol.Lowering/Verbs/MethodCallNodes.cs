@@ -16,8 +16,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 internal sealed class MethodCallNodes(EmitContext ctx, OtherModules modules)
 {
     /// <summary>The C# method an INVOKE calls, as the type that declares it states it (C# member lookup from the receiver's type): the method of the interface that presents
-    /// it for a reference described with an interface-name (<see cref="BoundInvoke.ReceiverInterface"/>); for a class that crosses as its C# interface, that interface's, which
-    /// declares the class's every method typed by the root of its override chain (<c>InterfaceUnitEmitter.EmitClassInterfaces</c>); the runtime's <c>BASE</c> or <c>__FACTORY_BASE</c> for a method of
+    /// it for a reference described with an interface-name (<see cref="BoundInvoke.ReceiverInterface"/>); for a class that crosses as its C# interface, that of the class whose
+    /// interface declares the method (<see cref="OoClassSymbol.InterfacePresenting"/>), typed by the root of its override chain (<c>InterfaceUnitEmitter.EmitClassInterfaces</c>); the runtime's <c>BASE</c> or <c>__FACTORY_BASE</c> for a method of
     /// the standard class BASE (§2023:16.2); for SELF, the method a call on <c>this</c> finds in the definition being rendered (<see cref="OoClassSymbol.SelfCallReach"/>: a
     /// copy renders no method an earlier class of the emitted base's lineage defines); the type of the derivation that renders the method's owner, of the class it was resolved
     /// in (<see cref="BoundInvoke.ReceiverClass"/>) or, for SUPER, of the class being rendered; and otherwise the type of the method's owner (<see cref="OoMethodSymbol.ProfileOwnerClrName"/>:
@@ -26,7 +26,7 @@ internal sealed class MethodCallNodes(EmitContext ctx, OtherModules modules)
     {
         string name = m.ClrName;
         if (inv.ReceiverInterface is { } through) return OoSignatureNodes.MethodRefOf(CarrierTypes.OfClass(through.Presenting(m).ClrName), name, m);
-        if (receiver?.Item.Pic?.ObjectRef is { IsClrInterface: true }) return OoSignatureNodes.MethodRefOf(ObjectNodes.ObjectTypeOf(receiver), name, m, typed: m.OverriddenRoot);
+        if (receiver?.Item.Pic?.ObjectRef is { IsClrInterface: true }) return OoSignatureNodes.MethodRefOf(ClassInterfaceOf(inv, m), name, m, typed: m.OverriddenRoot);
         if (m.Standard is not StandardMethod.None) return OoSignatureNodes.MethodRefOf(m.IsFactory ? RuntimeRefs.Types.__FACTORY_BASE : RuntimeRefs.Types.BASE, name, m);
         if (inv.ReceiverClass is { } resolvedIn) return OoSignatureNodes.MethodRefOf(DerivationFrame.DeclaringTypeOf(resolvedIn, m), name, m);
         if (ctx.Element.Derivation is { } f && m.Owner is not null)
@@ -36,6 +36,14 @@ internal sealed class MethodCallNodes(EmitContext ctx, OtherModules modules)
             if (inv.Form is InvokeForm.Self or InvokeForm.Super or InvokeForm.SuperOf) return OoSignatureNodes.MethodRefOf(DerivationFrame.DeclaringTypeOf(f.Stack, m), name, m);
         }
         return OoSignatureNodes.MethodRefOf(CarrierTypes.OfClass(m.ProfileOwnerClrName), name, m);
+    }
+
+    /// <summary>The class interface that declares the C# member which <paramref name="inv"/>, an invocation through a reference typed by one, names for <paramref name="m"/>.</summary>
+    public static EmitType ClassInterfaceOf(BoundInvoke inv, OoMethodSymbol m)
+    {
+        var described = inv.ReceiverClass ?? throw new InvalidOperationException($"MethodCallNodes: the invocation of '{m.Name}' through a class interface states no class of the receiver");
+        var declaring = described.InterfacePresenting(m.Slot).ClrName;
+        return CarrierTypes.OfClass(m.IsFactory ? NamingConvention.FactoryInterfaceName(declaring) : NamingConvention.ClassInterfaceName(declaring));
     }
 
     /// <summary>A SUPER call as a node (§2023:8.4.3.8.4 GR3/GR4), of the method <paramref name="method"/> the selected definition <paramref name="selected"/> overrides or is, made in

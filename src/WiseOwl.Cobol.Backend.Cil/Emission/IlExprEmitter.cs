@@ -445,7 +445,7 @@ internal sealed class IlExprEmitter : IEmitExprVisitor<Unit>
     private bool Widens(EmitType from, EmitType to) =>
         EmitTypeText.Is(to, Primitive.Object)
         || EmitTypeText.Same(from, to)
-        || (_refs.DeclarationOf(from) is { } decl && to is RuntimeType r && decl.Interfaces.Any(i => EmitTypeText.Same(i, r)));
+        || (_refs.DeclarationOf(from) is { } decl && to is RuntimeType r && _refs.Lists(decl, r));
 
     /// <summary>A numeric conversion between two of the CLI's numeric types (ECMA-334 clause 10.3.2's table, by the CLI's instructions).</summary>
     private void Numeric(Primitive from, Primitive to, bool @checked)

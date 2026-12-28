@@ -56,9 +56,10 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
 
     /// <summary>The class interfaces of a carried class: the type of every reference to the class that admits a
     /// subclass (<see cref="ObjectRefDescriptor.Class"/>), implemented by the class and by every copy of it, so an object of
-    /// a class that carries it as a copy is an object of it (§2023:9.3.9). The instance interface declares every method of the
+    /// a class that carries it as a copy is an object of it (§2023:9.3.9). The instance interface has every method of the
     /// class's instance interface (§2023:9.3.8.2.1, the class's own and the inherited, first in <see cref="OoClassSymbol.Lineage"/>
-    /// order), the factory interface every method of its factory interface, each with the signature the method's own type
+    /// order), the factory interface every method of its factory interface. A class with one superclass declares those its superclass's
+    /// class interface does not give it (<see cref="OoClassSymbol.InterfaceDeclares"/>), so a hierarchy declares each method once; any other class declares them all. Each has the signature the method's own type
     /// declares, except its return type, which is the C# return type of the method it overrides at the root of its override
     /// chain (<see cref="OoMethodSymbol.OverriddenRoot"/>): C# implements an interface member through an override's overridden member, so a
     /// copy whose slot is another superclass's override of the same root, with its own covariant return type, implements it
@@ -72,25 +73,31 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
         var types = ImmutableArray.CreateBuilder<TypeDecl>();
-        var carriedAncestors = sym.Lineage().Skip(1).Where(c => c.IsCarried).ToList();
+        IReadOnlyList<OoClassSymbol> written = sym.InterfaceBase is null ? [.. sym.Lineage()] : [sym];
+        var carriedAncestors = written.Skip(1).Where(c => c.IsCarried).ToList();
         foreach (bool factory in new[] { false, true })
         {
             ClrTypeName name = factory ? NamingConvention.FactoryInterfaceName(sym.ClrName) : NamingConvention.ClassInterfaceName(sym.ClrName);
-            var implemented = sym.Lineage().Where(c => ReferenceEquals(c, sym) || !c.IsCarried)
+            var implemented = written.Where(c => ReferenceEquals(c, sym) || !c.IsCarried)
                 .SelectMany(c => factory ? c.FactoryImplements : c.Implements).DistinctBy(i => i.ClrName).ToList();
-            var baseNames = carriedAncestors.Select(c => factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName))
+            var baseNames = (sym.InterfaceBase is { } above ? [above] : carriedAncestors).Select(c => factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName))
                 .Concat(implemented.Select(i => i.ClrName)).ToList();
             var hidden = new HashSet<MethodSlotKey>(OoClassSymbol.LineageOf(carriedAncestors)
                 .SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.Slot)
                 .Concat(implemented.SelectMany(i => i.InheritedClosure(includeSelf: true)).SelectMany(i => i.Prototypes).Select(m => m.Slot with { Factory = factory })));
             var seen = new HashSet<MethodSlotKey>();
             var members = ImmutableArray.CreateBuilder<EmitMember>();
-            foreach (var m in sym.Lineage().SelectMany(c => factory ? c.FactoryMethods : c.Methods))
+            // METHOD-ID m of its owner (§2023:9.3.8.2.1): the signature of the method's own type, its return type that of the root of its override chain
+            void Declare(OoMethodSymbol m)
             {
-                if (!seen.Add(m.Slot)) continue;
-                // METHOD-ID m of its owner (§2023:9.3.8.2.1): the signature of the method's own type, its return type that of the root of its override chain
-                members.Add(OoSignatureNodes.Slot(b, CarrierTypes.OfModuleClass(name), sym.DisplayName, m, m.OverriddenRoot, record: null, hides: hidden.Contains(m.Slot)));
+                if (seen.Add(m.Slot))
+                    members.Add(OoSignatureNodes.Slot(b, CarrierTypes.OfModuleClass(name), sym.DisplayName, m, m.OverriddenRoot, record: null,
+                        hides: hidden.Contains(m.Slot) || sym.InterfaceBase?.InheritedMethod(m.Slot) is not null));
             }
+            foreach (var m in written.SelectMany(c => factory ? c.FactoryMethods : c.Methods)) Declare(m);
+            if (sym.InterfaceBase is not null)
+                foreach (var slot in implemented.SelectMany(i => i.InheritedClosure(includeSelf: true)).SelectMany(i => i.Prototypes).Select(m => m.Slot with { Factory = factory }))
+                    if (sym.InheritedMethod(slot) is { } inherited) Declare(inherited);
             types.Add(b.Stamp(new TypeDecl(name.Name, TypeDeclKind.Interface, Visibility.Public, [.. baseNames.Select(CarrierTypes.OfClass)], members.ToImmutable(), [])));
         }
         return types.ToImmutable();

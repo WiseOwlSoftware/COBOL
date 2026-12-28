@@ -81,7 +81,7 @@ internal sealed partial class PlaceTree
     /// of that name is the variable the bridge's getter returns, never a field of the class. <paramref name="cellProperties"/>
     /// are the cells that are properties of the class rather than fields (an EXTERNAL area's run-unit cell, a BASED item's dereferencing cell; <c>ObjectCellEmitter.CellProperties</c>): a
     /// root of that name is the value its getter returns, which is no place. <paramref name="containerClasses"/> are the qualified names of the
-    /// unit's containing programs' classes, nearest first: the classes a walk out through <see cref="MemberNames.OuterField"/> passes (<see cref="ReportEngine"/>).
+    /// unit's containing programs' classes, nearest first: the classes a walk out (<see cref="ContainerWalk"/>) passes (<see cref="ReportEngine"/>).
     /// <paramref name="pointerFields"/> are the implicit data-address pointers of the unit's BASED items (<c>ManagedPointer</c> fields;
     /// <c>ObjectCellEmitter.PointerFields</c>): the members a <see cref="PositionPointerOffset"/> reads.</summary>
     public PlaceTree(EmitBuilder builder, NameAllocator names, string selfType, Func<string, bool> isStaticMember,
@@ -914,20 +914,13 @@ internal sealed partial class PlaceTree
         return _b.FieldAt(instance, new FieldRef(declaring, MemberNames.ScreenEngineField(ordinal), RuntimeRefs.Types.CobolScreen, false));
     }
 
-    /// <summary>The instance of the program class <paramref name="depth"/> programs out of the unit (0, the unit's own) and its type: <c>this</c> read through each contained
-    /// class's <see cref="MemberNames.OuterField"/> in turn (see <see cref="Outer"/>). A depth past the unit's containers is a binder defect, refused as one.</summary>
+    /// <summary>The instance of the program class <paramref name="depth"/> programs out of the unit (0, the unit's own) and its type: <c>this</c> read through the
+    /// fields that hold a containing program's instance (<see cref="ContainerWalk"/>). A depth past the unit's containers is a binder defect, refused as one.</summary>
     private (ModuleType Declaring, EmitExpr Instance) Outer(int depth)
     {
         if (depth < 0 || depth > _containers.Length)
             throw new InvalidOperationException($"a member declared {depth} program(s) out of a unit with {_containers.Length} container(s)");
-        var type = _self;
-        EmitExpr instance = _b.Load(_b.ThisAt(_self));
-        foreach (var outer in _containers.AsSpan(0, depth))
-        {
-            instance = _b.Load(_b.FieldAt(instance, new FieldRef(type, MemberNames.OuterField, outer, false)));
-            type = outer;
-        }
-        return (type, instance);
+        return ContainerWalk.Out(_b, _self, _b.Load(_b.ThisAt(_self)), _containers.Length, depth, levels => _containers[levels - 1]);
     }
 
     /// <summary>The call of <paramref name="member"/>, an instance method with no parameters that a containing program's class declares, on that program's instance.</summary>

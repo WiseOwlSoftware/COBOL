@@ -63,14 +63,14 @@ public static class OoConformance
     /// </list></summary>
     internal static void ValidateMultipleInheritance(OoClassTable table, SourceMap sources, EditionContext edition)
     {
+        var several = new Dictionary<(OoClassSymbol, bool), IReadOnlyList<ExternalizedMethodName>>();
         foreach (var cls in table.ClassDefinitions)
         {
             if (cls.Superclasses.Count == 0) continue;
             foreach (bool factory in new[] { false, true })
             {
                 // Both rules are about a name that several inherited definitions declare.
-                var keys = cls.Lineage().Skip(1).SelectMany(c => factory ? c.FactoryMethods : c.Methods).GroupBy(m => m.RosterKey).Where(static g => g.Skip(1).Any()).Select(static g => g.Key);
-                foreach (var key in keys)
+                foreach (var key in DeclaredSeveralTimes(cls))
                 {
                     var inherited = cls.Superclasses.Select(s => MethodRoster.Of(s, factory).Find(key)).OfType<OoMethodSymbol>()
                         .Distinct(ReferenceEqualityComparer.Instance).Cast<OoMethodSymbol>().ToList();
@@ -100,6 +100,25 @@ public static class OoConformance
                             edition.Error(DiagnosticArms.OverrideSignatureMismatch.ClassMethodOverriding, cls.DisplayName, own.DisplayName,
                                 baseM.Owner.DisplayName, baseM.DisplayName, err);
                 }
+
+                // The names that several classes above a class declare, in lineage order: above a class with one superclass, those the superclass declares and a class above it does too, then
+                // those above the superclass, which are found once for all the classes below.
+                IReadOnlyList<ExternalizedMethodName> DeclaredSeveralTimes(OoClassSymbol below)
+                {
+                    if (several.TryGetValue((below, factory), out var names)) return names;
+                    if (below.Superclasses is not [var one])
+                        names = [.. below.Lineage().Skip(1).SelectMany(Declared).GroupBy(m => m.RosterKey).Where(static g => g.Skip(1).Any()).Select(static g => g.Key)];
+                    else
+                    {
+                        var above = DeclaredSeveralTimes(one);
+                        var again = Declared(one).Select(m => m.RosterKey).Where(key => one.Lineage().Skip(1).Any(c => c.OwnMethod(key, factory) is not null)).ToList();
+                        names = again.Count == 0 ? above : [.. again.Union(above)];
+                    }
+                    several.Add((below, factory), names);
+                    return names;
+                }
+
+                IEnumerable<OoMethodSymbol> Declared(OoClassSymbol c) => factory ? c.FactoryMethods : c.Methods;
             }
         }
     }

@@ -171,12 +171,14 @@ internal sealed class IlNullability(IlReferences refs)
     };
 
     /// <summary>The flags of a type no source annotates: 0 for each reference type and generic value type in it.</summary>
+    private static readonly ImmutableArray<byte> s_oblivious = [Oblivious];
+
     private static ImmutableArray<byte> Unannotated(IlType type) => type switch
     {
         IlByRefType r => Unannotated(r.Element),
         IlArrayType a => [Oblivious, .. Unannotated(a.Element)],
         IlGenericInstanceType g => [Oblivious, .. g.Arguments.SelectMany(static a => Unannotated(a))],
         _ when type.Equals(IlPrimitiveType.Of(IlPrimitive.Void)) || type.IsValueType => [],
-        _ => [Oblivious],
+        _ => s_oblivious,
     };
 }

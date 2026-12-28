@@ -393,15 +393,8 @@ internal static class OoClassTableBuilder
         foreach (var sym in table.Classes)
             foreach (var first in sym.Superclasses)
             {
-                var chain = new List<string>();
-                bool found = false;
-                foreach (var b in first.Lineage())   // ends at a cycle that does not pass through sym: its own members report it
-                {
-                    chain.Add(b.DisplayName);
-                    if (ReferenceEquals(b, sym)) { found = true; break; }
-                }
-                if (!found) continue;
-                onCycle.Add((sym, first, chain));
+                if (!first.Lineage().Contains(sym)) continue;   // ends at a cycle that does not pass through sym: its own members report it
+                onCycle.Add((sym, first, [.. first.Lineage().TakeWhile(b => !ReferenceEquals(b, sym)).Append(sym).Select(static b => b.DisplayName)]));
                 break;   // one report per class
             }
         foreach (var (sym, through, chain) in onCycle)

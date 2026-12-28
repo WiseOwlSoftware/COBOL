@@ -108,7 +108,7 @@ internal sealed class BoundUnit
     /// name, which alone identifies it in a run unit (§2023:8.3.2.2 GRL2.1 externalizes the "program-names of outermost programs",
     /// and "when two or more source elements identify something with the same externalized name, they refer to the same
     /// instance"), so two outermost programs of different externalized names never share one. A run-time datum, never C# text.</summary>
-    public string RegistryKey => Parent is null
+    public string RegistryKey => field ??= Parent is null
         ? WiseOwl.Cobol.Runtime.Control.ProgramTable.OutermostPath(ExternalizedName)
         : WiseOwl.Cobol.Runtime.Control.ProgramTable.ContainedPath(Parent.RegistryKey, Name);
 

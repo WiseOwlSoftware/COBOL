@@ -75,7 +75,7 @@ internal sealed class ProgramClassEmitter
             var flag = new PrimitiveType(Primitive.Boolean);
             var self = new ModuleType(QualifiedClassName(unit));
             // What the instance is created over (StaticStorage.NewInstance): the containing program's instance (GLOBAL storage lives there, ISO §2023:13.18.27), and the
-            // unit's static storage, the one copy of a run unit (§2023:8.6.4). The constructor stores each.
+            // unit's static storage, the one copy of a run unit (§2023:8.6.4). The constructor stores each, and the farther container of a deep program (ContainerWalk).
             var over = new List<(ParameterDecl Parameter, string Field)>();
             if (unit.Parent is { } container)
                 over.Add((b.Stamp(new ParameterDecl("__o", new ModuleType(QualifiedClassName(container)), Nullability.NotNull, null)), MemberNames.OuterField));
@@ -83,8 +83,21 @@ internal sealed class ProgramClassEmitter
                 over.Add((b.Stamp(new ParameterDecl("__s", StaticStorage.TypeOf(self), Nullability.NotNull, null)), MemberNames.StaticStorageField));
             foreach (var (parameter, field) in over) members.Add(Field(field, parameter.Type, isReadOnly: true));
             if (over.Count > 0)
-                members.Add(b.Stamp(new ConstructorDecl([.. over.Select(static o => o.Parameter)], Visibility.Public, b.Block([.. over.Select((o, i) =>
-                    b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, o.Field, o.Parameter.Type, false)), b.Load(b.ParamAt(i, o.Parameter.Name, o.Parameter.Type)))))]))));
+            {
+                EmitStmt Hold(string field, EmitType type, EmitExpr value) => b.Do(b.Store(b.FieldAt(b.Load(b.ThisAt(self)), new FieldRef(self, field, type, false)), value));
+                var stores = ImmutableArray.CreateBuilder<EmitStmt>();
+                for (int i = 0; i < over.Count; i++) stores.Add(Hold(over[i].Field, over[i].Parameter.Type, b.Load(b.ParamAt(i, over[i].Parameter.Name, over[i].Parameter.Type))));
+                var containers = Containers(unit);
+                if (ContainerWalk.Span(containers.Count) is > 1 and var span)
+                {
+                    var direct = over[0].Parameter;
+                    var (farther, instance) = ContainerWalk.Out(b, (ModuleType)direct.Type, b.Load(b.ParamAt(0, direct.Name, direct.Type)), containers.Count - 1, span - 1,
+                        levels => new ModuleType(QualifiedClassName(containers[levels])));
+                    members.Add(Field(MemberNames.FartherField, farther, isReadOnly: true));
+                    stores.Add(Hold(MemberNames.FartherField, farther, instance));
+                }
+                members.Add(b.Stamp(new ConstructorDecl([.. over.Select(static o => o.Parameter)], Visibility.Public, b.Block([.. stores]))));
+            }
             // true during a CALL activation: EXIT PROGRAM is CONTINUE otherwise (ISO §2023:14.9.14.4 GR2)
             members.Add(Field("__asCalled", flag));
             // The guard's storage duration is the connector's scope: §2023:14.6.2.3.2 action 3 puts internal connectors in no open mode only when data
@@ -103,7 +116,7 @@ internal sealed class ProgramClassEmitter
             // emitter shares (a CLASS-ID with either clause needs them on its emitted methods).
             foreach (var member in ObjectComputerEmit.Members(b, data, classificationField: true)) members.Add(member);
 
-            foreach (var bridge in unit.Bridges) members.Add(bridge.Kind == CallBridgeKind.Presence ? GlobalPresence(unit, bridge, b) : GlobalBridge(unit, bridge, b));
+            int bridges = members.Count;
             foreach (var member in ObjectCellEmitter.ExternalBackings(_owner.Current.Ctx, b, data, self)) members.Add(member);
 
             // The unit's one DataEmitter: it emits the data fields, and composes the formals' unbound seeds below and in the Call method
@@ -253,6 +266,21 @@ internal sealed class ProgramClassEmitter
             if (unit.Children.Count > 0) _owner.Current.ClauseSubscripts.NameGlobal();
             members.AddRange(_owner.Current.ClauseSubscripts.TakeMembers(b));
 
+            // Every global name of every container is a name of this program (§2023:8.4.6.2.1 GR1), and a class has a bridge for those its code names: all of them would make a run unit of
+            // many contained programs and many global items as large as their product.
+            if (unit.Bridges.Count > 0)
+            {
+                var named = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var member in members)
+                    EmitWalk.Walk(member, node =>
+                    {
+                        if (node is Call { Target: MethodRef { Role: MethodRole.Getter, DeclaringType: ModuleType declaring } getter } && declaring.Equals(self)) named.Add(getter.Name);
+                        return true;
+                    });
+                members.InsertRange(bridges, unit.Bridges.Where(bridge => named.Contains("get_" + bridge.MemberClrName))
+                    .Select(bridge => bridge.Kind == CallBridgeKind.Presence ? GlobalPresence(unit, bridge, b) : GlobalBridge(unit, bridge, b)));
+            }
+
             // the contained programs, each beginning its own unit, so after this class's members are recorded
             foreach (var child in unit.Children) members.Add(EmitProgramClass(child));
         }
@@ -341,8 +369,8 @@ internal sealed class ProgramClassEmitter
     }
 
     /// <summary>The one reading of a <see cref="ContainerAnchor"/>: the program that declares <paramref name="bridge"/>'s member, the class
-    /// that declares it, and the receiver it is read through: the chain of containing instances out of <paramref name="unit"/> (<c>__outer.__outer</c>), and for a
-    /// static item the static storage of the last (<c>__outer.__statics</c>; a RECURSIVE program's WORKING-STORAGE is static data, ISO §2023:13.5.4 GR1).</summary>
+    /// that declares it, and the receiver it is read through: the way out of <paramref name="unit"/> to its instance (<see cref="ContainerWalk"/>), and for a
+    /// static item the static storage of the last (<c>__statics</c>; a RECURSIVE program's WORKING-STORAGE is static data, ISO §2023:13.5.4 GR1).</summary>
     private static (BoundUnit Container, ModuleType Declaring, EmitExpr Receiver) Anchored(BoundUnit unit, CallBridge bridge, EmitBuilder b)
     {
         return bridge.Anchor switch
@@ -355,22 +383,23 @@ internal sealed class ProgramClassEmitter
             (at.Container, StaticStorage.TypeOf(at.Type), b.Load(StaticStorage.Holder(b, at.Type, at.Instance)));
     }
 
-    /// <summary>The containing program <paramref name="depth"/> levels out of <paramref name="unit"/> (1, the directly containing one), its class, and its instance, read
-    /// through each class's <c>__outer</c> field in turn.</summary>
+    /// <summary>The containing program <paramref name="depth"/> levels out of <paramref name="unit"/> (1, the directly containing one), its class, and its instance.</summary>
     private static (BoundUnit Container, ModuleType Declaring, EmitExpr Receiver) OutTo(BoundUnit unit, CallBridge bridge, int depth, EmitBuilder b)
     {
         if (depth <= 0) throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {depth} levels out of '{unit.Name}': a bridge names a containing program's member");
+        var containers = Containers(unit);
+        if (depth > containers.Count) throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {depth} levels out of '{unit.Name}'");
         var type = new ModuleType(QualifiedClassName(unit));
-        EmitExpr receiver = b.Load(b.ThisAt(type));
-        var at = unit;
-        for (int level = 0; level < depth; level++)
-        {
-            at = at.Parent ?? throw new InvalidOperationException($"the GLOBAL bridge '{bridge.MemberClrName}' is anchored {depth} levels out of '{unit.Name}'");
-            var outer = new ModuleType(QualifiedClassName(at));
-            receiver = b.Load(b.FieldAt(receiver, new FieldRef(type, MemberNames.OuterField, outer, false)));
-            type = outer;
-        }
-        return (at, type, receiver);
+        var (declaring, receiver) = ContainerWalk.Out(b, type, b.Load(b.ThisAt(type)), containers.Count, depth, levels => new ModuleType(QualifiedClassName(containers[levels - 1])));
+        return (containers[depth - 1], declaring, receiver);
+    }
+
+    /// <summary>The programs that contain <paramref name="unit"/>, the nearest first.</summary>
+    private static List<BoundUnit> Containers(BoundUnit unit)
+    {
+        var containers = new List<BoundUnit>();
+        for (var at = unit.Parent; at is not null; at = at.Parent) containers.Add(at);
+        return containers;
     }
 
     private static readonly PrimitiveType Flag = new(Primitive.Boolean);

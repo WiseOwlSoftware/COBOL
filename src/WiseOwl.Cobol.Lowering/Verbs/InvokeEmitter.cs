@@ -66,9 +66,9 @@ internal sealed class InvokeEmitter(EmitContext ctx, NumericRenderer num, MoveEm
             var read = tree.Places.Read(recv);
             var factory = b.NewLocal(ctx.Names.Next(NameStems.NewFactory), read.Type);
             body.Add(b.Commented(b.LocalDecl(factory, ObjectNodes.RequireNonNull(b, read, read.Type)), "§2023:14.9.23.4 GR5"));
-            // a reference typed by an interface (a carried class's factory interface, which declares BASE's New among its methods: EmitClassInterfaces) calls the
+            // a reference typed by an interface (a carried class's factory interface, which has BASE's New among its methods: EmitClassInterfaces) calls the
             // interface's member; any other is a factory class, which derives from the runtime's factory base
-            var calledOn = recv.Item.Pic?.ObjectRef is { IsClrInterface: true } ? newMethod with { DeclaringType = ObjectNodes.ObjectTypeOf(recv) } : newMethod;
+            var calledOn = recv.Item.Pic?.ObjectRef is { IsClrInterface: true } ? newMethod with { DeclaringType = MethodCallNodes.ClassInterfaceOf(inv, inv.Method!) } : newMethod;
             call = modules.Linked(b, b.Call(calledOn, b.Load(b.LocalAt(factory))), "New");
         }
         else

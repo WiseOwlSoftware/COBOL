@@ -24,14 +24,18 @@ internal sealed class UntilExitPlacement
 {
     private readonly List<(int Pc, DiagnosticCursor At)> _sites = [];
     private readonly List<(PcRange Range, string Place)> _barring = [];
+    private readonly HashSet<BoundStatement> _read = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Record a PERFORM statement specifying UNTIL EXIT, bound in paragraph <paramref name="pc"/>, that
     /// neither carries VARYING / TEST itself nor lies lexically under a PERFORM that does.</summary>
     public void AddSite(int pc, DiagnosticCursor at) => _sites.Add((pc, at));
 
-    /// <summary>Record procedure ranges executed by a PERFORM written with the VARYING phrase or a TEST phrase at
-    /// <paramref name="place"/> (<see cref="EditionContext.LineWords"/>): an out-of-line PERFORM's own specified set, or every procedure an
-    /// inline PERFORM's imperative-statement-1 transfers to and returns from.</summary>
+    /// <summary>Record every procedure that <paramref name="body"/>, the imperative-statement-1 of an inline PERFORM written with the VARYING phrase or a TEST phrase at
+    /// <paramref name="place"/>, transfers to and returns from. Such a PERFORM inside it was bound, and its body read, before it: a paragraph under both is reported under the inner one.</summary>
+    public void AddBarringBody(IEnumerable<BoundStatement> body, string place) => AddBarringRanges(ProcedureReach.ReturningTransfersIn(body, _read), place);
+
+    /// <summary>Record the procedure ranges an out-of-line PERFORM written with the VARYING phrase or a TEST phrase at
+    /// <paramref name="place"/> (<see cref="EditionContext.LineWords"/>) executes, its own specified set.</summary>
     public void AddBarringRanges(IEnumerable<PcRange> ranges, string place)
     {
         foreach (var range in ranges) _barring.Add((range, place));
