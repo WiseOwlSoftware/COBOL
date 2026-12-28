@@ -41,7 +41,7 @@
   Any other debugging line is the
   latest logical line, so a continuation line after it continues it ("continuation of debugging lines is permitted"); a
   debugging line of spaces is a blank line (§2023:6.5 GR2), and a continuation line never continues it. <!-- maintainers: Witnesses:
-  `conformance:cases/_unassigned/pb1914_debugging_line_between_literal_parts`, `conformance:cases/_unassigned/pb1914_debugging_line_continued_under_clause`,
+  `conformance:wiseowl/cases/_unassigned/pb1914_debugging_line_between_literal_parts`, `conformance:cases/_unassigned/pb1914_debugging_line_continued_under_clause`,
   `unit:LogicalLineBuilderTests.DebuggingLine_*`. --> The NIST `S` / `Y` letters are the
   `--nist` dialect, not the `D` indicator: they stay comment lines whatever the clause says. A debugging line that
   stands inside an open PICTURE clause or an open subscript or reference-modification region is decided the same way: the line is source under the clause (`MOVE A(1` / `D    + 2` /
