@@ -24,7 +24,8 @@ public sealed class PartwiseItemCostTests
     private const long Tolerance = 200;
 
     private const string SliceStore = "MOVE \"ab\" TO X(P:2)", StringAtPointer = "MOVE P TO Q STRING \"ab\" DELIMITED BY SIZE INTO X POINTER Q",
-        SliceRead = "MOVE X(P:3) TO C3", Unstring = "MOVE P TO Q UNSTRING X DELIMITED BY \",\" INTO C3 POINTER Q", SliceArgument = "CALL \"SUBC\" USING X(P:3)";
+        SliceRead = "MOVE X(P:3) TO C3", Unstring = "MOVE P TO Q UNSTRING X DELIMITED BY \",\" INTO C3 POINTER Q", SliceArgument = "CALL \"SUBC\" USING X(P:3)",
+        Addressed = "SET ADDRESS OF AT-X TO ADDRESS OF X(P:2) MOVE \"ab\" TO AT-X";
 
     /// <summary>The forms of X, each with the statements that touch a constant number of its positions. <c>@</c> is the length.</summary>
     private static readonly (string Form, string Data, string Linkage, string[] Statements)[] Cells =
@@ -43,8 +44,8 @@ public sealed class PartwiseItemCostTests
             ["MOVE N\"ab\" TO X(P:2)", "MOVE P TO Q STRING N\"ab\" DELIMITED BY SIZE INTO X POINTER Q", "MOVE X(P:3) TO N3", "MOVE FUNCTION LENGTH(X) TO Q"]),
         ("national", "01 X PIC N(@).", "", ["MOVE N\"ab\" TO X(P:2)", "MOVE P TO Q STRING N\"ab\" DELIMITED BY SIZE INTO X POINTER Q", "MOVE X(P:3) TO N3"]),
         ("bit", "01 X PIC 1(@) USAGE BIT.", "", ["MOVE B\"10\" TO X(P:2)", "MOVE X(P:3) TO B3"]),
-        ("formal of fixed length", "01 W PIC X(@).", "01 X PIC X(@).", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument]),
-        ("formal of any length", "01 W PIC X(@).", "01 X PIC X ANY LENGTH.", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument]),
+        ("formal of fixed length", "01 W PIC X(@).", "01 X PIC X(@). 01 AT-X PIC X(2) BASED.", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument, Addressed]),
+        ("formal of any length", "01 W PIC X(@).", "01 X PIC X ANY LENGTH. 01 AT-X PIC X(2) BASED.", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument, Addressed]),
         ("formal of dynamic length", "01 W PIC X DYNAMIC LENGTH LIMIT @.", "01 X PIC X DYNAMIC LENGTH LIMIT @.", [SliceStore, StringAtPointer, SliceRead, Unstring, SliceArgument]),
     ];
 
@@ -56,6 +57,8 @@ public sealed class PartwiseItemCostTests
         ("national", "01 X PIC N(@).", "X", "01 L PIC N(@).", "MOVE N\"q\" TO L(3:1)"),
         ("bit", "01 X PIC 1(@) USAGE BIT.", "X", "01 L PIC 1(@) USAGE BIT.", "MOVE B\"0\" TO L(3:1)"),
         ("dynamic length", "01 X PIC X DYNAMIC LENGTH LIMIT @.", "X", "01 L PIC X DYNAMIC LENGTH LIMIT @.", "MOVE \"q\" TO L(3:1)"),
+        ("dynamic length in a record", "01 G. 05 A PIC 9(5) VALUE 1. 05 X PIC X DYNAMIC LENGTH LIMIT @. 05 V PIC X(9).", "X", "01 L PIC X DYNAMIC LENGTH LIMIT @.", "MOVE \"q\" TO L(3:1)"),
+        ("formal whose address is taken", "01 X PIC X(@).", "X", "01 L PIC X(@). 01 AT-L PIC X(2) BASED.", "SET ADDRESS OF AT-L TO ADDRESS OF L(3:2) MOVE \"qr\" TO AT-L"),
         ("group with a number", "01 X. 05 A PIC S9(7) COMP-3 VALUE 2. 05 T PIC X(@).", "X", "01 L. 05 A PIC S9(7) COMP-3. 05 T PIC X(@).", "MOVE \"q\" TO T OF L(3:1)"),
         ("leading positions of a group", "01 X. 05 A PIC S9(7) COMP-3 VALUE 2. 05 T PIC X(@). 05 V PIC X(9).", "X", "01 L. 05 A PIC S9(7) COMP-3. 05 T PIC X(@).", "MOVE \"q\" TO T OF L(3:1)"),
         ("part of a group", "01 X. 05 T PIC X(@). 05 V PIC X(9).", "X(FUNCTION MOD(I 5) + 3:@)", "01 L PIC X(@).", "MOVE \"q\" TO L(3:1)"),
