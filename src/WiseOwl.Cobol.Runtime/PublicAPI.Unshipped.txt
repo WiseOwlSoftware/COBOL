@@ -1902,7 +1902,7 @@ WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.PerformFrameStack(WiseOwl.Cobol.Runtime.Exceptions.IActivationIdentity! activations) -> void
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.PopPerformFrame() -> void
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.PushPerformFrame(WiseOwl.Cobol.Runtime.Exceptions.PerformFrame! f) -> void
-WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.RunTopFrame(string! ec, string? file) -> int
+WiseOwl.Cobol.Runtime.Exceptions.PerformFrameStack.RunTopFrame(string? ec, string? file) -> int
 WiseOwl.Cobol.Runtime.GeneratedCodeCallableAttribute
 WiseOwl.Cobol.Runtime.GeneratedCodeCallableAttribute.GeneratedCodeCallableAttribute() -> void
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag

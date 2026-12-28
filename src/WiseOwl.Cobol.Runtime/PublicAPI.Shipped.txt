@@ -1090,7 +1090,7 @@ WiseOwl.Cobol.Runtime.Exceptions.NonfatalSelectorFn.NonfatalSelectorFn(System.Fu
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrame
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrame.Handling.get -> bool
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrame.Handling.set -> void
-WiseOwl.Cobol.Runtime.Exceptions.PerformFrame.Matcher.get -> System.Func<string!, string?, int>!
+WiseOwl.Cobol.Runtime.Exceptions.PerformFrame.Matcher.get -> System.Func<string?, string?, int>!
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrame.Matcher.init -> void
 WiseOwl.Cobol.Runtime.Exceptions.PerformFrame.PerformFrame() -> void
 WiseOwl.Cobol.Runtime.Globalization.CharacterClassification
