@@ -66,11 +66,7 @@ internal sealed class ElementBinders
 
     /// <summary>The signature of the program or function <paramref name="unit"/> (its USING formals and RETURNING item,
     /// ISO §2023:14.8.2, §2023:14.8.3), which the group's repository search, the AS NESTED table and the prototype-pair screens compare.</summary>
-    public CalleeSignature SignatureOf(BoundUnit unit)
-    {
-        var linkage = Of(unit).Data.Linkage;
-        return new CalleeSignature(linkage.Formals, linkage.Returning);
-    }
+    public CalleeSignature SignatureOf(BoundUnit unit) => Of(unit).Data.Linkage.Signature;
 
     /// <summary>The binders of <paramref name="cls"/>'s OBJECT half.</summary>
     public ElementBinding ObjectOf(OoClassUnit cls) =>

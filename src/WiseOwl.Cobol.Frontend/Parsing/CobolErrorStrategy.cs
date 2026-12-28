@@ -546,6 +546,80 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         while (stream.LA(1) == CobolLexer.DOT) recognizer.Consume();
     }
 
+    /// <summary>A sentence of a declarative section that no statement and no header begins is one fault, and the section goes on with the sentence after it. A word that can begin
+    /// none (the AT of <c>AT DISPLAY "A".</c>) is refused where it stands, and a name or an integer that neither <c>SECTION</c> nor a period follows (<c>1 TO S.</c>) at the word
+    /// after it, which its header does not take. Left to the base, the section and the portion would end there, at a token the division's own sentences may begin with, and the
+    /// END DECLARATIVES that is written (ISO §2023:14.3) would be refused as one that ends nothing. The portion's own end, a division header after it and the header of the next section
+    /// are no part of the sentence.</summary>
+    private void SkipsFaultedDeclarativeSentences(Parser recognizer)
+    {
+        if ((recognizer.Context as CobolParserCore.DeclarativeSectionContext ?? recognizer.Context.Parent as CobolParserCore.DeclarativeSectionContext) is not { } section
+            || recognizer.Context.RuleIndex is not (CobolParserCore.RULE_declarativeSection or CobolParserCore.RULE_declarativeParagraph)
+            || !recognizer.Atn.NextTokens(recognizer.Atn.states[recognizer.State]).Contains(CobolLexer.MOVE)) return;
+        var stream = (ITokenStream)recognizer.InputStream;
+        while (stream.LT(1) is var word && word.Type is not (TokenConstants.EOF or CobolLexer.DOT or CobolLexer.END or CobolLexer.IDENTIFICATION)
+               && !ParserGrammarFacts.StatementOpeners.Contains(word.Type) && TokenSpan.PreviousDefault(stream, word.TokenIndex) is { Type: CobolLexer.DOT })
+        {
+            if (!Follows(recognizer).MayFollow(recognizer.Atn.states[recognizer.State], recognizer.Context, word.Type))
+                ReportAfter(section, (ParserRuleContext)section.Parent);
+            else if (stream.LA(2) is CobolLexer.DOT or CobolLexer.SECTION or CobolLexer.OF or CobolLexer.IN or TokenConstants.EOF)
+                return;
+            else
+            {
+                recognizer.Consume();
+                ReportAfter(section.sectionName(), section);
+            }
+            // The word refused is part of the sentence whatever follows it (AT SECTION.), so every round goes on.
+            if (stream.LA(1) is not (TokenConstants.EOF or CobolLexer.DOT)) recognizer.Consume();
+            while (stream.LA(1) is not (TokenConstants.EOF or CobolLexer.DOT) && !EndsADeclarativeSection(stream, stream.LT(1))) recognizer.Consume();
+            if (stream.LA(1) == CobolLexer.DOT) recognizer.Consume();
+            ReportMatch(recognizer);
+        }
+
+        // Reports the next token as the rule of `around` would, after an element like `element`: another section after this one, or the SECTION of a header after its name.
+        void ReportAfter(ParserRuleContext element, ParserRuleContext around)
+        {
+            var (state, context) = (recognizer.State, recognizer.Context);
+            recognizer.State = ((RuleTransition)recognizer.Atn.states[element.invokingState].Transition(0)).followState.stateNumber;
+            recognizer.Context = around;
+            Report(recognizer, stream.LT(1), null, ErrorKind.InputMismatch);
+            (recognizer.State, recognizer.Context) = (state, context);
+        }
+    }
+
+    /// <summary>A declarative section whose header is wrong is one fault, and the portion goes on with the next section; a portion that begins with no section goes on after its
+    /// END DECLARATIVES. There is no section to hold the sentences between, which are read once the header is right. A portion without its end is left to the base.</summary>
+    private bool SkipsToTheNextDeclarativeSection(Parser recognizer)
+    {
+        if (_fault.ReparsedFromItsStart || recognizer.Context.RuleIndex is not (CobolParserCore.RULE_declarativeSection or CobolParserCore.RULE_declarativePart)) return false;
+        bool wholePortion = recognizer.Context.RuleIndex == CobolParserCore.RULE_declarativePart;
+        var stream = (ITokenStream)recognizer.InputStream;
+        var end = stream.LT(1);
+        while (end is not null and not { Type: TokenConstants.EOF or CobolLexer.IDENTIFICATION }
+               && (!EndsADeclarativeSection(stream, end) || wholePortion && end.Type != CobolLexer.END))
+            end = TokenSpan.NextDefault(stream, end.TokenIndex);
+        if (end is null or { Type: TokenConstants.EOF or CobolLexer.IDENTIFICATION }) return false;
+        while (stream.LT(1).TokenIndex < end.TokenIndex) recognizer.Consume();
+        if (wholePortion)
+        {
+            recognizer.Consume();   // END
+            recognizer.Consume();   // DECLARATIVES
+            if (stream.LA(1) == CobolLexer.DOT) recognizer.Consume();
+        }
+        ReportMatch(recognizer);
+        return true;
+    }
+
+    /// <summary>Does <paramref name="at"/> end the declarative section before it: is it the first token of the portion's END DECLARATIVES, of the header of the next section or of a division header
+    /// of the next program?</summary>
+    private static bool EndsADeclarativeSection(ITokenStream stream, IToken at)
+        => TokenSpan.NextDefault(stream, at.TokenIndex) is { } next && (at.Type, next.Type) switch
+        {
+            (CobolLexer.END, CobolLexer.DECLARATIVES) or (CobolLexer.IDENTIFICATION, CobolLexer.DIVISION) => true,
+            (not CobolLexer.EXIT, CobolLexer.SECTION) => TokenSpan.NextDefault(stream, next.TokenIndex) is { Type: CobolLexer.DOT },
+            _ => false,
+        };
+
     /// <summary>A verb alone in its sentence is faulted at its period, whichever verb. <c>DISPLAY.</c> is
     /// the statement lacking the operand its general format prints (§2023:14.9.11.2 Format 1: identifier-1 or literal-1, one or
     /// more; §2023:14.9.15.2: FREE data-name-1 …), so the prediction runs through the verb and dies at the period, and that is
@@ -625,6 +699,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
     {
         _discardedUnitTail = false;   // a loop recovery (Sync) discards without a Recover to finish it: never carry its mark over
         var input = (ITokenStream)recognizer.InputStream;
+        if (SkipsToTheNextDeclarativeSection(recognizer)) return;
         if (!_fault.ReparsedFromItsStart && recognizer is CobolParserCoreBase parser && e is NoViableAltException died
             && FaultedStatementOf(parser, died) is { } statement && FaultedStatement.IsTheParsersOwn(parser, statement.Verb) && !CoversMoreThan(statement))
         {
@@ -1156,6 +1231,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             SkipsBareVerbSentences(recognizer);
         }
         if (InErrorRecoveryMode(recognizer) && APhraseFollowsTheFaultedStatement(recognizer)) ReportMatch(recognizer);
+        if (!InErrorRecoveryMode(recognizer)) SkipsFaultedDeclarativeSentences(recognizer);
         if (_ledger.HasLeft)
         {
             if (_ledger.TakesThePhraseAhead(recognizer) is { } statementAt)

@@ -137,8 +137,14 @@ internal static class PrototypeSignatures
     /// whether there is a RETURNING item.</summary>
     public readonly record struct Mismatch(string What, DataItem? Described = null);
 
-    /// <summary>The one comparison of two signatures: their first <see cref="Mismatch"/>, or null.</summary>
-    public static Mismatch? FirstMismatch(CalleeSignature a, CalleeSignature b)
+    /// <summary>The one comparison of two signatures: their first <see cref="Mismatch"/>, or null. The half of a signature whose operand was
+    /// refused where it is written (<see cref="CalleeSignature.FormalsRefused"/>, <see cref="CalleeSignature.ReturningRefused"/>) differs from
+    /// nothing: that report is the one.</summary>
+    public static Mismatch? FirstMismatch(CalleeSignature a, CalleeSignature b) =>
+        (a.FormalsRefused || b.FormalsRefused ? null : FormalMismatch(a, b))
+        ?? (a.ReturningRefused || b.ReturningRefused ? null : ReturningMismatch(a, b));
+
+    private static Mismatch? FormalMismatch(CalleeSignature a, CalleeSignature b)
     {
         if (a.Formals.Count != b.Formals.Count)
             return new($"the number of USING formals ({a.Formals.Count} and {b.Formals.Count})");
@@ -152,6 +158,11 @@ internal static class PrototypeSignatures
             if (fa.Optional != fb.Optional) return new($"USING formal {i + 1}'s OPTIONAL");
             if (!SameDescription(fa.Item, fb.Item)) return new($"USING formal {i + 1}'s description", fa.Item);
         }
+        return null;
+    }
+
+    private static Mismatch? ReturningMismatch(CalleeSignature a, CalleeSignature b)
+    {
         // §2023:14.8.3.1: a returning item is present "if and only if"; presence is half the fact, description the other.
         if ((a.Returning is null) != (b.Returning is null)) return new("the presence of a RETURNING item");
         return a.Returning is null || SameDescription(a.Returning, b.Returning!)

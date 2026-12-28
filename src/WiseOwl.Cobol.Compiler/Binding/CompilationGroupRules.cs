@@ -104,7 +104,10 @@ internal static class CompilationGroupRules
         {
             if (!u.IsFunction) continue;
             using var functionAt = edition.At(sources.NameOf(u));   // the FUNCTION-ID word: a group-level pass has no walker cursor
-            if (binders.Of(u).Data.Linkage.Returning is null)
+            var signature = binders.SignatureOf(u);
+            // A header operand refused where it is written: every activation of the function is that refusal's cascade.
+            if (signature.FormalsRefused || signature.ReturningRefused) edition.NoteEntryRefusalReported(u);
+            if (signature is { Returning: null, ReturningRefused: false })
             {
                 edition.Error(DiagnosticArms.FunctionIdReturningRequired.ReturningPhraseSpecifiedFunctionFunctionCannot, u.WrittenName,
                     u.IsPrototype ? "prototype" : "definition");

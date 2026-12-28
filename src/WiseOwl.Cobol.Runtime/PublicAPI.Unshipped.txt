@@ -1303,7 +1303,9 @@ WiseOwl.Cobol.Runtime.Control.ActivationDescription.ObjectNameIsParameter.get ->
 WiseOwl.Cobol.Runtime.Control.ActivationDescription.ObjectNameIsParameter.init -> void
 WiseOwl.Cobol.Runtime.Control.ActivationDescription.PointerType.get -> string?
 WiseOwl.Cobol.Runtime.Control.ActivationDescription.PointerType.init -> void
-WiseOwl.Cobol.Runtime.Control.ActivationDescription.Slice.get -> WiseOwl.Cobol.Runtime.Control.SliceMeasure
+WiseOwl.Cobol.Runtime.Control.ActivationDescription.PositionsAreMaximum.get -> bool
+WiseOwl.Cobol.Runtime.Control.ActivationDescription.PositionsAreMaximum.init -> void
+WiseOwl.Cobol.Runtime.Control.ActivationDescription.Slice.get -> bool
 WiseOwl.Cobol.Runtime.Control.ActivationDescription.Slice.init -> void
 WiseOwl.Cobol.Runtime.Control.ActivationMatch
 WiseOwl.Cobol.Runtime.Control.ActivationSignature
@@ -1719,10 +1721,6 @@ WiseOwl.Cobol.Runtime.Control.Signals.SortTerminationSignal
 WiseOwl.Cobol.Runtime.Control.Signals.SortTerminationSignal.Action.get -> int
 WiseOwl.Cobol.Runtime.Control.Signals.SortTerminationSignal.File.get -> string!
 WiseOwl.Cobol.Runtime.Control.Signals.SortTerminationSignal.SortTerminationSignal(string! file, int action) -> void
-WiseOwl.Cobol.Runtime.Control.SliceMeasure
-WiseOwl.Cobol.Runtime.Control.SliceMeasure.Evaluated = 1 -> WiseOwl.Cobol.Runtime.Control.SliceMeasure
-WiseOwl.Cobol.Runtime.Control.SliceMeasure.MaximumExtent = 2 -> WiseOwl.Cobol.Runtime.Control.SliceMeasure
-WiseOwl.Cobol.Runtime.Control.SliceMeasure.None = 0 -> WiseOwl.Cobol.Runtime.Control.SliceMeasure
 WiseOwl.Cobol.Runtime.Control.StorageCell.BitCarrier(int startBit, int positions) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
 WiseOwl.Cobol.Runtime.Control.StorageCell.BitSlice(int startBit, int positions, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, bool allowZeroLength) -> string!
 WiseOwl.Cobol.Runtime.Control.StorageCell.BitWindow(int startBit, int count) -> string!

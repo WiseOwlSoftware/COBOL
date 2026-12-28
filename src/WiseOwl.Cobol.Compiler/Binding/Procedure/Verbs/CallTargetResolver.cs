@@ -53,7 +53,9 @@ internal sealed record CallTarget
     /// phrases are bound, so each reports its own fault.</summary>
     internal required BoundStatement? OperandRefusal { get; init; }
 
-    internal IReadOnlyList<LinkageFormal>? Formals => Callee?.Formals;
+    /// <summary>The formal parameters the arguments correspond to, or null when they are not known: the signature is not, or the callee's header
+    /// names an operand that was refused where it is written.</summary>
+    internal IReadOnlyList<LinkageFormal>? Formals => Callee is { FormalsRefused: false } known ? known.Formals : null;
 
     /// <summary>How the conformance diagnostics name the callee: the checks are one set, and only the provenance of the signature
     /// differs.</summary>

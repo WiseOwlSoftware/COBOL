@@ -204,7 +204,7 @@ internal sealed class RepositoryIndexCache : IRepositoryProvider
     private static ProgramAnswer ProgramAnswerOf(Hit hit) => new(hit.Record.ExternalizedName, hit.Signature, hit.Origin);
 
     private static FunctionAnswer FunctionAnswerOf(Hit hit) =>
-        new(new UserFunctionSignature(hit.Record.Name, hit.Record.ExternalizedName, hit.Decoded!.Returning, hit.Decoded.Formals,
+        new(new UserFunctionSignature(hit.Record.Name, hit.Record.ExternalizedName, hit.Signature,
             DefinitionCompiledHere: false), hit.Origin);
 
     /// <summary>The unit kinds a question of <paramref name="family"/> is answered by, in the order a location is searched: a

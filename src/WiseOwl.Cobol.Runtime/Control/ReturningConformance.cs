@@ -143,7 +143,7 @@ public static class ReturningConformance
         if (receiving.Shape is ActivationShape.AlphanumericGroup || sending.Shape is ActivationShape.AlphanumericGroup)
         {
             bool alphanumeric = ActivationClauses.IsAlphanumericGroupPartner(receiving) && ActivationClauses.IsAlphanumericGroupPartner(sending);
-            return alphanumeric && (sending.AnyLength || ActivationClauses.HasLength(receiving, sending.Positions))
+            return alphanumeric && (sending.AnyLength || ActivationClauses.SameLength(receiving, sending))
                 ? null
                 : $"the returning item ({sending}) and the receiving item ({receiving}) are not two alphanumeric items "
                   + "of the same length" + (alphanumeric ? ActivationClauses.LengthDifference(receiving, sending, "receiving item", "returning item") : "")

@@ -1372,8 +1372,12 @@ public sealed record RefModPlace(Place Inner, Position Start, Position? Length) 
     /// <see cref="PositionCount"/> of an ANY LENGTH item, which is the one position its PICTURE spells: a slice of one
     /// would measure one position, so <c>MOVE LA(2:5) TO X1 X2</c> would carry one character through its intermediate and
     /// a typed group formal would refuse the slice as zero positions long.</summary>
-    public int MaximumInnerPositions =>
-        Inner.Item.IsAnyLength ? WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.MaxLength : PositionCount(Inner.Item);
+    public int MaximumInnerPositions => MaximumPositions(Inner.Item) ?? PositionCount(Inner.Item);
+
+    /// <summary>The most positions an elementary item whose length is a run-time value can have, a DYNAMIC LENGTH item's or an ANY LENGTH item's, or null for every item
+    /// whose description states its length. The one bound of such an item, whole (<c>ItemDescriptions.Of</c>) or reference-modified (<see cref="MaximumInnerPositions"/>).</summary>
+    public static int? MaximumPositions(DataItem item) =>
+        item.IsAnyLength ? WiseOwl.Cobol.Runtime.Values.Text.CobolDynString.MaxLength : item is { IsDynamicLength: true, IsGroup: false } ? PositionCount(item) : null;
 
     /// <summary>identifier-1's positions when its length is a compile-time quantity (the <c>innerLength</c> a static
     /// reader passes to <see cref="StaticLength"/>) or null for an ANY LENGTH or DYNAMIC LENGTH identifier-1, whose

@@ -51,11 +51,12 @@ public static class ActivationDescriptions
         };
     }
 
-    /// <summary>The number of positions at which <paramref name="argument"/>, a slice whose length is a run-time value, matches <paramref name="formal"/>
-    /// (§2023:9.3.6 match rule 3), or null when it matches at none it can have or is no such slice.</summary>
+    /// <summary>The number of positions at which <paramref name="argument"/>, an item whose length is a run-time value, matches <paramref name="formal"/>
+    /// (§2023:9.3.6 match rule 3), or null when it matches at none it can have or is no such item. A slice can; an item described with the DYNAMIC LENGTH or the ANY
+    /// LENGTH clause has that clause whatever its length.</summary>
     public static int? MatchingLength(ActivationDescription argument, ActivationDescription formal, ConformanceClauses clauses) =>
-        argument.Slice is SliceMeasure.MaximumExtent && argument.Positions >= formal.Positions
-        && ActivationMatch.MatchViolation(argument with { Slice = SliceMeasure.Evaluated, Positions = formal.Positions }, formal, clauses) is null
+        argument.PositionsAreMaximum && argument.Positions >= formal.Positions
+        && ActivationMatch.MatchViolation(argument with { PositionsAreMaximum = false, Positions = formal.Positions }, formal, clauses) is null
             ? formal.Positions : null;
 
     /// <summary>The class facts of a description as it carries them: folded, as <see cref="ActivationDescription.ObjectName"/>

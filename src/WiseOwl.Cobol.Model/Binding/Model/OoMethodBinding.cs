@@ -37,7 +37,7 @@ public sealed class OoMethodBinding
     public DataItem? Returning { get; set; }
 
     /// <summary>Whether the header binding refused an item the USING or RETURNING phrase names, with its report. The signature lacks that item
-    /// then, and a comparison of the method's parameters or returning item with another's has no answer.</summary>
+    /// then, and a comparison of the method's parameters or returning item with another's, or with an invocation's, has no answer.</summary>
     public bool HeaderItemRefused { get; set; }
 
     /// <summary>The items the signature describes: each formal parameter's, then the RETURNING item's when there is one.</summary>

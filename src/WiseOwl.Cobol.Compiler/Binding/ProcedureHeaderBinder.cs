@@ -32,9 +32,17 @@ internal enum ProcedureHeaderOwner
 /// (<see cref="LinkageBinder.FormalIsCarrierResident"/>).</summary>
 internal readonly record struct HeaderFormal(DataItem Item, int Position, bool ByValue, bool Optional, bool CarrierResident);
 
-/// <summary>A bound procedure division header: its formals in order, and its RETURNING item or null.</summary>
+/// <summary>A bound procedure division header: its formals in order, and its RETURNING item or null. <paramref name="OperandRefused"/>: an
+/// operand names no linkage item, so what the header admits is not known.</summary>
 internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, DataItem? Returning, bool OperandRefused = false)
 {
+    /// <summary>A USING operand was refused, with its report: <see cref="Formals"/> lacks it (<see cref="CalleeSignature.FormalsRefused"/>).</summary>
+    public bool FormalsRefused { get; init; }
+
+    /// <summary>The RETURNING operand was refused, with its report: <see cref="Returning"/> is null
+    /// (<see cref="CalleeSignature.ReturningRefused"/>).</summary>
+    public bool ReturningRefused { get; init; }
+
     /// <summary>A source element with no procedure division.</summary>
     public static readonly ProcedureHeader None = new([], null);
 }
@@ -128,7 +136,11 @@ internal static class ProcedureHeaderBinder
             else
                 header.CheckReturning(rref.GetText(), returning, method);   // SR5 / SR6, §2023:13.18.60.3 SR10
         }
-        return new ProcedureHeader(formals, returning, operandRefused);
+        return new ProcedureHeader(formals, returning, operandRefused)
+        {
+            FormalsRefused = formals.Count != parameters.Length,
+            ReturningRefused = returning is null && pd.returningClause() is not null,
+        };
     }
 
     /// <summary>The ANY LENGTH placement sweep (ISO §2023:13.18.2.3 SR2/SR3/SR4) over <paramref name="candidates"/>, once the
