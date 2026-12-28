@@ -359,7 +359,7 @@ internal static class EmitDeclarationChecker
         {
             void Report(string message) => findings.Add(new(a.Origin, null, where, "D15: " + message));
             string attribute = EmitTypeText.Format(a.Ctor.DeclaringType);
-            if (a.Ctor.DeclaringType is not RuntimeType) Report($"the attribute {attribute} is no runtime type (the module declares no attribute class)");
+            if (a.Ctor.DeclaringType is not (RuntimeType or GenericInstance { Definition: RuntimeType })) Report($"the attribute {attribute} is no runtime type (the module declares no attribute class)");
             if (a.PositionalArgs.Length != a.Ctor.ParameterTypes.Length)
                 Report($"the attribute {attribute} takes {a.Ctor.ParameterTypes.Length} positional argument(s), {a.PositionalArgs.Length} given");
             else

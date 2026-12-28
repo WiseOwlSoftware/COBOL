@@ -42,17 +42,17 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
     {
         // The instance class (`: BASE` when the class INHERITS, else the CobolObject runtime root; Roslyn
         // needs no declaration ordering). A class with several superclasses derives from its first, through the copies it
-        // carries of the others' definitions, stacked above it nearest first (CopyBaseOf). The direct
-        // implements list joins the base list (§2023:11.8, the closure arrives transitively at the C# level), and a carried
+        // carries of the others' definitions, stacked above it nearest first (CopyBaseOf). Its
+        // implements list joins the base list (§2023:11.8.4 GR2), and a carried
         // class's interface with it; covariant-return conformances render as explicit interface implementations, adapters
         // that are needed because C# forbids covariant interface implementations that §2023:9.3.8.2.3 5a/5c2 permit.
         // A copy whose lineage holds a copy stacked above it implements its interfaces here (OoClassSymbol.CopiesImplementedAt).
         var copies = cls.Symbol.CopiedSuperclasses();
         var implementedHere = cls.Symbol.CopiesImplementedAt(0).ToList();
         var instBase = CarrierTypes.OfClass(CopyBaseOf(cls.Symbol, copies, 0, factory: false));
-        var instFaces = cls.Symbol.Implements.Select(i => i.ClrName)
+        var instFaces = ListedOf(cls.Symbol, factory: false)
             .Concat(cls.Symbol.IsCarried ? [NamingConvention.ClassInterfaceName(cls.Symbol.ClrName)] : [])
-            .Concat(implementedHere.SelectMany(c => c.Implements.Select(i => i.ClrName).Append(NamingConvention.ClassInterfaceName(c.ClrName))))
+            .Concat(implementedHere.SelectMany(c => ListedOf(c, factory: false).Append(NamingConvention.ClassInterfaceName(c.ClrName))))
             .Distinct().ToList();
         var members = new EmitBuilder();
         using var memberFamily = members.Family(EmitFamily.ObjectOrientedUnits);
@@ -95,9 +95,9 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         // CLASS-ID emits one: a class with no FACTORY paragraph still needs its own factory object and a
         // chain node for inherited factory methods.
         var facBase = CarrierTypes.OfClass(CopyBaseOf(cls.Symbol, copies, 0, factory: true));
-        var facFaces = cls.Symbol.FactoryImplements.Select(i => i.ClrName)
+        var facFaces = ListedOf(cls.Symbol, factory: true)
             .Concat(cls.Symbol.IsCarried ? [NamingConvention.FactoryInterfaceName(cls.Symbol.ClrName)] : [])
-            .Concat(implementedHere.SelectMany(c => c.FactoryImplements.Select(i => i.ClrName).Append(NamingConvention.FactoryInterfaceName(c.ClrName))))
+            .Concat(implementedHere.SelectMany(c => ListedOf(c, factory: true).Append(NamingConvention.FactoryInterfaceName(c.ClrName))))
             .Distinct().ToList();
         // The factory object (§2023:9.3.14.2), the current run unit's; a factory with any superclass hides that superclass's accessor (FactoryInstance).
         var extras = new List<EmitMember>
@@ -146,6 +146,11 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         return factory ? NamingConvention.FactoryClassName(type) : type;
     }
 
+    /// <summary>The interfaces that a half of <paramref name="cls"/> lists for its IMPLEMENTS clause: each one named and each that one inherits (§2023:11.8.4 GR2, §2023:11.4.4 GR2). No generated interface
+    /// extends another, so the class states them all.</summary>
+    private static IEnumerable<ClrTypeName> ListedOf(OoClassSymbol cls, bool factory) =>
+        (factory ? cls.FactoryImplements : cls.Implements).SelectMany(static i => i.InheritedClosure(includeSelf: true)).Select(static i => i.ClrName);
+
     /// <summary>One copy of a superclass's definitions (§2002:9.3.9 NOTE: "the subclasses are treated as if their source code had a
     /// copy of the superclass definitions"). The <paramref name="k"/>-th class of
     /// <see cref="OoClassSymbol.CopiedSuperclasses"/> renders a second time (its object and factory halves, from its own bound
@@ -166,7 +171,7 @@ internal sealed class ClassUnitEmitter(ProgramEmitter program, DispatchState dis
         {
             ClrTypeName type = NamingConvention.CopyClassName(cls.ClrName, k + 1);
             var copyBase = CarrierTypes.OfClass(CopyBaseOf(cls, copies, k + 1, factory));
-            var copyFaces = implementedHere.SelectMany(c => (factory ? c.FactoryImplements : c.Implements).Select(i => i.ClrName)
+            var copyFaces = implementedHere.SelectMany(c => ListedOf(c, factory)
                     .Append(factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName)))
                 .Distinct().ToList();
             var members = new EmitBuilder();

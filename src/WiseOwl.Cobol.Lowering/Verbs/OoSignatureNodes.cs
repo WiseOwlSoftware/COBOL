@@ -66,14 +66,13 @@ internal static class OoSignatureNodes
     /// <param name="m">The method.</param>
     /// <param name="typed">The method whose return type the slot has.</param>
     /// <param name="record">The method's repository record, or null.</param>
-    /// <param name="hides">Whether the slot hides one of an interface it extends.</param>
-    public static MethodDecl Slot(EmitBuilder b, ModuleType face, string stated, OoMethodSymbol m, OoMethodSymbol typed, MethodRecord? record, bool hides)
+    public static MethodDecl Slot(EmitBuilder b, ModuleType face, string stated, OoMethodSymbol m, OoMethodSymbol typed, MethodRecord? record)
     {
         var (type, nullability) = Return(typed);
         var body = b.Block(b.Throw(b.Call(RuntimeRefs.MethodLinks.NotInClass, null,
             b.Convert(b.Load(b.ThisAt(face)), new PrimitiveType(Primitive.Object), ConversionKind.Reference), b.Constant(Str, stated), b.Constant(Str, m.DisplayName))));
         return WithRecord(b, b.Stamp(new MethodDecl(m.ClrName, Parameters(b, m, record), type, nullability, IsStatic: false, Visibility.Public, body, [])
-            { Slot = MethodSlot.Abstract, HidesInherited = hides }), record);
+            { Slot = MethodSlot.Abstract }), record);
     }
 
     /// <summary>The trailing parameter in which an invocation states how it meets every method of the name the object's class can have (§2023:9.3.6;

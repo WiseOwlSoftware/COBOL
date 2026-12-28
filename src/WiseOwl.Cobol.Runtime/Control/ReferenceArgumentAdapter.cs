@@ -71,14 +71,9 @@ internal static class ReferenceArgumentAdapter
     /// carrier, except that every class is a subclass of the standard class BASE. The twin of the returning item's <see cref="ReturningDelivery.StoreReturn{T}(CobolArg?, T)"/>.</summary>
     private static ManagedPointer<T>? SetReference<T>(ManagedPointer sender) =>
         sender.ObjectReferenceType is { } described
-            && (typeof(T) == typeof(CobolObject) || (typeof(T).IsInterface || typeof(T) == typeof(BASE) || typeof(T) == typeof(__FACTORY_BASE)) && Conforms<T>(described, sender))
+            && (typeof(T) == typeof(CobolObject) || (typeof(T).IsInterface || typeof(T) == typeof(BASE) || typeof(T) == typeof(__FACTORY_BASE)) && ConformsToAttribute.Conforms(described, typeof(T)))
             ? ManagedPointer<T>.Cell((T)sender.ObjectReferenceValue!)
             : null;
-
-    /// <summary>Whether the class or interface <paramref name="described"/> inherits from or implements <typeparamref name="T"/>. The class of a class interface that a trimmed
-    /// application does not have (<see cref="CobolObject.DescribedClassOf"/>) has no object there, so the reference answers: it is null, or of a class that carries the class.</summary>
-    private static bool Conforms<T>(Type described, ManagedPointer sender) =>
-        typeof(T).IsAssignableFrom(described) || CobolObject.IsClassInterface(described) && sender.ObjectReferenceValue is null or T;
 
     /// <summary>The NULL value of a managed-slot carrier, the one runtime statement of it. §2023:8.4.3.10.4
     /// GR1-GR3: associated with a data-pointer, program-pointer or function-pointer, the predefined address NULL

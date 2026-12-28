@@ -4066,3 +4066,6 @@ virtual WiseOwl.Cobol.Runtime.Control.ExternalDescriptor.PrintMembers(System.Tex
 ~override WiseOwl.Cobol.Runtime.Values.Numeric.CobolDecWithPrecision.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Values.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Values.VarComponent.ToString() -> string
+WiseOwl.Cobol.Runtime.Control.ConformsToAttribute
+WiseOwl.Cobol.Runtime.Control.ConformsToAttribute<T>
+WiseOwl.Cobol.Runtime.Control.ConformsToAttribute<T>.ConformsToAttribute() -> void

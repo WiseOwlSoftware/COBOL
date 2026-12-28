@@ -194,13 +194,7 @@ public sealed class ManagedPointer<T> : ManagedPointer
     internal override object? Content => _get();
 
     internal override Type? ObjectReferenceType =>
-        typeof(T).IsInterface || typeof(CobolObject).IsAssignableFrom(typeof(T)) ? DescribedClass.Type : null;
-
-    /// <summary>The class or interface an object reference typed by <typeparamref name="T"/> is described with, looked up once.</summary>
-    private static class DescribedClass
-    {
-        internal static readonly Type Type = CobolObject.DescribedClassOf(typeof(T));
-    }
+        typeof(T).IsInterface || typeof(CobolObject).IsAssignableFrom(typeof(T)) ? typeof(T) : null;
 
     internal override string ItemKind =>
         typeof(T) == typeof(string) ? "a character or display numeric item"

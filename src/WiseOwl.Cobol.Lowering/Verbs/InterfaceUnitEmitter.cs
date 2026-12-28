@@ -38,22 +38,22 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
                 .Select(a => RepositoryAttributeNodes.Node(b, a)));
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         members.AddRange(Ctx.DataDivision.Emit());   // profiles + struct types only (LINKAGE roots are suppressed)
-        MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Slot(b, CarrierTypes.OfModuleClass(iface.ClrName), iface.DisplayName, proto, proto, methodRecord, hides);
-        // A prototype of another signature than an inherited one of its name (§2023:11.7.3 SR4 b)) conforms to it, so the two have one member name, and this one hides that one.
-        var inheritedMembers = iface.Prototypes.Select(p => p.ClrName).ToHashSet();
-        inheritedMembers.IntersectWith(iface.InheritedClosure(includeSelf: false).SelectMany(i => i.Prototypes).Select(p => p.ClrName));
+        MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord) => OoSignatureNodes.Slot(b, CarrierTypes.OfModuleClass(iface.ClrName), iface.DisplayName, proto, proto, methodRecord);
         for (int i = 0; i < iface.Prototypes.Count; i++)   // METHOD-ID (prototype, §2023:10.6.2 SR4f)
-            members.Add(Prototype(iface.Prototypes[i], record?.Class!.Methods[i], hides: inheritedMembers.Contains(iface.Prototypes[i].ClrName)));
+            members.Add(Prototype(iface.Prototypes[i], record?.Class!.Methods[i]));
         // §2023:11.6.3 SR5: a name inherited from several interfaces is one method of this interface (the prototype the
-        // others conform to). C# sees two base-interface members and every call through this interface is ambiguous
-        // (CS0121), so the presented prototype is declared here, hiding both; a class's one public method still
+        // others conform to), which this interface declares; a class's one public method
         // implements all three. The presented prototype is the inherited interface's method, which that interface's record states: it carries
         // no [CobolMethod] here (§2023:6.2 "Anchoring": a reader skips a CLR method without one).
         foreach (var presented in iface.PresentedInherited)
-            members.Add(Prototype(presented, methodRecord: null, hides: true));
-        return b.Stamp(new TypeDecl(iface.ClrName.Name, TypeDeclKind.Interface, Visibility.Public, [.. iface.Inherits.Select(i => CarrierTypes.OfClass(i.ClrName))],
+            members.Add(Prototype(presented, methodRecord: null));
+        attributes.AddRange(iface.Inherits.Select(i => ConformsTo(b, i.ClrName)));
+        return b.Stamp(new TypeDecl(iface.ClrName.Name, TypeDeclKind.Interface, Visibility.Public, [],
             members.ToImmutable(), attributes.ToImmutable()));
     }
+
+    /// <summary>What the runtime reads the relation of two descriptions from, since no generated interface extends another.</summary>
+    private static AttributeUse ConformsTo(EmitBuilder b, ClrTypeName name) => b.Stamp(new AttributeUse(RuntimeRefs.ConformsToAttribute_1.New.On(CarrierTypes.OfClass(name)), [], []));
 
     /// <summary>The class interfaces of a carried class: the type of every reference to the class that admits a
     /// subclass (<see cref="ObjectRefDescriptor.Class"/>), implemented by the class and by every copy of it, so an object of
@@ -70,9 +70,9 @@ internal sealed class InterfaceUnitEmitter(ProgramEmitter program, IReadOnlyDict
     {
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
-        return [Interface(NamingConvention.ClassInterfaceName(sym.ClrName), factory: false), Interface(NamingConvention.FactoryInterfaceName(sym.ClrName), factory: true)];
+        return [Interface(NamingConvention.ClassInterfaceName(sym.ClrName), sym.ClrName, factory: false), Interface(NamingConvention.FactoryInterfaceName(sym.ClrName), sym.FactoryClrName, factory: true)];
 
-        TypeDecl Interface(ClrTypeName name, bool factory) => b.Stamp(new TypeDecl(name.Name, TypeDeclKind.Interface, Visibility.Public, [],
-            [.. sym.InterfaceMethods(factory).Select(m => OoSignatureNodes.Slot(b, CarrierTypes.OfModuleClass(name), sym.DisplayName, m, m.OverriddenRoot, record: null, hides: false))], []));
+        TypeDecl Interface(ClrTypeName name, ClrTypeName of, bool factory) => b.Stamp(new TypeDecl(name.Name, TypeDeclKind.Interface, Visibility.Public, [],
+            [.. sym.InterfaceMethods(factory).Select(m => OoSignatureNodes.Slot(b, CarrierTypes.OfModuleClass(name), sym.DisplayName, m, m.OverriddenRoot, record: null))], [ConformsTo(b, of)]));
     }
 }

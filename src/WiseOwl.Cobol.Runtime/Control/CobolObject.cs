@@ -108,18 +108,6 @@ public abstract class CobolObject
             ? type.Assembly.GetType($"{type.Namespace}.{of}")?.GetCustomAttribute<CobolUnitAttribute>()?.Name
             : null);
 
-    /// <summary>The object type or factory type of the class whose class interface or factory interface is <paramref name="type"/>, which derives from and implements what
-    /// the class inherits and implements (its interface extends nothing), and any other type as it is. A class the trimmer removed is not found: its interface is the answer.</summary>
-    [System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "A class the trimmer removed is not found, and the caller asks the object instead.")]
-    internal static Type DescribedClassOf(Type type) =>
-        type.Name.StartsWith(FactoryInterfacePrefix, StringComparison.Ordinal) ? type.Assembly.GetType($"{type.Namespace}.{FactoryPrefix}{ClassPartOf(type.Name)}") ?? type
-        : type.Name.StartsWith(ClassInterfacePrefix, StringComparison.Ordinal) ? type.Assembly.GetType($"{type.Namespace}.{ClassPartOf(type.Name)}") ?? type
-        : type;
-
-    /// <summary>Whether <paramref name="type"/> is the class interface or the factory interface of a class.</summary>
-    internal static bool IsClassInterface(Type type) =>
-        type.Name.StartsWith(ClassInterfacePrefix, StringComparison.Ordinal) || type.Name.StartsWith(FactoryInterfacePrefix, StringComparison.Ordinal);
-
     private const string FactoryPrefix = "__FACTORY_";
     private const string ClassInterfacePrefix = "__CLASSIF_";
     private const string FactoryInterfacePrefix = "__FACTORYIF_";
