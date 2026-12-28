@@ -22,7 +22,7 @@ internal sealed record MissingEndMarker(IToken Written, IToken Around, IReadOnly
         var missing = new List<string>();
         for (RuleContext? open = parser.Context; open is not null; open = open.Parent)
         {
-            if (Marker(open) is not var (kind, marker)) continue;
+            if (Marker(open) is not (int kind, string marker)) continue;
             if (kind == word.Type) return missing.Count > 0 ? new(end, word, missing) : null;
             missing.Add(marker);
         }
