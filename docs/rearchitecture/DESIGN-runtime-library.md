@@ -2968,7 +2968,7 @@ rule, unchanged). A parking endpoint's first publication sweeps the dead idle fi
 while it kept one leaves its file with the lock gone), so a killed writer's litter never grows past the next writer's start; a
 parked file removed under the endpoint (the rename finds it gone) is published again. A refused rename never loses the lock:
 the holder is closed and a fresh one published. `unit:SequentialEntryMutexParkingTests` checks the COUNT of publications (one for
-25 WRITEs and for 3 REWRITEs, through `SidecarLockFiles.RaceInjector`) and the lock directory's NAMES between statements (one
+25 WRITEs; two for 3 READs and REWRITEs, the reading and the writing endpoint; through `SidecarLockFiles.RaceInjector`) and the lock directory's NAMES between statements (one
 parked file, the same one every time), two writers interleaving, a killed writer's litter, a parked file removed, and the WRITE the
 medium refuses; on Windows it also checks the contended resource, a handle open on the mutex file that admits no rename (every
 share mode but Delete): the writer goes on, the file keeps its name, and a toggling holder's file reads Live, Idle, Live and Dead. **The RETRY phrase (§2023:14.7.9.3 GR4b, as built in
