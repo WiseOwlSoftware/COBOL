@@ -127,6 +127,10 @@ internal static class BoundaryFacts
     public static int ElementaryFormalWindow(DataItem formal) =>
         Math.Max(1, formal.StoreAsImage ? formal.ImageWidth : formal.Pic!.Length);
 
+    /// <summary>The number of spaces that stand for a group argument whose subscript selects no occurrence, as <see cref="BoundaryImages.Selected"/> takes it: its image's width, and
+    /// null for an item, or a part of one, that states its own number.</summary>
+    public static int? GroupWindow(Place p) => p is not RefModPlace && p.Item.IsGroup && !p.Item.IsAsIfElementary ? BoundaryImageWidth(p.Item) : null;
+
     /// <summary>The character window of any formal or returning item that crosses as characters: a group's <see cref="BoundaryImageWidth"/>, an elementary item's
     /// <see cref="ElementaryFormalWindow"/>.</summary>
     public static int FormalWindow(DataItem formal) => formal.IsGroup ? BoundaryImageWidth(formal) : ElementaryFormalWindow(formal);

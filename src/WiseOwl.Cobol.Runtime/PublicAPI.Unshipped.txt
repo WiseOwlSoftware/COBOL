@@ -811,10 +811,12 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.CallArgumentViolation(WiseOwl.Cobol.Runtime.Control.CobolPassMode mode, WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal, bool specifiedProgram) -> string?
 *REMOVED*static WiseOwl.Cobol.Runtime.Control.ArgumentConformance.ParameterViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal) -> string?
 *REMOVED*static WiseOwl.Cobol.Runtime.Control.CobolArgAdapt.LandForFormal<T>(WiseOwl.Cobol.Runtime.Control.CobolArg arg, WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile formal, int formalScale, bool checking) -> WiseOwl.Cobol.Runtime.Control.CobolArg
+*REMOVED*static WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.ReferenceModified(WiseOwl.Cobol.Runtime.Control.ActivationDescription! description, System.Func<object?>! get, System.Action<object?>! set, WiseOwl.Cobol.Runtime.Control.CellPointer? area) -> WiseOwl.Cobol.Runtime.Control.CobolInvokeArg!
 *REMOVED*static WiseOwl.Cobol.Runtime.Control.CobolObject.NarrowUniversal<T>(object? value, string! what) -> T?
 *REMOVED*static WiseOwl.Cobol.Runtime.Control.CobolTiming.ContinueAfter(double seconds, bool checkLessThanZero) -> bool
 *REMOVED*static WiseOwl.Cobol.Runtime.Control.ReturningConformance.CallReturningViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.Control.ActivationDescription! sending) -> string?
 *REMOVED*static WiseOwl.Cobol.Runtime.Control.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.Control.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.Control.ActivationDescription! sending) -> string?
+*REMOVED*static WiseOwl.Cobol.Runtime.Control.UniversalGroupCarrier.FixedImage(object? box, WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3) -> bool
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentFunctionChecking.get -> bool
@@ -1339,6 +1341,9 @@ WiseOwl.Cobol.Runtime.Control.CobolArg.LocatedFunctionChecking.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolArg.Occurrences.get -> int
 WiseOwl.Cobol.Runtime.Control.CobolArg.Occurrences.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.Asked.get -> WiseOwl.Cobol.Runtime.Control.ResultLength?
+WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.CharacterView() -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
+WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.Characters.get -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>?
+WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.Characters.init -> void
 WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.Deliver(object? result, WiseOwl.Cobol.Runtime.Control.ActivationDescription! sending, WiseOwl.Cobol.Runtime.Values.Numeric.NumProfile? profile, System.Func<string!, WiseOwl.Cobol.Runtime.Values.Numeric.CobolDec>? deEdit) -> void
 WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.IsSent.get -> bool
 WiseOwl.Cobol.Runtime.Control.CobolInvokeArg.Landed(WiseOwl.Cobol.Runtime.Control.BoundaryItem formal) -> WiseOwl.Cobol.Runtime.Control.CobolArg[]!
@@ -3273,13 +3278,14 @@ static WiseOwl.Cobol.Runtime.Control.TextViews.SliceCarrier(WiseOwl.Cobol.Runtim
 static WiseOwl.Cobol.Runtime.Control.TextViews.StoreSlice(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence leftmost, WiseOwl.Cobol.Runtime.Values.Tables.Occurrence length, string? slice, char pad, bool allowZeroLength, bool repeat) -> void
 static WiseOwl.Cobol.Runtime.Control.TextViews.StringTransfer(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal, int leftmost, int size, string? source, string? delimiter, ref long pointer, ref bool overflow) -> void
 static WiseOwl.Cobol.Runtime.Control.TextViews.UnstringFrom(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! formal) -> WiseOwl.Cobol.Runtime.Verbs.UnstringSender
+static WiseOwl.Cobol.Runtime.Control.TextViews.Window(WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>! argument, int width) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
 static WiseOwl.Cobol.Runtime.Control.TypeIdentityText.Common(string? text) -> string?
 static WiseOwl.Cobol.Runtime.Control.TypeIdentityText.LocaleBlock(System.Collections.Generic.IReadOnlyList<(string! External, bool FromLiteral, long Count)>! locales) -> string!
 static WiseOwl.Cobol.Runtime.Control.TypeIdentityText.Of(string! common, string! complete) -> string!
 static WiseOwl.Cobol.Runtime.Control.TypeIdentityText.Same(string? a, string? b) -> bool
 static WiseOwl.Cobol.Runtime.Control.TypeIdentityText.Same(string? a, string? b, WiseOwl.Cobol.Runtime.Control.ConformanceClauses! clauses) -> bool
 static WiseOwl.Cobol.Runtime.Control.TypeIdentityText.WithoutLocales(string! text, out string! locales) -> string!
-static WiseOwl.Cobol.Runtime.Control.UniversalGroupCarrier.WriteBackFixed(object? box, WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal, string! image, WiseOwl.Cobol.Runtime.Control.ReceivingReferences? received) -> object!
+static WiseOwl.Cobol.Runtime.Control.UniversalGroupCarrier.FixedView(WiseOwl.Cobol.Runtime.Control.CobolInvokeArg! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal) -> WiseOwl.Cobol.Runtime.Control.ManagedPointer<string!>!
 static WiseOwl.Cobol.Runtime.Control.UniversalGroupCarrier.WriteBackVariable(object? box, WiseOwl.Cobol.Runtime.Control.ActivationDescription! argument, WiseOwl.Cobol.Runtime.Control.ActivationDescription! formal, WiseOwl.Cobol.Runtime.Values.CobolVarGroup! carrier, WiseOwl.Cobol.Runtime.Control.ReceivingReferences? received) -> object!
 static WiseOwl.Cobol.Runtime.Control.UniversalInvocation.Binds(WiseOwl.Cobol.Runtime.Control.CobolObject! receiver, string! what, bool enabledInMethod, WiseOwl.Cobol.Runtime.Control.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.Control.CobolInvokeArg? returning, WiseOwl.Cobol.Runtime.Control.ActivationDescription![]! formals, WiseOwl.Cobol.Runtime.Control.ActivationDescription? returned) -> bool
 static WiseOwl.Cobol.Runtime.Control.UniversalInvocation.BindsOneOfSeveral(WiseOwl.Cobol.Runtime.Control.CobolObject! receiver, string! what, bool enabledInMethod, WiseOwl.Cobol.Runtime.Control.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.Control.CobolInvokeArg? returning, WiseOwl.Cobol.Runtime.Control.ActivationDescription![]! formals, WiseOwl.Cobol.Runtime.Control.ActivationDescription? returned, WiseOwl.Cobol.Runtime.Control.LiteralCapacity![]! capacities) -> bool

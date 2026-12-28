@@ -230,7 +230,7 @@ internal sealed class ProgramEmitter
             // is the compilation's one: a group of prototypes alone (the library that publishes them to the
             // external repository) emits no program class, so no unit emitter is current here.
             Unit("host entries", null, new HostEntryEmitter(comp.SignEncoding, _atoms,
-                (data, entryClass, profiled) => new DataEmitter(new EmitContext(data, _names, _atoms, _masks, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None,
+                (data, entryClass, profiled) => new DataEmitter(new EmitContext(data, _names, _atoms, _masks, _resolution, _whenCompiledStamp, RangeCollationFields.Of(data, null), ElementEmissionScope.None,
                     TreeEmission.OfHostEntry(entryClass, profiled))),
                 comp.Edition).Emit(comp.EntryUnits,
                 units.Where(u => u.Parent is null).Select(u => u.ClassName).Concat(oneScopeTypes).Concat(ModuleNamespace.ReservedTypeNames)));

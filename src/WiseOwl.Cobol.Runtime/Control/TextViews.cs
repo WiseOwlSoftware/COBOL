@@ -148,7 +148,10 @@ public static class TextViews
 {
     /// <summary>The first <paramref name="width"/> characters of <paramref name="argument"/>'s storage (space padded) and
     /// a store that splices into them, collapsed over any window <paramref name="argument"/> already is.</summary>
-    internal static ManagedPointer<string> Window(ManagedPointer<string> argument, int width)
+    /// <param name="argument">The carrier of the argument.</param>
+    /// <param name="width">The number of positions the formal has.</param>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<string> Window(ManagedPointer<string> argument, int width)
     {
         var (b, a) = argument.ViewTag is TextWindow t ? (t.Base, Math.Min(t.Trunc, t.Width)) : (argument, int.MaxValue);
         // the first positions a dynamic-length argument has are a part of its content, which keeps its storage (§2023:8.5.1.10.3)

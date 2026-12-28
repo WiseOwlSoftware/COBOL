@@ -56,18 +56,14 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
     [GeneratedCodeCallable]
     public static CobolInvokeArg OmittedArgument() => new(ActivationDescription.Omitted, null, omitted: true);
 
-    /// <summary>A reference-modified argument: the unique data item ISO §2023:8.4.3.3.4 GR5 creates, whose length is the
-    /// evaluated length (GR5 c) "The evaluation of length specifies the number of bit positions or character positions
-    /// of the data item"), so its description carries the evaluated slice's own positions, a non-literal reference
-    /// modifier's length is known only here, and §2023:9.3.6 match rule 3 e) and §2023:14.8.2.2 SR1 compare it with the formal's.</summary>
-    /// <param name="description">The invocation's description of the operand.</param>
-    /// <param name="get">Reads the item's content.</param>
-    /// <param name="set">Stores into the item.</param>
-    /// <param name="area">The storage the item is in, or null for an item that has no addressable storage.</param>
+    /// <summary>The argument's characters where they stand, the carrier a CALL gives it, when its storage is characters of a cell or of a formal: the formal occupies
+    /// "the same storage area as the argument" (ISO §2023:14.2.3 GR8), so a part of it costs the part. Null for any other argument, which <see cref="Value"/> reads and stores whole.</summary>
     [GeneratedCodeCallable]
-    public static CobolInvokeArg ReferenceModified(ActivationDescription description, Func<object?> get, Action<object?> set,
-        CellPointer? area) =>
-        new(description with { Positions = ((string?)get())?.Length ?? 0, Slice = SliceMeasure.Evaluated }, get, set, area);
+    public ManagedPointer<string>? Characters { get; init; }
+
+    /// <summary>The carrier of a formal that crosses as characters and sees the whole argument: <see cref="Characters"/>, or a view over <see cref="Value"/>.</summary>
+    [GeneratedCodeCallable]
+    public ManagedPointer<string> CharacterView() => Characters ?? ManagedPointer<string>.OverField(() => (string)Value!, v => Value = v);
 
     /// <summary>An argument that a typed invocation passes by content or by value to a method the class of the object binds (<see cref="CobolObject.ResolvesApart"/>): the
     /// record §2023:14.2.3 GR9 and GR10 allocate is the bound method's parameter's, which the activating element does not see, so <paramref name="sent"/> is the
@@ -247,14 +243,30 @@ public sealed class CobolInvokeArg(ActivationDescription description, object? va
 [GeneratedCodeCallable]
 public static class UniversalGroupCarrier
 {
+    /// <summary>The carrier of a formal of <paramref name="formal"/> that sees the leading positions of <paramref name="argument"/>, a FIXED-length group or an elementary
+    /// alphanumeric item opposite a group. Over characters that stand in place it is a window of them (<see cref="CobolInvokeArg.Characters"/>); any other argument is
+    /// read as the formal's record image and stored back under it. The latter is a view over storage (<see cref="ManagedPointer{T}.OverStorage"/>): the method's fresh area hands
+    /// it the receiving references made through the formal, so a store past the capacity of the argument's dynamic-capacity table creates the occurrence whatever image it
+    /// stored (§2023:8.5.1.9.3).</summary>
+    /// <param name="argument">The argument.</param>
+    /// <param name="formal">The description of the method's formal parameter.</param>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<string> FixedView(CobolInvokeArg argument, ActivationDescription formal)
+    {
+        ArgumentNullException.ThrowIfNull(argument);
+        ArgumentNullException.ThrowIfNull(formal);
+        return argument.Characters is { } characters ? TextViews.Window(characters, formal.Positions)
+            : ManagedPointer<string>.OverStorage(() => FixedImage(argument.Value, argument.Description, formal),
+                (image, received) => argument.Value = WriteBackFixed(argument.Value, argument.Description, formal, image, received));
+    }
+
     /// <summary>The fixed record image a FIXED-length group formal of <paramref name="formal"/> sees of the argument
     /// box <paramref name="box"/> (described by <paramref name="argument"/>).</summary>
     /// <param name="box">The argument's content: a <see cref="CobolVarGroup"/> for a variable-length group, else its
     /// characters.</param>
     /// <param name="argument">The description of the argument.</param>
     /// <param name="formal">The description of the method's formal parameter.</param>
-    [GeneratedCodeCallable]
-    public static string FixedImage(object? box, ActivationDescription argument, ActivationDescription formal) =>
+    private static string FixedImage(object? box, ActivationDescription argument, ActivationDescription formal) =>
         box is CobolVarGroup v
             ? VarGroupConversion.ToImage(v, ActivationClauses.AtomsOf(argument), ActivationClauses.AtomsOf(formal),
                 formal.Positions)
@@ -269,8 +281,7 @@ public static class UniversalGroupCarrier
     /// <param name="formal">The description of the method's formal parameter.</param>
     /// <param name="image">The formal's record image after the method.</param>
     /// <param name="received">Which components the method stored into.</param>
-    [GeneratedCodeCallable]
-    public static object WriteBackFixed(object? box, ActivationDescription argument, ActivationDescription formal,
+    private static object WriteBackFixed(object? box, ActivationDescription argument, ActivationDescription formal,
         string image, ReceivingReferences? received)
     {
         if (box is CobolVarGroup v)

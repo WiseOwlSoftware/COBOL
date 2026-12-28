@@ -46,6 +46,10 @@ public sealed record LinkageFormal(DataItem Item, int Position, string CarrierFi
     /// area formal holding a copy, whose copy-back would undo any store made through another description meanwhile.</summary>
     public string ArgumentAreaField => $"__lna{Item.Uid}";
 
+    /// <summary>The static member holding the characters the formal has when no activation supplied it (docs/conformance DOC-A.1-116): one text for every instance, so an
+    /// activation that makes an instance of its own (a function, an INITIAL or RECURSIVE program) does not compose what its argument then replaces.</summary>
+    public string UnboundField => $"__lnu{Item.Uid}";
+
     /// <summary>True when the formal keeps <see cref="ArgumentAreaField"/>: a carrier-resident BY REFERENCE formal (an
     /// area formal's carrier is its area; a BY VALUE formal's storage is a detached copy, §2023:14.2.3 GR10).</summary>
     public bool KeepsArgumentArea => CarrierResident && !ByValue;

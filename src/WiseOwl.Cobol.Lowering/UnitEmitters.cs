@@ -133,7 +133,7 @@ internal sealed class UnitEmitters
         Places = places;
         EcState = ecState;
         var containerUnits = containers.ToArray();
-        Ctx = new EmitContext(data, names, atoms, masks, whenCompiledStamp, rangeCollations, element,
+        Ctx = new EmitContext(data, names, atoms, masks, resolution, whenCompiledStamp, rangeCollations, element,
             selfType is null ? null : new TreeEmission(selfType, data.StorageTier.IsStaticMember,
                 TreeEmission.ProfileOwners(data, selfType, containerUnits, places, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], ObjectCellEmitter.PointerFields(data)), unitType);
         Statements = new StatementEmitter(this, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
